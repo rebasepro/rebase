@@ -23,7 +23,7 @@
  *
  * What survives all that is the part worth checking: member access and call
  * signatures on real SDK types. `channel.on("message", …)` fails because
- * `RebaseRealtimeChannel` has no `on`.
+ * `CorabaseRealtimeChannel` has no `on`.
  */
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -36,10 +36,10 @@ const require = createRequire(import.meta.url);
 
 /** Ambients that must keep their real SDK type — the whole point of the check. */
 const TYPED_AMBIENTS = {
-    client: { type: "CreateRebaseClientResult", from: "@corabase/client" },
-    rebase: { type: "CreateRebaseClientResult", from: "@corabase/client" },
-    rebaseClient: { type: "CreateRebaseClientResult", from: "@corabase/client" },
-    channel: { type: "RebaseRealtimeChannel", from: "@corabase/client" }
+    client: { type: "CreateCorabaseClientResult", from: "@corabase/client" },
+    rebase: { type: "CreateCorabaseClientResult", from: "@corabase/client" },
+    rebaseClient: { type: "CreateCorabaseClientResult", from: "@corabase/client" },
+    channel: { type: "CorabaseRealtimeChannel", from: "@corabase/client" }
 };
 
 /**
@@ -457,7 +457,7 @@ export async function typecheckSnippets(root, opts = {}) {
     // Stub modules for specifiers we cannot resolve. A shorthand ambient
     // (`declare module "x";`) would type every import as `any`, but `any` from
     // a shorthand module is not usable in *type* position — and docs do exactly
-    // that with generated schema types (`createRebaseClient<Database>()`). So
+    // that with generated schema types (`createCorabaseClient<Database>()`). So
     // emit a real module per specifier, declaring each imported name in both
     // the value and type namespaces.
     const stubImports = new Map();

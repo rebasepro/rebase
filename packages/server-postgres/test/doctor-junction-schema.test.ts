@@ -1,5 +1,5 @@
 /**
- * `corabase doctor` looks for a many-to-many's junction table where the planner
+ * `cora doctor` looks for a many-to-many's junction table where the planner
  * puts it.
  *
  * Junctions live in `public` whatever schema the declaring collection is in —

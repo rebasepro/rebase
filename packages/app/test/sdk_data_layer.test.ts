@@ -6,7 +6,7 @@ import { useBuildSdkDataLayer } from "../src/hooks/data/sdkData";
 
 /**
  * Which flat layer the row hooks read: the default source by the same rule
- * `<Rebase>` picks the admin's data by, a new layer when a source changes,
+ * `<Corabase>` picks the admin's data by, a new layer when a source changes,
  * and a driver read where it stores each collection.
  */
 

@@ -21,7 +21,7 @@ import * as React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Command as CommandPrimitive } from "cmdk";
 import { User } from "@corabase/types";
-import { apiBaseOf, useRebaseClient, useAuthController, UserDisplay, useTranslation } from "@corabase/app";
+import { apiBaseOf, useCorabaseClient, useAuthController, UserDisplay, useTranslation } from "@corabase/app";
 import { EmptyValue } from "../preview";
 import { useResolvedUser } from "../hooks/useResolvedUsers";
 import { PickerTrigger } from "./PickerTrigger";
@@ -47,7 +47,7 @@ function useUserSelector({ pageSize = DEFAULT_PAGE_SIZE, enabled = true }: {
      */
     enabled?: boolean
 } = {}) {
-    const client = useRebaseClient<{ baseUrl?: string, apiPath?: string }>();
+    const client = useCorabaseClient<{ baseUrl?: string, apiPath?: string }>();
     const { getAuthToken } = useAuthController();
 
     const [items, setItems] = useState<UserSelectorItem[]>([]);

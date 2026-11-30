@@ -1,5 +1,5 @@
 /**
- * What a `corabase db push` costs around the work itself.
+ * What a `cora db push` costs around the work itself.
  *
  * Every step of a push used to open its own connection to the database: the
  * auth bootstrap, the connectivity probe, each catalogue read behind Atlas's

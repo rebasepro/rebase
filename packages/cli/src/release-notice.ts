@@ -104,7 +104,7 @@ export function compareVersions(a: string, b: string): number {
 /**
  * The release this CLI should move to, or `null` when it is current.
  *
- * As `corabase upgrade` chooses: `latest`, or — for a CLI on a prerelease — its
+ * As `cora upgrade` chooses: `latest`, or — for a CLI on a prerelease — its
  * channel's tag when that is ahead of `latest`. A canary build is not told
  * about a stable release older than itself, and a stable one is never pointed
  * at a canary. A version this cannot read (a source checkout's) is told
@@ -129,7 +129,7 @@ export function releaseNoticeLines(current: string, newer: string, inProject: bo
     const head = `Corabase ${newer} is out; this CLI is ${current}.`;
     return inProject
         ? [
-            `${head} \`corabase upgrade\` moves this project to it and refreshes its agent skills.`,
+            `${head} \`cora upgrade\` moves this project to it and refreshes its agent skills.`,
             "Read the changelog first: https://corabase.dev/docs/changelog/. (CORABASE_NO_UPDATE_CHECK=1 hides this.)"
         ]
         : [

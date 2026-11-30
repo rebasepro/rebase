@@ -1,5 +1,5 @@
 ---
-sourceHash: 2906a4b999af6674
+sourceHash: 395b259dcf098704
 title: Historique des entités
 sidebar_label: Historique des entités
 description: Suivez chaque modification apportée à vos entités avec une piste d'audit complète — qui a modifié quoi, quand, ainsi que l'entité complète avant/après.
@@ -14,7 +14,7 @@ L'historique des entités enregistre un instantané des valeurs de l'entité à 
 :::note[Où placer ceci]
 **Runtime géré** — activé par défaut. `CORABASE_HISTORY=false` dans `.env` le désactive.
 
-**Éjecté** — `history: true` dans `initializeRebaseBackend({ … })`. La forme objet ci-dessous — `{ retention }` — est réservée au mode éjecté ; la variable d'environnement est un booléen.
+**Éjecté** — `history: true` dans `initializeCorabaseBackend({ … })`. La forme objet ci-dessous — `{ retention }` — est réservée au mode éjecté ; la variable d'environnement est un booléen.
 
 La cartographie complète se trouve dans [Vue d'ensemble du backend](/docs/backend/#where-each-option-lives).
 :::
@@ -23,13 +23,13 @@ La cartographie complète se trouve dans [Vue d'ensemble du backend](/docs/backe
 
 :::note[Où placer ceci]
 **Runtime géré :** `CORABASE_HISTORY` (`true` par défaut ; définissez sur `false` pour le désactiver). Les paramètres de rétention n'ont pas de forme d'environnement — éjectez pour les modifier.
-**Éjecté :** `initializeRebaseBackend({ history })` dans `backend/src/index.ts`.
+**Éjecté :** `initializeCorabaseBackend({ history })` dans `backend/src/index.ts`.
 :::
 
-Activez l'historique dans `initializeRebaseBackend` :
+Activez l'historique dans `initializeCorabaseBackend` :
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     // ...
     history: true
 });
@@ -209,7 +209,7 @@ Après chaque modification enregistrée par le serveur, l'entité modifiée est 
 entrées antérieures à la période de rétention sont supprimées, puis tout ce qui dépasse ses 200
 plus récentes. Ce processus s'exécute de manière asynchrone et ne bloque pas l'écriture.
 
-Une écriture effectuée via [`openRebase` ou `corabase console`](/docs/backend/scripts/)
+Une écriture effectuée via [`openCorabase` ou `cora console`](/docs/backend/scripts/)
 enregistre son entrée d'historique mais ne purge rien, car un script ne peut pas connaître
 la rétention configurée sur votre serveur. Le serveur purgera cette entité lors de sa
 prochaine écriture, ainsi que lors du balayage horaire ci-dessous.

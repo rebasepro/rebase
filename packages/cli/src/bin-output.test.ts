@@ -3,7 +3,7 @@
  * lines never went through chalk — they hard-coded `\x1b[31m`. stderr is
  * exactly where that costs something:
  *
- *     corabase status extra 2>err.txt
+ *     cora status extra 2>err.txt
  *
  * put the escapes in the file. So did every CI log, every `2>&1 | grep`, and
  * every agent reading a failed command's output.
@@ -129,7 +129,7 @@ describe("bin/rebase.js writes plain text to a pipe", () => {
 /**
  * A caller that asked for JSON gets JSON, including for the refusal.
  *
- * `corabase status --json` outside a project wrote four grey lines to stderr and
+ * `cora status --json` outside a project wrote four grey lines to stderr and
  * **nothing at all** to stdout, so the agent or CI step that piped stdout to a
  * parser got an empty stream and no reason. Being outside a project is the most
  * ordinary way for that command to fail — it is the first thing anyone runs in

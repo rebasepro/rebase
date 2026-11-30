@@ -1,13 +1,13 @@
 /**
- * What `corabase api-keys` is actually about to do.
+ * What `cora api-keys` is actually about to do.
  *
  * `create` and `revoke` read a positional — the key's name, and the id of the
  * key to delete — and both parsed the line the way `auth reset-password` used
  * to: `arg` in permissive mode over `rawArgs.slice(4)`. That is wrong twice.
  *
- *   corabase api-keys revoke --foo          → DELETE /api/admin/api-keys/--foo
- *   corabase api-keys create --debug …      → a key named "--debug"
- *   corabase --debug api-keys revoke <id>   → revokes the key named "revoke"
+ *   cora api-keys revoke --foo          → DELETE /api/admin/api-keys/--foo
+ *   cora api-keys create --debug …      → a key named "--debug"
+ *   cora --debug api-keys revoke <id>   → revokes the key named "revoke"
  *
  * None of these are hypothetical: `--debug` is what `bin/rebase.js` prints
  * after every failure as the thing to re-run with, so it is the likeliest token
@@ -24,7 +24,7 @@ import os from "os";
 import path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ApiKeyMasked, ScopeSummary } from "@corabase/types";
-import { RebaseApiError } from "@corabase/client";
+import { CorabaseApiError } from "@corabase/client";
 
 /** The project the commands see. A test that needs another one swaps it and puts it back. */
 const project = vi.hoisted(() => ({
@@ -120,7 +120,7 @@ describe("resolveRevokeKeyArgs", () => {
 
     it("names the command's help in the error", () => {
         expect(() => resolveRevokeKeyArgs(argv("api-keys", "revoke", "--wat")))
-            .toThrow(/corabase api-keys revoke --help/);
+            .toThrow(/cora api-keys revoke --help/);
     });
 });
 
@@ -128,7 +128,7 @@ describe("resolveGetKeyArgs", () => {
     it("reads the id as a positional or as --id, and nothing else", () => {
         expect(resolveGetKeyArgs(argv("api-keys", "get", "key_123"))).toEqual({ id: "key_123" });
         expect(resolveGetKeyArgs(argv("api-keys", "get", "--id", "key_123"))).toEqual({ id: "key_123" });
-        expect(() => resolveGetKeyArgs(argv("api-keys", "get", "--wat"))).toThrow(/corabase api-keys get --help/);
+        expect(() => resolveGetKeyArgs(argv("api-keys", "get", "--wat"))).toThrow(/cora api-keys get --help/);
     });
 });
 
@@ -248,7 +248,7 @@ describe("describeKey", () => {
 
 describe("describeFailure", () => {
     it("shows the server's code, status and message", () => {
-        const error = new RebaseApiError(
+        const error = new CorabaseApiError(
             "A key cannot hold more than the account creating it, and you do not hold logs:read.",
             { status: 403, code: "SCOPE_EXCEEDS_CREATOR", details: { scopes: ["logs:read"] } }
         );
@@ -257,7 +257,7 @@ describe("describeFailure", () => {
     });
 
     it("lists what a scope may target when the one named does not exist", () => {
-        const error = new RebaseApiError("These scopes name something this backend does not serve: data:read:pots.", {
+        const error = new CorabaseApiError("These scopes name something this backend does not serve: data:read:pots.", {
             status: 400,
             code: "UNKNOWN_SCOPE_TARGET",
             details: { scopes: ["data:read:pots"], collections: ["posts", "authors"], buckets: ["default"], functions: [] }
@@ -274,7 +274,7 @@ describe("describeFailure", () => {
      * carries — and the one the server reads — is `CORABASE_SERVICE_KEY`.
      */
     it("names the variable the key came from when the server refuses it", () => {
-        const error = new RebaseApiError("Invalid token", { status: 401, code: "UNAUTHORIZED" });
+        const error = new CorabaseApiError("Invalid token", { status: 401, code: "UNAUTHORIZED" });
 
         expect(plain(describeFailure("Failed to list API keys", error, "http://rebase.test")))
             .toContain("The server at http://rebase.test did not accept CORABASE_SERVICE_KEY from .env");
@@ -283,7 +283,7 @@ describe("describeFailure", () => {
     });
 
     it("asks whether the server is running when there was no answer", () => {
-        const error = new RebaseApiError("Could not reach the server at http://rebase.test/api/admin/api-keys: fetch failed", {
+        const error = new CorabaseApiError("Could not reach the server at http://rebase.test/api/admin/api-keys: fetch failed", {
             status: 0,
             code: "NETWORK_ERROR"
         });
@@ -291,7 +291,7 @@ describe("describeFailure", () => {
             .toContain("Is the Corabase server running at http://rebase.test?");
     });
 
-    it("names the port `corabase dev` used, not only the PORT in .env", () => {
+    it("names the port `cora dev` used, not only the PORT in .env", () => {
         // The tester's case: dev had served the project on 3732 and stopped,
         // and the hint sent them to 3001.
         const project = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-api-keys-hint-"));
@@ -301,7 +301,7 @@ describe("describeFailure", () => {
             fs.mkdirSync(path.join(project, ".rebase"));
             fs.writeFileSync(path.join(project, ".rebase", "state.json"), JSON.stringify({ port: 3732 }));
             process.chdir(project);
-            const error = new RebaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
+            const error = new CorabaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
 
             const text = plain(describeFailure("Failed to list API keys", error, "http://localhost:3001"));
 
@@ -548,7 +548,7 @@ describe("the help and the flag specs", () => {
 /**
  * Where the service key is sent.
  *
- * With `corabase dev` stopped, `api-keys` and `storage` fell back to `.env`'s
+ * With `cora dev` stopped, `api-keys` and `storage` fell back to `.env`'s
  * `PORT=3001` — the PORT every scaffold writes — and sent this project's admin
  * service key, as a bearer token, to whatever listened there. On the tester's
  * machine that was another project's server, which answered 401. The address
@@ -584,7 +584,7 @@ describe("resolveBackendAddress", () => {
         const address = resolveBackendAddress({ PORT: "3001", SERVICE_KEY: "k" }, root);
 
         expect(address.url).toBeNull();
-        expect(address.url === null ? address.reason : "").toContain("corabase dev");
+        expect(address.url === null ? address.reason : "").toContain("cora dev");
     });
 
     it("uses the address the running backend recorded for this project", () => {
@@ -594,7 +594,7 @@ describe("resolveBackendAddress", () => {
     });
 
     it("refuses an address whose server has stopped, and names it", () => {
-        // What the tester's checkout held after `corabase dev` was stopped.
+        // What the tester's checkout held after `cora dev` was stopped.
         writeState({ port: 3732, baseUrl: "http://localhost:3732", pid: deadPid() });
         fs.writeFileSync(path.join(root, ".rebase-dev-url"), "http://localhost:3732");
 
@@ -605,7 +605,7 @@ describe("resolveBackendAddress", () => {
     });
 
     it("does not take `.rebase-dev-url` alone as proof that anything is serving", () => {
-        // A `corabase dev` that was killed leaves it behind.
+        // A `cora dev` that was killed leaves it behind.
         fs.writeFileSync(path.join(root, ".rebase-dev-url"), "http://localhost:3732");
 
         expect(resolveBackendAddress({}, root).url).toBeNull();
@@ -620,7 +620,7 @@ describe("resolveBackendAddress", () => {
             .toEqual({ url: "http://shell.local:9000", source: "configured" });
     });
 
-    /** `.rebase/cloud.json`, as `corabase cloud init --claim` writes it. */
+    /** `.rebase/cloud.json`, as `cora cloud init --claim` writes it. */
     function writeCloudLink(apiUrl: string): void {
         fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
         fs.writeFileSync(path.join(root, ".rebase", "cloud.json"), JSON.stringify({
@@ -676,6 +676,6 @@ describe("a command with no server to reach", () => {
 
         expect(fetch).not.toHaveBeenCalled();
         expect(plain(errors)).toContain("not sent");
-        expect(plain(errors)).toContain("corabase dev");
+        expect(plain(errors)).toContain("cora dev");
     });
 });

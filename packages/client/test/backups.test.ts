@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import { createBackups } from "../src/backups";
 import { createTransport } from "../src/transport";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 
 const KEY = "2026/09/nightly.dump";
 const LINK = { url: "/api/admin/backups/download?key=x&token=t0k", token: "t0k", expiresIn: 60 };
@@ -96,8 +96,8 @@ describe("backups.download() in a browser", () => {
 
         const error = await backups.download("k").catch((e: unknown) => e);
 
-        expect(error).toBeInstanceOf(RebaseApiError);
-        expect((error as RebaseApiError).status).toBe(403);
+        expect(error).toBeInstanceOf(CorabaseApiError);
+        expect((error as CorabaseApiError).status).toBe(403);
     });
 
     it("says what to use instead outside a browser", async () => {
@@ -147,7 +147,7 @@ describe("backups.stream()", () => {
     it("refuses with the status", async () => {
         const { backups } = setup(new Response("{}", { status: 403 }));
         const error = await backups.stream("k").catch((e: unknown) => e);
-        expect(error).toBeInstanceOf(RebaseApiError);
-        expect((error as RebaseApiError).status).toBe(403);
+        expect(error).toBeInstanceOf(CorabaseApiError);
+        expect((error as CorabaseApiError).status).toBe(403);
     });
 });

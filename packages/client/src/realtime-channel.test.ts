@@ -5,7 +5,7 @@ import { describe, it, expect, beforeEach, afterEach, jest } from "@jest/globals
  */
 import type { ChannelMessage } from "@corabase/types";
 import {
-    RebaseRealtimeChannel,
+    CorabaseRealtimeChannel,
     type BroadcastEvent,
     type ChannelTransport,
     type PresenceState
@@ -39,14 +39,14 @@ function fakeTransport() {
     };
 }
 
-describe("RebaseRealtimeChannel", () => {
+describe("CorabaseRealtimeChannel", () => {
     let fake: ReturnType<typeof fakeTransport>;
-    let channel: RebaseRealtimeChannel;
+    let channel: CorabaseRealtimeChannel;
 
     beforeEach(() => {
         jest.useFakeTimers();
         fake = fakeTransport();
-        channel = new RebaseRealtimeChannel("doc:42", fake.transport);
+        channel = new CorabaseRealtimeChannel("doc:42", fake.transport);
     });
 
     afterEach(() => {
@@ -108,7 +108,7 @@ describe("RebaseRealtimeChannel", () => {
             // undefined, which the server would treat as "replay from zero" —
             // a client asking to resume would silently get the whole history
             // back and re-apply every operation it had already applied.
-            const retained = new RebaseRealtimeChannel("doc:42", fake.transport, { history: true });
+            const retained = new CorabaseRealtimeChannel("doc:42", fake.transport, { history: true });
             await retained.join();
 
             const request = fake.sent.find((m) => m.type === "channel_history");
@@ -130,7 +130,7 @@ describe("RebaseRealtimeChannel", () => {
          * purpose.
          */
         async function retainedChannel({ settle = true } = {}) {
-            const c = new RebaseRealtimeChannel("doc:42", fake.transport, { history: true });
+            const c = new CorabaseRealtimeChannel("doc:42", fake.transport, { history: true });
             const received: BroadcastEvent[] = [];
             c.onBroadcast((e) => received.push(e));
             await c.join();
@@ -616,7 +616,7 @@ describe("RebaseRealtimeChannel", () => {
             // there is no token — so on an anonymous-first app every channel
             // operation failed client-side and the server never decided.
             // Presence in a public room needs no account.
-            const { RebaseWebSocketClient } = await import("./websocket");
+            const { CorabaseWebSocketClient } = await import("./websocket");
 
             const sent: Record<string, unknown>[] = [];
             class FakeWS {
@@ -633,14 +633,14 @@ describe("RebaseRealtimeChannel", () => {
                 close() { /* noop */ }
             }
 
-            const ws = new RebaseWebSocketClient({
+            const ws = new CorabaseWebSocketClient({
                 websocketUrl: "ws://localhost:1234",
                 WebSocket: FakeWS,
                 // Signed out: exactly what an anonymous visitor has.
                 getAuthToken: async () => ""
             });
 
-            const anonChannel = new RebaseRealtimeChannel("public:lobby", ws);
+            const anonChannel = new CorabaseRealtimeChannel("public:lobby", ws);
             // The frames queue until the socket opens, and under fake timers
             // the socket only opens when the clock is advanced — so awaiting
             // join() first would deadlock against the open it is waiting for.

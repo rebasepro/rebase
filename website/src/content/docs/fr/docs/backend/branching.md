@@ -1,5 +1,5 @@
 ---
-sourceHash: bfa226f7a9f2b8c1
+sourceHash: 88cfa24bf7617a47
 title: Branching de base de données
 sidebar_label: Branching
 description: Créez des branches de base de données isolées pour le développement, le staging et les tests à l'aide de CREATE DATABASE ... TEMPLATE de PostgreSQL — des copies instantanées et fidèles à 100 % sans interruption de service.
@@ -54,7 +54,7 @@ L'échec indique explicitement ce qui est connecté plutôt que de vous laisser 
 Cannot create branch: the source database "leadgen" has active connections.
   Connected right now:
     2 × psql
-  A running `corabase dev` is the usual one — stop it, or re-run with --force to
+  A running `cora dev` is the usual one — stop it, or re-run with --force to
   disconnect them for you.
 ```
 
@@ -65,22 +65,22 @@ ferme également la source aux nouvelles connexions pendant la copie
 (`ALTER DATABASE … ALLOW_CONNECTIONS false`, exécuté depuis la base de données
 `postgres` du serveur) et la rouvre ensuite : en cas d'échec, ainsi que sur tout signal
 qu'il peut intercepter (fermeture du terminal, Ctrl-C, SIGTERM, SIGQUIT). Tué brutalement
-(SIGKILL), il laisse la source fermée jusqu'à la prochaine commande `corabase db branch`,
+(SIGKILL), il laisse la source fermée jusqu'à la prochaine commande `cora db branch`,
 quelle qu'elle soit, qui la rouvre au préalable en le signalant ;
 `ALTER DATABASE "<db>" ALLOW_CONNECTIONS true`, exécuté depuis la base de données
 `postgres`, fait la même chose manuellement. Pendant qu'une création forcée maintient sa source fermée,
 elle conserve un verrou consultatif (advisory lock) sur celle-ci dans la base de données `postgres`, de sorte que la réouverture
 ne perturbe pas la source d'une copie en cours, et qu'une seconde création forcée depuis la même
 source attende que la première se termine. Un client
-qui se reconnecte dès qu'il est déconnecté, comme le fait un `corabase dev` en cours d'exécution,
+qui se reconnecte dès qu'il est déconnecté, comme le fait un `cora dev` en cours d'exécution,
 ne peut alors pas se réinsérer avant le début de la copie. Cela nécessite d'être le propriétaire de la source ;
 sans cela, et lors d'un `delete`, `--force` déconnecte les sessions jusqu'à trois
 fois avant d'abandonner. Si une session est toujours présente après cela, l'erreur
 indique qu'elle s'est reconnectée et qu'il faut l'arrêter, et non de réexécuter avec `--force`.
 
-`DatabasePoolManager` déconnecte ses propres pools inactifs avant de cloner ou de supprimer — mais uniquement les pools **à l'intérieur du processus effectuant l'opération**. `corabase db branch` s'exécute dans son propre processus, cela n'affecte donc rien d'autre sur votre machine :
+`DatabasePoolManager` déconnecte ses propres pools inactifs avant de cloner ou de supprimer — mais uniquement les pools **à l'intérieur du processus effectuant l'opération**. `cora db branch` s'exécute dans son propre processus, cela n'affecte donc rien d'autre sur votre machine :
 
-- **Un `corabase dev` en cours d'exécution bloque le branching.** C'est le cas le plus fréquent, et non un cas marginal : vouloir créer une branche et faire tourner l'application arrivent généralement au même moment. Arrêtez le serveur de développement, créez la branche, puis redémarrez-le.
+- **Un `cora dev` en cours d'exécution bloque le branching.** C'est le cas le plus fréquent, et non un cas marginal : vouloir créer une branche et faire tourner l'application arrivent généralement au même moment. Arrêtez le serveur de développement, créez la branche, puis redémarrez-le.
 - **Tout autre client fait de même.** DBeaver, pgAdmin, une session `psql`, une deuxième instance d'application — PostgreSQL rejette l'opération avec `is being accessed by other users` et ces connexions doivent être fermées manuellement.
 
 Il n'existe aucun moyen de contourner cela dans PostgreSQL lui-même ; `CREATE DATABASE ... TEMPLATE` est une copie au niveau du système de fichiers et le modèle doit rester inactif pendant toute l'opération.
@@ -105,12 +105,12 @@ CREATE TABLE IF NOT EXISTS rebase.branches (
 
 Un serveur fonctionnant sur une branche conserve les branches dans la base de données à partir de laquelle la branche a été
 copiée. La table `rebase.branches` propre à la branche n'est qu'un instantané (snapshot), pris avant
-que sa ligne ne soit écrite. Ainsi, `corabase dev` sur un checkout [basculé](#intégration-cli)
+que sa ligne ne soit écrite. Ainsi, `cora dev` sur un checkout [basculé](#intégration-cli)
 définit `CORABASE_BRANCH_PARENT_DATABASE` sur la base de données désignée par `.env`, et un serveur
 avec cette variable lit et écrit le registre à cet endroit, et copie par défaut les nouvelles branches
 depuis celle-ci. Le volet Branches de Studio sur une branche liste les branches de la base de données
 principale, y compris l'actuelle, et une branche créée ici apparaît dans
-`corabase db branch list`.
+`cora db branch list`.
 
 ---
 
@@ -127,9 +127,9 @@ de `CORABASE_BRANCH_PARENT_DATABASE` lorsque le serveur s'exécute sur une branc
 de la base de données désignée par `ADMIN_CONNECTION_STRING`, lorsque celle-ci est différente.
 
 ```typescript no-verify
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 
-const backend = await initializeRebaseBackend({ /* ... */ });
+const backend = await initializeCorabaseBackend({ /* ... */ });
 const admin = backend.driver.admin;
 
 // Create a branch from the default database
@@ -192,44 +192,44 @@ Les branches de base de données peuvent être gérées directement à l'aide de
 
 ```bash
 # Create a new branch named 'dev_sandbox'
-corabase db branch create dev_sandbox
+cora db branch create dev_sandbox
 
 # Clone from a database other than the default
-corabase db branch create pr_review_42 --from rb_staging
+cora db branch create pr_review_42 --from rb_staging
 
 # List all branches and disk utilization
-corabase db branch list
+cora db branch list
 
 # Work on it — every later command in this checkout uses it
-corabase db branch switch dev_sandbox
+cora db branch switch dev_sandbox
 
 # Which branch am I on?
-corabase db branch switch
+cora db branch switch
 
 # Back to the main database
-corabase db branch switch --off
+cora db branch switch --off
 
 # Show one branch's parent, age and size
-corabase db branch info dev_sandbox
+cora db branch info dev_sandbox
 
 # What the branch changed: schema, RLS policies and rows (--json for all of it)
-corabase db branch diff dev_sandbox
+cora db branch diff dev_sandbox
 
 # Delete a branch
-corabase db branch delete dev_sandbox
+cora db branch delete dev_sandbox
 ```
 
 `switch` est ce qui rend une branche utilisable. Il enregistre la branche dans
 `.rebase/branch.json` — un simple nom, jamais une chaîne de connexion, de sorte que vos identifiants
 restent uniquement dans `.env` — et chaque commande `rebase` dans ce checkout résout
 ensuite la base de données de la branche à la place : `dev`, `db push`, `db migrate`, `db backup`.
-Un `corabase dev` déjà en cours d'exécution conserve la base de données sur laquelle il a démarré jusqu'à
+Un `cora dev` déjà en cours d'exécution conserve la base de données sur laquelle il a démarré jusqu'à
 ce que vous le redémarriez, ce que `switch` signale.
 
-`corabase db branch
+`cora db branch
 list` marque la branche sur laquelle se trouve ce checkout, et `prune` ne la supprime jamais, tout comme
 `delete` refuse de le faire : le plan l'indique comme conservée, et invite à la quitter d'abord avec
-`corabase db branch switch --off`.
+`cora db branch switch --off`.
 
 Il s'insère entre le shell et le fichier de projet dans l'ordre de résolution :
 
@@ -237,11 +237,11 @@ Il s'insère entre le shell et le fichier de projet dans l'ordre de résolution 
 2. `DATABASE_URL` dans l'environnement du shell
 3. **la branche sur laquelle ce checkout a basculé**
 4. `DATABASE_URL` dans le fichier `.env` du projet
-5. `--docker`, ou le fait que le dernier `corabase dev` ait tourné avec celui-ci
+5. `--docker`, ou le fait que le dernier `cora dev` ait tourné avec celui-ci
 6. la base de données de développement gérée
 
 Le niveau 5 suit le
-dernier `corabase dev --docker`, de sorte qu'une commande de branche exécutée après n'a pas besoin de son propre
+dernier `cora dev --docker`, de sorte qu'une commande de branche exécutée après n'a pas besoin de son propre
 `--docker`, et un `--docker` surpassé par un niveau supérieur ne démarre aucun conteneur et
 signale qu'il a été ignoré.
 
@@ -253,14 +253,14 @@ ligne de commande constitue une instruction plus immédiate qu'un basculement ef
 et ne concerne jamais le projet dans son ensemble.
 
 Sur un checkout
-basculé, `corabase db branch create`, `list`, `info`, `delete` et `prune` opèrent
+basculé, `cora db branch create`, `list`, `info`, `delete` et `prune` opèrent
 sur la base de données principale, où se trouve le registre, et le précisent. `create` copie
 toujours la branche sur laquelle vous êtes sauf si vous passez `--from` ; elle est enregistrée dans la base
 de données principale, de sorte que `list` l'affiche depuis n'importe quel checkout.
 
 Les branches sont des bases de données PostgreSQL ordinaires nommées d'après la branche avec un préfixe `rb_`, ainsi `dev_sandbox` ci-dessus correspond à la base de données `rb_dev_sandbox` sur le même serveur.
 
-Créer une branche ne change **pas** la base de données avec laquelle votre projet communique. `corabase db branch create` effectue la copie et s'arrête là ; rien n'est écrit dans `.env`, et le prochain `corabase dev` utilisera toujours la base de données qu'il utilisait auparavant. Pour travailler sur une branche, basculez dessus avec `corabase db branch switch <name>`, comme indiqué plus haut. Pour y accéder depuis tout ce qui n'est pas une commande `rebase`, sa chaîne de connexion est celle que vous possédez déjà en remplaçant simplement le nom de la base de données :
+Créer une branche ne change **pas** la base de données avec laquelle votre projet communique. `cora db branch create` effectue la copie et s'arrête là ; rien n'est écrit dans `.env`, et le prochain `cora dev` utilisera toujours la base de données qu'il utilisait auparavant. Pour travailler sur une branche, basculez dessus avec `cora db branch switch <name>`, comme indiqué plus haut. Pour y accéder depuis tout ce qui n'est pas une commande `rebase`, sa chaîne de connexion est celle que vous possédez déjà en remplaçant simplement le nom de la base de données :
 
 ```bash
 postgresql://user:pass@localhost:5432/rb_dev_sandbox
@@ -290,7 +290,7 @@ que propriétaire de la base de données : les échantillons sont des lignes des
 de la sécurité au niveau des lignes. `database:read` liste les branches mais ne lit pas leurs
 lignes.
 
-Le même diff s'obtient avec `corabase db branch diff <name>` dans un terminal, `GET
+Le même diff s'obtient avec `cora db branch diff <name>` dans un terminal, `GET
 /api/admin/branches/<name>/diff` via HTTP, l'outil MCP `rebase_db_branch_diff`,
 et `admin.diffBranch(name)` dans le code. Les tables propres à Corabase (sessions,
 historique, registre des branches) sont exclues.
@@ -349,7 +349,7 @@ Ce qui l'emporte :
   l'auteur, et avec lui l'article ; `"branch"` supprime l'auteur, laisse la
   clé étrangère agir selon sa configuration, et liste les éléments affectés dans `warnings`.
 - **Les modifications de schéma et de politiques ne sont jamais fusionnées.** Elles relèvent de vos
-  définitions de tables et de leurs migrations : appliquez-les avec `corabase db push` (ou
+  définitions de tables et de leurs migrations : appliquez-les avec `cora db push` (ou
   `migrate`), puis fusionnez les lignes.
 
 Une table dont les lignes ne peuvent pas être mises en correspondance bloque la fusion : une table que la branche a ajoutée ou
@@ -389,11 +389,11 @@ humain procède à la fusion.
 
 ## Le branching nécessite un véritable serveur PostgreSQL
 
-Le branching ne fonctionne **pas** avec la base de données de développement gérée — la base PGlite sans configuration que `corabase dev` démarre lorsqu'un projet n'a pas de `DATABASE_URL`.
+Le branching ne fonctionne **pas** avec la base de données de développement gérée — la base PGlite sans configuration que `cora dev` démarre lorsqu'un projet n'a pas de `DATABASE_URL`.
 
 PGlite ne gère qu'une seule et unique base de données. L'exécution de `CREATE DATABASE ... TEMPLATE` sur celle-ci écrit une entrée de catalogue et ne copie rien, si bien que la « branche » pointe vers la base de données dont elle a été clonée : les écritures que vous croyez isolées atterrissent dans votre base de développement, et il n'y a pas de deuxième copie vers laquelle revenir en arrière.
 
-Utilisez le branching avec un vrai serveur — votre propre PostgreSQL via `DATABASE_URL`, ou `corabase dev --docker`, que les commandes de branche suivront alors.
+Utilisez le branching avec un vrai serveur — votre propre PostgreSQL via `DATABASE_URL`, ou `cora dev --docker`, que les commandes de branche suivront alors.
 
 ---
 
@@ -403,11 +403,11 @@ Utilisez le branching avec un vrai serveur — votre propre PostgreSQL via `DATA
 Étant donné que PostgreSQL duplique les fichiers sur le disque, chaque branche consomme un espace équivalent à celui de la base de données source. Si vous avez une base de production de 100 Go, la création de 5 branches consommera 500 Go de stockage supplémentaire. 
 * *Recommandation* : utilisez des bases de données restreintes (sous-ensembles) ou des modèles de développement légers comme sources de clonage plutôt que des clones complets de la production.
 
-`corabase db branch prune` est la commande qui vous permet de récupérer cet espace :
+`cora db branch prune` est la commande qui vous permet de récupérer cet espace :
 
 ```bash
-corabase db branch prune                      # orphans only — always safe
-corabase db branch prune --older-than 2w      # and anything older than two weeks
+cora db branch prune                      # orphans only — always safe
+cora db branch prune --older-than 2w      # and anything older than two weeks
 ```
 
 Rien n'expire sans que vous le demandiez : une branche peut être l'unique copie d'une après-midi
@@ -430,6 +430,6 @@ Puisque les branches sont des bases de données PostgreSQL distinctes, vous ne p
 
 ## Voir aussi
 
-- [Commandes de base de données](/docs/cli/database/#corabase-db-branch) — `corabase db branch` et ses options
+- [Commandes de base de données](/docs/cli/database/#cora-db-branch) — `cora db branch` et ses options
 - [Génération de schéma](/docs/cli/schema/) — comment le schéma copié par une branche est généré
 - [Environnement et configuration](/docs/getting-started/configuration/) — `DATABASE_URL`, et l'ordre de priorité d'une branche basculée

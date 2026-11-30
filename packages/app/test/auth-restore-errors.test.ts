@@ -2,12 +2,12 @@
  * @jest-environment jsdom
  */
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import { useAuthSubscription } from "../src/hooks/useAuthSubscription";
-import type { AuthClient, RebaseSession } from "@corabase/types";
+import type { AuthClient, CorabaseSession } from "@corabase/types";
 import { fakeAuthClient, fakeSession, fakeUser } from "./helpers/fakes";
 
-const signedIn = (uid: string): RebaseSession => fakeSession({ user: fakeUser({ uid }) });
+const signedIn = (uid: string): CorabaseSession => fakeSession({ user: fakeUser({ uid }) });
 
 /**
  * What happens when the "who am I?" probe fails for a reason other than
@@ -16,7 +16,7 @@ const signedIn = (uid: string): RebaseSession => fakeSession({ user: fakeUser({ 
  * `useAuthSubscription` caught every failure from `getUser()` with
  * `// Ignore, user just isn't logged in` and left `authError` — which it
  * declares and exposes on the `AuthController` — permanently `undefined`.
- * `Rebase.tsx` renders a full-screen "Error loading auth" view when that field
+ * `Corabase.tsx` renders a full-screen "Error loading auth" view when that field
  * is set, so the screen was unreachable: a backend that is down, misconfigured
  * or unreachable by CORS looked exactly like being logged out, and the app
  * showed the login form.
@@ -38,7 +38,7 @@ function authClient(getUser: AuthClient["getUser"]): AuthClient {
 describe("useAuthSubscription session restore", () => {
     it("stays quiet when the probe says the visitor is not signed in", async () => {
         const { result } = renderHook(() => useAuthSubscription(
-            authClient(async () => { throw new RebaseApiError("Unauthorized", { status: 401 }); })
+            authClient(async () => { throw new CorabaseApiError("Unauthorized", { status: 401 }); })
         ));
 
         await waitFor(() => expect(result.current.initialLoading).toBe(false));
@@ -47,7 +47,7 @@ describe("useAuthSubscription session restore", () => {
 
     it("reports a probe that failed for any other reason", async () => {
         const { result } = renderHook(() => useAuthSubscription(
-            authClient(async () => { throw new RebaseApiError("Internal Server Error", { status: 500 }); })
+            authClient(async () => { throw new CorabaseApiError("Internal Server Error", { status: 500 }); })
         ));
 
         await waitFor(() => expect(result.current.initialLoading).toBe(false));
@@ -69,7 +69,7 @@ describe("useAuthSubscription session restore", () => {
         let fail = true;
         const { result, rerender } = renderHook(() => useAuthSubscription(
             authClient(async () => {
-                if (fail) throw new RebaseApiError("Internal Server Error", { status: 500 });
+                if (fail) throw new CorabaseApiError("Internal Server Error", { status: 500 });
                 return fakeUser({ uid: "u1" });
             })
         ));
@@ -93,9 +93,9 @@ describe("useAuthSubscription session restore", () => {
  */
 describe("useAuthSubscription and the SDK's own session restore", () => {
 
-    function restoringClient(stored: RebaseSession | null) {
+    function restoringClient(stored: CorabaseSession | null) {
         let current = stored;
-        let finishRestore!: (restored: RebaseSession | null) => void;
+        let finishRestore!: (restored: CorabaseSession | null) => void;
         const restored = new Promise<void>(resolve => {
             finishRestore = (next) => {
                 current = next;
@@ -104,7 +104,7 @@ describe("useAuthSubscription and the SDK's own session restore", () => {
         });
         const client = fakeAuthClient({
             getSession: () => current,
-            getUser: async () => { throw new RebaseApiError("Unauthorized", { status: 401 }); },
+            getUser: async () => { throw new CorabaseApiError("Unauthorized", { status: 401 }); },
             canRestoreSession: () => true,
             isInitialized: () => restored,
             onAuthStateChange: () => () => { /* unsubscribe */ },

@@ -17,9 +17,9 @@ import { isSQLAdmin, type SQLAdmin, type TableDescriptor } from "@corabase/types
 import type { HonoEnv } from "../../server/src/api/types";
 import {
     createZeroCodeBundle,
-    initializeRebaseBackend,
+    initializeCorabaseBackend,
     WebhookDispatcher,
-    _resetRebaseMock
+    _resetCorabaseMock
 } from "@corabase/server";
 import {
     ensureBaasCatalogTables,
@@ -374,7 +374,7 @@ describe("Zero-code BaaS foundation (PGlite)", () => {
         await crons.remove(job.id);
     });
 
-    it("boots full initializeRebaseBackend with 0 code tables and hot-reloads DDL, REST, schema, roles, storage policies, webhooks, and cron jobs over HTTP", async () => {
+    it("boots full initializeCorabaseBackend with 0 code tables and hot-reloads DDL, REST, schema, roles, storage policies, webhooks, and cron jobs over HTTP", async () => {
         const e2eDb = new PGlite();
         await e2eDb.waitReady;
         const app = new Hono<HonoEnv>();
@@ -382,7 +382,7 @@ describe("Zero-code BaaS foundation (PGlite)", () => {
         const prevJwtSecret = process.env.JWT_SECRET;
         process.env.JWT_SECRET = "zero-code-e2e-test-jwt-secret-32chars!!";
 
-        const backend = await initializeRebaseBackend({
+        const backend = await initializeCorabaseBackend({
             app,
             server,
             database: createPostgresAdapter({
@@ -639,7 +639,7 @@ describe("Zero-code BaaS foundation (PGlite)", () => {
             expect(reloadBody.tables).toBeGreaterThanOrEqual(1);
         } finally {
             await backend.shutdown(1_000);
-            _resetRebaseMock();
+            _resetCorabaseMock();
             await e2eDb.close();
             if (prevJwtSecret === undefined) delete process.env.JWT_SECRET;
             else process.env.JWT_SECRET = prevJwtSecret;

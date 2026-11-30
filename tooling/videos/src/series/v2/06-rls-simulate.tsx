@@ -20,9 +20,9 @@ import {
  * 06 — PROVE PERMISSIONS BEFORE PROD (`rls-simulate`).
  *
  * Stop eyeballing raw Postgres CREATE POLICY SQL and hoping buyers cannot
- * read someone else's invoices. Run `corabase rls simulate` or enable Studio's
- * `<Rebase simulateAccess>` switcher to inspect exact per-table visibility
- * across every role, user, and scoped agent key, and let `corabase verify`
+ * read someone else's invoices. Run `cora rls simulate` or enable Studio's
+ * `<Corabase simulateAccess>` switcher to inspect exact per-table visibility
+ * across every role, user, and scoped agent key, and let `cora verify`
  * catch `rls-policy-recursion` (42P17) loops before deploy.
  */
 
@@ -205,8 +205,8 @@ const Sim: React.FC = () => {
                 >
                     {/* Top/Left: Terminal */}
                     <div style={{ flex: 1 }}>
-                        <Window title="zsh — corabase rls" at={-2} pad={tall ? "15px 18px" : "20px 24px"}>
-                            <Prompt command="corabase rls simulate --user 3f0c9a7e-…" at={2} size={tall ? 18 : 20} rate={0.38} />
+                        <Window title="zsh — cora rls" at={-2} pad={tall ? "15px 18px" : "20px 24px"}>
+                            <Prompt command="cora rls simulate --user 3f0c9a7e-…" at={2} size={tall ? 18 : 20} rate={0.38} />
                             <Log
                                 size={tall ? 15 : 18}
                                 lines={[
@@ -288,7 +288,7 @@ const Sim: React.FC = () => {
                                 }}
                             >
                                 <span style={{ fontFamily: FONT.mono, fontSize: tall ? 16 : 19, color: ACCENT, fontWeight: 600 }}>
-                                    {`<Rebase simulateAccess />`}
+                                    {`<Corabase simulateAccess />`}
                                 </span>
                                 <span
                                     style={{
@@ -720,8 +720,8 @@ const Loop: React.FC = () => {
 
     const terminalAndFix = (
         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: tall ? 12 : 16 }}>
-            <Window title="zsh — corabase verify" at={-2} pad={tall ? "13px 18px" : "18px 24px"} accent={CORAL}>
-                <Prompt command="corabase verify" at={2} size={tall ? 19 : 23} rate={0.45} />
+            <Window title="zsh — cora verify" at={-2} pad={tall ? "13px 18px" : "18px 24px"} accent={CORAL}>
+                <Prompt command="cora verify" at={2} size={tall ? 19 : 23} rate={0.45} />
                 <Log
                     size={tall ? 15 : 18}
                     lines={[
@@ -789,7 +789,7 @@ const Loop: React.FC = () => {
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <span style={{ width: 6, height: 6, borderRadius: 99, background: ACCENT, flexShrink: 0 }} />
                     <span style={{ fontFamily: FONT.mono, fontSize: tall ? 14 : 15, color: INK.high, fontWeight: 600 }}>
-                        corabase db push --prune-policies
+                        cora db push --prune-policies
                     </span>
                 </div>
                 <span style={{ fontFamily: FONT.mono, fontSize: tall ? 13 : 14, color: INK.muted, whiteSpace: "nowrap" }}>
@@ -828,7 +828,7 @@ export const RLS_SIMULATE: FilmSpec = checkFilm({
     accent: ACCENT,
     backdrop: "neat",
     palette: "tide",
-    endCommand: "corabase rls simulate",
+    endCommand: "cora rls simulate",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },
     close: { line: "close", plus: -2 },

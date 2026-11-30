@@ -15,7 +15,7 @@ Every mechanism below is the same thing underneath: a React component put in a p
 :::
 
 Everything here is the **admin panel**. For the server — narrowing a read,
-adding a route, embedding the driver in your own process, `corabase eject` — see
+adding a route, embedding the driver in your own process, `cora eject` — see
 [Corabase doesn't do X](/docs/backend/extending), which is the same kind of table
 for the backend.
 
@@ -56,7 +56,7 @@ colour is invisible in one of the two themes. See
 
 **Scope:** app.
 
-A plugin bundles injected or modified collections, views, slot contributions, field wrappers, providers, hooks, and lifecycle callbacks into a single installable unit. Component overrides, entity views, entity actions and `propertyConfigs` are not plugin fields: they go on `<Rebase>` or in a table's `customizeTable`.
+A plugin bundles injected or modified collections, views, slot contributions, field wrappers, providers, hooks, and lifecycle callbacks into a single installable unit. Component overrides, entity views, entity actions and `propertyConfigs` are not plugin fields: they go on `<Corabase>` or in a table's `customizeTable`.
 
 → [Plugins reference](/docs/plugins)
 
@@ -99,7 +99,7 @@ Two modes: **Eject** (full replacement) or **Wrap** (augment the original).
 - `EntityPreview`
 - `Entity.MissingReference`
 
-**Precedence:** A table's `components` apply on top of app-level defaults for the same component name: a collection replacement replaces both, and a collection `wrap: true` override wraps the app-level one. App-only component names (`Shell.*`, `HomePage`, `Auth.*`) can only be overridden at the `<Rebase>` level.
+**Precedence:** A table's `components` apply on top of app-level defaults for the same component name: a collection replacement replaces both, and a collection `wrap: true` override wraps the app-level one. App-only component names (`Shell.*`, `HomePage`, `Auth.*`) can only be overridden at the `<Corabase>` level.
 
 → [Component Overrides](/docs/frontend/component-overrides)
 
@@ -107,7 +107,7 @@ Two modes: **Eject** (full replacement) or **Wrap** (augment the original).
 
 **Scope:** entity (adds tabs).
 
-Custom views that appear as tabs in the entity detail page. Defined per table in `customizeTable`, or registered once on `<Rebase entityViews>` (or `<RebaseCMS entityViews>`) and named by `key` in a table's `entityViews`.
+Custom views that appear as tabs in the entity detail page. Defined per table in `customizeTable`, or registered once on `<Corabase entityViews>` (or `<CorabaseCMS entityViews>`) and named by `key` in a table's `entityViews`.
 
 → [Entity Views](/docs/frontend/entity-views)
 
@@ -115,7 +115,7 @@ Custom views that appear as tabs in the entity detail page. Defined per table in
 
 **Scope:** entity.
 
-Custom action buttons on individual entities (publish, archive, clone, etc.). Defined per table in `customizeTable`, or registered once on `<Rebase entityActions>` (or `<RebaseCMS entityActions>`) and named by `key` in a table's `entityActions`.
+Custom action buttons on individual entities (publish, archive, clone, etc.). Defined per table in `customizeTable`, or registered once on `<Corabase entityActions>` (or `<CorabaseCMS entityActions>`) and named by `key` in a table's `entityActions`.
 
 → [Entity Actions](/docs/frontend/entity-actions)
 
@@ -154,7 +154,7 @@ export const tasksCms = customizeTable<typeof tasks>("tasks", {
 Or register the component once and name it by key:
 
 ```tsx
-<RebaseCMS
+<CorabaseCMS
     tableCustomizations={tableCustomizations}
     collectionViews={[{ key: "map", name: "Map", icon: "Map", Builder: MapView }]}
 />
@@ -244,7 +244,7 @@ Computed columns displayed in the collection table. They don't correspond to sto
 
 **Scope:** property type.
 
-Reusable field types, registered once on `<Rebase propertyConfigs>` and named by a field's `propertyConfig`.
+Reusable field types, registered once on `<Corabase propertyConfigs>` and named by a field's `propertyConfig`.
 
 → [Custom Fields](/docs/frontend/custom-fields)
 
@@ -259,7 +259,7 @@ panel shows, this is the wrong page. The server has its own ladder:
 | Redact a value on the way out | `afterRead` hook | [Table hooks](/docs/collections/callbacks) |
 | Add an endpoint of my own | custom function | [Custom Functions](/docs/backend/custom-functions) |
 | Make search find substrings *and* fold accents | `search.mode: "hybrid"` | [Search](/docs/backend/search) |
-| Own the server process | custom server, then `corabase eject` | [Extending the server](/docs/backend/extending) |
+| Own the server process | custom server, then `cora eject` | [Extending the server](/docs/backend/extending) |
 
 → [Corabase doesn't do X](/docs/backend/extending)
 

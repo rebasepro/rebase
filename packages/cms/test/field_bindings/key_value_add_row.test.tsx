@@ -17,7 +17,7 @@ jest.mock("@corabase/app", () => {
     });
 });
 
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { useCreateFormex } from "@corabase/forms";
 import type { MapProperty } from "@corabase/cms-types";
 import type { FormContext } from "../../src/types/fields";
@@ -43,7 +43,7 @@ function Field({ value, setValue }: { value: Record<string, unknown>; setValue: 
         formex,
         disabled: false
     };
-    return <RebaseI18nProvider locale="en">
+    return <CorabaseI18nProvider locale="en">
         <KeyValueFieldBinding
             propertyKey="attrs"
             property={property}
@@ -58,7 +58,7 @@ function Field({ value, setValue }: { value: Record<string, unknown>; setValue: 
             includeDescription={false}
             minimalistView={true}
             context={context}/>
-    </RebaseI18nProvider>;
+    </CorabaseI18nProvider>;
 }
 
 describe("key-value Add", () => {

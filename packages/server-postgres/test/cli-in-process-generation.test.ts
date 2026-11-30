@@ -1,7 +1,7 @@
 /**
  * One-shot schema generation runs in the driver's own process.
  *
- * Every generation used to be three Node processes: the `corabase` CLI, the
+ * Every generation used to be three Node processes: the `cora` CLI, the
  * driver (under tsx), and a tsx child per generator — `schema generate` one,
  * `db push` and `db generate` two. Each child paid a Node start, tsx's loader
  * and an import of the whole server package before reading a table:
@@ -131,7 +131,7 @@ describe("what the generator prints", () => {
         const result = runDriver(["schema", "generate", schemaDir(), `--output=${output}`]);
 
         expect(result.status).toBe(0);
-        expect(result.stdout).toContain("You can now run corabase db generate");
+        expect(result.stdout).toContain("You can now run cora db generate");
         // The escapes were written by hand, so a log file got `[1m[44m…`.
         expect(result.stdout).not.toContain("\x1b[");
     }, 60_000);
@@ -170,7 +170,7 @@ describe("what the generator prints", () => {
         const result = runDriver(["db", "generate", `--schema-dir=${tablesDir}`]);
 
         expect(result.stdout).toContain("Drizzle schema generated successfully");
-        expect(result.stdout).not.toContain("You can now run corabase db generate");
+        expect(result.stdout).not.toContain("You can now run cora db generate");
     }, 60_000);
 
     it("prints a broken schema module's message without a stack, unless --debug", () => {

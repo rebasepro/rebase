@@ -84,7 +84,7 @@ if (!dockerProbe.ok) {
 
 // ── 1. A bundle to serve ─────────────────────────────────────────────────────
 //
-// Deliberately minimal and hand-written rather than produced by `corabase build`:
+// Deliberately minimal and hand-written rather than produced by `cora build`:
 // this gate is about the image's handling of a bundle, and a build step here
 // would make a CLI failure look like an image failure. The shape is the
 // contract — `manifest.json` is what both `loadBundle` and `bundleRootIn` look

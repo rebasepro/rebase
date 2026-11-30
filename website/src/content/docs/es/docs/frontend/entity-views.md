@@ -1,5 +1,5 @@
 ---
-sourceHash: 9d67afbb6588ec49
+sourceHash: 2fce6bc1bba7a564
 title: Entity Views
 sidebar_label: Entity Views
 description: Añade pestañas y vistas personalizadas a las páginas de detalles de entidades para previsualizaciones, analíticas, datos relacionados o interfaces de usuario personalizadas.
@@ -25,13 +25,13 @@ import { ArticlePreview } from "../../../../../components/ArticlePreview";
 export const productsCms = customizeTable<typeof products>("products", {
     entityViews: [
         { key: "preview", name: "Preview", Builder: ArticlePreview, position: "start" },
-        "related",   // registered once on <RebaseCMS entityViews>
+        "related",   // registered once on <CorabaseCMS entityViews>
     ],
 });
 ```
 
 Una entrada es una vista, o la `key` de una registrada una sola vez en
-`<RebaseCMS entityViews>` (o `<Rebase entityViews>`), para pestañas que varias
+`<CorabaseCMS entityViews>` (o `<Corabase entityViews>`), para pestañas que varias
 tablas comparten. Una vista registrada solo se muestra en las tablas que nombran su clave.
 `position: "start"` coloca la pestaña antes de la del formulario; de lo contrario, se coloca después.
 

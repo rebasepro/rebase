@@ -1,9 +1,9 @@
 import React from "react";
 import type { AdminCollection, AnySlotContribution, CollectionWidgetsSlotProps, HomeCardWidgetSlotProps } from "@corabase/cms-types";
-import type { createRebaseClient } from "@corabase/client";
+import type { createCorabaseClient } from "@corabase/client";
 import type { FilterValues } from "@corabase/types";
 import { resolveEnumValues } from "@corabase/cms-types";
-import { useAggregate, useRebaseClient, useRowCount } from "@corabase/app";
+import { useAggregate, useCorabaseClient, useRowCount } from "@corabase/app";
 import { useSidePanel, useUrlController } from "@corabase/cms";
 import { BarChart, ChartCard, KpiGrid, KpiReadout, KpiTile, TimeSeriesChart, type Bar, type KpiProps } from "@corabase/ui";
 import { useInsightData, type InsightData } from "@corabase/plugin-insights";
@@ -22,7 +22,7 @@ import { useInsightData, type InsightData } from "@corabase/plugin-insights";
  * blocks from `@corabase/ui`.
  */
 
-type RebaseClient = ReturnType<typeof createRebaseClient>;
+type CorabaseClient = ReturnType<typeof createCorabaseClient>;
 type Figures = Record<string, number>;
 type DailyRow = { day: string; revenue: number; orders: number };
 type TopProduct = { id: string | null; name: string; revenue: number };
@@ -49,7 +49,7 @@ function windowQuery(): string {
 
 /** One route of the `insights` function, loaded once per user and shared. */
 function useInsights<T>(route: string, windowed: boolean): InsightData<T> {
-    const client = useRebaseClient<RebaseClient>();
+    const client = useCorabaseClient<CorabaseClient>();
     return useInsightData<T>(route, () => {
         if (!client) throw new Error("No Corabase client");
         const path = windowed ? `${route}?${windowQuery()}` : route;
@@ -301,7 +301,7 @@ function CardInsights({ slug }: HomeCardWidgetSlotProps) {
     );
 }
 
-/** Where the KPIs and charts go: pass to `<Rebase slots={insightSlots}>`. */
+/** Where the KPIs and charts go: pass to `<Corabase slots={insightSlots}>`. */
 export const insightSlots: AnySlotContribution[] = [
     { slot: "home.children.start", Component: HomeInsights, order: 10 },
     { slot: "collection.widgets", Component: CollectionInsights, order: 10 },

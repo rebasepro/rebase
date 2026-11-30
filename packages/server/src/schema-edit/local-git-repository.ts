@@ -3,7 +3,7 @@
  * running in.
  *
  * This is the implementation for the two deployment shapes that have their
- * source on disk — `corabase dev` on a developer's machine, and a self-host with
+ * source on disk — `cora dev` on a developer's machine, and a self-host with
  * the project mounted. Both have a `.git` next to the collections, so a commit
  * is a local `git commit`: nothing to authenticate, nothing to fetch, no token.
  *

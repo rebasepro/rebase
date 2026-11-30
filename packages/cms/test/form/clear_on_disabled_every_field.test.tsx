@@ -17,7 +17,7 @@ import { act, render } from "@testing-library/react";
 
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
         useAuthController: () => ({ user: { uid: "u1" } }),
         useSlot: () => []

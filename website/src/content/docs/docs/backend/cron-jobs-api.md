@@ -11,7 +11,7 @@ Reading needs the `cron:read` scope. Triggering, pausing and resuming need
 an API key created with them, which is what an external scheduler should carry:
 
 ```bash
-corabase api-keys create -n "Scheduler" --scopes cron:read,cron:write
+cora api-keys create -n "Scheduler" --scopes cron:read,cron:write
 ```
 
 See [Roles and scopes](/docs/backend/roles-and-scopes/).
@@ -28,7 +28,7 @@ See [Roles and scopes](/docs/backend/roles-and-scopes/).
 
 `$TOKEN` is an access token for an account holding `cron:read`: sign in and use
 the `accessToken` the login response returns. An API key holding the scope works
-the same way. `$API_URL` is whatever `corabase dev` printed — the port is derived from the
+the same way. `$API_URL` is whatever `cora dev` printed — the port is derived from the
 project's path, so there is no fixed one.
 
 ```bash
@@ -128,9 +128,9 @@ one cannot, is on [Cron across instances](/docs/backend/cron-across-instances/#p
 The Corabase typed SDK exposes a `cron` namespace for all operations:
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });
+const client = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 
 // List all jobs, and the ones that did not register
 const { jobs, rejected } = await client.cron.listJobs();

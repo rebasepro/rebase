@@ -30,7 +30,7 @@ import pg from "pg";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
-import { createPostgresBootstrapper, createPostgresDatabaseConnection, openRebase, type OpenedRebase } from "../../src/index.js";
+import { createPostgresBootstrapper, createPostgresDatabaseConnection, openCorabase, type OpenedCorabase } from "../../src/index.js";
 import { runPipelinedTransaction, pipelineTarget } from "../../src/pipelined-transaction.js";
 import { authContextStatement, CORABASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
 import { tablesFromCollections } from "../helpers/tables.js";
@@ -92,7 +92,7 @@ async function provision(url: string): Promise<void> {
 
 describe("pipelined transactions (E2E)", () => {
     let container: PgContainer;
-    let rebase: OpenedRebase;
+    let rebase: OpenedCorabase;
     let observer: pg.Client;
     const quiet: Array<{ mockRestore(): void }> = [];
 
@@ -105,7 +105,7 @@ describe("pipelined transactions (E2E)", () => {
         );
         await provision(container.connectionString);
         // One connection, so every request reuses the one the last one released.
-        rebase = await openRebase({ databaseUrl: container.connectionString, tables: tablesFromCollections([notes]).tables, pool: { max: 1 } });
+        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([notes]).tables, pool: { max: 1 } });
         observer = new pg.Client({ connectionString: container.connectionString });
         await observer.connect();
         await rebase.sql("INSERT INTO public.notes (owner_id, title) VALUES ('ada', 'hers'), ('bob', 'his')");

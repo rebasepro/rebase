@@ -1,11 +1,11 @@
 ---
-sourceHash: f8f069fd2c363f14
+sourceHash: 2cf0681cfd34b31b
 title: Login por dispositivo
 sidebar_label: Login por dispositivo
-description: "Permita que um terminal ou outro dispositivo sem navegador faça login por meio de um: um código curto, um link e uma aprovação por um usuário autenticado. A concessão de autorização de dispositivo da RFC 8628, como o corabase cloud login a utiliza."
+description: "Permita que um terminal ou outro dispositivo sem navegador faça login por meio de um: um código curto, um link e uma aprovação por um usuário autenticado. A concessão de autorização de dispositivo da RFC 8628, como o cora cloud login a utiliza."
 ---
 
-Um terminal, um aplicativo de TV ou um script não possuem um navegador próprio, e digitar uma senha neles é algo a ser evitado. O login por dispositivo transfere esse trabalho para um navegador onde a pessoa já está conectada: o dispositivo exibe um código curto e um link, a pessoa aprova lá, e o dispositivo recebe uma sessão em resposta. Ele segue a RFC 8628, a concessão de autorização de dispositivo (device authorization grant) do OAuth 2.0; é assim que o `corabase cloud login` faz login no Corabase Cloud.
+Um terminal, um aplicativo de TV ou um script não possuem um navegador próprio, e digitar uma senha neles é algo a ser evitado. O login por dispositivo transfere esse trabalho para um navegador onde a pessoa já está conectada: o dispositivo exibe um código curto e um link, a pessoa aprova lá, e o dispositivo recebe uma sessão em resposta. Ele segue a RFC 8628, a concessão de autorização de dispositivo (device authorization grant) do OAuth 2.0; é assim que o `cora cloud login` faz login no Corabase Cloud.
 
 ```ts
 auth: {
@@ -57,4 +57,4 @@ O que garante a segurança:
 
 As rotas são `POST /auth/device`, `POST /auth/device/token`, `GET /auth/device/:code`, `POST /auth/device/approve` e `POST /auth/device/deny`. O `/auth/config` informa `deviceLogin: true` enquanto estiver ativado.
 
-A seguir: as demais [opções de `auth`](/docs/backend/authentication/), o [índice de endpoints](/docs/backend/endpoints/) e os [códigos de erro](/docs/backend/errors/) que as rotas de aprovação respondem, e o [`corabase cloud login`](/docs/cli/cloud/), que faz login dessa forma.
+A seguir: as demais [opções de `auth`](/docs/backend/authentication/), o [índice de endpoints](/docs/backend/endpoints/) e os [códigos de erro](/docs/backend/errors/) que as rotas de aprovação respondem, e o [`cora cloud login`](/docs/cli/cloud/), que faz login dessa forma.

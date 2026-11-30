@@ -1,5 +1,5 @@
 ---
-sourceHash: 11f9d4124025d349
+sourceHash: fed7325f9252c2fd
 title: Authentification
 sidebar_label: Authentification
 description: Authentification côté client avec le SDK Corabase — connexion par e-mail/mot de passe, fournisseurs OAuth, gestion de session et écouteurs d'état d'authentification.
@@ -190,7 +190,7 @@ await client.auth.linkAnonymous("user@example.com", "correct-horse-battery");
 Un invité qui ne revient jamais reste sous forme de ligne dans la base. Un administrateur peut
 les supprimer avec `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` et
 `client.admin.deleteGuests({ lastSeenBefore })`, ou sur Corabase Cloud avec
-[`corabase cloud guests`](/docs/cli/cloud/#guests). Ces opérations ne touchent jamais qu'aux invités,
+[`cora cloud guests`](/docs/cli/cloud/#guests). Ces opérations ne touchent jamais qu'aux invités,
 et `deleteGuests` fonctionne par lots : répétez-le tant que `remaining` n'est pas 0, avec
 `offset` défini sur le nombre d'éléments ignorés jusqu'à présent.
 
@@ -302,7 +302,7 @@ refuse prématurément bénéficie tout de même d'une actualisation, puis d'une
 ## Emplacement de stockage de la session : `authFlowMode`
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     auth: { authFlowMode: "cookie" }
 });
@@ -314,7 +314,7 @@ const client = createRebaseClient({
 | `"json"` | Renvoyé dans le corps de la réponse, conservé dans `storage` (`localStorage` par défaut) | Hors du navigateur (Node, workers, React Native), et dans un navigateur si vous passez votre propre `storage` |
 
 Le mode cookie nécessite `auth.cookieAuth` sur le backend : le runtime Corabase (et donc
-Corabase Cloud) l'active toujours, et depuis la version 0.30, `initializeRebaseBackend`
+Corabase Cloud) l'active toujours, et depuis la version 0.30, `initializeCorabaseBackend`
 fait de même sauf si `cookieAuth: false` est configuré. Le mode json fonctionne avec l'un ou l'autre : ses
 requêtes d'authentification comportent `x-rebase-auth-flow: json`, auxquelles le backend répond avec le jeton d'actualisation dans le
 corps. Un backend antérieur à la version 0.29 n'en transmet aucun à un client json, sa session se termine donc
@@ -374,7 +374,7 @@ function useCurrentUser() {
 }
 ```
 
-`useRebaseAuthController` dans `@corabase/app` effectue déjà cela, une application créée
+`useCorabaseAuthController` dans `@corabase/app` effectue déjà cela, une application créée
 à partir du modèle généré en bénéficie donc automatiquement. Les requêtes de données n'ont pas besoin d'attendre : une requête effectuée
 en cours de restauration est envoyée dès que celle-ci est stabilisée — en tant qu'utilisateur restauré ou de manière anonyme — évitant
 ainsi qu'un premier rendu ne lise une liste publique à la place des données propres à l'utilisateur.
@@ -551,10 +551,10 @@ const config = await client.auth.getAuthConfig();
 Par défaut, les sessions sont stockées dans `localStorage`. Vous pouvez personnaliser cela avec l'option `auth` :
 
 ```typescript
-import { createRebaseClient, createCookieStorage } from "@corabase/client";
+import { createCorabaseClient, createCookieStorage } from "@corabase/client";
 
 // Use cookies instead of localStorage
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: import.meta.env.VITE_API_URL,
     auth: {
         storage: createCookieStorage({

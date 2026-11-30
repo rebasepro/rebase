@@ -61,8 +61,8 @@ export const postsCms = customizeTable<typeof posts>("posts", {
 });
 ```
 
-Pass the result to `<RebaseCMS tableCustomizations={[postsCms]}/>`; see
-[the frontend overview](/docs/frontend/#rebasecms-props).
+Pass the result to `<CorabaseCMS tableCustomizations={[postsCms]}/>`; see
+[the frontend overview](/docs/frontend/#corabasecms-props).
 
 :::note[Coming from collections?]
 These are the presentation options of the old `admin` block, at the top level
@@ -81,7 +81,7 @@ frontend/src/cms/
 ```
 
 The names are a convention. What matters is that the results reach
-`<RebaseCMS tableCustomizations>`. A table without a file is shown as derived.
+`<CorabaseCMS tableCustomizations>`. A table without a file is shown as derived.
 
 The frontend imports the table's **type** only: `import type { posts }`. A type
 import is erased when the bundle is built, so hooks and server code in
@@ -133,7 +133,7 @@ customizeTable("posts"): unknown options:
 ```
 
 The result is frozen. Passing two customizations of the same slug to
-`<RebaseCMS>` throws: which one wins would depend on import order.
+`<CorabaseCMS>` throws: which one wins would depend on import order.
 
 What the server serves can differ from what you wrote against. A column may be
 withheld from this caller (see [field access](/docs/collections/field-access/)),
@@ -172,7 +172,7 @@ Every key is optional. A key you leave out keeps what the panel derived.
 | `defaultViewMode` | `ViewMode` | The view a visitor lands on: `"list"`, `"table"`, `"cards"`, `"kanban"` or a custom view's key. `"list"` otherwise. |
 | `enabledViews` | `ViewMode[]` | The views offered in the switcher. |
 | `kanban` | `{ columnField, orderField? }` | The board: the column it groups by and the text column it stores order keys in. See [View modes](/docs/frontend/view-modes/#kanban). |
-| `customViews` | `(string \| TableCustomView)[]` | More ways to render the rows: `{ key, name, Builder }`, or the key of one registered on `<RebaseCMS collectionViews>`. |
+| `customViews` | `(string \| TableCustomView)[]` | More ways to render the rows: `{ key, name, Builder }`, or the key of one registered on `<CorabaseCMS collectionViews>`. |
 | `defaultSize` | `"xs" \| "s" \| "m" \| "l" \| "xl"` | The default row height. |
 
 `kanban` takes two keys:
@@ -264,7 +264,7 @@ Each section takes:
 
 | Option | Type | Effect |
 |---|---|---|
-| `entityActions` | `(string \| TableEntityAction)[]` | Actions on a record. An object, or the key of one registered on `<RebaseCMS entityActions>`. See [Entity actions](/docs/frontend/entity-actions/). |
+| `entityActions` | `(string \| TableEntityAction)[]` | Actions on a record. An object, or the key of one registered on `<CorabaseCMS entityActions>`. See [Entity actions](/docs/frontend/entity-actions/). |
 | `disableDefaultActions` | `("edit" \| "copy" \| "delete")[]` | Built-in actions this table does not offer. |
 | `resetPasswordAction` | `false \| TableEntityAction` | The auth table only (`defineAuthTable`): `false` removes the built-in reset-password action, an action replaces it (offered whatever the auth adapter supports: its backend is yours). Ignored, with a warning, on any other table. |
 | `entityViews` | `(string \| TableEntityView)[]` | Extra tabs on a record. See [Entity views](/docs/frontend/entity-views/). |
@@ -298,7 +298,7 @@ changes.
 | `span` | `1 \| 2 \| 3 \| 4` | How many of the form grid's four columns it spans. |
 | `customProps` | `unknown` | Passed untouched to your `Field` and `Preview`. |
 | `filterOperators` | `WhereFilterOp[]` | Narrows the filter operators offered. `[]` turns filtering off for it. |
-| `propertyConfig` | `string` | The key of a field type registered on `<Rebase propertyConfigs>`. |
+| `propertyConfig` | `string` | The key of a field type registered on `<Corabase propertyConfigs>`. |
 | `conditions` | `PropertyConditions` | JSON-logic rules that hide, disable or require the field from the record's values. Form only. See [conditions](/docs/collections/validation-and-conditions/#conditional-fields). |
 | `dynamicProps` | `(props) => options \| undefined` | Returns the field options that apply now, from the record being edited. Form only. |
 | `metadata` | `Record<string, unknown>` | Your own data. |
@@ -453,29 +453,29 @@ the one before it:
 A scaffolded `App.tsx` already wires the file:
 
 ```tsx
-import { RebaseCMS } from "@corabase/cms";
+import { CorabaseCMS } from "@corabase/cms";
 import { tableCustomizations } from "./cms";
 import uiConfig from "./cms/ui-config.json";
 
-export const Admin = () => <RebaseCMS tableCustomizations={tableCustomizations} uiConfig={uiConfig} />;
+export const Admin = () => <CorabaseCMS tableCustomizations={tableCustomizations} uiConfig={uiConfig} />;
 ```
 
 Preferences hold presentation only: labels, icon, view modes, column order,
 hidden columns, enum labels and colours, kanban and query defaults. A schema
 fact never lands there; those live in `backend/schema`.
 
-`corabase build` carries `frontend/src/cms/ui-config.json` into the bundle
+`cora build` carries `frontend/src/cms/ui-config.json` into the bundle
 (`entry.uiConfig`), so a deployed backend knows it too: `GET /api/admin/ui-config`
 serves it as `shipped` beside the workspace and user layers, and the MCP views
 and `describe_table` fold the same three layers — the file, the workspace, and
 the caller's own (none for an API key) — so an agent sees the labels, order,
 hidden columns and enum labels a person sees in the panel.
 
-`corabase verify` reads every `customizeTable` call in `frontend/src/cms` against
+`cora verify` reads every `customizeTable` call in `frontend/src/cms` against
 the tables, without running it: it catches a customization for a table or a
 field that does not exist, a required column the form hides, a table
-customized twice, a `ui-config.json` no `<RebaseCMS>` is passed, and a Vite
-config without `rebaseBackendGuard()`. See [`corabase verify`](/docs/cli/#corabase-verify).
+customized twice, a `ui-config.json` no `<CorabaseCMS>` is passed, and a Vite
+config without `corabaseBackendGuard()`. See [`cora verify`](/docs/cli/#cora-verify).
 
 ## Next steps
 

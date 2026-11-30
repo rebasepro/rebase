@@ -2,7 +2,7 @@
 import { EntityStatus } from "@corabase/types";
 import { writeWithSaveCallbacks } from "./writeCallbacks";
 import { copyRow, fromWireRow, toWireRow } from "../../util/wire_row";
-import { RebaseContext, AdminCollection, Entity, EntityValues, RebaseData } from "@corabase/cms-types";
+import { CorabaseContext, AdminCollection, Entity, EntityValues, CorabaseData } from "@corabase/cms-types";
 
 /**
  * @internal
@@ -79,8 +79,8 @@ export async function saveEntityWithCallbacks<M extends Record<string, unknown>>
     afterSaveError
 }: Omit<SaveEntityWithCallbacksProps<M>, "collection"> & {
     collection: AdminCollection<M>,
-    data: RebaseData,
-    context: RebaseContext,
+    data: CorabaseData,
+    context: CorabaseContext,
 }
 ): Promise<Entity<M>> {
 

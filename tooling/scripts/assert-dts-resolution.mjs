@@ -99,7 +99,7 @@ const NON_MODULE = [".css", ".svg", ".png", ".json", ".woff", ".woff2"];
  */
 const REQUIRED_NODE10_SUBPATHS = {
     "@corabase/server": {
-        functions: "the backend `corabase init` scaffolds compiles with " +
+        functions: "the backend `cora init` scaffolds compiles with " +
             "`moduleResolution: \"node\"`, and its example function imports this subpath"
     }
 };

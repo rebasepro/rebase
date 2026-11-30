@@ -22,13 +22,13 @@ in the vocabulary of their day ("collections"). Checked, not assumed:
 
 | Decision | Where it landed |
 | --- | --- |
-| D1 `runtime: "managed" \| "custom"` | `RebaseBackendAppConfig.runtime` |
-| D2–D4 `admin` / `custom` / `mobile` deleted | `RebaseAppType = "backend" \| "static"` |
+| D1 `runtime: "managed" \| "custom"` | `CorabaseBackendAppConfig.runtime` |
+| D2–D4 `admin` / `custom` / `mobile` deleted | `CorabaseAppType = "backend" \| "static"` |
 | D5 `backend.mode` (`cms`/`baas`) deleted | no live field left — only comments recording what replaced it |
 | D6 manifest `kind` | `kind: "backend" \| "static"` |
 | D8 `runtime` → `rebase` | `rebase: string` on the project manifest |
-| D9 "CMS" out of the exported API | the last three — `firestoreToCMSModel`, `cmsToFirestoreModel`, `toCmsRow` — are now `firestoreToRebaseModel`, `rebaseToFirestoreModel`, `toFlatRow` |
-| D11 `corabase eject` | `packages/cli/src/commands/eject.ts`, plus its template |
+| D9 "CMS" out of the exported API | the last three — `firestoreToCMSModel`, `cmsToFirestoreModel`, `toCmsRow` — are now `firestoreToCorabaseModel`, `corabaseToFirestoreModel`, `toFlatRow` |
+| D11 `cora eject` | `packages/cli/src/commands/eject.ts`, plus its template |
 
 A plan that still says "proposal" after it has shipped is worse than no status
 line at all: it is what a reader trusts when deciding whether the work is still
@@ -73,8 +73,8 @@ Rules for the implementer:
 | D7 | Static apps declare a `path`. Several are served from one process. |
 | D8 | The top-level version key is renamed `runtime` → `rebase`. |
 | D9 | The name "CMS" is removed from the product, including exported API and every locale. Deferred once, done later — see §4.7. |
-| D10 | `corabase init` scaffolds one app. Multi-app is taught by a preset. |
-| D11 | `corabase eject` is the supported route from `managed` to `custom`. |
+| D10 | `cora init` scaffolds one app. Multi-app is taught by a preset. |
+| D11 | `cora eject` is the supported route from `managed` to `custom`. |
 
 Resulting app types: **`backend` and `static`.** That is the whole list.
 
@@ -96,14 +96,14 @@ Four axes, one field name, and a vocabulary (`hosted`, `managed`, `bundled`,
 
 ### 2.2 `admin: { mode: "hosted" }` has no mechanism
 
-`RebaseCMS` takes collections as a **prop**
-(`packages/cms/src/components/RebaseCMS.tsx:13`), resolved at build time by
+`CorabaseCMS` takes collections as a **prop**
+(`packages/cms/src/components/CorabaseCMS.tsx:13`), resolved at build time by
 `rebaseCollectionsPlugin` reading `config/collections` during the Vite build.
 
 A platform-built admin therefore cannot know a tenant's collections. This is not
 "unimplemented"; it is precluded by the component's interface:
 
-- `corabase build` prints `hosted admin panel — nothing to build`
+- `cora build` prints `hosted admin panel — nothing to build`
   (`packages/cli/src/commands/build.ts:209`).
 - `saas/backend/src/managed/apps-registry.ts` registers an app of type `admin`
   and nothing serves it.
@@ -126,7 +126,7 @@ and still runs its admin in your process, from your installed apps.
 "backend" }` — a managed backend, whose entrypoint is the platform runtime. The
 same template also scaffolds `backend/src/index.ts`: ~190 lines configuring CORS,
 auth, cookies, storage and history, which the managed runtime never loads.
-`corabase build` says so out loud:
+`cora build` says so out loud:
 
 > `backend/src/index.ts` is not the bundle's entry point — it is not compiled or shipped.
 
@@ -141,7 +141,7 @@ where a framework package linked to a local checkout does not resolve at all.
 
 `managed` versus `custom` is *derived* by `assessManagedCompatibility` from
 whether some app declares `type: "custom"`. Nobody writes it. The only place it
-surfaces is the footer of `corabase apps list` — while the platform has modelled it
+surfaces is the footer of `cora apps list` — while the platform has modelled it
 as a first-class column all along (`projects_runtime_mode` pgEnum,
 `saas/backend/src/schema.generated.ts:25`).
 
@@ -169,7 +169,7 @@ Two axes. Conflating them is the source of the confusion.
 ### Axis 2 — where it runs (**not** in `corabase.json`)
 
 Corabase Cloud, your Kubernetes, your Docker host, a laptop. A property of the
-*destination*, and already solved: `RebaseProjectLink.project` accepts "a Corabase
+*destination*, and already solved: `CorabaseProjectLink.project` accepts "a Corabase
 Cloud project id, or the base URL of any running Corabase backend… Both are
 first-class", held per-checkout in `.rebase/cloud.json`.
 
@@ -244,9 +244,9 @@ Target types, replacing the existing declarations in
 `packages/types/src/types/project_manifest.ts`:
 
 ```ts
-export type RebaseAppType = "backend" | "static";
+export type CorabaseAppType = "backend" | "static";
 
-export interface RebaseBackendAppConfig {
+export interface CorabaseBackendAppConfig {
     type: "backend";
 
     /**
@@ -281,7 +281,7 @@ export interface RebaseBackendAppConfig {
     port?: number;
 }
 
-export interface RebaseStaticAppConfig {
+export interface CorabaseStaticAppConfig {
     type: "static";
     /** Package directory containing the client sources. */
     root: string;
@@ -300,13 +300,13 @@ export interface RebaseStaticAppConfig {
     spa?: boolean;
 }
 
-export type RebaseAppConfig = RebaseBackendAppConfig | RebaseStaticAppConfig;
+export type CorabaseAppConfig = CorabaseBackendAppConfig | CorabaseStaticAppConfig;
 
-export interface RebaseProjectManifest {
+export interface CorabaseProjectManifest {
     $schema?: string;
     /** Runtime contract major this project targets, as a semver range. */
     rebase: string;
-    apps: Record<string, RebaseAppConfig>;
+    apps: Record<string, CorabaseAppConfig>;
 }
 ```
 
@@ -338,7 +338,7 @@ loads and every asset 404s: a blank page with no server error.
 
 `path` therefore reaches **three** places:
 
-**(a) Vite `base`, at build time.** `corabase build` sets environment variables for
+**(a) Vite `base`, at build time.** `cora build` sets environment variables for
 each static app's build command:
 
 ```
@@ -366,7 +366,7 @@ const router = createBrowserRouter(routes, { basename });
 **(c) Mount and exclusions, at serve time.** See §4.4.
 
 **Build-time assertion (required, not optional).** After a static app's build,
-`corabase build` must verify the emitted `index.html` actually references the
+`cora build` must verify the emitted `index.html` actually references the
 declared path, and fail loudly if not:
 
 1. Read `<output>/index.html`.
@@ -395,7 +395,7 @@ it fixes assets and breaks deep links and the router.
 In `packages/types/src/types/project_manifest.ts`:
 
 ```ts
-export interface RebaseBundleEntrypoints {
+export interface CorabaseBundleEntrypoints {
     tables?: string;      // the compiled backend/schema directory (format 3)
     resources?: string;   // backend/resources
     storage?: string;     // backend/storage (storageAuthorize)
@@ -404,11 +404,11 @@ export interface RebaseBundleEntrypoints {
     crons?: string;
     schema?: string;
     /** Built static apps to serve from this process, in mount order. */
-    static?: RebaseBundleStatic[];
+    static?: CorabaseBundleStatic[];
     // `admin` is REMOVED.
 }
 
-export interface RebaseBundleStatic {
+export interface CorabaseBundleStatic {
     /** Public base path, e.g. "/" or "/admin". */
     path: string;
     /** Bundle-relative directory holding the built assets. */
@@ -417,7 +417,7 @@ export interface RebaseBundleStatic {
     spa: boolean;
 }
 
-export interface RebaseBundleManifest {
+export interface CorabaseBundleManifest {
     bundleFormat: number;
     runtime: { range: string; builtAgainst: string; contract: number };
     schemaVersion: string;
@@ -433,7 +433,7 @@ export interface RebaseBundleManifest {
      * distinction is now derived from whether `entry.config` is present.
      */
     kind: "backend" | "static";
-    entry: RebaseBundleEntrypoints;
+    entry: CorabaseBundleEntrypoints;
     // …rest unchanged
 }
 ```
@@ -538,7 +538,7 @@ warning when missing, exactly as today.
   (currently `fold-static.ts:60-66`).
 - `foldFrontendIntoBundle` folds **every** static app: runs each `build` (unless
   `skipBuild`), asserts each `output` exists, copies it to
-  `<bundle>/static/<appName>/`, and appends a `RebaseBundleStatic` entry.
+  `<bundle>/static/<appName>/`, and appends a `CorabaseBundleStatic` entry.
 - It still throws when a declared `output` is missing after a build — an empty
   site is indistinguishable from a broken deploy.
 
@@ -551,13 +551,13 @@ overwriting it (`:991` currently writes `static: "static"`).
 `entry.static` of `[{ path: "/", dir: "static", spa: true }]` — a standalone
 static app owns its origin. See the constraint in §4.2.
 
-### 4.6 `corabase eject`
+### 4.6 `cora eject`
 
 The supported route from `managed` to `custom`. Without it, `custom` is a mode
 users can only reach by hand-writing an entrypoint they have never seen.
 
 ```
-corabase eject [app]        # default: the backend app
+cora eject [app]        # default: the backend app
 ```
 
 Behaviour:
@@ -568,7 +568,7 @@ Behaviour:
    `packages/cli/templates/template/backend/src/index.ts` holds today. It stops
    being scaffolded by default (§4.8) and lives on as the eject payload (now at
    `packages/cli/templates/eject/`). If that file already exists, exit 1 rather
-   than replace it: a managed backend never loads it, but `corabase dev` does, so
+   than replace it: a managed backend never loads it, but `cora dev` does, so
    it is often a server someone is running. `--force` replaces it and keeps the
    old contents as `backend/src/index.ts.bak`.
 4. Write `Dockerfile` at the repository root, unless one exists — never
@@ -635,10 +635,10 @@ What stays "CMS" on purpose is prose about the product *category* — "like
 Payload/Directus", the `blog-cms` recipe. That is a thing to be compared to, not
 a thing this codebase builds.
 
-### 4.8 `corabase init` and the templates
+### 4.8 `cora init` and the templates
 
 **Scaffold one app.** `frontend/` in the template already *is* the admin — it
-renders `RebaseCMS` — so declare it honestly and delete the entry that did
+renders `CorabaseCMS` — so declare it honestly and delete the entry that did
 nothing. A new project stays runnable in thirty seconds, which is what every
 comparable tool does (`rails new`, `create-next-app`, `create-strapi-app`,
 Payload), while Firebase and Supabase hand you config and keep starters in a
@@ -671,8 +671,8 @@ separate examples repository.
 pair has nothing left to name:
 
 ```
-corabase init my-app              # backend + admin
-corabase init my-api --headless   # backend only, no backend/schema: tables introspected
+cora init my-app              # backend + admin
+cora init my-api --headless   # backend only, no backend/schema: tables introspected
 ```
 
 `TemplateFlavor` (`packages/cli/src/commands/init.ts:60`) is deleted; the overlay
@@ -696,11 +696,11 @@ It accepts both formats now and normalizes to `kind`, and
 `SUPPORTED_BUNDLE_FORMAT` goes to 2. The raw document is copied rather than
 mutated: it is stored on the deployment row as the record of what was shipped.
 
-**`corabase cloud deploy` honours the declared runtime.** This is the payoff of
+**`cora cloud deploy` honours the declared runtime.** This is the payoff of
 §2.4 — the reason to author the field rather than infer it:
 
-- Before: a bare `corabase cloud deploy` on a managed project was *refused*, with
-  "redeploy it with `corabase cloud deploy --bundle`". Forgetting the flag meant
+- Before: a bare `cora cloud deploy` on a managed project was *refused*, with
+  "redeploy it with `cora cloud deploy --bundle`". Forgetting the flag meant
   the command tried to build a container image and eject the project, so the
   refusal had to exist.
 - After: the backend declares `runtime: "managed"`, so the bare command builds
@@ -712,14 +712,14 @@ The deploy still *decides* rather than obeying a stored mode (`saas`
 `deploy-plan.ts` documents why at length): shipping a bundle is what earns
 `managed`. The manifest is now what makes shipping one the default.
 
-**Also removed: `RebaseProjectContract.mode`.** I first kept this, on the
+**Also removed: `CorabaseProjectContract.mode`.** I first kept this, on the
 grounds that `GET /api/meta/contract` is a wire contract consumed by SDK
 generation. It is not consumed: nothing in the CLI, codegen, client or console
 reads the field. It was emitted and ignored, so it is gone from both
 `/api/meta/contract` and `/api/meta/schema-version`. Under Rule 1 (§4.11) a
 reader that ignored it is unaffected, and there was no reader that did not.
 
-### 4.10 What `corabase init` scaffolds for self-hosting
+### 4.10 What `cora init` scaffolds for self-hosting
 
 Self-hosting is the *first* thing that has to be right — for a while it was the
 only option — and the scaffold was contradicting the manifest it wrote.
@@ -736,16 +736,16 @@ The scaffolded compose runs the managed shape instead — Postgres, plus
 `rebasepro/server` with `./dist-bundle` mounted at `/bundle`:
 
 ```
-corabase build              # produces ./dist-bundle
+cora build              # produces ./dist-bundle
 docker compose up -d db
 docker compose up         # boot creates the tables it is missing
 ```
 
 Boot provisions the declared tables itself (`CORABASE_MIGRATE_ON_BOOT=ensure`,
-additive only, row-level security included); `corabase db push` remains the step
+additive only, row-level security included); `cora db push` remains the step
 for what it deliberately leaves alone — any change that is not purely additive.
 The scaffold has no `backend/src/index.ts`: `backend/` holds the functions and the
-generated schema, and an entrypoint exists only once `corabase eject` writes one.
+generated schema, and an entrypoint exists only once `cora eject` writes one.
 
 One container, serving the API at `/api` and the admin at `/`. Same origin, so
 there is no CORS between them and no second web server. No application image is
@@ -757,7 +757,7 @@ moves between them — the destination lives in `.rebase/cloud.json`, which is n
 committed — so "works self-hosted" and "works on Cloud" stop being two things
 that can drift apart.
 
-The image-building path moves behind `corabase eject`, which now writes
+The image-building path moves behind `cora eject`, which now writes
 `Dockerfile` **and** `docker-compose.custom.yml` together, and deliberately does
 not touch the scaffolded `docker-compose.yml`: going back should stay a one-line
 change in `corabase.json` rather than a restore from git.
@@ -774,7 +774,7 @@ test:
 ### 4.9b `mode: "cms" | "baas"` is gone from the server too
 
 Deleting `backend.mode` from the manifest (D5) left the same pair standing one
-layer down, in `RebaseBackendConfig.mode` — authored by anyone who ejects, and
+layer down, in `CorabaseBackendConfig.mode` — authored by anyone who ejects, and
 passed to every driver. It is now derived everywhere, from one question: **did
 any collections resolve?**
 
@@ -783,7 +783,7 @@ The flag was never independent of that. `PostgresBootstrapper` already guarded
 the collections or contradict them — and when it contradicted, the server warned
 and threw the declared collections away. That state cannot be expressed now.
 
-- `RebaseBackendConfig.mode` — deleted. `introspectCollections` is derived after
+- `CorabaseBackendConfig.mode` — deleted. `introspectCollections` is derived after
   the collections directory is loaded, so a `collectionsDir` pointing at nothing
   falls through to introspection rather than serving an empty API.
 - `DriverInitConfig.mode` → `introspectCollections: boolean`. A driver may now
@@ -793,7 +793,7 @@ and threw the declared collections away. That state cannot be expressed now.
 - `CORABASE_DEV_MODE` — deleted. `createSourceBundle` already drops a config
   directory that does not exist, so the env var said it a second time, and a
   second place to say it is a second place for it to disagree.
-- `corabase init --flavor cms|baas` → `--headless` (§4.8, finally implemented).
+- `cora init --flavor cms|baas` → `--headless` (§4.8, finally implemented).
   Neither word survived what it described: "cms" is a product category rather
   than a thing this tool builds, and "baas" was the manifest value that is now
   derived.
@@ -823,10 +823,10 @@ What the manifest is actually *for*, per consumer:
 | `db`, `schema`, `generate-sdk` | **nothing — they never read it** | No |
 
 So for a custom, self-hosted project the manifest earns exactly one thing:
-directory overrides for `corabase dev`. Everything else it declares is about
+directory overrides for `cora dev`. Everything else it declares is about
 building a bundle, and that project does not build one.
 
-**The bug this question surfaced.** `corabase build` had no `runtime` check, so an
+**The bug this question surfaced.** `cora build` had no `runtime` check, so an
 ejected project still got a `dist-bundle/` built for it — one it never deploys.
 That is worse than doing nothing: it looks like the thing that ships. A custom
 backend is now skipped, with the two commands that *do* build it named
@@ -916,7 +916,7 @@ publish, since another agent's push carries it).
 |---|---|---|
 | 0 — CMS rename | dropped | §4.7 |
 | 1 — manifest schema | done | CLI 416 tests green |
-| 2 — template + `corabase eject` | done | new `eject` command and `templates/eject/` payload |
+| 2 — template + `cora eject` | done | new `eject` command and `templates/eject/` payload |
 | 3 — `path` build contract | done | `CORABASE_APP_BASE`, router basename, build assertion |
 | 4 — `serveSPA` and boot | done | new `serve-spa.test.ts`; server 1099 tests green |
 | 5 — folding + bundle manifest | done | plus `bundleFormat` 2 and format-1 compat (§4.3) |
@@ -926,7 +926,7 @@ publish, since another agent's push carries it).
 (`tooling/scripts/verify-selfhost.mts`). Docker was unavailable, so it runs everything
 the compose file runs except the container: a real bundle built from the
 reference app's 11 collections, two static apps folded in at `/` and `/admin`, a
-real `corabase db push` into Postgres, a real `bootFromBundle`, and real requests
+real `cora db push` into Postgres, a real `bootFromBundle`, and real requests
 through the booted app — including `/api/data/posts` returning rows from the
 tables the push created, out of the same process serving the SPAs.
 
@@ -981,25 +981,25 @@ the one thing the original audit got wrong.
 - Update `website/public/schemas/corabase.json`.
 
 **Verify:** extend `packages/cli/src/manifest.test.ts` with a case per validation
-rule in §4.1, including each rejection message. `corabase apps list` on the
+rule in §4.1, including each rejection message. `cora apps list` on the
 reference app (`app/`) prints two apps.
 
 Note that `app/` is **`runtime: "custom"`**, not managed, and that is correct: it
 has its own 177-line `backend/src/index.ts` and `backend/Dockerfile`, built by
 `cloudbuild.yaml` and run on Cloud Run. It was briefly mislabelled `managed`
-during this work, which — once `corabase cloud deploy` started honouring the
+during this work, which — once `cora cloud deploy` started honouring the
 declared runtime (§4.9) — would have quietly switched the demo from its image to
 a bundle. Migrating the demo to the managed runtime is worth doing, and is its
 own deliberate change rather than a side effect of a manifest edit.
 
-### Phase 2 — the template contradiction and `corabase eject`
+### Phase 2 — the template contradiction and `cora eject`
 
 **Ordering note.** This was Phase 1 in an earlier draft, on the grounds that it
-was independent of the manifest schema. It is not: `corabase eject` writes
+was independent of the manifest schema. It is not: `cora eject` writes
 `runtime: "custom"` into `corabase.json`, and `synthesizeManifest` must *infer*
 that same field — neither exists before Phase 1. Schema first.
 
-- Implement §4.6 (`corabase eject`) including the new command registration and
+- Implement §4.6 (`cora eject`) including the new command registration and
   help entry.
 - Move `templates/template/backend/src/index.ts` to the eject payload; remove it
   and the `baas` overlay copy from the scaffold.
@@ -1010,12 +1010,12 @@ that same field — neither exists before Phase 1. Schema first.
 
 ```
 ⚠ backend/src/index.ts exists but this project's backend is managed — it is
-    never loaded. Delete it, or run `corabase eject` to make it the entrypoint.
+    never loaded. Delete it, or run `cora eject` to make it the entrypoint.
 ```
 
-**Verify:** `corabase init` in a temp dir produces no `backend/src/index.ts`;
-`corabase build` in it emits no "not the bundle's entry point" warning;
-`corabase eject` then produces the entrypoint, a Dockerfile and
+**Verify:** `cora init` in a temp dir produces no `backend/src/index.ts`;
+`cora build` in it emits no "not the bundle's entry point" warning;
+`cora eject` then produces the entrypoint, a Dockerfile and
 `runtime: "custom"`. Extend `packages/cli/src/commands/init.test.ts` and add
 `packages/cli/src/commands/eject.test.ts`.
 
@@ -1030,7 +1030,7 @@ that same field — neither exists before Phase 1. Schema first.
 
 **Verify:** build a two-app project with the admin at `/admin`; assert
 `admin/dist/index.html` references `/admin/assets/…`. Then deliberately remove
-`base` from its vite config and assert `corabase build` **fails** with the §4.2
+`base` from its vite config and assert `cora build` **fails** with the §4.2
 message. That negative test is the point of the phase — add it to
 `packages/cli/src/bundle.test.ts`.
 
@@ -1061,9 +1061,9 @@ swallowed.
 land in the bundle, with correct `entry.static`. Then end-to-end:
 
 ```
-cd app && corabase build
+cd app && cora build
 docker compose -f ../infra/docker/docker-compose.selfhost.yml up -d db
-corabase db push
+cora db push
 docker compose -f ../infra/docker/docker-compose.selfhost.yml up
 ```
 
@@ -1134,7 +1134,7 @@ this codebase.
    schema** (`bundle.ts:740-751`). Files reachable by import are emitted too, but
    only if they are under the project root. Anything a cron imports from
    `backend/src/` ships; anything outside does not.
-7. **`corabase build`'s "not the bundle's entry point" warning is the only signal**
+7. **`cora build`'s "not the bundle's entry point" warning is the only signal**
    that a stranded entrypoint exists. Phase 1 removes the cause; do not also
    remove the warning.
 8. **`pnpm --filter @corabase/cli run build` is required before the CLI reflects

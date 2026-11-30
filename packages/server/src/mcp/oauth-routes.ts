@@ -153,7 +153,7 @@ export function createOAuthRoutes(config: OAuthRoutesConfig): Hono<HonoEnv> {
     const router = new Hono<HonoEnv>();
     const { store, mcpPath } = config;
     const jwt = config.jwt ?? processJwtService;
-    // Read from `config` on every request, not once here: under `corabase dev`
+    // Read from `config` on every request, not once here: under `cora dev`
     // the public URL is the port the server bound, which is not known until
     // after these routes are built (`devLoopbackOrigin`).
     /** The configured origin this request was sent to; the primary otherwise. */

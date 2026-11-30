@@ -2,7 +2,7 @@
  * Email service types and interfaces.
  *
  * The canonical `EmailService` and `EmailSendOptions` live in `@corabase/types`
- * so they can be used on the `RebaseClient` interface without pulling in
+ * so they can be used on the `CorabaseClient` interface without pulling in
  * nodemailer. This module re-exports them beside the server-only config types
  * (SMTP, template functions, …), so a backend imports one module, not two.
  */

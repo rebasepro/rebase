@@ -4,7 +4,7 @@
  * These are slow (a first boot runs initdb) and they are worth it, because
  * every cheap version of them passes while the feature is broken. The unit
  * tests around this one check that a state record is parsed correctly; only
- * starting the thing proves that a developer typing `corabase dev` on a machine
+ * starting the thing proves that a developer typing `cora dev` on a machine
  * with no Postgres and no Docker ends up with a database.
  *
  * Two assertions carry the most weight:
@@ -16,8 +16,8 @@
  *   the thing it is meant to demonstrate.
  *
  * - **A second command adopts the first one's daemon.** Two processes opening
- *   one PGlite data directory would corrupt it, so `corabase db push` while
- *   `corabase dev` runs must find the existing daemon rather than start a second.
+ *   one PGlite data directory would corrupt it, so `cora db push` while
+ *   `cora dev` runs must find the existing daemon rather than start a second.
  */
 
 import fs from "fs";
@@ -110,7 +110,7 @@ describe("managedUrl", () => {
     });
 
     it("disables SSL, because PGlite's socket server speaks none", () => {
-        // Without this, `corabase db push` dies inside Atlas with
+        // Without this, `cora db push` dies inside Atlas with
         // "pq: SSL is not enabled on the server" — and its remedy box tells the
         // reader to append sslmode to DATABASE_URL, which on the managed path is
         // deliberately not set. The advice was correct and unfollowable.
@@ -157,7 +157,7 @@ describe("the managed database", () => {
     /**
      * pgvector arrives from a package of its own rather than from PGlite's
      * `contrib/` subpath, and deriving the module path from the extension name
-     * is what left it off the bundle list entirely — so `corabase dev` could not
+     * is what left it off the bundle list entirely — so `cora dev` could not
      * host a `{ type: "vector" }` property at all, and the failure read as
      * `extension "vector" is not available`.
      *
@@ -261,7 +261,7 @@ describe("a second declared database", () => {
         );
         expect(rows[0].n).toBe("0");
 
-        // Recorded, so `corabase status` and a reset can see it; and asked for
+        // Recorded, so `cora status` and a reset can see it; and asked for
         // again, it is the same instance rather than a second one.
         expect(readState(root)?.databases?.analytics?.port).toBe(Number(new URL(analyticsUrl).port));
         const again = await ensureManagedDatabase(root, { entry: CLI_ENTRY, quiet: true, additionalKeys: ["analytics"] });
@@ -292,7 +292,7 @@ describe("one daemon per project", () => {
     });
 
     it("survives concurrent callers racing to start it", { timeout: BOOT_TIMEOUT }, async () => {
-        // `corabase dev` and `corabase db push` in two terminals at once.
+        // `cora dev` and `cora db push` in two terminals at once.
         const [a, b, c] = await Promise.all([
             ensureManagedDatabase(root, { entry: CLI_ENTRY, quiet: true }),
             ensureManagedDatabase(root, { entry: CLI_ENTRY, quiet: true }),
@@ -305,7 +305,7 @@ describe("one daemon per project", () => {
 
     it("lets only one of many concurrent callers spawn a daemon", { timeout: BOOT_TIMEOUT }, async () => {
         // The bug this pins was real and silent: without an exclusive start
-        // lock, `corabase dev` and `corabase db push` started in the same second
+        // lock, `cora dev` and `cora db push` started in the same second
         // both saw no state file, both spawned, and two processes opened one
         // PGlite data directory. It first showed up as ENOTEMPTY during
         // cleanup; the harmful version is a corrupted database.
@@ -380,7 +380,7 @@ describe("lifecycle", () => {
     });
 
     /**
-     * `corabase db stop` under a running `corabase dev`, then `corabase db url`: the
+     * `cora db stop` under a running `cora dev`, then `cora db url`: the
      * daemon came back on a different port (65191 → 54999), and the backend,
      * whose pool still held the URL it was started with, answered 503 until dev
      * was restarted. The pool here is that backend's.
@@ -419,9 +419,9 @@ describe("lifecycle", () => {
 });
 
 /**
- * `corabase upgrade`, then `corabase dev`: the daemon the older CLI started was
+ * `cora upgrade`, then `cora dev`: the daemon the older CLI started was
  * adopted without a word, and its proxy — with the bugs the upgrade fixed —
- * kept serving until `corabase db stop` or thirty idle minutes.
+ * kept serving until `cora db stop` or thirty idle minutes.
  */
 describe("a daemon an older CLI started", () => {
     /** What a 0.25 daemon's record looks like: no version. */
@@ -457,7 +457,7 @@ describe("a daemon an older CLI started", () => {
         expect(rows[0].c).toBe(2);
     });
 
-    it("keeps serving a client connected to it, and says once to run corabase db stop", { timeout: BOOT_TIMEOUT }, async () => {
+    it("keeps serving a client connected to it, and says once to run cora db stop", { timeout: BOOT_TIMEOUT }, async () => {
         const first = await ensureManagedDatabase(root, { entry: CLI_ENTRY, quiet: true });
         const pool = connect(first.url);
         expect((await pool.query<{ n: number }>("select 1 as n")).rows[0].n).toBe(1);
@@ -472,7 +472,7 @@ describe("a daemon an older CLI started", () => {
         expect(third.pid).toBe(first.pid);
         expect(notices).toHaveLength(1);
         expect(notices[0]).toContain("an earlier Corabase CLI");
-        expect(notices[0]).toContain("corabase db stop");
+        expect(notices[0]).toContain("cora db stop");
         expect((await pool.query<{ n: number }>("select 2 as n")).rows[0].n).toBe(2);
     });
 });

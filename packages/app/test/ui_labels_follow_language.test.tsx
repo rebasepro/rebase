@@ -2,7 +2,7 @@ import React from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { SearchBar, useUiLabels } from "@corabase/ui";
 import { formatRelativeTime } from "@corabase/utils";
-import { RebaseI18nProvider } from "../src/i18n/RebaseI18nProvider";
+import { CorabaseI18nProvider } from "../src/i18n/CorabaseI18nProvider";
 
 /**
  * The UI kit's own words follow the admin language.
@@ -28,10 +28,10 @@ function Probe() {
 }
 
 function renderIn(locale: string) {
-    const view = render(<RebaseI18nProvider locale={locale}><Probe/></RebaseI18nProvider>);
+    const view = render(<CorabaseI18nProvider locale={locale}><Probe/></CorabaseI18nProvider>);
     return {
         setLocale: (next: string) => act(async () => {
-            view.rerender(<RebaseI18nProvider locale={next}><Probe/></RebaseI18nProvider>);
+            view.rerender(<CorabaseI18nProvider locale={next}><Probe/></CorabaseI18nProvider>);
         })
     };
 }

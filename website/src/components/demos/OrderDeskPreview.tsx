@@ -15,7 +15,7 @@ import type { ChipColorKey } from "@corabase/ui";
    It is live on purpose: Ship on a row, or a status changed in the form,
    moves the row, the KPIs and the status chart together, the way the real
    desk's hooks re-read after a write. In an app the table and the form are
-   `CollectionPanel` and `RecordForm` reading through `<Rebase>`; with no
+   `CollectionPanel` and `RecordForm` reading through `<Corabase>`; with no
    backend here they are the same kit parts over local state. */
 
 type Status = "pending" | "confirmed" | "shipped" | "delivered" | "cancelled";

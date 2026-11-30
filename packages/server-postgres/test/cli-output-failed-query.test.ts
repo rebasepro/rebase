@@ -1,10 +1,10 @@
 /**
- * A query Postgres refused, as `corabase console -e`, `corabase doctor` and
- * `corabase schema generate` print it.
+ * A query Postgres refused, as `cora console -e`, `cora doctor` and
+ * `cora schema generate` print it.
  *
  * Drizzle reports one as `Failed query: <sql>` and a `params:` line, and keeps
  * the error Postgres raised in `cause`. `describeFailure` printed the message,
- * so `corabase console -e "rebase.sql('select * from nope_table')"` said
+ * so `cora console -e "rebase.sql('select * from nope_table')"` said
  * "Failed query: select * from nope_table / params:" and never which relation
  * was missing, `--debug` included.
  *

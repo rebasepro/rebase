@@ -13,6 +13,6 @@ import { CustomizationControllerContext } from "../contexts/CustomizationControl
  */
 export const useCustomizationController = (): CustomizationController => {
     const controller = useContext(CustomizationControllerContext);
-    if (!controller) throw new Error("useCustomizationController must be used inside <Rebase>");
+    if (!controller) throw new Error("useCustomizationController must be used inside <Corabase>");
     return controller;
 };

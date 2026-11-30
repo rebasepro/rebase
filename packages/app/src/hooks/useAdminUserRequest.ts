@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { apiBaseOf } from "./ApiConfigContext";
 import { useAuthController } from "./useAuthController";
-import { useRebaseClient } from "./useRebaseClient";
+import { useCorabaseClient } from "./useCorabaseClient";
 
 /**
  * Call an admin user route (`/admin/users/<path>`) as the signed-in caller,
@@ -15,7 +15,7 @@ import { useRebaseClient } from "./useRebaseClient";
  * @group Hooks
  */
 export function useAdminUserRequest(): <T>(path: string, init?: { method: string; body?: unknown }) => Promise<T> {
-    const client = useRebaseClient<{ baseUrl?: string, apiPath?: string }>();
+    const client = useCorabaseClient<{ baseUrl?: string, apiPath?: string }>();
     const { getAuthToken } = useAuthController();
     return useCallback(async <T,>(path: string, init?: { method: string; body?: unknown }): Promise<T> => {
         const token = await getAuthToken?.();

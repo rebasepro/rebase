@@ -61,7 +61,7 @@ export const posts = defineTable("posts", {
     ],
     hooks: {
         beforeSave: async ({ values, context, previousValues }) => {
-            // `context` is RebaseCallContext — the both-sides context. Reaching
+            // `context` is CorabaseCallContext — the both-sides context. Reaching
             // a UI controller off it here must not compile.
             await context.data.table("audit").create({
                 what: values.title,

@@ -49,7 +49,7 @@ const mockPopulate = jest.fn();
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useTranslation: () => ({ t: (key: string) => key }),
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useData: () => ({ table: () => ({ count: async () => 3, find: async () => ({ data: [] }) }) }),
         useAuthController: () => ({ user: { uid: "u1" } }),
         useUserConfigurationPersistence: () => undefined,

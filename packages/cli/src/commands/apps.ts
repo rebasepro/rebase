@@ -1,5 +1,5 @@
 /**
- * CLI command: corabase apps
+ * CLI command: cora apps
  *
  * Inspect the apps this repository contributes to a project, adopt a
  * `corabase.json` for a project that predates it, and print the client bootstrap
@@ -13,7 +13,7 @@
  */
 import path from "path";
 import chalk from "chalk";
-import type { RebaseAppConfig, RebaseProjectManifest } from "@corabase/types";
+import type { CorabaseAppConfig, CorabaseProjectManifest } from "@corabase/types";
 import { failAsJson, requireProjectRoot } from "../utils/project";
 import { devServerUrl, runningBackendUrl } from "../utils/dev-server";
 import { parseCommandArgs, wantsHelp } from "../utils/args";
@@ -35,14 +35,14 @@ import { foldableApps } from "../fold-static";
 
 function printHelp(): void {
     console.log(`
-${chalk.bold("corabase apps")} — the apps this repository contributes
+${chalk.bold("cora apps")} — the apps this repository contributes
 
 ${chalk.bold("Usage")}
-  corabase apps list             List declared apps and their build outputs
-  corabase apps init             Write a corabase.json inferred from this project
-  corabase apps config <app>     Print the client configuration for an app
-  corabase apps add admin        Add the admin panel to a project that has none: frontend/,
-                               its workspace and its app in corabase.json, as corabase init
+  cora apps list             List declared apps and their build outputs
+  cora apps init             Write a corabase.json inferred from this project
+  cora apps config <app>     Print the client configuration for an app
+  cora apps add admin        Add the admin panel to a project that has none: frontend/,
+                               its workspace and its app in corabase.json, as cora init
                                scaffolds them, pinned to the project's @corabase version
 
 ${chalk.bold("Options")}
@@ -59,7 +59,7 @@ ${chalk.bold("Options")}
 export const APPS_SUBCOMMANDS = ["list", "init", "config", "add"] as const;
 
 export async function appsCommand(subcommand: string | undefined, rawArgs: string[] = []): Promise<void> {
-    // Help is answered before parsing, so `corabase apps config --help` prints the
+    // Help is answered before parsing, so `cora apps config --help` prints the
     // page rather than being rejected for naming no app.
     if (!subcommand || subcommand === "--help" || wantsHelp(rawArgs)) {
         printHelp();
@@ -89,9 +89,9 @@ export async function appsCommand(subcommand: string | undefined, rawArgs: strin
             if (positionals[1] !== undefined) {
                 // It never registered one app: the name was ignored and the
                 // whole manifest inferred, which is not what the reader asked for.
-                console.error(chalk.red(`✗ corabase apps init takes no app name (got "${positionals[1]}").`));
+                console.error(chalk.red(`✗ cora apps init takes no app name (got "${positionals[1]}").`));
                 console.error(chalk.dim("  It infers every app from this project and writes the whole corabase.json."));
-                console.error(chalk.dim("  To add one app, declare it under \"apps\" in corabase.json; to add the admin panel, run corabase apps add admin."));
+                console.error(chalk.dim("  To add one app, declare it under \"apps\" in corabase.json; to add the admin panel, run cora apps add admin."));
                 process.exit(1);
             }
             await initManifest(Boolean(args["--force"]));
@@ -112,14 +112,14 @@ export async function appsCommand(subcommand: string | undefined, rawArgs: strin
 }
 
 /**
- * One app's line in `corabase apps list`.
+ * One app's line in `cora apps list`.
  *
  * A static app shows its full address — the https URL when its `path` gives it
  * a hostname — and the CMS as the address a browser would open. `CMS at /` on
  * an app that lives on `admin.example.com` reads as the project's own root,
  * which is the one place that CMS is not.
  */
-export function describeApp(name: string, app: RebaseAppConfig): string {
+export function describeApp(name: string, app: CorabaseAppConfig): string {
     switch (app.type) {
         case "backend":
             return app.runtime === "custom"
@@ -161,7 +161,7 @@ async function listApps(asJson: boolean): Promise<void> {
 
     if (loaded.source === "synthesized") {
         console.log(chalk.dim("No corabase.json — showing the layout inferred from this project."));
-        console.log(chalk.dim(`Run ${chalk.cyan("corabase apps init")} to write it down.\n`));
+        console.log(chalk.dim(`Run ${chalk.cyan("cora apps init")} to write it down.\n`));
     }
 
     console.log(chalk.bold(`Corabase   ${loaded.manifest.corabase}`));
@@ -215,10 +215,10 @@ function sameRoot(a: string, b: string): boolean {
  * command can say so rather than drop it in silence.
  */
 function keepDeclaredIdentity(
-    inferred: RebaseProjectManifest,
-    declared: RebaseProjectManifest
-): { manifest: RebaseProjectManifest; removed: Array<{ name: string; app: RebaseAppConfig }> } {
-    const apps: Record<string, RebaseAppConfig> = {};
+    inferred: CorabaseProjectManifest,
+    declared: CorabaseProjectManifest
+): { manifest: CorabaseProjectManifest; removed: Array<{ name: string; app: CorabaseAppConfig }> } {
+    const apps: Record<string, CorabaseAppConfig> = {};
     const matched = new Set<string>();
 
     for (const [name, app] of Object.entries(inferred.apps)) {
@@ -259,7 +259,7 @@ function keepDeclaredIdentity(
 async function initManifest(force: boolean): Promise<void> {
     const projectRoot = requireProjectRoot();
 
-    let declared: RebaseProjectManifest | undefined;
+    let declared: CorabaseProjectManifest | undefined;
     if (manifestExists(projectRoot)) {
         if (!force) {
             console.error(chalk.red("✗ corabase.json already exists."));
@@ -315,10 +315,10 @@ async function printAppConfig(appName: string | undefined, asJson: boolean): Pro
 
     if (!appName) {
         if (asJson) {
-            failAsJson("Which app? Usage: corabase apps config <app>", "app_not_named",
+            failAsJson("Which app? Usage: cora apps config <app>", "app_not_named",
                 `Declared: ${Object.keys(loaded.manifest.apps).join(", ") || "(none)"}`);
         }
-        console.error(chalk.red("✗ Which app? Usage: corabase apps config <app>"));
+        console.error(chalk.red("✗ Which app? Usage: cora apps config <app>"));
         process.exit(1);
     }
 
@@ -359,34 +359,34 @@ async function printAppConfig(appName: string | undefined, asJson: boolean): Pro
         console.log("");
         console.log("VITE_API_URL=");
         console.log("");
-        console.log(chalk.dim(`Empty on purpose: \`corabase build\` folds ${appName} into the backend bundle, so it`));
+        console.log(chalk.dim(`Empty on purpose: \`cora build\` folds ${appName} into the backend bundle, so it`));
         console.log(chalk.dim("calls the API on the same origin it is served from, locally and deployed alike."));
-        console.log(chalk.dim("(`corabase dev` points it at the dev backend by itself.)"));
+        console.log(chalk.dim("(`cora dev` points it at the dev backend by itself.)"));
         return;
     }
 
     // Whether the checkout is linked is a fact about the link, not about
-    // whether `corabase dev` happens to be running: a running dev's address
+    // whether `cora dev` happens to be running: a running dev's address
     // used to fill the same slot, and the notice disappeared with it.
     if (!link?.apiUrl) {
         console.log(chalk.yellow("This checkout is not linked to a project yet."));
-        // `corabase cloud link`, not `corabase link`. There has never been a
+        // `cora cloud link`, not `corabase link`. There has never been a
         // top-level `link` command — `cli.ts` dispatches `cloud`, and the link
         // lives inside that family — so this hint named something that exits 1
         // on the very screen that exists to tell you what to run next.
-        console.log(chalk.dim(`  Run ${chalk.cyan("corabase cloud link")} (cloud) or ${chalk.cyan("corabase cloud link <url>")} (self-hosted).`));
-        console.log(chalk.dim(`  Until then, this is the address ${chalk.cyan("corabase dev")} serves this project on.`));
+        console.log(chalk.dim(`  Run ${chalk.cyan("cora cloud link")} (cloud) or ${chalk.cyan("cora cloud link <url>")} (self-hosted).`));
+        console.log(chalk.dim(`  Until then, this is the address ${chalk.cyan("cora dev")} serves this project on.`));
         console.log("");
     }
 
     console.log(chalk.bold(`# ${appName}`));
     console.log("");
-    // Unlinked: the dev backend this project runs on, not a fixed 3001 — `corabase dev`
+    // Unlinked: the dev backend this project runs on, not a fixed 3001 — `cora dev`
     // derives a port per project.
     console.log(`VITE_API_URL=${apiUrl ?? devServerUrl(projectRoot).url}`);
     console.log("");
     console.log(chalk.dim("Then, in the app:"));
-    console.log(chalk.dim("  const rebase = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });"));
+    console.log(chalk.dim("  const rebase = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });"));
 }
 
 /**
@@ -404,7 +404,7 @@ function resolveApiUrl(projectRoot: string, link: ReturnType<typeof readLink>): 
 }
 
 /**
- * Whether `corabase build` folds this static app into the backend bundle, which
+ * Whether `cora build` folds this static app into the backend bundle, which
  * then serves it on the API's own origin: a managed backend, and an app with
  * built output to fold. The same predicate the build folds by.
  */

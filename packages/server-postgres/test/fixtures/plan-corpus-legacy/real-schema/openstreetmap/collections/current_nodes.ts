@@ -5,7 +5,7 @@ import changesetsCollection from "./changesets";
 import currentNodeTagsCollection from "./current_node_tags";
 import currentWayNodesCollection from "./current_way_nodes";
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "timestamp" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 
 const currentNodesCollection = defineCollection({

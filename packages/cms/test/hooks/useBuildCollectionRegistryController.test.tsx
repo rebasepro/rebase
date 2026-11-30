@@ -124,7 +124,7 @@ describe("useBuildCollectionRegistryController", () => {
         // This resolved to `undefined` for as long as the multi-segment form
         // existed: three segments were read as collection/entity/subcollection,
         // the lookup for a root collection called `content` threw, and the catch
-        // turned that into "no collection". `RebaseRoute` renders `null` for an
+        // turned that into "no collection". `CorabaseRoute` renders `null` for an
         // unresolved collection, so every such route was a blank pane with
         // nothing above `console.debug` to say why.
         const { result } = renderWithCollections();

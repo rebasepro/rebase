@@ -1,5 +1,5 @@
 /**
- * E2E: SQL run as the caller (`DataDriver.sql`, `openRebase().withAuth().sql`).
+ * E2E: SQL run as the caller (`DataDriver.sql`, `openCorabase().withAuth().sql`).
  *
  * What is pinned:
  *
@@ -17,7 +17,7 @@ import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
-import { createPostgresBootstrapper, createPostgresDatabaseConnection, openRebase, type OpenedRebase } from "../../src/index.js";
+import { createPostgresBootstrapper, createPostgresDatabaseConnection, openCorabase, type OpenedCorabase } from "../../src/index.js";
 import { tablesFromCollections } from "../helpers/tables.js";
 
 const songs: LegacyCollectionConfig = {
@@ -78,7 +78,7 @@ async function provision(url: string, collections: LegacyCollectionConfig[]): Pr
 
 describe("SQL as the caller (E2E)", () => {
     let container: PgContainer;
-    let rebase: OpenedRebase;
+    let rebase: OpenedCorabase;
     const quiet: Array<{ mockRestore(): void }> = [];
 
     beforeAll(async () => {
@@ -90,7 +90,7 @@ describe("SQL as the caller (E2E)", () => {
             vi.spyOn(console, "warn").mockImplementation(() => undefined)
         );
         await provision(container.connectionString, [songs, notes, people]);
-        rebase = await openRebase({ databaseUrl: container.connectionString, tables: tablesFromCollections([songs, notes, people]).tables });
+        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([songs, notes, people]).tables });
         await rebase.sql(`INSERT INTO public.songs (owner_id, artist) VALUES
             ('ada', 'Rosalía'), ('ada', 'Björk'), ('bob', 'Muse')`);
         await rebase.sql("INSERT INTO public.notes (org_id, body) VALUES ('a', 'first'), ('b', 'second')");

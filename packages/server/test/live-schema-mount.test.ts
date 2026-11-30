@@ -28,7 +28,7 @@ import { fakeDataDriver } from "./helpers/server-a-fakes";
 import * as os from "os";
 import * as path from "path";
 import * as fs from "fs";
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import { tablesFrom } from "./helpers/tables";
 
 const JWT_SECRET = "live-schema-mount-test-secret-1234567890";
@@ -74,7 +74,7 @@ const SERVICE_KEY = "test-service-key-for-live-schema-mounting-0123456789";
 
 async function boot(collectionsDir: string | undefined) {
     const app = new Hono<HonoEnv>();
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app,
         server: createServer(),
         ...tablesFrom([collection("posts")]),

@@ -172,7 +172,7 @@ function staleCodegenDefect(
             "renamed it yet",
         fix:
             "let boot-ensure rename it (redeploy, or start with schema provisioning enabled), or " +
-            "run `corabase db push`. Then run `corabase schema generate` so the committed schema file " +
+            "run `cora db push`. Then run `cora schema generate` so the committed schema file " +
             `agrees. To keep \`${legacy}\` instead, name it explicitly on the relation.`
     };
 }
@@ -209,7 +209,7 @@ export function findRelationDefects(registry: PostgresTableRegistry): RelationDe
                 defects.push({
                     ...at,
                     problem: `it points at table \`${target.slug}\`, which has no table \`${targetTableName}\` in this database`,
-                    fix: `apply the schema to this database (\`corabase db push\`, or boot with provisioning), or point the relation at a table that exists`
+                    fix: `apply the schema to this database (\`cora db push\`, or boot with provisioning), or point the relation at a table that exists`
                 });
                 continue;
             }
@@ -469,8 +469,8 @@ export function assertRelationsResolve(registry: PostgresTableRegistry): void {
         // between the tables and the database — either the schema has not
         // been applied here, or the relation names something that was never
         // there.
-        "If the schema has not been applied to this database yet, apply it — `corabase db push`\n" +
-        "(dev), `corabase db migrate` (prod), or a redeploy, which creates tables at boot. If it\n" +
+        "If the schema has not been applied to this database yet, apply it — `cora db push`\n" +
+        "(dev), `cora db migrate` (prod), or a redeploy, which creates tables at boot. If it\n" +
         "has, then the table definition is what disagrees with the database:\n\n" +
         lines.join("\n\n") + "\n"
     );

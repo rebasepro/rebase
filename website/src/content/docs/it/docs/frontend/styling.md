@@ -1,5 +1,5 @@
 ---
-sourceHash: 0d4f04d2570b2044
+sourceHash: 0ae44f6bc70326d1
 title: Stile della UI personalizzata
 sidebar_label: Stile della UI personalizzata
 description: Costruisci viste personalizzate, home page e azioni usando gli stessi componenti e token di tema del resto dell'admin, così che abbiano un aspetto nativo e seguano il tema.
@@ -82,7 +82,7 @@ La UI personalizzata richiede il CSS del tema e Tailwind puntati sui pacchetti, 
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 
-`corabase init` scrive questo per te. Se la tua vista personalizzata viene renderizzata priva di stile, questa è la prima cosa da verificare.
+`cora init` scrive questo per te. Se la tua vista personalizzata viene renderizzata priva di stile, questa è la prima cosa da verificare.
 
 ## Checklist
 

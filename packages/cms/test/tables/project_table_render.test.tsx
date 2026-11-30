@@ -19,7 +19,7 @@ Object.assign(global, { ResizeObserver: ResizeObserverStub });
 
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
         useAuthController: () => ({ user: { uid: "u1", roles: ["editor"] } }),
         useSnackbarController: () => ({ open: () => undefined })
@@ -35,8 +35,8 @@ jest.mock("@corabase/app", () => {
 import {
     AuthControllerContext,
     CustomizationControllerContext,
-    RebaseDataContext,
-    RebaseI18nProvider,
+    CorabaseDataContext,
+    CorabaseI18nProvider,
     StorageSourceContext
 } from "@corabase/app";
 import { EntityForm } from "../../src/form/EntityForm";
@@ -51,10 +51,10 @@ function mount() {
     const collection = collectionFromTable(posts, { tables: [posts, users, tags] });
     const onSubmit = jest.fn(async (v: Row) => ({ id: "1", path: "posts", values: v }) as Entity<Row>);
     let ctx: FormContext<Row> | undefined;
-    const view = render(<RebaseI18nProvider locale="en">
+    const view = render(<CorabaseI18nProvider locale="en">
         <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
             <CustomizationControllerContext.Provider value={fakeCustomization()}>
-                <RebaseDataContext.Provider value={fakeRebaseData()}>
+                <CorabaseDataContext.Provider value={fakeRebaseData()}>
                     <StorageSourceContext.Provider value={fakeStorageSource()}>
                         <EntityForm<Row>
                             path="posts"
@@ -66,10 +66,10 @@ function mount() {
                             }}
                             onSubmit={saving(onSubmit)}/>
                     </StorageSourceContext.Provider>
-                </RebaseDataContext.Provider>
+                </CorabaseDataContext.Provider>
             </CustomizationControllerContext.Provider>
         </AuthControllerContext.Provider>
-    </RebaseI18nProvider>);
+    </CorabaseI18nProvider>);
     return { view, onSubmit, context: () => ctx };
 }
 

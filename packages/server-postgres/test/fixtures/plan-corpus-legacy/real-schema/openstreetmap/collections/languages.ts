@@ -3,7 +3,7 @@ import { defineCollection } from "../../../legacy-model";
 import type { AnyCollectionConfig } from "../../../legacy-model";
 import diaryEntriesCollection from "./diary_entries";
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "code" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "english_name" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "native_name" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.

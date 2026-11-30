@@ -78,7 +78,7 @@ exitCode: code || 0 });
 /**
  * Kill a spawned server *and everything it started*.
  *
- * `cp.kill()` signals only the direct child. `corabase dev` is a supervisor: it
+ * `cp.kill()` signals only the direct child. `cora dev` is a supervisor: it
  * spawns the backend and the frontend, which spawn `tsx watch` in turn. Kill
  * the supervisor alone and the grandchildren are reparented to init and run
  * forever — this suite left backends alive for days, holding ports 3098/3099
@@ -112,10 +112,10 @@ export function listenersOn(port: number): Set<number> {
  * Kill whatever is still holding the dev server's own ports.
  *
  * `killTree` signals the process group, which is right and still not enough:
- * `corabase dev` supervises a Vite that ends up outside that group, so a frontend
+ * `cora dev` supervises a Vite that ends up outside that group, so a frontend
  * survived every run of this suite. One of them held port 5173 for hours with its
  * project directory already deleted, and the next thing to want 5173 — the
- * Playwright suite, or another `corabase dev` — either failed or, worse, talked to
+ * Playwright suite, or another `cora dev` — either failed or, worse, talked to
  * it and reported someone else's app as the result.
  *
  * Two conditions must both hold before this sends SIGKILL, and the second one is
@@ -123,7 +123,7 @@ export function listenersOn(port: number): Set<number> {
  * use, and it was not already listening there beforehand.
  *
  * Filtering on "any new listener" is the obvious version and it is wrong. A
- * developer's `corabase dev` runs `tsx watch`, so editing a watched file restarts it
+ * developer's `cora dev` runs `tsx watch`, so editing a watched file restarts it
  * under a *new pid* — which, mid-run, is indistinguishable from a leak by pid
  * alone. That happened while this was being written: a demo server picked up a new
  * pid on its own unrelated port. Matching the port as well means the only
@@ -350,7 +350,7 @@ export function rewritePackagesToTarballs(projectPath: string, packageTarballs: 
                 if (name.startsWith("@corabase/")) {
                     const pkgName = name.replace("@corabase/", "");
                     const tarballFile = fs.readdirSync(tarballsDir).find(f => {
-                        const regex = new RegExp(`^rebasepro-${pkgName}-\\d`);
+                        const regex = new RegExp(`^corabase-${pkgName}-\\d`);
                         return regex.test(f);
                     });
                     if (tarballFile) {
@@ -377,7 +377,7 @@ export function rewritePackagesToTarballs(projectPath: string, packageTarballs: 
             // Build relative path overrides for @corabase/* packages
             const rootOverrides: Record<string, string> = {};
             for (const tarballFile of fs.readdirSync(tarballsDir)) {
-                const match = tarballFile.match(/^rebasepro-(.+?)-\d/);
+                const match = tarballFile.match(/^corabase-(.+?)-\d/);
                 if (match) {
                     const pkgName = match[1];
                     rootOverrides[`@corabase/${pkgName}`] = `file:./tarballs/${tarballFile}`;
@@ -424,7 +424,7 @@ export function modifyDockerfilesForTarballs(projectPath: string) {
 /**
  * Refuse to start when something already owns the port this suite tests on.
  *
- * `corabase dev --port 3099` falls back to another port when 3099 is taken, but
+ * `cora dev --port 3099` falls back to another port when 3099 is taken, but
  * every assertion here is hardcoded to 3099 — so the suite would quietly test
  * whatever *other* server happened to be listening. That is not hypothetical:
  * a dev server left running in a git worktree held 3099 and the browser step
@@ -583,7 +583,7 @@ function modifyDockerComposePort(projectPath: string) {
     // `CORS_ORIGINS` is `${CORS_ORIGINS:?…}` in the compose file — required, with
     // no default, deliberately: "an API that guesses its allowed origins is one
     // that eventually allows the wrong one". Unlike JWT_SECRET and
-    // CORABASE_SERVICE_KEY, which `corabase init` generates, this one is the
+    // CORABASE_SERVICE_KEY, which `cora init` generates, this one is the
     // deployer's choice — and in this step the deployer is us. Without it
     // `docker compose build` refuses to interpolate and Step 9 dies before it
     // builds anything.
@@ -603,7 +603,7 @@ function createBooksCollection(projectPath: string) {
     // with `defineTable` and its `rls`, and how it looks in the admin panel in
     // frontend/src/cms with `customizeTable`, importing the table as a type.
     //
-    // Both are compiled during the Docker build — the backend by `corabase build`,
+    // Both are compiled during the Docker build — the backend by `cora build`,
     // the customization by the frontend's `tsc` — so this is the end-to-end proof
     // that a field the table does not have fails the build rather than being
     // silently ignored, and that the type-only import reaches a generated project.
@@ -906,7 +906,7 @@ force: true });
             env: cleanEnv
         });
 
-        // 7. Start the local dev server using 'corabase dev'
+        // 7. Start the local dev server using 'cora dev'
         console.log("\n🖥️ Step 7: Starting local development server...");
         await assertPortFree(backendPort);
         // Captured before anything of ours listens, so teardown can tell our
@@ -994,7 +994,7 @@ force: true });
          * `posts` ships with the scaffold. Boot creates its table either way;
          * what was missing was `backend/src/schema.generated.ts`, which the
          * template ships as `export const tables = {}` and which only
-         * `corabase db push` used to replace — a command the managed PGlite path
+         * `cora db push` used to replace — a command the managed PGlite path
          * never runs, and the path every new project takes.
          *
          * A 500 here means the generated schema is stale again. A 200 means a
@@ -1009,7 +1009,7 @@ force: true });
             throw new Error(
                 `The default scaffold could not serve its own 'posts' collection: `
                 + `HTTP ${stockRead.status} — ${body.slice(0, 300)}\n`
-                + "This is the first-run regression: `corabase dev` must generate the Drizzle schema "
+                + "This is the first-run regression: `cora dev` must generate the Drizzle schema "
                 + "on the managed database path, or every data read 500s on a fresh project."
             );
         }
@@ -1038,8 +1038,8 @@ height: 800 }
              * Bootstrap, rather than sign in.
              *
              * In development the first account to register is the admin: the
-             * `CORABASE_ADMIN_*` pair `corabase init` writes into `.env` is the
-             * production seed, and a `corabase dev` boot leaves the window open on
+             * `CORABASE_ADMIN_*` pair `cora init` writes into `.env` is the
+             * production seed, and a `cora dev` boot leaves the window open on
              * purpose — so the panel's first screen on a stock scaffold is the
              * "Welcome!" setup form, and that is what this walks. (For a while the
              * seed ran in development too, and this signed in as it; that made
@@ -1191,7 +1191,7 @@ timeout: 10000 });
         // declares `build:`.
         //
         // NOTE: this is the managed compose file. Nothing in this suite runs
-        // `corabase eject`, and `docker compose build` with no `-f` never reads
+        // `cora eject`, and `docker compose build` with no `-f` never reads
         // `docker-compose.custom.yml` — the ejected IMAGE is still built by
         // nothing, here or anywhere.
         //
@@ -1222,16 +1222,16 @@ timeout: 10000 });
         // Step 9 predates that design: it was written when compose built a
         // backend image out of the project's own source, so there was nothing to
         // produce beforehand. The runtime image replaced that, and the compose
-        // header spells the sequence out — `corabase build`, then db, then migrate,
+        // header spells the sequence out — `cora build`, then db, then migrate,
         // then up — but this step was never taught the first line.
-        console.log("Building the project bundle (corabase build)...");
+        console.log("Building the project bundle (cora build)...");
         await execa(projectCliBin, ["build"], {
             cwd: projectPath,
             stdio: "inherit",
             env: cleanEnv
         });
         if (!fs.existsSync(path.join(projectPath, "dist-bundle"))) {
-            throw new Error("`corabase build` produced no dist-bundle — the runtime has nothing to boot.");
+            throw new Error("`cora build` produced no dist-bundle — the runtime has nothing to boot.");
         }
         // The admin a scaffold actually ships, held to the rule the monorepo's
         // own build is (`pnpm check:bundle`): nothing meant to load on demand —
@@ -1267,7 +1267,7 @@ timeout: 10000 });
 
         // Remove any stack from a previous run, VOLUMES INCLUDED.
         //
-        // `corabase init` generates a fresh DATABASE_PASSWORD every run, but a
+        // `cora init` generates a fresh DATABASE_PASSWORD every run, but a
         // Postgres container only honours POSTGRES_PASSWORD when it initialises
         // an empty data directory — an existing `postgres_data` volume keeps the
         // password it was created with. So a second run on the same machine
@@ -1306,7 +1306,7 @@ timeout: 10000 });
         // authenticating as anyone.
         //
         // Read from `docker-compose.yml` and NOT from `.env`, which is the
-        // near-miss worth spelling out: this suite runs `corabase init` against
+        // near-miss worth spelling out: this suite runs `cora init` against
         // its *own* Postgres container, so the generated `.env` holds that
         // container's URL — role `rebase`, correctly, because that is the role
         // `startPgContainer` creates. It says nothing about the compose stack
@@ -1371,7 +1371,7 @@ timeout: 10000 });
             // Poll for health rather than sleeping at it.
             //
             // The runtime installs the bundle's declared dependencies on first
-            // boot — `corabase build` emits a package.json, not a node_modules —
+            // boot — `cora build` emits a package.json, not a node_modules —
             // so the container is busy for however long that install takes. A
             // fixed 15s wait then a single fetch turned "still installing" into
             // `TypeError: fetch failed`, with the container perfectly healthy a

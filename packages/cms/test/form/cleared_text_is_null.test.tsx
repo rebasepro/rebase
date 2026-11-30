@@ -24,7 +24,7 @@ Object.assign(global, { ResizeObserver: ResizeObserverStub });
 
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
         useAuthController: () => ({ user: { uid: "u1" } }),
         useSnackbarController: () => ({ open: () => undefined })
@@ -37,7 +37,7 @@ jest.mock("@corabase/app", () => {
     });
 });
 
-import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@corabase/app";
+import { AuthControllerContext, CustomizationControllerContext, CorabaseI18nProvider } from "@corabase/app";
 import { EntityForm } from "../../src/form/EntityForm";
 import { getTableBindingForProperty } from "../../src/components/CollectionTableBinding/table_bindings";
 import { rowOf, saving } from "../helpers/form_rows";
@@ -55,7 +55,7 @@ async function clearAndSave(stored: Post, field: "subtitle" | "summary", typeFir
     const collection: AdminCollection = { slug: "posts", name: "Posts", properties };
     const payloads: Post[] = [];
     let ctx: FormContext<Post> | undefined;
-    render(<RebaseI18nProvider locale="en">
+    render(<CorabaseI18nProvider locale="en">
         <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
             <CustomizationControllerContext.Provider
                 value={fakeCustomization()}>
@@ -75,7 +75,7 @@ async function clearAndSave(stored: Post, field: "subtitle" | "summary", typeFir
                     computedInitialValues={stored}/>
             </CustomizationControllerContext.Provider>
         </AuthControllerContext.Provider>
-    </RebaseI18nProvider>);
+    </CorabaseI18nProvider>);
     const label = field === "subtitle" ? "Subtitle" : "Summary";
     const input = screen.getByLabelText(label) as HTMLInputElement;
     if (typeFirst !== undefined) {

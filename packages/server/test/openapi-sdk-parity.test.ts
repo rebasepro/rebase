@@ -195,7 +195,7 @@ describe("a relation in the document", () => {
     });
 });
 
-describe("the scaffold every `corabase init` produces", () => {
+describe("the scaffold every `cora init` produces", () => {
     // The tables themselves, not a fixture shaped like them: `posts` declares
     // both a `belongsTo` and a `manyToMany`, and its `id` is an identity
     // integer. Loaded from the template's backend/schema the way boot loads it,

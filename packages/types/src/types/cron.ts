@@ -1,4 +1,4 @@
-import type { RebaseServerClient } from "../controllers/client";
+import type { CorabaseServerClient } from "../controllers/client";
 import type { RegisteredDatabase } from "./register";
 
 /**
@@ -38,8 +38,8 @@ export interface CronJobDefinition<DB = RegisteredDatabase> {
      *
      * Optional because the loader has always treated it that way
      * (`definition.name ?? loaded.id`), while this declared it required. So a
-     * cron without one ran happily under `corabase dev` and then failed
-     * `corabase build` with "Property 'name' is missing" — the dev loop and the
+     * cron without one ran happily under `cora dev` and then failed
+     * `cora build` with "Property 'name' is missing" — the dev loop and the
      * build disagreeing about whether the project compiles, which is the worst
      * place for a type to be stricter than the code.
      */
@@ -162,7 +162,7 @@ export interface CronJobContext<DB = RegisteredDatabase> {
      * hands its callback. Spelled the same way here so that one thing has one
      * name across every server-side authoring surface.
      *
-     * Its data plane is {@link RebaseServerClient.dataAsAdmin}, scoped as
+     * Its data plane is {@link CorabaseServerClient.dataAsAdmin}, scoped as
      * `{ uid: "service", roles: ["admin"] }` — **admin-scoped, not
      * RLS-bypassing**. Statements still run as `rebase_user` with the policies
      * evaluated against that identity; the admin role merely clears the default
@@ -187,7 +187,7 @@ export interface CronJobContext<DB = RegisteredDatabase> {
      *     }
      * });
      */
-    rebase: RebaseServerClient<DB>;
+    rebase: CorabaseServerClient<DB>;
 
 }
 

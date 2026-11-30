@@ -1,5 +1,5 @@
 ---
-sourceHash: 02e4b5ef1046a661
+sourceHash: 06d39578ab94d20d
 title: Escritura de datos
 sidebar_label: Escritura de datos
 description: create, upsert, update y delete con el SDK — operaciones de campo, escrituras condicionales, claves de idempotencia, escrituras por lotes y escritura entre tablas en una sola transacción.
@@ -176,7 +176,7 @@ import { etagOf } from "@corabase/client";
 
 const post = await client.data.posts.get(1);
 await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(post) });
-// → RebaseApiError, status 412, if somebody edited it in between
+// → CorabaseApiError, status 412, if somebody edited it in between
 ```
 
 Sin esto, el patrón lectura-modificación-escritura hace que prevalezca el último escritor

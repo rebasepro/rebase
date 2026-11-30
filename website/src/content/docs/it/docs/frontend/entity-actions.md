@@ -1,5 +1,5 @@
 ---
-sourceHash: 6d7ee9afa76c76f4
+sourceHash: 20246fa957ab26e2
 title: Azioni sulle entità (Entity Actions)
 sidebar_label: Azioni sulle entità
 description: Aggiungi pulsanti di azione personalizzati alle entità per l'archiviazione, la pubblicazione, l'esportazione, la clonazione e altro ancora.
@@ -62,7 +62,7 @@ export const productsCms = customizeTable<typeof products>("products", {
 });
 ```
 
-Utilizzando la tabella come argomento di tipo, `row` in `onClick`, `isEnabled` e `disabledReason` corrisponde al tipo di riga della tabella, pertanto `row?.status` viene controllato rispetto ai valori della colonna. Una voce può anche essere una stringa: la `key` di un'azione registrata una sola volta su `<RebaseCMS entityActions>` (o `<Rebase entityActions>`), utile per le azioni condivise da più tabelle.
+Utilizzando la tabella come argomento di tipo, `row` in `onClick`, `isEnabled` e `disabledReason` corrisponde al tipo di riga della tabella, pertanto `row?.status` viene controllato rispetto ai valori della colonna. Una voce può anche essere una stringa: la `key` di un'azione registrata una sola volta su `<CorabaseCMS entityActions>` (o `<Corabase entityActions>`), utile per le azioni condivise da più tabelle.
 
 ## `updateRecord`
 

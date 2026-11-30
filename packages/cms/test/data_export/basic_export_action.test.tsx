@@ -13,7 +13,7 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { Properties, Entity } from "@corabase/cms-types";
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { BasicExportAction } from "../../src/data_export/export/BasicExportAction";
 
 const properties: Properties = {
@@ -47,9 +47,9 @@ function readBlob(blob: Blob): Promise<string> {
 
 function renderAction(data: Entity<Record<string, unknown>>[]) {
     const view = (rows: Entity<Record<string, unknown>>[]) =>
-        <RebaseI18nProvider locale="en">
+        <CorabaseI18nProvider locale="en">
             <BasicExportAction data={rows} properties={properties} propertiesOrder={["name", "createdAt"]}/>
-        </RebaseI18nProvider>;
+        </CorabaseI18nProvider>;
     const result = render(view(data));
     return { ...result, rerenderWith: (rows: Entity<Record<string, unknown>>[]) => result.rerender(view(rows)) };
 }

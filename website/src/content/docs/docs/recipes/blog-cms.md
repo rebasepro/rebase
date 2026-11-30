@@ -181,11 +181,11 @@ export const authorsCms = customizeTable<typeof authors>("authors", {
    `backend/schema/index.ts` — a `defineTable` the index does not export
    refuses the boot.
 2. Save the customization files in `frontend/src/cms/` and add them to
-   `<RebaseCMS tableCustomizations={[articlesCms, authorsCms]}>` in `App.tsx`.
-3. With `corabase dev` running, that is all: saving regenerates the schema,
+   `<CorabaseCMS tableCustomizations={[articlesCms, authorsCms]}>` in `App.tsx`.
+3. With `cora dev` running, that is all: saving regenerates the schema,
    restarts the backend, and boot creates the tables, the junction table and
-   their row-level security policies. Outside `corabase dev`, against your own
-   PostgreSQL, run `corabase schema generate` and then `corabase db push`.
+   their row-level security policies. Outside `cora dev`, against your own
+   PostgreSQL, run `cora schema generate` and then `cora db push`.
 
 You now have a fully functional blog CMS with:
 - Author management with avatar uploads

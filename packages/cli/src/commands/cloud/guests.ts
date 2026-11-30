@@ -1,5 +1,5 @@
 /**
- * `corabase cloud guests [delete <id> | prune --older-than <age>]`: the guest
+ * `cora cloud guests [delete <id> | prune --older-than <age>]`: the guest
  * users anonymous sign-in left behind on a project.
  *
  * Without an action, counts them and lists the ones last seen longest ago.
@@ -15,17 +15,17 @@
  *
  * ## How it reaches the app
  *
- * Two legs, like `corabase cloud cron`, with the service key where that has a
+ * Two legs, like `cora cloud cron`, with the service key where that has a
  * read-only platform token: deleting users is an administrator's act on the
  * app's own API. `POST env-vars/reveal` answers the key to an owner or admin of
- * the project, the same gate as `corabase cloud env reveal CORABASE_SERVICE_KEY`;
+ * the project, the same gate as `cora cloud env reveal CORABASE_SERVICE_KEY`;
  * it stays in memory for this command and goes only to the project's own public
  * address, which is why there is no `--host`.
  *
  * @module
  */
 import chalk from "chalk";
-import { createRebaseClient, RebaseApiError } from "@corabase/client";
+import { createCorabaseClient, CorabaseApiError } from "@corabase/client";
 import type { AdminGuest, DeleteGuestsResult } from "@corabase/types";
 import {
     confirmDestructive,
@@ -82,7 +82,7 @@ function lastSeenBeforeOf(value: string | undefined): Date | undefined {
     return new Date(Date.now() - ms);
 }
 
-type App = ReturnType<typeof createRebaseClient>;
+type App = ReturnType<typeof createCorabaseClient>;
 
 /**
  * The project's own API, through the console's Studio proxy: the control
@@ -94,7 +94,7 @@ type App = ReturnType<typeof createRebaseClient>;
  */
 async function connectToApp(client: CloudClient, url: string, projectId: string): Promise<App> {
     const token = await freshAccessToken(client);
-    return createRebaseClient({
+    return createCorabaseClient({
         baseUrl: `${url.replace(/\/+$/, "")}/api/functions/studio/${encodeURIComponent(projectId)}/proxy`,
         token,
         realtime: false,
@@ -109,18 +109,18 @@ async function connectToApp(client: CloudClient, url: string, projectId: string)
  * custom auth repository) answers 501.
  */
 function reportAppError(error: unknown, action: string, origin: string): never {
-    if (error instanceof RebaseApiError) {
+    if (error instanceof CorabaseApiError) {
         if (error.status === 403 && /Studio access is switched off/i.test(error.message)) {
             fail(
                 "Studio access is switched off for this project, and `cloud guests` reaches the app through the console's Studio proxy.",
-                "An organization owner or admin can turn it on: `corabase cloud settings set --studio on`.",
+                "An organization owner or admin can turn it on: `cora cloud settings set --studio on`.",
                 "studio_disabled"
             );
         }
         if (error.status === 404 && isMissingRoute(error.message)) {
             fail(
                 `The app at ${origin} needs a newer runtime: it has no guest routes yet.`,
-                "`corabase cloud status` shows the runtime it is on.",
+                "`cora cloud status` shows the runtime it is on.",
                 "runtime_too_old"
             );
         }
@@ -130,7 +130,7 @@ function reportAppError(error: unknown, action: string, origin: string): never {
         if (error.status === 0 || error.code === "NETWORK_ERROR") {
             fail(
                 `Could not reach the app at ${origin}: ${error.message}`,
-                "`corabase cloud debug health` checks whether the deployment is answering at all.",
+                "`cora cloud debug health` checks whether the deployment is answering at all.",
                 "runtime_unreachable"
             );
         }
@@ -176,7 +176,7 @@ async function prune(app: App, age: string, lastSeenBefore: Date, yes: boolean, 
         emit(() => {
             console.log("");
             console.log(`  ${chalk.bold(total.toLocaleString())} guest${total === 1 ? "" : "s"} not seen for ${age} would go from ${label}. Nothing was deleted.`);
-            if (total > 0) note(`Delete them with \`corabase cloud guests prune --older-than ${age} --yes\`.`);
+            if (total > 0) note(`Delete them with \`cora cloud guests prune --older-than ${age} --yes\`.`);
             console.log("");
         }, { dryRun: true, ...window, wouldDelete: total });
         return;
@@ -204,16 +204,16 @@ export async function guestsCommand(rawArgs: string[]): Promise<void> {
 
     // Everything this line can get wrong is refused before the service key is read.
     if (action === "delete" && !id) {
-        fail("Name the guest to delete.", "Usage: corabase cloud guests delete <id>. `corabase cloud guests` lists them.", "usage");
+        fail("Name the guest to delete.", "Usage: cora cloud guests delete <id>. `cora cloud guests` lists them.", "usage");
     }
     if (action !== "delete" && id) {
-        fail(`Unexpected argument: ${id}`, "Only `corabase cloud guests delete` takes an id.", "usage");
+        fail(`Unexpected argument: ${id}`, "Only `cora cloud guests delete` takes an id.", "usage");
     }
     if (action === "prune" && !flags["--older-than"]) {
-        fail("Say how old a guest has to be.", "Usage: corabase cloud guests prune --older-than 30d [--yes]", "usage");
+        fail("Say how old a guest has to be.", "Usage: cora cloud guests prune --older-than 30d [--yes]", "usage");
     }
     if (action === "delete" && flags["--older-than"]) {
-        fail("`corabase cloud guests delete` removes one guest, by id.", "`corabase cloud guests prune --older-than <age>` removes them by age.", "usage");
+        fail("`cora cloud guests delete` removes one guest, by id.", "`cora cloud guests prune --older-than <age>` removes them by age.", "usage");
     }
     // Refused on an action rather than ignored: `prune --limit 5` reads as a bound it would not have.
     if (action && flags["--limit"]) {

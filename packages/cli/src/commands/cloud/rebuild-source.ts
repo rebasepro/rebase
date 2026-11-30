@@ -29,7 +29,7 @@ import os from "os";
 import path from "path";
 import { execFileSync, spawn } from "child_process";
 import dotenv from "dotenv";
-import type { RebaseProjectManifest } from "@corabase/types";
+import type { CorabaseProjectManifest } from "@corabase/types";
 import { cliUserAgent } from "../../utils/version";
 import { withTempArchive } from "../../utils/temp-archive";
 
@@ -56,7 +56,7 @@ const ENV_TEMPLATES = new Set([".env.example", ".env.sample", ".env.template"]);
  * So is what the CLI keeps on this machine: `.rebase/`, which holds the
  * development database, and the `.rebase-dev-*` files beside it, one of which
  * is the development signing secrets. And so is a `*.dump`, which is what
- * `corabase db backup` writes: every row of the database, `rebase.users`
+ * `cora db backup` writes: every row of the database, `rebase.users`
  * password hashes included.
  */
 export function neverUploaded(relativePath: string): boolean {
@@ -590,7 +590,7 @@ export function collectBuildEnv(
 }
 
 /** The `root` of every static app a manifest declares, in declaration order. */
-export function staticAppRoots(manifest: RebaseProjectManifest | undefined): string[] {
+export function staticAppRoots(manifest: CorabaseProjectManifest | undefined): string[] {
     if (!manifest) return [];
     const roots: string[] = [];
     for (const app of Object.values(manifest.apps)) {
@@ -632,7 +632,7 @@ export async function prepareRebuildSource(opts: {
     /** The access token, read when the upload is sent rather than before the packing. */
     token: () => Promise<string>;
     projectId: string;
-    manifest?: RebaseProjectManifest;
+    manifest?: CorabaseProjectManifest;
     progress: (line: string) => void;
     warn: (message: string, hint?: string) => void;
     steps?: Partial<RebuildSourceSteps>;

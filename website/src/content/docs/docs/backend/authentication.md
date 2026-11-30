@@ -26,13 +26,13 @@ Corabase includes a complete backend authentication system:
 :::note[Where this goes]
 **Managed runtime:** environment — `JWT_SECRET`, `AUTH_*`, `SMTP_*`, `CAPTCHA_*` and the provider `*_CLIENT_ID` / `*_CLIENT_SECRET` pairs, one for each of the twelve providers ([the spellings](#the-environment-spellings); Apple's is four keys, not a pair). The users table is the [`defineAuthTable`](#the-users-table) exported from `backend/schema/index.ts`.
 **No managed route:** `auth.hooks`. They are functions; eject to pass them.
-**Ejected:** `initializeRebaseBackend({ auth })` in `backend/src/index.ts`.
+**Ejected:** `initializeCorabaseBackend({ auth })` in `backend/src/index.ts`.
 :::
 
-The `auth` block in `initializeRebaseBackend` controls all backend authentication:
+The `auth` block in `initializeCorabaseBackend` controls all backend authentication:
 
 ```typescript no-verify
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     // ...
     auth: {
         jwtSecret: env.JWT_SECRET,           // Required — signing secret
@@ -114,7 +114,7 @@ auth: { cookieAuth: { sameSite: "Lax" } }
 
 The refresh token is the long-lived credential, and in the body any XSS on the
 page can read it. `cookieAuth` keeps it in a cookie page script cannot touch: on
-unless you set it, always in the runtime and since 0.30 in `initializeRebaseBackend`.
+unless you set it, always in the runtime and since 0.30 in `initializeCorabaseBackend`.
 The **access** token stays in the body, for the `Authorization` header. A request
 with `x-rebase-auth-flow: json` gets the refresh token in the body; with
 `cookieAuth: false` every request does, and a browser client needs `authFlowMode: "json"`.
@@ -338,7 +338,7 @@ client rather than by your server — so a relative path, a data URI or a local
 file renders no logo rather than a broken image. `appName` is used as the `alt`
 text, so a client with images turned off still shows the name.
 
-The fallback is deliberately asymmetric. `appName` falls back to `Rebase`, but
+The fallback is deliberately asymmetric. `appName` falls back to `Corabase`, but
 the logo only falls back to the Corabase mark while the install has **not** renamed
 itself. Set `appName` to anything else and you get no logo until you set
 `logoUrl` — otherwise Acme's users would receive a Corabase mark in mail signed by

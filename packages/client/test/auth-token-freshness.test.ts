@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
-import type { RebaseSession } from "@corabase/types";
+import type { CorabaseSession } from "@corabase/types";
 import { createMemoryStorage, type AuthStorage } from "../src/auth";
-import { createRebaseClient } from "../src/index";
+import { createCorabaseClient } from "../src/index";
 
 /**
  * Requests carry a token the client knows to be good.
@@ -27,16 +27,16 @@ const STORAGE_KEY = "rebase_auth";
 const USER_ROWS = [{ id: "mine" }];
 const PUBLIC_ROWS = [{ id: "public" }];
 
-function storedSession(expiresIn: number, user: Record<string, unknown> = { uid: "u1" }): RebaseSession {
+function storedSession(expiresIn: number, user: Record<string, unknown> = { uid: "u1" }): CorabaseSession {
     return {
         accessToken: "a1",
         refreshToken: "R1",
         expiresAt: Date.now() + expiresIn,
         user: { email: null, displayName: null, photoURL: null, providerId: "password", isAnonymous: false, ...user }
-    } as RebaseSession;
+    } as CorabaseSession;
 }
 
-function storageHolding(session: RebaseSession): AuthStorage {
+function storageHolding(session: CorabaseSession): AuthStorage {
     const storage = createMemoryStorage();
     storage.setItem(STORAGE_KEY, JSON.stringify(session));
     return storage;
@@ -104,7 +104,7 @@ afterEach(() => {
 });
 
 function client(fetchFn: typeof fetch, storage: AuthStorage, authFlowMode?: "cookie") {
-    const c = createRebaseClient({ baseUrl: "http://api.test", realtime: false, fetch: fetchFn, auth: { storage, authFlowMode } });
+    const c = createCorabaseClient({ baseUrl: "http://api.test", realtime: false, fetch: fetchFn, auth: { storage, authFlowMode } });
     clients.push(c);
     return c;
 }

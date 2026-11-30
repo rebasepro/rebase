@@ -110,7 +110,7 @@ export function setConsent(enabled: boolean): boolean {
 /**
  * Build the event that *would* be sent, without sending it.
  *
- * This is what `corabase telemetry show` prints, and it is deliberately the same
+ * This is what `cora telemetry show` prints, and it is deliberately the same
  * function the sender uses — a preview assembled by separate code is a promise
  * that drifts. Returns `null` when nothing would be sent, so the command can
  * say why instead of showing a payload that is never going anywhere.
@@ -133,7 +133,7 @@ export function previewEvent(
  *
  * Three properties this must hold, in order of importance:
  *
- *  1. **It never throws.** Telemetry failing is not a reason for `corabase dev`
+ *  1. **It never throws.** Telemetry failing is not a reason for `cora dev`
  *     to fail. Every error is swallowed.
  *  2. **It never blocks meaningfully.** A two-second ceiling, after which the
  *     command carries on regardless — a collector having a bad day must not
@@ -148,7 +148,7 @@ export async function recordEvent(
 ): Promise<void> {
     try {
         // The project's own policy is read relative to the project being acted
-        // on, not the shell's cwd — `corabase dev` run from a subdirectory must
+        // on, not the shell's cwd — `cora dev` run from a subdirectory must
         // still see its own repository's opt-out.
         if (!isEnabled(process.env, options.projectRoot ?? process.cwd())) return;
 

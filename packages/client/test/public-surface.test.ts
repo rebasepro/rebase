@@ -18,11 +18,11 @@ describe("@corabase/client public surface", () => {
         expect(typeof client.and).toBe("function");
         expect(typeof client.not).toBe("function");
         expect(typeof client.cond).toBe("function");
-        expect(typeof client.createRebaseClient).toBe("function");
+        expect(typeof client.createCorabaseClient).toBe("function");
     });
 
     it("still wires backups onto the client", () => {
-        const instance = client.createRebaseClient({ baseUrl: "http://localhost:3001", realtime: false });
+        const instance = client.createCorabaseClient({ baseUrl: "http://localhost:3001", realtime: false });
         expect(typeof instance.backups.list).toBe("function");
         expect(typeof instance.backups.download).toBe("function");
         instance.ws?.disconnect();

@@ -58,7 +58,7 @@ packages:
   - tooling/rebase-agent-skills
   - app
   - app/*
-  # Not `corabase build`'s output, which carries a package.json of its own:
+  # Not `cora build`'s output, which carries a package.json of its own:
   # counted as a member, the lockfile recorded it, and the next build's
   # manifest disagreed with what it recorded, so `pnpm install
   # --frozen-lockfile` failed after any local build. Quoted: a bare `!` starts
@@ -67,7 +67,7 @@ packages:
   - website
   - tooling/videos
   - examples/*
-  # The hybrid example is a project laid out as `corabase init` lays one out: its
+  # The hybrid example is a project laid out as `cora init` lays one out: its
   # backend and frontend are packages of their own.
   - examples/hybrid/*
   # The stock bundle a new Corabase Cloud project runs before its first deploy

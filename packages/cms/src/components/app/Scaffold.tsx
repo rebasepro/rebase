@@ -88,7 +88,7 @@ export interface ScaffoldProps {
  *
  * It is in charge of displaying the navigation drawer, top bar and main
  * collection views.
- * This component needs a parent {@link Rebase}
+ * This component needs a parent {@link Corabase}
  *
  * @param props
 

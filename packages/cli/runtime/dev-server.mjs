@@ -1,7 +1,7 @@
 /**
  * The development entrypoint.
  *
- * Run under `tsx` by `corabase dev` for projects that have no hand-written
+ * Run under `tsx` by `cora dev` for projects that have no hand-written
  * `backend/src/index.ts`. It boots the same runtime a deployment does, over the
  * project's TypeScript **source** rather than a compiled bundle — so hot reload
  * still works, and development still predicts production because both go through

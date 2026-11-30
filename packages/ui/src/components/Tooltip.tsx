@@ -44,7 +44,7 @@ export type TooltipProviderProps = {
 };
 
 /**
- * One provider for every `Tooltip` below it. `<Rebase>` mounts one around the
+ * One provider for every `Tooltip` below it. `<Corabase>` mounts one around the
  * whole admin; mount one yourself around a screen that renders kit tooltips
  * outside it. A `Tooltip` with no provider above still works: it brings its
  * own, as before.

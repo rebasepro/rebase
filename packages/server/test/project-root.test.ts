@@ -111,9 +111,9 @@ describe("relocating the commit paths", () => {
 });
 
 /**
- * Whether the live editor has to say "run `corabase db generate`" after applying.
+ * Whether the live editor has to say "run `cora db generate`" after applying.
  *
- * Asked of the directory the migrations are really in. Every `corabase db`
+ * Asked of the directory the migrations are really in. Every `cora db`
  * subcommand runs the driver from the backend directory, and the driver writes
  * `drizzle/migrations/` relative to where it runs — so a scaffolded project
  * keeps them in `backend/drizzle/migrations/`, as this repository's own demo
@@ -126,7 +126,7 @@ describe("knowing whether a project replays migrations", () => {
         fs.writeFileSync(path.join(root, file), "CREATE TABLE posts ();\n");
     };
 
-    it("finds them beside the backend, where `corabase db generate` writes them", () => {
+    it("finds them beside the backend, where `cora db generate` writes them", () => {
         const root = tree(["config/collections"], "");
         withFile(root, "backend/drizzle/migrations/0001_init.sql");
         expect(usesVersionedMigrations(path.join(root, "config/collections"))).toBe(true);

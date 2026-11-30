@@ -1,18 +1,18 @@
 import React, { useContext, useRef } from "react";
-import { DataDriver, DataSourceDefinition, DEFAULT_DATA_SOURCE_KEY, RebaseSdkData } from "@corabase/types";
+import { DataDriver, DataSourceDefinition, DEFAULT_DATA_SOURCE_KEY, CorabaseSdkData } from "@corabase/types";
 import { buildRoutedSdkData, buildSdkData, resolveDataSource } from "@corabase/common";
 import type { DataChanges } from "./dataChanges";
 
 /**
  * The flat data the row hooks read: `collection(slug)` and nothing else, so a
- * typed client (`RebaseSdkData<Database>`) fits as well as an untyped one.
+ * typed client (`CorabaseSdkData<Database>`) fits as well as an untyped one.
  */
-export type FlatData = Pick<RebaseSdkData, "table">;
+export type FlatData = Pick<CorabaseSdkData, "table">;
 
-/** The flat data of one `<Rebase>`, and what says its collections changed. */
+/** The flat data of one `<Corabase>`, and what says its collections changed. */
 export interface SdkDataLayer {
     data: FlatData;
-    /** The `<Rebase>`'s change signal, shared with the admin's data. */
+    /** The `<Corabase>`'s change signal, shared with the admin's data. */
     changes: DataChanges;
     /** A collection's config by slug, where the admin registered one; what `useRowWrites` reads its `browserCallbacks` from. */
     resolveCollection: (slug: string) => object | undefined;
@@ -22,12 +22,12 @@ export interface SdkDataLayer {
 export const SdkDataLayerContext = React.createContext<SdkDataLayer | undefined>(undefined);
 
 interface FlatSourceInputs {
-    /** The client `<Rebase>` reads through: the simulated one while an RLS simulation is on. */
+    /** The client `<Corabase>` reads through: the simulated one while an RLS simulation is on. */
     client?: { data: FlatData };
     dataSources: (DataSourceDefinition & { driver?: DataDriver })[];
     /**
      * The driver an embedding gives the row hooks in place of the default
-     * source's (`RebaseEmbedHost.rowHooksDriver`): the same data, with each
+     * source's (`CorabaseEmbedHost.rowHooksDriver`): the same data, with each
      * write the person's to confirm.
      */
     rowHooksDriver?: DataDriver;
@@ -35,7 +35,7 @@ interface FlatSourceInputs {
     resolveDataPath: (slug: string) => string | undefined;
     /** A collection's config by slug, where the admin registered one. */
     resolveCollection: (slug: string) => object | undefined;
-    /** The `<Rebase>`'s change signal. */
+    /** The `<Corabase>`'s change signal. */
     changes: DataChanges;
 }
 
@@ -49,7 +49,7 @@ function dataSourceKeyOf(collection: object | undefined): string {
 
 /**
  * Which flat layer the row hooks and `context.data` read, chosen the way
- * `<Rebase>` chooses the admin's data, so the two never disagree.
+ * `<Corabase>` chooses the admin's data, so the two never disagree.
  *
  * The default source is:
  *
@@ -65,7 +65,7 @@ function dataSourceKeyOf(collection: object | undefined): string {
  * A driver is read through `buildSdkData`, which keeps the wire's own values
  * (ISO dates, a belongsTo as its foreign key); `useData()` is the admin's view
  * model and is never the source here.
- * One layer for the life of the `<Rebase>` while its sources stay the same
+ * One layer for the life of the `<Corabase>` while its sources stay the same
  * instances, so inline `dataSources` do not rebuild it on every render.
  *
  * @internal
@@ -122,14 +122,14 @@ export function useBuildSdkDataLayer({ client, dataSources, rowHooksDriver, reso
 }
 
 /**
- * The flat data layer of the enclosing `<Rebase>`.
+ * The flat data layer of the enclosing `<Corabase>`.
  *
  * @internal
  */
 export function useSdkData(hook: string): SdkDataLayer {
     const layer = useContext(SdkDataLayerContext);
     if (!layer) {
-        throw new Error(`${hook} must be used inside <Rebase>, with a \`client\` or a \`dataSources\` entry that has a driver.`);
+        throw new Error(`${hook} must be used inside <Corabase>, with a \`client\` or a \`dataSources\` entry that has a driver.`);
     }
     return layer;
 }

@@ -15,7 +15,7 @@ There is no separate admin service: the admin panel is part of a frontend, so wh
 
 | Project type | Root URL shows | Admin panel is at |
 |--------------|----------------|-------------------|
-| Default scaffold (`corabase init`) | The admin panel | `/` — the frontend **is** the admin |
+| Default scaffold (`cora init`) | The admin panel | `/` — the frontend **is** the admin |
 | Custom product frontend | Your app | Wherever you mount it, commonly `/admin` — see [Changing the Base URL](#changing-the-base-url) |
 | Admin as an app on its own hostname | Your app | `https://admin.example.com/`, served by the same server — see [Changing the Base URL](#changing-the-base-url) |
 | Backend-only project | Nothing (API only) | Not deployed |
@@ -28,7 +28,7 @@ A fresh **production** deployment does not offer a bootstrap screen, and its fir
 
 The generated project already includes a working `docker-compose.yml` — **that
 file is the one to use for a scaffolded project**, as-is rather than
-hand-written or copied from elsewhere. `corabase init` filled in its secrets, its
+hand-written or copied from elsewhere. `cora init` filled in its secrets, its
 first admin account and its pinned runtime version, and it is booted by the
 framework's own acceptance gate on every push. It runs **two** containers,
 Postgres and the published Corabase runtime with your built bundle mounted into
@@ -42,11 +42,11 @@ out: a connection pooler, and running functions and the job worker as their own
 processes.
 
 ```bash
-corabase build          # produces ./dist-bundle
+cora build          # produces ./dist-bundle
 docker compose up -d
 ```
 
-`corabase build` first, always: the `api` service mounts `./dist-bundle`, and
+`cora build` first, always: the `api` service mounts `./dist-bundle`, and
 without it the container starts against an empty directory.
 
 The shape of the generated file:
@@ -82,7 +82,7 @@ services:
       CORABASE_ADMIN_PASSWORD: ${CORABASE_ADMIN_PASSWORD:?set CORABASE_ADMIN_PASSWORD in .env}
       DISABLE_SELF_REGISTRATION: ${DISABLE_SELF_REGISTRATION:-true}
     volumes:
-      # Your built project, from `corabase build`. Read-only: the build vendors
+      # Your built project, from `cora build`. Read-only: the build vendors
       # the bundle's dependencies by default, so nothing has to write here.
       - ./dist-bundle:/bundle:ro
 
@@ -92,12 +92,12 @@ volumes:
 
 See [Your first admin](#your-first-admin) below for the three `CORABASE_ADMIN_*` / `DISABLE_SELF_REGISTRATION` lines.
 
-The bundle is mounted read-only. `corabase build` installs the project's declared
+The bundle is mounted read-only. `cora build` installs the project's declared
 dependencies into `dist-bundle` unless you pass `--no-vendor`, in which case the
 runtime installs them at every start and the mount has to be writable — drop the
 `:ro`. See [Self-hosting](/docs/deployment/self-hosting/#dependencies).
 
-`corabase init` writes all of these into `.env` for you, including a generated
+`cora init` writes all of these into `.env` for you, including a generated
 admin password. Each is declared with `${VAR:?…}`, so a missing one stops the
 stack with a message naming it rather than starting something half-configured —
 and Compose interpolates the whole file before selecting services, so a missing
@@ -159,9 +159,9 @@ refuses the bootstrap registration with `SETUP_REQUIRED`, an account created
 through open registration is an ordinary account, `GET /api/auth/config` never
 advertises `needsSetup`, and `POST /api/admin/bootstrap` refuses.
 
-`corabase dev` reads the same `.env` and deliberately ignores both variables, and
+`cora dev` reads the same `.env` and deliberately ignores both variables, and
 says so at boot: locally the first registration is still the way in. The values
-`corabase init` wrote belong to the production boot. Seeding on both sides would
+`cora init` wrote belong to the production boot. Seeding on both sides would
 spend the window before the developer had opened the app, which is what made the
 quickstart's own first step produce a role-less account.
 
@@ -218,7 +218,7 @@ compiler and no way to load a **native module** — anything shipping a prebuilt
 `.node` binary. The most common one by far is `sharp`, which is also the obvious
 dependency for anything serving images.
 
-`corabase cloud deploy` refuses this before the upload rather than after:
+`cora cloud deploy` refuses this before the upload rather than after:
 
 ```
 This bundle depends on native modules (sharp), which the managed runtime cannot run
@@ -248,7 +248,7 @@ In production, the backend can serve the frontend as a static SPA:
 import { serveSPA } from "@corabase/server";
 import path from "path";
 
-// After initializeRebaseBackend()
+// After initializeCorabaseBackend()
 serveSPA(app, { frontendPath: path.resolve(process.cwd(), "../frontend/dist") });
 ```
 
@@ -310,7 +310,7 @@ at `/api` on that hostname too. See
 for how requests are matched and what a Corabase Cloud deploy does with the
 hostname.
 
-`corabase build` passes `path` to Vite as `base` (via `CORABASE_APP_BASE`), Vite gives
+`cora build` passes `path` to Vite as `base` (via `CORABASE_APP_BASE`), Vite gives
 it back as `import.meta.env.BASE_URL`, and the scaffold's `main.tsx` already
 feeds it to the router — so the assets, the routes and the server all agree
 without the prefix being written down three times:
@@ -341,7 +341,7 @@ tab or typing a URL; navigating inside the app goes ahead without asking.
 **Backend** — if you move the API too, update its base path:
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     // ...
     basePath: "/admin/api"
 });
@@ -356,10 +356,10 @@ it so URL⇄table resolution accounts for the prefix — otherwise views hang on
 spinner with no data fetch:
 
 ```tsx
-<RebaseCMS tableCustomizations={tableCustomizations} basePath="/admin" />
+<CorabaseCMS tableCustomizations={tableCustomizations} basePath="/admin" />
 ```
 
-Set **either** the router `basename` **or** `RebaseCMS basePath` — not both, or the
+Set **either** the router `basename` **or** `CorabaseCMS basePath` — not both, or the
 prefix is applied twice.
 :::
 

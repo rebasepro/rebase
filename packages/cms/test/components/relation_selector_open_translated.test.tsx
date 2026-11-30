@@ -54,7 +54,7 @@ jest.mock("@corabase/app", () => {
     });
 });
 
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { RelationSelector } from "../../src/components/RelationSelector";
 
 beforeAll(() => {
@@ -84,9 +84,9 @@ const relation: Relation = {
 it("names the button that opens the picked record in French", async () => {
     const acme = new EntityRelation("Acme", "companies", { id: "Acme", path: "companies", values: { name: "Acme" } });
     render(
-        <RebaseI18nProvider locale="fr">
+        <CorabaseI18nProvider locale="fr">
             <RelationSelector relation={relation} value={acme} onValueChange={jest.fn()}/>
-        </RebaseI18nProvider>
+        </CorabaseI18nProvider>
     );
 
     expect(await screen.findByRole("button", { name: "Ouvrir Acme" })).toBeTruthy();

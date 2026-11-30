@@ -1,15 +1,15 @@
 /**
- * A fresh scaffold passes its own `corabase resources --check`.
+ * A fresh scaffold passes its own `cora resources --check`.
  *
  * Every CMS preset ships `config/resources.ts` with `export const main =
  * database()` and a `backend/functions/hello.ts`, so the graph declares
  * resources from the first second — and nothing wrote `rebase.resources.json`
- * until the first `corabase build`. The documented CI gate failed with
+ * until the first `cora build`. The documented CI gate failed with
  * `resource_graph_missing` on a project nobody had touched. So `init` writes
  * each shape's graph, and this file holds it to two things, per shape:
  *
  *   - `init` copies the shape's shipped `templates/resource-graphs/<shape>.json`;
- *   - `corabase resources --check` on the fresh scaffold passes, which is the
+ *   - `cora resources --check` on the fresh scaffold passes, which is the
  *     shipped graph being exactly what the declarations derive, today.
  *
  * To refresh the shipped graphs after a deliberate template change:
@@ -33,7 +33,7 @@ import { fileURLToPath } from "url";
 
 import { findBackendApp, loadManifest } from "../manifest";
 import { deriveOptionsFor, deriveResourceGraph, serializeResourceGraph } from "../resources/derive";
-import { createRebaseApp, shippedResourceGraphPath, type ScaffoldShape } from "./init";
+import { createCorabaseApp, shippedResourceGraphPath, type ScaffoldShape } from "./init";
 import { resourcesCommand } from "./resources";
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -73,13 +73,13 @@ function giveCmsTypes(project: string): void {
 async function scaffold(shape: ScaffoldShape): Promise<string> {
     const project = path.join(tmp, `${shape}-app`);
     const flags = shape === "headless" ? ["--headless"] : ["--template", shape];
-    await createRebaseApp(["node", "corabase", "init", project, "--yes", ...flags]);
+    await createCorabaseApp(["node", "cora", "init", project, "--yes", ...flags]);
     giveCmsTypes(project);
     return project;
 }
 
 describe.each(SHAPES)("the %s scaffold", (shape) => {
-    it("passes `corabase resources --check` as soon as it is written", async () => {
+    it("passes `cora resources --check` as soon as it is written", async () => {
         const project = await scaffold(shape);
 
         // Derived once per project, by whichever of the two runs: the derive
@@ -99,7 +99,7 @@ describe.each(SHAPES)("the %s scaffold", (shape) => {
             .toBe(fs.readFileSync(shippedResourceGraphPath(shape), "utf8"));
 
         process.chdir(project);
-        await resourcesCommand(["node", "corabase", "resources", "--check"]);
+        await resourcesCommand(["node", "cora", "resources", "--check"]);
         expect(printed.join("\n")).toContain("rebase.resources.json matches the declarations");
         expect(process.exitCode ?? 0).toBe(0);
     });

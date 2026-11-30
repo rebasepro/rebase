@@ -1,5 +1,5 @@
 ---
-sourceHash: d6148eea3a4e7e2c
+sourceHash: d8d58d0558d6e00b
 title: Surcharges de composants (Swizzling)
 sidebar_label: Surcharges de composants
 description: Remplacez les composants d'interface par défaut par des implémentations personnalisées au niveau de l'application ou de la collection.
@@ -13,21 +13,21 @@ Corabase vous permet de surcharger les composants d'interface utilisateur par d�
 
 Pour modifier uniquement l'apparence de l'interface d'administration — couleurs, polices, arrondis, logo — vous n'avez pas besoin d'une surcharge : consultez [Theming & Branding](/docs/frontend/theming).
 
-Les surcharges de composants peuvent être appliquées **globalement** au niveau de l'application (sur le provider `<Rebase>`) ou **localement** au niveau de la collection (au sein des définitions individuelles de collections).
+Les surcharges de composants peuvent être appliquées **globalement** au niveau de l'application (sur le provider `<Corabase>`) ou **localement** au niveau de la collection (au sein des définitions individuelles de collections).
 
 ---
 
 ## Surcharges de composants globales
 
-Pour surcharger des composants globalement sur l'ensemble de votre application, transmettez un objet `components` au provider racine `<Rebase>`.
+Pour surcharger des composants globalement sur l'ensemble de votre application, transmettez un objet `components` au provider racine `<Corabase>`.
 
 ```tsx
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 import { MyAppBar } from "./components/MyAppBar";
 
 function App() {
     return (
-        <Rebase
+        <Corabase
             client={rebaseClient}
             components={{
                 // Eject Mode: Replace the default AppBar entirely
@@ -51,7 +51,7 @@ function App() {
         >
             {/* your app */}
             …
-        </Rebase>
+        </Corabase>
     );
 }
 ```
@@ -107,7 +107,7 @@ une erreur lors du chargement du module, en précisant quoi écrire à la place.
 
 ### Lorsque les deux portées surchargent un composant
 
-Les deux portées se composent. La surcharge au niveau de l'application (`<Rebase components>`) est d'abord appliquée au composant intégré, puis celle de la table (`components` dans `customizeTable`) est appliquée au résultat :
+Les deux portées se composent. La surcharge au niveau de l'application (`<Corabase components>`) est d'abord appliquée au composant intégré, puis celle de la table (`components` dans `customizeTable`) est appliquée au résultat :
 
 | Niveau application | Niveau collection | Ce qui s'affiche au sein de cette collection |
 |---|---|---|
@@ -124,7 +124,7 @@ Ainsi, une collection peut ajouter des éléments autour d'un composant que votr
 
 ### Composants de portée applicative (`AppComponentName`)
 
-Ces composants ne peuvent être surchargés qu'au niveau du provider racine `<Rebase>`, car ils représentent la structure globale du shell.
+Ces composants ne peuvent être surchargés qu'au niveau du provider racine `<Corabase>`, car ils représentent la structure globale du shell.
 
 | Clé du composant | Description |
 |---|---|

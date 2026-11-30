@@ -22,8 +22,8 @@ import pg from "pg";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
-import { createPostgresAdapter, createPostgresBootstrapper, createPostgresDatabaseConnection, openRebase, type OpenedRebase } from "../../src/index.js";
-import { defineFunction, initializeRebaseBackend, rebase as serverRebase, _resetRebaseMock } from "../../../server/src/index.js";
+import { createPostgresAdapter, createPostgresBootstrapper, createPostgresDatabaseConnection, openCorabase, type OpenedCorabase } from "../../src/index.js";
+import { defineFunction, initializeCorabaseBackend, rebase as serverRebase, _resetCorabaseMock } from "../../../server/src/index.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import { Hono } from "hono";
 import { tablesFrom, tablesFromCollections } from "../helpers/tables.js";
@@ -158,7 +158,7 @@ async function roundTrips(run: () => Promise<unknown>): Promise<number> {
 
 describe("sqlAsAdmin (E2E)", () => {
     let container: PgContainer;
-    let rebase: OpenedRebase;
+    let rebase: OpenedCorabase;
     const quiet: Array<{ mockRestore(): void }> = [];
 
     beforeAll(async () => {
@@ -175,7 +175,7 @@ describe("sqlAsAdmin (E2E)", () => {
         } finally {
             await conn.pool.end();
         }
-        rebase = await openRebase({ databaseUrl: container.connectionString, tables: tablesFromCollections([tickets]).tables });
+        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([tickets]).tables });
         await rebase.sql("INSERT INTO public.tickets (device, plays) VALUES ('d1', 1), ('d2', 2)");
     }, 180_000);
 
@@ -234,7 +234,7 @@ describe("sqlAsAdmin (E2E)", () => {
 describe("rebase.sqlAsAdmin in a function, on a backend with auth (E2E)", () => {
     let container: PgContainer;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     const app = new Hono<HonoEnv>();
     const SERVICE_KEY = "sql-as-admin-e2e-service-key-0123456789abcdef";
 
@@ -252,7 +252,7 @@ describe("rebase.sqlAsAdmin in a function, on a backend with auth (E2E)", () => 
                 }
             });
         });
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app,
             server: createServer(),
             ...tablesFrom([tickets]),
@@ -268,7 +268,7 @@ describe("rebase.sqlAsAdmin in a function, on a backend with auth (E2E)", () => 
 
     afterAll(async () => {
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         await connection?.pool.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
@@ -281,7 +281,7 @@ describe("rebase.sqlAsAdmin in a function, on a backend with auth (E2E)", () => 
         // Built-in auth always has a users table: with none declared, the
         // server serves `rebase.users` as the auth table, under its admin-only
         // policies — the posture of a declared one (the next describe).
-        const opened = await openRebase({ databaseUrl: container.connectionString, tables: tablesFromCollections([tickets]).tables });
+        const opened = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([tickets]).tables });
         const plain = await opened.withAuth({ uid: "00000000-0000-4000-8000-000000000001", roles: [] });
         const anon = await opened.withAuth({ uid: "anon", roles: ["anonymous"] });
         const seen = { plain: await plain.sql("SELECT email, password_hash FROM rebase.users"),
@@ -301,13 +301,13 @@ describe("rebase.sqlAsAdmin in a function, on a backend with auth (E2E)", () => 
 describe("the users collection, registered, keeps its grant and its policies (E2E)", () => {
     let container: PgContainer;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     const app = new Hono<HonoEnv>();
 
     beforeAll(async () => {
         container = await startPgContainer();
         connection = createPostgresDatabaseConnection(container.connectionString);
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app,
             server: createServer(),
             ...tablesFrom([tickets, defaultUsersCollection]),
@@ -322,13 +322,13 @@ describe("the users collection, registered, keeps its grant and its policies (E2
 
     afterAll(async () => {
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         await connection?.pool.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
 
     it("leaves rebase.users granted under RLS: admins read it, others do not, and no hash comes out", async () => {
-        const opened = await openRebase({ databaseUrl: container.connectionString, tables: tablesFromCollections([tickets, defaultUsersCollection]).tables });
+        const opened = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([tickets, defaultUsersCollection]).tables });
         try {
             const [table] = await opened.sql(
                 "SELECT c.relrowsecurity AS rls, has_table_privilege('rebase_user', c.oid, 'SELECT') AS granted FROM pg_class c WHERE c.oid = 'rebase.users'::regclass"

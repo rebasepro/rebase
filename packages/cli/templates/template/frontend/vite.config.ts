@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import svgr from "vite-plugin-svgr";
 import tailwindcss from "@tailwindcss/vite";
-import { rebaseBackendGuard, rebaseManualChunks, rebaseMcpViewPlugin } from "@corabase/app/vitePlugin";
+import { corabaseBackendGuard, corabaseManualChunks, corabaseMcpViewPlugin } from "@corabase/app/vitePlugin";
 
 export default defineConfig({
     // `import.meta.dirname`, not `__dirname`: vite 8 warns that the latter is
@@ -13,7 +13,7 @@ export default defineConfig({
     // this scaffold requires 22.22.
     envDir: path.resolve(import.meta.dirname, ".."),
     // The public path this app is served under, from its `path` in corabase.json.
-    // `corabase build` sets CORABASE_APP_BASE; without this line an app declared at
+    // `cora build` sets CORABASE_APP_BASE; without this line an app declared at
     // "/admin" would emit assets rooted at "/" and render a blank page. The
     // build refuses to ship that — see docs/apps-and-runtimes.md §4.2.
     base: process.env.CORABASE_APP_BASE ?? "/",
@@ -31,7 +31,7 @@ export default defineConfig({
         ]
     },
     // No `esbuild` block: Vite 8 transforms with oxc and ignores it, and
-    // having one made every `corabase dev` and build print "Both esbuild and oxc
+    // having one made every `cora dev` and build print "Both esbuild and oxc
     // options were set".
     build: {
         minify: true,
@@ -50,8 +50,8 @@ export default defineConfig({
                 // from the package rather than copied in, so an upgrade of
                 // `@corabase/app` brings its improvements with it. Write your
                 // own function here if you need to split this app's code too,
-                // and return `rebaseManualChunks(id)` for the rest.
-                manualChunks: rebaseManualChunks
+                // and return `corabaseManualChunks(id)` for the rest.
+                manualChunks: corabaseManualChunks
             }
         }
     },
@@ -64,9 +64,9 @@ export default defineConfig({
         // frontend imports a VALUE from ../backend: tables there carry server
         // hooks, and a value import would ship them to every visitor. Import
         // tables as types: `import type { posts } from "../../../backend/schema/posts"`.
-        rebaseBackendGuard(),
+        corabaseBackendGuard(),
         // The view Claude shows this project's data in over MCP, built from
         // this app so it draws your own fields, views and actions.
-        rebaseMcpViewPlugin()
+        corabaseMcpViewPlugin()
     ]
 });

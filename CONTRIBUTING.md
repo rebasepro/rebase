@@ -83,9 +83,9 @@ cd app && pnpm run db:push && cd ..
 pnpm run dev
 ```
 
-`corabase dev` picks a free port per project rather than fixed ones, and prints the
+`cora dev` picks a free port per project rather than fixed ones, and prints the
 admin panel and API URLs it settled on. Read them from its output — they differ
-between checkouts, and `PORT` / `VITE_API_URL` apply to `corabase start`, not here.
+between checkouts, and `PORT` / `VITE_API_URL` apply to `cora start`, not here.
 
 ## Project Structure
 
@@ -97,7 +97,7 @@ between checkouts, and `PORT` / `VITE_API_URL` apply to `corabase start`, not he
 | `tests/e2e/` | End-to-end tests (Playwright) |
 | `tooling/scripts/` | Build, release, and utility scripts |
 | `examples/` | Standalone example apps |
-| `tooling/rebase-agent-skills/` | Agent skills installed by `corabase skills install` |
+| `tooling/rebase-agent-skills/` | Agent skills installed by `cora skills install` |
 | `tooling/videos/` | Remotion project for the product videos on the website (a workspace package, not part of the library) |
 | `contracts/` | The banked baselines the gates compare against — `derived-names.txt`, `portable-core.txt`, `server.api.txt`. Every "Bank / fix" column in [docs/gates.md](docs/gates.md) writes here |
 | `infra/` | Helm charts, Terraform, the runtime Dockerfile and its entrypoint, Cloud Build configs |
@@ -299,7 +299,7 @@ pnpm exec tsx tests/e2e/tests/cli-init-baas-e2e.ts   # the same for the BaaS pre
 pnpm exec tsx tests/e2e/tests/client-sdk-e2e.ts   # the SDK as a browser drives it
 pnpm --filter @corabase/server-postgres test:e2e # RLS enforcement, policy agreement
 pnpm --filter @corabase/cli test:e2e             # the CLI against a real database
-pnpm --filter @corabase/cli test:integration     # corabase dev's managed PGlite database
+pnpm --filter @corabase/cli test:integration     # cora dev's managed PGlite database
 pnpm --filter @corabase/rls-check test:e2e       # the scanner's own fixture
 pnpm e2e                                          # the admin panel (needs a pushed, seeded DATABASE_URL)
 ```

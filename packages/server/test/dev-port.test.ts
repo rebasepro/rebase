@@ -170,7 +170,7 @@ describe("listenWithPortRetry", () => {
          * has nothing to retry on.
          *
          * Measured: with `node -e "…listen(3013,'127.0.0.1')"` running,
-         * `corabase dev --port 3013` announced `Server running at
+         * `cora dev --port 3013` announced `Server running at
          * http://localhost:3013` and `curl localhost:3013` answered
          * `squatter`. Vite's default bind is exactly this shape, which makes
          * it the ordinary way for a developer to meet it.
@@ -275,11 +275,11 @@ describe("listenWithPortRetry", () => {
     });
 
     /**
-     * `corabase start` beside `corabase dev`, which is the documented local check.
+     * `cora start` beside `cora dev`, which is the documented local check.
      *
      * Both run this function, and both used to write `.rebase-dev-port` and
      * `.rebase/state.json` on every bind and delete them on every stop. So
-     * `start` took the files over while it ran — `corabase api-keys`,
+     * `start` took the files over while it ran — `cora api-keys`,
      * `generate-sdk` and the `db stop` message all pointed at it — and when it
      * stopped it deleted them, while dev was still serving: `api-keys list`
      * then said "This project's server is not running".
@@ -347,10 +347,10 @@ describe("listenWithPortRetry", () => {
             expect(readState()).toMatchObject({ port, pid: process.pid });
         });
 
-        it("takes them over from a live server when corabase dev started this one", async () => {
-            // `corabase dev` states CORABASE_DEV_PORT_EXPLICIT on every backend it
+        it("takes them over from a live server when cora dev started this one", async () => {
+            // `cora dev` states CORABASE_DEV_PORT_EXPLICIT on every backend it
             // spawns, and the files are its own: a dev started after a
-            // `corabase start` must not leave every command pointed at start.
+            // `cora start` must not leave every command pointed at start.
             await devIsRunning();
 
             process.env.CORABASE_DEV_PORT_EXPLICIT = "false";
@@ -369,7 +369,7 @@ describe("listenWithPortRetry", () => {
             const startPort = await freePort();
             await listenWithPortRetry(track(createServer()), startPort, { portFileDir: dir });
 
-            // Then `corabase dev` starts, and its backend takes them over.
+            // Then `cora dev` starts, and its backend takes them over.
             const devPort = await freePort();
             const devState = JSON.stringify({ port: devPort, pid: process.ppid });
             fs.writeFileSync(stateFile(), devState);

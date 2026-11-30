@@ -1,5 +1,5 @@
 ---
-sourceHash: e6d4a32c94194679
+sourceHash: 777f6db5a4ef761d
 title: Solo backend (headless)
 sidebar_label: Solo backend
 description: Ejecuta Corabase como un Backend-as-a-Service headless sobre tu propio PostgreSQL — una API REST, autenticación, almacenamiento y tiempo real, sin panel de administración ni backend/schema.
@@ -42,7 +42,7 @@ pnpm dlx @corabase/cli init my-api --headless --database-url "postgres://user:pa
 ```
 
 O configura `DATABASE_URL` en `.env` después; es lo mismo. Sin
-`DATABASE_URL`, `corabase dev` inicia un PostgreSQL administrado (PGlite) en el directorio
+`DATABASE_URL`, `cora dev` inicia un PostgreSQL administrado (PGlite) en el directorio
 del proyecto, lo cual es útil para probar la API, pero no es el propósito de esta
 variante.
 
@@ -53,7 +53,7 @@ pnpm install
 pnpm run dev
 ```
 
-**Lee la URL en la salida.** `corabase dev` deriva un puerto libre a partir de la
+**Lee la URL en la salida.** `cora dev` deriva un puerto libre a partir de la
 ruta del proyecto en lugar de usar uno fijo, por lo que varía entre proyectos y
 entre máquinas.
 
@@ -93,7 +93,7 @@ lo reporta antes, y está desactivada por defecto.
 
 :::note
 `baas: { unprotectedTables: "serve" }` las sirve de todos modos. Es una
-opción de `initializeRebaseBackend`, por lo que solo está disponible tras ejecutar `corabase eject` —
+opción de `initializeCorabaseBackend`, por lo que solo está disponible tras ejecutar `cora eject` —
 el runtime administrado no la lee desde ningún archivo ni desde el entorno. Solo tiene sentido cuando ya se confía en todos los emisores de solicitudes.
 :::
 
@@ -110,7 +110,7 @@ pnpm dlx @corabase/cli init my-api --headless --database-url "postgres://…" --
 contra la CLI instalada. En un proyecto existente, el equivalente es:
 
 ```bash
-pnpm corabase schema introspect
+pnpm cora schema introspect
 ```
 
 Los archivos se generan en `backend/schema/`: un `defineTable` por tabla, con sus columnas,
@@ -119,7 +119,7 @@ de ese momento, el proyecto tiene tablas en código y la introspección durante 
 ser lo que define la API.
 
 La estructura headless
-instala Atlas en `backend/`, por lo que `corabase db push`, `corabase db generate`
+instala Atlas en `backend/`, por lo que `cora db push`, `cora db generate`
 y `pnpm run db:migrate` funcionan en esas tablas como en cualquier otro proyecto.
 
 ## Úsalo
@@ -134,11 +134,11 @@ O con el cliente con seguridad de tipos (type-safe), que ya es una dependencia
 de la estructura headless:
 
 ```typescript title="scripts/example.ts"
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-// The URL `corabase dev` printed, or your deployment's. `pnpm example` reads it
+// The URL `cora dev` printed, or your deployment's. `pnpm example` reads it
 // from `.rebase-dev-url` when the variable is unset.
-const rebase = createRebaseClient({ baseUrl: process.env.CORABASE_URL! });
+const rebase = createCorabaseClient({ baseUrl: process.env.CORABASE_URL! });
 
 const { data: posts } = await rebase.data.table("posts").find({
     where: { published: ["==", true] },
@@ -175,33 +175,33 @@ no hay nada roto: simplemente aún no hay nada que servir.
 Tres cosas pueden resolverlo, en el orden en que conviene verificarlas:
 
 1. **La base de datos no tiene tablas.** Créalas —mediante una migración, SQL puro o un
-   archivo `defineTable` junto con `corabase db push`— y reinicia.
+   archivo `defineTable` junto con `cora db push`— y reinicia.
 2. **Las tablas no tienen habilitada la seguridad a nivel de fila (RLS)**, por lo que el arranque las omitió.
    El registro de arranque indica cada una de ellas junto con el SQL necesario. Habilítala y añade una política,
    como se explicó anteriormente. La
    respuesta también lo indica: su mensaje menciona las tablas y proporciona el
    `ALTER TABLE … ENABLE ROW LEVEL SECURITY` correspondiente, y
    `details.unprotectedTables` las lista.
-3. **`DATABASE_URL` apunta a un lugar diferente** del que crees. `corabase status`
+3. **`DATABASE_URL` apunta a un lugar diferente** del que crees. `cora status`
    muestra los tres archivos que determinan a qué se conecta el backend.
 
 ## Añadir un panel de administración más adelante
 
 Nada en esta configuración te impide hacerlo. Un solo comando añade el directorio `frontend/` que
-`corabase init` sin `--headless` habría generado, con su espacio de trabajo y
+`cora init` sin `--headless` habría generado, con su espacio de trabajo y
 su aplicación en `corabase.json`:
 
 ```bash
-pnpm corabase apps add admin               # at /, or at /admin when another app is at /
-pnpm corabase apps add admin --path /admin
+pnpm cora apps add admin               # at /, or at /admin when another app is at /
+pnpm cora apps add admin --path /admin
 pnpm install
 pnpm run dev
 ```
 
-Escribe lo que `corabase init` sin `--headless` habría generado, a partir de las mismas
+Escribe lo que `cora init` sin `--headless` habría generado, a partir de las mismas
 plantillas:
 
-- `frontend/`, con `rebaseBackendGuard()` en su configuración de Vite. El panel de administración renderiza
+- `frontend/`, con `corabaseBackendGuard()` en su configuración de Vite. El panel de administración renderiza
   cada tabla que sirve el backend a partir de `GET /api/schema/tables`, sin necesidad de un archivo por
   tabla; la personalización de `users` solo se incluye cuando
   `backend/schema/users.ts` declara la tabla de autenticación como lo hace el andamiaje inicial. Las
@@ -210,9 +210,9 @@ plantillas:
   en el gestor de paquetes del proyecto. Si el proyecto no tiene un archivo `corabase.json`, se crea uno.
 - `frontend` en los `workspaces` de `package.json` y en `pnpm-workspace.yaml`.
 - si hay tablas en el código (`backend/schema/index.ts`, creadas manualmente o mediante
-  `corabase schema introspect`), los scripts `db:push`, `db:generate` y
+  `cora schema introspect`), los scripts `db:push`, `db:generate` y
   `schema:generate` de la plantilla, la compilación del backend que ejecuta
-  `corabase schema generate` primero, y `ts-morph`. Cualquier script que hayas modificado se conservará
+  `cora schema generate` primero, y `ts-morph`. Cualquier script que hayas modificado se conservará
   y se notificará.
 
 Cada paquete `@corabase/*` se fija a la versión que el proyecto ya está utilizando

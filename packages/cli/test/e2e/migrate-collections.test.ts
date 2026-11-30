@@ -1,5 +1,5 @@
 /**
- * `corabase migrate collections-to-tables` on a project, end to end: migrate,
+ * `cora migrate collections-to-tables` on a project, end to end: migrate,
  * build, boot, read.
  *
  * The codemod's unit suite (`src/codemod/collections-to-tables/migrate.test.ts`)
@@ -9,7 +9,7 @@
  * is a snapshot, and a snapshot of a project that no longer boots stays green.
  * Here the same legacy `config/` is dropped into a real scaffold (installed
  * against the working tree), migrated by the real CLI, built with
- * `corabase build`, booted with `corabase dev`, and read over REST — including a
+ * `cora build`, booted with `cora dev`, and read over REST — including a
  * `beforeSave` hook the codemod carried from the collection's callbacks into
  * `hooks`, which only a running server executes.
  */
@@ -143,7 +143,7 @@ afterAll(async () => {
     if (tempDir && fs.existsSync(tempDir)) fs.rmSync(tempDir, { recursive: true, force: true });
 }, 120_000);
 
-describe("corabase migrate collections-to-tables, then build, boot and read", () => {
+describe("cora migrate collections-to-tables, then build, boot and read", () => {
     it("migrates every collection with identical SQL and no refusals", () => {
         expect(report.status, JSON.stringify(report, null, 2)).toBe("migrated");
         expect(report.refusals).toEqual([]);
@@ -165,7 +165,7 @@ describe("corabase migrate collections-to-tables, then build, boot and read", ()
     });
 
     it("builds a bundle from backend/schema", async () => {
-        // The suite links the working tree's packages, and `corabase build`
+        // The suite links the working tree's packages, and `cora build`
         // rightly refuses a `link:` a deployed runtime could never install.
         // For the build, the backend declares them by version, as a published
         // project does, and the bundle installs nothing (`--no-vendor`).

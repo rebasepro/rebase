@@ -11,7 +11,7 @@ import type { HonoEnv } from "../src/api/types";
  *
  * `/api/functions/*` mounted no catch-all, so an unknown name fell through to
  * Hono's default `404 Not Found`. Through the SDK that arrived as
- * `RebaseApiError { message: "Not Found", code: undefined }`, so the documented
+ * `CorabaseApiError { message: "Not Found", code: undefined }`, so the documented
  * `e.code === "FUNCTION_NOT_FOUND"` branch could never run — and the loader,
  * which knew perfectly well that `broken.ts` had failed to import, said nothing
  * here.

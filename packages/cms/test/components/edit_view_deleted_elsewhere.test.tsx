@@ -48,7 +48,7 @@ jest.mock("@corabase/app", () => {
     const analytics = {};
     const overrides: Record<string, unknown> = {
         useData: () => data,
-        useRebaseContext: () => rebaseContext,
+        useCorabaseContext: () => rebaseContext,
         useCustomizationController: () => customization,
         useSlot: () => noSlots,
         useSnackbarController: () => snackbar,
@@ -70,7 +70,7 @@ jest.mock("../../src/components/SideDialogs", () => ({
     useSideDialogContext: () => ({ close: () => undefined, setBlocked: () => undefined })
 }));
 
-import { AuthControllerContext, RebaseI18nProvider } from "@corabase/app";
+import { AuthControllerContext, CorabaseI18nProvider } from "@corabase/app";
 import { EditViewBinding } from "../../src/components/EditViewBinding";
 import { UrlContext } from "../../src/hooks/navigation/contexts/UrlContext";
 import { fakeAuthController, fakeUser } from "../helpers/fakes";
@@ -92,7 +92,7 @@ const urlController = {
 const navigated: unknown[][] = [];
 
 function recordView() {
-    return <RebaseI18nProvider locale={"en"}>
+    return <CorabaseI18nProvider locale={"en"}>
         <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
             <MemoryRouter>
                 <UrlContext.Provider value={urlController}>
@@ -107,7 +107,7 @@ function recordView() {
                 </UrlContext.Provider>
             </MemoryRouter>
         </AuthControllerContext.Provider>
-    </RebaseI18nProvider>;
+    </CorabaseI18nProvider>;
 }
 
 beforeEach(() => {

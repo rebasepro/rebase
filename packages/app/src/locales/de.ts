@@ -1,6 +1,6 @@
-import { RebaseTranslations } from "@corabase/cms-types";
+import { CorabaseTranslations } from "@corabase/cms-types";
 
-export const de: RebaseTranslations = {
+export const de: CorabaseTranslations = {
     // ─── Form actions ────────────────────────────────────────────
     save: "Speichern",
     create: "Erstellen",
@@ -243,7 +243,7 @@ export const de: RebaseTranslations = {
     mcp_grants_error: "Deine verbundenen Agenten konnten nicht geladen werden: {{message}}",
     mcp_off_title: "KI-Agenten können sich noch nicht mit diesem Projekt verbinden",
     mcp_off_description: "Schalte den MCP-Endpunkt ein, damit Personen Claude, ChatGPT oder ihren Editor verbinden können. Jeder Agent meldet sich als eine Person an und unterliegt deren Sicherheit auf Zeilenebene.",
-    mcp_off_local: "Starte corabase dev neu: Es schaltet den Endpunkt ein, sofern CORABASE_MCP_ENABLED in .env oder in der Shell nicht auf false gesetzt ist.",
+    mcp_off_local: "Starte cora dev neu: Es schaltet den Endpunkt ein, sofern CORABASE_MCP_ENABLED in .env oder in der Shell nicht auf false gesetzt ist.",
     mcp_off_deployed: "Setze diese Variablen auf dem Server und starte ihn neu:",
     rls_simulate_tab_role: "Rolle",
     rls_simulate_tab_user: "Benutzer",
@@ -300,7 +300,7 @@ export const de: RebaseTranslations = {
     // ─── Home page with no tables of its own ─────────────────────
     home_no_tables_title: "Noch keine Tabellen",
     home_no_tables_body: "Inhalte kommen aus den Tabellen, die dein Backend deklariert, und dieses Projekt deklariert nur die eingebaute Benutzertabelle. Lege eine Datei in backend/schema/ an, die defineTable aufruft, und exportiere sie aus backend/schema/index.ts:",
-    home_no_tables_dev: "Solange corabase dev läuft, übernimmt es die neue Tabelle, legt sie in der Datenbank an und zeigt sie hier.",
+    home_no_tables_dev: "Solange cora dev läuft, übernimmt es die neue Tabelle, legt sie in der Datenbank an und zeigt sie hier.",
     home_no_tables_docs: "So definierst du eine Tabelle",
 
     // ─── Navigation groups ────────────────────────────────────────
@@ -1924,11 +1924,11 @@ export const de: RebaseTranslations = {
     studio_backups_read_failed: "Die Sicherungen dieses Projekts konnten nicht gelesen werden",
     studio_backups_downloading: "Wird heruntergeladen…",
     studio_backups_roles_file: "Rollendatei",
-    studio_backups_roles_file_hint: "Die .globals.sql, die mit dieser Sicherung gespeichert wurde. Sie legt die Datenbankrollen neu an, auf die sich die Berechtigungen und die Sicherheit auf Zeilenebene des Dumps beziehen, und `corabase db restore` liest sie neben der .dump – bewahre beide Dateien zusammen auf.",
+    studio_backups_roles_file_hint: "Die .globals.sql, die mit dieser Sicherung gespeichert wurde. Sie legt die Datenbankrollen neu an, auf die sich die Berechtigungen und die Sicherheit auf Zeilenebene des Dumps beziehen, und `cora db restore` liest sie neben der .dump – bewahre beide Dateien zusammen auf.",
     studio_backups_no_roles_file: "Keine Rollendatei",
     studio_backups_no_roles_file_hint: "Zu dieser Sicherung wurde keine .globals.sql gespeichert. Eine Wiederherstellung in ein neues Postgres bricht bei der ersten Berechtigung für eine Datenbankrolle ab, die dort nicht existiert.",
     studio_backups_empty: "Noch keine Sicherungen.",
-    studio_backups_empty_hint: "Erstelle eine mit `corabase db backup` oder plane sie mit einer Cron-Datei, die createBackupCron exportiert.",
+    studio_backups_empty_hint: "Erstelle eine mit `cora db backup` oder plane sie mit einer Cron-Datei, die createBackupCron exportiert.",
     studio_backups_last_run_failed: "Die letzte geplante Sicherung ist fehlgeschlagen ({{when}})",
     studio_backups_last_run_ok: "Letzte geplante Sicherung: {{when}}",
     studio_backups_never_ran: "Die geplante Sicherung ist noch nicht gelaufen",
@@ -2127,7 +2127,7 @@ export const de: RebaseTranslations = {
     studio_branches_read_failed: "Die Branches dieses Projekts konnten nicht gelesen werden",
     studio_schema_no_tables_declared: "Keine Tabellen deklariert",
     studio_schema_no_tables_declared_body: "Es gibt noch nichts zu zeichnen. Deklariere eine Tabelle mit defineTable in backend/schema/ und exportiere sie aus backend/schema/index.ts.",
-    studio_schema_introspect_hint: "Bei einer Datenbank, die bereits Tabellen hat, schreibt corabase schema introspect ihre Definitionen für dich.",
+    studio_schema_introspect_hint: "Bei einer Datenbank, die bereits Tabellen hat, schreibt cora schema introspect ihre Definitionen für dich.",
     studio_schema_visualizer_source: "Aus den Tabellen gezeichnet, die Ihr Backend bereitstellt: Tabellen, Spalten, Typen und Relationen so, wie es sie deklariert. Nur die RLS-Markierungen werden aus der Datenbank gelesen.",
     studio_auth_service_key: "Dienstschlüssel",
     studio_auth_service_key_hint: "Jede Anfrage hier läuft mit dem Dienstschlüssel des Projekts. Es gibt keinen angemeldeten Benutzer, als der sie laufen könnte, und ohne Anmeldedaten kann sie nicht gesendet werden.",
@@ -2196,11 +2196,11 @@ export const de: RebaseTranslations = {
     studio_rls_drop_policy_title: "Diese Richtlinie löschen?",
     studio_rls_drop_policy_body: "{{policy}} wird in der Datenbank aus {{table}} entfernt. In den Code wird nichts geschrieben, ein Deploy kann sie also zurückbringen.",
     studio_rls_unapplied: "Nicht angewendet",
-    studio_rls_unapplied_tooltip: "Im Code deklariert, aber noch nicht in der Datenbank. Corabase wendet sie beim nächsten Serverstart oder `corabase db push` an; fehlt sie danach noch, steht der Grund im Server-Log.",
+    studio_rls_unapplied_tooltip: "Im Code deklariert, aber noch nicht in der Datenbank. Corabase wendet sie beim nächsten Serverstart oder `cora db push` an; fehlt sie danach noch, steht der Grund im Server-Log.",
     studio_rls_drift: "Weicht vom Code ab",
-    studio_rls_drift_tooltip: "In der Datenbank weichen {{fields}} von dem ab, was das Projekt für diese Policy deklariert. Die deklarierte Fassung kehrt beim nächsten Serverstart oder `corabase db push` zurück.",
-    studio_rls_reapplied_on_start: "Corabase verwaltet die Policies auf {{table}}. Bei jedem Serverstart und bei jedem `corabase db push` schaltet es die Row Level Security für diese Tabelle wieder ein und legt jede Policy neu an, die das Projekt für sie deklariert. Eine hier vorgenommene Änderung an einer dieser Policies oder am RLS-Schalter gilt nur bis dahin. Eine Policy, die Sie unter einem eigenen Namen hinzufügen, bleibt erhalten.",
-    studio_rls_disable_reapplied: "Corabase verwaltet {{table}}, daher wird die Row Level Security beim nächsten Serverstart oder `corabase db push` wieder eingeschaltet.",
+    studio_rls_drift_tooltip: "In der Datenbank weichen {{fields}} von dem ab, was das Projekt für diese Policy deklariert. Die deklarierte Fassung kehrt beim nächsten Serverstart oder `cora db push` zurück.",
+    studio_rls_reapplied_on_start: "Corabase verwaltet die Policies auf {{table}}. Bei jedem Serverstart und bei jedem `cora db push` schaltet es die Row Level Security für diese Tabelle wieder ein und legt jede Policy neu an, die das Projekt für sie deklariert. Eine hier vorgenommene Änderung an einer dieser Policies oder am RLS-Schalter gilt nur bis dahin. Eine Policy, die Sie unter einem eigenen Namen hinzufügen, bleibt erhalten.",
+    studio_rls_disable_reapplied: "Corabase verwaltet {{table}}, daher wird die Row Level Security beim nächsten Serverstart oder `cora db push` wieder eingeschaltet.",
     studio_rls_nothing_changed: "Nichts geändert, daher wurde nichts gespeichert.",
 
 
@@ -2250,7 +2250,7 @@ export const de: RebaseTranslations = {
     studio_branch_diff_merge_writes: "Damit werden die Zeilen des Branches in {{target}} geschrieben: {{inserted}} eingefügt, {{updated}} aktualisiert und {{deleted}} gelöscht.",
     studio_branch_diff_merge_target_kept: "Nichts, was {{target}} seit dem Erstellen des Branches geändert hat, wird angefasst.",
     studio_branch_diff_merge_target_kept_count: "Die {{count}} Zeilen, die {{target}} seit dem Erstellen des Branches geändert hat, bleiben unverändert.",
-    studio_branch_diff_merge_schema_skipped: "Die {{count}} Schema- und Richtlinienänderungen werden nicht zusammengeführt. Wende sie mit deinen Migrationen an (corabase db push).",
+    studio_branch_diff_merge_schema_skipped: "Die {{count}} Schema- und Richtlinienänderungen werden nicht zusammengeführt. Wende sie mit deinen Migrationen an (cora db push).",
     studio_branch_diff_merge_conflicts: "{{count}} Zeilen wurden auf beiden Seiten geändert. Welche Version gewinnt?",
     studio_branch_diff_merge_referenced_conflicts: "Einige davon sind Zeilen, die der Branch gelöscht hat und auf die noch {{count}} Zeilen verweisen, die {{target}} seitdem geschrieben hat: {{tables}}. Die Version von {{target}} zu behalten, behält diese Zeilen und die Zeilen, die auf sie verweisen.",
     studio_branch_diff_merge_referenced_reached: "Gewinnt der Branch, werden Zeilen gelöscht, auf die noch {{count}} Zeilen verweisen, die {{target}} seitdem geschrieben hat, und die Fremdschlüssel erreichen diese Zeilen: {{tables}}. Die übrigen Zeilen, die {{target}} seitdem geändert hat, bleiben unverändert.",
@@ -2263,7 +2263,7 @@ export const de: RebaseTranslations = {
     studio_branch_diff_merge_confirm: "Zusammenführen",
     studio_branch_diff_merged: "{{count}} Zeilen in {{target}} zusammengeführt",
     studio_backups_not_configured_title: "Sicherungen sind nicht konfiguriert",
-    studio_backups_not_configured_body: "Setze BACKUP_DESTINATION auf einen lokalen Pfad oder eine s3:// bzw. gs://-URL und erstelle dann eine Sicherung mit `corabase db backup` oder einem geplanten Cron-Job.",
+    studio_backups_not_configured_body: "Setze BACKUP_DESTINATION auf einen lokalen Pfad oder eine s3:// bzw. gs://-URL und erstelle dann eine Sicherung mit `cora db backup` oder einem geplanten Cron-Job.",
     studio_cron_empty_title: "Keine Cron-Jobs registriert",
     studio_cron_empty_body: "Lege unter backend/crons/ eine Datei an, die eine CronJobDefinition als Default exportiert.",
     studio_read_the_docs: "Zur Dokumentation",

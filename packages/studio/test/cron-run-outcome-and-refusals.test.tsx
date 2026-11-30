@@ -28,7 +28,7 @@ const openSnackbar = jest.fn();
 
 jest.mock("@corabase/app", () => ({
     useTranslation: () => ({ t: translateEn, i18n: { language: "en" } }),
-    useRebaseClient: () => ({ cron: { listJobs, triggerJob, getJobLogs, toggleJob: jest.fn() } }),
+    useCorabaseClient: () => ({ cron: { listJobs, triggerJob, getJobLogs, toggleJob: jest.fn() } }),
     useSnackbarController: () => ({ open: openSnackbar })
 }));
 

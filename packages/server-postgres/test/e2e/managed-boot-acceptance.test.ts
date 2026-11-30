@@ -19,7 +19,7 @@
  * the real modules, and asserts the database ends up servable: a public-select
  * collection reads, an authorized write lands, and an unauthorized one does not.
  *
- * It deliberately runs NO `corabase db push` / `db migrate` and edits no
+ * It deliberately runs NO `cora db push` / `db migrate` and edits no
  * DATABASE_URL — the whole point is that a managed deploy needs neither.
  *
  * Requires Docker.

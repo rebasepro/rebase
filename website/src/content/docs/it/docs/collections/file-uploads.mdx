@@ -1,5 +1,5 @@
 ---
-sourceHash: 226fd814f7bde824
+sourceHash: 1b81667703774b15
 title: Campi per il caricamento di file
 sidebar_label: Caricamenti di file
 description: "Come il CMS visualizza una colonna col.storage() come campo di caricamento: le regole applicate dal server sulla colonna, le funzioni solo per il browser aggiunte da customizeTable, i campi a singolo file e multifile e cosa succede ai file memorizzati."
@@ -134,8 +134,8 @@ un nuovo oggetto e nulla rimuove quello precedente: due righe possono contenere 
 chiave, pertanto il CMS non può sapere se un file non è più utilizzato. Gli oggetti a cui nessuna riga fa riferimento
 rimangono nel bucket e continuano a essere fatturati finché non li si elimina dallo storage
 browser di Studio, con `client.storage.deleteObject(key)` o tramite una regola di ciclo di vita sul
-bucket. `corabase storage orphans` elenca i file a cui nessuna riga fa riferimento e li elimina
-con `--delete`; vedere [la CLI](/docs/cli/#corabase-storage).
+bucket. `cora storage orphans` elenca i file a cui nessuna riga fa riferimento e li elimina
+con `--delete`; vedere [la CLI](/docs/cli/#cora-storage).
 
 ## Spostare una colonna in un altro bucket
 
@@ -143,7 +143,7 @@ Un campo file memorizza la chiave dell'oggetto, non il suo bucket. La modifica d
 di una colonna reindirizza ogni valore esistente verso il nuovo bucket, dove tali chiavi non
 esistono, facendo sì che le anteprime dei file più vecchi restituiscano "non trovato". Copiare prima gli oggetti
 nel nuovo bucket mantenendo le stesse chiavi, utilizzando
-`corabase storage move --from <old> --to <new> --prefix <path>` oppure gli strumenti proprietari
+`cora storage move --from <old> --to <new> --prefix <path>` oppure gli strumenti proprietari
 del provider, come `aws s3 sync` o `gcloud storage cp`, oppure mantenere il vecchio bucket
 per i file esistenti.
 

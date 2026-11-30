@@ -42,7 +42,7 @@ jest.mock("@corabase/app", () => ({
         t: (key: string) => lookupEn(key) ?? key,
         i18n: { language: "en" }
     }),
-    useRebaseContext: () => ({ databaseAdmin }),
+    useCorabaseContext: () => ({ databaseAdmin }),
     useStudioCollectionRegistry: () => ({ collections: [], getCollection: () => undefined }),
     useTableDescriptors: () => NO_TABLES,
     useStudioSidePanelController: () => ({ open: jest.fn(), close: jest.fn() }),

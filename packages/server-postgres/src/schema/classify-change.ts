@@ -1220,7 +1220,7 @@ function classifySecurityRules(before: SchemaPlan, after: SchemaPlan, changes: S
             collection: table.slug,
             detail:
                 `Who can read and write "${table.qualified}" changes${counts ? ` (${counts})` : ""}. Row-level ` +
-                "security policies are replaced at the server's next start — at once under `corabase dev`, which " +
+                "security policies are replaced at the server's next start — at once under `cora dev`, which " +
                 "restarts on the commit, and at the next deploy elsewhere. Until then the old policies apply."
         });
     }

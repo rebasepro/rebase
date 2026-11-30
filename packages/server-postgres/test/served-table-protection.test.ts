@@ -13,7 +13,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import { RebaseApiError, col, database, defineTable, rel, resetDeclaredResources } from "@corabase/types";
+import { CorabaseApiError, col, database, defineTable, rel, resetDeclaredResources } from "@corabase/types";
 import { compileSchema } from "@corabase/common";
 
 import { findServedTableProtection, findUnprotectedServedTables, rlsRequiredFor, withheldTableMessage } from "../src/security/served-table-protection";
@@ -199,7 +199,7 @@ describe("a withheld table in the registry", () => {
                 r.tableAt(name);
                 throw new Error("expected a refusal");
             } catch (error) {
-                expect(error).toBeInstanceOf(RebaseApiError);
+                expect(error).toBeInstanceOf(CorabaseApiError);
                 expect(error).toMatchObject({ status: 503, code: "TABLE_WITHHELD", message: expect.not.stringContaining("ALTER TABLE") });
             }
         }

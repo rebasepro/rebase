@@ -1,6 +1,6 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
 import { isUnsupported } from "@corabase/types";
-import { RebaseWebSocketClient } from "../src/websocket";
+import { CorabaseWebSocketClient } from "../src/websocket";
 import { createTableClient } from "../src/table";
 import type { Transport } from "../src/transport";
 import { FaultServer, type Frame, type Responder } from "./support/fault-socket";
@@ -18,7 +18,7 @@ import { fakeTransport } from "./support/fake-transport";
  * is asked with `count()` instead.
  */
 
-let clients: RebaseWebSocketClient[] = [];
+let clients: CorabaseWebSocketClient[] = [];
 
 function transportCounting(total: number): { transport: Transport; counted: jest.Mock } {
     const counted = jest.fn();
@@ -31,7 +31,7 @@ function transportCounting(total: number): { transport: Transport; counted: jest
 
 function setup(responder: Responder, restTotal = 0) {
     const server = new FaultServer(responder);
-    const ws = new RebaseWebSocketClient({ websocketUrl: "ws://test", WebSocket: server.WebSocket });
+    const ws = new CorabaseWebSocketClient({ websocketUrl: "ws://test", WebSocket: server.WebSocket });
     clients.push(ws);
     const { transport, counted } = transportCounting(restTotal);
     const posts = createTableClient<Record<string, unknown>>(transport, "posts", ws);

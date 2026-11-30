@@ -4,7 +4,7 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, render } from "@testing-library/react";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import { type Entity } from "@corabase/cms-types";
 import type { AdminCollection, EntityCustomViewParams, FormContext } from "@corabase/cms-types";
 import type { OnSavedParams } from "../../src/types/components/EntityFormProps";
@@ -18,7 +18,7 @@ Object.assign(global, { ResizeObserver: ResizeObserverStub });
 
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
         useAuthController: () => ({ user: { uid: "u1" } }),
         useSnackbarController: () => ({ open: () => undefined })
@@ -147,7 +147,7 @@ describe("autosave", () => {
 
     it("marks the fields a server refusal names, as Save does", async () => {
         const onSubmit = jest.fn(async (): Promise<Entity<Post>> => {
-            throw new RebaseApiError("'price' must be at most 100 (received 300).", {
+            throw new CorabaseApiError("'price' must be at most 100 (received 300).", {
                 status: 400,
                 details: { violations: [{ field: "price", code: "max", message: "'price' must be at most 100 (received 300)." }] }
             });

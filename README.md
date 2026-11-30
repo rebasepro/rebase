@@ -87,13 +87,13 @@ pnpm run dev
 ```
 
 That is the whole first run — no database to install, no schema step. With no
-`DATABASE_URL` set, `corabase dev` starts a managed PostgreSQL (PGlite) that lives
+`DATABASE_URL` set, `cora dev` starts a managed PostgreSQL (PGlite) that lives
 in the project directory, generates the schema from your tables, and creates
 the tables at boot.
 
-**Read the URLs from its output.** `corabase dev` picks a free port per project
+**Read the URLs from its output.** `cora dev` picks a free port per project
 rather than fixed ones, so they differ between projects. `PORT` and
-`VITE_API_URL` in `.env` apply to `corabase start`, not here.
+`VITE_API_URL` in `.env` apply to `cora start`, not here.
 
 Useful flags: `--yes` (required when there is no terminal to prompt, such as CI),
 `--headless` (see below), `--template <name>`, and `--install` / `--no-install`
@@ -141,14 +141,14 @@ An incredibly fast, windowed spreadsheet view to manage your database with inlin
 
 ### 🔒 Typed Schema & Database Migrations
 
-Declare your tables in TypeScript with `defineTable` — columns, relations and a required `rls`. Corabase automatically generates your Drizzle ORM schema, handles PostgreSQL migrations, and keeps your live database perfectly in sync using built-in tooling like `corabase doctor`.
+Declare your tables in TypeScript with `defineTable` — columns, relations and a required `rls`. Corabase automatically generates your Drizzle ORM schema, handles PostgreSQL migrations, and keeps your live database perfectly in sync using built-in tooling like `cora doctor`.
 
 ### 💾 Backups & Restore
 
 First-class database backups for self-hosted Postgres, built on `pg_dump` / `pg_restore`:
 
-- `corabase db backup --out <path|s3://…>` — compressed, custom-format dumps
-- `corabase db restore <backup>` — confirmation-gated, with `--create-db` / `--target-db` to restore into a fresh database
+- `cora db backup --out <path|s3://…>` — compressed, custom-format dumps
+- `cora db restore <backup>` — confirmation-gated, with `--create-db` / `--target-db` to restore into a fresh database
 - **Scheduled backups** via the built-in cron system, uploading to your configured storage backend with retention pruning
 - **Studio Backups panel** — browse and download backups from the admin UI
 
@@ -335,13 +335,13 @@ Explore a live interactive sandbox with all features — data resets periodicall
 Corabase is designed from the ground up to be **AI-agent ready**. When developing a Corabase project using AI coding assistants (like Cursor, Windsurf, or Copilot):
 
 ### 1. Built-in Agent Guidelines (`ai-instructions.md`)
-Every project scaffolded with `corabase init` carries its agent rules in `ai-instructions.md`, plus a short pointer file for each assistant that reads its own — `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.windsurfrules` and `.github/copilot-instructions.md`. Each pointer names `ai-instructions.md` and the `corabase skills install --agent <name>` command for that assistant. The rules cover:
+Every project scaffolded with `cora init` carries its agent rules in `ai-instructions.md`, plus a short pointer file for each assistant that reads its own — `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.windsurfrules` and `.github/copilot-instructions.md`. Each pointer names `ai-instructions.md` and the `cora skills install --agent <name>` command for that assistant. The rules cover:
 - Using the **Corabase SDK** instead of raw SQL / direct Drizzle queries against application tables (which skip validation, hooks and row-level security).
 - Applying a schema change: while `pnpm dev` runs, saving a file in `backend/schema/` is the whole step; `db:push` is for what boot leaves alone, and production uses `db:generate` then `db:migrate`.
 - Guarding custom functions, and what an agent must never do — deploy, edit `.env`, or hand-edit generated files.
 
 ### 2. Built-in MCP Server
-`corabase init` writes `.mcp.json`, so Claude Code, Cursor and any other MCP client can drive the project the moment it is scaffolded:
+`cora init` writes `.mcp.json`, so Claude Code, Cursor and any other MCP client can drive the project the moment it is scaffolded:
 
 ```json
 {
@@ -357,7 +357,7 @@ Every project scaffolded with `corabase init` carries its agent rules in `ai-ins
 }
 ```
 
-It speaks MCP over stdio and needs no login: while `corabase dev` is running it reads the backend URL and service key from `.rebase/state.json`. Write tools are refused against anything that is not on the loopback interface, which is the single most valuable thing in the package.
+It speaks MCP over stdio and needs no login: while `cora dev` is running it reads the backend URL and service key from `.rebase/state.json`. Write tools are refused against anything that is not on the loopback interface, which is the single most valuable thing in the package.
 
 [**Setup, the tool list, and what the server can reach →**](https://corabase.dev/docs/ai/mcp) — copy-paste blocks for Claude Code, Cursor, Gemini CLI, Codex and Kiro, and the credential model to read before pointing an assistant at a database you care about.
 

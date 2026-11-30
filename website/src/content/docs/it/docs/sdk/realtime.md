@@ -1,5 +1,5 @@
 ---
-sourceHash: 42baba9a2697a13f
+sourceHash: 3bab8b4a39f27d62
 title: Sottoscrizioni Realtime
 sidebar_label: Realtime
 description: Sottoscrivi le modifiche ai dati in tempo reale con l'SDK tipizzato di Corabase utilizzando listener realtime basati su WebSocket.
@@ -249,14 +249,14 @@ Il client WebSocket gestisce l'autenticazione automaticamente:
 - Al **logout**, la connessione WebSocket viene disconnessa. Il client rimane utilizzabile; una sottoscrizione successiva si riconnetterà in modo anonimo.
 - Se la connessione cade, il client **si riconnette automaticamente** e ristabilisce tutte le sottoscrizioni attive. Non smette mai di tentare finché esiste una sottoscrizione o un canale a cui si è uniti; il ritardo tra i tentativi aumenta fino a un massimo di 30 secondi.
 - Se il server termina la sessione del socket — l'utente si è disconnesso ovunque, questa sessione è stata revocata, l'account è stato eliminato o il token è scaduto prima che un refresh raggiungesse il socket — chiude il socket con il codice `4001`. Il client si riconnette come dopo qualsiasi caduta di connessione, autenticandosi con la sessione che detiene in quel momento (aggiornata, se possibile), o in modo anonimo se non ce n'è alcuna. La revoca di un ruolo non chiude il socket: si applica a partire dal frame successivo. Vedi [Autenticazione & RLS](/docs/backend/realtime/#authentication--rls).
-- Se la connessione rimane inattiva per più di circa 15 secondi, l'`onError` di ciascuna sottoscrizione (e l'`onError` di ciascun canale a cui si è uniti) viene chiamato **una sola volta** con un `RebaseApiError` il cui `code` è `CONNECTION_LOST`. La sottoscrizione non viene terminata: continua a mostrare ciò che hai, contrassegnalo come potenzialmente obsoleto (stale) e attendi. Quando il socket si ripristina, il successivo `onUpdate` della sottoscrizione trasporterà tutto ciò che è stato scritto nel frattempo.
+- Se la connessione rimane inattiva per più di circa 15 secondi, l'`onError` di ciascuna sottoscrizione (e l'`onError` di ciascun canale a cui si è uniti) viene chiamato **una sola volta** con un `CorabaseApiError` il cui `code` è `CONNECTION_LOST`. La sottoscrizione non viene terminata: continua a mostrare ciò che hai, contrassegnalo come potenzialmente obsoleto (stale) e attendi. Quando il socket si ripristina, il successivo `onUpdate` della sottoscrizione trasporterà tutto ciò che è stato scritto nel frattempo.
 - `client.ws.state` è lo stato della connessione — `idle`, `connecting`, `connected`, `reconnecting`, `disconnected` o `closed` — e `client.ws.onStateChange(listener)` viene notificato a ogni cambiamento. `disconnected` è lo stato in cui è stato segnalato `CONNECTION_LOST`.
 - Le richieste inviate tramite il socket sono **at-most-once** (al massimo una volta). Una richiesta inviata quando la connessione è caduta fallisce con `CONNECTION_LOST` e non viene mai reinviata, poiché il server potrebbe averla già eseguita. Una richiesta ancora in attesa di un socket dopo 30 secondi fallisce con `REQUEST_TIMEOUT` senza essere inviata.
 
 Tutto ciò che si trova nell'elenco dopo il logout è stato introdotto nella versione 0.24.
 
 ```typescript
-import { RebaseApiError } from "@corabase/client";
+import { CorabaseApiError } from "@corabase/client";
 
 const unsubscribe = client.data.orders.listen(
     { where: { status: ["==", "open"] } },
@@ -265,7 +265,7 @@ const unsubscribe = client.data.orders.listen(
         setStale(false);
     },
     (error) => {
-        if (error instanceof RebaseApiError && error.code === "CONNECTION_LOST") {
+        if (error instanceof CorabaseApiError && error.code === "CONNECTION_LOST") {
             setStale(true); // keep the rows; the next update clears it
             return;
         }
@@ -312,7 +312,7 @@ Vedi [Il tuo provider di autenticazione](/docs/sdk/your-own-auth-provider/).
 La creazione di un client **non** apre alcun WebSocket. Viene stabilito alla prima operazione che ne ha effettivamente bisogno — una sottoscrizione `listen()` / `listenById()`, o un'operazione di canale come `join()`, `track()` o `broadcast()`. Ottenere un canale non equivale a usarlo.
 
 ```typescript
-const client = createRebaseClient({ baseUrl });   // no socket
+const client = createCorabaseClient({ baseUrl });   // no socket
 const channel = client.realtime.channel("doc:1"); // still no socket
 await channel.join();                             // socket opens here
 ```
@@ -321,7 +321,7 @@ Questo è importante per le app con un traffico significativo di utenti non aute
 
 Due comportamenti correlati:
 
-- `realtime: false` rimane una disattivazione forzata: nessun socket mai, e `client.realtime.channel()` genera un errore. Lo stesso vale per `listen()` e `listenById()` — sono sempre disponibili per essere chiamati, e su un client senza socket generano un `RebaseClientError` indicando l'opzione necessaria per abilitarli. `observe()` non lo fa: degrada a una singola fetch.
+- `realtime: false` rimane una disattivazione forzata: nessun socket mai, e `client.realtime.channel()` genera un errore. Lo stesso vale per `listen()` e `listenById()` — sono sempre disponibili per essere chiamati, e su un client senza socket generano un `CorabaseClientError` indicando l'opzione necessaria per abilitarli. `observe()` non lo fa: degrada a una singola fetch.
 - `client.close()` è definitivo. Rilascia il socket e il relativo timer di riconnessione, e nulla di quanto accodato successivamente tenterà di ristabilire la connessione. In Node, un socket aperto mantiene attivo l'event loop, quindi uno script che non lo chiama mai non terminerà da solo.
 
 ### Mantenere un gruppo su una singola istanza
@@ -329,7 +329,7 @@ Due comportamenti correlati:
 In presenza di più istanze del server, i membri di un canale possono finire su istanze diverse, e ogni messaggio tra di loro [attraversa quindi il bus di canale](/docs/backend/realtime-transports/#channels-and-presence-across-instances). `affinity` specifica il gruppo a cui appartiene un socket, come una stanza o un documento, consentendo a una piattaforma di instradare l'intero gruppo verso la stessa istanza:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl,
     realtime: { affinity: roomCode }
 });
@@ -338,7 +338,7 @@ const client = createRebaseClient({
 Quando la chiave è nota solo in seguito, impostala prima che il socket si apra:
 
 ```typescript
-const client = createRebaseClient({ baseUrl });
+const client = createCorabaseClient({ baseUrl });
 
 client.realtime.setAffinity(roomCode);          // no socket yet
 await client.realtime.channel(roomCode).join(); // opens with the key

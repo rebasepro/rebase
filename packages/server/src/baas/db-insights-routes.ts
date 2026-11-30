@@ -85,7 +85,7 @@ export interface DbInsightsRoutesOptions {
     loadRlsCheck?: () => Promise<RlsCheckModule>;
 }
 
-/** Above this many rows an unindexed search reads enough to matter — `corabase doctor`'s threshold. */
+/** Above this many rows an unindexed search reads enough to matter — `cora doctor`'s threshold. */
 export const UNINDEXED_SEARCH_ROWS = 10_000;
 /** A table this large that is read mostly by sequential scans is worth a look. */
 const SEQ_SCAN_MIN_ROWS = 10_000;
@@ -368,7 +368,7 @@ async function tableStatistics(admin: SQLAdmin): Promise<AdvisorFinding[]> {
 
 /**
  * Served tables a search reads in full: no `search` block, a text column the
- * default `ILIKE '%term%'` search reads, and more rows than `corabase doctor`
+ * default `ILIKE '%term%'` search reads, and more rows than `cora doctor`
  * warns at. The same rule as its `ilikeSearchedTables`, over the tables this
  * server serves.
  */

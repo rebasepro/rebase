@@ -1,7 +1,7 @@
 /**
  * The checks that need no database, and that catch what breaks a first run.
  *
- * `corabase doctor` compared three descriptions of a schema, which is the right
+ * `cora doctor` compared three descriptions of a schema, which is the right
  * check for a project that is working and the wrong one for a project that has
  * never worked. Everything that stops a first run — the wrong Node, two
  * lockfiles disagreeing, two tables claiming one slug, a `JWT_SECRET`
@@ -95,7 +95,7 @@ export function checkAtlasBinary(state: AtlasBinaryState | null): EnvironmentFin
             check: "atlas",
             severity: "warning",
             message: "atlas.exe is not on PATH — the @ariga/atlas npm package has no Windows build, so "
-                + "`db push`, `db generate` and `db migrate` will fail. `corabase dev` does not need it.",
+                + "`db push`, `db generate` and `db migrate` will fail. `cora dev` does not need it.",
             fix: `Download https://release.ariga.io/atlas/atlas-windows-amd64-v${ATLAS_WINDOWS_VERSION}.exe, `
                 + "save it as atlas.exe in a folder on PATH, and open a new terminal. "
                 + "Step by step: https://corabase.dev/docs/getting-started/windows/"
@@ -265,7 +265,7 @@ export function checkDuplicateSlugs(
 
 // ── .env ─────────────────────────────────────────────────────────────────
 
-/** What `loadEnv` requires of a JWT secret. Mirrors `rebaseEnvSchema`. */
+/** What `loadEnv` requires of a JWT secret. Mirrors `corabaseEnvSchema`. */
 export const MIN_JWT_SECRET_LENGTH = 32;
 
 /**
@@ -365,7 +365,7 @@ export function checkVersionSkew(declared: DeclaredDependency[]): EnvironmentFin
             check: "versions",
             severity: "error",
             message: `${name} is pinned to different versions in this project: ${described}.`,
-            fix: "Run `corabase upgrade` to pin every @corabase package to one release and reinstall. Two copies of a Corabase package break `instanceof` between them, which fails as a type guard rejecting its own type."
+            fix: "Run `cora upgrade` to pin every @corabase package to one release and reinstall. Two copies of a Corabase package break `instanceof` between them, which fails as a type guard rejecting its own type."
         });
     }
     return findings;

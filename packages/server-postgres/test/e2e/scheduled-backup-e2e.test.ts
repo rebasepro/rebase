@@ -7,7 +7,7 @@
  * trigger calls. So every nightly dump silently dropped every user account, and
  * could not be restored into an empty database either: the `public` tables
  * brought their policies, triggers and foreign keys, but the objects those
- * point at were missing. `corabase db backup` excludes nothing, so the manual
+ * point at were missing. `cora db backup` excludes nothing, so the manual
  * backup and the scheduled one captured two different databases.
  *
  * Nothing caught it because no test ran either function. This one runs the
@@ -119,7 +119,7 @@ describe("createBackupCron with its default configuration", () => {
         expect(bin).not.toBeNull();
         const { stdout } = await execa(bin!, buildPgRestoreListArgs(dumpFile));
         // A TOC line reads `<id>; <oid> <oid> TABLE DATA <schema> <table> <owner>`.
-        expect(stdout).toMatch(/\bTABLE DATA corabase users\b/);
+        expect(stdout).toMatch(/\bTABLE DATA rebase users\b/);
         expect(stdout).toMatch(/\bFUNCTION rebase uid\(\)/);
     });
 
@@ -131,7 +131,7 @@ describe("createBackupCron with its default configuration", () => {
         await admin.end();
         const targetUrl = withDatabase(container.connectionString, target);
 
-        // What `corabase db restore` does: roles first, then the dump, stopping
+        // What `cora db restore` does: roles first, then the dump, stopping
         // at the first error. Nothing below is allowed to fail.
         await applyGlobals(targetUrl, fs.readFileSync(globalsFileForDump(dumpFile), "utf8"));
         await restoreDump({ connectionString: targetUrl, inputFile: dumpFile });

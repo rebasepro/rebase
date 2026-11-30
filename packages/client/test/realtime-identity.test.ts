@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { createRebaseClient, CreateRebaseClientOptions, CreateRebaseClientResult } from "../src/index";
+import { createCorabaseClient, CreateCorabaseClientOptions, CreateCorabaseClientResult } from "../src/index";
 
 /**
  * What the realtime socket holds on the server — its subscriptions, its channel
  * memberships — was authorized for whoever the socket was signed in as, and the
  * server re-runs every subscription as that principal for as long as it lives.
  * These pin what happens to that state when the account behind the client
- * changes, end to end through `createRebaseClient`'s auth wiring.
+ * changes, end to end through `createCorabaseClient`'s auth wiring.
  */
 
 class MockSocket {
@@ -79,7 +79,7 @@ function asGuest(uid: string, accessToken: string) {
 
 describe("the realtime socket across a change of account", () => {
     const originalWebSocket = (globalThis as Record<string, unknown>).WebSocket;
-    let clients: CreateRebaseClientResult[] = [];
+    let clients: CreateCorabaseClientResult[] = [];
 
     beforeEach(() => {
         jest.useFakeTimers();
@@ -109,7 +109,7 @@ describe("the realtime socket across a change of account", () => {
                 status: 200, headers: { "content-type": "application/json" }
             });
         });
-        const created = createRebaseClient({
+        const created = createCorabaseClient({
             baseUrl: "http://api.test",
             fetch: fetchMock as typeof fetch,
             auth: { persistSession: false }
@@ -241,7 +241,7 @@ describe("the socket's token when the session ends during its refresh", () => {
             if (path.endsWith("/auth/refresh")) return refreshAnswered;
             return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
         });
-        const rebase = createRebaseClient({
+        const rebase = createCorabaseClient({
             baseUrl: "http://api.test",
             fetch: fetchMock as typeof fetch,
             auth: { persistSession: false, autoRefresh: false }
@@ -276,7 +276,7 @@ describe("the socket's token when the session ends during its refresh", () => {
             if (path.endsWith("/auth/refresh")) throw new TypeError("fetch failed");
             return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
         });
-        const rebase = createRebaseClient({
+        const rebase = createCorabaseClient({
             baseUrl: "http://api.test",
             fetch: fetchMock as typeof fetch,
             auth: { persistSession: false, autoRefresh: false }
@@ -303,7 +303,7 @@ describe("the socket's token when the session ends during its refresh", () => {
  */
 describe("a client whose token comes from the host's own auth", () => {
     const originalWebSocket = (globalThis as Record<string, unknown>).WebSocket;
-    let clients: CreateRebaseClientResult[] = [];
+    let clients: CreateCorabaseClientResult[] = [];
     let authorizations: Array<string | null> = [];
 
     beforeEach(() => {
@@ -325,20 +325,20 @@ describe("a client whose token comes from the host's own auth", () => {
     });
 
     /** `extra`'s properties are copied as declared, so a getter stays a getter. */
-    function client(extra: Partial<CreateRebaseClientOptions> = {}) {
+    function client(extra: Partial<CreateCorabaseClientOptions> = {}) {
         const fetchMock = jest.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
             authorizations.push(new Headers(init?.headers).get("Authorization"));
             return new Response(JSON.stringify({ data: [], meta: { total: 0, limit: 20, offset: 0, hasMore: false } }), {
                 status: 200, headers: { "content-type": "application/json" }
             });
         });
-        const options: CreateRebaseClientOptions = {
+        const options: CreateCorabaseClientOptions = {
             baseUrl: "http://api.test",
             fetch: fetchMock as typeof fetch,
             auth: { persistSession: false }
         };
         Object.defineProperties(options, Object.getOwnPropertyDescriptors(extra));
-        const created = createRebaseClient(options);
+        const created = createCorabaseClient(options);
         clients.push(created);
         return created;
     }

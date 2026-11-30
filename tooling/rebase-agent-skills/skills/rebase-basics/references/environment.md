@@ -34,20 +34,20 @@ export const env = loadEnv({
 ### Function Overloads
 
 ```typescript no-verify
-function loadEnv(): RebaseEnv;
-function loadEnv<E extends z.ZodObject<z.ZodRawShape>>(options: { extend: E }): RebaseEnv & z.infer<E>;
+function loadEnv(): CorabaseEnv;
+function loadEnv<E extends z.ZodObject<z.ZodRawShape>>(options: { extend: E }): CorabaseEnv & z.infer<E>;
 ```
 
-When `extend` is provided, the base `rebaseEnvSchema` and your custom Zod object are each parsed on their own and the results merged — deliberately not `.merge()`, which breaks when your schema was built by a different copy of zod. Issues from both are reported together, and the production refinements run over the merged result.
+When `extend` is provided, the base `corabaseEnvSchema` and your custom Zod object are each parsed on their own and the results merged — deliberately not `.merge()`, which breaks when your schema was built by a different copy of zod. Issues from both are reported together, and the production refinements run over the merged result.
 
 ### The `loadEnv()` schema
 
-Everything `rebaseEnvSchema` declares — what an **ejected** project's own
+Everything `corabaseEnvSchema` declares — what an **ejected** project's own
 `backend/src/env.ts` validates.
 
 > **IMPORTANT FOR AGENTS:** this is not the whole environment a project reads. A
-> project booted by the **runtime** (`corabase dev`, `corabase start`, the published
-> image — the default, and what `corabase init` scaffolds) uses `loadBootEnv`,
+> project booted by the **runtime** (`cora dev`, `cora start`, the published
+> image — the default, and what `cora init` scaffolds) uses `loadBootEnv`,
 > which extends this schema with the variables the runtime itself owns, among
 > them: `SMTP_*`, `APP_NAME` and `EMAIL_LOGO_URL`; `CORABASE_SERVE_STATIC`,
 > `CORABASE_MIGRATE_ON_BOOT`, `CORABASE_PROVISION`,

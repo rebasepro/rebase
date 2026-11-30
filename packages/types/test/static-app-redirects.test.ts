@@ -12,13 +12,13 @@ import {
     compileStaticRedirects,
     isStaticRedirectStatus,
     validateStaticRedirect,
-    type RebaseStaticRedirect,
+    type CorabaseStaticRedirect,
     type StaticRedirectRequest
 } from "../src";
 
 const ROOT = { path: "/" };
 
-function answer(redirects: RebaseStaticRedirect[], request: Partial<StaticRedirectRequest> & { path: string }) {
+function answer(redirects: CorabaseStaticRedirect[], request: Partial<StaticRedirectRequest> & { path: string }) {
     return compileStaticRedirects(redirects)({ host: "example.com", search: "", ...request });
 }
 
@@ -240,7 +240,7 @@ describe("compileStaticRedirects", () => {
 
     it("ports a vercel.json pair of has and missing host conditions one to one", () => {
         // "/" is the app on app.example.com, and the demo everywhere else.
-        const redirects: RebaseStaticRedirect[] = [
+        const redirects: CorabaseStaticRedirect[] = [
             { from: "/", to: "/app.html", host: "app.example.com", status: 307 },
             { from: "/", to: "/demo.html", notHost: "app.example.com", status: 307 }
         ];

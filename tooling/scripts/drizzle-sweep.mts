@@ -3,8 +3,8 @@
  * canonical, Drizzle-style one.
  *
  * Contract: `tooling/scripts/drizzle-alignment-renames.json` lists the 20
- * retired spellings and what each becomes. The printers (`corabase migrate
- * collections-to-tables`, `corabase schema introspect`, the Studio schema editor)
+ * retired spellings and what each becomes. The printers (`cora migrate
+ * collections-to-tables`, `cora schema introspect`, the Studio schema editor)
  * already write the canonical spelling; this converts what people wrote by hand.
  *
  *   col.varchar(160)                    → col.varchar({ length: 160 })

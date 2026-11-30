@@ -4,7 +4,7 @@
  * A backend enables nightly (or custom-schedule) backups by dropping a cron
  * file that default-exports {@link createBackupCron}. The heavy lifting —
  * dump, upload, prune — reuses the same primitives as the CLI so behaviour
- * is identical between a manual `corabase db backup` and an automated run.
+ * is identical between a manual `cora db backup` and an automated run.
  */
 import fs from "fs";
 import type { CronJobDefinition } from "@corabase/types";
@@ -40,7 +40,7 @@ export interface BackupCronConfig {
     keepMinimum?: number;
     /**
      * Schemas to exclude from the dump. Defaults to none, the same as
-     * `corabase db backup` — see {@link createBackupCron} for why `rebase` in
+     * `cora db backup` — see {@link createBackupCron} for why `rebase` in
      * particular must stay in.
      */
     excludeSchemas?: string[];
@@ -121,7 +121,7 @@ function parseOptionalInt(value: string | undefined): number | null | "invalid" 
  *
  * The dump excludes nothing unless `excludeSchemas` says otherwise, and that
  * default is not this function's to set: the option goes to `createDump`
- * untouched, so `buildPgDumpArgs` decides for the cron and `corabase db backup`
+ * untouched, so `buildPgDumpArgs` decides for the cron and `cora db backup`
  * alike. The cron used to carry its own default of `["rebase"]`, meant to
  * leave out Atlas's revision table, and it left out a lot more. `rebase` is
  * where the framework keeps
@@ -138,7 +138,7 @@ function parseOptionalInt(value: string | undefined): number | null | "invalid" 
  * restored into an empty database: `pg_restore --exit-on-error` stops at
  * the first such statement, and every collection's generated policies call
  * `rebase.uid()`. So every scheduled backup lost every user account, and
- * could not be restored anyway, while `corabase db backup` took a complete
+ * could not be restored anyway, while `cora db backup` took a complete
  * one. The revision table belongs in a backup too: without it, a restored
  * database has tables but no record of the migrations that made them.
  */

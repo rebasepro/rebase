@@ -17,7 +17,7 @@ import { firstTimeForProject } from "../utils/dev-notices";
  * backend may serve in production.
  *
  * The one reader of the variable: this guard and the `bucket` resolver that
- * `corabase status` asks both call it, so status cannot promise a backend boot
+ * `cora status` asks both call it, so status cannot promise a backend boot
  * is about to drop. It used to be `!process.env.FORCE_LOCAL_STORAGE` in both,
  * which is a test for "set", not for "true" — `FORCE_LOCAL_STORAGE=false` and
  * `=0` read as forced, and the guard stood down for the operator who had just

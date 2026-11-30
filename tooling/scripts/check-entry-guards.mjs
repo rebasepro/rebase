@@ -9,9 +9,9 @@
  *     import.meta.url === `file://${argv1Real}`
  *
  * which holds only while the path contains nothing a URL encodes. In a project
- * under a directory with a space in its name, `corabase db push | generate |
- * migrate`, `rebase schema …` and `corabase doctor` printed their banner and
- * exited 0 having run nothing — a CI `corabase db migrate` reported success with
+ * under a directory with a space in its name, `cora db push | generate |
+ * migrate`, `rebase schema …` and `cora doctor` printed their banner and
+ * exited 0 having run nothing — a CI `cora db migrate` reported success with
  * nothing applied — and on Windows they never ran at all. The two generators
  * used `import.meta.url.endsWith(process.argv[1])`, the same comparison.
  *

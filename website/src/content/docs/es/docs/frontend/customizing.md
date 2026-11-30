@@ -1,5 +1,5 @@
 ---
-sourceHash: da8961fd309e7602
+sourceHash: 862f5182b9fd6bcb
 title: Personalizar el Admin
 sidebar_label: Personalizar el Admin
 description: Cómo personalizar el panel de administración de Corabase — bloques de construcción, hooks y ubicaciones, con recetas probadas para singletons, configuraciones por usuario, acciones en lote, vistas de calendario, paneles de control y pantallas de inicio de sesión personalizadas.
@@ -41,7 +41,7 @@ siempre abre la misma fila. Al pasarle un id, `RecordForm` edita ese registro y
 lo crea bajo ese id la primera vez, por lo que no es necesario inicializar datos (seeding).
 
 ```ts
-// backend/schema/site_settings.ts: `corabase db push` creates the table.
+// backend/schema/site_settings.ts: `cora db push` creates the table.
 import { defineTable, col } from "@corabase/server/schema";
 
 export const siteSettings = defineTable("site_settings", {
@@ -69,7 +69,7 @@ export const siteSettingsCms = customizeTable<typeof siteSettings>("site_setting
     hideIdFromForm: true,
 });
 
-// Add to <RebaseCMS views={[siteSettingsView]}>.
+// Add to <CorabaseCMS views={[siteSettingsView]}>.
 export const siteSettingsView: AppView = {
     slug: "settings/site",
     name: "Site settings",
@@ -96,14 +96,14 @@ valida únicamente lo que muestra; consulta
 
 | Para añadir… | Coloca un componente en |
 |---|---|
-| Una página | `<RebaseCMS views={[{ slug, name, icon, view }]}>` |
-| Un modo de vista para una tabla | `customViews` en su `customizeTable`, o `<RebaseCMS collectionViews>` y la clave; consulta [Modos de vista personalizados](/docs/frontend/extending#custom-view-modes) |
+| Una página | `<CorabaseCMS views={[{ slug, name, icon, view }]}>` |
+| Un modo de vista para una tabla | `customViews` en su `customizeTable`, o `<CorabaseCMS collectionViews>` y la clave; consulta [Modos de vista personalizados](/docs/frontend/extending#custom-view-modes) |
 | Un botón en la barra de herramientas de una colección | `Actions: [Component]` en `customizeTable` |
 | Un botón en un registro | `entityActions` en `customizeTable` — consulta [Acciones de entidad](/docs/frontend/entity-actions) |
 | Una pestaña en un registro | `entityViews` en `customizeTable` — consulta [Vistas de entidad](/docs/frontend/entity-views) |
 | Cómo se edita o muestra un campo | `Field` / `Preview` en el campo dentro de `customizeTable` — consulta [Campos personalizados](/docs/frontend/custom-fields) |
-| Algo junto a una parte integrada | `<Rebase slots>` — consulta [Slots](/docs/frontend/slots) |
-| Un reemplazo para una parte integrada | `<Rebase components>` — consulta [Sustituciones de componentes](/docs/frontend/component-overrides) |
+| Algo junto a una parte integrada | `<Corabase slots>` — consulta [Slots](/docs/frontend/slots) |
+| Un reemplazo para una parte integrada | `<Corabase components>` — consulta [Sustituciones de componentes](/docs/frontend/component-overrides) |
 
 ## Qué proporciona cada ubicación a tu componente
 
@@ -122,7 +122,7 @@ valida únicamente lo que muestra; consulta
 |---|---|---|
 | `useRows` / `useRow` | `@corabase/app` | Una lista reactiva de filas / una sola fila reactiva, tal como las envía el servidor. |
 | `useRowWrites` | `@corabase/app` | `create / update / remove`, a través del servidor, aplicando así los hooks de tabla y la seguridad a nivel de fila (RLS). |
-| `useRebaseContext` | `@corabase/app` | `context.data.orders.find / findById / create / update / delete`, para código fuera del estado de React; las mismas filas y operaciones de escritura que ejecutan los mismos hooks. |
+| `useCorabaseContext` | `@corabase/app` | `context.data.orders.find / findById / create / update / delete`, para código fuera del estado de React; las mismas filas y operaciones de escritura que ejecutan los mismos hooks. |
 | `useAuthController` | `@corabase/app` | El `user` autenticado (uid, roles), inicio de sesión y cierre de sesión. |
 | `useSnackbarController` | `@corabase/app` | `open({ type, message })` para una notificación toast. |
 | `useSidePanel` | `@corabase/cms` | Abre cualquier registro en el panel lateral. |
@@ -134,7 +134,7 @@ valida únicamente lo que muestra; consulta
 Cuando una parte integrada se aproxima a lo que necesitas, copia su código fuente desde el
 repositorio `@corabase/cms` (o `@corabase/app`) en tu proyecto, redirige sus importaciones
 relativas hacia los paquetes, modifícala y regístrala con su nombre en
-`<Rebase components>`. Todo lo que importa una parte es una exportación pública, por lo que la copia
+`<Corabase components>`. Todo lo que importa una parte es una exportación pública, por lo que la copia
 compila, para todas las partes excepto tres, y estas tres excepciones son deliberadas:
 
 - **`Collection.View`** es la composición de cada modo de vista (lista, tabla,

@@ -37,10 +37,10 @@ import { NO_TABLES } from "./helpers/tableDescriptors";
 
 jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => host.capabilities,
-    useRebaseContext: () => ({
+    useCorabaseContext: () => ({
         authController: { user: { uid: "admin-1", email: "admin@example.test", displayName: null, roles: session.roles } }
     }),
-    useRebaseClient: () => ({ admin: { listUsersPaginated }, data: { whoami: "the administrator's own client" } }),
+    useCorabaseClient: () => ({ admin: { listUsersPaginated }, data: { whoami: "the administrator's own client" } }),
     useApiConfig: () => ({ apiUrl: "http://api.test", getAuthToken: async () => "admin-token" }),
     useSnackbarController: () => ({ open: jest.fn() }),
     useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
@@ -65,7 +65,7 @@ jest.mock("@corabase/app", () => ({
 }));
 
 jest.mock("@corabase/client", () => ({
-    createRebaseClient: (options: Record<string, unknown>) => {
+    createCorabaseClient: (options: Record<string, unknown>) => {
         built.push(options);
         return {
             data: { whoami: "the scoped client" },

@@ -1,5 +1,5 @@
 ---
-sourceHash: b7bc152c0ebf19c8
+sourceHash: 06c2405e789d984c
 title: Bereitstellung von Corabase auf AWS
 description: Stellen Sie Ihre Corabase-Instanz sicher auf Amazon Web Services bereit, indem Sie RDS und AWS App Runner mit einem starken europäischen Fokus nutzen.
 sidebar_label: AWS
@@ -9,7 +9,7 @@ Amazon Web Services (AWS) bietet enorme Skalierbarkeit und Sicherheit auf Enterp
 
 Um strenge europäische Datenschutzvorgaben einzuhalten, stellen Sie sicher, dass Sie vollständig innerhalb einer EU-Region arbeiten, wie etwa **eu-central-1 (Frankfurt)**, **eu-west-1 (Irland)** oder **eu-west-3 (Paris)**.
 
-Nichts auf dieser Seite ist für Ihr Projekt AWS-spezifisch. Ein Corabase-Deployment besteht aus zwei voneinander trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `corabase build` erzeugt – und dasselbe Bundle läuft unter Docker Compose auf einem Laptop, auf Corabase Cloud, unter dem [Helm chart](/docs/deployment/kubernetes) und hier. Der Wechsel zwischen ihnen ist eine Änderung der Infrastruktur, nicht der Anwendung.
+Nichts auf dieser Seite ist für Ihr Projekt AWS-spezifisch. Ein Corabase-Deployment besteht aus zwei voneinander trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `cora build` erzeugt – und dasselbe Bundle läuft unter Docker Compose auf einem Laptop, auf Corabase Cloud, unter dem [Helm chart](/docs/deployment/kubernetes) und hier. Der Wechsel zwischen ihnen ist eine Änderung der Infrastruktur, nicht der Anwendung.
 
 ## 1. Amazon RDS (PostgreSQL) bereitstellen
 
@@ -26,16 +26,16 @@ Wenn Ihre Tabellen eine `col.vector()`-Spalte deklarieren, benötigt die Instanz
 
 ## 2. Das Bundle bauen und in ein Image einbinden
 
-Es gibt **kein Anwendungs-Image, das aus Ihrem Quellcode gebaut werden muss**. `corabase build` erzeugt ein `dist-bundle`-Verzeichnis mit Ihren kompilierten Tabellen, Funktionen, Cronjobs und – falls Ihr Projekt eine statische App deklariert – Ihrem gebauten Frontend. Das veröffentlichte Runtime-Image führt dies aus:
+Es gibt **kein Anwendungs-Image, das aus Ihrem Quellcode gebaut werden muss**. `cora build` erzeugt ein `dist-bundle`-Verzeichnis mit Ihren kompilierten Tabellen, Funktionen, Cronjobs und – falls Ihr Projekt eine statische App deklariert – Ihrem gebauten Frontend. Das veröffentlichte Runtime-Image führt dies aus:
 
 ```bash
-corabase build
+cora build
 ```
 
 Für App Runner, das Images aus einer Registry bezieht, binden Sie das Bundle in ein abgeleitetes Image ein. Das sind lediglich drei Zeilen und legt exakt fest, was ausgeführt wird:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
@@ -88,12 +88,12 @@ Was `ensure` niemals tut, ist das Ändern bereits vorhandener Elemente: Es ände
 Für einen Fall wird daher weiterhin das CLI benötigt, ausgeführt aus einem Checkout oder einem CI-Job mit auf RDS ausgerichteter `DATABASE_URL`:
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Jede Änderung, die nicht rein additiv ist – eine umbenannte Spalte, ein eingeschränkter Datentyp, ein entferntes Feld.
 
-Wenn die Instanz privat ist, führen Sie dies über CI oder einen Bastion-Host innerhalb derselben VPC aus. Das Runtime-Image wird ohne das CLI ausgeliefert, sodass dies niemals innerhalb des App Runner-Containers ausgeführt wird. Für versionierte Migrationen committen Sie Migrationsdateien mit `corabase db generate` und führen stattdessen `corabase db migrate` als Release-Schritt aus.
+Wenn die Instanz privat ist, führen Sie dies über CI oder einen Bastion-Host innerhalb derselben VPC aus. Das Runtime-Image wird ohne das CLI ausgeliefert, sodass dies niemals innerhalb des App Runner-Containers ausgeführt wird. Für versionierte Migrationen committen Sie Migrationsdateien mit `cora db generate` und führen stattdessen `cora db migrate` als Release-Schritt aus.
 
 ## Dateispeicher
 

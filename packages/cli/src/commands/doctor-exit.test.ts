@@ -1,10 +1,10 @@
 /**
- * `corabase doctor`'s exit code, for the one finding that did not reach it.
+ * `cora doctor`'s exit code, for the one finding that did not reach it.
  *
  * "✗ Connection string that PostgreSQL's own tools cannot parse" is an error —
- * every `corabase db backup`, every scheduled backup and every `psql
+ * every `cora db backup`, every scheduled backup and every `psql
  * "$DATABASE_URL"` fails on it — and doctor printed it and exited 0. A CI gate
- * running `corabase doctor` passed while the project had no working backups.
+ * running `cora doctor` passed while the project had no working backups.
  *
  * Driven on a headless project, where doctor stops before the driver: the
  * finding is the only thing wrong, so the exit code is its alone.
@@ -41,7 +41,7 @@ class Exit extends Error {
     }
 }
 
-describe("corabase doctor's exit code", () => {
+describe("cora doctor's exit code", () => {
     beforeEach(() => {
         state.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-doctor-exit-")));
         fs.mkdirSync(path.join(state.root, "backend"));
@@ -69,12 +69,12 @@ describe("corabase doctor's exit code", () => {
     it("exits 1 over a connection string libpq cannot parse", async () => {
         env("postgresql://u:p@127.0.0.1:1/db?options=-c%20search_path=app");
 
-        await expect(doctorCommand(["node", "corabase", "doctor"])).rejects.toEqual(new Exit(1));
+        await expect(doctorCommand(["node", "cora", "doctor"])).rejects.toEqual(new Exit(1));
     });
 
     it("still exits 0 when the same project's connection string is well-formed", async () => {
         env("postgresql://u:p@127.0.0.1:1/db?options=-c%20search_path%3Dapp");
 
-        await expect(doctorCommand(["node", "corabase", "doctor"])).resolves.toBeUndefined();
+        await expect(doctorCommand(["node", "cora", "doctor"])).resolves.toBeUndefined();
     });
 });

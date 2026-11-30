@@ -10,32 +10,32 @@
 # the destination does, and that lives in `.rebase/cloud.json`, which is not
 # committed.
 #
-#   corabase build              # produces ./dist-bundle
+#   cora build              # produces ./dist-bundle
 #   docker compose up -d db
 #   docker compose up         # boot creates the tables it is missing
 #
-# `corabase db push` is the separate step for what boot deliberately leaves
+# `cora db push` is the separate step for what boot deliberately leaves
 # alone: any change that is not purely additive.
 #
 # One container then serves the API at /api and the admin at / — same origin, so
 # there is no CORS to configure between them and no second web server.
 #
-# For development, use `corabase dev` instead.
+# For development, use `cora dev` instead.
 #
 # This file is the recommended one for a scaffolded project: it is in your
-# repository, `corabase init` filled in its secrets, its first admin account and
+# repository, `cora init` filled in its secrets, its first admin account and
 # its pinned runtime version, and it is booted by the framework's own acceptance
 # gate on every push. The copy in the Corabase repository
 # (`infra/docker/docker-compose.selfhost.yml`) is the reference for a deployment
 # with no scaffold behind it, and adds a pgbouncer profile and the split-process
 # shapes. The two agree on every environment variable except the database
-# password: this file reads DATABASE_PASSWORD, which `corabase init` also embeds
+# password: this file reads DATABASE_PASSWORD, which `cora init` also embeds
 # in the DATABASE_URL in your .env; that one reads POSTGRES_PASSWORD, generated
 # by its own quickstart script. This file also connects the runtime as a
 # non-superuser (see the `db` service), as Corabase Cloud does.
 #
 # To upgrade Corabase, change CORABASE_VERSION and restart. Your bundle is untouched.
-# To run your OWN server code instead, `corabase eject` — it writes the entrypoint,
+# To run your OWN server code instead, `cora eject` — it writes the entrypoint,
 # a Dockerfile and a compose file that builds them.
 # ─────────────────────────────────────────────────────────────────────
 
@@ -72,7 +72,7 @@ services:
       CORABASE_DB_USER: rebase_app
       CORABASE_DB_PASSWORD: ${DATABASE_PASSWORD:-changeme}
       CORABASE_DB_NAME: rebase
-    # Published so `corabase db push` can reach it from the host. Remove this
+    # Published so `cora db push` can reach it from the host. Remove this
     # mapping once the schema is in place if the database should not be
     # reachable from outside the compose network.
     ports:
@@ -118,8 +118,8 @@ services:
     environment:
       DATABASE_URL: postgresql://rebase_app:${DATABASE_PASSWORD:-changeme}@db:5432/rebase?options=-c%20search_path%3Dpublic
       ADMIN_CONNECTION_STRING: postgresql://rebase_app:${DATABASE_PASSWORD:-changeme}@db:5432/rebase?options=-c%20search_path%3Dpublic
-      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env — `corabase init` generates one}
-      CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY:?set CORABASE_SERVICE_KEY in .env — `corabase init` generates one}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env — `cora init` generates one}
+      CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY:?set CORABASE_SERVICE_KEY in .env — `cora init` generates one}
       NODE_ENV: production
       PORT: "3001"
 
@@ -142,10 +142,10 @@ services:
       # while the user table is empty, and does nothing on every boot after
       # that — nothing is left to be claimed, and nothing to race for.
       #
-      # `corabase init` wrote both into .env with a generated password. Change
+      # `cora init` wrote both into .env with a generated password. Change
       # the email to yours, sign in, and change the password.
-      CORABASE_ADMIN_EMAIL: ${CORABASE_ADMIN_EMAIL:?set CORABASE_ADMIN_EMAIL in .env — `corabase init` writes one}
-      CORABASE_ADMIN_PASSWORD: ${CORABASE_ADMIN_PASSWORD:?set CORABASE_ADMIN_PASSWORD in .env — `corabase init` generates one, min 12 characters}
+      CORABASE_ADMIN_EMAIL: ${CORABASE_ADMIN_EMAIL:?set CORABASE_ADMIN_EMAIL in .env — `cora init` writes one}
+      CORABASE_ADMIN_PASSWORD: ${CORABASE_ADMIN_PASSWORD:?set CORABASE_ADMIN_PASSWORD in .env — `cora init` generates one, min 12 characters}
       # Open sign-up instead: set this to false in .env and clear the two above
       # — but then the first person to reach the form becomes the administrator.
       DISABLE_SELF_REGISTRATION: ${DISABLE_SELF_REGISTRATION:-true}
@@ -155,7 +155,7 @@ services:
       # and is additive only: nothing is dropped, narrowed or rewritten,
       # because that must never happen as a side effect of a container restart.
       #
-      # `corabase db push` is still what applies the rest: any change that is not
+      # `cora db push` is still what applies the rest: any change that is not
       # purely additive.
       # Set this to `none` to leave your tables' schema alone; auth's
       # tables are still kept current. CORABASE_PROVISION=false changes nothing
@@ -178,7 +178,7 @@ services:
       STORAGE_PATH: /storage/uploads
       FORCE_LOCAL_STORAGE: "true"
     volumes:
-      # Your built project. `corabase build` installs its declared dependencies
+      # Your built project. `cora build` installs its declared dependencies
       # into the bundle by default, so `node_modules` is already there and the
       # mount can be read-only — a compromised hook then cannot rewrite the code
       # that runs after it. Drop the `:ro` if you build with `--no-vendor`: the

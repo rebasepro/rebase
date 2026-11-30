@@ -4,7 +4,7 @@ import type { AnyCollectionConfig } from "../../../legacy-model";
 import areaCollection from "./area";
 import areaTagRawCollection from "./area_tag_raw";
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "email" defaults to NULL::character varying, which no `defaultValue` can express; a push would plan dropping that default.
 //   - "website" defaults to NULL::character varying, which no `defaultValue` can express; a push would plan dropping that default.
 

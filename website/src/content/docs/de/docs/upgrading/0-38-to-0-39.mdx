@@ -1,0 +1,55 @@
+---
+sourceHash: 372d92af00fa9f1b
+slug: de/docs/upgrading/0-38-to-0-39
+title: Upgrade von 0.38 auf 0.39
+sidebar_label: 0.38 → 0.39
+description: Die Breaking Changes, die 0.39 für eine App auf 0.38 mit sich bringt – Rebase heißt jetzt Corabase, die Pakete heißen also @corabase/* und der Befehl cora, und die Admin-Richtlinien der Users-Tabelle werden TO public geschrieben.
+---
+
+# Upgrade von 0.38 → 0.39
+
+Dies sind die `### Breaking`-Einträge, die Version 0.39 für eine App auf 0.38 mit sich bringt.
+
+---
+
+## 142. Die Pakete heißen `@corabase/*`, und der Befehl heißt `cora`
+
+**Wen dies betrifft:** Jedes Projekt. Rebase heißt jetzt Corabase, und 0.39 ist das erste Release, das unter den neuen Namen veröffentlicht wird.
+
+**Was sich geändert hat:** Die Pakete des Frameworks heißen `@corabase/*` (`@corabase/server`, `@corabase/client`, `@corabase/cms`, …), der Befehl heißt `cora`, das Manifest ist `corabase.json` und die Umgebungsvariablen heißen `CORABASE_*`. Die `@rebasepro/*`-Pakete sind veraltet (deprecated), und ihr letztes Release ist 0.38.x – ein Projekt, das sie beibehält, bleibt also auf 0.38.
+
+Sonst muss sich nichts sofort ändern. Die alten Namen funktionieren weiterhin:
+
+- `corabase` und `rebase` führen dieselbe CLI aus wie `cora`;
+- `rebase.json` wird gelesen, wenn es keine `corabase.json` gibt, und dessen `"rebase"`-Schlüssel, wenn es keinen `"corabase"`-Schlüssel gibt;
+- eine `REBASE_*`-Variable wird gelesen, wenn ihr `CORABASE_*`-Gegenstück nicht gesetzt ist;
+- jeder `Rebase*`-Export (`createRebaseClient`, `initializeRebaseBackend`, `<Rebase>`, `RebaseCMS`, …) ist ein veralteter Alias seines `Corabase*`-Namens;
+- die verwaltete Laufzeitumgebung verlinkt `@rebasepro/*` auf `@corabase/*`, sodass ein vor der Umbenennung gebautes Bundle weiterhin startet.
+
+Das `rebase`-Schema, die Rollen `rebase_user` und `rebase_admin`, die `X-Rebase-*`-Header und das `rebase`-Singleton behalten ihre Namen.
+
+**Das Symptom, das Sie sehen würden:** `pnpm update` belässt jede `@rebasepro/*`-Abhängigkeit auf 0.38, und eine Anfrage nach `@rebasepro/server@0.39.0` meldet, dass es diese Version nicht gibt.
+
+**Was zu tun ist:** Führen Sie im Projekt Folgendes aus:
+
+```bash
+pnpm dlx @corabase/cli upgrade
+```
+
+Der Befehl stellt jede `@rebasepro/*`-Abhängigkeit auf `@corabase/*` in der neuen Version um, schreibt die Imports und die tsconfig-Pfade um, die den alten Scope nennen, und führt die Installation aus. Führen Sie anschließend `cora dev` aus. Benennen Sie `rebase.json`, die `REBASE_*`-Variablen und die `Rebase*`-Namen in Ihrem eigenen Code um, wann es Ihnen passt; Ihr Editor markiert die alten Exporte als veraltet.
+
+Die Optionen stehen unter [`cora upgrade`](/docs/cli/#cora-upgrade).
+
+---
+
+## 143. Die Admin-Richtlinien der Users-Tabelle werden `TO public` geschrieben
+
+**Wen dies betrifft:** Ein Projekt mit integrierter Authentifizierung, dessen Datenbank von 0.38 oder früher provisioniert wurde.
+
+**Was sich geändert hat:** Die Server-oder-Admin-Richtlinien der Users-Tabelle werden `TO public` geschrieben. Bis einschließlich 0.38 wurden sie `TO rebase_admin` geschrieben, als vier Richtlinien mit den Namen `users_default_admin_read_ar_…`, `…_write_insert_ar_…`, `…_write_update_ar_…` und `…_write_delete_ar_…`. Die Authentifizierung liest und schreibt die Users-Tabelle mit der eigenen Rolle der Verbindung, sodass bei einem Deployment, das über eine andere Rolle als `rebase_admin` bedient, jede Registrierung mit `DB_PERMISSION_DENIED` abgelehnt wurde. Alle anderen Tabellen behalten ihre `TO rebase_admin`-Richtlinien.
+
+**Das Symptom, das Sie sehen würden:** Keines in der App. Die vier alten Namen verschwinden aus der Datenbank, und die Richtlinien der Users-Tabelle werden einmalig neu geschrieben.
+
+**Was zu tun ist:** Nichts von Hand. Der nächste Boot, der provisioniert, oder `cora db push` entfernt die vier alten Richtlinien anhand ihres Namens (`DROP POLICY IF EXISTS`) und schreibt die neuen. Mit `CORABASE_PROVISION=false` führen Sie nach dem Upgrade einmal `cora db push` gegen die Datenbank aus.
+
+Wie die Richtlinien geschrieben werden, steht unter [Row-Level Security](/docs/collections/security-rules/).

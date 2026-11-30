@@ -1,9 +1,9 @@
 import type {
     AuthClient,
     DataDriver,
-    RebaseCallbackClient,
-    RebaseCallContext,
-    RebaseSdkData,
+    CorabaseCallbackClient,
+    CorabaseCallContext,
+    CorabaseSdkData,
     RegisteredDatabase,
     StorageSource,
     User
@@ -57,8 +57,8 @@ import { buildSdkData } from "./sdk-data";
  * @group Hooks and utilities
  */
 export function createCallContext<USER extends User = User, DB = RegisteredDatabase>(
-    provided: Partial<RebaseCallContext<USER, DB>> = {}
-): RebaseCallContext<USER, DB> {
+    provided: Partial<CorabaseCallContext<USER, DB>> = {}
+): CorabaseCallContext<USER, DB> {
     return {
         client: provided.client ?? missingClient<DB>(),
         data: provided.data ?? missingData<DB>(),
@@ -118,7 +118,7 @@ function refusingDriver(field: ContextField): DataDriver {
     };
 }
 
-function missingData<DB>(): RebaseSdkData<DB> {
+function missingData<DB>(): CorabaseSdkData<DB> {
     return buildSdkData<DB>(refusingDriver("data"));
 }
 
@@ -151,7 +151,7 @@ function missingAuth(): AuthClient {
  * `context.client.email.send(…)` in a hook under test throws this refusal
  * rather than "cannot read properties of undefined".
  */
-function missingClient<DB>(): RebaseCallbackClient<DB> {
+function missingClient<DB>(): CorabaseCallbackClient<DB> {
     const fail = (member: string) => refuse("client", `context.client.${member}`);
     return {
         auth: missingAuth(),

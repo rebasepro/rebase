@@ -1,5 +1,5 @@
 /**
- * `corabase cloud logs` end to end against a fake control plane: the flags,
+ * `cora cloud logs` end to end against a fake control plane: the flags,
  * `--runtime --follow` really following and stopping on Ctrl-C with exit 0,
  * NDJSON under `--json`, and `--preview` reading the preview — never
  * production — for both the build and the runtime log.
@@ -36,7 +36,7 @@ const page = (lines: string[], extra: Record<string, unknown> = {}): Record<stri
     ...extra
 });
 
-const argv = (...rest: string[]): string[] => ["node", "corabase", "cloud", "logs", ...rest];
+const argv = (...rest: string[]): string[] => ["node", "cora", "cloud", "logs", ...rest];
 
 interface Fake {
     invoke: Mock<InvokeAnswer>;
@@ -87,7 +87,7 @@ function fakeControlPlane(opts: {
 const runtimePaths = (f: Fake): string[] =>
     f.invoke.mock.calls.filter((c) => c[0] === "runtime-logs").map((c) => (c[2] as { path: string }).path);
 
-describe("corabase cloud logs", () => {
+describe("cora cloud logs", () => {
     let stdout: string[];
     let stderr: string[];
     let sigint: (() => void) | undefined;
@@ -457,8 +457,8 @@ describe("corabase cloud logs", () => {
 
             expect(await done).toMatchObject({ code: 1 });
             const out = stdout.join("");
-            expect(out).toContain("corabase cloud logs --preview new-quiz");
-            expect(out).not.toContain("`corabase cloud logs`");
+            expect(out).toContain("cora cloud logs --preview new-quiz");
+            expect(out).not.toContain("`cora cloud logs`");
         });
 
         it("reads the preview's own pod for --runtime", async () => {

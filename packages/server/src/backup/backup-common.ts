@@ -77,7 +77,7 @@ const MAX_LIST_PAGES = 100;
  * S3 and GCS answer a listing a page at a time, in ascending key order, and a
  * backup's key is `rebase-<db>-<UTC timestamp>`. Reading one page therefore
  * returned the OLDEST thousand objects: with retention unset and an hourly
- * schedule, the newest backup the panel and `corabase db backups list` showed
+ * schedule, the newest backup the panel and `cora db backups list` showed
  * stopped advancing after about three weeks, which reads as "backups stopped".
  */
 export async function listAllObjectKeys(

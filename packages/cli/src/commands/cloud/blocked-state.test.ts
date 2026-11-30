@@ -2,7 +2,7 @@
  * `blockedOn` / `nextAction` — the difference between "working on it" and
  * "waiting for you".
  *
- * `corabase cloud status` reported `status: "provisioning"` for a project with no
+ * `cora cloud status` reported `status: "provisioning"` for a project with no
  * database, and a caller has no way to read that as anything but async work in
  * progress. The correct response to work in progress is to wait; the correct
  * response to this state is a command nothing named. That is not a slow path,
@@ -21,7 +21,7 @@ describe("resolveBlockedState", () => {
         const state = resolveBlockedState({ projectStatus: "provisioning",
 database: undefined });
         expect(state.blockedOn).toBe("no_database");
-        expect(state.nextAction).toBe("corabase cloud db create --type managed");
+        expect(state.nextAction).toBe("cora cloud db create --type managed");
     });
 
     it("still says so when the project reads `provisioning`", () => {
@@ -70,7 +70,7 @@ database: undefined });
             lastDeploy: undefined
         });
         expect(state).toEqual({ blockedOn: "never_deployed",
-nextAction: "corabase cloud deploy" });
+nextAction: "cora cloud deploy" });
     });
 
     it("points at the log after a failed deploy", () => {
@@ -80,7 +80,7 @@ nextAction: "corabase cloud deploy" });
             lastDeploy: { status: "failed" }
         });
         expect(state).toEqual({ blockedOn: "last_deploy_failed",
-nextAction: "corabase cloud logs" });
+nextAction: "cora cloud logs" });
     });
 
     it("reports a database that has been attached and cannot be reached", () => {
@@ -90,7 +90,7 @@ nextAction: "corabase cloud logs" });
             lastDeploy: { status: "success" }
         });
         expect(state).toEqual({ blockedOn: "database_unreachable",
-nextAction: "corabase cloud db test" });
+nextAction: "cora cloud db test" });
     });
 
     it("is null for a healthy, deployed project", () => {
@@ -140,7 +140,7 @@ lastDeploy: { status: "deploying" } }
 /**
  * Which log holds the reason.
  *
- * `corabase cloud logs` is the BUILD log. A deploy that timed out waiting for
+ * `cora cloud logs` is the BUILD log. A deploy that timed out waiting for
  * readiness had a build that succeeded — the image was pushed and the pod was
  * started — so that log is clean, and pointing at it describes a deploy that
  * failed for no reason at all. The reason is in the container's own log, behind
@@ -159,22 +159,22 @@ describe("which log a failed deploy sends you to", () => {
             "1 old pod(s) still up). Rolled back to the previous version, which is serving again."
         );
         expect(state.blockedOn).toBe("last_deploy_failed");
-        expect(state.nextAction).toBe("corabase cloud logs --runtime");
+        expect(state.nextAction).toBe("cora cloud logs --runtime");
     });
 
     it("sends a build failure to the build log", () => {
         const state = failedWith("Step 6/12 : RUN pnpm build\nerror TS2345: ...\nThe command failed.");
-        expect(state.nextAction).toBe("corabase cloud logs");
+        expect(state.nextAction).toBe("cora cloud logs");
     });
 
     it("sends a deploy with no log at all to the build log", () => {
         // The safe default: the build log is the one that exists for every
         // failure, including the ones that never reached a container.
-        expect(failedWith(null).nextAction).toBe("corabase cloud logs");
+        expect(failedWith(null).nextAction).toBe("cora cloud logs");
         expect(resolveBlockedState({
             database: { connectionStatus: "connected" },
             lastDeploy: { status: "failed" }
-        }).nextAction).toBe("corabase cloud logs");
+        }).nextAction).toBe("cora cloud logs");
     });
 
     it("names missing email when the live app has magic-link sign-in on and cannot send it", () => {

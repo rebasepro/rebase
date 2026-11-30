@@ -85,7 +85,7 @@ Every request — REST and WebSocket — passes through **5 application layers**
 
 > **KEY INSIGHT:** Layers 1–3 and Layer 5 are **application-level** — they don't depend on the database, and they narrow, redact and validate.
 >
-> **RLS is the authorization model, and Layer 4 is where it happens.** A table's `rls` is a *source for code generation* — `db push`, `db generate` and boot turn it into `pg_policies` — and nothing on the data path reads it at runtime. Only the database decides who may see a row, and only it still applies when a cron, psql, or the SQL editor reaches the table. `corabase doctor --policies` diffs the deployed policies against what your tables generate, because a stale policy outlives any schema fix.
+> **RLS is the authorization model, and Layer 4 is where it happens.** A table's `rls` is a *source for code generation* — `db push`, `db generate` and boot turn it into `pg_policies` — and nothing on the data path reads it at runtime. Only the database decides who may see a row, and only it still applies when a cron, psql, or the SQL editor reaches the table. `cora doctor --policies` diffs the deployed policies against what your tables generate, because a stale policy outlives any schema fix.
 
 ---
 
@@ -178,7 +178,7 @@ export async function scopeDataDriver(
 > server singleton, the quieter one is the more privileged.
 >
 > SQL does not have to be a bypass. `getSql(c)` in a function (and
-> `openRebase(...).withAuth(user).sql`) runs one statement as the caller, under
+> `openCorabase(...).withAuth(user).sql`) runs one statement as the caller, under
 > the same policies as the SDK — the query text yours, every value in `params`.
 > See `rebase-custom-functions`.
 
@@ -218,7 +218,7 @@ on for redaction. They add to RLS; they never replace it.
 
 A scaffolded project exports them as `hooks` from `backend/hooks.ts`, and the
 runtime reads that export at boot. An ejected server passes the same value as
-the `hooks` option of `initializeRebaseBackend()`. They take the **same**
+the `hooks` option of `initializeCorabaseBackend()`. They take the **same**
 `TableHooks` type as a table's own `hooks`:
 
 ```typescript
@@ -279,7 +279,7 @@ them is fire-and-forget.
 
 | Hook | Can Block? | How to Block |
 |---|---|---|
-| `beforeSave` | Yes | Throw — the write never happens; 400 `CALLBACK_REJECTED` (or the status of a thrown `RebaseApiError`) |
+| `beforeSave` | Yes | Throw — the write never happens; 400 `CALLBACK_REJECTED` (or the status of a thrown `CorabaseApiError`) |
 | `beforeDelete` | Yes | Throw, or return `false` (403) — the row is not deleted |
 | `afterRead` | Redacts, does not block | Return a modified row. It returns a row, not `null` — filter rows out with RLS, not here |
 | `afterSave` | Yes — rolls back | Throw — the row it just wrote is rolled back; 400 `CALLBACK_REJECTED`, `details.stage: "afterSave"` |
@@ -369,7 +369,7 @@ For the full hook reference, see the `rebase-tables` skill → Table hooks.
 
 Every table declares `rls`, and it is required: leaving it out is a type
 error, and a table that reaches the compiler without a usable posture stops
-`corabase db generate`, `db push` and boot. `"admin-only"` (only the admin
+`cora db generate`, `db push` and boot. `"admin-only"` (only the admin
 baseline policies) is the posture to start with until you have decided;
 `"inherit"` takes the `defaultRls` exported from `backend/schema/index.ts`
 (refused when there is none); otherwise a non-empty list of rules.
@@ -386,7 +386,7 @@ does.
 > `EXISTS (SELECT 1 FROM team_members …)` — or two tables whose rules read each
 > other — fails *every* statement it guards with `infinite recursion detected
 > in policy for relation "team_members"` (42P17), for signed-in users, the
-> service key and `dataAsAdmin` alike. `corabase verify` reports each such rule
+> service key and `dataAsAdmin` alike. `cora verify` reports each such rule
 > as `rls-policy-recursion` (an error; a warning when it cannot be certain),
 > naming the table it reads. Move the read into a `SECURITY DEFINER` function with
 > `SET search_path = ''` (Postgres does not expand it), create it with your own
@@ -397,7 +397,7 @@ When the backend does not provision its tables (`CORABASE_PROVISION=false`,
 catalogue and **withholds** a declared table the database does not protect —
 RLS off, none of its declared policies present, or a declared restrictive
 policy missing. Requests for it answer `503 TABLE_WITHHELD` and the boot log
-names the SQL that protects it (or `corabase db push`); the other tables are
+names the SQL that protects it (or `cora db push`); the other tables are
 served. A junction the database does not protect withholds the tables whose
 relations use it.
 
@@ -409,7 +409,7 @@ under such a database). Those tables are served whatever the catalogue says and
 the boot names them in one warning. Postgres then enforces none of the declared
 `rls` — `"admin-only"` does not stop a signed-in non-admin — so sign-in, roles
 and hooks carry it. **Never add it to make a `TABLE_WITHHELD` go away**: the
-fix for an unprotected table Corabase owns is `corabase db push`.
+fix for an unprotected table Corabase owns is `cora db push`.
 
 ### Rule forms
 
@@ -541,7 +541,7 @@ produce a working project. Write the `rls`.
 ```typescript
 // backend/hooks.ts
 import type { TableHooks } from "@corabase/server/schema";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 
 export const hooks: TableHooks = {
     // ── READ ── mask fields; to withhold rows entirely, use RLS.
@@ -555,7 +555,7 @@ export const hooks: TableHooks = {
 
     // ── WRITE ── non-admins can't set privilege fields on any table.
     beforeSave({ values, context }) {
-        if (!context.user) throw new RebaseApiError("Authentication required", { status: 401, code: "UNAUTHENTICATED" });
+        if (!context.user) throw new CorabaseApiError("Authentication required", { status: 401, code: "UNAUTHENTICATED" });
         if (!context.user.roles?.includes("admin")) {
             delete values.role;
             delete values.is_admin;
@@ -566,7 +566,7 @@ export const hooks: TableHooks = {
     // ── DELETE ──
     beforeDelete({ context }) {
         if (!context.user?.roles?.includes("admin")) {
-            throw new RebaseApiError("Only admins can delete records", { status: 403, code: "FORBIDDEN" });
+            throw new CorabaseApiError("Only admins can delete records", { status: 403, code: "FORBIDDEN" });
         }
     }
 };
@@ -665,8 +665,8 @@ export const documents = defineTable("documents", {
 
 …or from a membership table, when a user belongs to several tenants:
 `tenant: { field: "siteId", from: { membership: { table: "site_members", userField: "userId", tenantField: "siteId" } } }`.
-`bypassRoles` (default `["admin"]`) see every tenant. Run `corabase db push` (or
-restart `corabase dev`) after adding it — the table is only the policy's source.
+`bypassRoles` (default `["admin"]`) see every tenant. Run `cora db push` (or
+restart `cora dev`) after adding it — the table is only the policy's source.
 
 #### Editing a rule renames its policy
 
@@ -679,7 +679,7 @@ This used to matter a great deal: Postgres ORs `PERMISSIVE` policies together, s
 To audit an existing database — including one that was pushed before this landed — run:
 
 ```bash
-corabase doctor --policies
+cora doctor --policies
 ```
 
 It exits non-zero on drift, so it works as a CI gate.
@@ -789,17 +789,17 @@ Use this checklist when setting up security for a Corabase project:
 - [ ] **`requireAuth` is `true`** — The default. Only set to `false` if you explicitly need unauthenticated access
 - [ ] **Service key is set** — `auth.serviceKey` with ≥ 32 chars for server-to-server auth
 - [ ] **Default role holds no admin-plane scope** — `auth.defaultRole` may not be `"admin"` or a declared role with any admin-plane scope (startup error)
-- [ ] **Every table states its `rls`** — `"admin-only"` until decided; owner tables use `ownerField` with `.onCreateUser()` on the column; `corabase verify` flags per-user tables whose rules let a role read every row
+- [ ] **Every table states its `rls`** — `"admin-only"` until decided; owner tables use `ownerField` with `.onCreateUser()` on the column; `cora verify` flags per-user tables whose rules let a role read every row
 - [ ] **`"registered"`, not `"authenticated"`, where guests must not pass** — with anonymous sign-in on, `access: "authenticated"` admits guests; `access: "registered"` (`policy.registered()`) does not
-- [ ] **A migrated project's rule changes were reviewed** — `corabase migrate collections-to-tables` lists rules whose policy now grants something different under "Review before deploying" (a bare `access: "authenticated"` granted nothing on 0.30 and admits every signed-in caller now); then `corabase db push --dry-run` and `corabase doctor --policies` show no difference
-- [ ] **The frontend cannot import server code** — `rebaseBackendGuard()` in `frontend/vite.config.ts`; `import type` only from `backend/`
+- [ ] **A migrated project's rule changes were reviewed** — `cora migrate collections-to-tables` lists rules whose policy now grants something different under "Review before deploying" (a bare `access: "authenticated"` granted nothing on 0.30 and admits every signed-in caller now); then `cora db push --dry-run` and `cora doctor --policies` show no difference
+- [ ] **The frontend cannot import server code** — `corabaseBackendGuard()` in `frontend/vite.config.ts`; `import type` only from `backend/`
 - [ ] **Hooks enforce what RLS cannot** — global hooks (`backend/hooks.ts`) and table `hooks` redact and validate on every data path. Deciding *who may see a row* is RLS's job
 - [ ] **Sensitive fields are masked** — `afterRead` masks PII for non-admin users
 - [ ] **Ownership is enforced** — an `ownerField` rule, and `.onCreateUser()` so the server stamps the owner on create
 - [ ] **API keys are scoped** — the narrowest scopes that work (`data:read:orders`, not `data:read`); no `data:delete` or `functions:invoke` unless needed
 - [ ] **API keys are never client-side** — a key is a long-lived credential (a service key acts as `service`, plus `admin` if given that role; a personal key acts as its owner); only use server-side
 - [ ] **CORS is configured** — Restrict origins in production
-- [ ] **No rule reads its own table** — `corabase verify` passes with no 42P17 (policy recursion) error; such reads go through a `SECURITY DEFINER` function
+- [ ] **No rule reads its own table** — `cora verify` passes with no 42P17 (policy recursion) error; such reads go through a `SECURITY DEFINER` function
 - [ ] **Rate limiting is in place** — Default limiters apply to auth endpoints; a custom function that costs per call uses `rateLimit` / `checkRateLimit` from `@corabase/server/functions` (with `CORABASE_RATE_LIMIT_STORE=sql` across replicas)
 
 ---
@@ -815,7 +815,7 @@ Use this checklist when setting up security for a Corabase project:
 - **REST API Generator**: `packages/server/src/api/rest/api-generator.ts` — request/response path
 - **Hook Types**: `packages/types/src/schema/hooks.ts` — `TableHooks`, `TableBeforeSaveProps`, `TableAfterReadProps`, `ColumnTransform`
 - **Rule Types**: `packages/types/src/types/security_rules.ts` (`SecurityRule`), `packages/types/src/schema/table_options.ts` (`RlsPosture`, `DefaultRls`), `packages/types/src/types/policy.ts` (`policy`)
-- **Backend Options**: `packages/server/src/backend/options.ts` — `RebaseBackendOptions.hooks`, the global hooks
+- **Backend Options**: `packages/server/src/backend/options.ts` — `CorabaseBackendOptions.hooks`, the global hooks
 - **Reserved Identity Values**: See Identity Types table above — `"service"`, `"anonymous"`, `"api-key:{id}"` are system-assigned identities in `context.user`
 - **Table hooks**: See `rebase-tables` skill → Table hooks section
 - **Auth Configuration**: See `rebase-auth` skill → Server-Side Configuration section

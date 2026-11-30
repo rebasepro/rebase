@@ -1,5 +1,5 @@
 /**
- * CLI command: corabase upgrade [--to <version|tag>]
+ * CLI command: cora upgrade [--to <version|tag>]
  *
  * Moves every `@corabase/*` package the project pins to one release, then
  * installs. The file work — which specs move, the rewrite, what overrides say —
@@ -32,7 +32,7 @@ import {
     type UpgradePlan
 } from "../upgrade";
 
-/** Every flag `corabase upgrade` accepts. Its help page and the docs verifier read this. */
+/** Every flag `cora upgrade` accepts. Its help page and the docs verifier read this. */
 export const UPGRADE_FLAGS = {
     "--to": String,
     "--allow-downgrade": Boolean,
@@ -44,10 +44,10 @@ export const UPGRADE_FLAGS = {
 
 function printHelp(): void {
     console.log(`
-${chalk.bold("corabase upgrade")} — move every @corabase package this project pins to one release
+${chalk.bold("cora upgrade")} — move every @corabase package this project pins to one release
 
 ${chalk.bold("Usage")}
-  corabase upgrade [--to <version|tag>] [options]
+  cora upgrade [--to <version|tag>] [options]
 
 ${chalk.bold("Options")}
   --to <version|tag>          The release: an exact version (0.21.0) or a dist-tag
@@ -75,16 +75,16 @@ ${chalk.bold("What it changes")}
   where a catalog: pin's version lives.
 
 ${chalk.bold("Agent skills")}
-  Once installed, the skills this project has from \`corabase skills install\`
+  Once installed, the skills this project has from \`cora skills install\`
   (.claude/skills, .cursor/rules, .agents/skills, …) are refreshed from the CLI
   just installed, for every assistant they are installed for. Skill files you
   edited are kept. A project already on the release gets the refresh too.
 
 ${chalk.bold("Examples")}
-  corabase upgrade                          Move to the newest release on this project's channel
-  corabase upgrade --to latest --allow-downgrade   Move a canary project back to stable
-  corabase upgrade --to canary --dry-run    See what the canary would change
-  corabase upgrade --to 0.21.0 --no-install --json
+  cora upgrade                          Move to the newest release on this project's channel
+  cora upgrade --to latest --allow-downgrade   Move a canary project back to stable
+  cora upgrade --to canary --dry-run    See what the canary would change
+  cora upgrade --to 0.21.0 --no-install --json
 `.trim());
 }
 
@@ -111,7 +111,7 @@ export interface UpgradeResult {
 }
 
 /**
- * What `corabase upgrade` did about the agent skills a project has installed.
+ * What `cora upgrade` did about the agent skills a project has installed.
  *
  * The skills ship inside `@corabase/cli`, so moving the pins and installing
  * changes the CLI and leaves the copies in `.claude/skills`, `.cursor/rules`
@@ -132,7 +132,7 @@ export interface SkillsRefresh {
     reason?: "dry_run" | "not_installed" | "no_project_cli" | "failed";
 }
 
-/** A refusal `corabase upgrade` answers with, as its `--json` envelope carries it. */
+/** A refusal `cora upgrade` answers with, as its `--json` envelope carries it. */
 export interface UpgradeRefusal {
     code: string;
     message: string;
@@ -234,7 +234,7 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
 
     // A project whose corabase.json does not load cannot be built on any release,
     // so moving its pins would only move the failure. Said first, and in the
-    // same envelope `corabase status` uses.
+    // same envelope `cora status` uses.
     try {
         loadManifest(projectRoot);
     } catch (err) {
@@ -263,7 +263,7 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
             if (onChannel && isDowngrade(onChannel, plan.target)) {
                 if (!json) {
                     console.log(chalk.gray(`  This project is on the ${channel} channel, so this stays on it: ${channel} is ${onChannel}.`));
-                    console.log(chalk.gray(`  \`corabase upgrade --to latest\` is the stable release, ${plan.target}.`));
+                    console.log(chalk.gray(`  \`cora upgrade --to latest\` is the stable release, ${plan.target}.`));
                 }
                 plan = planFor(onChannel);
             }
@@ -287,7 +287,7 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
             message: `\`${tag}\` is ${plan.target}, older than this project's ${current}: ` +
                 `upgrading to it would move ${backwards.length} pin${backwards.length === 1 ? "" : "s"} backwards.`,
             hint: channel
-                ? `Stay on the ${channel} channel with \`corabase upgrade --to ${channel}\`, or pass --allow-downgrade to move to ${plan.target}.`
+                ? `Stay on the ${channel} channel with \`cora upgrade --to ${channel}\`, or pass --allow-downgrade to move to ${plan.target}.`
                 : `Pass --allow-downgrade to move to ${plan.target} anyway, or --to <version> for an exact release.`
         };
     }
@@ -332,14 +332,14 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
             // The undo is a command this one already knows, when every pin it
             // moved came from one release: a mistyped `--to` (0.99.0 for
             // 0.29.0) is the commonest way here, and "revert with git" is no
-            // answer in a project `corabase init --yes` never made a repository.
+            // answer in a project `cora init --yes` never made a repository.
             const previous = previousRelease(plan);
             refuse(
                 `\`${installLine}\` failed.`,
                 "install_failed",
                 `The package.json edits were kept. Fix what the install reported and run \`${installLine}\` again, ` +
                     (previous
-                        ? `or put every pin back with \`corabase upgrade --to ${previous}\`.`
+                        ? `or put every pin back with \`cora upgrade --to ${previous}\`.`
                         : "or revert the edits with git.")
             );
         }
@@ -392,7 +392,7 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
  * this process is the release the upgrade moved away from, and the skills it
  * would copy are the ones it shipped with. Runs whenever the project's
  * `node_modules` matches its pins — after an install, and also when nothing
- * moved, so `corabase upgrade` on a project already on the newest release still
+ * moved, so `cora upgrade` on a project already on the newest release still
  * brings skills a dependency bot left behind up to it.
  *
  * Never fails the upgrade: the pins moved and installed, and a skills copy
@@ -427,14 +427,14 @@ export function skillsRefreshNotice(skills: SkillsRefresh | null): string[] {
         case "dry_run":
             return [`  A real run also refreshes this project's agent skills (${which}) from the new CLI.`];
         case "not_installed":
-            return [`  This project's agent skills (${which}) come from the CLI: after installing, run \`corabase skills install\` to bring them to the new release.`];
+            return [`  This project's agent skills (${which}) come from the CLI: after installing, run \`cora skills install\` to bring them to the new release.`];
         case "no_project_cli":
             return [
                 `  This project's agent skills (${which}) come from @corabase/cli, which the project does not install itself.`,
-                "  Update the CLI you run it with, then run `corabase skills install`."
+                "  Update the CLI you run it with, then run `cora skills install`."
             ];
         default:
-            return [`⚠ The agent skills (${which}) were not refreshed. Run \`corabase skills install\` to bring them to the new release.`];
+            return [`⚠ The agent skills (${which}) were not refreshed. Run \`cora skills install\` to bring them to the new release.`];
     }
 }
 
@@ -444,8 +444,8 @@ export function skillsRefreshNotice(skills: SkillsRefresh | null): string[] {
  *
  * The daemon outlives every command and the database proxy runs inside it, so
  * moving the pins does not move the proxy: the old one, with whatever the
- * upgrade fixed in it, kept serving until `corabase db stop` or thirty idle
- * minutes — and under a running `corabase dev` it never idles. The upgraded CLI
+ * upgrade fixed in it, kept serving until `cora db stop` or thirty idle
+ * minutes — and under a running `cora dev` it never idles. The upgraded CLI
  * restarts it when nothing is connected (`daemonOutdated`); this says so, and
  * what to do while something is.
  */
@@ -457,7 +457,7 @@ export async function runningDatabaseNotice(projectRoot: string, target: string)
     return [
         `⚠ This project's development database is still running, started by ${startedBy}, and its database proxy is that CLI's until it restarts.`,
         `  The next command that needs it restarts it on ${target} when nothing is connected to it. ` +
-        "While `corabase dev` runs, stop it, then run `corabase db stop`. Data is kept."
+        "While `cora dev` runs, stop it, then run `cora db stop`. Data is kept."
     ];
 }
 
@@ -524,7 +524,7 @@ const TABLES_LAYOUT_SINCE = "0.31.0-0";
  * What to say about a project still on `config/collections`, or nothing.
  *
  * A target of 0.31 or later builds
- * from `backend/schema` only, so for such a project "run `corabase build`" is the
+ * from `backend/schema` only, so for such a project "run `cora build`" is the
  * wrong next step: the build refuses it. SongBuzz was told exactly that on
  * 2026-11-16, built, and found out from the platform after a full upload.
  */
@@ -543,7 +543,7 @@ function legacyLayoutNotice(projectRoot: string, target: string): string[] {
     if (!legacy) return [];
     return [
         `⚠ This project's tables are still in ${legacy}, and this release builds and deploys ${tablesDir} only.`,
-        `  Run \`${MIGRATE_COMMAND}\` next (\`--dry-run\` first to see the files), commit, then \`corabase build\` and \`corabase cloud deploy\`.`
+        `  Run \`${MIGRATE_COMMAND}\` next (\`--dry-run\` first to see the files), commit, then \`cora build\` and \`cora cloud deploy\`.`
     ];
 }
 
@@ -610,11 +610,11 @@ function printOutcome(
     ));
     // The notice printed after this names the step between; this line must not
     // contradict it with "build" as the next thing to type.
-    const build = outcome.migrateFirst ? `\`${MIGRATE_COMMAND}\`, then \`corabase build\`` : "`corabase build`";
+    const build = outcome.migrateFirst ? `\`${MIGRATE_COMMAND}\`, then \`cora build\`` : "`cora build`";
     if (!outcome.installed) {
-        console.log(chalk.gray(`  Install with \`${outcome.installLine}\`, then run ${build}, then \`corabase cloud deploy\`.`));
+        console.log(chalk.gray(`  Install with \`${outcome.installLine}\`, then run ${build}, then \`cora cloud deploy\`.`));
     } else {
-        console.log(chalk.gray(`  Run ${build}, then \`corabase cloud deploy\`.`));
+        console.log(chalk.gray(`  Run ${build}, then \`cora cloud deploy\`.`));
     }
     console.log("");
 }

@@ -35,7 +35,7 @@ const NO_TABLES: readonly TableDescriptor[] = [];
  * dashboards, entity detail views, etc.).
  *
  * Name the collection — `collection="orders"`, one registered with
- * `<RebaseCMS>` or a {@link CollectionsProvider} above — or hand it over as a
+ * `<CorabaseCMS>` or a {@link CollectionsProvider} above — or hand it over as a
  * value, `collection={ordersCollection}`. All other props are optional overrides that take precedence
  * over the collection's default configuration.
  *
@@ -44,12 +44,12 @@ const NO_TABLES: readonly TableDescriptor[] = [];
 export type CollectionPanelProps = CollectionPanelOptions & ({
     /**
      * The collection to display: its name (`"orders"`), registered with
-     * `<RebaseCMS>` or a {@link CollectionsProvider} above, or the collection
+     * `<CorabaseCMS>` or a {@link CollectionsProvider} above, or the collection
      * as a value — a `defineFirestoreCollection`, or a table's collection you
      * built (`collectionFromTable`). Handed over as a value where no CMS
      * navigation is mounted above, the panel brings its own
      * {@link CollectionsProvider} for it, holding that collection alone, so
-     * it works anywhere under `<Rebase>` and a router.
+     * it works anywhere under `<Corabase>` and a router.
      */
     collection: AdminCollection | string;
     /**
@@ -243,14 +243,14 @@ export type CollectionPanelOptions = {
  * ```
  *
  * Usage in a page of your own app, with the collection as a value — no
- * `<RebaseCMS>`, `<RebaseNavigation>` or `<RebaseShell>` needed, and any
+ * `<CorabaseCMS>`, `<CorabaseNavigation>` or `<CorabaseShell>` needed, and any
  * React Router router will do. Records open in a side panel over the page:
  * ```tsx
- * <Rebase client={client} authController={authController}>
+ * <Corabase client={client} authController={authController}>
  *     <BrowserRouter>
  *         <CollectionPanel collection={postsCollection} />
  *     </BrowserRouter>
- * </Rebase>
+ * </Corabase>
  * ```
  *
  * @group Components

@@ -1,15 +1,15 @@
 import React, { useContext } from "react";
 import { render } from "@testing-library/react";
 import type { DataDriver } from "@corabase/types";
-import type { CollectionConfig, RebaseData } from "@corabase/cms-types";
-import { CollectionResolverRegistrationContext, Rebase, useData } from "@corabase/app";
+import type { CollectionConfig, CorabaseData } from "@corabase/cms-types";
+import { CollectionResolverRegistrationContext, Corabase, useData } from "@corabase/app";
 import { fakeAuthController, fakeStorageSource, fakeUser } from "./helpers/fakes";
 
 /**
- * Several layers can hand `<Rebase>` their collections at once.
+ * Several layers can hand `<Corabase>` their collections at once.
  *
  * The data layer gives a row its address from its collection's primary key, and
- * learns the collections from whichever layer below `<Rebase>` owns them. There
+ * learns the collections from whichever layer below `<Corabase>` owns them. There
  * was one slot for that: two standalone collection views on one page — each
  * owning its own collection — overwrote each other, and the rows of whichever
  * registered first came back with no id, so they could not be opened or saved.
@@ -51,18 +51,18 @@ function Owner({ owner, slug, idProperty }: { owner: string, slug: string, idPro
 
 describe("collection resolvers registered by several owners", () => {
     it("give the rows of every owner's collection their address", async () => {
-        const captured: { data?: RebaseData } = {};
+        const captured: { data?: CorabaseData } = {};
         function Probe() {
             captured.data = useData();
             return null;
         }
         render(
-            <Rebase authController={authController} storageSource={storageSource}
+            <Corabase authController={authController} storageSource={storageSource}
                 dataSources={[{ key: "(default)", engine: "postgres", driver }]}>
                 <Owner owner={"first"} slug={"posts"} idProperty={"slug"}/>
                 <Owner owner={"second"} slug={"authors"} idProperty={"handle"}/>
                 <Probe/>
-            </Rebase>
+            </Corabase>
         );
 
         const posts = await captured.data!.table("posts").find();
@@ -73,7 +73,7 @@ describe("collection resolvers registered by several owners", () => {
     });
 
     it("forget an owner that registers nothing", async () => {
-        const captured: { data?: RebaseData } = {};
+        const captured: { data?: CorabaseData } = {};
         function Probe() {
             captured.data = useData();
             const register = useContext(CollectionResolverRegistrationContext);
@@ -83,11 +83,11 @@ describe("collection resolvers registered by several owners", () => {
         const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
         try {
             render(
-                <Rebase authController={authController} storageSource={storageSource}
+                <Corabase authController={authController} storageSource={storageSource}
                     dataSources={[{ key: "(default)", engine: "postgres", driver }]}>
                     <Owner owner={"first"} slug={"posts"} idProperty={"slug"}/>
                     <Probe/>
-                </Rebase>
+                </Corabase>
             );
             const posts = await captured.data!.table("posts").find();
             expect(posts.data.map(entity => entity.id)).not.toEqual(["hello"]);

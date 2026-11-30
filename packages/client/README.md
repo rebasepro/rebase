@@ -32,9 +32,9 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 | Export | Description |
 |---|---|
-| `createRebaseClient<DB>(options)` | Create a client instance. Generic `DB` parameter enables type-safe `client.data.*` access. |
-| `CreateRebaseClientResult<DB>` | The client type it returns (`RebaseClient<DB>` from `@corabase/types`, narrowed) — includes `auth`, `admin`, `cron`, `functions`, `storage`, `ws`, `data`, `call`, and token management methods. |
-| `CreateRebaseClientOptions` | Extends `RebaseClientConfig` with the `auth`, `admin`, `cron`, `apiKeys` and `personalKeys` sub-configs, plus `storageSources`, `tables`, `offline` and `debug`. |
+| `createCorabaseClient<DB>(options)` | Create a client instance. Generic `DB` parameter enables type-safe `client.data.*` access. |
+| `CreateCorabaseClientResult<DB>` | The client type it returns (`CorabaseClient<DB>` from `@corabase/types`, narrowed) — includes `auth`, `admin`, `cron`, `functions`, `storage`, `ws`, `data`, `call`, and token management methods. |
+| `CreateCorabaseClientOptions` | Extends `CorabaseClientConfig` with the `auth`, `admin`, `cron`, `apiKeys` and `personalKeys` sub-configs, plus `storageSources`, `tables`, `offline` and `debug`. |
 
 ### Config
 
@@ -140,8 +140,8 @@ client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(nul
 
 | Export | Description |
 |---|---|
-| `RebaseApiError` | Error class with `status`, `message`, `code`, `details` |
-| `RebaseWebSocketClient` | WebSocket client for realtime subscriptions |
+| `CorabaseApiError` | Error class with `status`, `message`, `code`, `details` |
+| `CorabaseWebSocketClient` | WebSocket client for realtime subscriptions |
 | `isOfflineError(error)` | True when a read failed with no network *and* nothing cached |
 | `MemoryOfflineStore` | Reference `OfflineStore`; the IndexedDB one is wired automatically |
 | `createCookieStorage(options?)` | Cookie-based auth storage adapter |
@@ -152,12 +152,12 @@ client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(nul
 ## Quick Start
 
 ```ts
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
 // Without a type argument every row is `Record<string, unknown>`. Pass the
-// `Database` type `corabase generate-sdk` writes — `createRebaseClient<Database>(…)`
+// `Database` type `cora generate-sdk` writes — `createCorabaseClient<Database>(…)`
 // — and every row, filter and sort below is checked.
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: "http://localhost:3001",
 });
 

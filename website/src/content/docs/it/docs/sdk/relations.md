@@ -1,5 +1,5 @@
 ---
-sourceHash: b372b5ecc6bc3e1c
+sourceHash: b83d2e7f80cdf8e5
 title: Interrogare le relazioni
 sidebar_label: Relazioni
 description: "Includi entità correlate in una query e leggi una tabella figlia tramite il genitore con gli accessor di relazione dell'SDK."
@@ -213,7 +213,7 @@ tipo generato lo riflette tipizzando tale chiave come entrambi.
 
 ### Include tipizzati
 
-`corabase generate-sdk` scrive il grafo delle relazioni nel tuo tipo `Database`, insieme a
+`cora generate-sdk` scrive il grafo delle relazioni nel tuo tipo `Database`, insieme a
 due helper basati su di esso:
 
 ```typescript no-verify

@@ -2,7 +2,7 @@ import type { DialogControllerEntryProps, DialogsController } from "@corabase/cm
 import React, { PropsWithChildren, useCallback, useRef, useState, useMemo } from "react";
 ;
 
-/** `null` outside `<Rebase>` — see `RebaseDataContext`. */
+/** `null` outside `<Corabase>` — see `CorabaseDataContext`. */
 export const DialogsControllerContext = React.createContext<DialogsController | null>(null);
 
 export const DialogsProvider: React.FC<PropsWithChildren> = ({ children }) => {

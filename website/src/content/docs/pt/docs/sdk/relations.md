@@ -1,5 +1,5 @@
 ---
-sourceHash: b372b5ecc6bc3e1c
+sourceHash: b83d2e7f80cdf8e5
 title: Consultando relações
 sidebar_label: Relações
 description: "Inclua entidades relacionadas em uma consulta e leia uma tabela filha por meio de seu pai com os acessadores de relação do SDK."
@@ -213,7 +213,7 @@ tipo gerado expressa isso tipando essa chave como ambos.
 
 ### Includes tipados
 
-O comando `corabase generate-sdk` escreve o grafo de relações no seu tipo `Database`, juntamente com
+O comando `cora generate-sdk` escreve o grafo de relações no seu tipo `Database`, juntamente com
 dois utilitários construídos sobre ele:
 
 ```typescript no-verify

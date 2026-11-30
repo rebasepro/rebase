@@ -35,9 +35,9 @@ import {
     XIcon
 } from "@corabase/ui";
 import { useStudioUrlController, useStudioCollectionRegistry, useStudioSidePanelController, useStudioCapabilities, useTableDescriptors } from "@corabase/app";
-import { useRebaseContext, useRebaseClient, useSnackbarController, useApiConfig, useTranslation, useModeController, ErrorView, SelectableUser, IconForView } from "@corabase/app";
+import { useCorabaseContext, useCorabaseClient, useSnackbarController, useApiConfig, useTranslation, useModeController, ErrorView, SelectableUser, IconForView } from "@corabase/app";
 
-import { createMemoryStorage, createRebaseClient, type CreateAuthOptions } from "@corabase/client";
+import { createMemoryStorage, createCorabaseClient, type CreateAuthOptions } from "@corabase/client";
 import { JSMonacoEditor } from "./JSMonacoEditor";
 import type { MonacoEditorHandle } from "../SQLEditor/MonacoEditor";
 import { JSEditorSidebar, JSSnippet } from "./JSEditorSidebar";
@@ -92,7 +92,7 @@ const MAX_HISTORY = 50;
  * new user did be a 404 — a placeholder presented as working code. `slug` is
  * the project's first table when one is known.
  */
-const makeDefaultCode = (slug?: string) => `// Available: client (RebaseClient), context
+const makeDefaultCode = (slug?: string) => `// Available: client (CorabaseClient), context
 // Press Cmd+Enter (Ctrl+Enter) to run
 //
 // Examples:
@@ -230,8 +230,8 @@ function detectCollectionsInResult(
 
 export function JSEditor() {
     // Contexts
-    const rebaseContext = useRebaseContext();
-    const rebaseClient = useRebaseClient();
+    const rebaseContext = useCorabaseContext();
+    const rebaseClient = useCorabaseClient();
     const apiConfig = useApiConfig();
     const snackbar = useSnackbarController();
     // The tables come from the server; the CMS, when one is on the page, opens
@@ -385,7 +385,7 @@ code: DEFAULT_CODE };
 
         if (authMode === "none") {
             // No credential at all, and no session to find one in.
-            const client = createRebaseClient({
+            const client = createCorabaseClient({
                 baseUrl: apiUrl,
                 auth: runOnlyAuth()
             });
@@ -413,7 +413,7 @@ release: () => client.close() };
         // refuses every other route rather than answer as the administrator.
         // It holds no session: the token is asked of the app for each request,
         // so the app's own session is the one that gets refreshed.
-        const client = createRebaseClient({
+        const client = createCorabaseClient({
             baseUrl: apiUrl,
             token,
             impersonate: selectedUser.uid,

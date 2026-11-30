@@ -1,5 +1,5 @@
 import type { Transport } from "./transport";
-import { RebaseClientError } from "@corabase/types";
+import { CorabaseClientError } from "@corabase/types";
 
 /**
  * Call a SQL function the backend declares with `defineRpc`:
@@ -28,7 +28,7 @@ const RPC_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 export function createRpcCall(transport: Transport): RpcCall {
     return <T = unknown, A extends Record<string, unknown> = Record<string, unknown>>(name: string, args?: A): Promise<T> => {
         if (!RPC_NAME.test(name)) {
-            throw new RebaseClientError(
+            throw new CorabaseClientError(
                 `Invalid RPC name "${name}": an RPC is named after its SQL function — letters, digits and _, ` +
                 "not starting with a digit.",
                 { code: "INVALID_RPC_NAME", details: { name } }

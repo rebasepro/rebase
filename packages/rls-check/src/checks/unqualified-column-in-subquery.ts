@@ -1,7 +1,7 @@
 import type { Check, DbPolicy, DbRelation, DbSnapshot, Finding } from "../types";
 
 import { SQL_KEYWORDS, findSubqueries, isBareIdent, matchParen, tokenize, type SqlToken } from "./sql";
-import { finding, hasColumn, isRebaseManagedPolicy, managedPolicyFix, qi, qrel, relationAt } from "./util";
+import { finding, hasColumn, isCorabaseManagedPolicy, managedPolicyFix, qi, qrel, relationAt } from "./util";
 
 const ID = "unqualified-column-in-subquery";
 
@@ -461,7 +461,7 @@ function buildFinding(
               `far more rows than intended — exposing other users' or tenants' rows to anyone the policy ` +
               `applies to — or, if the inner comparison is never satisfiable, matches none, and the table ` +
               `silently returns empty results.`,
-        fix: isRebaseManagedPolicy(snapshot, policy)
+        fix: isCorabaseManagedPolicy(snapshot, policy)
             ? managedPolicyFix(
                 policy,
                 `qualify every reference in the rule's condition so the binding is explicit — ` +

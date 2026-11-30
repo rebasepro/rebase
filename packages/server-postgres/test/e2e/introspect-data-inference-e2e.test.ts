@@ -1,5 +1,5 @@
 /**
- * `corabase schema introspect --data-inference`, against a real Postgres.
+ * `cora schema introspect --data-inference`, against a real Postgres.
  *
  * Three things a tester met on the one path that reads rows:
  *

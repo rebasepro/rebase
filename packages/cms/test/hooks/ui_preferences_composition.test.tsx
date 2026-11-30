@@ -2,7 +2,7 @@
  * The composition order of a served table's collection:
  *
  *   projected table → code customizations → workspace preferences
- *   (`<RebaseCMS uiConfig>`, then the server's) → user preferences
+ *   (`<CorabaseCMS uiConfig>`, then the server's) → user preferences
  *
  * Each layer is asserted to win over the ones before it, and to leave what it
  * does not name alone.

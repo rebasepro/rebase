@@ -1,5 +1,5 @@
 /**
- * `corabase db push` and server boot stamp the same schema version.
+ * `cora db push` and server boot stamp the same schema version.
  *
  * Both record which tables provisioned a database (`rebase.schema_meta`,
  * `collections_schema_version`), and every process compares itself against
@@ -7,7 +7,7 @@
  * tables it provisions in the default database; a push that computed it any
  * other way — from collections, as before 0.31, or over a different set of
  * tables — would make every boot after it report a mismatch, and the
- * server's own advice for a `v1:` stamp ("run `corabase db push`") would never
+ * server's own advice for a `v1:` stamp ("run `cora db push`") would never
  * clear it.
  *
  * One schema, written to disk as a project writes it: the boot is handed the
@@ -23,7 +23,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { CORABASE_USER_ROLE } from "@corabase/common";
 import { isTableDef, isViewDef, type BackendBootstrapper, type DefaultRls, type DataDriver, type InitializedDriver } from "@corabase/types";
-import { createRebaseBackend } from "@corabase/server";
+import { createCorabaseBackend } from "@corabase/server";
 
 import { defaultDatabaseSchemaVersion, loadTableSchema } from "../src/schema/load-tables";
 import { readTablesSchemaVersion, SCHEMA_META_SCHEMA, stampTablesSchemaVersion } from "../src/schema/tables-schema-version";
@@ -94,13 +94,13 @@ function recordingBootstrapper(id: string, isDefault: boolean, stamped: string[]
 }
 
 describe("the schema version stamp", () => {
-    it("is the same from `corabase db push` as from a provisioning boot, for one schema", async () => {
+    it("is the same from `cora db push` as from a provisioning boot, for one schema", async () => {
         const index: Record<string, unknown> = await import(pathToFileURL(path.join(schemaDir, "index.ts")).href);
         const tables = Object.values(index).filter(value => isTableDef(value) || isViewDef(value));
         const defaultRls: DefaultRls = [{ operation: "select", access: "authenticated" }];
 
         const stamped: string[] = [];
-        const backend = await createRebaseBackend({
+        const backend = await createCorabaseBackend({
             tables,
             defaultRls,
             bootstrappers: [recordingBootstrapper("(default)", true, stamped), recordingBootstrapper("analytics", false, [])],

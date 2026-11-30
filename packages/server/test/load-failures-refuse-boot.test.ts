@@ -11,11 +11,11 @@ import { reportBootFailure } from "../src/boot/boot";
 import { bootEnvExtension } from "../src/boot/env";
 import { readCronsDirectory } from "../src/cron/cron-loader";
 import { readFunctionsDirectory } from "../src/functions/function-loader";
-import { initializeRebaseBackend } from "../src/index";
-import type { RebaseBackendConfig } from "../src/init";
+import { initializeCorabaseBackend } from "../src/index";
+import type { CorabaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
-import { _resetRebaseMock } from "../src/singleton";
+import { _resetCorabaseMock } from "../src/singleton";
 import { logger } from "../src/utils/logger";
 import { requireImporter } from "./helpers/require-importer";
 import { tablesFrom } from "./helpers/tables";
@@ -83,8 +83,8 @@ describe("files that failed to load", () => {
         for (const [name, source] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), source);
     };
 
-    const boot = async (extra: Partial<RebaseBackendConfig>) => {
-        const backend = await initializeRebaseBackend({
+    const boot = async (extra: Partial<CorabaseBackendConfig>) => {
+        const backend = await initializeCorabaseBackend({
             app: new Hono<HonoEnv>(),
             server: createServer(),
             ...tablesFrom([collection("widgets")]),
@@ -110,7 +110,7 @@ describe("files that failed to load", () => {
 
     afterEach(async () => {
         while (stops.length) await stops.pop()!();
-        _resetRebaseMock();
+        _resetCorabaseMock();
         jest.restoreAllMocks();
         fs.rmSync(scratch, { recursive: true, force: true });
     });
@@ -180,7 +180,7 @@ describe("CORABASE_REQUIRE_FILES_LOADED", () => {
 
     it("reaches the backend from a bundle boot, since a variable nothing passes on does nothing", () => {
         const source = fs.readFileSync(path.join(__dirname, "../src/boot/boot.ts"), "utf8");
-        const call = source.slice(source.indexOf("= await createRebaseBackend({"));
+        const call = source.slice(source.indexOf("= await createCorabaseBackend({"));
         expect(call.slice(0, call.indexOf("\n    });"))).toContain("requireFilesLoaded: env.CORABASE_REQUIRE_FILES_LOADED");
     });
 

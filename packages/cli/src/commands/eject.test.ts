@@ -1,5 +1,5 @@
 /**
- * `corabase eject` — the supported route from the managed runtime to a custom one.
+ * `cora eject` — the supported route from the managed runtime to a custom one.
  *
  * The behaviour worth pinning is not "it copies files": it is that the three
  * things that have to change together — entrypoint, image, manifest — do change
@@ -14,7 +14,7 @@ import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ejectCommand, renderPayload } from "./eject";
 import { loadManifest, writeManifest } from "../manifest";
-import type { RebaseProjectManifest } from "@corabase/types";
+import type { CorabaseProjectManifest } from "@corabase/types";
 
 let scratch: string;
 let cwd: string;
@@ -51,7 +51,7 @@ function scaffold(): void {
 }
 
 /**
- * The same project as `corabase init --headless` leaves it.
+ * The same project as `cora init --headless` leaves it.
  *
  * No tables to declare, so no schema directory and no generated schema, and
  * no frontend.
@@ -173,7 +173,7 @@ force: true });
 });
 
 function manifestWith(runtime: "managed" | "custom"): void {
-    const manifest: RebaseProjectManifest = {
+    const manifest: CorabaseProjectManifest = {
         corabase: "^1",
         apps: {
             backend: runtime === "custom"
@@ -193,9 +193,9 @@ path: "/" }
 }
 
 /** Run the command the way the CLI does: argv, with the command at index 2. */
-const run = (...flags: string[]) => ejectCommand(["node", "corabase", "eject", ...flags]);
+const run = (...flags: string[]) => ejectCommand(["node", "cora", "eject", ...flags]);
 
-describe("corabase eject", () => {
+describe("cora eject", () => {
     it("writes the entrypoint, the Dockerfile and the manifest change together", async () => {
         manifestWith("managed");
 
@@ -268,7 +268,7 @@ describe("corabase eject", () => {
         // flag in front, the app read as the word "eject".
         manifestWith("managed");
 
-        await ejectCommand(["node", "corabase", "--debug", "eject", "backend"]);
+        await ejectCommand(["node", "cora", "--debug", "eject", "backend"]);
 
         expect(loadManifest(scratch).manifest.apps.backend).toMatchObject({ runtime: "custom" });
     });
@@ -370,9 +370,9 @@ describe("the ejected payload", () => {
     });
 
     it("emits a headless entrypoint that does not import the files --headless deleted", async () => {
-        // `corabase init --headless` has no backend/schema, no generated
+        // `cora init --headless` has no backend/schema, no generated
         // schema and the frontend; the BaaS backend tsconfig then tells the user
-        // their entrypoint "lives behind `corabase eject`". Ejecting used to hand
+        // their entrypoint "lives behind `cora eject`". Ejecting used to hand
         // them two TS2307s and, past tsc, an ERR_MODULE_NOT_FOUND at boot.
         makeHeadless();
         manifestWith("managed");
@@ -555,7 +555,7 @@ describe("the ejected payload", () => {
         expect(path.resolve(COMPILED_DIR, declared![1])).toBe("/app/backend/dist/crons");
 
         // Which only exists if the project's own build compiles that directory:
-        // `corabase build` uses a generated tsconfig, but an ejected project
+        // `cora build` uses a generated tsconfig, but an ejected project
         // builds with the scaffolded one.
         for (const flavour of ["template/backend", "overlays/baas/backend"]) {
             const tsconfig = readJsonc(path.join(cliRoot, "templates", flavour, "tsconfig.json"));
@@ -661,7 +661,7 @@ describe("an entrypoint that is already there", () => {
 
     it("refuses to replace it, and writes nothing at all", async () => {
         // `runtime: "custom"` means "already ejected", not "nobody wrote a
-        // server here" — and `corabase dev` runs backend/src/index.ts by file
+        // server here" — and `cora dev` runs backend/src/index.ts by file
         // existence, so this file is very often the server someone is editing.
         // The CLI's own managed-project warning used to point people straight
         // at the command that destroyed it.
@@ -683,7 +683,7 @@ describe("an entrypoint that is already there", () => {
         await run("--force");
 
         expect(fs.readFileSync(`${entrypoint()}.bak`, "utf8")).toBe("// mine\n");
-        expect(fs.readFileSync(entrypoint(), "utf8")).toContain("initializeRebaseBackend");
+        expect(fs.readFileSync(entrypoint(), "utf8")).toContain("initializeCorabaseBackend");
         expect(loadManifest(scratch).manifest.apps.backend).toMatchObject({ runtime: "custom" });
     });
 

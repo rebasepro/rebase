@@ -1,5 +1,5 @@
 ---
-sourceHash: 009bff56e8a0888d
+sourceHash: b01f59bbc8c498c9
 title: Hooks globales del backend
 sidebar_label: Hooks globales
 description: "Aplica hooks de ciclo de vida transversales a cada tabla a nivel de servidor: exporta hooks desde backend/hooks.ts, con la misma estructura TableHooks que usan los propios hooks de una tabla."
@@ -32,7 +32,7 @@ Cada hook recibe el descriptor de la tabla para la que se ejecuta como `table`, 
 :::note[Dónde va esto]
 **Runtime gestionado** — `export const hooks = { … }` desde `backend/hooks.ts`. El runtime lee esa exportación al iniciar; no es necesario cambiar nada más. Cualquier otra exportación del archivo se reporta al arrancar y se ignora.
 
-**Ejected** — la clave `hooks` en `initializeRebaseBackend({ … })`.
+**Ejected** — la clave `hooks` en `initializeCorabaseBackend({ … })`.
 
 El mapa completo se encuentra en [Visión general del backend](/docs/backend/#where-each-option-lives).
 :::
@@ -92,7 +92,7 @@ Cada hook recibe un único objeto de propiedades (props). Campos comunes:
 | `status` | `"new" \| "existing" \| "copy"` | `beforeSave`, `afterSave`, `afterSaveError` |
 | `error` | `unknown` | `afterSaveError` |
 | `operation`, `query` | tipo de lectura, la consulta del llamador | `beforeQuery` |
-| `context` | `RebaseCallContext` | Todos los hooks |
+| `context` | `CorabaseCallContext` | Todos los hooks |
 
 `context.user` contiene al usuario autenticado (`uid`, `roles`, etc.). Una solicitud sin token, donde la API permite el paso, lleva la identidad anónima `{ uid: "anonymous", roles: ["anon"] }` en lugar de `undefined`.
 
@@ -136,7 +136,7 @@ Cada hook recibe un único objeto de propiedades (props). Campos comunes:
 
 **Todos los hooks en la lista a continuación son esperados (`await`), y todos ellos excepto `afterSaveError` se ejecutan dentro de la transacción que realiza la escritura.** No existe un nivel de tipo "disparar y olvidar": la fila y todo lo que hicieron sus hooks se confirman (commit) juntos o no se confirma nada.
 
-- **`beforeSave`, `beforeDelete`** — si el hook lanza un error (`throw`), la operación es rechazada con un HTTP 400 que incluye tu mensaje y el código `CALLBACK_REJECTED`, y la escritura en la base de datos nunca ocurre. Lanza un `RebaseApiError` de `@corabase/types` para elegir el código de estado tú mismo — consulta [Hooks de tabla](/docs/collections/callbacks#beforesave). Un `beforeDelete` que *devuelve* `false` es el mismo rechazo pero sin mensaje, y responde **403** con ese código.
+- **`beforeSave`, `beforeDelete`** — si el hook lanza un error (`throw`), la operación es rechazada con un HTTP 400 que incluye tu mensaje y el código `CALLBACK_REJECTED`, y la escritura en la base de datos nunca ocurre. Lanza un `CorabaseApiError` de `@corabase/types` para elegir el código de estado tú mismo — consulta [Hooks de tabla](/docs/collections/callbacks#beforesave). Un `beforeDelete` que *devuelve* `false` es el mismo rechazo pero sin mensaje, y responde **403** con ese código.
 - **`afterRead`** — la fila devuelta (o fila transformada) es lo que recibe el llamador, y solo el llamador: en una escritura da forma a la respuesta, mientras que `afterSave`, `beforeDelete`, `afterDelete` y el historial reciben la fila tal como fue almacenada — un valor enmascarado nunca se registra ni se restaura en la columna. Su transacción es `READ ONLY` — consulta [más abajo](#afterread-no-puede-escribir).
 - **`afterSave`, `afterDelete`** — se ejecutan *antes* del commit, de forma esperada (`await`). Un error lanzado aquí revierte la fila y responde con el mismo **400 `CALLBACK_REJECTED`**, con `details.stage` indicando el hook. Mantienen la transacción abierta mientras se ejecutan, por lo que uno lento mantendrá un bloqueo activo.
 - **`afterSaveError`** — se ejecuta cuando el guardado falló, al salir. En una solicitud, se ejecuta después de que la transacción de la escritura fallida haya sido revertida, con un `context` cuyas llamadas son cada una una transacción propia, de modo que cualquier trabajo que encole para reportar el fallo se conserva. Si este hook lanza un error, se registra en el log; el llamador recibe el error original del guardado.

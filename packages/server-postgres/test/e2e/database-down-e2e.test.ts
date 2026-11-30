@@ -30,7 +30,7 @@ import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import { generateAccessToken } from "../../../server/src/auth/jwt.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import type { AuthRepository } from "../../../server/src/auth/interfaces.js";
@@ -59,7 +59,7 @@ interface Answer {
 describe("the database is down (E2E)", () => {
     let container: PgContainer;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     const app = new Hono<HonoEnv>();
     const server = createServer();
     const sockets: NodeWebSocket[] = [];
@@ -127,7 +127,7 @@ describe("the database is down (E2E)", () => {
         process.env.NODE_ENV = "test";
         container = await startPgContainer();
         connection = createPostgresDatabaseConnection(container.connectionString);
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app,
             server,
             ...tablesFrom([notesCollection]),
@@ -164,7 +164,7 @@ describe("the database is down (E2E)", () => {
     afterAll(async () => {
         for (const ws of sockets) ws.terminate();
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         process.env.NODE_ENV = originalNodeEnv;
         await connection?.pool.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);

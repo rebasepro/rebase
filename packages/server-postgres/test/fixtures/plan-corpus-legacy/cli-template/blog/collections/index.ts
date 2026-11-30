@@ -38,7 +38,7 @@ export const collections = [postsCollection, authorsCollection, tagsCollection, 
 // directory, done here as well: a collection with no `securityRules` of its own
 // gets `defaultSecurityRules`, on the collection object itself, so a relation's
 // target carries them too. So this array is safe to hand to a backend of your
-// own — `createRebaseBackend({ collections })` provisions the policies
+// own — `createCorabaseBackend({ collections })` provisions the policies
 // `db push` would — rather than a version of these collections that is admin-only.
 for (const collection of collections) {
     if (!collection.securityRules?.length) collection.securityRules = defaultSecurityRules;

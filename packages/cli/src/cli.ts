@@ -14,7 +14,7 @@ import path from "path";
  *
  * dotenv 17 prints `injected env (13) from .env // tip: ◈ encrypted .env
  * [www.dotenvx.com]` on every `config()` — a third-party advertisement that
- * appeared in `corabase dev`, `corabase build` and, because `corabase start` loads
+ * appeared in `cora dev`, `cora build` and, because `cora start` loads
  * the same way, in production server logs. `DOTENV_CONFIG_QUIET` is dotenv's
  * documented switch (`lib/main.js` reads it before `options.quiet`), and
  * setting it in `process.env` also reaches the backend, Vite and Atlas child
@@ -105,16 +105,16 @@ async function commandVocabulary(command: string): Promise<CommandVocabulary> {
  * group dispatches.
  *
  * The first word that is not a flag is not always the subcommand: after a flag
- * that takes a value it is that value. `corabase db --schema-dir ./s push` was
- * refused as an unknown db command `./s`, `corabase api-keys --name ci create` as
- * one called `ci`, and `corabase skills --agent claude install` as `claude` —
+ * that takes a value it is that value. `cora db --schema-dir ./s push` was
+ * refused as an unknown db command `./s`, `cora api-keys --name ci create` as
+ * one called `ci`, and `cora skills --agent claude install` as `claude` —
  * lines every one of those commands parses happily once it is reached.
  *
  * Which flags take a value is not known at this level, so the vocabulary decides
  * instead: a word the group dispatches is the subcommand; a word straight after
  * a flag (and not glued to it with `=`) may be that flag's value and is passed
  * over. When no word is a known subcommand, the first word is returned as
- * before, so a typo — `corabase db psuh`, `corabase db --dry-run psuh` — still
+ * before, so a typo — `cora db psuh`, `cora db --dry-run psuh` — still
  * reaches the group and is refused by name. A command with no vocabulary keeps
  * the first word.
  *
@@ -139,8 +139,8 @@ export function resolveSubcommand(after: readonly string[], known: readonly stri
  * word this CLI dispatches, `"none"` when nothing was typed, or `"other"`.
  *
  * The words come from what was typed, and what is typed after a command is
- * only sometimes a subcommand. `corabase init acme-payroll-internal`, `rebase
- * cloud --project acme-prod deploy` and `corabase db psuh` put a project name, a
+ * only sometimes a subcommand. `cora init acme-payroll-internal`, `rebase
+ * cloud --project acme-prod deploy` and `cora db psuh` put a project name, a
  * slug and a typo in the subcommand's position — the consent screen promises
  * "never project names", and `sanitize` cannot tell one of those from a
  * subcommand because neither has a separator in it. So the words are held
@@ -182,7 +182,7 @@ export async function entry(args: string[]) {
     // `permissive: true` is load-bearing here — each command parses its own
     // flags, so this parser must pass anything it does not recognise through
     // rather than reject it. The cost is that `arg` puts those flags into `_`,
-    // mixed in with the positionals: for `corabase cloud --json storage create`,
+    // mixed in with the positionals: for `cora cloud --json storage create`,
     // `_` is ["cloud", "--json", "storage", "create"] and the subcommand read as
     // "--json". Skip the flags when naming the command and its subcommand.
     //
@@ -213,9 +213,9 @@ export async function entry(args: string[]) {
     }
 
     // For a namespaced command, `--help` becomes the subcommand *only when the
-    // user did not name one*. `corabase db --help` wants the db help; `rebase
+    // user did not name one*. `cora db --help` wants the db help; `rebase
     // cloud env --help` wants env's, and overwriting "env" with "--help" was
-    // what made every `corabase cloud <group> --help` print the same index page —
+    // what made every `cora cloud <group> --help` print the same index page —
     // the group never reached the dispatcher. Seven cloud modules declare their
     // own `"--help": Boolean` and none of it could run, so ~44 flags had no way
     // to be listed.
@@ -260,11 +260,11 @@ export async function entry(args: string[]) {
         }, { projectRoot: process.cwd() });
         // The one failure printed here rather than by `bin/rebase.js`: a caller
         // that asked for `--json` is promised one JSON value on stdout on every
-        // exit, and a mistyped flag (`corabase status --json --bogus`) left stdout
+        // exit, and a mistyped flag (`cora status --json --bogus`) left stdout
         // empty — an agent parsing it unconditionally got an empty-input error
         // instead of the reason.
         if (error instanceof UsageError && wantsJsonOutput(args)) {
-            failAsJson(error.message, "usage", `Run \`corabase ${command} --help\` for the flags it takes.`);
+            failAsJson(error.message, "usage", `Run \`cora ${command} --help\` for the flags it takes.`);
         }
         throw error;
     }
@@ -276,8 +276,8 @@ export async function entry(args: string[]) {
  * parsing too, which throws its own usage errors before a command is even named.
  *
  * Each command's module is imported here, when its command runs. Imported at
- * the top of this file, every invocation (`corabase --version` and `--help`
- * included, and the CLI `corabase dev` re-runs for itself) loaded all of them:
+ * the top of this file, every invocation (`cora --version` and `--help`
+ * included, and the CLI `cora dev` re-runs for itself) loaded all of them:
  * inquirer, execa, the SDK client, the code generator and the server
  * packages, 231 modules and 125–144 ms before the first line of output.
  */
@@ -303,8 +303,8 @@ async function dispatch(
         }
 
         case "init": {
-            const { createRebaseApp } = await import("./commands/init");
-            await createRebaseApp(args);
+            const { createCorabaseApp } = await import("./commands/init");
+            await createCorabaseApp(args);
             break;
         }
 
@@ -313,7 +313,7 @@ async function dispatch(
             // Permissive parsing turned a typo into silence: `rebase
             // generate-sdk --ouput ./sdk` wrote the SDK to the default path and
             // said nothing, so the next build imported a stale one. And the
-            // fixed slice meant `corabase --debug generate-sdk -o ./sdk` read
+            // fixed slice meant `cora --debug generate-sdk -o ./sdk` read
             // `generate-sdk` as the first token of the flag line, dropping the
             // flags entirely. `parseCommandArgs` fixes both: it consumes flags
             // wherever they appear and rejects the ones nobody declared.
@@ -339,10 +339,10 @@ async function dispatch(
             });
             // Defaults hang off the project root, not the cwd. A default schema
             // directory relative to wherever you happen to be standing meant
-            // `corabase generate-sdk` worked from the repository root and threw
+            // `cora generate-sdk` worked from the repository root and threw
             // "directory not found" one directory down — from
             // `backend/`, from `frontend/`, from anywhere a developer actually
-            // sits — while `corabase db push` and `corabase dev` worked from all of
+            // sits — while `cora db push` and `cora dev` worked from all of
             // them. An explicitly passed path still resolves against the cwd,
             // which is where the person typing it means it.
             const sdkRoot = sdkHelp ? process.cwd() : requireProjectRoot();
@@ -558,7 +558,7 @@ export function printHelp() {
 ${chalk.bold("Corabase CLI")} — Developer tools for Corabase projects
 
 ${chalk.green.bold("Usage")}
-  corabase ${chalk.blue("<command>")} [options]
+  cora ${chalk.blue("<command>")} [options]
 
 ${chalk.green.bold("Commands")}
   ${chalk.blue.bold("init")}                    Create a new Corabase project
@@ -596,7 +596,7 @@ ${chalk.green.bold("Generate")}
   ${chalk.blue.bold("generate view")} ${chalk.gray("<slug>")}    Scaffold a custom admin screen ${chalk.gray("(--collection: a record tab)")}
   ${chalk.blue.bold("generate-sdk")}            Generate a typed TypeScript SDK from the tables
 
-${chalk.green.bold("A running app")}  ${chalk.gray("(corabase dev, --url <server>, or --project <slug> on Corabase Cloud)")}
+${chalk.green.bold("A running app")}  ${chalk.gray("(cora dev, --url <server>, or --project <slug> on Corabase Cloud)")}
   ${chalk.blue.bold("api")} ${chalk.gray("[METHOD] <path>")}     Send any request to the app's API with the project's credential
   ${chalk.blue.bold("data")} ${chalk.gray("<action>")}           Rows: query, get, count, insert, update, delete, import, watch
   ${chalk.blue.bold("users")} ${chalk.gray("<action>")}          Accounts: list, create, roles, reset-password, guests
@@ -660,7 +660,7 @@ ${telemetryNotice()}`);
  * One line about usage sharing, in the global help.
  *
  * Every other tool that collects anything prints a first-run notice. Ours asks
- * at the end of `corabase init` — but someone who installs the CLI and never runs
+ * at the end of `cora init` — but someone who installs the CLI and never runs
  * `init`, or who joins a project someone else scaffolded, would otherwise never
  * learn the subsystem exists. This is the cheapest place to close that: the
  * help is what an unfamiliar user reads first.
@@ -671,6 +671,6 @@ ${telemetryNotice()}`);
 function telemetryNotice(): string {
     const sharing = isEnabled();
     return chalk.gray(
-        `Usage sharing: ${sharing ? "on" : "off"} — ${chalk.cyan("corabase telemetry")} to inspect or change\n`
+        `Usage sharing: ${sharing ? "on" : "off"} — ${chalk.cyan("cora telemetry")} to inspect or change\n`
     );
 }

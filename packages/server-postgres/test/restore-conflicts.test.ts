@@ -111,8 +111,8 @@ describe("the refusal", () => {
             "\"shop\" already holds schema rebase, table public.tags, table rebase.users, which this backup creates. " +
             "Without --clean, pg_restore stops at the first of them. Nothing was restored or changed."
         );
-        expect(hint).toContain("corabase db restore ./backups/x.dump --clean");
-        expect(hint).toContain("corabase db restore ./backups/x.dump --create-db --target-db <new name>");
+        expect(hint).toContain("cora db restore ./backups/x.dump --clean");
+        expect(hint).toContain("cora db restore ./backups/x.dump --create-db --target-db <new name>");
     });
 
     it("keeps the database the user named, and the --yes they typed, in both commands", () => {
@@ -120,8 +120,8 @@ describe("the refusal", () => {
             targetDb: "shop",
             carried: ["--docker", "--yes"]
         });
-        expect(hint).toContain("corabase db restore x.dump --target-db shop --clean --docker --yes");
-        expect(hint).toContain("corabase db restore x.dump --create-db --target-db <new name> --docker --yes");
+        expect(hint).toContain("cora db restore x.dump --target-db shop --clean --docker --yes");
+        expect(hint).toContain("cora db restore x.dump --create-db --target-db <new name> --docker --yes");
     });
 
     it("counts what it does not list", () => {
@@ -181,7 +181,7 @@ describe("restore --clean", () => {
 
         const locked = describeCleanRestoreFailure("shop", { tool: "psql", lockTimeout: true }, 3);
         expect(locked.message).toMatch(/it waited too long for a lock on "shop"/);
-        expect(locked.hint).toMatch(/usually a `corabase dev` serving from it/);
+        expect(locked.hint).toMatch(/usually a `cora dev` serving from it/);
         expect(locked.hint).toMatch(/The 3 cluster role\(s\) recreated from the backup's sidecar before it stay\./);
 
         expect(describeCleanRestoreFailure("shop", { tool: "pg_restore", lockTimeout: false }, 0).message)

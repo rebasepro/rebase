@@ -1,6 +1,6 @@
 import React from "react";
 
-import { AnalyticsEvent, AppView, AppViewsBuilder, CollectionConfigsBuilder, RebasePlugin, Locale, PropertyConfig, CollectionConfig } from "@corabase/cms-types";
+import { AnalyticsEvent, AppView, AppViewsBuilder, CollectionConfigsBuilder, CorabasePlugin, Locale, PropertyConfig, CollectionConfig } from "@corabase/cms-types";
 import { FirebaseAccessGate } from "../hooks/useFirebaseAccessGate";
 
 import { FirebaseApp } from "firebase/app";
@@ -143,7 +143,7 @@ export type RebaseFirebaseAppProps = {
      * Use plugins to modify the behaviour of the CMS.
      * Currently, in ALPHA, and likely subject to change.
      */
-    plugins?: RebasePlugin[];
+    plugins?: CorabasePlugin[];
 
     /**
      * Open the drawer on hover. Defaults to `true`

@@ -1,5 +1,5 @@
 /**
- * Deployment lifecycle: `corabase cloud deployments list`, `rollback`, `cancel`.
+ * Deployment lifecycle: `cora cloud deployments list`, `rollback`, `cancel`.
  *
  * The rollback rule is the load-bearing part. A rollback is only honoured for a
  * SUCCESSFUL deploy that recorded an artefact — an `imageUrl` from a custom
@@ -85,7 +85,7 @@ function deploymentBundle(dep: DeploymentRow): string | null {
  * 409s `deploy_not_rollbackable`.
  *
  * The bundle half was missing, and it took the whole managed tier with it: a
- * managed deploy records no image, so `corabase cloud rollback` refused every
+ * managed deploy records no image, so `cora cloud rollback` refused every
  * managed project before it even asked the server.
  */
 export function isRollbackable(dep: DeploymentRow): boolean {
@@ -196,7 +196,7 @@ export interface CancelResponse {
 }
 
 /**
- * What `corabase cloud cancel` says it did.
+ * What `cora cloud cancel` says it did.
  *
  * Split out of the command because there are now two outcomes behind one
  * `success: true`, and only one of them is "a build was stopped". The control
@@ -307,7 +307,7 @@ export async function deploymentsListCommand(rawArgs: string[]): Promise<void> {
                 console.log(chalk.bold(`  🚀 Deployments — project ${projectRef}`));
                 console.log("");
                 if (!views.length) {
-                    console.log(chalk.gray("  No deployments yet. Deploy with `corabase cloud deploy`."));
+                    console.log(chalk.gray("  No deployments yet. Deploy with `cora cloud deploy`."));
                     console.log("");
                     return;
                 }
@@ -349,7 +349,7 @@ deployments: views }
  * The deployment id `rollback`/`cancel` was given, if any.
  *
  * Both take an optional id, which is what made the old operand filter so easy
- * to trip: `corabase cloud rollback -p acme` — the documented way to act on an
+ * to trip: `cora cloud rollback -p acme` — the documented way to act on an
  * unlinked project — read `--project`'s value as the id and refused with
  * "Deployment acme not found", and `cancel -p acme` sent "acme" to the server
  * as the deployment to cancel. Strict parsing consumes the flag with its value,
@@ -420,7 +420,7 @@ export async function rollbackCommand(rawArgs: string[]): Promise<void> {
         if (!isRollbackable(target!)) {
             fail(
                 `Deployment ${explicitId} is not rollbackable (${ROLLBACKABLE_RULE}).`,
-                "List candidates with `corabase cloud deployments list`.",
+                "List candidates with `cora cloud deployments list`.",
                 "deploy_not_rollbackable"
             );
         }
@@ -429,7 +429,7 @@ export async function rollbackCommand(rawArgs: string[]): Promise<void> {
         if (!rollbackable.length) {
             fail(
                 `No rollbackable deployment found (${ROLLBACKABLE_RULE}).`,
-                "List history with `corabase cloud deployments list`.",
+                "List history with `cora cloud deployments list`.",
                 "deploy_not_rollbackable"
             );
         }
@@ -441,7 +441,7 @@ export async function rollbackCommand(rawArgs: string[]): Promise<void> {
             fail(
                 `The newest deployment, ${newest.id}, published a static app on its own, which cannot be rolled back yet; ` +
                 `the backend deployment ${rollbackable[0].id} is the one serving now.`,
-                "Deploy the last good version of the app again, or name the deployment to roll back to: `corabase cloud rollback <id>`.",
+                "Deploy the last good version of the app again, or name the deployment to roll back to: `cora cloud rollback <id>`.",
                 "deploy_not_rollbackable"
             );
         }
@@ -455,7 +455,7 @@ export async function rollbackCommand(rawArgs: string[]): Promise<void> {
             if (!target) {
                 fail(
                     `Deployment ${newest.id} is live, and no earlier deployment shipped something else to roll back to.`,
-                    "A rollback needs a project that has deployed successfully at least twice. List history with `corabase cloud deployments list`.",
+                    "A rollback needs a project that has deployed successfully at least twice. List history with `cora cloud deployments list`.",
                     "deploy_not_rollbackable"
                 );
             }
@@ -494,7 +494,7 @@ client: "cli" }, { path: "rollback" });
                     ["Image", res.imageUrl ?? undefined],
                     ["Bundle", res.bundleId ?? undefined]
                 ]);
-                console.log(chalk.gray("  Follow it with `corabase cloud logs -f`."));
+                console.log(chalk.gray("  Follow it with `cora cloud logs -f`."));
                 console.log("");
             },
             {

@@ -57,7 +57,7 @@
 
 // ── Authoring ────────────────────────────────────────────────────────────
 export { defineFunction } from "./define-function";
-export type { DefineFunctionOptions, RebaseFunctionContext } from "./define-function";
+export type { DefineFunctionOptions, CorabaseFunctionContext, RebaseFunctionContext } from "./define-function";
 
 /**
  * The app-scoped Corabase client: `dataAsAdmin`, `auth`, `storage`, `email`,
@@ -73,7 +73,7 @@ export type { DefineFunctionOptions, RebaseFunctionContext } from "./define-func
  * inside a request — and it resolves to the backend serving that request, so
  * with two backends in one process each one's functions see their own. That
  * indirection is the whole of what a host hooks — the Node server per request,
- * an isolate host per isolate — see `_setRebaseResolver` in `../singleton.ts`.
+ * an isolate host per isolate — see `_setCorabaseResolver` in `../singleton.ts`.
  */
 export { rebase } from "../singleton";
 

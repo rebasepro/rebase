@@ -9,7 +9,7 @@ Corabase includes a built-in entity history system that records entities of ever
 
 > **IMPORTANT FOR AGENTS:** Entity history requires **two** things to be enabled: (1) the global `history` flag in the backend config, AND (2) `history: true` on each individual table. If either is missing, no history is recorded for that table.
 >
-> Under the **runtime** (`corabase dev`, `corabase start`, the published image — the default) the global flag comes from `CORABASE_HISTORY`, which **defaults to `true`**. So in a scaffolded project the global half is already on and the per-table `history: true` (in its `defineTable`) is the one you have to write. A hand-written `initializeRebaseBackend` call has to pass `history` itself.
+> Under the **runtime** (`cora dev`, `cora start`, the published image — the default) the global flag comes from `CORABASE_HISTORY`, which **defaults to `true`**. So in a scaffolded project the global half is already on and the per-table `history: true` (in its `defineTable`) is the one you have to write. A hand-written `initializeCorabaseBackend` call has to pass `history` itself.
 
 ## Enabling History
 
@@ -18,12 +18,12 @@ Corabase includes a built-in entity history system that records entities of ever
 In a scaffolded project this is the `CORABASE_HISTORY` environment variable,
 which the runtime passes as the backend's `history` option and which defaults
 to `true`. An ejected server adds `history: true` (or a configuration object)
-to `initializeRebaseBackend()`:
+to `initializeCorabaseBackend()`:
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     app,
     server,
     // `db` from `createPostgresDatabaseConnection(env.DATABASE_URL)`: the adapter
@@ -332,7 +332,7 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_history_updated_at
 
 ## Retention and Automatic Pruning
 
-The history service automatically prunes old entries to prevent unbounded storage growth: **non-blocking** after every insert the server makes, for that entity, and **once an hour** for every entity (since 0.25). Writes through `openRebase` / `corabase console` record history but never prune: a script cannot know the server's retention, so the server prunes on its next write to that entity and in the hourly sweep.
+The history service automatically prunes old entries to prevent unbounded storage growth: **non-blocking** after every insert the server makes, for that entity, and **once an hour** for every entity (since 0.25). Writes through `openCorabase` / `cora console` record history but never prune: a script cannot know the server's retention, so the server prunes on its next write to that entity and in the hourly sweep.
 
 ### Retention Configuration
 
@@ -354,7 +354,7 @@ Pruning errors are logged but never block the main operation.
 Pass the `retention` option (in days) through the global history config:
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     // ...
     history: { retention: 30 },  // TTL of 30 days
 });
@@ -405,7 +405,7 @@ import { Hono } from "hono";
 import type { HonoEnv } from "@corabase/server";
 import { getRequestListener } from "@hono/node-server";
 import { createServer } from "http";
-import { initializeRebaseBackend, loadEnv } from "@corabase/server";
+import { initializeCorabaseBackend, loadEnv } from "@corabase/server";
 import { createPostgresAdapter } from "@corabase/server-postgres";
 import { defineTable, defineAuthTable, col } from "@corabase/server/schema";
 import dotenv from "dotenv";
@@ -444,7 +444,7 @@ const users = defineAuthTable("users", {
     rls: "admin-only"
 });
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     app,
     server,
     database: createPostgresAdapter({

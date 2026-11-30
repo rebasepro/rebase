@@ -8,7 +8,7 @@
  * Each `@ts-expect-error` marks a call the registration must refuse; tsc
  * reporting one as unused means the surface went back to untyped.
  */
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 import { createCallContext, defineCron, defineFunction, rebase } from "@corabase/server";
 import type { DatabaseOf, RegisteredDatabase } from "@corabase/types";
 
@@ -106,7 +106,7 @@ export const cron = defineCron({
  * snake_case slug from the accessor; a kebab slug is reached by its slug).
  */
 export async function clientProbes(): Promise<void> {
-    const client = createRebaseClient<RegisteredDatabase>({ baseUrl: "https://api.example.com", realtime: false });
+    const client = createCorabaseClient<RegisteredDatabase>({ baseUrl: "https://api.example.com", realtime: false });
     const { data } = await client.data.posts.find({ where: { status: ["==", "draft"] } });
     const subtitle: string | null | undefined = data[0]?.subtitle;
     void subtitle;

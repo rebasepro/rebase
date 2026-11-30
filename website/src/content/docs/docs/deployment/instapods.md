@@ -1,12 +1,12 @@
 ---
 title: Deploying Corabase on InstaPods
-description: Take a fresh corabase init project to a live HTTPS URL on one InstaPods pod — Node, PostgreSQL and file uploads on the same machine, no Docker.
+description: Take a fresh cora init project to a live HTTPS URL on one InstaPods pod — Node, PostgreSQL and file uploads on the same machine, no Docker.
 sidebar_label: InstaPods
 ---
 
 [InstaPods](https://instapods.com) runs your app in a persistent container — a *pod* — with Node.js, an optional PostgreSQL service on `localhost`, automatic HTTPS and deploys from a GitHub repository. A Corabase backend is one Node process and a Postgres, so the whole thing fits on one pod: the API, auth, realtime, cron, the admin panel and file storage.
 
-This page takes a project fresh from `corabase init` to a live URL. Everything runs on the pod itself; there is no Docker image and nothing else to provision.
+This page takes a project fresh from `cora init` to a live URL. Everything runs on the pod itself; there is no Docker image and nothing else to provision.
 
 **File uploads can start on the pod's own disk.** A pod's filesystem survives restarts and redeploys, so local storage is safe there, and you can move to an S3-compatible bucket later without changing code. See [File storage](#file-storage).
 
@@ -89,7 +89,7 @@ What the less obvious lines are for:
 - **`CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD`.** In production the first account to register is not made an administrator, so these name the first one. The runtime creates the account once, while the user table is empty. Sign in with it and change the password. See [Your first admin](/docs/getting-started/deployment/#your-first-admin).
 - **The three storage lines.** Explained under [File storage](#file-storage).
 
-`instapods env set` writes `/home/instapod/app/.env`, which is the file `corabase start` reads. InstaPods sets `PORT` itself, and the runtime binds to it.
+`instapods env set` writes `/home/instapod/app/.env`, which is the file `cora start` reads. InstaPods sets `PORT` itself, and the runtime binds to it.
 
 ## 5. Connect the repository
 
@@ -100,12 +100,12 @@ On the pod's **Git** tab, connect the repository and branch, then set the comman
 | Install | `npx -y pnpm@11 install --frozen-lockfile --prod=false` |
 | Build | `npx -y pnpm@11 run build` |
 | Release | *(leave empty)* |
-| Start | `env NODE_ENV=production node_modules/.bin/corabase start` |
+| Start | `env NODE_ENV=production node_modules/.bin/cora start` |
 
 Why each one looks the way it does:
 
 - **Install** runs pnpm through `npx`, because the project ships a `pnpm-lock.yaml` and the pod may not have pnpm installed. `--prod=false` keeps the dev dependencies — the Corabase CLI and TypeScript, which the build needs — even if `NODE_ENV` is already `production` during the install.
-- **Build** runs `corabase build`. It compiles your tables, functions and crons into `dist-bundle/`, and builds the admin panel into the same bundle. It peaks at about 1 GB of memory.
+- **Build** runs `cora build`. It compiles your tables, functions and crons into `dist-bundle/`, and builds the admin panel into the same bundle. It peaks at about 1 GB of memory.
 - **Start** runs the built bundle. `NODE_ENV=production` is set in the command itself, so the runtime never starts in development mode — where the first stranger to register would become the administrator.
 
 Deploy. Every later push to the branch deploys again.
@@ -147,7 +147,7 @@ Files already on the pod do not move by themselves: copy them to the bucket, kee
 
 `ensure` never changes something that already exists. It does not alter a column type, drop anything, or edit an existing enum's labels, because a deploy must not reshape a schema as a side effect.
 
-Any change that is not purely additive — a renamed column, a narrowed type, a removed field — needs `corabase db push`, run from your machine.
+Any change that is not purely additive — a renamed column, a narrowed type, a removed field — needs `cora db push`, run from your machine.
 
 `db push` plans every change in a scratch copy of the schema, in a database named after yours with `_dev_diff` on the end, and the `instapod` user is not allowed to create databases. Create it once as the superuser:
 
@@ -161,12 +161,12 @@ The pod's Postgres listens on `localhost` only, so reach it through an SSH tunne
 
 ```bash
 ssh -N -L 5433:localhost:5432 instapod@<pod-host> -p <ssh-port>
-pnpm exec corabase db push --dry-run --database-url 'postgresql://instapod:<password>@localhost:5433/instapod'
+pnpm exec cora db push --dry-run --database-url 'postgresql://instapod:<password>@localhost:5433/instapod'
 ```
 
 Read the SQL the dry run prints, then run it again without `--dry-run`. A change that drops data also needs `--allow-destructive`.
 
-For versioned migrations, commit migration files with `corabase db generate` and put `node_modules/.bin/corabase db migrate` in the **Release** field, which InstaPods runs on every deploy.
+For versioned migrations, commit migration files with `cora db generate` and put `node_modules/.bin/cora db migrate` in the **Release** field, which InstaPods runs on every deploy.
 
 If your tables declare a `col.vector()` column, the pod's Postgres needs the pgvector extension: installed on the pod, then created by the superuser with `sudo -u postgres psql -d instapod -c "CREATE EXTENSION vector;"`. The scaffold declares none.
 

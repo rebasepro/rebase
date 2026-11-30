@@ -1,57 +1,57 @@
 ---
-sourceHash: 2b95a4a0a1797dd1
+sourceHash: 4f6313b3831eb55f
 title: Una app en ejecución
 sidebar_label: Una app en ejecución
-description: Comandos de CLI que actúan sobre una app de Corabase en ejecución a través de su API — filas, usuarios, cron, logs, funciones, archivos, el simulador de RLS — en corabase dev, un servidor que indiques o un proyecto de Corabase Cloud.
+description: Comandos de CLI que actúan sobre una app de Corabase en ejecución a través de su API — filas, usuarios, cron, logs, funciones, archivos, el simulador de RLS — en cora dev, un servidor que indiques o un proyecto de Corabase Cloud.
 ---
 
-Estos comandos se comunican con una app en ejecución a través de su propia API, por lo que la seguridad a nivel de fila, el acceso a campos, los hooks y las directivas de almacenamiento deciden lo que pueden hacer, al igual que lo hacen para el SDK. Se conectan al `corabase dev` local, a un servidor que indiques o a un proyecto de Corabase Cloud, con los mismos flags en todas partes.
+Estos comandos se comunican con una app en ejecución a través de su propia API, por lo que la seguridad a nivel de fila, el acceso a campos, los hooks y las directivas de almacenamiento deciden lo que pueden hacer, al igual que lo hacen para el SDK. Se conectan al `cora dev` local, a un servidor que indiques o a un proyecto de Corabase Cloud, con los mismos flags en todas partes.
 
 ## Elegir el servidor y la credencial
 
 | Flag | A dónde van las peticiones y como quién |
 |---|---|
-| *(ninguno)* | `CORABASE_BASE_URL` (shell, luego `.env`), o el `corabase dev` que este checkout está ejecutando; con la clave de servicio de `.env` |
+| *(ninguno)* | `CORABASE_BASE_URL` (shell, luego `.env`), o el `cora dev` que este checkout está ejecutando; con la clave de servicio de `.env` |
 | `--url <server>` | Ese servidor, con la clave de servicio de `.env` |
-| `--project <slug>` | Un proyecto de Corabase Cloud, a través del proxy de Studio de la consola: inicias sesión con `corabase cloud login`, y el plano de control adjunta la clave de la app de su lado, por lo que ninguna clave llega a tu máquina. Propietarios y administradores de la organización, en un proyecto cuyo acceso a Studio esté activado (`corabase cloud settings set --studio on`) |
+| `--project <slug>` | Un proyecto de Corabase Cloud, a través del proxy de Studio de la consola: inicias sesión con `cora cloud login`, y el plano de control adjunta la clave de la app de su lado, por lo que ninguna clave llega a tu máquina. Propietarios y administradores de la organización, en un proyecto cuyo acceso a Studio esté activado (`cora cloud settings set --studio on`) |
 | `--cloud` | El proyecto de Corabase Cloud al que está vinculado este directorio |
 | `--token <bearer>` | Enviar este bearer en su lugar: una clave `rk_` o el token de acceso de un usuario. En un proyecto de Cloud, va a la propia dirección de la app |
-| `--session` | Enviar la sesión de persona que `corabase auth login` almacenó para ese servidor |
+| `--session` | Enviar la sesión de persona que `cora auth login` almacenó para ese servidor |
 | `--anon` | No enviar nada: lo que recibe un visitante |
 
-No se adivina nada más: sin `CORABASE_BASE_URL` y sin un `corabase dev` en ejecución, un comando se rechaza en lugar de enviar la clave de servicio a lo que sea que esté escuchando en un puerto. El `corabase dev` en ejecución es aquel cuyo proceso está activo, en el puerto anunciado por su backend (`.rebase/dev.json`, o el propio `.rebase/state.json` del backend); `.rebase-dev-url` es para tus scripts, y una ejecución cancelada lo deja atrás, por lo que ningún comando lo lee. Cada comando admite `--json` (y produce JSON siempre que stdout no sea un terminal, como ocurre con `corabase cloud`) y `--yes`, que responde a la confirmación requerida por cualquier comando destructivo; sin un terminal, se rechaza con `confirmation_required` en lugar de solicitar confirmación interactiva.
+No se adivina nada más: sin `CORABASE_BASE_URL` y sin un `cora dev` en ejecución, un comando se rechaza en lugar de enviar la clave de servicio a lo que sea que esté escuchando en un puerto. El `cora dev` en ejecución es aquel cuyo proceso está activo, en el puerto anunciado por su backend (`.rebase/dev.json`, o el propio `.rebase/state.json` del backend); `.rebase-dev-url` es para tus scripts, y una ejecución cancelada lo deja atrás, por lo que ningún comando lo lee. Cada comando admite `--json` (y produce JSON siempre que stdout no sea un terminal, como ocurre con `cora cloud`) y `--yes`, que responde a la confirmación requerida por cualquier comando destructivo; sin un terminal, se rechaza con `confirmation_required` en lugar de solicitar confirmación interactiva.
 
-`corabase api-keys`, `corabase storage orphans|move` y `corabase schema reconcile` aceptan los mismos flags.
+`cora api-keys`, `cora storage orphans|move` y `cora schema reconcile` aceptan los mismos flags.
 
-## `corabase api`
+## `cora api`
 
 Cualquier ruta que sirva la app, con la credencial del proyecto — la larga cola de operaciones que no tienen un comando propio: la actualización de una vista materializada, la auditoría de RLS, `/api/meta/contract`, una ruta añadida por un plugin.
 
 ```bash
-corabase api data/posts -f status=eq.published -f limit=5   # GET /api/data/posts?status=eq.published&limit=5
-corabase api POST data/posts -F title=Hello -F published=true
-corabase api /api/admin/rls-audit --project acme
-corabase api PATCH data/posts/42 --input change.json --include
+cora api data/posts -f status=eq.published -f limit=5   # GET /api/data/posts?status=eq.published&limit=5
+cora api POST data/posts -F title=Hello -F published=true
+cora api /api/admin/rls-audit --project acme
+cora api PATCH data/posts/42 --input change.json --include
 ```
 
 Una ruta sin una `/` inicial se encuentra bajo `/api`. `-f key=value` es un campo de texto (string) y `-F` uno tipado (`true`, `false`, `null`, números, JSON, `@file`); los campos componen la query string de un GET, HEAD o DELETE, y un cuerpo JSON en caso contrario. A diferencia de `gh api`, un campo por sí solo nunca convierte la petición en un POST: una escritura especifica su método o incluye `--input`. La respuesta se imprime tal como vino — con formato legible en JSON — y una respuesta que no sea 2xx se imprime y termina con código de salida 1. Se rechaza una cabecera `Authorization`; los flags de destino seleccionan la credencial.
 
-## `corabase data`
+## `cora data`
 
 Las filas de una tabla, a través de `/api/data`. Los filtros son los propios de la API (`?status=eq.published`), pasados tal como se escriben: `--where status=eq.published`, `--where price=gte.10`, y un simple `--where status=draft` para igualdad.
 
 ```bash
-corabase data query posts --where status=eq.published --order-by created_at:desc -n 10
-corabase data query orders --all --format csv > orders.csv
-corabase data get posts 42 --include author
-corabase data count posts --where status=eq.draft
-corabase data aggregate orders --select "count(),sum(total)" --group-by status
-corabase data insert posts --data '{"title":"Hello"}'
-corabase data update posts 42 --data '{"title":"Renamed"}'
-corabase data delete posts --where status=eq.draft --yes
-corabase data import posts --file seed.csv --upsert slug
-corabase data history posts 42 && corabase data revert posts 42 <historyId>
-corabase data watch posts --where status=eq.published
+cora data query posts --where status=eq.published --order-by created_at:desc -n 10
+cora data query orders --all --format csv > orders.csv
+cora data get posts 42 --include author
+cora data count posts --where status=eq.draft
+cora data aggregate orders --select "count(),sum(total)" --group-by status
+cora data insert posts --data '{"title":"Hello"}'
+cora data update posts 42 --data '{"title":"Renamed"}'
+cora data delete posts --where status=eq.draft --yes
+cora data import posts --file seed.csv --upsert slug
+cora data history posts 42 && cora data revert posts 42 <historyId>
+cora data watch posts --where status=eq.published
 ```
 
 | Acción | Notas |
@@ -69,32 +69,32 @@ corabase data watch posts --where status=eq.published
 
 La clave de servicio tiene el rol `admin`: la seguridad a nivel de fila se sigue aplicando, como ese rol. Pasa `--token`, `--session` o `--anon` para ver la tabla como lo haría otra persona.
 
-## `corabase schema show`
+## `cora schema show`
 
 Las tablas, o las columnas, relaciones y seguridad a nivel de fila de una tabla — desde `backend/schema` por defecto, o con `--remote` (o cualquier flag de destino) según las describe el servidor en ejecución a esta credencial. Una credencial sin `schema:read` no ve directivas, y una tabla que no puede leer no se lista.
 
 ```bash
-corabase schema show
-corabase schema show posts --remote --project acme
+cora schema show
+cora schema show posts --remote --project acme
 ```
 
-## `corabase users`
+## `cora users`
 
 Las cuentas, a través de `/api/admin/users`, `/roles` y `/guests`. Una cuenta se indica mediante su uid o su email (una coincidencia exacta, nunca la primera aproximada).
 
 ```bash
-corabase users list --search ada
-corabase users create ada@example.com --role admin
-corabase users import users.csv --dry-run
-corabase users update bob@example.com --add-role editor
-corabase users update bob@example.com --disable
-corabase users reset-password bob@example.com
-corabase users mfa-reset bob@example.com
-corabase users roles
-corabase users guests prune --older-than 30d --yes
+cora users list --search ada
+cora users create ada@example.com --role admin
+cora users import users.csv --dry-run
+cora users update bob@example.com --add-role editor
+cora users update bob@example.com --disable
+cora users reset-password bob@example.com
+cora users mfa-reset bob@example.com
+cora users roles
+cora users guests prune --older-than 30d --yes
 ```
 
-`create` envía una invitación por correo electrónico, o devuelve una contraseña temporal una sola vez cuando no se puede enviar correo. `--no-invite` crea la cuenta sin contraseña y no envía nada, para una app que inicia sesión mediante magic link, un código por email o un proveedor (`POST /api/admin/users` con `invite: false`). Otorgar un rol, `--disable`, `delete` y `mfa-reset` solicitan confirmación previa. Ningún emisor puede otorgar un rol superior al suyo ni actuar sobre una cuenta de mayor rango. `corabase auth reset-password` es la variante anterior, y aún recurre a la base de datos si el servidor no está en ejecución.
+`create` envía una invitación por correo electrónico, o devuelve una contraseña temporal una sola vez cuando no se puede enviar correo. `--no-invite` crea la cuenta sin contraseña y no envía nada, para una app que inicia sesión mediante magic link, un código por email o un proveedor (`POST /api/admin/users` con `invite: false`). Otorgar un rol, `--disable`, `delete` y `mfa-reset` solicitan confirmación previa. Ningún emisor puede otorgar un rol superior al suyo ni actuar sobre una cuenta de mayor rango. `cora auth reset-password` es la variante anterior, y aún recurre a la base de datos si el servidor no está en ejecución.
 
 ### Importar cuentas
 
@@ -111,108 +111,108 @@ corabase users guests prune --older-than 30d --yes
 | `roles` | `editor;viewer`, `"editor,viewer"` entre comillas, o un array de Postgres `{editor,viewer}` |
 | `password_hash` / `encrypted_password` | El hash que el otro sistema almacenó. Se lee únicamente con `--password-hashes bcrypt`; sin el flag, un archivo que contenga esta columna se rechazará antes de enviar nada |
 
-No se envía ningún correo electrónico. Con `--password-hashes bcrypt`, una cuenta cuya fila tenga un hash inicia sesión con la contraseña que tenía, y en su primer inicio de sesión se reemplaza el hash con el propio de Corabase. Cualquier otra cuenta importada inicia sesión mediante magic link, un código por email, un proveedor o un restablecimiento de contraseña. Nunca se importa una contraseña en texto plano. Una cuenta cuyo ID o email ya esté en uso se reporta como omitida y se deja tal como está, nunca se actualiza, por lo que el archivo se puede ejecutar de nuevo. Cada cuenta se reporta como creada, omitida o fallida con el motivo; el comando finaliza con código de salida 1 si alguna falla. `--dry-run` comprueba todas las cuentas y no escribe nada. La CLI envía 100 cuentas por petición (`POST /api/admin/users/import`), tanto en `corabase dev`, un servidor o un proyecto de Corabase Cloud.
+No se envía ningún correo electrónico. Con `--password-hashes bcrypt`, una cuenta cuya fila tenga un hash inicia sesión con la contraseña que tenía, y en su primer inicio de sesión se reemplaza el hash con el propio de Corabase. Cualquier otra cuenta importada inicia sesión mediante magic link, un código por email, un proveedor o un restablecimiento de contraseña. Nunca se importa una contraseña en texto plano. Una cuenta cuyo ID o email ya esté en uso se reporta como omitida y se deja tal como está, nunca se actualiza, por lo que el archivo se puede ejecutar de nuevo. Cada cuenta se reporta como creada, omitida o fallida con el motivo; el comando finaliza con código de salida 1 si alguna falla. `--dry-run` comprueba todas las cuentas y no escribe nada. La CLI envía 100 cuentas por petición (`POST /api/admin/users/import`), tanto en `cora dev`, un servidor o un proyecto de Corabase Cloud.
 
 Desde Supabase:
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
 psql "$SUPABASE_DB_URL" -c "\copy (select id, email, created_at, email_confirmed_at is not null as email_verified, encrypted_password from auth.users) to users.csv csv header"
-corabase users import users.csv --password-hashes bcrypt --dry-run
-corabase users import users.csv --password-hashes bcrypt --project my-app
+cora users import users.csv --password-hashes bcrypt --dry-run
+cora users import users.csv --password-hashes bcrypt --project my-app
 ```
 
 `users.csv` contiene entonces el hash de contraseña de cada cuenta: elimínalo una vez completada la importación.
 
-## `corabase cron`
+## `cora cron`
 
 Las tareas programadas de la app (`backend/crons/*`).
 
 ```bash
-corabase cron list
-corabase cron logs nightly-backup -n 5
-corabase cron run cleanup-sessions --yes
-corabase cron disable nightly-backup --yes
-corabase cron reset nightly-backup          # the job's code decides again
+cora cron list
+cora cron logs nightly-backup -n 5
+cora cron run cleanup-sessions --yes
+cora cron disable nightly-backup --yes
+cora cron reset nightly-backup          # the job's code decides again
 ```
 
-`enable` y `disable` anulan el código de la tarea en cada proceso, a través de los redespliegues; `run` solicita confirmación primero, y `--async` responde una vez que la ejecución ha comenzado. En un proyecto de Cloud, `corabase cron` no necesita acceso a Studio para lecturas: solicita al plano de control un token de plataforma `cron:read` de corta duración, que posee cualquier miembro con acceso a los logs. `run`, `enable`, `disable` y `reset` solicitan `cron:write`, el cual posee un propietario o administrador de la organización en un proyecto con Studio activado. `corabase cloud cron` es la forma anterior de solo lectura.
+`enable` y `disable` anulan el código de la tarea en cada proceso, a través de los redespliegues; `run` solicita confirmación primero, y `--async` responde una vez que la ejecución ha comenzado. En un proyecto de Cloud, `cora cron` no necesita acceso a Studio para lecturas: solicita al plano de control un token de plataforma `cron:read` de corta duración, que posee cualquier miembro con acceso a los logs. `run`, `enable`, `disable` y `reset` solicitan `cron:write`, el cual posee un propietario o administrador de la organización en un proyecto con Studio activado. `cora cloud cron` es la forma anterior de solo lectura.
 
-## `corabase logs`
+## `cora logs`
 
 El registro de solicitudes y de la aplicación del servidor — el búfer que lee la vista Logs de Studio — una vez, o seguido en tiempo real con `-f`.
 
 ```bash
-corabase logs -n 50 --level warn
-corabase logs -f --source auth --search "sign-in"
+cora logs -n 50 --level warn
+cora logs -f --source auth --search "sign-in"
 ```
 
-El búfer pertenece a un solo proceso. Con `--project` o `--cloud` esto equivale a `corabase cloud logs --runtime`: la salida de cada réplica, a través del plano de control.
+El búfer pertenece a un solo proceso. Con `--project` o `--cloud` esto equivale a `cora cloud logs --runtime`: la salida de cada réplica, a través del plano de control.
 
-## `corabase functions`
+## `cora functions`
 
 Las rutas propias de la app, una por archivo en `backend/functions/`.
 
 ```bash
-corabase functions list
-corabase functions invoke hello --anon
-corabase functions invoke billing webhook -X POST --input event.json
+cora functions list
+cora functions invoke hello --anon
+cora functions invoke billing webhook -X POST --input event.json
 ```
 
-`invoke` admite los mismos campos, cuerpo y cabeceras que `corabase api`, e imprime la respuesta tal como vino. Las funciones deciden su propio acceso, por lo que la credencial importa: `--anon` muestra lo que obtiene un visitante.
+`invoke` admite los mismos campos, cuerpo y cabeceras que `cora api`, e imprime la respuesta tal como vino. Las funciones deciden su propio acceso, por lo que la credencial importa: `--anon` muestra lo que obtiene un visitante.
 
-## `corabase storage`
+## `cora storage`
 
 Archivos almacenados, a través de las directivas de almacenamiento. La ruta almacenada comienza con dos puntos: `:avatars/me.png` en la fuente por defecto, `media:avatars/me.png` en la fuente identificada como `media`.
 
 ```bash
-corabase storage ls :avatars
-corabase storage cp ./me.png :avatars/me.png
-corabase storage cp :avatars/me.png ./me.png
-corabase storage url :avatars/me.png      # a signed link: whoever holds it reads the file until it expires
-corabase storage stat :avatars/me.png
-corabase storage rm :avatars/me.png --yes
+cora storage ls :avatars
+cora storage cp ./me.png :avatars/me.png
+cora storage cp :avatars/me.png ./me.png
+cora storage url :avatars/me.png      # a signed link: whoever holds it reads the file until it expires
+cora storage stat :avatars/me.png
+cora storage rm :avatars/me.png --yes
 ```
 
 `cp --public` sube bajo el prefijo público (una URL permanente, sin token), `--content-type` define el tipo MIME, y `--force` sobrescribe un archivo local al descargar. `orphans` y `move` son los comandos de mantenimiento global del almacenamiento dentro del grupo.
 
-## `corabase rls simulate`
+## `cora rls simulate`
 
 Lo que vería otra identidad, desde el simulador de RLS de la app — el que utiliza la opción "view as" de Studio: por tabla, las filas que lee en comparación con las filas que tú lees, las tablas de las que sus scopes la excluyen y las columnas que no puede leer. De solo lectura.
 
 ```bash
-corabase auth login --email you@example.com
-corabase rls simulate --role anon
-corabase rls simulate --user 3f0c9a7e-… --table posts
-corabase rls simulate --key <api-key-id>
-corabase rls options
+cora auth login --email you@example.com
+cora rls simulate --role anon
+cora rls simulate --user 3f0c9a7e-… --table posts
+cora rls simulate --key <api-key-id>
+cora rls options
 ```
 
-El simulador responde a la propia sesión de un administrador y nunca a una clave, por lo que esto envía la sesión que `corabase auth login` almacenó. `corabase verify --live` comprueba las directivas en sí, sin considerar ninguna identidad específica.
+El simulador responde a la propia sesión de un administrador y nunca a una clave, por lo que esto envía la sesión que `cora auth login` almacenó. `cora verify --live` comprueba las directivas en sí, sin considerar ninguna identidad específica.
 
-## `corabase auth login`, `emails` y `keys`
+## `cora auth login`, `emails` y `keys`
 
-Algunas rutas responden a una persona y nunca a una máquina: el simulador de RLS, las claves personales, la aplicación del esquema en vivo. `corabase auth login` inicia sesión en una app en ejecución — a través del navegador cuando el servidor ofrece inicio de sesión de dispositivo, o bien con `--email` y una contraseña (`--code` para un segundo factor) — y guarda la sesión en `~/.rebase/sessions.json`, por servidor, nunca en el proyecto. `auth whoami` indica quién considera el servidor que eres y los scopes que posees; `auth logout` finaliza la sesión allí también.
+Algunas rutas responden a una persona y nunca a una máquina: el simulador de RLS, las claves personales, la aplicación del esquema en vivo. `cora auth login` inicia sesión en una app en ejecución — a través del navegador cuando el servidor ofrece inicio de sesión de dispositivo, o bien con `--email` y una contraseña (`--code` para un segundo factor) — y guarda la sesión en `~/.rebase/sessions.json`, por servidor, nunca en el proyecto. `auth whoami` indica quién considera el servidor que eres y los scopes que posees; `auth logout` finaliza la sesión allí también.
 
 ```bash
-corabase auth login --email you@example.com
-corabase auth whoami --session
-corabase auth emails --latest --links      # the dev mailbox: sign-in, reset and magic-link mail with no SMTP_HOST
-corabase auth keys create --name ci --scopes data:read:posts --expires-in 30
-corabase auth keys revoke <id> --yes
+cora auth login --email you@example.com
+cora auth whoami --session
+cora auth emails --latest --links      # the dev mailbox: sign-in, reset and magic-link mail with no SMTP_HOST
+cora auth keys create --name ci --scopes data:read:posts --expires-in 30
+cora auth keys revoke <id> --yes
 ```
 
-`auth emails` lee el buzón de desarrollo que un servidor sin `SMTP_HOST` mantiene en lugar de enviar correos; `--clear` lo vacía. Un buzón vacío responde con el servidor consultado (`The development mailbox at http://localhost:3082 (corabase dev) is empty.`, y `server` en el JSON), ya que una respuesta vacía de otro backend parece exactamente un correo que nunca se envió. `auth keys` gestiona tus propias claves `rk_`, que actúan como tú, restringidas a los scopes especificados; el servidor responde a esto solo cuando la tabla de autenticación define `auth.personalKeys: true`. Las claves de servicio se gestionan con `corabase api-keys`, que también incorporó `update <id>`.
+`auth emails` lee el buzón de desarrollo que un servidor sin `SMTP_HOST` mantiene en lugar de enviar correos; `--clear` lo vacía. Un buzón vacío responde con el servidor consultado (`The development mailbox at http://localhost:3082 (cora dev) is empty.`, y `server` en el JSON), ya que una respuesta vacía de otro backend parece exactamente un correo que nunca se envió. `auth keys` gestiona tus propias claves `rk_`, que actúan como tú, restringidas a los scopes especificados; el servidor responde a esto solo cuando la tabla de autenticación define `auth.personalKeys: true`. Las claves de servicio se gestionan con `cora api-keys`, que también incorporó `update <id>`.
 
-## `corabase mcp`
+## `cora mcp`
 
 Conecta un cliente de IA al propio endpoint MCP de una app en ejecución (`/mcp`), donde un agente inicia sesión como una persona y queda sujeto a la seguridad a nivel de fila de esa persona:
 
 ```bash
-corabase mcp connect                        # pick the clients from a list
-corabase mcp connect --client claude-code   # or name them: claude-code, cursor, vscode, claude, chatgpt, all
-corabase mcp connect --print                # print every way to connect, change nothing
-corabase mcp url                            # the endpoint's URL
+cora mcp connect                        # pick the clients from a list
+cora mcp connect --client claude-code   # or name them: claude-code, cursor, vscode, claude, chatgpt, all
+cora mcp connect --print                # print every way to connect, change nothing
+cora mcp url                            # the endpoint's URL
 ```
 
 | Flag | Descripción |
@@ -220,15 +220,15 @@ corabase mcp url                            # the endpoint's URL
 | `--client <names>` | Omitir el selector interactivo. Separados por comas, o `all` |
 | `--name <name>` | El nombre con el que registrar el servidor. Por defecto: el nombre del proyecto, con `-local` para un servidor de desarrollo |
 | `--print` | Imprimir la URL, el comando de Claude Code y los enlaces de instalación, sin modificar nada |
-| `--url <server>` | El backend en esta dirección. Por defecto: `CORABASE_BASE_URL`, o bien el `corabase dev` en ejecución |
+| `--url <server>` | El backend en esta dirección. Por defecto: `CORABASE_BASE_URL`, o bien el `cora dev` en ejecución |
 | `--cloud` | El proyecto de Corabase Cloud al que está vinculado este directorio |
 | `--json` | Salida legible por máquina |
 
-`corabase mcp url` acepta `--url`, `--cloud` y `--json`. Lo que hace cada cliente con la URL se detalla en [Conectar un cliente](/docs/ai/remote-mcp/#connecting-a-client). Este no es el servidor MCP para desarrolladores en `.mcp.json`, el cual se configura con `corabase skills install --mcp`.
+`cora mcp url` acepta `--url`, `--cloud` y `--json`. Lo que hace cada cliente con la URL se detalla en [Conectar un cliente](/docs/ai/remote-mcp/#connecting-a-client). Este no es el servidor MCP para desarrolladores en `.mcp.json`, el cual se configura con `cora skills install --mcp`.
 
 ## Próximos pasos
 
 - [Índice de endpoints](/docs/backend/endpoints/) — cada ruta a la que llegan estos comandos y el scope que cada una necesita
-- [API REST](/docs/backend/api/) — la sintaxis de filtrado, ordenación y paginación que `corabase data` transmite
-- [corabase cloud](/docs/cli/cloud/) — el proyecto en sí en Corabase Cloud: despliegues, variables de entorno, copias de seguridad, acceso a Studio
+- [API REST](/docs/backend/api/) — la sintaxis de filtrado, ordenación y paginación que `cora data` transmite
+- [cora cloud](/docs/cli/cloud/) — el proyecto en sí en Corabase Cloud: despliegues, variables de entorno, copias de seguridad, acceso a Studio
 - [Referencia de la CLI](/docs/cli/) — todos los demás comandos

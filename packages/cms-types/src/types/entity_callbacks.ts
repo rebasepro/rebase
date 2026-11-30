@@ -2,14 +2,14 @@ import type { CollectionConfig } from "./collections";
 import type { QueryNarrowing, ReadOperation, ReadQuery } from "@corabase/types";
 import type { EntityValues } from "./entities";
 import type { User } from "@corabase/types";
-import type { RebaseCallContext } from "@corabase/types";
+import type { CorabaseCallContext } from "@corabase/types";
 import type { GeneratedDatabase, EntityStatus } from "@corabase/types";
 
 /**
  * Lifecycle callbacks for entity CRUD operations.
  *
  * Register per-collection on the collection's `callbacks` field, or globally
- * via `initializeRebaseBackend({ callbacks })`. Fires on **every** data path — REST API,
+ * via `initializeCorabaseBackend({ callbacks })`. Fires on **every** data path — REST API,
  * WebSocket / realtime subscriptions, and server-side writes through
  * `rebase.dataAsAdmin`.
  *
@@ -169,7 +169,7 @@ export interface AfterReadProps<M extends Record<string, unknown> = Record<strin
     /**
      * Context of the app status
      */
-    context: RebaseCallContext<USER, GeneratedDatabase>;
+    context: CorabaseCallContext<USER, GeneratedDatabase>;
 }
 
 /**
@@ -206,7 +206,7 @@ export interface BeforeQueryProps<M extends Record<string, unknown> = Record<str
      * same connection. Keep it to something cheap and cacheable, or read it
      * once per request outside the hook.
      */
-    context: RebaseCallContext<USER, GeneratedDatabase>;
+    context: CorabaseCallContext<USER, GeneratedDatabase>;
 }
 
 /**
@@ -234,7 +234,7 @@ export type AfterSaveErrorProps<M extends Record<string, unknown> = Record<strin
         id?: string | number;
 
         /**
-         * Whatever the save threw: a `RebaseApiError` when a `before*` callback
+         * Whatever the save threw: a `CorabaseApiError` when a `before*` callback
          * or a validator refused it, otherwise the driver's error with the
          * SQLSTATE in its cause chain. Not narrowed, because a callback may
          * throw anything.
@@ -282,7 +282,7 @@ export interface AfterSaveProps<M extends Record<string, unknown> = Record<strin
     /**
      * Context of the app status
      */
-    context: RebaseCallContext<USER, GeneratedDatabase>;
+    context: CorabaseCallContext<USER, GeneratedDatabase>;
 }
 
 /**
@@ -314,7 +314,7 @@ export interface BeforeDeleteProps<M extends Record<string, unknown> = Record<st
     /**
      * Context of the app status
      */
-    context: RebaseCallContext<USER, GeneratedDatabase>;
+    context: CorabaseCallContext<USER, GeneratedDatabase>;
 }
 
 /**
@@ -346,5 +346,5 @@ export interface AfterDeleteProps<M extends Record<string, unknown> = Record<str
     /**
      * Context of the app status
      */
-    context: RebaseCallContext<USER, GeneratedDatabase>;
+    context: CorabaseCallContext<USER, GeneratedDatabase>;
 }

@@ -1,5 +1,5 @@
 ---
-sourceHash: b3bb4756088cd1ab
+sourceHash: 4735b7eab01b19b1
 title: Autenticazione
 sidebar_label: Autenticazione
 description: Configura l'autenticazione JWT, i provider OAuth, le email SMTP, la protezione dai bot e la tabella degli utenti sul backend di Corabase.
@@ -27,13 +27,13 @@ Corabase include un sistema completo di autenticazione backend:
 :::note[Dove va inserita]
 **Runtime gestito:** variabili d'ambiente — `JWT_SECRET`, `AUTH_*`, `SMTP_*`, `CAPTCHA_*` e le coppie `*_CLIENT_ID` / `*_CLIENT_SECRET` per ciascuno dei dodici provider ([i nomi esatti](#i-nomi-delle-variabili-dambiente); per Apple sono quattro chiavi, non una coppia). La tabella degli utenti è il [`defineAuthTable`](#la-tabella-degli-utenti) esportato da `backend/schema/index.ts`.
 **Nessuna route gestita:** `auth.hooks`. Sono funzioni; è necessario eseguire l'eject per passarle.
-**Con eject eseguito:** `initializeRebaseBackend({ auth })` in `backend/src/index.ts`.
+**Con eject eseguito:** `initializeCorabaseBackend({ auth })` in `backend/src/index.ts`.
 :::
 
-Il blocco `auth` in `initializeRebaseBackend` controlla tutta l'autenticazione del backend:
+Il blocco `auth` in `initializeCorabaseBackend` controlla tutta l'autenticazione del backend:
 
 ```typescript no-verify
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     // ...
     auth: {
         jwtSecret: env.JWT_SECRET,           // Required — signing secret
@@ -115,7 +115,7 @@ auth: { cookieAuth: { sameSite: "Lax" } }
 
 Il refresh token è la credenziale a lungo termine: se inserito nel corpo, qualsiasi vulnerabilità XSS
 sulla pagina potrebbe leggerlo. `cookieAuth` lo memorizza in un cookie non accessibile agli script di pagina: è
-attivo a meno che non venga disabilitato, sempre nel runtime e a partire dalla versione 0.30 in `initializeRebaseBackend`.
+attivo a meno che non venga disabilitato, sempre nel runtime e a partire dalla versione 0.30 in `initializeCorabaseBackend`.
 L'**access** token rimane nel corpo, per l'header `Authorization`. Una richiesta
 con `x-rebase-auth-flow: json` riceve il refresh token nel corpo; con
 `cookieAuth: false` ogni richiesta lo riceve nel corpo, e un client browser richiede `authFlowMode: "json"`.
@@ -339,7 +339,7 @@ del destinatario anziché dal server: per questo motivo percorsi relativi, data 
 non mostreranno alcun logo, evitando di mostrare un'immagine non funzionante. `appName` viene utilizzato come testo alternativo `alt`,
 garantendo la visibilità del nome anche con il caricamento delle immagini disattivato.
 
-Il comportamento di fallback è asimmetrico: `appName` ricade sul valore `Rebase`, mentre
+Il comportamento di fallback è asimmetrico: `appName` ricade sul valore `Corabase`, mentre
 il logo mostra il simbolo di Corabase solo se l'installazione **non** ha modificato
 il proprio nome. Se `appName` viene impostato su un valore differente, nessun logo verrà mostrato fino alla definizione
 esplicita di `logoUrl` — evitando così che gli utenti di Acme ricevano comunicazioni con il logo di Corabase da un indirizzo del dominio Acme.

@@ -17,10 +17,10 @@ import {
     type TableHooks,
     type TableRegistryInterface
 } from "@corabase/types";
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 import type { HonoEnv } from "../src/api/types";
-import type { RebaseAuthConfig, SchemaTablesOptions } from "../src/backend/options";
-import { initializeRebaseBackend } from "../src/init";
+import type { CorabaseAuthConfig, SchemaTablesOptions } from "../src/backend/options";
+import { initializeCorabaseBackend } from "../src/init";
 import { generateAccessToken } from "../src/auth/jwt";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 
@@ -173,13 +173,13 @@ function bootstrapper(introspected?: Introspected): BackendBootstrapper {
 }
 
 async function boot(options: {
-    auth?: RebaseAuthConfig;
+    auth?: CorabaseAuthConfig;
     schemaTables?: SchemaTablesOptions;
     tables?: typeof TABLES;
     introspected?: Introspected;
 } = {}): Promise<Hono<HonoEnv>> {
     const app = new Hono<HonoEnv>();
-    await initializeRebaseBackend({
+    await initializeCorabaseBackend({
         app,
         server: createServer(),
         ...(options.introspected ? {} : { tables: options.tables ?? TABLES }),
@@ -588,7 +588,7 @@ describe("introspection mode (no backend/schema)", () => {
                 return { driver: stubDriver(), tables: fixture.tables, tableRegistry: registry, internals: {} };
             }
         };
-        await initializeRebaseBackend({
+        await initializeCorabaseBackend({
             app: new Hono<HonoEnv>(),
             server: createServer(),
             bootstrappers: [withRegistry],
@@ -611,7 +611,7 @@ describe("client.schema.tables() against the real route", () => {
             requests.push(response.clone());
             return response;
         };
-        const client = createRebaseClient({ baseUrl: "http://backend.test", token: await person(["editor"]), fetch: fetchThroughApp });
+        const client = createCorabaseClient({ baseUrl: "http://backend.test", token: await person(["editor"]), fetch: fetchThroughApp });
 
         const first = await client.schema.tables();
         expect(first.map(table => table.slug)).toEqual(["users", "authors", "posts", "post_stats"]);
@@ -619,7 +619,7 @@ describe("client.schema.tables() against the real route", () => {
         expect(second).toEqual(first);
         expect(requests.map(response => response.status)).toEqual([200, 304]);
 
-        const signedOut = createRebaseClient({ baseUrl: "http://backend.test", fetch: fetchThroughApp });
+        const signedOut = createCorabaseClient({ baseUrl: "http://backend.test", fetch: fetchThroughApp });
         await expect(signedOut.schema.tables()).rejects.toMatchObject({ status: 401 });
     });
 });

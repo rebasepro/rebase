@@ -1,5 +1,5 @@
 ---
-sourceHash: 92419e44c3899e83
+sourceHash: 19f20bf855b90c98
 title: Extender Corabase
 sidebar_label: Extender Corabase
 description: "Una guía de decisión para elegir el mecanismo de extensión adecuado: plugins, slots, reemplazos de componentes, vistas de entidad, acciones y más."
@@ -15,7 +15,7 @@ Esta guía te ayuda a elegir el mecanismo adecuado para tu caso de uso y luego t
 En el fondo, cada mecanismo que se describe a continuación es lo mismo: un componente de React ubicado en un lugar. [Personalizar la administración](/docs/frontend/customizing) explica ese modelo en una sola página (bloques de construcción, hooks, ubicaciones) con recetas probadas para un singleton de configuración, ajustes por usuario, una acción por lotes, una vista de calendario, un panel de control (dashboard) y una pantalla de inicio de sesión personalizada. Léelo primero y regresa aquí para elegir el lugar.
 :::
 
-Todo lo que se describe aquí corresponde al **panel de administración**. Para el servidor —restringir una lectura, añadir una ruta, embeber el driver en tu propio proceso, `corabase eject`— consulta [Corabase no hace X](/docs/backend/extending), que ofrece un cuadro similar para el backend.
+Todo lo que se describe aquí corresponde al **panel de administración**. Para el servidor —restringir una lectura, añadir una ruta, embeber el driver en tu propio proceso, `cora eject`— consulta [Corabase no hace X](/docs/backend/extending), que ofrece un cuadro similar para el backend.
 
 ## Tabla de decisiones
 
@@ -50,7 +50,7 @@ Cada mecanismo a continuación te entrega un componente de React sin imponer có
 
 **Alcance:** app.
 
-Un plugin empaqueta colecciones inyectadas o modificadas, vistas, contribuciones a slots, envoltorios de campos (field wrappers), proveedores, hooks y callbacks de ciclo de vida en una única unidad instalable. Los reemplazos de componentes, vistas de entidad, acciones de entidad y `propertyConfigs` no son campos de plugins: se configuran en `<Rebase>` o en el `customizeTable` de una tabla.
+Un plugin empaqueta colecciones inyectadas o modificadas, vistas, contribuciones a slots, envoltorios de campos (field wrappers), proveedores, hooks y callbacks de ciclo de vida en una única unidad instalable. Los reemplazos de componentes, vistas de entidad, acciones de entidad y `propertyConfigs` no son campos de plugins: se configuran en `<Corabase>` o en el `customizeTable` de una tabla.
 
 → [Referencia de plugins](/docs/plugins)
 
@@ -93,7 +93,7 @@ Dos modos: **Eject** (reemplazo completo) o **Wrap** (aumentar el original).
 - `EntityPreview`
 - `Entity.MissingReference`
 
-**Precedencia:** Los `components` de una tabla se aplican sobre los valores predeterminados a nivel de app para el mismo nombre de componente: un reemplazo de colección sustituye a ambos, y un override de colección con `wrap: true` envuelve al de nivel de app. Los nombres de componentes exclusivos de la app (`Shell.*`, `HomePage`, `Auth.*`) solo se pueden reemplazar a nivel de `<Rebase>`.
+**Precedencia:** Los `components` de una tabla se aplican sobre los valores predeterminados a nivel de app para el mismo nombre de componente: un reemplazo de colección sustituye a ambos, y un override de colección con `wrap: true` envuelve al de nivel de app. Los nombres de componentes exclusivos de la app (`Shell.*`, `HomePage`, `Auth.*`) solo se pueden reemplazar a nivel de `<Corabase>`.
 
 → [Reemplazos de componentes](/docs/frontend/component-overrides)
 
@@ -101,7 +101,7 @@ Dos modos: **Eject** (reemplazo completo) o **Wrap** (aumentar el original).
 
 **Alcance:** entidad (añade pestañas).
 
-Vistas personalizadas que aparecen como pestañas en la página de detalle de la entidad. Se definen por tabla en `customizeTable`, o se registran una sola vez en `<Rebase entityViews>` (o `<RebaseCMS entityViews>`) y se referencian por `key` en el `entityViews` de una tabla.
+Vistas personalizadas que aparecen como pestañas en la página de detalle de la entidad. Se definen por tabla en `customizeTable`, o se registran una sola vez en `<Corabase entityViews>` (o `<CorabaseCMS entityViews>`) y se referencian por `key` en el `entityViews` de una tabla.
 
 → [Vistas de entidad](/docs/frontend/entity-views)
 
@@ -109,7 +109,7 @@ Vistas personalizadas que aparecen como pestañas en la página de detalle de la
 
 **Alcance:** entidad.
 
-Botones de acción personalizados en entidades individuales (publicar, archivar, clonar, etc.). Se definen por tabla en `customizeTable`, o se registran una vez en `<Rebase entityActions>` (o `<RebaseCMS entityActions>`) y se referencian por `key` en el `entityActions` de una tabla.
+Botones de acción personalizados en entidades individuales (publicar, archivar, clonar, etc.). Se definen por tabla en `customizeTable`, o se registran una vez en `<Corabase entityActions>` (o `<CorabaseCMS entityActions>`) y se referencian por `key` en el `entityActions` de una tabla.
 
 → [Acciones de entidad](/docs/frontend/entity-actions)
 
@@ -147,7 +147,7 @@ export const tasksCms = customizeTable<typeof tasks>("tasks", {
 O registra el componente una vez y haz referencia a él por su clave (`key`):
 
 ```tsx
-<RebaseCMS
+<CorabaseCMS
     tableCustomizations={tableCustomizations}
     collectionViews={[{ key: "map", name: "Map", icon: "Map", Builder: MapView }]}
 />
@@ -219,7 +219,7 @@ Columnas calculadas que se muestran en la tabla de la colección. No se correspo
 
 **Alcance:** tipo de propiedad.
 
-Tipos de campo reutilizables, registrados una sola vez en `<Rebase propertyConfigs>` y nombrados mediante el `propertyConfig` de un campo.
+Tipos de campo reutilizables, registrados una sola vez en `<Corabase propertyConfigs>` y nombrados mediante el `propertyConfig` de un campo.
 
 → [Campos personalizados](/docs/frontend/custom-fields)
 
@@ -233,7 +233,7 @@ Si lo que quieres cambiar es lo que hace el servidor en lugar de lo que muestra 
 | Ocultar un valor en la salida | Hook `afterRead` | [Hooks de tabla](/docs/collections/callbacks) |
 | Añadir un endpoint propio | Función personalizada | [Funciones personalizadas](/docs/backend/custom-functions) |
 | Hacer que la búsqueda encuentre subcadenas *y* normalice acentos | `search.mode: "hybrid"` | [Búsqueda](/docs/backend/search) |
-| Tomar control del proceso del servidor | Servidor personalizado, luego `corabase eject` | [Extender el servidor](/docs/backend/extending) |
+| Tomar control del proceso del servidor | Servidor personalizado, luego `cora eject` | [Extender el servidor](/docs/backend/extending) |
 
 → [Corabase no hace X](/docs/backend/extending)
 

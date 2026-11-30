@@ -12,7 +12,7 @@ import { unusedDb } from "./helpers/spg-c-db";
  *
  * A to-many chain with no single junction between its ends used to reach
  * `bindJoinPathJunction`, inside the write's transaction, and fail as a 500
- * RELATION_MISCONFIGURED telling the caller to run `corabase schema generate` —
+ * RELATION_MISCONFIGURED telling the caller to run `cora schema generate` —
  * for a relation that reads fine and is configured correctly. A multi-hop
  * to-one chain re-pointed the target at the first step's column. Both are now
  * a 400 RELATION_NOT_WRITABLE, before anything is read or written: this

@@ -2,7 +2,7 @@
  * The flags the CLI relays to the driver never reach Atlas, or anything else
  * that reads positionals.
  *
- * `corabase db …` reads `--database-url` and `--docker` to find the database and
+ * `cora db …` reads `--database-url` and `--docker` to find the database and
  * then relays them, and `--debug` is the re-run hint `bin/rebase.js` prints
  * after every failure. The driver's parsers are permissive, so a relayed flag
  * they did not declare became a positional — and the positionals are the

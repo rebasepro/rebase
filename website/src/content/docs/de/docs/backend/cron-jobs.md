@@ -1,5 +1,5 @@
 ---
-sourceHash: e03787ed1b94ee4e
+sourceHash: 9f633841b1cf97ee
 title: Cron-Jobs
 sidebar_label: Cron-Jobs
 description: Planen Sie wiederkehrende Hintergrundaufgaben mit dem integrierten Cron-Job-System von Corabase. Definieren Sie Jobs als TypeScript-Dateien, überwachen Sie sie in Studio und verwalten Sie sie über die REST-API.
@@ -47,7 +47,7 @@ export default defineCron({
 });
 ```
 
-`corabase dev` überwacht das Crons-Verzeichnis. Ein Job, der während der Laufzeit hinzugefügt wird, wird beim nächsten Neuladen registriert – kein Neustart erforderlich. (Es muss mitgeteilt werden: Das Verzeichnis wird gescannt statt importiert, daher kann der Watcher dies nicht ableiten.)
+`cora dev` überwacht das Crons-Verzeichnis. Ein Job, der während der Laufzeit hinzugefügt wird, wird beim nächsten Neuladen registriert – kein Neustart erforderlich. (Es muss mitgeteilt werden: Das Verzeichnis wird gescannt statt importiert, daher kann der Watcher dies nicht ableiten.)
 
 :::note
 `defineCron` ist eine Identitätsfunktion – sie gibt dasselbe Objekt zurück, das Sie übergeben. Ein einfaches, standardmäßig exportiertes `CronJobDefinition`-Objekt funktioniert identisch; `defineCron` bietet lediglich Typüberprüfung zur Kompilierzeit und Editor-Autovervollständigung.
@@ -61,7 +61,7 @@ Der **Dateiname** (ohne Erweiterung) wird zur eindeutigen ID des Jobs – z. B. 
 :::note[Wo dies hingehört]
 **Managed Runtime** — legen Sie die Dateien in `backend/crons/` ab; die Runtime erkennt dieses Verzeichnis von selbst, und `entry.crons` in `corabase.json` ist nur erforderlich, wenn Sie es verschoben haben. `CORABASE_CRON_SCHEDULER` in `.env` bestimmt, ob *dieser* Prozess die Timer ausführt.
 
-**Ejected** — `cronsDir` bei `initializeRebaseBackend({ … })`, wie unten gezeigt, oder `crons` mit den Jobs als Werten.
+**Ejected** — `cronsDir` bei `initializeCorabaseBackend({ … })`, wie unten gezeigt, oder `crons` mit den Jobs als Werten.
 
 Die vollständige Übersicht finden Sie unter [Backend-Übersicht](/docs/backend/#where-each-option-lives).
 :::
@@ -69,7 +69,7 @@ Die vollständige Übersicht finden Sie unter [Backend-Übersicht](/docs/backend
 Aktivieren Sie Cron-Jobs, indem Sie `cronsDir` zu Ihrer Backend-Konfiguration hinzufügen:
 
 ```typescript no-verify
-const instance = await initializeRebaseBackend({
+const instance = await initializeCorabaseBackend({
     // ... other config
     functionsDir: path.resolve(__dirname, "../functions"),
     cronsDir: path.resolve(__dirname, "../crons"),  // ← add this
@@ -90,7 +90,7 @@ Das ist alles. Corabase wird:
 
 ```typescript
 import path from "path";
-import { defineCron, initializeRebaseBackend, loadCrons } from "@corabase/server";
+import { defineCron, initializeCorabaseBackend, loadCrons } from "@corabase/server";
 
 const nightlyReport = defineCron({
     schedule: "0 3 * * *",
@@ -99,12 +99,12 @@ const nightlyReport = defineCron({
     }
 });
 
-await initializeRebaseBackend({ app, server, crons: { "nightly-report": nightlyReport } });
+await initializeCorabaseBackend({ app, server, crons: { "nightly-report": nightlyReport } });
 // the same as cronsDir:
-await initializeRebaseBackend({ app, server, crons: await loadCrons(path.resolve(__dirname, "../crons")) });
+await initializeCorabaseBackend({ app, server, crons: await loadCrons(path.resolve(__dirname, "../crons")) });
 ```
 
-Geben Sie entweder `crons` oder `cronsDir` an, nicht beides: Beim Booten wird die Kombination abgelehnt. Das Erstellen des Backends registriert die Jobs; was ihre Timer startet, ist `start()`, das `initializeRebaseBackend` für Sie aufruft. Mit [`createRebaseBackend`](/docs/backend/custom-server/) rufen Sie es selbst auf, in dem Prozess, der sie ausführen soll. `loadCronJobsFromDirectory` und `loadCronJobsWithDiagnostics` funktionieren weiterhin, sind veraltet (deprecated) und geben einmalig eine Warnung aus.
+Geben Sie entweder `crons` oder `cronsDir` an, nicht beides: Beim Booten wird die Kombination abgelehnt. Das Erstellen des Backends registriert die Jobs; was ihre Timer startet, ist `start()`, das `initializeCorabaseBackend` für Sie aufruft. Mit [`createCorabaseBackend`](/docs/backend/custom-server/) rufen Sie es selbst auf, in dem Prozess, der sie ausführen soll. `loadCronJobsFromDirectory` und `loadCronJobsWithDiagnostics` funktionieren weiterhin, sind veraltet (deprecated) und geben einmalig eine Warnung aus.
 
 ## Zeitplan-Syntax
 
@@ -195,7 +195,7 @@ interface CronJobContext {
     // The server-side Corabase singleton — the same object `import { rebase }
     // from "@corabase/server"` returns, and the same one `defineFunction`
     // hands its callback.
-    rebase: RebaseServerClient;
+    rebase: CorabaseServerClient;
 }
 ```
 
@@ -222,7 +222,7 @@ export default defineCron({
 Ohne dies hinterlässt ein Job, dessen Timeout seinem Intervall entspricht, einen verwaisten Request pro Tick – unsichtbar, da jeder Durchlauf bereits als fehlgeschlagen erfasst ist.
 
 :::note[`ctx.client` wurde entfernt]
-Es war ein zweiter Name für `ctx.rebase`, und sein Typ legte `client.data` erneut offen – den Alias, den `RebaseServerClient` bewusst weglässt, damit die privilegierte Ebene genau einen Namen hat. Leser, die `client.data` hier gelernt haben, übertrugen es auf einen Tabellen-Hook, wo `context.data` die *benutzerbezogene* Ebene ist: gleiche Schreibweise, gegenteilige Berechtigung. Verwenden Sie `ctx.rebase.dataAsAdmin`.
+Es war ein zweiter Name für `ctx.rebase`, und sein Typ legte `client.data` erneut offen – den Alias, den `CorabaseServerClient` bewusst weglässt, damit die privilegierte Ebene genau einen Namen hat. Leser, die `client.data` hier gelernt haben, übertrugen es auf einen Tabellen-Hook, wo `context.data` die *benutzerbezogene* Ebene ist: gleiche Schreibweise, gegenteilige Berechtigung. Verwenden Sie `ctx.rebase.dataAsAdmin`.
 :::
 
 ### Interaktion mit der Datenbank und Diensten über `ctx.rebase`
@@ -430,9 +430,9 @@ export default job;
 
 ## Crons im Ressourcengraphen
 
-Jede Cron-Datei ist auch eine Deklaration. `corabase resources` listet sie unter dem Namen der Datei auf – derselben ID, unter der der Scheduler sie ausführt und die Studio anzeigt – mit ihrem Zeitplan und ihrer Zeitzone, sodass ein Host die Zeitpläne eines Projekts liest, bevor er irgendetwas ausführt. Ein Cron bindet sich an keine Umgebungsvariable; `corabase status` zeigt ihn grün an, ohne dass etwas konfiguriert werden müsste.
+Jede Cron-Datei ist auch eine Deklaration. `cora resources` listet sie unter dem Namen der Datei auf – derselben ID, unter der der Scheduler sie ausführt und die Studio anzeigt – mit ihrem Zeitplan und ihrer Zeitzone, sodass ein Host die Zeitpläne eines Projekts liest, bevor er irgendetwas ausführt. Ein Cron bindet sich an keine Umgebungsvariable; `cora status` zeigt ihn grün an, ohne dass etwas konfiguriert werden müsste.
 
-Das Lesen des Zeitplans erfordert das Importieren der Datei, und `corabase resources` ist ein Build-Schritt: keine `.env`, keine Secrets. Halten Sie daher den **Modul-Scope** eines Crons frei von allem, was beim Import Konfiguration liest – ein Datenbank-Client am Anfang eines Helpers, eine `env.ts`, die `DATABASE_URL` validiert. Importieren Sie diese Aufgaben stattdessen innerhalb des Handlers:
+Das Lesen des Zeitplans erfordert das Importieren der Datei, und `cora resources` ist ein Build-Schritt: keine `.env`, keine Secrets. Halten Sie daher den **Modul-Scope** eines Crons frei von allem, was beim Import Konfiguration liest – ein Datenbank-Client am Anfang eines Helpers, eine `env.ts`, die `DATABASE_URL` validiert. Importieren Sie diese Aufgaben stattdessen innerhalb des Handlers:
 
 ```ts
 async handler({ log }) {

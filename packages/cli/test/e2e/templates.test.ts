@@ -1,5 +1,5 @@
 /**
- * Every `corabase init` template, taken all the way to a persisted row.
+ * Every `cora init` template, taken all the way to a persisted row.
  *
  * For each preset x flavor this scaffolds, installs, bootstraps a real
  * PostgreSQL database, boots the backend, registers and logs in a user, writes
@@ -69,7 +69,7 @@ interface CmsCase {
     /**
      * Rows the API should report afterwards. The blank preset's only
      * collection is the auth users table, which already holds the admin
-     * `corabase init` named in `.env` and boot created.
+     * `cora init` named in `.env` and boot created.
      */
     expectedTotal: number;
 }
@@ -208,7 +208,7 @@ describe.each(CMS_CASES)("cms template: $preset", (testCase) => {
         backend = await startBackend(projectDir, env);
 
         // The first registered account, which is the admin — the documented
-        // path, and the one `corabase dev` still takes: `CORABASE_ADMIN_*` in the
+        // path, and the one `cora dev` still takes: `CORABASE_ADMIN_*` in the
         // scaffold's `.env` belongs to the production boot and is ignored here.
         //
         // Once, in `beforeAll`: registering inside each test would add rows to

@@ -2,7 +2,7 @@ import React, { useCallback, useContext } from "react";
 import { deepEqual as equal } from "fast-equals";
 import type { AdminCollection, ResolvePropertyProps, Property, Entity, AuthState } from "@corabase/cms-types";
 import type { ResolvedFormField } from "@corabase/app";
-import { isHidden, useAuthController, useCustomizationController, useRebaseContext } from "@corabase/app";
+import { isHidden, useAuthController, useCustomizationController, useCorabaseContext } from "@corabase/app";
 import { effectiveAccess } from "@corabase/cms-types";
 import { AlignLeftIcon, cls, paperMixin } from "@corabase/ui";
 import { FormexController, useFormexSelector } from "@corabase/forms";
@@ -121,7 +121,7 @@ const FormFieldCell = React.memo(function FieldCell({ field }: { field: Resolved
 
     const authController = useAuthController();
     const customizationController = useCustomizationController();
-    const rebaseContext = useRebaseContext();
+    const rebaseContext = useCorabaseContext();
 
     const {
         collection,

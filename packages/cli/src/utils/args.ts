@@ -7,13 +7,13 @@
  *
  *  - **`permissive: true` turns an unknown flag into a positional.** `arg`
  *    pushes an undeclared flag into `_` as a bare token, so `_[1]` is whatever
- *    came second on the line, flag or not. `corabase auth reset-password
+ *    came second on the line, flag or not. `cora auth reset-password
  *    bob@example.com --debug` set Bob's password to the literal `--debug` — and
  *    `--debug` is what `bin/rebase.js` prints after *every* failure as the thing
  *    to re-run with, so the single most likely next keystroke after a failed
  *    reset was the one that reset the account to a two-word string.
  *  - **`slice(4)` assumes the command words are at fixed indices.** They are
- *    not: a flag before the command shifts everything, so `corabase --debug auth
+ *    not: a flag before the command shifts everything, so `cora --debug auth
  *    reset-password bob@example.com NewPass1!` read the email as
  *    `reset-password` and the password as `bob@example.com`.
  *
@@ -66,8 +66,8 @@ const LISTED_FLAGS_MAX = 8;
  * The sentence an undeclared flag is refused with — the one `db backup`,
  * `db restore` and `db branch` say, so one CLI answers a typo one way:
  *
- *     `corabase db pull` has no option --anonymise — did you mean --anonymize?
- *     Nothing was run. See `corabase db pull --help`.
+ *     `cora db pull` has no option --anonymise — did you mean --anonymize?
+ *     Nothing was run. See `cora db pull --help`.
  *
  * With nothing close it lists what the command takes, when that list is short
  * enough to read.
@@ -85,14 +85,14 @@ export function unknownOptionMessage(command: string, typed: string, spec: Reado
     const declared = Object.keys({ ...GLOBAL_COMMAND_FLAGS, ...spec });
     const name = typed.split(/[=\s]/)[0];
     const near = closestDeclaredFlag(name, declared);
-    const tail = ` Nothing was run. See \`corabase ${command} --help\`.`;
+    const tail = ` Nothing was run. See \`cora ${command} --help\`.`;
 
     if (/\s/.test(typed.trim())) {
         const flag = declared.includes(name) ? name : near;
         const how = flag
             ? ` Write them as two arguments, ${flag} <value>, or as ${flag}=<value>.`
             : " Write a flag and its value as two arguments.";
-        return `\`corabase ${command}\` has no option "${redactConnectionPasswords(typed)}": ` +
+        return `\`cora ${command}\` has no option "${redactConnectionPasswords(typed)}": ` +
             `that is a flag and a value in one argument, quoted together.${how}${tail}`;
     }
 
@@ -103,7 +103,7 @@ export function unknownOptionMessage(command: string, typed: string, spec: Reado
             ? " — it takes no options."
             : own.length <= LISTED_FLAGS_MAX ? ` — it takes ${own.join(", ")}.` : ".";
 
-    return `\`corabase ${command}\` has no option ${name}${takes}${tail}`;
+    return `\`cora ${command}\` has no option ${name}${takes}${tail}`;
 }
 
 /** What a flag resolves to, through its alias (`"-y": "--yes"`). */
@@ -173,9 +173,9 @@ export function switchOn(rawArgs: readonly string[], flag: string): boolean {
 
 /** The sentence a switch given a value it cannot read is refused with. */
 export function switchValueMessage(command: string, flag: string, typed: string): string {
-    return `\`corabase ${command}\` cannot read ${redactConnectionPasswords(typed)}: ${flag} is a switch, ` +
+    return `\`cora ${command}\` cannot read ${redactConnectionPasswords(typed)}: ${flag} is a switch, ` +
         `and after its = it takes true or 1 to turn it on, false or 0 to turn it off. ` +
-        `Nothing was run. See \`corabase ${command} --help\`.`;
+        `Nothing was run. See \`cora ${command} --help\`.`;
 }
 
 export interface ParsedCommand<S extends arg.Spec> {
@@ -274,16 +274,16 @@ export function parseCommandArgs<S extends arg.Spec>({
         if (value.startsWith("-")) {
             throw new UsageError(
                 `\`${redactConnectionPasswords(value)}\` looks like an option, not a value — pass it with an explicit flag ` +
-                `(\`corabase ${command} --help\`).`
+                `(\`cora ${command} --help\`).`
             );
         }
     }
 
     if (maxPositionals !== undefined && positionals.length > maxPositionals) {
         // Redacted: a connection string passed where a flag's value belongs
-        // (`corabase db pull "$PROD"`) is still a password.
+        // (`cora db pull "$PROD"`) is still a password.
         throw new UsageError(
-            `corabase ${command} takes ${maxPositionals} argument${maxPositionals === 1 ? "" : "s"}, ` +
+            `cora ${command} takes ${maxPositionals} argument${maxPositionals === 1 ? "" : "s"}, ` +
             `got ${positionals.length}: ${redactConnectionPasswords(positionals.join(" "))}`
         );
     }

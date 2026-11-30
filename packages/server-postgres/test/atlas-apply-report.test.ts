@@ -1,5 +1,5 @@
 /**
- * `corabase db push` shows Atlas's apply report with each statement once.
+ * `cora db push` shows Atlas's apply report with each statement once.
  *
  * `atlas schema apply --auto-approve` prints its plan and then applies it,
  * echoing every statement in both sections, so a push showed

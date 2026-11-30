@@ -8,11 +8,11 @@ import { useContext } from "react";
  */
 export const useStorageSource = (): StorageSource => {
     const storageSource = useContext(StorageSourceContext);
-    if (storageSource === null) throw new Error("useStorageSource must be used inside <Rebase>");
+    if (storageSource === null) throw new Error("useStorageSource must be used inside <Corabase>");
     // `undefined` is a different thing: inside the tree, but the project
-    // configured no storage. `<Rebase>` warns about that on the console, and
+    // configured no storage. `<Corabase>` warns about that on the console, and
     // every upload field then fails on its own. Throwing here instead would
-    // take the whole admin down with it, because `useRebaseContext` calls this
+    // take the whole admin down with it, because `useCorabaseContext` calls this
     // unconditionally — so the return type stays a promise this hook cannot
     // keep, until the seven callers can be told the truth.
     return storageSource as StorageSource;

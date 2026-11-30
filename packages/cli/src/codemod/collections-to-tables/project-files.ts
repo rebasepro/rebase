@@ -5,7 +5,7 @@
  * frontend's wiring.
  *
  * Arbitrary code is never rewritten. A file in the scaffold's known shape —
- * the `App.tsx`, `vite.config.ts` and `virtual.d.ts` `corabase init` writes — is
+ * the `App.tsx`, `vite.config.ts` and `virtual.d.ts` `cora init` writes — is
  * rewritten exactly; anything else is reported as a manual step with the
  * snippet to apply. The Vite config gains `rebaseBackendGuard()` either way.
  */
@@ -314,7 +314,7 @@ const SCAFFOLD_COLLECTIONS_PROP = "collections={collections}";
 
 /**
  * The file the collection editor writes presentation to in development, as
- * `corabase init` ships it (`templates/template/frontend/src/cms/ui-config.json`),
+ * `cora init` ships it (`templates/template/frontend/src/cms/ui-config.json`),
  * and the two lines that mount it — the import and the `<RebaseCMS>` prop.
  */
 export const UI_CONFIG_CONTENT = "{\n  \"tables\": {}\n}\n";
@@ -440,7 +440,7 @@ function frontendSourceFiles(dir: string): string[] {
  * config/collections and kept their server half out of the browser bundle.
  * Tables now live in backend/ with their hooks, and the frontend references
  * them as types; `rebaseBackendGuard()` is what refuses a value import of
- * backend/ in the build (and `corabase build` refuses a frontend without it).
+ * backend/ in the build (and `cora build` refuses a frontend without it).
  * In the scaffold's shape — the plugin on a line of its own, imported from
  * `@corabase/app/vitePlugin` — the one becomes the other in place; any other
  * shape is a manual step with the exact lines.
@@ -474,7 +474,7 @@ function planViteConfig(plan: PlanContext, viteFile: string): void {
         plan.manualSteps.push({
             title: "Add the backend guard to the Vite config",
             detail: "The frontend imports the tables in backend/ as types only; a value import would ship their server hooks, and every module and secret they reach, to every visitor. " +
-                "`rebaseBackendGuard()` fails the build and the dev server when anything in the frontend resolves to a file under backend/, and `corabase build` refuses a frontend whose Vite config does not use it.",
+                "`rebaseBackendGuard()` fails the build and the dev server when anything in the frontend resolves to a file under backend/, and `cora build` refuses a frontend whose Vite config does not use it.",
             snippet: BACKEND_GUARD_SNIPPET,
             file: relativeToRoot(plan, viteFile)
         });
@@ -483,7 +483,7 @@ function planViteConfig(plan: PlanContext, viteFile: string): void {
 
 /**
  * The other static apps `corabase.json` declares (a public site beside the
- * panel): `corabase build` refuses every one whose Vite config lacks
+ * panel): `cora build` refuses every one whose Vite config lacks
  * `rebaseBackendGuard()`, not only `frontend/`. Each without it is a manual
  * step — the codemod does not add a dependency on `@corabase/app` to an app
  * that may not have one.
@@ -501,7 +501,7 @@ export function planStaticAppGuards(plan: PlanContext, frontendDir: string | und
         const hasApp = fs.existsSync(pkgFile) && fs.readFileSync(pkgFile, "utf8").includes('"@corabase/app"');
         plan.manualSteps.push({
             title: "Add the backend guard to the Vite config",
-            detail: `${relativeToRoot(plan, root)}/ is a static app of corabase.json, and \`corabase build\` refuses a static app whose Vite config does not use \`rebaseBackendGuard()\`` +
+            detail: `${relativeToRoot(plan, root)}/ is a static app of corabase.json, and \`cora build\` refuses a static app whose Vite config does not use \`rebaseBackendGuard()\`` +
                 (hasApp ? "." : `. Add \`@corabase/app\` to its devDependencies (${relativeToRoot(plan, pkgFile)}) for \`@corabase/app/vitePlugin\`.`),
             snippet: BACKEND_GUARD_SNIPPET,
             file: relativeToRoot(plan, viteFile)

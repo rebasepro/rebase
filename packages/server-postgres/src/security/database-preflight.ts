@@ -10,7 +10,7 @@ import { CORABASE_ADMIN_ROLE } from "@corabase/types";
 import type { RlsSettings } from "./rls-settings";
 
 /**
- * What `corabase doctor --database` checks: whether this database can host
+ * What `cora doctor --database` checks: whether this database can host
  * Corabase's request role(s) under the project's `rls` settings, read from the
  * catalogue without changing anything.
  *
@@ -59,7 +59,7 @@ export async function preflightDatabase(
             level: "fail",
             check: "Recorded request roles",
             detail: `This database records ${recorded.join(", ")}, but the settings name ${settings.roles.join(", ")}. A boot refuses until they agree.`,
-            sql: `-- from the project: corabase db request-role migrate --to ${settings.roles.join(",")}`
+            sql: `-- from the project: cora db request-role migrate --to ${settings.roles.join(",")}`
         });
     }
 
@@ -112,7 +112,7 @@ export async function preflightDatabase(
                 level: settings.sharedRole === "refuse" ? "fail" : "warn",
                 check: `Who else can use "${role}"`,
                 detail: `${others.join(", ")} can switch into it, and so can pass this database's policies as whichever user they like.`,
-                setting: "rls.requestRole (a role of this project's own), then `corabase db request-role migrate`"
+                setting: "rls.requestRole (a role of this project's own), then `cora db request-role migrate`"
             });
         }
     }

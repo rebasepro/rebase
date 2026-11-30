@@ -1,9 +1,9 @@
 import { renderHook, act } from "@testing-library/react";
-import type { AuthChangeEvent, RebaseSession } from "@corabase/types";
+import type { AuthChangeEvent, CorabaseSession } from "@corabase/types";
 import type { AdminCollection, Entity } from "@corabase/cms-types";
 import type { ClientAuth } from "../../src/auth/types";
 import { fakeAuthConfig, fakeClientAuth } from "../helpers/fakes";
-import { useRebaseAuthController } from "../../src/auth/useRebaseAuthController";
+import { useCorabaseAuthController } from "../../src/auth/useCorabaseAuthController";
 import { populateFetchCache, clearFetchCache } from "../../src/hooks/data/useFetch";
 import { useFetch } from "../../src/hooks/data/useFetch";
 
@@ -25,17 +25,17 @@ jest.mock("../../src/hooks/data/useData", () => ({
 }));
 
 // `useFetch` also reads the whole Corabase context, and this suite renders it with
-// no `<Rebase>` above. That used to work by accident: the contexts defaulted to
+// no `<Corabase>` above. That used to work by accident: the contexts defaulted to
 // `{}`, so every hook answered with an empty object. They say so now, and the
 // only part of the context this suite touches is nothing at all.
-jest.mock("../../src/hooks/useRebaseContext", () => ({
-    useRebaseContext: () => ({})
+jest.mock("../../src/hooks/useCorabaseContext", () => ({
+    useCorabaseContext: () => ({})
 }));
 
-function mockAuth(onChange: { current?: (e: AuthChangeEvent, s: RebaseSession | null) => void }): ClientAuth {
+function mockAuth(onChange: { current?: (e: AuthChangeEvent, s: CorabaseSession | null) => void }): ClientAuth {
     return fakeClientAuth({
         getSession: () => null,
-        onAuthStateChange: (handler: (e: AuthChangeEvent, s: RebaseSession | null) => void) => {
+        onAuthStateChange: (handler: (e: AuthChangeEvent, s: CorabaseSession | null) => void) => {
             onChange.current = handler;
             return () => undefined;
         },
@@ -85,9 +85,9 @@ describe("the entity cache and a change of user", () => {
         populateFetchCache("orders", [order]);
         expect(cached("orders", "1")).toBeDefined();
 
-        const onChange: { current?: (e: AuthChangeEvent, s: RebaseSession | null) => void } = {};
+        const onChange: { current?: (e: AuthChangeEvent, s: CorabaseSession | null) => void } = {};
         const client = { auth: mockAuth(onChange) };
-        renderHook(() => useRebaseAuthController({ client }));
+        renderHook(() => useCorabaseAuthController({ client }));
 
         await flush(() => onChange.current!("SIGNED_OUT", null));
 
@@ -99,9 +99,9 @@ describe("the entity cache and a change of user", () => {
         // make every preview in the app flash a skeleton.
         populateFetchCache("orders", [order]);
 
-        const onChange: { current?: (e: AuthChangeEvent, s: RebaseSession | null) => void } = {};
+        const onChange: { current?: (e: AuthChangeEvent, s: CorabaseSession | null) => void } = {};
         const client = { auth: mockAuth(onChange) };
-        renderHook(() => useRebaseAuthController({ client }));
+        renderHook(() => useCorabaseAuthController({ client }));
 
         await flush(() => onChange.current!("TOKEN_REFRESHED", null));
 

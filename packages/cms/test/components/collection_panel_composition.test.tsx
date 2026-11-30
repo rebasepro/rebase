@@ -13,7 +13,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { BrowserRouter } from "react-router";
 import type { DataDriver, UiTablePreferences } from "@corabase/types";
 import type { AdminCollection, AnySlotContribution, EntityAction, UserConfigurationPersistence } from "@corabase/cms-types";
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 import { resetDeprecationWarningsForTests } from "@corabase/common";
 import {
     CollectionAddButton,
@@ -128,14 +128,14 @@ function Page({ children, persistence, slots }: {
     slots?: AnySlotContribution[]
 }) {
     return (
-        <Rebase authController={authController} storageSource={fakeStorageSource()}
+        <Corabase authController={authController} storageSource={fakeStorageSource()}
             userConfigPersistence={persistence}
             slots={slots}
             dataSources={[{ key: "(default)", engine: "postgres", driver }]}>
             <BrowserRouter>
                 <main data-testid={"host-page"}>{children}</main>
             </BrowserRouter>
-        </Rebase>
+        </Corabase>
     );
 }
 
@@ -354,13 +354,13 @@ describe("a panel's toolbar", () => {
             }
         };
         render(
-            <Rebase authController={authController} storageSource={fakeStorageSource()}
+            <Corabase authController={authController} storageSource={fakeStorageSource()}
                 dataSources={[{ key: "(default)", engine: "postgres", driver: searching }]}>
                 <BrowserRouter>
                     <CollectionPanel collection={tasks} viewMode={"table"}
                         toolbar={<CollectionToolbar start={<CollectionSearchBar/>}/>}/>
                 </BrowserRouter>
-            </Rebase>
+            </Corabase>
         );
         expect(await screen.findByText("Write the plan")).toBeTruthy();
         fireEvent.change(screen.getByPlaceholderText("Search"), { target: { value: "ship" } });
@@ -733,13 +733,13 @@ describe("the plugin slots of a collection view", () => {
     it("draw the error view of a collection that failed to load", async () => {
         const failing: DataDriver = { ...driver, fetchCollection: async () => { throw new Error("boom"); } };
         render(
-            <Rebase authController={authController} storageSource={fakeStorageSource()}
+            <Corabase authController={authController} storageSource={fakeStorageSource()}
                 slots={[marker("collection.error")]}
                 dataSources={[{ key: "(default)", engine: "postgres", driver: failing }]}>
                 <BrowserRouter>
                     <CollectionPanel collection={tasks} viewMode={"table"}/>
                 </BrowserRouter>
-            </Rebase>
+            </Corabase>
         );
         expect(await screen.findByTestId("slot:collection.error")).toBeTruthy();
     });

@@ -36,7 +36,7 @@ jest.mock("@corabase/app", () => {
     });
 });
 
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { CollectionRowActions } from "../../src/components/CollectionTableBinding/CollectionRowActions";
 import { copyEntityAction, editEntityAction } from "../../src/components/common/default_entity_actions";
 import { mergeEntityActions } from "../../src/util/entity_actions";
@@ -56,7 +56,7 @@ const publish: EntityAction = { key: "publish", name: "Publish", collapsed: true
 
 function renderRow(actions: EntityAction[]) {
     return render(
-        <RebaseI18nProvider locale="it">
+        <CorabaseI18nProvider locale="it">
             <CollectionRowActions
                 entity={post}
                 path="posts"
@@ -64,7 +64,7 @@ function renderRow(actions: EntityAction[]) {
                 size="m"
                 actions={actions}
                 openEntityMode="side_panel"/>
-        </RebaseI18nProvider>
+        </CorabaseI18nProvider>
     );
 }
 
@@ -84,7 +84,7 @@ describe("entity action names, in Italian", () => {
 
     it("names the row's menu button and its selection checkbox", async () => {
         render(
-            <RebaseI18nProvider locale="it">
+            <CorabaseI18nProvider locale="it">
                 <CollectionRowActions
                     entity={post}
                     path="posts"
@@ -94,7 +94,7 @@ describe("entity action names, in Italian", () => {
                     selectionEnabled
                     isSelected={false}
                     openEntityMode="side_panel"/>
-            </RebaseI18nProvider>
+            </CorabaseI18nProvider>
         );
         expect(await screen.findByRole("button", { name: "Altre azioni" })).toBeTruthy();
         expect(screen.getByRole("checkbox", { name: "Seleziona 7" })).toBeTruthy();

@@ -9,7 +9,7 @@ import { generateSdkCommand, REGISTER_FILE } from "./generate_sdk";
 import { workspaceModuleAliases } from "../../test/helpers/project";
 
 /**
- * `corabase generate-sdk --register`: the generated `Database`, registered on
+ * `cora generate-sdk --register`: the generated `Database`, registered on
  * `@corabase/types`' `Register` inside the backend's program, where hooks,
  * functions and crons compile against it.
  *

@@ -6,8 +6,8 @@ served before. The owner can see a change on the real platform, and share it,
 before anyone using the app gets it.
 
 Both halves have shipped. The CLI half is in this repository:
-`corabase cloud deploy --preview`, `--preview-name`, `corabase cloud previews`,
-`corabase cloud logs --preview` and `corabase cloud env … --preview`. The control
+`cora cloud deploy --preview`, `--preview-name`, `cora cloud previews`,
+`cora cloud logs --preview` and `cora cloud env … --preview`. The control
 plane's half is in `saas`: `backend/functions/previews.ts`,
 `backend/src/previews/` and `backend/crons/preview-reaper.ts`. What it needs
 outside the code before it works on a cluster (the CNPG `databases` grant,
@@ -18,11 +18,11 @@ refuses `--preview` with `previews_unavailable` and deploys nothing.
 ## What the user sees
 
 ```bash
-corabase cloud deploy --preview                 # the backend, with its folded static apps
-corabase cloud deploy --preview-name new-quiz   # a stable name: the same address on every deploy
-corabase cloud previews                         # name, address, app, backend, expiry
-corabase cloud logs --preview new-quiz          # its build log; --runtime for what its backend prints
-corabase cloud previews delete new-quiz --yes
+cora cloud deploy --preview                 # the backend, with its folded static apps
+cora cloud deploy --preview-name new-quiz   # a stable name: the same address on every deploy
+cora cloud previews                         # name, address, app, backend, expiry
+cora cloud logs --preview new-quiz          # its build log; --runtime for what its backend prints
+cora cloud previews delete new-quiz --yes
 ```
 
 On success the deploy prints the preview's address, says which backend its
@@ -221,7 +221,7 @@ In the project's namespace, none reusing a production name
 
 ## Not built
 
-- **`corabase cloud previews promote <name>`**, shipping a preview's bundle to
+- **`cora cloud previews promote <name>`**, shipping a preview's bundle to
   production — a production bundle deploy by id, the path rollback has.
 - **Previews from git pushes.** Deploy hooks already filter by branch.
 - **A Previews panel in the console.**

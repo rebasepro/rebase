@@ -1,13 +1,13 @@
 ---
-sourceHash: e832bb0a13b1658a
+sourceHash: 26efc7ee9a78e17b
 title: Fazendo deploy do Corabase no InstaPods
-description: Leve um projeto recém-criado com corabase init para uma URL HTTPS no ar em um pod do InstaPods — Node, PostgreSQL e uploads de arquivos na mesma máquina, sem Docker.
+description: Leve um projeto recém-criado com cora init para uma URL HTTPS no ar em um pod do InstaPods — Node, PostgreSQL e uploads de arquivos na mesma máquina, sem Docker.
 sidebar_label: InstaPods
 ---
 
 O [InstaPods](https://instapods.com) executa seu aplicativo em um container persistente — um *pod* — com Node.js, um serviço PostgreSQL opcional em `localhost`, HTTPS automático e deploys a partir de um repositório GitHub. Um backend Corabase é um único processo Node e um Postgres, portanto tudo cabe em um único pod: a API, autenticação, realtime, cron, o painel de administração e o armazenamento de arquivos.
 
-Esta página leva um projeto recém-criado com `corabase init` para uma URL ativa. Tudo roda no próprio pod; não há imagem Docker nem nada mais para provisionar.
+Esta página leva um projeto recém-criado com `cora init` para uma URL ativa. Tudo roda no próprio pod; não há imagem Docker nem nada mais para provisionar.
 
 **O upload de arquivos pode começar no próprio disco do pod.** O sistema de arquivos de um pod sobrevive a reinicializações e novos deploys, portanto o armazenamento local é seguro nele, e você pode migrar para um bucket compatível com S3 mais tarde sem alterar o código. Consulte [Armazenamento de arquivos](#armazenamento-de-arquivos).
 
@@ -90,7 +90,7 @@ Para que servem as linhas menos óbvias:
 - **`CORABASE_ADMIN_EMAIL` e `CORABASE_ADMIN_PASSWORD`.** Em produção, a primeira conta a se registrar não é tornada administradora, então essas variáveis definem o primeiro admin. O runtime cria a conta uma vez, enquanto a tabela de usuários estiver vazia. Faça login com ela e altere a senha. Consulte [Seu primeiro admin](/docs/getting-started/deployment/#your-first-admin).
 - **As três linhas de storage.** Explicadas em [Armazenamento de arquivos](#armazenamento-de-arquivos).
 
-O comando `instapods env set` grava em `/home/instapod/app/.env`, que é o arquivo lido pelo `corabase start`. O próprio InstaPods define a variável `PORT`, e o runtime se vincula a ela.
+O comando `instapods env set` grava em `/home/instapod/app/.env`, que é o arquivo lido pelo `cora start`. O próprio InstaPods define a variável `PORT`, e o runtime se vincula a ela.
 
 ## 5. Conecte o repositório
 
@@ -101,12 +101,12 @@ Na aba **Git** do pod, conecte o repositório e a branch, e configure os comando
 | Install | `npx -y pnpm@11 install --frozen-lockfile --prod=false` |
 | Build | `npx -y pnpm@11 run build` |
 | Release | *(deixe em branco)* |
-| Start | `env NODE_ENV=production node_modules/.bin/corabase start` |
+| Start | `env NODE_ENV=production node_modules/.bin/cora start` |
 
 Por que cada um é configurado desta forma:
 
 - **Install** executa o pnpm via `npx`, pois o projeto inclui um `pnpm-lock.yaml` e o pod pode não ter o pnpm instalado. `--prod=false` mantém as dependências de desenvolvimento — a CLI do Corabase e o TypeScript, necessários para o build —, mesmo se `NODE_ENV` já estiver definido como `production` durante a instalação.
-- **Build** executa `corabase build`. Ele compila suas tabelas, funções e crons no diretório `dist-bundle/`, e compila o painel de administração no mesmo bundle. Ele atinge um pico de cerca de 1 GB de memória.
+- **Build** executa `cora build`. Ele compila suas tabelas, funções e crons no diretório `dist-bundle/`, e compila o painel de administração no mesmo bundle. Ele atinge um pico de cerca de 1 GB de memória.
 - **Start** executa o bundle compilado. `NODE_ENV=production` é definido no próprio comando, garantindo que o runtime nunca inicialize em modo de desenvolvimento — onde a primeira pessoa desconhecida a se cadastrar se tornaria o administrador.
 
 Faça o deploy. Cada push posterior para a branch realizará um novo deploy.
@@ -148,7 +148,7 @@ Arquivos já existentes no pod não são movidos sozinhos: copie-os para o bucke
 
 O `ensure` nunca altera algo que já existe. Ele não modifica o tipo de uma coluna, não remove nada e nem edita os rótulos de um enum existente, pois um deploy não deve remodelar um schema como efeito colateral.
 
-Qualquer alteração que não seja puramente aditiva — uma coluna renomeada, um tipo restringido, um campo removido — requer o `corabase db push`, executado a partir da sua máquina.
+Qualquer alteração que não seja puramente aditiva — uma coluna renomeada, um tipo restringido, um campo removido — requer o `cora db push`, executado a partir da sua máquina.
 
 O `db push` planeja cada alteração em uma cópia temporária do schema, em um banco de dados com o mesmo nome do seu acrescido de `_dev_diff` no final, e o usuário `instapod` não tem permissão para criar bancos de dados. Crie-o uma única vez como superusuário:
 
@@ -162,12 +162,12 @@ O Postgres do pod escuta apenas em `localhost`, portanto acesse-o por meio de um
 
 ```bash
 ssh -N -L 5433:localhost:5432 instapod@<pod-host> -p <ssh-port>
-pnpm exec corabase db push --dry-run --database-url 'postgresql://instapod:<password>@localhost:5433/instapod'
+pnpm exec cora db push --dry-run --database-url 'postgresql://instapod:<password>@localhost:5433/instapod'
 ```
 
 Leia o SQL exibido pelo dry run e execute novamente sem `--dry-run`. Uma alteração que remova dados também exigirá `--allow-destructive`.
 
-Para migrações versionadas, faça commit dos arquivos de migração gerados com `corabase db generate` e coloque `node_modules/.bin/corabase db migrate` no campo **Release**, que o InstaPods executa a cada deploy.
+Para migrações versionadas, faça commit dos arquivos de migração gerados com `cora db generate` e coloque `node_modules/.bin/cora db migrate` no campo **Release**, que o InstaPods executa a cada deploy.
 
 Se suas tabelas declararem uma coluna `col.vector()`, o Postgres do pod precisará da extensão pgvector: instalada no pod e depois criada pelo superusuário com `sudo -u postgres psql -d instapod -c "CREATE EXTENSION vector;"`. O scaffold não declara nenhuma.
 

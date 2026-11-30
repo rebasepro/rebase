@@ -49,7 +49,7 @@ describe("CSRF and OAuth's back channel", () => {
  * CSRF is an attack on ambient (cookie) credentials, and a request carrying
  * its own `Authorization` is not one a page on another origin can forge. Such
  * a request was refused whenever it had no body and no `Origin` — a CLI's
- * `DELETE`: `corabase users delete` through the Corabase Cloud control plane
+ * `DELETE`: `cora users delete` through the Corabase Cloud control plane
  * answered 500 (2026-11-18), then 403 — and the refusal itself went out as a
  * 500, because `hono/csrf` throws an `HTTPException` whose status the error
  * handler did not read.

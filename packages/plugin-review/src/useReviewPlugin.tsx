@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import type { AnySlotContribution, CollectionActionsProps, RebasePlugin } from "@corabase/cms-types";
+import type { AnySlotContribution, CollectionActionsProps, CorabasePlugin } from "@corabase/cms-types";
 import type { ReviewConfig } from "./config/types";
 import { ReviewQueueButton } from "./components/ReviewQueueButton";
 
@@ -20,12 +20,12 @@ import { ReviewQueueButton } from "./components/ReviewQueueButton";
  * import { review } from "../config/review";
  *
  * const reviewPlugin = useReviewPlugin(review);
- * <Rebase plugins={[reviewPlugin]} … />
+ * <Corabase plugins={[reviewPlugin]} … />
  * ```
  *
  * @group Review
  */
-export function useReviewPlugin(config: ReviewConfig): RebasePlugin {
+export function useReviewPlugin(config: ReviewConfig): CorabasePlugin {
     return useMemo(() => {
         const slots: AnySlotContribution[] = [{
             slot: "collection.actions.start",

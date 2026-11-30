@@ -1,11 +1,11 @@
 /**
- * `corabase cloud notifications`: where the linked project's events are POSTed —
+ * `cora cloud notifications`: where the linked project's events are POSTed —
  * a Slack or Discord incoming webhook, a chat-ops bot, any https URL.
  *
- *   corabase cloud notifications [list]
- *   corabase cloud notifications add <url> [--events a,b] [--format json|slack] [--name <name>]
- *   corabase cloud notifications test <id>
- *   corabase cloud notifications remove <id> [--yes]
+ *   cora cloud notifications [list]
+ *   cora cloud notifications add <url> [--events a,b] [--format json|slack] [--name <name>]
+ *   cora cloud notifications test <id>
+ *   cora cloud notifications remove <id> [--yes]
  *
  * The control plane's `/api/functions/notifications/webhooks` routes, the same
  * as the console's Settings → Notifications card. Any member of the
@@ -35,7 +35,7 @@ import { reportCallError, type Unserved } from "./not-served";
 /** What `notifications` says on a control plane that has no `notifications` function yet. */
 const NOTIFICATIONS_UNSERVED: Unserved = {
     what: "notification webhooks",
-    hint: "Nothing was changed. `corabase cloud alerts` lists what the platform has seen go wrong with the project."
+    hint: "Nothing was changed. `cora cloud alerts` lists what the platform has seen go wrong with the project."
 };
 
 
@@ -119,7 +119,7 @@ export async function notificationsCommand(action: string | undefined, rawArgs: 
         const url = positionals[0];
         if (!url) {
             fail(
-                "Usage: corabase cloud notifications add <url> [--events a,b] [--format json|slack]",
+                "Usage: cora cloud notifications add <url> [--events a,b] [--format json|slack]",
                 "The URL is a positional argument: `--url` names the control plane in every cloud command.",
                 "usage"
             );
@@ -143,7 +143,7 @@ export async function notificationsCommand(action: string | undefined, rawArgs: 
             success(`Notifications for ${events.join(", ")} now go to ${chalk.bold(created.webhook.url)} [${created.webhook.id}]`);
             note(`Signing secret (shown once): ${chalk.bold(created.secret)}`);
             note(chalk.gray("Each POST carries X-Webhook-Signature: sha256=<hex HMAC-SHA256 of the body with this secret>."));
-            note(chalk.gray(`Check it now: corabase cloud notifications test ${created.webhook.id}`));
+            note(chalk.gray(`Check it now: cora cloud notifications test ${created.webhook.id}`));
             console.log("");
         }, { projectId, webhook: created.webhook, secret: created.secret });
         return;
@@ -159,7 +159,7 @@ export async function notificationsCommand(action: string | undefined, rawArgs: 
         });
         const id = positionals[0];
         if (!id) {
-            fail(`Usage: corabase cloud notifications ${action} <id>`, "`corabase cloud notifications list` shows the ids.", "usage");
+            fail(`Usage: cora cloud notifications ${action} <id>`, "`cora cloud notifications list` shows the ids.", "usage");
         }
         const { client } = await requireClient(rawArgs);
 
@@ -217,7 +217,7 @@ export async function notificationsCommand(action: string | undefined, rawArgs: 
             console.log(chalk.bold(`  🔔 Notifications — project ${displayProjectRef(rawArgs) || projectId}`));
             console.log("");
             if (webhooks.length === 0) {
-                console.log(chalk.gray("  No notification webhooks. Add one with `corabase cloud notifications add <url>`."));
+                console.log(chalk.gray("  No notification webhooks. Add one with `cora cloud notifications add <url>`."));
                 console.log(chalk.gray("  Which emails you get: the console's Account → Notifications."));
                 console.log("");
                 return;

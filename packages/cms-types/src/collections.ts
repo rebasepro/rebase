@@ -4,7 +4,7 @@
  * These twelve types came out of `collections.ts`, where they sat interleaved
  * with the collection shape itself. None of them describes data: they are the
  * table's controllers, the selection state, the kanban layout, the shape of a
- * toolbar action's props. Every one names `React` or `RebaseContext`, and none is
+ * toolbar action's props. Every one names `React` or `CorabaseContext`, and none is
  * imported by a single backend package — checked across `server`,
  * `server-postgres`, `client`, `common`, `utils`, `cli` and
  * `codegen`.
@@ -23,7 +23,7 @@ import type { EntityStatus, FilterValues, OrderByTuple, User } from "@corabase/t
 import type { Entity } from "./types/entities";
 import type { Property } from "./types/properties";
 
-import type { RebaseContext } from "./rebase_context";
+import type { CorabaseContext } from "./rebase_context";
 import type { AdminCollection, PropertyPath } from "@corabase/cms-types";
 
 /**
@@ -63,7 +63,7 @@ export interface KanbanConfig<M extends Record<string, unknown> = Record<string,
  * - "kanban": Board view grouped by a property
  *
  * Any other string is the `key` of a custom view declared in
- * `admin.customViews` or registered on `<RebaseCMS collectionViews={…}>`.
+ * `admin.customViews` or registered on `<CorabaseCMS collectionViews={…}>`.
  * The `(string & {})` arm is what keeps the four built-ins in autocomplete
  * while still admitting those keys.
  *
@@ -116,7 +116,7 @@ export interface CollectionActionsProps<M extends Record<string, unknown> = Reco
     /**
      * Context of the app status
      */
-    context: RebaseContext<USER>;
+    context: CorabaseContext<USER>;
 
     /**
      * Count of the entities in this collection.
@@ -381,7 +381,7 @@ export type AdditionalFieldDelegateProps<
 > = {
     row: Record<string, unknown>,
     id: string,
-    context: RebaseContext<USER>
+    context: CorabaseContext<USER>
 };
 
 /**
@@ -389,7 +389,7 @@ export type AdditionalFieldDelegateProps<
  *
  * **Computed for display only. The server never sees it.**
  *
- * `value` is async and receives the whole {@link RebaseContext}, so it *can*
+ * `value` is async and receives the whole {@link CorabaseContext}, so it *can*
  * read another collection, and its result is cached per record. That makes it
  * read like a computed column, and it is not one: it runs in the browser, once
  * per row, **after** the page has already been fetched and ordered. There is no

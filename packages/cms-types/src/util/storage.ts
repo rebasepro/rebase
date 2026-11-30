@@ -64,7 +64,7 @@ export function unavailableStorageSource(key: string): StorageSource {
     const refuse = (): Promise<never> => Promise.reject(new Error(
         `Storage source "${key}" is not available in this app. Check the property's ` +
         "`storageSource`, that the backend serves it (GET /api/storage/sources), and that a " +
-        "`direct` source is passed to <Rebase storageSources>."
+        "`direct` source is passed to <Corabase storageSources>."
     ));
     return {
         putObject: refuse,

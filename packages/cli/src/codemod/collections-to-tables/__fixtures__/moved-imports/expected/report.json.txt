@@ -82,7 +82,7 @@
     },
     {
       "title": "Update the CLI flags in backend/package.json",
-      "detail": "script \"introspect\" uses schema introspect --output: `corabase schema introspect` writes `defineTable` files to backend/schema: drop `--output`. See https://corabase.dev/docs/upgrading/0-30-to-0-31/#116-cli-flags---schema-dir-not---collections",
+      "detail": "script \"introspect\" uses schema introspect --output: `cora schema introspect` writes `defineTable` files to backend/schema: drop `--output`. See https://corabase.dev/docs/upgrading/0-30-to-0-31/#116-cli-flags---schema-dir-not---collections",
       "file": "backend/package.json"
     }
   ],

@@ -1,5 +1,5 @@
 ---
-sourceHash: 9174b691906ab89a
+sourceHash: 499e97eb2bc61008
 title: Servidor MCP
 sidebar_label: Servidor MCP
 description: Conecte o Claude Code, Cursor, Gemini CLI ou qualquer cliente MCP a um projeto Corabase — as 53 ferramentas que ele expõe, a credencial com a qual ele se autentica e o gate de loopback que fica entre um agente e a produção.
@@ -30,17 +30,17 @@ dentro de um projeto.
 ## Conectando um cliente
 
 O servidor é executado a partir do seu projeto: `@corabase/mcp` é uma devDependency que todo
-scaffold gerado por `corabase init` fixa com a CLI, e cada bloco abaixo — toda a
+scaffold gerado por `cora init` fixa com a CLI, e cada bloco abaixo — toda a
 integração — inicia essa cópia (`pnpm exec corabase-mcp`, ou `npx --no corabase-mcp`
 em um projeto npm), nunca uma mais recente do npm. Um projeto mais antigo adiciona-o uma única vez,
-com `corabase skills install --mcp` ou `pnpm add -D @corabase/mcp`.
+com `cora skills install --mcp` ou `pnpm add -D @corabase/mcp`.
 
-O `corabase init` grava o bloco para cada agente escolhido quando
-[configura seus agentes de codificação por IA](/docs/ai/skills#set-up-by-corabase-init), mantendo
-quaisquer outros servidores já existentes no arquivo. `corabase init --agent cursor,codex` faz
+O `cora init` grava o bloco para cada agente escolhido quando
+[configura seus agentes de codificação por IA](/docs/ai/skills#set-up-by-cora-init), mantendo
+quaisquer outros servidores já existentes no arquivo. `cora init --agent cursor,codex` faz
 o mesmo sem perguntar.
 
-**Claude Code** — `.mcp.json` na raiz do seu projeto. O `corabase init` grava este
+**Claude Code** — `.mcp.json` na raiz do seu projeto. O `cora init` grava este
 arquivo para você:
 
 ```json title=".mcp.json"
@@ -178,11 +178,11 @@ Qual credencial é essa, em ordem de prioridade:
    servidor informa isso uma vez no stderr quando ele é o único definido). As ferramentas de nuvem
    ainda o passam para a CLI que geram, que por sua vez o envia ao plano de controle.
 2. `CORABASE_SERVICE_KEY` lido do `.env` do projeto.
-3. A chave de serviço descoberta automaticamente a partir de `.rebase/state.json` enquanto `corabase dev`
+3. A chave de serviço descoberta automaticamente a partir de `.rebase/state.json` enquanto `cora dev`
    estiver em execução.
 
 Os itens 2 e 3 correspondem à chave do backend de desenvolvimento desta máquina, usada somente quando o destino está em
-loopback. Quando `CORABASE_BASE_URL` aponta para outro lugar — `corabase cloud init --claim`
+loopback. Quando `CORABASE_BASE_URL` aponta para outro lugar — `cora cloud init --claim`
 grava o endereço do projeto em nuvem, e nenhum `CORABASE_API_TOKEN` até que uma implantação
 seja bem-sucedida —, o servidor não envia nenhum token e informa isso uma vez no stderr.
 
@@ -215,7 +215,7 @@ políticas padrão de administração injetadas **não** mencionam — portanto,
 suas próprias políticas diga o contrário, e seus escopos a restringem ainda mais:
 
 ```bash
-corabase api-keys create -n "claude-code" \
+cora api-keys create -n "claude-code" \
   --scopes data:read:articles \
   --expires-in 30
 ```
@@ -294,7 +294,7 @@ linhas e gravações são rejeitadas pelo Postgres. Este é o único controle qu
 a credencial padrão do servidor MCP em vez de ignorá-la.
 
 Lembre-se de que esta é uma alteração real de RLS, não apenas de documentação: ela entra em vigor
-somente após `corabase schema generate` e uma migração terem aplicado as políticas. Consulte
+somente após `cora schema generate` e uma migração terem aplicado as políticas. Consulte
 [Segurança a nível de linha (RLS)](/docs/collections/security-rules).
 
 ## O gate de loopback
@@ -350,14 +350,14 @@ a desativação da proteção:
 
 ```text
 Error: Refusing to run "rebase_db_push": project "default" sets no DATABASE_URL, so the
-CLI would use the managed development database (PGlite, started by `corabase dev`). You
+CLI would use the managed development database (PGlite, started by `cora dev`). You
 most likely do not need this tool: the dev server applies the tables in backend/schema to
 that database at boot, additively. After changing a table, restart it with
 rebase_dev_stop and rebase_dev_start. …
 ```
 
 A partir de um terminal,
-`corabase db push` e `corabase db migrate` são executados nesse banco de dados; apenas as
+`cora db push` e `cora db migrate` são executados nesse banco de dados; apenas as
 ferramentas MCP são recusadas.
 
 Apenas loopback é considerado local: `localhost`, `*.localhost`, `127.0.0.0/8`, `::1`
@@ -403,7 +403,7 @@ quanto o conteúdo que você permite que ele leia.
 
 As configurações de projetos são armazenadas em `~/.rebase/projects.json`, e o servidor
 pode manter várias ao mesmo tempo — útil quando você trabalha entre ambientes locais
-e remotos. Enquanto o `corabase dev` estiver em execução, o servidor lê a porta ativa e a
+e remotos. Enquanto o `cora dev` estiver em execução, o servidor lê a porta ativa e a
 chave de serviço de `.rebase/state.json` no diretório do projeto, o que torna
 o caso local livre de configurações adicionais (zero-config).
 
@@ -449,20 +449,20 @@ com o devido cuidado.
 
 Oito ferramentas levam uma aplicação deste diretório para um backend ativo no
 [Corabase Cloud](/docs/deployment/cloud/) e a mantêm funcionando. Cada uma executa
-`corabase cloud <command> --json` no diretório do projeto ativo: o mesmo
+`cora cloud <command> --json` no diretório do projeto ativo: o mesmo
 comando que uma pessoa executa, portanto não há uma segunda implementação sujeita a divergências.
 
 | Ferramenta | Executa | Altera o projeto |
 |---|---|---|
-| `rebase_cloud_provision` | `corabase cloud init --claim` | Cria um, sem conta |
-| `rebase_cloud_status` | `corabase cloud status` | Não |
-| `rebase_cloud_deploy` | `corabase cloud deploy` | Sim |
-| `rebase_cloud_logs` | `corabase cloud logs [--runtime]` | Não |
-| `rebase_cloud_env_list` | `corabase cloud env list` | Não |
-| `rebase_cloud_env_set` | `corabase cloud env set KEY --stdin` | Sim, a partir do próximo deploy |
-| `rebase_cloud_deployments_list` | `corabase cloud deployments list` | Não |
-| `rebase_cloud_rollback` | `corabase cloud rollback --yes` | Sim |
-| `rebase_cloud_projects_list` | `corabase cloud projects list --all-orgs` | Não |
+| `rebase_cloud_provision` | `cora cloud init --claim` | Cria um, sem conta |
+| `rebase_cloud_status` | `cora cloud status` | Não |
+| `rebase_cloud_deploy` | `cora cloud deploy` | Sim |
+| `rebase_cloud_logs` | `cora cloud logs [--runtime]` | Não |
+| `rebase_cloud_env_list` | `cora cloud env list` | Não |
+| `rebase_cloud_env_set` | `cora cloud env set KEY --stdin` | Sim, a partir do próximo deploy |
+| `rebase_cloud_deployments_list` | `cora cloud deployments list` | Não |
+| `rebase_cloud_rollback` | `cora cloud rollback --yes` | Sim |
+| `rebase_cloud_projects_list` | `cora cloud projects list --all-orgs` | Não |
 
 O fluxo de trabalho típico de um agente é: `rebase_cloud_provision`, em seguida fornecer ao usuário a
 URL de reivindicação (claim URL); `rebase_cloud_status` para visualizar o projeto (enquanto ele não for reivindicado,
@@ -477,14 +477,14 @@ o projeto ativo. Uma chamada que especifica um projeto ao qual o diretório da s
 está vinculado é recusada antes que qualquer processo seja iniciado.
 
 **Sob qual autoridade.** Qualquer autoridade que a CLI resolver naquele diretório: `CORABASE_TOKEN`
-quando estiver definido, depois o token que `corabase cloud init --claim` armazenou para um
-projeto não reivindicado, e por fim a sessão do `corabase cloud login`. No diretório de um
+quando estiver definido, depois o token que `cora cloud init --claim` armazenou para um
+projeto não reivindicado, e por fim a sessão do `cora cloud login`. No diretório de um
 projeto não reivindicado, um `CORABASE_TOKEN` sem escopo no projeto é deixado
 de lado em favor do token próprio do projeto. O plano de controle
 avalia cada chamada da mesma forma que avalia a CLI; portanto, com um token criado por
-`corabase cloud tokens create --can logs`, um assistente pode ler logs, e o
+`cora cloud tokens create --can logs`, um assistente pode ler logs, e o
 plano de controle recusa seus deploys, variáveis e rollbacks. A ausência de credencial, ou uma credencial recusada, retorna como um erro que informa o que o
-usuário deve fazer (`corabase cloud login`, ou reivindicar o projeto).
+usuário deve fazer (`cora cloud login`, ou reivindicar o projeto).
 
 **Por que o gate de loopback não se aplica.** O gate verifica o `baseUrl` da aplicação e o
 `DATABASE_URL` da CLI; essas ferramentas não utilizam nenhum dos dois. Após `rebase_cloud_provision`,
@@ -507,7 +507,7 @@ conta conectada pertença, vinculado aqui ou não —, `rebase_cloud_projects_li
 e `rebase_project_use_cloud` (com um ID, slug ou nome) aponta as ferramentas de dados e de
 administração para ele: `query_table`, `get_row`, `list_users`, `list_roles`,
 `cron_list_jobs`, `storage_list_objects`. Essas chamadas passam pelo proxy Studio do
-console, transportando a credencial própria da CLI (`corabase cloud access-token`, lido
+console, transportando a credencial própria da CLI (`cora cloud access-token`, lido
 a cada chamada e nunca armazenado); o plano de controle valida o acesso da pessoa e
 anexa a chave de serviço do projeto do seu lado, de forma que nenhuma chave chega à máquina.
 Um projeto com o Studio desativado é recusado, e o switch avisa sobre isso. É um
@@ -569,7 +569,7 @@ sob o diretório do projeto ativo ou seu `app/`.
 `findBackendDir` procura por `backend/` e depois por `app/backend/` sob o diretório do projeto
 ativo, e lê `src/schema.generated.ts` daquele que encontrar —
 dessa forma, tanto a estrutura padrão inicializada quanto a deste monorepo funcionam, e um projeto estruturado de
-uma terceira forma, ou um que ainda não tenha executado `corabase schema generate`, simplesmente não
+uma terceira forma, ou um que ainda não tenha executado `cora schema generate`, simplesmente não
 verá o recurso ser oferecido.
 
 ## Skills

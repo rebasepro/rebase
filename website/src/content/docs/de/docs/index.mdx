@@ -1,5 +1,5 @@
 ---
-sourceHash: 6baf5c4ddc0bbdc5
+sourceHash: 63fa21f00db082b7
 title: Einführung
 sidebar_label: Einführung
 description: Corabase ist das Open-Source-Backend für Postgres mit einem Admin-Panel für Ihr Team, entwickelt mit React und TypeScript. Definieren Sie Ihr Schema in TypeScript, und Corabase generiert eine vollständige CRUD-UI, REST-API, Authentifizierung, Storage und Echtzeit-Synchronisierung – powered by PostgreSQL.
@@ -72,9 +72,9 @@ pnpm install
 pnpm run dev
 ```
 
-Das ist schon der gesamte erste Start. Es muss keine Datenbank installiert und kein Schema-Schritt ausgeführt werden: Wenn keine `DATABASE_URL` gesetzt ist, startet `corabase dev` ein verwaltetes PostgreSQL (PGlite) im Projektverzeichnis, generiert das Schema aus Ihren Tabellen und erstellt die Tabellen beim Start.
+Das ist schon der gesamte erste Start. Es muss keine Datenbank installiert und kein Schema-Schritt ausgeführt werden: Wenn keine `DATABASE_URL` gesetzt ist, startet `cora dev` ein verwaltetes PostgreSQL (PGlite) im Projektverzeichnis, generiert das Schema aus Ihren Tabellen und erstellt die Tabellen beim Start.
 
-**Entnehmen Sie die URLs der Ausgabe.** `corabase dev` wählt für jedes Projekt einen freien Port anstelle fester Ports, sodass sie sich zwischen Projekten und Maschinen unterscheiden. Das erste Konto, das Sie registrieren, wird zum Admin – auf Ihrem Rechner. Ein Produktions-Deployment benennt seinen Admin stattdessen über `CORABASE_ADMIN_EMAIL` und `CORABASE_ADMIN_PASSWORD` (siehe [Konfiguration](/docs/getting-started/configuration/)).
+**Entnehmen Sie die URLs der Ausgabe.** `cora dev` wählt für jedes Projekt einen freien Port anstelle fester Ports, sodass sie sich zwischen Projekten und Maschinen unterscheiden. Das erste Konto, das Sie registrieren, wird zum Admin – auf Ihrem Rechner. Ein Produktions-Deployment benennt seinen Admin stattdessen über `CORABASE_ADMIN_EMAIL` und `CORABASE_ADMIN_PASSWORD` (siehe [Konfiguration](/docs/getting-started/configuration/)).
 
 Um stattdessen Ihr eigenes Postgres zu verwenden, heben Sie die Auskommentierung von `DATABASE_URL` in der `.env` auf und führen Sie `pnpm run dev` erneut aus.
 

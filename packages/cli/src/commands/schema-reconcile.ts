@@ -1,5 +1,5 @@
 /**
- * CLI command: corabase schema reconcile
+ * CLI command: cora schema reconcile
  *
  * The reviewed step for what boot will not do. Boot only ever adds, so a
  * column made nullable keeps its NOT NULL, and a column removed from a table
@@ -16,14 +16,14 @@
 import arg from "arg";
 import chalk from "chalk";
 import readline from "node:readline/promises";
-import { RebaseApiError } from "@corabase/client";
+import { CorabaseApiError } from "@corabase/client";
 import type { SchemaReconcilePlan } from "@corabase/types";
 import { PROJECT_TARGET_FLAGS } from "../utils/project-target";
 import { projectTarget } from "../utils/project-command";
 import { UsageError } from "../utils/args";
 import { describeFailure } from "./api-keys";
 
-export const RECONCILE_USAGE = "corabase schema reconcile [--drop <table>.<column>]... [--yes] [--url <server> | --project <slug>]";
+export const RECONCILE_USAGE = "cora schema reconcile [--drop <table>.<column>]... [--yes] [--url <server> | --project <slug>]";
 
 /** The flags `schema reconcile` takes: `--drop` and every project command's target flags. */
 const RECONCILE_FLAGS = { ...PROJECT_TARGET_FLAGS, "--drop": [String] } satisfies arg.Spec;
@@ -82,14 +82,14 @@ async function connect(flags: Readonly<Record<string, unknown>>): Promise<Backen
             try {
                 response = await target.request(`/api/admin/schema/reconcile${path}`, { method: "POST", json: body });
             } catch (error: unknown) {
-                throw new RebaseApiError(error instanceof Error ? error.message : String(error), { status: 0, code: "NETWORK_ERROR" });
+                throw new CorabaseApiError(error instanceof Error ? error.message : String(error), { status: 0, code: "NETWORK_ERROR" });
             }
             const answer: unknown = await response.json().catch(() => undefined);
             if (!response.ok) {
                 const error = answer && typeof answer === "object" && "error" in answer && answer.error && typeof answer.error === "object"
                     ? answer.error as { message?: unknown; code?: unknown; details?: unknown }
                     : undefined;
-                throw new RebaseApiError(
+                throw new CorabaseApiError(
                     typeof error?.message === "string" ? error.message : `The server answered ${response.status}.`,
                     { status: response.status, code: typeof error?.code === "string" ? error.code : undefined, details: error?.details }
                 );
@@ -103,8 +103,8 @@ function fail(action: string, error: unknown, baseUrl: string): never {
     for (const line of describeFailure(action, error, baseUrl)) {
         console.error(line.startsWith("✗") ? chalk.red(line) : chalk.gray(line));
     }
-    if (error instanceof RebaseApiError && error.status === 404) {
-        console.error(chalk.gray("  This backend has no reconcile route: it needs a runtime that has `corabase schema reconcile`."));
+    if (error instanceof CorabaseApiError && error.status === 404) {
+        console.error(chalk.gray("  This backend has no reconcile route: it needs a runtime that has `cora schema reconcile`."));
     }
     process.exit(1);
 }
@@ -161,7 +161,7 @@ export async function schemaReconcileCommand(rawArgs: string[]): Promise<void> {
         const result = await backend.post<{ applied: string[] }>("/apply", { drop, confirm: plan.digest });
         console.log(chalk.green(`✓ Applied ${result.applied.length} statement(s).`));
     } catch (error) {
-        if (error instanceof RebaseApiError && error.code === "SCHEMA_RECONCILE_STALE") {
+        if (error instanceof CorabaseApiError && error.code === "SCHEMA_RECONCILE_STALE") {
             console.error(chalk.red("✗ Not applied: the database or the tables changed since this plan was made. Run it again to review the new plan."));
             process.exit(1);
         }

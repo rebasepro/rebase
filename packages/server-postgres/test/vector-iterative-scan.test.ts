@@ -26,7 +26,7 @@ import { FetchService } from "../src/services/FetchService";
 import { hasIterativeIndexScans } from "../src/services/vector-iterative-scan";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
-// pgvector for PGlite is a dependency of the CLI, which runs `corabase dev` on
+// pgvector for PGlite is a dependency of the CLI, which runs `cora dev` on
 // it, and not of this package; resolved from there rather than added here.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { vector: pgvector } = require(path.resolve(__dirname, "../../cli/node_modules/@electric-sql/pglite-pgvector")) as {

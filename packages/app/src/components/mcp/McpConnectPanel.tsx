@@ -272,7 +272,7 @@ export function McpConnectPanel({
     const { grants, error, reload, disconnect } = useMcpGrants(on);
 
     // The page title is the project's name in a scaffold (its index.html), and
-    // that is what `corabase mcp connect` names the server after: so a client
+    // that is what `cora mcp connect` names the server after: so a client
     // connected from either place gets the same entry, not two.
     const name = defaultMcpServerName(typeof document !== "undefined" ? document.title : undefined, url);
     const connected = (grants ?? []).some((grant) => grant.activeTokens > 0);

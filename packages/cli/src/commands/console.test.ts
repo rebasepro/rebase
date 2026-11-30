@@ -1,6 +1,6 @@
 /**
- * `corabase console`: the CLI's half — the line is checked strictly, the
- * database is resolved the way `corabase db push` resolves it, and the driver is
+ * `cora console`: the CLI's half — the line is checked strictly, the
+ * database is resolved the way `cora db push` resolves it, and the driver is
  * handed `console …` with the paths made absolute and the history file named.
  *
  * The driver's half (`server-postgres/src/cli-console.ts`) is exercised against
@@ -92,9 +92,9 @@ function spawned(): { args: string[]; env: Record<string, string> } {
     return { args: argv.slice(script + 1), env: call?.env ?? {} };
 }
 
-describe("corabase console", () => {
+describe("cora console", () => {
     it("--eval hands the driver the code, the history file and the resolved database", async () => {
-        await consoleCommand(["node", "corabase", "console", "-e", "rebase.sql('select 1')"]);
+        await consoleCommand(["node", "cora", "console", "-e", "rebase.sql('select 1')"]);
 
         const { args, env } = spawned();
         expect(args).toEqual([
@@ -108,7 +108,7 @@ describe("corabase console", () => {
     it("tells the driver which kind of database this run resolved, flags included", async () => {
         // The driver words a failure to open for it: a managed database with
         // no free connection is not "is your Postgres running?".
-        await consoleCommand(["node", "corabase", "console", "-e", "1"]);
+        await consoleCommand(["node", "cora", "console", "-e", "1"]);
         expect(spawned().env.CORABASE_DEV_DATABASE_KIND).toBe("managed");
 
         execaSpy.mockClear();
@@ -117,30 +117,30 @@ describe("corabase console", () => {
             env: {},
             description: "your database (--database-url)"
         });
-        await consoleCommand(["node", "corabase", "console", "-e", "1", "--database-url", "postgresql://me@db.example.com/app"]);
+        await consoleCommand(["node", "cora", "console", "-e", "1", "--database-url", "postgresql://me@db.example.com/app"]);
         expect(spawned().env.CORABASE_DEV_DATABASE_KIND).toBe("external");
     });
 
     it("--eval keeps stdout for the result: the database notices go to stderr", async () => {
-        await consoleCommand(["node", "corabase", "console", "--eval", "1 + 1"]);
+        await consoleCommand(["node", "cora", "console", "--eval", "1 + 1"]);
         expect(stdout).toEqual([]);
         expect(stderr.join("\n")).toContain("Using the managed development database.");
     });
 
     /**
-     * `printf '…' | corabase console > out` put "Using the managed development
+     * `printf '…' | cora console > out` put "Using the managed development
      * database…" in `out`, among the REPL's answers. Piped, stdout is what a
      * pipe reads; what the console says about itself goes to stderr, as it
      * does with --eval.
      */
     it("piped into the REPL, the database notices go to stderr", async () => {
-        await withStdinTTY(false, () => consoleCommand(["node", "corabase", "console"]));
+        await withStdinTTY(false, () => consoleCommand(["node", "cora", "console"]));
         expect(stdout).toEqual([]);
         expect(stderr.join("\n")).toContain("Using the managed development database.");
     });
 
     it("typed at a terminal, they stay on stdout", async () => {
-        await withStdinTTY(true, () => consoleCommand(["node", "corabase", "console"]));
+        await withStdinTTY(true, () => consoleCommand(["node", "cora", "console"]));
         expect(stdout.join("\n")).toContain("Using the managed development database.");
     });
 
@@ -148,7 +148,7 @@ describe("corabase console", () => {
         const cwd = process.cwd();
         process.chdir(scratch);
         try {
-            await consoleCommand(["node", "corabase", "console", "--schema-dir", "backend/schema"]);
+            await consoleCommand(["node", "cora", "console", "--schema-dir", "backend/schema"]);
         } finally {
             process.chdir(cwd);
         }
@@ -156,7 +156,7 @@ describe("corabase console", () => {
     });
 
     it("refuses --collections with the flag that replaced it, before anything starts", async () => {
-        await expect(consoleCommand(["node", "corabase", "console", "-c", "config/collections"]))
+        await expect(consoleCommand(["node", "cora", "console", "-c", "config/collections"]))
             .rejects.toThrow(/-c was removed.*--schema-dir/s);
         expect(prepareSpy).not.toHaveBeenCalled();
         expect(execaSpy).not.toHaveBeenCalled();
@@ -167,7 +167,7 @@ describe("corabase console", () => {
             throw new Error(`process.exit(${code})`);
         });
 
-        await expect(consoleCommand(["node", "corabase", "console", "--schema-dir", path.join(scratch, "nope")]))
+        await expect(consoleCommand(["node", "cora", "console", "--schema-dir", path.join(scratch, "nope")]))
             .rejects.toThrow("process.exit(1)");
 
         const said = stderr.join("\n");
@@ -178,13 +178,13 @@ describe("corabase console", () => {
     });
 
     it("refuses an unknown flag before a database is resolved", async () => {
-        await expect(consoleCommand(["node", "corabase", "console", "--evel", "1"])).rejects.toThrow(/--evel/);
+        await expect(consoleCommand(["node", "cora", "console", "--evel", "1"])).rejects.toThrow(/--evel/);
         expect(prepareSpy).not.toHaveBeenCalled();
         expect(execaSpy).not.toHaveBeenCalled();
     });
 
     it("--help prints every flag and touches nothing", async () => {
-        await consoleCommand(["node", "corabase", "console", "--help"]);
+        await consoleCommand(["node", "cora", "console", "--help"]);
         const help = stdout.join("\n");
         for (const flag of ["--eval", "--schema-dir", "--database-url", "--docker"]) expect(help).toContain(flag);
         expect(prepareSpy).not.toHaveBeenCalled();

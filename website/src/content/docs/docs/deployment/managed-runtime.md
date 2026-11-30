@@ -15,7 +15,7 @@ runtime**:
 }
 ```
 
-Managed means you ship a bundle, not an image. `corabase cloud deploy` builds your
+Managed means you ship a bundle, not an image. `cora cloud deploy` builds your
 tables, `backend/functions/` and crons into `dist-bundle`, uploads it, and
 Corabase Cloud boots it on the published `rebasepro/server` image. You never write
 a Dockerfile, and you also cannot change what is in the image. This page lists
@@ -31,16 +31,16 @@ not promised yet are collected [at the end](#not-promised-yet).
 |---|---|
 | Node version | Node 22, on Debian slim, `linux`/`x64` |
 | npm packages | Yes, from the public registry or a private one. Installed into the bundle when you deploy |
-| Native modules (`.node`, node-gyp) | No. `corabase cloud deploy` refuses the bundle |
+| Native modules (`.node`, node-gyp) | No. `cora cloud deploy` refuses the bundle |
 | WebAssembly | Yes |
 | Spawn a child process | Yes, for a `linux`/`x64` binary an npm package ships. See [Binaries](#binaries-and-child-processes) |
-| Memory and CPU | Set per project with `corabase cloud compute`. See [Compute](#compute-and-instances) |
+| Memory and CPU | Set per project with `cora cloud compute`. See [Compute](#compute-and-instances) |
 | Instances | 1 by default, always on. You can pin up to 5, or let the autoscaler go up to 16 |
 | Function timeout | 30 seconds, then `504 FUNCTION_TIMEOUT`. Configurable up to 10 minutes |
 | Request body | 10 MiB, then `413`. Configurable, up to the 64 MiB the edge accepts |
 | Writable filesystem | Yes, but it is temporary and belongs to one instance |
 | Module-level state (a `Map` cache) | Survives between requests on one instance. Lost on every deploy and restart, and not shared between instances |
-| Environment variables and secrets | `corabase cloud env set`, applied at the next deploy |
+| Environment variables and secrets | `cora cloud env set`, applied at the next deploy |
 | File storage | A bucket per project, served by your backend at `/api/storage/file/…` |
 | Outbound HTTP | Yes, on ports 80 and 443 (and 465, 587, 993 for mail). Other ports are blocked. One fixed outbound IP: `207.175.138.15` |
 
@@ -50,7 +50,7 @@ not promised yet are collected [at the end](#not-promised-yet).
 (Debian), and your bundle runs on `linux`/`x64` as a non-root user. Your
 `tsconfig` and the Node version on your machine do not change this.
 
-**Dependencies.** `corabase cloud deploy` installs the dependencies your
+**Dependencies.** `cora cloud deploy` installs the dependencies your
 `package.json` files declare into the bundle, for `linux`/`x64`, and uploads
 them with it, so a new instance has nothing to install. A bundle that would pass
 the 1 GB upload limit with them is uploaded without them, and the deploy says
@@ -70,7 +70,7 @@ so: each instance then installs them as it starts, with `npm ci` (or
   version of them does not apply. Other `@corabase/*` packages, such as the
   database driver, install from your `package.json` like any dependency.
   `typescript` and `tsx` are removed too; they are build tools.
-- **Private packages need an `.npmrc`.** `corabase build` copies the project's
+- **Private packages need an `.npmrc`.** `cora build` copies the project's
   `.npmrc` (and `backend/.npmrc`) into the bundle, so the install uses the same
   registry settings as your machine. Every credential in it must be an
   environment reference, never the token itself; a literal token fails the
@@ -82,14 +82,14 @@ so: each instance then installs them as it starts, with `npm ci` (or
   ```
 
   ```bash
-  corabase cloud env set NPM_TOKEN=ghp_… --secret
+  cora cloud env set NPM_TOKEN=ghp_… --secret
   ```
 
 The bundle upload is capped at 1 GB, compressed.
 
 **Native modules are refused.** A package that ships a compiled `.node` binary
-cannot load on the managed runtime. `corabase build` warns about it, and
-`corabase cloud deploy` stops before uploading:
+cannot load on the managed runtime. `cora build` warns about it, and
+`cora cloud deploy` stops before uploading:
 
 ```text no-verify
 This bundle depends on native modules (sharp), which the managed runtime cannot run
@@ -132,14 +132,14 @@ Each project runs in its own pods. Memory and CPU are per instance, and you set
 them with the [compute dials](/docs/deployment/cloud/#compute-and-what-it-costs):
 
 ```bash
-corabase cloud compute                              # what the project reserves now
-corabase cloud compute set --cpu 500m --memory 1Gi
+cora cloud compute                              # what the project reserves now
+cora cloud compute set --cpu 500m --memory 1Gi
 ```
 
 A project that never set a dial runs as a burstable pod. On Belgium
 (europe-west1) the default reserves 100m CPU and 384Mi and can burst to 2 CPU
 and 2 GiB; in Falkenstein and Helsinki memory may stretch to 1.4× the request
-and CPU to 10× (at most 1.7 vCPU). `corabase cloud compute` shows your project's
+and CPU to 10× (at most 1.7 vCPU). `cora cloud compute` shows your project's
 numbers.
 
 Instances:
@@ -235,10 +235,10 @@ Set them with the CLI or in the console. There is no field for them in
 `corabase.json`.
 
 ```bash
-corabase cloud env set TTS_API_URL=https://api.example.com/v1/speech
-corabase cloud env set TTS_API_KEY=sk-… --secret   # write-only: never shown again
-corabase cloud env list                            # names only, never values
-corabase cloud deploy                              # applies the change
+cora cloud env set TTS_API_URL=https://api.example.com/v1/speech
+cora cloud env set TTS_API_KEY=sk-… --secret   # write-only: never shown again
+cora cloud env list                            # names only, never values
+cora cloud deploy                              # applies the change
 ```
 
 - **A change applies at the next deploy.** Running instances keep the values
@@ -254,7 +254,7 @@ corabase cloud deploy                              # applies the change
 - **`CORS_ORIGINS` starts from your domains.** The platform sets it to the
   project's host and its verified [custom domains](/docs/deployment/cloud/#the-rest-of-the-surface).
   A `CORS_ORIGINS` you set is added to that list, for a frontend served from
-  somewhere else: `corabase cloud env set CORS_ORIGINS=https://app.example.org`.
+  somewhere else: `cora cloud env set CORS_ORIGINS=https://app.example.org`.
 - **The storage variables are defaults.** The platform writes the `STORAGE_*`
   and `S3_*` variables for its bucket, and a value you set wins.
 - **Build-time names are refused.** `VITE_`, `NEXT_PUBLIC_`, `PUBLIC_` and
@@ -283,12 +283,12 @@ fail to load, and its routes answer `404`. See
 A Cloud project gets file storage once you create it:
 
 ```bash
-corabase cloud storage create   # a managed bucket and its credentials
-corabase cloud deploy           # the running backend gets the credentials at deploy
+cora cloud storage create   # a managed bucket and its credentials
+cora cloud deploy           # the running backend gets the credentials at deploy
 ```
 
 Or point the project at a bucket you already own with
-`corabase cloud storage attach` (S3, R2, MinIO, any S3-compatible bucket).
+`cora cloud storage attach` (S3, R2, MinIO, any S3-compatible bucket).
 Without either, uploads answer `501 STORAGE_NOT_CONFIGURED`. More buckets are
 declared in `backend/resources.ts`; see
 [Several Buckets](/docs/backend/storage/#several-buckets).
@@ -429,13 +429,13 @@ Move the backend to `"runtime": "custom"` when it needs:
 - a long-lived connection to something outside the allowed ports.
 
 A custom runtime builds your own Dockerfile, and you own the image from then
-on. `corabase cloud deploy --eject` makes the switch. See
+on. `cora cloud deploy --eject` makes the switch. See
 [Corabase Cloud](/docs/deployment/cloud/#deploy).
 
 ## Not promised yet
 
-- **Log history.** `corabase cloud logs --runtime` reads from the instances that
-  are running, and `corabase cloud debug logs --previous` from the last run of
+- **Log history.** `cora cloud logs --runtime` reads from the instances that
+  are running, and `cora cloud debug logs --previous` from the last run of
   one that restarted. Output from an instance a deploy replaced is gone. Write
   anything you need to keep to the database or to a log service of your own.
 - **Scale to zero** is not offered. Every backend runs at least one instance at

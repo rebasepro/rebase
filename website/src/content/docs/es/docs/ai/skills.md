@@ -1,17 +1,17 @@
 ---
-sourceHash: 8de66035d4418434
+sourceHash: 1ff265c7d0ac9a07
 title: Habilidades de agente
 sidebar_label: Habilidades de agente
-description: corabase skills install escribe 24 habilidades de referencia de Corabase en tu repositorio, en la estructura que espera tu asistente de IA — Cursor, Claude Code, Windsurf, Gemini CLI y Antigravity.
+description: cora skills install escribe 24 habilidades de referencia de Corabase en tu repositorio, en la estructura que espera tu asistente de IA — Cursor, Claude Code, Windsurf, Gemini CLI y Antigravity.
 ---
 
 Un asistente de IA que ha leído la documentación de Corabase escribe mejor código de Corabase
-que uno que adivina a partir de la forma de la API. `corabase skills install` copia 24
+que uno que adivina a partir de la forma de la API. `cora skills install` copia 24
 archivos Markdown de habilidades en tu repositorio, en la estructura que espere
 tu asistente:
 
 ```bash
-corabase skills install
+cora skills install
 ```
 
 Las habilidades son **material de referencia, no herramientas**. Le indican a un asistente cómo
@@ -31,9 +31,9 @@ la versión que ejecuta el proyecto.
 Tu propia aplicación también puede servir habilidades a las personas que la utilizan: consulta
 [el endpoint MCP remoto](/docs/ai/remote-mcp/#skills).
 
-## Configurado por `corabase init`
+## Configurado por `cora init`
 
-Un proyecto nuevo no necesita el comando. `corabase init` pregunta
+Un proyecto nuevo no necesita el comando. `cora init` pregunta
 si deseas configurar tus agentes de programación con IA y luego enumera los que encuentra en la
 máquina:
 
@@ -55,19 +55,19 @@ y registra el [servidor MCP](/docs/ai/mcp) en la configuración de proyecto de e
 antes del primer commit del proyecto. En CI, o con `--yes`, indícalos por nombre:
 
 ```bash
-corabase init my-app --yes --agent claude,cursor
+cora init my-app --yes --agent claude,cursor
 ```
 
 ## Un proyecto existente
 
-`corabase init` rechaza un directorio que ya contiene un proyecto, por lo que un proyecto
+`cora init` rechaza un directorio que ya contiene un proyecto, por lo que un proyecto
 creado antes de que existiera la configuración de agentes —o uno cuyo autor rechazó la pregunta—
-obtiene la misma configuración mediante `corabase skills install --mcp`: las habilidades y el
+obtiene la misma configuración mediante `cora skills install --mcp`: las habilidades y el
 [servidor MCP](/docs/ai/mcp) registrado en la configuración de proyecto de cada agente. Los servidores
 que ya estén en el archivo se conservan, y una nueva ejecución deja la entrada de Corabase tal como está.
 
 ```bash
-corabase skills install --agent cursor --mcp
+cora skills install --agent cursor --mcp
 ```
 
 Sin `--mcp`, el comando solo escribe las habilidades e indica los agentes cuya
@@ -78,12 +78,12 @@ configuración aún no tiene el servidor.
 El comando admite `--agent` (o `-a`), repetible y separado por comas:
 
 ```bash
-corabase skills install --agent claude
-corabase skills install --agent claude,cursor
-corabase skills install --agent all
+cora skills install --agent claude
+cora skills install --agent claude,cursor
+cora skills install --agent all
 ```
 
-Se admiten siete destinos, uno por cada archivo puntero que escribe `corabase init`:
+Se admiten siete destinos, uno por cada archivo puntero que escribe `cora init`:
 
 | `--agent` | Asistente | Escrito en |
 |---|---|---|
@@ -116,12 +116,12 @@ buscando `.cursor/`, `.claude/skills/`, `.windsurf/`, `.agents/`, `.codex/` y
 en la máquina ya marcados.
 
 **GitHub Copilot nunca se detecta.** Su directorio sería `.github/`, y
-`.github/` no es evidencia de que alguien use Copilot: `corabase init` escribe
+`.github/` no es evidencia de que alguien use Copilot: `cora init` escribe
 `.github/copilot-instructions.md` en cada proyecto generado mediante scaffold, y la mayoría de los repositorios tienen
 un `.github/` para flujos de trabajo. Instálalo con `--agent copilot`.
 
 :::note[Un proyecto recién generado siempre solicita confirmación]
-`corabase init` escribe `CLAUDE.md`, `.cursorrules` y similares, pero ninguno de los
+`cora init` escribe `CLAUDE.md`, `.cursorrules` y similares, pero ninguno de los
 *directorios* que busca la detección. Por lo tanto, la primera ejecución en un nuevo proyecto pasa
 directamente a la solicitud interactiva; y en CI, donde no hay una TTY, termina con un error.
 Pasa `--agent` explícitamente en cualquier contexto no interactivo.
@@ -139,9 +139,9 @@ incluidos los colaboradores que nunca ejecutaron el comando.
 
 ## Actualizar las habilidades
 
-**`corabase upgrade` las actualiza.** Las habilidades se distribuyen dentro de `@corabase/cli`, por
-lo que después de instalar la nueva versión, [`corabase upgrade`](/docs/cli/#corabase-upgrade)
-ejecuta el `corabase skills install` de la nueva CLI para cada asistente cuyo
+**`cora upgrade` las actualiza.** Las habilidades se distribuyen dentro de `@corabase/cli`, por
+lo que después de instalar la nueva versión, [`cora upgrade`](/docs/cli/#cora-upgrade)
+ejecuta el `cora skills install` de la nueva CLI para cada asistente cuyo
 directorio de habilidades haya sido escrito por una instalación, conservando los archivos que hayas editado. Un proyecto que ya se encuentre en esa
 versión también se actualiza. Una actualización de habilidades que falle nunca hace fallar la actualización principal. Con
 `--json`, la propiedad `skills` del documento indica lo que ocurrió: `{ agents, refreshed }`, con
@@ -150,10 +150,10 @@ un `reason` cuando no lo hizo (`dry_run`, `not_installed` después de `--no-inst
 `failed`), o `null` si no hay habilidades instaladas.
 
 Si cambiaste las versiones fijadas de alguna otra manera (un bot de dependencias, una edición manual), ejecuta
-`corabase upgrade` de todos modos, o la instalación tú mismo:
+`cora upgrade` de todos modos, o la instalación tú mismo:
 
 ```bash
-corabase skills install
+cora skills install
 ```
 
 Sin `--agent`, actualiza los asistentes cuyos directorios ya tiene el proyecto.
@@ -197,7 +197,7 @@ de trabajo actual; esto es útil para un repositorio de frontend independiente q
 | `rebase-entity-history` | Control de versiones de entidades, seguimiento de cambios, registros de auditoría, reversión |
 | `rebase-admin` | Navegación por el panel de administración, paneles laterales, URLs, incrustación de paneles de colecciones |
 | `rebase-customize-admin` | Personalización del panel de administración con componentes de React: singletons, páginas de configuración, acciones masivas, modos de vista, campos personalizados, reemplazo de elementos integrados |
-| `rebase-custom-views` | Pantallas personalizadas dentro de la administración: `corabase generate view`, vistas de nivel superior, pestañas de registros, widgets de campos |
+| `rebase-custom-views` | Pantallas personalizadas dentro de la administración: `cora generate view`, vistas de nivel superior, pestañas de registros, widgets de campos |
 | `rebase-dashboards` | KPIs, gráficos y paneles: números calculados en SQL, dibujados con `@corabase/ui`, ubicados en slots o en una página |
 | `rebase-ui-components` | La biblioteca de componentes `@corabase/ui` |
 | `rebase-design-language` | El lenguaje de diseño de UI: tokens, color, tipografía, espaciado, antipatrones |

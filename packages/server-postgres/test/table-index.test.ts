@@ -10,7 +10,7 @@
  *  - truncation eats the readable head and never the hash;
  *  - a `belongsTo` resolves to its foreign key column, not to its property key,
  *    because that is the case people index and the case where the two differ;
- *  - `isRebaseIndexName` cannot match any other producer's names, since it is
+ *  - `isCorabaseIndexName` cannot match any other producer's names, since it is
  *    what decides whether `db push` may drop an index.
  */
 import { col, defineTable, rel } from "@corabase/types";
@@ -20,7 +20,7 @@ import {
     buildTableIndexSpecs,
     tableIndexStatement,
     deriveIndexName,
-    isRebaseIndexName,
+    isCorabaseIndexName,
     indexFingerprint,
     renderPredicate,
     TableIndexConfigError,
@@ -159,7 +159,7 @@ describe("the derived name", () => {
     });
 
     it("is recognised as Corabase's, and no other producer's name is", () => {
-        expect(isRebaseIndexName(nameOf([{ on: ["status"], reason: "r" }]))).toBe(true);
+        expect(isCorabaseIndexName(nameOf([{ on: ["status"], reason: "r" }]))).toBe(true);
         for (const foreign of [
             "posts_author_id_fkey",
             "posts_search_vector_gin",
@@ -171,7 +171,7 @@ describe("the derived name", () => {
             "users_email_verification_token_idx",
             "handwritten_status_idx"
         ]) {
-            expect(isRebaseIndexName(foreign)).toBe(false);
+            expect(isCorabaseIndexName(foreign)).toBe(false);
         }
     });
 });

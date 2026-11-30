@@ -82,7 +82,7 @@ and its console edits the list under **File storage → Access rules**.
 :::caution[Storage will not boot in production without one]
 Tables are protected by row-level security; storage is not. There is no
 per-object equivalent in the bucket, so this hook *is* the model — and
-`initializeRebaseBackend` **throws at startup** under `NODE_ENV=production` when
+`initializeCorabaseBackend` **throws at startup** under `NODE_ENV=production` when
 storage is configured and none of these is set:
 
 - `storageAuthorize` — a hook, per object. Recommended.
@@ -100,7 +100,7 @@ a CMS's *shared content library*, which is not the same shape as per-user files.
 `storageAuthorize` is the storage analogue of a table's `rls`, and runs after authentication on every storage route:
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     storage: { type: "s3", bucket: "app-files", /* ... */ },
     storageAuthorize: async ({ key, bucket, operation, user }) => {
         if (!user) return false;

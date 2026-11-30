@@ -3,7 +3,7 @@
  * text, so two sets can be compared byte for byte.
  *
  * The plan-golden corpus freezes these outputs for every collection set the
- * planner is held to, and the collections-to-tables codemod (`corabase migrate
+ * planner is held to, and the collections-to-tables codemod (`cora migrate
  * collections-to-tables`) uses the same renderer to prove a migration
  * lossless: the legacy collections and the migrated tables, lowered, must
  * render identically — DDL, policies, search, vector, triggers, views, the

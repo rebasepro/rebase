@@ -1,9 +1,9 @@
 /**
- * `corabase db pull`'s restore, against a real Postgres in Docker.
+ * `cora db pull`'s restore, against a real Postgres in Docker.
  *
  * A pull replaces the local database's contents, and `pg_restore --clean` did
  * not: it drops the objects the dump holds, one by one and without CASCADE, so
- * anything local the source lacks gets in its way. After `corabase db migrate`
+ * anything local the source lacks gets in its way. After `cora db migrate`
  * (which creates `rebase.atlas_schema_revisions`), every pull from a database
  * that had never run it ended in
  *
@@ -114,7 +114,7 @@ afterAll(async () => {
     await execa("docker", ["rm", "-f", "-v", container], { reject: false });
 });
 
-/** What a project that has never run `corabase db migrate` holds. */
+/** What a project that has never run `cora db migrate` holds. */
 const SOURCE = `
     CREATE SCHEMA rebase;
     CREATE TABLE rebase.users (id serial PRIMARY KEY, email text UNIQUE NOT NULL);

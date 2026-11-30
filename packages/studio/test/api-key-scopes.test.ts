@@ -19,7 +19,7 @@ import {
     summarizeScopes,
     type ScopeSummary
 } from "@corabase/types";
-import type { RebaseTranslations } from "@corabase/app";
+import type { CorabaseTranslations } from "@corabase/app";
 import { de } from "../../app/src/locales/de";
 import { en } from "../../app/src/locales/en";
 import { es } from "../../app/src/locales/es";
@@ -258,12 +258,12 @@ describe("server answers", () => {
  * keys in every locale would render the server's English in six of seven.
  */
 describe("built-in scope translations", () => {
-    const locales: Record<string, RebaseTranslations> = { en, es, de, fr, it: italian, pt, hi };
+    const locales: Record<string, CorabaseTranslations> = { en, es, de, fr, it: italian, pt, hi };
 
     it.each(Object.keys(locales))("%s words every built-in scope", (name) => {
         const locale = locales[name];
         const missing = BUILT_IN_SCOPES.flatMap(scope => [scopeLabelKey(scope), scopeDescriptionKey(scope)])
-            .filter(key => !locale[key as keyof RebaseTranslations]);
+            .filter(key => !locale[key as keyof CorabaseTranslations]);
         expect({ addTo: name, missing }).toEqual({ addTo: name, missing: [] });
     });
 

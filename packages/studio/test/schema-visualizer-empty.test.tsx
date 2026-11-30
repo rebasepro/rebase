@@ -39,8 +39,8 @@ jest.mock("@corabase/app", () => ({
     useApiConfig: () => ({ apiUrl: "http://api.test", apiPath: "/api", getAuthToken: async () => null }),
     useAuthController: () => ({ getAuthToken: async () => null }),
     useSnackbarController: () => ({ open: jest.fn() }),
-    useRebaseContext: () => ({}),
-    useRebaseClient: () => ({}),
+    useCorabaseContext: () => ({}),
+    useCorabaseClient: () => ({}),
     ErrorView: ({ title, error, onRetry }: { title: string; error: string; onRetry?: () => void }) => (
         <div role="alert">
             <span>{title}</span>
@@ -89,7 +89,7 @@ describe("SchemaVisualizer with nothing to draw", () => {
         tables = NO_TABLES;
         render(<SchemaVisualizer/>);
 
-        expect(await screen.findByText(/corabase schema introspect/)).toBeTruthy();
+        expect(await screen.findByText(/cora schema introspect/)).toBeTruthy();
         expect(screen.getByText(/backend\/schema/)).toBeTruthy();
     });
 });

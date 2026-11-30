@@ -15,18 +15,18 @@ Skills are packaged instructions and scripts that extend agent capabilities, fol
 detects which agents a project already uses:
 
 ```bash
-corabase skills install
+cora skills install
 ```
 
 Name the agents explicitly when there is nothing to detect, or when running
 without a TTY. Supported: `claude` (`.claude/skills`), `cursor`
 (`.cursor/rules`), `windsurf` (`.windsurf/rules`), `gemini` (`.agents/skills`),
 `codex` (`.agents/skills`), `kiro` (`.kiro/steering`) and `copilot`
-(`.github/instructions`) — one for every pointer file `corabase init` writes.
+(`.github/instructions`) — one for every pointer file `cora init` writes.
 
 ```bash
-corabase skills install --agent claude,cursor
-corabase skills install --agent all
+cora skills install --agent claude,cursor
+cora skills install --agent all
 ```
 
 ### Option 2: The npm package
@@ -83,7 +83,7 @@ npx skills experimental_install
 > package. Commands that name a standalone repo — `npx skills add
 > rebaseco/agent-skills`, `gemini extensions install
 > https://github.com/rebaseco/agent-skills`, `claude plugin marketplace add
-> rebaseco/agent-skills` — resolve to nothing. Use `corabase skills install`,
+> rebaseco/agent-skills` — resolve to nothing. Use `cora skills install`,
 > which is first-party and needs no repository at all.
 
 ### Option 5: Local development (live symlinking)

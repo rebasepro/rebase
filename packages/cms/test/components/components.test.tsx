@@ -9,7 +9,7 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 // `readEmailLinkAction` whether the page is an emailed verification link;
 // it answers "no link" unless a test says otherwise.
 jest.mock("@corabase/app", () => ({
-    useRebaseRegistry: jest.fn(),
+    useCorabaseRegistry: jest.fn(),
     useAuthController: jest.fn(),
     // One stub for both kinds of test: it reads the link from the URL as the
     // real one does, and a test can still override a single answer.
@@ -58,15 +58,15 @@ jest.mock("@corabase/ui", () => {
 });
 
 import { FieldCaption } from "../../src/components/FieldCaption";
-import { RebaseAuthGate } from "../../src/components/RebaseAuthGate";
+import { CorabaseAuthGate } from "../../src/components/CorabaseAuthGate";
 import { PropertyKeyHint } from "../../src/components/PropertyKeyHint";
 import { PropertyConfigBadge } from "../../src/components/PropertyConfigBadge";
-import { useRebaseRegistry, useAuthController, readEmailLinkAction } from "@corabase/app";
-import { PropertyConfig, type RebaseRegistryController } from "@corabase/cms-types";
+import { useCorabaseRegistry, useAuthController, readEmailLinkAction } from "@corabase/app";
+import { PropertyConfig, type CorabaseRegistryController } from "@corabase/cms-types";
 import { fakeAuthController, fakeUser } from "../helpers/fakes";
 
 /** The registry with nothing registered but what a test passes; registering does nothing. */
-function registry(rest: Partial<RebaseRegistryController> = {}): RebaseRegistryController {
+function registry(rest: Partial<CorabaseRegistryController> = {}): CorabaseRegistryController {
     return {
         cmsConfig: null,
         studioConfig: null,
@@ -109,18 +109,18 @@ describe("React Components Tests", () => {
         });
     });
 
-    describe("RebaseAuthGate Component", () => {
+    describe("CorabaseAuthGate Component", () => {
         test("should show loading spinner when auth is initial loading", () => {
             jest.mocked(useAuthController).mockReturnValue(fakeAuthController({
                 initialLoading: true,
                 user: null
             }));
-            jest.mocked(useRebaseRegistry).mockReturnValue(registry({}));
+            jest.mocked(useCorabaseRegistry).mockReturnValue(registry({}));
 
             render(
-                <RebaseAuthGate>
+                <CorabaseAuthGate>
                     <div data-testid="child">Authenticated Child</div>
-                </RebaseAuthGate>
+                </CorabaseAuthGate>
             );
 
             expect(screen.getByTestId("loading-spinner")).toBeTruthy();
@@ -133,14 +133,14 @@ describe("React Components Tests", () => {
                 initialLoading: false,
                 user: null
             }));
-            jest.mocked(useRebaseRegistry).mockReturnValue(registry({
+            jest.mocked(useCorabaseRegistry).mockReturnValue(registry({
                 authConfig: {}
             }));
 
             render(
-                <RebaseAuthGate>
+                <CorabaseAuthGate>
                     <div data-testid="child">Authenticated Child</div>
-                </RebaseAuthGate>
+                </CorabaseAuthGate>
             );
 
             expect(screen.getByTestId("login-view")).toBeTruthy();
@@ -153,13 +153,13 @@ describe("React Components Tests", () => {
                 initialLoading: false,
                 user: fakeUser("user-123")
             }));
-            jest.mocked(useRebaseRegistry).mockReturnValue(registry({}));
+            jest.mocked(useCorabaseRegistry).mockReturnValue(registry({}));
             window.history.replaceState(null, "", "/admin/confirm-email-change?token=t-1");
             try {
                 render(
-                    <RebaseAuthGate>
+                    <CorabaseAuthGate>
                         <div data-testid="child">Authenticated Child</div>
-                    </RebaseAuthGate>
+                    </CorabaseAuthGate>
                 );
                 expect(screen.getByTestId("login-view")).toBeTruthy();
                 expect(screen.queryByTestId("child")).toBeNull();
@@ -173,13 +173,13 @@ describe("React Components Tests", () => {
                 initialLoading: false,
                 user: fakeUser("user-123")
             }));
-            jest.mocked(useRebaseRegistry).mockReturnValue(registry({}));
+            jest.mocked(useCorabaseRegistry).mockReturnValue(registry({}));
             window.history.replaceState(null, "", "/admin/auth/magic-link?token=t-1");
             try {
                 render(
-                    <RebaseAuthGate>
+                    <CorabaseAuthGate>
                         <div data-testid="child">Authenticated Child</div>
-                    </RebaseAuthGate>
+                    </CorabaseAuthGate>
                 );
                 expect(screen.getByTestId("login-view")).toBeTruthy();
             } finally {
@@ -192,12 +192,12 @@ describe("React Components Tests", () => {
                 initialLoading: false,
                 user: fakeUser("user-123")
             }));
-            jest.mocked(useRebaseRegistry).mockReturnValue(registry({}));
+            jest.mocked(useCorabaseRegistry).mockReturnValue(registry({}));
 
             render(
-                <RebaseAuthGate>
+                <CorabaseAuthGate>
                     <div data-testid="child">Authenticated Child</div>
-                </RebaseAuthGate>
+                </CorabaseAuthGate>
             );
 
             expect(screen.getByTestId("child")).toBeTruthy();
@@ -212,13 +212,13 @@ describe("React Components Tests", () => {
                 initialLoading: false,
                 user: fakeUser("user-123")
             }));
-            jest.mocked(useRebaseRegistry).mockReturnValue(registry({}));
+            jest.mocked(useCorabaseRegistry).mockReturnValue(registry({}));
             jest.mocked(readEmailLinkAction).mockReturnValueOnce({ kind: "verify-email", token: "t" });
 
             render(
-                <RebaseAuthGate>
+                <CorabaseAuthGate>
                     <div data-testid="child">Authenticated Child</div>
-                </RebaseAuthGate>
+                </CorabaseAuthGate>
             );
 
             expect(readEmailLinkAction).toHaveBeenCalledWith(window.location);

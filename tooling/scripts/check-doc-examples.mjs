@@ -12,7 +12,7 @@
  * primary key, `rls: []`, `defaultPolicies: false` beside `"admin-only"`, a
  * `belongsTo` bound to a column of the wrong type, a varchar whose length
  * contradicts its `max`, a feature the planner does not support yet. Every one of
- * them typechecks; every one stops `corabase db generate`, `db push` and boot
+ * them typechecks; every one stops `cora db generate`, `db push` and boot
  * with a `SchemaDefinitionError`.
  *
  * ## What it does
@@ -112,7 +112,7 @@ for (const { where, message } of findings) {
     console.error(dim(`      ${message}`));
 }
 console.error(dim(
-    "\n  These are the errors `corabase db generate`, `db push` and boot raise (or `customizeTable`" +
+    "\n  These are the errors `cora db generate`, `db push` and boot raise (or `customizeTable`" +
     "\n  throws), against the same definitions. A reader who pastes one of these examples gets" +
     "\n  a backend that will not start.\n"
 ));

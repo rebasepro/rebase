@@ -3,7 +3,7 @@ import { createUnconfiguredEmailService } from "../src/email/unconfigured";
 /**
  * `rebase.email` is declared non-optional and has to be there.
  *
- * `RebaseServerClient` says `email: EmailService`, and the property was simply
+ * `CorabaseServerClient` says `email: EmailService`, and the property was simply
  * absent whenever the backend booted without `auth.email` — no SMTP, and outside
  * the narrow window where the dev sink is wired. So a cron or a custom function
  * written against the type compiled, deployed, and died on "Cannot read

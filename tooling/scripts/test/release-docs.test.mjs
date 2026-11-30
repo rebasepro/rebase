@@ -40,7 +40,7 @@ const STAMPED = `# Changelog
 
 ### Added
 
-- **\`corabase cloud db connect\` opens a tunnel to a managed database.**
+- **\`cora cloud db connect\` opens a tunnel to a managed database.**
 
 ## [0.20.0] - 2026-09-01
 
@@ -63,7 +63,7 @@ ${badge(v)} \`--reveal\` adds the password.
 
 ## Cloud
 
-The host resolves to nothing. ${badge(v)} \`corabase cloud db connect\` opens a local port.
+The host resolves to nothing. ${badge(v)} \`cora cloud db connect\` opens a local port.
 `;
 
 /** A translation of `en`, stamped fresh against it, with its badges as given. */
@@ -78,7 +78,7 @@ ${badge(v)} \`--reveal\` fügt das Passwort hinzu.
 
 ## Cloud
 
-Der Host löst sich nicht auf. ${badge(v)} \`corabase cloud db connect\` öffnet einen lokalen Port.
+Der Host löst sich nicht auf. ${badge(v)} \`cora cloud db connect\` öffnet einen lokalen Port.
 `;
 
 /** A tree of `files` (repo-relative path → text), removed when test `t` ends. */
@@ -124,7 +124,7 @@ Opens a tunnel.
 
 ## Cloud
 
-The host resolves to nothing. \`corabase cloud db connect\` opens a local port.
+The host resolves to nothing. \`cora cloud db connect\` opens a local port.
 `);
     assert.equal(dropped.length, 6);
     assert.ok(dropped.every(f => f.count === 3));

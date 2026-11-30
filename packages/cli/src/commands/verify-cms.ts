@@ -1,5 +1,5 @@
 /**
- * `corabase verify`, step "CMS customizations": the project's
+ * `cora verify`, step "CMS customizations": the project's
  * `customizeTable(...)` calls held to the tables they customize.
  *
  * The panel applies a customization at runtime and, for a slug or a field the
@@ -7,7 +7,7 @@
  * (`applyTableCustomizations`). An agent that misspells a slug, keeps a field
  * after renaming its column, or hides a required column from the form ships a
  * panel that silently ignores the edit — or one that cannot create a record.
- * The post-edit hook runs `corabase verify` after edits under `frontend/src/cms`,
+ * The post-edit hook runs `cora verify` after edits under `frontend/src/cms`,
  * so this step is what answers for those files.
  *
  * **Read statically.** A customization module imports `@corabase/cms` (React,
@@ -36,12 +36,12 @@
  *   The panel refuses to mount with both.
  * - `cms-not-static` — a call this step could not read (warning).
  * - `cms-ui-config-not-mounted` — `src/cms/ui-config.json` exists, where the
- *   collection editor saves presentation in development, but no `<RebaseCMS>`
+ *   collection editor saves presentation in development, but no `<CorabaseCMS>`
  *   in the frontend passes `uiConfig`: the editor's changes are lost on
- *   reload and never ship (warning). Said only when a `<RebaseCMS>` element
+ *   reload and never ship (warning). Said only when a `<CorabaseCMS>` element
  *   was found and none of them passes `uiConfig` or spreads props into it.
  * - `cms-backend-guard-missing` — the project has `backend/` and a frontend
- *   whose Vite config does not use `rebaseBackendGuard()`: nothing refuses a
+ *   whose Vite config does not use `corabaseBackendGuard()`: nothing refuses a
  *   value import of a table, which would ship its server hooks to every
  *   visitor (`utils/backend-guard.ts`). Quiet when the config imports a local
  *   module that may add it, and checked whether or not `src/cms` exists.
@@ -59,7 +59,7 @@ type TsMorph = typeof import("ts-morph");
 const CMS_PACKAGE = "@corabase/cms";
 const CUSTOMIZE = "customizeTable";
 /** The panel's mount, and the file the collection editor writes presentation to in development. */
-const MOUNT = "RebaseCMS";
+const MOUNT = "CorabaseCMS";
 const UI_CONFIG_FILE = "ui-config.json";
 const SOURCE = /\.(ts|tsx|mts|js|jsx|mjs)$/;
 const NOT_SOURCE = /\.(d|test|spec)\.[cm]?[jt]sx?$/;
@@ -68,7 +68,7 @@ const NOT_SOURCE = /\.(d|test|spec)\.[cm]?[jt]sx?$/;
 const OFF_FORM_OPTIONS = ["hiddenInForm", "readOnly", "disabled"] as const;
 type OffFormOption = typeof OFF_FORM_OPTIONS[number];
 
-/** A finding of this step, in `corabase verify`'s finding shape (step `cms`). */
+/** A finding of this step, in `cora verify`'s finding shape (step `cms`). */
 export interface CmsFinding {
     check: "cms-unknown-table" | "cms-unknown-field" | "cms-hidden-required" | "cms-duplicate-customization" | "cms-not-static" | "cms-ui-config-not-mounted" | "cms-backend-guard-missing";
     severity: "error" | "warning";
@@ -442,7 +442,7 @@ export async function checkCmsCustomizations(projectRoot: string, tables: readon
                         line: read.line,
                         ...(read.slug && { table: read.slug, path: label }),
                         message: `${label} was not fully checked: ${read.unread.join("; ")}. ` +
-                            "`corabase verify` reads customizations without running them, so only literals in the call are checked.",
+                            "`cora verify` reads customizations without running them, so only literals in the call are checked.",
                         fix: "Write the slug and the `fields` object as literals in the call (a `const` in the same file also works), or ignore this warning."
                     });
                 }
@@ -491,7 +491,7 @@ export async function checkCmsCustomizations(projectRoot: string, tables: readon
 
 /**
  * The `cms-ui-config-not-mounted` finding for one customization directory, or
- * nothing. Undecided — no `<RebaseCMS>` element found under `src/` (mounted
+ * nothing. Undecided — no `<CorabaseCMS>` element found under `src/` (mounted
  * through a wrapper, rendered without JSX) — is nothing, not a warning.
  */
 function uiConfigNotMounted(tsm: TsMorph, project: Project, projectRoot: string, cmsDir: string): CmsFinding | undefined {
@@ -530,9 +530,9 @@ function uiConfigNotMounted(tsm: TsMorph, project: Project, projectRoot: string,
         severity: "warning",
         file: first.file,
         line: first.line,
-        message: `${path.relative(projectRoot, uiConfig)} holds what the collection editor saves in development, but \`<RebaseCMS>\` is not given it: ` +
+        message: `${path.relative(projectRoot, uiConfig)} holds what the collection editor saves in development, but \`<CorabaseCMS>\` is not given it: ` +
             "presentation edited in the editor is gone after a reload and never ships.",
-        fix: `Import it and pass it: \`import uiConfig from "./cms/${UI_CONFIG_FILE}";\` and \`<RebaseCMS … uiConfig={uiConfig} />\` ` +
+        fix: `Import it and pass it: \`import uiConfig from "./cms/${UI_CONFIG_FILE}";\` and \`<CorabaseCMS … uiConfig={uiConfig} />\` ` +
             "(the frontend's tsconfig needs `resolveJsonModule`)."
     };
 }

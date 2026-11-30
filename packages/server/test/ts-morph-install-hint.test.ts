@@ -10,7 +10,7 @@ import type { LegacyCollectionConfig } from "@corabase/common/migrate";
  * The `ts-morph` hint works where it is printed, and is printed only where the
  * editor is wanted.
  *
- * `corabase dev` printed `Schema Editor disabled: … Run \`pnpm add -D
+ * `cora dev` printed `Schema Editor disabled: … Run \`pnpm add -D
  * ts-morph@28.0.0\` to enable it.` on every boot of a headless project that has
  * collections (after `schema introspect`, say). Typed from the project root,
  * where a reader types it, pnpm refuses: `ERR_PNPM_ADDING_TO_ROOT`, since the
@@ -30,9 +30,9 @@ jest.mock("../src/api/schema-editor-routes", () => {
 import { devDependencyInstallCommand } from "../src/utils/dev-dependency-command";
 import type { ScopeIdentity } from "../src/auth/rls-scope";
 import { fakeDataDriver, fakeRealtimeProvider } from "./helpers/server-b-fakes";
-import { createRebaseBackend, logger, type HonoEnv, type RebaseBackend } from "../src/index";
+import { createCorabaseBackend, logger, type HonoEnv, type CorabaseBackend } from "../src/index";
 import { generateAccessToken, configureJwt } from "../src/auth/jwt";
-import { _resetRebaseMock } from "../src/singleton";
+import { _resetCorabaseMock } from "../src/singleton";
 import { tablesFrom } from "./helpers/tables";
 
 /** A scaffold-shaped project: a workspace root, its `backend` member, a lockfile. */
@@ -120,7 +120,7 @@ const bootstrapper: BackendBootstrapper = {
 };
 
 describe("the warning, on a server without ts-morph", () => {
-    const built: RebaseBackend[] = [];
+    const built: CorabaseBackend[] = [];
     let cwd: string;
     let warn: jest.SpiedFunction<typeof logger.warn>;
 
@@ -132,7 +132,7 @@ describe("the warning, on a server without ts-morph", () => {
     afterEach(async () => {
         process.chdir(cwd);
         while (built.length) await built.pop()!.shutdown(0);
-        _resetRebaseMock();
+        _resetCorabaseMock();
         jest.restoreAllMocks();
     });
 
@@ -141,9 +141,9 @@ describe("the warning, on a server without ts-morph", () => {
         made.push(root);
         const collectionsDir = path.join(root, "config", "collections");
         fs.mkdirSync(collectionsDir, { recursive: true });
-        // `corabase dev` runs the backend in its member directory.
+        // `cora dev` runs the backend in its member directory.
         process.chdir(backend);
-        const instance = await createRebaseBackend({
+        const instance = await createCorabaseBackend({
             ...tablesFrom([POSTS]),
             schemaDir: collectionsDir,
             bootstrappers: [bootstrapper],

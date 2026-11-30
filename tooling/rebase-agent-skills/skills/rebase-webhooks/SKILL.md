@@ -5,7 +5,7 @@ description: Guide for sending outbound HTTP webhooks on entity changes in a Cor
 
 # Corabase Webhooks
 
-> **IMPORTANT FOR AGENTS**: The `WebhookDispatcher` is a **standalone service class** exported from `@corabase/server`. It is **not** auto-wired into the backend init pipeline — you must instantiate it yourself and call `onEntityChange()` (or `enqueueEntityChange()`) from your application code (e.g. table hooks, custom functions, or cron jobs). Do NOT look for a `webhooks` key in `RebaseBackendConfig`.
+> **IMPORTANT FOR AGENTS**: The `WebhookDispatcher` is a **standalone service class** exported from `@corabase/server`. It is **not** auto-wired into the backend init pipeline — you must instantiate it yourself and call `onEntityChange()` (or `enqueueEntityChange()`) from your application code (e.g. table hooks, custom functions, or cron jobs). Do NOT look for a `webhooks` key in `CorabaseBackendConfig`.
 
 > **IMPORTANT FOR AGENTS**: Webhooks are **outbound** HTTP POST requests sent by your Corabase backend to external URLs. They are NOT inbound endpoints. To receive webhooks FROM external services, use Corabase custom functions instead (see `rebase-custom-functions` skill).
 
@@ -411,16 +411,16 @@ The most common pattern is to wire the dispatcher into a table's hooks so webhoo
 
 > **IMPORTANT FOR AGENTS**: `afterSave` and `afterDelete` are awaited **inside the write's Postgres transaction**. Awaiting a delivery there holds a pooled connection and the row's locks until the receiver answers — up to ~36 seconds across three attempts for the slowest matching webhook — and a throw from the hook rolls the customer's write back. `enqueueEntityChange()` returns `void` immediately and queues the deliveries once the write commits — never for a write that rolls back — which is why it is the pattern for hooks.
 
-> **IMPORTANT FOR AGENTS**: keep the dispatcher **out of `backend/schema/`**. Schema files import `@corabase/server/schema`, which loads no server code, because the CLI evaluates them for `corabase verify`, `schema generate` and `db push` and the frontend imports their types; a dispatcher built at the top of one — and its `@corabase/server` import — would run there too. Wire it in server code with `backend.setTableHooks`.
+> **IMPORTANT FOR AGENTS**: keep the dispatcher **out of `backend/schema/`**. Schema files import `@corabase/server/schema`, which loads no server code, because the CLI evaluates them for `cora verify`, `schema generate` and `db push` and the frontend imports their types; a dispatcher built at the top of one — and its `@corabase/server` import — would run there too. Wire it in server code with `backend.setTableHooks`.
 
 ```typescript
-// Server-only: call once with what `initializeRebaseBackend` returned.
+// Server-only: call once with what `initializeCorabaseBackend` returned.
 import type { TableHooks } from "@corabase/server/schema";
 import { composeTableHooks } from "@corabase/common";
-import { WebhookDispatcher, type RebaseBackendInstance } from "@corabase/server";
+import { WebhookDispatcher, type CorabaseBackendInstance } from "@corabase/server";
 import { orders } from "../schema/orders";
 
-export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
+export function sendOrderWebhooks(backend: CorabaseBackendInstance): void {
     const dispatcher = new WebhookDispatcher({
         onDelivery: (result) => {
             if (!result.success) console.error(`Webhook ${result.webhookId} failed`, result.responseBody);
@@ -624,9 +624,9 @@ By default the queue is **in memory**: a crash or a deploy between the commit an
 For deliveries that must survive a restart, hand the dispatcher the job queue rather than writing your own outbox — each delivery then becomes a row, retried with backoff by a worker that need not even be the process that queued it:
 
 ```typescript no-verify
-import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK, initializeRebaseBackend } from "@corabase/server";
+import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK, initializeCorabaseBackend } from "@corabase/server";
 
-const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true } });
+const { jobQueue } = await initializeCorabaseBackend({ jobs: { enabled: true } });
 
 const dispatcher = new WebhookDispatcher({ jobQueue });
 dispatcher.setWebhooks(myWebhooks);

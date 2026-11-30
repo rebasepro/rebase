@@ -4,7 +4,7 @@
  *
  * Every parser in `cli.ts` runs `arg(..., { permissive: true })`, which does not
  * mean "be lenient" — it means **an undeclared flag becomes a positional**. So
- * `corabase db push --alow-destructive` did not fail: the typo landed in `_`, the
+ * `cora db push --alow-destructive` did not fail: the typo landed in `_`, the
  * push ran with the destructive gate still closed, and the developer read the
  * refusal as Corabase ignoring the flag they had just typed. `rebase schema
  * generate --ouput src/schema.ts` was worse — it wrote the default path and
@@ -30,7 +30,7 @@ import { redactConnectionPasswords } from "./utils/connection-string";
 /**
  * Flags that reach this process on a line it did not compose.
  *
- * `corabase db …` hands the driver the user's whole line: the CLI *reads*
+ * `cora db …` hands the driver the user's whole line: the CLI *reads*
  * `--database-url` and `--docker` to resolve the database and then relays them
  * verbatim, and `--debug` is what `bin/rebase.js` prints after every failure as
  * the thing to re-run with. Rejecting any of the three would make the driver
@@ -52,7 +52,7 @@ export const RELAYED_FLAGS = {
  * parse is a positional. The positionals are what `db migrate` hands
  * `atlas migrate apply`, what `db generate` names its migration after and
  * which backup `db restore` restores, so a relayed flag left undeclared was
- * read as one of those: `corabase db migrate --docker` died on Atlas's
+ * read as one of those: `cora db migrate --docker` died on Atlas's
  * `unknown flag: --docker` after it had already written the auth schema.
  */
 export function parseDriverLine<S extends arg.Spec>(
@@ -147,7 +147,7 @@ export const DRIVER_FLAG_SPECS: Record<string, arg.Spec> = {
 /**
  * One destination flag, two spellings, everywhere.
  *
- * `--out` is the primary on `corabase build`, an alias on `generate-sdk`, `db
+ * `--out` is the primary on `cora build`, an alias on `generate-sdk`, `db
  * backup` and `cloud env pull`, and was refused outright by the three `schema`
  * commands — so the spelling a user learned on one command was an
  * "unknown or unexpected option" on the next. Neither name can be retired (both
@@ -201,7 +201,7 @@ export function schemaDirIn(args: string[]): string | null {
 /**
  * The long flags a `--help` usage line documents.
  *
- * `"corabase db push [--schema-dir <dir>] [--dry-run] …"` → `["--schema-dir",
+ * `"cora db push [--schema-dir <dir>] [--dry-run] …"` → `["--schema-dir",
  * "--dry-run"]`. Placeholders (`<dir>`) and the alternation inside a positional
  * (`<create|list|switch>`) are not flags and are not returned.
  */
@@ -212,7 +212,7 @@ export function flagsInUsage(usage: string): string[] {
 /**
  * Every flag the help documents is accepted, and every flag accepted is documented.
  *
- * The drift this catches shipped: `corabase db push --help` has printed
+ * The drift this catches shipped: `cora db push --help` has printed
  * `[--dry-run]` since the flag was written, `DRIVER_FLAG_SPECS["db push"]` never
  * listed it, and {@link assertKnownFlags} — added later to stop typos being
  * swallowed — turned the documented flag into `unknown or unexpected option`.
@@ -288,7 +288,7 @@ export function assertKnownFlags(domain: string, subcommand: string | undefined,
 
 /**
  * The sentence an undeclared flag is refused with, in the words the CLI's own
- * parser uses: "`corabase db push` has no option --dry-rn — did you mean
+ * parser uses: "`cora db push` has no option --dry-rn — did you mean
  * --dry-run? Nothing was run."
  *
  * `token` is the whole argument `arg` refused, which is not always a flag: one
@@ -305,20 +305,20 @@ export function unknownOptionSentence(command: string, help: string, token: stri
     const full = { ...RELAYED_FLAGS, ...spec };
     const name = token.split(/[=\s]/)[0];
     const suggestion = closestWord(name, Object.keys(full).filter(flag => flag.startsWith("--")));
-    const tail = ` Nothing was run. See \`corabase ${help} --help\`.`;
+    const tail = ` Nothing was run. See \`cora ${help} --help\`.`;
 
     if (/\s/.test(token.trim())) {
         const flag = name in full ? name : suggestion;
         const how = flag
             ? ` Write them as two arguments, ${flag} <value>, or as ${flag}=<value>.`
             : " Write a flag and its value as two arguments.";
-        return `\`corabase ${command}\` has no option "${redactConnectionPasswords(token)}": ` +
+        return `\`cora ${command}\` has no option "${redactConnectionPasswords(token)}": ` +
             `that is a flag and a value in one argument, quoted together.${how}${tail}`;
     }
 
     const own = Object.keys(spec).filter(flag => flag.startsWith("--"));
     const takes = own.length > 0 ? `it takes ${own.join(", ")}` : "it takes no options of its own";
-    return `\`corabase ${command}\` has no option ${name}` +
+    return `\`cora ${command}\` has no option ${name}` +
         (suggestion ? ` — did you mean ${suggestion}?` : ` — ${takes}.`) + tail;
 }
 
@@ -370,9 +370,9 @@ export function resolveSwitchValues(spec: arg.Spec, argv: readonly string[], com
             resolved.push(flag);
         } else if (!SWITCH_OFF.test(value)) {
             throw new Error(
-                `\`corabase ${command}\` cannot read ${redactConnectionPasswords(word)}: ${flag} is a switch, ` +
+                `\`cora ${command}\` cannot read ${redactConnectionPasswords(word)}: ${flag} is a switch, ` +
                 "and after its = it takes true or 1 to turn it on, false or 0 to turn it off. " +
-                `Nothing was run. See \`corabase ${help} --help\`.`
+                `Nothing was run. See \`cora ${help} --help\`.`
             );
         }
     }

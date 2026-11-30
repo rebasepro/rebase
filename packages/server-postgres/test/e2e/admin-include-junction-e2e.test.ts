@@ -37,7 +37,7 @@ import type { LegacyCollectionConfig, LegacyPostgresProperty } from "@corabase/c
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import { defineCron } from "../../../server/src/cron/define-cron.js";
 import { tablesFrom } from "../helpers/tables.js";
 
@@ -112,7 +112,7 @@ describe("a cron's dataAsAdmin include through an owner-scoped junction (E2E)", 
     let container: PgContainer;
     let admin: pg.Client;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     const originalNodeEnv = process.env.NODE_ENV;
 
     /** A request's driver: the booted one, scoped to a user the way the data routes scope it. */
@@ -161,7 +161,7 @@ describe("a cron's dataAsAdmin include through an owner-scoped junction (E2E)", 
         // policies (the derived junction set included), then reads the tables
         // it serves back out of the catalogue. Nothing here is hand-written DDL.
         connection = createPostgresDatabaseConnection(container.connectionString);
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app: new Hono(),
             // Never listening: its `close` is all the shutdown needs.
             server: createServer(),
@@ -189,7 +189,7 @@ describe("a cron's dataAsAdmin include through an owner-scoped junction (E2E)", 
 
     afterAll(async () => {
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         process.env.NODE_ENV = originalNodeEnv;
         await connection?.pool.end().catch(() => {});
         await admin?.end().catch(() => {});

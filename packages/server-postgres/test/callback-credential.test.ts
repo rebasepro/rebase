@@ -17,7 +17,7 @@ import { describe, it, expect, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { pgTable, serial, varchar } from "drizzle-orm/pg-core";
-import type { CallerCredential, RebaseCallContext, User } from "@corabase/types";
+import type { CallerCredential, CorabaseCallContext, User } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
@@ -31,9 +31,9 @@ const notesTable = pgTable("notes", {
 });
 
 /** What each hook saw, by hook name. */
-let seen: Record<string, RebaseCallContext["credential"] | "absent">;
+let seen: Record<string, CorabaseCallContext["credential"] | "absent">;
 
-function record(hook: string, context: RebaseCallContext): void {
+function record(hook: string, context: CorabaseCallContext): void {
     seen[hook] = context.credential ?? "absent";
 }
 

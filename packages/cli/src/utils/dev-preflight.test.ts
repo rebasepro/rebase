@@ -193,7 +193,7 @@ describe("composeDeclaresDbService", () => {
 });
 
 describe("composeDatabaseUrl", () => {
-    /** The `db` service `corabase init` writes, in the shape the scan reads. */
+    /** The `db` service `cora init` writes, in the shape the scan reads. */
     const SCAFFOLD = [
         "name: myapp",
         "",
@@ -205,7 +205,7 @@ describe("composeDatabaseUrl", () => {
         "      POSTGRES_USER: rebase_app",
         "      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-changeme}",
         "      POSTGRES_DB: rebase",
-        "    # Published so `corabase db push` can reach it from the host.",
+        "    # Published so `cora db push` can reach it from the host.",
         "    ports:",
         '      - "5435:5432"',
         "    volumes:",
@@ -220,7 +220,7 @@ describe("composeDatabaseUrl", () => {
         "  postgres_data:"
     ].join("\n");
 
-    it("derives the URL `corabase init` writes as the commented-out DATABASE_URL", () => {
+    it("derives the URL `cora init` writes as the commented-out DATABASE_URL", () => {
         // The two must agree, or uncommenting that line and passing --docker
         // reach two different databases.
         expect(composeDatabaseUrl(SCAFFOLD, { DATABASE_PASSWORD: "s3cret" })).toBe(
@@ -381,9 +381,9 @@ describe("waitForQueryable", () => {
 
 /**
  * A database closed to new connections (`ALLOW_CONNECTIONS false`), which is
- * what a `corabase db branch create --force` killed mid-copy leaves its source
+ * what a `cora db branch create --force` killed mid-copy leaves its source
  * as. Postgres refuses every connection with SQLSTATE 55000, the wait retried
- * it like a database still starting, and `corabase dev` sat a full minute before
+ * it like a database still starting, and `cora dev` sat a full minute before
  * saying "did not answer a query".
  */
 describe("waitForQueryable on a database closed to new connections", () => {
@@ -472,7 +472,7 @@ describe("ensureDevDatabase", () => {
     });
 
     it("REFUSES to touch a remote database, even with a compose file present", async () => {
-        // The failure this prevents: `corabase dev` against a staging DSN starting
+        // The failure this prevents: `cora dev` against a staging DSN starting
         // a local container and pushing a schema into whatever answers.
         fs.writeFileSync(
             path.join(projectRoot, "docker-compose.yml"),
@@ -544,7 +544,7 @@ describe("ensureDevDatabase", () => {
     it("starts nothing when .env names a port the compose file does not publish", async () => {
         /**
          * The failure this is the guard for: `DATABASE_URL=…@127.0.0.1:3139`
-         * in `.env`, a compose file publishing 5436. `corabase dev` said
+         * in `.env`, a compose file publishing 5436. `cora dev` said
          * `Database not running — starting it…`, started `app1-db-1` on 5436,
          * waited on 3139, and then reported `⚠ The database container did not
          * begin listening on port 3139. Run docker compose up -d db then rebase
@@ -615,7 +615,7 @@ describe("ensureDevDatabase", () => {
         /**
          * The failure this is the guard for: the push runs *in this process*,
          * and `refuseAtlasOnManagedDatabase` used to answer it with
-         * `process.exit(1)`. So the first `corabase dev --docker` of a fresh
+         * `process.exit(1)`. So the first `cora dev --docker` of a fresh
          * scaffold started the container, hit the refusal inside the push, and
          * exited — past the `catch` written expressly to prevent that, because
          * an exit is not catchable. The container was left running with no
@@ -651,7 +651,7 @@ describe("ensureDevDatabase", () => {
                 databaseUrl: `postgres://u@127.0.0.1:${port}/db`,
                 startDatabase: started,
                 pushSchema: async () => {
-                    throw new Error("corabase db push does not work on the managed development database.");
+                    throw new Error("cora db push does not work on the managed development database.");
                 }
             });
 
@@ -733,7 +733,7 @@ describe("ensureDevDatabase", () => {
             if (outcome.action !== "start-failed") throw new Error("narrowing");
             expect(outcome.hint).toContain('"db"');
             expect(outcome.hint).toContain("closed to new connections");
-            expect(outcome.hint).toContain("corabase db branch list");
+            expect(outcome.hint).toContain("cora db branch list");
             expect(outcome.hint).toContain('ALTER DATABASE "db" ALLOW_CONNECTIONS true;');
         } finally {
             await pg.db?.close();
@@ -812,7 +812,7 @@ describe("ensureDevDatabase", () => {
 
 /**
  * Two projects scaffolded at the same time were both given 5433, and another
- * project's `u3-ops-db-1` held it. `corabase dev --docker` saw the port answer,
+ * project's `u3-ops-db-1` held it. `cora dev --docker` saw the port answer,
  * took it for its own db service, connected with its own password, and printed
  * the auth banner's "Reset the password: ALTER USER rebase_app …" — advice that,
  * followed, breaks the other project's database. A listener on the compose

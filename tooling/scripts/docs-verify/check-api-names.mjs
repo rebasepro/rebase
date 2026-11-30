@@ -41,7 +41,7 @@ const ALL_DOC_GLOBS = [
  * variable name conventionally used in the docs.
  */
 const TYPED_RECEIVERS = {
-    channel: { pkg: "@corabase/client", type: "RebaseRealtimeChannel" }
+    channel: { pkg: "@corabase/client", type: "CorabaseRealtimeChannel" }
 };
 
 /**

@@ -1,6 +1,6 @@
 {
   "name": "@corabase/common",
-  "version": "0.38.1",
+  "version": "0.39.0",
   "description": "Shared core of Corabase, the open-source Postgres BaaS — collection registry, data driver adapter and fluent query builder. No React dependency.",
   "keywords": [
     "corabase",

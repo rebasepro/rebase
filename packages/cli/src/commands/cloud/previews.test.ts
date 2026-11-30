@@ -1,5 +1,5 @@
 /**
- * `corabase cloud previews`, run through the real dispatcher with `fetch` stood in
+ * `cora cloud previews`, run through the real dispatcher with `fetch` stood in
  * for the control plane.
  *
  * What these hold: the list and the delete reach the `previews` function for
@@ -115,9 +115,9 @@ afterEach(() => {
     fs.rmSync(home, { recursive: true, force: true });
 });
 
-/** Run `corabase cloud previews …` and return the one JSON value it printed. */
+/** Run `cora cloud previews …` and return the one JSON value it printed. */
 async function run(...words: string[]): Promise<Record<string, unknown>> {
-    await cloudCommand("previews", ["node", "corabase", "cloud", "previews", ...words, "--project", "songbuzz", "--url", CP, "--json"]);
+    await cloudCommand("previews", ["node", "cora", "cloud", "previews", ...words, "--project", "songbuzz", "--url", CP, "--json"]);
     return JSON.parse(stdout.join(""));
 }
 
@@ -128,7 +128,7 @@ async function refused(...words: string[]): Promise<{ code: string; message: str
 
 const toPreviews = () => sent.filter(request => request.path.startsWith("/api/functions/previews"));
 
-describe("corabase cloud previews list", () => {
+describe("cora cloud previews list", () => {
     it("reads the project's previews from the previews function", async () => {
         const out = await run("list");
 
@@ -148,7 +148,7 @@ describe("corabase cloud previews list", () => {
         stdout = [];
         setJsonModeForTest(false);
         try {
-            await previewsCommand("list", ["node", "corabase", "cloud", "previews", "list", "--project", "songbuzz", "--url", CP]);
+            await previewsCommand("list", ["node", "cora", "cloud", "previews", "list", "--project", "songbuzz", "--url", CP]);
         } finally {
             setJsonModeForTest(true);
         }
@@ -161,7 +161,7 @@ describe("corabase cloud previews list", () => {
     it("is the default action, and answers to the singular", async () => {
         expect((await run()).previews).toHaveLength(2);
         stdout = [];
-        await cloudCommand("preview", ["node", "corabase", "cloud", "preview", "--project", "songbuzz", "--url", CP, "--json"]);
+        await cloudCommand("preview", ["node", "cora", "cloud", "preview", "--project", "songbuzz", "--url", CP, "--json"]);
         expect((JSON.parse(stdout.join("")) as { previews: unknown[] }).previews).toHaveLength(2);
     });
 
@@ -174,7 +174,7 @@ describe("corabase cloud previews list", () => {
     });
 });
 
-describe("corabase cloud previews delete", () => {
+describe("cora cloud previews delete", () => {
     it("deletes the named preview with --yes", async () => {
         const out = await run("delete", "New-Quiz", "--yes");
 

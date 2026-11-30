@@ -1,10 +1,10 @@
 /**
- * The port file `corabase dev` leaves, read by the next server in the project.
+ * The port file `cora dev` leaves, read by the next server in the project.
  *
- * `corabase dev` wrote `.rebase-dev-port` as a bare `<bound>`, over the server's
+ * `cora dev` wrote `.rebase-dev-port` as a bare `<bound>`, over the server's
  * own `<bound> <requested>`. The requested half is what tells a later server
  * whether the saved port is meant for it; without it, any server in the
- * project tried dev's port first. So `DATABASE_URL="$(corabase db url)" rebase
+ * project tried dev's port first. So `DATABASE_URL="$(cora db url)" rebase
  * start` beside dev logged `Port 3755 is in use — trying 3001`, and after a dev
  * that crashed (the file stays behind) it bound dev's 3755 instead of the
  * `PORT=3001` its own environment named.
@@ -19,7 +19,7 @@ import { listenWithPortRetry } from "@corabase/server";
 import { findFreePort } from "../dev-db/state";
 import { DEV_PORT_FILENAME, devPortFileContents, resolveStartPort } from "./dev";
 
-describe("the port file corabase dev writes", () => {
+describe("the port file cora dev writes", () => {
     let projectRoot: string;
     const servers: http.Server[] = [];
 
@@ -45,7 +45,7 @@ describe("the port file corabase dev writes", () => {
         expect(bound).toBe(startPort);
     });
 
-    it("still gives the next corabase dev the port the last one landed on", () => {
+    it("still gives the next cora dev the port the last one landed on", () => {
         fs.writeFileSync(path.join(projectRoot, DEV_PORT_FILENAME), devPortFileContents(4321, 4300));
         const saved = process.env.PORT;
         delete process.env.PORT;

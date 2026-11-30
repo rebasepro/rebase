@@ -27,7 +27,7 @@ image:
 
 # ─── Your project ──────────────────────────────────────────────────────────
 #
-# The runtime is the image; your project is the bundle (`corabase build` →
+# The runtime is the image; your project is the bundle (`cora build` →
 # ./dist-bundle). Two ways to get it into the pod:
 #
 #   mode: image  — you built an image FROM rebasepro/server with the bundle
@@ -167,7 +167,7 @@ api:
   #
   #   image:
   #     repository: ""   # inherited from the release-wide image when empty
-  #     tag: "0.38.1"    # pinning just the tag is the common case
+  #     tag: "0.39.0"    # pinning just the tag is the common case
   #   bundleUrl: ""      # bundle.mode=url only: a bundle of this unit's own
   image: {}
   bundleUrl: ""
@@ -266,7 +266,7 @@ migrationJob:
   # only mode the runtime image accepts: `push` — which also applies collection
   # schema changes — is destructive and is refused at boot, because a pod
   # starting unattended cannot dry-run a change, refuse it, or back up first.
-  # Run `corabase db push` from a checkout or CI for those, where it does all three.
+  # Run `cora db push` from a checkout or CI for those, where it does all three.
   mode: ensure
   backoffLimit: 3
   resources:

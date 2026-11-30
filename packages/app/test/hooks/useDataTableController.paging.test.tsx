@@ -30,7 +30,7 @@ const mockAccessor: { find: typeof mockFind; listen?: typeof mockListen } = { fi
 const mockData = { table: () => mockAccessor };
 const mockContext = {};
 jest.mock("../../src/hooks", () => ({
-    useRebaseContext: () => mockContext
+    useCorabaseContext: () => mockContext
 }));
 jest.mock("../../src/hooks/data/useData", () => ({
     useData: () => mockData

@@ -16,14 +16,14 @@ why it is split that way.
 
 ## Docker Compose
 
-**If your project came from `corabase init`, use its own `docker-compose.yml`.**
+**If your project came from `cora init`, use its own `docker-compose.yml`.**
 It is in your repository, `init` filled in its secrets, its first admin account
 and its pinned runtime version, and it is the file
 [Deployment](/docs/getting-started/deployment/#docker-compose-recommended)
 describes:
 
 ```bash
-corabase build
+cora build
 docker compose up -d
 ```
 
@@ -39,11 +39,11 @@ actually works.
 The two agree on every environment variable except the database password, and
 that is because each is written for its own writer: this one reads
 `POSTGRES_PASSWORD`, which `quickstart.sh` generates; the generated one reads
-`DATABASE_PASSWORD`, which `corabase init` also embeds in the `DATABASE_URL` it
+`DATABASE_PASSWORD`, which `cora init` also embeds in the `DATABASE_URL` it
 writes into your `.env`.
 
 ```bash
-corabase build                    # produces ./dist-bundle
+cora build                    # produces ./dist-bundle
 ./infra/docker/quickstart.sh    # writes infra/docker/.env if absent, then brings it up
 ```
 
@@ -109,7 +109,7 @@ file on the host.
 
 ## Dependencies
 
-`corabase build` **installs your project's dependencies into the bundle** by
+`cora build` **installs your project's dependencies into the bundle** by
 default, so `dist-bundle` arrives with a `node_modules` and a `package-lock.json`
 beside its `package.json`. A vendored bundle starts in about five seconds.
 
@@ -122,7 +122,7 @@ next restart:
       - ./dist-bundle:/bundle:ro
 ```
 
-`corabase build --no-vendor` opts out and produces a bundle that installs its
+`cora build --no-vendor` opts out and produces a bundle that installs its
 dependencies on first start instead, which takes 40–60 seconds per start and
 needs the mount to be writable.
 
@@ -130,7 +130,7 @@ For a real deployment, prefer baking both into an image, which also pins exactly
 what runs:
 
 ```dockerfile
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
@@ -147,12 +147,12 @@ does not alter a column type, does not drop a table or a column, and does not
 edit an existing enum's labels — because a container restart must not be able to
 reshape a schema as a side effect of a deploy.
 
-So `corabase db push` is still worth running, for what boot leaves alone — any
+So `cora db push` is still worth running, for what boot leaves alone — any
 change that is not purely additive: a renamed column, a narrowed type, a
 removed field.
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Run it from a checkout or a CI job, pointed at the deployment's database. It
@@ -198,7 +198,7 @@ is there instead:
   disabled, none of the policies it declares present, or a restrictive policy
   it declares missing: that table is not served (a missing permissive policy
   is served, with a boot warning naming it). A request for it answers `503 TABLE_WITHHELD`, and the boot log
-  names the SQL that protects it (or `corabase db push`). The other tables are
+  names the SQL that protects it (or `cora db push`). The other tables are
   served, and the boot goes on. A many-to-many junction is checked the same
   way: one the database does not protect withholds the tables whose relations
   use it, and `TABLE_WITHHELD` names the junction. A table whose `via` relation
@@ -248,8 +248,8 @@ Do it again for every Corabase upgrade, before the serving processes roll. A
 release can add a table or a column, and a process that may not create one
 reports it missing rather than making it.
 
-A server you build yourself follows the same rule: `initializeRebaseBackend` reads
-`CORABASE_PROVISION`, and `createRebaseBackend` takes
+A server you build yourself follows the same rule: `initializeCorabaseBackend` reads
+`CORABASE_PROVISION`, and `createCorabaseBackend` takes
 [`provision: false`](/docs/backend/custom-server#what-creating-a-backend-may-change-provision).
 
 ## File storage
@@ -295,7 +295,7 @@ because the default bucket would then list, serve and delete its files.
 The image creates
 `/storage` for the unprivileged `node` user it runs as, which is why the volume
 goes there. A volume mounted where the image has no directory belongs to root,
-and every upload fails with `EACCES`. The compose file `corabase init` writes
+and every upload fails with `EACCES`. The compose file `cora init` writes
 mounts it this way.
 
 ### Storage needs an access-control model
@@ -338,7 +338,7 @@ containers works. Two things to get right everywhere:
 
 ```toml
 [build]
-  dockerfile = "Dockerfile"   # FROM rebasepro/server:0.38.1 + COPY dist-bundle /bundle
+  dockerfile = "Dockerfile"   # FROM rebasepro/server:0.39.0 + COPY dist-bundle /bundle
 
 [http_service]
   internal_port = 8080
@@ -520,7 +520,7 @@ One command adds this server to the [Corabase connector](/docs/ai/rebase-connect
 the single MCP connector that reaches all your projects from Claude:
 
 ```bash
-corabase cloud connect https://your-app.com
+cora cloud connect https://your-app.com
 ```
 
 Set the two variables it prints on this server and restart it. The server must
@@ -538,7 +538,7 @@ processes. See [Split processes](/docs/deployment/split-processes/).
 ## Upgrading
 
 ```yaml
-image: rebasepro/server:0.38.1
+image: rebasepro/server:0.39.0
 ```
 
 Restart. Your bundle is unchanged. Within a runtime contract major, a bundle that

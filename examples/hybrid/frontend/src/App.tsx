@@ -1,6 +1,6 @@
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
-import { RebaseCMS, RebaseShell } from "@corabase/cms";
-import { createRebaseClient } from "@corabase/client";
+import { Corabase, CorabaseAuth, useCorabaseAuthController } from "@corabase/app";
+import { CorabaseCMS, CorabaseShell } from "@corabase/cms";
+import { createCorabaseClient } from "@corabase/client";
 import { useFirestoreDataSource } from "@corabase/firebase";
 import { ErrorBoundary } from "@corabase/ui";
 import { firebaseApp } from "./firebase";
@@ -11,13 +11,13 @@ import uiConfig from "./cms/ui-config.json";
 
 // One client for the page: the default data source, the Postgres tables the
 // backend serves at /api/schema/tables.
-const rebaseClient = createRebaseClient({
+const rebaseClient = createCorabaseClient({
     baseUrl: import.meta.env.VITE_API_URL,
     auth: { authFlowMode: "cookie" }
 });
 
 export function App() {
-    const authController = useRebaseAuthController({ client: rebaseClient });
+    const authController = useCorabaseAuthController({ client: rebaseClient });
 
     // The second data source: Firestore, straight from the browser. Its key
     // is what `dataSource: "firestore"` in cms/events.ts names.
@@ -25,22 +25,22 @@ export function App() {
 
     return (
         <ErrorBoundary fullPage>
-            <Rebase
+            <Corabase
                 client={rebaseClient}
                 dataSources={[firestoreSource]}
                 authController={authController}
             >
-                <RebaseAuth/>
+                <CorabaseAuth/>
                 {/* Every Postgres table gets a view with no code; `ordersCms`
                     changes how one of them looks. `firestoreEvents` is mounted
                     beside them, in the same navigation and reference router. */}
-                <RebaseCMS
+                <CorabaseCMS
                     tableCustomizations={[ordersCms]}
                     uiConfig={uiConfig}
                     externalCollections={[firestoreEvents]}
                 />
-                <RebaseShell title="Hybrid example"/>
-            </Rebase>
+                <CorabaseShell title="Hybrid example"/>
+            </Corabase>
         </ErrorBoundary>
     );
 }

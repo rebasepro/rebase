@@ -26,7 +26,7 @@
  * unprotected.
  */
 import { useEffect, useState } from "react";
-import { useRebaseContext } from "@corabase/app";
+import { useCorabaseContext } from "@corabase/app";
 
 /** `schema.table` for every table with RLS enabled, or `null` if unknown. */
 export type LiveRlsTables = Set<string> | null;
@@ -52,7 +52,7 @@ function extractRows(result: unknown): Record<string, unknown>[] {
 }
 
 export function useLiveRlsTables(): LiveRlsTables {
-    const { databaseAdmin } = useRebaseContext();
+    const { databaseAdmin } = useCorabaseContext();
     const executeSql = databaseAdmin?.executeSql;
     const [tables, setTables] = useState<LiveRlsTables>(null);
 

@@ -1,8 +1,8 @@
 /**
- * What `corabase init` tells a reader it cannot prompt: run the same command
+ * What `cora init` tells a reader it cannot prompt: run the same command
  * again with `--yes`.
  *
- * It used to print one fixed example, `corabase init <name> --yes --template
+ * It used to print one fixed example, `cora init <name> --yes --template
  * blog`, whatever was typed. headless.md's `init intro-app --headless
  * --database-url … --introspect --install`, run with no terminal, was told to
  * scaffold a blog — dropping every flag it had passed — and told so with a bare
@@ -14,7 +14,7 @@ import path from "path";
 import { stripVTControlCharacters } from "util";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createRebaseApp, initRerunCommand } from "./init";
+import { createCorabaseApp, initRerunCommand } from "./init";
 import { cliVersion } from "../utils/version";
 
 class Exit extends Error {
@@ -56,7 +56,7 @@ describe("init with no terminal", () => {
     });
 
     async function refusal(line: string[]): Promise<string> {
-        await expect(createRebaseApp(["node", "corabase", "init", ...line])).rejects.toThrow("process.exit(1)");
+        await expect(createCorabaseApp(["node", "cora", "init", ...line])).rejects.toThrow("process.exit(1)");
         return stripVTControlCharacters(err.join("\n"));
     }
 
@@ -70,14 +70,14 @@ describe("init with no terminal", () => {
             `pnpm dlx @corabase/cli@${cliVersion()} init intro-app --headless --database-url postgres://u2@127.0.0.1:55432/shop --introspect --install --yes`
         );
         expect(text).not.toContain("--template blog");
-        expect(text).not.toMatch(/^\s*corabase init/m);
+        expect(text).not.toMatch(/^\s*cora init/m);
         expect(fs.readdirSync(tmp)).toEqual([]);
     });
 
     it("says rebase when that is how it was run", async () => {
         vi.stubEnv("npm_config_user_agent", "");
         const text = await refusal(["my-shop", "-t", "ecommerce"]);
-        expect(text).toMatch(/^\s+corabase init my-shop -t ecommerce --yes$/m);
+        expect(text).toMatch(/^\s+cora init my-shop -t ecommerce --yes$/m);
     });
 
     it("never repeats a password or a setup key", async () => {
@@ -88,7 +88,7 @@ describe("init with no terminal", () => {
         ]);
         expect(text).not.toContain("s3cret");
         expect(text).not.toContain("sk_live_123");
-        expect(text).toContain("corabase init app --database-url 'postgres://u2:<password>@127.0.0.1:55432/shop?sslmode=disable' --setup-key='<setup-key>' --project acme --yes");
+        expect(text).toContain("cora init app --database-url 'postgres://u2:<password>@127.0.0.1:55432/shop?sslmode=disable' --setup-key='<setup-key>' --project acme --yes");
         // And says what was left out, so the copy is not run as printed.
         expect(text).toMatch(/password.*setup key.*left out/i);
     });
@@ -96,14 +96,14 @@ describe("init with no terminal", () => {
 
 describe("initRerunCommand", () => {
     it("quotes what a shell would split or expand", () => {
-        expect(initRerunCommand(["node", "corabase", "init", "my app", "--database-url", "postgres://h/db?a=1&b=2"], ["corabase"]).command)
-            .toBe("corabase init 'my app' --database-url 'postgres://h/db?a=1&b=2' --yes");
-        expect(initRerunCommand(["node", "corabase", "init", "it's"], ["corabase"]).command)
-            .toBe("corabase init 'it'\\''s' --yes");
+        expect(initRerunCommand(["node", "cora", "init", "my app", "--database-url", "postgres://h/db?a=1&b=2"], ["cora"]).command)
+            .toBe("cora init 'my app' --database-url 'postgres://h/db?a=1&b=2' --yes");
+        expect(initRerunCommand(["node", "cora", "init", "it's"], ["cora"]).command)
+            .toBe("cora init 'it'\\''s' --yes");
     });
 
     it("keeps a flag the reader put before the command", () => {
-        expect(initRerunCommand(["node", "corabase", "--debug", "init", "app"], ["corabase"]).command)
-            .toBe("corabase init --debug app --yes");
+        expect(initRerunCommand(["node", "cora", "--debug", "init", "app"], ["cora"]).command)
+            .toBe("cora init --debug app --yes");
     });
 });

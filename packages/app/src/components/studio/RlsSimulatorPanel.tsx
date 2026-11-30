@@ -21,10 +21,10 @@ import {
     Typography,
     UserIcon
 } from "@corabase/ui";
-import type { AccessSimulation, RebaseClient } from "@corabase/types";
+import type { AccessSimulation, CorabaseClient } from "@corabase/types";
 import { useRlsSimulation, type RlsSimulationLabel } from "../../contexts/RlsSimulationContext";
 import { useApiBase, useApiConfig } from "../../hooks/ApiConfigContext";
-import { useRebaseClient } from "../../hooks/useRebaseClient";
+import { useCorabaseClient } from "../../hooks/useCorabaseClient";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useCanSimulateAccess, type RlsSimulatorBarProps } from "./RlsSimulatorBar";
 
@@ -127,7 +127,7 @@ export function RlsSimulatorBarPanel({ className, compact, side, align = "end", 
     const controller = useRlsSimulation();
     const canSimulate = useCanSimulateAccess();
     const request = useSimulatorRequest();
-    const client = useRebaseClient<RebaseClient>();
+    const client = useCorabaseClient<CorabaseClient>();
 
     const [open, setOpen] = useState(false);
     const [tab, setTab] = useState<SimulatorTab>("role");

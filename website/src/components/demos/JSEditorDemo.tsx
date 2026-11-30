@@ -21,7 +21,7 @@ interface ExecutionResult {
 }
 
 // ─── Mock Data ───────────────────────────────────────────
-const DEFAULT_CODE = `// Available: client (RebaseClient), context
+const DEFAULT_CODE = `// Available: client (CorabaseClient), context
 // Press Cmd+Enter (Ctrl+Enter) to run
 
 const result = await client.data

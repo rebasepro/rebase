@@ -22,7 +22,7 @@ const srcDir = join(here, "..", "src");
  * Every other line the CLI prints goes through chalk, which checks this for
  * itself. These three did not — they are written before the bundle is even
  * imported, so they hard-coded `\x1b[31m` — and stderr is exactly where that
- * costs something: `corabase status extra 2>err.txt` wrote the escapes into the
+ * costs something: `cora status extra 2>err.txt` wrote the escapes into the
  * file, and CI logs, `2>&1 | grep`, and every agent reading a failed command's
  * output got them too.
  *
@@ -42,10 +42,10 @@ const dim = (text) => paint(90, text);
  * Run the project's own CLI when this one is a checkout and the project has one.
  *
  * The global `rebase` on a CLI developer's machine is a link to a checkout of
- * this repo, so a bare `corabase cloud deploy` typed in a customer project ran
+ * this repo, so a bare `cora cloud deploy` typed in a customer project ran
  * the checkout's `dist/` — 280h older than its source, on the machine it was
  * found on — and not the `@corabase/cli` 0.25.1 that project had pinned. Only
- * `pnpm corabase` used the pinned one. Nothing said so, and a deploy is the
+ * `pnpm cora` used the pinned one. Nothing said so, and a deploy is the
  * command where the version matters most.
  *
  * So, as jest, webpack-cli and gulp do, a checkout hands off to the CLI the project
@@ -85,7 +85,7 @@ function projectCli() {
     if (installed === packageDir || !isInstalled(installed)) return null;
 
     const manifest = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
-    const binPath = typeof manifest.bin === "string" ? manifest.bin : (manifest.bin?.corabase ?? manifest.bin?.rebase);
+    const binPath = typeof manifest.bin === "string" ? manifest.bin : (manifest.bin?.cora ?? manifest.bin?.corabase ?? manifest.bin?.rebase);
     if (typeof binPath !== "string" || !existsSync(join(installed, binPath))) return null;
     return { bin: join(installed, binPath),
 version: manifest.version,
@@ -96,7 +96,7 @@ scopeName: scope };
 function handOff({ bin, version, packageDir, scopeName }) {
     if (process.argv.includes("--debug") || parseFlag(process.env.CORABASE_DEBUG)) {
         process.stderr.write(dim(
-            `corabase CLI: running this project's ${scopeName}/cli ${version} (${bin}) ` +
+            `cora CLI: running this project's ${scopeName}/cli ${version} (${bin}) ` +
             `instead of ${packageDir}. CORABASE_CLI_DEV=1 runs that one.`
         ) + "\n");
     }
@@ -145,9 +145,9 @@ if (local) await handOff(local);
  * install, so the number is load-bearing". pnpm 11 does not: a project whose
  * `engines.node` is `>=99.0.0` installs silently and exits 0, and so does a
  * *dependency* declaring it. npm prints `EBADENGINE` and also exits 0. So the
- * declared floor was enforced by nothing at all, and `corabase init` on Node 20
+ * declared floor was enforced by nothing at all, and `cora init` on Node 20
  * said nothing until a syntax error surfaced from inside a dependency —
- * `checkNodeVersion` existed but only `corabase doctor` ever called it.
+ * `checkNodeVersion` existed but only `cora doctor` ever called it.
  *
  * First, and before `await import("../dist/…")`, because the bundle is the
  * thing most likely to fail incomprehensibly on an old runtime: the point is to
@@ -156,7 +156,7 @@ if (local) await handOff(local);
  *
  * The floor is read from this package's own `package.json` rather than written
  * here, so it cannot drift from what `check:floors` gates and from what
- * `corabase doctor` reports. The comparison duplicates
+ * `cora doctor` reports. The comparison duplicates
  * `doctor-environment.ts`'s — importing it would mean importing the bundle,
  * which is the thing being guarded — and `bin-floor.test.ts` asserts the two
  * still agree.
@@ -232,7 +232,7 @@ function newestMtimeMs(dir, deadline) {
  *
  * `src/` alone did not say so. A published install has none — `files` leaves it
  * out — but the global `rebase` on a CLI developer's machine is usually linked
- * to the checkout, so a bare `corabase cloud deploy` typed in a customer project
+ * to the checkout, so a bare `cora cloud deploy` typed in a customer project
  * resolved to the monorepo's `bin/` and printed "dist/ is 159h older than src/"
  * on every run. That project had pinned its own `@corabase/cli` 0.25.1, did not
  * contain the source being compared, and could do nothing about it.
@@ -284,7 +284,7 @@ function warnIfStale() {
         ? `${Math.round(seconds / 3600)}h`
         : seconds >= 60 ? `${Math.round(seconds / 60)}m` : `${seconds}s`;
     process.stderr.write(
-        `${yellow(`⚠ rebase CLI: dist/ is ${ago} older than src/ — you are running a stale build.`)}\n` +
+        `${yellow(`⚠ cora CLI: dist/ is ${ago} older than src/ — you are running a stale build.`)}\n` +
         "  Rebuild with: pnpm --filter @corabase/cli build\n"
     );
 }
@@ -334,7 +334,7 @@ const { entry } = await import("../dist/index.es.js");
  * `--debug`/`CORABASE_DEBUG`, because when the message is *not* enough that is
  * the only thing that helps.
  *
- * With two exceptions. A *usage* error: `corabase status extra` has no stack worth
+ * With two exceptions. A *usage* error: `cora status extra` has no stack worth
  * reading — it points at `arg` and `utils/args.ts` — and the hint suggests
  * re-running with another flag, when the flags are precisely what went wrong.
  * And a *refusal* the CLI raised itself, having said why: the compose-port

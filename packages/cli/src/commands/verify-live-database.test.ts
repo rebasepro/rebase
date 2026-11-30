@@ -1,5 +1,5 @@
 /**
- * Which database `corabase verify --live` audits.
+ * Which database `cora verify --live` audits.
  *
  * It read only `DATABASE_URL` (environment or `.env`), so on a fresh scaffold —
  * whose database is the managed one, which `.env` does not name — the audit
@@ -68,14 +68,14 @@ afterEach(() => {
 
 const report = () => JSON.parse(stdout.join("\n")) as VerifyReport;
 
-describe("corabase verify --live: which database", () => {
+describe("cora verify --live: which database", () => {
     it("audits the managed development database when nothing names another", async () => {
         prepareDatabaseEnv.mockResolvedValue({
             database: { kind: "managed", source: "managed" } as PreparedDatabase["database"],
             env: { DATABASE_URL: "postgresql://postgres@127.0.0.1:1/managed" },
             description: "the managed development database"
         });
-        await verifyCommand(["node", "corabase", "verify", "--live", "--json"]);
+        await verifyCommand(["node", "cora", "verify", "--live", "--json"]);
 
         expect(prepareDatabaseEnv).toHaveBeenCalledTimes(1);
         expect(prepareDatabaseEnv.mock.calls[0][1]).toMatchObject({ flagUrl: null, flagDocker: false });
@@ -90,14 +90,14 @@ describe("corabase verify --live: which database", () => {
             env: { DATABASE_URL: options?.flagUrl ?? "" },
             description: "flag"
         }));
-        await verifyCommand(["node", "corabase", "verify", "--live", "--json", "--database-url", "postgresql://x:y@127.0.0.1:1/flagged"]);
+        await verifyCommand(["node", "cora", "verify", "--live", "--json", "--database-url", "postgresql://x:y@127.0.0.1:1/flagged"]);
         expect(prepareDatabaseEnv.mock.calls[0][1]).toMatchObject({ flagUrl: "postgresql://x:y@127.0.0.1:1/flagged" });
         expect(report().ok).toBe(false);
     });
 
     it("reports a database that could not be prepared as an error, not a skip", async () => {
         prepareDatabaseEnv.mockRejectedValue(new Error("--docker needs a docker-compose.yml with a db service"));
-        await verifyCommand(["node", "corabase", "verify", "--live", "--json", "--docker"]);
+        await verifyCommand(["node", "cora", "verify", "--live", "--json", "--docker"]);
         const finding = report().findings.find(f => f.check === "live-no-database");
         expect(finding?.severity).toBe("error");
         expect(finding?.message).toContain("docker-compose.yml");

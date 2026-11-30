@@ -89,7 +89,7 @@ describe("files a named local bucket left behind", () => {
             path.join(scratch, "bundle", "uploads")
         )).not.toContain("now keeps its files");
 
-        // `corabase dev` runs in the project root, where `./uploads` is the
+        // `cora dev` runs in the project root, where `./uploads` is the
         // default base path spelled relatively: nothing moved.
         fs.writeFileSync(path.join(scratch, "bundle", "uploads__media", "cover.png"), "png");
         const cwd = process.cwd();

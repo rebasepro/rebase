@@ -16,7 +16,7 @@ import React from "react";
 import type { AdminCollection, FormexController } from "@corabase/cms-types";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, render } from "@testing-library/react";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import { type Entity } from "@corabase/cms-types";
 
 type Row = Record<string, unknown>;
@@ -57,7 +57,7 @@ jest.mock("../../src/form/EntityForm", () => ({
     }
 }));
 
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { EntityFormBinding } from "../../src/form/EntityFormBinding";
 import { rowOf, saving } from "../helpers/form_rows";
 import { fakeFormex } from "../helpers/fakes";
@@ -65,9 +65,9 @@ import { fakeFormex } from "../helpers/fakes";
 const collection: AdminCollection = { slug: "posts", name: "Posts", properties: { title: { type: "string", name: "Title" } } };
 
 function renderBinding(entity: Entity<Row>) {
-    render(<RebaseI18nProvider locale="en">
+    render(<CorabaseI18nProvider locale="en">
         <EntityFormBinding<Row> path="posts" id={entity.id} row={rowOf(entity)} collection={collection} initialStatus="existing"/>
-    </RebaseI18nProvider>);
+    </CorabaseI18nProvider>);
 }
 
 async function save(values: Row): Promise<unknown> {
@@ -102,13 +102,13 @@ describe("the record form saves with If-Match", () => {
     });
 
     it("says the record changed elsewhere when the server refuses the version", async () => {
-        update.mockRejectedValue(new RebaseApiError("The row '1' in 'posts' has changed since it was read.", {
+        update.mockRejectedValue(new CorabaseApiError("The row '1' in 'posts' has changed since it was read.", {
             status: 412,
             code: "PRECONDITION_FAILED"
         }));
         renderBinding({ id: "1", path: "posts", values: { title: "old" }, etag: "\"v1\"" });
         const outcome = await save({ title: "mine" });
-        expect(outcome).toBeInstanceOf(RebaseApiError);
+        expect(outcome).toBeInstanceOf(CorabaseApiError);
         expect(snackbar).toHaveBeenCalledWith(expect.objectContaining({
             type: "error",
             message: expect.stringMatching(/changed since you opened it/)
@@ -116,7 +116,7 @@ describe("the record form saves with If-Match", () => {
     });
 
     it("any other refusal is shown as the server worded it", async () => {
-        update.mockRejectedValue(new RebaseApiError("Title is too long", { status: 400, code: "BAD_REQUEST" }));
+        update.mockRejectedValue(new CorabaseApiError("Title is too long", { status: 400, code: "BAD_REQUEST" }));
         renderBinding({ id: "1", path: "posts", values: { title: "old" }, etag: "\"v1\"" });
         await save({ title: "x".repeat(10) });
         expect(snackbar).toHaveBeenCalledWith(expect.objectContaining({ message: "Title is too long" }));

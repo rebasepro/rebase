@@ -4,7 +4,7 @@
  * Imports every `backend/schema` module and every server package under a
  * loader hook that throws if the module graph touches a UI package. This is
  * what keeps BaaS mode honest: a stray `import { x } from "@corabase/cms"` in a
- * table file drags the whole React tree into the Node process — `corabase db
+ * table file drags the whole React tree into the Node process — `cora db
  * generate`, `db push` and boot all load those files — and nothing else in CI
  * would notice.
  *
@@ -46,9 +46,9 @@ register(pathToFileURL(path.join(here, "forbid-ui-hook.mjs")));
  * Every `backend/schema` directory this repository ships.
  *
  * The template and its presets are here because they are the ones that reach
- * users: `corabase init` copies the template's `backend/schema/` and then one
+ * users: `cora init` copies the template's `backend/schema/` and then one
  * preset's over it, so a UI import in a scaffolded table file breaks the first
- * `corabase dev` of every new project rather than a build in this repo. The demo
+ * `cora dev` of every new project rather than a build in this repo. The demo
  * app is checked for the same reason it always was — it is the shape the docs
  * point at. `examples/*` are globbed so an example that grows a backend is
  * covered the day it does.
@@ -99,7 +99,7 @@ const SERVER_PACKAGES = [
  *
  * Every module, `index.ts` included — the index is what the backend loads, and
  * a UI import there is as fatal as one in a table file. The one exception is a
- * preset's `index.ts`: `corabase init` lays a preset over the template's
+ * preset's `index.ts`: `cora init` lays a preset over the template's
  * `backend/schema/`, and the preset's index names `./users`, which exists only
  * once it has. Its table files are imported on their own.
  */

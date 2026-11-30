@@ -3,9 +3,9 @@
  * re-run with, so it is the single most likely token to appear before a command
  * word — and every reader of `rawArgs` at a fixed index was shifted by it.
  *
- * What that cost is not a bad message. `corabase db branch switch feature` writes
+ * What that cost is not a bad message. `cora db branch switch feature` writes
  * a per-checkout pointer the CLI owns; the driver runs as a child process and
- * cannot persist it. The dispatch found `switch` by position, so `corabase --debug
+ * cannot persist it. The dispatch found `switch` by position, so `cora --debug
  * db branch switch feature` missed the CLI's branch, handed the line to the
  * driver, and the driver reported success while the checkout stayed on the main
  * database. Every later `dev`, `push` and `backup` then ran against the wrong
@@ -73,7 +73,7 @@ describe("argsFromCommand", () => {
     });
 
     it("passes a synthesised argv through unchanged", () => {
-        // `corabase dev` calls the schema generator with a line it built itself.
+        // `cora dev` calls the schema generator with a line it built itself.
         expect(argsFromCommand(argv("schema", "generate"), "schema"))
             .toEqual(["schema", "generate"]);
     });

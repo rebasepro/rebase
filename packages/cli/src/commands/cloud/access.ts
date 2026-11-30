@@ -1,5 +1,5 @@
 /**
- * `corabase cloud access` — who can reach one project, and their invitations.
+ * `cora cloud access` — who can reach one project, and their invitations.
  *
  * A person reaches a project two ways. Every member of the organization that
  * owns it does, with a role derived from their organization role (owner and
@@ -70,12 +70,12 @@ export interface ProjectAccessRow {
 
 const ACCESS_UNSERVED: Unserved = {
     what: "project access",
-    hint: "Nothing was changed. `corabase cloud orgs members` manages who reaches every project of an organization."
+    hint: "Nothing was changed. `cora cloud orgs members` manages who reaches every project of an organization."
 };
 
 const PROJECT_INVITES_UNSERVED: Unserved = {
     what: "project invitations",
-    hint: "Nothing was sent or changed. `corabase cloud orgs members invite` invites someone to the whole organization."
+    hint: "Nothing was sent or changed. `cora cloud orgs members invite` invites someone to the whole organization."
 };
 
 const isRole = (value: string): value is ProjectRole => (PROJECT_ROLES as readonly string[]).includes(value);
@@ -90,16 +90,16 @@ export async function accessCommand(rawArgs: string[]): Promise<void> {
     });
     const [action = "list", ...rest] = positionals;
     if (!(ACCESS_ACTIONS as readonly string[]).includes(action)) {
-        fail(`Unknown access command: ${action}`, `Run \`corabase cloud access --help\`. Actions: ${ACCESS_ACTIONS.join(", ")}.`, "unknown_command");
+        fail(`Unknown access command: ${action}`, `Run \`cora cloud access --help\`. Actions: ${ACCESS_ACTIONS.join(", ")}.`, "unknown_command");
     }
     if (flags["--role"] !== undefined && action !== "invite") {
-        fail("--role belongs to `access invite`.", "To change a role: `corabase cloud access role <email|uid> <role>`.", "usage");
+        fail("--role belongs to `access invite`.", "To change a role: `cora cloud access role <email|uid> <role>`.", "usage");
     }
     if (action === "invites") return invitesCommand(rawArgs, rest, Boolean(flags["--yes"]));
 
     const expected = action === "list" ? 0 : action === "role" ? 2 : 1;
     if (rest.length > expected) {
-        fail(`Too many arguments for \`access ${action}\`: ${rest.slice(expected).join(" ")}`, "Run `corabase cloud access --help`.", "usage");
+        fail(`Too many arguments for \`access ${action}\`: ${rest.slice(expected).join(" ")}`, "Run `cora cloud access --help`.", "usage");
     }
     const role = action === "role" ? rest[1] : flags["--role"] ?? "developer";
     if ((action === "role" || action === "invite") && role !== undefined && !isRole(role)) {
@@ -130,10 +130,10 @@ async function loadAccess(client: CloudClient, project: string): Promise<{ membe
 
 /** The person `ref` names — a user id or an email — or a refusal. */
 function pickPerson(members: ProjectAccessRow[], ref: string | undefined, action: string): ProjectAccessRow {
-    if (!ref) fail(`Name the person to ${action}.`, `Pass their email or user id: \`corabase cloud access ${action} <email|uid>\`.`, "usage");
+    if (!ref) fail(`Name the person to ${action}.`, `Pass their email or user id: \`cora cloud access ${action} <email|uid>\`.`, "usage");
     const wanted = ref.trim().toLowerCase();
     const match = members.find((m) => m.userId === ref || (m.email ?? "").toLowerCase() === wanted);
-    if (!match) fail(`${ref} cannot reach this project.`, "Run `corabase cloud access` to see who can.", "not_found");
+    if (!match) fail(`${ref} cannot reach this project.`, "Run `cora cloud access` to see who can.", "not_found");
     return match;
 }
 
@@ -160,7 +160,7 @@ async function listAccess(rawArgs: string[]): Promise<void> {
             }
             console.log("");
             if (canManage) {
-                note(chalk.gray("Add someone: `corabase cloud access invite <email> --role admin|developer|viewer`."));
+                note(chalk.gray("Add someone: `cora cloud access invite <email> --role admin|developer|viewer`."));
                 console.log("");
             }
         },
@@ -169,7 +169,7 @@ async function listAccess(rawArgs: string[]): Promise<void> {
 }
 
 async function invite(rawArgs: string[], email: string | undefined, role: ProjectRole): Promise<void> {
-    if (!email) fail("Name the address to invite.", "`corabase cloud access invite <email> [--role admin|developer|viewer]`.", "usage");
+    if (!email) fail("Name the address to invite.", "`cora cloud access invite <email> [--role admin|developer|viewer]`.", "usage");
     const address = email.trim().toLowerCase();
     const { client } = await requireSessionClient(rawArgs, "invite people to a project");
     const project = await requireProject(rawArgs, client);
@@ -201,7 +201,7 @@ async function invite(rawArgs: string[], email: string | undefined, role: Projec
 }
 
 async function changeRole(rawArgs: string[], ref: string | undefined, role: ProjectRole | undefined, yes: boolean): Promise<void> {
-    if (!ref || !role) fail("Name the person and the role.", "`corabase cloud access role <email|uid> <admin|developer|viewer>`.", "usage");
+    if (!ref || !role) fail("Name the person and the role.", "`cora cloud access role <email|uid> <admin|developer|viewer>`.", "usage");
     const { client } = await requireSessionClient(rawArgs, "change who can reach a project");
     const project = await requireProject(rawArgs, client);
     const { members } = await loadAccess(client, project);
@@ -230,7 +230,7 @@ async function changeRole(rawArgs: string[], ref: string | undefined, role: Proj
         () => {
             success(`${who} has ${role} on this project; their effective role is ${changed.member.role}`);
             if (changed.member.role !== role) {
-                note(chalk.gray(`Their organization role (${target.organizationRole}) gives more; change it with \`corabase cloud orgs members role\`.`));
+                note(chalk.gray(`Their organization role (${target.organizationRole}) gives more; change it with \`cora cloud orgs members role\`.`));
             }
         },
         { project, member: changed.member, previousRole: target.role, changed: true }
@@ -247,7 +247,7 @@ async function remove(rawArgs: string[], ref: string | undefined, yes: boolean):
     if (!target.projectRole) {
         fail(
             `${who} reaches this project as an organization ${target.organizationRole ?? "member"}, not through the project.`,
-            "Remove them from the organization with `corabase cloud orgs members remove`, which takes every project away.",
+            "Remove them from the organization with `cora cloud orgs members remove`, which takes every project away.",
             "usage"
         );
     }
@@ -280,27 +280,27 @@ async function loadInvites(client: CloudClient, project: string): Promise<CliInv
         )).invites;
     } catch (e) {
         if ((e as { status?: number } | null)?.status === 403) {
-            fail("Only the project's admins can see its pending invitations.", "`corabase cloud access` lists who they are.", "forbidden");
+            fail("Only the project's admins can see its pending invitations.", "`cora cloud access` lists who they are.", "forbidden");
         }
         reportCallError(e, "Failed to list the project's invitations", PROJECT_INVITES_UNSERVED);
     }
 }
 
 function pickInvite(invites: CliInvite[], ref: string | undefined, action: string): CliInvite {
-    if (!ref) fail(`Name the invitation to ${action}.`, `Pass its id or email: \`corabase cloud access invites ${action} <id|email>\`.`, "usage");
+    if (!ref) fail(`Name the invitation to ${action}.`, `Pass its id or email: \`cora cloud access invites ${action} <id|email>\`.`, "usage");
     const wanted = ref.trim().toLowerCase();
     const match = invites.find((i) => i.id === ref || i.email === wanted);
-    if (!match) fail(`No pending invitation to this project for ${ref}.`, "Run `corabase cloud access invites` to see the pending ones.", "not_found");
+    if (!match) fail(`No pending invitation to this project for ${ref}.`, "Run `cora cloud access invites` to see the pending ones.", "not_found");
     return match;
 }
 
 async function invitesCommand(rawArgs: string[], words: string[], yes: boolean): Promise<void> {
     const [action = "list", ref, ...extra] = words;
     if (!(INVITES_ACTIONS as readonly string[]).includes(action)) {
-        fail(`Unknown access invites command: ${action}`, `Run \`corabase cloud access --help\`. Actions: ${INVITES_ACTIONS.join(", ")}.`, "unknown_command");
+        fail(`Unknown access invites command: ${action}`, `Run \`cora cloud access --help\`. Actions: ${INVITES_ACTIONS.join(", ")}.`, "unknown_command");
     }
     if (extra.length > 0 || (action === "list" && ref !== undefined)) {
-        fail(`Too many arguments for \`access invites ${action}\`: ${[...(action === "list" ? [ref] : []), ...extra].join(" ")}`, "Run `corabase cloud access --help`.", "usage");
+        fail(`Too many arguments for \`access invites ${action}\`: ${[...(action === "list" ? [ref] : []), ...extra].join(" ")}`, "Run `cora cloud access --help`.", "usage");
     }
     if (action !== "list" && !ref) pickInvite([], ref, action);
 
@@ -404,10 +404,10 @@ export function printAccessHelp(): void {
         ],
         notes: [
             "An organization's owners and admins are admin on every project it owns, and its members developer. A role given "
-                + "here adds to that; someone's effective role is the higher of the two. `corabase cloud orgs members` manages the organization's.",
+                + "here adds to that; someone's effective role is the higher of the two. `cora cloud orgs members` manages the organization's.",
             "admin: everything, access and settings included. developer: deploy, Studio, logs, environment. viewer: read-only.",
             "Losing admin on a project also takes back the admin role the console's \"Open admin panel\" gave that person inside the app, and ends their sessions there.",
-            "Every change takes a `corabase cloud login` session, not CORABASE_TOKEN, and admin on the project."
+            "Every change takes a `cora cloud login` session, not CORABASE_TOKEN, and admin on the project."
         ]
     });
 }

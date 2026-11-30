@@ -45,7 +45,7 @@ const REOPEN_ON_SIGNALS: readonly NodeJS.Signals[] = ["SIGHUP", "SIGINT", "SIGTE
  * The class of the advisory lock a forced create holds on its source from the
  * moment it closes it until it opens it again: `(COPY_LOCK_CLASS,
  * hashtext(<source>))`, taken in the server's `postgres` database, where the
- * self-heal looks. Without it, the self-heal every `corabase db branch` command
+ * self-heal looks. Without it, the self-heal every `cora db branch` command
  * runs could not tell a database a killed create left closed from one a live
  * create had just closed, and opened that one in the settle before the copy
  * starts; and a second forced create on the same source copied beside the
@@ -70,12 +70,12 @@ export interface ReopenedDatabases {
  * Open again the database `connectionString` names, and each of `others`,
  * where one refuses new connections.
  *
- * `corabase db branch create --force` closes its source with `ALLOW_CONNECTIONS
+ * `cora db branch create --force` closes its source with `ALLOW_CONNECTIONS
  * false` for the copy, and opens it again after, and on every signal it can
  * catch. A SIGKILL — an out-of-memory kill, a CI runner's hard stop — leaves
- * it closed: the app answers 503, and `corabase dev`, `console` and `push` all
+ * it closed: the app answers 503, and `cora dev`, `console` and `push` all
  * fail, on the project's own database. Nothing else in a development database
- * closes one, so a closed one found here is that, and every `corabase db branch`
+ * closes one, so a closed one found here is that, and every `cora db branch`
  * command calls this before it does anything else.
  *
  * Runs from the server's `postgres` database, since a closed database cannot
@@ -162,10 +162,10 @@ export async function reopenClosedDatabases(
 export function reopenedDatabasesNotice(result: ReopenedDatabases): string[] {
     return [
         ...result.reopened.map((database) =>
-            `⚠ "${database}" was refusing every connection — an interrupted \`corabase db branch create --force\` ` +
+            `⚠ "${database}" was refusing every connection — an interrupted \`cora db branch create --force\` ` +
             "had closed it for the copy. It is open again."),
         ...result.failed.map(({ database, reason, statement }) =>
-            `⚠ "${database}" refuses every connection — an interrupted \`corabase db branch create --force\` closed it — ` +
+            `⚠ "${database}" refuses every connection — an interrupted \`cora db branch create --force\` closed it — ` +
             `and could not be opened again (${reason}). Run, connected to the server's postgres database: ${statement};`)
     ];
 }
@@ -207,7 +207,7 @@ function missingRegistryError(err: unknown): Error | undefined {
     return new Error(
         "Branching needs the rebase.branches registry, and this database has none. A server with " +
         "CORABASE_PROVISION=false does not create it: boot once with provisioning on, or create it with " +
-        "`corabase db branch create` from the CLI, which makes it."
+        "`cora db branch create` from the CLI, which makes it."
     );
 }
 
@@ -257,7 +257,7 @@ const BRANCHING_UNSUPPORTED_MESSAGE =
     "Branching does not work on the managed development database. It copies a database with "
     + "CREATE DATABASE ... TEMPLATE, and the managed database is PGlite, which serves exactly one — "
     + "the copy would be the original, and every write you meant to sandbox would land in it. "
-    + "Branching needs a real Postgres: run `corabase dev --docker`, or uncomment DATABASE_URL in .env "
+    + "Branching needs a real Postgres: run `cora dev --docker`, or uncomment DATABASE_URL in .env "
     + "to point at your own.";
 
 /**
@@ -435,7 +435,7 @@ export class BranchService {
         // CREATE DATABASE ... TEMPLATE requires no other connections to the template.
         //
         // This only reaches pools inside *this* process. The CLI runs as its own
-        // process, so a `corabase dev` holding the database open is untouched by
+        // process, so a `cora dev` holding the database open is untouched by
         // it — which is why the failure below has to name what is connected, and
         // why `--force` exists.
         await this.poolManager.disconnectDatabase(sourceDb);
@@ -581,7 +581,7 @@ export class BranchService {
      * other session is connected, and the one thing the old message could not
      * say is the only thing worth knowing: *which* session. "Close other
      * clients or connections and try again" is advice you cannot follow when
-     * you do not know there is a `corabase dev` in another terminal — and that is
+     * you do not know there is a `cora dev` in another terminal — and that is
      * the common case, because wanting a branch and running the app are the
      * same moment.
      *
@@ -619,13 +619,13 @@ export class BranchService {
             // one thing left to say is what to stop, not to pass --force.
             return `  Connected right now:\n${listed}\n`
                 + (options.forced
-                    ? "  They reconnected as fast as they were disconnected. A running `corabase dev` is the\n"
+                    ? "  They reconnected as fast as they were disconnected. A running `cora dev` is the\n"
                         + "  usual one — stop it, then run this again."
-                    : "  A running `corabase dev` is the usual one — stop it, or re-run with --force to\n"
+                    : "  A running `cora dev` is the usual one — stop it, or re-run with --force to\n"
                         + "  disconnect them for you.");
         } catch {
             return options.forced
-                ? "  Stop the clients connected to it — a running `corabase dev` is the usual one — then run this again."
+                ? "  Stop the clients connected to it — a running `cora dev` is the usual one — then run this again."
                 : "  Close other clients and connections, or re-run with --force.";
         }
     }
@@ -634,7 +634,7 @@ export class BranchService {
      * Run `operation` with no other session on `dbName`, disconnecting them
      * first: what `--force` asks for.
      *
-     * Disconnected, a client that reconnects — a running `corabase dev`'s
+     * Disconnected, a client that reconnects — a running `cora dev`'s
      * realtime listener does — can be back before `CREATE DATABASE … TEMPLATE`
      * or `DROP DATABASE` counts the sessions, and it failed on one about once
      * in seven tries, saying to pass the `--force` that had been passed. So a
@@ -663,7 +663,7 @@ export class BranchService {
      * Run `operation` with `dbName` refusing new connections, and open it
      * again after, whatever happens.
      *
-     * A client disconnected from the source — a running `corabase dev` holds a
+     * A client disconnected from the source — a running `cora dev` holds a
      * pool and a realtime listener — cannot then reconnect before the copy has
      * counted the sessions on it. Postgres refuses `ALLOW_CONNECTIONS false` on
      * the database a session is connected to, so both statements run from the

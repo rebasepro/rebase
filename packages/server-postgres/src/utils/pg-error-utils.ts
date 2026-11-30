@@ -15,7 +15,7 @@ import { extractCauseMessage } from "./error-cause";
 
 /**
  * Shape of a deliberate client-facing error — `ApiError` from
- * `@corabase/server`, `RebaseApiError` from `@corabase/types`, or anything
+ * `@corabase/server`, `CorabaseApiError` from `@corabase/types`, or anything
  * else carrying a 4xx `statusCode`.
  *
  * Matched structurally rather than with `instanceof`: `@corabase/server` can
@@ -36,7 +36,7 @@ interface ClientFacingError extends Error {
  * A thrown `ApiError` is a decision the server made about the request, not a
  * database failure: its message and code are already written for the client.
  *
- * So is a `RebaseApiError` — what a collection callback throws, since a
+ * So is a `CorabaseApiError` — what a collection callback throws, since a
  * collection file cannot import the server package. It spells its status
  * `status`, and reading only `statusCode` here turned an `afterRead` that
  * refused with a 403 into "Could not load data … Check server logs" on a
@@ -332,8 +332,8 @@ export function pgFieldViolations(
  * migrates — the wrong way.
  */
 const SCHEMA_BEHIND =
-    "Check that the database is up to date with backend/schema: `corabase db push` in development, " +
-    "or `corabase db migrate` where migrations are used.";
+    "Check that the database is up to date with backend/schema: `cora db push` in development, " +
+    "or `cora db migrate` where migrations are used.";
 
 /**
  * Translate a raw PostgreSQL error into a user-friendly message.

@@ -72,7 +72,7 @@ if (existsSync(outPath) && !args.includes("--force")) {
 
 // ── Dump ─────────────────────────────────────────────────────────────────────
 //
-// Schema-only, `rebase` only: collection tables belong to `corabase db push` and
+// Schema-only, `rebase` only: collection tables belong to `cora db push` and
 // vary per project, while the auth schema is the framework's own and the only
 // part every deployment shares. Ownership and privilege lines are dropped
 // because the snapshot is restored into a throwaway container whose roles are

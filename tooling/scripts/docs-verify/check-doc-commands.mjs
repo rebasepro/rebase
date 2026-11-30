@@ -8,11 +8,11 @@
  * and had never been pointed anywhere else. Everything this file catches lived
  * in that gap, unnoticed for as long as the files have existed:
  *
- *   - `corabase db studio` documented as a working command in two skills, when
+ *   - `cora db studio` documented as a working command in two skills, when
  *     the driver's allowlist has never contained `studio` and it exits 1;
- *   - `corabase dev --port -p`, where the short flag is `-P` and `arg` is
+ *   - `cora dev --port -p`, where the short flag is `-P` and `arg` is
  *     permissive, so `-p 3005` is silently ignored and the port is wrong;
- *   - `npm install -g rebase` / `npx corabase …` in the Kiro onboarding — the
+ *   - `npm install -g rebase` / `npx cora …` in the Kiro onboarding — the
  *     CLI's *binary* is `rebase`, its package is `@corabase/cli`, and the
  *     unscoped name belongs to an unrelated third party. A doc that says this
  *     tells the reader to install and execute a stranger's code;
@@ -34,7 +34,7 @@ import { AGENT_INSTRUCTION_GLOBS, PACKAGE_README_GLOBS } from "./extract.mjs";
  * `node_modules` here, and a `**` glob would walk into it.
  *
  * The repo's own agent instructions are in the list for the same reason the
- * skills are: `corabase db studio` was documented as a working command in the
+ * skills are: `cora db studio` was documented as a working command in the
  * schema-migration workflow, and `db studio` has never been in the driver's
  * allowlist.
  */
@@ -45,9 +45,9 @@ const DOC_GLOBS = [
     // The published documentation, every locale.
     //
     // This was the last surface the command check did not reach, and it held
-    // the same two bugs the check was written for: `corabase db studio` had a
+    // the same two bugs the check was written for: `cora db studio` had a
     // section of its own in the CLI reference *and* in the schema page, and
-    // `corabase auth create-user` was the first line of the auth example — six
+    // `cora auth create-user` was the first line of the auth example — six
     // locales each, because the translations are generated from English and
     // inherit whatever it says. Fenced blocks and inline code spans are what
     // `invocations()` already reads, so pointing it here needed no new parser,
@@ -116,7 +116,7 @@ function lineAt(text, index) {
  *
  * A doc that warns *against* a command has to spell the command out — the best
  * thing `rebase-deployment` does is say there is no bare `corabase deploy`, and
- * the tables here now say there is no `corabase db studio`. Without an opt-out
+ * the tables here now say there is no `cora db studio`. Without an opt-out
  * this check would punish exactly the sentences that fix the problem. The
  * marker is the spelling `extract.mjs` already uses, so there is one convention
  * rather than two.
@@ -136,12 +136,12 @@ function ignoredLines(lines) {
 }
 
 /**
- * Every place a `corabase …` (or legacy `rebase …`) command is *shown to a reader* in markdown, with the
+ * Every place a `cora …` (or legacy `rebase …`) command is *shown to a reader* in markdown, with the
  * rest of the invocation so its flags can be checked too.
  *
  * Two shapes, because markdown has two: a line inside a fence (optionally with
  * a `$` prompt), and an inline code span. Prose is deliberately not scanned —
- * "corabase dev" mid-sentence is as likely to be a description as a command.
+ * "cora dev" mid-sentence is as likely to be a description as a command.
  */
 function* invocations(text) {
     const parse = (raw, index) => {
@@ -150,7 +150,7 @@ function* invocations(text) {
             .replace(/^(?:npx|bunx)\s+/, "")
             .replace(/^pnpm\s+dlx\s+/, "")
             .replace(/^(?:pnpm|npm|yarn)\s+(?:run\s+)?/, "");
-        const m = /^(?:corabase|rebase)\s+([a-z][a-z0-9-]*)((?:\s+\S+)*)\s*$/.exec(cleaned);
+        const m = /^(?:cora|corabase|rebase)\s+([a-z][a-z0-9-]*)((?:\s+\S+)*)\s*$/.exec(cleaned);
         if (!m) return null;
         const rest = m[2] ?? "";
         const subMatch = /^\s+([a-z][a-z0-9-]*)/.exec(rest);
@@ -180,7 +180,7 @@ function* invocations(text) {
         offset += line.length + 1;
     }
 
-    // The `npx corabase …` / `pnpm corabase …` shapes the marketing check already
+    // The `npx cora …` / `pnpm cora …` shapes the marketing check already
     // knows about, for anything the two passes above did not reach.
     for (const re of CLI_INVOCATIONS) {
         for (const m of text.matchAll(new RegExp(re.source, re.flags))) {
@@ -194,8 +194,8 @@ function* invocations(text) {
  * one's.
  *
  * The tail is cut at the first shell operator, because everything past it
- * belongs to a different program. `corabase cloud status --json | jq -r '.x'`
- * contributed `-r` to `corabase cloud`'s flags and was reported as a flag the
+ * belongs to a different program. `cora cloud status --json | jq -r '.x'`
+ * contributed `-r` to `cora cloud`'s flags and was reported as a flag the
  * CLI does not accept — a finding against a line that works, which is worse
  * than no finding: it sends a reader to "fix" correct documentation, and the
  * fix is to make the example worse.
@@ -230,9 +230,9 @@ function* tableFlags(text) {
             // and it is wrong often enough to be useless: the German
             // translation of "Compute, and what it costs" opens with the word
             // "Resources", which is a command, and the dial table under it is
-            // not `corabase resources`'s options. The command table below fills
+            // not `cora resources`'s options. The command table below fills
             // the gap with a signal that cannot be a coincidence.
-            const quoted = /`(?:(?:corabase|rebase)\s+)?([a-z][a-z0-9-]*)(?:\s+[a-z][a-z0-9-]*)?`/.exec(line);
+            const quoted = /`(?:(?:cora|corabase|rebase)\s+)?([a-z][a-z0-9-]*)(?:\s+[a-z][a-z0-9-]*)?`/.exec(line);
             command = quoted?.[1] ?? null;
             defaultColumn = -1;
             continue;
@@ -243,7 +243,7 @@ function* tableFlags(text) {
             // sits, and reading the previous one's index into this one is how a
             // "Description" cell gets compared against a default.
             if (line.trim() !== "") continue;
-            // A `| \`corabase db push\` | … |` command table immediately above an
+            // A `| \`cora db push\` | … |` command table immediately above an
             // options table names the command that table is about, and names it
             // more precisely than the heading does. Only when its rows agree:
             // a section listing two families cannot say which one the options
@@ -255,7 +255,7 @@ function* tableFlags(text) {
         }
 
         const cells = line.split("|").slice(1, -1);
-        const invocation = /^\s*`(?:corabase|rebase)\s+([a-z][a-z0-9-]*)/.exec(cells[0] ?? "");
+        const invocation = /^\s*`(?:cora|corabase|rebase)\s+([a-z][a-z0-9-]*)/.exec(cells[0] ?? "");
         if (invocation) named.add(invocation[1]);
 
         const header = cells.findIndex(c => /^\s*Default\s*$/i.test(c));
@@ -278,7 +278,7 @@ function* tableFlags(text) {
  *
  * A documented flag that *exists* was already checked; a documented flag whose
  * stated default is wrong is the same claim one level down, and it is the one
- * that survives a rename. `corabase auth reset-password --help` has said
+ * that survives a rename. `cora auth reset-password --help` has said
  * "(default: one is generated and printed)" since the CLI stopped shipping a
  * fixed password, while the skills' CLI reference went on printing
  * `NewPassword123!` in the Default column — a value an agent will type.
@@ -462,7 +462,7 @@ function loadScaffoldEnvKeys(root) {
     ]) {
         const file = path.join(root, rel);
         if (!existsSync(file)) continue;
-        // Commented-out keys count: `corabase init` writes some of them commented
+        // Commented-out keys count: `cora init` writes some of them commented
         // and the reader uncomments them.
         for (const m of readFileSync(file, "utf8").matchAll(/^#?\s*([A-Z][A-Z0-9_]*)=/gm)) keys.add(m[1]);
     }
@@ -562,13 +562,13 @@ export function checkDocCommands(root) {
             const subs = cli.sub.get(command);
 
             if (!cli.top.has(command)) {
-                report(line, `\`corabase ${command}\` is not a CLI command — it exits 1 with "Unknown command"`);
+                report(line, `\`cora ${command}\` is not a CLI command — it exits 1 with "Unknown command"`);
                 continue;
             }
             if (subs && subcommand && !subs.has(subcommand)) {
                 report(
                     line,
-                    `\`corabase ${command} ${subcommand}\` is not a subcommand of \`${command}\` — ` +
+                    `\`cora ${command} ${subcommand}\` is not a subcommand of \`${command}\` — ` +
                         `it exits 1. Known: ${[...subs].sort().join(", ")}`
                 );
                 continue;
@@ -580,7 +580,7 @@ export function checkDocCommands(root) {
                 if (UNIVERSAL_FLAGS.has(flag) || accepted.has(flag)) continue;
                 report(
                     line,
-                    `\`corabase ${command}\` does not accept \`${flag}\` — \`arg\` runs permissive here, ` +
+                    `\`cora ${command}\` does not accept \`${flag}\` — \`arg\` runs permissive here, ` +
                         `so it is silently ignored rather than rejected. Accepted: ${[...accepted].sort().join(", ")}`
                 );
             }
@@ -593,7 +593,7 @@ export function checkDocCommands(root) {
             if (!UNIVERSAL_FLAGS.has(flag) && !accepted.has(flag)) {
                 report(
                     lineAt(text, index),
-                    `\`corabase ${command}\` does not accept \`${flag}\` — documented in an options table. ` +
+                    `\`cora ${command}\` does not accept \`${flag}\` — documented in an options table. ` +
                         `Accepted: ${[...accepted].sort().join(", ")}`
                 );
                 continue;
@@ -605,7 +605,7 @@ export function checkDocCommands(root) {
             if (sameDefault(documentedDefault, stated)) continue;
             report(
                 lineAt(text, index),
-                `\`corabase ${command} ${flag}\` is documented with the default ` +
+                `\`cora ${command} ${flag}\` is documented with the default ` +
                     `\`${documentedDefault}\`; \`--help\` says "(default: ${stated})".`
             );
         }

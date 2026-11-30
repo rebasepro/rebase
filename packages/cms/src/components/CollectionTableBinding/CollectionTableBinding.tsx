@@ -3,10 +3,10 @@ import { AdditionalFieldValue } from "../AdditionalFieldValue";
 import { rowOfEntity } from "@corabase/app";
 import React, { useCallback, useContext, useMemo, useRef } from "react";
 import { User } from "@corabase/types";
-import { CollectionSize, RebaseContext, Property, Entity } from "@corabase/cms-types";
+import { CollectionSize, CorabaseContext, Property, Entity } from "@corabase/cms-types";
 import { PropertyTableCell } from "./PropertyTableCell";
 import { ErrorBoundary } from "@corabase/ui";
-import { useRebaseContext, useCollectionScope, useCustomizationController } from "@corabase/app";
+import { useCorabaseContext, useCollectionScope, useCustomizationController } from "@corabase/app";
 import { useCollectionLargeLayout } from "../CollectionViewBinding/useCollectionLargeLayout";
 import { CellRendererParams, VirtualTableColumn } from "@corabase/ui";
 import { CollectionRowActions } from "./CollectionRowActions";
@@ -119,7 +119,7 @@ export const CollectionTableBinding = function CollectionTableBinding<M extends 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }), [tableRowActionsBuilder, openEntityMode, selectionController?.selection, highlightedKey]);
 
-    const context: RebaseContext<USER> = useRebaseContext<USER>();
+    const context: CorabaseContext<USER> = useCorabaseContext<USER>();
 
     const [size, setSize] = React.useState<CollectionSize>(defaultSize ?? "m");
 
@@ -255,7 +255,7 @@ export const CollectionTableBinding = function CollectionTableBinding<M extends 
                 field={additionalField}
                 row={row}
                 id={id}
-                context={context as RebaseContext}/>;
+                context={context as CorabaseContext}/>;
 
         return (
             <EntityTableCell

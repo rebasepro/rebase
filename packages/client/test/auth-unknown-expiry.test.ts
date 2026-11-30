@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { createRebaseClient } from "../src/index";
+import { createCorabaseClient } from "../src/index";
 import { createMemoryStorage } from "../src/auth";
 
 /**
@@ -64,7 +64,7 @@ afterEach(() => {
 describe("a session with no stated expiry", () => {
     it("is not refreshed in a loop, nor before every request", async () => {
         const server = backend();
-        const rebase = createRebaseClient({
+        const rebase = createCorabaseClient({
             baseUrl: "http://api.test",
             realtime: false,
             fetch: server.fetchStub,

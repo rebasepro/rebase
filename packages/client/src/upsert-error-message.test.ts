@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { createRebaseClient, RebaseApiError } from "./index";
+import { createCorabaseClient, CorabaseApiError } from "./index";
 
 /**
  * `upsert()` is sent as a one-row bulk write, and the bulk route names the row
@@ -21,7 +21,7 @@ function bulkFailure(): Response {
 
 function clientAnswering(response: () => Response) {
     const fetchMock = jest.fn<typeof fetch>(async () => response());
-    return createRebaseClient({
+    return createCorabaseClient({
         baseUrl: "http://localhost:3000",
         fetch: fetchMock as typeof fetch,
         anonymous: true,
@@ -34,8 +34,8 @@ describe("a one-row upsert() failure", () => {
         const client = clientAnswering(bulkFailure);
         const error = await client.data.table("posts").upsert({ id: 7, slug: "taken" }).catch((e: unknown) => e);
 
-        expect(error).toBeInstanceOf(RebaseApiError);
-        const apiError = error as RebaseApiError;
+        expect(error).toBeInstanceOf(CorabaseApiError);
+        const apiError = error as CorabaseApiError;
         expect(apiError.message).toBe("duplicate key value violates unique constraint \"posts_slug_key\"");
         expect(apiError.code).toBe("UNIQUE_VIOLATION");
         expect(apiError.status).toBe(409);
@@ -46,7 +46,7 @@ describe("a one-row upsert() failure", () => {
         const client = clientAnswering(bulkFailure);
         const error = await client.data.table("posts").createMany([{ id: 7, slug: "taken" }]).catch((e: unknown) => e);
 
-        expect((error as RebaseApiError).message).toMatch(/^Row 0 of 1 \(id 7\) failed: /);
+        expect((error as CorabaseApiError).message).toMatch(/^Row 0 of 1 \(id 7\) failed: /);
     });
 
     it("leaves a message without the prefix alone", async () => {
@@ -55,6 +55,6 @@ describe("a one-row upsert() failure", () => {
         }), { status: 403, headers: { "Content-Type": "application/json" } }));
         const error = await client.data.table("posts").upsert({ id: 7 }).catch((e: unknown) => e);
 
-        expect((error as RebaseApiError).message).toBe("Row-level security refused the write");
+        expect((error as CorabaseApiError).message).toBe("Row-level security refused the write");
     });
 });

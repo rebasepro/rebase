@@ -24,13 +24,13 @@ import { ArticlePreview } from "../components/ArticlePreview";
 export const productsCms = customizeTable<typeof products>("products", {
     entityViews: [
         { key: "preview", name: "Preview", Builder: ArticlePreview, position: "start" },
-        "related",   // registered once on <RebaseCMS entityViews>
+        "related",   // registered once on <CorabaseCMS entityViews>
     ],
 });
 ```
 
 An entry is a view, or the `key` of one registered once on
-`<RebaseCMS entityViews>` (or `<Rebase entityViews>`), for tabs several tables
+`<CorabaseCMS entityViews>` (or `<Corabase entityViews>`), for tabs several tables
 share. A registered view shows only on the tables that name its key.
 `position: "start"` puts the tab before the form's; it goes after otherwise.
 

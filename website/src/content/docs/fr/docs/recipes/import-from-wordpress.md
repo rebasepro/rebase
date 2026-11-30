@@ -1,5 +1,5 @@
 ---
-sourceHash: b339d15e257aad86
+sourceHash: af55bf9dfa8a9156
 title: "Recette : Importer depuis WordPress"
 sidebar_label: Importer depuis WordPress
 description: "Transférez des articles de WordPress vers Corabase avec un script qui lit l'API REST de WordPress et effectue un upsert de chaque article par slug, pour pouvoir être réexécuté en toute sécurité."
@@ -13,12 +13,12 @@ noms de colonnes à ceux de votre propre table.
 
 Un [script](/docs/backend/scripts/) lit l'API REST de WordPress et effectue un upsert de chaque
 article selon son slug, de sorte qu'une nouvelle exécution met à jour au lieu de dupliquer. Il ouvre
-le projet avec les `tables` compilées générées par la page [Scripts](/docs/backend/scripts/#openrebase)
+le projet avec les `tables` compilées générées par la page [Scripts](/docs/backend/scripts/#opencorabase)
 dans `backend/scripts/tables.ts` :
 
 ```typescript
 // backend/scripts/import-wordpress.ts
-import { openRebase } from "@corabase/server-postgres";
+import { openCorabase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
 type WpPost = {
@@ -33,7 +33,7 @@ type WpPost = {
 const WP = "https://blog.example.com/wp-json/wp/v2/posts";
 const STATUS: Record<string, string> = { publish: "published", future: "scheduled", draft: "draft", pending: "review" };
 
-const rebase = await openRebase({ databaseUrl: process.env.DATABASE_URL!, tables });
+const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
 const posts = rebase.dataAsAdmin.table<Record<string, unknown>>("posts");
 
 for (let page = 1; ; page++) {
@@ -60,7 +60,7 @@ await rebase.close();
 ```
 
 Exécutez-le depuis `backend/` avec
-`DATABASE_URL="$(pnpm exec corabase db url)" WP_APP_PASSWORD=… pnpm exec tsx scripts/import-wordpress.ts`.
+`DATABASE_URL="$(pnpm exec cora db url)" WP_APP_PASSWORD=… pnpm exec tsx scripts/import-wordpress.ts`.
 `WP_APP_PASSWORD` est la chaîne `user:application-password` encodée en base64, dont WordPress
 a besoin pour renvoyer les brouillons. Les images peuvent suivre le même principe : téléchargez chacune d'elles, téléversez-la
 avec le [stockage](/docs/sdk/storage/) du SDK et créez sa ligne correspondante dans `media`.

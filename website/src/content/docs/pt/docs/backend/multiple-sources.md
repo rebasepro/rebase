@@ -1,5 +1,5 @@
 ---
-sourceHash: 58a3ddf76ac74843
+sourceHash: 74a786230daa9255
 title: Múltiplos Bancos de Dados e Buckets
 sidebar_label: Múltiplas Fontes
 description: Direcione tabelas para diferentes bancos de dados e colunas de armazenamento para diferentes buckets, e configure cada um a partir do ambiente.
@@ -93,9 +93,9 @@ recusada com um erro que lista as opções disponíveis.
 ### Visualizando o que você declarou
 
 ```bash
-corabase resources            # list them
-corabase resources --write    # regenerate rebase.resources.json
-corabase resources --check    # fail if that file is stale
+cora resources            # list them
+cora resources --write    # regenerate rebase.resources.json
+cora resources --check    # fail if that file is stale
 ```
 
 O `rebase.resources.json` é **gerado** e comitado. É o que um host lê
@@ -109,7 +109,7 @@ banco de dados, `column:posts.cover` em um bucket, `function:report` em qualquer
 que a função importe de `resources.ts`. Esse é o mapeamento que um console precisa para
 responder à pergunta: "o que quebra se eu remover isto?".
 
-O `corabase status` vai um passo além: para cada declaração, ele informa se
+O `cora status` vai um passo além: para cada declaração, ele informa se
 o ambiente a vincula, usando os mesmos resolvedores que o boot utiliza, de modo que ele não pode
 tranquilizá-lo sobre uma implantação que está prestes a recusar iniciar.
 
@@ -151,13 +151,13 @@ tipo já lançado; use `registerResourceKind` apenas para um tipo que ninguém p
 O frontend não importa `backend/resources.ts`: uma importação de valor de
 qualquer item sob `backend/` a partir de `frontend/` é recusada por
 `pnpm check:frontend-backend-imports`, porque isso enviaria módulos do servidor para
-o navegador. Não é necessário. O provedor `<Rebase>` lê os buckets que o
+o navegador. Não é necessário. O provedor `<Corabase>` lê os buckets que o
 backend fornece a partir de `GET /api/storage/sources` e conecta cada um deles, e cada
 tabela que o backend fornece, qualquer que seja o banco de dados em que resida, é acessada por meio
 da API.
 
 O que o frontend declara por si só é uma fonte `direct` — uma com a qual o navegador conversa
-sem o backend, como o Firestore — passada para o `<Rebase>` como uma instância
+sem o backend, como o Firestore — passada para o `<Corabase>` como uma instância
 ativa através de `dataSources` ou `storageSources`. Consulte
 [Firebase](/docs/frontend/firebase/).
 
@@ -197,7 +197,7 @@ não é um recurso de backend: o CMS o lê a partir do navegador, através de
 `CORABASE_DB_POOL_MAX` é um teto para todo o processo, não uma vinculação por fonte, portanto,
 não recebe sufixo.
 
-Em desenvolvimento você não define nada disso: `corabase dev` serve cada banco de dados
+Em desenvolvimento você não define nada disso: `cora dev` serve cada banco de dados
 declarado a partir do seu Postgres gerenciado — uma segunda instância para `analytics`, iniciada
 sob demanda — e exporta `DATABASE_URL__ANALYTICS` automaticamente. Uma variável definida
 manualmente nunca é sobrescrita.
@@ -238,7 +238,7 @@ export const media = bucket("media", { engine: "s3", default: true });
 
 O padrão passa a *ser* `media`. Os arquivos que o padrão continha anteriormente permanecem onde
 estão e deixam de ser servidos através dele; portanto, copie-os antes:
-`corabase storage move --from "(default)" --to media`.
+`cora storage move --from "(default)" --to media`.
 
 Duas fontes não podem compartilhar uma localização. Se um bucket nomeado apontar para o
 diretório padrão (ou um dentro dele), ou para o mesmo bucket de armazenamento de objetos no
@@ -386,7 +386,7 @@ Esse volume precisa comportar todos os buckets locais, não apenas o padrão. O 
 de um bucket local nomeado fica ao lado do diretório padrão, `<STORAGE_PATH>__<key>`.
 Com `STORAGE_PATH=/storage/uploads`, `bucket("media", { engine: "local" })`
 grava em `/storage/uploads__media`. Monte o volume no diretório pai,
-`/storage`, assim como faz o arquivo compose que o `corabase init` cria, e não no
+`/storage`, assim como faz o arquivo compose que o `cora init` cria, e não no
 próprio `STORAGE_PATH`. `STORAGE_PATH__MEDIA` define o diretório de um bucket
 explicitamente. Consulte [Auto-hospedagem](/docs/deployment/self-hosting/#file-storage).
 
@@ -400,7 +400,7 @@ uma vez, com ambas as correções: vincule-o (`STORAGE_TYPE=s3` e `S3_BUCKET`, o
 
 Em desenvolvimento, um bucket declarado que não possui vinculação é um diretório local —
 `uploads__media` ao lado do `uploads` padrão — qualquer que seja o engine declarado, portanto
-`bucket("media", { engine: "s3" })` mais `corabase dev` é suficiente para enviar um
+`bucket("media", { engine: "s3" })` mais `cora dev` é suficiente para enviar um
 arquivo. O boot informa qual engine o diretório está substituindo, e o `rebase
 status` o exibe em amarelo ao lado da marca de seleção. Isso nunca acontece em produção,
 ou no runtime gerenciado: um bucket criado lá gravaria uploads em um
@@ -426,17 +426,17 @@ auto-hospedado lê.
   que ele armazena aumentam o disco, e o disco é cobrado pelo tamanho.
   Dimensione o servidor para todos eles em **Compute**.
 - **Backups e recuperação.** Eles estão nos backups do servidor e o acompanham em uma recuperação
-  point-in-time. `corabase cloud db backup create --database analytics` gera um dump de um deles, e
+  point-in-time. `cora cloud db backup create --database analytics` gera um dump de um deles, e
   restaurar esse dump grava de volta no mesmo banco de dados.
-- **Conexão.** `corabase cloud db list` os exibe, e `db info`, `db connect`
+- **Conexão.** `cora cloud db list` os exibe, e `db info`, `db connect`
   e `db query` aceitam `--database <key>`:
 
   ```bash
-  corabase cloud db connect --database analytics
+  cora cloud db connect --database analytics
   ```
 
 - **Remoção.** Um deploy nunca exclui um banco de dados. Um que seu código deixa de declarar
-  permanece no servidor até que você execute `corabase cloud resources prune database analytics`.
+  permanece no servidor até que você execute `cora cloud resources prune database analytics`.
 
 Uma variável definida por você tem prioridade: com sua própria `DATABASE_URL__ANALYTICS` no
 ambiente do projeto, a plataforma não cria nada para essa chave. Em um projeto que traz seu próprio
@@ -447,4 +447,4 @@ Os buckets funcionam da mesma forma. Assim que o bucket padrão do projeto roda 
 [Corabase Storage](/docs/deployment/rebase-storage/), cada `bucket("media")` recebe um bucket e uma chave
 próprios no próximo deploy, vinculados como `S3_BUCKET__MEDIA` e as demais variáveis `__MEDIA`. Os bytes
 armazenados são medidos por projeto, somando todos os seus buckets. Com buckets próprios, conecte cada um
-com `corabase cloud storage attach --source <key>`.
+com `cora cloud storage attach --source <key>`.

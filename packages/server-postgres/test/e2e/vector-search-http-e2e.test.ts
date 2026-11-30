@@ -25,12 +25,12 @@ import { Hono } from "hono";
 import { getRequestListener } from "@hono/node-server";
 import type { DataDriver, User } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
 import { startPgContainer, stopPgContainer, PGVECTOR_IMAGE, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import { RestApiGenerator } from "../../../server/src/api/rest/api-generator.js";
 import { errorHandler } from "../../../server/src/api/errors.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
@@ -62,7 +62,7 @@ describe("vector search over HTTP (E2E)", () => {
     let container: PgContainer;
     let admin: pg.Client;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     /** Node's default header limit — what an SDK request must not depend on. */
     let plainServer: Server;
     /** The runtime's own server, whose 64 KB lets the GET side of the parity through. */
@@ -85,7 +85,7 @@ describe("vector search over HTTP (E2E)", () => {
         await admin.query("CREATE EXTENSION IF NOT EXISTS vector");
 
         connection = createPostgresDatabaseConnection(container.connectionString);
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app: new Hono(),
             server: createServer(),
             ...tablesFrom([docs]),
@@ -118,14 +118,14 @@ describe("vector search over HTTP (E2E)", () => {
         await new Promise(resolve => plainServer?.close(resolve));
         await new Promise(resolve => runtimeServer?.close(resolve));
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         process.env.NODE_ENV = originalNodeEnv;
         await connection?.pool.end().catch(() => {});
         await admin?.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
 
-    const sdk = () => createRebaseClient({ baseUrl: plainOrigin, token: "unused-by-this-app" });
+    const sdk = () => createCorabaseClient({ baseUrl: plainOrigin, token: "unused-by-this-app" });
 
     it("answers a 1,536-dimension search from the SDK, nearest first", async () => {
         const result = await sdk().data.table("docs").find({

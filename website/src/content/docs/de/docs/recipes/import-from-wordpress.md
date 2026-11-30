@@ -1,5 +1,5 @@
 ---
-sourceHash: b339d15e257aad86
+sourceHash: af55bf9dfa8a9156
 title: "Rezept: Importieren aus WordPress"
 sidebar_label: Importieren aus WordPress
 description: "Übertragen Sie Beiträge aus WordPress nach Corabase mit einem Skript, das die WordPress-REST-API ausliest und jeden Beitrag anhand des Slugs per Upsert einfügt, sodass es sicher erneut ausgeführt werden kann."
@@ -14,12 +14,12 @@ Spaltennamen an die Ihrer eigenen Tabelle an.
 Ein [Skript](/docs/backend/scripts/) liest die WordPress-REST-API aus und fügt jeden
 Beitrag anhand seines Slugs per Upsert ein, sodass ein erneutes Ausführen aktualisiert
 statt dupliziert. Es öffnet das Projekt mit den kompilierten `tables`, die auf der
-Seite [Skripte](/docs/backend/scripts/#openrebase) in `backend/scripts/tables.ts`
+Seite [Skripte](/docs/backend/scripts/#opencorabase) in `backend/scripts/tables.ts`
 erstellt werden:
 
 ```typescript
 // backend/scripts/import-wordpress.ts
-import { openRebase } from "@corabase/server-postgres";
+import { openCorabase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
 type WpPost = {
@@ -34,7 +34,7 @@ type WpPost = {
 const WP = "https://blog.example.com/wp-json/wp/v2/posts";
 const STATUS: Record<string, string> = { publish: "published", future: "scheduled", draft: "draft", pending: "review" };
 
-const rebase = await openRebase({ databaseUrl: process.env.DATABASE_URL!, tables });
+const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
 const posts = rebase.dataAsAdmin.table<Record<string, unknown>>("posts");
 
 for (let page = 1; ; page++) {
@@ -61,7 +61,7 @@ await rebase.close();
 ```
 
 Führen Sie es aus `backend/` mit
-`DATABASE_URL="$(pnpm exec corabase db url)" WP_APP_PASSWORD=… pnpm exec tsx scripts/import-wordpress.ts` aus.
+`DATABASE_URL="$(pnpm exec cora db url)" WP_APP_PASSWORD=… pnpm exec tsx scripts/import-wordpress.ts` aus.
 `WP_APP_PASSWORD` ist der Base64-Wert von `user:application-password`, den WordPress
 benötigt, um Entwürfe zurückzugeben. Bilder können auf dieselbe Weise übernommen werden: Laden Sie jedes Bild herunter,
 laden Sie es über den [Storage](/docs/sdk/storage/) des SDKs hoch und erstellen Sie die zugehörige `media`-Zeile.

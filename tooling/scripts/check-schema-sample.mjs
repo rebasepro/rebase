@@ -29,7 +29,7 @@
  * `@corabase/server/schema`), its imports are pointed at the builders' source,
  * and every `defineTable` / `defineAuthTable` / `defineView` it exports — with
  * its `defaultRls`, if it exports one — is compiled (which refuses what boot
- * refuses) and lowered the way `corabase db generate` lowers `backend/schema`.
+ * refuses) and lowered the way `cora db generate` lowers `backend/schema`.
  *
  * The SQL block is generated with policies, search and vector **off**, because
  * that is exactly how `generate-postgres-ddl.ts` writes `drizzle/schema.sql` —
@@ -107,7 +107,7 @@ const ts = createRequire(import.meta.url)("typescript");
 
 /**
  * Run a page's `table` block as the module a project writes in
- * `backend/schema`, and compile what it exports the way `corabase db generate`
+ * `backend/schema`, and compile what it exports the way `cora db generate`
  * does (so a definition boot refuses is refused here), in slug order.
  *
  * Written to a scratch file outside the repository and imported, so the

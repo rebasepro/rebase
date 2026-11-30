@@ -250,7 +250,7 @@ function legacyClauseMeaning(rule: object, clause: "using" | "withCheck"): strin
 
 /**
  * Why a legacy collection rule cannot be carried to a table as written, or
- * `undefined` when it can. What `corabase migrate collections-to-tables`
+ * `undefined` when it can. What `cora migrate collections-to-tables`
  * refuses so that a migration never resolves a rule to a different clause
  * than it compiled to: every combination {@link ruleShapeProblems} refuses,
  * with what the rule meant on the previous version (whichever clause its

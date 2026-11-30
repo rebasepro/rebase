@@ -1,12 +1,12 @@
-import type { RebaseClient, User } from "@corabase/types";
-import type { RebaseProps } from "../src/core/RebaseProps";
+import type { CorabaseClient, User } from "@corabase/types";
+import type { CorabaseProps } from "../src/core/CorabaseProps";
 
 /**
- * `<Rebase client={...}>` has to accept the client a project actually built.
+ * `<Corabase client={...}>` has to accept the client a project actually built.
  *
- * `RebaseProps` was generic over `USER` and not over the database, so its
- * `client` prop was pinned to `RebaseClient` — that is, `RebaseClient<unknown>`,
- * whose `data` is the untyped branch of `RebaseSdkData`: an index signature
+ * `CorabaseProps` was generic over `USER` and not over the database, so its
+ * `client` prop was pinned to `CorabaseClient` — that is, `CorabaseClient<unknown>`,
+ * whose `data` is the untyped branch of `CorabaseSdkData`: an index signature
  * `[slug: string]: SDKTableClient`. Reaching `data.products` through it
  * yields `SDKTableClient<Record<string, unknown>>`, so every row a project
  * generated types for came back untyped — and the saas console, which passes a
@@ -20,7 +20,7 @@ import type { RebaseProps } from "../src/core/RebaseProps";
  *
  * Written as assignments rather than `T extends U ? ... : never`: a conditional
  * type uses a laxer relation, and the first draft of this file went on
- * compiling with the bug put back. Verified by restoring `client?: RebaseClient`
+ * compiling with the bug put back. Verified by restoring `client?: CorabaseClient`
  * and watching `pnpm typecheck` go red here.
  */
 
@@ -36,15 +36,15 @@ type Database = {
     };
 };
 
-declare const typedClient: RebaseClient<Database>;
-declare const untypedClient: RebaseClient;
+declare const typedClient: CorabaseClient<Database>;
+declare const untypedClient: CorabaseClient;
 
 /** The assignment a JSX prop performs, with and without a type argument. */
-export const typedProp: RebaseProps<User, Database>["client"] = typedClient;
-export const untypedProp: RebaseProps<User>["client"] = untypedClient;
+export const typedProp: CorabaseProps<User, Database>["client"] = typedClient;
+export const untypedProp: CorabaseProps<User>["client"] = untypedClient;
 
 /** `DB` defaults to `unknown`, so existing callers need no type argument. */
-export const defaulted: RebaseProps<User, unknown>["client"] = untypedProp;
+export const defaulted: CorabaseProps<User, unknown>["client"] = untypedProp;
 
 /**
  * The row type survives the trip through the prop.
@@ -53,7 +53,7 @@ export const defaulted: RebaseProps<User, unknown>["client"] = untypedProp;
  * assignable *from* nothing useful but would otherwise pass as a supertype, so
  * only the round trip catches the regression. This is the line that goes red.
  */
-type Products = NonNullable<RebaseProps<User, Database>["client"]>["data"]["products"];
+type Products = NonNullable<CorabaseProps<User, Database>["client"]>["data"]["products"];
 type ProductRow = Awaited<ReturnType<Products["find"]>>["data"][number];
 declare const productRow: ProductRow;
 

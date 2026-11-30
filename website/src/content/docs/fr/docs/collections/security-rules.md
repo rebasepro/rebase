@@ -1,5 +1,5 @@
 ---
-sourceHash: b82365fa9f5234f4
+sourceHash: 7b65d709d66ef7eb
 title: Sécurité au niveau des lignes
 sidebar_label: Sécurité au niveau des lignes
 description: "Chaque table déclare sa posture rls — admin-only, inherit ou une liste de règles — et Corabase la compile en politiques de sécurité au niveau des lignes Postgres. Formes de règles, conditions raccourcies, defaultRls et verrouillage par défaut."
@@ -48,7 +48,7 @@ niveau pour cette version couvre `defaultSecurityRules` et
 | `rls` | Signification |
 |---|---|
 | `"admin-only"` | Sécurité au niveau des lignes activée, et uniquement les politiques de référence pour l'administrateur : le rôle `admin` et le propre code du serveur accèdent aux lignes. Tous les autres appelants n'obtiennent aucune ligne, et leurs écritures sont refusées. |
-| `"external"` | Postgres applique la sécurité au niveau des lignes avec des politiques gérées en dehors de Corabase : migrations SQL, Supabase, Terraform, un DBA. Corabase n'écrit aucun DDL de RLS ni de politique pour la table et n'élague jamais ses politiques ; le démarrage et `corabase doctor` vérifient tout de même que la RLS y est activée. |
+| `"external"` | Postgres applique la sécurité au niveau des lignes avec des politiques gérées en dehors de Corabase : migrations SQL, Supabase, Terraform, un DBA. Corabase n'écrit aucun DDL de RLS ni de politique pour la table et n'élague jamais ses politiques ; le démarrage et `cora doctor` vérifient tout de même que la RLS y est activée. |
 | `"unmanaged"` | Aucune sécurité au niveau des lignes dans Postgres : l'application contrôle l'accès par la connexion, les rôles, les scopes et les hooks. Corabase n'écrit aucun DDL de RLS ni de politique, sert la table et la signale une fois au démarrage. Refusé sur la table des utilisateurs et avec `rlsRequired: true`. |
 | `"inherit"` | Le `defaultRls` exporté depuis `backend/schema/index.ts`. Refusé lorsqu'il n'y en a aucun. |
 | une liste de règles | Les politiques à générer, une ou plusieurs. `[]` est refusé : écrivez `"admin-only"` pour verrouiller une table aux administrateurs. |
@@ -84,8 +84,8 @@ export const defaultRls: DefaultRls = [
 `defaultRls` est soit `"admin-only"`, soit une liste non vide de règles. Il ne
 s'applique qu'aux tables qui spécifient `"inherit"` ; une table dotée de ses
 propres règles n'en prend aucune, et les deux listes ne sont jamais fusionnées.
-`rls: "inherit"` sans `defaultRls` exporté interrompt `corabase db generate`,
-`corabase db push` et le démarrage avec une erreur indiquant d'en exporter un.
+`rls: "inherit"` sans `defaultRls` exporté interrompt `cora db generate`,
+`cora db push` et le démarrage avec une erreur indiquant d'en exporter un.
 
 ## Politiques obtenues automatiquement par une table
 
@@ -117,7 +117,7 @@ est associée à `"admin-only"`, qui n'est rien d'autre que la référence de ba
 cette combinaison produirait une table qu'aucun appelant ne pourrait atteindre,
 administrateurs compris.
 
-Le DDL généré marque chaque politique injectée, et `corabase db push` restaure
+Le DDL généré marque chaque politique injectée, et `cora db push` restaure
 toute politique supprimée manuellement.
 
 ## Formes de règles
@@ -169,7 +169,7 @@ Le compilateur 0.30 ne lisait qu'une seule clause d'une règle et ne connaissait
 aucune autre valeur d'`access` que `"public"`. Quatre configurations accordent
 donc désormais des droits différents — un simple `access: "authenticated"`
 n'accordait rien auparavant et autorise désormais tout appelant connecté.
-`corabase migrate collections-to-tables` liste chacune d'elles sous « Review
+`cora migrate collections-to-tables` liste chacune d'elles sous « Review
 before deploying » ; voir [le guide de mise à niveau](/docs/upgrading/0-30-to-0-31/#review-before-deploying-these-rules-change-meaning).
 :::
 
@@ -364,7 +364,7 @@ Le SQL brut reçoit le même traitement lorsque Corabase peut lire sa structure
 (c'est le cas de `owner_id = rebase.uid()`). Tout le reste est inséré tel quel,
 veillez donc à encapsuler vous-même les appels : `(SELECT rebase.uid())`.
 
-Comme les politiques de chaque table contiennent désormais une sous-requête, une règle ne doit pas lire sa propre table, et les règles de deux tables ne doivent pas se lire mutuellement : Postgres refuse d'étendre une politique dont la sous-requête ramène à une table qu'il est déjà en train d'étendre. Une règle de `team_members` avec `EXISTS (SELECT 1 FROM team_members …)` échoue alors sur chaque instruction qu'elle protège avec `infinite recursion detected in policy for relation "team_members"` (42P17), pour les utilisateurs connectés comme pour la clé de service et `dataAsAdmin`. `corabase verify` signale chacune de ces règles comme une erreur. Déplacez la lecture dans une fonction `SECURITY DEFINER` avec `SET search_path = ''`, que Postgres n'étend pas, créez-la avec votre propre SQL et appelez-la depuis la règle : `using: "public.is_team_manager({team_id})"`.
+Comme les politiques de chaque table contiennent désormais une sous-requête, une règle ne doit pas lire sa propre table, et les règles de deux tables ne doivent pas se lire mutuellement : Postgres refuse d'étendre une politique dont la sous-requête ramène à une table qu'il est déjà en train d'étendre. Une règle de `team_members` avec `EXISTS (SELECT 1 FROM team_members …)` échoue alors sur chaque instruction qu'elle protège avec `infinite recursion detected in policy for relation "team_members"` (42P17), pour les utilisateurs connectés comme pour la clé de service et `dataAsAdmin`. `cora verify` signale chacune de ces règles comme une erreur. Déplacez la lecture dans une fonction `SECURITY DEFINER` avec `SET search_path = ''`, que Postgres n'étend pas, créez-la avec votre propre SQL et appelez-la depuis la règle : `using: "public.is_team_manager({team_id})"`.
 
 ## `authenticated()` et `registered()`
 
@@ -410,8 +410,8 @@ Une table ne peut pas devenir accessible par accident :
 - **Au chargement du module**, `defineTable` lève une exception lorsque `rls`
   est manquant, vide ou ne correspond pas à l'une des postures, ce qui
   permet de détecter également les erreurs en JavaScript et les transtypages.
-- **Lors de la compilation du schéma** — `corabase db generate`,
-  `corabase db push`, `corabase doctor` et au démarrage du serveur — le schéma est
+- **Lors de la compilation du schéma** — `cora db generate`,
+  `cora db push`, `cora doctor` et au démarrage du serveur — le schéma est
   refusé pour `"inherit"` sans `defaultRls`, `"admin-only"` avec
   `defaultPolicies: false`, ainsi que pour toute règle désignant une colonne
   absente de la table (dans `ownerField`, une clé de syntaxe raccourcie ou un

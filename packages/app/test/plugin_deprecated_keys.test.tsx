@@ -1,7 +1,7 @@
 import React from "react";
 import { render } from "@testing-library/react";
-import type { RebasePlugin } from "@corabase/cms-types";
-import { Rebase } from "@corabase/app";
+import type { CorabasePlugin } from "@corabase/cms-types";
+import { Corabase } from "@corabase/app";
 import { resetDeprecationWarningsForTests } from "@corabase/common";
 import { fakeClient, fakeStorageSource } from "./helpers/fakes";
 
@@ -28,11 +28,11 @@ const authController = {
     setExtra: () => undefined
 };
 
-function renderWith(plugins: RebasePlugin[]) {
+function renderWith(plugins: CorabasePlugin[]) {
     return render(
-        <Rebase authController={authController} client={client} storageSource={storageSource} plugins={plugins}>
+        <Corabase authController={authController} client={client} storageSource={storageSource} plugins={plugins}>
             <div/>
-        </Rebase>
+        </Corabase>
     );
 }
 
@@ -54,7 +54,7 @@ describe("a plugin that sets a deprecated key nothing calls", () => {
     afterEach(() => spies.forEach(spy => spy.mockRestore()));
 
     it("names hooks.modifyCollectionAsync, the plugin, and what to use instead — once", () => {
-        const plugins: RebasePlugin[] = [{ key: "remote-config", hooks: { modifyCollectionAsync: async (c) => c } }];
+        const plugins: CorabasePlugin[] = [{ key: "remote-config", hooks: { modifyCollectionAsync: async (c) => c } }];
         const first = renderWith(plugins);
         first.unmount();
         renderWith([...plugins]).unmount();
@@ -66,7 +66,7 @@ describe("a plugin that sets a deprecated key nothing calls", () => {
     });
 
     it("names lifecycle.onCollectionChange and what to use instead — once", () => {
-        const plugins: RebasePlugin[] = [{ key: "analytics", lifecycle: { onCollectionChange: () => undefined } }];
+        const plugins: CorabasePlugin[] = [{ key: "analytics", lifecycle: { onCollectionChange: () => undefined } }];
         renderWith(plugins).unmount();
         renderWith([...plugins]).unmount();
 

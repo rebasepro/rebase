@@ -3,18 +3,18 @@ import { createServer } from "node:http";
 import type { DatabaseAdapter, DatabaseAdapterInitConfig } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
+import { initializeCorabaseBackend, type CorabaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 import { plainTable, tablesFrom } from "./helpers/tables";
 import { compileSchemaDefs } from "../src/schema/load-schema";
 
 /**
- * `initializeRebaseBackend` provisions the collection schema. Every caller.
+ * `initializeCorabaseBackend` provisions the collection schema. Every caller.
  *
  * This used to live in `bootFromBundle`, which meant it ran for managed tenants
  * and for nobody else. An app that ships its own image boots by calling
- * `initializeRebaseBackend` directly, so it got no tables: it came up serving
+ * `initializeCorabaseBackend` directly, so it got no tables: it came up serving
  * sign-in — auth bootstraps its own tables, which is what made the failure look
  * like a data bug rather than a boot bug — and 500'd every `/api/data/*` route.
  * A green deploy, a healthy `/health`, and weeks of it.
@@ -64,8 +64,8 @@ function recordingAdapter(recorder: Recorder, over: Partial<DatabaseAdapter> = {
 
 const recorder = (): Recorder => ({ schemaCalls: 0, policyCalls: 0, order: [] });
 
-async function boot(adapter: DatabaseAdapter, extra: Partial<RebaseBackendConfig> = {}) {
-    await initializeRebaseBackend({
+async function boot(adapter: DatabaseAdapter, extra: Partial<CorabaseBackendConfig> = {}) {
+    await initializeCorabaseBackend({
         app: new Hono<HonoEnv>(),
         server: createServer(),
         ...tablesFrom([collection("leads")]),
@@ -89,7 +89,7 @@ afterEach(() => {
     jest.restoreAllMocks();
 });
 
-describe("initializeRebaseBackend provisions the collection schema", () => {
+describe("initializeCorabaseBackend provisions the collection schema", () => {
     it("creates tables for an app that passes its own adapter", async () => {
         const rec = recorder();
         await boot(recordingAdapter(rec));
@@ -142,7 +142,7 @@ describe("initializeRebaseBackend provisions the collection schema", () => {
         // descriptor read from the catalogue (`InitializedDriver.tables`).
         const found = compileSchemaDefs([plainTable("found")]);
         const rec = recorder();
-        await initializeRebaseBackend({
+        await initializeCorabaseBackend({
             app: new Hono<HonoEnv>(),
             server: createServer(),
             database: recordingAdapter(rec, {

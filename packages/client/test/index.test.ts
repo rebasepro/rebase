@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import {
-    createRebaseClient as _createRebaseClient,
-    CreateRebaseClientOptions,
-    CreateRebaseClientResult
+    createCorabaseClient as _createRebaseClient,
+    CreateCorabaseClientOptions,
+    CreateCorabaseClientResult
 } from "../src/index";
 import { createMemoryStorage } from "../src/auth";
 import { TableClient } from "../src/table";
@@ -14,10 +14,10 @@ import { setGlobalWebSocket } from "./support/global-websocket";
 // src/anonymous-client-guard.test.ts). Here it is only noise.
 beforeEach(() => { jest.spyOn(console, "warn").mockImplementation(() => undefined); });
 
-describe("createRebaseClient", () => {
-    let clients: CreateRebaseClientResult<any>[] = [];
+describe("createCorabaseClient", () => {
+    let clients: CreateCorabaseClientResult<any>[] = [];
 
-    const createRebaseClient = <DB = Record<string, unknown>>(options: CreateRebaseClientOptions): CreateRebaseClientResult<DB> => {
+    const createCorabaseClient = <DB = Record<string, unknown>>(options: CreateCorabaseClientOptions): CreateCorabaseClientResult<DB> => {
         const client = _createRebaseClient<DB>(options);
         clients.push(client);
         return client;
@@ -39,7 +39,7 @@ describe("createRebaseClient", () => {
     // -----------------------------------------------------------------------
     describe("Initialization", () => {
         it("initializes with config properties", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com",
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com",
 token: "jwt-token" });
             expect(client).toBeDefined();
             expect(client.auth).toBeDefined();
@@ -48,12 +48,12 @@ token: "jwt-token" });
         });
 
         it("exposes baseUrl from transport", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
             expect(client.baseUrl).toBe("https://api.example.com");
         });
 
         it("exposes setToken and setAuthTokenGetter", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
             expect(typeof client.setToken).toBe("function");
             expect(typeof client.setAuthTokenGetter).toBe("function");
             expect(typeof client.resolveToken).toBe("function");
@@ -65,7 +65,7 @@ token: "jwt-token" });
     // -----------------------------------------------------------------------
     describe("Table access", () => {
         it("exposes the explicit table() method", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
             const posts = client.table("posts");
             expect(typeof posts.find).toBe("function");
             expect(typeof posts.findById).toBe("function");
@@ -75,14 +75,14 @@ token: "jwt-token" });
         });
 
         it("caches table clients (returns same instance)", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
             const posts1 = client.table("posts");
             const posts2 = client.table("posts");
             expect(posts1).toBe(posts2);
         });
 
         it("creates different clients for different slugs", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
             const posts = client.table("posts");
             const users = client.table("users");
             expect(posts).not.toBe(users);
@@ -94,7 +94,7 @@ token: "jwt-token" });
     // -----------------------------------------------------------------------
     describe("Top-level proxy", () => {
         it("returns explicit methods directly", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
 
             expect(typeof client.auth).toBe("object");
             expect(typeof client.admin).toBe("object");
@@ -103,7 +103,7 @@ token: "jwt-token" });
         });
 
         it("ignores 'then' property to prevent Promise-like misinterpretation", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
             expect(Reflect.get(client, "then")).toBeUndefined();
         });
     });
@@ -113,7 +113,7 @@ token: "jwt-token" });
     // -----------------------------------------------------------------------
     describe("data proxy", () => {
         it("accesses tables via data.table()", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
             const posts = client.data.table("posts");
             expect(typeof posts.find).toBe("function");
         });
@@ -122,7 +122,7 @@ token: "jwt-token" });
             interface TestDB {
                 posts: { Row: { title: string } };
             }
-            const client = createRebaseClient<TestDB>({ baseUrl: "https://api.example.com" });
+            const client = createCorabaseClient<TestDB>({ baseUrl: "https://api.example.com" });
 
             const posts: TableClient = client.data.posts;
             expect(typeof posts).toBe("object");
@@ -131,28 +131,28 @@ token: "jwt-token" });
         });
 
         it("returns undefined for symbol properties on data proxy", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
             expect(Reflect.get(client.data, Symbol.iterator)).toBeUndefined();
         });
 
         it("ignores 'then' on data proxy", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
             expect(client.data.then).toBeUndefined();
         });
 
         it("ignores 'toJSON' on data proxy", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
             expect(client.data.toJSON).toBeUndefined();
         });
 
         it("ignores '$$typeof' on data proxy (React devtools)", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
             expect(client.data.$$typeof).toBeUndefined();
         });
 
         describe("camelCase to snake_case proxy mapping", () => {
             it("maps access paths correctly and returns same cached instance", () => {
-                const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+                const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
 
                 // 1. Single word
                 const posts = client.data.posts;
@@ -191,7 +191,7 @@ token: "jwt-token" });
 meta: { total: 0 } });
                 });
 
-                const client = createRebaseClient({
+                const client = createCorabaseClient({
                     baseUrl: "http://localhost",
                     fetch: mockFetch
                 });
@@ -205,7 +205,7 @@ meta: { total: 0 } });
             });
 
             it("uses options.tables mapping if provided", () => {
-                const client = createRebaseClient({
+                const client = createCorabaseClient({
                     baseUrl: "https://api.example.com",
                     tables: {
                         companyMembers: "company-members",
@@ -237,7 +237,7 @@ meta: { total: 0 } });
         const dictionary = { posts: "posts", orderItems: "order_items" };
 
         it("answers `in` for the accessors it serves", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com", tables: dictionary });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com", tables: dictionary });
             expect("posts" in client.data).toBe(true);
             expect("orderItems" in client.data).toBe(true);
             expect("table" in client.data).toBe(true);
@@ -245,7 +245,7 @@ meta: { total: 0 } });
         });
 
         it("does not turn Object.prototype names into tables", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com", tables: dictionary });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com", tables: dictionary });
             const data = client.data;
             expect(data.toString).toBe(Object.prototype.toString);
             expect(data.hasOwnProperty).toBe(Object.prototype.hasOwnProperty);
@@ -254,15 +254,15 @@ meta: { total: 0 } });
         });
 
         it("can be turned into a string, with or without a dictionary", () => {
-            const typed = createRebaseClient({ baseUrl: "https://api.example.com", tables: dictionary });
-            const untyped = createRebaseClient({ baseUrl: "https://api.example.com" });
+            const typed = createCorabaseClient({ baseUrl: "https://api.example.com", tables: dictionary });
+            const untyped = createCorabaseClient({ baseUrl: "https://api.example.com" });
             expect(String(typed.data)).toBe("[object Object]");
             expect(String(untyped.data)).toBe("[object Object]");
             expect(`${untyped.data}`).toBe("[object Object]");
         });
 
         it("still refuses an unknown accessor when a dictionary is given", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com", tables: dictionary });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com", tables: dictionary });
             expect(() => client.data.postz)
                 .toThrow(/Unknown table accessor "postz"/);
         });
@@ -273,7 +273,7 @@ meta: { total: 0 } });
     // -----------------------------------------------------------------------
     describe("call() method", () => {
         it("is a function on the client", () => {
-            const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+            const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
             expect(typeof client.call).toBe("function");
         });
 
@@ -289,7 +289,7 @@ meta: { total: 0 } });
                 bodies.push(init?.body);
                 return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
             });
-            const client = createRebaseClient({ baseUrl: "http://localhost", fetch: mockFetch, realtime: false });
+            const client = createCorabaseClient({ baseUrl: "http://localhost", fetch: mockFetch, realtime: false });
 
             for (const payload of [false, 0, "", null]) await client.call("/toggle", payload);
             await client.call("/toggle");
@@ -314,7 +314,7 @@ displayName: "u",
 photoURL: null }
             }));
 
-            const client = createRebaseClient({
+            const client = createCorabaseClient({
                 baseUrl: "https://api.example.com",
                 auth: { storage }
             });
@@ -331,7 +331,7 @@ photoURL: null }
                 return jsonResponse({ users: [] });
             });
 
-            const client = createRebaseClient({
+            const client = createCorabaseClient({
                 baseUrl: "http://localhost",
                 fetch: mockFetch,
                 admin: { adminPath: "/custom-admin" }
@@ -349,7 +349,7 @@ photoURL: null }
     // -----------------------------------------------------------------------
     describe("WebSocket URL derivation", () => {
         /**
-         * The resolved URL is private to RebaseWebSocketClient and is only
+         * The resolved URL is private to CorabaseWebSocketClient and is only
          * observable at the moment it dials, so capture the constructor
          * argument. Node ships a global WebSocket, so without this stub the
          * client would open a real connection to the example host.
@@ -378,7 +378,7 @@ photoURL: null }
 
         it("uses explicit websocketUrl when provided", () => {
             withCapturedSockets((urls) => {
-                const client = createRebaseClient({
+                const client = createCorabaseClient({
                     baseUrl: "https://api.example.com",
                     websocketUrl: "wss://custom-ws.example.com"
                 });
@@ -390,7 +390,7 @@ photoURL: null }
 
         it("derives wss:// from an https baseUrl when websocketUrl is omitted", () => {
             withCapturedSockets((urls) => {
-                const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+                const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
                 client.ws!.ensureConnected();
                 expect(urls.map((url) => url.split("?")[0])).toEqual(["wss://api.example.com"]);
             });
@@ -398,7 +398,7 @@ photoURL: null }
 
         it("does not create a socket at all when realtime is disabled", () => {
             withCapturedSockets((urls) => {
-                const client = createRebaseClient({
+                const client = createCorabaseClient({
                     baseUrl: "https://api.example.com",
                     websocketUrl: "wss://custom-ws.example.com",
                     realtime: false
@@ -446,7 +446,7 @@ code: "TOKEN_EXPIRED" } });
 code: "UNAUTHORIZED" } });
             });
 
-            const client = createRebaseClient({
+            const client = createCorabaseClient({
                 baseUrl: "http://localhost",
                 fetch: mockFetch,
                 auth: { storage: seededStorage(),
@@ -478,7 +478,7 @@ code: "UNAUTHORIZED" } });
 meta: { total: 1 } });
             });
 
-            const client = createRebaseClient({
+            const client = createCorabaseClient({
                 baseUrl: "http://localhost",
                 fetch: mockFetch,
                 onUnauthorized: customHandler,
@@ -537,7 +537,7 @@ displayName: "u",
 photoURL: null }
             }));
 
-            const client = createRebaseClient({
+            const client = createCorabaseClient({
                 baseUrl: "http://localhost",
                 fetch: mockFetch,
                 auth: { storage,
@@ -578,7 +578,7 @@ autoRefresh: false }
         it("hits /api/storage/sources and returns the definitions", async () => {
             const counter = { n: 0 };
             const mockFetch = makeFetch(counter);
-            const client = createRebaseClient({ baseUrl: "http://localhost", fetch: mockFetch });
+            const client = createCorabaseClient({ baseUrl: "http://localhost", fetch: mockFetch });
 
             const defs = await client.fetchStorageSources();
 
@@ -589,7 +589,7 @@ autoRefresh: false }
         });
 
         it("auto-registers server sources but not direct ones", async () => {
-            const client = createRebaseClient({ baseUrl: "http://localhost", fetch: makeFetch({ n: 0 }) });
+            const client = createCorabaseClient({ baseUrl: "http://localhost", fetch: makeFetch({ n: 0 }) });
 
             await client.fetchStorageSources();
 
@@ -600,7 +600,7 @@ autoRefresh: false }
 
         it("caches the result across calls", async () => {
             const counter = { n: 0 };
-            const client = createRebaseClient({ baseUrl: "http://localhost", fetch: makeFetch(counter) });
+            const client = createCorabaseClient({ baseUrl: "http://localhost", fetch: makeFetch(counter) });
 
             await client.fetchStorageSources();
             await client.fetchStorageSources();
@@ -615,7 +615,7 @@ autoRefresh: false }
                 if (attempt === 1) throw new Error("network down");
                 return jsonResponse(sourcesResponse);
             });
-            const client = createRebaseClient({ baseUrl: "http://localhost", fetch: mockFetch });
+            const client = createCorabaseClient({ baseUrl: "http://localhost", fetch: mockFetch });
 
             await expect(client.fetchStorageSources()).rejects.toThrow();
             const defs = await client.fetchStorageSources();

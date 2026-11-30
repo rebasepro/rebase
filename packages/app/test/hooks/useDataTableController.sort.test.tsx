@@ -30,7 +30,7 @@ key: "k" };
 jest.mock("react-router", () => ({ useLocation: () => mockLocation }));
 
 jest.mock("../../src/hooks", () => ({
-    useRebaseContext: () => ({})
+    useCorabaseContext: () => ({})
 }));
 jest.mock("../../src/hooks/data/useData", () => ({
     useData: () => ({ table: () => ({ find: jest.fn().mockResolvedValue({ data: [] }) }) })

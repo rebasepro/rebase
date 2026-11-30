@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { createTableClient } from "../src/table";
 import { OfflineManager } from "../src/offline";
 import { MemoryOfflineStore } from "../src/offline-store";
-import { RebaseApiError, Transport } from "../src/transport";
+import { CorabaseApiError, Transport } from "../src/transport";
 import { createMockTransport, type RequestAnswer } from "./support/fake-transport";
 
 /**
@@ -152,7 +152,7 @@ describe("client.data.<slug>.trash", () => {
  * answers about a restore or a purge reaches it.
  */
 describe("client.data.<slug>.trash with offline enabled", () => {
-    const networkDown = () => new RebaseApiError("Could not reach the server: fetch failed", {
+    const networkDown = () => new CorabaseApiError("Could not reach the server: fetch failed", {
         status: 0,
         code: "NETWORK_ERROR",
         cause: new TypeError("fetch failed")

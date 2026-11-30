@@ -1,12 +1,12 @@
 ---
 title: Deploying Corabase on Out Plane
-description: Deploy a corabase init project on Out Plane — one app built from your repository, Out Plane's managed PostgreSQL, and file uploads in an Out Plane bucket.
+description: Deploy a cora init project on Out Plane — one app built from your repository, Out Plane's managed PostgreSQL, and file uploads in an Out Plane bucket.
 sidebar_label: Out Plane
 ---
 
 [Out Plane](https://outplane.com) builds and runs apps from a GitHub repository, with managed PostgreSQL and S3-compatible buckets in the same console, in Germany. A Corabase backend is one container and a Postgres, so it maps onto three Out Plane resources: an **app**, a **database** and a **bucket**.
 
-This page takes a project fresh from `corabase init` to a live URL, on one instance.
+This page takes a project fresh from `cora init` to a live URL, on one instance.
 
 **Written for Corabase 0.32.0.** The version is pinned in the Dockerfile in step 3; upgrading later is a change to that one line.
 
@@ -44,7 +44,7 @@ From the database's **Connection** panel, copy the connection string (the `psql`
 postgresql://<user>:<password>@<host>:5432/<database>?sslmode=no-verify
 ```
 
-**Use `no-verify`, not `require`.** Both encrypt the connection. To `psql`, `require` also means "do not check the certificate against a public authority", but the Postgres driver Corabase runs on reads it as "check it", and a database certificate that is not publicly signed then fails the first connection with `self-signed certificate`. `no-verify` is the driver's spelling of what `require` means everywhere else. Out Plane's own Node.js guide turns the check off for the same reason. The same URL works for `corabase db push` from your machine: the CLI passes it to the Atlas schema engine as `sslmode=require`.
+**Use `no-verify`, not `require`.** Both encrypt the connection. To `psql`, `require` also means "do not check the certificate against a public authority", but the Postgres driver Corabase runs on reads it as "check it", and a database certificate that is not publicly signed then fails the first connection with `self-signed certificate`. `no-verify` is the driver's spelling of what `require` means everywhere else. Out Plane's own Node.js guide turns the check off for the same reason. The same URL works for `cora db push` from your machine: the CLI passes it to the Atlas schema engine as `sslmode=require`.
 
 ### The role Corabase switches to
 
@@ -81,7 +81,7 @@ COPY . .
 RUN npx -y pnpm@11 install --frozen-lockfile && npx -y pnpm@11 run build
 
 # The published runtime, with nothing added but the bundle
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY --from=build --chown=node:node /app/dist-bundle /bundle
 ```
 
@@ -168,17 +168,17 @@ Who may read, write and list files is decided by `storageAuthorize` in `backend/
 
 `ensure` never changes something that already exists. It does not alter a column type, drop anything, or edit an existing enum's labels, because a deploy must not reshape a schema as a side effect.
 
-Any change that is not purely additive — a renamed column, a narrowed type, a removed field — needs `corabase db push`, run from a checkout:
+Any change that is not purely additive — a renamed column, a narrowed type, a removed field — needs `cora db push`, run from a checkout:
 
 ```bash
-pnpm exec corabase db push --dry-run --database-url '<your DATABASE_URL>'
+pnpm exec cora db push --dry-run --database-url '<your DATABASE_URL>'
 ```
 
 Read the SQL the dry run prints, then run it again without `--dry-run`. A change that drops data also needs `--allow-destructive`.
 
 `db push` plans every change in a scratch copy of the schema, in a database named after yours with `_dev_diff` on the end. Create it once on the database's **Access** tab, owned by the same role as your database.
 
-For versioned migrations, commit migration files with `corabase db generate` and run `pnpm exec corabase db migrate --database-url '<your DATABASE_URL>'` from a checkout before you push. Out Plane has no release step that runs before a deploy.
+For versioned migrations, commit migration files with `cora db generate` and run `pnpm exec cora db migrate --database-url '<your DATABASE_URL>'` from a checkout before you push. Out Plane has no release step that runs before a deploy.
 
 ## Next steps
 

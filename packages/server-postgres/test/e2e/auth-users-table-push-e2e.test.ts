@@ -1,5 +1,5 @@
 /**
- * `corabase db push` leaves the `rebase.users` auth created exactly as it was.
+ * `cora db push` leaves the `rebase.users` auth created exactly as it was.
  *
  * Two projects, each against a database where auth has already made its
  * users table (a project that booted once, or adopted from a headless one):

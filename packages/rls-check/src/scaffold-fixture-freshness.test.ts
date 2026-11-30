@@ -17,7 +17,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-/** The tables a `corabase init` scaffold actually ships (the blog preset, not `templates/presets/`). */
+/** The tables a `cora init` scaffold actually ships (the blog preset, not `templates/presets/`). */
 const TEMPLATE = path.join(__dirname, "../../cli/templates/template/backend/schema");
 
 /**
@@ -41,7 +41,7 @@ const TEMPLATE = path.join(__dirname, "../../cli/templates/template/backend/sche
 // `rebase_admin` roles and companion policies.
 // Moved 2026-11-12, not re-recorded: the template's collections became
 // `backend/schema` tables (defineTable / defineAuthTable, written by
-// `corabase migrate collections-to-tables` and hand-finished). The codemod's SQL
+// `cora migrate collections-to-tables` and hand-finished). The codemod's SQL
 // check, run with the old config/collections beside the new backend/schema,
 // found all 25 generated outputs byte-identical — DDL, policies, search,
 // vector, triggers, views, the Drizzle schema and the boot plans — so the
@@ -65,10 +65,10 @@ const TEMPLATE = path.join(__dirname, "../../cli/templates/template/backend/sche
 // the table count went from 20 to 25.
 // Moved 2026-11-30, not re-recorded: the Corabase rename. The entire diff to
 // these files is `from "@rebasepro/server/schema"` → `from "@corabase/server/schema"`
-// and two comments naming the `corabase` command instead of `rebase`. No table,
+// and two comments naming the `cora` command instead of `rebase`. No table,
 // column, relation or rule changed, so `scaffold.sql` and `EXPECTED_BASELINE`
 // still describe this template.
-const RECORDED = "77e9b50a2c3bc87e";
+const RECORDED = "4b78a65224192bdf";
 
 describe("the recorded scaffold fixture", () => {
     it("was recorded from the template the CLI still ships", () => {

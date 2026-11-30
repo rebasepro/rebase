@@ -2,10 +2,10 @@
 import path from "path";
 import fs from "fs";
 import type { Plugin, ResolvedConfig } from "vite";
-export { BACKEND_GUARD_PLUGIN_NAME, rebaseBackendGuard } from "./backend_guard";
-export type { RebaseBackendGuardOptions } from "./backend_guard";
-export { rebasePrecompress } from "./precompress_plugin";
-export { rebasePreloadFonts } from "./preload_fonts_plugin";
+export { BACKEND_GUARD_PLUGIN_NAME, corabaseBackendGuard, rebaseBackendGuard } from "./backend_guard";
+export type { CorabaseBackendGuardOptions, RebaseBackendGuardOptions } from "./backend_guard";
+export { corabasePrecompress, rebasePrecompress } from "./precompress_plugin";
+export { corabasePreloadFonts, rebasePreloadFonts } from "./preload_fonts_plugin";
 import { MCP_VIEW_BUILD, MCP_VIEW_UTILITIES, mcpViewBoot, mcpViewDocument, mcpViewInlineIntoHtml, mcpViewOneChunk, mcpViewWithoutLazyExtras } from "./mcp_view_build.ts";
 
 /**
@@ -26,10 +26,10 @@ import { MCP_VIEW_BUILD, MCP_VIEW_UTILITIES, mcpViewBoot, mcpViewDocument, mcpVi
  *
  * @example
  * ```ts
- * build: { rollupOptions: { output: { manualChunks: rebaseManualChunks } } }
+ * build: { rollupOptions: { output: { manualChunks: corabaseManualChunks } } }
  * ```
  */
-export function rebaseManualChunks(id: string): string | undefined {
+export function corabaseManualChunks(id: string): string | undefined {
     // @rollup/plugin-commonjs emits its shared helpers as two virtual modules
     // ("\0commonjsHelpers.js" and "\0commonjs-dynamic-modules") that every
     // CommonJS dependency reaches, the entry's included. They match no rule
@@ -98,12 +98,12 @@ export function rebaseManualChunks(id: string): string | undefined {
  * zero-config defaults. This builds the project's: its `App` component (the
  * one `src/main.tsx` renders under its router) and its stylesheet, mounted
  * inside the view (`startMcpView` in `@corabase/cms/mcp-view`). That `App`
- * is the hand-off: the `tableCustomizations` it passes to `<RebaseCMS>` are
+ * is the hand-off: the `tableCustomizations` it passes to `<CorabaseCMS>` are
  * applied to the descriptors the result carries, exactly as on the app's own
  * page, and its custom views, entity views, fields, previews, actions,
  * plugins and slots are what Claude draws. Nothing else is declared for the
  * view: a customization the page has, the view has. Not `main.tsx` itself: a browser router cannot address a frame
- * whose document is `about:srcdoc`, and in the view `<RebaseShell>` brings a
+ * whose document is `about:srcdoc`, and in the view `<CorabaseShell>` brings a
  * router of its own. The output is one self-contained document,
  * `rebase-view.html` beside the build: a view's frame fetches nothing, so
  * every script, style and font is inside it. The backend serves it in place
@@ -111,7 +111,7 @@ export function rebaseManualChunks(id: string): string | undefined {
  *
  * A second build, after the app's, from the same config.
  */
-export interface RebaseMcpViewPluginOptions {
+export interface CorabaseMcpViewPluginOptions {
     /** The module that exports the app's root component, `App`. Default `src/App.tsx`. */
     app?: string;
     /** The app's stylesheet. Default `src/index.css`, where it exists. */
@@ -120,7 +120,7 @@ export interface RebaseMcpViewPluginOptions {
 
 /** Set while the view's own build runs, so it does not build a view of itself. */
 
-export function rebaseMcpViewPlugin(options: RebaseMcpViewPluginOptions = {}): Plugin {
+export function corabaseMcpViewPlugin(options: CorabaseMcpViewPluginOptions = {}): Plugin {
     let config: ResolvedConfig;
     return {
         name: "rebase-mcp-view",
@@ -180,3 +180,11 @@ export function rebaseMcpViewPlugin(options: RebaseMcpViewPluginOptions = {}): P
         }
     };
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `corabaseManualChunks` in 0.39. */
+export { corabaseManualChunks as rebaseManualChunks };
+/** @deprecated Renamed to `CorabaseMcpViewPluginOptions` in 0.39. */
+export type { CorabaseMcpViewPluginOptions as RebaseMcpViewPluginOptions };
+/** @deprecated Renamed to `corabaseMcpViewPlugin` in 0.39. */
+export { corabaseMcpViewPlugin as rebaseMcpViewPlugin };

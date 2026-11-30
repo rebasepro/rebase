@@ -1,5 +1,5 @@
 /**
- * `corabase cloud connect`, run through the real dispatcher against a stand-in
+ * `cora cloud connect`, run through the real dispatcher against a stand-in
  * control plane.
  *
  * What matters: one command adds a self-hosted instance and hands over the two
@@ -146,23 +146,23 @@ afterEach(() => {
     fs.rmSync(home, { recursive: true, force: true });
 });
 
-/** Run `corabase cloud connect …` with `--json` and return its one JSON value. */
+/** Run `cora cloud connect …` with `--json` and return its one JSON value. */
 async function runJson(...words: string[]): Promise<Record<string, unknown>> {
-    await cloudCommand("connect", ["node", "corabase", "cloud", "connect", ...words, "--url", CP, "--json"]);
+    await cloudCommand("connect", ["node", "cora", "cloud", "connect", ...words, "--url", CP, "--json"]);
     return JSON.parse(stdout.join(""));
 }
 
 /** Run it as a person at a terminal would, and return what it printed on both streams. */
 async function runHuman(...words: string[]): Promise<{ out: string; err: string }> {
     process.env.CORABASE_JSON = "0";
-    await cloudCommand("connect", ["node", "corabase", "cloud", "connect", ...words, "--url", CP]);
+    await cloudCommand("connect", ["node", "cora", "cloud", "connect", ...words, "--url", CP]);
     return { out: stdout.join("\n"), err: stderr.join("\n") };
 }
 
 const creates = () => sent.filter(r => r.method === "POST" && r.path === "/api/functions/linked-instances");
 const checksSent = () => sent.filter(r => r.path.endsWith("/check"));
 
-describe("corabase cloud connect <url>", () => {
+describe("cora cloud connect <url>", () => {
     it("adds the instance's origin, named after its host, and prints the variables and the check", async () => {
         const out = await runJson("your-app.com/admin?x=1");
 
@@ -255,7 +255,7 @@ describe("what a person sees", () => {
         expect(out).toContain("Then restart it.");
         // --no-wait: the one check up front, and no polling after it.
         expect(checksSent()).toHaveLength(1);
-        expect(err).toContain("corabase cloud connect your-app.com");
+        expect(err).toContain("cora cloud connect your-app.com");
         expect(err).not.toContain("Waiting for");
     });
 
@@ -357,7 +357,7 @@ describe("writing ./.env", () => {
     });
 });
 
-describe("corabase cloud connect --list / --remove", () => {
+describe("cora cloud connect --list / --remove", () => {
     it("lists the linked instances", async () => {
         await runJson("your-app.com");
         stdout = [];

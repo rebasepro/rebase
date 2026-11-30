@@ -11,7 +11,7 @@ import type { TableDescriptor } from "@corabase/types";
 
 /**
  * Options to enable the built-in collection editor.
- * When provided to `<RebaseCMS>`, the editor is auto-wired as a native feature.
+ * When provided to `<CorabaseCMS>`, the editor is auto-wired as a native feature.
  */
 export interface CollectionEditorOptions {
     /**
@@ -26,11 +26,11 @@ export interface CollectionEditorOptions {
 }
 
 /**
- * What `<RebaseCMS>` registers. The panel has two inputs: the tables the
+ * What `<CorabaseCMS>` registers. The panel has two inputs: the tables the
  * server serves (`GET /api/schema/tables`), with `tableCustomizations` folded
  * in, and `externalCollections`, whose rows live elsewhere.
  */
-export interface RebaseCMSConfig {
+export interface CorabaseCMSConfig {
     /**
      * Presentation for the tables the server serves, one `customizeTable(...)`
      * result per table: labels, icons, view modes, field components, actions.
@@ -43,7 +43,7 @@ export interface RebaseCMSConfig {
      * @example
      * ```tsx
      * const postsCms = customizeTable<typeof posts>("posts", { icon: "FileText", group: "Content" });
-     * <RebaseCMS tableCustomizations={[postsCms]}/>
+     * <CorabaseCMS tableCustomizations={[postsCms]}/>
      * ```
      */
     tableCustomizations?: readonly TableCustomization[];
@@ -61,7 +61,7 @@ export interface RebaseCMSConfig {
      * @example
      * ```tsx
      * import uiConfig from "./cms/ui-config.json";
-     * <RebaseCMS tableCustomizations={customizations} uiConfig={uiConfig}/>
+     * <CorabaseCMS tableCustomizations={customizations} uiConfig={uiConfig}/>
      * ```
      */
     uiConfig?: { tables?: { [slug: string]: object } };
@@ -70,7 +70,7 @@ export interface RebaseCMSConfig {
      * Collections whose rows live outside the Corabase backend — Firestore's,
      * from `defineFirestoreCollection` — shown beside the tables in the same
      * navigation, search and reference picker. Each is read through the data
-     * source it names (`dataSource`, registered on `<Rebase dataSources>`), and
+     * source it names (`dataSource`, registered on `<Corabase dataSources>`), and
      * references between them and the tables resolve in both directions.
      *
      * A slug may name one collection only: an external collection with the slug
@@ -79,7 +79,7 @@ export interface RebaseCMSConfig {
      * @example
      * ```tsx
      * const events = defineFirestoreCollection({ slug: "fs_events", path: "events", dataSource: "firestore", fields: { … } });
-     * <RebaseCMS externalCollections={[events]}/>
+     * <CorabaseCMS externalCollections={[events]}/>
      * ```
      */
     externalCollections?: readonly AdminCollection[];
@@ -95,7 +95,7 @@ export interface RebaseCMSConfig {
      * @example
      * ```tsx
      * const tables = compileTables([posts, authors]);
-     * <RebaseCMS tables={tables} tableCustomizations={[postsCms]}/>
+     * <CorabaseCMS tables={tables} tableCustomizations={[postsCms]}/>
      * ```
      */
     tables?: readonly TableDescriptor[];
@@ -151,7 +151,7 @@ export interface RebaseCMSConfig {
     basePath?: string;
 }
 
-export interface RebaseStudioConfig {
+export interface CorabaseStudioConfig {
     /**
      * Which built-in tools to register. Omit for all of them; pass a shorter
      * list to hide the rest.
@@ -170,12 +170,12 @@ export interface RebaseStudioConfig {
      *
      * These are ordinary {@link AppView}s — the only thing that makes a view a
      * Studio tool rather than a CMS view is being registered here rather than
-     * on `<RebaseCMS views>`: the drawer shows CMS views in content mode and
+     * on `<CorabaseCMS views>`: the drawer shows CMS views in content mode and
      * these in Studio mode.
      *
      * @example
      * ```tsx
-     * <RebaseStudio devViews={[
+     * <CorabaseStudio devViews={[
      *     { slug: "queues", name: "Queues", group: "Compute", view: <QueuesView/> }
      * ]}/>
      * ```
@@ -184,31 +184,41 @@ export interface RebaseStudioConfig {
 }
 
 /**
- * Props of the `<RebaseAuth>` front-end route — what the sign-in screen renders.
+ * Props of the `<CorabaseAuth>` front-end route — what the sign-in screen renders.
  *
- * Named `RebaseAuthConfig` until it collided head-on with `RebaseAuthConfig` in
+ * Named `CorabaseAuthConfig` until it collided head-on with `CorabaseAuthConfig` in
  * `@corabase/server`, which is the *backend* auth configuration: JWT secrets,
  * OAuth providers, password hooks, the users collection. Two unrelated shapes
  * under one name, one of them exported from a package whose whole job is to be
  * imported alongside the other.
  */
-export interface RebaseAuthViewConfig {
+export interface CorabaseAuthViewConfig {
     loginView?: ReactNode;
 }
 
-export interface RebaseRegistryController {
+export interface CorabaseRegistryController {
     // Current state
-    cmsConfig: RebaseCMSConfig | null;
-    studioConfig: RebaseStudioConfig | null;
-    authConfig: RebaseAuthViewConfig | null;
+    cmsConfig: CorabaseCMSConfig | null;
+    studioConfig: CorabaseStudioConfig | null;
+    authConfig: CorabaseAuthViewConfig | null;
 
     // Registration functions
-    registerAdmin: (config: RebaseCMSConfig) => void;
+    registerAdmin: (config: CorabaseCMSConfig) => void;
     unregisterAdmin: () => void;
 
-    registerStudio: (config: RebaseStudioConfig) => void;
+    registerStudio: (config: CorabaseStudioConfig) => void;
     unregisterStudio: () => void;
 
-    registerAuth: (config: RebaseAuthViewConfig) => void;
+    registerAuth: (config: CorabaseAuthViewConfig) => void;
     unregisterAuth: () => void;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseCMSConfig` in 0.39. */
+export type { CorabaseCMSConfig as RebaseCMSConfig };
+/** @deprecated Renamed to `CorabaseStudioConfig` in 0.39. */
+export type { CorabaseStudioConfig as RebaseStudioConfig };
+/** @deprecated Renamed to `CorabaseAuthViewConfig` in 0.39. */
+export type { CorabaseAuthViewConfig as RebaseAuthViewConfig };
+/** @deprecated Renamed to `CorabaseRegistryController` in 0.39. */
+export type { CorabaseRegistryController as RebaseRegistryController };

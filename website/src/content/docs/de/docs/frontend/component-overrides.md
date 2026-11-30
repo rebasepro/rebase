@@ -1,5 +1,5 @@
 ---
-sourceHash: d6148eea3a4e7e2c
+sourceHash: d8d58d0558d6e00b
 title: Komponenten-Überschreibungen (Swizzling)
 sidebar_label: Komponenten-Überschreibungen
 description: Standard-UI-Komponenten durch eigene Implementierungen auf Anwendungs- oder Collection-Ebene überschreiben.
@@ -13,21 +13,21 @@ Corabase ermöglicht es Ihnen, Standard-UI-Komponenten durch Ihre eigenen Implem
 
 Um nur das *Aussehen* des Admins zu ändern – Farben, Schriftarten, Ecken, Logo – benötigen Sie keine Überschreibung: siehe [Theming & Branding](/docs/frontend/theming).
 
-Komponenten-Überschreibungen können **global** auf Anwendungsebene (am `<Rebase>`-Provider) oder **lokal** auf Collection-Ebene (innerhalb einzelner Collection-Definitionen) angewendet werden.
+Komponenten-Überschreibungen können **global** auf Anwendungsebene (am `<Corabase>`-Provider) oder **lokal** auf Collection-Ebene (innerhalb einzelner Collection-Definitionen) angewendet werden.
 
 ---
 
 ## Globale Komponenten-Überschreibungen
 
-Um Komponenten global in Ihrer gesamten Anwendung zu überschreiben, übergeben Sie ein `components`-Objekt an den Root-`<Rebase>`-Provider.
+Um Komponenten global in Ihrer gesamten Anwendung zu überschreiben, übergeben Sie ein `components`-Objekt an den Root-`<Corabase>`-Provider.
 
 ```tsx
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 import { MyAppBar } from "./components/MyAppBar";
 
 function App() {
     return (
-        <Rebase
+        <Corabase
             client={rebaseClient}
             components={{
                 // Eject Mode: Replace the default AppBar entirely
@@ -51,7 +51,7 @@ function App() {
         >
             {/* your app */}
             …
-        </Rebase>
+        </Corabase>
     );
 }
 ```
@@ -107,7 +107,7 @@ Laden des Moduls einen Fehler mit dem Hinweis, was stattdessen zu schreiben ist.
 
 ### Wenn beide Scopes eine Komponente überschreiben
 
-Die beiden Scopes lassen sich kombinieren. Die Überschreibung auf App-Ebene (`<Rebase components>`) wird zuerst auf die integrierte Komponente angewendet, und die der Tabelle (`components` in `customizeTable`) wird auf das Ergebnis angewendet:
+Die beiden Scopes lassen sich kombinieren. Die Überschreibung auf App-Ebene (`<Corabase components>`) wird zuerst auf die integrierte Komponente angewendet, und die der Tabelle (`components` in `customizeTable`) wird auf das Ergebnis angewendet:
 
 | App-Ebene | Collection-Ebene | Was innerhalb dieser Collection gerendert wird |
 |---|---|---|
@@ -124,7 +124,7 @@ Eine Collection kann also etwas um eine Komponente herum hinzufügen, die Ihre A
 
 ### Komponenten mit App-Scope (`AppComponentName`)
 
-Diese Komponenten können nur auf Ebene des Root-`<Rebase>`-Providers überschrieben werden, da sie die Struktur auf Shell-Ebene darstellen.
+Diese Komponenten können nur auf Ebene des Root-`<Corabase>`-Providers überschrieben werden, da sie die Struktur auf Shell-Ebene darstellen.
 
 | Komponenten-Schlüssel | Beschreibung |
 |---|---|

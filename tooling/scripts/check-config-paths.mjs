@@ -70,7 +70,7 @@ const SKIP = new Set(["node_modules", "dist", "build", ".git", ".claude", ".astr
 /**
  * Configs this repository cannot load, each for a reason that is not a defect.
  *
- * The scaffold template's plugins are dependencies of the project `corabase init`
+ * The scaffold template's plugins are dependencies of the project `cora init`
  * writes, not of this workspace, so they are deliberately absent here;
  * `check:templates` compiles that tree with them installed. Astro's config is
  * out of reach of Vite's loader entirely — Starlight ships `.ts` inside

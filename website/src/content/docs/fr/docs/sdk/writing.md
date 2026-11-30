@@ -1,5 +1,5 @@
 ---
-sourceHash: 02e4b5ef1046a661
+sourceHash: 06d39578ab94d20d
 title: Écriture de données
 sidebar_label: Écriture de données
 description: create, upsert, update et delete avec le SDK — opérations sur les champs, écritures conditionnelles, clés d'idempotence, écritures par lot et écriture sur plusieurs tables en une seule transaction.
@@ -173,7 +173,7 @@ import { etagOf } from "@corabase/client";
 
 const post = await client.data.posts.get(1);
 await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(post) });
-// → RebaseApiError, status 412, if somebody edited it in between
+// → CorabaseApiError, status 412, if somebody edited it in between
 ```
 
 Sans cela, le modèle lecture-modification-écriture applique le principe du dernier rédacteur gagnant (*last-writer-wins*) sur tout ce que vous n'avez

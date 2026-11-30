@@ -1,7 +1,7 @@
 /**
  * A backup is readable by its owner only.
  *
- * `corabase db backup` wrote the dump and its `.globals.sql` sidecar 0644, so
+ * `cora db backup` wrote the dump and its `.globals.sql` sidecar 0644, so
  * every user on the machine could read every row and every role's password
  * hash. They are created 0600 before the tool writes them — not chmod-ed
  * after, which would leave them readable for as long as the dump takes.

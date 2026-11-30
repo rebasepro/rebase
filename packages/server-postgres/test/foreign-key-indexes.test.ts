@@ -400,7 +400,7 @@ describe("introspecting a database", () => {
     it("writes it too over a hand-written index, and says that index serves the key", async () => {
         const file = await introspect(`${schema} CREATE INDEX idx_posts_author ON posts (author_id);`);
         expect(file).toContain(WITHOUT_INDEX);
-        expect(file).toContain("idx_posts_author already indexes \"author_id\", so its relation says `index: false`: without it `corabase db push` would build a second index.");
+        expect(file).toContain("idx_posts_author already indexes \"author_id\", so its relation says `index: false`: without it `cora db push` would build a second index.");
         expect(file).not.toContain("drop that to have one built");
     });
 

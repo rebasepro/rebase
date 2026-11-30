@@ -51,7 +51,7 @@ Firestore database is stored as a `DocumentReference`, as before.
 |---|---|
 | `useInitialiseFirebase` | Initializes the Firebase app from config |
 | `useFirebaseAuthController` | Manages Firebase Auth state (sign-in, sign-out, user) |
-| `useFirestoreDataSource` | The memoised `<Rebase dataSources>` entry for a Firestore source: `useFirestoreDataSource({ key: "firestore", firebaseApp })` |
+| `useFirestoreDataSource` | The memoised `<Corabase dataSources>` entry for a Firestore source: `useFirestoreDataSource({ key: "firestore", firebaseApp })` |
 | `useFirestoreDriver` | Creates a Firestore-backed `DataDriver` for CRUD and realtime listeners |
 | `useFirebaseStorageSource` | Provides file upload/download via Firebase Storage |
 | `useAppCheck` | Enables Firebase App Check verification |
@@ -66,7 +66,7 @@ Firestore database is stored as a `DocumentReference`, as before.
 |---|---|
 | `performAlgoliaTextSearch` | Algolia text search — returns the ids of the matching entities |
 | `buildPineconeSearchController` | Pinecone text search adapter |
-| `buildRebaseSearchController` | Corabase-hosted search adapter |
+| `buildCorabaseSearchController` | Corabase-hosted search adapter |
 | `localSearchControllerBuilder` | Client-side fuzzy search (Fuse.js) |
 | `buildExternalSearchController` | Generic adapter over any external index that returns entity ids |
 | `docsToCollectionTree` / `docToCollection` | Rebuild collection configs stored as Firestore documents, subcollections nested |

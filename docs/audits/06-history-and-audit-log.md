@@ -230,7 +230,7 @@ escalated to `admin`. That is not an incomplete log, it is a misleading one: abs
 as "nothing happened".
 
 Fix direction: either route auth mutations through a history-recording path, or have
-`initializeRebaseBackend` refuse/warn at boot when `history: true` is set on an auth
+`initializeCorabaseBackend` refuse/warn at boot when `history: true` is set on an auth
 collection, naming exactly which operations are not covered. `deleteAll` should record a
 single collection-scoped entry (or be documented as unaudited).
 
@@ -247,7 +247,7 @@ for, and they are the ones whose actor is erased. The admin UI then renders the 
 string `service` in a chip where a user name goes (`EntityHistoryEntry.tsx:132`).
 
 Fix direction: thread the originating identity into the call context (the callbacks
-already receive a `RebaseCallContext`) and let `recordHistory` prefer it, with `service`
+already receive a `CorabaseCallContext`) and let `recordHistory` prefer it, with `service`
 as the fallback for genuinely un-attributed work. Distinguishing "the platform did this"
 from "the platform did this for Alice" is the whole value of the column.
 
@@ -276,7 +276,7 @@ a top-level write to the same row land in the same bucket.
 
 ### L1. In-process SDK `delete(id)` records an empty row
 
-`packages/common/src/data/buildRebaseData.ts:275-280` sends
+`packages/common/src/data/buildCorabaseData.ts:275-280` sends
 `row: { id, path: slug, values: {} }`. The resulting history entry says the row was
 deleted and that it contained nothing. Same hop as H1, different symptom, and it also
 starves `beforeDelete` of the row it is supposed to judge.

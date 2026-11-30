@@ -25,8 +25,8 @@ import { Hono } from "hono";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
-import { createPostgresAdapter, createPostgresDatabaseConnection, openRebase, type OpenedRebase } from "../../src/index.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { createPostgresAdapter, createPostgresDatabaseConnection, openCorabase, type OpenedCorabase } from "../../src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import { authContextStatement } from "../../src/security/rls-enforcement.js";
 import { resolveRlsSettings } from "../../src/security/rls-settings.js";
@@ -77,11 +77,11 @@ const SERVICE_KEY = "stale-companion-e2e-service-key-0123456789abcdef";
 describe("a companion follows its rule (E2E)", () => {
     let container: PgContainer;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let rebase: OpenedRebase;
-    const backends: Array<Awaited<ReturnType<typeof initializeRebaseBackend>>> = [];
+    let rebase: OpenedCorabase;
+    const backends: Array<Awaited<ReturnType<typeof initializeCorabaseBackend>>> = [];
 
     async function boot(collections: LegacyCollectionConfig, provision = true, others: LegacyCollectionConfig[] = [opsBefore]): Promise<void> {
-        backends.push(await initializeRebaseBackend({
+        backends.push(await initializeCorabaseBackend({
             app: new Hono<HonoEnv>(),
             server: createServer(),
             ...tablesFrom([collections, ...others]),
@@ -132,7 +132,7 @@ describe("a companion follows its rule (E2E)", () => {
         container = await startPgContainer();
         connection = createPostgresDatabaseConnection(container.connectionString);
         await boot(before);
-        rebase = await openRebase({ databaseUrl: container.connectionString, tables: tablesFromCollections([before]).tables });
+        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([before]).tables });
         await rebase.sql("INSERT INTO public.notes (owner_id) SELECT 'u' || g FROM generate_series(1, 10) g");
         await rebase.sql("INSERT INTO public.ops (owner_id) SELECT 'u' || g FROM generate_series(1, 10) g");
     }, 240_000);
@@ -140,7 +140,7 @@ describe("a companion follows its rule (E2E)", () => {
     afterAll(async () => {
         await rebase?.close();
         for (const backend of backends) await backend.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         await connection?.pool.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);

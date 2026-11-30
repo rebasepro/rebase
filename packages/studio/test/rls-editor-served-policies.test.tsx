@@ -61,7 +61,7 @@ jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => ({ codebase: true }),
     useApiBase: () => "http://api.test/api",
     useApiConfig: () => ({ getAuthToken: async () => "token" }),
-    useRebaseContext: () => ({ databaseAdmin }),
+    useCorabaseContext: () => ({ databaseAdmin }),
     useSnackbarController: () => ({ open: snackbarOpen }),
     useModeController: () => ({ mode: "light", setMode: jest.fn() }),
     ErrorView: () => null,

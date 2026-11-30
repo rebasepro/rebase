@@ -3,7 +3,7 @@
  *
  * Not as a figure of speech: `db pull`, `db stop`, `db reset`, `db branch` and
  * `schema stale` all worked, and the only way to learn any of them was to read
- * the source. `corabase --help` is the index of the product; a command missing
+ * the source. `cora --help` is the index of the product; a command missing
  * from it is a feature shipped to nobody, and the ones missing here were the
  * recovery commands — the ones you go looking for at the moment you are least
  * able to go source-diving for them.
@@ -81,7 +81,7 @@ function dispatchedNames(relativeFile: string, functionName: string): string[] {
 }
 
 describe("every command the dispatch answers appears in a help page", () => {
-    it("corabase --help lists every top-level command", async () => {
+    it("cora --help lists every top-level command", async () => {
         // `namespacedCommands` is the dispatch — `cli.ts` tests membership of it
         // before the switch — so this is the real list, not a copy of one.
         const source = fs.readFileSync(path.join(here, "..", "cli.ts"), "utf8");
@@ -90,15 +90,15 @@ describe("every command the dispatch answers appears in a help page", () => {
         const commands = [...declared![1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
         expect(commands.length).toBeGreaterThan(10);
 
-        await entry(["node", "corabase", "--help"]);
+        await entry(["node", "cora", "--help"]);
         const help = helpText();
 
         for (const command of commands) {
-            expect(help, `corabase --help does not mention "${command}"`).toContain(command);
+            expect(help, `cora --help does not mention "${command}"`).toContain(command);
         }
     });
 
-    it("corabase db --help lists every db subcommand", async () => {
+    it("cora db --help lists every db subcommand", async () => {
         // Split between two files: `db.ts` keeps `stop`, `reset`, `pull` and
         // `branch` (they write per-checkout CLI state), and the driver owns the
         // rest. A help page that knew only about one half is how `db pull`
@@ -111,15 +111,15 @@ describe("every command the dispatch answers appears in a help page", () => {
         expect(validActions).not.toBeNull();
         const driverSide = [...validActions![1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
 
-        await dbCommand("--help", ["node", "corabase", "db", "--help"]);
+        await dbCommand("--help", ["node", "cora", "db", "--help"]);
         const help = helpText();
 
         for (const action of new Set([...cliSide, ...driverSide])) {
-            expect(help, `corabase db --help does not mention "${action}"`).toContain(action);
+            expect(help, `cora db --help does not mention "${action}"`).toContain(action);
         }
     });
 
-    it("corabase schema --help lists every schema subcommand", async () => {
+    it("cora schema --help lists every schema subcommand", async () => {
         const driverSource = fs.readFileSync(
             path.join(here, "..", "..", "..", "server-postgres", "src", "cli.ts"),
             "utf8"
@@ -129,11 +129,11 @@ describe("every command the dispatch answers appears in a help page", () => {
         const actions = [...body.matchAll(/subcommand === "([a-z][a-z0-9-]*)"/g)].map(m => m[1]);
         expect(actions).toContain("stale");
 
-        await schemaCommand("--help", ["node", "corabase", "schema", "--help"]);
+        await schemaCommand("--help", ["node", "cora", "schema", "--help"]);
         const help = helpText();
 
         for (const action of new Set(actions)) {
-            expect(help, `corabase schema --help does not mention "${action}"`).toContain(action);
+            expect(help, `cora schema --help does not mention "${action}"`).toContain(action);
         }
     });
 
@@ -148,28 +148,28 @@ describe("every command the dispatch answers appears in a help page", () => {
         const names = dispatchedNames(file, fn);
         expect(names.length, `no subcommands found in ${fn}`).toBeGreaterThan(0);
 
-        await command("--help", ["node", "corabase", family, "--help"]);
+        await command("--help", ["node", "cora", family, "--help"]);
         const help = helpText();
 
         for (const name of names) {
-            expect(help, `corabase ${family} --help does not mention "${name}"`).toContain(name);
+            expect(help, `cora ${family} --help does not mention "${name}"`).toContain(name);
         }
     });
 
     /**
-     * `corabase --help` lists the api-keys family line by line, so a subcommand
+     * `cora --help` lists the api-keys family line by line, so a subcommand
      * the family answers can be missing from the index while its own page has
-     * it: `api-keys get` was, and only `corabase api-keys --help` said it existed.
+     * it: `api-keys get` was, and only `cora api-keys --help` said it existed.
      */
-    it("corabase --help lists every api-keys subcommand", async () => {
+    it("cora --help lists every api-keys subcommand", async () => {
         const names = dispatchedNames("api-keys.ts", "apiKeysCommand");
         expect(names).toContain("get");
 
-        await entry(["node", "corabase", "--help"]);
+        await entry(["node", "cora", "--help"]);
         const help = helpText();
 
         for (const name of names) {
-            expect(help, `corabase --help does not mention "api-keys ${name}"`).toContain(`api-keys ${name}`);
+            expect(help, `cora --help does not mention "api-keys ${name}"`).toContain(`api-keys ${name}`);
         }
     });
 
@@ -178,35 +178,35 @@ describe("every command the dispatch answers appears in a help page", () => {
      * and relays them (`RELAYED_FLAGS` in the driver), so they work on
      * `db push` — and `db push --help` never said so.
      */
-    it.each(["push", "generate", "migrate"])("corabase db %s --help names --database-url and --docker", async (action) => {
-        await dbCommand(action, ["node", "corabase", "db", action, "--help"]);
+    it.each(["push", "generate", "migrate"])("cora db %s --help names --database-url and --docker", async (action) => {
+        await dbCommand(action, ["node", "cora", "db", action, "--help"]);
         const help = helpText();
 
         expect(help).toContain("--database-url");
         expect(help).toContain("--docker");
     });
 
-    it("corabase telemetry --help lists every subcommand", async () => {
+    it("cora telemetry --help lists every subcommand", async () => {
         // Its dispatcher takes only `rawArgs`, so it does not fit the table.
         const names = dispatchedNames("telemetry.ts", "telemetryCommand");
-        await telemetryCommand(["node", "corabase", "telemetry", "--help"]);
+        await telemetryCommand(["node", "cora", "telemetry", "--help"]);
         const help = helpText();
 
         for (const name of names) {
-            expect(help, `corabase telemetry --help does not mention "${name}"`).toContain(name);
+            expect(help, `cora telemetry --help does not mention "${name}"`).toContain(name);
         }
     });
 
     /**
      * The third level, and the one `db branch` needed: the page is written by
      * hand in `db.ts` while the actions are dispatched by the driver, so the
-     * two drift silently. `corabase db branch --help` went two releases without
+     * two drift silently. `cora db branch --help` went two releases without
      * `prune`, which the dispatch answers and `backend/branching.md` teaches.
      *
      * `switch` is the exception in the other direction — the CLI answers it
      * before the driver is spawned — so the expected set is the union.
      */
-    it("corabase db branch --help lists every action the dispatch answers", async () => {
+    it("cora db branch --help lists every action the dispatch answers", async () => {
         const driverSource = fs.readFileSync(
             path.join(here, "..", "..", "..", "server-postgres", "src", "cli.ts"),
             "utf8"
@@ -217,17 +217,17 @@ describe("every command the dispatch answers appears in a help page", () => {
         const actions = [...body.matchAll(/case "([a-z][a-z0-9-]*)":/g)].map(m => m[1]);
         expect(actions, "the driver dispatch was not read").toContain("prune");
 
-        await dbCommand("branch", ["node", "corabase", "db", "branch", "--help"]);
+        await dbCommand("branch", ["node", "cora", "db", "branch", "--help"]);
         const help = helpText();
 
         // `switch` is answered CLI-side (`db.ts`), so it is in the page and not
         // in the driver's switch. Both belong on the one help page.
         for (const action of new Set([...actions, "switch"])) {
-            expect(help, `corabase db branch --help does not mention "${action}"`).toContain(action);
+            expect(help, `cora db branch --help does not mention "${action}"`).toContain(action);
         }
     });
 
-    it("corabase db branch --help lists every flag its specs declare", async () => {
+    it("cora db branch --help lists every flag its specs declare", async () => {
         const driverSource = fs.readFileSync(
             path.join(here, "..", "..", "..", "server-postgres", "src", "cli.ts"),
             "utf8"
@@ -239,23 +239,23 @@ describe("every command the dispatch answers appears in a help page", () => {
         const flags = [...declared![1].matchAll(/"(--[a-z-]+)":\s*(?!")/g)].map(m => m[1]);
         expect(flags).toContain("--older-than");
 
-        await dbCommand("branch", ["node", "corabase", "db", "branch", "--help"]);
+        await dbCommand("branch", ["node", "cora", "db", "branch", "--help"]);
         const help = helpText();
 
         // `--force` is read straight off the line rather than through the spec
         // (`rawArgs.includes("--force")`), which is exactly why it has to be
         // named here: nothing else in the tree records that it exists.
         for (const flag of new Set([...flags, "--force"])) {
-            expect(help, `corabase db branch --help does not mention "${flag}"`).toContain(flag);
+            expect(help, `cora db branch --help does not mention "${flag}"`).toContain(flag);
         }
     });
 
-    it("corabase doctor --help lists every flag its spec declares", async () => {
+    it("cora doctor --help lists every flag its spec declares", async () => {
         // The command's one flag is the documented CI gate — `cli/index.md`
-        // calls `corabase doctor --policies` "the form to use as a CI gate" — and
+        // calls `cora doctor --policies` "the form to use as a CI gate" — and
         // the page had no Options section at all, so the only way to find it was
         // to read the driver.
-        await doctorCommand(["node", "corabase", "doctor", "--help"]);
+        await doctorCommand(["node", "cora", "doctor", "--help"]);
         const help = helpText();
 
         const longFlags = Object.entries(DOCTOR_FLAGS)
@@ -264,7 +264,7 @@ describe("every command the dispatch answers appears in a help page", () => {
         expect(longFlags).toContain("--policies");
 
         for (const flag of longFlags) {
-            expect(help, `corabase doctor --help does not mention "${flag}"`).toContain(flag);
+            expect(help, `cora doctor --help does not mention "${flag}"`).toContain(flag);
         }
     });
 });
@@ -273,7 +273,7 @@ describe("every command the dispatch answers appears in a help page", () => {
  * Every flag a command's parser reads appears in that command's help.
  *
  * The test above for `doctor` and the one for `db branch` were written one
- * command at a time, after each was caught; `corabase build` was not, and its
+ * command at a time, after each was caught; `cora build` was not, and its
  * help went on without `--output` (it showed only the alias `--out`, though
  * the spec calls `--output` canonical), `--no-static` and
  * `--skip-static-build` — all three parsed, none findable. So this reads every
@@ -298,11 +298,11 @@ describe("every flag a parser reads appears in its command's help", () => {
     });
 
     it.each(calls.map(c => [c.command, c.flags] as const))("rebase %s --help", async (command, flags) => {
-        await entry(["node", "corabase", ...command.split(" "), "--help"]);
+        await entry(["node", "cora", ...command.split(" "), "--help"]);
         const help = helpText();
-        expect(help.length, `corabase ${command} --help printed nothing`).toBeGreaterThan(0);
+        expect(help.length, `cora ${command} --help printed nothing`).toBeGreaterThan(0);
         const missing = flags.filter(flag => !new RegExp(`${flag}(?![a-z0-9-])`).test(help));
-        expect(missing, `corabase ${command} --help does not mention flags its parser reads`).toEqual([]);
+        expect(missing, `cora ${command} --help does not mention flags its parser reads`).toEqual([]);
     });
 });
 
@@ -335,24 +335,24 @@ describe("a mistyped subcommand", () => {
         });
 
         try {
-            await command("frobnicate", ["node", "corabase", family, "frobnicate"]);
-            throw new Error(`corabase ${family} frobnicate did not exit`);
+            await command("frobnicate", ["node", "cora", family, "frobnicate"]);
+            throw new Error(`cora ${family} frobnicate did not exit`);
         } catch (err) {
-            expect((err as Error).message, `corabase ${family} frobnicate exited 0`).toBe("exit:1");
+            expect((err as Error).message, `cora ${family} frobnicate exited 0`).toBe("exit:1");
         } finally {
             consoleError.mockRestore();
             exit.mockRestore();
         }
 
-        expect(helpText(), `corabase ${family} frobnicate wrote to stdout`).toBe("");
+        expect(helpText(), `cora ${family} frobnicate wrote to stdout`).toBe("");
         expect(errors).toHaveLength(1);
         expect(errors[0].replace(ANSI, "")).toMatch(
             new RegExp(`^✗ Unknown ${family} command "frobnicate"\\.? `)
         );
-        expect(errors[0]).toContain(`corabase ${family} --help`);
+        expect(errors[0]).toContain(`cora ${family} --help`);
     });
 
-    it("in `corabase telemetry` is the same, though its dispatcher takes only rawArgs", async () => {
+    it("in `cora telemetry` is the same, though its dispatcher takes only rawArgs", async () => {
         const errors: string[] = [];
         const consoleError = vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => {
             errors.push(args.map(String).join(" "));
@@ -362,8 +362,8 @@ describe("a mistyped subcommand", () => {
         });
 
         try {
-            await telemetryCommand(["node", "corabase", "telemetry", "frobnicate"]);
-            throw new Error("corabase telemetry frobnicate did not exit");
+            await telemetryCommand(["node", "cora", "telemetry", "frobnicate"]);
+            throw new Error("cora telemetry frobnicate did not exit");
         } catch (err) {
             expect((err as Error).message).toBe("exit:1");
         } finally {
@@ -383,7 +383,7 @@ describe("a mistyped subcommand", () => {
  * `arg(..., { permissive: true })` — and the hand-rolled `filter(a =>
  * !a.startsWith("-"))` that `telemetry` used — do not relax parsing: they turn
  * an undeclared flag into a positional, or drop it entirely. So `rebase
- * telemetry --frobnicate` exited 0 with the status page, and `corabase skills
+ * telemetry --frobnicate` exited 0 with the status page, and `cora skills
  * install --frobnicate --agent claude` exited 0 after writing 21 skill files.
  * `utils/args.ts` states the rule the whole CLI is supposed to follow, and this
  * derives the list it applies to from the **dispatch**, not from a list somebody
@@ -477,7 +477,7 @@ describe("every command the dispatch answers parses its flags strictly", () => {
             const relayed = GATED_BY_DRIVER.has(command) && driverSource.includes("assertKnownFlags(");
             expect(
                 strict || relayed,
-                `corabase ${command} does not parse its flags strictly — an unknown flag is accepted and ignored`
+                `cora ${command} does not parse its flags strictly — an unknown flag is accepted and ignored`
             ).toBe(true);
         }
     });
@@ -513,7 +513,7 @@ describe("every command the dispatch answers parses its flags strictly", () => {
      * The rule: a function that takes `rawArgs` either calls `parseCloudArgs`
      * itself, or hands `rawArgs` to one in its own module that does. Anything
      * else reaches the network with an undeclared flag dropped on the floor,
-     * which is how `corabase cloud logout --frobnicate` signed the session out and
+     * which is how `cora cloud logout --frobnicate` signed the session out and
      * exited 0.
      */
     describe("every cloud action parses its own line", () => {

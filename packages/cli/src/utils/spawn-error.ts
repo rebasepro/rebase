@@ -11,8 +11,8 @@
  *    that lost its permissions, ENOMEM on a full machine. Nobody printed
  *    anything, because nothing ran. `schema.ts` and `doctor.ts` both swallowed
  *    these — `catch { process.exit(1); }`, the error not even bound — so
- *    `corabase schema generate` against a broken tsx exited 1 in silence, and so
- *    did `corabase doctor`, the command whose entire job is to say what is wrong.
+ *    `cora schema generate` against a broken tsx exited 1 in silence, and so
+ *    did `cora doctor`, the command whose entire job is to say what is wrong.
  *
  * The tsx symlink surviving a cleaned pnpm store is the ordinary way to get
  * here: `resolveLocalBin` finds the symlink, so "dependencies are not

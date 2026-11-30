@@ -3,7 +3,7 @@
  * developing the CLI.
  *
  * The global `rebase` on a CLI developer's machine is linked to the checkout,
- * so a bare `corabase cloud deploy` in a customer project ran the monorepo's
+ * so a bare `cora cloud deploy` in a customer project ran the monorepo's
  * `bin/` and printed "dist/ is 159h older than src/" on every deploy, to a
  * project that had pinned its own `@corabase/cli` and could do nothing about
  * it.

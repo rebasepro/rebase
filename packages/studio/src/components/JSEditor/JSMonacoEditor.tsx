@@ -134,7 +134,7 @@ interface User {
     metadata?: Record<string, unknown>;
 }
 
-interface RebaseSession {
+interface CorabaseSession {
     accessToken: string;
     refreshToken: string;
     expiresAt: number;
@@ -143,12 +143,12 @@ interface RebaseSession {
 
 type AuthChangeEvent = 'SIGNED_IN' | 'SIGNED_OUT' | 'TOKEN_REFRESHED' | 'USER_UPDATED';
 
-interface RebaseAuth {
+interface CorabaseAuth {
     signInWithEmail(email: string, password: string): Promise<{ user: User; accessToken: string; refreshToken: string }>;
     signUp(email: string, password: string, displayName?: string): Promise<{ user: User; accessToken: string; refreshToken: string }>;
     signInWithGoogle(idToken: string): Promise<{ user: User; accessToken: string; refreshToken: string }>;
     signOut(): Promise<void>;
-    refreshSession(): Promise<RebaseSession>;
+    refreshSession(): Promise<CorabaseSession>;
     getUser(): Promise<User>;
     updateUser(updates: { displayName?: string; photoURL?: string }): Promise<User>;
     resetPasswordForEmail(email: string): Promise<{ success: boolean; message: string }>;
@@ -156,11 +156,11 @@ interface RebaseAuth {
     changePassword(oldPassword: string, newPassword: string): Promise<{ success: boolean; message: string }>;
     sendVerificationEmail(): Promise<{ success: boolean; message: string }>;
     verifyEmail(token: string): Promise<{ success: boolean; message: string }>;
-    getSessions(): Promise<RebaseSession[]>;
+    getSessions(): Promise<CorabaseSession[]>;
     revokeSession(sessionId: string): Promise<{ success: boolean }>;
     revokeAllSessions(): Promise<{ success: boolean }>;
-    getSession(): RebaseSession | null;
-    onAuthStateChange(callback: (event: AuthChangeEvent, session: RebaseSession | null) => void): () => void;
+    getSession(): CorabaseSession | null;
+    onAuthStateChange(callback: (event: AuthChangeEvent, session: CorabaseSession | null) => void): () => void;
 }
 
 interface AdminUser {
@@ -191,7 +191,7 @@ interface UsersPage {
     offset: number;
 }
 
-interface RebaseCMS {
+interface CorabaseCMS {
     /** One page of users (25 unless \`limit\` says otherwise) and the total. */
     listUsers(options?: ListUsersOptions): Promise<UsersPage>;
     listUsersPaginated(options?: ListUsersOptions): Promise<UsersPage>;
@@ -230,7 +230,7 @@ interface StorageSource {
     listObjects(path: string, options?: { bucket?: string; maxResults?: number; pageToken?: string }): Promise<unknown>;
 }
 
-type RebaseData = {
+type CorabaseData = {
     /** Look up a table by slug. */
     table(slug: string): TableClient;
 } & {
@@ -261,13 +261,13 @@ type RebaseData = {
  * // Custom endpoint
  * const result = await client.call("/my-endpoint", { myData: 123 });
  */
-interface RebaseClient {
+interface CorabaseClient {
     /** Data access — dynamic table accessors */
-    data: RebaseData;
+    data: CorabaseData;
     /** Authentication methods */
-    auth: RebaseAuth;
+    auth: CorabaseAuth;
     /** User/role admin methods */
-    admin: RebaseCMS;
+    admin: CorabaseCMS;
     /** Storage operations */
     storage?: StorageSource;
     /** Call a custom server-side endpoint */
@@ -281,7 +281,7 @@ interface RebaseClient {
  * picked in "Run as" (it holds no session, so \`client.auth.getSession()\` is null),
  * or an unauthenticated one under "No Auth".
  */
-declare const client: RebaseClient;
+declare const client: CorabaseClient;
 
 /** Execution context with user and table information. */
 interface JSEditorContext {

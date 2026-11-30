@@ -14,7 +14,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { BrowserRouter } from "react-router";
 import type { DataDriver } from "@corabase/types";
 import type { AdminCollection } from "@corabase/cms-types";
-import { Rebase, useRows, useRowWrites, type UseRowWritesResult } from "@corabase/app";
+import { Corabase, useRows, useRowWrites, type UseRowWritesResult } from "@corabase/app";
 import { CollectionPanel, RecordForm } from "@corabase/cms";
 import { fakeStorageSource } from "../helpers/fakes";
 
@@ -89,10 +89,10 @@ const authController = {
 
 function Page({ children }: { children: React.ReactNode }) {
     return (
-        <Rebase authController={authController} storageSource={fakeStorageSource()}
+        <Corabase authController={authController} storageSource={fakeStorageSource()}
             dataSources={[{ key: "(default)", engine: "postgres", driver }]}>
             <BrowserRouter>{children}</BrowserRouter>
-        </Rebase>
+        </Corabase>
     );
 }
 

@@ -1,5 +1,5 @@
 import type { CollectionUpdateMessage } from "@corabase/types";
-import { RebaseWebSocketClient } from "./websocket";
+import { CorabaseWebSocketClient } from "./websocket";
 import { deliverFrame, heldRows, seedCollectionSubscription, SEEDED_SUBSCRIPTION_ID } from "../test/support/ws-internals";
 
 /**
@@ -28,7 +28,7 @@ type: "string" as const }];
      * backend subscription id the updates below use.
      */
     const setup = (cached: Record<string, unknown>[]) => {
-        const client = new RebaseWebSocketClient({ websocketUrl: "ws://localhost:1234" });
+        const client = new CorabaseWebSocketClient({ websocketUrl: "ws://localhost:1234" });
         const updates: Record<string, unknown>[][] = [];
 
         seedCollectionSubscription(client, {

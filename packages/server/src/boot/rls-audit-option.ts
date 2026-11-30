@@ -2,7 +2,7 @@
  * The scheduled RLS audit, switched on from the environment.
  *
  * `CORABASE_RLS_AUDIT=true` is how a bundle boot — the runtime image,
- * `corabase start`, `corabase dev` — asks for the audit, because a bundle has no
+ * `cora start`, `cora dev` — asks for the audit, because a bundle has no
  * code path to `rlsAudit.enabled`. The variable also decides which process owns
  * the scan (`boot/role.ts`); this is the other half, without which a process
  * that owned the scan had none to run.
@@ -12,7 +12,7 @@
  * `rls-audit/index.ts`), so a project that wants the audit declares the package
  * among its dependencies and the bundle brings it.
  */
-import type { RebaseBootEnv } from "./env";
+import type { CorabaseBootEnv } from "./env";
 import type { RlsAuditConfig, RlsScanner } from "../rls-audit";
 import { BundleError } from "./bundle";
 import { resolveBundlePackage } from "./driver";
@@ -33,7 +33,7 @@ interface RlsCheckModule {
  * database as unaudited only to whoever thought to open the admin route.
  */
 export async function resolveRlsAuditOptions(
-    env: Pick<RebaseBootEnv, "CORABASE_RLS_AUDIT">,
+    env: Pick<CorabaseBootEnv, "CORABASE_RLS_AUDIT">,
     resolveFrom: string[]
 ): Promise<RlsAuditConfig | undefined> {
     if (env.CORABASE_RLS_AUDIT !== true) return undefined;

@@ -20,7 +20,7 @@
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
-import type { AdminCollection, RebaseContext, SelectedCellProps, StringProperty, Entity } from "@corabase/cms-types";
+import type { AdminCollection, CorabaseContext, SelectedCellProps, StringProperty, Entity } from "@corabase/cms-types";
 import type { DataCollectionTableController, OnCellValueChangeParams } from "@corabase/app";
 
 // jsdom has no ResizeObserver; the popup observes its own size to stay on screen.
@@ -42,7 +42,7 @@ jest.mock("@corabase/app", () => {
             saves.push({ values: props.values, previousValues: props.previousValues });
             props.afterSave?.();
         },
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useAuthController: () => ({ user: null }),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, locale: undefined }),
         useData: () => ({ table: () => ({}) }),

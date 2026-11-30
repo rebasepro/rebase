@@ -1,5 +1,5 @@
 ---
-sourceHash: 73b73e39789c2041
+sourceHash: e4f3ce0f05ce3f4a
 title: Edición de esquemas en vivo
 description: "Cree y modifique tablas en un backend en ejecución: la edición se escribe en backend/schema, se confirma primero en su repositorio y luego se aplica."
 ---
@@ -215,13 +215,13 @@ desactualizado rompería el siguiente despliegue, por lo que ambos van en el mis
 - `backend/src/schema.generated.ts`: el esquema de Drizzle
 
 Esas rutas son relativas a su **proyecto**, no a su repositorio. Cuando ambos
-coinciden —un proyecto creado con `corabase init`, que es el caso habitual—, no hay
+coinciden —un proyecto creado con `cora init`, que es el caso habitual—, no hay
 nada de qué preocuparse. Cuando su proyecto se encuentra en un subdirectorio de un repositorio más
 grande, las rutas llevan ese prefijo, que se localiza subiendo desde el directorio del
 esquema hasta el `corabase.json` más cercano. Un proyecto sin
 `corabase.json` conserva las rutas simples.
 
-No se incluye SQL en el commit. `corabase db push` y `corabase db generate` escriben el suyo
+No se incluye SQL en el commit. `cora db push` y `cora db generate` escriben el suyo
 a partir de las tablas en cada ejecución, en `.rebase/sql/`, que está en el .gitignore.
 
 El mensaje del commit describe el cambio en lugar de simplemente anunciarlo, y se
@@ -255,7 +255,7 @@ Si lo que desea es un cambio de esquema automatizado (por ejemplo, un pipeline d
 actívelo deliberadamente:
 
 ```typescript no-verify
-initializeRebaseBackend({
+initializeCorabaseBackend({
     // …the rest of your config
     liveSchema: { allowMachineApply: true }
 })
@@ -285,11 +285,11 @@ Aplicar aquí **no** escribe una migración, ni puede hacerlo: una migración ut
 formato de Atlas con un archivo de integridad, generado por un binario externo sobre una
 base de datos desechable, y un servidor en ejecución no dispone de ninguno de los dos.
 
-Lo que sí confirma es el archivo de la tabla, y a partir de él es de donde `corabase db generate`
+Lo que sí confirma es el archivo de la tabla, y a partir de él es de donde `cora db generate`
 escribe la migración. Por lo tanto, la migración está a un solo comando de distancia:
 
 ```bash
-corabase db generate
+cora db generate
 ```
 
 Tanto el plan como el resultado lo indican cuando su proyecto tiene migraciones, porque
@@ -387,7 +387,7 @@ código fuente determina dónde se ejecuta:
 
 | Despliegue | Funciona |
 |---|---|
-| `corabase dev` en su máquina | sí |
+| `cora dev` en su máquina | sí |
 | Autoalojamiento con el proyecto y su working tree de git montados | sí, cuando `NODE_ENV` no es `production`, o con `schemaEditor: true` |
 | Un bundle compilado: un autoalojamiento que sirve una compilación, o la imagen publicada | solo si se activa con `CORABASE_LIVE_SCHEMA_REPOSITORY`; consulte [Desde un bundle compilado](#desde-un-bundle-compilado) |
 | Cualquier servidor con `liveSchema.repository` configurado | sí, incluido `NODE_ENV=production` |
@@ -444,7 +444,7 @@ que aún no se hayan desplegado. Mientras tanto, la planificación sigue disponi
 
 Las copias también difieren si el archivo fue generado por otra versión de Corabase,
 reformateado o editado manualmente. Si no hay nada pendiente de despliegue, ejecute
-`corabase schema generate` con la versión que ejecuta el despliegue, confirme el
+`cora schema generate` con la versión que ejecuta el despliegue, confirme el
 resultado y despliéguelo. Los saltos de línea y los espacios en blanco al final de línea no cuentan como
 diferencias.
 
@@ -458,7 +458,7 @@ repositorio configurado, la edición en vivo funciona bajo `NODE_ENV=production`
 lo configura a través de las variables anteriores.
 
 ```typescript no-verify
-initializeRebaseBackend({
+initializeCorabaseBackend({
     // …the rest of your config
     liveSchema: {
         repository: {
@@ -522,7 +522,7 @@ persona esté trabajando:
 - Solo cambios aditivos. Todo lo demás se rechaza con un motivo, ya que la
   ruta ensure es lo único que modifica un esquema y solo puede añadir.
 - No se escribe ningún archivo de migración. Un proyecto aprovisionado mediante boot-ensure no necesita ninguno;
-  un proyecto aprovisionado mediante migraciones debe ejecutar `corabase db generate`, que
+  un proyecto aprovisionado mediante migraciones debe ejecutar `cora db generate`, que
   crea uno mediante Atlas con el hash de integridad requerido por este.
 - Solo Postgres. La funcionalidad se detecta en el driver, y un driver
   sin ella responde `SCHEMA_EDITING_UNSUPPORTED`.

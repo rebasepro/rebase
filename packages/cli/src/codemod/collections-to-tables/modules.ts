@@ -80,7 +80,7 @@ export function writeSpecifier(fromFile: string, target: string, style: Specifie
  *
  * A project whose backend is built with a plain `tsc` (NodeNext) and run on
  * Node needs `"js"`: Node's ESM loader resolves no relative import without
- * its extension. `corabase build` and tsx resolve either spelling.
+ * its extension. `cora build` and tsx resolve either spelling.
  */
 export type GeneratedSpecifierStyle = "js" | "extensionless";
 

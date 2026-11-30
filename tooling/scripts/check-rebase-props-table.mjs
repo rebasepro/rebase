@@ -3,17 +3,17 @@
  * The props tables on the frontend overview list every prop, and only props
  * that exist.
  *
- * The `<Rebase>` table listed ten of twenty-four, and two of the ten —
- * `basePath` and `baseCollectionPath` — were declared on `RebaseProps` and never
- * destructured by `Rebase.tsx`. So the table was simultaneously missing more
+ * The `<Corabase>` table listed ten of twenty-four, and two of the ten —
+ * `basePath` and `baseCollectionPath` — were declared on `CorabaseProps` and never
+ * destructured by `Corabase.tsx`. So the table was simultaneously missing more
  * than half the surface and documenting two props that did nothing, which is the
  * worst of both: a reader looking for `translations` concluded it did not exist,
  * and a reader who found `basePath` set it and watched their collection views
  * hang.
  *
- * `<RebaseCMS>` has a table of its own since 0.31 — `tableCustomizations`,
+ * `<CorabaseCMS>` has a table of its own since 0.31 — `tableCustomizations`,
  * `externalCollections` and the rest are its props, declared on
- * `RebaseCMSConfig` — and it drifts the same way, so it is held the same way.
+ * `CorabaseCMSConfig` — and it drifts the same way, so it is held the same way.
  *
  * A hand-written table drifts the moment a prop is added. This does not
  * generate the prose — a one-line description is a judgement, not a
@@ -38,15 +38,15 @@ const DOC = "website/src/content/docs/docs/frontend/index.md";
  */
 export const TARGETS = [
     {
-        component: "<Rebase>",
-        source: "packages/app/src/core/RebaseProps.tsx",
-        opener: /^export type RebaseProps\b[^{]*\{/m,
+        component: "<Corabase>",
+        source: "packages/app/src/core/CorabaseProps.tsx",
+        opener: /^export type CorabaseProps\b[^{]*\{/m,
         marker: "rebase-props"
     },
     {
-        component: "<RebaseCMS>",
+        component: "<CorabaseCMS>",
         source: "packages/cms-types/src/controllers/registry.ts",
-        opener: /^export interface RebaseCMSConfig\b[^{]*\{/m,
+        opener: /^export interface CorabaseCMSConfig\b[^{]*\{/m,
         marker: "rebase-cms-props"
     }
 ];

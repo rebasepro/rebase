@@ -47,8 +47,8 @@ jest.mock("@corabase/app", () => ({
         i18n: { language: "en" }
     }),
     useNavigationGroupLabel: () => (group: string) => group,
-    useRebaseClient: () => client,
-    useRebaseContext: () => ({ databaseAdmin }),
+    useCorabaseClient: () => client,
+    useCorabaseContext: () => ({ databaseAdmin }),
     useSnackbarController: () => ({ open: jest.fn() }),
     ConfirmationDialog: () => null,
     ErrorView: ({ title, error }: { title?: string; error: string }) => (

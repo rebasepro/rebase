@@ -153,7 +153,7 @@ export interface MigrateOptions {
 
 /**
  * One exported name that left where a 0.30 project imported it from
- * (`moved-symbols.generated.ts`, `export-changes.ts`). `corabase migrate
+ * (`moved-symbols.generated.ts`, `export-changes.ts`). `cora migrate
  * sdk-calls` moves the import when `to` is a package, and prints a manual step
  * with `instead` when `to` is null.
  */

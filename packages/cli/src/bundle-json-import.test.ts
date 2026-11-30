@@ -2,8 +2,8 @@
  * A JSON file a function imports reaches the bundle, loads under plain Node, and
  * travels through every step between the build and the pod.
  *
- * A `corabase cloud deploy` of a project builds on the developer's machine with
- * the same `buildBundle` that `corabase build` runs; the platform compiles only to
+ * A `cora cloud deploy` of a project builds on the developer's machine with
+ * the same `buildBundle` that `cora build` runs; the platform compiles only to
  * rebuild the uploaded source on a newer framework release. So there is one
  * build to pin, and three copies of its input and output to keep in step: the
  * bundle, the archive uploaded from it, and the source a rebuild starts from.

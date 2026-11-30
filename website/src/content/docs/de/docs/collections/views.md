@@ -1,5 +1,5 @@
 ---
-sourceHash: ce7eaec093069d4b
+sourceHash: 4c853421f48123c8
 title: Views
 sidebar_label: Views
 description: "Einen SQL-View oder einen Materialized View mit defineView schreibgeschützt bereitstellen: security_invoker-Views, gesteuert durch die gelesenen Tabellen, Materialized Views rollenabhängig beschränkt, bei Bedarf aktualisiert, erstellt via db push."
@@ -24,7 +24,7 @@ export const artistStats = defineView("artist_stats", {
 
 Exportieren Sie ihn wie eine Tabelle aus `backend/schema/index.ts`. Er lässt sich wie jede Tabelle lesen – `find`, `findById`, `count`, [`aggregate`](/docs/sdk/aggregates-and-search/), `listen`, die REST-Routen, MCP und das CMS – und wird niemals beschrieben: Jeder Schreibvorgang führt zu einem `405 TABLE_READ_ONLY`. Schreiben Sie in die Tabellen, die der View liest.
 
-`corabase db push` erstellt den View nach den Tabellen, `corabase db generate` hängt ihn an die Migration an, und ein verwalteter Start erstellt ihn in seinem Schema-Schritt. Ein View, dessen Abfrage sich nicht geändert hat, bleibt unberührt; einer, dessen Abfrage geändert wurde, wird gelöscht und neu erstellt, zusammen mit allen Ihren Views, die ihn lesen. Corabase weigert sich, eine Tabelle oder einen nicht von Corabase erstellten View zu ersetzen, der bereits diesen Namen trägt.
+`cora db push` erstellt den View nach den Tabellen, `cora db generate` hängt ihn an die Migration an, und ein verwalteter Start erstellt ihn in seinem Schema-Schritt. Ein View, dessen Abfrage sich nicht geändert hat, bleibt unberührt; einer, dessen Abfrage geändert wurde, wird gelöscht und neu erstellt, zusammen mit allen Ihren Views, die ihn lesen. Corabase weigert sich, eine Tabelle oder einen nicht von Corabase erstellten View zu ersetzen, der bereits diesen Namen trägt.
 
 ## Optionen
 

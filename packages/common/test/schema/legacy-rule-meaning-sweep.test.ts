@@ -2,7 +2,7 @@
  * Every legacy security-rule shape the migration carries means what it meant on
  * 0.30 — or `legacyRuleMeaningChange` lists it (SEC-FIX-2 F-3).
  *
- * `corabase migrate collections-to-tables` carries a rule as written, and the
+ * `cora migrate collections-to-tables` carries a rule as written, and the
  * table compiler then reads it with today's desugaring, which is total (every
  * clause ANDed, `access: "authenticated"` / `"registered"` known). The 0.30
  * compiler took the first of `condition`, `using`, `access: "public"`,

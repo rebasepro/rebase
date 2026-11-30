@@ -1,5 +1,5 @@
 ---
-sourceHash: bbce1ff6465cdcba
+sourceHash: 944ae0ce274fc975
 title: División en varios procesos
 sidebar_label: Procesos divididos
 description: Ejecute un bundle como varios procesos que cooperan —una API, un nivel de funciones, un worker— desde la misma imagen de runtime publicada, para que una función personalizada pesada deje de competir con la API de datos.
@@ -161,7 +161,7 @@ esquema no es algo que nadie haya diseñado.
 
 En un
 [servidor personalizado](/docs/backend/custom-server/), la misma decisión corresponde a la
-opción `provision` de `createRebaseBackend`: `true` en el proceso propietario del
+opción `provision` de `createCorabaseBackend`: `true` en el proceso propietario del
 esquema, y `{ tables: false, realtime: false }` en todos los demás, lo que
 aún conserva las tablas propias del framework. `CORABASE_MIGRATE_ON_BOOT=none` desactiva el
 esquema de tablas allí también. El trabajo en segundo plano se decide de la misma manera:
@@ -274,7 +274,7 @@ split: true
 functions:
   enabled: true
   image:
-    tag: "0.38.1"     # this unit only; the rest stay on the release-wide tag
+    tag: "0.39.0"     # this unit only; the rest stay on the release-wide tag
 ```
 
 Por lo general, solo vale la pena fijar la etiqueta: el repositorio se hereda, por lo que se trata de

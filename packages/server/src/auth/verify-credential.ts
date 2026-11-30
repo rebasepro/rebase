@@ -116,10 +116,10 @@ export async function verifyCredentialAgainst(authority: CredentialAuthority, to
 
 /**
  * The identity and scopes behind a bearer credential, as the process default
- * answers — the backend `initializeRebaseBackend` or `setDefaultBackend`
+ * answers — the backend `initializeCorabaseBackend` or `setDefaultBackend`
  * installed. Null when its routes would refuse it: expired, revoked, an
  * account that is gone or disabled, or a key on a backend with no key store.
- * A backend built by `createRebaseBackend` answers for itself:
+ * A backend built by `createCorabaseBackend` answers for itself:
  * `backend.verifyCredential(token)`.
  */
 export async function verifyCredential(token: string): Promise<VerifiedCredential | null> {

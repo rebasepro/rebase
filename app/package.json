@@ -9,15 +9,15 @@
         "backend"
     ],
     "scripts": {
-        "dev": "node ../tooling/scripts/mirror-seed-assets.mjs && corabase dev",
+        "dev": "node ../tooling/scripts/mirror-seed-assets.mjs && cora dev",
         "build": "pnpm --filter \"./frontend\" --filter \"./backend\" -r run build",
         "start": "pnpm --filter \"*-backend\" start",
-        "db:generate": "corabase db generate",
-        "db:migrate": "corabase db migrate",
-        "schema:introspect": "corabase schema introspect",
-        "db:push": "corabase db push",
-        "schema:generate": "corabase schema generate",
-        "generate:sdk": "corabase generate-sdk",
+        "db:generate": "cora db generate",
+        "db:migrate": "cora db migrate",
+        "schema:introspect": "cora schema introspect",
+        "db:push": "cora db push",
+        "schema:generate": "cora schema generate",
+        "generate:sdk": "cora generate-sdk",
         "deploy": "cd .. && ./tooling/scripts/deploy-demo.sh"
     },
     "devDependencies": {

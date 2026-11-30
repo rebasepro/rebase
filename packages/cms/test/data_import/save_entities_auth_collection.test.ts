@@ -1,5 +1,5 @@
 import { describe, expect, test } from "@jest/globals";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import { type CollectionConfig, type Entity } from "@corabase/cms-types";
 import { saveImportedEntities } from "../../src/data_import/utils/save_entities";
 import { entityOf, foundRows, idsAskedFor, importAccessor, importClient, notUsed } from "./import_accessor";
@@ -41,12 +41,12 @@ function makeClient(existing: Record<string, Record<string, unknown>>) {
             calls.push({ op: "createMany", rows: rows.length, upsert: options?.upsert });
             // As the server does on the auth collection.
             if (options?.upsert === true) {
-                throw new RebaseApiError("An upsert is not accepted on \"users\", whose rows are the users.",
+                throw new CorabaseApiError("An upsert is not accepted on \"users\", whose rows are the users.",
                     { status: 400, code: "INVALID_CONFLICT_TARGET" });
             }
             rows.forEach(row => {
                 if (row.id !== undefined && stored.has(String(row.id))) {
-                    throw new RebaseApiError("duplicate key", { status: 409, code: "CONFLICT" });
+                    throw new CorabaseApiError("duplicate key", { status: 409, code: "CONFLICT" });
                 }
             });
             rows.forEach(row => stored.set(String(row.id ?? `new-${stored.size}`), { ...row, passwordHash: "hashed" }));

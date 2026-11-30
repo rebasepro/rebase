@@ -1,5 +1,5 @@
-import { buildRebaseData } from "../src/data/entity_data";
-import { buildRoutedRebaseData } from "../src/data/routed_data";
+import { buildCorabaseData } from "../src/data/entity_data";
+import { buildRoutedCorabaseData } from "../src/data/routed_data";
 import { DataDriver } from "@corabase/types";
 import { TableAccessor } from "@corabase/cms-types";
 
@@ -20,11 +20,11 @@ function createMockDriver(key: string): DataDriver {
     };
 }
 
-describe("buildRoutedRebaseData", () => {
+describe("buildRoutedCorabaseData", () => {
 
     it("returns the default data untouched when there are no extra drivers", () => {
-        const defaultData = buildRebaseData(createMockDriver("postgres"));
-        const routed = buildRoutedRebaseData({
+        const defaultData = buildCorabaseData(createMockDriver("postgres"));
+        const routed = buildRoutedCorabaseData({
             defaultData,
             sources: {},
             resolveKey: () => "firestore"
@@ -35,9 +35,9 @@ describe("buildRoutedRebaseData", () => {
     it("routes a collection to the matching driver by its resolved key", async () => {
         const pgDriver = createMockDriver("postgres");
         const fsDriver = createMockDriver("firestore");
-        const routed = buildRoutedRebaseData({
-            defaultData: buildRebaseData(pgDriver),
-            sources: { firestore: buildRebaseData(fsDriver) },
+        const routed = buildRoutedCorabaseData({
+            defaultData: buildCorabaseData(pgDriver),
+            sources: { firestore: buildCorabaseData(fsDriver) },
             resolveKey: (path) => (path === "analytics" ? "firestore" : undefined)
         });
 
@@ -53,9 +53,9 @@ describe("buildRoutedRebaseData", () => {
     it("falls back to the default driver for unknown / unmapped keys", async () => {
         const pgDriver = createMockDriver("postgres");
         const fsDriver = createMockDriver("firestore");
-        const routed = buildRoutedRebaseData({
-            defaultData: buildRebaseData(pgDriver),
-            sources: { firestore: buildRebaseData(fsDriver) },
+        const routed = buildRoutedCorabaseData({
+            defaultData: buildCorabaseData(pgDriver),
+            sources: { firestore: buildCorabaseData(fsDriver) },
             // "postgres" and "(default)" are not in the map → default
             resolveKey: (path) => (path === "orders" ? "postgres" : "(default)")
         });
@@ -76,11 +76,11 @@ describe("buildRoutedRebaseData", () => {
             fs_docs: "firestore",
             pg_authors: "postgres"
         };
-        const routed = buildRoutedRebaseData({
-            defaultData: buildRebaseData(pgDriver),
+        const routed = buildRoutedCorabaseData({
+            defaultData: buildCorabaseData(pgDriver),
             sources: {
-                firestore: buildRebaseData(fsDriver),
-                postgres: buildRebaseData(pgDriver)
+                firestore: buildCorabaseData(fsDriver),
+                postgres: buildCorabaseData(pgDriver)
             },
             resolveKey: (path) => driverByPath[path]
         });
@@ -97,9 +97,9 @@ describe("buildRoutedRebaseData", () => {
         const pgDriver = createMockDriver("postgres");
         const fsDriver = createMockDriver("firestore");
         const seenSlugs: string[] = [];
-        const routed = buildRoutedRebaseData({
-            defaultData: buildRebaseData(pgDriver),
-            sources: { firestore: buildRebaseData(fsDriver) },
+        const routed = buildRoutedCorabaseData({
+            defaultData: buildCorabaseData(pgDriver),
+            sources: { firestore: buildCorabaseData(fsDriver) },
             resolveKey: (slug) => {
                 seenSlugs.push(slug);
                 return slug === "blog_posts" ? "firestore" : undefined;
@@ -117,9 +117,9 @@ describe("buildRoutedRebaseData", () => {
     it("routes every CRUD operation to the resolved source", async () => {
         const pgDriver = createMockDriver("postgres");
         const fsDriver = createMockDriver("firestore");
-        const routed = buildRoutedRebaseData({
-            defaultData: buildRebaseData(pgDriver),
-            sources: { firestore: buildRebaseData(fsDriver) },
+        const routed = buildRoutedCorabaseData({
+            defaultData: buildCorabaseData(pgDriver),
+            sources: { firestore: buildCorabaseData(fsDriver) },
             resolveKey: (path) => (path === "events" ? "firestore" : undefined)
         });
 
@@ -137,9 +137,9 @@ describe("buildRoutedRebaseData", () => {
     });
 
     it("ignores Symbol and Promise-interop properties", () => {
-        const routed = buildRoutedRebaseData({
-            defaultData: buildRebaseData(createMockDriver("postgres")),
-            sources: { firestore: buildRebaseData(createMockDriver("firestore")) },
+        const routed = buildRoutedCorabaseData({
+            defaultData: buildCorabaseData(createMockDriver("postgres")),
+            sources: { firestore: buildCorabaseData(createMockDriver("firestore")) },
             resolveKey: () => undefined
         });
         expect(Reflect.get(routed, Symbol.toPrimitive)).toBeUndefined();

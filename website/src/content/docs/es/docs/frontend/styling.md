@@ -1,5 +1,5 @@
 ---
-sourceHash: 0d4f04d2570b2044
+sourceHash: 0ae44f6bc70326d1
 title: Estilizar UI personalizada
 sidebar_label: Estilizar UI personalizada
 description: Construye vistas personalizadas, páginas de inicio y acciones a partir de los mismos componentes y tokens de tema que el resto del panel de administración, para que luzcan nativas y sigan el tema.
@@ -82,7 +82,7 @@ La UI personalizada necesita el CSS del tema y que Tailwind apunte a los paquete
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 
-`corabase init` escribe esto por ti. Si tu vista personalizada se procesa sin estilos, esto es lo primero que debes comprobar.
+`cora init` escribe esto por ti. Si tu vista personalizada se procesa sin estilos, esto es lo primero que debes comprobar.
 
 ## Lista de verificación
 

@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
  * `@corabase/server/schema` evaluates no server module.
  *
  * It is what every `backend/schema/*.ts` file imports, so it is loaded by
- * `corabase db generate` and type-imported by frontends: an import of it that
+ * `cora db generate` and type-imported by frontends: an import of it that
  * dragged in the server — its drivers, its Hono routes, its process state —
  * would make generating a schema boot half a backend, and put server code in
  * a browser bundle. The line is easy to cross by accident (one re-export from

@@ -3,7 +3,7 @@ import { EventEmitter } from "events";
 import { createHash, randomUUID } from "crypto";
 import { DataService } from "./dataService";
 
-import { ANONYMOUS_USER_ID, FetchCollectionProps, ListenCollectionProps, ListenOneProps, DataDriver, CollectionUpdateMessage, CollectionUpdateMeta, IncludeSpec, SingleUpdateMessage, CollectionPatchMessage, WebSocketMessage, FilterValues, LogicalCondition, OrderByTuple, RebaseCallContext, resolveClientListLimit, ListLimitError } from "@corabase/types";
+import { ANONYMOUS_USER_ID, FetchCollectionProps, ListenCollectionProps, ListenOneProps, DataDriver, CollectionUpdateMessage, CollectionUpdateMeta, IncludeSpec, SingleUpdateMessage, CollectionPatchMessage, WebSocketMessage, FilterValues, LogicalCondition, OrderByTuple, CorabaseCallContext, resolveClientListLimit, ListLimitError } from "@corabase/types";
 import { Pool } from "pg";
 import { sql as drizzleSql } from "drizzle-orm";
 import { RealtimeProvider, CollectionSubscriptionConfig, SingleSubscriptionConfig, DrizzleClient, type PgSqlDatabase } from "../interfaces";
@@ -77,7 +77,7 @@ export interface SubscriptionAuthContext {
  * open. `PostgresBackendDriver.callContextWithin` is the one implementation.
  */
 interface CallContextMinter {
-    callContextWithin(tx: DrizzleClient, user: User): RebaseCallContext;
+    callContextWithin(tx: DrizzleClient, user: User): CorabaseCallContext;
 }
 
 function mintsCallContexts(driver: DataDriver | undefined): driver is DataDriver & CallContextMinter {
@@ -88,7 +88,7 @@ function mintsCallContexts(driver: DataDriver | undefined): driver is DataDriver
  * The context a subscription frame's `afterRead` hooks run with.
  *
  * It used to be assembled here by hand — `{ user, driver, data }` cast to
- * `RebaseCallContext` — and the cast hid two faults. `data` was the realtime
+ * `CorabaseCallContext` — and the cast hid two faults. `data` was the realtime
  * service's own driver, the base one on the owner connection, outside the
  * transaction this frame's rows were read in: a hook enriching rows through
  * `context.data` bypassed RLS on every frame, while the REST read of the same
@@ -100,7 +100,7 @@ function mintsCallContexts(driver: DataDriver | undefined): driver is DataDriver
  *
  * Refuses rather than falling back: the fallback IS the unscoped context.
  */
-function callbackContextWithin(driver: DataDriver | undefined, tx: DrizzleClient, auth: SubscriptionAuthContext): RebaseCallContext {
+function callbackContextWithin(driver: DataDriver | undefined, tx: DrizzleClient, auth: SubscriptionAuthContext): CorabaseCallContext {
     if (!mintsCallContexts(driver)) {
         throw new Error("This driver cannot run afterRead hooks inside the subscriber's transaction.");
     }
@@ -2246,7 +2246,7 @@ roles: ["anon"] };
                     // a `beforeQuery` narrows a subscription frame exactly as it
                     // narrows the `find()` that asked the same question. Lazy and
                     // memoized: nothing is built for a collection with no hook.
-                    let hookContext: RebaseCallContext | undefined;
+                    let hookContext: CorabaseCallContext | undefined;
                     const txEntityService = new DataService(
                         tx, this.registry,
                         () => (hookContext ??= callbackContextWithin(this.driver, tx, activeAuth))
@@ -2260,7 +2260,7 @@ roles: ["anon"] };
                     // wire. The admin panel included: it builds the view model
                     // it renders (dates as `Date`, relations as refs) in the
                     // browser, from the collection config it already has — see
-                    // `toViewModelValues` in `buildRebaseData`. There is no
+                    // `toViewModelValues` in `buildCorabaseData`. There is no
                     // second wire shape to keep in step with this one.
                     // A count subscription reads no rows: the count below is the frame.
                     const fetchedEntities = collectionRequest.countOnly ? [] : await txEntityService.fetchCollectionForRest(notifyPath, {
@@ -2514,7 +2514,7 @@ roles: ["anon"] };
                     // a `beforeQuery` narrows a subscription frame exactly as it
                     // narrows the `find()` that asked the same question. Lazy and
                     // memoized: nothing is built for a collection with no hook.
-                    let hookContext: RebaseCallContext | undefined;
+                    let hookContext: CorabaseCallContext | undefined;
                     const txEntityService = new DataService(
                         tx, this.registry,
                         () => (hookContext ??= callbackContextWithin(this.driver, tx, activeAuth))

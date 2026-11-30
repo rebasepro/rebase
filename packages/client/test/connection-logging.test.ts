@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
-import { createRebaseClient } from "../src/index";
+import { createCorabaseClient } from "../src/index";
 import { FaultServer } from "./support/fault-socket";
 
 /**
@@ -37,7 +37,7 @@ function storageWith(entries: Record<string, string>): Pick<Storage, "getItem"> 
 async function connectSignInAndRedial(options: { debug?: boolean } = {}): Promise<void> {
     const server = new FaultServer();
     defineGlobal("WebSocket", server.WebSocket);
-    const client = createRebaseClient({
+    const client = createCorabaseClient({
         baseUrl: "https://songs.example.test",
         token: "a-token",
         fetch: async () => new Response("{}", { status: 200 }),

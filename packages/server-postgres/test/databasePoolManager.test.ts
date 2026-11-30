@@ -273,7 +273,7 @@ describe("DatabasePoolManager", () => {
 
         /**
          * `ℹ️ [INFO] [DatabasePoolManager] Shutting down pool for rebase` was
-         * the last line of every `corabase db branch create`, `delete` and
+         * the last line of every `cora db branch create`, `delete` and
          * `prune`: the CLI's own pool ending as the command finished, which is
          * nothing the reader asked about.
          */

@@ -1,2 +1,2 @@
 export * from "./CustomViewRoute";
-export * from "./RebaseRoute";
+export * from "./CorabaseRoute";

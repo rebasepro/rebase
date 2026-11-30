@@ -1,6 +1,6 @@
 /**
- * `corabase cloud cron` — a deployed project's scheduled jobs and their run
- * history, read with the `corabase cloud` login.
+ * `cora cloud cron` — a deployed project's scheduled jobs and their run
+ * history, read with the `cora cloud` login.
  *
  * ## Why this is not just `curl /api/admin/cron`
  *
@@ -9,12 +9,12 @@
  * owner is signed in to the *control plane*, which that gate has never heard
  * of, and holds none of what it accepts: often no admin account in the app yet,
  * no `rk_` key, and rightly not the service key, which is admin on the whole API.
- * Pod stdout (`corabase cloud debug logs`) covers the last half hour or so; the
+ * Pod stdout (`cora cloud debug logs`) covers the last half hour or so; the
  * history covers every run.
  *
  * ## How it reaches the runtime
  *
- * Two legs, each over a channel `corabase cloud debug` already uses:
+ * Two legs, each over a channel `cora cloud debug` already uses:
  *
  *  1. The control plane, as the signed-in person (`debug logs`' channel):
  *     `POST /api/functions/runtime-token/<project>` checks the caller may read
@@ -108,7 +108,7 @@ export async function mintRuntimeToken(
         if (err.status === 404 && isMissingRoute(err.message)) {
             fail(
                 "This control plane does not issue runtime tokens yet, so the CLI cannot read the app's cron history.",
-                "Until it does, `corabase cloud debug logs` shows what jobs printed in the last half hour.",
+                "Until it does, `cora cloud debug logs` shows what jobs printed in the last half hour.",
                 "runtime_token_unavailable"
             );
         }
@@ -143,7 +143,7 @@ export async function runtimeGet<T>(
     } catch (e) {
         fail(
             `Could not reach the app at ${origin}: ${e instanceof Error ? e.message : String(e)}`,
-            "`corabase cloud debug health` checks whether the deployment is answering at all.",
+            "`cora cloud debug health` checks whether the deployment is answering at all.",
             "runtime_unreachable"
         );
     }
@@ -183,7 +183,7 @@ export async function runtimeGet<T>(
     }
     fail(
         `The app answered ${res.status} for ${path}${said}.`,
-        res.status >= 500 ? "`corabase cloud debug errors` shows what the server logged." : undefined,
+        res.status >= 500 ? "`cora cloud debug errors` shows what the server logged." : undefined,
         res.status === 400 ? "usage" : "runtime_error"
     );
 }
@@ -291,7 +291,7 @@ async function listCommand(rawArgs: string[]): Promise<void> {
             }
             console.log("");
             if (jobs.length > 0) {
-                console.log(chalk.gray("  A job's run history:  ") + chalk.bold("corabase cloud cron logs <job>"));
+                console.log(chalk.gray("  A job's run history:  ") + chalk.bold("cora cloud cron logs <job>"));
                 console.log("");
             }
         },
@@ -322,7 +322,7 @@ async function logsCommand(rawArgs: string[]): Promise<void> {
     });
     const jobId = positionals[0];
     if (!jobId) {
-        fail("Name the job: `corabase cloud cron logs <job>`.", "`corabase cloud cron list` names them.", "usage");
+        fail("Name the job: `cora cloud cron logs <job>`.", "`cora cloud cron list` names them.", "usage");
     }
     const limit = flags["--limit"];
     if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) {
@@ -337,7 +337,7 @@ async function logsCommand(rawArgs: string[]): Promise<void> {
         token,
         {
             message: `No cron job named "${jobId}" on this deployment (or no cron surface at all).`,
-            hint: "`corabase cloud cron list` names the jobs it runs.",
+            hint: "`cora cloud cron list` names the jobs it runs.",
             code: "not_found"
         }
     );

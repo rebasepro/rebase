@@ -19,7 +19,7 @@ import { col, defineTable } from "@corabase/types";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import { generateAccessToken } from "../../../server/src/auth/jwt.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import type { AuthRepository } from "../../../server/src/auth/interfaces.js";
@@ -41,7 +41,7 @@ describe("storageAuthorize's data reader on an owner-only table (E2E)", () => {
     let container: PgContainer;
     let admin: pg.Client;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     let storageDir: string;
     const app = new Hono<HonoEnv>();
     const server = createServer();
@@ -64,7 +64,7 @@ describe("storageAuthorize's data reader on an owner-only table (E2E)", () => {
         }
         storageDir = mkdtempSync(join(tmpdir(), "rebase-storage-authorize-data-"));
         connection = createPostgresDatabaseConnection(container.connectionString);
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app,
             server,
             tables: [agencies],
@@ -93,7 +93,7 @@ describe("storageAuthorize's data reader on an owner-only table (E2E)", () => {
 
     afterAll(async () => {
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         await connection?.pool.end().catch(() => {});
         await admin?.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);

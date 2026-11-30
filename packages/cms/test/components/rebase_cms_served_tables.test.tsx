@@ -5,11 +5,11 @@
  * The hybrid app of POSTGRES-FIRST.md §6.3, rendered as written:
  *
  * ```tsx
- * <Rebase client={rebaseClient} dataSources={[firestoreSource]} authController={authController}>
- *     <RebaseAuth/>
- *     <RebaseCMS tableCustomizations={[postsCms]} externalCollections={[firestoreEvents]}/>
- *     <RebaseShell title="Acme Ops"/>
- * </Rebase>
+ * <Corabase client={rebaseClient} dataSources={[firestoreSource]} authController={authController}>
+ *     <CorabaseAuth/>
+ *     <CorabaseCMS tableCustomizations={[postsCms]} externalCollections={[firestoreEvents]}/>
+ *     <CorabaseShell title="Acme Ops"/>
+ * </Corabase>
  * ```
  *
  * The client serves the descriptors `compileTables` makes of the spec's
@@ -29,18 +29,18 @@ import type {
     AuthClient,
     DataDriver,
     DataSourceDefinition,
-    RebaseClient,
+    CorabaseClient,
     SchemaAPI,
     TableDescriptor
 } from "@corabase/types";
-import { col, defineAuthTable, defineTable, RebaseApiError, rel } from "@corabase/types";
+import { col, defineAuthTable, defineTable, CorabaseApiError, rel } from "@corabase/types";
 import { buildSdkData, compileTables } from "@corabase/common";
 import type { AuthController, FieldProps } from "@corabase/cms-types";
-import { Rebase, RebaseAuth } from "@corabase/app";
+import { Corabase, CorabaseAuth } from "@corabase/app";
 // The module itself, not the package root: the root also loads the Firebase
 // SDK's auth and storage, which want a browser's `fetch` before any test runs.
 import { defineFirestoreCollection } from "../../../firebase/src/collections/defineFirestoreCollection";
-import { customizeTable, RebaseCMS, RebaseShell } from "@corabase/cms";
+import { customizeTable, CorabaseCMS, CorabaseShell } from "@corabase/cms";
 import { clearFetchCache } from "../../../app/src/hooks/data/useFetch";
 import { fakeStorageSource } from "../helpers/fakes";
 import { fakeFetch, jsonResponse } from "../helpers/http";
@@ -186,7 +186,7 @@ function memoryDriver(key: string, store: Record<string, Row[]>, log: string[]):
 
 const postgresDriver = memoryDriver("(default)", postgres, reads.postgres);
 
-/** What `useFirestoreDataSource({ key: "firestore", firebaseApp })` hands `<Rebase>`. */
+/** What `useFirestoreDataSource({ key: "firestore", firebaseApp })` hands `<Corabase>`. */
 const firestoreSource: DataSourceDefinition & { driver: DataDriver } = {
     key: "firestore",
     engine: "firestore",
@@ -207,7 +207,7 @@ const authClient: AuthClient = {
     refreshSession: async () => { throw new Error("no session to refresh in this test"); }
 };
 
-const rebaseClient: RebaseClient = {
+const rebaseClient: CorabaseClient = {
     data: buildSdkData(postgresDriver),
     auth: authClient,
     schema
@@ -228,11 +228,11 @@ const authController: AuthController = {
 
 function App() {
     return (
-        <Rebase client={rebaseClient} dataSources={[firestoreSource]} authController={authController} storageSource={fakeStorageSource()}>
-            <RebaseAuth/>
-            <RebaseCMS tableCustomizations={[postsCms]} externalCollections={[firestoreEvents]}/>
-            <RebaseShell title="Acme Ops"/>
-        </Rebase>
+        <Corabase client={rebaseClient} dataSources={[firestoreSource]} authController={authController} storageSource={fakeStorageSource()}>
+            <CorabaseAuth/>
+            <CorabaseCMS tableCustomizations={[postsCms]} externalCollections={[firestoreEvents]}/>
+            <CorabaseShell title="Acme Ops"/>
+        </Corabase>
     );
 }
 
@@ -283,7 +283,7 @@ afterEach(() => {
     jest.restoreAllMocks();
 });
 
-describe("<RebaseCMS tableCustomizations externalCollections> (§6.3)", () => {
+describe("<CorabaseCMS tableCustomizations externalCollections> (§6.3)", () => {
     it("shows the served tables and the Firestore collection side by side", async () => {
         renderAt("/");
         // The customized table under its own name, the zero-config ones under
@@ -343,7 +343,7 @@ describe("<RebaseCMS tableCustomizations externalCollections> (§6.3)", () => {
     it("says what failed and retries", async () => {
         let fail = true;
         answerTables = async () => {
-            if (fail) throw new RebaseApiError("The server is unreachable", { status: 0, code: "NETWORK_ERROR" });
+            if (fail) throw new CorabaseApiError("The server is unreachable", { status: 0, code: "NETWORK_ERROR" });
             return served;
         };
 
@@ -359,7 +359,7 @@ describe("<RebaseCMS tableCustomizations externalCollections> (§6.3)", () => {
     });
 
     it("still shows the external collection when the backend serves no tables", async () => {
-        answerTables = async () => { throw new RebaseApiError("No tables", { status: 404, code: "SCHEMA_UNAVAILABLE" }); };
+        answerTables = async () => { throw new CorabaseApiError("No tables", { status: 404, code: "SCHEMA_UNAVAILABLE" }); };
         renderAt("/c/fs_events");
         expect(await screen.findByText("signup")).toBeTruthy();
         expect(screen.queryByText(/could not be loaded/)).toBeNull();
@@ -370,10 +370,10 @@ describe("<RebaseCMS tableCustomizations externalCollections> (§6.3)", () => {
         jest.spyOn(console, "error").mockImplementation(() => undefined);
         function Clashing() {
             return (
-                <Rebase client={rebaseClient} dataSources={[firestoreSource]} authController={authController} storageSource={fakeStorageSource()}>
-                    <RebaseCMS externalCollections={[clash]}/>
-                    <RebaseShell title="Acme Ops"/>
-                </Rebase>
+                <Corabase client={rebaseClient} dataSources={[firestoreSource]} authController={authController} storageSource={fakeStorageSource()}>
+                    <CorabaseCMS externalCollections={[clash]}/>
+                    <CorabaseShell title="Acme Ops"/>
+                </Corabase>
             );
         }
         const router = createMemoryRouter([{ path: "*", element: <Clashing/> }], { initialEntries: ["/"] });

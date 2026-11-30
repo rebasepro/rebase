@@ -1,5 +1,5 @@
 /**
- * `corabase cloud app-key [rotate]`: the key `init --claim` wrote into `.env`,
+ * `cora cloud app-key [rotate]`: the key `init --claim` wrote into `.env`,
  * handed to the claimer at the claim, and replaced by its owner.
  *
  * Pinned: the listing reads `GET credentials/<id>/app-key`; `rotate` asks
@@ -81,7 +81,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-describe("corabase cloud app-key", () => {
+describe("cora cloud app-key", () => {
     it("lists the app's agent keys, never their value", async () => {
         const { out, exited } = await stdoutOf(() => appKeyCommand(argv("app-key", "--json")));
         expect(exited).toBe(false);

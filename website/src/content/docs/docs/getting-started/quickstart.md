@@ -25,7 +25,7 @@ This scaffolds a project with two packages. If any of *table*, *collection*,
 - **pnpm** (recommended) or npm
 - **On Windows**, read [Windows](/docs/getting-started/windows/) first: one tool, Atlas, needs its own Windows binary
 
-No database to install, and no Docker. `corabase dev` runs a managed PostgreSQL for the project, with its data under `.rebase/`. See [Variant: use your own PostgreSQL](#variant-use-your-own-postgresql) if you would rather supply one — a local install, Neon, Supabase, or the container this scaffold ships.
+No database to install, and no Docker. `cora dev` runs a managed PostgreSQL for the project, with its data under `.rebase/`. See [Variant: use your own PostgreSQL](#variant-use-your-own-postgresql) if you would rather supply one — a local install, Neon, Supabase, or the container this scaffold ships.
 
 ## Your Environment Is Already Configured
 
@@ -44,7 +44,7 @@ pnpm run dev
 ```
 
 That is the whole first run. There is no database to install and no schema step:
-with no `DATABASE_URL` set, `corabase dev` starts a **managed PostgreSQL (PGlite)**
+with no `DATABASE_URL` set, `cora dev` starts a **managed PostgreSQL (PGlite)**
 in the project directory, generates the Drizzle schema from your tables, and
 creates the tables at boot — including the example `posts`, `authors` and `tags`.
 
@@ -55,10 +55,10 @@ It starts both halves together:
 - **Hot reload** for both
 
 Both ports are **derived from this project's path** rather than fixed, so several
-Corabase projects can run side by side. `corabase dev` prints the two URLs it bound —
+Corabase projects can run side by side. `cora dev` prints the two URLs it bound —
 **use those**, not `localhost:3001` / `localhost:5173`. (`PORT` and `VITE_API_URL`
-in `.env` configure `corabase start`, which runs the built bundle, and are ignored here.)
-Pin a port with `corabase dev --port 3001`.
+in `.env` configure `cora start`, which runs the built bundle, and are ignored here.)
+Pin a port with `cora dev --port 3001`.
 
 ### Flags worth knowing
 
@@ -68,7 +68,7 @@ Pin a port with `corabase dev --port 3001`.
 | `--headless` | `init` | A backend with no `backend/schema/` and no UI, serving your database's own tables — see [Backend only](/docs/getting-started/headless/) |
 | `--template <name>` | `init` | Start from a template other than the default |
 | `--install` / `--no-install` | `init` | Run the package manager for you, or leave it |
-| `--docker` | `dev` | Use PostgreSQL in a container instead of the managed one. The other commands follow it until `corabase dev` runs without it. A `DATABASE_URL` outranks it: then it starts nothing, and says so |
+| `--docker` | `dev` | Use PostgreSQL in a container instead of the managed one. The other commands follow it until `cora dev` runs without it. A `DATABASE_URL` outranks it: then it starts nothing, and says so |
 | `--no-db` | `dev` | Start no database at all — not the container and not the managed one. Set `DATABASE_URL` yourself |
 
 ## Variant: use your own PostgreSQL
@@ -113,20 +113,20 @@ docker compose up -d db
 If you are connecting to an existing database with pre-existing tables, you can introspect it to generate a `defineTable` file for each one:
 
 ```bash
-pnpm corabase schema introspect
+pnpm cora schema introspect
 ```
 
-This reads every table, column, foreign key and row-level security policy and writes `backend/schema/<table>.ts` and the `index.ts` that exports them, so you don't have to write them by hand. See [`schema introspect`](/docs/cli/schema/#corabase-schema-introspect).
+This reads every table, column, foreign key and row-level security policy and writes `backend/schema/<table>.ts` and the `index.ts` that exports them, so you don't have to write them by hand. See [`schema introspect`](/docs/cli/schema/#cora-schema-introspect).
 
 ## First Login
 
-When you open the frontend URL `corabase dev` printed, you'll see the login screen. The **first user** to register automatically becomes an admin — this is the bootstrap flow.
+When you open the frontend URL `cora dev` printed, you'll see the login screen. The **first user** to register automatically becomes an admin — this is the bootstrap flow.
 
 1. The screen opens on **Welcome!**, the form for that first account
 2. Enter your email and password, then click **Create account**
 3. You're in — with full admin access
 
-`corabase init` also wrote `CORABASE_ADMIN_EMAIL` and a generated `CORABASE_ADMIN_PASSWORD` into `.env`. Those are not your credentials here: `corabase dev` ignores them and says so at boot. They belong to a production boot — `docker compose up`, or anything with `NODE_ENV=production` — where this bootstrap window is closed, because the server answers on a hostname before you have typed anything. See [Your first admin](/docs/getting-started/deployment#your-first-admin).
+`cora init` also wrote `CORABASE_ADMIN_EMAIL` and a generated `CORABASE_ADMIN_PASSWORD` into `.env`. Those are not your credentials here: `cora dev` ignores them and says so at boot. They belong to a production boot — `docker compose up`, or anything with `NODE_ENV=production` — where this bootstrap window is closed, because the server answers on a hostname before you have typed anything. See [Your first admin](/docs/getting-started/deployment#your-first-admin).
 
 ## Define Your First Table
 
@@ -160,7 +160,7 @@ export { products } from "./products";
 
 ## Create the Table
 
-Save the file. That is the whole step: `corabase dev` regenerates
+Save the file. That is the whole step: `cora dev` regenerates
 `backend/src/schema.generated.ts` and the SDK types in `generated/sdk/` from your
 tables, restarts the backend, and boot creates the new table and its row-level
 security policies — and **Products** appears in the admin panel's navigation,
@@ -171,7 +171,7 @@ column is there.
 
 To change how the table looks in the panel — a multi-line editor for
 `description`, an icon, a group — add a file to `frontend/src/cms/` and pass it
-to `<RebaseCMS tableCustomizations>` in `App.tsx`:
+to `<CorabaseCMS tableCustomizations>` in `App.tsx`:
 
 ```tsx title="frontend/src/cms/products.tsx"
 import { customizeTable } from "@corabase/cms";
@@ -187,7 +187,7 @@ export const productsCms = customizeTable<typeof products>("products", {
 
 See [Customizing a table](/docs/frontend/customize-table/).
 
-`corabase db push` is for the changes boot deliberately leaves alone — a renamed
+`cora db push` is for the changes boot deliberately leaves alone — a renamed
 column, a narrowed type, a removed field:
 
 ```bash
@@ -201,11 +201,11 @@ managed database as on your own.
 
 | Command | Description |
 |---------|-------------|
-| `corabase schema generate` | Generate the Drizzle schema from your tables. No database needed — `corabase dev` runs it for you |
-| `corabase schema introspect` | Write `defineTable` files from an existing database |
-| `corabase db push` | Push schema changes directly to the database, the managed one included |
-| `corabase db generate` | Generate SQL migration files |
-| `corabase db migrate` | Run pending migrations |
+| `cora schema generate` | Generate the Drizzle schema from your tables. No database needed — `cora dev` runs it for you |
+| `cora schema introspect` | Write `defineTable` files from an existing database |
+| `cora db push` | Push schema changes directly to the database, the managed one included |
+| `cora db generate` | Generate SQL migration files |
+| `cora db migrate` | Run pending migrations |
 
 The three `db`
 commands work on the managed database.

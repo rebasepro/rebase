@@ -9,7 +9,7 @@ import { createPostgresBootstrapper } from "../src/PostgresBootstrapper";
 import { createPostgresAdapter } from "../src/PostgresAdapter";
 
 /**
- * `backend/sql` on the database `corabase dev` runs by default: PGlite, in
+ * `backend/sql` on the database `cora dev` runs by default: PGlite, in
  * process. A file is many statements, which drizzle's `execute` refuses on
  * PGlite as it does on `pg` — so the boot reaches past drizzle to PGlite's
  * `exec`, and this proves it does, through the adapter an application builds

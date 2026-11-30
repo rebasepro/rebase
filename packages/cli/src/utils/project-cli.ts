@@ -6,7 +6,7 @@ import path from "path";
  * nearest `node_modules/@corabase/cli` from the project root up.
  *
  * For running a command with the CLI the project now pins rather than the one
- * already running. After `corabase upgrade` installs, this process is still the
+ * already running. After `cora upgrade` installs, this process is still the
  * old release — its code is loaded, and the skills it would copy are the ones
  * it shipped with. The project's install is the new one.
  *
@@ -27,6 +27,8 @@ export function projectCli(projectRoot: string): { bin: string; version: string 
                 const { bin, version } = manifest as { bin?: unknown; version?: unknown };
                 const binPath = typeof bin === "string"
                     ? bin
+                    : bin && typeof bin === "object" && "cora" in bin && typeof bin.cora === "string"
+                        ? bin.cora
                     : bin && typeof bin === "object" && "corabase" in bin && typeof bin.corabase === "string"
                         ? bin.corabase
                         : bin && typeof bin === "object" && "rebase" in bin && typeof bin.rebase === "string"

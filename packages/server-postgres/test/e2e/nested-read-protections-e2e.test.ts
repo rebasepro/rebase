@@ -47,7 +47,7 @@ import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 import { testUser } from "./test-user.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import { generateAccessToken } from "../../../server/src/auth/jwt.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import type { AuthRepository } from "../../../server/src/auth/interfaces.js";
@@ -183,7 +183,7 @@ describe("read protections at include depth 1, 2 and 3, on every door (E2E)", ()
     let container: PgContainer;
     let admin: pg.Client;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     const app = new Hono<HonoEnv>();
     const server = createServer();
     const sockets: NodeWebSocket[] = [];
@@ -264,7 +264,7 @@ describe("read protections at include depth 1, 2 and 3, on every door (E2E)", ()
             }
         }
         connection = createPostgresDatabaseConnection(container.connectionString);
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app,
             server,
             tables: [staff, people, posts, comments, likes],
@@ -299,7 +299,7 @@ describe("read protections at include depth 1, 2 and 3, on every door (E2E)", ()
     afterAll(async () => {
         for (const ws of sockets) ws.terminate();
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         await connection?.pool.end().catch(() => {});
         await admin?.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);

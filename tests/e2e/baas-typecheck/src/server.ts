@@ -9,7 +9,7 @@
 import { Hono } from "hono";
 import { createServer } from "node:http";
 
-import { initializeRebaseBackend, type HonoEnv } from "@corabase/server";
+import { initializeCorabaseBackend, type HonoEnv } from "@corabase/server";
 import { createPostgresAdapter, createPostgresDatabaseConnection } from "@corabase/server-postgres";
 
 const app = new Hono<HonoEnv>();
@@ -18,7 +18,7 @@ const server = createServer();
 const { db } = createPostgresDatabaseConnection(process.env.DATABASE_URL!);
 
 export async function start(): Promise<void> {
-    await initializeRebaseBackend({
+    await initializeCorabaseBackend({
         server,
         app,
         database: createPostgresAdapter({

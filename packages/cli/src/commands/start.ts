@@ -1,5 +1,5 @@
 /**
- * CLI command: corabase start
+ * CLI command: cora start
  *
  * Runs a built bundle through the Corabase runtime — the same path the official
  * container image takes, so what you test locally is what a deployment runs.
@@ -13,37 +13,37 @@ import path from "path";
 import chalk from "chalk";
 import { execa } from "execa";
 import { requireProjectRoot, findEnvFile, findProjectRoot, readEnvFile } from "../utils/project";
-import { invokedRebaseCommand } from "../utils/invoked-command";
+import { invokedCorabaseCommand } from "../utils/invoked-command";
 import { parseCommandArgs, wantsHelp } from "../utils/args";
 import { detectPackageManager, getPMCommands, type PMCommands } from "../utils/package-manager";
 import { DEFAULT_BUNDLE_DIR } from "../bundle";
-import type { RebaseBundleStatic } from "@corabase/types";
+import type { CorabaseBundleStatic } from "@corabase/types";
 import type { DevDatabase } from "../dev-db/resolve";
 import type { DaemonState } from "../dev-db/state";
 import { MANAGED_POOL_MAX } from "../dev-db/constraints";
 
 /**
- * The help's line that runs `start` on the database `corabase dev` uses, spelled
+ * The help's line that runs `start` on the database `cora dev` uses, spelled
  * as the reader can type it.
  *
  * In a project, the project's package manager: a scaffold has `rebase` in
  * `node_modules/.bin`, not on PATH, so a bare `rebase` is "command not found" —
- * `pnpm exec corabase …`, as `missingDatabaseUrl` and the CLI's other hints say
- * it. Outside one, the way this CLI was started (`invokedRebaseCommand`).
+ * `pnpm exec cora …`, as `missingDatabaseUrl` and the CLI's other hints say
+ * it. Outside one, the way this CLI was started (`invokedCorabaseCommand`).
  */
 export function startHelpRunLine(projectRoot: string | null = findProjectRoot()): string {
     const rebase = (args: string[]): string => (projectRoot
-        ? getPMCommands(detectPackageManager(projectRoot)).exec("corabase", args)
-        : [...invokedRebaseCommand(), ...args]).join(" ");
+        ? getPMCommands(detectPackageManager(projectRoot)).exec("cora", args)
+        : [...invokedCorabaseCommand(), ...args]).join(" ");
     return `DATABASE_URL="$(${rebase(["db", "url"])})" ${rebase(["start"])}`;
 }
 
 function printHelp(): void {
     console.log(`
-${chalk.bold("corabase start")} — run a built bundle
+${chalk.bold("cora start")} — run a built bundle
 
 ${chalk.bold("Usage")}
-  corabase start [options]
+  cora start [options]
 
 ${chalk.bold("Options")}
   --bundle <dir>     Bundle directory (default: ${DEFAULT_BUNDLE_DIR})
@@ -58,9 +58,9 @@ register becomes the admin. For a production server, run it with
 NODE_ENV=production; it says so at start when it is not one.
 
 It needs a DATABASE_URL, and starts no database of its own. To run it on the
-database ${chalk.cyan("corabase dev")} uses: ${chalk.cyan(startHelpRunLine())}
+database ${chalk.cyan("cora dev")} uses: ${chalk.cyan(startHelpRunLine())}
 
-Build first with ${chalk.cyan("corabase build")}.
+Build first with ${chalk.cyan("cora build")}.
 `.trim());
 }
 
@@ -81,7 +81,7 @@ export function startNodeEnv(projectRoot: string): StartNodeEnv {
 }
 
 /**
- * The banner for a `corabase start` that is not a production server, or `null`.
+ * The banner for a `cora start` that is not a production server, or `null`.
  *
  * Not forced to production: the scaffold's `.env` points at a loopback
  * database, which a production boot refuses, so forcing it would break the
@@ -110,7 +110,7 @@ export function nonProductionWarning(nodeEnv: StartNodeEnv): string[] | null {
  * so opening the printed URL showed a 404 for an app that was running fine,
  * and nothing said why. One line per such app, with a command that reaches it.
  */
-export function hostRoutedNotice(staticApps: readonly RebaseBundleStatic[], port: string | undefined): string[] {
+export function hostRoutedNotice(staticApps: readonly CorabaseBundleStatic[], port: string | undefined): string[] {
     const routed = staticApps.filter(app => app.host);
     if (routed.length === 0) return [];
     const origin = `http://localhost:${port || "<port>"}`;
@@ -131,14 +131,14 @@ export function hostRoutedNotice(staticApps: readonly RebaseBundleStatic[], port
  * The runtime requires one, and its refusal — `DATABASE_URL: is required`, and
  * a link to the self-hosting docs — is right for a deployment and says nothing
  * to the reader most likely to see it: someone running the scaffold's own
- * `.env`, which leaves DATABASE_URL commented out because `corabase dev` brings a
+ * `.env`, which leaves DATABASE_URL commented out because `cora dev` brings a
  * database of its own. That database is one command away, so this names it.
  *
- * `kind` is what `corabase dev` runs this project on, so the line can say which
- * database `corabase db url` will print. A blank value is unset, as the runtime
+ * `kind` is what `cora dev` runs this project on, so the line can say which
+ * database `cora db url` will print. A blank value is unset, as the runtime
  * reads it. `pm` spells the command: a scaffold has `rebase` in
- * `node_modules/.bin`, not on PATH, so it is `pnpm exec corabase …` or
- * `npx corabase …`, as in the CLI's other hints.
+ * `node_modules/.bin`, not on PATH, so it is `pnpm exec cora …` or
+ * `npx cora …`, as in the CLI's other hints.
  */
 export function missingDatabaseUrl(
     env: Record<string, string | undefined>,
@@ -147,17 +147,17 @@ export function missingDatabaseUrl(
 ): string[] | null {
     if (env.DATABASE_URL?.trim()) return null;
 
-    const rebase = (args: string[]): string => pm.exec("corabase", args).join(" ");
+    const rebase = (args: string[]): string => pm.exec("cora", args).join(" ");
 
     const which = kind === "docker"
-        ? "the Docker database `corabase dev --docker` uses"
+        ? "the Docker database `cora dev --docker` uses"
         : kind === "managed"
-            ? "the managed development database (PGlite) `corabase dev` uses"
+            ? "the managed development database (PGlite) `cora dev` uses"
             : "this project's development database";
     return [
         chalk.red("✗ DATABASE_URL is not set, so the runtime has no database to start against."),
-        chalk.gray("  `corabase start` runs the bundle the way a deployment does, against the database you name;"),
-        chalk.gray("  `corabase dev` is the command that brings one of its own."),
+        chalk.gray("  `cora start` runs the bundle the way a deployment does, against the database you name;"),
+        chalk.gray("  `cora dev` is the command that brings one of its own."),
         "",
         `  To run it on ${which}:`,
         `    ${chalk.cyan(`DATABASE_URL="$(${rebase(["db", "url"])})" ${rebase(["start"])}`)}`,
@@ -171,14 +171,14 @@ export function missingDatabaseUrl(
  * What the runtime needs when DATABASE_URL is this project's managed
  * development database, or nothing.
  *
- * The connection ceiling `corabase dev` sets for it (`MANAGED_POOL_MAX`). PGlite
+ * The connection ceiling `cora dev` sets for it (`MANAGED_POOL_MAX`). PGlite
  * is one session behind a socket server that accepts only a few connections,
- * and a running `corabase dev` holds some. With an ordinary pool, the boot's
+ * and a running `cora dev` holds some. With an ordinary pool, the boot's
  * concurrent probes opened more than were left, the ones over were refused,
  * and a probe that could not connect read as a table that was not there:
  * `❌ rebase.cron_claims is unavailable`, beside tables that existed.
  *
- * Recognised by the running daemon's ports, which is what `corabase db url`
+ * Recognised by the running daemon's ports, which is what `cora db url`
  * prints from. A ceiling set by hand is kept.
  */
 export function managedDatabaseRuntimeEnv(
@@ -199,9 +199,9 @@ export function managedDatabaseRuntimeEnv(
     return { CORABASE_DB_POOL_MAX: String(MANAGED_POOL_MAX) };
 }
 
-function readBundleStatic(bundleDir: string): RebaseBundleStatic[] {
+function readBundleStatic(bundleDir: string): CorabaseBundleStatic[] {
     try {
-        const manifest = JSON.parse(fs.readFileSync(path.join(bundleDir, "manifest.json"), "utf8")) as { entry?: { static?: RebaseBundleStatic[] } };
+        const manifest = JSON.parse(fs.readFileSync(path.join(bundleDir, "manifest.json"), "utf8")) as { entry?: { static?: CorabaseBundleStatic[] } };
         return manifest.entry?.static ?? [];
     } catch {
         return [];
@@ -247,7 +247,7 @@ export async function startCommand(rawArgs: string[] = []): Promise<void> {
         printNonProductionWarning(cwd);
         if (!process.env.DATABASE_URL?.trim()) {
             console.error(chalk.red("✗ DATABASE_URL is not set, so the zero-code BaaS runtime has no database to start against."));
-            console.error(chalk.gray("  Set DATABASE_URL in the environment or .env, or run `corabase dev` to start a local managed PostgreSQL."));
+            console.error(chalk.gray("  Set DATABASE_URL in the environment or .env, or run `cora dev` to start a local managed PostgreSQL."));
             process.exit(1);
         }
         console.log(`${chalk.bold("Corabase")} — starting in zero-code BaaS mode (no project bundle)\n`);
@@ -317,7 +317,7 @@ export async function startCommand(rawArgs: string[] = []): Promise<void> {
         Object.assign(process.env, managedEnv);
         console.log(chalk.dim(
             "DATABASE_URL is this project's managed development database: the runtime uses one connection,\n" +
-            "as `corabase dev` does, so requests are served one at a time.\n"
+            "as `cora dev` does, so requests are served one at a time.\n"
         ));
     }
 
@@ -349,7 +349,7 @@ export async function startCommand(rawArgs: string[] = []): Promise<void> {
  * so this links what is already there instead.
  *
  * Only ever created when absent, and only under the bundle directory, so a real
- * install always wins and nothing here is ever uploaded (`corabase build` cleans
+ * install always wins and nothing here is ever uploaded (`cora build` cleans
  * the directory and never writes this).
  */
 function ensureBundleDependencies(projectRoot: string, bundleDir: string): void {

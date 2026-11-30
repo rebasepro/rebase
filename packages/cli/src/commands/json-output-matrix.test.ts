@@ -1,7 +1,7 @@
 /**
  * `--json` is a promise about stdout, and it has to hold on every exit.
  *
- * It held on exactly one: the failure `requireProjectRoot` owns. `corabase status
+ * It held on exactly one: the failure `requireProjectRoot` owns. `cora status
  * --json` outside a project printed `{"error":{…,"code":"no_project_root"}}` on
  * stdout — and the same command, in a project whose `backend/resources.ts`
  * throws, printed `✗ 2 problem(s) in the declared resources` to **stderr** and
@@ -126,26 +126,26 @@ interface Command {
 /** Every command that takes `--json`, run against a project directory. */
 const COMMANDS: Array<[name: string, command: Command]> = [
     ["status", {
-        argv: ["node", "corabase", "status", "--json"],
-        run: () => statusCommand(["node", "corabase", "status", "--json"])
+        argv: ["node", "cora", "status", "--json"],
+        run: () => statusCommand(["node", "cora", "status", "--json"])
     }],
     ["resources", {
-        argv: ["node", "corabase", "resources", "--json"],
-        run: () => resourcesCommand(["node", "corabase", "resources", "--json"])
+        argv: ["node", "cora", "resources", "--json"],
+        run: () => resourcesCommand(["node", "cora", "resources", "--json"])
     }],
     ["apps list", {
-        argv: ["node", "corabase", "apps", "list", "--json"],
-        run: () => appsCommand("list", ["node", "corabase", "apps", "list", "--json"])
+        argv: ["node", "cora", "apps", "list", "--json"],
+        run: () => appsCommand("list", ["node", "cora", "apps", "list", "--json"])
     }],
     ["apps add", {
-        argv: ["node", "corabase", "apps", "add", "admin", "--json"],
-        run: () => appsCommand("add", ["node", "corabase", "apps", "add", "admin", "--json"])
+        argv: ["node", "cora", "apps", "add", "admin", "--json"],
+        run: () => appsCommand("add", ["node", "cora", "apps", "add", "admin", "--json"])
     }],
     // `--no-install` and an exact version, so a refusal that failed to happen
     // could not reach the registry or an installer either.
     ["upgrade", {
-        argv: ["node", "corabase", "upgrade", "--to", "0.21.0", "--no-install", "--json"],
-        run: () => upgradeCommand(["node", "corabase", "upgrade", "--to", "0.21.0", "--no-install", "--json"])
+        argv: ["node", "cora", "upgrade", "--to", "0.21.0", "--no-install", "--json"],
+        run: () => upgradeCommand(["node", "cora", "upgrade", "--to", "0.21.0", "--no-install", "--json"])
     }]
 ];
 
@@ -231,7 +231,7 @@ describe("the refusal envelope", () => {
         }));
 
         try {
-            await statusCommand(["node", "corabase", "status"]);
+            await statusCommand(["node", "cora", "status"]);
         } catch (err) {
             if (!(err instanceof Exited)) throw err;
         }

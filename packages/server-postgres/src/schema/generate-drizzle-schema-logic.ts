@@ -1,5 +1,5 @@
 /**
- * `schema.generated.ts`, the Drizzle half of `corabase db generate`.
+ * `schema.generated.ts`, the Drizzle half of `cora db generate`.
  *
  * There is no interpretation left in this file. `schema/plan/plan-schema.ts`
  * reads the collections into a {@link SchemaPlan} and
@@ -24,7 +24,7 @@ import { renderDrizzleSchema, type DrizzleRenderOptions } from "./plan/render-dr
  * which reads as neither "with policies" nor "without".
  *
  * Sorted by slug here rather than in the writer script: the output is
- * order-dependent and `corabase doctor` regenerates it in memory to compare
+ * order-dependent and `cora doctor` regenerates it in memory to compare
  * against the file on disk, so with the sort in the writer only, a project
  * whose file order differed from its slug order was reported stale forever.
  */
@@ -33,7 +33,7 @@ export const generateSchema = (
     options: DrizzleRenderOptions = {}
 ): string => {
     // A table another engine stores is left out by the planner itself:
-    // generating it would make `db push` create it, and `corabase doctor` then
+    // generating it would make `db push` create it, and `cora doctor` then
     // report the store it actually reads from as drift.
     return renderDrizzleSchema(planSchema(sortTablesBySlug(tables)), options);
 };

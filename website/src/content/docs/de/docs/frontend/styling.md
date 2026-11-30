@@ -1,5 +1,5 @@
 ---
-sourceHash: 0d4f04d2570b2044
+sourceHash: 0ae44f6bc70326d1
 title: Styling benutzerdefinierter UI
 sidebar_label: Styling benutzerdefinierter UI
 description: Erstellen Sie benutzerdefinierte Ansichten, Startseiten und Aktionen aus denselben Komponenten und Theme-Tokens wie der Rest des Admin-Bereichs, damit sie nativ wirken und dem Theme folgen.
@@ -82,7 +82,7 @@ Custom UI benötigt das CSS des Themes und Tailwind muss auf die Packages verwei
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 
-`corabase init` schreibt dies automatisch für Sie. Wenn Ihre benutzerdefinierte Ansicht ungestylt gerendert wird, ist dies der erste Punkt, den Sie überprüfen sollten.
+`cora init` schreibt dies automatisch für Sie. Wenn Ihre benutzerdefinierte Ansicht ungestylt gerendert wird, ist dies der erste Punkt, den Sie überprüfen sollten.
 
 ## Checkliste
 

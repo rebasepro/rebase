@@ -7,7 +7,7 @@ import path from "path";
  * `AppComponentName` and `CollectionComponentName` are the public override
  * API: each name is a row in the docs' override table. Three of them —
  * `"Shell.AppBar"`, `"HomePage.CollectionCard"`, `"Auth.LoginView"` — were
- * declared, documented, shown in the `<Rebase components>` example, and passed
+ * declared, documented, shown in the `<Corabase components>` example, and passed
  * to `useComponentOverride` nowhere, so an app that set one got nothing and no
  * warning. The sibling of `slot-render-sites.test.ts`, for the same bug in the
  * other extension API.

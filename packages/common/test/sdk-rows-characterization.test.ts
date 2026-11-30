@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { buildSdkData, withETag } from "../src";
-import { DataDriver, RebaseApiError, RebaseClientError, RebaseSdkData, SDKTableClient, isUnsupported, type RestFetchService } from "@corabase/types";
+import { DataDriver, CorabaseApiError, CorabaseClientError, CorabaseSdkData, SDKTableClient, isUnsupported, type RestFetchService } from "@corabase/types";
 
 /**
  * What the in-process SDK (`buildSdkData(driver)` — `rebase.data`, a hook's
@@ -91,7 +91,7 @@ function bareDriver(rows: Row[] = [{ id: 1, title: "a" }]) {
     return { driver, calls };
 }
 
-const table = (data: RebaseSdkData, slug = "posts"): SDKTableClient => data.table(slug);
+const table = (data: CorabaseSdkData, slug = "posts"): SDKTableClient => data.table(slug);
 
 describe("in-process SDK rows (characterization)", () => {
     describe("the rows it serves", () => {
@@ -132,7 +132,7 @@ describe("in-process SDK rows (characterization)", () => {
         it("get() of a missing row is a 404 NOT_FOUND naming the id and the table", async () => {
             const { driver } = fullDriver();
             const error = await table(buildSdkData(driver)).get(99).catch((e: unknown) => e);
-            expect(error).toBeInstanceOf(RebaseApiError);
+            expect(error).toBeInstanceOf(CorabaseApiError);
             expect(error).toMatchObject({ status: 404, code: "NOT_FOUND", message: "No record with id \"99\" in \"posts\"." });
         });
     });
@@ -271,7 +271,7 @@ describe("in-process SDK rows (characterization)", () => {
             const asList = <T>(value: unknown): T[] => value as T[];
             for (const call of [() => posts.createMany(asList(notArray)), () => posts.updateMany(asList(notArray)), () => posts.deleteMany(asList(notArray))]) {
                 const error = await call().catch((e: unknown) => e);
-                expect(error).toBeInstanceOf(RebaseClientError);
+                expect(error).toBeInstanceOf(CorabaseClientError);
                 expect(error).toMatchObject({ code: "INVALID_BULK_BODY" });
             }
         });

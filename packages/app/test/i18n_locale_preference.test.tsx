@@ -1,7 +1,7 @@
 import React from "react";
 import { act, render, waitFor } from "@testing-library/react";
 import { useTranslation } from "react-i18next";
-import { CORABASE_LOCALE_STORAGE_KEY, RebaseI18nProvider } from "../src/i18n/RebaseI18nProvider";
+import { CORABASE_LOCALE_STORAGE_KEY, CorabaseI18nProvider } from "../src/i18n/CorabaseI18nProvider";
 
 /**
  * The user's language choice is kept in localStorage and wins over the app's
@@ -20,18 +20,18 @@ function Probe() {
 }
 
 function renderWithLocale(locale: string) {
-    const view = render(<RebaseI18nProvider locale={locale}><Probe/></RebaseI18nProvider>);
+    const view = render(<CorabaseI18nProvider locale={locale}><Probe/></CorabaseI18nProvider>);
     return {
         text: () => view.getByTestId("probe").textContent,
         find: async () => (await view.findByTestId("probe")).textContent,
         setLocale: (next: string) => act(async () => {
-            view.rerender(<RebaseI18nProvider locale={next}><Probe/></RebaseI18nProvider>);
+            view.rerender(<CorabaseI18nProvider locale={next}><Probe/></CorabaseI18nProvider>);
         }),
         unmount: view.unmount
     };
 }
 
-describe("RebaseI18nProvider and the locale prop", () => {
+describe("CorabaseI18nProvider and the locale prop", () => {
     beforeEach(() => window.localStorage.clear());
 
     it("follows every change of the prop while the user has chosen nothing", async () => {
@@ -78,7 +78,7 @@ describe("RebaseI18nProvider and the locale prop", () => {
  * for. A language that is not English yet must never show its keys, nor flash
  * English first: nothing renders until its strings are in.
  */
-describe("RebaseI18nProvider loads a translation before it shows it", () => {
+describe("CorabaseI18nProvider loads a translation before it shows it", () => {
     beforeEach(() => window.localStorage.clear());
 
     it("renders English on the first render, with nothing to wait for", () => {
@@ -94,7 +94,7 @@ describe("RebaseI18nProvider loads a translation before it shows it", () => {
             painted.push(`${i18n.language}:${t("save")}`);
             return null;
         }
-        render(<RebaseI18nProvider locale="en"><Recorder/></RebaseI18nProvider>);
+        render(<CorabaseI18nProvider locale="en"><Recorder/></CorabaseI18nProvider>);
         await waitFor(() => expect(painted.length).toBeGreaterThan(0));
         expect(painted[0]).toBe("de:Speichern");
         expect(painted.every(text => text === "de:Speichern")).toBe(true);
@@ -111,7 +111,7 @@ describe("RebaseI18nProvider loads a translation before it shows it", () => {
             React.useEffect(() => { mounts++; }, []);
             return null;
         }
-        const view = render(<RebaseI18nProvider locale="en"><Counter/><Probe/></RebaseI18nProvider>);
+        const view = render(<CorabaseI18nProvider locale="en"><Counter/><Probe/></CorabaseI18nProvider>);
         expect(view.getByTestId("probe").textContent).toBe("en:Save");
 
         await act(async () => {
@@ -122,7 +122,7 @@ describe("RebaseI18nProvider loads a translation before it shows it", () => {
     });
 
     it("an override for a language that is not loaded yet survives its load", async () => {
-        const view = render(<RebaseI18nProvider locale="en" translations={{ hi: { save: "Publish (hi)" } }}><Probe/></RebaseI18nProvider>);
+        const view = render(<CorabaseI18nProvider locale="en" translations={{ hi: { save: "Publish (hi)" } }}><Probe/></CorabaseI18nProvider>);
         await act(async () => {
             await seen.current!.changeLanguage("hi");
         });
@@ -130,7 +130,7 @@ describe("RebaseI18nProvider loads a translation before it shows it", () => {
     });
 
     it("a language Corabase does not ship falls back to English, overrides on top", async () => {
-        const view = render(<RebaseI18nProvider locale="nl" translations={{ nl: { save: "Opslaan" } }}><Probe/></RebaseI18nProvider>);
+        const view = render(<CorabaseI18nProvider locale="nl" translations={{ nl: { save: "Opslaan" } }}><Probe/></CorabaseI18nProvider>);
         await waitFor(() => expect(view.getByTestId("probe").textContent).toBe("nl:Opslaan"));
         await act(async () => {
             await seen.current!.changeLanguage("sv");
@@ -145,19 +145,19 @@ describe("RebaseI18nProvider loads a translation before it shows it", () => {
  * time its language is shown — never for English-only sessions — and the
  * language switches only once both Corabase's table and the app's are in.
  */
-describe("RebaseI18nProvider and translations given as loaders", () => {
+describe("CorabaseI18nProvider and translations given as loaders", () => {
     beforeEach(() => window.localStorage.clear());
 
     it("does not call a loader for a language that is not shown", () => {
         const loader = jest.fn(async () => ({ save: "Guardar (app)" }));
-        const view = render(<RebaseI18nProvider locale="en" translations={{ es: loader }}><Probe/></RebaseI18nProvider>);
+        const view = render(<CorabaseI18nProvider locale="en" translations={{ es: loader }}><Probe/></CorabaseI18nProvider>);
         expect(view.getByTestId("probe").textContent).toBe("en:Save");
         expect(loader).not.toHaveBeenCalled();
     });
 
     it("merges a shipped language's loaded table over Corabase's when it is picked", async () => {
         const loader = jest.fn(async () => ({ save: "Guardar (app)" }));
-        const view = render(<RebaseI18nProvider locale="en" translations={{ es: loader }}><Probe/></RebaseI18nProvider>);
+        const view = render(<CorabaseI18nProvider locale="en" translations={{ es: loader }}><Probe/></CorabaseI18nProvider>);
         await act(async () => {
             await seen.current!.changeLanguage("es");
         });
@@ -173,13 +173,13 @@ describe("RebaseI18nProvider and translations given as loaders", () => {
             painted.push(`${i18n.language}:${t("save")}`);
             return null;
         }
-        render(<RebaseI18nProvider locale="en" translations={{ es: async () => ({ save: "Guardar (app)" }) }}><Recorder/></RebaseI18nProvider>);
+        render(<CorabaseI18nProvider locale="en" translations={{ es: async () => ({ save: "Guardar (app)" }) }}><Recorder/></CorabaseI18nProvider>);
         await waitFor(() => expect(painted.length).toBeGreaterThan(0));
         expect(painted.every(text => text === "es:Guardar (app)")).toBe(true);
     });
 
     it("loads a language only the app has, falling back to English", async () => {
-        const view = render(<RebaseI18nProvider locale="en" translations={{ nl: async () => ({ save: "Opslaan" }) }}><Probe/></RebaseI18nProvider>);
+        const view = render(<CorabaseI18nProvider locale="en" translations={{ nl: async () => ({ save: "Opslaan" }) }}><Probe/></CorabaseI18nProvider>);
         await act(async () => {
             await seen.current!.changeLanguage("nl");
         });
@@ -187,12 +187,12 @@ describe("RebaseI18nProvider and translations given as loaders", () => {
     });
 
     it("an English table given as a loader is merged in when it arrives", async () => {
-        const view = render(<RebaseI18nProvider locale="en" translations={{ en: async () => ({ save: "Publish" }) }}><Probe/></RebaseI18nProvider>);
+        const view = render(<CorabaseI18nProvider locale="en" translations={{ en: async () => ({ save: "Publish" }) }}><Probe/></CorabaseI18nProvider>);
         await waitFor(() => expect(view.getByTestId("probe").textContent).toBe("en:Publish"));
     });
 
     it("a loader that fails leaves Corabase's own table for that language", async () => {
-        const view = render(<RebaseI18nProvider locale="en" translations={{ fr: async () => { throw new Error("offline"); } }}><Probe/></RebaseI18nProvider>);
+        const view = render(<CorabaseI18nProvider locale="en" translations={{ fr: async () => { throw new Error("offline"); } }}><Probe/></CorabaseI18nProvider>);
         await act(async () => {
             await seen.current!.changeLanguage("fr");
         });

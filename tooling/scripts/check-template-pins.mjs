@@ -1,5 +1,5 @@
 /**
- * A scaffold may only import what the versions `corabase init` pins actually ship.
+ * A scaffold may only import what the versions `cora init` pins actually ship.
  *
  * `init` pins every `@corabase/*` dependency to the CLI's own version
  * (`commands/init.ts`, "Pinning N @corabase package(s) to X"). That version is
@@ -8,7 +8,7 @@
  * anything a scaffold installs. So the working tree and the registry disagree,
  * and the template is the one file where that disagreement is fatal:
  *
- *     corabase init t && cd t && pnpm install && corabase dev
+ *     cora init t && cd t && pnpm install && cora dev
  *     ✗ Could not load resource declarations from config/resources.ts:
  *       The requested module '@corabase/types' does not provide an export named 'queue'
  *
@@ -102,7 +102,7 @@ export const COMPOSE = "packages/cli/templates/template/docker-compose.yml";
 /**
  * Template imports held back until a release exports them — the remedy the
  * header names, made something the release cannot forget. Each was taken out
- * of the template because the version `corabase init` pins does not export it
+ * of the template because the version `cora init` pins does not export it
  * yet; once the version being measured does (the release preflight passes
  * `--released-as`), a template still without it fails here, so the release
  * that ships the export ships the template line with it. Put the import back
@@ -440,7 +440,7 @@ export function checkTemplatePins({
             const { version, tag } = baselineFor(pkg);
             if (!version) {
                 problems.push(`${spec} is imported by the templates but packages/${pkg}/package.json does not exist — `
-                    + "the pin `corabase init` writes would name a package this repository does not build.");
+                    + "the pin `cora init` writes would name a package this repository does not build.");
                 continue;
             }
             const surface = exportsAt(tag, spec);
@@ -460,7 +460,7 @@ export function checkTemplatePins({
                         : "";
                     problems.push(
                         `${file} imports { ${symbol} } from "${spec}", which ${version} does not export.\n`
-                        + `      \`corabase init\` pins ${spec}@${version}, so this is what a scaffold installs — and\n`
+                        + `      \`cora init\` pins ${spec}@${version}, so this is what a scaffold installs — and\n`
                         + `      the import fails at boot, not at build. Either stop using ${symbol} in the template,\n`
                         + "      or bump the version so the pin names a release that has it.\n"
                         + `      Checked against ${surface.source}.${trail}`
@@ -483,7 +483,7 @@ export function checkTemplatePins({
                 if (readsEnvAt(tag, name)) continue;
                 problems.push(
                     `${COMPOSE} refuses to start without ${name}, and rebasepro/server:${version} never reads it.\n`
-                    + `      \`corabase init\` writes CORABASE_VERSION=${version}, so that is the image a scaffold runs.\n`
+                    + `      \`cora init\` writes CORABASE_VERSION=${version}, so that is the image a scaffold runs.\n`
                     + `      ${name} appears nowhere under ${SERVER_SRC} at ${where(tag)}: the operator is made to set\n`
                     + "      a value the container ignores. Drop the requirement, or bump the version so the image has it."
                 );
@@ -495,7 +495,7 @@ export function checkTemplatePins({
 
     if (problems.length === 0) {
         if (axes.includes("imports")) {
-            console.log(green(`  ok   template imports resolve against the versions \`corabase init\` pins (${checked} specifier(s))`));
+            console.log(green(`  ok   template imports resolve against the versions \`cora init\` pins (${checked} specifier(s))`));
         }
         if (axes.includes("compose")) {
             console.log(green("  ok   the scaffold's compose file requires only variables its pinned image reads"));

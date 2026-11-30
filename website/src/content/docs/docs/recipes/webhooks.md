@@ -28,7 +28,7 @@ retries failures.
 Give it the backend's job queue and each delivery becomes a row in `rebase.jobs`: it survives a
 deploy or a crash, it is retried with backoff by whichever instance's worker claims it, and a
 receiver that is down for a day costs rows, not memory. Turn the queue on with
-`jobs: { enabled: true }` in `initializeRebaseBackend`, and wire the dispatcher once it has
+`jobs: { enabled: true }` in `initializeCorabaseBackend`, and wire the dispatcher once it has
 returned:
 
 ```typescript
@@ -36,11 +36,11 @@ import {
     WebhookDispatcher,
     WEBHOOK_DELIVERY_TASK,
     type QueuedWebhookDelivery,
-    type RebaseBackendInstance
+    type CorabaseBackendInstance
 } from "@corabase/server";
 
-// Call once, with what `initializeRebaseBackend({ …, jobs: { enabled: true } })` returned.
-export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
+// Call once, with what `initializeCorabaseBackend({ …, jobs: { enabled: true } })` returned.
+export function sendOrderWebhooks(backend: CorabaseBackendInstance): void {
     const dispatcher = new WebhookDispatcher({
         // Each delivery is a job: kept across deploys, retried by the queue.
         jobQueue: backend.jobQueue,
@@ -99,10 +99,10 @@ deliveries are queued in memory, in the process that made the change. That is si
 enough for a notification you can afford to lose:
 
 ```typescript
-import { WebhookDispatcher, type RebaseBackendInstance } from "@corabase/server";
+import { WebhookDispatcher, type CorabaseBackendInstance } from "@corabase/server";
 
-// Server-only, like the version above: call it with what `initializeRebaseBackend` returned.
-export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
+// Server-only, like the version above: call it with what `initializeCorabaseBackend` returned.
+export function sendOrderWebhooks(backend: CorabaseBackendInstance): void {
     const dispatcher = new WebhookDispatcher({
         onDelivery: (result) => {
             if (!result.success) {
@@ -133,7 +133,7 @@ export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
 ```
 
 Keep the dispatcher out of the table file itself. `backend/schema` is loaded by every command that
-reads the schema — `corabase db push`, `generate-sdk`, `doctor` — and a dispatcher built at the top of
+reads the schema — `cora db push`, `generate-sdk`, `doctor` — and a dispatcher built at the top of
 the file would be built by each of them. Attach it where the backend is created, as above.
 
 A crash or a deploy between the commit and the delivery drops the event. Each webhook has its own

@@ -24,21 +24,21 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 | Export | Description |
 |---|---|
-| `RebaseCMS` | Declares the CMS into the registry: `tableCustomizations`, `externalCollections`, `tables` (embedding and tests), `views`, `homePage`, `entityViews`, `collectionViews`, `entityActions`, `collectionEditor`, `navigationGroupMappings`, `basePath`. Renders nothing; it sits inside `<Rebase>` |
-| `RebaseShell` | Composes `RebaseAuthGate`, `RebaseNavigation`, `RebaseRouteDefs` and `RebaseLayout` with sensible defaults |
-| `RebaseAuthGate` | Auth-gated wrapper — shows login or the CMS based on session state |
-| `RebaseNavigation` | Renders the sidebar navigation from resolved collections/views |
-| `RebaseLayout` | Main content layout (header + body area) |
-| `RebaseRouteDefs` | Route definitions for react-router integration |
+| `CorabaseCMS` | Declares the CMS into the registry: `tableCustomizations`, `externalCollections`, `tables` (embedding and tests), `views`, `homePage`, `entityViews`, `collectionViews`, `entityActions`, `collectionEditor`, `navigationGroupMappings`, `basePath`. Renders nothing; it sits inside `<Corabase>` |
+| `CorabaseShell` | Composes `CorabaseAuthGate`, `CorabaseNavigation`, `CorabaseRouteDefs` and `CorabaseLayout` with sensible defaults |
+| `CorabaseAuthGate` | Auth-gated wrapper — shows login or the CMS based on session state |
+| `CorabaseNavigation` | Renders the sidebar navigation from resolved collections/views |
+| `CorabaseLayout` | Main content layout (header + body area) |
+| `CorabaseRouteDefs` | Route definitions for react-router integration |
 | `Scaffold` | Page-level layout wrapper (header, content, footer) |
 | `AppBar` | Top application bar |
 | `Drawer` / `DefaultDrawer` | Sidebar drawer components |
 | `DrawerFooterActions` | Footer action buttons inside the drawer |
 | `SideDialogs` | Stacked side-panel dialog system |
 | `AdminModeSyncer` | Syncs the admin mode (`"cms"` \| `"studio"`) with the current route |
-| `CollectionPanel` | Standalone collection browser panel — a served table by its slug (`collection="posts"`), or an external collection as a value, anywhere under `<Rebase>` and a router |
-| `RecordForm` | One record's form, loaded by `id` (or new without one) and saved through `<Rebase>`'s data layer, with `onSaved` and `onClose` |
-| `CollectionsProvider` | The minimal scope for those two in a page of your own app: a registry of the served tables (with your `tableCustomizations`) and your `externalCollections`, and the side panels records open in. No `RebaseCMS`, `RebaseNavigation` or `RebaseShell` needed; any React Router router |
+| `CollectionPanel` | Standalone collection browser panel — a served table by its slug (`collection="posts"`), or an external collection as a value, anywhere under `<Corabase>` and a router |
+| `RecordForm` | One record's form, loaded by `id` (or new without one) and saved through `<Corabase>`'s data layer, with `onSaved` and `onClose` |
+| `CollectionsProvider` | The minimal scope for those two in a page of your own app: a registry of the served tables (with your `tableCustomizations`) and your `externalCollections`, and the side panels records open in. No `CorabaseCMS`, `CorabaseNavigation` or `CorabaseShell` needed; any React Router router |
 
 ### Entity & Collection Views
 
@@ -119,20 +119,20 @@ import { RichTextEditor } from "@corabase/cms/editor";
 
 ## Quick Start
 
-`<RebaseCMS>` renders nothing on its own: it declares the CMS to the `<Rebase>`
-it sits inside, and `<RebaseShell>` renders it.
+`<CorabaseCMS>` renders nothing on its own: it declares the CMS to the `<Corabase>`
+it sits inside, and `<CorabaseShell>` renders it.
 
 ```tsx
-import { Rebase, RebaseAuth } from "@corabase/app";
-import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { Corabase, CorabaseAuth } from "@corabase/app";
+import { CorabaseCMS, CorabaseShell } from "@corabase/cms";
 
 function App() {
     return (
-        <Rebase client={client} authController={authController}>
-            <RebaseAuth />
-            <RebaseCMS tableCustomizations={[/* customizeTable(...) results */]} />
-            <RebaseShell title="Corabase" />
-        </Rebase>
+        <Corabase client={client} authController={authController}>
+            <CorabaseAuth />
+            <CorabaseCMS tableCustomizations={[/* customizeTable(...) results */]} />
+            <CorabaseShell title="Corabase" />
+        </Corabase>
     );
 }
 ```

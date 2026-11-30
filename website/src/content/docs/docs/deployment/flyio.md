@@ -6,7 +6,7 @@ sidebar_label: Fly.io
 
 Fly.io runs Docker containers close to your users on a global anycast network, and is highly configurable about where data lives — a good fit for a Corabase deployment with a strict European focus. Fly has data centers in **Amsterdam (ams)**, **Frankfurt (fra)**, **Madrid (mad)** and **Paris (cdg)**.
 
-Nothing on this page is Fly-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `corabase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
+Nothing on this page is Fly-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `cora build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
 
 ## 1. Initialize the Fly app
 
@@ -28,16 +28,16 @@ If your tables declare a `col.vector()` column, enable the extension once agains
 
 ## 2. Build the bundle and point fly.toml at the runtime image
 
-There is **no application image to build from your source**. `corabase build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend:
+There is **no application image to build from your source**. `cora build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend:
 
 ```bash
-corabase build
+cora build
 ```
 
 Commit a three-line `Dockerfile` at the project root:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
@@ -101,12 +101,12 @@ What `ensure` never does is change something that already exists: it does not al
 One thing therefore still needs the CLI, run from a checkout or a CI job:
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Any change that is not purely additive — a renamed column, a narrowed type, a removed field.
 
-For a private Fly Postgres, open a tunnel with `fly proxy 5432 -a <your-db-app>` and point `DATABASE_URL` at `localhost:5432`. The runtime image ships without the CLI, so this never runs inside the machine and a `release_command` cannot call it either. For versioned migrations, commit migration files with `corabase db generate` and run `corabase db migrate` as a release step instead.
+For a private Fly Postgres, open a tunnel with `fly proxy 5432 -a <your-db-app>` and point `DATABASE_URL` at `localhost:5432`. The runtime image ships without the CLI, so this never runs inside the machine and a `release_command` cannot call it either. For versioned migrations, commit migration files with `cora db generate` and run `cora db migrate` as a release step instead.
 
 ## File storage
 

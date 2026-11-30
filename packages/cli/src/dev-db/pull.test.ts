@@ -1,5 +1,5 @@
 /**
- * `corabase db pull` — the parts that decide what gets copied and what gets
+ * `cora db pull` — the parts that decide what gets copied and what gets
  * redacted.
  *
  * The anonymizer is opt-in, which makes its correctness *more* important rather
@@ -420,7 +420,7 @@ describe("restoreOutcome", () => {
         const run = { exitCode: 1, stderr: "pg_restore: warning: errors ignored on restore: 1\n" };
 
         const managed = restoreOutcome(run, "pglite").advice ?? "";
-        expect(managed).toContain("corabase db pull --docker");
+        expect(managed).toContain("cora db pull --docker");
         expect(managed).toContain("pg_trgm, unaccent, vector");
         expect(managed).not.toContain("Install it here");
         expect(restoreOutcome(run).advice).toContain("Install it here");
@@ -565,7 +565,7 @@ describe("encodingRefusal", () => {
     it("names the ways to pull it that exist: Postgres in Docker, or the Postgres DATABASE_URL names", () => {
         const advice = encodingRefusal("pglite", "LATIN1")?.advice ?? "";
 
-        expect(advice).toContain("corabase db pull --docker");
+        expect(advice).toContain("cora db pull --docker");
         expect(advice).toContain("DATABASE_URL");
         expect(advice).not.toContain("--to");
     });
@@ -594,7 +594,7 @@ describe("encodingRefusal", () => {
 /**
  * A pull replaces the local database's contents, and `pg_restore --clean` alone
  * does not: it drops what the dump holds, one object at a time and without
- * CASCADE, so anything local the source lacks blocks it. `corabase db migrate`'s
+ * CASCADE, so anything local the source lacks blocks it. `cora db migrate`'s
  * `rebase.atlas_schema_revisions` made `DROP SCHEMA IF EXISTS rebase` fail on
  * every pull from a database that had never run it — a false "incomplete copy",
  * exit 1, and "pull again", which failed the same way.

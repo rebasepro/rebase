@@ -1,7 +1,7 @@
 /**
  * `updateRecord`: the write an entity action most often makes.
  */
-import type { CustomizableTable, RebaseContext, TableUpdate } from "@corabase/cms-types";
+import type { CustomizableTable, CorabaseContext, TableUpdate } from "@corabase/cms-types";
 
 /**
  * Writes `patch` onto one record through the panel's data layer, then says so.
@@ -31,7 +31,7 @@ import type { CustomizableTable, RebaseContext, TableUpdate } from "@corabase/cm
  * @group Tables
  */
 export async function updateRecord<T extends CustomizableTable | undefined = undefined>(
-    context: RebaseContext | undefined,
+    context: CorabaseContext | undefined,
     slug: string | undefined,
     id: string | number | undefined,
     patch: TableUpdate<T>,

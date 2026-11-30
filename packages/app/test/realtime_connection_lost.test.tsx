@@ -1,6 +1,6 @@
 import React from "react";
 import { render, act } from "@testing-library/react";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import { useFetch } from "../src/hooks/data/useFetch";
 import { useCollection } from "../src/hooks/data/useCollection";
 import type { AdminCollection } from "@corabase/cms-types";
@@ -24,8 +24,8 @@ jest.mock("../src/hooks/data/useData", () => ({
     useData: () => mockDataClient
 }));
 
-jest.mock("../src/hooks/useRebaseContext", () => ({
-    useRebaseContext: () => ({})
+jest.mock("../src/hooks/useCorabaseContext", () => ({
+    useCorabaseContext: () => ({})
 }));
 
 jest.mock("../src/components/SchemaDriftBanner", () => ({
@@ -55,7 +55,7 @@ function mockLiveClient() {
     return live;
 }
 
-const connectionLost = () => new RebaseApiError("The realtime connection is down", { code: "CONNECTION_LOST" });
+const connectionLost = () => new CorabaseApiError("The realtime connection is down", { code: "CONNECTION_LOST" });
 const collection: AdminCollection = { slug: "posts", name: "Posts", properties: {} };
 
 describe("a realtime outage", () => {
@@ -124,7 +124,7 @@ describe("a realtime outage", () => {
         render(<Probe/>);
         await act(async () => { live.list!.onUpdate({ data: [{ id: "1", values: {} }], meta: { hasMore: false } }); });
 
-        await act(async () => { live.list!.onError(new RebaseApiError("Forbidden", { code: "FORBIDDEN" })); });
+        await act(async () => { live.list!.onError(new CorabaseApiError("Forbidden", { code: "FORBIDDEN" })); });
 
         expect(state.current!.data).toHaveLength(0);
         expect(state.current!.dataLoadingError).toBeDefined();

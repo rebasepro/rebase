@@ -189,9 +189,9 @@ describe("seeding the initial admin from the environment", () => {
     /**
      * The regression this half of the contract exists for.
      *
-     * `corabase init` writes `CORABASE_ADMIN_EMAIL` and a generated password into
+     * `cora init` writes `CORABASE_ADMIN_EMAIL` and a generated password into
      * `.env` — for the compose stack, which runs `NODE_ENV=production`. But
-     * `corabase dev` reads the same `.env`, so an unconditional seed created that
+     * `cora dev` reads the same `.env`, so an unconditional seed created that
      * account at the first boot, the user table stopped being empty, and the
      * quickstart's own first step — register, become the admin — produced a
      * role-less account. Nothing in the first-run path named the credentials

@@ -1,5 +1,5 @@
 /**
- * The pure halves of `corabase db request-role migrate` and `corabase db provision
+ * The pure halves of `cora db request-role migrate` and `cora db provision
  * --print`: the lines they accept, which roles a migration moves between, and
  * what they print. The database halves are the security modules' own.
  */

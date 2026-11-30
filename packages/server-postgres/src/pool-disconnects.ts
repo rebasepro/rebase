@@ -3,9 +3,9 @@
  *
  * `pg_terminate_backend` ends every connection to a database at once, and an
  * idle pool client hears it as an `error` event: one per connection, from
- * every pool the process holds. `corabase db branch create --force` does exactly
+ * every pool the process holds. `cora db branch create --force` does exactly
  * that to the database it copies, so fifteen forced creates beside a running
- * `corabase dev` printed 220 `❌ [ERROR] [pg-pool] Unexpected pool error
+ * `cora dev` printed 220 `❌ [ERROR] [pg-pool] Unexpected pool error
  * {"detail":"terminating connection due to administrator command"}` lines. It
  * read as an outage, and nothing was wrong: the pool opens new connections on
  * the next query. A database restart looks the same.
@@ -54,6 +54,6 @@ export function reportPoolError(label: string, err: Error, log: PoolErrorLog = l
     log.warn(
         `[${label}] The database ended this server's idle connections (${err.message}${code}). ` +
         "New ones open on the next query. A database restart does this, and so does " +
-        "`corabase db branch create --force`, which closes the database it copies."
+        "`cora db branch create --force`, which closes the database it copies."
     );
 }

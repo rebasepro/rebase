@@ -29,7 +29,7 @@ Each one changes the work. My recommendation comes first.
 - Why: Claude's hooks already return those rows, `client.data` returns them, and so does the backend's `context.data`. Giving the blocks a second callback shape would create two mechanisms for one thing.
 
 **D2. Configure or compose.**
-- Recommendation: **compose.** A place takes a component: `toolbar={<CollectionToolbar/>}` or `toolbar={null}`, the way `RebaseShell`'s `appBar` already works. Data inputs stay as data: a filter, a sort, a column list.
+- Recommendation: **compose.** A place takes a component: `toolbar={<CollectionToolbar/>}` or `toolbar={null}`, the way `CorabaseShell`'s `appBar` already works. Data inputs stay as data: a filter, a sort, a column list.
 - No `compact` flag and no `toolbar="none"` string.
 - Why: it is the rule you set on 10-20, "customizing = a component in a place, never a flag per feature".
 
@@ -115,11 +115,11 @@ The chain is `EntityFormPanel` → `EntityFormBinding` → `EntityForm` → `Pro
 ### Data
 
 - Aggregates exist through REST and the HTTP client (`client.data.x.aggregate`).
-- They don't exist through the browser's driver or the tool driver: neither has `restFetchService`, so `useData().x.aggregate` is undefined there (`common/src/data/buildRebaseData.ts:561`).
+- They don't exist through the browser's driver or the tool driver: neither has `restFetchService`, so `useData().x.aggregate` is undefined there (`common/src/data/buildCorabaseData.ts:561`).
 - MCP has `count_documents` only.
 - All the admin's public data hooks return `Entity`. The only flat-row hooks are the SDK's private ones.
 - `wrapAsSdkData(useData())` is **not** flat in the admin: it carries Dates and `EntityRelation`s, because `useData()` converts rows to view-model values.
-- **`buildSdkData(driver)` is the one that keeps the wire types** (`buildRebaseData.ts:785-803`, `:1527`).
+- **`buildSdkData(driver)` is the one that keeps the wire types** (`buildCorabaseData.ts:785-803`, `:1527`).
 
 ### Duplication
 
@@ -151,14 +151,14 @@ The hooks:
 - `useAggregate(collection, { select, groupBy, where })`
 - `useRowWrites()` → `{ create, update, remove, saving, error }`
 
-They run over a `RebaseSdkData` (the interface `client.data` and the backend's `context.data` already implement), taken from one place:
-- `useRebaseClient().data` when the app has a client. Aggregates then work through HTTP.
+They run over a `CorabaseSdkData` (the interface `client.data` and the backend's `context.data` already implement), taken from one place:
+- `useCorabaseClient().data` when the app has a client. Aggregates then work through HTTP.
 - Otherwise `buildSdkData(driver)` of the default data source. That keeps wire types, and has aggregates where the driver does.
 - In the MCP view, `buildSdkData(toolDriver)`. The tool driver gains the driver's optional aggregate slot, backed by a new MCP tool (Phase 7, after D6).
 
 Rows are the server's rows everywhere: one shape, three transports. `context.data` in admin callbacks does not change.
 
-Customizations that use these hooks instead of `useRebaseClient()` work inside Claude. That is the reason the example's insight slots show "No Corabase client" today.
+Customizations that use these hooks instead of `useCorabaseClient()` work inside Claude. That is the reason the example's insight slots show "No Corabase client" today.
 
 ### Atoms
 

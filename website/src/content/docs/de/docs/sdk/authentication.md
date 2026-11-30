@@ -1,5 +1,5 @@
 ---
-sourceHash: 11f9d4124025d349
+sourceHash: fed7325f9252c2fd
 title: Authentifizierung
 sidebar_label: Authentifizierung
 description: Clientseitige Authentifizierung mit dem Corabase SDK — E-Mail/Passwort-Anmeldung, OAuth-Provider, Sitzungsverwaltung und Auth-Status-Listener.
@@ -191,7 +191,7 @@ await client.auth.linkAnonymous("user@example.com", "correct-horse-battery");
 Ein Gast, der nie zurückkehrt, bleibt als Zeile bestehen. Ein Administrator bereinigt
 diese mit `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` und
 `client.admin.deleteGuests({ lastSeenBefore })` oder auf Corabase Cloud mit
-[`corabase cloud guests`](/docs/cli/cloud/#guests). Diese Methoden betreffen ausschließlich Gäste,
+[`cora cloud guests`](/docs/cli/cloud/#guests). Diese Methoden betreffen ausschließlich Gäste,
 und `deleteGuests` arbeitet in Batches: Wiederholen Sie den Aufruf, solange `remaining` nicht 0 ist, wobei
 `offset` auf die Anzahl der bisher übersprungenen Einträge gesetzt wird.
 
@@ -302,7 +302,7 @@ vorzeitig ablehnt, erhält dennoch einen Refresh-Versuch und anschließend einen
 ## Speicherort der Sitzung: `authFlowMode`
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     auth: { authFlowMode: "cookie" }
 });
@@ -314,7 +314,7 @@ const client = createRebaseClient({
 | `"json"` | Im Response-Body zurückgegeben, im `storage` gespeichert (standardmäßig `localStorage`) | Außerhalb des Browsers (Node, Worker, React Native) und im Browser, wenn Sie einen eigenen `storage` übergeben |
 
 Der Cookie-Modus erfordert `auth.cookieAuth` im Backend: Die Corabase-Runtime (und damit
-Corabase Cloud) aktiviert dies immer, und seit Version 0.30 tut dies auch `initializeRebaseBackend`,
+Corabase Cloud) aktiviert dies immer, und seit Version 0.30 tut dies auch `initializeCorabaseBackend`,
 sofern nicht explizit `cookieAuth: false` gesetzt ist. Der Json-Modus funktioniert mit beiden: Seine Auth-Anfragen
 enthalten den Header `x-rebase-auth-flow: json`, worauf das Refresh-Token im Response-Body
 zurückgegeben wird. Ein Backend vor Version 0.29 liefert an einen Json-Client kein Token aus, sodass dessen Sitzung
@@ -374,7 +374,7 @@ function useCurrentUser() {
 }
 ```
 
-`useRebaseAuthController` in `@corabase/app` übernimmt dies bereits, sodass eine auf
+`useCorabaseAuthController` in `@corabase/app` übernimmt dies bereits, sodass eine auf
 der generierten Vorlage aufbauende App dies automatisch erhält. Datenanfragen müssen nicht warten: Eine Anfrage, die
 während der Wiederherstellung gestellt wird, wird gesendet, sobald diese abgeschlossen ist — als wiederhergestellter Benutzer oder anonym —, sodass ein
 erstes Rendern niemals eine öffentliche Liste anstelle der benutzerbezogenen Daten abruft.
@@ -552,10 +552,10 @@ const config = await client.auth.getAuthConfig();
 Standardmäßig werden Sitzungen in `localStorage` gespeichert. Sie können dies über die Option `auth` anpassen:
 
 ```typescript
-import { createRebaseClient, createCookieStorage } from "@corabase/client";
+import { createCorabaseClient, createCookieStorage } from "@corabase/client";
 
 // Use cookies instead of localStorage
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: import.meta.env.VITE_API_URL,
     auth: {
         storage: createCookieStorage({

@@ -6,7 +6,7 @@
  * A managed runtime boots someone else's compiled project against a database it
  * has never seen. Auth tables are ensured at boot already, but collection tables
  * were not created by anything: the platform ran the app and every `/api/data/*`
- * request answered 500 on a missing relation. `corabase db push` cannot help — it
+ * request answered 500 on a missing relation. `cora db push` cannot help — it
  * is an Atlas-driven CLI command, and the runtime image ships no CLI.
  *
  * Two halves, and only one of them is here. *What the collections ask for* is
@@ -706,8 +706,8 @@ export async function ensureTables(
             "table no longer declares it. Every insert will be rejected for a field you cannot set " +
             `(PG_23502, naming "${orphan.column}"). This is what a removed or renamed column looks like: ` +
             "boot neither relaxes nor drops a column unattended. Fix it with ONE of (each shows the plan and asks):\n" +
-            `      corabase schema reconcile                                    -- keep the data, stop requiring it\n` +
-            `      corabase schema reconcile --drop ${orphan.slug}.${orphan.column}  -- the column is no longer wanted\n` +
+            `      cora schema reconcile                                    -- keep the data, stop requiring it\n` +
+            `      cora schema reconcile --drop ${orphan.slug}.${orphan.column}  -- the column is no longer wanted\n` +
             "      ...or declare the column again, if it is still wanted.";
         logger.warn(`[schema] ${message}`);
         log?.(message);

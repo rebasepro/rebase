@@ -1,5 +1,5 @@
 ---
-sourceHash: a4bac6fd9cd60be7
+sourceHash: fa2d5e549e0919ea
 title: Il tuo provider di autenticazione
 sidebar_label: Il tuo provider di autenticazione
 description: "Autenticazione dell'SDK Corabase con un provider personalizzato — Clerk, Firebase Auth o una sessione esistente — tramite un getter di token, su HTTP e sul socket realtime."
@@ -12,9 +12,9 @@ che è necessario un token: per ogni richiesta HTTP e ogni volta che il socket
 realtime si autentica.
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });
+const client = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));
 
@@ -40,5 +40,5 @@ client.data.posts.listen({}, (response) => render(response.data));
 
 Il backend deve verificare il token del provider: vedi
 [Adapter di autenticazione personalizzati](/docs/backend/auth-adapters). Nel pannello
-di amministrazione, imposta il getter sul client che passi a `<Rebase client>`
+di amministrazione, imposta il getter sul client che passi a `<Corabase client>`
 ([Il tuo provider di autenticazione](/docs/frontend/authentication#your-own-auth-provider)).

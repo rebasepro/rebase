@@ -5,7 +5,7 @@ import categoriesCollection from "./categories";
 import suppliersCollection from "./suppliers";
 import orderDetailsCollection from "./order_details";
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "units_in_stock" is smallint, which no `columnType` names; it is declared integer, so a push widens it (every value survives).
 //   - "units_on_order" is smallint, which no `columnType` names; it is declared integer, so a push widens it (every value survives).
 //   - "reorder_level" is smallint, which no `columnType` names; it is declared integer, so a push widens it (every value survives).

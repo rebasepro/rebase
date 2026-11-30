@@ -1,6 +1,6 @@
 import fs from "fs";
 /**
- * `corabase cloud` resource subcommands: status, metrics, webhooks, storage,
+ * `cora cloud` resource subcommands: status, metrics, webhooks, storage,
  * clusters, billing.
  */
 import {
@@ -122,7 +122,7 @@ export function describeStorageState(state: StorageState | undefined): string | 
  * One line describing the database.
  *
  * `connectionStatus` is written `"untested"` at creation and only ever changed
- * by `corabase cloud db test`, so `managed (untested)` was reporting the absence
+ * by `cora cloud db test`, so `managed (untested)` was reporting the absence
  * of a manual test as though it were the database's condition — on a project
  * that had just deployed against it. A never-tested database says only its
  * type; the verdict appears once there is one.
@@ -134,7 +134,7 @@ export function describeDatabaseState(db: Record<string, unknown> | undefined): 
     if (connection === "connected" || connection === "failed") {
         return `${type} (${colorStatus(connection)})`;
     }
-    return `${type} ${chalk.gray("· not tested (`corabase cloud db test`)")}`;
+    return `${type} ${chalk.gray("· not tested (`cora cloud db test`)")}`;
 }
 
 /* ─── what a project is waiting for ────────────────────────────── */
@@ -234,7 +234,7 @@ export function resolveBlockedState(input: {
     if (!input.database && input.lastDeploy?.status !== "success") {
         return {
             blockedOn: "no_database",
-            nextAction: "corabase cloud db create --type managed"
+            nextAction: "cora cloud db create --type managed"
         };
     }
 
@@ -248,12 +248,12 @@ nextAction: null };
 
     if (!input.lastDeploy) {
         return { blockedOn: "never_deployed",
-nextAction: "corabase cloud deploy" };
+nextAction: "cora cloud deploy" };
     }
 
     // A failed deploy is not a wait either: the project stays exactly as it is
     // until someone reads the log and deploys again. WHICH log is the whole
-    // question, and `corabase cloud logs` is the build one.
+    // question, and `cora cloud logs` is the build one.
     //
     // A readiness timeout means the build succeeded — the image was pushed and
     // the pod was started — and the process then died on boot. So the build log
@@ -264,8 +264,8 @@ nextAction: "corabase cloud deploy" };
         return {
             blockedOn: "last_deploy_failed",
             nextAction: bootFailed(input.lastDeploy.logs)
-                ? "corabase cloud logs --runtime"
-                : "corabase cloud logs"
+                ? "cora cloud logs --runtime"
+                : "cora cloud logs"
         };
     }
 
@@ -273,7 +273,7 @@ nextAction: "corabase cloud deploy" };
     // succeeded and the app cannot talk to its own store.
     if (input.database?.connectionStatus === "failed") {
         return { blockedOn: "database_unreachable",
-nextAction: "corabase cloud db test" };
+nextAction: "cora cloud db test" };
     }
 
     // Live, and nobody can sign in: the app switched magic-link (or email
@@ -284,7 +284,7 @@ nextAction: "corabase cloud db test" };
     if (unavailable?.magicLink === "EMAIL_NOT_CONFIGURED" || unavailable?.emailOtp === "EMAIL_NOT_CONFIGURED") {
         return {
             blockedOn: "email_not_configured",
-            nextAction: "corabase cloud env set SMTP_HOST <host> (and SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM), then corabase cloud deploy"
+            nextAction: "cora cloud env set SMTP_HOST <host> (and SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM), then cora cloud deploy"
         };
     }
 
@@ -592,7 +592,7 @@ function cpuLine(m: TenantMetrics): string | undefined {
     return `${m.cpu} ${chalk.gray(`(${parts}, per instance)`)}`;
 }
 
-/** What `corabase cloud metrics` parses. Its page pairs against this. */
+/** What `cora cloud metrics` parses. Its page pairs against this. */
 export const METRICS_FLAGS = {
     "--runtime": Boolean,
     "--history": Boolean,
@@ -682,10 +682,10 @@ commandWords: 2,
 command: "cloud metrics",
 maxPositionals: 0 });
     if (flags["--runtime"] && flags["--history"]) {
-        fail("--runtime and --history are two different reports; pass one.", "Run `corabase cloud metrics --help`.", "usage");
+        fail("--runtime and --history are two different reports; pass one.", "Run `cora cloud metrics --help`.", "usage");
     }
     if (!flags["--history"] && (flags["--series"] !== undefined || flags["--minutes"] !== undefined)) {
-        fail("--series and --minutes go with --history.", "e.g. `corabase cloud metrics --history --series memory_bytes --minutes 180`.", "usage");
+        fail("--series and --minutes go with --history.", "e.g. `cora cloud metrics --history --series memory_bytes --minutes 180`.", "usage");
     }
     // Checked before the client is built: a usage error needs no session.
     const history = flags["--history"] ? resolveHistoryArgs(flags) : undefined;
@@ -800,7 +800,7 @@ maxPositionals: 0 });
     }
 }
 
-/** `corabase cloud metrics --runtime`: what the app itself counted since it started. */
+/** `cora cloud metrics --runtime`: what the app itself counted since it started. */
 async function runtimeMetrics(client: CloudClient, projectId: string, label: string): Promise<void> {
     let res: RuntimeRollup;
     try {
@@ -851,7 +851,7 @@ async function runtimeMetrics(client: CloudClient, projectId: string, label: str
     );
 }
 
-/** `corabase cloud metrics --history`: one series the runtime recorded, over a window. */
+/** `cora cloud metrics --history`: one series the runtime recorded, over a window. */
 async function historyMetrics(
     client: CloudClient,
     projectId: string,
@@ -920,7 +920,7 @@ async function historyMetrics(
 /* ─── webhooks (retired) ───────────────────────────────────────── */
 
 /**
- * `corabase cloud webhooks` is retired, and says where to go instead.
+ * `cora cloud webhooks` is retired, and says where to go instead.
  *
  * It never worked. It wrote rows to a data collection named `webhooks` on the
  * control plane, whose real slug is `database-webhooks` — and nothing on the
@@ -929,7 +929,7 @@ async function historyMetrics(
  *
  *  - a project's own events (a deploy failed, backups stopped, a payment was
  *    declined, usage passed 80%) to Slack, Discord or any URL:
- *    `corabase cloud notifications`;
+ *    `cora cloud notifications`;
  *  - a POST when rows of your app's own tables change: a `WebhookDispatcher`
  *    in your app's code, which your backend delivers itself.
  *
@@ -939,12 +939,12 @@ async function historyMetrics(
  */
 export const WEBHOOKS_RETIRED_HINT =
     "For a project's events (deploy failed, backups, billing, usage) to Slack, Discord or any URL: "
-    + "`corabase cloud notifications add <url>`. For row changes in your app's own tables: a WebhookDispatcher "
+    + "`cora cloud notifications add <url>`. For row changes in your app's own tables: a WebhookDispatcher "
     + "in your app's code — https://corabase.dev/docs/recipes/webhooks/";
 
 export async function webhooksCommand(_subcommand: string | undefined, _rawArgs: string[]): Promise<void> {
     fail(
-        "`corabase cloud webhooks` is retired: it never delivered anything.",
+        "`cora cloud webhooks` is retired: it never delivered anything.",
         WEBHOOKS_RETIRED_HINT,
         "command_retired"
     );
@@ -952,11 +952,11 @@ export async function webhooksCommand(_subcommand: string | undefined, _rawArgs:
 
 /* ─── storage ──────────────────────────────────────────────────── */
 
-/** The action words `corabase cloud storage` dispatches. No word means `list`. */
+/** The action words `cora cloud storage` dispatches. No word means `list`. */
 export const STORAGE_ACTIONS = ["list", "create", "delete", "keys", "usage", "limit", "cors", "import", "attach"] as const;
 
 export async function storageCommand(action: string | undefined, rawArgs: string[]): Promise<void> {
-    // `corabase cloud storage` used to only ever list. A tenant could therefore
+    // `cora cloud storage` used to only ever list. A tenant could therefore
     // reach durable storage only by creating a bucket by hand in a cloud
     // console, minting credentials, and pasting them into the web UI — and
     // until they did, the project simply had no file storage. These make it a
@@ -1063,13 +1063,13 @@ maxPositionals: 0 });
     }
 }
 
-/** The Corabase Storage half of `corabase cloud storage`: endpoint, buckets, keys, one usage line. */
+/** The Corabase Storage half of `cora cloud storage`: endpoint, buckets, keys, one usage line. */
 function printRebaseStorageOverview(o: StorageOverview): void {
     console.log(chalk.bold("  Corabase Storage"));
     keyValues([["Endpoint", o.endpoint], ["Region", o.region]]);
     console.log("");
     if (o.buckets.length === 0) {
-        console.log(chalk.gray("  No buckets yet:  ") + chalk.bold("corabase cloud storage create <bucket>"));
+        console.log(chalk.gray("  No buckets yet:  ") + chalk.bold("cora cloud storage create <bucket>"));
     } else {
         console.log(`  ${chalk.gray(`Buckets (${o.buckets.length})`)}`);
         const width = Math.max(...o.buckets.map(b => b.name.length));
@@ -1079,12 +1079,12 @@ function printRebaseStorageOverview(o: StorageOverview): void {
         }
     }
     const readOnly = o.keys.filter(k => k.permission === "read").length;
-    console.log(`  ${chalk.gray("Keys:")} ${o.keys.length}${o.keys.length ? chalk.gray(` (${readOnly} read-only) · corabase cloud storage keys`) : chalk.gray(" · corabase cloud storage keys create")}`);
+    console.log(`  ${chalk.gray("Keys:")} ${o.keys.length}${o.keys.length ? chalk.gray(` (${readOnly} read-only) · cora cloud storage keys`) : chalk.gray(" · cora cloud storage keys create")}`);
     const u = o.usage;
     const pct = u.capBytes > 0 ? Math.round((u.estimatedBytes / u.capBytes) * 100) : 0;
     console.log(`  ${chalk.gray("Usage:")} ${formatBytes(u.estimatedBytes)} of ${formatBytes(u.capBytes)} cap (${pct}%) · `
         + `${formatEur(monthlyCostEur(u.estimatedBytes, o.pricing))}/month`
-        + chalk.gray(" · corabase cloud storage usage"));
+        + chalk.gray(" · cora cloud storage usage"));
     console.log("");
 }
 
@@ -1158,7 +1158,7 @@ description: "Show or set the storage cap, which bounds the bill" },
             }
         ],
         notes: [
-            "Each action has its own page: `corabase cloud storage keys create --help`.",
+            "Each action has its own page: `cora cloud storage keys create --help`.",
             "`storage create` with no bucket name still provisions platform-managed storage for the",
             "app, and is deprecated: create a bucket and a key instead.",
             "Without storage, uploads are refused with 501 STORAGE_NOT_CONFIGURED rather than",
@@ -1186,8 +1186,8 @@ async function storageCreateCommand(rawArgs: string[]): Promise<void> {
     if (positionals[0]) return storageCreateBucket(rawArgs, positionals[0]);
     warnDeprecated(
         "cli.cloud-storage-create-managed",
-        "`corabase cloud storage create` with no bucket name is deprecated. Create a Corabase Storage bucket and a key "
-        + "instead: `corabase cloud storage create <bucket>`, then `corabase cloud storage keys create --bucket <bucket>`."
+        "`cora cloud storage create` with no bucket name is deprecated. Create a Corabase Storage bucket and a key "
+        + "instead: `cora cloud storage create <bucket>`, then `cora cloud storage keys create --bucket <bucket>`."
     );
     const { client } = await requireClient(rawArgs);
     const projectId = await requireProject(rawArgs, client);
@@ -1211,7 +1211,7 @@ async function storageCreateCommand(rawArgs: string[]): Promise<void> {
             // a function name is one path segment — so folding the id into it
             // sent `POST /api/functions/storage-provision%2F<id>`, which matches
             // no route. The control plane answered a bare 404 and
-            // `corabase cloud storage create` read as an unimplemented feature for
+            // `cora cloud storage create` read as an unimplemented feature for
             // six weeks. `invoke` now refuses a name containing `/` outright.
         }>("storage-provision", undefined, { method: "POST", path: projectId });
 
@@ -1243,7 +1243,7 @@ async function storageCreateCommand(rawArgs: string[]): Promise<void> {
                 note(chalk.gray(access === "workload-identity"
                     ? "The bucket is granted to your project's workload identity; there is no key to store or rotate."
                     : "The secret key is stored encrypted and injected at deploy time; it is not displayed."));
-                note(chalk.gray("Redeploy for the tenant to pick it up:  ") + chalk.bold("corabase cloud deploy"));
+                note(chalk.gray("Redeploy for the tenant to pick it up:  ") + chalk.bold("cora cloud deploy"));
                 noteBlank();
             },
             {
@@ -1310,7 +1310,7 @@ async function storageAttachCommand(rawArgs: string[]): Promise<void> {
         fail(
             `Missing ${missing.join(", ")}.`,
             "A bucket without credentials cannot be used, and would be stored as though it could. " +
-            "Run `corabase cloud storage --help` for the full list.",
+            "Run `cora cloud storage --help` for the full list.",
             "usage"
         );
     }
@@ -1367,7 +1367,7 @@ async function storageAttachCommand(rawArgs: string[]): Promise<void> {
                     ["Region", parsed["--region"] ?? "(default)"]
                 ]);
                 noteBlank();
-                note(chalk.gray("Redeploy for the tenant to pick it up:  ") + chalk.bold("corabase cloud deploy"));
+                note(chalk.gray("Redeploy for the tenant to pick it up:  ") + chalk.bold("cora cloud deploy"));
                 noteBlank();
             },
             {
@@ -1391,11 +1391,11 @@ async function storageAttachCommand(rawArgs: string[]): Promise<void> {
 
 /* ─── clusters ─────────────────────────────────────────────────── */
 
-/** The action words `corabase cloud clusters` dispatches. No word means `list`. */
+/** The action words `cora cloud clusters` dispatches. No word means `list`. */
 export const CLUSTERS_ACTIONS = ["list", "add", "verify", "registry", "baseline", "open", "close"] as const;
 
 /**
- * `corabase cloud clusters` — list, register and verify the clusters tenants run on.
+ * `cora cloud clusters` — list, register and verify the clusters tenants run on.
  *
  * Registration is deliberately an operator action: the `clusters` collection is
  * admin-only, and a cluster record carries a credential with enough power to
@@ -1428,7 +1428,7 @@ export async function clustersCommand(action: string | undefined, rawArgs: strin
  * Resolved against a real spec, not scanned out of `rawArgs` by hand — and this
  * is not a tidy-up. `rawArgs` is the whole `process.argv`, so the old scan
  * ("the first token that is not `--…` and is neither `clusters` nor `verify`")
- * matched `argv[0]`, the **node binary path**. Every `corabase cloud clusters
+ * matched `argv[0]`, the **node binary path**. Every `cora cloud clusters
  * verify <id>` therefore asked the control plane about a cluster called
  * `/usr/local/bin/node`, and came back 404.
  *
@@ -1455,7 +1455,7 @@ baseline: flags["--baseline"] === true };
 
 async function clustersVerifyCommand(rawArgs: string[]): Promise<void> {
     const { id, baseline: withBaseline } = resolveClusterVerifyArgs(rawArgs);
-    if (!id) fail("Usage: corabase cloud clusters verify <cluster-id> [--baseline]", undefined, "bad_request");
+    if (!id) fail("Usage: cora cloud clusters verify <cluster-id> [--baseline]", undefined, "bad_request");
 
     // Parsed before authenticating: a usage error is answerable without a
     // session, and asking for one first turns "you forgot the id" into "log in".
@@ -1542,7 +1542,7 @@ export function resolveClusterBaselineArgs(rawArgs: string[]): { id?: string; in
  */
 async function clustersBaselineCommand(rawArgs: string[]): Promise<void> {
     const { id, install, yes } = resolveClusterBaselineArgs(rawArgs);
-    if (!id) fail("Usage: corabase cloud clusters baseline <cluster-id> [--install]", undefined, "bad_request");
+    if (!id) fail("Usage: cora cloud clusters baseline <cluster-id> [--install]", undefined, "bad_request");
     const { client } = await requireClient(rawArgs);
     const path = encodeURIComponent(id);
 
@@ -1560,7 +1560,7 @@ async function clustersBaselineCommand(rawArgs: string[]): Promise<void> {
         emit(
             () => {
                 success(`Installing the baseline on cluster ${id} in the background.`);
-                note(`Follow it with ${chalk.cyan(`corabase cloud clusters baseline ${id}`)}.`);
+                note(`Follow it with ${chalk.cyan(`cora cloud clusters baseline ${id}`)}.`);
             },
             { clusterId: started.clusterId ?? id, started: started.started === true }
         );
@@ -1603,7 +1603,7 @@ async function clustersBaselineCommand(rawArgs: string[]): Promise<void> {
             }
             console.log("");
             if (!report.ready) {
-                note(`Install what is missing with ${chalk.cyan(`corabase cloud clusters baseline ${id} --install`)}.`);
+                note(`Install what is missing with ${chalk.cyan(`cora cloud clusters baseline ${id} --install`)}.`);
                 console.log("");
             }
         },
@@ -1694,7 +1694,7 @@ export function resolveClusterAddArgs(rawArgs: string[]): ClusterAddArgs {
     const kubeconfigPath = flags["--kubeconfig"];
     if (!name || !provider || !region || !kubeconfigPath) {
         fail(
-            "Usage: corabase cloud clusters add --name <n> --provider <gcp|aws|hetzner> --region <r> --kubeconfig <path> " +
+            "Usage: cora cloud clusters add --name <n> --provider <gcp|aws|hetzner> --region <r> --kubeconfig <path> " +
                 "[--base-domain <d>] [--ingress-address <ip>] [--platform-capacity] [--open-to-customers] " +
                 "[--backup-bucket <b> --backup-endpoint <url> --backup-access-key-id <k> --backup-secret-access-key <s>] " +
                 "[--managed-storage broker] [--egress-address <ipv4>] [--ingress-address-v6 <ipv6>]",
@@ -1821,7 +1821,7 @@ export function clusterAddHint(
     const address = args.ingressAddress ?? "its ingress address";
     const lines = [
         `Projects placed in ${args.region} deploy here once the baseline is ready; customers are offered the region only after ` +
-            `--open-to-customers (or \`corabase cloud clusters open ${id}\`).`
+            `--open-to-customers (or \`cora cloud clusters open ${id}\`).`
     ];
     if (shared === true) {
         lines.push(
@@ -1895,7 +1895,7 @@ async function clustersAddCommand(rawArgs: string[]): Promise<void> {
             noteBlank();
             note("The cluster baseline (ingress, certificates, the database operator) is installing in the background.");
             note("Verify it can host tenants:");
-            note(chalk.cyan(`  corabase cloud clusters verify ${created.id} --baseline`));
+            note(chalk.cyan(`  cora cloud clusters verify ${created.id} --baseline`));
             if (args.platformCapacity) {
                 noteBlank();
                 for (const line of clusterAddHint(args, created.id, shared)) note(line);
@@ -1938,7 +1938,7 @@ export function findClusterRow(rows: ClusterRowSummary[], ref: string): ClusterR
     if (byName.length > 1) {
         fail(`${byName.length} clusters are named "${ref}" (${byName.map((row) => row.id).join(", ")}).`, "Name one by its id.", "bad_request");
     }
-    fail(`No cluster with the id or name "${ref}".`, `List them with ${chalk.cyan("corabase cloud clusters")}.`, "not_found");
+    fail(`No cluster with the id or name "${ref}".`, `List them with ${chalk.cyan("cora cloud clusters")}.`, "not_found");
 }
 
 /**
@@ -1956,7 +1956,7 @@ export function findClusterRow(rows: ClusterRowSummary[], ref: string): ClusterR
  */
 async function clustersOpenCommand(action: "open" | "close", rawArgs: string[]): Promise<void> {
     const { ref } = resolveClusterOpenArgs(rawArgs, action);
-    if (!ref) fail(`Usage: corabase cloud clusters ${action} <id-or-name>`, undefined, "bad_request");
+    if (!ref) fail(`Usage: cora cloud clusters ${action} <id-or-name>`, undefined, "bad_request");
     const { client } = await requireClient(rawArgs);
 
     let rows: ClusterRowSummary[];
@@ -1997,7 +1997,7 @@ async function clustersOpenCommand(action: "open" | "close", rawArgs: string[]):
             if (!target.platformCapacity) {
                 note("It is not platform capacity, so customers are not offered it until it is registered as such.");
             } else if (target.baselineStatus !== "ready") {
-                note(`Customers are offered ${region} once its baseline is ready (${chalk.cyan(`corabase cloud clusters baseline ${target.id}`)}).`);
+                note(`Customers are offered ${region} once its baseline is ready (${chalk.cyan(`cora cloud clusters baseline ${target.id}`)}).`);
             } else {
                 note(`New projects can be placed in ${region}.`);
             }
@@ -2031,7 +2031,7 @@ export type ClusterRegistryArgs =
     | { id: string; clear: false; repository: string; pushServiceAccount: string; pullKeyFile: string };
 
 /**
- * Parse `corabase cloud clusters registry <id> …`.
+ * Parse `cora cloud clusters registry <id> …`.
  *
  * All three values or `--clear`, never a part: the control plane ignores a
  * partial set (and keeps handing the cluster the shared credentials), so a
@@ -2046,7 +2046,7 @@ export function resolveClusterRegistryArgs(rawArgs: string[]): ClusterRegistryAr
         maxPositionals: 2
     });
     const usage =
-        "Usage: corabase cloud clusters registry <cluster-id> --repository <host/project/repo> " +
+        "Usage: cora cloud clusters registry <cluster-id> --repository <host/project/repo> " +
         "--push-service-account <email> --pull-key-file <key.json>   (or --clear)";
     const id = positionals[1];
     if (!id) fail(usage, undefined, "bad_request");
@@ -2192,7 +2192,7 @@ maxPositionals: 0 });
 /* ─── billing ──────────────────────────────────────────────────── */
 
 /**
- * The action words `corabase cloud billing` dispatches. No word at all is the
+ * The action words `cora cloud billing` dispatches. No word at all is the
  * account view, which is why it is not in the list.
  *
  * Exported because `action-help.test.ts` holds the page's usage line to it: the
@@ -2206,13 +2206,13 @@ export const BILLING_ACTIONS = ["setup", "checkout", "invoices", "upcoming", "em
 /** What `billing invoices` says on a control plane that has no invoice route yet. */
 const INVOICES_UNSERVED: Unserved = {
     what: "invoices",
-    hint: "`corabase cloud billing` shows the billing account and the card on file; Stripe emails each invoice to the billing email."
+    hint: "`cora cloud billing` shows the billing account and the card on file; Stripe emails each invoice to the billing email."
 };
 
 /** What `billing upcoming` says on a control plane that has no preview route yet. */
 const UPCOMING_UNSERVED: Unserved = {
     what: "a preview of the next invoice",
-    hint: "`corabase cloud compute` prints what a project is quoted per month."
+    hint: "`cora cloud compute` prints what a project is quoted per month."
 };
 
 /**
@@ -2266,21 +2266,21 @@ export async function billingCommand(rawArgs: string[]): Promise<void> {
     requireKnownAction("billing", action, BILLING_ACTIONS);
     const limit = parsed.flags["--limit"];
     if (limit !== undefined && action !== "invoices") {
-        fail("`--limit` applies to `corabase cloud billing invoices` only.", undefined, "usage");
+        fail("`--limit` applies to `cora cloud billing invoices` only.", undefined, "usage");
     }
     const address = parsed.positionals[1];
     if (address !== undefined && action !== "email") {
-        fail(`Too many arguments for \`corabase cloud billing${action ? ` ${action}` : ""}\`: ${address}`, "Run `corabase cloud billing --help`.", "usage");
+        fail(`Too many arguments for \`cora cloud billing${action ? ` ${action}` : ""}\`: ${address}`, "Run `cora cloud billing --help`.", "usage");
     }
     if (action === "email" && !address?.trim()) {
-        fail("Name the address invoices go to.", "`corabase cloud billing email billing@example.com`.", "usage");
+        fail("Name the address invoices go to.", "`cora cloud billing email billing@example.com`.", "usage");
     }
 
     const { client, url } = await requireClient(rawArgs);
     // Every action but `checkout`, which names a project, is about an organization.
     const org = action === "checkout" ? undefined : await requireOrg(client, url);
 
-    // `corabase cloud billing email <address>` — where Stripe sends the invoices.
+    // `cora cloud billing email <address>` — where Stripe sends the invoices.
     // Written to the billing account and to the Stripe customer; owner/admin.
     if (action === "email") {
         if (!org) fail("No organization selected.", NO_ORG_HINT, "no_org");
@@ -2302,7 +2302,7 @@ export async function billingCommand(rawArgs: string[]): Promise<void> {
         return;
     }
 
-    // `corabase cloud billing invoices|upcoming` — what Stripe has invoiced the
+    // `cora cloud billing invoices|upcoming` — what Stripe has invoiced the
     // org, and what it will invoice next. Read-only; owner/admin only.
     if (action === "invoices" || action === "upcoming") {
         if (!org) fail("No organization selected.", NO_ORG_HINT, "no_org");
@@ -2316,7 +2316,7 @@ export async function billingCommand(rawArgs: string[]): Promise<void> {
         return;
     }
 
-    // `corabase cloud billing setup` — attach a card to the org (one-time, opens a
+    // `cora cloud billing setup` — attach a card to the org (one-time, opens a
     // browser). Once done, project create/deploy work headlessly (off_session).
     if (action === "setup") {
         if (!org) fail("No organization selected.", NO_ORG_HINT, "no_org");
@@ -2332,7 +2332,7 @@ export async function billingCommand(rawArgs: string[]): Promise<void> {
                 () => {
                     note(chalk.gray(res.simulated
                         ? "(dev mode — Stripe not configured; complete setup from the console)"
-                        : "Once you've added a card, `corabase cloud deploy` runs without further prompts."));
+                        : "Once you've added a card, `cora cloud deploy` runs without further prompts."));
                     noteBlank();
                 },
                 { url: res.url,
@@ -2345,7 +2345,7 @@ simulated: Boolean(res.simulated) }
         return;
     }
 
-    // `corabase cloud billing checkout --project <slug>` opens a Stripe session.
+    // `cora cloud billing checkout --project <slug>` opens a Stripe session.
     if (action === "checkout") {
         const projectId = await requireProject(rawArgs, client);
         try {
@@ -2480,7 +2480,7 @@ permissive: true });
                         "Payment method",
                         card.hasPaymentMethod
                             ? `${card.brand ?? "card"} •••• ${card.last4 ?? "????"}${card.expMonth ? ` (exp ${card.expMonth}/${card.expYear})` : ""}`
-                            : chalk.yellow("none — run `corabase cloud billing setup`")
+                            : chalk.yellow("none — run `cora cloud billing setup`")
                     ]
                 ]);
                 console.log("");
@@ -2510,7 +2510,7 @@ status: acct.status ?? null }
 /* ─── compute: what this project reserves ───────────────────────── */
 
 /**
- * The action words `corabase cloud compute` dispatches. No word, or `show`,
+ * The action words `cora cloud compute` dispatches. No word, or `show`,
  * prints the dials and the quote.
  */
 export const COMPUTE_ACTIONS = ["show", "set", "apply", "window"] as const;
@@ -2586,10 +2586,10 @@ const NUMERIC_DIALS = new Set([
 const BOOLEAN_DIALS = new Set(["preemptible"]);
 
 /**
- * `corabase cloud compute` — show what a project reserves, and change it.
+ * `cora cloud compute` — show what a project reserves, and change it.
  *
  * Named for what it shows — CPU, memory, replicas, the database's shape, and
- * what those cost — because `corabase resources` already means the graph a
+ * what those cost — because `cora resources` already means the graph a
  * project declares, and two commands called "resources" that show different
  * things is a support ticket.
  *
@@ -2702,7 +2702,7 @@ export async function computeCommand(action: string | undefined, rawArgs: string
                 noteBlank();
                 if (notServed.length > 0) note(chalk.gray(MAINTENANCE_NOT_SERVED_NOTE));
                 note("Empty means the platform default. Change one with:");
-                note(chalk.cyan("  corabase cloud compute set --cpu 500m --memory 2Gi"));
+                note(chalk.cyan("  cora cloud compute set --cpu 500m --memory 2Gi"));
                 console.log("");
             },
             {
@@ -2797,7 +2797,7 @@ export async function computeCommand(action: string | undefined, rawArgs: string
             note("Applied now: the app rolls its pods and your subscription is prorated from today.");
             if (restart) {
                 note(`The database restarts now to apply its new size (${DATABASE_RESTART_IMPACT}).`);
-                note("  Billed at the current size until it is running. `corabase cloud compute` shows when it is.");
+                note("  Billed at the current size until it is running. `cora cloud compute` shows when it is.");
             }
         },
         // `maintenance` stays in the shape, null, so a script reading it does

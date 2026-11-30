@@ -1,5 +1,5 @@
 /**
- * `corabase status` — what this project is, and whether it can reach its things.
+ * `cora status` — what this project is, and whether it can reach its things.
  *
  * The model a developer has to hold is small and was nowhere visible:
  *
@@ -29,15 +29,15 @@ import { findRunningDaemon, managedUrl } from "../dev-db/daemon";
 import { type ResolvedBranch, resolveProjectDatabaseAndBranch } from "../dev-db/prepare";
 import { describeTarget } from "../dev-db/pull";
 import { parseLoopbackDsn, probeTcp } from "../utils/dev-preflight";
-import type { RebaseBackendAppConfig } from "@corabase/types";
+import type { CorabaseBackendAppConfig } from "@corabase/types";
 
 function usage(): void {
     console.log(`
-${chalk.bold("corabase status")} — what this project declares, and whether it is configured
+${chalk.bold("cora status")} — what this project declares, and whether it is configured
 
 ${chalk.bold("Usage")}
-  corabase status                Show every resource and the variables it reads
-  corabase status --json         The same, as JSON
+  cora status                Show every resource and the variables it reads
+  cora status --json         The same, as JSON
 
 ${chalk.bold("Reads")}
   corabase.json                  which apps exist, and who owns the server process
@@ -100,7 +100,7 @@ function printResource(status: ResourceStatus): void {
     }
 }
 
-/** Which database `corabase status` reports the project on, and what it hands the status view about it. */
+/** Which database `cora status` reports the project on, and what it hands the status view about it. */
 export interface StatusDatabase {
     managedDatabase?: ManagedDatabaseStatus;
     dockerDatabase?: DockerDatabaseStatus;
@@ -112,8 +112,8 @@ export interface StatusDatabase {
 
 /**
  * Which database this project is on, decided by the same ordered rule
- * `corabase dev` and `corabase db url` use — and read from the project's `.env`,
- * not from this shell: `corabase status` asks what *this project* is on.
+ * `cora dev` and `cora db url` use — and read from the project's `.env`,
+ * not from this shell: `cora status` asks what *this project* is on.
  *
  * Nothing is started. `status` is a question, and a question that boots a
  * 180 MB Postgres to answer itself is a different command. So a managed
@@ -142,8 +142,8 @@ export async function statusDatabase(projectRoot: string, envFile: Record<string
         return {
             dockerDatabase: {
                 url: database.url,
-                detail: which + ", as the last `corabase dev --docker` did · " + describeTarget(database.url)
-                    + (listening ? "" : " — not running; `corabase dev --docker` starts it")
+                detail: which + ", as the last `cora dev --docker` did · " + describeTarget(database.url)
+                    + (listening ? "" : " — not running; `cora dev --docker` starts it")
             },
             branch,
             ignoredBranch
@@ -173,7 +173,7 @@ export async function statusCommand(rawArgs: string[]): Promise<void> {
     // inside a broken one — the case it actually has to handle.
     const asJson = Boolean(flags["--json"]);
 
-    let backend: { name: string; app: RebaseBackendAppConfig };
+    let backend: { name: string; app: CorabaseBackendAppConfig };
     try {
         const loaded = loadManifest(projectRoot);
         const found = findBackendApp(loaded.manifest);
@@ -182,7 +182,7 @@ export async function statusCommand(rawArgs: string[]): Promise<void> {
                 failAsJson(
                     "This project declares no backend app, so it declares no resources.",
                     "no_backend_app",
-                    "Add a backend app to corabase.json, or run `corabase apps init`."
+                    "Add a backend app to corabase.json, or run `cora apps init`."
                 );
             }
             console.error(chalk.red("This project declares no backend app, so it declares no resources."));
@@ -223,7 +223,7 @@ export async function statusCommand(rawArgs: string[]): Promise<void> {
         return;
     }
 
-    // The project's own `.env`, not this process's environment: `corabase status`
+    // The project's own `.env`, not this process's environment: `cora status`
     // is asking what a deployment of THIS repository would do, and the shell a
     // developer happens to be standing in is not that.
     const env = readEnvFile(projectRoot);
@@ -272,7 +272,7 @@ export async function statusCommand(rawArgs: string[]): Promise<void> {
     // says so: a switch made yesterday is easy to forget.
     if (branch) {
         console.log(`  ${chalk.gray("on branch")}  ${chalk.bold(branch.name)} ${chalk.gray(`(${branch.database})`)}`
-            + chalk.gray(` — ${chalk.cyan("corabase db branch switch --off")} returns to ${branch.parent ?? "the main database"}`));
+            + chalk.gray(` — ${chalk.cyan("cora db branch switch --off")} returns to ${branch.parent ?? "the main database"}`));
     } else if (ignoredBranch) {
         console.log(`  ${chalk.yellow("○")} ${chalk.gray(`switched to branch "${ignoredBranch}", which the managed database cannot serve — it uses the main one`)}`);
     }
@@ -293,14 +293,14 @@ export async function statusCommand(rawArgs: string[]): Promise<void> {
     // declarations is not news, and a status view that reports its own
     // bookkeeping as an item trains people to skim past the items that matter.
     //
-    // Nor is one that has not been written yet: `corabase build` writes it on
+    // Nor is one that has not been written yet: `cora build` writes it on
     // every build and says "commit it" when it changes, so a project that has
     // never been built — every fresh scaffold — has nothing wrong with it.
-    // `corabase resources --check` is the gate that refuses a missing one.
+    // `cora resources --check` is the gate that refuses a missing one.
     const committed = readResourceGraphFile(projectRoot);
     if (committed !== null && committed !== serializeResourceGraph(graph)) {
         console.log("");
-        console.log(`  ${chalk.yellow("○")} ${RESOURCE_GRAPH_FILENAME} is stale — ${chalk.blue("corabase resources --write")}`);
+        console.log(`  ${chalk.yellow("○")} ${RESOURCE_GRAPH_FILENAME} is stale — ${chalk.blue("cora resources --write")}`);
         console.log(chalk.gray("      a host reads it to decide what to provision before it runs anything"));
     }
 

@@ -1,6 +1,6 @@
-import { EntityRelation, buildRebaseData } from "@corabase/cms-types";
+import { EntityRelation, buildCorabaseData } from "@corabase/cms-types";
 import type { DataDriver } from "@corabase/types";
-import type { CollectionConfig, TableAccessor, RebaseData } from "@corabase/cms-types";
+import type { CollectionConfig, TableAccessor, CorabaseData } from "@corabase/cms-types";
 import { collectionEntityDataOptions } from "../src/data/collection_view_model";
 
 /**
@@ -58,7 +58,7 @@ describe("the admin's view model, from a flat row", () => {
     });
 
     const read = async (row: Record<string, unknown>) => {
-        const data: RebaseData = buildRebaseData(driverServing(row), collectionEntityDataOptions(resolveCollection));
+        const data: CorabaseData = buildCorabaseData(driverServing(row), collectionEntityDataOptions(resolveCollection));
         const accessor = data.table("orders") as TableAccessor;
         const res = await accessor.find();
         return res.data[0].values as Record<string, unknown>;
@@ -132,7 +132,7 @@ describe("the admin's view model, from a flat row", () => {
         // Which is every consumer that is not the admin — `buildSdkData`
         // derives the flat SDK from this same layer and must keep the wire's
         // own types.
-        const data: RebaseData = buildRebaseData(driverServing({ id: "o1", order_date: "2026-08-24T00:37:57.512Z" }));
+        const data: CorabaseData = buildCorabaseData(driverServing({ id: "o1", order_date: "2026-08-24T00:37:57.512Z" }));
         const res = await (data.table("orders") as TableAccessor).find();
 
         expect((res.data[0].values as Record<string, unknown>).order_date).toBe("2026-08-24T00:37:57.512Z");

@@ -27,7 +27,7 @@ import { createPostgresBootstrapper } from "../../src/PostgresBootstrapper.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
 import { applySqlFiles, closeAppClients } from "../../src/cli-helpers.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 
 const INSTANCES = 6;
@@ -184,7 +184,7 @@ describe("several instances booting at once", () => {
         expect(outcomes.flatMap(outcome => outcome.applied)).toEqual(["010_slow.sql"]);
     }, 60_000);
 
-    it("share the lock and the ledger with `corabase db push`", async () => {
+    it("share the lock and the ledger with `cora db push`", async () => {
         const url = await freshDatabase();
         write("010_runs.sql", `${RUN_LOG}INSERT INTO public.sql_runs (file) VALUES ('010');`);
 
@@ -233,7 +233,7 @@ describe("a provisioning boot", () => {
     async function boot(url: string, options: { sqlDir?: string; adapterSqlDir?: string; provisionSchema?: boolean } = {}) {
         const conn = createPostgresDatabaseConnection(url);
         connections.push(conn);
-        const backend = await initializeRebaseBackend({
+        const backend = await initializeCorabaseBackend({
             app: new Hono<HonoEnv>(),
             server: createServer(),
             tables: [notes],
@@ -243,7 +243,7 @@ describe("a provisioning boot", () => {
             auth: { jwtSecret: "sql-files-boot-e2e-secret-long-enough-0123456", serviceKey: "sql-files-boot-e2e-service-key-0123456789abcd" }
         });
         await backend.shutdown(1_000).catch(() => undefined);
-        _resetRebaseMock();
+        _resetCorabaseMock();
     }
 
     function writeProjectSql(): void {
@@ -308,6 +308,6 @@ describe("a provisioning boot", () => {
         const url = await freshDatabase();
         write("010_broken.sql", "CREATE FUNCTION public.broken( RETURNS int;");
         await expect(boot(url, { sqlDir })).rejects.toThrow(/backend\/sql\/010_broken\.sql failed/);
-        _resetRebaseMock();
+        _resetCorabaseMock();
     }, 120_000);
 });

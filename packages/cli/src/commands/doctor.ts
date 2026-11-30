@@ -1,5 +1,5 @@
 /**
- * CLI command: corabase doctor
+ * CLI command: cora doctor
  *
  * Detects three-way schema drift between the tables `backend/schema`
  * declares, the generated Drizzle schema, and the live PostgreSQL database.
@@ -99,7 +99,7 @@ export function findLibpqUrlProblems(projectRoot: string, envFile?: string | nul
  * Runs before the plugin's drift check and never blocks it. The plugin connects
  * through node-postgres, which parses these URLs happily — so it cannot see this
  * defect, and a project with it will otherwise get a clean bill of health while
- * `corabase db backup` fails.
+ * `cora db backup` fails.
  */
 export function reportLibpqUrlProblems(findings: LibpqUrlFinding[]): boolean {
     if (findings.length === 0) return false;
@@ -124,8 +124,8 @@ export function reportLibpqUrlProblems(findings: LibpqUrlFinding[]): boolean {
     console.log(chalk.gray("    one, so this fails:"));
     console.log(chalk.gray("      extra key/value separator \"=\" in URI query parameter"));
     console.log("");
-    console.log(chalk.gray("    Affects corabase db backup / restore, scheduled backups, and psql."));
-    console.log(chalk.gray("    NOT corabase dev or db push — those use a driver that accepts it, which"));
+    console.log(chalk.gray("    Affects cora db backup / restore, scheduled backups, and psql."));
+    console.log(chalk.gray("    NOT cora dev or db push — those use a driver that accepts it, which"));
     console.log(chalk.gray("    is why a project can look healthy and still have no working backups."));
     console.log(chalk.gray("    Projects scaffolded before 2026-08-18 all carry it."));
     console.log("");
@@ -136,7 +136,7 @@ export function reportLibpqUrlProblems(findings: LibpqUrlFinding[]): boolean {
  * `--help` is answered before the project guard, not after.
  *
  * `doctor` declared no `--help` at all, so the flag fell through to the command
- * body and hit `requireProjectRoot()` — and `corabase doctor --help` outside a
+ * body and hit `requireProjectRoot()` — and `cora doctor --help` outside a
  * project answered "✗ Could not find a Corabase project root." Asking a command
  * what it does is the one question that cannot require being somewhere
  * particular to ask.
@@ -415,14 +415,14 @@ function reportEnvironmentFindings(findings: EnvironmentFinding[]): boolean {
 }
 
 /**
- * The flags `corabase doctor` takes, and what each is for.
+ * The flags `cora doctor` takes, and what each is for.
  *
  * One table, read by both the parser and the help page, because they were two
  * things that had to agree and did not: the page listed no flags at all, so
  * `--policies` — the form `cli/index.md` calls "the form to use as a CI gate" —
- * was invisible to anyone who ran `corabase doctor --help` to find it. And with
+ * was invisible to anyone who ran `cora doctor --help` to find it. And with
  * nothing parsing the line here, a typo travelled to the driver's permissive
- * parser and was silently dropped, so `corabase doctor --polices` ran the ordinary
+ * parser and was silently dropped, so `cora doctor --polices` ran the ordinary
  * doctor and reported success on a gate that never ran.
  *
  * The spec mirrors the driver's own (`doctorPluginCommand` in
@@ -466,10 +466,10 @@ function doctorFlagLabel(flag: string): string {
 
 function printDoctorHelp(): void {
     console.log(`
-${chalk.bold("corabase doctor")} — Check a project for drift and misconfiguration
+${chalk.bold("cora doctor")} — Check a project for drift and misconfiguration
 
 ${chalk.green.bold("Usage")}
-  corabase doctor [options]
+  cora doctor [options]
 
 ${chalk.green.bold("Options")}
 ${Object.keys(DOCTOR_FLAG_HELP)
@@ -502,7 +502,7 @@ export async function doctorCommand(rawArgs: string[]): Promise<void> {
 
     // Strictly, before the line is relayed. The driver's own parser is
     // `permissive`, which turns an undeclared flag into a positional rather
-    // than an error, so `corabase doctor --polices` ran the ordinary doctor and
+    // than an error, so `cora doctor --polices` ran the ordinary doctor and
     // exited 0 — a CI gate that reported success because the flag asking for it
     // was dropped on the way.
     refuseRemovedCollectionsFlag(rawArgs.slice(2), "doctor");
@@ -563,14 +563,14 @@ export async function doctorCommand(rawArgs: string[]): Promise<void> {
     //
     // Two of doctor's three phases need one, and both used to key on
     // `DATABASE_URL` alone. On the documented first-run path that variable does
-    // not exist — `corabase init` leaves it commented out and the managed
+    // not exist — `cora init` leaves it commented out and the managed
     // database fills the vacuum — so a stock scaffold always ended with
     // `⏭ Collections → Database: skipped (DATABASE_URL not set)` and
     // `⚠ No DATABASE_URL — RLS policies were NOT checked`, then told the reader
     // to set the one variable the quickstart tells them to leave alone. For the
     // command `ai-instructions.md` names as the thing to run before guessing.
     //
-    // The managed daemon is started here, exactly as `corabase db url` starts it:
+    // The managed daemon is started here, exactly as `cora db url` starts it:
     // a doctor that will not start the database it is asked about can only ever
     // answer "I did not look".
     //
@@ -600,7 +600,7 @@ export async function doctorCommand(rawArgs: string[]): Promise<void> {
 
     // A headless project has no `backend/schema` by design — its API is
     // introspected from the live database at boot — and the driver's doctor
-    // opens by loading the tables, finds none, and exits 1. So `corabase doctor`
+    // opens by loading the tables, finds none, and exits 1. So `cora doctor`
     // failed on the documented headless path while every check above it had
     // just passed. Its three phases all compare *against* declared tables, so
     // there is nothing for them to do here; the environment findings are the
@@ -611,7 +611,7 @@ export async function doctorCommand(rawArgs: string[]): Promise<void> {
         console.log("");
         console.log(chalk.gray(
             "  ○ Schema drift not checked: this project derives its API from the database — "
-            + "run `corabase schema introspect` first."
+            + "run `cora schema introspect` first."
         ));
         if (failed) process.exit(1);
         return;

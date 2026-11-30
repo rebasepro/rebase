@@ -34,7 +34,7 @@ function writeTwoAppBundle(): string {
 
     write("static/site/index.html", "SITE_INDEX");
     write("static/site/assets/app.js", "SITE_ASSET");
-    // Built for /admin, as `corabase build` asserts it must be.
+    // Built for /admin, as `cora build` asserts it must be.
     write("static/admin/index.html", '<script src="/admin/assets/app.js"></script>ADMIN_INDEX');
     write("static/admin/assets/app.js", "ADMIN_ASSET");
     // Nested inside the admin's path: the CLI refuses only two apps at the

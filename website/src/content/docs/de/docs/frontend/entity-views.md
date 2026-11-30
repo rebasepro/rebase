@@ -1,5 +1,5 @@
 ---
-sourceHash: 9d67afbb6588ec49
+sourceHash: 2fce6bc1bba7a564
 title: Entitätsansichten (Entity Views)
 sidebar_label: Entity Views
 description: Fügen Sie benutzerdefinierte Tabs und Ansichten zu Entitätsdetailseiten für Vorschauen, Analysen, verknüpfte Daten oder benutzerdefinierte UIs hinzu.
@@ -25,13 +25,13 @@ import { ArticlePreview } from "../../../../../components/ArticlePreview";
 export const productsCms = customizeTable<typeof products>("products", {
     entityViews: [
         { key: "preview", name: "Preview", Builder: ArticlePreview, position: "start" },
-        "related",   // registered once on <RebaseCMS entityViews>
+        "related",   // registered once on <CorabaseCMS entityViews>
     ],
 });
 ```
 
 Ein Eintrag ist entweder eine Ansicht oder der `key` einer Ansicht, die einmalig unter
-`<RebaseCMS entityViews>` (oder `<Rebase entityViews>`) registriert wurde, für Tabs,
+`<CorabaseCMS entityViews>` (oder `<Corabase entityViews>`) registriert wurde, für Tabs,
 die mehrere Tabellen teilen. Eine registrierte Ansicht wird nur auf den Tabellen angezeigt, die ihren Schlüssel angeben.
 `position: "start"` platziert den Tab vor dem Formular-Tab; andernfalls wird er dahinter eingefügt.
 

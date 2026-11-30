@@ -1,5 +1,5 @@
 /**
- * `corabase doctor`: tables searched by a full scan of a large table.
+ * `cora doctor`: tables searched by a full scan of a large table.
  *
  * Without a `search` block, a search — the admin's search box, `?searchString=`,
  * `.search()` — is `ILIKE '%term%'` over every text column. A leading `%`

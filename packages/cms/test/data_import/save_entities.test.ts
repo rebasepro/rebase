@@ -1,5 +1,5 @@
 import { describe, expect, test } from "@jest/globals";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import { type Entity } from "@corabase/cms-types";
 import { ImportSaveError, saveImportedEntities } from "../../src/data_import/utils/save_entities";
 import { entityOf, importAccessor, importClient } from "./import_accessor";
@@ -50,14 +50,14 @@ function makeClient(options: {
             calls.create++;
             if (id === options.failOnId) throw new Error(`null value in column "sku" violates not-null constraint`);
             if (id !== undefined && stored.has(String(id))) {
-                throw new RebaseApiError(`Record with id ${id} already exists`, { status: 409 });
+                throw new CorabaseApiError(`Record with id ${id} already exists`, { status: 409 });
             }
             if (id !== undefined) stored.set(String(id), values);
             return entityOf(id ?? "new", "orders", values);
         },
         async update(id, values) {
             calls.update++;
-            if (!stored.has(String(id))) throw new RebaseApiError("Not found", { status: 404 });
+            if (!stored.has(String(id))) throw new CorabaseApiError("Not found", { status: 404 });
             stored.set(String(id), values);
             return entityOf(id, "orders", values);
         }
@@ -68,10 +68,10 @@ function makeClient(options: {
             calls.createMany++;
             calls.bodyBytes.push(unescape(encodeURIComponent(JSON.stringify({ rows: batch, upsert: writeOptions?.upsert }))).length);
             if (options.maxRowsPerRequest !== undefined && batch.length > options.maxRowsPerRequest) {
-                throw new RebaseApiError("Request body too large.", { status: 413 });
+                throw new CorabaseApiError("Request body too large.", { status: 413 });
             }
             if (options.bulkUnsupported) {
-                throw new RebaseApiError("This collection's data source does not support bulk writes.", {
+                throw new CorabaseApiError("This collection's data source does not support bulk writes.", {
                     status: 400
                 });
             }
@@ -81,7 +81,7 @@ function makeClient(options: {
                     throw new Error(`Row ${batch.indexOf(row)} of ${batch.length} (id ${JSON.stringify(row.id)}) failed: null value in column "sku" violates not-null constraint`);
                 }
                 if (!writeOptions?.upsert && typeof row.id === "string" && stored.has(row.id)) {
-                    throw new RebaseApiError(`Record with id ${row.id} already exists`, { status: 409 });
+                    throw new CorabaseApiError(`Record with id ${row.id} already exists`, { status: 409 });
                 }
             });
             batch.forEach((row) => stored.set(String(row.id), row));

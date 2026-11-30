@@ -490,7 +490,7 @@ if (only === "both" || only === "names") {
 if (only === "both" || only === "names") {
     console.log(`\n${YELLOW}━━━ Always-on instruction files (all locales) ━━━${NC}`);
     const { findings: bad, scanned } = checkAiInstructions(ROOT);
-    console.log(`${DIM}Scanned ${scanned} instruction file(s) against RebaseServerClient.${NC}`);
+    console.log(`${DIM}Scanned ${scanned} instruction file(s) against CorabaseServerClient.${NC}`);
     if (!bad.length) {
         console.log(`${GREEN}✓ Every accessor and specifier a scaffold teaches exists.${NC}`);
     } else {
@@ -523,11 +523,11 @@ if (only === "both" || only === "names") {
     console.log(`\n${YELLOW}━━━ Cloud surface table ━━━${NC}`);
     const { findings: bad, scanned } = checkCloudSurface(ROOT);
     console.log(
-        `${DIM}Compared deployment/cloud.md's surface table, and every \`corabase cloud …\` line on that ` +
+        `${DIM}Compared deployment/cloud.md's surface table, and every \`cora cloud …\` line on that ` +
             `page and the CLI reference, against ${scanned} CLOUD_GROUPS entries and their --help pages.${NC}`
     );
     if (!bad.length) {
-        console.log(`${GREEN}✓ Every group \`corabase cloud\` dispatches has exactly one row, and every documented line is one the CLI answers.${NC}`);
+        console.log(`${GREEN}✓ Every group \`cora cloud\` dispatches has exactly one row, and every documented line is one the CLI answers.${NC}`);
     } else {
         findings += bad.length;
         console.log(`${RED}✗ ${bad.length} thing(s) the cloud docs and the CLI disagree about:${NC}`);

@@ -63,7 +63,7 @@ jest.mock("@corabase/app", () => {
     });
 });
 
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { SelectionTableBinding } from "../../src/components/ReferenceTable/SelectionTableBinding";
 
 beforeAll(() => {
@@ -79,9 +79,9 @@ const tags: AdminCollection<{ name: string }> = {
 
 function renderPicker(locale: string, collection: AdminCollection<{ name: string }>) {
     return render(
-        <RebaseI18nProvider locale={locale}>
+        <CorabaseI18nProvider locale={locale}>
             <SelectionTableBinding<{ name: string }> collection={collection} path="tags" multiselect={true}/>
-        </RebaseI18nProvider>
+        </CorabaseI18nProvider>
     );
 }
 

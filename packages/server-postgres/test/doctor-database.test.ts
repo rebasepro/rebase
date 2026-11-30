@@ -1,5 +1,5 @@
 /**
- * `corabase doctor --database`: which tables it treats as Corabase's, and how it
+ * `cora doctor --database`: which tables it treats as Corabase's, and how it
  * prints what the preflight found.
  */
 import type { TableDescriptor } from "@corabase/types";

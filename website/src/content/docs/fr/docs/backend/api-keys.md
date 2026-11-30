@@ -1,5 +1,5 @@
 ---
-sourceHash: 2770d83ffa857f4d
+sourceHash: b06e4616dc0fc486
 title: Clés API
 sidebar_label: Clés API
 description: "Clés longue durée pour les scripts, la CI, les agents et les intégrations : clés de service et clés personnelles, leurs scopes, leur composition avec la sécurité au niveau des lignes (RLS), et les routes qui les gèrent."
@@ -16,7 +16,7 @@ Il en existe deux types :
 
 ### Utiliser une clé
 
-Envoyez-la sous forme de jeton bearer, comme un jeton d'accès. `$API_URL` est l'adresse de votre backend : celle affichée par `corabase dev`, ou l'URL de votre déploiement.
+Envoyez-la sous forme de jeton bearer, comme un jeton d'accès. `$API_URL` est l'adresse de votre backend : celle affichée par `cora dev`, ou l'URL de votre déploiement.
 
 ```bash
 curl "$API_URL/api/data/orders" \
@@ -33,7 +33,7 @@ Une clé de service a besoin d'un nom et d'au moins un scope.
 
 ```bash
 # CLI: talks to the backend with the service key from .env
-corabase api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders
+cora api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders
 
 # REST: needs keys:write
 curl -X POST "$API_URL/api/admin/api-keys" \
@@ -113,7 +113,7 @@ Un créateur ne peut attribuer à une clé que les rôles qu'il détient lui-mê
 `--full-access` accorde à la clé chaque scope détenu par son créateur, à l'exception de `keys:read` et `keys:write`, qu'aucune clé ne peut détenir. Via la CLI, qui utilise la clé de service, cela correspond à chaque scope du plan de données et du plan d'administration. Ajoutez `--roles admin` et la sécurité au niveau des lignes ne limitera plus les lignes qu'elle lit, modifie ou supprime :
 
 ```bash
-corabase api-keys create -n "CI" --full-access --roles admin --expires-in 90
+cora api-keys create -n "CI" --full-access --roles admin --expires-in 90
 ```
 
 C'est le profil idéal pour la CI, les migrations et les outils propriétaires de confiance. Ce n'est pas le bon profil pour un agent.
@@ -213,7 +213,7 @@ Une clé authentifie également le WebSocket : envoyez-la dans le message `AUTHE
 Un agent a besoin de la clé la plus *restreinte* possible pour accomplir sa tâche. Commencez avec des scopes limités et donnez-lui une date d'expiration :
 
 ```bash
-corabase api-keys create -n "My Agent" --scopes data:read:articles --expires-in 30
+cora api-keys create -n "My Agent" --scopes data:read:articles --expires-in 30
 ```
 
 Omettez `data:delete` lorsque l'agent peut modifier mais ne doit pas supprimer. `delete` est séparé de `write` précisément pour cette raison.
@@ -249,7 +249,7 @@ Une requête pour laquelle la clé elle-même ne dispose pas du scope requis ré
 
 Chaque route renvoie les clés masquées : `key_prefix`, jamais le hash. Chaque clé indique son type `kind` (`service` ou `personal`), ses `scopes`, ses `roles` et, pour une clé personnelle, son `owner_uid`.
 
-La CLI prend en charge les clés de service : `corabase api-keys list`, `get`, `create`, `revoke`, ainsi que `scopes`, qui liste chaque scope connu du backend. Voir la [référence de la CLI](/docs/cli/#corabase-api-keys). Elle s'authentifie avec `CORABASE_SERVICE_KEY` depuis `.env`, et ne l'envoie qu'au serveur que `corabase dev` exécute pour ce projet ; si ce serveur est arrêté, elle n'envoie donc rien. Pour un serveur exécuté autrement, comme `corabase start` ou un conteneur, définissez `CORABASE_BASE_URL` avec son adresse ([l'environnement propre à la CLI](/docs/getting-started/configuration/#the-clis-own-environment)).
+La CLI prend en charge les clés de service : `cora api-keys list`, `get`, `create`, `revoke`, ainsi que `scopes`, qui liste chaque scope connu du backend. Voir la [référence de la CLI](/docs/cli/#cora-api-keys). Elle s'authentifie avec `CORABASE_SERVICE_KEY` depuis `.env`, et ne l'envoie qu'au serveur que `cora dev` exécute pour ce projet ; si ce serveur est arrêté, elle n'envoie donc rien. Pour un serveur exécuté autrement, comme `cora start` ou un conteneur, définissez `CORABASE_BASE_URL` avec son adresse ([l'environnement propre à la CLI](/docs/getting-started/configuration/#the-clis-own-environment)).
 
 ## Clés créées avant les scopes
 

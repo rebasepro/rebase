@@ -1,5 +1,5 @@
 ---
-sourceHash: 2906a4b999af6674
+sourceHash: 395b259dcf098704
 title: Historial de entidades
 sidebar_label: Historial de entidades
 description: Rastrea cada cambio en tus entidades con un registro de auditoría completo — quién cambió qué, cuándo y la entidad completa antes y después.
@@ -14,7 +14,7 @@ El historial de entidades registra una instantánea de los valores de la entidad
 :::note[Dónde va esto]
 **Runtime gestionado** — activado por defecto. `CORABASE_HISTORY=false` en `.env` lo desactiva.
 
-**Ejected** — `history: true` en `initializeRebaseBackend({ … })`. La forma de objeto a continuación — `{ retention }` — es solo para ejected; la variable de entorno es un booleano.
+**Ejected** — `history: true` en `initializeCorabaseBackend({ … })`. La forma de objeto a continuación — `{ retention }` — es solo para ejected; la variable de entorno es un booleano.
 
 El mapa completo está en [Información general del backend](/docs/backend/#where-each-option-lives).
 :::
@@ -23,13 +23,13 @@ El mapa completo está en [Información general del backend](/docs/backend/#wher
 
 :::note[Dónde va esto]
 **Runtime gestionado:** `CORABASE_HISTORY` (`true` por defecto; establece `false` para desactivarlo). La configuración de retención no tiene forma de variable de entorno — haz eject para cambiarla.
-**Ejected:** `initializeRebaseBackend({ history })` en `backend/src/index.ts`.
+**Ejected:** `initializeCorabaseBackend({ history })` en `backend/src/index.ts`.
 :::
 
-Habilita el historial en `initializeRebaseBackend`:
+Habilita el historial en `initializeCorabaseBackend`:
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     // ...
     history: true
 });
@@ -211,7 +211,7 @@ Después de cada cambio que el servidor registra, la entidad modificada se purga
 sus entradas más antiguas que el período de retención, y luego todo lo que exceda sus 200 más
 recientes. Esto se ejecuta de forma asíncrona y no retrasa la escritura.
 
-Una escritura realizada a través de [`openRebase` o `corabase console`](/docs/backend/scripts/)
+Una escritura realizada a través de [`openCorabase` o `cora console`](/docs/backend/scripts/)
 registra su entrada de historial pero no purga nada, porque un script no puede conocer la
 retención configurada en tu servidor. El servidor purga esa entidad en su
 siguiente escritura sobre ella, y en el barrido horario que se describe a continuación.

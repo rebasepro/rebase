@@ -1,5 +1,5 @@
 ---
-sourceHash: 24d2129913aa6741
+sourceHash: 4177629c2788dd0e
 title: Colunas Adicionais
 sidebar_label: Colunas Adicionais
 description: Adicione colunas computadas/virtuais a tabelas de coleção que derivam valores de dados da entidade.
@@ -59,7 +59,7 @@ export const productsCms = customizeTable<typeof products>("products", {
 |------|------|-------------|
 | `row` | `Record<string, unknown>` | O registro conforme o servidor envia a linha: datas como strings ISO, um belongsTo como sua coluna de chave estrangeira, `id` apenas onde a tabela possui essa coluna. Uma relação carregada pelo admin é aninhada sob seu nome como as próprias colunas do registro relacionado |
 | `id` | `string` | O id do registro: sua chave primária como uma string, as partes de uma chave composta unidas por `:::`. O id aceito por `useSidePanel().open` e por uma rota |
-| `context` | `RebaseContext` | Contexto completo do Corabase |
+| `context` | `CorabaseContext` | Contexto completo do Corabase |
 
 `value({ row, id, context })` recebe as mesmas props.
 

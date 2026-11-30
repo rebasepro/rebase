@@ -12,7 +12,7 @@
  *   confirms, with the plan's token; declined, nothing more is sent.
  * - A write drops what was read of its collection, under whichever name it
  *   was read, and the model is told what changed. The driver does not
- *   subscribe: `<Rebase>`'s change signal refreshes the views.
+ *   subscribe: `<Corabase>`'s change signal refreshes the views.
  * - The hosted connector's tools and arguments, where a result names them.
  * - The row hooks' driver confirms every change in the view first, unless
  *   the tool plans it itself; declined, nothing is sent. The admin's own
@@ -440,7 +440,7 @@ describe("writing", () => {
         expect(changes).toEqual([]);
     });
 
-    it("subscribes to nothing: <Rebase>'s change signal refreshes the views of what it writes", () => {
+    it("subscribes to nothing: <Corabase>'s change signal refreshes the views of what it writes", () => {
         const { driver } = driverWith(() => ok({}));
         expect(driver.listenCollection).toBeUndefined();
         expect(driver.listenOne).toBeUndefined();

@@ -1,5 +1,5 @@
 /**
- * The first boot after `corabase db migrate` leaves the policies migrate applied
+ * The first boot after `cora db migrate` leaves the policies migrate applied
  * alone.
  *
  * A boot re-applies a table's policies — a DROP and a CREATE each, an ACCESS

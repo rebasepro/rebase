@@ -167,8 +167,8 @@ const MOUNTS = new Map([
     ["packages/server/src/baas/webhooks-store.ts#router", "/api/admin/webhooks"],
 
     // ── backend/create-backend.ts, one line per router ────────────────────
-    // `createRebaseBackend` builds them; `mount()` puts them where
-    // `initializeRebaseBackend` always did, which is the layout this index
+    // `createCorabaseBackend` builds them; `mount()` puts them where
+    // `initializeCorabaseBackend` always did, which is the layout this index
     // documents. The personal-key router is assigned to a `let` declared
     // earlier, so the scan does not see it build one: its routes are listed in
     // EXTRA_ROUTES — see there.

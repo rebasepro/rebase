@@ -1,5 +1,5 @@
 /**
- * `corabase cloud db access` — read-only access to the managed database from
+ * `cora cloud db access` — read-only access to the managed database from
  * named addresses outside the platform, for a tool that cannot run a tunnel: a
  * hosted BI dashboard, a notebook service, a warehouse loader.
  *
@@ -30,7 +30,7 @@ import { reportCallError, type Unserved } from "./not-served";
 /** What `db access` says on a control plane that has no `db-access` function yet. */
 const DB_ACCESS_UNSERVED: Unserved = {
     what: "external database access",
-    hint: "Nothing was changed. `corabase cloud db connect` opens a tunnel to the database from this machine."
+    hint: "Nothing was changed. `cora cloud db connect` opens a tunnel to the database from this machine."
 };
 
 /** What `db-access` answers. Mirrors `saas/backend/src/db/external-access.ts`. */
@@ -88,9 +88,9 @@ function printStatus(status: DbAccessStatus, projectRef: string, caPath: string 
     console.log("");
     if (!status.enabled) {
         console.log(chalk.gray("  Off. The database is reachable only from inside the platform and through"));
-        console.log(chalk.gray("  `corabase cloud db connect`. To let a tool connect from its own address:"));
+        console.log(chalk.gray("  `cora cloud db connect`. To let a tool connect from its own address:"));
         console.log("");
-        console.log(`    ${chalk.cyan("corabase cloud db access enable --allow <ip>")}`);
+        console.log(`    ${chalk.cyan("cora cloud db access enable --allow <ip>")}`);
         console.log("");
         return;
     }
@@ -99,7 +99,7 @@ function printStatus(status: DbAccessStatus, projectRef: string, caPath: string 
         ["Port", String(status.port)],
         ["Database", status.database],
         ["Username", status.username],
-        ["Password", chalk.gray("hidden — `corabase cloud db access reveal`")],
+        ["Password", chalk.gray("hidden — `cora cloud db access reveal`")],
         ["TLS", `required (${status.sslmode} with the cluster CA)`],
         ["Allowed from", status.allow.join(", ")],
         ["Reads", [...status.schemas.map((s) => `${s}.*`), ...status.tables].join(", ")],
@@ -124,7 +124,7 @@ export async function dbAccessCommand(rawArgs: string[]): Promise<void> {
     const action = positionals[0] || "status";
     requireKnownAction("db access", action, DB_ACCESS_ACTIONS);
     if (action !== "enable" && (flags["--allow"] || flags["--schemas"] || flags["--tables"])) {
-        fail("--allow, --schemas and --tables go with `enable`.", "Run `corabase cloud db access --help`.", "invalid_flags");
+        fail("--allow, --schemas and --tables go with `enable`.", "Run `cora cloud db access --help`.", "invalid_flags");
     }
     // `enable` takes the whole desired state, so the addresses are required,
     // and it opens the database to the network, so it asks first. Both before
@@ -167,7 +167,7 @@ path: projectId }
             emit(() => {
                 success(`External read-only access is on for ${status.allow.join(", ")}.`);
                 printStatus(status, projectRef, caPath);
-                console.log(chalk.gray("  Get the password and a ready connection URL with `corabase cloud db access reveal`."));
+                console.log(chalk.gray("  Get the password and a ready connection URL with `cora cloud db access reveal`."));
                 console.log("");
             }, { projectId,
 ...status });

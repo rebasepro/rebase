@@ -10,9 +10,9 @@
  * the server controllers' `UploadFileProps`, whose `key` is required and whose
  * `file` is a `File`, so both documented calls were compile errors.
  */
-import type { CreateRebaseClientResult, StorageSource } from "./index";
+import type { CreateCorabaseClientResult, StorageSource } from "./index";
 
-declare const client: CreateRebaseClientResult;
+declare const client: CreateCorabaseClientResult;
 declare const blob: Blob;
 
 export const keyless = (): unknown => client.storage.putObject({ file: blob });

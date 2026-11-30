@@ -1,8 +1,8 @@
 ---
-sourceHash: 0a9e35fdd82f473f
+sourceHash: ae3d2ddd1ce1d8f4
 title: Ejecución en una base de datos existente o compartida
 sidebar_label: Base de datos existente o compartida
-description: Ejecuta Corabase en una base de datos PostgreSQL que no le pertenece — un clúster compartido con otras aplicaciones, un segundo proyecto de Corabase, Supabase o una base de datos restringida por un DBA — con la configuración de rls, corabase doctor --database y corabase db request-role migrate.
+description: Ejecuta Corabase en una base de datos PostgreSQL que no le pertenece — un clúster compartido con otras aplicaciones, un segundo proyecto de Corabase, Supabase o una base de datos restringida por un DBA — con la configuración de rls, cora doctor --database y cora db request-role migrate.
 ---
 
 ## El problema
@@ -13,7 +13,7 @@ qué filas ve esa solicitud. El rol de conexión es el propietario de las tablas
 y elude RLS; cada solicitud cambia a `rebase_user` dentro de su transacción.
 
 Esto funciona en una base de datos que pertenece enteramente a Corabase: Corabase
-Cloud, la configuración de Docker que genera `corabase init`, la base de datos de
+Cloud, la configuración de Docker que genera `cora init`, la base de datos de
 desarrollo administrada. Se basa en dos suposiciones:
 
 1. Solo el servidor de este proyecto puede convertirse en `rebase_user`.
@@ -51,7 +51,7 @@ no configure nada se comportará exactamente como antes.
 ## Comprueba la base de datos primero
 
 ```bash
-corabase doctor --database
+cora doctor --database
 ```
 
 Lee el catálogo de la base de datos del proyecto y no cambia nada. Informa:
@@ -113,7 +113,7 @@ el nombre del rol cuando staging y producción comparten un clúster.
 Las formas de función de `requestRole` e `identity` solo se aceptan en el
 propio bloque `rls` del driver, que admite las mismas configuraciones.
 `policyTarget`, `adminPolicies` y `defaultPolicies` modifican el SQL de
-políticas que escribe `corabase db generate`, y la CLI no puede leer el código
+políticas que escribe `cora db generate`, y la CLI no puede leer el código
 del driver, así que defínelos en la declaración o en el entorno. Un arranque que
 solo los encuentre en el código del driver se negará a iniciar.
 
@@ -143,8 +143,8 @@ Una base de datos que ya se ha ejecutado como `rebase_user` registra ese dato,
 así que primero mígrala:
 
 ```bash
-corabase db request-role migrate --to acme_prod_user --dry-run
-corabase db request-role migrate --to acme_prod_user
+cora db request-role migrate --to acme_prod_user --dry-run
+cora db request-role migrate --to acme_prod_user
 ```
 
 El comando crea el nuevo rol si no existe, vuelve a otorgar únicamente en esta
@@ -162,7 +162,7 @@ terminal se rechaza si no se incluye `--yes`.
 Luego define `CORABASE_RLS_REQUEST_ROLE` en cada servidor que utilice la base de
 datos.
 
-`corabase doctor --database` también informa si todos los roles del clúster
+`cora doctor --database` también informa si todos los roles del clúster
 pueden conectarse a la base de datos, indicando el comando `REVOKE CONNECT … FROM
 PUBLIC` para evitarlo. Corabase no ejecuta esto por sí mismo en una base de datos
 que no le pertenece.
@@ -203,7 +203,7 @@ rol autenticado, nunca al anónimo.
 
 Los privilegios predeterminados de fábrica de Supabase han concedido las tablas
 creadas en `public` a `anon` y `authenticated`; comprueba los de tu proyecto.
-Ejecuta `corabase doctor --database` y `rls-check` después del primer arranque para
+Ejecuta `cora doctor --database` y `rls-check` después del primer arranque para
 ver a qué pueden acceder esos roles.
 
 ### Otra herramienta es propietaria del esquema y la aplicación aplica el acceso
@@ -275,7 +275,7 @@ SQL a ejecutar, en lugar de intentar crearlos. Para entregar ese SQL al
 administrador con antelación:
 
 ```bash
-corabase db provision --print > request-role.sql
+cora db provision --print > request-role.sql
 ```
 
 Imprime, para cada rol de solicitud, las sentencias que lo crean (`NOLOGIN
@@ -319,9 +319,9 @@ GRANT rebase_user_admin TO <connection role> WITH SET TRUE, INHERIT FALSE;
 
 En PostgreSQL 15 y versiones anteriores, crea `rebase_user_admin` con `INHERIT`
 y omite las opciones `WITH`. Donde no sea posible crear `rebase_admin` en
-absoluto, el arranque y `corabase db push` escriben esas políticas `TO public`,
+absoluto, el arranque y `cora db push` escriben esas políticas `TO public`,
 como estaban antes, y los administradores continúan ejecutándose como el rol de
-solicitud. `corabase doctor --database` informa cuál de estos tienes.
+solicitud. `cora doctor --database` informa cuál de estos tienes.
 
 #### Las lecturas de admin utilizan los índices del propietario
 
@@ -344,7 +344,7 @@ elimina cualquiera que encuentre. Los complementos requieren PostgreSQL 16 o
 posterior, ya que en 15 y versiones anteriores la conexión heredaría el rol.
 Solo el arranque los escribe. `policies.sql` y las migraciones nunca crean uno,
 pero eliminan el complemento de cada política que reescriben si ya no le
-corresponde uno. `corabase db push` y `corabase db migrate` también eliminan
+corresponde uno. `cora db push` y `cora db migrate` también eliminan
 cualquier complemento cuya regla haya desaparecido. Por lo tanto, una regla de
 admin restringida o eliminada deja de admitir a todos los administradores
 incluso si el arranque no aprovisiona nada. Con `provisionRole: "never"`, crea
@@ -379,7 +379,7 @@ CORABASE_RLS_GRANTS=managed
 Corabase entonces solo otorga permisos al rol de solicitud sobre las tablas que
 administra: tablas declaradas, tablas de unión y sus propias tablas protegidas
 por filas. No define privilegios predeterminados en esquemas compartidos y no
-revoca nada ya concedido. `corabase doctor --database` enumera las tablas en los
+revoca nada ya concedido. `cora doctor --database` enumera las tablas en los
 esquemas de Corabase que no administra.
 
 Otra alternativa es utilizar un esquema propio de Corabase: define `schema` en
@@ -403,9 +403,9 @@ son lo que esperamos; verifícalas con tu proveedor.
 
 ## Relacionado
 
-- [Comandos de base de datos](/docs/cli/database/): `corabase db request-role` y
-  `corabase db provision`
-- [Referencia de la CLI](/docs/cli/#corabase-doctor): `corabase doctor --database`
+- [Comandos de base de datos](/docs/cli/database/): `cora db request-role` y
+  `cora db provision`
+- [Referencia de la CLI](/docs/cli/#cora-doctor): `cora doctor --database`
 - [rls-check](/docs/rls-check/): audita las políticas en cualquier Postgres
 - [Reglas de seguridad (RLS)](/docs/collections/security-rules/): las políticas
   que Corabase escribe para cada tabla

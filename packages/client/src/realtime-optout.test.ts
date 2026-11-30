@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
 import { isUnsupported } from "@corabase/types";
-import { createRebaseClient } from "./index";
+import { createCorabaseClient } from "./index";
 import { setGlobalWebSocket } from "../test/support/global-websocket";
 
 /**
@@ -44,7 +44,7 @@ describe("realtime opt-out", () => {
 
     it("opens NO socket on construction, even with realtime enabled", () => {
         // Changed deliberately. Constructing a client is not a statement that
-        // the app wants a socket — `createRebaseClient` builds one whenever
+        // the app wants a socket — `createCorabaseClient` builds one whenever
         // realtime is not explicitly disabled, so dialling here cost a
         // connection on every page load of every app that merely *might*
         // subscribe later. Anonymous-first apps paid it on every visit to
@@ -52,7 +52,7 @@ describe("realtime opt-out", () => {
         const { FakeWebSocket, opened } = trackingWebSocket();
         setGlobalWebSocket(FakeWebSocket);
 
-        createRebaseClient({ baseUrl: "http://localhost:3000" });
+        createCorabaseClient({ baseUrl: "http://localhost:3000" });
 
         expect(opened).toHaveLength(0);
     });
@@ -61,7 +61,7 @@ describe("realtime opt-out", () => {
         const { FakeWebSocket, opened } = trackingWebSocket();
         setGlobalWebSocket(FakeWebSocket);
 
-        const client = createRebaseClient({ baseUrl: "http://localhost:3000" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3000" });
 
         // Asking for the channel is not using it.
         const channel = client.realtime.channel("doc:1");
@@ -75,7 +75,7 @@ describe("realtime opt-out", () => {
         const { FakeWebSocket, opened } = trackingWebSocket();
         setGlobalWebSocket(FakeWebSocket);
 
-        const client = createRebaseClient({ baseUrl: "http://localhost:3000" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3000" });
         expect(opened).toHaveLength(0);
 
         client.table("posts").listen(undefined, () => { /* noop */ });
@@ -87,7 +87,7 @@ describe("realtime opt-out", () => {
         const { FakeWebSocket, opened } = trackingWebSocket();
         setGlobalWebSocket(FakeWebSocket);
 
-        const client = createRebaseClient({ baseUrl: "http://localhost:3000" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3000" });
 
         client.table("posts").listen(undefined, () => { /* noop */ });
         client.table("authors").listen(undefined, () => { /* noop */ });
@@ -104,7 +104,7 @@ describe("realtime opt-out", () => {
         const warn = jest.spyOn(console, "warn").mockImplementation(() => { /* capture */ });
         const debug = jest.spyOn(console, "debug").mockImplementation(() => { /* capture */ });
 
-        const client = createRebaseClient({ baseUrl: "http://localhost:3000" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3000" });
         void client.realtime.channel("doc:1"); // obtained, never used
 
         expect(opened).toHaveLength(0);
@@ -119,7 +119,7 @@ describe("realtime opt-out", () => {
         setGlobalWebSocket(undefined);
         const warn = jest.spyOn(console, "warn").mockImplementation(() => { /* capture */ });
 
-        const client = createRebaseClient({ baseUrl: "http://localhost:3000" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3000" });
         expect(warn).not.toHaveBeenCalled();
 
         void client.realtime.channel("doc:1").join();
@@ -134,7 +134,7 @@ describe("realtime opt-out", () => {
         const { FakeWebSocket, opened } = trackingWebSocket();
         setGlobalWebSocket(FakeWebSocket);
 
-        const client = createRebaseClient({
+        const client = createCorabaseClient({
             baseUrl: "http://localhost:3000",
             realtime: false
         });
@@ -148,7 +148,7 @@ describe("realtime opt-out", () => {
         const { FakeWebSocket, opened } = trackingWebSocket();
         setGlobalWebSocket(FakeWebSocket);
 
-        createRebaseClient({
+        createCorabaseClient({
             baseUrl: "http://localhost:3000",
             websocketUrl: "ws://localhost:3000",
             realtime: false
@@ -161,7 +161,7 @@ describe("realtime opt-out", () => {
         const { FakeWebSocket, opened, closed } = trackingWebSocket();
         setGlobalWebSocket(FakeWebSocket);
 
-        const client = createRebaseClient({ baseUrl: "http://localhost:3000" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3000" });
         client.table("posts").listen(undefined, () => { /* noop */ });
         expect(opened).toHaveLength(1);
 
@@ -177,7 +177,7 @@ describe("realtime opt-out", () => {
         const { FakeWebSocket, opened } = trackingWebSocket();
         setGlobalWebSocket(FakeWebSocket);
 
-        const client = createRebaseClient({ baseUrl: "http://localhost:3000" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3000" });
         client.table("posts").listen(undefined, () => { /* noop */ });
         expect(opened).toHaveLength(1);
 
@@ -191,10 +191,10 @@ describe("realtime opt-out", () => {
         const { FakeWebSocket } = trackingWebSocket();
         setGlobalWebSocket(FakeWebSocket);
 
-        const offline = createRebaseClient({ baseUrl: "http://localhost:3000", realtime: false });
+        const offline = createCorabaseClient({ baseUrl: "http://localhost:3000", realtime: false });
         expect(() => offline.close()).not.toThrow();
 
-        const live = createRebaseClient({ baseUrl: "http://localhost:3000" });
+        const live = createCorabaseClient({ baseUrl: "http://localhost:3000" });
         live.close();
         expect(() => live.close()).not.toThrow();
     });
@@ -205,7 +205,7 @@ describe("realtime opt-out", () => {
         const { FakeWebSocket, opened } = trackingWebSocket();
         setGlobalWebSocket(FakeWebSocket);
 
-        const client = createRebaseClient({
+        const client = createCorabaseClient({
             baseUrl: "http://localhost:3000",
             realtime: false
         });
@@ -238,7 +238,7 @@ isAnonymous: false }
         };
         const fetchMock = jest.fn<typeof fetch>(async () => new Response(JSON.stringify(loginBody), { status: 200 }));
 
-        const client = createRebaseClient({
+        const client = createCorabaseClient({
             baseUrl: "http://localhost:3000",
             fetch: fetchMock
         });
@@ -259,7 +259,7 @@ isAnonymous: false }
         const { FakeWebSocket } = trackingWebSocket();
         setGlobalWebSocket(FakeWebSocket);
 
-        const client = createRebaseClient({
+        const client = createCorabaseClient({
             baseUrl: "http://localhost:3000",
             realtime: false
         });
@@ -283,11 +283,11 @@ isAnonymous: false }
         const { FakeWebSocket } = trackingWebSocket();
         setGlobalWebSocket(FakeWebSocket);
 
-        const off = createRebaseClient({ baseUrl: "http://localhost:3000", realtime: false });
+        const off = createCorabaseClient({ baseUrl: "http://localhost:3000", realtime: false });
         expect(isUnsupported(off.table("posts").listen)).toBe(true);
         expect(isUnsupported(off.table("posts").listenById)).toBe(true);
 
-        const on = createRebaseClient({ baseUrl: "http://localhost:3000" });
+        const on = createCorabaseClient({ baseUrl: "http://localhost:3000" });
         expect(isUnsupported(on.table("posts").listen)).toBe(false);
         expect(isUnsupported(on.table("posts").listenById)).toBe(false);
     });
@@ -297,7 +297,7 @@ isAnonymous: false }
         const { FakeWebSocket, opened } = trackingWebSocket();
         setGlobalWebSocket(FakeWebSocket);
 
-        const client = createRebaseClient({ baseUrl: "http://localhost:3000", realtime: false });
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3000", realtime: false });
         const stop = client.data.posts.observe(undefined, () => { /* noop */ }, () => { /* noop */ });
 
         expect(opened).toHaveLength(0);

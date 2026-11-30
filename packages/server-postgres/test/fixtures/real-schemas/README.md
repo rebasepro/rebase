@@ -2,7 +2,7 @@
 
 Catalog metadata captured from real PostgreSQL databases, used by the
 introspection tests. Nothing in here is hand-written: every file is the output of
-`readSchemaMetadata` — the same function the `corabase schema introspect` CLI calls
+`readSchemaMetadata` — the same function the `cora schema introspect` CLI calls
 — run against a live server.
 
 That is the point. A hand-built fixture only ever proves the code agrees with its

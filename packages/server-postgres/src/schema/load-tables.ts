@@ -113,7 +113,7 @@ export async function loadTableSchema(schemaDir: string, options: LoadTablesOpti
 }
 
 /**
- * The schema version of what `corabase db push` provisions: the descriptors of
+ * The schema version of what `cora db push` provisions: the descriptors of
  * the tables the default database holds.
  *
  * Exactly the set, and the function, the server stamps at boot

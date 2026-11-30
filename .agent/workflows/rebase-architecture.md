@@ -13,10 +13,10 @@ When working on the Corabase project, adhere to the following architectural guid
 - **Two layers.** The BaaS core is the backend: tables, row-level security, REST, realtime, MCP, the SDK. It serves every table's compiled descriptor at `GET /api/schema/tables`. The CMS is a frontend layer on top: it derives a default collection per descriptor and layers the project's `customizeTable` results over it. Nothing about presentation (labels, icons, enum colours, view modes, custom fields) goes in `backend/schema/`, and nothing about storage or access goes in `frontend/src/cms/`.
 - **Package entry points for that split:**
   - `@corabase/server/schema` — `defineTable`, `defineAuthTable`, `defineView`, `col`, `rel`, `json`, `InferRow` and the hook types. Loads no server code, so the frontend can `import type` a table from `backend/schema`. The types live in `packages/types/src/schema/`.
-  - `@corabase/server` — the server entrypoint (`initializeRebaseBackend`, `rebase`); `@corabase/server/functions` — what route handlers import.
-  - `@corabase/cms` — `customizeTable`, `<RebaseCMS>`, `<RebaseShell>`; `@corabase/cms-types` — the CMS-only types and helpers, including the collection and property view model (`CollectionConfig`, `StringProperty` and every `…Property`, `CollectionCallbacks`, `EntityReference`, `GeoPoint`) and the panel's policy, relation, field-access and condition helpers. The kernel (`@corabase/types`, `@corabase/common`, `@corabase/server`) exports none of them: import them from `@corabase/cms-types` (`tooling/scripts/headless-guard/moved-symbols.json` lists every name that moved).
+  - `@corabase/server` — the server entrypoint (`initializeCorabaseBackend`, `rebase`); `@corabase/server/functions` — what route handlers import.
+  - `@corabase/cms` — `customizeTable`, `<CorabaseCMS>`, `<CorabaseShell>`; `@corabase/cms-types` — the CMS-only types and helpers, including the collection and property view model (`CollectionConfig`, `StringProperty` and every `…Property`, `CollectionCallbacks`, `EntityReference`, `GeoPoint`) and the panel's policy, relation, field-access and condition helpers. The kernel (`@corabase/types`, `@corabase/common`, `@corabase/server`) exports none of them: import them from `@corabase/cms-types` (`tooling/scripts/headless-guard/moved-symbols.json` lists every name that moved).
 - **One read shape.** REST, the SDK, the socket's frames and a driver's `fetchCollection` / `fetchOne` all return the row `GET /api/data/<table>` returns: dates as RFC 3339 strings, a `belongsTo` as its foreign key, a relation only when `include` names it. No response carries a `{ __type }` envelope; the admin panel builds its view model in the browser.
-  - `@corabase/firebase` — `defineFirestoreCollection` and the Firestore data source, passed to `<RebaseCMS externalCollections>`.
+  - `@corabase/firebase` — `defineFirestoreCollection` and the Firestore data source, passed to `<CorabaseCMS externalCollections>`.
   - `@corabase/client` — the SDK: `client.data.table("posts")` or `client.data.posts`.
 
 ## 2. Dev Mode & End-User Preview
@@ -63,23 +63,23 @@ old option name and says the new one.
 The frontend uses a declarative composition pattern:
 
 ```tsx
-<Rebase client={rebaseClient} authController={authController} plugins={plugins}>
-    <RebaseAuth/>
-    <RebaseCMS tableCustomizations={tableCustomizations} entityViews={entityViews}/>
-    <RebaseStudio/>
-    <RebaseShell title="Corabase"/>
-</Rebase>
+<Corabase client={rebaseClient} authController={authController} plugins={plugins}>
+    <CorabaseAuth/>
+    <CorabaseCMS tableCustomizations={tableCustomizations} entityViews={entityViews}/>
+    <CorabaseStudio/>
+    <CorabaseShell title="Corabase"/>
+</Corabase>
 ```
 
-`Rebase` and `RebaseAuth` come from `@corabase/app`, `RebaseCMS` and
-`RebaseShell` from `@corabase/cms`, `RebaseStudio` from `@corabase/studio`.
+`Corabase` and `CorabaseAuth` come from `@corabase/app`, `CorabaseCMS` and
+`CorabaseShell` from `@corabase/cms`, `CorabaseStudio` from `@corabase/studio`.
 `app/frontend/src/App.tsx` is the worked version of this.
 
 Key components:
-- `<Rebase>` — Root provider (client, auth, user management, plugins)
-- `<RebaseAuth/>` — Authentication UI (login/register screens)
-- `<RebaseCMS>` — CMS frontend: a collection per table the backend serves, with `tableCustomizations` layered on, plus `externalCollections` (Firestore), entity views and the collection editor
-- `<RebaseStudio/>` — Studio (visual schema editor, SQL, settings)
-- `<RebaseShell>` — App shell (drawer, navigation, title)
+- `<Corabase>` — Root provider (client, auth, user management, plugins)
+- `<CorabaseAuth/>` — Authentication UI (login/register screens)
+- `<CorabaseCMS>` — CMS frontend: a collection per table the backend serves, with `tableCustomizations` layered on, plus `externalCollections` (Firestore), entity views and the collection editor
+- `<CorabaseStudio/>` — Studio (visual schema editor, SQL, settings)
+- `<CorabaseShell>` — App shell (drawer, navigation, title)
 
 Adhere to these rules when building features or refactoring packages for Corabase.

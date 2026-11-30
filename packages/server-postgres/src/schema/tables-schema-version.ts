@@ -34,7 +34,7 @@ import { revokeInternalTableSql } from "@corabase/common";
 /**
  * The schema the meta table lives in: the runtime's own, `rebase`, whatever
  * schema the tables are in. Shared by the boot (through the bootstrapper),
- * `corabase db push` and the doctor, so all three read and write one row.
+ * `cora db push` and the doctor, so all three read and write one row.
  */
 export const SCHEMA_META_SCHEMA = "rebase";
 

@@ -4,7 +4,7 @@ import type { CollectionActionsProps } from "../collections";
 import type { EntityStatus } from "@corabase/types";
 import type { InferPropertyType, Property } from "./properties";
 import type { FormContext } from "./entity_views";
-import type { RebaseContext } from "../rebase_context";
+import type { CorabaseContext } from "../rebase_context";
 import type { NavigationGroupMapping, AppView } from "../controllers/navigation";
 
 import type { User } from "@corabase/types";
@@ -98,7 +98,7 @@ export interface FieldProps<
  * and inject behavioral logic via **hooks**.
  * @group Core
  */
-export interface RebasePlugin {
+export interface CorabasePlugin {
     /**
      * Unique key identifying this plugin.
      */
@@ -116,7 +116,7 @@ export interface RebasePlugin {
 
     /**
      * HOC providers wrapping root or form content.
-     * Providers with `scope: "root"` wrap the entire admin below RebaseContext.
+     * Providers with `scope: "root"` wrap the entire admin below CorabaseContext.
      * Providers with `scope: "form"` wrap each entity form/edit view.
      */
     providers?: PluginProvider[];
@@ -152,7 +152,7 @@ export interface RebasePlugin {
  */
 export interface PluginProvider {
     /**
-     * `"root"` — wraps the entire admin below RebaseContext.
+     * `"root"` — wraps the entire admin below CorabaseContext.
      * `"form"` — wraps each entity form / edit view.
      */
     scope: "root" | "form";
@@ -185,7 +185,7 @@ export interface PluginHooks {
 
     /**
      * @deprecated Never invoked — this hook never ran. Remove it; fetch what
-     * the change needs before rendering `<Rebase>`, then build the plugin
+     * the change needs before rendering `<Corabase>`, then build the plugin
      * from that data and apply it in `modifyCollection`.
      * Will be removed in a future release.
      */
@@ -247,10 +247,10 @@ export interface PluginLifecycle {
      * Called once, when auth first becomes ready: a user is signed in, or
      * sign-in was skipped. Can return a Promise for async initialization.
      */
-    onMount?: (context: RebaseContext) => void | Promise<void>;
+    onMount?: (context: CorabaseContext) => void | Promise<void>;
 
     /**
-     * Called when `<Rebase>` unmounts. Not on sign-out: the plugin stays
+     * Called when `<Corabase>` unmounts. Not on sign-out: the plugin stays
      * mounted across a change of user. Use this for cleanup (subscriptions,
      * timers, etc.).
      */
@@ -303,7 +303,7 @@ export interface FieldBuilderConfig {
 export interface PluginHomePageActionsProps<EP extends object = object, M extends Record<string, unknown> = Record<string, unknown>, USER extends User = User, EC extends AdminCollection<M> = AdminCollection<M>> {
     slug: string;
     collection: EC;
-    context: RebaseContext<USER>;
+    context: CorabaseContext<USER>;
 }
 
 /**
@@ -320,7 +320,7 @@ export interface PluginFormActionProps<USER extends User = User, EC extends Admi
     collection: EC;
     disabled: boolean;
     formContext?: FormContext;
-    context: RebaseContext<USER>;
+    context: CorabaseContext<USER>;
     openEntityMode?: "side_panel" | "full_screen" | "split" | "dialog";
 }
 
@@ -334,7 +334,7 @@ export type PluginFieldBuilderParams<M extends Record<string, unknown> = Record<
     property: Property;
     /** The field to wrap: the built-in one, or the previous plugins' wrapper of it. */
     Field: React.ComponentType<FieldProps<Property, unknown, M>>;
-    plugin: RebasePlugin;
+    plugin: CorabasePlugin;
     path?: string;
     collection?: EC;
 };
@@ -344,7 +344,7 @@ export type PluginFieldBuilderParams<M extends Record<string, unknown> = Record<
  * @group Models
  */
 export interface PluginGenericProps<USER extends User = User> {
-    context: RebaseContext<USER>;
+    context: CorabaseContext<USER>;
 }
 
 /**
@@ -353,5 +353,9 @@ export interface PluginGenericProps<USER extends User = User> {
  */
 export interface PluginHomePageAdditionalCardsProps<USER extends User = User> {
     group?: string;
-    context: RebaseContext<USER>;
+    context: CorabaseContext<USER>;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabasePlugin` in 0.39. */
+export type { CorabasePlugin as RebasePlugin };

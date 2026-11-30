@@ -1,6 +1,6 @@
 {
   "name": "@corabase/server",
-  "version": "0.38.1",
+  "version": "0.39.0",
   "description": "Backend core of Corabase, the open-source Postgres BaaS — REST, auth, RLS, realtime, storage, functions and cron over your Postgres",
   "keywords": [
     "corabase",

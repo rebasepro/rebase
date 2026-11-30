@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { act, render } from "@testing-library/react";
-import type { RebasePlugin } from "@corabase/cms-types";
+import type { CorabasePlugin } from "@corabase/cms-types";
 import type { User } from "@corabase/types";
-import { Rebase } from "../src/core/Rebase";
+import { Corabase } from "../src/core/Corabase";
 import { fakeClient, fakeStorageSource } from "./helpers/fakes";
 
 /**
@@ -23,7 +23,7 @@ function user(uid: string): User {
 
 function renderWithProbePlugin() {
     const calls: string[] = [];
-    const plugin: RebasePlugin = {
+    const plugin: CorabasePlugin = {
         key: "probe",
         lifecycle: {
             onMount: (context) => {
@@ -62,9 +62,9 @@ function renderWithProbePlugin() {
             setExtra: () => undefined
         };
         return (
-            <Rebase authController={authController} client={client} storageSource={storageSource} plugins={plugins}>
+            <Corabase authController={authController} client={client} storageSource={storageSource} plugins={plugins}>
                 <div/>
-            </Rebase>
+            </Corabase>
         );
     }
 

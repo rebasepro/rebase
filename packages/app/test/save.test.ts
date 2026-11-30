@@ -1,7 +1,7 @@
 import { saveEntityWithCallbacks } from "../src/hooks/data/save";
 import { EntityRelation } from "@corabase/cms-types";
 import { fakeTableAccessor, rebaseDataOver } from "./helpers/fakes";
-import type { AdminCollection, RebaseContext, CollectionCallbacks, CollectionConfig, Entity, RebaseData } from "@corabase/cms-types";
+import type { AdminCollection, CorabaseContext, CollectionCallbacks, CollectionConfig, Entity, CorabaseData } from "@corabase/cms-types";
 
 describe("saveEntityWithCallbacks", () => {
     const mockCollection: CollectionConfig = {
@@ -16,7 +16,7 @@ describe("saveEntityWithCallbacks", () => {
         values: { name: "Test Entity" }
     };
 
-    function createMockData(overrides?: Partial<{ create: jest.Mock; update: jest.Mock }>): RebaseData {
+    function createMockData(overrides?: Partial<{ create: jest.Mock; update: jest.Mock }>): CorabaseData {
         const createFn = overrides?.create ?? jest.fn().mockResolvedValue(mockEntity);
         const updateFn = overrides?.update ?? jest.fn().mockResolvedValue(mockEntity);
         return rebaseDataOver((slug) => fakeTableAccessor(slug, {
@@ -25,7 +25,7 @@ describe("saveEntityWithCallbacks", () => {
         }));
     }
 
-    const mockContext = {} as RebaseContext;
+    const mockContext = {} as CorabaseContext;
 
     it("should call create for status 'new'", async () => {
         const createFn = jest.fn().mockResolvedValue(mockEntity);

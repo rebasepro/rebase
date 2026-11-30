@@ -1,5 +1,5 @@
 ---
-sourceHash: 6d7ee9afa76c76f4
+sourceHash: 20246fa957ab26e2
 title: Acciones de entidad
 sidebar_label: Acciones de entidad
 description: Agregue botones de acción personalizados a las entidades para archivar, publicar, exportar, clonar y más.
@@ -67,7 +67,7 @@ export const productsCms = customizeTable<typeof products>("products", {
 Con la tabla como argumento de tipo, `row` en `onClick`, `isEnabled` y
 `disabledReason` es el tipo de fila de la tabla, por lo que `row?.status` se comprueba
 frente a los valores de la columna. Una entrada también puede ser una cadena: la `key` de una acción
-registrada una vez en `<RebaseCMS entityActions>` (o `<Rebase entityActions>`),
+registrada una vez en `<CorabaseCMS entityActions>` (o `<Corabase entityActions>`),
 para acciones que comparten varias tablas.
 
 ## `updateRecord`

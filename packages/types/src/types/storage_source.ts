@@ -122,7 +122,7 @@ export interface StorageSourceDefinition {
  * Deleting a row leaves the files it named in the bucket, because a key is not
  * owned by one row: another row, a version in row history, or app code holding
  * the key in a plain string may still name it. So nothing is deleted with the
- * row. The sweep is the same scan as `corabase storage orphans --delete`: every
+ * row. The sweep is the same scan as `cora storage orphans --delete`: every
  * row of every collection and every history entry is read, a file still named
  * anywhere is kept, a file newer than the grace period is kept, and each one is
  * checked again right before it is deleted. A collection the scan cannot read

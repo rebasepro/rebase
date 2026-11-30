@@ -6,7 +6,7 @@ Caddy, and state on a volume that outlives the host.
 
 ```hcl
 module "rebase" {
-  source = "git::https://github.com/rebasepro/rebase.git//infra/terraform-hcloud-rebase?ref=v0.38.1"
+  source = "git::https://github.com/rebasepro/rebase.git//infra/terraform-hcloud-rebase?ref=v0.39.0"
 
   domain          = "api.example.com"
   cors_origins    = ["https://app.example.com"]
@@ -14,7 +14,7 @@ module "rebase" {
   admin_email     = "you@example.com"
 
   bundle_url      = "https://storage.example.com/bundles/app-1.4.0.tar.gz"
-  runtime_version = "0.38.1"
+  runtime_version = "0.39.0"
 
   s3_bucket            = "example-uploads"
   s3_access_key_id     = var.s3_access_key_id
@@ -25,7 +25,7 @@ module "rebase" {
 ## The module knows nothing about your project
 
 A Corabase deployment is two separable things: the published runtime image, and a
-**bundle** — the output of `corabase build`. The same bundle runs under
+**bundle** — the output of `cora build`. The same bundle runs under
 `docker compose` on a laptop, on Corabase Cloud, under the Helm chart on
 Kubernetes, and here. Hetzner is a host for it, not a variant of it.
 
@@ -50,7 +50,7 @@ volume, so a restart costs a manifest check rather than a re-download and an
 **`image`** — an image with the bundle already inside:
 
 ```dockerfile
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
@@ -93,7 +93,7 @@ Postgres data, Caddy's certificates and the bundle cache all live on an attached
 the provisioning, is the reason to use this rather than the shell recipe.
 
 Two things it does not protect against, both of which need
-[`corabase db backup`](https://corabase.dev/docs/deployment/backups):
+[`cora db backup`](https://corabase.dev/docs/deployment/backups):
 
 - **A Postgres major upgrade is not in-place.** The image is pinned to a major
   on purpose; Postgres refuses to start against a data directory written by an
@@ -144,7 +144,7 @@ ssh root@$(terraform output -raw ipv4_address) \
 # relations, and anything not purely additive. Postgres is bound to loopback
 # and blocked at the firewall, so reach it through a tunnel.
 eval "$(terraform output -raw db_tunnel_command)" &
-corabase db push --database-url "postgres://rebase:$(terraform output -raw postgres_password)@localhost:5433/rebase"
+cora db push --database-url "postgres://rebase:$(terraform output -raw postgres_password)@localhost:5433/rebase"
 ```
 
 Upgrading the runtime is a change to `runtime_version` (or `image`) followed by
@@ -193,14 +193,14 @@ Validated against hcloud provider 1.68.0 — `hcloud_primary_ip` only accepts
 | `bundle_url` | `string` | `null` | HTTPS URL the runtime fetches its bundle from on every start (CORABASE_BUNDLE_URL). |
 | `data_volume_size` | `number` | `20` | Size in GB of the attached volume holding Postgres data, Caddy's certificates and the unpacked bundle. |
 | `delete_protection` | `bool` | `false` | Hetzner-side delete protection on the server and volume. `terraform destroy` fails while this is on — which is the point. |
-| `enable_backups` | `bool` | `true` | Hetzner's automatic server snapshots (+20% of server cost). Independent of, and no substitute for, `corabase db backup`. |
+| `enable_backups` | `bool` | `true` | Hetzner's automatic server snapshots (+20% of server cost). Independent of, and no substitute for, `cora db backup`. |
 | `extra_env` | `map(string)` | `{}` | Additional environment variables for the runtime container, merged last. The escape hatch for anything this module does not model. |
 | `force_local_storage` | `bool` | `false` | Keep uploads on the attached data volume (mounted at `/storage`) instead of object storage. Required when `s3_bucket` is not set. |
 | `image` | `string` | `null` | A container image with the bundle already baked in: |
 | `image_os` | `string` | `ubuntu-24.04` | Base OS image for the server. |
 | `jwt_secret` | `string` | `null` | JWT_SECRET, min 32 chars. Generated if unset. Changing it invalidates every issued token. |
 | `location` | `string` | `fsn1` | Hetzner location. `fsn1` (Falkenstein), `nbg1` (Nuremberg) and `hel1` (Helsinki) keep data in the EU; `ash`/`hil` (US) and `sin` (Singapore) do not. |
-| `migrate_on_boot` | `string` | `ensure` | CORABASE_MIGRATE_ON_BOOT. `ensure` (default) provisions collection tables and their RLS additively on every start — so a first apply against an empty volume comes up serving them. It never alters a column type, drops anything or edits an existing enum label; those go through `corabase db push` from a checkout, where the destructive-change gate is in reach. `none` opts out. |
+| `migrate_on_boot` | `string` | `ensure` | CORABASE_MIGRATE_ON_BOOT. `ensure` (default) provisions collection tables and their RLS additively on every start — so a first apply against an empty volume comes up serving them. It never alters a column type, drops anything or edits an existing enum label; those go through `cora db push` from a checkout, where the destructive-change gate is in reach. `none` opts out. |
 | `name` | `string` | `rebase` | Name prefix for every created resource. |
 | `postgres_image` | `string` | `pgvector/pgvector:pg18` | Postgres image. pgvector's build of Postgres 18 — a `{ type: "vector" }` property compiles to VECTOR(n), which stock Postgres answers with `type "vector" does not exist`. Pinned to a major on purpose: a floating major turns a reboot into an incompatible data directory. |
 | `postgres_password` | `string` | `null` | Password for the `rebase` Postgres role. Generated if unset. Changing it after first boot does NOT change the existing role's password. |
@@ -223,7 +223,7 @@ Validated against hcloud provider 1.68.0 — `hcloud_primary_ip` only accepts
 | `api_url` | Public base URL, once DNS resolves and Caddy has a certificate. |
 | `health_url` | Liveness endpoint. `/health` additionally does a database round-trip; `/livez` deliberately does not. |
 | `ssh_command` | Shell on the host. `docker compose -f /opt/rebase-compose.yml logs -f api` is where a failed boot explains itself. |
-| `db_tunnel_command` | Postgres is bound to loopback and blocked at the firewall, so reaching it means tunnelling. Run this, then point `corabase db push` at postgres://rebase:<postgres_password>@localhost:5433/rebase — needed for junction-table RLS on many-to-many relations and for any change that is not purely additive, neither of which boot performs. |
+| `db_tunnel_command` | Postgres is bound to loopback and blocked at the firewall, so reaching it means tunnelling. Run this, then point `cora db push` at postgres://rebase:<postgres_password>@localhost:5433/rebase — needed for junction-table RLS on many-to-many relations and for any change that is not purely additive, neither of which boot performs. |
 | `server_id` | Hetzner server id. |
 | `volume_id` | Hetzner volume id holding Postgres data, Caddy's certificates and the bundle cache. This is the resource to protect; the server is replaceable. |
 | `database_url` | Connection string as the runtime sees it, from inside the compose network. *(sensitive)* |

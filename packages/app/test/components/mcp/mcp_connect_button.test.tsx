@@ -174,7 +174,7 @@ describe("what it hands each client", () => {
         expect(screen.queryByRole("tab", { name: "Claude" })).toBeNull();
         expect(screen.queryByRole("tab", { name: "ChatGPT" })).toBeNull();
         expect(screen.getByText("mcp_connect_remote_only_local")).toBeTruthy();
-        // Local: the name says so, as `corabase mcp connect` names it.
+        // Local: the name says so, as `cora mcp connect` names it.
         expect(screen.getByText("claude mcp add --transport http shop-local http://localhost:3609/mcp")).toBeTruthy();
     });
 });

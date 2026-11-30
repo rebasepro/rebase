@@ -4,7 +4,7 @@ import path from "node:path";
 import type { BackendBootstrapper, DataDriver } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, fakeDataDriver, idleServer } from "./helpers/server-b-fakes";
 import { resolveOwnership } from "../src/init/surfaces";
@@ -32,7 +32,7 @@ import { tablesFrom } from "./helpers/tables";
 
 /**
  * The importer seam, for the reason spelled out in `runtime-surfaces.test.ts`:
- * booting through `initializeRebaseBackend` means the cron loader runs with no
+ * booting through `initializeCorabaseBackend` means the cron loader runs with no
  * injectable importer, and a native dynamic `import()` inside jest's vm is the
  * one thing that cannot be relied on here. This file paid for that already —
  * the two cron assertions below were deleted in 55cf62efe for loading zero jobs
@@ -76,7 +76,7 @@ function bootstrapperFor(sql: string[]): BackendBootstrapper {
     });
 }
 
-type Backend = Awaited<ReturnType<typeof initializeRebaseBackend>>;
+type Backend = Awaited<ReturnType<typeof initializeCorabaseBackend>>;
 
 const started: Backend[] = [];
 
@@ -85,7 +85,7 @@ async function boot(ownership?: { cronScheduler?: boolean; jobWorkers?: boolean 
     sql: string[];
 }> {
     const sql: string[] = [];
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app: new Hono<HonoEnv>(),
         server: idleServer(),
         ...tablesFrom([collection("jobs")]),

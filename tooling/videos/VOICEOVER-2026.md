@@ -43,23 +43,23 @@ Then inspect `tooling/videos/out/audit/<id>/wide/sheet.png`, `wide/cuts.png`, `t
 
 | # | `id` | Episode Title | Core Capability | Product Focus | `endCommand` |
 |---|---|---|---|---|---|
-| 01 | `claim` | Zero-Account Agent Provisioning | `corabase cloud init --claim` + one-click claim & key rotation | Corabase Cloud | `"corabase cloud init --claim"` |
+| 01 | `claim` | Zero-Account Agent Provisioning | `cora cloud init --claim` + one-click claim & key rotation | Corabase Cloud | `"cora cloud init --claim"` |
 | 02 | `review-queue` | Agents Propose, Humans Approve | `@corabase/plugin-review` (`rebase.staged_changes` + cell diff) | Corabase + Cloud | `"pnpm add @corabase/plugin-review"` |
-| 03 | `claude-panel` | Your Admin Panel Inside Claude | `https://app.corabase.dev/mcp` + `@corabase/mcp-apps` (`show_collection`, `show_app`) | Cloud + OSS | `"corabase cloud connect <url>"` |
-| 04 | `db-branch` | Sub-Second Database Branches | `corabase db branch create`, `diff`, `merge` (`CREATE DATABASE … TEMPLATE`) | Corabase CLI | `"corabase db branch create experiment"` |
-| 05 | `time-machine` | Built-In Row Undo | `history: true` + `corabase data history` & `corabase data revert` | Corabase + Cloud | `"corabase data revert orders <id>"` |
-| 06 | `rls-simulate` | Prove Permissions Before Prod | `corabase rls simulate` + `<Rebase simulateAccess>` + `rls-policy-recursion` | Corabase Studio + CLI | `"corabase rls simulate"` |
-| 07 | `leave-supabase` | One-Command Supabase Escape | `corabase schema introspect --from supabase` + `corabase cloud db query` | Corabase + Cloud | `"corabase schema introspect --from supabase"` |
-| 08 | `safe-previews` | Agent Previews That Cannot Touch Prod | `corabase cloud deploy --preview-name` (isolated pod + empty Postgres) | Corabase Cloud | `"corabase cloud deploy --preview"` |
-| 09 | `one-cli` | One Agent-Safe CLI for Everything | `corabase data/logs/cron/storage` + `--project` Studio proxy + `--can` tokens | Corabase CLI + Cloud | `"pnpm dlx @corabase/cli init"` |
-| 10 | `honest-cloud` | Billed for Physics, Fireable Before Lunch | Resource dials, dedicated Postgres, `Open CMS` SSO, region warning, `corabase eject` | Corabase Cloud + OSS | `null` *(corabase.dev · Request beta access)* |
+| 03 | `claude-panel` | Your Admin Panel Inside Claude | `https://app.corabase.dev/mcp` + `@corabase/mcp-apps` (`show_collection`, `show_app`) | Cloud + OSS | `"cora cloud connect <url>"` |
+| 04 | `db-branch` | Sub-Second Database Branches | `cora db branch create`, `diff`, `merge` (`CREATE DATABASE … TEMPLATE`) | Corabase CLI | `"cora db branch create experiment"` |
+| 05 | `time-machine` | Built-In Row Undo | `history: true` + `cora data history` & `cora data revert` | Corabase + Cloud | `"cora data revert orders <id>"` |
+| 06 | `rls-simulate` | Prove Permissions Before Prod | `cora rls simulate` + `<Corabase simulateAccess>` + `rls-policy-recursion` | Corabase Studio + CLI | `"cora rls simulate"` |
+| 07 | `leave-supabase` | One-Command Supabase Escape | `cora schema introspect --from supabase` + `cora cloud db query` | Corabase + Cloud | `"cora schema introspect --from supabase"` |
+| 08 | `safe-previews` | Agent Previews That Cannot Touch Prod | `cora cloud deploy --preview-name` (isolated pod + empty Postgres) | Corabase Cloud | `"cora cloud deploy --preview"` |
+| 09 | `one-cli` | One Agent-Safe CLI for Everything | `cora data/logs/cron/storage` + `--project` Studio proxy + `--can` tokens | Corabase CLI + Cloud | `"pnpm dlx @corabase/cli init"` |
+| 10 | `honest-cloud` | Billed for Physics, Fireable Before Lunch | Resource dials, dedicated Postgres, `Open CMS` SSO, region warning, `cora eject` | Corabase Cloud + OSS | `null` *(corabase.dev · Request beta access)* |
 
 ---
 
 ## 01 · Zero-Account Agent Provisioning — `claim`
 
 - **Accent:** `CHROMA.cyan` (with `CHROMA.coral` on the revoked agent key)
-- **`endCommand`:** `"corabase cloud init --claim"`
+- **`endCommand`:** `"cora cloud init --claim"`
 - **`toCorner`:** `{ line: "run", word: "One" }`
 - **`close`:** `{ line: "close", word: "Let" }`
 
@@ -78,7 +78,7 @@ const SCRIPT = lines([
 
 ### Visual Device & Scenes
 
-- **`run`:** Terminal running `corabase cloud init --claim` (or MCP `rebase_cloud_provision`). Prints the live `https://<slug>.rebase.website` URL, the admin panel URL, and the one-time **claim URL** + `72h` countdown badge.
+- **`run`:** Terminal running `cora cloud init --claim` (or MCP `rebase_cloud_provision`). Prints the live `https://<slug>.rebase.website` URL, the admin panel URL, and the one-time **claim URL** + `72h` countdown badge.
 - **`locked`:** Three security pills locking down the unclaimed sandbox: `SMTP 465 / 587 / 993 CLOSED`, `ENV & DB SECRETS REDACTED`, `EXPIRES IN 72:00:00`.
 - **`handover`:** Browser card clicking the claim URL → moves project from `unclaimed` into `Organization: Acme` (`billing: active`, expiry removed from `CORABASE_API_TOKEN`).
 - **`rotate`:** Key rotation diagram: agent's bootstrap control-plane token flashes `REVOKED`, `CORABASE_SERVICE_KEY` rotates to a fresh key, pod restarts cleanly (`1 restart · old agent key dead`).
@@ -86,9 +86,9 @@ const SCRIPT = lines([
 ### Proof & Repo Sources
 
 - Read `website/src/content/docs/docs/deployment/cloud-agents.md` (§ *A backend with no account*, lines 104–189) for every exact behavior:
-  - Command: `corabase cloud init --claim` (and `corabase cloud claim --open`, MCP tool `rebase_cloud_provision`).
+  - Command: `cora cloud init --claim` (and `cora cloud claim --open`, MCP tool `rebase_cloud_provision`).
   - Unclaimed restrictions: outbound ports `80` and `443` only (mail ports `465`, `587`, `993` closed until claimed); token cannot read env var values, `CORABASE_SERVICE_KEY`, or DB password, and cannot run `db connect` or previews; deleted after 72 hours if unclaimed; pre-claim usage is not billed to claimer.
-  - Handover: claiming revokes the agent's bootstrap token, replaces `CORABASE_SERVICE_KEY` and restarts the app once (`corabase cloud app-key rotate` also rotates `CORABASE_API_TOKEN`).
+  - Handover: claiming revokes the agent's bootstrap token, replaces `CORABASE_SERVICE_KEY` and restarts the app once (`cora cloud app-key rotate` also rotates `CORABASE_API_TOKEN`).
 
 ---
 
@@ -131,7 +131,7 @@ const SCRIPT = lines([
 ## 03 · Your Admin Panel Inside Claude — `claude-panel`
 
 - **Accent:** `CHROMA.violet` (or `CHROMA.cyan` on dark ground)
-- **`endCommand`:** `"corabase cloud connect <url>"`
+- **`endCommand`:** `"cora cloud connect <url>"`
 - **`toCorner`:** `{ line: "blind", word: "And" }`
 - **`close`:** `{ line: "close", word: "Use" }`
 
@@ -160,14 +160,14 @@ const SCRIPT = lines([
 - Read `docs/claude-directory/SUBMISSION.md`, `docs/hosted-mcp-connector.md`, `website/dist/ai.md`, and `packages/mcp-apps/`:
   - Connector URL: `https://app.corabase.dev/mcp`.
   - Tools: `projects`, `project_status`, `logs`, `schema`, `query`, `show_collection` (or `show_table`), `show_record`, `show_app`, `write`, `deploy`, `env`, `cron`.
-  - Self-hosted bridge command: `corabase cloud connect <url>`.
+  - Self-hosted bridge command: `cora cloud connect <url>`.
 
 ---
 
 ## 04 · Sub-Second Database Branches — `db-branch`
 
 - **Accent:** `#34D399` (emerald branch line splitting and merging cleanly)
-- **`endCommand`:** `"corabase db branch create experiment"`
+- **`endCommand`:** `"cora db branch create experiment"`
 - **`toCorner`:** `{ line: "clone", word: "One" }`
 - **`close`:** `{ line: "close", word: "Instant" }`
 
@@ -187,23 +187,23 @@ const SCRIPT = lines([
 ### Visual Device & Scenes
 
 - **Persistent `layer` (git-style database graph):** Main trunk (`rebase`) splits into `rb_agent_backfill` and merges verified rows back at the end.
-- **`clone`:** Terminal running `corabase db branch create agent_backfill` → `< 1s` clone with counts (`tables · indexes · rows · RLS policies`).
+- **`clone`:** Terminal running `cora db branch create agent_backfill` → `< 1s` clone with counts (`tables · indexes · rows · RLS policies`).
 - **`how`:** SQL callout `CREATE DATABASE "rb_agent_backfill" TEMPLATE "rebase";` + `DatabasePoolManager` evicting idle connections first.
 - **`wild`:** Agent terminal hammering mutations on `rb_agent_backfill` while `production` flatlines at `0 writes`.
-- **`merge`:** Terminal running `corabase db branch diff agent_backfill` followed by `corabase db branch merge agent_backfill` (matching diff fingerprint).
+- **`merge`:** Terminal running `cora db branch diff agent_backfill` followed by `cora db branch merge agent_backfill` (matching diff fingerprint).
 
 ### Proof & Repo Sources
 
-- Read `website/src/content/docs/docs/backend/branching.md` and `CHANGELOG.md` (`0.32.0`: `corabase db branch merge <name>`):
+- Read `website/src/content/docs/docs/backend/branching.md` and `CHANGELOG.md` (`0.32.0`: `cora db branch merge <name>`):
   - SQL mechanism: `CREATE DATABASE "rb_<name>" TEMPLATE "<source>";` after `DatabasePoolManager` evicts idle pools (`--force` handles external sessions via `ALTER DATABASE … ALLOW_CONNECTIONS false` + advisory lock).
-  - Commands: `corabase db branch create`, `corabase db branch diff`, `corabase db branch merge <name>` (`--on-conflict`, `--skip-blocked`), plus MCP tools `rebase_db_branch_create` and `rebase_db_branch_diff`.
+  - Commands: `cora db branch create`, `cora db branch diff`, `cora db branch merge <name>` (`--on-conflict`, `--skip-blocked`), plus MCP tools `rebase_db_branch_create` and `rebase_db_branch_diff`.
 
 ---
 
 ## 05 · Built-In Row Undo — `time-machine`
 
 - **Accent:** `CHROMA.cyan` (`CHROMA.coral` for the bad agent wipe, `#34D399` on revert)
-- **`endCommand`:** `"corabase data revert orders <id>"`
+- **`endCommand`:** `"cora data revert orders <id>"`
 - **`toCorner`:** `{ line: "on", word: "In" }`
 - **`close`:** `{ line: "close", word: "Mistakes" }`
 
@@ -224,22 +224,22 @@ const SCRIPT = lines([
 
 - **`on`:** `defineTable("orders", { …, history: true })` (and badge `Managed runtime: CORABASE_HISTORY=true by default`) feeding `rebase.entity_history` (`action`, `changed_fields`, `previous_values`, `values`, `user_id`).
 - **`privacy`:** Foreign-key shield: `customer_id` stored as plain key only — no embedded related row values leaked across policies.
-- **`cli`:** Terminal running `corabase data history orders ord_8841` printing the timeline table (v3 `update` by `rk_live_agent` corrupting `total` vs. v2 clean state).
-- **`revert`:** Terminal running `corabase data revert orders ord_8841 <entry-id>` → live record snaps back to v2 values through REST + RLS.
+- **`cli`:** Terminal running `cora data history orders ord_8841` printing the timeline table (v3 `update` by `rk_live_agent` corrupting `total` vs. v2 clean state).
+- **`revert`:** Terminal running `cora data revert orders ord_8841 <entry-id>` → live record snaps back to v2 values through REST + RLS.
 
 ### Proof & Repo Sources
 
-- Read `website/src/content/docs/docs/backend/history.md` and `CHANGELOG.md` (`0.32.0` `corabase data`):
+- Read `website/src/content/docs/docs/backend/history.md` and `CHANGELOG.md` (`0.32.0` `cora data`):
   - Managed runtime default: `CORABASE_HISTORY=true` (90-day retention default).
   - Table: `rebase.entity_history` (`table_name`, `values`, `previous_values`, `changed_fields`, `action`, `user_id`, timestamp; `belongsTo` kept as FK only, never embedding related rows).
-  - CLI commands: `corabase data history` and `corabase data revert` (`packages/cli`).
+  - CLI commands: `cora data history` and `cora data revert` (`packages/cli`).
 
 ---
 
 ## 06 · Prove Permissions Before Prod — `rls-simulate`
 
 - **Accent:** `CHROMA.cyan` (matrix cells in `#34D399` allowed / `CHROMA.coral` denied)
-- **`endCommand`:** `"corabase rls simulate"`
+- **`endCommand`:** `"cora rls simulate"`
 - **`toCorner`:** `{ line: "guess", word: "Teams" }`
 - **`close`:** `{ line: "close", word: "Quit" }`
 
@@ -259,20 +259,20 @@ const SCRIPT = lines([
 ### Visual Device & Scenes
 
 - **`guess`:** Wall of raw `CREATE POLICY` SQL with a subtle cross-tenant leak (`invoices` exposed).
-- **`sim`:** Terminal running `corabase rls options` & `corabase rls simulate` alongside Studio's `<Rebase simulateAccess>` identity switcher.
+- **`sim`:** Terminal running `cora rls options` & `cora rls simulate` alongside Studio's `<Corabase simulateAccess>` identity switcher.
 - **`matrix`:** Permission grid: rows = `orders`, `invoices`, `users`, `audit_logs`; columns = `anonymous`, `buyer (alice)`, `support`, `rk_live_bot`. Instant visual readout of row counts vs. `FORBIDDEN / 0 rows`.
-- **`loop`:** `corabase verify` catching `rls-policy-recursion` (`42P17 infinite recursion detected in policy` between `projects` ↔ `members`) with the exact remedy (`move the read into a SECURITY DEFINER function`).
+- **`loop`:** `cora verify` catching `rls-policy-recursion` (`42P17 infinite recursion detected in policy` between `projects` ↔ `members`) with the exact remedy (`move the read into a SECURITY DEFINER function`).
 
 ### Proof & Repo Sources
 
-- Read `CHANGELOG.md` (`0.32.0`: `corabase rls simulate`, `corabase rls options`, `rls-policy-recursion` / `findPolicyRecursion` in `@corabase/rls-check`; `0.34.1`: `<Rebase simulateAccess>` and `client.simulate()`) and `packages/studio/src/components/RLSEditor/RLSEditor.tsx`.
+- Read `CHANGELOG.md` (`0.32.0`: `cora rls simulate`, `cora rls options`, `rls-policy-recursion` / `findPolicyRecursion` in `@corabase/rls-check`; `0.34.1`: `<Corabase simulateAccess>` and `client.simulate()`) and `packages/studio/src/components/RLSEditor/RLSEditor.tsx`.
 
 ---
 
 ## 07 · One-Command Supabase Escape — `leave-supabase`
 
 - **Accent:** `#34D399` (clean translation table from Supabase SQL → Corabase TypeScript)
-- **`endCommand`:** `"corabase schema introspect --from supabase"`
+- **`endCommand`:** `"cora schema introspect --from supabase"`
 - **`toCorner`:** `{ line: "why", word: "Your" }`
 - **`close`:** `{ line: "close", word: "Preserve" }`
 
@@ -292,24 +292,24 @@ const SCRIPT = lines([
 ### Visual Device & Scenes
 
 - **`why`:** Red Postgres error banner: `ERROR: schema "auth" does not exist` on `default auth.uid()` + `TO authenticated` + `references auth.users(id)`.
-- **`cmd`:** Terminal: `corabase schema introspect --database-url "$SUPABASE_DB_URL" --from supabase`.
+- **`cmd`:** Terminal: `cora schema introspect --database-url "$SUPABASE_DB_URL" --from supabase`.
 - **`translate`:** Animated 2-column translation board (verbatim from `migrate-from-supabase.md`):
   - `owner_id uuid default auth.uid()` → `col.text().onCreateUser().userId()`
   - `auth.uid()` in policy → `rebase.uid()`
   - `TO authenticated` / `TO anon` → signed-in / signed-out condition
   - `TO service_role` only → dropped
-- **`honest`:** Terminal "Not carried over" summary writing `backend/sql/introspected-left-behind.sql`, then pushing it with zero local `psql` via `corabase cloud db query --file backend/sql/introspected-left-behind.sql`.
+- **`honest`:** Terminal "Not carried over" summary writing `backend/sql/introspected-left-behind.sql`, then pushing it with zero local `psql` via `cora cloud db query --file backend/sql/introspected-left-behind.sql`.
 
 ### Proof & Repo Sources
 
-- Read `website/src/content/docs/docs/recipes/migrate-from-supabase.md` and `CHANGELOG.md` (`0.34.0`: `corabase schema introspect --from supabase` and `corabase cloud db query --file`). Every single conversion rule on screen must match lines 31–47 and 68 of `migrate-from-supabase.md`.
+- Read `website/src/content/docs/docs/recipes/migrate-from-supabase.md` and `CHANGELOG.md` (`0.34.0`: `cora schema introspect --from supabase` and `cora cloud db query --file`). Every single conversion rule on screen must match lines 31–47 and 68 of `migrate-from-supabase.md`.
 
 ---
 
 ## 08 · Agent Previews That Cannot Touch Prod — `safe-previews`
 
 - **Accent:** `CHROMA.cyan` (`#34D399` isolated pods, `CHROMA.coral` hard wall protecting production)
-- **`endCommand`:** `"corabase cloud deploy --preview"`
+- **`endCommand`:** `"cora cloud deploy --preview"`
 - **`toCorner`:** `{ line: "deploy", word: "On" }`
 - **`close`:** `{ line: "close", word: "Ship" }`
 
@@ -328,14 +328,14 @@ const SCRIPT = lines([
 
 ### Visual Device & Scenes
 
-- **`deploy`:** Terminal running `corabase cloud deploy --preview-name new-quiz` → live check green at `https://songbuzz--new-quiz.rebase.website` (`production: unchanged`).
-- **`isolated`:** Architecture split: `Production` (`songbuzz.rebase.website` + prod CNPG DB + prod `CORABASE_SERVICE_KEY`) separated by a solid wall from three live agent previews (`--new-quiz`, `--billing-v2`, `--rls-fix`), each with its own pod, empty DB, and preview key (`corabase cloud service-key --preview new-quiz`).
+- **`deploy`:** Terminal running `cora cloud deploy --preview-name new-quiz` → live check green at `https://songbuzz--new-quiz.rebase.website` (`production: unchanged`).
+- **`isolated`:** Architecture split: `Production` (`songbuzz.rebase.website` + prod CNPG DB + prod `CORABASE_SERVICE_KEY`) separated by a solid wall from three live agent previews (`--new-quiz`, `--billing-v2`, `--rls-fix`), each with its own pod, empty DB, and preview key (`cora cloud service-key --preview new-quiz`).
 - **`why`:** Three hazard icons blocked at the wall: `CORABASE_MIGRATE_ON_BOOT`, `ensureCollectionPolicies`, `cron workers`.
 - **`guard`:** Route callout: `POST /api/functions/previews/<projectId>` → older server returns `404 previews_unavailable` ("deploys nothing") instead of ignoring an unknown flag on `/deploy` and overwriting prod.
 
 ### Proof & Repo Sources
 
-- Read `docs/preview-deployments.md` (lines 18–75) and `CHANGELOG.md` (`0.32.0`: `corabase cloud service-key --preview <name>`).
+- Read `docs/preview-deployments.md` (lines 18–75) and `CHANGELOG.md` (`0.32.0`: `cora cloud service-key --preview <name>`).
 
 ---
 
@@ -362,23 +362,23 @@ const SCRIPT = lines([
 ### Visual Device & Scenes
 
 - **`reach`:** Rapid command cascade inside one clean terminal:
-  - `corabase data query orders --where 'status == "open"' --format csv --cloud`
-  - `corabase logs -f --level error --project shop`
-  - `corabase storage cp ./banner.webp :media/banner.webp --cloud`
-  - `corabase cloud db query "select count(*) from orders" --project shop`
+  - `cora data query orders --where 'status == "open"' --format csv --cloud`
+  - `cora logs -f --level error --project shop`
+  - `cora storage cp ./banner.webp :media/banner.webp --cloud`
+  - `cora cloud db query "select count(*) from orders" --project shop`
 - **`proxy`:** Diagram: `CLI (--project shop)` → `Console Studio Proxy` → `App Runtime` (`CORABASE_SERVICE_KEY stays on control plane · 0 secrets in CLI memory`).
-- **`guard`:** Agent script runs `corabase data delete orders --where 'status == "draft"' --json` → blocked immediately with `{ "error": "confirmation_required" }` because `--yes` was omitted.
-- **`token`:** `corabase cloud tokens create --project shop --can deploy,logs --expires-in 90` showing capability chips (`deploy ✓`, `logs ✓`, `tokens create ✗`, `db restore ✗`).
+- **`guard`:** Agent script runs `cora data delete orders --where 'status == "draft"' --json` → blocked immediately with `{ "error": "confirmation_required" }` because `--yes` was omitted.
+- **`token`:** `cora cloud tokens create --project shop --can deploy,logs --expires-in 90` showing capability chips (`deploy ✓`, `logs ✓`, `tokens create ✗`, `db restore ✗`).
 
 ### Proof & Repo Sources
 
-- Read `CHANGELOG.md` (`0.32.0` lines 110–145 & `0.34.0` line 49 `corabase cloud db query`) and `website/src/content/docs/docs/deployment/cloud-agents.md` (lines 19–100).
+- Read `CHANGELOG.md` (`0.32.0` lines 110–145 & `0.34.0` line 49 `cora cloud db query`) and `website/src/content/docs/docs/deployment/cloud-agents.md` (lines 19–100).
 
 ---
 
 ## 10 · Billed for Physics, Fireable Before Lunch — `honest-cloud`
 
-- **Accent:** `CHROMA.coral` (`#34D399` on zero-seat CMS & same-day `corabase eject`)
+- **Accent:** `CHROMA.coral` (`#34D399` on zero-seat CMS & same-day `cora eject`)
 - **`endCommand`:** `null` *(end card shows `corabase.dev` — Corabase Cloud is private beta by request)*
 - **`toCorner`:** `{ line: "physics", word: "Postgres" }`
 - **`close`:** `{ line: "close", word: "And" }`
@@ -402,7 +402,7 @@ const SCRIPT = lines([
 - **`dials`:** The Corabase Cloud create-project resource dials (`App` · `Database (10 GiB+)` · `Storage`) with live itemized monthly figure + badge `50 CMS seats → +€0.00`.
 - **`signin`:** Corabase Cloud project header showing the **Open CMS** button → mints 1-minute single-use token → lands straight inside Corabase CMS signed in as `admin`.
 - **`region`:** Placement warning callout (`App: Falkenstein · DB: Belgium` → `crossBoundaryWarning`: *"Every query will cross the public internet… expect tens of milliseconds per round trip and egress billed on both sides"*).
-- **`close`:** presenter grows back beside `corabase db backup` (`pg_dump`) + `corabase eject` (`Dockerfile`, `docker-compose.yml`, `rebasepro/server` MIT image) + `Private beta · Request access at corabase.dev`.
+- **`close`:** presenter grows back beside `cora db backup` (`pg_dump`) + `cora eject` (`Dockerfile`, `docker-compose.yml`, `rebasepro/server` MIT image) + `Private beta · Request access at corabase.dev`.
 
 ### Proof & Repo Sources
 

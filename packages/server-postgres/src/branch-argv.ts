@@ -1,5 +1,5 @@
 /**
- * Argument shapes for `corabase db branch`, with no runtime dependencies.
+ * Argument shapes for `cora db branch`, with no runtime dependencies.
  *
  * Its own module for the same reason `schema/atlas-argv.ts` is: `cli.ts` pulls
  * in chalk, execa and the driver runtime, so a unit test that imports it cannot
@@ -67,7 +67,7 @@ export function resolveBranchSwitches(rawArgs: readonly string[]): string[] {
 /**
  * Words on a `db branch` command line that no argument accounts for.
  *
- * `corabase db branch create alpha beta` created a branch called `alpha` and
+ * `cora db branch create alpha beta` created a branch called `alpha` and
  * threw `beta` away without a word. The shapes that produces are all quiet and
  * all wrong: an unquoted name (`create my feature` → `my`), a flag written
  * without its dashes (`create feat from main` → `feat`), a shell that split
@@ -150,7 +150,7 @@ function readBranchWords(words: readonly string[]): { name: string | undefined; 
  * Branch-line flags whose next word belongs to them.
  *
  * `--from` was the only one listed, and `--database-url` is the one that bit:
- * `corabase db branch list --database-url postgres://…` — which the CLI itself
+ * `cora db branch list --database-url postgres://…` — which the CLI itself
  * appends when the checkout is on a branch, so `rebase.branches` is read in the
  * parent where it lives — answered `✗ Unexpected argument: postgres://…`. The
  * `=` form carries its value in the same word and needs no skip.

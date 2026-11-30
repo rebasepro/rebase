@@ -9,8 +9,8 @@ A Corabase project installs and runs on Windows. One tool needs an extra step:
 package, `@ariga/atlas`, ships Linux and macOS builds only, so on Windows you
 install Atlas's own Windows binary instead.
 
-Only three commands use Atlas: [`corabase db push`, `corabase db generate` and
-`corabase db migrate`](/docs/cli/database/#commands). Running the app does not. `corabase dev` creates missing
+Only three commands use Atlas: [`cora db push`, `cora db generate` and
+`cora db migrate`](/docs/cli/database/#commands). Running the app does not. `cora dev` creates missing
 tables and columns at boot without it, so you can start building before you
 install it.
 
@@ -71,7 +71,7 @@ so once `atlas.exe` is on `PATH` the three commands find it:
 pnpm run db:push
 ```
 
-[`corabase doctor`](/docs/cli/#corabase-doctor) checks it too. Until `atlas.exe` is on `PATH` it warns, and links
+[`cora doctor`](/docs/cli/#cora-doctor) checks it too. Until `atlas.exe` is on `PATH` it warns, and links
 back to this page.
 
 ## A project created before this

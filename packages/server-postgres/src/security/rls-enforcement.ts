@@ -616,7 +616,7 @@ export function assertRecordedRequestRoles(
         `for ${configured.map((r) => `"${r}"`).join(", ")} (rls.requestRole / CORABASE_RLS_REQUEST_ROLE). ` +
         "Booting would provision new roles and leave the old ones holding every grant.",
         "Move this database to the new role(s) — it re-creates each grant in this database only and records them:\n\n" +
-        `  corabase db request-role migrate --to ${configured.join(",")}\n\n` +
+        `  cora db request-role migrate --to ${configured.join(",")}\n\n` +
         `Or set the setting back to ${effective.join(",")}.`
     );
 }
@@ -1069,7 +1069,7 @@ export interface AppRoleGrantOptions {
      */
     declaredTables?: readonly ManagedTable[];
     /**
-     * The caller could not tell which tables the project declares — `corabase db
+     * The caller could not tell which tables the project declares — `cora db
      * pull` before the project's schema loads, or one that declares none yet.
      * Outside `rebase`, a table named like a Corabase table may then be the
      * project's, so the internal-table sweep takes nothing back there. It is
@@ -1294,7 +1294,7 @@ export async function settleAdminRequestRoles(
             `Admin requests run as the request role (${requestRoles}) and the server-or-admin policies are written ` +
             "TO public, where they still check the admin role. The cost: a signed-in user's owner-scoped reads cannot " +
             `use the owner index. To get it back, a database administrator creates ${CORABASE_ADMIN_ROLE} and the admin ` +
-            "request role (https://corabase.dev/docs/deployment/existing-database/, `corabase doctor --database` shows " +
+            "request role (https://corabase.dev/docs/deployment/existing-database/, `cora doctor --database` shows " +
             "what is missing); or declare adminPolicies \"public\" to keep this on purpose."
         );
         return settings.request;
@@ -1439,7 +1439,7 @@ export async function settleAdminRequestGroup(
  * roles that may not (anything subject to RLS but the admin request roles),
  * and whether every admin request role does. Read-only — the check
  * {@link settleAdminRequestGroup} makes after granting, and the one `db push`
- * and `corabase doctor` make before trusting a companion they find.
+ * and `cora doctor` make before trusting a companion they find.
  */
 async function adminRequestGroupHolders(
     run: RawSqlRunner,
@@ -1466,7 +1466,7 @@ async function adminRequestGroupHolders(
 /**
  * Whether a companion found in the database may stay: the admin switch would
  * be live for this database's request roles, and nothing but their admin
- * roles holds {@link CORABASE_ADMIN_REQUEST_ROLE}. `db push` and `corabase doctor`
+ * roles holds {@link CORABASE_ADMIN_REQUEST_ROLE}. `db push` and `cora doctor`
  * ask this before taking a live companion for Corabase's own — otherwise it is
  * an orphan, and push drops it. Anything it cannot read answers `false`.
  */
@@ -1482,7 +1482,7 @@ export async function adminRequestCompanionsSafeForCli(run: RawSqlRunner): Promi
 }
 
 /**
- * Where `db push` and `corabase doctor` expect the server-or-admin policies, for
+ * Where `db push` and `cora doctor` expect the server-or-admin policies, for
  * the request roles this database records (or the configured ones): `TO
  * rebase_admin` only when {@link adminSwitchLive} says a server on this
  * connection would have the switch live, `TO public` otherwise — the same

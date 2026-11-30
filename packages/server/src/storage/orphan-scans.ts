@@ -1,5 +1,5 @@
 /**
- * The orphan scan as background work: `corabase storage orphans` on a project
+ * The orphan scan as background work: `cora storage orphans` on a project
  * too big to scan inside one HTTP request.
  *
  * A scan reads every object of a source and every row of every collection,

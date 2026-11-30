@@ -1,18 +1,18 @@
 import React, { useCallback, useContext, useEffect, useId, useMemo, useRef } from "react";
 import {
     CollectionResolverRegistrationContext,
-    RebaseDataContext,
+    CorabaseDataContext,
     StudioBridgeRegistryContext,
     useAdminModeController,
     useCustomizationController,
     useData,
     useDataSources,
-    useRebaseContext,
+    useCorabaseContext,
     useUserConfigurationPersistence
 } from "@corabase/app";
 import { resolveDataSource } from "@corabase/common";
-import { CollectionRegistry, buildRoutedRebaseData } from "@corabase/cms-types";
-import type { AdminCollection, AppView, RebasePlugin, TableCustomization, UrlController } from "@corabase/cms-types";
+import { CollectionRegistry, buildRoutedCorabaseData } from "@corabase/cms-types";
+import type { AdminCollection, AppView, CorabasePlugin, TableCustomization, UrlController } from "@corabase/cms-types";
 import type { TableDescriptor } from "@corabase/types";
 
 import { useBuildCollectionRegistryController } from "../hooks/navigation/useBuildCollectionRegistryController";
@@ -27,7 +27,7 @@ import { SidePanelProvider } from "./SidePanelProvider";
 import { SideDialogs } from "./SideDialogs";
 import { CollectionsScopeContext } from "./CollectionsScopeContext";
 
-const EMPTY_PLUGINS: RebasePlugin[] = [];
+const EMPTY_PLUGINS: CorabasePlugin[] = [];
 
 /**
  * Whether `path` starts with a collection this registry holds — the longest
@@ -50,20 +50,20 @@ const NO_EXTERNAL_COLLECTIONS: readonly AdminCollection[] = [];
 export interface CollectionsProviderProps {
     /**
      * Presentation for the tables the server serves, one `customizeTable(...)`
-     * result per table — as on `<RebaseCMS>`. Every served table is known to
+     * result per table — as on `<CorabaseCMS>`. Every served table is known to
      * this scope without one.
      */
     tableCustomizations?: readonly TableCustomization[];
     /**
      * Collections whose rows live outside the Corabase backend
      * (`defineFirestoreCollection`), known to this scope beside the tables —
-     * as on `<RebaseCMS>`. Keep the array stable (a module constant, or
+     * as on `<CorabaseCMS>`. Keep the array stable (a module constant, or
      * `useMemo`): a new array is a new set of collections.
      */
     externalCollections?: readonly AdminCollection[];
     /**
      * For embedding and tests: the tables to render instead of the ones the
-     * server serves — as on `<RebaseCMS>`. Given, the server is asked for
+     * server serves — as on `<CorabaseCMS>`. Given, the server is asked for
      * none.
      */
     tables?: readonly TableDescriptor[];
@@ -72,12 +72,12 @@ export interface CollectionsProviderProps {
 
 /**
  * Everything a collection view or a record form needs to work in a page of
- * your own app, without `<RebaseCMS>`, `<RebaseNavigation>` or
- * `<RebaseShell>`: a registry of the tables the server serves (with your
+ * your own app, without `<CorabaseCMS>`, `<CorabaseNavigation>` or
+ * `<CorabaseShell>`: a registry of the tables the server serves (with your
  * `tableCustomizations`) and of your `externalCollections`, the record side
  * panel and dialogs (rendered here), and the navigation guard.
  *
- * It needs `<Rebase>` above it and a React Router router — any router, at any
+ * It needs `<Corabase>` above it and a React Router router — any router, at any
  * path; a data router is not required. No CMS route serves the page, so a
  * record opens in a side panel or a dialog over it, never by URL.
  *
@@ -88,14 +88,14 @@ export interface CollectionsProviderProps {
  *
  * @example
  * ```tsx
- * <Rebase client={client} authController={authController}>
+ * <Corabase client={client} authController={authController}>
  *     <BrowserRouter>
  *         <CollectionsProvider tableCustomizations={[postsCms]}>
  *             <CollectionPanel collection="posts"/>
  *             <CollectionPanel collection="authors"/>
  *         </CollectionsProvider>
  *     </BrowserRouter>
- * </Rebase>
+ * </Corabase>
  * ```
  *
  * @group Components
@@ -106,7 +106,7 @@ export function CollectionsProvider({
     tables: givenTables,
     children
 }: CollectionsProviderProps) {
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
     const adminModeController = useAdminModeController();
     const userConfigPersistence = useUserConfigurationPersistence();
     const customizationController = useCustomizationController();
@@ -117,7 +117,7 @@ export function CollectionsProvider({
     // key, and these collections are known only here. Registered under this
     // scope's own owner, so several scopes on one page — and the full CMS
     // beside them — do not overwrite each other. During render for the reason
-    // `RebaseNavigation` gives (the views that fetch rows are below), and again
+    // `CorabaseNavigation` gives (the views that fetch rows are below), and again
     // on mount, since a strict-mode remount runs the cleanup in between.
     const registerCollectionResolver = useContext(CollectionResolverRegistrationContext);
     const owner = useId();
@@ -137,7 +137,7 @@ export function CollectionsProvider({
 
     // Each collection routed to the data source it declares, as in the CMS.
     const defaultData = useData();
-    const routedData = useMemo(() => buildRoutedRebaseData({
+    const routedData = useMemo(() => buildRoutedCorabaseData({
         defaultData,
         sources: dataSources.sources,
         resolveKey: (slugOrPath) => resolveDataSource(resolveCollection(slugOrPath), dataSources.registry).key
@@ -156,7 +156,7 @@ export function CollectionsProvider({
         routesMounted: false
     }), [builtUrlController]);
 
-    // The same two inputs as <RebaseCMS>: the tables, customized, and the
+    // The same two inputs as <CorabaseCMS>: the tables, customized, and the
     // external collections.
     const descriptors = usePanelTables(givenTables, true);
     const servedTables = descriptors.tables;
@@ -183,7 +183,7 @@ export function CollectionsProvider({
     return (
         <CollectionsScopeContext.Provider value={true}>
             <StudioBridgeRegistryContext.Provider value={null}>
-                <RebaseDataContext.Provider value={routedData}>
+                <CorabaseDataContext.Provider value={routedData}>
                     <CollectionRegistryContext.Provider value={collectionRegistryController}>
                         <UrlContext.Provider value={urlController}>
                             <NavigationStateContext.Provider value={navigationStateController}>
@@ -194,7 +194,7 @@ export function CollectionsProvider({
                             </NavigationStateContext.Provider>
                         </UrlContext.Provider>
                     </CollectionRegistryContext.Provider>
-                </RebaseDataContext.Provider>
+                </CorabaseDataContext.Provider>
             </StudioBridgeRegistryContext.Provider>
         </CollectionsScopeContext.Provider>
     );

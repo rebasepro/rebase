@@ -57,9 +57,9 @@ export const TIMING = {
 };
 
 const LINES: [text: string, from: number, to: number][] = [
-    ['import { createRebaseClient } from "@corabase/client";', 0, 0],
+    ['import { createCorabaseClient } from "@corabase/client";', 0, 0],
     ["", 0, 0],
-    ["const client = createRebaseClient<Database>({ baseUrl });", 0, 0],
+    ["const client = createCorabaseClient<Database>({ baseUrl });", 0, 0],
     ["", 0, 0],
     [PREFIX + COLLECTION + SUFFIX, TIMING.typeStart, TIMING.accept + 10],
     ['  where: { in_stock: ["==", true] },', TIMING.accept + 14, TIMING.accept + 26],

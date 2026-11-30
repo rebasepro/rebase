@@ -1,5 +1,5 @@
 ---
-sourceHash: f48a0474415009d4
+sourceHash: ed843c0ca4dc54cb
 slug: it/docs/troubleshooting
 title: Risoluzione dei problemi
 description: Gli errori che impediscono a un backend Corabase di avviarsi o gestire le richieste — un database irraggiungibile, credenziali errate, un'estensione mancante, un rifiuto RLS, disallineamento dello schema, una porta occupata, una funzione che non si carica — e come si presenta ciascuno di essi.
@@ -10,7 +10,7 @@ presenta ciascuno di essi sullo schermo e cosa fare per risolverlo.
 
 L'avvio fallisce in modo evidente e totale. Se il database non è raggiungibile, le
 credenziali sono errate, o lo schema non può essere compilato o applicato,
-`initializeRebaseBackend` genera un'eccezione, non viene gestita alcuna richiesta e il processo termina con codice di uscita `1`.
+`initializeCorabaseBackend` genera un'eccezione, non viene gestita alcuna richiesta e il processo termina con codice di uscita `1`.
 Non esiste una modalità degradata: un server che si avvia rispondendo all'autenticazione mentre ogni
 rotta `/api/data/*` fallisce è più difficile da diagnosticare rispetto a uno che non si avvia affatto.
 
@@ -63,7 +63,7 @@ docker compose up -d db       # the service a Corabase scaffold ships
 brew services start postgresql@18
 ```
 
-Oppure esegui `corabase dev` senza alcun `DATABASE_URL`, che avvierà un database PGlite
+Oppure esegui `cora dev` senza alcun `DATABASE_URL`, che avvierà un database PGlite
 gestito al posto tuo e non richiede nulla di installato.
 
 Se l'host e la porta nel riquadro non sono quelli previsti, `DATABASE_URL` in
@@ -88,18 +88,18 @@ silenziosamente l'URL e l'host a cui finisci per connetterti non sarà quello sc
 
 ## `SchemaDefinitionError` — lo schema non compila
 
-L'avvio, `corabase db generate`, `db push`, `generate-sdk` e `doctor` compilano
+L'avvio, `cora db generate`, `db push`, `generate-sdk` e `doctor` compilano
 le tabelle esportate da `backend/schema/index.ts` prima di qualsiasi altra operazione, e si arrestano quando una qualsiasi
 tabella non compila — assenza di `rls`, `"inherit"` senza `defaultRls`, una relazione
 verso una tabella non esportata dall'index, un `defineTable` in un file adiacente che
 l'index tralascia — indicando ogni tabella, chiave e problema contemporaneamente. Correggi ciascuno di essi;
-`corabase verify` segnala lo stesso elenco senza avviare nulla.
+`cora verify` segnala lo stesso elenco senza avviare nulla.
 
 ## `config/collections` viene rifiutato
 
 Un progetto precedente alla versione 0.31 mantiene il proprio modello dati in `config/collections`, che
 non viene più letto da nulla: il runtime, ogni comando CLI e un bundle format-2
-vengono rifiutati mostrando `corabase migrate collections-to-tables` nel messaggio. Esegui il comando
+vengono rifiutati mostrando `cora migrate collections-to-tables` nel messaggio. Esegui il comando
 su un albero git pulito; riscriverà il progetto come `backend/schema` e
 `frontend/src/cms`, verificherà che l'SQL generato sia invariato e mostrerà i passaggi
 rimanenti da eseguire. Consulta [Upgrading 0.30 to 0.31](https://corabase.dev/docs/upgrading/0-30-to-0-31/).
@@ -161,15 +161,15 @@ SCHEMA_DRIFT — Schema drift: table "posts" does not exist.
 Il codice e il database non sono allineati. In ambiente di sviluppo:
 
 ```bash
-corabase db push        # apply the tables to the database
-corabase doctor         # the full three-way drift report
+cora db push        # apply the tables to the database
+cora doctor         # the full three-way drift report
 ```
 
 Su un tenant Cloud gestito, `db push` non può raggiungere il database — il runtime
 applica lo schema all'avvio, quindi esegui un nuovo deployment anziché il comando push.
 
 Se una tabella esiste ma una colonna no, la causa abituale è un file di tabella
-modificato senza rigenerare: esegui `corabase schema generate` e nuovamente il push.
+modificato senza rigenerare: esegui `cora schema generate` e nuovamente il push.
 
 ## `Error: EOF` da `db push` sul database gestito
 
@@ -179,10 +179,10 @@ Error: EOF
 ```
 
 Il database di sviluppo gestito accetta poche connessioni per volta, e un'istanza attiva di
-`corabase dev` ne trattiene alcune. Atlas, che pianifica il push, ne apre altre
+`cora dev` ne trattiene alcune. Atlas, che pianifica il push, ne apre altre
 due, e una è stata chiusa durante l'operazione. Non è stato applicato nulla, quindi il comando può essere
 eseguito nuovamente in sicurezza; il server dev chiude le connessioni inattive dopo 30 secondi. Se continua
-a fallire, arresta `corabase dev` mentre esegui il push.
+a fallire, arresta `cora dev` mentre esegui il push.
 
 Il push chiude le proprie
 connessioni prima dell'avvio di Atlas, lasciando solitamente spazio sufficiente per Atlas,
@@ -196,17 +196,17 @@ Port 3001 is in use — trying 3002.
 
 L'ambiente di sviluppo si collega alla prima porta libera successiva e lo notifica. Il messaggio è importante perché tutto
 il resto — il parametro `VITE_API_URL` del frontend, un segnalibro, un comando `curl` — punta
-ancora alla porta precedente. La causa abituale è un'istanza precedente di `corabase dev` che trattiene
+ancora alla porta precedente. La causa abituale è un'istanza precedente di `cora dev` che trattiene
 ancora il socket.
 
 Passa `--port` per fissarne una, oppure arresta l'altro processo. In produzione non sono previsti
 nuovi tentativi: la porta configurata è vincolante ed `EADDRINUSE` è un errore fatale.
 
-## Il backend è andato in crash e `corabase dev` è rimasto in esecuzione
+## Il backend è andato in crash e `cora dev` è rimasto in esecuzione
 
 Un backend che genera un'eccezione all'avvio non arresta il watcher — stampa lo stack trace e
 rimane in attesa di una modifica ai file. Quando il backend non segnala il proprio avvio entro
-`CORABASE_DEV_READY_TIMEOUT_MS` (30 secondi per impostazione predefinita), `corabase dev` segnala quanto segue:
+`CORABASE_DEV_READY_TIMEOUT_MS` (30 secondi per impostazione predefinita), `cora dev` segnala quanto segue:
 
 ```
   ✗ The backend has not started after 30s.

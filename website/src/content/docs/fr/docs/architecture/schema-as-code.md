@@ -1,5 +1,5 @@
 ---
-sourceHash: 8082a2714fcd6a36
+sourceHash: 8a5de07268c817ce
 title: Schema as Code
 sidebar_label: Schema as Code
 description: Comment Corabase utilise les tables TypeScript dans backend/schema comme unique source de vérité pour le schéma de votre base de données, l'API, le SDK et le panneau d'administration.
@@ -43,7 +43,7 @@ Vos tables sont lues une seule fois et émises deux fois — sous la forme d'un 
                                   │
             ┌─────────────────────┴─────────────────────┐
             ▼                                           ▼
-   corabase schema generate                   (db push and db generate write
+   cora schema generate                   (db push and db generate write
             │                               the SQL below on every run, into
             ▼                               .rebase/sql/, which is not committed)
   backend/src/schema.generated.ts                       │
@@ -55,12 +55,12 @@ Vos tables sont lues une seule fois et émises deux fois — sous la forme d'un 
                                                         │
                                           ┌─────────────┴─────────────┐
                                           ▼                           ▼
-                                   corabase db push              corabase db generate
+                                   cora db push              cora db generate
                                    Atlas plans the diff        Atlas writes the diff
                                    and applies it now          to drizzle/migrations/
                                           │                           │
                                           │                           ▼
-                                          │                    corabase db migrate
+                                          │                    cora db migrate
                                           │                    applies them in order
                                           └─────────────┬─────────────┘
                                                         ▼
@@ -146,7 +146,7 @@ Lorsque Corabase met à jour le schéma de la base de données, il fait correspo
 1. **Exclusion des tables non mappées** : Avant chaque push, le CLI dresse la liste de chaque table et vue de la base de données et transmet à Atlas un `--exclude` pour chacune de celles à laquelle aucune table déclarée (ou table de jonction d'une table déclarée) ne correspond, afin qu'Atlas ne planifie jamais de modification à son égard. Si la base de données ne peut pas être lue, le push s'interrompt plutôt que de s'exécuter avec une liste partielle.
 2. **Schémas non déclarés** : Le schéma `rebase` (tables d'authentification, fonctions utilitaires RLS, table de révision d'Atlas), tout schéma `auth`, ainsi que tout autre schéma dans lequel aucune table déclarée ne réside — qu'il s'agisse de celui d'une autre application ou des schémas `storage`, `realtime` et `extensions` d'une base de données Supabase — sont intégralement exclus, de sorte qu'un push ne puisse jamais planifier de `DROP SCHEMA … CASCADE`. Un type enum (ou domaine) utilisé par la colonne d'une table non mappée est exclu avec celle-ci, à moins qu'une table déclarée ne l'utilise également.
 3. **Objets qu'Atlas ne peut pas modéliser** : Les colonnes de recherche, les index vectoriels et les déclencheurs sont également exclus d'Atlas et appliqués à partir de leurs propres fichiers générés.
-4. **Garde-fou contre les modifications destructives** : `corabase db push` exécute d'abord le plan à blanc (dry-run). Toute instruction qui détruit des données — la suppression d'une colonne ou d'une table, un changement de type avec perte — bloque le push : dans un terminal, il vous demande de taper `yes`, et en l'absence de terminal (CI, scripts, agents), il refuse de s'exécuter à moins que vous ne passiez `--allow-destructive`.
+4. **Garde-fou contre les modifications destructives** : `cora db push` exécute d'abord le plan à blanc (dry-run). Toute instruction qui détruit des données — la suppression d'une colonne ou d'une table, un changement de type avec perte — bloque le push : dans un terminal, il vous demande de taper `yes`, et en l'absence de terminal (CI, scripts, agents), il refuse de s'exécuter à moins que vous ne passiez `--allow-destructive`.
 5. **Propriété des index par nommage** : Les index sont les seuls objets qui résident *sur* une table mappée ; le filtrage des tables ne peut donc pas les protéger — auparavant, un push planifiait un `DROP INDEX` pour tout index absent de l'état souhaité, ce qui incluait tous ceux écrits manuellement. Corabase nomme désormais les index qu'il génère `<table>_<columns>_ix_<7 hex>` (`_ux_` lorsqu'il est unique), un format qu'aucun autre mécanisme de nommage ne produit ici, et exclut du diff tout le reste par son nom. Un index que vous avez écrit à la main, ou qui provient d'une introspection, n'est jamais modifié ; une déclaration que vous supprimez est bien supprimée, conformément à l'intention recherchée. Consultez **[Index](/docs/backend/indexes)**.
 
 ## Étapes suivantes

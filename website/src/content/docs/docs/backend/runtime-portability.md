@@ -1,7 +1,7 @@
 ---
 title: Runtime portability
 sidebar_label: Runtime portability
-description: What a custom function imports decides whether it could run outside a Node process — what is portable, what is Node-only, and how corabase build and corabase doctor report it.
+description: What a custom function imports decides whether it could run outside a Node process — what is portable, what is Node-only, and how cora build and cora doctor report it.
 ---
 
 A custom function is a Hono app, and Hono runs on every JavaScript server runtime. Whether *your* function could run somewhere other than a Node process therefore comes down to what its own file imports and touches.
@@ -31,7 +31,7 @@ Nothing here is a restriction on what you may write today. Every Corabase deploy
 
 ## Checking your own functions
 
-`corabase build` prints a line per actionable finding and records the verdict per function in the bundle manifest:
+`cora build` prints a line per actionable finding and records the verdict per function in the bundle manifest:
 
 ```json
 {
@@ -43,7 +43,7 @@ Nothing here is a restriction on what you may write today. Every Corabase deploy
 }
 ```
 
-`corabase doctor` reports the same thing without building.
+`cora doctor` reports the same thing without building.
 
 ## If you need a runtime-specific path
 

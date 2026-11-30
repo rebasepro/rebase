@@ -6,7 +6,7 @@ import type { WhereFilterOp } from "@corabase/types";
 
 /**
  * Components that can only be overridden at the **app level** via the
- * `components` prop on `<Rebase>`.
+ * `components` prop on `<Corabase>`.
  *
  * These are shell-level / global components that exist outside of any
  * specific collection context.
@@ -137,7 +137,7 @@ export interface FilterFieldBindingProps {
  *   built-in component is passed as `OriginalComponent` in props, so you can
  *   render it inside your custom layout/logic.
  *
- * A collection's override applies on top of the app's (`<Rebase components>`)
+ * A collection's override applies on top of the app's (`<Corabase components>`)
  * for the same name: a collection wrapper's `OriginalComponent` is the app's
  * override when there is one, and a collection replacement replaces both.
  *
@@ -220,7 +220,7 @@ export type CollectionComponentOverrideMap = {
  * App-level overrides. Includes both app-only components (Shell, HomePage, Auth)
  * and collection-level components (as defaults for all collections).
  *
- * Pass this to the `components` prop on `<Rebase>`.
+ * Pass this to the `components` prop on `<Corabase>`.
  *
  * Collection-level components set here act as **defaults** — they apply to all
  * collections unless a specific collection overrides them in its own
@@ -228,7 +228,7 @@ export type CollectionComponentOverrideMap = {
  *
  * @example
  * ```tsx
- * <Rebase
+ * <Corabase
  *     client={client}
  *     components={{
  *         // App-level: only available here

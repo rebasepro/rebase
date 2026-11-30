@@ -2,9 +2,9 @@
  * The declared databases reach a command's environment on the managed
  * database, and cost nothing anywhere else.
  *
- * `corabase dev` bound `DATABASE_URL__<KEY>` for every `database("<key>")` the
+ * `cora dev` bound `DATABASE_URL__<KEY>` for every `database("<key>")` the
  * project declares; every other command started the same managed database and
- * bound none of them, so `corabase db push --database analytics` found no
+ * bound none of them, so `cora db push --database analytics` found no
  * connection string. The keys may be handed over as a function, read only on
  * the managed path — a project on its own Postgres does not evaluate its
  * resources to learn them.

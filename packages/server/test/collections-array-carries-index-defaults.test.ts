@@ -4,7 +4,7 @@
  * `backend/schema/index.ts` may export `defaultRls` — the rules every
  * `rls: "inherit"` table takes. Under the collection model the directory
  * loader applied the directory's defaults and nothing else did, so a backend
- * built from the exported array (`createRebaseBackend({ collections })`) saw
+ * built from the exported array (`createCorabaseBackend({ collections })`) saw
  * those collections with no rules, provisioned them locked, and dropped their
  * generated policies from the database for every server sharing it.
  *
@@ -18,8 +18,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { BackendBootstrapper, CompiledTable, DataDriver, InitializedDriver } from "@corabase/types";
-import { createRebaseBackend, loadBackendSchema, type RebaseBackend } from "../src/index";
-import { _resetRebaseMock } from "../src/singleton";
+import { createCorabaseBackend, loadBackendSchema, type CorabaseBackend } from "../src/index";
+import { _resetCorabaseMock } from "../src/singleton";
 import { inertRealtimeProvider } from "./helpers/server-a-g3-realtime";
 
 const DEFAULT_RLS = [
@@ -96,15 +96,15 @@ function recordingBootstrapper(provisioned: (readonly CompiledTable[])[]): Backe
     };
 }
 
-const built: RebaseBackend[] = [];
+const built: CorabaseBackend[] = [];
 afterEach(async () => {
     while (built.length) await built.pop()?.shutdown(0);
-    _resetRebaseMock();
+    _resetCorabaseMock();
 });
 
-async function provisionedRules(source: Partial<Parameters<typeof createRebaseBackend>[0]>): Promise<Record<string, unknown>> {
+async function provisionedRules(source: Partial<Parameters<typeof createCorabaseBackend>[0]>): Promise<Record<string, unknown>> {
     const provisioned: (readonly CompiledTable[])[] = [];
-    const backend = await createRebaseBackend({
+    const backend = await createCorabaseBackend({
         ...source,
         bootstrappers: [recordingBootstrapper(provisioned)],
         cronPersistence: false,

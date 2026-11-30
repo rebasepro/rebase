@@ -1,5 +1,5 @@
 ---
-sourceHash: b3bb4756088cd1ab
+sourceHash: 4735b7eab01b19b1
 title: Autenticação
 sidebar_label: Autenticação
 description: Configure a autenticação JWT, provedores OAuth, e-mail SMTP, proteção contra bots e a tabela de usuários no backend do Corabase.
@@ -27,13 +27,13 @@ O Corabase inclui um sistema completo de autenticação no backend:
 :::note[Onde isso vai]
 **Runtime gerenciado:** ambiente — `JWT_SECRET`, `AUTH_*`, `SMTP_*`, `CAPTCHA_*` e os pares de provedor `*_CLIENT_ID` / `*_CLIENT_SECRET`, um para cada um dos doze provedores ([as grafias](#a-sintaxe-das-variáveis-de-ambiente); o da Apple são quatro chaves, não um par). A tabela de usuários é a [`defineAuthTable`](#a-tabela-de-usuários) exportada de `backend/schema/index.ts`.
 **Sem rota gerenciada:** `auth.hooks`. Eles são funções; faça eject para passá-los.
-**Com eject:** `initializeRebaseBackend({ auth })` em `backend/src/index.ts`.
+**Com eject:** `initializeCorabaseBackend({ auth })` em `backend/src/index.ts`.
 :::
 
-O bloco `auth` em `initializeRebaseBackend` controla toda a autenticação do backend:
+O bloco `auth` em `initializeCorabaseBackend` controla toda a autenticação do backend:
 
 ```typescript no-verify
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     // ...
     auth: {
         jwtSecret: env.JWT_SECRET,           // Required — signing secret
@@ -113,7 +113,7 @@ const backend = await initializeRebaseBackend({
 auth: { cookieAuth: { sameSite: "Lax" } }
 ```
 
-O refresh token é a credencial de longa duração e, no corpo da resposta, qualquer XSS na página pode lê-lo. `cookieAuth` o mantém em um cookie que os scripts da página não podem acessar: ativado a menos que você o desative, sempre no runtime e, desde a versão 0.30, no `initializeRebaseBackend`. O token de **acesso** permanece no corpo, para o cabeçalho `Authorization`. Uma requisição com `x-rebase-auth-flow: json` recebe o refresh token no corpo; com `cookieAuth: false`, todas as requisições o recebem, e um cliente no navegador precisa de `authFlowMode: "json"`.
+O refresh token é a credencial de longa duração e, no corpo da resposta, qualquer XSS na página pode lê-lo. `cookieAuth` o mantém em um cookie que os scripts da página não podem acessar: ativado a menos que você o desative, sempre no runtime e, desde a versão 0.30, no `initializeCorabaseBackend`. O token de **acesso** permanece no corpo, para o cabeçalho `Authorization`. Uma requisição com `x-rebase-auth-flow: json` recebe o refresh token no corpo; com `cookieAuth: false`, todas as requisições o recebem, e um cliente no navegador precisa de `authFlowMode: "json"`.
 
 Duas coisas devem ser seguidas, caso contrário o login falha em vez de degradar graciosamente: as requisições fetch do cliente para os endpoints de autenticação precisam de `credentials: "include"`, e o CORS precisa permitir credenciais — o que significa uma lista explícita de origens, nunca `origin: "*"`. `AUTH_COOKIE_SAME_SITE` é a variável de ambiente correspondente a `sameSite`, e `AUTH_COOKIE_SECURE` a `secure`.
 
@@ -252,7 +252,7 @@ email: {
 
 Deve ser um arquivo **PNG ou JPG em uma URL `http(s)` absoluta**. Clientes de e-mail não renderizam SVG e bloqueiam URIs `data:`, e a imagem é buscada pelo cliente do destinatário em vez do seu servidor — portanto, um caminho relativo, uma URI data ou um arquivo local não renderizará logotipo algum em vez de mostrar uma imagem quebrada. `appName` é usado como texto `alt`, de modo que um cliente com imagens desativadas ainda exibirá o nome.
 
-O fallback é deliberadamente assimétrico. O valor padrão de `appName` é `Rebase`, mas o logotipo só faz fallback para a marca do Corabase enquanto a instalação **não** tiver sido renomeada. Defina `appName` para qualquer outro valor e você não terá nenhum logotipo até definir `logoUrl` — caso contrário, os usuários da Acme receberiam uma marca do Corabase em e-mails assinados pelo domínio da Acme.
+O fallback é deliberadamente assimétrico. O valor padrão de `appName` é `Corabase`, mas o logotipo só faz fallback para a marca do Corabase enquanto a instalação **não** tiver sido renomeada. Defina `appName` para qualquer outro valor e você não terá nenhum logotipo até definir `logoUrl` — caso contrário, os usuários da Acme receberiam uma marca do Corabase em e-mails assinados pelo domínio da Acme.
 
 Se você substituir um template por meio de `email.templates`, nada disso se aplica: sua função gerencia o corpo inteiro. `templates.emailChange(confirmUrl, user, newEmail)` é o link enviado ao novo endereço quando um usuário altera o seu, e `templates.emailChangeNotice(user, newEmail)` é a notificação enviada ao endereço antigo; `user.email` é o endereço atual em ambos.
 

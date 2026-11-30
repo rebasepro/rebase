@@ -1,12 +1,12 @@
 ---
-sourceHash: 80b2647dbe7f212d
+sourceHash: 744593548602959f
 title: Données côté serveur typées
 sidebar_label: Données côté serveur typées
 description: "Enregistrez votre type Database généré une seule fois, et context.data, rebase.dataAsAdmin ainsi que le rebase reçu par une fonction ou un cron sont typés à partir de celui-ci : lignes, filtres, tris, includes et entrées d'écriture."
 ---
 
 Le client navigateur est typé en passant votre `Database` générée à
-`createRebaseClient<Database>()` (voir [Génération du SDK typé](/docs/sdk#typed-sdk-generation)).
+`createCorabaseClient<Database>()` (voir [Génération du SDK typé](/docs/sdk#typed-sdk-generation)).
 Les surfaces de données côté serveur ne disposent pas d'un tel appel auquel la transmettre :
 
 - `context.data` dans un [hook de table](/docs/collections/callbacks),
@@ -24,7 +24,7 @@ votre module `backend/schema` lui-même, qui ne nécessite aucune exécution de 
 ## Enregistrer la `Database` générée
 
 ```bash
-corabase generate-sdk --register
+cora generate-sdk --register
 ```
 
 En plus du SDK dans `generated/sdk/`, cette commande écrit deux fichiers dans
@@ -49,14 +49,14 @@ avant. `--register` refuse d'écraser un fichier `register.ts` qu'il n'a pas
 écrit lui-même.
 
 Le flag est mémorisé dans `corabase.json`, sous la forme `"registerDatabase": true` sur
-l'application backend, de sorte que chaque futur `corabase generate-sdk`, ainsi que `corabase dev` à chaque
+l'application backend, de sorte que chaque futur `cora generate-sdk`, ainsi que `cora dev` à chaque
 modification sous `backend/schema/`, maintient les deux fichiers à jour. Le `.gitignore`
 du scaffold ignore les répertoires `generated/`, donc un clone tout juste créé n'aura aucun
-des deux fichiers jusqu'à ce qu'une commande les réécrive. `corabase build` (et
-`corabase cloud deploy`, qui génère le même bundle) les génère à partir des
-tables avant la compilation, de sorte qu'un job CI qui exécute `corabase build` sur un clone
+des deux fichiers jusqu'à ce qu'une commande les réécrive. `cora build` (et
+`cora cloud deploy`, qui génère le même bundle) les génère à partir des
+tables avant la compilation, de sorte qu'un job CI qui exécute `cora build` sur un clone
 frais compile les hooks typés. Une étape CI qui compile le backend d'une autre manière
-(`tsc`, `pnpm build`) nécessite toujours l'exécution préalable de `corabase generate-sdk`, sans quoi les hooks qui
+(`tsc`, `pnpm build`) nécessite toujours l'exécution préalable de `cora generate-sdk`, sans quoi les hooks qui
 lisent des lignes typées compileront contre le `context.data` non typé et échoueront. Un projet
 dépourvu de `corabase.json` continue d'enregistrer tant que
 `backend/generated/register.ts` est présent. Pour revenir à des données côté serveur
@@ -177,13 +177,13 @@ Une fonction utilitaire recevant `context.data` ou `rebase.dataAsAdmin` nomme le
 type enregistré, restant ainsi typée tout en acceptant les deux :
 
 ```ts
-import type { RebaseSdkData, RegisteredDatabase } from "@corabase/types";
+import type { CorabaseSdkData, RegisteredDatabase } from "@corabase/types";
 
-export async function paidOrders(data: RebaseSdkData<RegisteredDatabase>) {
+export async function paidOrders(data: CorabaseSdkData<RegisteredDatabase>) {
     return data.orders.find({ where: { status: ["==", "paid"] } });
 }
 ```
 
-Une fonction d'aide déclarée avec un `RebaseSdkData` simple conserve le type non typé, et un
+Une fonction d'aide déclarée avec un `CorabaseSdkData` simple conserve le type non typé, et un
 objet de données typé ne pourra pas lui être assigné. Modifiez le paramètre comme ci-dessus lorsque
 vous effectuez l'enregistrement.

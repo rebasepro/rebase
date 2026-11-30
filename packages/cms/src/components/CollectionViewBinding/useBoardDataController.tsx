@@ -2,7 +2,7 @@
 import { FilterValues } from "@corabase/types";
 import { Entity } from "@corabase/cms-types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CollectionWindow, CollectionWindowState, copyRow, fromWireRow, getRelationIncludeParams, toWireRow, useData, useDataChangeVersion, useRebaseContext } from "@corabase/app";
+import { CollectionWindow, CollectionWindowState, copyRow, fromWireRow, getRelationIncludeParams, toWireRow, useData, useDataChangeVersion, useCorabaseContext } from "@corabase/app";
 import type { AdminCollection } from "@corabase/cms-types";
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -106,7 +106,7 @@ export function useBoardDataController<M extends Record<string, unknown> = any, 
     filterValues
 }: UseBoardDataControllerProps<M>): BoardDataController<M, COLUMN> {
 
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
     const dataClient = useData();
     // v4: use fullPath directly instead of resolveIdsFrom
     const resolvedPath = fullPath;
@@ -180,7 +180,7 @@ export function useBoardDataController<M extends Record<string, unknown> = any, 
     const [subscriptionVersion, setSubscriptionVersion] = useState(0);
 
     // Where the source cannot subscribe, the columns are one read each: they
-    // are read again on every write to the collection in this `<Rebase>`.
+    // are read again on every write to the collection in this `<Corabase>`.
     const changeVersion = useDataChangeVersion(resolvedPath, !dataClient.table(resolvedPath).listen);
 
     // Trigger full re-subscription when key params change

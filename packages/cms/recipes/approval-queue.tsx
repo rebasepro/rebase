@@ -14,7 +14,7 @@
  * longer matches the filter, and the panel and the `useRowCount` above it read
  * again by themselves.
  *
- * To use it: add `approvalQueueView` to `<RebaseCMS views={[…]}>`. Change
+ * To use it: add `approvalQueueView` to `<CorabaseCMS views={[…]}>`. Change
  * `COLLECTION` / `STATUS_FIELD` and the three values to your own.
  */
 import React, { useMemo } from "react";

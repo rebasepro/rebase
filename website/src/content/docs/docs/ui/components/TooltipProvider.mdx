@@ -8,7 +8,7 @@ description: TooltipProvider — a component from @corabase/ui, the library Cora
 import { TooltipProvider } from "@corabase/ui";
 ```
 
-One provider for every `Tooltip` below it. `<Rebase>` mounts one around the whole admin; mount one yourself around a screen that renders kit tooltips outside it. A `Tooltip` with no provider above still works: it brings its own, as before.
+One provider for every `Tooltip` below it. `<Corabase>` mounts one around the whole admin; mount one yourself around a screen that renders kit tooltips outside it. A `Tooltip` with no provider above still works: it brings its own, as before.
 
 ## Props
 
@@ -23,7 +23,7 @@ One provider for every `Tooltip` below it. `<Rebase>` mounts one around the whol
 ```tsx
 import { TooltipProvider, Tooltip, IconButton, KeyIcon, CopyIcon } from "@corabase/ui";
 
-// Outside <Rebase>: one provider for the toolbar's tooltips.
+// Outside <Corabase>: one provider for the toolbar's tooltips.
 export const Toolbar = () => (
     <TooltipProvider>
         <div className="flex gap-2 p-4">

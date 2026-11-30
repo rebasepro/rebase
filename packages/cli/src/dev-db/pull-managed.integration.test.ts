@@ -1,5 +1,5 @@
 /**
- * `corabase db pull` into the managed development database (PGlite), against a
+ * `cora db pull` into the managed development database (PGlite), against a
  * real source Postgres in Docker.
  *
  * The default first-run setup is the managed database, and a pull into it
@@ -273,7 +273,7 @@ afterAll(async () => {
     await execa("docker", ["rm", "-f", "-v", container], { reject: false });
 });
 
-/** A whole-database pull of `source` into `target`, the steps `corabase db pull` takes. */
+/** A whole-database pull of `source` into `target`, the steps `cora db pull` takes. */
 async function pullInto(target: string, name: string, source = url("source")) {
     const dumpFile = path.join(work, `${name}.dump`);
     const dumped = await dumpSource({ source, target, anonymize: false, schemas: [] }, dumpFile);
@@ -296,7 +296,7 @@ async function createLatin1Source(): Promise<void> {
     latin1Created = true;
 }
 
-describe("corabase db pull into the managed database", () => {
+describe("cora db pull into the managed database", () => {
     it("makes the copy a pull into Postgres makes", async () => {
         await sql(url("rebase"), "CREATE DATABASE postgres_copy");
         await sql(url("postgres_copy"), LOCAL);
@@ -350,7 +350,7 @@ describe("corabase db pull into the managed database", () => {
 
         expect(outcome).toMatchObject({ cleared: false, started: false });
         expect(outcome.failure).toContain("COPY");
-        expect(outcome.advice).toContain("corabase db pull --docker");
+        expect(outcome.advice).toContain("cora db pull --docker");
         expect((await sql(managed, "SELECT count(*)::int AS n FROM public.events")).rows).toEqual([{ n: 2345 }]);
     });
 
@@ -364,7 +364,7 @@ describe("corabase db pull into the managed database", () => {
 
         expect(outcome).toMatchObject({ cleared: false, started: false });
         expect(outcome.failure).toContain("LATIN1");
-        expect(outcome.advice).toContain("corabase db pull --docker");
+        expect(outcome.advice).toContain("cora db pull --docker");
         expect((await sql(managed, "SELECT count(*)::int AS n FROM public.events")).rows).toEqual([{ n: 2345 }]);
         expect(await sessionSettings(managed)).toEqual([]);
     });

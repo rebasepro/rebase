@@ -1,5 +1,5 @@
 ---
-sourceHash: dcbadd16bea65254
+sourceHash: 152e57f0c3091517
 title: Autenticación e inicio de sesión
 sidebar_label: Autenticación e inicio de sesión
 description: Configura el controlador de autenticación, la vista de inicio de sesión y la simulación de roles en tu frontend React de Corabase.
@@ -9,21 +9,21 @@ description: Configura el controlador de autenticación, la vista de inicio de s
 
 Corabase proporciona componentes y hooks de React listos para usar para la autenticación:
 
-- **`useRebaseAuthController`** — Administra el estado de autenticación, los tokens y la persistencia de la sesión
+- **`useCorabaseAuthController`** — Administra el estado de autenticación, los tokens y la persistencia de la sesión
 - **`LoginView`** — Formulario preconstruido de inicio de sesión/registro con soporte para OAuth
 - **Simulación de roles** — Prueba diferentes roles sin cerrar sesión
 
 ## Controlador de autenticación
 
-El hook `useRebaseAuthController` es el núcleo de la autenticación en el frontend. Administra el usuario actual, los tokens y la sesión:
+El hook `useCorabaseAuthController` es el núcleo de la autenticación en el frontend. Administra el usuario actual, los tokens y la sesión:
 
 ```typescript
-import { useRebaseAuthController } from "@corabase/app";
-import { createRebaseClient } from "@corabase/client";
+import { useCorabaseAuthController } from "@corabase/app";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: API_URL, websocketUrl: WS_URL });
+const client = createCorabaseClient({ baseUrl: API_URL, websocketUrl: WS_URL });
 
-const authController = useRebaseAuthController({
+const authController = useCorabaseAuthController({
     client,
     googleClientId: GOOGLE_CLIENT_ID  // Optional — enables Google OAuth
 });
@@ -35,11 +35,11 @@ authController.signOut()      // Log out
 authController.getAuthToken() // Get current JWT for API calls
 ```
 
-Pasa el `authController` a `<Rebase authController>`. `<RebaseShell>` (o `<RebaseAuthGate>` en un diseño manual) lo lee desde allí y restringe el acceso a todo el panel de administración tras la autenticación.
+Pasa el `authController` a `<Corabase authController>`. `<CorabaseShell>` (o `<CorabaseAuthGate>` en un diseño manual) lo lee desde allí y restringe el acceso a todo el panel de administración tras la autenticación.
 
 ## Tu propio proveedor de autenticación
 
-Si tu aplicación inicia sesión con su propio proveedor (Clerk, Firebase Auth o una sesión propia), proporciona al cliente que pasas a `<Rebase client>` un método de obtención de tokens (*token getter*). Tanto las solicitudes HTTP del panel como su socket en tiempo real envían lo que este devuelve, de modo que las vistas en vivo se ejecutan como el mismo usuario:
+Si tu aplicación inicia sesión con su propio proveedor (Clerk, Firebase Auth o una sesión propia), proporciona al cliente que pasas a `<Corabase client>` un método de obtención de tokens (*token getter*). Tanto las solicitudes HTTP del panel como su socket en tiempo real envían lo que este devuelve, de modo que las vistas en vivo se ejecutan como el mismo usuario:
 
 ```typescript
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));
@@ -90,11 +90,11 @@ Un rol en esta lista es un nombre con el que tus [reglas de seguridad](/docs/col
 Para comprobar qué puede leer un rol, un usuario o una clave de servicio, un administrador utiliza **Simular acceso** (*Simulate access*). Está desactivado por defecto; actívalo donde montas la aplicación:
 
 ```tsx
-<Rebase client={rebaseClient} authController={authController} simulateAccess>
-    <RebaseAuth/>
-    <RebaseCMS/>
-    <RebaseShell title="Admin"/>
-</Rebase>
+<Corabase client={rebaseClient} authController={authController} simulateAccess>
+    <CorabaseAuth/>
+    <CorabaseCMS/>
+    <CorabaseShell title="Admin"/>
+</Corabase>
 ```
 
 Entonces es la píldora situada sobre tu avatar en el menú lateral del panel de administración (en la barra de la aplicación en pantallas pequeñas o cuando el shell no tiene menú lateral). Elige un rol (con un ID de usuario opcional, que no necesita corresponder a una cuenta real), un usuario o una clave de servicio activa.
@@ -114,7 +114,7 @@ asCustomer.close();
 
 El cliente derivado está tipado por la misma `Database` de la que proviene y es un cliente independiente: utiliza `close()` cuando hayas terminado.
 
-El selector de rol efectivo no es un evaluador de RLS: solo cambia las vistas de Studio que lista la navegación, no envía nada al servidor y no evalúa ninguna política. `useBuildEffectiveRoleController`, que construía uno, está obsoleto y muestra una advertencia al invocarse: `<Rebase>` construye su propio controlador cuando no se pasa ninguno, y Simular acceso es el método indicado para comprobar lo que un rol puede hacer.
+El selector de rol efectivo no es un evaluador de RLS: solo cambia las vistas de Studio que lista la navegación, no envía nada al servidor y no evalúa ninguna política. `useBuildEffectiveRoleController`, que construía uno, está obsoleto y muestra una advertencia al invocarse: `<Corabase>` construye su propio controlador cuando no se pasa ninguno, y Simular acceso es el método indicado para comprobar lo que un rol puede hacer.
 
 ## Próximos pasos
 

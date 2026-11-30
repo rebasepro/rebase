@@ -4,7 +4,7 @@ import { resolveOwnership, resolveSurfaces } from "./surfaces";
 /**
  * `CORABASE_MCP_ENABLED` for a backend built in code. The containerized boot
  * path reads it through `resolveRole` (`boot/role.test.ts`); these cover
- * `createRebaseBackend`, which passes the process environment here.
+ * `createCorabaseBackend`, which passes the process environment here.
  */
 describe("resolveSurfaces with the environment", () => {
     it("keeps MCP off when nothing decides", () => {
@@ -68,7 +68,7 @@ describe("resolveOwnership with the environment", () => {
 /**
  * `CORABASE_JOB_WORKERS` and `CORABASE_RLS_AUDIT` for a backend built in code. The
  * split-process docs tell the api process to set `CORABASE_JOB_WORKERS=false`;
- * the containerized path read it (`resolveRole`), `createRebaseBackend` did not.
+ * the containerized path read it (`resolveRole`), `createCorabaseBackend` did not.
  */
 describe("resolveOwnership: job workers and the RLS audit from the environment", () => {
     it("owns both when nothing decides", () => {

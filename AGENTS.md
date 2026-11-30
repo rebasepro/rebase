@@ -31,7 +31,7 @@ task before you start:
   How a table looks in the CMS is a separate file, `frontend/src/cms/<table>.tsx`,
   written with `customizeTable<typeof table>("slug", { … })` from
   `@corabase/cms`, which imports the table as a type only (a value import of
-  `backend/` fails the build: `rebaseBackendGuard()` in the frontend's Vite
+  `backend/` fails the build: `corabaseBackendGuard()` in the frontend's Vite
   config). Columns are spelled as Drizzle's `pg-core` spells them
   (`col.varchar({ length })`, `col.timestamp({ withTimezone: true })`). Read
   `packages/types/src/schema/` (`columns.ts`, `relations.ts`, `table.ts`) before

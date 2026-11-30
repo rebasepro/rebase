@@ -6,7 +6,7 @@ import artistCreditCollection from "./artist_credit";
 
 // Introspected as an owned-child: belongs to artist_credit (its only foreign key inside the primary key) and nothing else references it.
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "name" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 
 const artistCreditNameCollection = defineCollection({

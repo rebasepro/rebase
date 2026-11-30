@@ -139,8 +139,8 @@ export const escapeLikePattern = (value: string): string =>
 function junctionTableMissing(junctionName: string): Error {
     return new Error(
         `The relation declares a junction table "${junctionName}", and no such table is registered. ` +
-        "Either the generated Drizzle schema predates it — run `corabase schema generate` — or the " +
-        "table does not exist yet: `corabase db push` creates the junctions a relation declares. " +
+        "Either the generated Drizzle schema predates it — run `cora schema generate` — or the " +
+        "table does not exist yet: `cora db push` creates the junctions a relation declares. " +
         "If neither helps, check the `through` name on the relation (`rel.manyToMany(target, { through })`)."
     );
 }

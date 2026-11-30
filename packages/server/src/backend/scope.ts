@@ -18,7 +18,7 @@
  *
  * The one piece of process state here is the hook itself — installed the first
  * time any backend enters a scope or is made the default, never by
- * `createRebaseBackend` — and it holds no backend: it reads the async context.
+ * `createCorabaseBackend` — and it holds no backend: it reads the async context.
  *
  * @module
  */
@@ -27,15 +27,15 @@ import {
     setQueueRuntime,
     setTopicRuntime,
     type QueueRuntime,
-    type RebaseServerClient,
+    type CorabaseServerClient,
     type TopicRuntime
 } from "@corabase/types";
-import { _setRebaseResolver } from "../singleton";
+import { _setCorabaseResolver } from "../singleton";
 
 /** What module-level handles reach for, on one backend's behalf. */
 export interface BackendScope {
     /** The backend's in-process client — what `rebase` is inside its scope. */
-    rebase: RebaseServerClient;
+    rebase: CorabaseServerClient;
     /** How the backend publishes to its topics, when it declares any. */
     topics?: TopicRuntime;
     /** How the backend enqueues on its queues, when it declares any. */
@@ -60,7 +60,7 @@ let hooksInstalled = false;
 function installHooks(): void {
     if (hooksInstalled) return;
     hooksInstalled = true;
-    const previous = _setRebaseResolver(() => scope.getStore()?.rebase ?? previous?.() ?? null);
+    const previous = _setCorabaseResolver(() => scope.getStore()?.rebase ?? previous?.() ?? null);
     setTopicRuntime(scopedTopics);
     setQueueRuntime(scopedQueues);
 }

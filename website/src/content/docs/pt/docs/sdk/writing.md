@@ -1,5 +1,5 @@
 ---
-sourceHash: 02e4b5ef1046a661
+sourceHash: 06d39578ab94d20d
 title: Gravação de dados
 sidebar_label: Gravação de dados
 description: create, upsert, update e delete com o SDK — operações de campo, gravações condicionais, chaves de idempotência, gravações em lote e gravação entre tabelas em uma única transação.
@@ -174,7 +174,7 @@ import { etagOf } from "@corabase/client";
 
 const post = await client.data.posts.get(1);
 await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(post) });
-// → RebaseApiError, status 412, if somebody edited it in between
+// → CorabaseApiError, status 412, if somebody edited it in between
 ```
 
 Sem isso, o fluxo de ler-modificar-gravar opera como "o último a gravar vence" sobre tudo o que você

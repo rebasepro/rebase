@@ -1,5 +1,5 @@
 ---
-sourceHash: e00ce5d63a28ead5
+sourceHash: ee5e79a5fdc2889d
 title: Armazenamento e Uploads de Arquivos
 sidebar_label: Armazenamento e Uploads de Arquivos
 description: Adicione campos de upload de arquivos às suas coleções, gerencie arquivos programaticamente e direcione uploads para diferentes backends de armazenamento.
@@ -40,12 +40,12 @@ image: {
 
 ### Fontes Diretas no Frontend
 
-Para backends de armazenamento **diretos** (por exemplo, Firebase Storage, onde o navegador faz o upload diretamente para a nuvem), registre-os através da prop `storageSources` no `<Rebase>`:
+Para backends de armazenamento **diretos** (por exemplo, Firebase Storage, onde o navegador faz o upload diretamente para a nuvem), registre-os através da prop `storageSources` no `<Corabase>`:
 
 ```tsx
-import type { RebaseStorageSource } from "@corabase/app";
+import type { CorabaseStorageSource } from "@corabase/app";
 
-<Rebase
+<Corabase
     client={rebaseClient}
     storageSources={[
         { key: "firebase", engine: "firebase", transport: "direct", source: firebaseStorageSource }
@@ -53,7 +53,7 @@ import type { RebaseStorageSource } from "@corabase/app";
 >
     {/* your app */}
     …
-</Rebase>
+</Corabase>
 ```
 
 | Propriedade | Tipo | Descrição |

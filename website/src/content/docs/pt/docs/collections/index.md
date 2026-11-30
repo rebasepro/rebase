@@ -1,5 +1,5 @@
 ---
-sourceHash: fe2836072e9ab96c
+sourceHash: d146a5ff8c9512d1
 title: Tabelas no CMS
 sidebar_label: Tabelas no CMS
 description: "Como o CMS exibe todas as tabelas do Postgres sem nenhuma configuração de frontend: rótulos, o widget atribuído a cada tipo de coluna, campos obrigatórios e somente leitura, relações, slots de exibição e controles de Criação, Edição e Exclusão que respeitam a segurança em nível de linha (RLS) da tabela."
@@ -14,11 +14,11 @@ coleção é a forma como o painel a exibe.
 
 ```tsx
 // frontend/src/App.tsx: nothing about posts, users or tags here.
-<Rebase client={rebaseClient} authController={authController}>
-    <RebaseAuth/>
-    <RebaseCMS/>
-    <RebaseShell title="Acme"/>
-</Rebase>
+<Corabase client={rebaseClient} authController={authController}>
+    <CorabaseAuth/>
+    <CorabaseCMS/>
+    <CorabaseShell title="Acme"/>
+</Corabase>
 ```
 
 Tudo abaixo é derivado do descritor da tabela: suas colunas com seus tipos
@@ -36,7 +36,7 @@ ele lê as tabelas fornecidas pelo backend, e a apresentação fica em
 
 ## De onde vêm as tabelas
 
-O `<RebaseCMS>` chama `client.schema.tables()`, que lê
+O `<CorabaseCMS>` chama `client.schema.tables()`, que lê
 `GET /api/schema/tables`. A resposta é a lista de descritores de tabelas,
 filtrada para o solicitante: uma tabela que ele não pode ler fica ausente, assim
 como uma coluna que suas roles (funções) não podem ler (consulte
@@ -201,7 +201,7 @@ gravação recusada, nunca em uma gravação indevida.
 As tabelas aparecem na navegação na ordem em que o backend as fornece, que é a
 ordem em que são exportadas de `backend/schema/index.ts`. Cada uma abre na
 visualização em tabela. `customizeTable` define `group`, `icon`,
-`defaultViewMode` e o restante; `<RebaseCMS navigationGroupMappings>` organiza
+`defaultViewMode` e o restante; `<CorabaseCMS navigationGroupMappings>` organiza
 os grupos entre as tabelas.
 
 ## Carregamento e erros
@@ -227,9 +227,9 @@ Não há limite para o número de tabelas. O painel precisa de todas as coleçõ
 para renderizar a navegação, portanto, os descritores são buscados após o login,
 e o que for necessário para abrir uma coleção (a tabela, as visualizações do
 registro, o formulário) é carregado apenas nesse momento. Um esquema grande torna
-o `corabase db push` mais lento do que o painel: com 400 ou mais tabelas, um push
+o `cora db push` mais lento do que o painel: com 400 ou mais tabelas, um push
 leva dezenas de segundos; consulte
-[quanto tempo um push leva](/docs/cli/schema#corabase-db-push).
+[quanto tempo um push leva](/docs/cli/schema#cora-db-push).
 
 ## Próximos passos
 

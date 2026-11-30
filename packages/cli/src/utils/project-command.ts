@@ -9,7 +9,7 @@
  * destructive action refuses rather than prompts when nobody can answer.
  *
  * Help is the one difference: a project command's `--help` is the page a
- * person reads even when piped (`corabase data --help | less`), and JSON only
+ * person reads even when piped (`cora data --help | less`), and JSON only
  * when `--json` asks for it.
  */
 import {

@@ -1,13 +1,13 @@
 import { describe, expect, it, beforeEach, afterEach, jest } from "@jest/globals";
 import { createServer } from "node:http";
 import { Hono } from "hono";
-import type { BackendBootstrapper, DataDriver, InitializedDriver, RebaseServerClient } from "@corabase/types";
+import type { BackendBootstrapper, DataDriver, InitializedDriver, CorabaseServerClient } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import type { HonoEnv } from "../src/api/types";
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import { defineFunction } from "../src/functions/define-function";
-import { _resetRebaseMock } from "../src/singleton";
+import { _resetCorabaseMock } from "../src/singleton";
 import { SERVICE_IDENTITY } from "../src/auth/rls-scope";
 import { tablesFrom } from "./helpers/tables";
 
@@ -29,7 +29,7 @@ import { tablesFrom } from "./helpers/tables";
  * The e2e that claimed to prove the bypass
  * (`server-postgres/test/e2e/rls-enforcement.test.ts`) exercises the BASE
  * driver, which is a different object — it never goes through
- * `initializeRebaseBackend`, the only wiring that produces the one the docs
+ * `initializeCorabaseBackend`, the only wiring that produces the one the docs
  * describe. So this test boots the real thing and reads `ctx.rebase` out of
  * `defineFunction`, exactly as a function file does.
  *
@@ -130,7 +130,7 @@ function fakeBootstrapper(rec: Recorder): BackendBootstrapper {
 const originalNodeEnv = process.env.NODE_ENV;
 
 async function boot(rec: Recorder) {
-    return await initializeRebaseBackend({
+    return await initializeCorabaseBackend({
         app: new Hono<HonoEnv>(),
         server: createServer(),
         ...tablesFrom([collection("widgets")]),
@@ -143,7 +143,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-    _resetRebaseMock();
+    _resetCorabaseMock();
     process.env.NODE_ENV = originalNodeEnv;
     jest.restoreAllMocks();
 });
@@ -154,7 +154,7 @@ describe("rebase.dataAsAdmin, as a function author receives it", () => {
         await boot(rec);
 
         // The object under test: whatever `defineFunction` hands the author.
-        let ctxRebase: RebaseServerClient | undefined;
+        let ctxRebase: CorabaseServerClient | undefined;
         defineFunction((_app, ctx) => {
             ctxRebase = ctx.rebase;
         });
@@ -171,7 +171,7 @@ describe("rebase.dataAsAdmin, as a function author receives it", () => {
         const rec = recordingDriver();
         await boot(rec);
 
-        let ctxRebase: RebaseServerClient | undefined;
+        let ctxRebase: CorabaseServerClient | undefined;
         defineFunction((_app, ctx) => {
             ctxRebase = ctx.rebase;
         });
@@ -194,7 +194,7 @@ describe("rebase.dataAsAdmin, as a function author receives it", () => {
         const rec = recordingDriver();
         await boot(rec);
 
-        let ctxRebase: RebaseServerClient | undefined;
+        let ctxRebase: CorabaseServerClient | undefined;
         defineFunction((_app, ctx) => {
             ctxRebase = ctx.rebase;
         });

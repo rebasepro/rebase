@@ -17,7 +17,7 @@ import { Body, checkFilm, Editor, Headline, Label, lines, Log, Prompt, useBodyFo
  *   4. Agents as first-class callers: scoped keys, staged review queue, and
  *      real Claude MCP App screenshots (`claude/1-table.png`, `2-edit-plan.png`).
  *   5. MIT self-hosting on any Postgres vs. Corabase Cloud (dedicated Postgres,
- *      hardware pricing, €0/seat CMS, same-day `pg_dump` + `corabase eject`).
+ *      hardware pricing, €0/seat CMS, same-day `pg_dump` + `cora eject`).
  */
 
 const CYAN = CHROMA.cyan;
@@ -758,7 +758,7 @@ const Cloud: React.FC = () => {
                     }}
                 >
                     <span style={{ fontFamily: FONT.mono, fontSize: tall ? 15 : 18, color: INK.high }}>
-                        pg_dump <span style={{ color: INK.muted }}>+</span> corabase eject{" "}
+                        pg_dump <span style={{ color: INK.muted }}>+</span> cora eject{" "}
                         <span style={{ color: GREEN }}>→ same MIT image on your own server</span>
                     </span>
                     <span style={{ fontFamily: FONT.mono, fontSize: tall ? 13 : 15, color: GREEN }}>ZERO LOCK-IN</span>

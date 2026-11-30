@@ -1,10 +1,10 @@
 /**
- * `corabase db …` binds every declared database on the managed path, as
- * `corabase dev` does.
+ * `cora db …` binds every declared database on the managed path, as
+ * `cora dev` does.
  *
  * It handed `prepareDatabaseEnv` no keys, so on the managed database
- * `corabase db push --database analytics` found no DATABASE_URL__ANALYTICS —
- * while `corabase dev`, one command earlier, had served that database fine.
+ * `cora db push --database analytics` found no DATABASE_URL__ANALYTICS —
+ * while `cora dev`, one command earlier, had served that database fine.
  */
 import fs from "fs";
 import os from "os";
@@ -64,7 +64,7 @@ beforeEach(() => {
 
 afterAll(() => fs.rmSync(ROOT, { recursive: true, force: true }));
 
-describe("corabase db push on the managed database", () => {
+describe("cora db push on the managed database", () => {
     it("asks for every declared database, read from this project", async () => {
         await runDriverDbCommand(argv("db", "push", "--database", "analytics"), { quiet: true });
 

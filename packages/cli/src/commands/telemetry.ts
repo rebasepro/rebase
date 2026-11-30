@@ -6,7 +6,7 @@ import { parseCommandArgs, wantsHelp } from "../utils/args";
 import { unknownCommand } from "../utils/unknown-command";
 
 /**
- * `corabase telemetry` — the command that makes the rest of it inspectable.
+ * `cora telemetry` — the command that makes the rest of it inspectable.
  *
  * The whole subsystem asks for trust it cannot otherwise earn, and the cheapest
  * way to earn it is to stop describing the payload and print it. `show` runs
@@ -27,7 +27,7 @@ export async function telemetryCommand(rawArgs: string[]): Promise<void> {
     }
 
     // Strictly, like every other family. That `filter` was not "be lenient": it
-    // deleted every `-`-prefixed token before dispatch, so `corabase telemetry
+    // deleted every `-`-prefixed token before dispatch, so `cora telemetry
     // --frobnicate` printed the status page and exited 0, and a mistyped
     // `--disable` looked exactly like asking for the status. `parseCommandArgs`
     // is the CLI's one rule for an undeclared flag, and the comment at the top
@@ -57,7 +57,7 @@ export async function telemetryCommand(rawArgs: string[]): Promise<void> {
                 return;
             }
             console.log(chalk.green("Anonymous usage sharing enabled."));
-            console.log(chalk.gray(`Inspect what gets sent with ${chalk.cyan("corabase telemetry show")}.`));
+            console.log(chalk.gray(`Inspect what gets sent with ${chalk.cyan("cora telemetry show")}.`));
             return;
         case "disable":
             if (!setConsent(false)) {
@@ -73,7 +73,7 @@ export async function telemetryCommand(rawArgs: string[]): Promise<void> {
             return;
         default:
             // Printing the help and setting exit 1 said nothing about *why*:
-            // the page that came back looked like the page `corabase telemetry
+            // the page that came back looked like the page `cora telemetry
             // --help` prints, and the only difference was an exit code nobody
             // reads at a prompt.
             unknownCommand(subcommand, TELEMETRY_SUBCOMMANDS, "telemetry");
@@ -90,12 +90,12 @@ function printStatus(): void {
         console.log("");
         console.log(chalk.yellow("  Note: this project's corabase.json sets \"telemetry\": true, which is ignored."));
         console.log(chalk.gray("        A committed file cannot consent on behalf of everyone who clones it."));
-        console.log(chalk.gray(`        Only "telemetry": false is honoured there. Use ${chalk.cyan("corabase telemetry enable")}.`));
+        console.log(chalk.gray(`        Only "telemetry": false is honoured there. Use ${chalk.cyan("cora telemetry enable")}.`));
     }
     console.log(`  Endpoint: ${chalk.gray(endpoint())}`);
     console.log(`  Config:   ${chalk.gray(configPath())}`);
     console.log("");
-    console.log(chalk.gray(`  ${chalk.cyan("corabase telemetry show")} prints the exact payload.`));
+    console.log(chalk.gray(`  ${chalk.cyan("cora telemetry show")} prints the exact payload.`));
     console.log("");
 }
 
@@ -114,7 +114,7 @@ function printPayload(): void {
         console.log("");
         console.log(renderPreview("cli.dev", { first_run: false }).split("\n").map((l) => "  " + l).join("\n"));
         console.log("");
-        console.log(chalk.gray(`  Start sharing with ${chalk.cyan("corabase telemetry enable")}.`));
+        console.log(chalk.gray(`  Start sharing with ${chalk.cyan("cora telemetry enable")}.`));
         console.log("");
         return;
     }
@@ -134,7 +134,7 @@ function printPayload(): void {
 
 function printHelp(): void {
     console.log(`
-${chalk.bold("corabase telemetry")} — anonymous usage sharing (off until you say yes; ${chalk.cyan("corabase init")} asks)
+${chalk.bold("cora telemetry")} — anonymous usage sharing (off until you say yes; ${chalk.cyan("cora init")} asks)
 
 ${chalk.bold("Commands")}
   ${chalk.blue("status")}     Whether anything is being shared, and why ${chalk.gray("(default)")}

@@ -30,7 +30,7 @@ Object.assign(global, { ResizeObserver: ResizeObserverStub });
 
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
         useAuthController: () => ({ user: { uid: "u1" } }),
         useSnackbarController: () => ({ open: () => undefined })
@@ -43,7 +43,7 @@ jest.mock("@corabase/app", () => {
     });
 });
 
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { EntityForm } from "../../src/form/EntityForm";
 import { rowOf, saving } from "../helpers/form_rows";
 
@@ -78,7 +78,7 @@ async function editAndSave(edit: Record<string, unknown>) {
         ctx = formContext;
         return null;
     };
-    render(<RebaseI18nProvider locale="en"><EntityForm<Row>
+    render(<CorabaseI18nProvider locale="en"><EntityForm<Row>
         path="products"
         id="1"
         row={rowOf(entityOf(stored))}
@@ -89,7 +89,7 @@ async function editAndSave(edit: Record<string, unknown>) {
             ctx = c;
         }}
         onSubmit={saving(onSubmit)}
-        computedInitialValues={stored}/></RebaseI18nProvider>);
+        computedInitialValues={stored}/></CorabaseI18nProvider>);
     await act(async () => {
         for (const [key, value] of Object.entries(edit)) ctx!.setFieldValue(key, value);
     });

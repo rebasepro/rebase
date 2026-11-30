@@ -23,7 +23,7 @@ import {
     uploadRebuildSource,
     type SourceListing
 } from "./rebuild-source";
-import type { RebaseProjectManifest } from "@corabase/types";
+import type { CorabaseProjectManifest } from "@corabase/types";
 
 let scratch: string;
 
@@ -143,7 +143,7 @@ describe("listSourceFiles outside a repository", () => {
 });
 
 /**
- * A scaffold made without `git init` — `corabase init --yes` makes one — still
+ * A scaffold made without `git init` — `cora init --yes` makes one — still
  * carries the stock `.gitignore`, and that file is the only statement of what is
  * not source. The walk used to read none of it, so `backups/*.dump` (every row,
  * password hashes included), `uploads/` and the dev secrets all went up.
@@ -512,7 +512,7 @@ describe("staticAppRoots", () => {
                 site: { type: "static", root: "site", output: "site/dist" },
                 admin: { type: "static", root: "frontend", output: "frontend/dist" }
             }
-        } satisfies RebaseProjectManifest;
+        } satisfies CorabaseProjectManifest;
         expect(staticAppRoots(manifest)).toEqual(["site", "frontend"]);
         expect(staticAppRoots(undefined)).toEqual([]);
     });

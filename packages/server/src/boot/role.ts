@@ -17,11 +17,11 @@ import type { RuntimeOwnershipOptions, RuntimeSurfaceOptions } from "../init/sur
 import type { FunctionSelection } from "../functions/selection";
 
 /** The four shapes a runtime process can boot in. */
-export type RebaseRuntimeRole = "all" | "api" | "functions" | "worker";
+export type CorabaseRuntimeRole = "all" | "api" | "functions" | "worker";
 
 /** Everything a role decides, resolved. */
 export interface ResolvedRole {
-    role: RebaseRuntimeRole;
+    role: CorabaseRuntimeRole;
     surfaces: RuntimeSurfaceOptions;
     ownership: RuntimeOwnershipOptions;
     /** Whether this process runs the boot-time schema DDL. */
@@ -34,7 +34,7 @@ export interface ResolvedRole {
 
 /** The environment this module reads. Narrowed so it can be called with a literal. */
 export interface RoleEnv {
-    CORABASE_ROLE?: RebaseRuntimeRole;
+    CORABASE_ROLE?: CorabaseRuntimeRole;
     CORABASE_CRON_SCHEDULER?: boolean;
     CORABASE_JOB_WORKERS?: boolean;
     CORABASE_RLS_AUDIT?: boolean;
@@ -89,7 +89,7 @@ type RoleShape = Pick<ResolvedRole, "surfaces" | "ownership" | "provisionSchema"
  * change whichever pod made it; with capture off, these processes announce their
  * own writes on the cross-instance channel without listening to it.
  */
-const ROLES: Record<RebaseRuntimeRole, RoleShape> = {
+const ROLES: Record<CorabaseRuntimeRole, RoleShape> = {
     all: {
         surfaces: {},
         ownership: {},
@@ -269,3 +269,7 @@ function assertUpstreamUrl(value: string): void {
  * So: no refusal, and the operator guidance belongs in the deployment docs
  * beside the replica count, not here.
  */
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseRuntimeRole` in 0.39. */
+export type { CorabaseRuntimeRole as RebaseRuntimeRole };

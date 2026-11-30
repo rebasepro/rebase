@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { WATCHER_RESTART_MARKER } from "./dev";
 
 /**
- * `corabase dev` learns that the backend went away from one line of the watcher's
+ * `cora dev` learns that the backend went away from one line of the watcher's
  * output.
  *
  * There is no exit code to read. The watcher outlives the entry it ran: when
@@ -16,13 +16,13 @@ import { WATCHER_RESTART_MARKER } from "./dev";
  *
  * It used to spawn `node --watch`, on the belief that `--watch=…` was passed
  * through to Node and that Node's "Waiting for file changes before
- * restarting…" was the line to match. `corabase dev` spawns `tsx watch …`
+ * restarting…" was the line to match. `cora dev` spawns `tsx watch …`
  * (`watchArgs` in dev.ts), so tsx watches and Node's line is never printed —
  * the marker matched nothing in the real transcript, and this test went on
  * passing for six months because it was asking the wrong process.
  *
  * A marker on another tool's wording is exactly the check that dies silently
- * on an upgrade. The way to hold it honest is to check the tool `corabase dev`
+ * on an upgrade. The way to hold it honest is to check the tool `cora dev`
  * actually runs — the installed tsx, read from its own bundle, so that the
  * wording it prints is the wording this matches.
  */
@@ -58,7 +58,7 @@ describe("the watcher's restart marker", () => {
 
     it("does not match an ordinary log line", () => {
         // Specific enough that a backend logging about files or restarts does
-        // not make `corabase dev` declare it dead.
+        // not make `cora dev` declare it dead.
         expect(WATCHER_RESTART_MARKER.test("Server running at http://localhost:3001")).toBe(false);
         expect(WATCHER_RESTART_MARKER.test("[INFO] restarting the cron scheduler")).toBe(false);
         expect(WATCHER_RESTART_MARKER.test("[INFO] Rerunning the failed queue jobs")).toBe(false);

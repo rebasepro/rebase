@@ -98,7 +98,7 @@ export const MANAGED_POOL_MAX = 1;
  * Connections the socket server will accept.
  *
  * Above {@link MANAGED_POOL_MAX} so that a second *non-transactional* client —
- * `corabase db push` in another terminal while `corabase dev` runs — is refused
+ * `cora db push` in another terminal while `cora dev` runs — is refused
  * with a connection error rather than corrupting the multiplexer. The pool
  * limit is what prevents overlapping transactions; this only stops a stampede.
  */
@@ -108,7 +108,7 @@ export const MANAGED_SERVER_MAX_CONNECTIONS = 4;
  * How long the managed database's daemon stays up with nothing connected.
  *
  * It belongs to the project, not to the command that started it, so stopping
- * `corabase dev` does not stop it: `corabase db url`, `db push` and `console` in
+ * `cora dev` does not stop it: `cora db url`, `db push` and `console` in
  * another terminal keep reaching the same database. With nobody left to serve
  * it stops itself after this long, and the next command that needs it starts
  * it again.
@@ -138,6 +138,6 @@ export const MANAGED_LIMITATIONS: readonly ManagedLimitation[] = [
         summary:
             "Requests are served one at a time. Behaviour is correct but serialized, so " +
             "lock contention and job-queue concurrency cannot be reproduced here.",
-        remedy: "Reproduce concurrency against a real Postgres: corabase dev --docker"
+        remedy: "Reproduce concurrency against a real Postgres: cora dev --docker"
     }
 ] as const;

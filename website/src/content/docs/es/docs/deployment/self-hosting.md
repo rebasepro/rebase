@@ -1,5 +1,5 @@
 ---
-sourceHash: ec01956d64532ef5
+sourceHash: ca26ddbbd82e2354
 title: Autoalojamiento
 sidebar_label: Autoalojamiento
 description: Ejecuta Corabase en cualquier lugar con la imagen oficial del runtime y el bundle de tu proyecto — Docker Compose, Fly, Railway o un VPS estándar.
@@ -13,11 +13,11 @@ Hospedar Corabase por tu cuenta implica ejecutar dos cosas: una base de datos Po
 
 ## Docker Compose
 
-**Si tu proyecto se originó a partir de `corabase init`, usa su propio `docker-compose.yml`.**
+**Si tu proyecto se originó a partir de `cora init`, usa su propio `docker-compose.yml`.**
 Está en tu repositorio, `init` completó sus secretos, su primera cuenta de administrador y su versión fijada del runtime, y es el archivo que describe [Deployment](/docs/getting-started/deployment/#docker-compose-recommended):
 
 ```bash
-corabase build
+cora build
 docker compose up -d
 ```
 
@@ -25,10 +25,10 @@ El resto de esta página trata sobre el mismo despliegue sin un scaffold detrás
 [`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml).
 Úsalo en lugar de copiar un fragmento de esta página: ambos archivos son arrancados por el propio control de aceptación del proyecto en cada push, por lo que ninguno puede desviarse de lo que realmente funciona.
 
-Ambos coinciden en todas las variables de entorno excepto en la contraseña de la base de datos, y esto se debe a que cada uno está diseñado para su propio generador: este lee `POSTGRES_PASSWORD`, generado por `quickstart.sh`; el generado lee `DATABASE_PASSWORD`, que `corabase init` también inserta en la `DATABASE_URL` que escribe en tu `.env`.
+Ambos coinciden en todas las variables de entorno excepto en la contraseña de la base de datos, y esto se debe a que cada uno está diseñado para su propio generador: este lee `POSTGRES_PASSWORD`, generado por `quickstart.sh`; el generado lee `DATABASE_PASSWORD`, que `cora init` también inserta en la `DATABASE_URL` que escribe en tu `.env`.
 
 ```bash
-corabase build                    # produces ./dist-bundle
+cora build                    # produces ./dist-bundle
 ./infra/docker/quickstart.sh    # writes infra/docker/.env if absent, then brings it up
 ```
 
@@ -70,7 +70,7 @@ Inicia sesión con esas credenciales y cambia la contraseña: se encuentran en u
 
 ## Dependencias
 
-`corabase build` **instala las dependencias de tu proyecto dentro del bundle** por defecto, por lo que `dist-bundle` incluye un `node_modules` y un `package-lock.json` junto a su `package.json`. Un bundle con dependencias empaquetadas (vendored) se inicia en unos cinco segundos.
+`cora build` **instala las dependencias de tu proyecto dentro del bundle** por defecto, por lo que `dist-bundle` incluye un `node_modules` y un `package-lock.json` junto a su `package.json`. Un bundle con dependencias empaquetadas (vendored) se inicia en unos cinco segundos.
 
 Dado que ya están allí, puedes montar el bundle en modo solo lectura; vale la pena hacerlo, ya que un hook comprometido no podrá reescribir el código que se ejecutará tras el próximo reinicio:
 
@@ -79,12 +79,12 @@ Dado que ya están allí, puedes montar el bundle en modo solo lectura; vale la 
       - ./dist-bundle:/bundle:ro
 ```
 
-`corabase build --no-vendor` desactiva esto y genera un bundle que instala sus dependencias en el primer arranque, lo cual tarda entre 40 y 60 segundos por inicio y requiere que el montaje tenga permisos de escritura.
+`cora build --no-vendor` desactiva esto y genera un bundle que instala sus dependencias en el primer arranque, lo cual tarda entre 40 y 60 segundos por inicio y requiere que el montaje tenga permisos de escritura.
 
 Para un despliegue real, es preferible empaquetar ambos dentro de una imagen, lo que también fija con exactitud lo que se ejecuta:
 
 ```dockerfile
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
@@ -95,10 +95,10 @@ COPY dist-bundle /bundle
 
 Lo que `ensure` deliberadamente nunca hace es modificar algo que ya existe. No altera el tipo de una columna, no elimina tablas ni columnas, y no edita las etiquetas de un enum existente; ya que el reinicio de un contenedor no debe poder alterar la forma de un esquema como efecto secundario de un despliegue.
 
-Por lo tanto, `corabase db push` sigue siendo útil para todo aquello que el arranque no toca: cualquier cambio que no sea puramente aditivo, como una columna renombrada, un tipo más restrictivo o un campo eliminado.
+Por lo tanto, `cora db push` sigue siendo útil para todo aquello que el arranque no toca: cualquier cambio que no sea puramente aditivo, como una columna renombrada, un tipo más restrictivo o un campo eliminado.
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Ejecútalo desde una copia local del repositorio o un trabajo de CI, apuntando a la base de datos del despliegue. Realiza una simulación (dry-run) del cambio primero, rechaza cambios destructivos sin confirmación explícita y puede realizar una copia de seguridad antes de aplicarlos. La base de datos expone un puerto en el archivo compose para que se pueda acceder a ella desde el host; elimina ese mapeo una vez que el esquema esté aplicado si no se debe poder acceder a la base de datos desde el exterior.
@@ -121,7 +121,7 @@ Con el aprovisionamiento desactivado, el runtime no crea ni altera nada: ninguna
 - **El rol de solicitud puede acceder a una tabla del framework** como
   `rebase.refresh_tokens` o `rebase.api_keys`: el arranque se rechaza y muestra la sentencia `REVOKE` que se debe ejecutar. Un arranque con aprovisionamiento revoca esos privilegios automáticamente. Con el aprovisionamiento desactivado, nada lo hace.
 - **Falta una tabla opcional** (API keys, claves de idempotencia, bloqueos de cron, contadores de límite de tasa, presencia, historial de métricas): esa funcionalidad queda deshabilitada y el log indica qué tabla necesita.
-- **Una tabla declarada que la base de datos no protege** — seguridad a nivel de fila (RLS) deshabilitada, ninguna de las políticas que declara está presente, o falta una política restrictiva que declara: esa tabla no se servirá (si falta una política permisiva, sí se sirve, pero con una advertencia en el arranque que la menciona). Una solicitud a dicha tabla responderá `503 TABLE_WITHHELD`, y el log de arranque indicará el SQL que la protege (o `corabase db push`). Las demás tablas sí se sirven y el arranque continúa. Las tablas intermedias de relaciones muchos a muchos se verifican de la misma manera: si la base de datos no protege una de ellas, se retienen las tablas cuyas relaciones la utilicen, y `TABLE_WITHHELD` nombrará la unión. Una tabla cuya relación `via` pase por una tabla retenida también será retenida, y el mensaje nombrará la relación. Esto también aplica con `CORABASE_MIGRATE_ON_BOOT=none` y durante una actualización del esquema en caliente. Una tabla cuyo acceso gestiona la propia aplicación puede especificar `rlsRequired: false` para servirse de todos modos ([cómo hacerlo](/docs/deployment/existing-database/#another-tool-owns-the-schema-and-the-app-enforces-access)).
+- **Una tabla declarada que la base de datos no protege** — seguridad a nivel de fila (RLS) deshabilitada, ninguna de las políticas que declara está presente, o falta una política restrictiva que declara: esa tabla no se servirá (si falta una política permisiva, sí se sirve, pero con una advertencia en el arranque que la menciona). Una solicitud a dicha tabla responderá `503 TABLE_WITHHELD`, y el log de arranque indicará el SQL que la protege (o `cora db push`). Las demás tablas sí se sirven y el arranque continúa. Las tablas intermedias de relaciones muchos a muchos se verifican de la misma manera: si la base de datos no protege una de ellas, se retienen las tablas cuyas relaciones la utilicen, y `TABLE_WITHHELD` nombrará la unión. Una tabla cuya relación `via` pase por una tabla retenida también será retenida, y el mensaje nombrará la relación. Esto también aplica con `CORABASE_MIGRATE_ON_BOOT=none` y durante una actualización del esquema en caliente. Una tabla cuyo acceso gestiona la propia aplicación puede especificar `rlsRequired: false` para servirse de todos modos ([cómo hacerlo](/docs/deployment/existing-database/#another-tool-owns-the-schema-and-the-app-enforces-access)).
 
 Las filas se siguen modificando como en cualquier base de datos: inicios de sesión, sesiones, uso de API keys, claves de idempotencia, bloqueos de cron. La primera cuenta de administrador (`CORABASE_ADMIN_EMAIL`) es creada por la ejecución de aprovisionamiento, no por los procesos que sirven tráfico. La [Edición de esquema en vivo](/docs/backend/live-schema-editing) aún puede guardar cambios en el código fuente, pero se negará a aplicarlos a la base de datos.
 
@@ -151,7 +151,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f out/rebase.sql
 
 Repite este proceso para cada actualización de Corabase, antes de actualizar gradualmente los procesos que atienden tráfico. Una nueva versión puede agregar una tabla o una columna, y un proceso que no tiene permisos para crearla informará que falta en lugar de crearla.
 
-Un servidor que compiles tú mismo sigue la misma regla: `initializeRebaseBackend` lee `CORABASE_PROVISION` y `createRebaseBackend` acepta [`provision: false`](/docs/backend/custom-server#what-creating-a-backend-may-change-provision).
+Un servidor que compiles tú mismo sigue la misma regla: `initializeCorabaseBackend` lee `CORABASE_PROVISION` y `createCorabaseBackend` acepta [`provision: false`](/docs/backend/custom-server#what-creating-a-backend-may-change-provision).
 
 ## Almacenamiento de archivos
 
@@ -175,7 +175,7 @@ Para disco local, que solo es apropiado cuando la ruta es un volumen real que pe
 
 Monta el volumen **en el directorio superior** a `STORAGE_PATH`, no directamente en él. `STORAGE_PATH` es el directorio del bucket por defecto, y cada bucket declarado en `backend/resources.ts` obtiene el suyo junto a este, `<STORAGE_PATH>__<key>`. Un volumen montado directamente en `STORAGE_PATH` solo contendrá el bucket por defecto. Cualquier otro bucket escribirá en el sistema de archivos del contenedor y perderá sus archivos cuando este se recree. `STORAGE_PATH__MEDIA` puede reubicar un bucket en otra parte del volumen. Sin embargo, no puede ubicarlo dentro del directorio de otro bucket, como `/storage/uploads/media`, ya que el bucket por defecto listaría, serviría y eliminaría sus archivos.
 
-La imagen crea `/storage` para el usuario sin privilegios `node` con el que se ejecuta, razón por la cual el volumen va allí. Un volumen montado en una ubicación donde la imagen no tiene un directorio pertenecerá a root, y cada subida fallará con `EACCES`. El archivo compose que genera `corabase init` lo monta de esta manera.
+La imagen crea `/storage` para el usuario sin privilegios `node` con el que se ejecuta, razón por la cual el volumen va allí. Un volumen montado en una ubicación donde la imagen no tiene un directorio pertenecerá a root, y cada subida fallará con `EACCES`. El archivo compose que genera `cora init` lo monta de esta manera.
 
 ### El almacenamiento requiere un modelo de control de acceso
 
@@ -201,7 +201,7 @@ El runtime es un contenedor ordinario que escucha en `$PORT`, por lo que cualqui
 
 ```toml
 [build]
-  dockerfile = "Dockerfile"   # FROM rebasepro/server:0.38.1 + COPY dist-bundle /bundle
+  dockerfile = "Dockerfile"   # FROM rebasepro/server:0.39.0 + COPY dist-bundle /bundle
 
 [http_service]
   internal_port = 8080
@@ -317,7 +317,7 @@ Un único contenedor es la configuración por defecto y no necesita nada más. A
 Un solo comando añade este servidor al [Corabase connector](/docs/ai/rebase-connector/), el conector MCP unificado que accede a todos tus proyectos desde Claude:
 
 ```bash
-corabase cloud connect https://your-app.com
+cora cloud connect https://your-app.com
 ```
 
 Configura en este servidor las dos variables que muestra en pantalla y reinícialo. El servidor debe ejecutar Corabase 0.28.1 o posterior y responder a través de HTTPS en una dirección pública. Nada más cambia: no guarda ningún secreto y concede al conector los mismos permisos que otorgaría Studio.
@@ -329,7 +329,7 @@ Todo lo anterior consiste en un único contenedor que sirve todo el proyecto, qu
 ## Actualización
 
 ```yaml
-image: rebasepro/server:0.38.1
+image: rebasepro/server:0.39.0
 ```
 
 Reinicia. Tu bundle no cambia. Dentro de una misma versión principal del contrato del runtime, un bundle que haya sido validado seguirá funcionando; consulta [Compatibility](/docs/architecture/runtime-and-bundles/#compatibility).

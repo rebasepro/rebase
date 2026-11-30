@@ -1,11 +1,11 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useTranslation } from "react-i18next";
-import { RebaseI18nProvider, useRebaseLocales } from "../src/i18n/RebaseI18nProvider";
+import { CorabaseI18nProvider, useCorabaseLocales } from "../src/i18n/CorabaseI18nProvider";
 import { LanguageToggle, languageName } from "../src/components/LanguageToggle";
 
 /**
- * A language the app adds through `<Rebase translations>` is in the language
+ * A language the app adds through `<Corabase translations>` is in the language
  * menu.
  *
  * The provider has always accepted one — a language Corabase does not ship is
@@ -15,7 +15,7 @@ import { LanguageToggle, languageName } from "../src/components/LanguageToggle";
  */
 
 function Locales() {
-    return <span data-testid="locales">{useRebaseLocales().join(",")}</span>;
+    return <span data-testid="locales">{useCorabaseLocales().join(",")}</span>;
 }
 
 function Language() {
@@ -27,14 +27,14 @@ describe("the languages the admin offers", () => {
     beforeEach(() => window.localStorage.clear());
 
     it("are the shipped ones, plus each one the app translates", async () => {
-        render(<RebaseI18nProvider translations={{ nl: { save: "Opslaan" }, es: { save: "Publicar" } }}>
+        render(<CorabaseI18nProvider translations={{ nl: { save: "Opslaan" }, es: { save: "Publicar" } }}>
             <Locales/>
-        </RebaseI18nProvider>);
+        </CorabaseI18nProvider>);
         expect((await screen.findByTestId("locales")).textContent).toBe("en,es,de,fr,it,hi,pt,nl");
     });
 
     it("are the shipped ones without translations", async () => {
-        render(<RebaseI18nProvider><Locales/></RebaseI18nProvider>);
+        render(<CorabaseI18nProvider><Locales/></CorabaseI18nProvider>);
         expect((await screen.findByTestId("locales")).textContent).toBe("en,es,de,fr,it,hi,pt");
     });
 
@@ -45,10 +45,10 @@ describe("the languages the admin offers", () => {
     });
 
     it("include the app's language in the menu, and choosing it switches to it", async () => {
-        render(<RebaseI18nProvider translations={{ nl: { save: "Opslaan" } }}>
+        render(<CorabaseI18nProvider translations={{ nl: { save: "Opslaan" } }}>
             <LanguageToggle/>
             <Language/>
-        </RebaseI18nProvider>);
+        </CorabaseI18nProvider>);
         const trigger = await screen.findByRole("button", { name: "Change language" });
         // Radix opens the menu from the keyboard as it does from a pointer,
         // and jsdom has no PointerEvent to open it with.

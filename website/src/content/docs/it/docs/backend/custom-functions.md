@@ -1,5 +1,5 @@
 ---
-sourceHash: 2e363f5ac3839c6a
+sourceHash: 2895d389ea561ade
 title: Custom Functions
 sidebar_label: Custom Functions
 description: Aggiungi endpoint API Hono personalizzati insieme alle tue route CRUD di Corabase. Individuazione automatica da una directory, con accesso completo all'istanza backend.
@@ -36,16 +36,16 @@ Questo viene montato su **`/api/functions/hello`**. Il nome del file (senza este
 
 `POST`, perché è ciò che l'SDK invia per impostazione predefinita — vedi [Invocare dal client](#invocare-dal-client). Una route `GET` è altrettanto valida; il chiamante deve quindi specificare `{ method: "GET" }`.
 
-`corabase dev` monitora la directory delle funzioni, quindi un file aggiunto mentre è in
+`cora dev` monitora la directory delle funzioni, quindi un file aggiunto mentre è in
 esecuzione viene montato al ricaricamento successivo — nessun riavvio necessario. (Deve essere istruito: la
 directory viene scansionata anziché importata, quindi il watcher non può dedurlo.)
 
 ## Invocare dal client
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: "http://localhost:3000" });
+const client = createCorabaseClient({ baseUrl: "http://localhost:3000" });
 
 const { message } = await client.functions.invoke<{ message: string }>(
     "hello",                 // il nome del file, senza estensione — un singolo segmento di percorso
@@ -54,7 +54,7 @@ const { message } = await client.functions.invoke<{ message: string }>(
 ```
 
 `invoke` costruisce l'URL, allega il token del chiamante e genera un
-`RebaseApiError` in caso di codice diverso da 2xx — in questo modo la struttura dell'errore della funzione stessa raggiunge il
+`CorabaseApiError` in caso di codice diverso da 2xx — in questo modo la struttura dell'errore della funzione stessa raggiunge il
 chiamante invece di un semplice rifiuto di `fetch`.
 
 Quattro parametri aggiuntivi che accetta oltre al nome:
@@ -96,7 +96,7 @@ Vedi [Portabilità del runtime](#portabilit%C3%A0-del-runtime) per il contratto 
 
 :::note[Dove va inserito]
 **Runtime gestito:** nulla da configurare — il runtime individua `backend/functions/` autonomamente (`functions` nella voce `corabase.json` dell'app backend se l'hai spostata). `CORABASE_FUNCTIONS_ONLY` / `CORABASE_FUNCTIONS_EXCLUDE` limitano quali funzioni vengono servite da un processo con `CORABASE_ROLE=functions`; qualsiasi altro ruolo rifiuterà l'avvio se queste variabili sono impostate.
-**Ejected:** `initializeRebaseBackend({ functionsDir })`, o `functions` (sotto), in `backend/src/index.ts`.
+**Ejected:** `initializeCorabaseBackend({ functionsDir })`, o `functions` (sotto), in `backend/src/index.ts`.
 :::
 
 Abilita le custom function aggiungendo `functionsDir` alla configurazione del backend:
@@ -104,7 +104,7 @@ Abilita le custom function aggiungendo `functionsDir` alla configurazione del ba
 ```typescript no-verify
 import path from "path";
 
-const instance = await initializeRebaseBackend({
+const instance = await initializeCorabaseBackend({
     // ... other config
     functionsDir: path.resolve(__dirname, "../functions"),
 });
@@ -123,12 +123,12 @@ Una directory è un modo per produrre ciò che il server eroga: una mappa da seg
 
 ```typescript
 import path from "path";
-import { initializeRebaseBackend, loadFunctions } from "@corabase/server";
+import { initializeCorabaseBackend, loadFunctions } from "@corabase/server";
 import sendInvoice from "../functions/send-invoice";
 
-await initializeRebaseBackend({ app, server, functions: { "send-invoice": sendInvoice } }); // → /api/functions/send-invoice
+await initializeCorabaseBackend({ app, server, functions: { "send-invoice": sendInvoice } }); // → /api/functions/send-invoice
 // equivalente a functionsDir:
-await initializeRebaseBackend({ app, server, functions: await loadFunctions(path.resolve(__dirname, "../functions")) });
+await initializeCorabaseBackend({ app, server, functions: await loadFunctions(path.resolve(__dirname, "../functions")) });
 ```
 
 Fornisci `functions` o `functionsDir`, non entrambi: la fase di avvio rifiuta la presenza di entrambi. `loadFunctions(dir, { onSkip })` ti restituisce ogni file ignorato, specificandone il motivo. `loadFunctionsFromDirectory` e `loadFunctionsWithDiagnostics` funzionano ancora, ma sono deprecate ed emettono un avviso una sola volta. Da solo, il gruppo delle funzioni può essere montato su qualsiasi percorso con `app.route("/hooks", backend.routes.functions())`, e `getUser(c)` e `getDriver(c)` funzioneranno al suo interno; vedi [Integrazione server personalizzata](/docs/backend/custom-server/#mounting-only-the-groups-you-want).
@@ -141,7 +141,7 @@ Fornisci `functions` o `functionsDir`, non entrambi: la fase di avvio rifiuta la
 | `functions/send-invoice.ts` | `/api/functions/send-invoice/*` |
 | `functions/webhooks.ts` | `/api/functions/webhooks/*` |
 
-Le funzioni vengono rilevate **esclusivamente al livello principale della directory** — non c'è ricorsione. `functions/admin/users.ts` viene compilato da `corabase build` ma non viene mai montato; appiattisci invece il nome (`functions/admin-users.ts`). La presenza di una sottodirectory viene segnalata all'avvio e conteggiata nell'endpoint di elenco anziché essere ignorata silenziosamente.
+Le funzioni vengono rilevate **esclusivamente al livello principale della directory** — non c'è ricorsione. `functions/admin/users.ts` viene compilato da `cora build` ma non viene mai montato; appiattisci invece il nome (`functions/admin-users.ts`). La presenza di una sottodirectory viene segnalata all'avvio e conteggiata nell'endpoint di elenco anziché essere ignorata silenziosamente.
 
 File che vengono **ignorati**:
 
@@ -392,7 +392,7 @@ L'istruzione viene eseguita all'interno della transazione del chiamante, con il 
 - **Cosa condivide con l'SDK.** I criteri e tre regole applicate da Postgres a entrambi: una [vista materializzata](/docs/collections/views/#materialized-views) restituisce le proprie righe solo ai relativi `roles`, una riga di una tabella che dichiara un `tenant` non può essere spostata in un altro tenant se non da un chiamante con permessi `bypassRoles` (`TENANT_IMMUTABLE`), e l'accesso alle funzioni interne del server (`rebase.record_history`, `rebase.enqueue_job`) viene negato. Una colonna che il chiamante non è autorizzato a leggere — definita come `.private()` o protetta da un vincolo `.access({ read })` non soddisfatto — viene rimossa dalle righe restituite, così come fa l'API, qualora sia un riferimento diretto alla colonna (`SELECT *`, `password_hash AS h`); un valore *calcolato* a partire da essa (`md5(password_hash)`) non viene rilevato, quindi evita di calcolarne il valore.
 - **Cosa non condivide.** `beforeQuery` e `afterRead`, validazione, hook di salvataggio e cronologia risiedono in Node e non vengono eseguiti.
 
-Da uno script, [`openRebase`](/docs/backend/embedding-postgres-driver/) ti mette a disposizione la stessa funzionalità: `(await rebase.withAuth(user)).sql(…)`.
+Da uno script, [`openCorabase`](/docs/backend/embedding-postgres-driver/) ti mette a disposizione la stessa funzionalità: `(await rebase.withAuth(user)).sql(…)`.
 
 #### `rebase.sqlAsAdmin()` — SQL con identità di servizio
 
@@ -413,7 +413,7 @@ export default defineFunction((app) => {
 });
 ```
 
-È identico a `getSql(c)` ma con un'identità diversa: il ruolo di richiesta con privilegi limitati, il ramo admin dei tuoi criteri, la modalità sola lettura salvo specificare `{ write: true }` e la stessa protezione `SQL_NOT_ALLOWED`. A differenza di `rebase.sql()` eseguito come owner, non può eseguire comandi DDL e, per quanto riguarda l'archivio di autenticazione, può accedere solo a ciò che un amministratore può raggiungere tramite la collezione utenti: sessioni, chiavi e segreti MFA sono preclusi al ruolo di richiesta, e gli hash delle password vengono esclusi dalle righe restituite. Una singola istruzione comporta un unico round trip, proprio come `rebase.sql()`. Da uno script, anche `openRebase()` include questa funzionalità.
+È identico a `getSql(c)` ma con un'identità diversa: il ruolo di richiesta con privilegi limitati, il ramo admin dei tuoi criteri, la modalità sola lettura salvo specificare `{ write: true }` e la stessa protezione `SQL_NOT_ALLOWED`. A differenza di `rebase.sql()` eseguito come owner, non può eseguire comandi DDL e, per quanto riguarda l'archivio di autenticazione, può accedere solo a ciò che un amministratore può raggiungere tramite la collezione utenti: sessioni, chiavi e segreti MFA sono preclusi al ruolo di richiesta, e gli hash delle password vengono esclusi dalle righe restituite. Una singola istruzione comporta un unico round trip, proprio come `rebase.sql()`. Da uno script, anche `openCorabase()` include questa funzionalità.
 
 ### 4. `rebase.sql()` — SQL come owner e unico accessor esclusivo di Node
 
@@ -480,7 +480,7 @@ Una lettura a livello di modulo viene valutata nel momento in cui il file viene 
 - `requireEnv(c, "NAME")` — come sopra, ma solleva un'eccezione specificando il nome della variabile mancante
 - `lazyResource(factory)` — crea un client ad alto costo computazionale una sola volta, al primo utilizzo
 
-`corabase doctor` segnala l'uso di `process.env` a livello di modulo all'interno della cartella delle funzioni.
+`cora doctor` segnala l'uso di `process.env` a livello di modulo all'interno della cartella delle funzioni.
 
 ## Elaborazioni in background
 
@@ -488,11 +488,11 @@ Spostato in una pagina dedicata: [Elaborazioni in background](/docs/backend/back
 
 ## Portabilità del runtime
 
-Una custom function è a tutti gli effetti un'applicazione Hono; pertanto, la possibilità di eseguirla su un ambiente diverso da un processo Node dipende unicamente da ciò che il file stesso importa. L'uso di `rebase.sql()`, l'importazione diretta di client per database e l'accesso a moduli nativi di Node vincolano la funzione a quest'ultimo; il resto di `rebase` e le API della piattaforma web standard sono indipendenti, e a oggi nulla fallisce per la presenza di uno o dell'altro. La pagina [Portabilità del runtime](/docs/backend/runtime-portability/) descrive in dettaglio le componenti portabili, le modalità di segnalazione di `corabase build` e `corabase doctor`, nonché le tecniche per differenziare il comportamento in base al runtime in uso.
+Una custom function è a tutti gli effetti un'applicazione Hono; pertanto, la possibilità di eseguirla su un ambiente diverso da un processo Node dipende unicamente da ciò che il file stesso importa. L'uso di `rebase.sql()`, l'importazione diretta di client per database e l'accesso a moduli nativi di Node vincolano la funzione a quest'ultimo; il resto di `rebase` e le API della piattaforma web standard sono indipendenti, e a oggi nulla fallisce per la presenza di uno o dell'altro. La pagina [Portabilità del runtime](/docs/backend/runtime-portability/) descrive in dettaglio le componenti portabili, le modalità di segnalazione di `cora build` e `cora doctor`, nonché le tecniche per differenziare il comportamento in base al runtime in uso.
 
 ## Ordine di registrazione delle route
 
-Le custom function vengono caricate e montate **dopo** che `initializeRebaseBackend()` ha completato l'inizializzazione principale. La sequenza di inizializzazione è la seguente:
+Le custom function vengono caricate e montate **dopo** che `initializeCorabaseBackend()` ha completato l'inizializzazione principale. La sequenza di inizializzazione è la seguente:
 
 1. **Bootstrapper** — Connessioni al database, tabelle di autenticazione, servizi realtime
 2. **Route di autenticazione** — `/api/auth/*`, `/api/admin/*`
@@ -502,7 +502,7 @@ Le custom function vengono caricate e montate **dopo** che `initializeRebaseBack
 6. **Cron job** — `/api/admin/cron/*`
 7. **WebSocket** — Sottoscrizioni realtime
 
-Ciò assicura che le tue custom function abbiano accesso a tutti i servizi già inizializzati. Se hai bisogno di registrare route che devono essere elaborate **prima** di Corabase, definiscile direttamente sull'applicazione Hono prima di invocare `initializeRebaseBackend()`:
+Ciò assicura che le tue custom function abbiano accesso a tutti i servizi già inizializzati. Se hai bisogno di registrare route che devono essere elaborate **prima** di Corabase, definiscile direttamente sull'applicazione Hono prima di invocare `initializeCorabaseBackend()`:
 
 ```typescript no-verify
 const app = new Hono<HonoEnv>();
@@ -511,7 +511,7 @@ const app = new Hono<HonoEnv>();
 app.get("/health", (c) => c.json({ status: "ok" }));
 
 // Inizializzazione di Corabase — registra tutte le route sotto /api/*
-const instance = await initializeRebaseBackend({ app, /* ... */ });
+const instance = await initializeCorabaseBackend({ app, /* ... */ });
 ```
 
 :::caution

@@ -1,6 +1,6 @@
 /**
  * Pure helpers that classify an Atlas declarative-apply plan as destructive
- * or not, and decide what `corabase db push` should do about it.
+ * or not, and decide what `cora db push` should do about it.
  *
  * `db push` runs `atlas schema apply` to make the live database match the
  * generated `schema.sql`. Removing a collection field compiles to
@@ -621,14 +621,14 @@ export function destructiveOptInFlag(args: { "--allow-destructive"?: boolean; "-
  * What a destructive push approved by `--yes` says, once per process.
  *
  * `--yes` is an alias of `--allow-destructive` on `db push`, and nothing else
- * spells it that way: on `corabase init` it means "take the defaults", and an
+ * spells it that way: on `cora init` it means "take the defaults", and an
  * agent passes it by reflex to get past prompts — so one habitual flag
  * dropped a column ("Proceeding because --yes was passed" → DROP COLUMN). It
  * keeps working for one release, as the deprecate-before-removing rule asks,
  * and says what changes next.
  */
 export const YES_APPROVES_DESTRUCTIVE_DEPRECATION =
-    "`corabase db push --yes` approved a change that destroys data. Next release, --yes will only approve " +
+    "`cora db push --yes` approved a change that destroys data. Next release, --yes will only approve " +
     "non-destructive pushes; pass --allow-destructive to apply destructive changes.";
 
 /**

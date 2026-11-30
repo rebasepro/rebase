@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EnvValidationError, loadEnv, numericEnvVar, optionalNumericEnvVar, type RebaseEnv } from "../env";
+import { EnvValidationError, loadEnv, numericEnvVar, optionalNumericEnvVar, type CorabaseEnv } from "../env";
 import { BundleError } from "./bundle";
 import { logger } from "../utils/logger";
 
@@ -72,8 +72,8 @@ export const bootEnvExtension = z.object({
      * (`infra/docker/entrypoint.mjs`), because a full push computes a diff and will
      * happily `DROP COLUMN` — and a container restart must never be able to
      * destroy a production column as a side effect of rescheduling. Reshaping
-     * and destructive changes stay a deliberate `corabase db generate` + `rebase
-     * db migrate`, or a reviewed `corabase db push` from a checkout.
+     * and destructive changes stay a deliberate `cora db generate` + `rebase
+     * db migrate`, or a reviewed `cora db push` from a checkout.
      */
     CORABASE_MIGRATE_ON_BOOT: z.enum(["none", "ensure", "push", ""]).optional(),
     /**
@@ -106,7 +106,7 @@ export const bootEnvExtension = z.object({
     /**
      * `true`: stop the boot when a function or cron file failed while importing,
      * rather than serve without it. Off by default: see `requireFilesLoaded` on
-     * `createRebaseBackend`.
+     * `createCorabaseBackend`.
      */
     CORABASE_REQUIRE_FILES_LOADED: z.enum(["true", "false", ""]).default("false").transform(v => v === "true"),
     /**
@@ -430,18 +430,18 @@ export const bootEnvExtension = z.object({
     CORABASE_LIVE_SCHEMA_GITHUB_APP_PRIVATE_KEY: z.string().optional()
 });
 
-export type RebaseBootEnv = RebaseEnv & z.infer<typeof bootEnvExtension>;
+export type CorabaseBootEnv = CorabaseEnv & z.infer<typeof bootEnvExtension>;
 
 /**
  * Load and validate the environment for a bundle boot.
  *
  * Does not read `.env` files — that is the deployment's job (a container gets
- * real environment variables; `corabase dev` and `corabase start` load dotenv before
+ * real environment variables; `cora dev` and `cora start` load dotenv before
  * calling in).
  */
-export function loadBootEnv(): RebaseBootEnv {
+export function loadBootEnv(): CorabaseBootEnv {
     try {
-        return loadEnv({ extend: bootEnvExtension }) as RebaseBootEnv;
+        return loadEnv({ extend: bootEnvExtension }) as CorabaseBootEnv;
     } catch (err) {
         // The list of variables to fix, as `loadEnv` words it, with where a
         // deployment's variables are described.
@@ -480,7 +480,7 @@ export function isLocalhostOrigin(origin: string): boolean {
  * "public in development, admin-only in production": a development server
  * published every table and column to whoever reached it.
  */
-export function resolveEnableSwagger(env: RebaseBootEnv): boolean | undefined {
+export function resolveEnableSwagger(env: CorabaseBootEnv): boolean | undefined {
     return env.CORABASE_ENABLE_SWAGGER;
 }
 
@@ -534,7 +534,7 @@ function refusalReporter(explain: (origin: string) => string): (origin: string) 
 }
 
 /** The variables the CORS policy is built from, and nothing else of the boot env. */
-export type CorsEnv = Pick<RebaseBootEnv, "NODE_ENV" | "CORS_ORIGINS" | "FRONTEND_URL">;
+export type CorsEnv = Pick<CorabaseBootEnv, "NODE_ENV" | "CORS_ORIGINS" | "FRONTEND_URL">;
 
 /**
  * Build the CORS origin policy.
@@ -636,7 +636,7 @@ export function resolveCorsOrigin(env: CorsEnv): CorsOriginResolver {
  *
  * Outside the CORS-safelisted few, a cross-origin `fetch` sees a header only
  * when `Access-Control-Expose-Headers` names it — and the runtime named none.
- * So in every cross-origin setup (every `corabase dev` project: a Vite frontend on
+ * So in every cross-origin setup (every `cora dev` project: a Vite frontend on
  * its own port) the SDK read no `ETag`, `etagOf(row)` was always `undefined`,
  * and an `ifMatch` update went out with no `If-Match` — a conditional write
  * silently made unconditional. A 429's `Retry-After` and the `X-Request-ID` an
@@ -664,17 +664,23 @@ export const CORS_EXPOSED_HEADERS: readonly string[] = [
 ];
 
 /** What the runtime hands Hono's `cors()`. */
-export interface RebaseCorsOptions {
+export interface CorabaseCorsOptions {
     origin: CorsOriginResolver;
     credentials: true;
     exposeHeaders: string[];
 }
 
 /** The runtime's whole CORS config, so a test can drive the same one boot does. */
-export function resolveCorsOptions(env: CorsEnv): RebaseCorsOptions {
+export function resolveCorsOptions(env: CorsEnv): CorabaseCorsOptions {
     return {
         origin: resolveCorsOrigin(env),
         credentials: true,
         exposeHeaders: [...CORS_EXPOSED_HEADERS]
     };
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseBootEnv` in 0.39. */
+export type { CorabaseBootEnv as RebaseBootEnv };
+/** @deprecated Renamed to `CorabaseCorsOptions` in 0.39. */
+export type { CorabaseCorsOptions as RebaseCorsOptions };

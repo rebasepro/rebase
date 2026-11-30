@@ -1,5 +1,5 @@
 /**
- * `corabase doctor` names a junction table no collection declares.
+ * `cora doctor` names a junction table no collection declares.
  *
  * Renaming a many-to-many, or removing one, leaves its junction behind: push
  * and boot only create, so the old table stays with every link row in it and

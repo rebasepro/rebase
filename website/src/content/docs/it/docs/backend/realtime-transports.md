@@ -1,5 +1,5 @@
 ---
-sourceHash: ceade128ed04a7e8
+sourceHash: 8ad155c018c9a54b
 title: Realtime su più istanze
 sidebar_label: Realtime su più istanze
 description: "Come i canali broadcast e la presence sopravvivono a più di un processo server: il bus LISTEN/NOTIFY, cosa appartiene a ciascuna istanza e come scrivere il proprio transport."
@@ -113,7 +113,7 @@ Ogni apertura e chiusura di un socket è anche una riga info: `[WebSocket Server
 
 I contatori partono da zero all'avvio dell'istanza e conteggiano i frame, dei quali il bus può raggrupparne diversi in una singola notifica. I messaggi conservati (retained) viaggiano sempre, quindi non vengono mai ignorati. Sul bus `memory` predefinito entrambi rimangono a zero.
 
-Esegui lo scraping di ogni istanza anziché di un load balancer posto davanti a esse: i numeri sono per processo. Un gruppo che rimane su una sola istanza si traduce in una crescita di `skipped` mentre `broadcast` e `presence_diff` rimangono invariati, con i socket distribuiti tra le istanze. I broadcast che aumentano su ogni istanza indicano che i canali le attraversano entrambe o tutte. Su Corabase Cloud, `corabase cloud metrics` mostra gli stessi conteggi per istanza.
+Esegui lo scraping di ogni istanza anziché di un load balancer posto davanti a esse: i numeri sono per processo. Un gruppo che rimane su una sola istanza si traduce in una crescita di `skipped` mentre `broadcast` e `presence_diff` rimangono invariati, con i socket distribuiti tra le istanze. I broadcast che aumentano su ogni istanza indicano che i canali le attraversano entrambe o tutte. Su Corabase Cloud, `cora cloud metrics` mostra gli stessi conteggi per istanza.
 
 ### Coalescing
 

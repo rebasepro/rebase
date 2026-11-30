@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { highlight } from "./highlight";
 
 /**
- * `corabase schema introspect`, made touchable: point it at a database and
+ * `cora schema introspect`, made touchable: point it at a database and
  * watch it read the catalog and write one `defineTable` module per table.
  *
  * Code-first figure (a terminal, then generated source), so it stays a dark
@@ -129,7 +129,7 @@ export default function HeroConnectionWidget() {
             <form onSubmit={run} className="px-4 sm:px-5 pt-4 pb-4 border-b border-hairline font-mono text-xs">
                 <label htmlFor="introspect-url" className="block text-tone-300">
                     <span className="text-tone-500 select-none">$ </span>
-                    corabase schema introspect <span className="text-tone-500">--database-url</span>
+                    cora schema introspect <span className="text-tone-500">--database-url</span>
                 </label>
                 <div className="mt-2.5 flex items-stretch gap-2">
                     <input

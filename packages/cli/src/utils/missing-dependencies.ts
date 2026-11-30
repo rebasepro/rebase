@@ -1,7 +1,7 @@
 /**
  * The hint for a project whose dependencies were never installed.
  *
- * `corabase init --yes` scaffolds without installing, and `corabase cloud init
+ * `cora init --yes` scaffolds without installing, and `cora cloud init
  * --claim` deploys straight after. Run in that order, every schema module fails
  * to import with "Cannot find module '@corabase/server/schema'", which reads
  * like a broken schema rather than a missing `npm install`. When the failures

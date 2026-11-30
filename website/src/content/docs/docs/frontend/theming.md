@@ -10,7 +10,7 @@ Every part of the admin — the drawer, the tables, the forms, the dialogs, Stud
 
 So rebranding has two levels, and you rarely need the second:
 
-1. **Tokens.** Brand colour, fonts, corner radius and surfaces are CSS variables you override in `frontend/src/index.css`. Logo and name are props on `<RebaseShell>`. This covers what most projects mean by "make it look like ours".
+1. **Tokens.** Brand colour, fonts, corner radius and surfaces are CSS variables you override in `frontend/src/index.css`. Logo and name are props on `<CorabaseShell>`. This covers what most projects mean by "make it look like ours".
 2. **Components.** When a part should *behave or be laid out* differently — your own app bar, your own sign-in screen — replace it with a [component override](/docs/frontend/component-overrides).
 
 ## Brand colour
@@ -51,17 +51,17 @@ Everything that says "primary" moves with it: filled buttons, links, checked che
 
 ### From three values: the `theme` prop
 
-`<Rebase>` can derive the brand colour, the neutral ramp, the surfaces and the hairlines from up to three values instead, with no stylesheet:
+`<Corabase>` can derive the brand colour, the neutral ramp, the surfaces and the hairlines from up to three values instead, with no stylesheet:
 
 ```tsx
-<Rebase
+<Corabase
     client={client}
     authController={authController}
     theme={{ accent: "#16a34a", background: "#f7f7f5", contrast: "normal" }}
 >
-    <RebaseAuth/>
-    <RebaseShell title="My App"/>
-</Rebase>
+    <CorabaseAuth/>
+    <CorabaseShell title="My App"/>
+</Corabase>
 ```
 
 | Key | What it sets |
@@ -70,7 +70,7 @@ Everything that says "primary" moves with it: filled buttons, links, checked che
 | `background` | A base colour whose hue and lightness tint the neutral ramp and the surfaces. Optional. |
 | `contrast` | `"normal"` (the default) or `"high"`, for stronger hairlines and text steps. |
 
-Every value is worked out in OKLCH and kept inside sRGB, and `--color-on-primary` is chosen to read on the accent. The result is a `<style data-rebase-theme>` element with the light and dark tokens, added to the document head while `<Rebase>` is mounted. `deriveRebaseTheme` and `buildThemeStyleSheet` from `@corabase/ui` give you the same tokens and stylesheet outside `<Rebase>`.
+Every value is worked out in OKLCH and kept inside sRGB, and `--color-on-primary` is chosen to read on the accent. The result is a `<style data-rebase-theme>` element with the light and dark tokens, added to the document head while `<Corabase>` is mounted. `deriveCorabaseTheme` and `buildThemeStyleSheet` from `@corabase/ui` give you the same tokens and stylesheet outside `<Corabase>`.
 
 ## Fonts
 
@@ -148,7 +148,7 @@ Keep the order: in each theme, frame, sheet and card should step away from each 
 
 By default the admin follows the operating system, shows a theme toggle, and remembers the person's choice.
 
-To ship a single theme, own the mode yourself. Hand `<Rebase>` a `modeController` whose `setMode` ignores the toggle, and put the matching class on `<html>` — with your own controller, Corabase leaves the page's classes alone:
+To ship a single theme, own the mode yourself. Hand `<Corabase>` a `modeController` whose `setMode` ignores the toggle, and put the matching class on `<html>` — with your own controller, Corabase leaves the page's classes alone:
 
 ```tsx
 import type { ModeController } from "@corabase/app";
@@ -159,18 +159,18 @@ const darkOnly: ModeController = {
     setMode: () => {}
 };
 
-// <Rebase client={rebaseClient} authController={authController} modeController={darkOnly}>
+// <Corabase client={rebaseClient} authController={authController} modeController={darkOnly}>
 ```
 
 ## Logo and name
 
-`<RebaseShell>` takes the name and logo shown in the drawer. The same logo appears on the built-in sign-in screen. Put the files in `frontend/public/`:
+`<CorabaseShell>` takes the name and logo shown in the drawer. The same logo appears on the built-in sign-in screen. Put the files in `frontend/public/`:
 
 ```tsx
-import { RebaseShell } from "@corabase/cms";
+import { CorabaseShell } from "@corabase/cms";
 
 export function Shell() {
-    return <RebaseShell title="Acme Ops" logo="/logo.svg" logoDark="/logo-dark.svg"/>;
+    return <CorabaseShell title="Acme Ops" logo="/logo.svg" logoDark="/logo-dark.svg"/>;
 }
 ```
 
@@ -187,12 +187,12 @@ The browser tab's title and icon come from `frontend/index.html`:
 
 The built-in sign-in screen picks up your brand colour, fonts, surfaces and the shell's `logo` with no extra code.
 
-To change its copy or add your own content, hand `<RebaseAuth>` a configured `LoginView`. In the scaffolded `App.tsx`, `authController` is already in scope:
+To change its copy or add your own content, hand `<CorabaseAuth>` a configured `LoginView`. In the scaffolded `App.tsx`, `authController` is already in scope:
 
 ```tsx
-import { LoginView, RebaseAuth } from "@corabase/app";
+import { LoginView, CorabaseAuth } from "@corabase/app";
 
-<RebaseAuth loginView={
+<CorabaseAuth loginView={
     <LoginView
         authController={authController}
         logo="/logo.svg"

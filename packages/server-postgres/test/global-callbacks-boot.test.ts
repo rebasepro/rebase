@@ -1,7 +1,7 @@
 /**
  * Global hooks run on a booted Postgres server.
  *
- * `initializeRebaseBackend({ hooks })` (`backend/hooks.ts`) — `callbacks`
+ * `initializeCorabaseBackend({ hooks })` (`backend/hooks.ts`) — `callbacks`
  * before tables were the front door — stored them on the backend's own
  * collection registry, and `PostgresBootstrapper.initializeDriver` builds a
  * registry of its own for the driver — which is where the driver looks for
@@ -20,7 +20,7 @@ import { pgTable, varchar } from "drizzle-orm/pg-core";
 import { Hono } from "hono";
 import type { BackendBootstrapper, InitializedDriver, TableHooks } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
-import { initializeRebaseBackend, _resetRebaseMock } from "@corabase/server";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "@corabase/server";
 
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
@@ -75,7 +75,7 @@ function bootstrapperOver(pglite: PGlite): { bootstrapper: BackendBootstrapper; 
 
 async function boot(hooks: TableHooks): Promise<PostgresBackendDriver> {
     const { bootstrapper, driver } = bootstrapperOver(db);
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app: new Hono(),
         // Never listening: its `close` is all the shutdown needs.
         server: createServer(),
@@ -102,7 +102,7 @@ beforeEach(async () => {
 afterEach(async () => {
     await shutdown?.();
     shutdown = undefined;
-    _resetRebaseMock();
+    _resetCorabaseMock();
     process.env.NODE_ENV = originalNodeEnv;
     await db.close();
 });

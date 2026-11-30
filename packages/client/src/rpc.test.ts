@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 import { createRpcCall } from "./rpc";
 import { createTransport } from "./transport";
-import { createRebaseClient } from "./index";
+import { createCorabaseClient } from "./index";
 
 /**
  * `client.rpc(name, args)` posts the named arguments to `/rpc/<name>` and
@@ -54,9 +54,9 @@ describe("client.rpc", () => {
         expect(requests).toHaveLength(0);
     });
 
-    it("is on the client createRebaseClient returns", async () => {
+    it("is on the client createCorabaseClient returns", async () => {
         const { fetchFn } = recordingTransport({ ok: true });
-        const client = createRebaseClient({ baseUrl: "http://api.test", fetch: fetchFn, realtime: false, anonymous: true });
+        const client = createCorabaseClient({ baseUrl: "http://api.test", fetch: fetchFn, realtime: false, anonymous: true });
         expect(await client.rpc("ping")).toEqual({ ok: true });
         client.close();
     });

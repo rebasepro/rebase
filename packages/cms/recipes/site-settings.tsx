@@ -8,12 +8,12 @@
  *
  * To use it:
  *   1. Put `siteSettings` in `backend/schema/site_settings.ts` and export it
- *      from `backend/schema/index.ts` (it is a normal table: `corabase db push`
+ *      from `backend/schema/index.ts` (it is a normal table: `cora db push`
  *      creates it). In the backend, import `defineTable` and `col` from
  *      `@corabase/server/schema`.
  *   2. Put `siteSettingsCms` in `frontend/src/cms/site_settings.tsx` and add it
- *      to `<RebaseCMS tableCustomizations={[…]}>`.
- *   3. Add `siteSettingsView` to `<RebaseCMS views={[…]}>`.
+ *      to `<CorabaseCMS tableCustomizations={[…]}>`.
+ *   3. Add `siteSettingsView` to `<CorabaseCMS views={[…]}>`.
  *
  * Reading the settings elsewhere is a normal read of row `"site"`:
  * `client.data.table("site_settings").findById("site")`.

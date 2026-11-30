@@ -20,9 +20,9 @@ import {
     graphToStorageSources
 } from "./resource-adapters.js";
 
-import { createRebaseBackend } from "../backend/create-backend";
+import { createCorabaseBackend } from "../backend/create-backend";
 import { setDefaultBackend } from "../backend/default-backend";
-import type { RebaseBackendInstance } from "../init";
+import type { CorabaseBackendInstance } from "../init";
 import { installUnhandledRejectionHandler } from "../init/process-safety";
 import type { HonoEnv } from "../api/types";
 import { installRootErrorHandler } from "../api/root-error-handler";
@@ -31,7 +31,7 @@ import { serveSPA } from "../serve-spa";
 import { installShutdownHandlers } from "../init/shutdown";
 import { listenWithPortRetry, cleanupDevPortFile } from "../utils/dev-port";
 
-import { bootEnvExtension, loadBootEnv, resolveCorsOptions, resolveEnableSwagger, type RebaseBootEnv } from "./env";
+import { bootEnvExtension, loadBootEnv, resolveCorsOptions, resolveEnableSwagger, type CorabaseBootEnv } from "./env";
 import { runtimeCors } from "./runtime-cors";
 import { numericEnvVar } from "../env";
 import { resolveRole, RoleConfigurationError } from "./role";
@@ -80,9 +80,9 @@ import { storagePoliciesFromEnv } from "../storage/policy-rules";
 export interface BootedRuntime {
     app: Hono<HonoEnv>;
     server: Server;
-    backend: RebaseBackendInstance;
+    backend: CorabaseBackendInstance;
     bundle: LoadedBundle;
-    env: RebaseBootEnv;
+    env: CorabaseBootEnv;
     /** The port actually bound, which in development may not be the one asked for. */
     port: number;
     dataSources: InitializedDataSource[];
@@ -115,7 +115,7 @@ export interface BootOptions {
     /**
      * A bundle that has already been resolved.
      *
-     * `corabase dev` passes one built from source (see `createSourceBundle`), so
+     * `cora dev` passes one built from source (see `createSourceBundle`), so
      * development and production run the identical boot path rather than two
      * implementations that drift apart.
      */
@@ -443,7 +443,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     // ── Schema ───────────────────────────────────────────────────────────────
     //
     // Collection tables and their RLS policies are created by
-    // `createRebaseBackend`, as its `provision` option says, not here. This is
+    // `createCorabaseBackend`, as its `provision` option says, not here. This is
     // where that used to live, and living here was the bug: it meant managed
     // tenants got provisioned and every app that boots by calling the backend
     // directly — its own image, `runtimeMode: custom` — got nothing, came up
@@ -457,7 +457,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
 
     // ── Backend ──────────────────────────────────────────────────────────────
     //
-    // The same public steps `initializeRebaseBackend` is made of, written out
+    // The same public steps `initializeCorabaseBackend` is made of, written out
     // because this process decides two of them itself: what it provisions
     // (from `CORABASE_ROLE`) and where its health routes sit around the mount.
     //
@@ -467,7 +467,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     installUnhandledRejectionHandler();
 
     const ownsSchema = options.provisionSchema ?? runtimeRole.provisionSchema;
-    const createdBackend = await createRebaseBackend({
+    const createdBackend = await createCorabaseBackend({
         // One process provisions. A process that does not own the schema still
         // keeps the framework's own tables current, as every process always
         // has; only the collection schema and change capture are left to the
@@ -535,12 +535,12 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
         // compiled output, so there is nothing it could meaningfully edit —
         // and a running deployment is the last place that should be possible.
         //
-        // But this same call also serves the *source* boot that `corabase dev`
+        // But this same call also serves the *source* boot that `cora dev`
         // runs, where the schema files are right there, and `false` there
         // greyed out "Edit collections" on every scaffold — with no reason
         // anywhere on screen, while the docs said the editor rewrites your
         // TypeScript. `undefined` is not "on": it hands the decision back to
-        // `createRebaseBackend`, which already weighs `schemaDir`,
+        // `createCorabaseBackend`, which already weighs `schemaDir`,
         // `baas` mode and `NODE_ENV`, and reports whichever of those said no.
         schemaEditor: bundle.isSource ? undefined : false,
         // The one way a bundle edits its schema: through a repository it names
@@ -550,7 +550,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     });
     // The process serves this one backend: the module-level API — `rebase`
     // in a function file outside a request, the JWT helpers, topics — answers
-    // for it, as it does under `initializeRebaseBackend`.
+    // for it, as it does under `initializeCorabaseBackend`.
     setDefaultBackend(createdBackend);
     createdBackend.mount(app, { basePath: env.CORABASE_BASE_PATH });
     await createdBackend.attachRealtime(server);
@@ -562,7 +562,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     if (!provisionOnlyRun) createdBackend.start();
     // This process owns the server, so the backend's shutdown drains and
     // closes it — the signal handlers and `BootedRuntime.shutdown` rely on it.
-    const backend: RebaseBackendInstance = {
+    const backend: CorabaseBackendInstance = {
         ...createdBackend,
         shutdown: (timeoutMs, shutdownOptions) => createdBackend.shutdown(timeoutMs, { server, ...shutdownOptions })
     };
@@ -819,7 +819,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
                 portFileDir: devRoot,
                 serviceKey: env.CORABASE_SERVICE_KEY
             });
-            // Phrased to match what `corabase dev` watches for before it starts
+            // Phrased to match what `cora dev` watches for before it starts
             // the frontend. One convention, shared by the template entrypoint
             // this replaced — changing the wording here silently breaks dev.
             logger.info(`Server running at http://localhost:${port}`);
@@ -927,7 +927,7 @@ async function bootStaticApp(
     if (bundle.staticApps.length === 0) {
         throw new BundleError(
             "A static bundle declares no assets to serve.",
-            "Its manifest has `kind: \"static\"` but no `entry.static` — rebuild the app with `corabase build`."
+            "Its manifest has `kind: \"static\"` but no `entry.static` — rebuild the app with `cora build`."
         );
     }
     // A route names a custom function, and this process has none. Served
@@ -937,7 +937,7 @@ async function bootStaticApp(
         throw new BundleError(
             `The static app at ${routed.path} routes ${routed.routes?.map(route => route.path).join(", ")} to custom ` +
             "functions, and a static bundle has no functions to serve them.",
-            "Boot the project's backend bundle instead: `corabase build` folds every static app into it, and that " +
+            "Boot the project's backend bundle instead: `cora build` folds every static app into it, and that " +
             "process serves the app, its routes and the functions together."
         );
     }
@@ -1049,7 +1049,7 @@ async function bootStaticApp(
                 server.close(() => resolve());
             });
         }
-    } as RebaseBackendInstance;
+    } as CorabaseBackendInstance;
 
     if (options.handleSignals !== false) {
         installShutdownHandlers(staticBackend, {
@@ -1067,7 +1067,7 @@ async function bootStaticApp(
         CORABASE_BASE_PATH: basePath,
         CORABASE_METRICS: metricsEnabled,
         CORABASE_METRICS_TOKEN: metricsToken
-    } as RebaseBootEnv;
+    } as CorabaseBootEnv;
 
     return {
         app,
@@ -1294,13 +1294,13 @@ export function resolveBootStorage(
 
 /**
  * Where local storage keeps its files when `STORAGE_PATH` names no directory:
- * `<project>/uploads`, where `corabase dev` and the server `corabase eject` writes
+ * `<project>/uploads`, where `cora dev` and the server `cora eject` writes
  * keep them too.
  *
- * A built bundle that sits inside a project — `corabase start` boots
+ * A built bundle that sits inside a project — `cora start` boots
  * `<project>/dist-bundle` — stores there too, found by the project's
- * `corabase.json`, so `corabase start` serves what `corabase dev` stored. Not inside
- * the bundle: the next `corabase build` deletes that directory and writes it
+ * `corabase.json`, so `cora start` serves what `cora dev` stored. Not inside
+ * the bundle: the next `cora build` deletes that directory and writes it
  * again, and every file in it would go while the rows naming them stay.
  *
  * A bundle with no project around it stores inside the bundle: the runtime
@@ -1314,7 +1314,7 @@ function defaultStorageDirectory(bundle: LoadedBundle): string {
 
 /**
  * Name the uploads inside a bundle whose local storage is in the project:
- * nothing serves them, and the next `corabase build` deletes them. Silent for a
+ * nothing serves them, and the next `cora build` deletes them. Silent for a
  * bundle that stores inside itself, and for one that holds none.
  */
 function warnOnUploadsLeftInBundle(bundle: LoadedBundle, directory: string): void {
@@ -1338,8 +1338,8 @@ function warnOnUploadsLeftInBundle(bundle: LoadedBundle, directory: string): voi
     if (left.length === 0) return;
     logger.warn(
         `Uploads an earlier version stored inside the bundle are no longer served: ${left.join(", ")}. ` +
-        `Local storage keeps its files in ${directory} now, where \`corabase dev\` keeps them, and the next ` +
-        "`corabase build` deletes the bundle's copy. Move them there (a named bucket's `uploads__<key>` goes " +
+        `Local storage keeps its files in ${directory} now, where \`cora dev\` keeps them, and the next ` +
+        "`cora build` deletes the bundle's copy. Move them there (a named bucket's `uploads__<key>` goes " +
         `beside it), or set STORAGE_PATH=${path.join(bundle.dir, "uploads")} to keep serving them where they are.`
     );
 }
@@ -1347,7 +1347,7 @@ function warnOnUploadsLeftInBundle(bundle: LoadedBundle, directory: string): voi
 /**
  * Warn about a bundle whose shape makes provisioning impossible.
  *
- * `createRebaseBackend` provisions the schema for every boot path, and it
+ * `createCorabaseBackend` provisions the schema for every boot path, and it
  * decides from what actually resolved: a project with no tables reads them
  * from the database and creates nothing. That rule is right, but from inside
  * the runtime it cannot tell "this project declares no tables" from "this
@@ -1366,6 +1366,6 @@ export function warnOnUnusableBundleShape(bundle: LoadedBundle): void {
     logger.warn(
         `This bundle declares tables at "${bundle.manifest.entry.tables}", but that ` +
             "directory did not resolve, so no tables were loaded and none will be created. " +
-            "Rebuild with `corabase build`."
+            "Rebuild with `cora build`."
     );
 }

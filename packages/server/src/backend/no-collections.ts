@@ -22,7 +22,7 @@
  */
 export const SCHEMA_RELOAD_HINT =
     "This reflects the database as it was read at startup (or at the last schema reload). " +
-    "After changing it, restart `corabase dev`, or reload without restarting: " +
+    "After changing it, restart `cora dev`, or reload without restarting: " +
     "`POST /api/admin/schema/reload` as an admin or with the service key, " +
     "or run `NOTIFY rebase_schema_changed;` on the database (Postgres, not the embedded dev database).";
 
@@ -37,7 +37,7 @@ const NAMED_TABLES = 10;
 export function noCollectionsCause(unprotected: readonly { schema: string; table: string }[]): string {
     if (unprotected.length === 0) {
         return "It declares none in code, and the database has no tables to derive them from. " +
-            "Create tables — a migration, SQL, or a table in backend/schema plus `corabase db push`. " +
+            "Create tables — a migration, SQL, or a table in backend/schema plus `cora db push`. " +
             SCHEMA_RELOAD_HINT;
     }
     const names = unprotected.slice(0, NAMED_TABLES).map(({ schema, table }) => `${schema}.${table}`);
@@ -50,7 +50,7 @@ export function noCollectionsCause(unprotected: readonly { schema: string; table
         `\`ALTER TABLE "${first.schema}"."${first.table}" ENABLE ROW LEVEL SECURITY;\` — add a policy that opens ` +
         "the rows each user may see. A table with RLS and no policy is served and returns no rows. " +
         "To serve them without RLS anyway, pass `baas: { unprotectedTables: \"serve\" }` to the server entry, " +
-        "which takes `corabase eject`: the managed runtime does not read it from config/ or the environment. " +
+        "which takes `cora eject`: the managed runtime does not read it from config/ or the environment. " +
         SCHEMA_RELOAD_HINT;
 }
 
@@ -78,7 +78,7 @@ export function unprotectedTableAnswer(
             `\`ALTER TABLE ${qualified} ENABLE ROW LEVEL SECURITY;\` — and add a policy that opens the rows each user ` +
             "may see. A table with RLS and no policy is served and returns no rows. " +
             "To serve it without RLS anyway, pass `baas: { unprotectedTables: \"serve\" }` to the server entry, " +
-            "which takes `corabase eject`: the managed runtime does not read it from config/ or the environment. " +
+            "which takes `cora eject`: the managed runtime does not read it from config/ or the environment. " +
             SCHEMA_RELOAD_HINT,
         code: "TABLE_NOT_FOUND",
         details: { unprotectedTables: unprotected.map(({ schema, table }) => `${schema}.${table}`) }

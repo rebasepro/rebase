@@ -112,7 +112,7 @@ Every socket's open and close is also an info line: `[WebSocket Server] Socket o
 
 Counters start from zero when an instance does, and count frames, of which the bus may join several into one notification. Retained messages always travel, so they are never skipped. On the default `memory` bus both stay at zero.
 
-Scrape each instance rather than a load balancer in front of them: the numbers are per process. A group that stays on one instance shows up as `skipped` climbing while `broadcast` and `presence_diff` stay flat, and sockets spread across the instances. Broadcasts that climb on every instance mean the channels span them. On Corabase Cloud, `corabase cloud metrics` shows the same counts per instance.
+Scrape each instance rather than a load balancer in front of them: the numbers are per process. A group that stays on one instance shows up as `skipped` climbing while `broadcast` and `presence_diff` stay flat, and sockets spread across the instances. Broadcasts that climb on every instance mean the channels span them. On Corabase Cloud, `cora cloud metrics` shows the same counts per instance.
 
 ### Coalescing
 

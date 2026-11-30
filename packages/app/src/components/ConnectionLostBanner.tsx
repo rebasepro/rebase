@@ -1,7 +1,7 @@
 import React, { useCallback, useSyncExternalStore } from "react";
 import { Alert, Typography } from "@corabase/ui";
-import type { RealtimeConnectionState, RebaseClient } from "@corabase/types";
-import { useRebaseClient } from "../hooks/useRebaseClient";
+import type { RealtimeConnectionState, CorabaseClient } from "@corabase/types";
+import { useCorabaseClient } from "../hooks/useCorabaseClient";
 import { useTranslation } from "../hooks/useTranslation";
 
 const noUnsubscribe = () => undefined;
@@ -15,7 +15,7 @@ const noUnsubscribe = () => undefined;
  * @group Hooks and utilities
  */
 export function useRealtimeConnectionState(): RealtimeConnectionState | undefined {
-    const ws = useRebaseClient<RebaseClient>()?.ws;
+    const ws = useCorabaseClient<CorabaseClient>()?.ws;
     // A client implementation that predates the state (or is not the Corabase
     // SDK at all) has nothing to subscribe to, which reads as "no state".
     const observable = ws && typeof ws.onStateChange === "function" ? ws : undefined;

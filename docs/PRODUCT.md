@@ -99,9 +99,9 @@ is the useful part; keep it stated as a fact about what gets installed.
 
 - Adoption starts at a terminal: `pnpm dlx @corabase/cli init`, then
   `pnpm install` and `pnpm run dev` — no Docker and no schema step. With no
-  `DATABASE_URL` set, `corabase dev` runs a managed PostgreSQL (PGlite) inside the
+  `DATABASE_URL` set, `cora dev` runs a managed PostgreSQL (PGlite) inside the
   project and creates the tables at boot. Ports are derived from the project's
-  path, so the panel and API URLs are the ones `corabase dev` prints.
+  path, so the panel and API URLs are the ones `cora dev` prints.
 - Self-hosting is the default deployment story: the developer runs it on their
   own infrastructure and holds their own credentials. Corabase Cloud runs the same
   bundle on the same published runtime image, as a private beta.

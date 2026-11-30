@@ -1,5 +1,5 @@
 /**
- * `corabase cloud deploy` and `corabase cloud logs`.
+ * `cora cloud deploy` and `cora cloud logs`.
  *
  * `deploy` triggers the control-plane `deploy` function, then tails the build
  * logs from the deployment record until it succeeds or fails. `logs` shows the
@@ -115,7 +115,7 @@ import { findProjectRoot, requireProjectRoot } from "../../utils/project";
 import { withTempArchive } from "../../utils/temp-archive";
 import { missingDependenciesHint } from "../../utils/missing-dependencies";
 import { deriveOptionsFor, deriveResourceGraph } from "../../resources/derive";
-import type { RebaseAppConfig, RebaseBackendAppConfig, RebaseProjectManifest, RebaseStaticAppConfig } from "@corabase/types";
+import type { CorabaseAppConfig, CorabaseBackendAppConfig, CorabaseProjectManifest, CorabaseStaticAppConfig } from "@corabase/types";
 
 interface Deployment {
     id: string | number;
@@ -231,7 +231,7 @@ async function uploadToken(client: CloudClient, url: string): Promise<string> {
     } catch {
         fail(
             `Your session for ${url} has expired.`,
-            "Run `corabase cloud login` to sign in again, then deploy again.",
+            "Run `cora cloud login` to sign in again, then deploy again.",
             "session_expired"
         );
     }
@@ -280,11 +280,11 @@ async function deployBundle(opts: {
     message?: string;
     /** Which app to deploy, when this repository declares more than one. */
     appName?: string;
-    /** Compile without type checking, exactly as `corabase build` does. */
+    /** Compile without type checking, exactly as `cora build` does. */
     skipTypeCheck?: boolean;
-    /** Keep the committed Drizzle schema rather than regenerating it, as `corabase build --skip-schema` does. */
+    /** Keep the committed Drizzle schema rather than regenerating it, as `cora build --skip-schema` does. */
     skipSchema?: boolean;
-    /** Leave the static apps out of the backend bundle, as `corabase build --no-static` does. */
+    /** Leave the static apps out of the backend bundle, as `cora build --no-static` does. */
     noStatic?: boolean;
     /** Parse the static apps' JavaScript before uploading. Default on; `--no-verify` off. */
     verify: boolean;
@@ -329,7 +329,7 @@ async function deployBundle(opts: {
         // apps and a project owns them, so a repository holding only an admin
         // panel is an ordinary thing rather than a repository with a missing
         // backend — which is what this used to call it, refusing the deploy.
-        let target: { name: string; app: RebaseAppConfig };
+        let target: { name: string; app: CorabaseAppConfig };
         try {
             target = selectDeployApp(loaded.manifest, opts.appName);
         } catch (err) {
@@ -399,9 +399,9 @@ appName: target.name });
         // `target` is decided above, by the manifest. Naming it `backend` here
         // is what the rest of this block reads.
         const backend = { name: target.name,
-app: target.app as RebaseBackendAppConfig };
+app: target.app as CorabaseBackendAppConfig };
 
-        // Same derivation `corabase build` does, and fatal for the same reason: a
+        // Same derivation `cora build` does, and fatal for the same reason: a
         // bundle whose manifest is missing a bucket the code declares deploys
         // into a tenant with nothing provisioned for it. After `backend` on
         // purpose — the schema directory it reads comes from that app.
@@ -437,7 +437,7 @@ app: target.app as RebaseBackendAppConfig };
         bundleDir = result.outDir;
         releaseBuild = result.release;
 
-        /* Fold the frontend in, exactly as `corabase build` does. This path builds
+        /* Fold the frontend in, exactly as `cora build` does. This path builds
            its own bundle, so without the same step a deploy shipped a bundle with
            no site in it — the managed pod then served the API perfectly and 404'd
            every page, which is precisely the failure folding exists to prevent.
@@ -479,7 +479,7 @@ onPacked: releaseBuild });
 }
 
 /** Printed under a successful deploy: the way back, where it is needed. */
-export const ROLLBACK_HINT = "Something wrong? `corabase cloud rollback` puts the previous deployment back.";
+export const ROLLBACK_HINT = "Something wrong? `cora cloud rollback` puts the previous deployment back.";
 
 /**
  * The same line for a static app deployed on its own. Its deployment records
@@ -517,7 +517,7 @@ export const STATIC_UNDO_HINT =
  */
 export function standaloneStaticRefusal(
     name: string,
-    app: RebaseStaticAppConfig
+    app: CorabaseStaticAppConfig
 ): { message: string; hint: string } | undefined {
     if (app.routes?.length) {
         return {
@@ -623,7 +623,7 @@ async function uploadAndTrigger(opts: {
         fail(
             `${path.relative(process.cwd(), bundleDir) || "."} is a format-${manifest.bundleFormat} bundle, built from ` +
                 `config/collections, and Corabase Cloud takes format ${BUNDLE_FORMAT_VERSION} (backend/schema). Nothing was uploaded.`,
-            `In the project, run \`${MIGRATE_COMMAND}\`, commit, then \`corabase build\` with this CLI and deploy that bundle.`,
+            `In the project, run \`${MIGRATE_COMMAND}\`, commit, then \`cora build\` with this CLI and deploy that bundle.`,
             "bundle_format_too_old"
         );
     }
@@ -674,7 +674,7 @@ async function uploadAndTrigger(opts: {
     // Tell the platform about every app this repo declares, not only the one
     // whose bundle is being uploaded. A deploy ships one app; the Apps page is
     // meant to show the set, and without this it only ever knew about the backend.
-    let projectManifest: RebaseProjectManifest | undefined;
+    let projectManifest: CorabaseProjectManifest | undefined;
     try {
         projectManifest = loadManifest(projectRoot).manifest;
     } catch {
@@ -701,7 +701,7 @@ async function uploadAndTrigger(opts: {
         // packing anything; the control plane refuses the upload regardless.
         progress(chalk.gray(
             "  Platform rebuilds are off for this project, so its source is not uploaded " +
-            "(turn them on with `corabase cloud settings set --platform-rebuilds on`)."
+            "(turn them on with `cora cloud settings set --platform-rebuilds on`)."
         ));
     } else if (opts.uploadSource && manifest.kind !== "static") {
         rebuildSource = await prepareRebuildSource({
@@ -762,7 +762,7 @@ async function uploadAndTrigger(opts: {
     // Followed to a terminal state, like the source path beside it.
     //
     // This half used to stop at "deploy started" and print "track it with
-    // `corabase cloud logs`", so `corabase cloud deploy` meant two different things
+    // `cora cloud logs`", so `cora cloud deploy` meant two different things
     // depending on which runtime the project happened to declare: on one path
     // it waited and the exit code was the verdict, on the other it returned 0
     // the moment the trigger was accepted — including for builds that went on
@@ -897,7 +897,7 @@ async function reportDeployed(o: {
             if (storageOff) {
                 lines.splice(lines.length - 1, 0,
                     chalk.yellow(`  ⚠ ${storageOff}`),
-                    chalk.gray("    Turn it on with `corabase cloud storage create` (or `storage attach` for your own bucket), then deploy again."));
+                    chalk.gray("    Turn it on with `cora cloud storage create` (or `storage attach` for your own bucket), then deploy again."));
             }
             if (signIn) lines.splice(lines.length - 1, 0, signIn);
             for (const line of lines) console.log(line);
@@ -938,7 +938,7 @@ async function reportTriggered(o: {
     emit(
         () => {
             if (o.headline) console.log(chalk.green(o.headline));
-            console.log(chalk.gray("    Not following (--no-follow). Track it with `corabase cloud logs`."));
+            console.log(chalk.gray("    Not following (--no-follow). Track it with `cora cloud logs`."));
             const addressed = apps.filter(a => a.url);
             if (addressed.length > 0) {
                 console.log(chalk.gray("    When it finishes it will answer at:"));
@@ -1018,7 +1018,7 @@ async function triggerAndFollowPreview(opts: {
                 console.log(chalk.green(`  ✓ Preview deploy started (deployment ${deploymentId}).`));
                 for (const line of previewLines(preview)) console.log(`    ${line}`);
                 if (cost) for (const line of previewCostLines(cost, preview.name)) console.log(chalk.gray(`    ${line}`));
-                console.log(chalk.gray(`    Not following (--no-follow). Follow its build with \`corabase cloud logs --preview ${preview.name} -f\`.`));
+                console.log(chalk.gray(`    Not following (--no-follow). Follow its build with \`cora cloud logs --preview ${preview.name} -f\`.`));
             },
             { success: true, deploymentId, following: false, preview, cost }
         );
@@ -1106,7 +1106,7 @@ function printPendingHosts(hosts: DeployHost[] | undefined): void {
 
 /* ─── what a deploy with nothing attached is actually going to build ─────────
  *
- * `corabase cloud deploy` with neither `--source` nor `--bundle` uploads nothing.
+ * `cora cloud deploy` with neither `--source` nor `--bundle` uploads nothing.
  * It asks the control plane to rebuild what it already holds — a git checkout,
  * or the newest source archive some earlier `--source` deploy left in object
  * storage. Both are legitimate; neither is this working directory, and the
@@ -1294,7 +1294,7 @@ export function ejectWarning(projectRef: string): DeployWarning {
     return {
         code: EJECTS_MANAGED_RUNTIME,
         message: `${projectRef} runs on the managed runtime — this build ejects it to a custom container.`,
-        hint: "Use `corabase cloud deploy --bundle` to stay on managed."
+        hint: "Use `cora cloud deploy --bundle` to stay on managed."
     };
 }
 
@@ -1346,7 +1346,7 @@ export function ejectRefusal(
             message:
                 `${projectRef} runs on the managed runtime, and \`--git\` builds a container image from its ` +
                 "repository on the control plane — which ejects it from managed.",
-            hint: `Ship it to the managed runtime from a checkout with \`corabase cloud deploy\`. ${eject}`,
+            hint: `Ship it to the managed runtime from a checkout with \`cora cloud deploy\`. ${eject}`,
             code: "managed_project"
         };
     }
@@ -1356,17 +1356,17 @@ export function ejectRefusal(
                 `${projectRef} runs on the managed runtime, and \`--source\` builds a container image from ` +
                 "this directory — which ejects it from managed. Picking a build method is not the same as " +
                 "asking to leave the runtime.",
-            hint: `Deploy this directory to the managed runtime with \`corabase cloud deploy --bundle\`. ${eject}`,
+            hint: `Deploy this directory to the managed runtime with \`cora cloud deploy --bundle\`. ${eject}`,
             code: "managed_project"
         };
     }
     return {
         message:
-            `${projectRef} runs on the managed runtime, and a plain \`corabase cloud deploy\` builds a ` +
+            `${projectRef} runs on the managed runtime, and a plain \`cora cloud deploy\` builds a ` +
             "container image instead — ejecting it from managed, from source the control plane " +
             "already holds rather than this directory.",
         hint:
-            `Redeploy it with \`corabase cloud deploy --bundle\`. ${eject} ` +
+            `Redeploy it with \`cora cloud deploy --bundle\`. ${eject} ` +
             "`--source . --eject` builds this directory; `--eject` alone builds what the control plane holds.",
         code: "managed_project"
     };
@@ -1537,7 +1537,7 @@ async function requirePaymentMethod(client: CloudClient, projectId: string): Pro
     if (!billingBlocksDeploy(await readBillingState(client, projectId))) return;
     fail(
         "This project's organization has no payment method on file, so the deploy would be refused.",
-        "Attach a card once with `corabase cloud billing setup`, then deploy again.",
+        "Attach a card once with `cora cloud billing setup`, then deploy again.",
         "payment_required"
     );
 }
@@ -1546,7 +1546,7 @@ async function requirePaymentMethod(client: CloudClient, projectId: string): Pro
  * Whether this repository's backend declares the managed runtime.
  *
  * Deliberately quiet: a directory that is not a Corabase project, or whose
- * manifest does not parse, simply does not route this way — `corabase build` is
+ * manifest does not parse, simply does not route this way — `cora build` is
  * where a broken manifest gets reported, and a deploy refusing on one before it
  * has even said what it is doing would be the wrong place to find out.
  */
@@ -1576,7 +1576,7 @@ function declaresManagedRuntime(appName?: string): boolean {
 }
 
 /**
- * Every flag `corabase cloud deploy` accepts.
+ * Every flag `cora cloud deploy` accepts.
  *
  * Hoisted out of the `parseCloudArgs` call so that one declaration serves three
  * readers: the parser, `action-help.ts`'s page for this command, and the test
@@ -1605,11 +1605,11 @@ export const DEPLOY_FLAGS = {
     "--message": String,
     "--bundle": Boolean,
     "--bundle-dir": String,
-    /* Same flag `corabase build` has, for the same reason. Without it here, the
+    /* Same flag `cora build` has, for the same reason. Without it here, the
        only way to deploy a bundle without type checking was to run the build
        by hand and then point `--bundle-dir` at the result. */
     "--skip-type-check": Boolean,
-    /* `corabase build`'s other two, which the deploy's own remedies name: a
+    /* `cora build`'s other two, which the deploy's own remedies name: a
        frontend that fails to fold says to deploy the API alone with
        `--no-static`, and a schema that fails to generate says `--skip-schema`
        for one that is hand-maintained. */
@@ -1672,7 +1672,7 @@ export const LOCAL_BUILD_FLAGS = [
 ] as const;
 
 /**
- * `corabase cloud deploy [app]` — its flags, and which app of this repository the
+ * `cora cloud deploy [app]` — its flags, and which app of this repository the
  * line named.
  *
  * Parsed through `parseCloudArgs` rather than `arg` directly, and the reason is
@@ -1684,8 +1684,8 @@ export const LOCAL_BUILD_FLAGS = [
  *
  *   This repository declares no app named "cloud". It declares: backend, web.
  *
- * So the documented `corabase cloud deploy --bundle` failed on every project that
- * did not happen to declare an app called `cloud`, `corabase cloud deploy web`
+ * So the documented `cora cloud deploy --bundle` failed on every project that
+ * did not happen to declare an app called `cloud`, `cora cloud deploy web`
  * could not reach `web`, and the refusal named the user's real apps — reading
  * as a fault in their `corabase.json` rather than in the CLI's own parse.
  *
@@ -1826,7 +1826,7 @@ export async function deployCommand(rawArgs: string[], target: string | (() => P
     // bundle that is already built", so it is a bundle deploy whether or not
     // `--bundle` is beside it: without it, a project that declares no runtime
     // fell through to the container build and the directory was never read.
-    // `corabase cloud deploy <app>` — which app of the project this repository is
+    // `cora cloud deploy <app>` — which app of the project this repository is
     // shipping. Positional because it is the subject of the sentence, not an
     // option: a repository holding only an admin panel deploys it by name, and a
     // repository with one backend keeps saying nothing at all. Resolved by
@@ -2033,13 +2033,13 @@ status,
 }
 
 /**
- * `corabase cloud deploy --git [<branch>]` — the control plane builds the
+ * `cora cloud deploy --git [<branch>]` — the control plane builds the
  * project's connected repository, as the hosted connector's `deploy` tool does,
  * and this follows the deployment the way every other one is followed.
  *
  * Nothing on this machine is read, built or uploaded: the repository and its
  * branch are the build's whole input. Without a branch, the control plane
- * builds the one configured on the project (`corabase cloud settings`).
+ * builds the one configured on the project (`cora cloud settings`).
  */
 async function deployFromGit(rawArgs: string[], projectRef: string, startedAt: number): Promise<void> {
     // The same parse `deployCommand` made; with --git its positional is the branch.
@@ -2072,7 +2072,7 @@ async function deployFromGit(rawArgs: string[], projectRef: string, startedAt: n
     if (readable && !repo) {
         fail(
             `${projectRef} has no git repository connected, so there is nothing for --git to build.`,
-            "Connect one with `corabase cloud settings set --repo <url>`, or ship this directory with `corabase cloud deploy`.",
+            "Connect one with `cora cloud settings set --repo <url>`, or ship this directory with `cora cloud deploy`.",
             "no_git_repository"
         );
     }
@@ -2176,7 +2176,7 @@ export function resolveLiveTimeout(value: string | undefined): number {
     if (!Number.isFinite(seconds) || seconds < 0) {
         fail(
             `--live-timeout takes a number of seconds, or 0 to skip the check (got "${value}").`,
-            "Run `corabase cloud deploy --help`.",
+            "Run `cora cloud deploy --help`.",
             "usage"
         );
     }
@@ -2254,10 +2254,10 @@ function resolveTriggerFailure(e: unknown, fallback = "Failed to trigger deploym
         if (err.code === "project_paused") {
             const msg = err.message || "This project is paused.";
             const hint = /pending billing/i.test(msg)
-                ? "Complete billing with `corabase cloud billing checkout` (or in the console), then deploy again."
+                ? "Complete billing with `cora cloud billing checkout` (or in the console), then deploy again."
                 : /waking up|asleep/i.test(msg)
                     ? "Wait about a minute for the project to finish waking, then deploy again."
-                    : "Start the project with `corabase cloud start`, then deploy again.";
+                    : "Start the project with `cora cloud start`, then deploy again.";
             fail(msg, hint, "project_paused");
         }
         if (err.code && err.code !== "deploy_in_progress") {
@@ -2276,8 +2276,8 @@ function resolveTriggerFailure(e: unknown, fallback = "Failed to trigger deploym
                       `${blocking.createdAt ? ` at ${fmtDate(blocking.createdAt)}` : ""}.`
                 : "A deployment is already in progress for this project.",
             blocking?.id
-                ? `Nothing was deployed. Wait for it (\`corabase cloud logs -f\`) or stop it with \`corabase cloud cancel ${blocking.id}\`, then deploy again.`
-                : "Nothing was deployed. Wait for it (`corabase cloud logs -f`), then deploy again.",
+                ? `Nothing was deployed. Wait for it (\`cora cloud logs -f\`) or stop it with \`cora cloud cancel ${blocking.id}\`, then deploy again.`
+                : "Nothing was deployed. Wait for it (`cora cloud logs -f`), then deploy again.",
             "deploy_in_progress"
         );
     }
@@ -2295,14 +2295,14 @@ function resolveTriggerFailure(e: unknown, fallback = "Failed to trigger deploym
         if (err.code === "payment_failed") {
             fail(
                 err.message || "Payment failed before deploying.",
-                "Update your payment method with `corabase cloud billing setup` (or in the console's Billing page), then deploy again.",
+                "Update your payment method with `cora cloud billing setup` (or in the console's Billing page), then deploy again.",
                 "payment_failed"
             );
         }
         // Billing gate: no card on file or generic 402.
         fail(
             err.message || "Payment required before deploying.",
-            "Attach a card once with `corabase cloud billing setup`, then deploy again.",
+            "Attach a card once with `cora cloud billing setup`, then deploy again.",
             "payment_required"
         );
     }
@@ -2358,11 +2358,11 @@ export function intakeRefusal(e: unknown): { message: string; hint: string; code
         ? details.hint
         : undefined;
     if (code === FRAMEWORK_DOWNGRADE) {
-        const remedy = "Run `corabase upgrade` to move this project's @corabase packages forward and deploy again, "
+        const remedy = "Run `cora upgrade` to move this project's @corabase packages forward and deploy again, "
             + "or pass `--allow-downgrade` to deploy the older release on purpose.";
         return { message, hint: serverHint ? `${serverHint}\n  ${remedy}` : remedy, code };
     }
-    return { message, hint: serverHint ?? "Run `corabase cloud compute` to see what this project reserves.", code };
+    return { message, hint: serverHint ?? "Run `cora cloud compute` to see what this project reserves.", code };
 }
 
 /**
@@ -2489,11 +2489,11 @@ async function streamBuildLogs(
 ): Promise<{ status: string; logs: string }> {
     const quiet = opts.quiet === true;
     const timeoutMs = opts.timeoutMs ?? POLL_TIMEOUT_MS;
-    // Where the rest of this build's log is. Bare `corabase cloud logs` reads
+    // Where the rest of this build's log is. Bare `cora cloud logs` reads
     // production's newest deployment, never a preview's.
     const logsCommandHint = opts.preview
-        ? `\`corabase cloud logs --preview ${opts.preview.name} -f\``
-        : "`corabase cloud logs`";
+        ? `\`cora cloud logs --preview ${opts.preview.name} -f\``
+        : "`cora cloud logs`";
     let printed = "";
     const started = Date.now();
     /** When the current run of failed status reads began. */
@@ -2615,7 +2615,7 @@ function transientReadFailure(e: unknown): boolean {
     return status === undefined || status === 0 || status === 408 || status === 429 || status >= 500;
 }
 
-/** What `corabase cloud logs` parses. Its page pairs against this. */
+/** What `cora cloud logs` parses. Its page pairs against this. */
 export const LOGS_FLAGS = {
     "--runtime": Boolean,
     "--follow": Boolean,
@@ -2656,8 +2656,8 @@ export async function logsCommand(rawArgs: string[], projectRef: string): Promis
     const previewRef = positionals[0];
     if (previewRef !== undefined && !args["--preview"]) {
         fail(
-            `\`corabase cloud logs ${previewRef}\`: a name here is a preview's, and needs --preview.`,
-            `\`corabase cloud logs --preview ${previewRef}\` reads that preview's log.`,
+            `\`cora cloud logs ${previewRef}\`: a name here is a preview's, and needs --preview.`,
+            `\`cora cloud logs --preview ${previewRef}\` reads that preview's log.`,
             "usage"
         );
     }
@@ -2669,7 +2669,7 @@ export async function logsCommand(rawArgs: string[], projectRef: string): Promis
         if (stray.length > 0) {
             fail(
                 `${stray.join(", ")} ${stray.length === 1 ? "reads" : "read"} the running app's log; add --runtime.`,
-                "`corabase cloud logs` alone is the build log.",
+                "`cora cloud logs` alone is the build log.",
                 "usage"
             );
         }
@@ -2707,7 +2707,7 @@ export async function logsCommand(rawArgs: string[], projectRef: string): Promis
         if (preview && preview.backend === "production") {
             fail(
                 `Preview "${preview.name}" is a static app: it runs no server of its own and calls the production backend.`,
-                `Its build log is \`corabase cloud logs --preview ${preview.name}\`; production's runtime log is \`corabase cloud logs --runtime\`.`,
+                `Its build log is \`cora cloud logs --preview ${preview.name}\`; production's runtime log is \`cora cloud logs --runtime\`.`,
                 "preview_static"
             );
         }
@@ -2888,8 +2888,8 @@ async function resolvePreviewRef(client: CloudClient, projectId: string, ref: st
         fail(
             previews.length === 0 ? "This project has no previews." : "Which preview? This project has several.",
             previews.length === 0
-                ? "Make one with `corabase cloud deploy --preview`."
-                : `Name one: ${previews.map((p) => `\`corabase cloud logs --preview ${p.name}\``).join(", ")}.`,
+                ? "Make one with `cora cloud deploy --preview`."
+                : `Name one: ${previews.map((p) => `\`cora cloud logs --preview ${p.name}\``).join(", ")}.`,
             previews.length === 0 ? "not_found" : "usage"
         );
     }
@@ -2900,7 +2900,7 @@ async function resolvePreviewRef(client: CloudClient, projectId: string, ref: st
             `No preview named "${wanted}" on this project.`,
             previews.length > 0
                 ? `Its previews: ${previews.map((p) => p.name).join(", ")}.`
-                : "It has none. Make one with `corabase cloud deploy --preview`.",
+                : "It has none. Make one with `cora cloud deploy --preview`.",
             "not_found"
         );
     }

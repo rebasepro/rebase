@@ -1,5 +1,5 @@
 ---
-sourceHash: 4fee2a2483a13fd4
+sourceHash: ea3a09283bce8690
 title: Vue d'ensemble du backend
 sidebar_label: Backend
 description: Le backend Corabase fournit un serveur complet avec API REST, authentification, stockage, temps réel via WebSocket et historique des entités — le tout initialisé avec un simple appel de fonction.
@@ -24,12 +24,12 @@ L'appel ci-dessous correspond à ce que possède un backend **éjecté**, dans `
 :::
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 import { createPostgresAdapter } from "@corabase/server-postgres";
 import path from "node:path";
 import { env } from "./env";
 
-const instance = await initializeRebaseBackend({
+const instance = await initializeCorabaseBackend({
     app,
     server,
     schemaDir: path.resolve(__dirname, "../schema"),
@@ -45,13 +45,13 @@ const instance = await initializeRebaseBackend({
 });
 ```
 
-Cet appel unique est un raccourci par rapport à des étapes publiques : `installUnhandledRejectionHandler` empêche un rejet orphelin d'arrêter le processus, `createRebaseBackend` construit le backend, `setDefaultBackend` en fait celui auquel répond l'API au niveau du module, et `mount`, `attachRealtime` et `start` le servent. Pour ne monter que certains groupes de routes, les placer sur d'autres chemins, confier les minuteurs à un autre processus ou exécuter deux backends dans un même processus, appelez vous-même les étapes. Consultez [Intégration d'un serveur personnalisé](/docs/backend/custom-server/).
+Cet appel unique est un raccourci par rapport à des étapes publiques : `installUnhandledRejectionHandler` empêche un rejet orphelin d'arrêter le processus, `createCorabaseBackend` construit le backend, `setDefaultBackend` en fait celui auquel répond l'API au niveau du module, et `mount`, `attachRealtime` et `start` le servent. Pour ne monter que certains groupes de routes, les placer sur d'autres chemins, confier les minuteurs à un autre processus ou exécuter deux backends dans un même processus, appelez vous-même les étapes. Consultez [Intégration d'un serveur personnalisé](/docs/backend/custom-server/).
 
 ## Emplacement de chaque option
 
-Cet appel correspond à la configuration **éjectée** — celle que vous écrivez vous-même après `corabase eject`, ou dans un serveur personnalisé. Un projet généré à partir d'un template ne l'a pas : le runtime publié démarre le projet, et chaque option arrive sous la forme d'une variable d'environnement dans `.env`, d'un export depuis `backend/storage.ts` ou `backend/hooks.ts`, ou d'un répertoire déclaré par le bundle dans `corabase.json`.
+Cet appel correspond à la configuration **éjectée** — celle que vous écrivez vous-même après `cora eject`, ou dans un serveur personnalisé. Un projet généré à partir d'un template ne l'a pas : le runtime publié démarre le projet, et chaque option arrive sous la forme d'une variable d'environnement dans `.env`, d'un export depuis `backend/storage.ts` ou `backend/hooks.ts`, ou d'un répertoire déclaré par le bundle dans `corabase.json`.
 
-Les deux approches aboutissent à la même `RebaseBackendConfig`. Voici la cartographie complète.
+Les deux approches aboutissent à la même `CorabaseBackendConfig`. Voici la cartographie complète.
 
 | Option | Runtime géré |
 |---|---|
@@ -86,7 +86,7 @@ Les deux approches aboutissent à la même `RebaseBackendConfig`. Voici la carto
 
 ### Options sans équivalent géré
 
-Ces options n'ont ni variable d'environnement ni export de module. Elles ne sont accessibles que depuis un appel manuel à `initializeRebaseBackend` — `corabase eject`, ou un [serveur personnalisé](/docs/backend/custom-server/) :
+Ces options n'ont ni variable d'environnement ni export de module. Elles ne sont accessibles que depuis un appel manuel à `initializeCorabaseBackend` — `cora eject`, ou un [serveur personnalisé](/docs/backend/custom-server/) :
 
 `rateLimit` · `jobs` · `csrf` · `cronPersistence` ·
 `storagePolicies` · `storageTriggers` · `baas` · `schemaTables` ·
@@ -121,7 +121,7 @@ Après l'initialisation, les routes suivantes sont montées :
 
 ## Le cycle de vie de l'initialisation
 
-Lorsque vous appelez `initializeRebaseBackend()`, le framework déclenche une séquence de démarrage séquentielle en 5 étapes :
+Lorsque vous appelez `initializeCorabaseBackend()`, le framework déclenche une séquence de démarrage séquentielle en 5 étapes :
 
 ```
 [Start Boot]
@@ -149,7 +149,7 @@ Lorsque vous appelez `initializeRebaseBackend()`, le framework déclenche une s�
 
 ## Que se passe-t-il en cas d'échec du démarrage
 
-**Le démarrage échoue bruyamment.** Si la base de données est inaccessible, que les identifiants sont incorrects ou que le schéma ne peut être compilé ou appliqué, `initializeRebaseBackend` lève une exception, rien n'est servi et le processus se termine avec le code `1`. Il n'y a aucun mode dégradé ni serveur partiel : un conteneur qui ne peut pas joindre sa base de données redémarre, et l'erreur qui l'a arrêté est la dernière ligne de ses journaux.
+**Le démarrage échoue bruyamment.** Si la base de données est inaccessible, que les identifiants sont incorrects ou que le schéma ne peut être compilé ou appliqué, `initializeCorabaseBackend` lève une exception, rien n'est servi et le processus se termine avec le code `1`. Il n'y a aucun mode dégradé ni serveur partiel : un conteneur qui ne peut pas joindre sa base de données redémarre, et l'erreur qui l'a arrêté est la dernière ligne de ses journaux.
 
 Ce comportement est délibéré. Un serveur qui démarre en répondant aux connexions alors que chaque route `/api/data/*` échoue est bien plus difficile à diagnostiquer qu'un serveur qui ne démarre jamais — et un orchestrateur peut réagir à une boucle de plantage (crash loop).
 
@@ -177,7 +177,7 @@ Ces deux sondes appartiennent au runtime géré. Un `backend/src/index.ts` éjec
 L'option `rpc` ci-dessous.
 
 ```typescript
-interface RebaseBackendConfig {
+interface CorabaseBackendConfig {
     // HTTP framework
     app: Hono;               // Hono application instance
     server: Server;           // Node.js HTTP server (for WebSocket attachment)
@@ -193,7 +193,7 @@ interface RebaseBackendConfig {
     database?: DatabaseAdapter;
 
     // Authentication configuration or custom adapter
-    auth?: RebaseAuthConfig | AuthAdapter;
+    auth?: CorabaseAuthConfig | AuthAdapter;
 
     // File storage
     storage?: BackendStorageConfig | Record<string, BackendStorageConfig>;
@@ -240,14 +240,14 @@ Cinq d'entre elles passent facilement inaperçues et modifient des comportements
 | `cronPersistence` | `true` | Détermine si les journaux d'exécution sont écrits dans `rebase.cron_logs`. `false` maintient les tâches actives et l'historique en mémoire uniquement, que le panneau Studio perd alors au redémarrage. |
 | `schemaEditor` | activé hors production, quand `schemaDir` est défini | Force l'activation ou la désactivation des routes de l'éditeur de schéma. L'éditeur réécrit les *fichiers sources* de `backend/schema`, il a donc besoin d'un répertoire dans lequel écrire — et un bundle compilé n'en a pas, c'est pourquoi un déploiement ne l'a jamais. |
 
-Le reste de `RebaseBackendConfig` est soit documenté sur sa propre page (`auth`, `storage`, `jobs`, `hooks`, `liveSchema`, `rlsAudit`, `schemaTables`), soit marqué `@internal` : `bootstrappers`, `provisioningDriverResult`, `provisionSchema`, `corsHandled`, `functionsSelection`, `functionsUpstream` et `runtimeVersion` sont renseignés par `bootFromBundle` à partir de l'environnement, et les transmettre manuellement revient à entrer en conflit avec le runtime sur la nature de ce processus.
+Le reste de `CorabaseBackendConfig` est soit documenté sur sa propre page (`auth`, `storage`, `jobs`, `hooks`, `liveSchema`, `rlsAudit`, `schemaTables`), soit marqué `@internal` : `bootstrappers`, `provisioningDriverResult`, `provisionSchema`, `corsHandled`, `functionsSelection`, `functionsUpstream` et `runtimeVersion` sont renseignés par `bootFromBundle` à partir de l'environnement, et les transmettre manuellement revient à entrer en conflit avec le runtime sur la nature de ce processus.
 
 ## L'instance du backend
 
-`initializeRebaseBackend` retourne le backend qu'il a construit, déjà monté et démarré. Son type est `RebaseBackendInstance`, qui correspond à `RebaseBackend`, le type renvoyé par `createRebaseBackend` :
+`initializeCorabaseBackend` retourne le backend qu'il a construit, déjà monté et démarré. Son type est `CorabaseBackendInstance`, qui correspond à `CorabaseBackend`, le type renvoyé par `createCorabaseBackend` :
 
 ```typescript
-const instance = await initializeRebaseBackend(config);
+const instance = await initializeCorabaseBackend(config);
 
 // Internal service access
 instance.driver              // Default data driver
@@ -266,7 +266,7 @@ instance.shutdown()          // Drain and stop; also closes the server it was gi
 
 Elle intègre également `rebase`, le client intra-processus, `fetch(request)`, `routes`, les groupes de routes sous forme de sous-applications Hono, `services`, ses propres clés JWT, le modèle d'accès, le magasin de clés d'API et les limiteurs de débit, ainsi que `verifyCredential(token)` ; voir [Intégration d'un serveur personnalisé](/docs/backend/custom-server/).
 
-> **Note :** Bien que l'`instance` expose ces services internes, le code applicatif (comme les fonctions personnalisées et les tâches cron) doit utiliser le singleton `rebase` d'`@corabase/server` pour interagir avec l'API du backend. À l'intérieur d'une requête, d'une exécution de cron ou d'un job, `rebase` correspond au backend qui le sert ; ailleurs, il s'agit de la valeur par défaut du processus, qu'`initializeRebaseBackend` associe à son backend.
+> **Note :** Bien que l'`instance` expose ces services internes, le code applicatif (comme les fonctions personnalisées et les tâches cron) doit utiliser le singleton `rebase` d'`@corabase/server` pour interagir avec l'API du backend. À l'intérieur d'une requête, d'une exécution de cron ou d'un job, `rebase` correspond au backend qui le sert ; ailleurs, il s'agit de la valeur par défaut du processus, qu'`initializeCorabaseBackend` associe à son backend.
 
 ## API REST
 
@@ -324,7 +324,7 @@ Chaque échec — quelle que soit la route, dans n'importe quel sous-système �
 
 Le statut HTTP se trouve sur la réponse, pas dans le corps. Effectuez vos branchements sur `code`, et non sur `message` — les messages sont écrits pour des humains et sont susceptibles de changer.
 
-Le SDK typé convertit chacune de ces erreurs en une `RebaseApiError` contenant `status`, `code` et `details` — y compris les échecs qui n'ont jamais atteint de serveur. Une connexion refusée, un échec DNS, un problème de CORS ou une annulation arrive sous forme de `status: 0`, `code: "NETWORK_ERROR"`, avec l'erreur propre au runtime dans `cause`, plutôt que ce avec quoi `fetch` a choisi de rejeter la promesse. Une réponse sans enveloppe — un 413 d'un proxy, un 502 d'un équilibreur de charge — reçoit tout de même un `code` dérivé de son statut (`PAYLOAD_TOO_LARGE`, `SERVICE_UNAVAILABLE`, `INTERNAL_ERROR`, …), et un client initialisé hors navigateur sans `baseUrl` échoue avec `BASE_URL_REQUIRED` plutôt qu'avec une erreur réseau.
+Le SDK typé convertit chacune de ces erreurs en une `CorabaseApiError` contenant `status`, `code` et `details` — y compris les échecs qui n'ont jamais atteint de serveur. Une connexion refusée, un échec DNS, un problème de CORS ou une annulation arrive sous forme de `status: 0`, `code: "NETWORK_ERROR"`, avec l'erreur propre au runtime dans `cause`, plutôt que ce avec quoi `fetch` a choisi de rejeter la promesse. Une réponse sans enveloppe — un 413 d'un proxy, un 502 d'un équilibreur de charge — reçoit tout de même un `code` dérivé de son statut (`PAYLOAD_TOO_LARGE`, `SERVICE_UNAVAILABLE`, `INTERNAL_ERROR`, …), et un client initialisé hors navigateur sans `baseUrl` échoue avec `BASE_URL_REQUIRED` plutôt qu'avec une erreur réseau.
 Une lecture recevant un succès sans la forme attendue — un `204`, un corps vide, une page sans liste `data` — échoue avec `UNEXPECTED_RESPONSE` au lieu de se résoudre par "aucune ligne", et `createMany`, `updateMany`, `deleteMany` ou `batch` recevant autre chose qu'un tableau échoue avec `INVALID_BULK_BODY`, le code qu'utilise le serveur pour la même erreur. Le code de l'application intercepte ainsi une seule classe :
 
 ```typescript
@@ -332,7 +332,7 @@ async function setPrice(id: string, price: number) {
     try {
         return await client.data.products.update(id, { price });
     } catch (e) {
-        if (e instanceof RebaseApiError && e.code === "NOT_FOUND") return null;
+        if (e instanceof CorabaseApiError && e.code === "NOT_FOUND") return null;
         throw e;
     }
 }

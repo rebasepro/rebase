@@ -78,8 +78,8 @@ export interface BaseCollectionConfig<M extends Record<string, unknown> = Record
     /**
      * The data source this collection belongs to — the routing key shared by
      * the frontend router and the backend driver registry. It points at a
-     * {@link DataSourceDefinition} registered on `<Rebase dataSources>` (front)
-     * and `initializeRebaseBackend({ dataSources })` (back).
+     * {@link DataSourceDefinition} registered on `<Corabase dataSources>` (front)
+     * and `initializeCorabaseBackend({ dataSources })` (back).
      *
      * If not specified, the default data source `"(default)"` is used, which
      * for a standard Corabase app is the server-mediated Postgres backend.

@@ -13,7 +13,7 @@ import { Body, checkFilm, Headline, lines, useBodyFor, useCue, type FilmSpec } f
  * a dedicated CNPG instance (or BYODB), resource dials with itemized pricing
  * and 50 CMS seats at €0.00/mo, one-click `Open CMS` SSO via a 1-minute
  * single-use platform token, upfront cross-boundary latency/egress warnings,
- * and same-day exit with `pg_dump` + `corabase eject` onto the MIT image.
+ * and same-day exit with `pg_dump` + `cora eject` onto the MIT image.
  */
 
 const CORAL = CHROMA.coral;
@@ -1094,7 +1094,7 @@ const Region: React.FC = () => {
                     </div>
                 </div>
 
-                {/* 3. Bottom exit strip: pg_dump + corabase eject -> MIT image */}
+                {/* 3. Bottom exit strip: pg_dump + cora eject -> MIT image */}
                 <div
                     style={{
                         marginTop: tall ? 16 : 18,
@@ -1114,7 +1114,7 @@ const Region: React.FC = () => {
                     <div>
                         <div style={{ fontFamily: FONT.mono, fontWeight: 600, fontSize: tall ? 19 : 21, color: INK.high }}>
                             <span style={{ color: EMERALD }}>pg_dump</span> +{" "}
-                            <span style={{ color: CYAN }}>corabase eject</span> → MIT image on your own box
+                            <span style={{ color: CYAN }}>cora eject</span> → MIT image on your own box
                         </div>
                         <div style={{ fontFamily: FONT.body, fontSize: tall ? 15 : 17, color: INK.copy, marginTop: 4 }}>
                             Same-day exit · Corabase Cloud private beta by request at corabase.dev

@@ -1,9 +1,9 @@
 /**
- * CLI command: corabase functions <action>
+ * CLI command: cora functions <action>
  *
  * A running app's own routes — one per file in `backend/functions/`, served at
  * `/api/functions/<name>/*` — listed, or called with the project's credential.
- * `invoke` is `corabase api` aimed at one function: the same fields, body and
+ * `invoke` is `cora api` aimed at one function: the same fields, body and
  * headers, and the answer printed as it came.
  *
  * Functions are public by default and decide their own access
@@ -103,7 +103,7 @@ async function invokeFunction(rawArgs: string[]): Promise<void> {
             maxPositionals: 2
         });
         const [name, rest] = parsed.positionals;
-        if (!name) throw new UsageError("corabase functions invoke needs a function name: corabase functions invoke <name> [path].");
+        if (!name) throw new UsageError("cora functions invoke needs a function name: cora functions invoke <name> [path].");
         if (name.includes("/")) throw new UsageError(`"${name}" is not a function name: the path after it is the second argument.`);
         const sub = rest ? `/${rest.replace(/^\/+/, "")}` : "";
         return {
@@ -146,8 +146,8 @@ function printFunctionsHelp(): void {
         actions: FUNCTIONS_ACTIONS,
         notes: [
             "Examples:",
-            "  corabase functions invoke hello --anon",
-            "  corabase functions invoke billing webhook -X POST --input event.json",
+            "  cora functions invoke hello --anon",
+            "  cora functions invoke billing webhook -X POST --input event.json",
             "A non-2xx answer is printed and exits 1. Functions decide their own access, so the credential matters: --anon shows what a visitor gets."
         ]
     });

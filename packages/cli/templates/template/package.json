@@ -9,19 +9,19 @@
         "backend"
     ],
     "scripts": {
-        "dev": "corabase dev",
-        "build": "corabase build",
-        "start": "corabase start",
-        "db:generate": "corabase db generate",
-        "db:migrate": "corabase db migrate",
-        "schema:introspect": "corabase schema introspect",
-        "db:push": "corabase db push",
-        "schema:generate": "corabase schema generate",
-        "generate:sdk": "corabase generate-sdk",
-        "skills:install": "corabase skills install",
+        "dev": "cora dev",
+        "build": "cora build",
+        "start": "cora start",
+        "db:generate": "cora db generate",
+        "db:migrate": "cora db migrate",
+        "schema:introspect": "cora schema introspect",
+        "db:push": "cora db push",
+        "schema:generate": "cora schema generate",
+        "generate:sdk": "cora generate-sdk",
+        "skills:install": "cora skills install",
         "example": "tsx scripts/example.ts",
         "seed": "tsx scripts/seed.ts",
-        "deploy": "corabase cloud deploy"
+        "deploy": "cora cloud deploy"
     },
     "devDependencies": {
         "@corabase/cli": "workspace:*",

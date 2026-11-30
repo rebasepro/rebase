@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * The Studio docs' tool table matches the tools `RebaseStudio` registers.
+ * The Studio docs' tool table matches the tools `CorabaseStudio` registers.
  *
  * The table names each tool's slug and the drawer group it appears under, and
- * those are facts about one `useMemo` in `RebaseStudio.tsx` — not judgements.
+ * those are facts about one `useMemo` in `CorabaseStudio.tsx` — not judgements.
  * They had already drifted: `cron-jobs.md` sent the reader to an **Automation**
  * section, and there has never been one; the tool is registered under
  * **Compute**. Nothing about a group name is discoverable from the docs side,
@@ -20,7 +20,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const SOURCE = path.join(ROOT, "packages/studio/src/components/RebaseStudio.tsx");
+const SOURCE = path.join(ROOT, "packages/studio/src/components/CorabaseStudio.tsx");
 const DOC = path.join(ROOT, "website/src/content/docs/docs/studio/index.md");
 const EN = path.join(ROOT, "packages/app/src/locales/en.ts");
 const NAVIGATION = path.join(ROOT, "packages/cms/src/hooks/navigation/utils.ts");
@@ -39,7 +39,7 @@ function groupLabels() {
     return labels;
 }
 
-/** `slug -> group label`, as `RebaseStudio` registers them. */
+/** `slug -> group label`, as `CorabaseStudio` registers them. */
 function registeredTools() {
     const source = fs.readFileSync(SOURCE, "utf8");
     const labels = groupLabels();
@@ -55,7 +55,7 @@ function registeredTools() {
         if (!group) throw new Error(`no group found for the "${slug}" tool`);
         tools.set(slug, group);
     }
-    if (tools.size === 0) throw new Error("no tools parsed from RebaseStudio.tsx");
+    if (tools.size === 0) throw new Error("no tools parsed from CorabaseStudio.tsx");
     return tools;
 }
 
@@ -131,7 +131,7 @@ if (problems.length === 0) {
     process.exit(0);
 }
 
-console.error(red(`\n✗ the Studio tools table disagrees with RebaseStudio.tsx:\n`));
+console.error(red(`\n✗ the Studio tools table disagrees with CorabaseStudio.tsx:\n`));
 for (const p of problems) console.error(`    ${p}`);
 console.error(dim(
     `\n  ${path.relative(ROOT, DOC)} — the slug and the group are facts about\n` +

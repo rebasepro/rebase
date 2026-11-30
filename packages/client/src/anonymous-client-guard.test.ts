@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { ANONYMOUS_SERVER_CLIENT_WARNING, createTransport } from "./transport";
-import { createRebaseClient } from "./index";
+import { createCorabaseClient } from "./index";
 import { jsonResponse } from "../test/support/responses";
 
 /**
@@ -146,9 +146,9 @@ describe("anonymous server client guard", () => {
     });
 });
 
-describe("anonymous server client guard, through createRebaseClient", () => {
+describe("anonymous server client guard, through createCorabaseClient", () => {
     it("warns for a credential-less client built in a script", async () => {
-        const client = createRebaseClient({
+        const client = createCorabaseClient({
             baseUrl: "http://localhost:3001",
             realtime: false,
             fetch: okFetch()
@@ -160,7 +160,7 @@ describe("anonymous server client guard, through createRebaseClient", () => {
     });
 
     it("stays silent when `auth.authFlowMode` is cookie", async () => {
-        const client = createRebaseClient({
+        const client = createCorabaseClient({
             baseUrl: "http://localhost:3001",
             realtime: false,
             fetch: okFetch(),
@@ -173,7 +173,7 @@ describe("anonymous server client guard, through createRebaseClient", () => {
     });
 
     it("stays silent when the caller opted in with `anonymous: true`", async () => {
-        const client = createRebaseClient({
+        const client = createCorabaseClient({
             baseUrl: "http://localhost:3001",
             realtime: false,
             anonymous: true,

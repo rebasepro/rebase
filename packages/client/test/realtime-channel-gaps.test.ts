@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, jest } from "@jest/globals";
 import type { ChannelHistoryEntry, ChannelMessage } from "@corabase/types";
-import { RebaseRealtimeChannel, type BroadcastEvent, type ChannelTransport } from "../src/realtime-channel";
+import { CorabaseRealtimeChannel, type BroadcastEvent, type ChannelTransport } from "../src/realtime-channel";
 
 /**
  * A hole in a retained channel's sequence is filled, not stepped over.
@@ -63,7 +63,7 @@ describe("gaps on a retained channel", () => {
 
     async function joinedChannel(optIns: string[], socketClientId?: string) {
         const fake = fakeTransport(optIns, socketClientId);
-        const channel = new RebaseRealtimeChannel(CHANNEL, fake.transport);
+        const channel = new CorabaseRealtimeChannel(CHANNEL, fake.transport);
         channel.onBroadcast((event) => received.push(event));
         await channel.join();
         return { fake, channel };
@@ -117,7 +117,7 @@ describe("gaps on a retained channel", () => {
             hasServerOptIn: (name) => name === "channel_seq",
             get socketClientId() { return socketId; }
         };
-        const channel = new RebaseRealtimeChannel(CHANNEL, transport);
+        const channel = new CorabaseRealtimeChannel(CHANNEL, transport);
         channel.onBroadcast((event) => received.push(event));
         await channel.join();
         handler?.(live(1));

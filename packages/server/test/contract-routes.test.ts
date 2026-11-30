@@ -75,7 +75,7 @@ describe("contract routes", () => {
     });
 
     it("computes the version from the compiled tables when the build recorded none", async () => {
-        // A source boot (`corabase dev`) built nothing, so there is no recorded
+        // A source boot (`cora dev`) built nothing, so there is no recorded
         // stamp to quote: the version is computed from the descriptors.
         const { app, tableRegistry } = mount([authors, posts], { schemaVersion: "" });
 

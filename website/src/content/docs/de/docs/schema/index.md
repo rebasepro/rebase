@@ -1,5 +1,5 @@
 ---
-sourceHash: 77da137d04b2b261
+sourceHash: 399e8fd0da6aa1c0
 title: Tabellen
 sidebar_label: Tabellen
 description: "Deklarieren Sie Postgres-Tabellen in backend/schema mit defineTable: Spalten, Relationen und eine obligatorische Row-Level-Security-Einstellung. Jede Tabelle wird zu SQL, Policies, REST-, Realtime- und MCP-Routen sowie SDK-Typen."
@@ -113,7 +113,7 @@ gegen eine Tabelle zu typisieren, ohne Backend-Code in das Browser-Bundle zu zie
 
 | Aus der Deklaration | Corabase generiert |
 |---|---|
-| `columns`, `relations`, `indexes` | das `CREATE TABLE`, Fremdschlüssel, Junction-Tabellen und Indizes, geschrieben nach `schema.sql` durch `corabase db push` und `corabase db generate` |
+| `columns`, `relations`, `indexes` | das `CREATE TABLE`, Fremdschlüssel, Junction-Tabellen und Indizes, geschrieben nach `schema.sql` durch `cora db push` und `cora db generate` |
 | `rls`, `tenant`, die Auth-Tabelle | `ENABLE ROW LEVEL SECURITY` und ein `CREATE POLICY` pro Regel und Operation in `policies.sql` |
 | `search`, Vektorspalten | die generierte `tsvector`-Spalte sowie die GIN- und ANN-Indizes |
 | der Slug | die REST-Routen unter `/api/data/<slug>`, Realtime-Abonnements, die MCP-Tools und das OpenAPI-Dokument |
@@ -227,8 +227,8 @@ die Datenbank. Es wird an drei Stellen abgelehnt:
    einer Spalte, die kein `col.*`-Builder ist, einer Relation, die kein `rel.*`-Ergebnis ist,
    einer Relation mit demselben Schlüssel wie eine Spalte oder ohne verwendbares `rls`. Dies
    fängt auch JavaScript-Code und Type-Casts ab, die das Typsystem nicht erkennen kann.
-3. **Beim Kompilieren des Schemas.** `corabase db generate`, `corabase db push`,
-   `corabase doctor` und der Serverstart kompilieren alle Tabellen gemeinsam und brechen mit
+3. **Beim Kompilieren des Schemas.** `cora db generate`, `cora db push`,
+   `cora doctor` und der Serverstart kompilieren alle Tabellen gemeinsam und brechen mit
    einem `SchemaDefinitionError` ab, der jedes Problem auflistet – jeweils mit der Tabelle,
    der Spalte oder Relation und was stattdessen angegeben werden sollte:
 

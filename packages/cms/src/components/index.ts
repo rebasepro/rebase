@@ -46,20 +46,20 @@ export * from "./DefaultAppBar";
 export * from "./DefaultDrawer";
 export * from "./DrawerNavigationItem";
 export * from "./DrawerNavigationGroup";
-// ContentHomePage is lazy-loaded by RebaseRouteDefs
+// ContentHomePage is lazy-loaded by CorabaseRouteDefs
 // export * from "./HomePage/ContentHomePage";
 export * from "./SideDialogs";
 
 export * from "./app/useApp";
-export * from "./RebaseCMS";
-export * from "./RebaseShell";
+export * from "./CorabaseCMS";
+export * from "./CorabaseShell";
 export * from "./CommandPalette";
 
 // Composable shell layers — each independently usable
-export * from "./RebaseAuthGate";
-export * from "./RebaseNavigation";
-export * from "./RebaseLayout";
-export * from "./RebaseRouteDefs";
+export * from "./CorabaseAuthGate";
+export * from "./CorabaseNavigation";
+export * from "./CorabaseLayout";
+export * from "./CorabaseRouteDefs";
 
 export * from "./CollectionPanel";
 export * from "./CollectionsProvider";

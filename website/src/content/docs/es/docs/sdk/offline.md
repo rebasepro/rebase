@@ -1,5 +1,5 @@
 ---
-sourceHash: 97d169851914ab71
+sourceHash: a53b6609d6c01c53
 title: Sincronización offline y local-first
 sidebar_label: Offline
 description: Habilite el motor de sincronización local-first del SDK tipado de Corabase — una base de datos local de filas, escrituras offline instantáneas con rollback y consultas en vivo reactivas.
@@ -18,7 +18,7 @@ De esto se derivan tres cosas:
 Está desactivado por defecto. Actívelo con una opción:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: "https://api.example.com",
     offline: true
 });
@@ -149,7 +149,7 @@ La reproducción ocurre por sí sola: cuando el navegador dispara el evento `onl
 Una escritura en cola puede ser rechazada: validación, seguridad a nivel de fila (*row-level security*), una fila que otra persona eliminó. Estos casos nunca se resuelven por sí solos, por lo que el motor revierte las filas locales al estado en que estaban antes de la escritura, descarta las ediciones en cola construidas sobre ella y le notifica:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         onSyncError: (error, mutation) => {
@@ -161,7 +161,7 @@ const client = createRebaseClient({
 
 Una fila que otra persona eliminó es el único caso que no se revierte. Un `delete` en cola para esa fila cumplió su propósito, por lo que cuenta como sincronizado y no se reporta. Una edición en cola sobre ella sí se reporta, y la fila se elimina de la base de datos local en lugar de restaurarse, ya que el servidor ya no la tiene.
 
-La cascada es limitada: un `update` se descarta junto con la escritura que editó, porque solo puede fallar de la misma manera. Un `create` o `delete` posterior para la misma fila se mantiene por sí mismo. Un `create` rechazado de una fila creada offline también se lleva consigo todas las escrituras en cola, en cualquier tabla, cuyos valores hagan referencia al id temporal de la fila. Una escritura descartada nunca llegó a enviarse. Se reporta con un `RebaseApiError` cuyo `code` es `DEPENDENCY_REJECTED` y cuyo `cause` es el rechazo que la condenó, para que pueda distinguirla de la escritura que el servidor realmente rechazó.
+La cascada es limitada: un `update` se descarta junto con la escritura que editó, porque solo puede fallar de la misma manera. Un `create` o `delete` posterior para la misma fila se mantiene por sí mismo. Un `create` rechazado de una fila creada offline también se lleva consigo todas las escrituras en cola, en cualquier tabla, cuyos valores hagan referencia al id temporal de la fila. Una escritura descartada nunca llegó a enviarse. Se reporta con un `CorabaseApiError` cuyo `code` es `DEPENDENCY_REJECTED` y cuyo `cause` es el rechazo que la condenó, para que pueda distinguirla de la escritura que el servidor realmente rechazó.
 
 Las ediciones consecutivas en una misma fila mientras se está offline se fusionan en una sola escritura en cola, evitando que rellenar un formulario incremente la cola innecesariamente. No se fusionan ediciones en una escritura que la cola ya ha comenzado a enviar: una edición realizada tras un intento de reproducción cuya respuesta se perdió se encola como una actualización independiente, y la eliminación de una fila creada offline se envía en lugar de cancelarse contra su creación, ya que el servidor podría contener ya la fila. Si el servidor rechaza la escritura fusionada debido a su contenido (un error 400, 403 o 422 —por ejemplo, un campo eliminado por un cambio de esquema mientras el usuario estaba offline—), el motor la vuelve a dividir en las ediciones separadas y reproduce cada una. Solo se revierte y reporta la edición que el servidor rechaza; las demás se conservan.
 
@@ -170,7 +170,7 @@ Las ediciones consecutivas en una misma fila mientras se está offline se fusion
 Por defecto, una edición encolada offline sobrescribe lo que el servidor tenga en los campos que modifica, incluso si alguien más los cambió mientras tanto. Para detectarlo en su lugar, pase `onConflict`. Un `update` en cola se reproducirá entonces con `If-Match`, la versión de la fila sobre la que se realizó la modificación, y si la fila ha cambiado desde entonces, el servidor lo rechazará con un código 412 y `onConflict` decidirá:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         onConflict: async (error, mutation) =>
@@ -232,7 +232,7 @@ En el modo cookie, nada relativo a la sesión se almacena en el dispositivo, por
 `keepLastUser: true` cambia ese comportamiento. El cliente recuerda al último usuario que inició sesión en el dispositivo (únicamente su id), y una recarga offline abre en su lugar la base de datos local de ese usuario. Las escrituras realizadas entonces se ponen en cola como suyas, pero ninguna se reproduce hasta que se confirme la sesión: cuando se restablece la conexión, el cliente actualiza la sesión, y un inicio de sesión también la confirma. Si el servidor rechaza la sesión, o si otra persona inicia sesión, el dispositivo cambia de usuario y las escrituras en cola permanecen vinculadas a su autor hasta que vuelva a iniciar sesión. Mientras tanto, `status().unverifiedUser` es `true`, y esto también aplica online: hasta que la actualización de la sesión responda, las escrituras se ponen en cola en lugar de enviarse sin credenciales, y las lecturas se responden a partir de las filas locales del usuario. Lo que el servidor devuelve a una petición sin sesión es lo que un usuario no autenticado podría ver, por lo que no se conserva.
 
 ```typescript
-createRebaseClient({
+createCorabaseClient({
     baseUrl: API_URL,
     auth: { authFlowMode: "cookie" },
     offline: { keepLastUser: true }
@@ -246,7 +246,7 @@ Está desactivado por defecto porque, en un dispositivo compartido, permitiría 
 `maxCachedRowsPerTable` y `maxCachedQueriesPerTable` eran `…PerCollection`.
 
 ```typescript
-createRebaseClient({
+createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         store: myCustomStore,                 // default: IndexedDB in the browser, memory elsewhere
@@ -300,9 +300,9 @@ El cliente no es una réplica de su base de datos, y no pretende serlo:
 
 ```tsx
 import React from "react";
-import type { CreateRebaseClientResult } from "@corabase/client";
+import type { CreateCorabaseClientResult } from "@corabase/client";
 
-export function SyncIndicator({ client }: { client: CreateRebaseClientResult }) {
+export function SyncIndicator({ client }: { client: CreateCorabaseClientResult }) {
     const offline = client.offline!;
     const [status, setStatus] = React.useState(offline.status());
     React.useEffect(() => offline.onStatusChange(setStatus), [offline]);

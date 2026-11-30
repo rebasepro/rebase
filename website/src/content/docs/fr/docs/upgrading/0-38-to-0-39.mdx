@@ -1,0 +1,55 @@
+---
+sourceHash: 372d92af00fa9f1b
+slug: fr/docs/upgrading/0-38-to-0-39
+title: Mise à niveau de 0.38 à 0.39
+sidebar_label: 0.38 → 0.39
+description: Les changements cassants apportés par la version 0.39 pour une application en 0.38 — Rebase devient Corabase, les paquets sont donc @corabase/* et la commande est cora, et les politiques d'administration de la table des utilisateurs sont écrites TO public.
+---
+
+# Mise à niveau 0.38 → 0.39
+
+Voici les entrées `### Breaking` introduites par la version 0.39 pour une application sous 0.38.
+
+---
+
+## 142. Les paquets sont `@corabase/*`, et la commande est `cora`
+
+**Qui est concerné :** tous les projets. Rebase s'appelle désormais Corabase, et la 0.39 est la première version publiée sous les nouveaux noms.
+
+**Ce qui a changé :** les paquets du framework sont `@corabase/*` (`@corabase/server`, `@corabase/client`, `@corabase/cms`, …), la commande est `cora`, le manifeste est `corabase.json` et les variables d'environnement sont `CORABASE_*`. Les paquets `@rebasepro/*` sont dépréciés et leur dernière version est la 0.38.x : un projet qui les conserve reste donc en 0.38.
+
+Rien d'autre ne doit changer dans l'immédiat. Les anciens noms continuent de fonctionner :
+
+- `corabase` et `rebase` lancent la même CLI que `cora` ;
+- `rebase.json` est lu en l'absence de `corabase.json`, et sa clé `"rebase"` en l'absence de clé `"corabase"` ;
+- une variable `REBASE_*` est lue lorsque son équivalent `CORABASE_*` n'est pas défini ;
+- chaque export `Rebase*` (`createRebaseClient`, `initializeRebaseBackend`, `<Rebase>`, `RebaseCMS`, …) est un alias déprécié de son nom `Corabase*` ;
+- le runtime managé relie `@rebasepro/*` à `@corabase/*`, de sorte qu'un bundle construit avant le renommage démarre toujours.
+
+Le schéma `rebase`, les rôles `rebase_user` et `rebase_admin`, les en-têtes `X-Rebase-*` et le singleton `rebase` conservent leurs noms.
+
+**Le symptôme constaté :** `pnpm update` laisse toutes les dépendances `@rebasepro/*` en 0.38, et une demande de `@rebasepro/server@0.39.0` répond que cette version n'existe pas.
+
+**Que faire :** dans le projet, exécutez
+
+```bash
+pnpm dlx @corabase/cli upgrade
+```
+
+Cette commande fait passer chaque dépendance `@rebasepro/*` à `@corabase/*` dans la nouvelle version, réécrit les imports et les chemins tsconfig qui nomment l'ancien scope, puis lance l'installation. Exécutez ensuite `cora dev`. Renommez `rebase.json`, les variables `REBASE_*` et les noms `Rebase*` de votre propre code quand cela vous convient ; votre éditeur signale les anciens exports comme dépréciés.
+
+Voir [`cora upgrade`](/docs/cli/#cora-upgrade) pour ses options.
+
+---
+
+## 143. Les politiques d'administration de la table des utilisateurs sont écrites `TO public`
+
+**Qui est concerné :** un projet utilisant l'authentification intégrée dont la base de données a été provisionnée par la 0.38 ou une version antérieure.
+
+**Ce qui a changé :** les politiques serveur-ou-administrateur de la table des utilisateurs sont écrites `TO public`. Jusqu'à la 0.38, elles étaient écrites `TO rebase_admin`, sous la forme de quatre politiques nommées `users_default_admin_read_ar_…`, `…_write_insert_ar_…`, `…_write_update_ar_…` et `…_write_delete_ar_…`. L'authentification lit et écrit la table des utilisateurs avec le rôle propre de la connexion, si bien qu'un déploiement servant via un rôle autre que `rebase_admin` voyait chaque inscription refusée avec `DB_PERMISSION_DENIED`. Toutes les autres tables conservent leurs politiques `TO rebase_admin`.
+
+**Le symptôme constaté :** aucun dans l'application. Les quatre anciens noms quittent la base de données et les politiques de la table des utilisateurs sont réécrites, une seule fois.
+
+**Que faire :** rien à la main. Le prochain démarrage qui provisionne, ou `cora db push`, supprime les quatre anciennes politiques par leur nom (`DROP POLICY IF EXISTS`) et écrit les nouvelles. Avec `CORABASE_PROVISION=false`, exécutez `cora db push` une fois sur la base de données après la mise à niveau.
+
+Voir [Sécurité au niveau des lignes](/docs/collections/security-rules/) pour la façon dont les politiques sont écrites.

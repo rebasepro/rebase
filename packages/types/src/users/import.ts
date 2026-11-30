@@ -1,6 +1,6 @@
 /**
  * Importing accounts from another system: `POST /admin/users/import`,
- * `client.admin.importUsers()` and `corabase users import`.
+ * `client.admin.importUsers()` and `cora users import`.
  *
  * An import keeps the ids the accounts had, so every row that points at a user
  * still points at the same one, and sends no email. It carries no password,

@@ -1,5 +1,5 @@
 /**
- * `corabase db pull --anonymize`, against a real Postgres.
+ * `cora db pull --anonymize`, against a real Postgres.
  *
  * The pass failed on any database where users had signed in more than once:
  * every `token_hash` became the same `'REDACTED'`, `UNIQUE(token_hash)` refused

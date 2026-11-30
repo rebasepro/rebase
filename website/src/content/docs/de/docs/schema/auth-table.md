@@ -1,5 +1,5 @@
 ---
-sourceHash: 6b07c99a3d7571d3
+sourceHash: d2adfbd45fa323c0
 title: Die Benutzertabelle
 sidebar_label: Benutzertabelle
 description: "defineAuthTable deklariert die Tabelle, in der die Authentifizierung Benutzer speichert: die Spalten, die Auth benötigt, eine Self-Read-Policy, Admin-exklusive Berechtigungsspalten und das Zugriffsmodell – Rollen, App-Scopes, persönliche Schlüssel und die Benutzer-Lifecycle-Hooks."
@@ -68,7 +68,7 @@ als Collection zu verwalten.
 
 Um Spalten, Rollen oder Hooks hinzuzufügen, deklarieren Sie sie: Beginnen Sie
 mit `backend/schema/users.ts` aus dem Scaffold oder führen Sie
-`corabase schema introspect --users` gegen eine Datenbank aus, die bereits
+`cora schema introspect --users` gegen eine Datenbank aus, die bereits
 `rebase.users` hat. Beide entsprechen der Tabelle, die Auth anlegt (ein
 `text`-Schlüssel und jede Auth-Spalte), daher ändert `db push` nichts daran, und
 eine Migration aus `db generate` legt sie mit `IF NOT EXISTS` an. Fügen Sie dann

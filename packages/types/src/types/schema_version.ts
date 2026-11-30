@@ -4,7 +4,7 @@ import type { TableDescriptor } from "../schema/descriptor";
  * The schema version stamp.
  *
  * One function, used in three places that must agree or the whole drift-detection
- * story is noise: `corabase build` writes it into a bundle manifest, the runtime
+ * story is noise: `cora build` writes it into a bundle manifest, the runtime
  * serves it from the contract endpoint and stamps it into the database it
  * provisions, and a generated SDK records the value it was built from. If any
  * two of those computed it differently, every client would look permanently out

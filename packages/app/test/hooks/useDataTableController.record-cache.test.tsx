@@ -19,7 +19,7 @@ const find = jest.fn((params: { limit: number; offset?: number }) =>
     Promise.resolve({ data: stored.slice(params.offset ?? 0, (params.offset ?? 0) + params.limit) }));
 const mockClient = { table: () => ({ find }) };
 jest.mock("../../src/hooks", () => ({
-    useRebaseContext: () => ({})
+    useCorabaseContext: () => ({})
 }));
 jest.mock("../../src/hooks/data/useData", () => ({
     useData: () => mockClient

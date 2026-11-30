@@ -1,8 +1,8 @@
 ---
-sourceHash: 0a9e35fdd82f473f
+sourceHash: ae3d2ddd1ce1d8f4
 title: Exécution sur une base de données existante ou partagée
 sidebar_label: Base de données existante ou partagée
-description: Exécutez Corabase sur une base de données PostgreSQL dont il n'est pas propriétaire — un cluster partagé avec d'autres applications, un second projet Corabase, Supabase ou une base de données verrouillée par un DBA — avec les paramètres rls, corabase doctor --database et corabase db request-role migrate.
+description: Exécutez Corabase sur une base de données PostgreSQL dont il n'est pas propriétaire — un cluster partagé avec d'autres applications, un second projet Corabase, Supabase ou une base de données verrouillée par un DBA — avec les paramètres rls, cora doctor --database et cora db request-role migrate.
 ---
 
 ## Le problème
@@ -14,7 +14,7 @@ rôle de connexion est propriétaire des tables et contourne la RLS ; chaque
 requête bascule vers `rebase_user` au sein de sa transaction.
 
 Cela fonctionne sur une base de données dont Corabase est le propriétaire
-exclusif : Corabase Cloud, la configuration Docker générée par `corabase init`,
+exclusif : Corabase Cloud, la configuration Docker générée par `cora init`,
 la base de données de développement gérée. Cela repose sur deux hypothèses :
 
 1. Seul le serveur de ce projet peut devenir `rebase_user`.
@@ -53,7 +53,7 @@ qui ne définit rien se comporte exactement comme auparavant.
 ## Vérifier d'abord la base de données
 
 ```bash
-corabase doctor --database
+cora doctor --database
 ```
 
 Cette commande lit le catalogue de la base de données du projet et ne modifie
@@ -121,7 +121,7 @@ partagent un cluster.
 Les formes fonctionnelles de `requestRole` et `identity` ne sont acceptées que
 dans le bloc `rls` du driver lui-même, qui accepte les mêmes paramètres.
 `policyTarget`, `adminPolicies` et `defaultPolicies` modifient le SQL des
-politiques généré par `corabase db generate`, et la CLI ne peut pas lire le code
+politiques généré par `cora db generate`, et la CLI ne peut pas lire le code
 du driver ; définissez donc ces options sur la déclaration ou dans
 l'environnement. Un démarrage qui ne les trouve que dans le code du driver
 refusera de s'exécuter.
@@ -151,8 +151,8 @@ Une base de données qui a déjà fonctionné sous `rebase_user` conserve cette
 information ; commencez donc par la migrer :
 
 ```bash
-corabase db request-role migrate --to acme_prod_user --dry-run
-corabase db request-role migrate --to acme_prod_user
+cora db request-role migrate --to acme_prod_user --dry-run
+cora db request-role migrate --to acme_prod_user
 ```
 
 La commande crée le nouveau rôle s'il est manquant, réattribue dans cette base de
@@ -171,7 +171,7 @@ s'exécuter sans `--yes`.
 Définissez ensuite `CORABASE_RLS_REQUEST_ROLE` sur chaque serveur qui utilise la
 base de données.
 
-`corabase doctor --database` signale également si chaque rôle sur le cluster peut
+`cora doctor --database` signale également si chaque rôle sur le cluster peut
 se connecter à la base de données, en fournissant l'instruction `REVOKE CONNECT
 … FROM PUBLIC` permettant de l'empêcher. Corabase n'exécute pas cette commande de
 lui-même sur une base de données dont il n'est pas propriétaire.
@@ -213,7 +213,7 @@ jamais au rôle anonyme.
 
 Les privilèges par défaut standards de Supabase ont accordé des droits sur les
 tables créées dans `public` à `anon` et `authenticated` ; vérifiez ceux de votre
-projet. Exécutez `corabase doctor --database` et `rls-check` après le premier
+projet. Exécutez `cora doctor --database` et `rls-check` après le premier
 démarrage pour voir à quoi ces rôles ont accès.
 
 ### Un autre outil est propriétaire du schéma et l'application applique le contrôle d'accès
@@ -254,7 +254,7 @@ export const invoices = defineTable("invoices", {
 
 Corabase n'émet aucun DDL de RLS ou de politique pour les tables `"external"` et
 ne purge jamais leurs politiques (`--prune-policies`), tandis que le démarrage
-et `corabase doctor` continuent de vérifier que `ENABLE ROW LEVEL SECURITY` est
+et `cora doctor` continuent de vérifier que `ENABLE ROW LEVEL SECURITY` est
 activé sur la table dans Postgres.
 
 Pour les tables qui déclarent tout de même des règles Corabase sur une base de
@@ -288,7 +288,7 @@ SQL à exécuter, au lieu d'essayer de les créer. Pour transmettre ce SQL à
 l'administrateur au préalable :
 
 ```bash
-corabase db provision --print > request-role.sql
+cora db provision --print > request-role.sql
 ```
 
 Cette commande affiche, pour chaque rôle de requête, les instructions permettant
@@ -335,9 +335,9 @@ GRANT rebase_user_admin TO <connection role> WITH SET TRUE, INHERIT FALSE;
 
 Sur PostgreSQL 15 et les versions antérieures, créez `rebase_user_admin` avec
 `INHERIT` et omettez les options `WITH`. Dans les cas où `rebase_admin` ne peut
-pas du tout être créé, le démarrage et `corabase db push` écrivent ces politiques
+pas du tout être créé, le démarrage et `cora db push` écrivent ces politiques
 `TO public`, comme auparavant, et les administrateurs continuent de s'exécuter
-sous le rôle de requête. `corabase doctor --database` indique la configuration
+sous le rôle de requête. `cora doctor --database` indique la configuration
 présente.
 
 #### Les lectures administrateur utilisent les index du propriétaire
@@ -362,7 +362,7 @@ complémentaires nécessitent PostgreSQL 16 ou ultérieur, car sur la version 15
 les versions antérieures, la connexion hériterait du rôle. Seul le démarrage les
 écrit. `policies.sql` et les migrations n'en créent jamais, mais elles
 suppriment la politique complémentaire de chaque politique réécrite qui n'en
-justifie plus une. `corabase db push` et `corabase db migrate` suppriment également
+justifie plus une. `cora db push` et `cora db migrate` suppriment également
 toute politique complémentaire dont la règle a disparu. Une règle
 d'administration restreinte ou supprimée cesse donc d'admettre tous les
 administrateurs, même lorsque le démarrage ne provisionne rien. Avec
@@ -400,7 +400,7 @@ Corabase n'accorde alors au rôle de requête des droits que sur les tables qu'i
 dessert : les tables déclarées, les tables de jonction et ses propres tables
 sécurisées au niveau des lignes. Il ne définit aucun privilège par défaut dans
 les schémas partagés et ne révoque rien de ce qui a déjà été accordé.
-`corabase doctor --database` liste les tables des schémas de Corabase qu'il ne dessert
+`cora doctor --database` liste les tables des schémas de Corabase qu'il ne dessert
 pas.
 
 Une autre solution consiste à utiliser un schéma propre à Corabase : définissez
@@ -424,9 +424,9 @@ correspondent à ce qui est attendu ; vérifiez-les auprès de votre fournisseur
 
 ## Voir aussi
 
-- [Commandes de base de données](/docs/cli/database/) : `corabase db request-role` et
-  `corabase db provision`
-- [Référence CLI](/docs/cli/#corabase-doctor) : `corabase doctor --database`
+- [Commandes de base de données](/docs/cli/database/) : `cora db request-role` et
+  `cora db provision`
+- [Référence CLI](/docs/cli/#cora-doctor) : `cora doctor --database`
 - [rls-check](/docs/rls-check/) : auditer les politiques sur n'importe quel Postgres
 - [Règles de sécurité (RLS)](/docs/collections/security-rules/) : les politiques
   que Corabase écrit pour chaque table

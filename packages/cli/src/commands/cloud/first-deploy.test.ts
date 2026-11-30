@@ -1,10 +1,10 @@
 /**
  * The two-command trap, and the two halves of removing it.
  *
- * A project created through `corabase cloud projects create` had no database. It
+ * A project created through `cora cloud projects create` had no database. It
  * was written `status: "provisioning"`, `database: null`, and there was no
  * command in the CLI's output, its help, or the deployment skill that named
- * `corabase cloud db create` as the missing step. So the first-deploy sequence
+ * `cora cloud db create` as the missing step. So the first-deploy sequence
  * everybody follows deadlocked at a status word that means the opposite of what
  * it says.
  *
@@ -42,7 +42,7 @@ import { fakeCloudClient, type InvokeAnswer } from "../../../test/helpers/cloud-
 import { createProject } from "./projects";
 import { dbCommand, waitForDatabase } from "./databases";
 
-/** `corabase cloud <words…>` as `process.argv`. */
+/** `cora cloud <words…>` as `process.argv`. */
 function argv(...words: string[]): string[] {
     return ["/usr/bin/node", "/x/y/rebase.js", "cloud", ...words];
 }
@@ -99,7 +99,7 @@ beforeEach(() => {
     context.setJsonModeForTest(false);
 });
 
-describe("corabase cloud projects create", () => {
+describe("cora cloud projects create", () => {
     it("attaches a managed database in the same call, by default", async () => {
         vi.mocked(context.requireClient).mockResolvedValue({
             client: fakeClient(recorded),
@@ -124,7 +124,7 @@ type: "managed" });
 
         expect(recorded.map(r => r.collection)).toEqual(["projects"]);
         // Opting out is allowed; leaving without the remedy is not.
-        expect(logs.join("\n")).toContain("corabase cloud db create --type managed");
+        expect(logs.join("\n")).toContain("cora cloud db create --type managed");
     });
 
     it("carries the connection string through for --db byodb", async () => {
@@ -208,11 +208,11 @@ type: "managed" });
         // about it would be false. Half-succeeded is its own outcome.
         const printed = logs.join("\n");
         expect(printed).toContain("permission denied for table databases");
-        expect(printed).toContain("corabase cloud db create --type managed --project shop");
+        expect(printed).toContain("cora cloud db create --type managed --project shop");
     });
 });
 
-describe("corabase cloud db create --wait", () => {
+describe("cora cloud db create --wait", () => {
     it("does not poll for a managed database, and says why", async () => {
         const invoke = vi.fn(async () => ({ success: false }));
         vi.mocked(context.requireClient).mockResolvedValue({

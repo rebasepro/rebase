@@ -129,7 +129,7 @@ test in this repo asserts. So the instruction rots — or is wrong from the star
 and the failure mode is the worst kind: the user follows the advice, the state
 does not change, and they conclude the product is broken rather than the message.
 
-`corabase db push` said:
+`cora db push` said:
 
 > ✗ Could not find atlas binary.
 > Install it with: `pnpm add -D @ariga/atlas`
@@ -289,7 +289,7 @@ feature quietly died.
 *is* defined. So `expect(res.headers.get("Retry-After")).toBeDefined()` cannot
 fail: the header could be dropped entirely and the rate-limiter test would stay
 green. The same shape appeared on `formData.get("file")`, and on
-`auth.getSession()`, which is typed `RebaseSession | null`.
+`auth.getSession()`, which is typed `CorabaseSession | null`.
 
 **Sweep:** `grep -rn "toBeDefined()" ` over the test suites and, for each,
 answer what the expression returns when the thing is absent. `null`, `[]`, `""`
@@ -340,7 +340,7 @@ and `=off` did the same. `app/.env.example` shipped the trap commented out,
 `# FORCE_LOCAL_STORAGE=false`. The boot schema parsed the same variable correctly
 (`optionalBoolString`); the reader that decided never asked it.
 
-It had a twin. The `bucket` resolver behind `corabase status` read
+It had a twin. The `bucket` resolver behind `cora status` read
 `!env.FORCE_LOCAL_STORAGE` from an `EnvBag` — also the raw string, not the parsed
 value — so status and the guard agreed with each other and both were wrong.
 
@@ -475,7 +475,7 @@ compares it to reality, so it drifts silently and forever.
 
 A cloud project's `provider`/`region` are the case. They are a *request*: the
 deploy target comes from the project's cluster record or the resolver's ambient
-rung, never from these columns. `corabase cloud projects create` defaulted them to
+rung, never from these columns. `cora cloud projects create` defaulted them to
 `hetzner`/`nbg1`, and the only writer of the truth — `stampActualTarget` — was
 called from the two build paths but not from the managed-bundle path. So projects
 that only ever deployed bundles sat in the console reading "Hetzner · Nbg1" while
@@ -1104,11 +1104,11 @@ it: that is what `dataSource` routing is *for*. Every stage of the SQL toolchain
 read that directory as "the tables". So a Firestore collection declared next to
 the Postgres ones got a `pgTable` in the generated schema, a `CREATE TABLE` and
 RLS policies at boot, and an entry in the `db push` include list — while the app
-went on reading its documents from Firestore, and `corabase doctor` reported the
+went on reading its documents from Firestore, and `cora doctor` reported the
 untouched store as drift.
 
-The symptom that surfaced it was the mildest one: `corabase dev` printing "your
-schema may be out of sync, run `corabase schema generate` / `corabase db push`" every
+The symptom that surfaced it was the mildest one: `cora dev` printing "your
+schema may be out of sync, run `cora schema generate` / `cora db push`" every
 time a `collections/firestore/exercises.ts` was saved. Advice that is wrong on
 every edit is worse than none — the same box is the only warning for the Postgres
 collection next to it, where it is real.
@@ -1621,13 +1621,13 @@ touched, which turned out to be all of them.
 | `isRebaseApiError` | **BUG** (class 18) — `return error instanceof Error`. It guarded "classify as BAD_REQUEST", so an unreachable database was a 400. Deleted; the driver classifies from the SQLSTATE it already holds. |
 | `pnpm typecheck`, `pnpm -r test`, eslint | green throughout — 6,700 tests across 22 packages. |
 | `MongoDriver.fetchCollection` / `count` vs. `FetchCollectionProps` | **BUG** (class 17) — eight of eleven fields destructured, and `MongoDataService` had no parameter for `logical` or `offset` at all. `where(or(…))` returned the whole collection, `?offset=` served page one, and `count()` ignored both plus `searchString`. Implemented, forwarded whole, pinned against `mongodb-memory-server`. |
-| every `count()` call site against the query it is reported beside | **BUG** ×3 — the count inside `buildRebaseData.find()` passed only `filter`, so a narrowed page carried an unnarrowed total and `hasMore` offered a page that was not there; `usePostgresClientDriver.count` re-listed seven names and dropped `logical`; the REST generator's *nested* `/count` dropped it while its two siblings kept it. |
+| every `count()` call site against the query it is reported beside | **BUG** ×3 — the count inside `buildCorabaseData.find()` passed only `filter`, so a narrowed page carried an unnarrowed total and `hasMore` offered a page that was not there; `usePostgresClientDriver.count` re-listed seven names and dropped `logical`; the REST generator's *nested* `/count` dropped it while its two siblings kept it. |
 | every route that returns rows, against `?fields=` | **BUG** — applied on two of four. Both subcollection reads parsed the parameter and returned every column, on endpoints whose OpenAPI lists it first. Invisible because the only coverage called `projectResponseFields` directly, which proves the function narrows a row and nothing about whether a request reaches it (class 3). |
-| `buildRoutedRebaseData` | clean — it delegates whole accessors and never re-lists a parameter. |
-| `corabase auth reset-password` | **BUG** — looked the user up with `?search=`, an `ILIKE '%…%'` over email **or display name**, took row `[0]`, reset it, and printed the email it had been *given*. `bob@example.com` also matches `robert.bob@example.com`; a display name is user-controlled and unconstrained. `ORDER BY array_length(roles) DESC` puts the most privileged match first, and `limit=1` made the exact match unreachable rather than merely outranked. The command's own direct-DB fallback matched exactly (class 2). |
+| `buildRoutedCorabaseData` | clean — it delegates whole accessors and never re-lists a parameter. |
+| `cora auth reset-password` | **BUG** — looked the user up with `?search=`, an `ILIKE '%…%'` over email **or display name**, took row `[0]`, reset it, and printed the email it had been *given*. `bob@example.com` also matches `robert.bob@example.com`; a display name is user-controlled and unconstrained. `ORDER BY array_length(roles) DESC` puts the most privileged match first, and `limit=1` made the exact match unreachable rather than merely outranked. The command's own direct-DB fallback matched exactly (class 2). |
 | the same command's exit code | **BUG** — the fallback ran `process.exit(0)` unconditionally, so resetting a nonexistent address reported success to any script reading `$?`. |
 | every `.env` reader in the CLI | **BUG** (class 2) — four: `dotenv` in `start`, a hand-rolled `indexOf("=")` loop in `api-keys`, a one-key regex in `auth`, its own splitting in `cloud env`. `dotenv` is a declared dependency. `export KEY=…` read as unset; `KEY=… # comment` carried the comment into an `Authorization` header and came back 401. |
-| CLI telemetry event names | **BUG** — `corabase db <anything>` was recorded as `cli.db_push` and `corabase schema <anything>` as `cli.schema_generate`, so anything counting pushes counted `db restore`. |
+| CLI telemetry event names | **BUG** — `cora db <anything>` was recorded as `cli.db_push` and `cora schema <anything>` as `cli.schema_generate`, so anything counting pushes counted `db restore`. |
 | the admin's row count while searching | **BUG** — `EntitiesCount` was given `filter` and `sortBy` but not `searchString`, though the term sits in the same scope and is passed to the toolbar beside it. Its module-level in-flight cache was keyed the same way, so it would also have answered one search with another's total. |
 | `useBoardDataController` | **BUG** (class 20) — accepted a search term, re-subscribed every column when it changed, and passed it to none of its three queries. |
 | `collection.error` | **BUG** (class 20) — a declared, documented plugin slot, computed and rendered nowhere. |
@@ -1645,11 +1645,11 @@ were mixed in with:
 | `VirtualTableInput` / `VirtualTableDateField` `disabled` | **BUG** (class 20) — `admin: { disabled: true }` is a public documented option with its own config interface, computed by the table cell, handed down, destructured, and applied to nothing. A `readOnly` property takes a different branch and renders a preview, so only the *disabled* case was live: the cell stayed typeable and the debounced write fired on blur. |
 | `CollectionView`'s `canCreate` | **BUG** (class 20) — documented as "shows the + button", destructured with a default of `true`, read nowhere. Not a live permission bypass — the admin gates creation on a different path — but a documented prop of an exported component that did nothing. |
 | `SCRYPT_PARAMS` | **BUG**, latent — declared as "recommended values for 2024+" and passed to neither `scrypt` call. Harmless only because they are also Node's defaults, so raising any of them would have read as strengthening password hashing and changed nothing. Passing them needs a cast, which is *why* they were unused. The new risk is the opposite one, so a hash written by the old defaults is now pinned. |
-| `useAuthSubscription`'s `authError` | **BUG** (class 20) — every `getUser()` failure caught with "Ignore, user just isn't logged in". True of a 401; not of a 500, a CORS rejection or `Failed to fetch`. `Rebase` renders a full-screen "Error loading auth" view for that field, which was therefore unreachable, and a backend that was down looked exactly like being signed out. |
+| `useAuthSubscription`'s `authError` | **BUG** (class 20) — every `getUser()` failure caught with "Ignore, user just isn't logged in". True of a 401; not of a 500, a CORS rejection or `Failed to fetch`. `Corabase` renders a full-screen "Error loading auth" view for that field, which was therefore unreachable, and a backend that was down looked exactly like being signed out. |
 | `logoutSchema` / `updateProfileSchema` in `auth/routes.ts` | **BUG**, mild — dead duplicates of schemas that live *and are applied* in `session-routes.ts`. Two copies of a validation rule, one unreachable, is a rule that gets tightened in the wrong file. |
 | the studio's `SQLEditor` (6 findings) | clean — `setResults`/`setLoading`/`setError` are wrappers the file stopped using in favour of `updateActiveTab` directly, and `STORAGE_KEY_TABS`/`STORAGE_KEY_ACTIVE_TAB` are pre-prefix leftovers; persistence works through `rebase_sql_tabs_${projectPrefix}`. |
 | the studio's `StorageView` media detection | clean — shadowed fifty lines later by a version that also matches on file extension, which is strictly better. |
-| `useRebaseAuthController`'s `setAuthError` | clean, and worth stating why: `isInitialized()` is constructed with only a `resolve` and can never reject, so the `.catch` beside it is dead. Its `getAuthConfig()` failure *was* swallowed and now warns — not promoted to `authError`, which blanks the whole app and is the wrong response for a signed-in user. |
+| `useCorabaseAuthController`'s `setAuthError` | clean, and worth stating why: `isInitialized()` is constructed with only a `resolve` and can never reject, so the `.catch` beside it is dead. Its `getAuthConfig()` failure *was* swallowed and now warns — not promoted to `authError`, which blanks the whole app and is the wrong response for a signed-in user. |
 | `dev-port`'s `attempt`, the admin's `isEntitySelected`, `kanbanEnabled`, `OVERSCAN_COUNT` | clean — superseded leftovers, each replaced by something better a few lines away. |
 | destructure-to-omit sites | **false positives** — `const { values, previousValues, ...rest } = props` drops a key on purpose. Marked with a reason rather than cleared by `ignoreRestSiblings: true`, which would have removed 3 findings out of 147 and blinded the rule to a rest-sibling that *should* have been forwarded. |
 
@@ -1666,7 +1666,7 @@ resolved by reading five lines.
 | `plugin-insights`, the one shipped plugin | clean — it registers for `home.children.start`, `collection.insights` and `home.card.insight`, all of which render. Notably it does *not* use `dashboard.widget`, which would be its natural home and is one of the seven dead ones. |
 | `setIn`/`getIn` in `@corabase/forms` | **BUG** (class 22) — prototype pollution through `__proto__`, `constructor.prototype` and array indices, all three confirmed against the shipped code. Refused now, both directions. |
 | `setIn`/`getIn` in `@corabase/utils` — the second copy | **BUG**, read side. The write is contained only because this copy's `clone` differs; `getIn` still handed back `Object.prototype`. Closed both ways so the two agree. |
-| `assertRelationsResolve`'s boot error | **BUG** (class 5) — announced "cannot resolve against the database schema" while reading `schema.generated.ts`, and its remedy named a column the 0.12→0.13 rename had removed. Following it turns a recoverable upgrade into a broken config. Names the file now and leads with `corabase schema generate`. |
+| `assertRelationsResolve`'s boot error | **BUG** (class 5) — announced "cannot resolve against the database schema" while reading `schema.generated.ts`, and its remedy named a column the 0.12→0.13 rename had removed. Following it turns a recoverable upgrade into a broken config. Names the file now and leads with `cora schema generate`. |
 | `generateTypedefs` and an unresolvable relation | **BUG** — caught with `/* ignore */`, emitting a `Database` type with no relation fields and none of their foreign-key columns, so the user's own code stops typechecking against columns that exist. Warns now. |
 | the cron view's three reads | **BUG** — all three discarded their errors, so a failed read looked like a project with no cron jobs. The view's *initial* load already used the snackbar; only the refreshes did not. |
 | `emit` in the SDK's auth | **BUG** — an error thrown by the caller's own `onAuthStateChange` handler was swallowed, so a broken handler looked like an event that never fired. The socket in the same package already reported these. |
@@ -1749,7 +1749,7 @@ caller-supplied callback.
 | the premise itself, before sweeping for it | **the stated mechanism was wrong**, and the sweep would have been aimed at the wrong thing. "The router silently drops the second navigation" does not happen: in a data router the *last* call wins, in all six shapes tried. Pinned in `router_two_navigations_one_handler.test.tsx`, because a react-router upgrade that flips it changes which panels close. |
 | `SidePanelBinding.onUpdate` | **BUG, fixed** — three navigation-capable calls in one body. On "save and close" of an existing record the close was last and won, so it worked. In the reference picker's "add new", the caller's `onUpdate` closes the panel *first* (`SelectionTableBinding.onEntityClick` → `sideDialogContext.close(false)`) and the `status !== "existing"` branch replaced it after — so the close lost, the new-entity panel stayed open, and the `replace` landed in the picker's slot and destroyed it. Now: one navigation, closing wins over replacing, and `props.onUpdate` runs last. Primitives pinned in `side_dialogs_close_then_replace.test.tsx`. |
 | `EditViewBinding`'s `onSaved` fan-out | seam, not reachable in-repo — it calls `onSaved?.()` and `formProps?.onSaved?.()`, both caller-supplied and both free to navigate. No caller in the workspace passes `formProps.onSaved`. Reachable by an embedder; the ordering is now stated in a comment rather than left to whoever edits the block next. |
-| `SplitListView`, `RebaseRoute`, `DetailViewBinding`, `CollectionViewStartActions`, the two `RouterCollection*StudioView`s, `ConfigControllerProvider`, `DefaultAppBar`, `DefaultDrawer`, `FavouritesView`, `NavigationCardBinding` | clean — one navigation per handler, and the delete action's two are a genuine `if`/`else` on `openEntityMode`. |
+| `SplitListView`, `CorabaseRoute`, `DetailViewBinding`, `CollectionViewStartActions`, the two `RouterCollection*StudioView`s, `ConfigControllerProvider`, `DefaultAppBar`, `DefaultDrawer`, `FavouritesView`, `NavigationCardBinding` | clean — one navigation per handler, and the delete action's two are a genuine `if`/`else` on `openEntityMode`. |
 | `AdminModeSyncer`, the one component whose job is to react to a URL | clean — it only calls `setMode`; the drawer's mode buttons navigate and it does not, so a mode switch stays one navigation. |
 | `packages/app/src` | clean by construction — the package contains no `navigate` call at all; every navigation in the panel is raised from `packages/cms`. |
 | `closeOnSave` on `SidePanelController` | **BUG, fixed** (class 21) — declared, documented, passed as `true` by `SelectionTableBinding`, and read by nothing. The behaviour it names is exactly what the picker flow above was trying and failing to get by hand, so honouring it *is* the fix: `onUpdate` closes when the opener asked it to, and stops replacing a panel on its way out. |
@@ -1783,7 +1783,7 @@ looking for the other slots rather than for more navigations.
 | the mechanism, before fixing the instance | **the first harness was wrong and endorsed the wrong fix** — it dispatched keydown on `window`, giving the event a one-element path that never reaches `document`, so the working idiom looked dead. Four mechanics now pinned in `escape_key_ownership.test.tsx`, including that `stopImmediatePropagation` would also have failed here, because same-element listeners run in registration order and the layer that opens later registers later. |
 | `return () => {}` as a cancellation, workspace-wide | **BUG** ×3 (class 29) — `useCollection`, `useFetch`, `useRelationSelector`. Live branch unsubscribes, one-shot branch returns an empty function, and the effect dependencies that change mid-flight are the search string, the filters, the sort, the page and the entity id. Guarded; the gate was verified by breaking it. |
 | which branch actually runs | the stubbed one, wherever realtime is off — both live methods are assigned under `if (ws)` in the SDK. This is what moved the three from latent to reachable. |
-| `useResolvedUsers`, `useAsyncResolver`, the two collection-config controllers, `Rebase.tsx`'s storage sources | clean — all five already carry a `cancelled`/`active` guard. The idiom existed; the data hooks were the ones that had missed it. |
+| `useResolvedUsers`, `useAsyncResolver`, the two collection-config controllers, `Corabase.tsx`'s storage sources | clean — all five already carry a `cancelled`/`active` guard. The idiom existed; the data hooks were the ones that had missed it. |
 | the client SDK's own single-row read | clean, and worth reading as the reference: it tracks `closed`, `liveDelivered` and a payload `signature`, so a `findById` that resolves after live data has arrived is dropped rather than replayed. The transport got this right and the hooks above it did not. |
 | two `snackbarController.open` / `dialogsController.open` in one handler | clean — 31 snackbar call sites, none paired within a handler. |
 
@@ -1951,7 +1951,7 @@ than hardcoding it: a hardcoded list is this same bug one level up.
 
 **Found:** eight wrong APIs across the landing, SDK, backend and CLI pages, none
 of which had ever existed in a shipped version — `createClient()` (the factory
-is `createRebaseClient`), `rebase.init({ projectId })` (Firebase-shaped, never
+is `createCorabaseClient`), `rebase.init({ projectId })` (Firebase-shaped, never
 ours), `client.orders.retrieve(...)` / `.list(...)` (the methods are `findById`
 and `find`, under `client.data`), `.where("status", "eq", ...)` (the operator is
 `"=="`), `channel.on("message", ...)` — *the exact call the identifier check was
@@ -1959,7 +1959,7 @@ written to catch*, sitting on the page most likely to be copied from —
 `FindResponse` where the SDK returns `FindResult`, `@corabase/sdk_generator`
 (no such package), and `client.admin.getSession()` / `.getConfig()` offered as
 clickable buttons in a live playground demo. Plus three dead commands: `rebase
-ext add`, `corabase auth bootstrap`, and `corabase db push --database-url` (the
+ext add`, `cora auth bootstrap`, and `cora db push --database-url` (the
 driver reads `DATABASE_URL`; the flag exists only on `init`).
 
 The same pass over the skills found the sibling shape — agent-facing docs, also
@@ -1971,7 +1971,7 @@ migration, it is a second supported spelling nobody wrote down, and the next
 person to read those rules will copy the old one."* An agent skill is the
 strongest possible version of "the next person" — it copies the old one forever,
 into every project. Four skill files also taught `corabase login` / `corabase deploy`,
-which exit 1: every cloud command lives under `corabase cloud`.
+which exit 1: every cloud command lives under `cora cloud`.
 
 ### Last sweep — 2026-08-08, docs, skills and the marketing site
 
@@ -1979,7 +1979,7 @@ which exit 1: every cloud command lives under `corabase cloud`.
 |---|---|
 | `pnpm verify:docs` baseline | clean before and after — 930 snippets, 2405 fences, all four stages. The findings below are all from surfaces it did not scan. |
 | every `@corabase/*` import on the marketing site, against the real export surface | **BUG** ×8 (class 34) — see above. Now stage 3 of the verifier, mutation-tested against all six shapes. |
-| every `corabase <cmd>` shown on the marketing site and in the skills, against the CLI's dispatch table | **BUG** ×3 + ×4 — `ext add`, `auth bootstrap`, `db push --database-url`; and `login`/`deploy` in four skill files. The check derives the tree from `cli.ts` + the driver, so a renamed subcommand fails on the commit that renames it. |
+| every `cora <cmd>` shown on the marketing site and in the skills, against the CLI's dispatch table | **BUG** ×3 + ×4 — `ext add`, `auth bootstrap`, `db push --database-url`; and `login`/`deploy` in four skill files. The check derives the tree from `cli.ts` + the driver, so a renamed subcommand fails on the commit that renames it. |
 | the MCP tool list on `/ai`, against the exported names in `@corabase/mcp` | clean — 40/40, exactly in sync. The page carries a comment asking to keep them together, and someone did. |
 | generated SQL shown on `/backend`, against what the policy compiler emits | **BUG** — `auth.uid()` / `auth.roles()` presented as the output of `schema generate → db push`, which emits `rebase.*`. |
 | the RLS helpers taught by all 21 skills | **BUG** ×3 (class 34) — `rebase-auth`, `rebase-security`, `rebase-collections`. |
@@ -2015,11 +2015,11 @@ property keys **are** the column names, so this is not a hypothetical schema.
 Written inside a literal, any value containing the quote character closes it
 early and continues as code. Enum values went into the Drizzle schema between
 *single* quotes, so `O'Brien` broke the file — not an attack, a surname. And in
-the SDK generator the values are not even local: `corabase generate-sdk --from <url>`
+the SDK generator the values are not even local: `cora generate-sdk --from <url>`
 takes every slug, column and enum value from a remote contract, so a slug of
 `posts", OWNED: (globalThis as any).process?.env, x: "` produced a file that
 compiled **cleanly** and carried an attacker-authored module-level initializer
-into the developer's bundle. `corabase init` has the same shape against a database
+into the developer's bundle. `cora init` has the same shape against a database
 somebody else made.
 
 The tell in all three was the same, and it is a good one to look for: a `quote()`
@@ -2084,7 +2084,7 @@ themselves:
 
 - `"createdAt"` folds to `createdat`, `CREATE POLICY` errors, and the collection
   keeps RLS on with no policy — deny-all. `columnName` is used verbatim and
-  `corabase schema introspect` writes it from the live database, so this is simply
+  `cora schema introspect` writes it from the live database, so this is simply
   what a camelCase table adopted from an existing project does.
 - `order`, `default`, `end` are syntax errors mid-clause.
 - `user`, `current_user`, `session_user`, `current_date` are **valid bare
@@ -2210,7 +2210,7 @@ a promise the runtime does not make, or an invitation the runtime never issued.
 property key *and* its `columnName` from every row the API serves, for every
 caller. Both generators that render a collection into an artefact ignored it. The
 OpenAPI generator's three loops — read schema, input schema, filter parameters —
-skipped `relation` and nothing else, so every project scaffolded by `corabase init`
+skipped `relation` and nothing else, so every project scaffolded by `cora init`
 published its `users` collection's `passwordHash` and `emailVerificationToken` by
 name, as readable, as writable, and as **filterable**: a real `in: "query"`
 parameter carrying *"Filter by `passwordHash`. Supports PostgREST operators."*
@@ -2764,10 +2764,10 @@ because the mistake is invisible: everything works, and nothing is enforced.
 **The same class one layer out: the answer, not the check (2026-09-14).** A
 refusal is decided once, in the driver, and then each door has to turn it into a
 response. REST's error handler recognised two classes as errors that chose
-their own answer: the server's `ApiError`, and the browser-safe `RebaseApiError`
+their own answer: the server's `ApiError`, and the browser-safe `CorabaseApiError`
 that a collection file throws because it cannot import the server package. The
 two WebSocket catch blocks listed only `ApiError`. Every collection-callback veto
-is a `RebaseApiError` (`toCallbackError`, `callbackRefusal`), so REST answered
+is a `CorabaseApiError` (`toCallbackError`, `callbackRefusal`), so REST answered
 400 `CALLBACK_REJECTED` with the author's message and `details.stage`, and the
 socket answered `INTERNAL_ERROR`, which production turns into "An unexpected
 error occurred". The veto still held. But the admin panel writes through the
@@ -2786,7 +2786,7 @@ error into an answer now calls.
 | MCP tools | **BUG** (found 2026-09-27, fixed in 573ded54c). They do not call REST: they call the driver directly, and answered every error but their own `McpToolError` with "usually a permission rule", a callback's veto included. The catch now reads `declaredErrorAnswer`: a declared 4xx passes its message to the model, and a declared 5xx and anything undeclared stay masked, which is stricter than REST, as the realtime subscriptions are. |
 | Postgres socket, request frames (`SAVE`, `DELETE`, `FETCH_*`…) | **BUG**: it recognised `ApiError` only. Fixed. |
 | Mongo socket, request frames | **BUG**: same. Fixed. |
-| Postgres realtime subscriptions (`sanitizeErrorForClient`) | **BUG**: it read `statusCode`, and `RebaseApiError` spells it `status`, so a 403 thrown from `afterRead` arrived as "Could not load data … Check server logs" with no code. Fixed. It still hides 5xx messages, which is deliberately stricter than REST. |
+| Postgres realtime subscriptions (`sanitizeErrorForClient`) | **BUG**: it read `statusCode`, and `CorabaseApiError` spells it `status`, so a 403 thrown from `afterRead` arrived as "Could not load data … Check server logs" with no code. Fixed. It still hides 5xx messages, which is deliberately stricter than REST. |
 | Mongo realtime subscriptions | **BUG**, and a different class: a failed fetch was logged and nothing was sent, on the first load and on every re-fetch, so the subscriber was never told and its view stayed loading. Fixed: both fetch paths send an `ERROR` frame keyed by `subscriptionId`, through the same delivery slot rows use, so a straggler cannot report over newer rows. A 4xx keeps its message, code and `details` through `declaredErrorAnswer`. Anything else, a declared 5xx included, is masked as on Postgres. |
 | in-process `listenCollection` / `listenOne`, both backends | **BUG**, the same gap one door over. `MongoDriver.listen*` passed the realtime service no error callback, so neither the first fetch nor a re-fetch reached `onError`. Postgres reported the first fetch, but its driver-refetch `catch` blocks only logged, so the listener kept its last rows as if they were current. Fixed: the listener's `onError` is stored on the subscription record on both backends, called through the delivery slot, and handed the error as thrown (trusted code, nothing masked). `RealtimeProvider.subscribeTo*` now declares the optional `onError`. The multi-source router re-listed three arguments and would have dropped it; it now forwards all of them. |
 | Postgres in-process listener, first fetch | **BUG, security**, reproduced against a real database (2026-09-15) and fixed. `PostgresBackendDriver.listen*` ran the first fetch itself, outside the realtime service, on the base driver. With `rlsUserRole` set, a `withAuth(user)` listener's first delivery held every user's rows, and `listenOne` handed over a row the user's policy denies. `injectAuthContext` stamped the user onto the subscription only after that read, and left out `isAnonymous`, so a guest's re-fetches also passed a policy that excludes guests. The first delivery took no slot (class 44): a held first fetch landed over a newer re-fetch, and after unsubscribe. `listenOne` dropped `null`, so a deleted or missing row was never reported. And the hand-listed query dropped `logical`, so an `or(...)` listener was handed every row. Fixed the Mongo way: `RealtimeService.startDataDriverSubscription` takes the subscriber's identity at registration (`authContextOf`, the same helper `withTransaction` uses), then runs the first fetch through `fetchCollectionWithAuth` / `fetchEntityWithAuth` in a delivery slot. A failure goes to `onError` through that slot, as thrown. |
@@ -2795,7 +2795,7 @@ error into an answer now calls.
 | Postgres in-process listener, fields it does not carry | **OPEN**, found while fixing the first fetch. `vectorSearch`, `page` and `withDeleted` are still not stored with the subscription. The socket refuses `vectorSearch` with `VECTOR_SEARCH_NOT_LIVE` and turns `page` into an offset; the in-process listener ignores both, so `.vectorSearch(…).listen()` in server code gets an ordinary listing. Mongo's in-process listener drops `vectorSearch` too. |
 | Postgres `RealtimeProvider.subscribeTo*` | **OPEN**, no caller in the tree. On Postgres they only register: no first fetch, and `logical` and `offset` are left out of the stored request. Mongo's run a first fetch. Anything reaching Postgres through the multi-source router's `subscribeTo*` would wait for the first write before hearing anything. |
 | socket error frame → SDK | **gap**: the client read only `message` and `code`, so `e.details` was always empty over the socket. Fixed: frames carry `details` and the client passes them on. `status` stays `undefined`, because a frame is not an HTTP response. |
-| in-process `rebase.data` | n/a: nothing is translated, so the caller gets the `RebaseApiError` itself. |
+| in-process `rebase.data` | n/a: nothing is translated, so the caller gets the `CorabaseApiError` itself. |
 
 Gates: `test/e2e/socket-callback-refusal-e2e.test.ts` (server-postgres) and
 `test/websocket-callback-refusal.test.ts` (server-mongo) send real vetoes
@@ -2803,14 +2803,14 @@ through a real socket under `NODE_ENV=production`: all four hooks on Postgres,
 and `beforeSave` and `beforeDelete` on Mongo, which are the ones its driver
 converts. The Postgres file also checks that a real fault stays masked. Thirteen
 mutations each turned a test red. They covered the sockets falling back to
-`ApiError` only or dropping `details`, the predicate losing `RebaseApiError`,
+`ApiError` only or dropping `details`, the predicate losing `CorabaseApiError`,
 answering every error, or answering one with no status, REST skipping the
 predicate, the subscription path reading only `statusCode`, and the client
 dropping `details`.
 
 `test/realtime-subscription-error.test.ts` (server-mongo) subscribes over a real
 socket, also under `NODE_ENV=production`, to collections whose `afterRead`
-throws a 403 `RebaseApiError`, a plain `Error` and a declared 503. It checks
+throws a 403 `CorabaseApiError`, a plain `Error` and a declared 503. It checks
 the first load of a collection and of a row, and a re-fetch after a successful
 load. Two cases in `test/realtime-delivery-order.test.ts` pin the delivery slot.
 Nine mutations each turned a test red, and reverting the fix turns every
@@ -3515,7 +3515,7 @@ incident, so the "sweep" line matters more than the story.
 ## 53. Documentation that describes the release before last
 
 Six platform guides told readers to build `backend/Dockerfile`; seventeen backend
-pages showed `initializeRebaseBackend`; `frontend/index.md`, `plugins/index.md`
+pages showed `initializeCorabaseBackend`; `frontend/index.md`, `plugins/index.md`
 and the deployment sub-path recipe composed the admin panel by hand and crash if
 copied. All of it was true of the project shape before the managed runtime, and
 none of it had been true for releases.
@@ -3606,7 +3606,7 @@ written-down half of the same instinct.
 unreachable database printed `Failed query: [redacted]` and nothing else —
 provisioning runs before driver diagnosis, so the one message that names the host
 never reached the log. `PersistService.ts:541` threw a bare `Error` and lost the
-SQLSTATE. `doctor` printed a raw stack. `corabase dev` never noticed the backend
+SQLSTATE. `doctor` printed a raw stack. `cora dev` never noticed the backend
 exiting at all.
 
 Node has carried `error.cause` since 16, and every layer in this repository wraps
@@ -3620,7 +3620,7 @@ different people months apart.
 
 ## 59. The site runs ahead of npm
 
-`corabase status`, `db branch switch`, `db branch prune`, `CORABASE_ADMIN_*` and the
+`cora status`, `db branch switch`, `db branch prune`, `CORABASE_ADMIN_*` and the
 zod-dedup fix were all documented on corabase.dev and none of them was in the
 published 0.17.3. The mechanism is structural, not careless: the website
 publishes weekly from `main`, and npm publishes when someone runs a release. Any
@@ -4172,7 +4172,7 @@ nightly audit routine's backlog, not to a list.
 | realtime + offline | 18 + 23 re-checked (0/9/9/2) | 13 + offline H1/H3/H4 | CDC NOTIFY carried whole rows (password hashes) to any database login; the client stopped reconnecting after ~60 s; 1000 identical subscribers cost 2002 pool acquisitions for one insert (now 4) | RTO-8, 11, 12, 15, 16; offline H2, M3 |
 | storage | 22 (0/3/13/6) | 12 | S3/GCS reported the read time as mtime — no 304, a new rendition object per GET; markdown images embedded a 300 s token | STORAGE-4 (anonymous read via a non-canonical path — middleware), 6, 10, 11, 13–15, 18–22 |
 | server logic | 14 (2/1/8/3) | 7 | queues and topics dead in every running backend (a module registry split across two copies); history recorded `afterRead`'s masked view, so a revert wrote the mask | -5 (DD), -9–14 |
-| CLI journey | 17 (1/7/9/0) | 11 | `init .` refused a fresh clone; every collection save restarted `corabase dev` twice | CLIJ-10–15 |
+| CLI journey | 17 (1/7/9/0) | 11 | `init .` refused a fresh clone; every collection save restarted `cora dev` twice | CLIJ-10–15 |
 | CMS views | 13 (0/1/9/3) | 7 | table, list and card views stopped at row 1,000 | CMSV-2, 9–13 |
 | CMS forms | 27 (1/4/14/8) | 9 | duplicating a record moved the original's children to the copy; `conditions` were never evaluated | 6–9, 11, 13, 14, 17–27 |
 | UI kit | 24 (0/3/9/12) | 9 | dialogs never took focus; no visible focus ring on filled buttons and switches | UIKIT-8 rest, 10–24, kit strings |
@@ -4200,7 +4200,7 @@ the dangerous half applied and the protection never reached. Nothing about it
 is silent (that is class 57): the command exits 1 and says why. What nobody
 asked is what the database looks like at the moment it stops.
 
-The instance: `corabase db push` ran Atlas — which commits a new table with RLS
+The instance: `cora db push` ran Atlas — which commits a new table with RLS
 off, while `rebase_user` already holds DML on it through the schema's default
 privileges — then the vector, search and trigger DDL, then the policies, which
 were what switched RLS on. A refused search step left a new `secrets` table
@@ -4243,14 +4243,14 @@ command's own parse would have got it right. It never runs, because the
 dispatcher has already refused the line as an unknown command or sent it to the
 wrong handler.
 
-The instances: `corabase cloud deployments --limit 5` ran an action called "5",
-`corabase cloud debug --host staging.example.com` one called
-"staging.example.com", `corabase cloud projects --name shop create` one called
+The instances: `cora cloud deployments --limit 5` ran an action called "5",
+`cora cloud debug --host staging.example.com` one called
+"staging.example.com", `cora cloud projects --name shop create` one called
 "shop" (and `--help` on that line printed the group's page, not `create`'s).
-At the top level, `corabase db --collections ./c push`, `corabase api-keys --name ci
-create` and `corabase skills --agent claude install` were each refused as an
+At the top level, `cora db --collections ./c push`, `cora api-keys --name ci
+create` and `cora skills --agent claude install` were each refused as an
 unknown subcommand. Every one is a line its command's help offers.
-`corabase cloud cron` first shipped with its own re-parse to work around it, and
+`cora cloud cron` first shipped with its own re-parse to work around it, and
 that is how the class was found.
 
 **Sweep:** for every place that names a command, group or action from the
@@ -4265,12 +4265,12 @@ the action, and with the action omitted on a group that has a default.
 
 | checked | result |
 |---|---|
-| `corabase cloud` group and action (`positionals()` in `commands/cloud/index.ts`) | **BUG**. It declares every value flag of the family now. The list is checked against every spec in the directory in both directions, and no flag may be a boolean in one command and take a value in another. `value-flags.test.ts`. |
-| `corabase <group> <subcommand>` (`cli.ts`) for `db`, `schema`, `auth`, `apps`, `skills`, `api-keys` | **BUG**. The subcommand is read against the group's vocabulary: a known word wins, a word straight after a flag may be its value, and when no word is known the first word is the subcommand, as before, so a typo is still refused by name. `subcommand-resolution.test.ts`. |
-| `corabase cloud cron`'s own action re-parse | removed — the dispatcher is right now. |
+| `cora cloud` group and action (`positionals()` in `commands/cloud/index.ts`) | **BUG**. It declares every value flag of the family now. The list is checked against every spec in the directory in both directions, and no flag may be a boolean in one command and take a value in another. `value-flags.test.ts`. |
+| `cora <group> <subcommand>` (`cli.ts`) for `db`, `schema`, `auth`, `apps`, `skills`, `api-keys` | **BUG**. The subcommand is read against the group's vocabulary: a known word wins, a word straight after a flag may be its value, and when no word is known the first word is the subcommand, as before, so a typo is still refused by name. `subcommand-resolution.test.ts`. |
+| `cora cloud cron`'s own action re-parse | removed — the dispatcher is right now. |
 | each cloud handler's operands (`parseCloudArgs` with `commandWords`) | clean — a strict parse of the whole line consumes every declared flag with its value (`cloud-args.test.ts`). |
-| `corabase telemetry` | clean — resolves its own subcommand with `parseCommandArgs`. |
-| a value equal to a subcommand word (`corabase api-keys --name list create` reads `list`) | **OPEN** (low) — unchanged from before. Only the command's spec could tell, and at the top level that spec can live in the database driver's CLI. |
+| `cora telemetry` | clean — resolves its own subcommand with `parseCommandArgs`. |
+| a value equal to a subcommand word (`cora api-keys --name list create` reads `list`) | **OPEN** (low) — unchanged from before. Only the command's spec could tell, and at the top level that spec can live in the database driver's CLI. |
 | a value flag before the command itself (`rebase --x y db push`) | **OPEN** (low) — the root parse knows only the root flags. No command documents a flag before its own name. |
 
 ## 72. A name with two spellings, looked up by the one the fixtures happen to share

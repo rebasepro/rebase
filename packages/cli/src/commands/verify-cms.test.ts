@@ -1,5 +1,5 @@
 /**
- * `corabase verify`, step "CMS customizations": `frontend/src/cms` held to the
+ * `cora verify`, step "CMS customizations": `frontend/src/cms` held to the
  * tables it customizes, read without running the modules.
  *
  * The customization files are written as a project writes them — importing
@@ -89,7 +89,7 @@ async function check(tables: readonly AnyTableDef[] = [authors, posts]): Promise
     return (await checkCmsCustomizations(root, compileTables(tables))).findings;
 }
 
-describe("corabase verify: CMS customizations", () => {
+describe("cora verify: CMS customizations", () => {
     it("skips a headless project (no frontend/src/cms) without a finding", async () => {
         const report = await verify();
         expect(report.findings).toEqual([]);
@@ -261,8 +261,8 @@ describe("corabase verify: CMS customizations", () => {
     });
 
     describe("ui-config.json", () => {
-        const app = (mount: string, alias = "RebaseCMS") => [
-            `import { ${alias === "RebaseCMS" ? "RebaseCMS" : `RebaseCMS as ${alias}`} } from "@corabase/cms";`,
+        const app = (mount: string, alias = "CorabaseCMS") => [
+            `import { ${alias === "CorabaseCMS" ? "CorabaseCMS" : `CorabaseCMS as ${alias}`} } from "@corabase/cms";`,
             "import { tableCustomizations } from \"./cms\";",
             "export function App() {",
             `    return ${mount};`,
@@ -275,8 +275,8 @@ describe("corabase verify: CMS customizations", () => {
             cms("ui-config.json", "{\n  \"tables\": {}\n}\n");
         });
 
-        it("warns when it exists and the only <RebaseCMS> does not pass uiConfig", async () => {
-            writeApp(app("<RebaseCMS tableCustomizations={tableCustomizations} />"));
+        it("warns when it exists and the only <CorabaseCMS> does not pass uiConfig", async () => {
+            writeApp(app("<CorabaseCMS tableCustomizations={tableCustomizations} />"));
             const found = await check();
             expect(found.map(f => [f.check, f.severity, f.file, f.line])).toEqual([
                 ["cms-ui-config-not-mounted", "warning", path.join("frontend", "src", "App.tsx"), 4]
@@ -284,14 +284,14 @@ describe("corabase verify: CMS customizations", () => {
             expect(found[0].fix).toContain("uiConfig={uiConfig}");
         });
 
-        it("follows an aliased import of RebaseCMS", async () => {
+        it("follows an aliased import of CorabaseCMS", async () => {
             writeApp(app("<Cms tableCustomizations={tableCustomizations}></Cms>", "Cms"));
             expect((await check()).map(f => f.check)).toEqual(["cms-ui-config-not-mounted"]);
         });
 
         it.each([
-            ["passes uiConfig", "<RebaseCMS tableCustomizations={tableCustomizations} uiConfig={uiConfig} />"],
-            ["spreads props into the mount", "<RebaseCMS {...props} />"],
+            ["passes uiConfig", "<CorabaseCMS tableCustomizations={tableCustomizations} uiConfig={uiConfig} />"],
+            ["spreads props into the mount", "<CorabaseCMS {...props} />"],
             ["mounts it through a wrapper (undecided)", "<Panel />"]
         ])("is quiet when the frontend %s", async (_what, mount) => {
             writeApp(app(mount));
@@ -300,7 +300,7 @@ describe("corabase verify: CMS customizations", () => {
 
         it("is quiet when there is no ui-config.json", async () => {
             fs.rmSync(path.join(root, "frontend", "src", "cms", "ui-config.json"));
-            writeApp(app("<RebaseCMS tableCustomizations={tableCustomizations} />"));
+            writeApp(app("<CorabaseCMS tableCustomizations={tableCustomizations} />"));
             expect(await check()).toEqual([]);
         });
     });
@@ -327,21 +327,21 @@ describe("cms-backend-guard-missing", () => {
         fs.writeFileSync(path.join(root, "frontend", "vite.config.ts"), text);
     }
 
-    it("reports a frontend whose Vite config does not use rebaseBackendGuard(), with no src/cms at all", async () => {
+    it("reports a frontend whose Vite config does not use corabaseBackendGuard(), with no src/cms at all", async () => {
         viteConfig("import react from \"@vitejs/plugin-react\";\nexport default {\n    plugins: [react()]\n};");
         const found = await check();
         expect(found.map(f => [f.check, f.severity, f.file, f.line])).toEqual([["cms-backend-guard-missing", "error", path.join("frontend", "vite.config.ts"), 3]]);
-        expect(found[0].fix).toContain("import { rebaseBackendGuard } from \"@corabase/app/vitePlugin\"");
+        expect(found[0].fix).toContain("import { corabaseBackendGuard } from \"@corabase/app/vitePlugin\"");
     });
 
     it("is quiet for a guarded config, and for one that imports a local module that may add it", async () => {
-        viteConfig("import { rebaseBackendGuard } from \"@corabase/app/vitePlugin\";\nexport default { plugins: [rebaseBackendGuard()] };");
+        viteConfig("import { corabaseBackendGuard } from \"@corabase/app/vitePlugin\";\nexport default { plugins: [corabaseBackendGuard()] };");
         expect(await check()).toEqual([]);
         viteConfig("import { shared } from \"./vite.shared\";\nexport default shared();");
         expect(await check()).toEqual([]);
     });
 
-    it("reaches `corabase verify`'s findings when the project has no src/cms", async () => {
+    it("reaches `cora verify`'s findings when the project has no src/cms", async () => {
         viteConfig("export default { plugins: [] };");
         const report = await runVerify({ projectRoot: root, schemaDir: path.join(root, "backend", "schema"), backendDir: null, live: false, moduleAliases: ALIASES });
         expect(report.findings.filter(f => f.step === "cms").map(f => f.check)).toEqual(["cms-backend-guard-missing"]);

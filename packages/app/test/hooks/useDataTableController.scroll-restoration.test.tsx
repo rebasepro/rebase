@@ -27,7 +27,7 @@ const find = jest.fn().mockResolvedValue({ data: [] });
 // render re-opens the read on every render.
 const mockClient = { table: () => ({ find }) };
 jest.mock("../../src/hooks", () => ({
-    useRebaseContext: () => ({})
+    useCorabaseContext: () => ({})
 }));
 jest.mock("../../src/hooks/data/useData", () => ({
     useData: () => mockClient

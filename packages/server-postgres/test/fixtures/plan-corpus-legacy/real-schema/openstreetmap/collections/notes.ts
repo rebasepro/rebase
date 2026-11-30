@@ -4,7 +4,7 @@ import type { AnyCollectionConfig } from "../../../legacy-model";
 import usersCollection from "./users";
 import noteCommentsCollection from "./note_comments";
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "updated_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "created_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "status" uses the enum type "note_status_enum", and Corabase names a column's enum type <table>_<column>. Rename it before pushing: ALTER TYPE "note_status_enum" RENAME TO "notes_status";

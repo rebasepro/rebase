@@ -1,9 +1,9 @@
 /**
- * Where `corabase dev` serves a project, for the commands that have to say so.
+ * Where `cora dev` serves a project, for the commands that have to say so.
  *
- * With the backend stopped, `corabase api-keys list` and `corabase storage orphans`
+ * With the backend stopped, `cora api-keys list` and `cora storage orphans`
  * said `Is the Corabase server running at http://localhost:3001?` — the PORT in
- * `.env`, which `corabase dev` overrides with a port of its own. The tester's dev
+ * `.env`, which `cora dev` overrides with a port of its own. The tester's dev
  * had used 3732, and `.rebase/state.json` still said so.
  */
 import fs from "fs";
@@ -40,7 +40,7 @@ describe("devServerUrl", () => {
     });
 
     it("reads `.rebase-dev-url` as the URL the last run printed, never as proof that it runs", () => {
-        // A killed `corabase dev` leaves the file behind, naming a port that may be another server's by now.
+        // A killed `cora dev` leaves the file behind, naming a port that may be another server's by now.
         fs.writeFileSync(path.join(root, ".rebase-dev-url"), "http://localhost:3555\n");
         writeState({ port: 3732 });
         expect(devServerUrl(root)).toEqual({ url: "http://localhost:3555", source: "recorded" });
@@ -67,13 +67,13 @@ describe("devServerUrl", () => {
 });
 
 describe("serverUnreachableHint", () => {
-    it("names the port `corabase dev` used, when the request went somewhere else", () => {
+    it("names the port `cora dev` used, when the request went somewhere else", () => {
         writeState({ port: 3732 });
 
         const text = serverUnreachableHint("http://localhost:3001", root).join("\n");
 
         expect(text).toContain("Is the Corabase server running at http://localhost:3001?");
-        expect(text).toContain("`corabase dev` serves this project at http://localhost:3732");
+        expect(text).toContain("`cora dev` serves this project at http://localhost:3732");
         expect(text).toContain("the port it last used");
     });
 
@@ -90,7 +90,7 @@ describe("serverUnreachableHint", () => {
 
     it("keeps to the one line outside a project", () => {
         expect(serverUnreachableHint("http://rebase.test", null)).toEqual([
-            "  Is the Corabase server running at http://rebase.test? Start it with `corabase dev`, or set CORABASE_BASE_URL in .env."
+            "  Is the Corabase server running at http://rebase.test? Start it with `cora dev`, or set CORABASE_BASE_URL in .env."
         ]);
     });
 });
@@ -107,15 +107,15 @@ describe("runningBackendUrl", () => {
         expect(runningBackendUrl(root)).toBeNull();
     });
 
-    it("is the port the running `corabase dev` recorded for its backend, over a state file another backend rewrote", () => {
-        // An orphaned backend from an earlier `corabase dev` restarts on a save and writes state.json again.
+    it("is the port the running `cora dev` recorded for its backend, over a state file another backend rewrote", () => {
+        // An orphaned backend from an earlier `cora dev` restarts on a save and writes state.json again.
         writeState({ port: 3083, baseUrl: "http://localhost:3083", pid: process.pid });
         writeDevRun({ pid: process.pid, database: null, backendUrl: "http://localhost:3082" });
         expect(runningBackendUrl(root)).toBe("http://localhost:3082");
         expect(devServerUrl(root)).toEqual({ url: "http://localhost:3082", source: "running" });
     });
 
-    it("falls back to the state file when the `corabase dev` that recorded itself is gone", () => {
+    it("falls back to the state file when the `cora dev` that recorded itself is gone", () => {
         writeState({ port: 3083, baseUrl: "http://localhost:3083", pid: process.pid });
         writeDevRun({ pid: 2 ** 30, database: null, backendUrl: "http://localhost:3082" });
         expect(runningBackendUrl(root)).toBe("http://localhost:3083");

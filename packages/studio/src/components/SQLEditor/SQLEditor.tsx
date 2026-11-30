@@ -47,7 +47,7 @@ import {
     XIcon
 } from "@corabase/ui";
 
-import { useApiBase, useApiConfig, useRebaseContext, useSnackbarController, ConfirmationDialog, ErrorView, useTranslation } from "@corabase/app";
+import { useApiBase, useApiConfig, useCorabaseContext, useSnackbarController, ConfirmationDialog, ErrorView, useTranslation } from "@corabase/app";
 import { isArrayValue, isRecordValue, readStoredJson, readStoredString, writeStoredJson, writeStoredString } from "@corabase/utils";
 import { MonacoEditor, type MonacoEditorHandle } from "./MonacoEditor";
 import { FixedEditorOverlay } from "./FixedEditorOverlay";
@@ -204,7 +204,7 @@ export interface SQLEditorProps {
 }
 
 export const SQLEditor = ({ incomingDraft, onDraftConsumed, snippetRemote }: SQLEditorProps = {}) => {
-    const { databaseAdmin, client } = useRebaseContext();
+    const { databaseAdmin, client } = useCorabaseContext();
     const sidePanelController = useStudioSidePanelController();
     const snackbarController = useSnackbarController();
     // Which tables a row can be opened as: the server's tables, by SQL name,

@@ -1,5 +1,5 @@
 ---
-sourceHash: 5c04a29c1fd369f5
+sourceHash: 6c9d15a9315baeb5
 title: L'API context.data
 sidebar_label: API context.data
 description: Lisez et écrivez dans d'autres tables depuis un hook de table avec context.data — ses méthodes, les privilèges avec lesquels il s'exécute, la sémantique des transactions et la connexion maintenue par un hook.
@@ -130,7 +130,7 @@ Le comportement décrit ci-dessus est vérifié de bout en bout avec Postgres pa
 
 Ainsi, l'écriture déclenchante et tout ce que ses hooks ont écrit sont validés ensemble ou pas du tout :
 
-- Une exception levée depuis `afterSave` ou `afterDelete` annule (rollback) l'écriture déclenchante, ainsi que toutes les écritures `context.data` effectuées par les hooks. L'appelant reçoit la réponse **400 `CALLBACK_REJECTED`** avec `details.stage` indiquant le nom du hook — ou avec le code d'état propre à l'erreur lorsqu'elle en possède un : une `RebaseApiError` que vous avez levée, ou le code 409 en cas de violation d'unicité.
+- Une exception levée depuis `afterSave` ou `afterDelete` annule (rollback) l'écriture déclenchante, ainsi que toutes les écritures `context.data` effectuées par les hooks. L'appelant reçoit la réponse **400 `CALLBACK_REJECTED`** avec `details.stage` indiquant le nom du hook — ou avec le code d'état propre à l'erreur lorsqu'elle en possède un : une `CorabaseApiError` que vous avez levée, ou le code 409 en cas de violation d'unicité.
 - Les abonnés temps réel ne sont informés de la ligne qu'après le commit, de sorte qu'une écriture annulée n'est jamais annoncée.
 - Un hook maintient la transaction ouverte pendant son exécution ; un hook lent maintient donc un verrou et monopolise une connexion du pool — `beforeSave` et `beforeDelete` tout autant que les hooks `after`. Voir [A hook holds a connection](#a-hook-holds-a-connection).
 - Une écriture `context.data` exécute également les hooks de la table cible, si bien qu'un `afterSave` mettant à jour sa propre ligne se réexécute lui-même. Les écritures imbriquées sur plus de 16 niveaux sont refusées avec l'erreur **500 `CALLBACK_RECURSION`**, nommant le hook et la table, et l'écriture entière est annulée (rollback). Rendez une telle écriture conditionnelle, comme le montre l'exemple ci-dessous.

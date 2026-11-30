@@ -5,7 +5,7 @@ import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { render, renderHook, screen, waitFor } from "@testing-library/react";
 import { EntityRelation } from "@corabase/cms-types";
-import type { AdminCollection, RebaseContext, Entity } from "@corabase/cms-types";
+import type { AdminCollection, CorabaseContext, Entity } from "@corabase/cms-types";
 
 /**
  * Code in a collection config is handed the row as the server sends it, never
@@ -15,7 +15,7 @@ import type { AdminCollection, RebaseContext, Entity } from "@corabase/cms-types
 
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({ marker: "context" }),
+        useCorabaseContext: () => ({ marker: "context" }),
         useAuthController: () => ({ user: { uid: "u1" } })
     };
     return new Proxy({}, {
@@ -124,7 +124,7 @@ describe("an additional field's value", () => {
             field={{ key: "label", name: "Label", value }}
             row={{ placed_on: "2026-11-08" }}
             id={"o2"}
-            context={{} as RebaseContext}/>);
+            context={{} as CorabaseContext}/>);
 
         expect(await screen.findByText("o2:2026-11-08")).toBeTruthy();
         expect(value.mock.calls[0][0].row).toEqual({ placed_on: "2026-11-08" });

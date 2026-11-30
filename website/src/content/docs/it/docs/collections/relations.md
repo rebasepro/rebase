@@ -1,5 +1,5 @@
 ---
-sourceHash: 0d08622cd85d42e2
+sourceHash: 8ef7d3cb95489b4e
 title: Relazioni
 sidebar_label: Relazioni
 description: "Collega le tabelle con rel.belongsTo, hasOne, hasMany, manyToMany e via: chiavi esterne associate o derivate, tabelle di giunzione con colonne _pivot, regole di eliminazione, regole di denominazione e join multi-hop."
@@ -202,7 +202,7 @@ export const tracks = defineTable("tracks", {
 });
 ```
 
-La destinazione può essere anche una vista (`defineView`): `db push`, l'avvio e `schema generate` creano la tabella di giunzione per essa, e `corabase doctor` conteggia tale giunzione come gestita. Una vista non dichiara alcun `manyToMany` proprio.
+La destinazione può essere anche una vista (`defineView`): `db push`, l'avvio e `schema generate` creano la tabella di giunzione per essa, e `cora doctor` conteggia tale giunzione come gestita. Una vista non dichiara alcun `manyToMany` proprio.
 
 ### `_pivot`: le colonne proprie della giunzione
 

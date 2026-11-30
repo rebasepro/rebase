@@ -70,7 +70,7 @@ describe("envBases matches the resolver", () => {
     });
 
     it("account-scoped bases are exactly the ones read through the account reader", () => {
-        // `ACCOUNT_SCOPED_STORAGE_BASES` is what `corabase status` uses to tell a
+        // `ACCOUNT_SCOPED_STORAGE_BASES` is what `cora status` uses to tell a
         // developer that an unset `S3_ACCESS_KEY_ID__MEDIA` is not the whole
         // story, because the bucket names an account. It is a second statement
         // of a fact the resolver already encodes in WHICH reader it passes each

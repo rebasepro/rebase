@@ -17,7 +17,7 @@ client.data.users           // → slug "users"
 client.data.table<Record<string, unknown>>("blog_posts")
 ```
 
-> **Strict mode (generated SDK):** When you pass the generated `tablesDictionary` to `createRebaseClient` as `tables`, the data proxy validates property accesses at access time. A typo like `client.data.prodcuts` throws `UNKNOWN_TABLE` immediately with a nearest-match suggestion instead of producing a confusing 404 later. Use `client.data.table<Record<string, unknown>>("slug")` to bypass validation for dynamic or runtime-determined slugs.
+> **Strict mode (generated SDK):** When you pass the generated `tablesDictionary` to `createCorabaseClient` as `tables`, the data proxy validates property accesses at access time. A typo like `client.data.prodcuts` throws `UNKNOWN_TABLE` immediately with a nearest-match suggestion instead of producing a confusing 404 later. Use `client.data.table<Record<string, unknown>>("slug")` to bypass validation for dynamic or runtime-determined slugs.
 
 ## CRUD Operations
 
@@ -53,13 +53,13 @@ product.name;    // Row, not Row | undefined
 ```
 
 ```typescript
-import { RebaseApiError } from "@corabase/client";
+import { CorabaseApiError } from "@corabase/client";
 
 async function loadProduct(id: string) {
     try {
         return await client.data.products.get(id);
     } catch (e) {
-        if (e instanceof RebaseApiError && e.code === "NOT_FOUND") return null;
+        if (e instanceof CorabaseApiError && e.code === "NOT_FOUND") return null;
         throw e;
     }
 }

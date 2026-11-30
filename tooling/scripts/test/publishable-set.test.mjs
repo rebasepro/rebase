@@ -115,7 +115,7 @@ test("private packages are workspace members but never publishable", () => {
 });
 
 test("a `!` glob takes matches out of the workspace, as pnpm reads it", () => {
-    // `app/*` matched `corabase build`'s output — `app/dist-bundle` has a
+    // `app/*` matched `cora build`'s output — `app/dist-bundle` has a
     // package.json of its own, and pnpm counted it as a member.
     const root = workspace({
         "app/backend": ok("backend"),

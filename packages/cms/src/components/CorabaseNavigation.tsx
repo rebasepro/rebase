@@ -1,32 +1,32 @@
 import React, { useMemo, useRef, useEffect, useCallback, useContext, useState } from "react";
 import {
-    useRebaseRegistry,
-    useRebaseContext,
+    useCorabaseRegistry,
+    useCorabaseContext,
     useAuthController,
     useCustomizationController,
     useAdminModeController,
     useUserConfigurationPersistence,
-    useRebaseClient,
+    useCorabaseClient,
     useData,
     useDataSources,
     CollectionResolverRegistrationContext,
     StudioBridgeRegistryProvider,
     useBridgeRegistration,
     CustomizationControllerContext,
-    RebaseDataContext,
+    CorabaseDataContext,
     UserConfigurationPersistenceContext,
-    useRebaseEmbedHost,
+    useCorabaseEmbedHost,
     useTranslation,
     useUiPreferences
 } from "@corabase/app";
 import { resolveDataSource } from "@corabase/common";
-import { buildRoutedRebaseData } from "@corabase/cms-types";
+import { buildRoutedCorabaseData } from "@corabase/cms-types";
 
-import type { CollectionCustomView, CollectionEditorOptions, EntityCustomView, EntityAction, RebasePlugin, AdminCollection, TableCustomization } from "@corabase/cms-types";
-import { RebaseApiError } from "@corabase/types";
+import type { CollectionCustomView, CollectionEditorOptions, EntityCustomView, EntityAction, CorabasePlugin, AdminCollection, TableCustomization } from "@corabase/cms-types";
+import { CorabaseApiError } from "@corabase/types";
 import type { UrlController, NavigationStateController, CollectionRegistryController } from "@corabase/cms-types";
 
-const EMPTY_PLUGINS: RebasePlugin[] = [];
+const EMPTY_PLUGINS: CorabasePlugin[] = [];
 const NO_COLLECTIONS: AdminCollection[] = [];
 const NO_CUSTOMIZATIONS: readonly TableCustomization[] = [];
 const NO_EXTERNAL_COLLECTIONS: readonly AdminCollection[] = [];
@@ -52,7 +52,7 @@ import { ConfigControllerProvider } from "../collection_editor/ConfigControllerP
 import { callerHoldsScope, reportsScopes } from "../util/caller_scopes";
 
 
-export interface RebaseNavigationProps {
+export interface CorabaseNavigationProps {
     children: React.ReactNode;
 }
 
@@ -68,22 +68,22 @@ export interface RebaseNavigationProps {
  *
  * @example
  * ```tsx
- * <RebaseNavigation>
+ * <CorabaseNavigation>
  *   <MyCustomLayout>
  *     <CollectionViewBinding ... />
  *   </MyCustomLayout>
- * </RebaseNavigation>
+ * </CorabaseNavigation>
  * ```
  */
-export function RebaseNavigation({ children }: RebaseNavigationProps) {
-    const registry = useRebaseRegistry();
+export function CorabaseNavigation({ children }: CorabaseNavigationProps) {
+    const registry = useCorabaseRegistry();
     // Mounted behind the auth gate: someone is signed in, so the collection
     // table and record views are about to be wanted. Fetch them while idle.
     useEffect(() => prefetchRecordViews(), []);
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
     const adminModeController = useAdminModeController();
     // The store the rest of the panel reads. Built one level up, by
-    // `<Rebase>`, so the registry here and the collection views below merge
+    // `<Corabase>`, so the registry here and the collection views below merge
     // from the same cache — a second instance built here would keep its own.
     const browserUserConfigPersistence = useUserConfigurationPersistence();
 
@@ -101,9 +101,9 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
 
     // ── The collections: served tables and external ones ──────────────
     // Every table the server serves the signed-in user (or the ones handed
-    // to <RebaseCMS tables>), projected and customized, beside the
+    // to <CorabaseCMS tables>), projected and customized, beside the
     // collections whose rows live elsewhere (Firestore). Only with a
-    // <RebaseCMS> registered: a Studio alone shows no collections.
+    // <CorabaseCMS> registered: a Studio alone shows no collections.
     const tableCustomizations = registry.cmsConfig?.tableCustomizations ?? NO_CUSTOMIZATIONS;
     const externalCollections = registry.cmsConfig?.externalCollections ?? NO_EXTERNAL_COLLECTIONS;
     const descriptors = usePanelTables(registry.cmsConfig?.tables, registry.cmsConfig !== null);
@@ -112,7 +112,7 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
     // preferences: the embedding received them with the screen, and they are
     // folded here exactly as the panel's own — the server's `ui-config.json`
     // where the app passes no `uiConfig` of its own.
-    const embeddedPreferences = useRebaseEmbedHost()?.uiPreferences;
+    const embeddedPreferences = useCorabaseEmbedHost()?.uiPreferences;
     const uiConfig = registry.cmsConfig?.uiConfig ?? embeddedPreferences?.file;
 
     // ── UI preferences: the workspace's, and the signed-in user's own ──
@@ -120,9 +120,9 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
     // everybody and as the views remember it for this user. The user's live
     // on the server when it keeps them, in the browser otherwise; everything
     // below reads them through the persistence provided here.
-    const preferencesClient = useRebaseClient();
+    const preferencesClient = useCorabaseClient();
     const preferencesAuth = useAuthController();
-    const inEmbedding = useRebaseEmbedHost() !== undefined;
+    const inEmbedding = useCorabaseEmbedHost() !== undefined;
     const uiPreferences = useUiPreferences({
         transport: preferencesClient,
         getAuthToken: preferencesAuth?.getAuthToken,
@@ -145,7 +145,7 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
     // In an embedding (an MCP App view, `embed_host.ts`), the collections are
     // the app's own — custom fields, previews, views and actions included —
     // narrowed to what the person may see and do there.
-    const narrow = useRebaseEmbedHost()?.narrowCollections;
+    const narrow = useCorabaseEmbedHost()?.narrowCollections;
 
     // ── Build the navigation controllers ──────────────────────────────
     const collectionsBuilder = useMemo(() => {
@@ -168,7 +168,7 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
 
     // ── Multi-data-source routing ─────────────────────────────────────
     // Combine the default data source (server transport) with the registered
-    // direct/custom sources from <Rebase> and route each collection by its
+    // direct/custom sources from <Corabase> and route each collection by its
     // resolved data-source key, looked up by path against the collection
     // registry. A stable resolver ref keeps the routed data instance
     // referentially stable across registry rebuilds, so data-effect
@@ -177,7 +177,7 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
     const getCollectionRef = useRef(collectionRegistryController.getCollection);
     getCollectionRef.current = collectionRegistryController.getCollection;
 
-    // Hand the data layer a way to read this registry. It was built by <Rebase>,
+    // Hand the data layer a way to read this registry. It was built by <Corabase>,
     // above us, and needs a collection's primary keys to give its rows an
     // address — rows themselves carry only columns.
     //
@@ -193,7 +193,7 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
         (slug: string) => getCollectionRef.current(slug),
         []);
     registerCollectionResolver(resolveCollection, collectionRegistryController.resolveDataPath);
-    const routedData = useMemo(() => buildRoutedRebaseData({
+    const routedData = useMemo(() => buildRoutedCorabaseData({
         defaultData,
         sources: dataSources.sources,
         resolveKey: (slugOrPath) => resolveDataSource(getCollectionRef.current(slugOrPath), dataSources.registry).key
@@ -215,7 +215,7 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
     });
     // In an embedding (an MCP App view) no route draws a record's page: a
     // record opens over the screen, as it does under a CollectionsProvider.
-    const embedded = useRebaseEmbedHost() !== undefined;
+    const embedded = useCorabaseEmbedHost() !== undefined;
     const urlController = useMemo<UrlController>(() => embedded ? {
         ...builtUrlController,
         isUrlCollectionPath: () => false,
@@ -223,7 +223,7 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
     } : builtUrlController, [builtUrlController, embedded]);
 
     // ── Build config controller internally when collection editor is enabled ──
-    const rebaseClient = useRebaseClient();
+    const rebaseClient = useCorabaseClient();
     const authController = useAuthController();
 
     // ── Dev-only data-source sanity check ─────────────────────────────
@@ -241,7 +241,7 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
         if (missing.length > 0) {
             console.warn(
                 `[Corabase] These data source(s) declare a direct/custom transport but have no client-side driver and will fall back to the default data source: ${missing.map(k => `"${k}"`).join(", ")}. ` +
-                `Provide a \`driver\` for them in \`dataSources\` on <Rebase>.`
+                `Provide a \`driver\` for them in \`dataSources\` on <Corabase>.`
             );
         }
     }, [dataSources]);
@@ -326,7 +326,7 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
     const tablesInUse = registry.cmsConfig !== null && !descriptors.unavailable;
     const navigationStateController = useMemo<NavigationStateController>(() => {
         if (!tablesInUse) return builtNavigationStateController;
-        const signedOut = tablesError instanceof RebaseApiError && tablesError.status === 401;
+        const signedOut = tablesError instanceof CorabaseApiError && tablesError.status === 401;
         const error = tablesError
             ? new Error(signedOut
                 ? t("tables_load_signed_out")
@@ -343,8 +343,8 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
     }, [builtNavigationStateController, tablesInUse, tablesError, reloadTables, t]);
 
     // ── Merge admin-registered entityViews/entityActions into the customization controller ──
-    // The <Rebase> component builds the customizationController from its own props,
-    // but entity views passed to <RebaseCMS> are stored in the registry and not
+    // The <Corabase> component builds the customizationController from its own props,
+    // but entity views passed to <CorabaseCMS> are stored in the registry and not
     // automatically merged. We re-provide an enriched controller here so that
     // downstream consumers (EditViewBinding, side panels, etc.) can resolve
     // string-keyed entity views like "blog_preview".
@@ -375,13 +375,13 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
     }, [parentCustomizationController, registry.cmsConfig?.entityViews, registry.cmsConfig?.entityActions, registry.cmsConfig?.collectionViews]);
 
     // ── Inner content with all context providers ──────────────────────
-    // Re-provide RebaseDataContext with the routed data so that every admin
+    // Re-provide CorabaseDataContext with the routed data so that every admin
     // consumer (list/entity views, references, board, import/export, and
     // `context.data`) is routed to the correct driver by collection path.
     const navigationContent = (
         <UserConfigurationPersistenceContext.Provider value={userConfigPersistence}>
         <CollectionsScopeContext.Provider value={true}>
-        <RebaseDataContext.Provider value={routedData}>
+        <CorabaseDataContext.Provider value={routedData}>
         <CustomizationControllerContext.Provider value={enrichedCustomizationController}>
         <StudioBridgeRegistryProvider>
             <CollectionRegistryContext.Provider value={collectionRegistryController}>
@@ -401,7 +401,7 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
             </CollectionRegistryContext.Provider>
         </StudioBridgeRegistryProvider>
         </CustomizationControllerContext.Provider>
-        </RebaseDataContext.Provider>
+        </CorabaseDataContext.Provider>
         </CollectionsScopeContext.Provider>
         </UserConfigurationPersistenceContext.Provider>
     );
@@ -448,3 +448,9 @@ function BridgeAutoRegistrar({
     useBridgeRegistration("capabilities", capabilities);
     return null;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseNavigationProps` in 0.39. */
+export type { CorabaseNavigationProps as RebaseNavigationProps };
+/** @deprecated Renamed to `CorabaseNavigation` in 0.39. */
+export { CorabaseNavigation as RebaseNavigation };

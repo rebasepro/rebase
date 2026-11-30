@@ -51,7 +51,7 @@ export function catalogueTableOf(registry: PostgresTableRegistry, table: Runtime
     if (!pg) {
         throw new Error(
             `No registered table "${table.descriptor.table}" for the table "${table.slug}". ` +
-            "The database holds no such table yet: run `corabase db push` (or `corabase schema generate` " +
+            "The database holds no such table yet: run `cora db push` (or `cora schema generate` " +
             "if the generated schema predates it) and restart."
         );
     }

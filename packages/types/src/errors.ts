@@ -1,5 +1,5 @@
 /**
- * The error codes every route can produce, as `RebaseApiError.code`.
+ * The error codes every route can produce, as `CorabaseApiError.code`.
  *
  * These are the defaults on `ApiError`'s static constructors server-side, so
  * any endpoint can answer with one. They are **not** the complete set: routes
@@ -13,7 +13,7 @@
  * broke the moment a route added a code.
  *
  * @example
- * if (e instanceof RebaseApiError) {
+ * if (e instanceof CorabaseApiError) {
  *   switch (e.code) {
  *     case "NOT_FOUND": return null;          // completed
  *     case "FORBIDDEN": return redirect();
@@ -23,7 +23,7 @@
  *
  * @group Errors
  */
-export type RebaseErrorCode =
+export type CorabaseErrorCode =
     | "BAD_REQUEST"
     | "UNAUTHORIZED"
     | "FORBIDDEN"
@@ -54,11 +54,11 @@ export type RebaseErrorCode =
     | (string & {});
 
 /**
- * Structured initializer for {@link RebaseApiError}.
+ * Structured initializer for {@link CorabaseApiError}.
  *
  * @group Errors
  */
-export interface RebaseErrorInit {
+export interface CorabaseErrorInit {
     /**
      * HTTP status code, when the error originated from an HTTP response.
      *
@@ -73,8 +73,8 @@ export interface RebaseErrorInit {
      *   or a client-side logic error raised before any request.
      */
     status?: number;
-    /** Stable, machine-readable error code. See {@link RebaseErrorCode}. */
-    code?: RebaseErrorCode;
+    /** Stable, machine-readable error code. See {@link CorabaseErrorCode}. */
+    code?: CorabaseErrorCode;
     /** Structured error payload returned by the server, when present. */
     details?: unknown;
     /**
@@ -107,12 +107,12 @@ export interface RebaseErrorInit {
  * block only ever needs to check for this one class:
  *
  * ```ts
- * import { RebaseApiError } from "@corabase/client"; // re-exported
+ * import { CorabaseApiError } from "@corabase/client"; // re-exported
  *
  * try {
  *   await client.data.products.update(id, { price: 9 });
  * } catch (e) {
- *   if (e instanceof RebaseApiError) {
+ *   if (e instanceof CorabaseApiError) {
  *     if (e.status === 404) { ... }   // HTTP failures carry a status
  *     console.error(e.code, e.details);
  *   }
@@ -124,21 +124,21 @@ export interface RebaseErrorInit {
  *
  * @group Errors
  */
-export class RebaseApiError extends Error {
+export class CorabaseApiError extends Error {
     /** HTTP status code, or `undefined` for non-HTTP errors. */
     readonly status?: number;
-    /** Stable machine-readable error code, when the server supplied one. See {@link RebaseErrorCode}. */
-    readonly code?: RebaseErrorCode;
+    /** Stable machine-readable error code, when the server supplied one. See {@link CorabaseErrorCode}. */
+    readonly code?: CorabaseErrorCode;
     /** Structured error payload from the server, when present. */
     readonly details?: unknown;
-    /** See {@link RebaseErrorInit.requestId}. Quote it in a bug report. */
+    /** See {@link CorabaseErrorInit.requestId}. Quote it in a bug report. */
     readonly requestId?: string;
-    /** See {@link RebaseErrorInit.retryAfterSeconds}. */
+    /** See {@link CorabaseErrorInit.retryAfterSeconds}. */
     readonly retryAfterSeconds?: number;
 
-    constructor(message: string, init: RebaseErrorInit = {}) {
+    constructor(message: string, init: CorabaseErrorInit = {}) {
         super(message);
-        this.name = "RebaseApiError";
+        this.name = "CorabaseApiError";
         this.status = init.status;
         this.code = init.code;
         this.details = init.details;
@@ -155,14 +155,14 @@ export class RebaseApiError extends Error {
  * Client-side logic error — raised before any request is made (e.g. accessing
  * an unknown collection accessor when a typed dictionary is configured).
  *
- * A subclass of {@link RebaseApiError} (with no `status`), so a single
- * `catch (e) { if (e instanceof RebaseApiError) ... }` handles it too.
+ * A subclass of {@link CorabaseApiError} (with no `status`), so a single
+ * `catch (e) { if (e instanceof CorabaseApiError) ... }` handles it too.
  *
  * @group Errors
  */
-export class RebaseClientError extends RebaseApiError {
+export class CorabaseClientError extends CorabaseApiError {
     /**
-     * `init` is the same one {@link RebaseApiError} takes, and it is what makes
+     * `init` is the same one {@link CorabaseApiError} takes, and it is what makes
      * `code` reachable at all.
      *
      * The constructor used to accept a message and nothing else, so every
@@ -172,11 +172,11 @@ export class RebaseClientError extends RebaseApiError {
      * undefined`. The documented `switch (e.code)` in this file's own example
      * fell to `default: throw e` for all of them, and the only client-side error
      * that *did* carry a code was `OFFLINE`, because that one path minted a
-     * `RebaseApiError` instead.
+     * `CorabaseApiError` instead.
      */
-    constructor(message: string, init: RebaseErrorInit = {}) {
+    constructor(message: string, init: CorabaseErrorInit = {}) {
         super(message, init);
-        this.name = "RebaseClientError";
+        this.name = "CorabaseClientError";
     }
 }
 
@@ -222,7 +222,7 @@ export function unsupportedMethod<F>(message: string): F {
         // The two reasons a method is a stub — `realtime: false`, and a driver
         // with no `listenCollection` — are one thing to a caller: this client
         // cannot do realtime. One code covers both, and the message says which.
-        throw new RebaseClientError(message, { code: "REALTIME_DISABLED" });
+        throw new CorabaseClientError(message, { code: "REALTIME_DISABLED" });
     };
     (stub as UnsupportedTagged)[UNSUPPORTED_METHOD] = true;
     return stub as F;
@@ -250,3 +250,13 @@ export function isUnsupported(method: unknown): boolean {
     if (typeof method !== "function") return true;
     return (method as UnsupportedTagged)[UNSUPPORTED_METHOD] === true;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseErrorCode` in 0.39. */
+export type { CorabaseErrorCode as RebaseErrorCode };
+/** @deprecated Renamed to `CorabaseErrorInit` in 0.39. */
+export type { CorabaseErrorInit as RebaseErrorInit };
+/** @deprecated Renamed to `CorabaseApiError` in 0.39. */
+export { CorabaseApiError as RebaseApiError };
+/** @deprecated Renamed to `CorabaseClientError` in 0.39. */
+export { CorabaseClientError as RebaseClientError };

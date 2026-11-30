@@ -1,8 +1,8 @@
 /**
- * What `corabase db stop` says once the managed database is down.
+ * What `cora db stop` says once the managed database is down.
  *
- * It said "Data is kept — `corabase dev` will start it again" under a running
- * `corabase dev`, which does not: the backend answered 503 until something else
+ * It said "Data is kept — `cora dev` will start it again" under a running
+ * `cora dev`, which does not: the backend answered 503 until something else
  * started the database. The next command that needs it does, on the port it
  * had, and the backend reconnects — so that is what it says while a backend
  * runs, and the plain sentence otherwise.
@@ -33,7 +33,7 @@ describe("stoppedManagedDatabaseLines", () => {
     it("with no backend running, says the data is kept and what starts it again", () => {
         const [headline, ...rest] = stoppedManagedDatabaseLines(root);
         expect(headline).toContain("Development database stopped. Data is kept");
-        expect(headline).toContain("corabase dev");
+        expect(headline).toContain("cora dev");
         expect(rest).toEqual([]);
     });
 
@@ -44,9 +44,9 @@ describe("stoppedManagedDatabaseLines", () => {
         expect(text).toContain("Data is kept");
         expect(text).toContain("http://localhost:3755");
         expect(text).toContain("same port");
-        expect(text).toContain("corabase db url");
+        expect(text).toContain("cora db url");
         // The sentence that was not true.
-        expect(text).not.toContain("`corabase dev` will start it again");
+        expect(text).not.toContain("`cora dev` will start it again");
     });
 
     it("ignores a backend that is no longer running", () => {

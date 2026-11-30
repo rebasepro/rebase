@@ -10,7 +10,7 @@
  * than replace it with an error — for an open record that would unmount the
  * form and everything typed into it.
  *
- * Read by `code` rather than `instanceof RebaseApiError`: two copies of
+ * Read by `code` rather than `instanceof CorabaseApiError`: two copies of
  * `@corabase/types` in one tree disagree about the class, never about the code.
  *
  * @group Hooks and utilities

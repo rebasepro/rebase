@@ -1,6 +1,6 @@
 import { eq, getTableName, sql, type SQL } from "drizzle-orm";
 import { getTableConfig, type AnyPgColumn } from "drizzle-orm/pg-core";
-import { asRebasePgTable, type RebasePgTable } from "../types";
+import { asCorabasePgTable, type CorabasePgTable } from "../types";
 import { users, refreshTokens, passwordResetTokens, userIdentities, magicLinkTokens } from "../schema/auth-schema";
 import {
     UserRepository,
@@ -30,14 +30,14 @@ import { escapeLikePattern } from "../utils/drizzle-conditions";
 import { extractPgError } from "../utils/pg-error-utils";
 
 export interface AuthSchemaTables {
-    users: RebasePgTable;
-    refreshTokens: RebasePgTable;
-    passwordResetTokens: RebasePgTable;
-    appConfig: RebasePgTable;
-    userIdentities: RebasePgTable;
+    users: CorabasePgTable;
+    refreshTokens: CorabasePgTable;
+    passwordResetTokens: CorabasePgTable;
+    appConfig: CorabasePgTable;
+    userIdentities: CorabasePgTable;
 }
 
-function getColumnKey(table: RebasePgTable | undefined, ...keys: string[]): string | undefined {
+function getColumnKey(table: CorabasePgTable | undefined, ...keys: string[]): string | undefined {
     if (!table) return undefined;
     for (const key of keys) {
         if (key in table) return key;
@@ -50,7 +50,7 @@ function getColumnKey(table: RebasePgTable | undefined, ...keys: string[]): stri
 }
 
 /** `"schema"."table"`, for the statements written as raw SQL. */
-function qualifiedTableName(table: RebasePgTable): string {
+function qualifiedTableName(table: CorabasePgTable): string {
     const schema = getTableConfig(table).schema || "public";
     return `"${schema}"."${getTableName(table)}"`;
 }
@@ -58,7 +58,7 @@ function qualifiedTableName(table: RebasePgTable): string {
 /** The shape of a session id sign-in mints (`randomUUID()`). */
 const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function getColumn(table: RebasePgTable | undefined, ...keys: string[]): RebasePgTable[string] | undefined {
+function getColumn(table: CorabasePgTable | undefined, ...keys: string[]): CorabasePgTable[string] | undefined {
     if (!table) return undefined;
     const key = getColumnKey(table, ...keys);
     return key ? table[key] : undefined;
@@ -91,25 +91,25 @@ export { normalizeEmail };
  * Handles all user-related database operations using Drizzle ORM.
  */
 export class UserService implements UserRepository {
-    private usersTable: RebasePgTable;
-    private userIdentitiesTable: RebasePgTable;
+    private usersTable: CorabasePgTable;
+    private userIdentitiesTable: CorabasePgTable;
     /** Read by `getAccountAccessState`, to say whether one sign-in is still live. */
-    private refreshTokensTable: RebasePgTable;
+    private refreshTokensTable: CorabasePgTable;
 
     constructor(
         private db: PgSqlDatabase,
-        tableOrTables?: RebasePgTable | Partial<AuthSchemaTables>
+        tableOrTables?: CorabasePgTable | Partial<AuthSchemaTables>
     ) {
         if (tableOrTables && ((tableOrTables as Partial<AuthSchemaTables>).users)) {
             const tables = tableOrTables as Partial<AuthSchemaTables>;
-            this.usersTable = (tables.users || users) as RebasePgTable;
-            this.userIdentitiesTable = (tables.userIdentities || userIdentities) as RebasePgTable;
-            this.refreshTokensTable = (tables.refreshTokens || refreshTokens) as RebasePgTable;
+            this.usersTable = (tables.users || users) as CorabasePgTable;
+            this.userIdentitiesTable = (tables.userIdentities || userIdentities) as CorabasePgTable;
+            this.refreshTokensTable = (tables.refreshTokens || refreshTokens) as CorabasePgTable;
         } else {
-            const table = tableOrTables as RebasePgTable | undefined;
-            this.usersTable = table || asRebasePgTable(users);
-            this.userIdentitiesTable = asRebasePgTable(userIdentities);
-            this.refreshTokensTable = asRebasePgTable(refreshTokens);
+            const table = tableOrTables as CorabasePgTable | undefined;
+            this.usersTable = table || asCorabasePgTable(users);
+            this.userIdentitiesTable = asCorabasePgTable(userIdentities);
+            this.refreshTokensTable = asCorabasePgTable(refreshTokens);
         }
     }
 
@@ -940,19 +940,19 @@ export class UserService implements UserRepository {
 
 
 export class RefreshTokenService {
-    private refreshTokensTable: RebasePgTable;
-    private usersTable: RebasePgTable | null;
+    private refreshTokensTable: CorabasePgTable;
+    private usersTable: CorabasePgTable | null;
 
     constructor(
         private db: PgSqlDatabase,
-        tableOrTables?: RebasePgTable | Partial<AuthSchemaTables>
+        tableOrTables?: CorabasePgTable | Partial<AuthSchemaTables>
     ) {
         if (tableOrTables && ((tableOrTables as Partial<AuthSchemaTables>).refreshTokens || (tableOrTables as Partial<AuthSchemaTables>).users)) {
-            this.refreshTokensTable = ((tableOrTables as Partial<AuthSchemaTables>).refreshTokens || refreshTokens) as RebasePgTable;
-            this.usersTable = ((tableOrTables as Partial<AuthSchemaTables>).users || users) as RebasePgTable;
+            this.refreshTokensTable = ((tableOrTables as Partial<AuthSchemaTables>).refreshTokens || refreshTokens) as CorabasePgTable;
+            this.usersTable = ((tableOrTables as Partial<AuthSchemaTables>).users || users) as CorabasePgTable;
         } else {
-            this.refreshTokensTable = (tableOrTables as RebasePgTable) || asRebasePgTable(refreshTokens);
-            this.usersTable = asRebasePgTable(users);
+            this.refreshTokensTable = (tableOrTables as CorabasePgTable) || asCorabasePgTable(refreshTokens);
+            this.usersTable = asCorabasePgTable(users);
         }
     }
 
@@ -974,7 +974,7 @@ export class RefreshTokenService {
         // `AnyPgColumn`, not `Record<string, never>`. `never` is assignable to
         // everything, so the old type made this object fit whatever `.select()`
         // wanted while checking nothing about what was in it — including that
-        // these are columns at all. `RebasePgTable` already indexes to
+        // these are columns at all. `CorabasePgTable` already indexes to
         // `AnyPgColumn`, so this needs no conversion either way.
         const selection: Record<string, AnyPgColumn> = {
             id: this.refreshTokensTable.id,
@@ -1253,16 +1253,16 @@ export class RefreshTokenService {
  * Password reset token service
  */
 export class PasswordResetTokenService {
-    private passwordResetTokensTable: RebasePgTable;
+    private passwordResetTokensTable: CorabasePgTable;
 
     constructor(
         private db: PgSqlDatabase,
-        tableOrTables?: RebasePgTable | Partial<AuthSchemaTables>
+        tableOrTables?: CorabasePgTable | Partial<AuthSchemaTables>
     ) {
         if (tableOrTables && ((tableOrTables as Partial<AuthSchemaTables>).passwordResetTokens || (tableOrTables as Partial<AuthSchemaTables>).users)) {
-            this.passwordResetTokensTable = ((tableOrTables as Partial<AuthSchemaTables>).passwordResetTokens || passwordResetTokens) as RebasePgTable;
+            this.passwordResetTokensTable = ((tableOrTables as Partial<AuthSchemaTables>).passwordResetTokens || passwordResetTokens) as CorabasePgTable;
         } else {
-            this.passwordResetTokensTable = (tableOrTables as RebasePgTable) || asRebasePgTable(passwordResetTokens);
+            this.passwordResetTokensTable = (tableOrTables as CorabasePgTable) || asCorabasePgTable(passwordResetTokens);
         }
     }
 
@@ -1366,13 +1366,13 @@ export class PasswordResetTokenService {
  * Handles magic link token storage for passwordless email login.
  */
 export class MagicLinkTokenService {
-    private magicLinkTokensTable: RebasePgTable;
+    private magicLinkTokensTable: CorabasePgTable;
 
     constructor(
         private db: PgSqlDatabase,
-        tableOrTables?: RebasePgTable | Partial<AuthSchemaTables>
+        tableOrTables?: CorabasePgTable | Partial<AuthSchemaTables>
     ) {
-        this.magicLinkTokensTable = asRebasePgTable(magicLinkTokens);
+        this.magicLinkTokensTable = asCorabasePgTable(magicLinkTokens);
     }
 
     private getQualifiedTableName(): string {
@@ -1459,7 +1459,7 @@ export class PostgresTokenRepository implements TokenRepository {
 
     constructor(
         private db: PgSqlDatabase,
-        tableOrTables?: RebasePgTable | Partial<AuthSchemaTables>
+        tableOrTables?: CorabasePgTable | Partial<AuthSchemaTables>
     ) {
         this.refreshTokenService = new RefreshTokenService(db, tableOrTables);
         this.passwordResetTokenService = new PasswordResetTokenService(db, tableOrTables);
@@ -1570,7 +1570,7 @@ export class PostgresAuthRepository implements AuthRepository {
 
     constructor(
         private db: PgSqlDatabase,
-        tableOrTables?: RebasePgTable | Partial<AuthSchemaTables>
+        tableOrTables?: CorabasePgTable | Partial<AuthSchemaTables>
     ) {
         this.userService = new UserService(db, tableOrTables);
         this.tokenRepository = new PostgresTokenRepository(db, tableOrTables);

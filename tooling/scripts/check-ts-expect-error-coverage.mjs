@@ -12,7 +12,7 @@
  * neither `tsconfig.typecheck.json` (which excludes test files) nor
  * `tsconfig.tests.json` (which lists directories one at a time). Its three
  * directives — the guard against a `[key: string]: unknown` catch-all landing on
- * `RebaseAuthConfig` — had never been evaluated. Eight files were in that state,
+ * `CorabaseAuthConfig` — had never been evaluated. Eight files were in that state,
  * ten directives between them, and adding them to a program found four that had
  * gone stale (the code they asserted would not compile now compiles), one that
  * was written a line above the error it meant to suppress, and three assertions

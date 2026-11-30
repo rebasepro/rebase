@@ -1,7 +1,7 @@
 import type { AppView, HomePageSection, PluginGenericProps } from "@corabase/app";
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowRightIcon, Card, cls, Container, ExpandablePanel, SearchBar, StatusDot, Typography } from "@corabase/ui";
-import { IconForView, useApiConfig, useNavigationGroupLabel, useRebaseContext, useRebaseRegistry, useRestoreScroll, useSlot, useTranslation } from "@corabase/app";
+import { IconForView, useApiConfig, useNavigationGroupLabel, useCorabaseContext, useCorabaseRegistry, useRestoreScroll, useSlot, useTranslation } from "@corabase/app";
 import { useNavigate } from "react-router";
 import { useStudioBreadcrumbs, SchemaDriftBanner } from "@corabase/app";
 import { isRecord, useAdminFetch } from "../utils/adminFetch";
@@ -134,10 +134,10 @@ export function StudioHomePage({
     sections?: HomePageSection[];
     hiddenGroups?: string[];
 }) {
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
     const breadcrumbs = useStudioBreadcrumbs();
     const navigate = useNavigate();
-    const registry = useRebaseRegistry();
+    const registry = useCorabaseRegistry();
     const apiConfig = useApiConfig();
     const apiUrl = absoluteApiUrl(apiConfig?.apiUrl);
     const { t } = useTranslation();
@@ -476,18 +476,18 @@ export function StudioHomePage({
                         </Typography>
                     </div>
 
-                    {/* `corabase dev` writes the typed SDK to generated/sdk on every
+                    {/* `cora dev` writes the typed SDK to generated/sdk on every
                         schema change, so a scaffold never needs to run the
                         generator by hand; `generate-sdk` is for outside dev. */}
                     <Typography variant="body2" color="secondary" className="mb-4 max-w-2xl">
                         {t("studio_home_quick_start_dev")}{" "}
                         <code className="bg-surface-raised text-text-primary dark:text-text-primary-dark font-mono text-xs px-1.5 py-0.5 rounded-md">
-                            corabase dev
+                            cora dev
                         </code>
                         {". "}
                         {t("studio_home_quick_start_outside_dev")}{" "}
                         <code className="bg-surface-raised text-text-primary dark:text-text-primary-dark font-mono text-xs px-1.5 py-0.5 rounded-md">
-                            corabase generate-sdk
+                            cora generate-sdk
                         </code>
                         {"."}
                     </Typography>
@@ -571,7 +571,7 @@ function SyntaxHighlightedSnippet({ baseUrl }: { baseUrl: string }) {
         <pre className="m-0 whitespace-pre">
             <span className={kw}>import</span>
             <span className={tx}>{" { "}</span>
-            <span className={fn}>createRebaseClient</span>
+            <span className={fn}>createCorabaseClient</span>
             <span className={tx}>{" } "}</span>
             <span className={kw}>from</span>
             <span className={tx}> </span>
@@ -594,9 +594,9 @@ function SyntaxHighlightedSnippet({ baseUrl }: { baseUrl: string }) {
             {"\n\n"}
 
             <span className={kw}>const</span>
-            <span className={tx}> corabase </span>
+            <span className={tx}> cora </span>
             <span className={op}>= </span>
-            <span className={fn}>createRebaseClient</span>
+            <span className={fn}>createCorabaseClient</span>
             <span className={op}>{"<"}</span>
             <span className={typ}>Database</span>
             <span className={op}>{">("}</span>

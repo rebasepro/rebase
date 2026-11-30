@@ -643,13 +643,13 @@ describe("generateSDK configurations", () => {
             const files = generateSDK(tables, options);
             expect(files.map(f => f.path)).toEqual(["database.types.ts", "README.md"]);
             const readme = files.find(f => f.path === "README.md")!;
-            expect(readme.content).toContain("createRebaseClient");
+            expect(readme.content).toContain("createCorabaseClient");
             expect(readme.content).toContain("@corabase/client");
         }
     });
 
     /**
-     * `corabase dev` binds a port derived from the project's path, not 3001, and
+     * `cora dev` binds a port derived from the project's path, not 3001, and
      * the README's example connected to 3001 whatever the project was on.
      */
     it("connects the README's example to the address it is given", () => {
@@ -682,7 +682,7 @@ describe("generateSDK configurations", () => {
 });
 
 describe("generateTypedefs is independent of table order", () => {
-    // `corabase generate-sdk && git diff --exit-code` and `corabase doctor` compare
+    // `cora generate-sdk && git diff --exit-code` and `cora doctor` compare
     // the generator's output against the file it wrote.
     const tables = compileTables([
         defineTable("authors", { columns: { id: col.uuid().primaryKey(), name: col.text() }, rls: "admin-only" }),

@@ -1,5 +1,5 @@
 ---
-sourceHash: e804c9bbce153a91
+sourceHash: 4f165571ce444a0a
 title: Distribuzione di Corabase su Microsoft Azure
 description: Distribuisci la tua istanza Corabase in modo sicuro su Azure utilizzando Azure Database for PostgreSQL e Azure Container Apps.
 sidebar_label: Azure
@@ -9,7 +9,7 @@ Microsoft Azure offre integrazioni avanzate e conformità aziendale di livello e
 
 Per rispettare la conformità europea sui dati e garantire tempi di risposta locali rapidi, esegui il provisioning delle risorse in regioni come **West Europe (Amsterdam)**, **North Europe (Ireland)** o **France Central (Paris)**.
 
-Nulla in questa pagina riguarda nello specifico Azure per quanto concerne il tuo progetto. Un deployment di Corabase è composto da due parti separabili — l'immagine di runtime pubblicata e il **bundle** generato da `corabase build` — e lo stesso bundle può essere eseguito con Docker Compose su un portatile, su Corabase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) o qui.
+Nulla in questa pagina riguarda nello specifico Azure per quanto concerne il tuo progetto. Un deployment di Corabase è composto da due parti separabili — l'immagine di runtime pubblicata e il **bundle** generato da `cora build` — e lo stesso bundle può essere eseguito con Docker Compose su un portatile, su Corabase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) o qui.
 
 ## 1. Effettua il provisioning di PostgreSQL Flexible Server
 
@@ -26,16 +26,16 @@ Se le tue tabelle dichiarano una colonna `col.vector()`, abilita l'estensione un
 
 ## 2. Crea il bundle e integralo in un'immagine
 
-Non c'è **alcuna immagine dell'applicazione da compilare a partire dal tuo codice sorgente**. `corabase build` genera una directory `dist-bundle` contenente tabelle, funzioni, cron compilati e — se il tuo progetto dichiara un'app statica — il frontend compilato. L'immagine di runtime pubblicata la eseguirà:
+Non c'è **alcuna immagine dell'applicazione da compilare a partire dal tuo codice sorgente**. `cora build` genera una directory `dist-bundle` contenente tabelle, funzioni, cron compilati e — se il tuo progetto dichiara un'app statica — il frontend compilato. L'immagine di runtime pubblicata la eseguirà:
 
 ```bash
-corabase build
+cora build
 ```
 
 Container Apps esegue il pull da un registry, quindi integra il bundle in un'immagine derivata. Tre righe, e definisce esattamente cosa viene eseguito:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
@@ -89,12 +89,12 @@ Ciò che `ensure` non fa mai è modificare qualcosa che esiste già: non altera 
 Un'operazione richiede quindi ancora la CLI, eseguita da un checkout locale o da un job CI con `DATABASE_URL` puntato al tuo Flexible Server (se necessario, aggiungi una regola firewall che consenta il tuo IP client):
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Qualsiasi modifica che non sia puramente additiva — una colonna rinominata, un tipo ristretto, un campo rimosso.
 
-L'immagine di runtime viene distribuita senza la CLI, quindi questo comando non viene mai eseguito all'interno del container. Per migrazioni con controllo di versione, esegui il commit dei file di migrazione con `corabase db generate` ed esegui invece `corabase db migrate` come passaggio della release.
+L'immagine di runtime viene distribuita senza la CLI, quindi questo comando non viene mai eseguito all'interno del container. Per migrazioni con controllo di versione, esegui il commit dei file di migrazione con `cora db generate` ed esegui invece `cora db migrate` come passaggio della release.
 
 ## Archiviazione file
 

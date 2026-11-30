@@ -1,4 +1,4 @@
-import type { AdditionalFieldDelegate, RebaseContext } from "@corabase/cms-types";
+import type { AdditionalFieldDelegate, CorabaseContext } from "@corabase/cms-types";
 import React, { useEffect, useState } from "react";
 
 export interface AdditionalFieldValueProps<M extends Record<string, unknown>> {
@@ -11,7 +11,7 @@ export interface AdditionalFieldValueProps<M extends Record<string, unknown>> {
     row: Record<string, unknown>;
     /** The record's id, handed to `field.value` beside the row. */
     id: string;
-    context: RebaseContext;
+    context: CorabaseContext;
 }
 
 /**

@@ -2,9 +2,9 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 
-import { backendImportMessage, bundleOutputSources, fileOfModuleId, findProjectBackendDir, assertInlineLimitKept, htmlReferencedPaths, isModuleInDir, neverInlineUnder, rebaseBackendGuard, realPath, referencedPaths } from "../src/backend_guard";
+import { backendImportMessage, bundleOutputSources, fileOfModuleId, findProjectBackendDir, assertInlineLimitKept, htmlReferencedPaths, isModuleInDir, neverInlineUnder, corabaseBackendGuard, realPath, referencedPaths } from "../src/backend_guard";
 
-/** The pieces of `rebaseBackendGuard` a build does not show one by one. */
+/** The pieces of `corabaseBackendGuard` a build does not show one by one. */
 
 function tree(files: Record<string, string>): string {
     const root = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "backend-guard-"));
@@ -160,7 +160,7 @@ describe("neverInlineUnder (FINAL-FIX-PRODUCT L-2)", () => {
 describe("a plugin that replaces the guard's inline limit (security look 5, I-1)", () => {
     /** The guard's own `config` result, as Vite would merge it. */
     function guardLimit(): unknown {
-        const plugin = rebaseBackendGuard();
+        const plugin = corabaseBackendGuard();
         const hook = plugin.config;
         const run = typeof hook === "function" ? hook : hook?.handler;
         if (!run) throw new Error("the guard has a config hook");

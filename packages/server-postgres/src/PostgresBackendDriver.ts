@@ -19,9 +19,9 @@ import {
     FilterValues,
     ListenCollectionProps,
     ListenOneProps,
-    RebaseCallContext,
-    RebaseServerClient,
-    RebaseSdkData,
+    CorabaseCallContext,
+    CorabaseServerClient,
+    CorabaseSdkData,
     RestFetchService,
     BatchWriteProps,
     SaveManyProps,
@@ -108,7 +108,7 @@ export function isRoleSwitchingOptedOut(): boolean {
 /**
  * The main database, when this process serves a branch of it.
  *
- * `corabase dev` on a checkout switched to a branch connects to the branch, and
+ * `cora dev` on a checkout switched to a branch connects to the branch, and
  * names the database it was branched from in `CORABASE_BRANCH_PARENT_DATABASE`.
  * Branches are kept there — the registry, and the default source of a new
  * one — as they are when the main database itself is served: a branch's own
@@ -452,17 +452,17 @@ export class PostgresBackendDriver implements DataDriver {
     public historyService?: HistoryService;
     public branchService?: BranchService;
     public user?: User;
-    public data: RebaseSdkData;
+    public data: CorabaseSdkData;
     /** Where the columns of a caller's SQL came from — see `caller-sql-columns.ts`. */
     readonly columnOrigins = new ColumnOrigins();
 
     /**
-     * The server singleton, attached by `initializeRebaseBackend` after boot —
+     * The server singleton, attached by `initializeCorabaseBackend` after boot —
      * a driver exists before the client does. Typed as what is attached: a
-     * `RebaseServerClient` has no `data`, and callbacks read it as
+     * `CorabaseServerClient` has no `data`, and callbacks read it as
      * `context.client`.
      */
-    public client?: RebaseServerClient;
+    public client?: CorabaseServerClient;
 
     /**
      * Roles a `SET ROLE` has been refused for with insufficient privileges,
@@ -783,13 +783,13 @@ export class PostgresBackendDriver implements DataDriver {
      * suite, because it is the kind of property that is easy to break from a
      * distance and impossible to notice.
      *
-     * Previously returned through `as RebaseCallContext`, which
+     * Previously returned through `as CorabaseCallContext`, which
      * disabled checking for the whole object and let `driver` — documented in
      * the callbacks guide — sit on the runtime context while absent from the
      * contract. Both are declared now, so this is a plain typed return.
      *
-     * `client` went through a narrower cast, `as RebaseCallContext["client"]`,
-     * and it lied twice. It said `RebaseClient`, `data` included, about the
+     * `client` went through a narrower cast, `as CorabaseCallContext["client"]`,
+     * and it lied twice. It said `CorabaseClient`, `data` included, about the
      * server singleton, which has no `data` — so `context.client.data` compiled
      * and threw in production. And it dropped the `| undefined` of a client
      * that is attached after construction. The type now leaves `data` off, and
@@ -805,7 +805,7 @@ export class PostgresBackendDriver implements DataDriver {
         return path ? this.registry.tableAt(path) : undefined;
     }
 
-    private buildCallContext(): RebaseCallContext {
+    private buildCallContext(): CorabaseCallContext {
         const client = this.client;
         return {
             user: this.user,
@@ -1368,7 +1368,7 @@ export class PostgresBackendDriver implements DataDriver {
         storedRow: Record<string, unknown>,
         path: string,
         hooks: TableHookSet,
-        context: RebaseCallContext
+        context: CorabaseCallContext
     ): Promise<Record<string, unknown>> {
         if (!storedRow || !hasAfterRead(hooks)) return storedRow;
         // A tier that returns nothing leaves the row: here it decided what the
@@ -1817,7 +1817,7 @@ export class PostgresBackendDriver implements DataDriver {
                 // owed with its own. `error` is what the hook exists to see;
                 // `id` is the caller's when there is one, and `previousValues`
                 // whatever the pre-write read managed to fetch.
-                const runHooks = (context: RebaseCallContext) => afterSaveError(
+                const runHooks = (context: CorabaseCallContext) => afterSaveError(
                     hooks,
                     updatedValues as Record<string, unknown>,
                     error,
@@ -1922,7 +1922,7 @@ export class PostgresBackendDriver implements DataDriver {
      * type promises both. This builds the context the REST path builds, bound to
      * the transaction the rows came from.
      */
-    callContextWithin(tx: DrizzleClient, user: User): RebaseCallContext {
+    callContextWithin(tx: DrizzleClient, user: User): CorabaseCallContext {
         const txDriver = new PostgresBackendDriver(
             tx, this.realtimeService, this.registry, user, this.poolManager, this.historyService
         );
@@ -3062,7 +3062,7 @@ export class PostgresBackendDriver implements DataDriver {
             throw new ApiError(501, "SQL_EXPORT_UNSUPPORTED",
                 "Downloading a whole result reads it through a cursor on a connection of its own, and the " +
                 "in-process development database has one connection. Point DATABASE_URL at a Postgres of your " +
-                "own (`corabase dev --docker` starts one), or add a LIMIT and export the rows on screen.");
+                "own (`cora dev --docker` starts one), or add a LIMIT and export the rows on screen.");
         }
         const role = options?.role;
         try {
@@ -3524,7 +3524,7 @@ export class AuthenticatedPostgresBackendDriver implements DataDriver {
     readonly checksRowPreconditions = true;
 
     public user: User;
-    public data: RebaseSdkData;
+    public data: CorabaseSdkData;
 
     constructor(
         public delegate: PostgresBackendDriver,
@@ -3784,7 +3784,7 @@ export class AuthenticatedPostgresBackendDriver implements DataDriver {
                 // written for, applied to the hook as well as to `afterRead`.
                 // Built at most once per request, and only for a collection
                 // that declares a hook.
-                let hookContext: RebaseCallContext | undefined;
+                let hookContext: CorabaseCallContext | undefined;
                 const txEntityService = new DataService(
                     tx, this.delegate.registry,
                     () => {

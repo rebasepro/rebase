@@ -42,7 +42,7 @@ reasons that compose:
    complete, silent hole (F2 + F4 below).
 3. **`checkPolicyDrift` does not look at `relrowsecurity` at all.** A table with
    `ALTER TABLE … DISABLE ROW LEVEL SECURITY` and all its policies intact
-   reports **zero drift**, and `corabase doctor --policies` prints
+   reports **zero drift**, and `cora doctor --policies` prints
    `✓ RLS policies match your collections`.
 
 `pnpm rls:check` does exit non-zero on findings, and it *is* wired into
@@ -211,7 +211,7 @@ Three consequences, in order of severity:
 **(a) RLS disabled on a table is invisible.** `ALTER TABLE posts DISABLE ROW
 LEVEL SECURITY` leaves every policy row in `pg_policies` untouched, so every
 expected policy matches on every field this compares. `hasDrift()` is false and
-`corabase doctor --policies` prints `✓ RLS policies match your collections
+`cora doctor --policies` prints `✓ RLS policies match your collections
 (N collection(s) checked)` (`schema/doctor-policy-checks.ts:93`) on a table
 Postgres is applying no filter to at all. Requests run as `rebase_user`, which
 holds full DML, so the table is wide open.
@@ -417,7 +417,7 @@ report the loss. Same fix shape as H1, and they should land together.
 
 ---
 
-### M2 — `corabase db push` discards the insecure-tautology category entirely
+### M2 — `cora db push` discards the insecure-tautology category entirely
 
 `packages/server-postgres/src/cli.ts:528-532`
 
@@ -437,10 +437,10 @@ nothing is printed at all. `formatPolicyDrift` has a whole section for it
 
 That is the one category `policy-drift.ts:50-61` describes as *"the one drift
 that hides from every other check here"*, and its remediation text is literally
-*"re-run `corabase db push` to tighten it"* — the command the user just ran.
+*"re-run `cora db push` to tighten it"* — the command the user just ran.
 
 **Failure scenario.** A project upgrades past the `policy.authenticated()` fix
-and runs `corabase db push`. The regenerated policies replace the tautology, so
+and runs `cora db push`. The regenerated policies replace the tautology, so
 after the push there is nothing to report — fine. But `reconcilePolicies` runs
 *after* `applyPolicies` on the same connection: if a policy failed to apply, or
 if the tautology lives under a hand-written name on a managed table, the
@@ -785,7 +785,7 @@ collapses to after Postgres re-qualifies it (`scan.e2e.test.ts:234` asserts
    CNPG `postInitApplicationSQL` that creates tables, and the `search_path
    "$user"` collision already recorded in the project's memory are the three
    candidates worth checking.
-4. **Should `corabase doctor --policies` run `rls-check` rather than only
+4. **Should `cora doctor --policies` run `rls-check` rather than only
    `checkPolicyDrift`?** They are complementary and non-overlapping: drift
    answers "does the database match the config", `rls-check` answers "is what
    the database has actually safe". A user running doctor today gets the first

@@ -6,16 +6,16 @@ sidebar_label: Hetzner Cloud
 
 Hetzner Cloud offers an unusually good performance-to-price ratio and is a strong choice for projects that need European data sovereignty, with data centers in Nuremberg, Falkenstein and Helsinki.
 
-Nothing here is Hetzner-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `corabase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and on a Hetzner box. Moving between them is a change of infrastructure, not of application.
+Nothing here is Hetzner-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `cora build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and on a Hetzner box. Moving between them is a change of infrastructure, not of application.
 
 Two ways to get there:
 
-- **[One server, from your project](#one-server-from-your-project):** the `docker-compose.yml` that `corabase init` wrote, on a server you create by hand. File uploads stay on the server's disk.
+- **[One server, from your project](#one-server-from-your-project):** the `docker-compose.yml` that `cora init` wrote, on a server you create by hand. File uploads stay on the server's disk.
 - **[Terraform](#terraform):** a module that provisions the server, firewall, IP, TLS and a volume that outlives the host.
 
 ## One server, from your project
 
-A project from `corabase init` already has the deployment in it: a `docker-compose.yml` that runs Postgres and the published runtime with your bundle mounted, serves the admin panel at `/` and the API at `/api` from one container, and keeps uploads on a volume. This section puts that file on a server and puts Caddy in front of it for HTTPS.
+A project from `cora init` already has the deployment in it: a `docker-compose.yml` that runs Postgres and the published runtime with your bundle mounted, serves the admin panel at `/` and the API at `/api` from one container, and keeps uploads on a volume. This section puts that file on a server and puts Caddy in front of it for HTTPS.
 
 ### 1. Create the server
 
@@ -41,15 +41,15 @@ mkdir -p /opt/my-app
 From your project, on your machine:
 
 ```bash
-corabase build
+cora build
 rsync -a docker-compose.yml .env dist-bundle root@<server-ip>:/opt/my-app/
 ```
 
-`corabase build` compiles your tables, functions and crons into `dist-bundle/`, with their dependencies and the built admin panel. There is no application image to build: the server runs the published runtime image with that directory mounted into it.
+`cora build` compiles your tables, functions and crons into `dist-bundle/`, with their dependencies and the built admin panel. There is no application image to build: the server runs the published runtime image with that directory mounted into it.
 
 ### 4. Make the configuration production's
 
-On the server, edit `/opt/my-app/.env`. `corabase init` filled it in for your laptop. Change these lines:
+On the server, edit `/opt/my-app/.env`. `cora init` filled it in for your laptop. Change these lines:
 
 ```env
 CORS_ORIGINS=https://app.example.com
@@ -105,14 +105,14 @@ Caddy gets a Let's Encrypt certificate for the domain and renews it. Open `https
 Rebuild, copy the bundle, restart the runtime:
 
 ```bash
-corabase build
+cora build
 rsync -a --delete dist-bundle/ root@<server-ip>:/opt/my-app/dist-bundle/
 ssh root@<server-ip> 'cd /opt/my-app && docker compose restart api'
 ```
 
 Copying a directory to a box by hand is fine for one server. Past that, use one of the shapes that do not involve it:
 
-- **Bake it into an image.** `FROM rebasepro/server:0.38.1`, then `COPY --chown=node:node dist-bundle /bundle`, and deploy by changing a tag.
+- **Bake it into an image.** `FROM rebasepro/server:0.39.0`, then `COPY --chown=node:node dist-bundle /bundle`, and deploy by changing a tag.
 - **Serve it over HTTP.** Set `CORABASE_BUNDLE_URL` and the runtime fetches and unpacks the bundle on every start. The Terraform module below does this, and the Helm chart uses the same mechanism.
 
 ## Terraform
@@ -123,7 +123,7 @@ The module is not on the Terraform Registry. Use it from the Corabase repository
 
 ```hcl
 module "rebase" {
-  source = "git::https://github.com/rebasepro/rebase.git//infra/terraform-hcloud-rebase?ref=v0.38.1"
+  source = "git::https://github.com/rebasepro/rebase.git//infra/terraform-hcloud-rebase?ref=v0.39.0"
 
   domain          = "api.example.com"
   cors_origins    = ["https://app.example.com"]
@@ -131,7 +131,7 @@ module "rebase" {
   admin_email     = "you@example.com"
 
   bundle_url      = "https://storage.example.com/bundles/app-1.4.0.tar.gz"
-  runtime_version = "0.38.1" # required with bundle_url: `latest` is refused at plan
+  runtime_version = "0.39.0" # required with bundle_url: `latest` is refused at plan
 
   s3_bucket            = "example-uploads"
   s3_access_key_id     = var.s3_access_key_id
@@ -170,11 +170,11 @@ With `CORABASE_MIGRATE_ON_BOOT` at its default of `ensure`, the runtime provisio
 
 What boot deliberately never does is anything destructive: it does not alter a column type, drop a column, or edit an existing enum label. A container restart must not be able to reshape a schema as a side effect.
 
-One thing therefore still needs [`corabase db push`](/docs/architecture/schema-as-code): any change that is not purely additive — a renamed column, a narrowed type, a removed field. Run it from your checkout, through an SSH tunnel to the loopback port:
+One thing therefore still needs [`cora db push`](/docs/architecture/schema-as-code): any change that is not purely additive — a renamed column, a narrowed type, a removed field. Run it from your checkout, through an SSH tunnel to the loopback port:
 
 ```bash
 ssh -N -L 5490:127.0.0.1:5490 root@<server-ip>
-pnpm exec corabase db push --dry-run \
+pnpm exec cora db push --dry-run \
   --database-url 'postgresql://rebase_app:<DATABASE_PASSWORD>@localhost:5490/rebase?sslmode=disable'
 ```
 
@@ -195,9 +195,9 @@ Your bundle is untouched.
 The exception is the Postgres major version: Postgres refuses to start against a data directory written by an older major, so that upgrade is a dump and restore, never in place.
 
 ```bash
-corabase db backup --out ./backups
+cora db backup --out ./backups
 # recreate the volume on the new major
-corabase db restore ./backups/<file>.dump
+cora db restore ./backups/<file>.dump
 ```
 
 ## Next steps

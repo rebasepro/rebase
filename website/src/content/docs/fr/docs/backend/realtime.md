@@ -1,5 +1,5 @@
 ---
-sourceHash: 0d835f5191ea7699
+sourceHash: e142586f05f865ec
 title: Temps réel & WebSocket
 sidebar_label: Temps réel
 description: Synchronisation des données en temps réel, canaux de diffusion et suivi de présence via WebSocket.
@@ -281,10 +281,10 @@ Pour un flux d'opérations — édition collaborative ou tout cas où une interr
 La rétention est activable sur option et se configure ici, côté serveur :
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 import { createPostgresAdapter } from "@corabase/server-postgres";
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     app,
     server,
     database: createPostgresAdapter({
@@ -386,7 +386,7 @@ Le SDK typé se reconnecte automatiquement en cas de coupure de la connexion Web
 
 - **Backoff exponentiel** — Chaque reconnexion attend selon un intervalle qui commence à 2 secondes et double à chaque tentative, jusqu'à 30 secondes. Le délai est tiré au sort à n'importe quel moment de cet intervalle, mais jamais en dessous d'un quart de seconde, de sorte que les clients déconnectés en même temps lors d'un déploiement se reconnectent de manière étalée plutôt qu'au même instant.
 - **Aucun abandon tant qu'un élément est actif** — Tant qu'un abonnement ou un canal rejoint existe, le client continue de tenter de se reconnecter au plafond de 30 secondes pendant toute la durée de la panne. Si rien n'est enregistré, il s'arrête après 5 tentatives infructueuses, et le prochain abonnement déclenchera une nouvelle tentative. Dans un navigateur, l'événement `online` et le fait que l'onglet redevienne visible déclenchent tous deux une reconnexion immédiate au lieu d'attendre la fin du délai de backoff.
-- **Les interruptions sont signalées une seule fois** — Lorsque la connexion est interrompue depuis 14 secondes, quel que soit le nombre de tentatives de reconnexion effectuées, le gestionnaire `onError` de chaque abonnement actif et de chaque canal rejoint reçoit une erreur `RebaseApiError` avec le code `CONNECTION_LOST`. L'abonnement est **conservé** : l'erreur indique que ses données ne sont plus mises à jour, et non qu'il a pris fin.
+- **Les interruptions sont signalées une seule fois** — Lorsque la connexion est interrompue depuis 14 secondes, quel que soit le nombre de tentatives de reconnexion effectuées, le gestionnaire `onError` de chaque abonnement actif et de chaque canal rejoint reçoit une erreur `CorabaseApiError` avec le code `CONNECTION_LOST`. L'abonnement est **conservé** : l'erreur indique que ses données ne sont plus mises à jour, et non qu'il a pris fin.
 - **Réabonnement automatique** — Lors d'une reconnexion réussie, tous les abonnements actifs sont réenregistrés auprès du serveur, et le prochain `onUpdate` de chacun d'eux transmet tout ce qui a été écrit pendant l'absence du client. Cette mise à jour fait office de signal de reprise. Aucune intervention manuelle n'est requise.
 - **Les requêtes sont au plus une fois (at-most-once)** — Une requête effectuée pendant que le socket est indisponible attend son rétablissement pendant un maximum de 30 secondes à compter de l'appel, puis échoue avec `REQUEST_TIMEOUT` sans jamais avoir été envoyée. Une requête qui avait déjà été envoyée lorsque la connexion a été coupée échoue avec `CONNECTION_LOST` et n'est **pas** renvoyée : le serveur a pu l'exécuter ou non, et seul l'appelant sait s'il est sans danger de l'exécuter deux fois.
 
@@ -439,7 +439,7 @@ Chaque écriture validée (committed) émet des événements en temps réel, que
 
 Pour éviter que les requêtes clientes ne restent bloquées indéfiniment, toutes les opérations WebSocket en attente qui prévoient une réponse du serveur (telles que les récupérations ponctuelles de table `FETCH_COLLECTION`, les récupérations d'une entité unique `FETCH_ONE`, la création/mise à jour `SAVE`, les suppressions `DELETE`, les décomptes `COUNT` et les vérifications d'unicité `CHECK_UNIQUE_FIELD`) disposent d'un délai d'expiration par défaut de 30 secondes.
 
-Si le serveur ne répond pas dans cette fenêtre de 30 secondes, le client supprime automatiquement la requête en attente et rejette la promesse avec une `RebaseApiError` dont le code est `REQUEST_TIMEOUT`.
+Si le serveur ne répond pas dans cette fenêtre de 30 secondes, le client supprime automatiquement la requête en attente et rejette la promesse avec une `CorabaseApiError` dont le code est `REQUEST_TIMEOUT`.
 
 Les messages unidirectionnels qui n'attendent pas de réponse (comme `subscribe_collection`, `subscribe_one`, `unsubscribe`, `join_channel`, `leave_channel`, `broadcast`, `presence_track`, `presence_untrack`, `presence_state` et `channel_history`) sont résolus immédiatement lors de la transmission et ne déclenchent pas ce délai d'expiration. Un abonnement dont la première trame n'est pas arrivée 30 secondes après l'envoi de son abonnement échoue en revanche avec `SUBSCRIPTION_TIMEOUT` sur son `onError`.
 

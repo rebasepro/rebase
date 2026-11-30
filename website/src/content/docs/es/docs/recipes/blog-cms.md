@@ -1,5 +1,5 @@
 ---
-sourceHash: efa25e45b41735c3
+sourceHash: bf04879de566ff75
 title: "Receta: Blog CMS"
 sidebar_label: Blog CMS
 description: Crea un CMS de blog completo con artículos, autores, categorías, edición de texto enriquecido y subida de imágenes — tablas en backend/schema, presentación en frontend/src/cms.
@@ -182,11 +182,11 @@ export const authorsCms = customizeTable<typeof authors>("authors", {
    `backend/schema/index.ts`: un `defineTable` que el index no exporte
    impedirá el arranque.
 2. Guarda los archivos de personalización en `frontend/src/cms/` y añádelos a
-   `<RebaseCMS tableCustomizations={[articlesCms, authorsCms]}>` en `App.tsx`.
-3. Con `corabase dev` en ejecución, eso es todo: al guardar se regenera el esquema,
+   `<CorabaseCMS tableCustomizations={[articlesCms, authorsCms]}>` en `App.tsx`.
+3. Con `cora dev` en ejecución, eso es todo: al guardar se regenera el esquema,
    se reinicia el backend y el arranque crea las tablas, la tabla de unión y
-   sus políticas de seguridad a nivel de fila. Fuera de `corabase dev`, contra tu
-   propio PostgreSQL, ejecuta `corabase schema generate` y luego `corabase db push`.
+   sus políticas de seguridad a nivel de fila. Fuera de `cora dev`, contra tu
+   propio PostgreSQL, ejecuta `cora schema generate` y luego `cora db push`.
 
 Ahora tienes un CMS de blog completamente funcional con:
 - Gestión de autores con subida de avatares

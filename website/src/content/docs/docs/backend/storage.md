@@ -17,17 +17,17 @@ Corabase supports three storage backends:
 :::note[Where this goes]
 **Managed runtime** — the `STORAGE_*` variables in `.env` (`STORAGE_TYPE`, `S3_BUCKET` / `GCS_BUCKET`, `STORAGE_PATH`, `STORAGE_PUBLIC_READ`, … — suffix any of them `__<KEY>` for a named source), plus a `bucket("<key>")` declaration in `backend/resources.ts` for every bucket beyond the default, and `export const storageAuthorize` from `backend/storage.ts`. Per-object rules can also be set as data in `STORAGE_POLICIES` — "public", "authenticated", "owner" (the key's `:uid` segment is the caller) and roles — see [Storage authorization](/docs/backend/storage-authorization/#as-data-storage_policies).
 
-**Ejected** — the `storage` block on `initializeRebaseBackend({ … })`. `storagePolicies` and `storageTriggers` are ejected-only.
+**Ejected** — the `storage` block on `initializeCorabaseBackend({ … })`. `storagePolicies` and `storageTriggers` are ejected-only.
 
 The full map is in [Backend Overview](/docs/backend/#where-each-option-lives).
 :::
 
-Storage is configured in the `storage` block of `initializeRebaseBackend`:
+Storage is configured in the `storage` block of `initializeCorabaseBackend`:
 
 ### Local Storage
 
 ```typescript no-verify
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     // ...
     storage: {
         type: "local",
@@ -41,7 +41,7 @@ Local storage keeps each object's metadata beside it, as `<key>.metadata.json`, 
 ### S3 Storage
 
 ```typescript no-verify
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     // ...
     storage: {
         type: "s3",
@@ -58,7 +58,7 @@ const backend = await initializeRebaseBackend({
 ### GCS / Firebase Storage
 
 ```typescript no-verify
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     // ...
     storage: {
         type: "gcs",
@@ -251,7 +251,7 @@ answers **400 `INVALID_STORAGE_KEY`**: every access rule in the product —
 *source* key, and a rendition served under its own path would answer a question
 nobody asked.
 
-`_rebase/maintenance/` is reserved the same way. `corabase storage orphans` keeps
+`_rebase/maintenance/` is reserved the same way. `cora storage orphans` keeps
 each scan's record there, in the source it scanned, so that the process that
 runs the scan and the one that answers its status read the same record. A
 caller who could write a record could choose what a later delete removes, so
@@ -305,7 +305,7 @@ protocol, what it answers and how it behaves across instances.
 | Variable | Description |
 |----------|-------------|
 | `STORAGE_TYPE` | `"local"`, `"s3"`, or `"gcs"` |
-| `STORAGE_PATH` | Local storage directory (default: `<project>/uploads`, under `corabase dev` and in a server `corabase eject` wrote alike). A relative path is read from the directory the server runs in, which after `corabase eject` is `backend/`. A named local bucket keeps its files beside it, in `<STORAGE_PATH>__<key>`, unless `STORAGE_PATH__<KEY>` names its own |
+| `STORAGE_PATH` | Local storage directory (default: `<project>/uploads`, under `cora dev` and in a server `cora eject` wrote alike). A relative path is read from the directory the server runs in, which after `cora eject` is `backend/`. A named local bucket keeps its files beside it, in `<STORAGE_PATH>__<key>`, unless `STORAGE_PATH__<KEY>` names its own |
 | `S3_BUCKET` | S3 bucket name |
 | `S3_REGION` | AWS region (default: `"auto"`) |
 | `S3_ACCESS_KEY_ID` | AWS access key |
@@ -335,7 +335,7 @@ export const uploads = bucket({ engine: "s3" });    // the default one
 export const media = bucket("media", { engine: "s3", label: "Media" });
 ```
 
-Then run `corabase resources --write`, which regenerates `rebase.resources.json`
+Then run `cora resources --write`, which regenerates `rebase.resources.json`
 so a host can read your topology without running a build. See
 [Multiple Sources](/docs/backend/multiple-sources) for databases, buckets and
 topics together.
@@ -409,7 +409,7 @@ export const media = bucket("media", { orphanSweep: true }); // a week, daily at
 
 Each declared sweep is a cron job, `storage-orphan-sweep-<bucket>`
 (`storage-orphan-sweep-default` for the default bucket). It runs the scan behind
-`corabase storage orphans --delete`. That scan reads every row of every
+`cora storage orphans --delete`. That scan reads every row of every
 table and every history entry, and it keeps:
 
 - a file that anything still names;
@@ -425,12 +425,12 @@ with a warning.
 
 ## Frontend Storage Sources
 
-The frontend learns the server's sources from `GET /api/storage/sources`, so a `server` source needs no entry. Pass `storageSources` to the `<Rebase>` provider for a `direct` source, which uploads straight to its provider, or to set a label or transport yourself:
+The frontend learns the server's sources from `GET /api/storage/sources`, so a `server` source needs no entry. Pass `storageSources` to the `<Corabase>` provider for a `direct` source, which uploads straight to its provider, or to set a label or transport yourself:
 
 ```tsx
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 
-<Rebase
+<Corabase
     apiUrl="https://api.example.com"
     storageSources={[
         // `engine` names the provider, `transport` says who talks to it:
@@ -441,7 +441,7 @@ import { Rebase } from "@corabase/app";
     ]}
 >
     {() => <MyApp />}
-</Rebase>
+</Corabase>
 ```
 
 A `server` source's `key` must match a backend key registered in the server's `storage` map. The `StorageSourcesContext` React context resolves the active source for each upload field.

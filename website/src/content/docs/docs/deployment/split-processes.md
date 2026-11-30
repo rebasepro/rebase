@@ -159,7 +159,7 @@ schema is not one anybody designed.
 
 In a
 [custom server](/docs/backend/custom-server/), the same decision is the
-`provision` option of `createRebaseBackend`: `true` in the process that owns the
+`provision` option of `createCorabaseBackend`: `true` in the process that owns the
 schema, and `{ tables: false, realtime: false }` in every other one, which
 still keeps the framework's own tables. `CORABASE_MIGRATE_ON_BOOT=none` turns the
 table schema off there as well. Background work is decided the same way:
@@ -272,7 +272,7 @@ split: true
 functions:
   enabled: true
   image:
-    tag: "0.38.1"     # this unit only; the rest stay on the release-wide tag
+    tag: "0.39.0"     # this unit only; the rest stay on the release-wide tag
 ```
 
 Only the tag is usually worth pinning: the repository is inherited, so this is

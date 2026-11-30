@@ -1,5 +1,5 @@
 ---
-sourceHash: 0ff927335d776c00
+sourceHash: 7ada8cdb619abbe2
 title: Notificações push
 sidebar_label: Notificações push
 description: Web Push para os navegadores dos seus usuários — Chrome, Firefox, Edge e Safari no iPhone, iPad e Mac — enviados a partir de funções e cron jobs com rebase.push.
@@ -24,13 +24,13 @@ O push fica desativado até que você o ative.
 :::note[Onde isso é configurado]
 **Ambiente gerenciado** — `CORABASE_PUSH=true` no `.env`.
 
-**Ejetado** — `push: true` em `initializeRebaseBackend({ … })`.
+**Ejetado** — `push: true` em `initializeCorabaseBackend({ … })`.
 :::
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     app,
     server,
     // …
@@ -87,9 +87,9 @@ O payload é o que o seu servidor tiver enviado. Este worker lê `title`, `body`
 Com um usuário autenticado, registre o worker e faça a inscrição. Chame `subscribe()` a partir de um clique, pois o Safari só solicita permissão a partir de um gesto do usuário:
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
 
 await navigator.serviceWorker.register("/sw.js");
 
@@ -102,7 +102,7 @@ async function turnOnNotifications() {
 
 `subscribe()` solicita permissão, busca a chave pública do servidor, inscreve o navegador e o registra sob o usuário autenticado. `lang` é opcional e tem como padrão `navigator.language`. O servidor o devolve a você quando monta a mensagem de cada navegador. Chamá-lo novamente é seguro: ele atualiza a mesma inscrição e substitui uma feita com uma chave antiga.
 
-Ele lança `RebaseClientError` com um destes códigos:
+Ele lança `CorabaseClientError` com um destes códigos:
 
 | Código | Significado |
 |--------|-------------|
@@ -114,9 +114,9 @@ Ele lança `RebaseClientError` com um destes códigos:
 Para interromper as notificações neste navegador:
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
 
 await client.push.unsubscribe();
 const subscription = await client.push.getSubscription(); // null now
@@ -249,9 +249,9 @@ Uma inscrição é armazenada sob a identificação do chamador. Se um navegador
 O servidor faz um POST para o endereço de cada inscrição a cada envio, portanto, aceita apenas os serviços de push que os navegadores utilizam: `fcm.googleapis.com`, `android.googleapis.com`, `updates.push.services.mozilla.com`, `web.push.apple.com`, `*.push.apple.com` e `*.notify.windows.com`, via `https` na porta padrão. Qualquer outro endpoint é recusado com `400 PUSH_ENDPOINT_REFUSED`, impedindo que um cliente faça o seu servidor enviar requisições para um endereço interno. Para permitir outro serviço de push, como um dublê de testes local, liste-o em `push.allowedHosts`:
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     app,
     server,
     push: { allowedHosts: ["127.0.0.1:8443"] }
@@ -269,7 +269,7 @@ O servidor a preenche. O recurso de Row-level security (RLS) limita os papéis d
 A entrega é feita por meio de um `PushSender`: uma mensagem para um navegador, respondida com o status do serviço de push. O remetente integrado (built-in) assina, criptografa e envia a requisição com `fetch`. Para enviar por meio de um relay ou registrar mensagens em testes, passe o seu próprio:
 
 ```typescript
-import { initializeRebaseBackend, type PushSender } from "@corabase/server";
+import { initializeCorabaseBackend, type PushSender } from "@corabase/server";
 
 const recorded: string[] = [];
 const sender: PushSender = {
@@ -279,7 +279,7 @@ const sender: PushSender = {
     }
 };
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     app,
     server,
     push: { sender }

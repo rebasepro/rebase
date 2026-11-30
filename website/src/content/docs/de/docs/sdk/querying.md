@@ -1,5 +1,5 @@
 ---
-sourceHash: b654a43e57373140
+sourceHash: 915ce2b46e824816
 title: Daten abfragen
 sidebar_label: Daten abfragen
 description: CRUD-Operationen, Fluent Query Builder, Filteroperatoren, Sortierung, Spaltenauswahl und Aggregate mit dem typisierten Corabase SDK.
@@ -18,7 +18,7 @@ client.data.users           // → slug "users"
 client.data.table<Record<string, unknown>>("blog_posts")
 ```
 
-> **Strikter Modus (generiertes SDK):** Wenn Sie das generierte `tablesDictionary` als `tables` an `createRebaseClient` übergeben, validiert der Daten-Proxy Eigenschaftszugriffe direkt beim Zugriff. Ein Tippfehler wie `client.data.prodcuts` löst sofort `UNKNOWN_TABLE` mit einem Vorschlag für die ähnlichste Übereinstimmung aus, anstatt später einen verwirrenden 404-Fehler zu erzeugen. Verwenden Sie `client.data.table<Record<string, unknown>>("slug")`, um die Validierung für dynamische oder zur Laufzeit ermittelte Slugs zu umgehen.
+> **Strikter Modus (generiertes SDK):** Wenn Sie das generierte `tablesDictionary` als `tables` an `createCorabaseClient` übergeben, validiert der Daten-Proxy Eigenschaftszugriffe direkt beim Zugriff. Ein Tippfehler wie `client.data.prodcuts` löst sofort `UNKNOWN_TABLE` mit einem Vorschlag für die ähnlichste Übereinstimmung aus, anstatt später einen verwirrenden 404-Fehler zu erzeugen. Verwenden Sie `client.data.table<Record<string, unknown>>("slug")`, um die Validierung für dynamische oder zur Laufzeit ermittelte Slugs zu umgehen.
 
 ## CRUD-Operationen
 
@@ -52,13 +52,13 @@ product.name;    // Row, not Row | undefined
 ```
 
 ```typescript
-import { RebaseApiError } from "@corabase/client";
+import { CorabaseApiError } from "@corabase/client";
 
 async function loadProduct(id: string) {
     try {
         return await client.data.products.get(id);
     } catch (e) {
-        if (e instanceof RebaseApiError && e.code === "NOT_FOUND") return null;
+        if (e instanceof CorabaseApiError && e.code === "NOT_FOUND") return null;
         throw e;
     }
 }

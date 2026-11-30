@@ -87,7 +87,7 @@ function scriptDescription({ rows: _rows, statements, ...description }: SqlScrip
     };
 }
 
-/** Minimal subset of RebaseAuthConfig used by the WebSocket layer. */
+/** Minimal subset of CorabaseAuthConfig used by the WebSocket layer. */
 interface WsAuthConfig {
     requireAuth?: boolean;
     jwtSecret?: string;
@@ -2305,7 +2305,7 @@ code: "BRANCHING_UNSUPPORTED" } }
                 //
                 // "Refused" means whatever REST answers with the error's own
                 // status, by the same predicate: an `ApiError`, and the
-                // `RebaseApiError` every collection-callback veto is. Listing
+                // `CorabaseApiError` every collection-callback veto is. Listing
                 // only the first here is how a `beforeDelete` veto reached the
                 // admin panel as "An unexpected error occurred".
                 // The database unreachable is said as that, the answer the

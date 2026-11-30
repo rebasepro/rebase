@@ -1,5 +1,5 @@
 ---
-sourceHash: b654a43e57373140
+sourceHash: 915ce2b46e824816
 title: Consultando Dados
 sidebar_label: Consultando Dados
 description: Operações CRUD, construtor de consultas fluente, operadores de filtro, ordenação, seleção de colunas e agregações com o SDK tipado do Corabase.
@@ -18,7 +18,7 @@ client.data.users           // → slug "users"
 client.data.table<Record<string, unknown>>("blog_posts")
 ```
 
-> **Modo estrito (SDK gerado):** Quando você passa o `tablesDictionary` gerado para `createRebaseClient` como `tables`, o proxy de dados valida os acessos às propriedades no momento do acesso. Um erro de digitação como `client.data.prodcuts` lança `UNKNOWN_TABLE` imediatamente com uma sugestão de correspondência mais próxima, em vez de produzir um 404 confuso posteriormente. Use `client.data.table<Record<string, unknown>>("slug")` para ignorar a validação para slugs dinâmicos ou determinados em tempo de execução.
+> **Modo estrito (SDK gerado):** Quando você passa o `tablesDictionary` gerado para `createCorabaseClient` como `tables`, o proxy de dados valida os acessos às propriedades no momento do acesso. Um erro de digitação como `client.data.prodcuts` lança `UNKNOWN_TABLE` imediatamente com uma sugestão de correspondência mais próxima, em vez de produzir um 404 confuso posteriormente. Use `client.data.table<Record<string, unknown>>("slug")` para ignorar a validação para slugs dinâmicos ou determinados em tempo de execução.
 
 ## Operações CRUD
 
@@ -52,13 +52,13 @@ product.name;    // Row, not Row | undefined
 ```
 
 ```typescript
-import { RebaseApiError } from "@corabase/client";
+import { CorabaseApiError } from "@corabase/client";
 
 async function loadProduct(id: string) {
     try {
         return await client.data.products.get(id);
     } catch (e) {
-        if (e instanceof RebaseApiError && e.code === "NOT_FOUND") return null;
+        if (e instanceof CorabaseApiError && e.code === "NOT_FOUND") return null;
         throw e;
     }
 }

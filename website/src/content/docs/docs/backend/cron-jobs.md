@@ -46,7 +46,7 @@ export default defineCron({
 });
 ```
 
-`corabase dev` watches the crons directory, so a job added while it is running is
+`cora dev` watches the crons directory, so a job added while it is running is
 registered on the next reload — no restart. (It has to be told: the directory is
 scanned rather than imported, so the watcher cannot infer it.)
 
@@ -62,7 +62,7 @@ The **filename** (without extension) becomes the job's unique ID — e.g., `heal
 :::note[Where this goes]
 **Managed runtime** — put the files in `backend/crons/`; the runtime discovers that directory on its own, and `entry.crons` in `corabase.json` is only needed if you moved it. `CORABASE_CRON_SCHEDULER` in `.env` decides whether *this* process runs the timers.
 
-**Ejected** — `cronsDir` on `initializeRebaseBackend({ … })`, as below, or `crons` with the jobs as values.
+**Ejected** — `cronsDir` on `initializeCorabaseBackend({ … })`, as below, or `crons` with the jobs as values.
 
 The full map is in [Backend Overview](/docs/backend/#where-each-option-lives).
 :::
@@ -70,7 +70,7 @@ The full map is in [Backend Overview](/docs/backend/#where-each-option-lives).
 Enable cron jobs by adding `cronsDir` to your backend config:
 
 ```typescript no-verify
-const instance = await initializeRebaseBackend({
+const instance = await initializeCorabaseBackend({
     // ... other config
     functionsDir: path.resolve(__dirname, "../functions"),
     cronsDir: path.resolve(__dirname, "../crons"),  // ← add this
@@ -91,7 +91,7 @@ That's it. Corabase will:
 
 ```typescript
 import path from "path";
-import { defineCron, initializeRebaseBackend, loadCrons } from "@corabase/server";
+import { defineCron, initializeCorabaseBackend, loadCrons } from "@corabase/server";
 
 const nightlyReport = defineCron({
     schedule: "0 3 * * *",
@@ -100,12 +100,12 @@ const nightlyReport = defineCron({
     }
 });
 
-await initializeRebaseBackend({ app, server, crons: { "nightly-report": nightlyReport } });
+await initializeCorabaseBackend({ app, server, crons: { "nightly-report": nightlyReport } });
 // the same as cronsDir:
-await initializeRebaseBackend({ app, server, crons: await loadCrons(path.resolve(__dirname, "../crons")) });
+await initializeCorabaseBackend({ app, server, crons: await loadCrons(path.resolve(__dirname, "../crons")) });
 ```
 
-Give `crons` or `cronsDir`, not both: the boot refuses the pair. Building the backend registers the jobs; what starts their timers is `start()`, which `initializeRebaseBackend` calls for you. With [`createRebaseBackend`](/docs/backend/custom-server/) you call it yourself, in the process that should run them. `loadCronJobsFromDirectory` and `loadCronJobsWithDiagnostics` still work, are deprecated, and warn once.
+Give `crons` or `cronsDir`, not both: the boot refuses the pair. Building the backend registers the jobs; what starts their timers is `start()`, which `initializeCorabaseBackend` calls for you. With [`createCorabaseBackend`](/docs/backend/custom-server/) you call it yourself, in the process that should run them. `loadCronJobsFromDirectory` and `loadCronJobsWithDiagnostics` still work, are deprecated, and warn once.
 
 ## Schedule Syntax
 
@@ -200,7 +200,7 @@ interface CronJobContext {
     // The server-side Corabase singleton — the same object `import { rebase }
     // from "@corabase/server"` returns, and the same one `defineFunction`
     // hands its callback.
-    rebase: RebaseServerClient;
+    rebase: CorabaseServerClient;
 }
 ```
 
@@ -231,7 +231,7 @@ per tick — invisible, because every run is already recorded as failed.
 
 :::note[`ctx.client` was removed]
 It was a second name for `ctx.rebase`, and its type re-exposed `client.data` —
-the alias `RebaseServerClient` deliberately omits so that the privileged plane
+the alias `CorabaseServerClient` deliberately omits so that the privileged plane
 has exactly one name. A reader who learned `client.data` here carried it into a
 table hook, where `context.data` is the *user-scoped* plane: same
 spelling, opposite privilege. Use `ctx.rebase.dataAsAdmin`.
@@ -460,13 +460,13 @@ export default job;
 
 ## Crons in the resource graph
 
-Every cron file is also a declaration. `corabase resources` lists it under the
+Every cron file is also a declaration. `cora resources` lists it under the
 name of the file — the same id the scheduler runs it as and the Studio shows —
 with its schedule and zone, so a host reads a project's schedules before it
-runs anything. A cron binds from no environment variable; `corabase status`
+runs anything. A cron binds from no environment variable; `cora status`
 shows it green with nothing to configure.
 
-Reading the schedule means importing the file, and `corabase resources` is a build
+Reading the schedule means importing the file, and `cora resources` is a build
 step: no `.env`, no secrets. So keep a cron's **module scope** free of anything
 that reads configuration at import — a database client built at the top of a
 helper, an `env.ts` that validates `DATABASE_URL`. Import that work inside the

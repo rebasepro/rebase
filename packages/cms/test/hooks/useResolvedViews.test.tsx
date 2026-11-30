@@ -3,7 +3,7 @@
  */
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useResolvedViews } from "../../src/hooks/navigation/useResolvedViews";
-import { RebaseSdkData } from "@corabase/types";
+import { CorabaseSdkData } from "@corabase/types";
 import type { AppView } from "@corabase/cms-types";
 import type { User } from "@corabase/types";
 import { fakeAuthController, fakeSdkData, fakeUser } from "../helpers/fakes";

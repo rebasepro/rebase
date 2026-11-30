@@ -10,7 +10,7 @@ import { fileURLToPath } from "url";
 import crypto from "crypto";
 import { detectPackageManager, getPMCommands } from "../utils/package-manager";
 import { cliVersion } from "../utils/version";
-import { invokedRebaseCommand } from "../utils/invoked-command";
+import { invokedCorabaseCommand } from "../utils/invoked-command";
 import { dockerClaimedPorts } from "../utils/dev-preflight";
 import { Refusal } from "../utils/refusal";
 import type arg from "arg";
@@ -47,7 +47,7 @@ const cliRoot = findParentDir(__dirname, "cli");
 
 /**
  * A path under this CLI's `templates/`: the scaffold (`template/`), its
- * overlays and presets, and the outputs shipped beside them. `corabase apps add`
+ * overlays and presets, and the outputs shipped beside them. `cora apps add`
  * builds from the same files `init` does.
  */
 export function templatesPath(...segments: string[]): string {
@@ -191,7 +191,7 @@ export interface BuildQuestionsParams {
 }
 
 /**
- * Builds the interactive prompt questions for `corabase init`.
+ * Builds the interactive prompt questions for `cora init`.
  * Exported for testability — all prompt `type` values must match
  * types registered by the installed version of inquirer.
  */
@@ -356,14 +356,14 @@ export function formatCdTarget(cwd: string, targetDirectory: string): string {
     return path.relative(cwd, targetDirectory);
 }
 
-/** Help for `corabase init` — the flags were previously only discoverable by
+/** Help for `cora init` — the flags were previously only discoverable by
  * triggering the non-TTY error. */
 export function printInitHelp(): void {
     console.log(`
-${chalk.bold("corabase init")} — Create a new Corabase project
+${chalk.bold("cora init")} — Create a new Corabase project
 
 ${chalk.bold("Usage")}
-  corabase init ${chalk.blue("[name]")} [options]
+  cora init ${chalk.blue("[name]")} [options]
 
   ${chalk.gray("The name may be a nested path (apps/my-app) or \".\" for the current directory.")}
   ${chalk.gray("Asks when omitted; defaults to \"my-app\", and takes it without asking under --yes.")}
@@ -394,14 +394,14 @@ ${chalk.bold("What gets scaffolded")}
               ${chalk.gray("--template has no effect: there are no tables to seed.")}
 
 ${chalk.bold("Examples")}
-  ${chalk.gray("$")} corabase init my-shop --template ecommerce --install
-  ${chalk.gray("$")} corabase init my-api --headless --yes
-  ${chalk.gray("$")} corabase init . --yes --git
-  ${chalk.gray("$")} corabase init my-app --yes --agent claude,cursor
+  ${chalk.gray("$")} cora init my-shop --template ecommerce --install
+  ${chalk.gray("$")} cora init my-api --headless --yes
+  ${chalk.gray("$")} cora init . --yes --git
+  ${chalk.gray("$")} cora init my-app --yes --agent claude,cursor
 `);
 }
 
-export async function createRebaseApp(rawArgs: string[]) {
+export async function createCorabaseApp(rawArgs: string[]) {
     if (wantsHelp(rawArgs)) {
         printInitHelp();
         return;
@@ -430,12 +430,12 @@ function isPromptCancel(error: unknown): boolean {
     return error instanceof Error && error.name === "ExitPromptError";
 }
 
-/** The flags `corabase init` takes. */
+/** The flags `cora init` takes. */
 export const INIT_FLAGS = {
     "--git": Boolean,
     "--install": Boolean,
     // The default, spelled out. `arg` has no negation, so without this entry a
-    // CI script that writes what reads naturally — `corabase init app --yes
+    // CI script that writes what reads naturally — `cora init app --yes
     // --no-install` — died on "Unknown or unexpected option", and both the
     // README and the Quickstart documented a flag the parser rejected. When
     // both are passed, the explicit "no" wins.
@@ -465,7 +465,7 @@ async function promptForOptions(rawArgs: string[], pm: PackageManager): Promise<
     });
 
     // The first positional arg after "init" is the project name. Under the old
-    // permissive parse a mistyped flag took that slot — `corabase init --headles
+    // permissive parse a mistyped flag took that slot — `cora init --headles
     // shop` scaffolded a directory called `--headles` — and the misspelling that
     // caused it was accepted in silence.
     const nameArg = positionals[0];
@@ -516,7 +516,7 @@ async function promptForOptions(rawArgs: string[], pm: PackageManager): Promise<
     const namedAgents = resolveAgentNames(args["--agent"] ?? []);
 
     // `--no-install` is an explicit "no", not merely the absence of a "yes": it
-    // suppresses the interactive question too, so `corabase init app --no-install`
+    // suppresses the interactive question too, so `cora init app --no-install`
     // asks one fewer thing rather than asking and ignoring the answer.
     const noInstall = args["--no-install"] === true;
     const installFlag = noInstall ? false : (args["--install"] ?? false);
@@ -556,7 +556,7 @@ async function promptForOptions(rawArgs: string[], pm: PackageManager): Promise<
     // inquirer either blocks forever waiting for input or aborts with a raw
     // ExitPromptError stack trace. Fail fast with actionable guidance instead.
     if (!process.stdin.isTTY) {
-        const rerun = initRerunCommand(rawArgs, invokedRebaseCommand());
+        const rerun = initRerunCommand(rawArgs, invokedCorabaseCommand());
         console.error(chalk.red("Cannot prompt: this is a non-interactive terminal (no TTY)."));
         console.error(chalk.yellow("  Re-run it with --yes, which takes the default for anything not passed as a flag:"));
         console.error(chalk.yellow(`    ${rerun.command}`));
@@ -615,11 +615,11 @@ async function promptForOptions(rawArgs: string[], pm: PackageManager): Promise<
  * The command a reader with no terminal is told to run instead: the one they
  * typed, as they typed it, with `--yes`.
  *
- * It used to be one fixed example, `corabase init <name> --yes --template blog`,
+ * It used to be one fixed example, `cora init <name> --yes --template blog`,
  * whatever had been passed — so `init intro-app --headless --database-url …
  * --introspect --install` was told to scaffold a blog. Every word after `init`
  * is repeated in its place, and `invocation` is `rebase` as the reader started
- * it (see `invokedRebaseCommand`).
+ * it (see `invokedCorabaseCommand`).
  *
  * Two values are never repeated, because a hint is printed to logs: the
  * password in `--database-url` (`databaseUrlProblem` keeps the same rule) and
@@ -684,7 +684,7 @@ function capitalize(text: string): string {
 
 /**
  * Redeem the one-time setup key from the console's setup page and write the
- * `.rebase/cloud.json` link into the scaffold, so `corabase cloud deploy` etc.
+ * `.rebase/cloud.json` link into the scaffold, so `cora cloud deploy` etc.
  * work in the new directory with no further flags. `--project` carries the
  * project's slug (its subdomain, as shown in console URLs); the control plane
  * also accepts a raw id for old copies of the command.
@@ -695,7 +695,7 @@ function capitalize(text: string): string {
 async function linkScaffoldToCloud(options: InitOptions): Promise<void> {
     if (!options.cloudProject && !options.setupKey) return;
 
-    const linkLater = `Link it later with ${chalk.bold("corabase cloud login")} then ${chalk.bold("corabase cloud link")}.`;
+    const linkLater = `Link it later with ${chalk.bold("cora cloud login")} then ${chalk.bold("cora cloud link")}.`;
     if (!options.cloudProject || !options.setupKey) {
         console.warn(chalk.yellow("  --project and --setup-key go together; skipping the cloud link."));
         console.warn(chalk.yellow(`  ${linkLater}`));
@@ -831,8 +831,8 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
         // Introspection was requested but did not run. Point at the steps that
         // finish the job rather than claiming backend/schema exists.
         lines.push(note("Introspection did not run — finish it with:"));
-        lines.push(cmd(pm.exec("corabase", ["schema", "introspect", "--force"])));
-        lines.push(cmd(pm.exec("corabase", ["schema", "generate"])));
+        lines.push(cmd(pm.exec("cora", ["schema", "introspect", "--force"])));
+        lines.push(cmd(pm.exec("cora", ["schema", "generate"])));
         lines.push("");
         lines.push(note("Then start the development server:"));
         lines.push(runDev);
@@ -857,7 +857,7 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
             // developer never configured: the managed one listens on a port
             // derived per project, and only `db url` knows it.
             lines.push(note("   With psql, against the database dev started:"));
-            lines.push(cmd([`psql "$(${pm.exec("corabase", ["db", "url"]).join(" ")})"`]));
+            lines.push(cmd([`psql "$(${pm.exec("cora", ["db", "url"]).join(" ")})"`]));
         }
         lines.push(note("   A table is served once row-level security is enabled on it, and a"));
         lines.push(note("   policy is what opens its rows:"));
@@ -889,7 +889,7 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
         // "schema" covers two things `dev` does before serving: generating the
         // Drizzle schema from backend/schema, and applying the tables to the
         // database. The push-and-Docker steps are documented under
-        // `corabase dev --help`.
+        // `cora dev --help`.
         lines.push(runDev);
         lines.push(note("Starts the database (no Docker), the API and the admin panel, and prints their URLs."));
         lines.push(note("To use a Postgres of your own, uncomment DATABASE_URL in .env first."));
@@ -900,7 +900,7 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
     //
     // `init` has just written CORABASE_ADMIN_EMAIL and a generated password into
     // `.env`, and they belong to the *production* boot — the compose stack, where
-    // the first-registration window is shut. `corabase dev` reads the same file, so
+    // the first-registration window is shut. `cora dev` reads the same file, so
     // without this line the honest reading of that `.env` is "these are my
     // credentials", and the first documented step (register, become the admin)
     // reads as broken.
@@ -911,7 +911,7 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
         // password rather than the default invitation: the invitation's link
         // opens the admin's reset page, which a headless project does not serve.
         lines.push(note("There is no sign-in screen here: with dev running, create the first admin:"));
-        lines.push(cmd(pm.exec("corabase", ["users", "create", "you@example.com", "--role", "admin", "--password", "<a password>"])));
+        lines.push(cmd(pm.exec("cora", ["users", "create", "you@example.com", "--role", "admin", "--password", "<a password>"])));
         lines.push(note("(under docker compose, the CORABASE_ADMIN_EMAIL account in .env is created instead)."));
     } else {
         lines.push(note("Sign in: the first account you register becomes the admin"));
@@ -958,8 +958,8 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
 /**
  * The closing "AI agents" lines about skills, each command one its reader can run.
  *
- * `corabase skills install` with no `--agent` prompts, and refuses without a
- * TTY — so printing it bare at the end of `corabase init --yes`, the agent and
+ * `cora skills install` with no `--agent` prompts, and refuses without a
+ * TTY — so printing it bare at the end of `cora init --yes`, the agent and
  * CI path, told that reader to run a command that answers "Cannot prompt".
  * Named agents are spelled out (a refresh must not depend on detection, which
  * never finds Copilot); otherwise a TTY reader gets the prompt, anyone else
@@ -967,7 +967,7 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
  */
 export function agentNextSteps(agents: readonly AgentKey[], interactive: boolean, pm: PMCommands): string[] {
     const both = (args: string[]): string =>
-        `  ${chalk.cyan(["corabase", ...args].join(" "))}  ${chalk.gray("or")}  ${chalk.cyan(pm.exec("corabase", args).join(" "))}`;
+        `  ${chalk.cyan(["cora", ...args].join(" "))}  ${chalk.gray("or")}  ${chalk.cyan(pm.exec("cora", args).join(" "))}`;
     if (agents.length > 0) {
         return [
             chalk.gray(`  Set up for ${agents.map(a => AGENTS[a].label).join(", ")}. Commit the files to share them;`),
@@ -1000,7 +1000,7 @@ export function agentNextSteps(agents: readonly AgentKey[], interactive: boolean
  * command that does, and when to run it.
  */
 export function appMcpNextSteps(pm: PMCommands): string[] {
-    const both = `  ${chalk.cyan("corabase mcp connect")}  ${chalk.gray("or")}  ${chalk.cyan(pm.exec("corabase", ["mcp", "connect"]).join(" "))}`;
+    const both = `  ${chalk.cyan("cora mcp connect")}  ${chalk.gray("or")}  ${chalk.cyan(pm.exec("cora", ["mcp", "connect"]).join(" "))}`;
     return [
         chalk.gray("  Your app has an MCP server too: Claude Code, Cursor or VS Code can read and edit"),
         chalk.gray(`  your data as you, under your permissions. With ${pm.run("dev").join(" ")} running:`),
@@ -1010,10 +1010,10 @@ export function appMcpNextSteps(pm: PMCommands): string[] {
 }
 
 /**
- * What a directory may already hold for `corabase init` to scaffold into it.
+ * What a directory may already hold for `cora init` to scaffold into it.
  *
  * `git clone` of an empty repository, or `git init`, leaves exactly `.git` —
- * and `corabase init . --yes --git` is the help's own example. Counting every
+ * and `cora init . --yes --git` is the help's own example. Counting every
  * entry as "not empty" refused the one directory that example is most likely
  * to be typed in. The entries here are a repository's metadata, the files
  * operating systems drop into any folder, and a licence: none of them is
@@ -1046,7 +1046,7 @@ export function scaffoldConflictMessage(
     projectName: string,
     displayPath: string,
     conflicts: string[],
-    invocation: readonly string[] = invokedRebaseCommand()
+    invocation: readonly string[] = invokedCorabaseCommand()
 ): string[] {
     const shown = conflicts.slice(0, 8).join(", ") + (conflicts.length > 8 ? `, and ${conflicts.length - 8} more` : "");
     return [
@@ -1148,7 +1148,7 @@ async function createProject(options: InitOptions) {
     await applyHeadless(options.targetDirectory, options.headless);
 
     // Not when introspecting: the tables are about to come from the
-    // database, and `corabase build` writes the graph they declare.
+    // database, and `cora build` writes the graph they declare.
     if (!options.introspect) {
         writeShippedResourceGraph(options.targetDirectory, options.headless ? "headless" : applied ?? "blog");
     }
@@ -1185,10 +1185,10 @@ async function createProject(options: InitOptions) {
 
     const { pm, pmCommands } = options;
     const installCmd = pmCommands.install;
-    const execCmd = pmCommands.exec("corabase", ["schema", "introspect", "--force"]);
+    const execCmd = pmCommands.exec("cora", ["schema", "introspect", "--force"]);
     // No --schema-dir: backend/schema is the default, and a path written
     // here is resolved from where the reader runs it — the project root.
-    const generateCmd = pmCommands.exec("corabase", ["schema", "generate"]);
+    const generateCmd = pmCommands.exec("cora", ["schema", "generate"]);
 
     // Whether the install succeeded, so a failed one is printed as a step still to take.
     let installed = false;
@@ -1335,7 +1335,7 @@ async function applyHeadless(targetDirectory: string, headless: boolean): Promis
 
     fs.rmSync(path.join(targetDirectory, "frontend"), { recursive: true,
 force: true });
-    // `corabase dev` and `corabase build` read the absence of this directory as
+    // `cora dev` and `cora build` read the absence of this directory as
     // "introspect from the database".
     fs.rmSync(path.join(targetDirectory, "backend", "schema"), { recursive: true,
 force: true });
@@ -1365,7 +1365,7 @@ force: true });
  *
  * The template must spell one of them, and it spells npm. In a pnpm project
  * that is a second package manager invoked against a lockfile it did not
- * write — `corabase build` then either installs a second tree or fails on a
+ * write — `cora build` then either installs a second tree or fails on a
  * workspace flag npm and pnpm spell differently.
  */
 async function writeProjectPackageManagerIntoManifest(
@@ -1392,7 +1392,7 @@ async function writeProjectPackageManagerIntoManifest(
             fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 4)}\n`, "utf8");
         }
     } catch {
-        // A manifest that will not parse is `corabase build`'s problem to report,
+        // A manifest that will not parse is `cora build`'s problem to report,
         // and scaffolding must not fail on a cosmetic rewrite.
     }
 }
@@ -1447,12 +1447,12 @@ export async function applyPreset(targetDirectory: string, preset: TemplatePrese
 /**
  * Where the generated Drizzle schema for each preset ships, beside the template.
  *
- * `corabase dev` regenerates `backend/src/schema.generated.ts` on every start, and
+ * `cora dev` regenerates `backend/src/schema.generated.ts` on every start, and
  * the Studio's schema editor refuses to commit over a dirty copy of it — a
  * schema change must not sweep up somebody's work in progress. So whatever
  * `init` writes there, and commits under `--git`, has to be byte-for-byte what
  * that first regeneration produces. A stub (`export const tables = {}`) was
- * rewritten on the first `corabase dev`, and every new project's first Studio
+ * rewritten on the first `cora dev`, and every new project's first Studio
  * edit was refused with `SCHEMA_EDIT_DIRTY_TREE` before its owner had changed
  * a thing.
  *
@@ -1483,10 +1483,10 @@ export type ScaffoldShape = TemplatePreset | "headless";
 /**
  * Where each scaffold shape's `rebase.resources.json` ships, beside the template.
  *
- * `corabase resources --check` is the CI gate for that file, and a fresh
+ * `cora resources --check` is the CI gate for that file, and a fresh
  * scaffold failed it before anything had changed: `backend/resources.ts`
  * declares `main = database()`, `backend/functions/hello.ts` is a function,
- * and nothing had written the graph — `corabase build` does, on its first run.
+ * and nothing had written the graph — `cora build` does, on its first run.
  * So `init` writes it, and a fresh project starts consistent with its own
  * gate, with the file in its first commit.
  *
@@ -1495,7 +1495,7 @@ export type ScaffoldShape = TemplatePreset | "headless";
  * `@corabase/server/schema`, and the project has none until it is installed. So
  * each shape's graph is derived in this repository and shipped, and
  * `init-resource-graph.test.ts` fails the moment one differs from what
- * `corabase resources --write` writes for that shape.
+ * `cora resources --write` writes for that shape.
  */
 export function shippedResourceGraphPath(shape: ScaffoldShape): string {
     return path.resolve(cliRoot!, "templates", "resource-graphs", `${shape}.json`);
@@ -1673,7 +1673,7 @@ const COMPOSE_DB_PORT_SPAN = 200;
  * Every project used to start at 5432 and take the first free port. Nothing a
  * scaffold does claims that port — its container does not exist yet — so
  * projects scaffolded side by side all landed on the same one: blog, ecommerce
- * and blank all got 5433. `corabase dev --docker` in the second one then found
+ * and blank all got 5433. `cora dev --docker` in the second one then found
  * the first one's database answering there.
  *
  * Not 5432 at all: it is the port a Postgres installed on this machine later
@@ -1779,7 +1779,7 @@ function setEnvValue(content: string, key: string, value: string, header?: strin
  * nothing about TLS.
  *
  * A local Postgres — Homebrew, Postgres.app, a container — serves no TLS, and
- * Atlas, which `corabase db push`, `db generate` and `db migrate` run, requires it
+ * Atlas, which `cora db push`, `db generate` and `db migrate` run, requires it
  * unless the URL says otherwise: `pq: SSL is not enabled on the server`. The URL
  * `init` writes when it picks the database has always carried the parameter; a
  * URL passed with `--database-url` reached `.env` without it, so the app
@@ -1850,7 +1850,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
         envContent = envContent.replace(
             /^(# ║ {2})(Copy this file to \.env and fill in the values)( +║)$/m,
             (_match, open: string, old: string, close: string) => {
-                const replacement = "Generated by `corabase init` — the secrets below are already set";
+                const replacement = "Generated by `cora init` — the secrets below are already set";
                 // Keep the box drawn: pad or clip to the width the line had.
                 const width = old.length + close.length - 1;
                 return open + replacement.slice(0, width).padEnd(width, " ") + "║";
@@ -1883,7 +1883,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
         // guesses its allowed origins eventually allows the wrong one. But
         // Compose interpolates the WHOLE file before selecting services, so
         // `docker compose up -d db` — step 1 of the "Next steps" printed at the
-        // end of `corabase init` — failed on a variable the `db` service does not
+        // end of `cora init` — failed on a variable the `db` service does not
         // use. So did `docker compose config`: the file could not be read at all.
         //
         // The guard is right; a generated project should satisfy it. The compose
@@ -1922,7 +1922,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
             "CORABASE_ADMIN_EMAIL",
             "admin@example.com",
             "# ── The first admin account, in production only ──────────────────────\n" +
-            "# `corabase dev` ignores both of these: on a laptop the first account to\n" +
+            "# `cora dev` ignores both of these: on a laptop the first account to\n" +
             "# register becomes the admin, and it says so at boot. In production —\n" +
             "# `docker compose up`, or anything with NODE_ENV=production — that\n" +
             "# window is shut, because the server answers on a hostname before you\n" +
@@ -1939,16 +1939,16 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
         // ships the literal, `frontend/vite.config.ts` sets `envDir: ".."` so
         // `vite build` reads *this* file, and the managed bundle is built on the
         // developer's own machine — so `.env` being gitignored does not save
-        // anyone. A stock scaffold deployed with `corabase cloud deploy` served
+        // anyone. A stock scaffold deployed with `cora cloud deploy` served
         // HTML that passed every health check while every XHR from the live site
-        // went to the developer's laptop. `corabase cloud env set VITE_API_URL=…`
+        // went to the developer's laptop. `cora cloud env set VITE_API_URL=…`
         // refuses build-time variables, so there was no recovery from the
         // platform side either.
         //
         // Empty is not a missing value, it is the correct one: the client falls
         // back to `window.location.origin`, which is the right shape for a
         // single-origin bundle and the only one that keeps working when a custom
-        // domain is added. `corabase dev` injects the port it actually bound, so
+        // domain is added. `cora dev` injects the port it actually bound, so
         // local development is unaffected.
         // The template ships it blank, so this is belt-and-braces for a project
         // whose .env.example was edited or predates that change.
@@ -2010,7 +2010,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
             envContent = envContent.replace(
                 /^DATABASE_URL=.*$/m,
                 // sslmode=disable: the paired docker-compose Postgres has no TLS,
-                // and Go-based tooling (atlas, via `corabase db push`) defaults to
+                // and Go-based tooling (atlas, via `cora db push`) defaults to
                 // requiring SSL when the URL doesn't say otherwise.
                 //
                 // 127.0.0.1 rather than `localhost`: the name resolves to `::1`
@@ -2023,14 +2023,14 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
                 // further one outright:
                 //   extra key/value separator "=" in URI query parameter: "options"
                 // That is every libpq caller — `pg_dump`/`pg_restore` behind
-                // `corabase db backup|restore`, and a plain `psql "$DATABASE_URL"`
+                // `cora db backup|restore`, and a plain `psql "$DATABASE_URL"`
                 // copied out of this very file. It is not a version quirk; 15
                 // through 18 all refuse it. node-postgres parses URLs itself and
-                // accepts the literal form, which is why `corabase dev` and
-                // `corabase db push` worked and this shipped broken for so long.
+                // accepts the literal form, which is why `cora dev` and
+                // `cora db push` worked and this shipped broken for so long.
                 // `pinSearchPath` (the --database-url branch above) has always
                 // emitted the encoded form; this line is what disagreed.
-                // Commented out, not omitted. `corabase dev` starts a managed
+                // Commented out, not omitted. `cora dev` starts a managed
                 // PostgreSQL when nothing names a database, which is what makes
                 // a fresh project one command rather than four. The compose URL
                 // stays here, one `#` away, because the alternative — a project
@@ -2116,3 +2116,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
         fs.chmodSync(envPath, 0o600);
     }
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `createCorabaseApp` in 0.39. */
+export { createCorabaseApp as createRebaseApp };

@@ -1,11 +1,11 @@
 /**
  * SDK usage from a BaaS project — isomorphic client, no UI packages.
  */
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
 import type { Post } from "./table";
 
-const rebase = createRebaseClient({ baseUrl: "https://api.example.com" });
+const rebase = createCorabaseClient({ baseUrl: "https://api.example.com" });
 
 export async function readAndWrite(): Promise<void> {
     const posts = rebase.data.table<Post>("posts");
@@ -41,7 +41,7 @@ export async function readAndWrite(): Promise<void> {
  * now carries the row type, and the assertions below are the `@ts-expect-error`
  * comments: this file failing to compile means the check came back off.
  *
- * The chain that has to stay intact is `createRebaseClient<DB>` ->
+ * The chain that has to stay intact is `createCorabaseClient<DB>` ->
  * `SDKTableClient<M>` -> `FindParams<M>` -> `FilterValues<FieldPath<M>>`.
  * A non-generic alias anywhere along it flattens `M` to its default and every
  * assertion here goes quiet — which is exactly how the alias in

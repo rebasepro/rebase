@@ -1,5 +1,5 @@
 ---
-sourceHash: d6148eea3a4e7e2c
+sourceHash: d8d58d0558d6e00b
 title: Sobrescritura de componentes (Swizzling)
 sidebar_label: Sobrescritura de componentes
 description: Sobrescribe componentes de interfaz de usuario predeterminados con implementaciones personalizadas a nivel de aplicación o colección.
@@ -13,21 +13,21 @@ Corabase le permite sobrescribir los componentes de interfaz de usuario (UI) pre
 
 Para cambiar únicamente la *apariencia* del panel de administración (color, fuentes, esquinas redondeadas, logotipo), no necesita una sobrescritura: consulte [Temas y personalización de marca](/docs/frontend/theming).
 
-Las sobrescrituras de componentes se pueden aplicar **globalmente** a nivel de aplicación (en el proveedor `<Rebase>`) o **localmente** a nivel de colección (dentro de las definiciones de colecciones individuales).
+Las sobrescrituras de componentes se pueden aplicar **globalmente** a nivel de aplicación (en el proveedor `<Corabase>`) o **localmente** a nivel de colección (dentro de las definiciones de colecciones individuales).
 
 ---
 
 ## Sobrescrituras globales de componentes
 
-Para sobrescribir componentes globalmente en toda su aplicación, pase un objeto `components` al proveedor raíz `<Rebase>`.
+Para sobrescribir componentes globalmente en toda su aplicación, pase un objeto `components` al proveedor raíz `<Corabase>`.
 
 ```tsx
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 import { MyAppBar } from "./components/MyAppBar";
 
 function App() {
     return (
-        <Rebase
+        <Corabase
             client={rebaseClient}
             components={{
                 // Eject Mode: Replace the default AppBar entirely
@@ -51,7 +51,7 @@ function App() {
         >
             {/* your app */}
             …
-        </Rebase>
+        </Corabase>
     );
 }
 ```
@@ -106,7 +106,7 @@ Una ruta en cadena de texto o un thunk diferido `() => import(…)` en `Componen
 
 ### Cuando ambos ámbitos sobrescriben un componente
 
-Los dos ámbitos se componen. La sobrescritura a nivel de aplicación (`<Rebase components>`) se aplica primero al componente integrado, y la de la tabla (`components` en `customizeTable`) se aplica al resultado:
+Los dos ámbitos se componen. La sobrescritura a nivel de aplicación (`<Corabase components>`) se aplica primero al componente integrado, y la de la tabla (`components` en `customizeTable`) se aplica al resultado:
 
 | Nivel de aplicación | Nivel de colección | Qué se renderiza dentro de esa colección |
 |---|---|---|
@@ -123,7 +123,7 @@ De este modo, una colección puede agregar algo alrededor de un componente que s
 
 ### Componentes con ámbito de aplicación (`AppComponentName`)
 
-Estos componentes solo se pueden sobrescribir a nivel del proveedor raíz `<Rebase>`, ya que representan la estructura a nivel de shell.
+Estos componentes solo se pueden sobrescribir a nivel del proveedor raíz `<Corabase>`, ya que representan la estructura a nivel de shell.
 
 | Clave del componente | Descripción |
 |---|---|

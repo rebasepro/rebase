@@ -1,5 +1,5 @@
 ---
-sourceHash: 2f9aab0ed215bd1a
+sourceHash: 23424f686e04306d
 title: Implantando o Corabase na Railway
 description: Implante o Corabase na Railway a partir da imagem de runtime publicada e do bundle do seu projeto. Mantenha o foco na UE.
 sidebar_label: Railway
@@ -7,7 +7,7 @@ sidebar_label: Railway
 
 A Railway é uma PaaS moderna que elimina as dores do DevOps e oferece suporte a regiões de implantação europeias (Amsterdã), para que você mantenha a conformidade com a hospedagem regional.
 
-Nada nesta página é específico da Railway em relação ao seu projeto. Uma implantação do Corabase é composta por duas partes separáveis — a imagem de runtime publicada e o **bundle** que o `corabase build` produz — e o mesmo bundle é executado no Docker Compose em um laptop, no Corabase Cloud, com o [Helm chart](/docs/deployment/kubernetes) e aqui.
+Nada nesta página é específico da Railway em relação ao seu projeto. Uma implantação do Corabase é composta por duas partes separáveis — a imagem de runtime publicada e o **bundle** que o `cora build` produz — e o mesmo bundle é executado no Docker Compose em um laptop, no Corabase Cloud, com o [Helm chart](/docs/deployment/kubernetes) e aqui.
 
 ## 1. Criar um projeto e uma região da UE
 
@@ -25,20 +25,20 @@ Se suas tabelas declararem uma coluna `col.vector()`, habilite a extensão uma v
 
 ## 3. Construir o bundle e embuti-lo em uma imagem
 
-Não há **nenhuma imagem de aplicação para construir a partir do seu código-fonte**. O `corabase build` produz um diretório `dist-bundle` com suas tabelas, funções e crons compilados e — se o seu projeto declarar uma aplicação estática — seu frontend construído. A imagem de runtime publicada o executa:
+Não há **nenhuma imagem de aplicação para construir a partir do seu código-fonte**. O `cora build` produz um diretório `dist-bundle` com suas tabelas, funções e crons compilados e — se o seu projeto declarar uma aplicação estática — seu frontend construído. A imagem de runtime publicada o executa:
 
 ```bash
-corabase build
+cora build
 ```
 
 Faça o commit de um `Dockerfile` de três linhas na raiz do repositório, para que a etapa de build da Railway seja apenas uma cópia em vez de uma compilação:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
-Gere o bundle no CI e faça o commit ou envie-o como parte do seu release, ou execute `corabase build` antes de fazer o push. De qualquer forma, a imagem criada pela Railway não contém toolchain nem código-fonte — atualizar o Corabase mais tarde consiste apenas em alterar essa linha `FROM`, mantendo o seu bundle intocado.
+Gere o bundle no CI e faça o commit ou envie-o como parte do seu release, ou execute `cora build` antes de fazer o push. De qualquer forma, a imagem criada pela Railway não contém toolchain nem código-fonte — atualizar o Corabase mais tarde consiste apenas em alterar essa linha `FROM`, mantendo o seu bundle intocado.
 
 Em seguida: **New → GitHub Repo**, selecione o seu repositório e deixe a Railway detectar o Dockerfile na raiz.
 
@@ -76,12 +76,12 @@ O que o `ensure` nunca faz é alterar algo que já existe: ele não altera o tip
 Portanto, uma coisa ainda requer o CLI, executado a partir de um checkout local ou de um job de CI:
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Qualquer alteração que não seja puramente aditiva — uma coluna renomeada, um tipo mais restrito, um campo removido.
 
-Aponte `DATABASE_URL` para a string de conexão **pública** do seu serviço Postgres (widget do Postgres → **Connect**); a URL interna referenciada só é acessível de dentro da Railway. A imagem de runtime é distribuída sem o CLI, portanto isso nunca é executado dentro do contêiner. Para migrações versionadas, faça commit dos arquivos de migração com `corabase db generate` e execute `corabase db migrate` como uma etapa de release.
+Aponte `DATABASE_URL` para a string de conexão **pública** do seu serviço Postgres (widget do Postgres → **Connect**); a URL interna referenciada só é acessível de dentro da Railway. A imagem de runtime é distribuída sem o CLI, portanto isso nunca é executado dentro do contêiner. Para migrações versionadas, faça commit dos arquivos de migração com `cora db generate` e execute `cora db migrate` como uma etapa de release.
 
 ## Armazenamento de arquivos
 

@@ -52,7 +52,7 @@ describe("the default storage source, when a named bucket is declared", () => {
         return defs.length > 0 ? defs : undefined;
     };
 
-    /** `bootFromBundle`'s storage step and `createRebaseBackend`'s, in order. */
+    /** `bootFromBundle`'s storage step and `createCorabaseBackend`'s, in order. */
     const boot = async (defs: StorageSourceDefinition[] | undefined, env: EnvBag = {}, production = false) => {
         const configs = resolveStorageSources(env, defs, path.join(root, "uploads"), { production });
         const { storageRegistry } = await initializeStorage(configs, production);

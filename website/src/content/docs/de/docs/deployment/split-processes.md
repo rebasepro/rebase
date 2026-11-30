@@ -1,5 +1,5 @@
 ---
-sourceHash: bbce1ff6465cdcba
+sourceHash: 944ae0ce274fc975
 title: Aufteilung in mehrere Prozesse
 sidebar_label: Aufgeteilte Prozesse
 description: Führen Sie ein Bundle als mehrere kooperierende Prozesse aus – eine API, eine Functions-Ebene, ein Worker – aus demselben veröffentlichten Runtime-Image, sodass eine ressourcenintensive benutzerdefinierte Funktion nicht mehr mit der Daten-API konkurriert.
@@ -160,7 +160,7 @@ Schemas konkurrieren, ist nicht vorgesehen.
 
 In einem
 [Custom Server](/docs/backend/custom-server/) entspricht diese Konfiguration der
-Option `provision` von `createRebaseBackend`: `true` in dem Prozess, der das
+Option `provision` von `createCorabaseBackend`: `true` in dem Prozess, der das
 Schema verwaltet, und `{ tables: false, realtime: false }` in allen anderen,
 wodurch die framework-eigenen Tabellen erhalten bleiben. `CORABASE_MIGRATE_ON_BOOT=none` deaktiviert
 das Tabellenschema auch dort. Hintergrundaufgaben werden nach demselben Prinzip geregelt:
@@ -271,7 +271,7 @@ split: true
 functions:
   enabled: true
   image:
-    tag: "0.38.1"     # this unit only; the rest stay on the release-wide tag
+    tag: "0.39.0"     # this unit only; the rest stay on the release-wide tag
 ```
 
 In der Regel lohnt es sich nur, das Tag festzulegen: Das Repository wird übernommen, es handelt sich also um

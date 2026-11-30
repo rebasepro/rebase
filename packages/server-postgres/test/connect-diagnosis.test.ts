@@ -100,7 +100,7 @@ describe("verifyConnection reaches the boot path", () => {
  * The banner's fixes name what named the database.
  *
  * It said "Verify DATABASE_URL in your .env file" whatever did: so
- * `corabase db push --database-url <dead>` sent the reader to a file that played
+ * `cora db push --database-url <dead>` sent the reader to a file that played
  * no part, and a project on Postgres in Docker or the managed database has no
  * DATABASE_URL there at all. The CLI says which in `CORABASE_DATABASE_SOURCE`.
  */
@@ -120,10 +120,10 @@ describe("the connection-refused banner, by what named the database", () => {
         ["flag", "Check the URL passed with --database-url"],
         ["environment", "Check DATABASE_URL in this shell's environment"],
         ["env-file", "Verify DATABASE_URL in your .env file"],
-        ["branch", "corabase db branch switch --off"],
+        ["branch", "cora db branch switch --off"],
         ["docker", "docker compose up -d db"],
         ["last-dev", "docker compose up -d db"],
-        ["managed", "corabase db stop"]
+        ["managed", "cora db stop"]
     ])("names %s", (source, fix) => {
         expect(bannerFor(source)).toContain(fix);
     });

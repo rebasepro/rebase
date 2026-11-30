@@ -1980,7 +1980,7 @@ export class RestApiGenerator {
          * only ever send it. The alias exists because dropping it was shipped
          * ahead of the clients that needed it — every published SDK up to and
          * including 0.16.0 sends PUT from `collection.update()`, so a control
-         * plane that had already dropped the alias answered `corabase cloud
+         * plane that had already dropped the alias answered `cora cloud
          * stop | start | restart` with a 404 naming the caller's own collection.
          * A verb removal is only safe once the oldest client in the field speaks
          * the new one.

@@ -113,7 +113,7 @@ against a table, without pulling backend code into the browser bundle.
 
 | From the declaration | Corabase generates |
 |---|---|
-| `columns`, `relations`, `indexes` | the `CREATE TABLE`, foreign keys, junction tables and indexes, written to `schema.sql` by `corabase db push` and `corabase db generate` |
+| `columns`, `relations`, `indexes` | the `CREATE TABLE`, foreign keys, junction tables and indexes, written to `schema.sql` by `cora db push` and `cora db generate` |
 | `rls`, `tenant`, the auth table | `ENABLE ROW LEVEL SECURITY` and one `CREATE POLICY` per rule and operation, in `policies.sql` |
 | `search`, vector columns | the generated `tsvector` column and the GIN and ANN indexes |
 | the slug | the REST routes under `/api/data/<slug>`, realtime subscriptions, the MCP tools and the OpenAPI document |
@@ -227,8 +227,8 @@ database. It is refused at three points:
    a column that is not a `col.*` builder, a relation that is not a `rel.*`
    result, a relation with the same key as a column, or no usable `rls`. This
    also catches JavaScript code and casts that the types cannot see.
-3. **When the schema is compiled.** `corabase db generate`, `corabase db push`,
-   `corabase doctor` and server boot compile every table together and stop with
+3. **When the schema is compiled.** `cora db generate`, `cora db push`,
+   `cora doctor` and server boot compile every table together and stop with
    a `SchemaDefinitionError` that lists every problem, each with the table, the
    column or relation, and what to write instead:
 

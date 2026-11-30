@@ -37,7 +37,7 @@ import { NO_TABLES } from "./helpers/tableDescriptors";
 
 jest.mock("@corabase/app", () => ({
     useTranslation: () => translation,
-    useRebaseContext: () => ({ databaseAdmin }),
+    useCorabaseContext: () => ({ databaseAdmin }),
     useStudioCollectionRegistry: () => ({ collections: [], getCollection: () => undefined }),
     useTableDescriptors: () => NO_TABLES,
     useStudioSidePanelController: () => ({ open: jest.fn(), close: jest.fn() }),

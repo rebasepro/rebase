@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
-import type { RebaseCorsOptions } from "./env";
+import type { CorabaseCorsOptions } from "./env";
 
 /**
  * Hono's `cors()`, answering only the requests that are CORS preflights.
@@ -16,7 +16,7 @@ import type { RebaseCorsOptions } from "./env";
  * Any other `OPTIONS` is handled like a `GET`: `cors()` adds the allow-origin,
  * credentials and exposed headers, then the route answers.
  */
-export function runtimeCors(options: RebaseCorsOptions): MiddlewareHandler {
+export function runtimeCors(options: CorabaseCorsOptions): MiddlewareHandler {
     const middleware = cors(options);
     return async (c, next) => {
         if (c.req.method !== "OPTIONS" || c.req.header("Access-Control-Request-Method") !== undefined) {

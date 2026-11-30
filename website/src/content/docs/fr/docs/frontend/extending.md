@@ -1,5 +1,5 @@
 ---
-sourceHash: 92419e44c3899e83
+sourceHash: 19f20bf855b90c98
 title: Étendre Corabase
 sidebar_label: Étendre Corabase
 description: Un guide de décision pour choisir le bon mécanisme d'extension — plugins, slots, surcharges de composants, vues d'entités, actions, et plus encore.
@@ -15,7 +15,7 @@ Ce guide vous aide à choisir le bon mécanisme pour votre cas d'usage, puis ren
 Sous le capot, chaque mécanisme ci-dessous repose sur le même principe : un composant React placé à un endroit précis. [Personnaliser l'administration](/docs/frontend/customizing) explique ce modèle en une page — blocs de construction, hooks, emplacements — avec des recettes éprouvées pour un singleton de paramètres, des paramètres par utilisateur, une action groupée, une vue calendrier, un tableau de bord et un écran de connexion personnalisé. Lisez-le d'abord, puis revenez ici pour choisir l'emplacement.
 :::
 
-Tout ce qui est décrit ici concerne le **panneau d'administration**. Pour le serveur — restreindre une lecture, ajouter une route, intégrer le driver dans votre propre processus, `corabase eject` — consultez [Corabase ne fait pas X](/docs/backend/extending), qui propose le même type de tableau pour le backend.
+Tout ce qui est décrit ici concerne le **panneau d'administration**. Pour le serveur — restreindre une lecture, ajouter une route, intégrer le driver dans votre propre processus, `cora eject` — consultez [Corabase ne fait pas X](/docs/backend/extending), qui propose le même type de tableau pour le backend.
 
 ## Tableau de décision
 
@@ -50,7 +50,7 @@ Chaque mécanisme ci-dessous vous fournit un composant React sans rien imposer q
 
 **Portée :** application.
 
-Un plugin regroupe des collections injectées ou modifiées, des vues, des contributions de slots, des wrappers de champs, des providers, des hooks et des callbacks de cycle de vie en une seule unité installable. Les surcharges de composants, les vues d'entités, les actions d'entités et `propertyConfigs` ne sont pas des champs de plugin : ils se placent sur `<Rebase>` ou dans le `customizeTable` d'une table.
+Un plugin regroupe des collections injectées ou modifiées, des vues, des contributions de slots, des wrappers de champs, des providers, des hooks et des callbacks de cycle de vie en une seule unité installable. Les surcharges de composants, les vues d'entités, les actions d'entités et `propertyConfigs` ne sont pas des champs de plugin : ils se placent sur `<Corabase>` ou dans le `customizeTable` d'une table.
 
 → [Référence des plugins](/docs/plugins)
 
@@ -93,7 +93,7 @@ Deux modes : **Eject** (remplacement total) ou **Wrap** (enrichissement de l'ori
 - `EntityPreview`
 - `Entity.MissingReference`
 
-**Priorité :** Les `components` d'une table s'appliquent par-dessus les valeurs par défaut au niveau de l'application pour le même nom de composant : un remplacement au niveau de la collection remplace les deux, et une surcharge de collection avec `wrap: true` enveloppe celle du niveau de l'application. Les noms de composants spécifiques à l'application (`Shell.*`, `HomePage`, `Auth.*`) ne peuvent être surchargés qu'au niveau de `<Rebase>`.
+**Priorité :** Les `components` d'une table s'appliquent par-dessus les valeurs par défaut au niveau de l'application pour le même nom de composant : un remplacement au niveau de la collection remplace les deux, et une surcharge de collection avec `wrap: true` enveloppe celle du niveau de l'application. Les noms de composants spécifiques à l'application (`Shell.*`, `HomePage`, `Auth.*`) ne peuvent être surchargés qu'au niveau de `<Corabase>`.
 
 → [Surcharges de composants](/docs/frontend/component-overrides)
 
@@ -101,7 +101,7 @@ Deux modes : **Eject** (remplacement total) ou **Wrap** (enrichissement de l'ori
 
 **Portée :** entité (ajoute des onglets).
 
-Des vues personnalisées qui apparaissent sous forme d'onglets sur la page de détail de l'entité. Définies par table dans `customizeTable`, ou enregistrées une seule fois sur `<Rebase entityViews>` (ou `<RebaseCMS entityViews>`) et référencées par leur `key` dans le `entityViews` d'une table.
+Des vues personnalisées qui apparaissent sous forme d'onglets sur la page de détail de l'entité. Définies par table dans `customizeTable`, ou enregistrées une seule fois sur `<Corabase entityViews>` (ou `<CorabaseCMS entityViews>`) et référencées par leur `key` dans le `entityViews` d'une table.
 
 → [Vues d'entités](/docs/frontend/entity-views)
 
@@ -109,7 +109,7 @@ Des vues personnalisées qui apparaissent sous forme d'onglets sur la page de d�
 
 **Portée :** entité.
 
-Boutons d'action personnalisés sur des entités individuelles (publier, archiver, cloner, etc.). Définis par table dans `customizeTable`, ou enregistrés une seule fois sur `<Rebase entityActions>` (ou `<RebaseCMS entityActions>`) et référencés par leur `key` dans le `entityActions` d'une table.
+Boutons d'action personnalisés sur des entités individuelles (publier, archiver, cloner, etc.). Définis par table dans `customizeTable`, ou enregistrés une seule fois sur `<Corabase entityActions>` (ou `<CorabaseCMS entityActions>`) et référencés par leur `key` dans le `entityActions` d'une table.
 
 → [Actions d'entités](/docs/frontend/entity-actions)
 
@@ -147,7 +147,7 @@ export const tasksCms = customizeTable<typeof tasks>("tasks", {
 Ou enregistrez le composant une seule fois et référencez-le par sa clé :
 
 ```tsx
-<RebaseCMS
+<CorabaseCMS
     tableCustomizations={tableCustomizations}
     collectionViews={[{ key: "map", name: "Map", icon: "Map", Builder: MapView }]}
 />
@@ -219,7 +219,7 @@ Colonnes calculées affichées dans la table de la collection. Elles ne correspo
 
 **Portée :** type de propriété.
 
-Types de champs réutilisables, enregistrés une seule fois sur `<Rebase propertyConfigs>` et référencés par le `propertyConfig` d'un champ.
+Types de champs réutilisables, enregistrés une seule fois sur `<Corabase propertyConfigs>` et référencés par le `propertyConfig` d'un champ.
 
 → [Champs personnalisés](/docs/frontend/custom-fields)
 
@@ -233,7 +233,7 @@ Si ce que vous souhaitez modifier concerne le comportement du serveur plutôt qu
 | Masquer une valeur lors de la sortie | Hook `afterRead` | [Hooks de table](/docs/collections/callbacks) |
 | Ajouter un endpoint personnalisé | Fonction personnalisée | [Fonctions personnalisées](/docs/backend/custom-functions) |
 | Permettre à la recherche de trouver des sous-chaînes *et* d'ignorer les accents | `search.mode: "hybrid"` | [Recherche](/docs/backend/search) |
-| Prendre le contrôle du processus serveur | Serveur personnalisé, puis `corabase eject` | [Étendre le serveur](/docs/backend/extending) |
+| Prendre le contrôle du processus serveur | Serveur personnalisé, puis `cora eject` | [Étendre le serveur](/docs/backend/extending) |
 
 → [Corabase ne fait pas X](/docs/backend/extending)
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: b7bc152c0ebf19c8
+sourceHash: 06c2405e789d984c
 title: Implantando o Corabase na AWS
 description: Faça o deploy da sua instância do Corabase de forma segura na Amazon Web Services utilizando RDS e AWS App Runner com um forte foco europeu.
 sidebar_label: AWS
@@ -9,7 +9,7 @@ A Amazon Web Services (AWS) oferece uma escala incrível e segurança de nível 
 
 Para manter uma conformidade rigorosa com a legislação europeia de proteção de dados, certifique-se de operar inteiramente dentro de uma região da UE, como **eu-central-1 (Frankfurt)**, **eu-west-1 (Irlanda)** ou **eu-west-3 (Paris)**.
 
-Nada nesta página é específico da AWS em relação ao seu projeto. Uma implantação do Corabase é composta por duas partes separáveis — a imagem de runtime publicada e o **bundle** gerado por `corabase build` — e o mesmo bundle pode ser executado sob Docker Compose em um laptop, no Corabase Cloud, sob o [Helm chart](/docs/deployment/kubernetes) ou aqui. A transição entre eles é uma mudança de infraestrutura, não de aplicação.
+Nada nesta página é específico da AWS em relação ao seu projeto. Uma implantação do Corabase é composta por duas partes separáveis — a imagem de runtime publicada e o **bundle** gerado por `cora build` — e o mesmo bundle pode ser executado sob Docker Compose em um laptop, no Corabase Cloud, sob o [Helm chart](/docs/deployment/kubernetes) ou aqui. A transição entre eles é uma mudança de infraestrutura, não de aplicação.
 
 ## 1. Provisionar o Amazon RDS (PostgreSQL)
 
@@ -26,16 +26,16 @@ Se suas tabelas declararem uma coluna `col.vector()`, a instância precisará da
 
 ## 2. Gerar o bundle e incorporá-lo a uma imagem
 
-Não há **nenhuma imagem de aplicação para construir a partir do seu código-fonte**. O comando `corabase build` gera um diretório `dist-bundle` contendo suas tabelas compiladas, funções, crons e — se o seu projeto declarar um app estático — seu frontend compilado. A imagem de runtime publicada o executa:
+Não há **nenhuma imagem de aplicação para construir a partir do seu código-fonte**. O comando `cora build` gera um diretório `dist-bundle` contendo suas tabelas compiladas, funções, crons e — se o seu projeto declarar um app estático — seu frontend compilado. A imagem de runtime publicada o executa:
 
 ```bash
-corabase build
+cora build
 ```
 
 Para o App Runner, que obtém imagens a partir de um registro, incorpore o bundle em uma imagem derivada. São apenas três linhas que fixam com precisão o que será executado:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
@@ -88,12 +88,12 @@ O que o modo `ensure` nunca faz é alterar algo que já existe: ele não modific
 Portanto, uma operação ainda exige a CLI, executada a partir de uma cópia local ou de um job de CI com a variável `DATABASE_URL` apontada para o RDS:
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Qualquer alteração que não seja estritamente aditiva — uma coluna renomeada, um tipo restringido ou um campo removido.
 
-Se a instância for privada, execute o comando a partir de um ambiente de CI ou de um bastion host dentro da mesma VPC. A imagem de runtime não inclui a CLI, de modo que este comando nunca é executado dentro do contêiner do App Runner. Para migrações versionadas, versione os arquivos de migração com `corabase db generate` e execute `corabase db migrate` como uma etapa do processo de release.
+Se a instância for privada, execute o comando a partir de um ambiente de CI ou de um bastion host dentro da mesma VPC. A imagem de runtime não inclui a CLI, de modo que este comando nunca é executado dentro do contêiner do App Runner. Para migrações versionadas, versione os arquivos de migração com `cora db generate` e execute `cora db migrate` como uma etapa do processo de release.
 
 ## Armazenamento de arquivos
 

@@ -6,17 +6,17 @@ description: React hooks provided by Corabase for accessing auth, data, navigati
 
 ## Overview
 
-Corabase provides React hooks to access framework functionality from any component within the `<Rebase>` provider tree.
+Corabase provides React hooks to access framework functionality from any component within the `<Corabase>` provider tree.
 
-## `useRebaseContext`
+## `useCorabaseContext`
 
 The master hook — access everything:
 
 ```typescript
-import { useRebaseContext } from "@corabase/app";
+import { useCorabaseContext } from "@corabase/app";
 
 function MyComponent() {
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
 
     context.data                      // Rows, as the server sends them; writes run browserCallbacks
     context.client                    // The full SDK client
@@ -60,7 +60,7 @@ function UserMenu() {
 
 Read and write a collection's rows in the shape the server sends them: dates as ISO strings, a belongsTo under its foreign-key column (`author_id`). It is the same shape `client.data` and `context.data` return, so code written with these hooks reads like code written against the SDK.
 
-Each collection's rows come from the data source it declares (`dataSource`, see [Multiple data sources](/docs/backend/multiple-sources)), and any other collection's from the app's default data source. With a `client`, the default is `client.data`, and aggregates go over HTTP. Without one, it is the default data source's driver (a Firebase driver, for example). Where the data source can subscribe, the rows stay live. Where it cannot, every hook of a collection reads again after each write to it inside the same `<Rebase>` (through `useRowWrites`, `context.data`, a record form or a collection view) and after each change the data source's driver announces. So do the admin's collection views. Options are compared by value, so an inline object does not trigger a new read on every render. `error` is a message string, and a write that fails also rejects.
+Each collection's rows come from the data source it declares (`dataSource`, see [Multiple data sources](/docs/backend/multiple-sources)), and any other collection's from the app's default data source. With a `client`, the default is `client.data`, and aggregates go over HTTP. Without one, it is the default data source's driver (a Firebase driver, for example). Where the data source can subscribe, the rows stay live. Where it cannot, every hook of a collection reads again after each write to it inside the same `<Corabase>` (through `useRowWrites`, `context.data`, a record form or a collection view) and after each change the data source's driver announces. So do the admin's collection views. Options are compared by value, so an inline object does not trigger a new read on every render. `error` is a message string, and a write that fails also rejects.
 
 ```typescript
 import { useRowWrites, useRows } from "@corabase/app";
@@ -358,15 +358,15 @@ function MyComponent() {
 }
 ```
 
-## `useRebaseClient`
+## `useCorabaseClient`
 
-Retrieve the backing typed SDK instance (`RebaseClient`) from the React context. This is useful for invoking raw SDK operations (like calling custom endpoints or manual uploads) within your components.
+Retrieve the backing typed SDK instance (`CorabaseClient`) from the React context. This is useful for invoking raw SDK operations (like calling custom endpoints or manual uploads) within your components.
 
 ```typescript
-import { useRebaseClient } from "@corabase/app";
+import { useCorabaseClient } from "@corabase/app";
 
 function CustomAction() {
-    const client = useRebaseClient();
+    const client = useCorabaseClient();
 
     const handleAction = async () => {
         const result = await client.functions.invoke("send-invoice", { invoiceId: "123" });
@@ -416,10 +416,10 @@ function EditForm() {
 Switch the role the admin panel's navigation is built for, without signing out:
 which Studio views it lists. It sends nothing to the server and evaluates no
 row-level security policy, so a data view still shows what you can read. To
-test RLS, use **Simulate access** (above your avatar in the drawer, once `<Rebase simulateAccess>` turns it on), or `client.simulate()` from
+test RLS, use **Simulate access** (above your avatar in the drawer, once `<Corabase simulateAccess>` turns it on), or `client.simulate()` from
 code; see [Testing access](/docs/frontend/authentication/#testing-access-simulate-access).
 
-`<Rebase>` provides the controller. `useBuildEffectiveRoleController`, the hook
+`<Corabase>` provides the controller. `useBuildEffectiveRoleController`, the hook
 that built one to pass as `effectiveRoleController`, is deprecated in favour of
 Simulate access and warns once when called.
 

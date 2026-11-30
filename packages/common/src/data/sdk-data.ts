@@ -7,9 +7,9 @@ import {
     LogicalCondition,
     OrderByTuple,
     PageWalkOptions,
-    RebaseApiError,
-    RebaseClientError,
-    RebaseSdkData,
+    CorabaseApiError,
+    CorabaseClientError,
+    CorabaseSdkData,
     RelationAggregateSort,
     SDKQueryBuilderInterface,
     SDKTableClient,
@@ -263,7 +263,7 @@ class SdkQueryBuilder<M extends Record<string, unknown> = Record<string, unknown
 function refuseUnhonouredWriteOptions(method: string, slug: string, options?: WriteOptions): void {
     const unsupported = (["ifMatch", "idempotencyKey"] as const).filter((key) => options?.[key]);
     if (unsupported.length === 0) return;
-    throw new RebaseClientError(
+    throw new CorabaseClientError(
         `${method}() on "${slug}" in-process (context.data, rebase.data) cannot honour ` +
         `${unsupported.join(" or ")}: this door has no ` +
         `${unsupported.includes("ifMatch") ? "precondition check" : "idempotency store"}, and ignoring ` +
@@ -308,7 +308,7 @@ function toSdkTableClient<M extends Record<string, unknown>>(
             // of "it is not there" should not depend on which one is asking.
             const s = await snap.findById(id);
             if (!s) {
-                throw new RebaseApiError(
+                throw new CorabaseApiError(
                     `No record with id ${JSON.stringify(String(id))} in "${slug}".`,
                     { status: 404, code: "NOT_FOUND" }
                 );
@@ -325,7 +325,7 @@ function toSdkTableClient<M extends Record<string, unknown>>(
         ): Promise<M[]> {
             refuseUnhonouredWriteOptions("createMany", slug, options);
             if (!Array.isArray(data)) {
-                throw new RebaseClientError("createMany expects an array of records.", { code: "INVALID_BULK_BODY" });
+                throw new CorabaseClientError("createMany expects an array of records.", { code: "INVALID_BULK_BODY" });
             }
             if (data.length === 0) return [];
             if (!snap.createMany) {
@@ -379,7 +379,7 @@ function toSdkTableClient<M extends Record<string, unknown>>(
         ): Promise<M[]> {
             refuseUnhonouredWriteOptions("updateMany", slug, options);
             if (!Array.isArray(updates)) {
-                throw new RebaseClientError("updateMany expects an array of { id, data } entries.", { code: "INVALID_BULK_BODY" });
+                throw new CorabaseClientError("updateMany expects an array of { id, data } entries.", { code: "INVALID_BULK_BODY" });
             }
             if (updates.length === 0) return [];
             if (!snap.updateMany) {
@@ -421,7 +421,7 @@ data: u.data as Partial<M> }))
         async deleteMany(ids: (string | number)[], options?: WriteOptions): Promise<void> {
             refuseUnhonouredWriteOptions("deleteMany", slug, options);
             if (!Array.isArray(ids)) {
-                throw new RebaseClientError("deleteMany expects an array of ids.", { code: "INVALID_BULK_BODY" });
+                throw new CorabaseClientError("deleteMany expects an array of ids.", { code: "INVALID_BULK_BODY" });
             }
             if (ids.length === 0) return;
             if (!snap.deleteMany) {
@@ -507,7 +507,7 @@ function toSdkTrashClient<M extends Record<string, unknown>>(
             client().update(id, { [field(options)]: null } as Partial<M>, writeOptionsOf(options)),
         restoreMany(ids: (string | number)[], options?: RestoreOptions<M>) {
             if (!Array.isArray(ids)) {
-                return Promise.reject(new RebaseClientError(
+                return Promise.reject(new CorabaseClientError(
                     "trash.restoreMany expects an array of ids.", { code: "INVALID_BULK_BODY" }
                 ));
             }
@@ -521,7 +521,7 @@ function toSdkTrashClient<M extends Record<string, unknown>>(
         async purgeMany(ids: (string | number)[], options?: WriteOptions): Promise<void> {
             refuseUnhonouredWriteOptions("trash.purgeMany", slug, options);
             if (!Array.isArray(ids)) {
-                throw new RebaseClientError("trash.purgeMany expects an array of ids.", { code: "INVALID_BULK_BODY" });
+                throw new CorabaseClientError("trash.purgeMany expects an array of ids.", { code: "INVALID_BULK_BODY" });
             }
             if (ids.length === 0) return;
             if (!trash.purgeMany) {
@@ -562,7 +562,7 @@ export interface SdkDataOptions {
 }
 
 /**
- * Build a flat {@link RebaseSdkData} from a `DataDriver`.
+ * Build a flat {@link CorabaseSdkData} from a `DataDriver`.
  *
  * This is the developer-facing SDK data layer used by backend hooks,
  * functions, crons and scripts (`context.data` / `rebase.data` /
@@ -589,7 +589,7 @@ export interface SdkDataOptions {
 export function buildSdkData<DB = unknown>(
     driver: DataDriver,
     options?: SdkDataOptions
-): RebaseSdkData<NoInfer<DB>> {
+): CorabaseSdkData<NoInfer<DB>> {
     const cache = new Map<string, SDKTableClient>();
 
     function getAccessor(slug: string): SDKTableClient {
@@ -610,11 +610,11 @@ export function buildSdkData<DB = unknown>(
     // its accessor and sent as its slug.
     const batch = async (operations: BatchOperation[]): Promise<BatchResult> => {
         if (!Array.isArray(operations)) {
-            throw new RebaseClientError("batch expects an array of operations.", { code: "INVALID_BULK_BODY" });
+            throw new CorabaseClientError("batch expects an array of operations.", { code: "INVALID_BULK_BODY" });
         }
         if (operations.length === 0) return { data: [], meta: { operations: 0 } };
         if (!driver.batchWrite) {
-            throw new RebaseClientError("This data source cannot write a batch atomically.", { code: "BATCH_UNSUPPORTED" });
+            throw new CorabaseClientError("This data source cannot write a batch atomically.", { code: "BATCH_UNSUPPORTED" });
         }
         const data = await driver.batchWrite({
             operations: operations.map(operation => ({
@@ -629,7 +629,7 @@ export function buildSdkData<DB = unknown>(
         return { data, meta: { operations: operations.length } };
     };
 
-    const target = { table: getAccessor, batch } as RebaseSdkData<DB>;
+    const target = { table: getAccessor, batch } as CorabaseSdkData<DB>;
 
     return new Proxy(target, {
         get(_target, prop: string | symbol) {

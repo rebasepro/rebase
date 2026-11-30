@@ -1,8 +1,8 @@
 /**
  * The pointer that makes a branch usable.
  *
- * Before it, `corabase db branch create` copied the database and stopped: there
- * was no `switch`, no `--branch` on `corabase dev`, and the `.env` was
+ * Before it, `cora db branch create` copied the database and stopped: there
+ * was no `switch`, no `--branch` on `cora dev`, and the `.env` was
  * byte-identical afterwards despite the documentation saying otherwise. These
  * fix the two things that make the pointer safe to have — that it never becomes
  * a second copy of the password, and that it loses nothing from the base

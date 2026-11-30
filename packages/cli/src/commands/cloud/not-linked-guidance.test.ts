@@ -1,8 +1,8 @@
 /**
  * What a project command says in a directory that is not linked.
  *
- * `deploy` is the last step `corabase init` prints, and it answered every new
- * user with "Pass --project <slug> or run corabase cloud link". `link` then
+ * `deploy` is the last step `cora init` prints, and it answered every new
+ * user with "Pass --project <slug> or run cora cloud link". `link` then
  * wanted a sign-in, then a project it cannot create — four refusals before a
  * first deploy. The refusal now names the next step for where the user is.
  */
@@ -35,7 +35,7 @@ describe("a directory that is not linked", () => {
         try {
             const [message, hint] = notLinkedGuidance(false);
             expect(message).toMatch(/not signed in/);
-            const steps = ["corabase cloud login", "corabase cloud billing setup", "corabase cloud projects create --link", "corabase cloud deploy"];
+            const steps = ["cora cloud login", "cora cloud billing setup", "cora cloud projects create --link", "cora cloud deploy"];
             const at = steps.map(step => hint.indexOf(step));
             expect(at.every(i => i >= 0), hint).toBe(true);
             expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -49,9 +49,9 @@ describe("a directory that is not linked", () => {
         chalk.level = 0;
         try {
             const [, hint] = notLinkedGuidance(true);
-            expect(hint).toContain("corabase cloud projects create --link");
-            expect(hint).toContain("corabase cloud link <slug>");
-            expect(hint).not.toContain("corabase cloud login");
+            expect(hint).toContain("cora cloud projects create --link");
+            expect(hint).toContain("cora cloud link <slug>");
+            expect(hint).not.toContain("cora cloud login");
         } finally {
             chalk.level = level;
         }

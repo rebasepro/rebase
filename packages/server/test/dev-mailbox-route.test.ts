@@ -21,7 +21,7 @@ import path from "node:path";
 import type { BackendBootstrapper, InitializedDriver } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import type { EmailConfig } from "../src/email/types";
 import { generateAccessToken } from "../src/auth/jwt";
@@ -83,7 +83,7 @@ const started: Boot[] = [];
 
 async function boot(email?: EmailConfig): Promise<Hono<HonoEnv>> {
     const app = new Hono<HonoEnv>();
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app,
         server: createServer(),
         ...tablesFrom([collection("jobs")]),

@@ -1,5 +1,5 @@
 ---
-sourceHash: b70494ccc68fd10e
+sourceHash: 4f4649f646fab235
 title: Umgebung & Konfiguration
 sidebar_label: Konfiguration
 description: Alle Umgebungsvariablen und Konfigurationsoptionen für Corabase-Projekte.
@@ -14,9 +14,9 @@ Die gesamte Konfiguration erfolgt über Umgebungsvariablen in Ihrer `.env`-Datei
 > der keine Zahl ist), verweigert der Server den Start und nennt die betreffende Variable.
 >
 > Wo das Schema liegt, hängt davon ab, wie Sie das Backend ausführen. Ein von der
-> Runtime gestartetes Projekt — `corabase dev`, `corabase start`, das veröffentlichte Image — verwendet das
+> Runtime gestartetes Projekt — `cora dev`, `cora start`, das veröffentlichte Image — verwendet das
 > Schema, das der Runtime gehört (`loadBootEnv` in `@corabase/server`), welches die
-> Vereinigung aller unten aufgeführten Tabellen darstellt. Ein Projekt, bei dem [`corabase eject`](/docs/cli)
+> Vereinigung aller unten aufgeführten Tabellen darstellt. Ein Projekt, bei dem [`cora eject`](/docs/cli)
 > ausgeführt wurde, besitzt eine `backend/src/env.ts`, die `loadEnv({ extend })` aufruft, und kann dort
 > eigene typisierte Variablen hinzufügen.
 
@@ -24,7 +24,7 @@ Die gesamte Konfiguration erfolgt über Umgebungsvariablen in Ihrer `.env`-Datei
 
 | Variable | Beschreibung | Beispiel |
 |----------|--------------|----------|
-| `DATABASE_URL` | PostgreSQL-Verbindungszeichenfolge. **In der Entwicklung optional** — falls nicht gesetzt, führt `corabase dev` ein verwaltetes PostgreSQL für das Projekt aus, dessen Daten unter `.rebase/` liegen. Überall sonst erforderlich. | `postgresql://user:pass@localhost:5432/mydb` |
+| `DATABASE_URL` | PostgreSQL-Verbindungszeichenfolge. **In der Entwicklung optional** — falls nicht gesetzt, führt `cora dev` ein verwaltetes PostgreSQL für das Projekt aus, dessen Daten unter `.rebase/` liegen. Überall sonst erforderlich. | `postgresql://user:pass@localhost:5432/mydb` |
 | `JWT_SECRET` | Geheimer Schlüssel zum Signieren von JWT-Tokens. Verwenden Sie eine starke Zufallszeichenfolge (mindestens 32 Zeichen). **In der Produktion erforderlich** (in der Entwicklung automatisch generiert). | `a1b2c3d4e5...` |
 
 > **Bei einer Managed Database bedeutet `sslmode=require` möglicherweise nicht das, wonach es aussieht.**
@@ -33,7 +33,7 @@ Die gesamte Konfiguration erfolgt über Umgebungsvariablen in Ihrer `.env`-Datei
 > überprüft“. Der Node-Treiber, auf dem Corabase läuft, interpretiert dies als `verify-full`. Eine
 > Datenbank, deren Zertifikat nicht von einer öffentlichen Zertifizierungsstelle signiert wurde — was bei Managed
 > Postgres häufig vorkommt —, lehnt die Runtime mit `self-signed certificate` ab, während sich `psql`
-> mit derselben URL problemlos verbindet. Die Runtime und `corabase db`-Befehle brechen mit einer
+> mit derselben URL problemlos verbindet. Die Runtime und `cora db`-Befehle brechen mit einer
 > entsprechenden Meldung ab.
 >
 > Wählen Sie eine der Optionen:
@@ -41,7 +41,7 @@ Die gesamte Konfiguration erfolgt über Umgebungsvariablen in Ihrer `.env`-Datei
 > - **`sslmode=no-verify`** — verschlüsselt, nicht überprüft: was `require` für
 >   libpq bedeutet. Dies ist eine Schreibweise von node-postgres, die libpq nicht kennt, weshalb `psql`, `pg_dump`
 >   und Atlas sie mit `invalid sslmode value: "no-verify"` ablehnen. Die Corabase-eigenen
->   Befehle (`corabase db push`, `corabase db backup`, `corabase db restore`) übergeben es
+>   Befehle (`cora db push`, `cora db backup`, `cora db restore`) übergeben es
 >   an diese als `sslmode=require`, sodass sie mit der konfigurierten URL funktionieren; für
 >   manuelles `psql` ersetzen Sie es durch `sslmode=require`.
 > - **`sslmode=verify-full&sslrootcert=/path/to/ca.pem`** — anhand des CA-Zertifikats
@@ -78,7 +78,7 @@ Die gesamte Konfiguration erfolgt über Umgebungsvariablen in Ihrer `.env`-Datei
 
 | Variable | Beschreibung | Standard |
 |----------|--------------|----------|
-| `PORT` | Port für den Backend-HTTP-Server. Wird von `corabase start` gelesen. `corabase dev` liest ihn **ausschließlich aus der Shell-Umgebung** — ein `PORT` in `.env` wird dort nicht gelesen, da der Port aufgelöst wird, bevor diese Datei geladen wird — und bindet andernfalls einen vom Projektpfad abgeleiteten Port, sodass mehrere Projekte gleichzeitig ausgeführt werden können. `corabase dev --port` hat Vorrang vor beiden, und das Start-Banner gibt an, welcher Wert verwendet wurde. | `3001` |
+| `PORT` | Port für den Backend-HTTP-Server. Wird von `cora start` gelesen. `cora dev` liest ihn **ausschließlich aus der Shell-Umgebung** — ein `PORT` in `.env` wird dort nicht gelesen, da der Port aufgelöst wird, bevor diese Datei geladen wird — und bindet andernfalls einen vom Projektpfad abgeleiteten Port, sodass mehrere Projekte gleichzeitig ausgeführt werden können. `cora dev --port` hat Vorrang vor beiden, und das Start-Banner gibt an, welcher Wert verwendet wurde. | `3001` |
 | `LOG_LEVEL` | Logging-Detaillierungsgrad: `error`, `warn`, `info`, `debug` | `info` |
 | `CORABASE_LOG_RAW_QUERIES` | Zeigt das SQL hinter einer Zeile wie `Failed query: [redacted]` an. Jedes fehlschlagende Statement wird standardmäßig geschwärzt, da eine fehlgeschlagene Abfrage gebundene Parameter enthalten kann — eine E-Mail-Adresse, einen Passwort-Hash. Setzen Sie dies auf `true`, wenn Sie einen DDL-, RLS- oder Change-Capture-Fehler diagnostizieren. Wird ignoriert, wenn `NODE_ENV=production`. | `false` |
 | `NODE_ENV` | Umgebung: `development`, `production` oder `test` | `development` |
@@ -86,7 +86,7 @@ Die gesamte Konfiguration erfolgt über Umgebungsvariablen in Ihrer `.env`-Datei
 | `FRONTEND_URL` | URL der Frontend-App. Wird in beiden Umgebungen als Alternative zu CORS_ORIGINS verwendet. | — |
 | `ADMIN_CONNECTION_STRING` | Datenbank-Verbindungszeichenfolge auf Admin-Ebene (wird für Schema-Introspektion und Admin-Operationen verwendet). Die darin angegebene Datenbank ist weder diejenige, die von der SQL-Konsole als aktuell betrachtet wird, noch diejenige, von der ein neuer Branch standardmäßig kopiert wird: Beides ist die Datenbank, auf der die Verbindung der App selbst liegt (siehe `CORABASE_BRANCH_PARENT_DATABASE` für einen Server auf einem Branch). | `DATABASE_URL` |
 | `DISABLE_DB_ROLE_SWITCHING` | Deaktiviert den PostgreSQL-Rollenwechsel im SQL-Editor (nützlich für benutzerdefinierte Authentifizierung, bei der DB-Rollen nicht zugeordnet sind). Die SQL-Konsole von Studio meldet dann, dass die Zeilen als Verbindungseigentümer gelesen wurden, nennt diesen und deaktiviert die Rollenauswahl. | `false` |
-| `CORABASE_BRANCH_PARENT_DATABASE` | Die Datenbank, von der der Branch kopiert wurde, auf dem dieser Server läuft. `corabase dev` setzt dies bei einem Checkout, der [zu einem Branch gewechselt wurde](/docs/backend/branching/#cli-integration). Ein damit konfigurierter Server behält die Branch-Registrierung auf dieser Datenbank und kopiert neue Branches standardmäßig von dort, sodass der Branches-Bereich von Studio die Branches der Hauptdatenbank anzeigt. | — |
+| `CORABASE_BRANCH_PARENT_DATABASE` | Die Datenbank, von der der Branch kopiert wurde, auf dem dieser Server läuft. `cora dev` setzt dies bei einem Checkout, der [zu einem Branch gewechselt wurde](/docs/backend/branching/#cli-integration). Ein damit konfigurierter Server behält die Branch-Registrierung auf dieser Datenbank und kopiert neue Branches standardmäßig von dort, sodass der Branches-Bereich von Studio die Branches der Hauptdatenbank anzeigt. | — |
 
 #### CORS in der Entwicklung
 
@@ -182,7 +182,7 @@ einem aus `backend/storage.ts` exportierten `storageAuthorize`-Hook (Standard im
 | Variable | Beschreibung | Standard |
 |----------|--------------|----------|
 | `STORAGE_TYPE` | Storage-Backend: `local`, `s3`, `gcs` oder `platform` (Dateien in einem Präfix, das der Hosting-Plattform gehört, übertragen über URLs, die ihr Storage-Broker signiert; von der Plattform gesetzt). In der Produktion deaktiviert `local` den Storage, es sei denn, `FORCE_LOCAL_STORAGE=true` ist gesetzt | `local` |
-| `STORAGE_PATH` | Basispfad für lokalen Speicher. Ein relativer Pfad wird von dem Verzeichnis aus gelesen, in dem der Server läuft: das Projektstammverzeichnis unter `corabase dev`, `backend/` bei einem durch `corabase eject` erstellten Server | `<project>/uploads` |
+| `STORAGE_PATH` | Basispfad für lokalen Speicher. Ein relativer Pfad wird von dem Verzeichnis aus gelesen, in dem der Server läuft: das Projektstammverzeichnis unter `cora dev`, `backend/` bei einem durch `cora eject` erstellten Server | `<project>/uploads` |
 | `FORCE_LOCAL_STORAGE` | Erlaubt lokalen Speicher in der Produktion — nur mit einem persistenten Volume, das `STORAGE_PATH` und die danebenliegenden `<STORAGE_PATH>__<key>`-Verzeichnisse benannter lokaler Buckets enthält | `false` |
 | `STORAGE_DOWNLOAD_TOKEN_TTL` | Sekunden, die die Download-URL einer privaten Datei gültig ist — das Token, das `getSignedUrl()` darin einfügt. Maximal `604800` (eine Woche) | `300` |
 | `STORAGE_MAX_FILE_SIZE` | Maximale Dateigröße, die die Quelle akzeptiert, in Bytes, auf jedem Upload-Pfad — `__<KEY>` für eine benannte Quelle. Ein Wert, der keine ganze Zahl von Bytes ist, verweigert den Start | `52428800` (50 MB) |
@@ -214,8 +214,8 @@ einem aus `backend/storage.ts` exportierten `storageAuthorize`-Hook (Standard im
 | `SMTP_PASS` | SMTP-Passwort |
 | `SMTP_FROM` | Absenderadresse für System-E-Mails |
 | `SMTP_NAME` | Anzeigename der Absenderadresse |
-| `APP_NAME` | Produktname, der in E-Mail-Betreffzeilen und Texten verwendet wird (Standard: `Rebase`) |
-| `EMAIL_LOGO_URL` | Logo, das oben in den Standard-E-Mail-Vorlagen angezeigt wird. Absolute `http(s)`-PNG- oder JPG-URL — E-Mail-Clients entfernen SVGs und blockieren `data:`-URIs. Wenn nicht gesetzt, erhält eine App, die noch `Rebase` heißt, das Corabase-Logo, und eine umbenannte App keines |
+| `APP_NAME` | Produktname, der in E-Mail-Betreffzeilen und Texten verwendet wird (Standard: `Corabase`) |
+| `EMAIL_LOGO_URL` | Logo, das oben in den Standard-E-Mail-Vorlagen angezeigt wird. Absolute `http(s)`-PNG- oder JPG-URL — E-Mail-Clients entfernen SVGs und blockieren `data:`-URIs. Wenn nicht gesetzt, erhält eine App, die noch `Corabase` heißt, das Corabase-Logo, und eine umbenannte App keines |
 | `MAGIC_LINK_URL` | Wohin ein per E-Mail gesendeter Magic Link führt. An eine Basis wird `/auth/magic-link?token=…` angehängt; eine URL, die `{token}` enthält, ist der vollständige Link für ein Frontend, das `/auth/magic-link` nicht bereitstellt. Setzen Sie sie in `.env` in Anführungszeichen, da ein nicht quotiertes `#` einen Kommentar einleitet: `MAGIC_LINK_URL="https://app.example.com/app.html#ml={token}"`. Ein Wert mit einer Raute oder einem Dateipfad ohne `{token}` löst beim Start eine Warnung aus. Wenn nicht gesetzt, ist die Basis `FRONTEND_URL` |
 
 ### Datenbank-Verbindungspool
@@ -234,13 +234,13 @@ einem aus `backend/storage.ts` exportierten `storageAuthorize`-Hook (Standard im
 
 ### Laufzeitverhalten
 
-Wird von der Runtime gelesen — `corabase dev`, `corabase start` und das veröffentlichte
+Wird von der Runtime gelesen — `cora dev`, `cora start` und das veröffentlichte
 Server-Image. Ein Projekt, bei dem ein Eject durchgeführt wurde, steuert diese Entscheidungen stattdessen im eigenen Code.
 
 | Variable | Beschreibung | Standard |
 |----------|--------------|----------|
 | `CORABASE_RLS_AUDIT` | `true` führt das geplante [Row-Level-Security-Audit](/docs/rls-check#running-it-on-a-schedule) aus, das Tabellen meldet, die ohne Policies bereitgestellt werden. Das Projekt muss `@corabase/rls-check` in seinen Abhängigkeiten deklarieren: Die Runtime liefert keine Kopie mit, und ohne das Paket verweigert der Start mit Nennung des Pakets den Dienst. `false` deaktiviert den Scan auf diesem Prozess. | — |
-| `CORABASE_RLS_REQUEST_ROLE` | Die Postgres-Rolle, unter der authentifizierte und anonyme Anfragen ausgeführt werden. Weisen Sie jedem Projekt auf einem gemeinsam genutzten Cluster eine eigene Rolle zu. Eine Datenbank zeichnet die Rolle auf, unter der sie läuft, und ein Start mit einer abweichenden Konfiguration verweigert den Start, bis `corabase db request-role migrate` die Migration durchführt. Siehe [Ausführung auf einer bestehenden oder geteilten Datenbank](/docs/deployment/existing-database/). | `rebase_user` |
+| `CORABASE_RLS_REQUEST_ROLE` | Die Postgres-Rolle, unter der authentifizierte und anonyme Anfragen ausgeführt werden. Weisen Sie jedem Projekt auf einem gemeinsam genutzten Cluster eine eigene Rolle zu. Eine Datenbank zeichnet die Rolle auf, unter der sie läuft, und ein Start mit einer abweichenden Konfiguration verweigert den Start, bis `cora db request-role migrate` die Migration durchführt. Siehe [Ausführung auf einer bestehenden oder geteilten Datenbank](/docs/deployment/existing-database/). | `rebase_user` |
 | `CORABASE_RLS_PROVISION_ROLE` | `auto` erstellt die Request-Rolle und ermöglicht der Verbindung den Wechsel zu dieser; `never` überlässt beides Ihnen und überprüft sie lediglich. | `auto` |
 | `CORABASE_RLS_GRANTS` | Was Corabase der Request-Rolle gewährt: `schema` (jede Tabelle in den bereitgestellten Schemas plus Standardprivilegien), `managed` (nur die bereitgestellten Tabellen) oder `none`. | `schema` |
 | `CORABASE_RLS_POLICY_TARGET` | `requestRole` beschränkt die permissiven Policies von Corabase auf die Request-Rolle(n), sodass andere Rollen, die dieselben Tabellen lesen, keine Berechtigungen daraus erhalten. | `public` |
@@ -287,7 +287,7 @@ Server-Image. Ein Projekt, bei dem ein Eject durchgeführt wurde, steuert diese 
 :::note[Boot-Provisioning ist additiv und kein Migrationswerkzeug]
 Der Boot-Durchlauf läuft unbeaufsichtigt ab, ohne dass jemand ein Diff prüft. Daher wird er niemals eine Spalte löschen, einen Typ einschränken oder eine Tabelle umschreiben. Aus diesem Grund verweigert das Image auch `CORABASE_MIGRATE_ON_BOOT=push`: Ein vollständiger Push berechnet ein Diff und führt bedenkenlos ein `DROP COLUMN` aus — und ein Container-Neustart darf niemals als Nebeneffekt eines Neu-Schedulings eine Produktionsspalte zerstören können.
 
-Destruktive oder umstrukturierende Änderungen bleiben dort, wo sie überprüft werden können: `corabase db generate` + `corabase db migrate` oder `corabase db push` aus einem Checkout oder CI, was die Änderung als Trockenlauf (dry-run) testet, destruktive Änderungen ohne Bestätigung ablehnt und zuvor ein Backup erstellen kann.
+Destruktive oder umstrukturierende Änderungen bleiben dort, wo sie überprüft werden können: `cora db generate` + `cora db migrate` oder `cora db push` aus einem Checkout oder CI, was die Änderung als Trockenlauf (dry-run) testet, destruktive Änderungen ohne Bestätigung ablehnt und zuvor ein Backup erstellen kann.
 :::
 
 ### Split-Deployments
@@ -307,14 +307,14 @@ Ein einziges Image und Bundle kann mehrfach gestartet werden, wobei jede Instanz
 
 Ein Opt-in-Endpunkt für das Model Context Protocol unter `/mcp`, damit ein KI-Client dieses Projekt **als angemeldeter Benutzer** lesen und schreiben kann. Standardmäßig deaktiviert und — im Gegensatz zu jeder anderen Oberfläche — schaltet kein `CORABASE_ROLE` diesen Endpunkt ein: Die anderen beschreiben die Prozessform, während dies eine Entscheidung ist, Anmeldeinformationen an Drittanbietersoftware zu übergeben, und sie sollte von einer Person getroffen werden, anstatt von der Aufgabenbezeichnung eines Containers geerbt zu werden.
 
-`corabase dev` setzt `CORABASE_MCP_ENABLED=true` für das Backend, das es startet, es sei denn, die Shell oder `.env` enthält bereits eine entsprechende Zeile, und dieses Backend nennt sein eigenes `http://localhost:<port>` als öffentliche URL, wenn `CORABASE_PUBLIC_URL` nicht gesetzt ist. Bei keinem anderen Befehl geschieht dies: Ein Produktionsprozess benötigt beide Variablen.
+`cora dev` setzt `CORABASE_MCP_ENABLED=true` für das Backend, das es startet, es sei denn, die Shell oder `.env` enthält bereits eine entsprechende Zeile, und dieses Backend nennt sein eigenes `http://localhost:<port>` als öffentliche URL, wenn `CORABASE_PUBLIC_URL` nicht gesetzt ist. Bei keinem anderen Befehl geschieht dies: Ein Produktionsprozess benötigt beide Variablen.
 
 | Variable | Beschreibung | Standard |
 |----------|--------------|----------|
 | `CORABASE_MCP_ENABLED` | Bindet die MCP-Oberfläche ein. Erfordert `CORABASE_PUBLIC_URL`; ohne diese verweigert die Oberfläche die Einbindung und meldet dies im Startprotokoll. | `false` |
 | `CORABASE_PUBLIC_URL` | Der extern erreichbare Origin dieses Deployments, z. B. `https://app.example.com`. Die MCP-Oberfläche kann diesen nicht ableiten — würde der Origin aus dem `Host`-Header übernommen, wären die Ausstelleridentität und die Audience, gegen die die eigenen Tokens geprüft werden, Werte, die der Aufrufer vorgibt. | — |
 | `CORABASE_PUBLIC_URL_ALIASES` | Die weiteren öffentlichen Origins des Deployments, durch Kommas getrennt, z. B. `https://app.example.org`. Eine Anfrage an einen davon erhält MCP-Dokumente, einen Issuer und eine Challenge, die ihn nennen, und ein unter einem davon ausgestelltes Token wird akzeptiert, sodass ein unter einer alten Domain verbundener Client weiter funktioniert. Ein Eintrag, der kein Origin ist, wird mit einer Warnung übersprungen. | — |
-| `CORABASE_MCP_VIEW` | Pfad zur projekteigenen MCP-App-Ansicht (`rebase-view.html`, geschrieben von `rebaseMcpViewPlugin()`), die Claude anstelle der generischen Ansicht bereitgestellt wird, damit Ihre benutzerdefinierten Ansichten, Felder und Aktionen dargestellt werden. Ohne diesen Pfad sucht das Backend neben dem Frontend, das es ausliefert. | — |
+| `CORABASE_MCP_VIEW` | Pfad zur projekteigenen MCP-App-Ansicht (`rebase-view.html`, geschrieben von `corabaseMcpViewPlugin()`), die Claude anstelle der generischen Ansicht bereitgestellt wird, damit Ihre benutzerdefinierten Ansichten, Felder und Aktionen dargestellt werden. Ohne diesen Pfad sucht das Backend neben dem Frontend, das es ausliefert. | — |
 | `CORABASE_MCP_OPEN_REGISTRATION` | Erlaubt dynamische OAuth-Client-Registrierung (RFC 7591), sodass sich ein Client selbst registrieren kann. Auf `false` setzen, um eine vorherige Registrierung der Clients zu erzwingen. | `true` |
 
 ### Live-Schema-Bearbeitung aus einem Bundle
@@ -336,12 +336,12 @@ Deaktiviert, es sei denn, `CORABASE_LIVE_SCHEMA_REPOSITORY` ist gesetzt. Ein geb
 | Variable | Beschreibung | Standard |
 |----------|--------------|----------|
 | `BACKUP_SCHEDULE` | Cron-Ausdruck für geplante Backups. Nicht gesetzt bedeutet, dass geplante Backups deaktiviert sind. | — |
-| `BACKUP_DESTINATION` | Lokaler Pfad oder eine `s3://bucket/prefix`- / `gs://bucket/prefix`-URL. Erforderlich zusammen mit `BACKUP_SCHEDULE`, das ohne diese Angabe die Ausführung verweigert. `corabase db backup` greift auf `./backups` an dem Ort zurück, an dem es ausgeführt wurde. | — |
+| `BACKUP_DESTINATION` | Lokaler Pfad oder eine `s3://bucket/prefix`- / `gs://bucket/prefix`-URL. Erforderlich zusammen mit `BACKUP_SCHEDULE`, das ohne diese Angabe die Ausführung verweigert. `cora db backup` greift auf `./backups` an dem Ort zurück, an dem es ausgeführt wurde. | — |
 | `BACKUP_RETENTION_DAYS` | Löscht Backups, die älter als N Tage sind. Nicht gesetzt oder `0` behält alles. | — |
 | `BACKUP_KEEP_MINIMUM` | Behält immer mindestens N der neuesten Backups, unabhängig von der Aufbewahrungsfrist. | — |
 | `PG_DUMP_PATH` | Überschreibt die `pg_dump`-Binärdatei — sie muss der Hauptversion des Servers entsprechen oder neuer sein. | — |
 | `PG_RESTORE_PATH` | Überschreibt die `pg_restore`-Binärdatei. | — |
-| `PSQL_PATH` | Überschreibt die `psql`-Binärdatei, die von `corabase db restore --clean` ausgeführt wird, um die Wiederherstellung in einer einzigen Transaktion auszuführen. | — |
+| `PSQL_PATH` | Überschreibt die `psql`-Binärdatei, die von `cora db restore --clean` ausgeführt wird, um die Wiederherstellung in einer einzigen Transaktion auszuführen. | — |
 | `PG_DUMPALL_PATH` | Speicherort von `pg_dumpall`, wenn es sich nicht im `PATH` befindet. Ohne diese Angabe — und ohne installierte PostgreSQL-Client-Tools — schlägt ein Globals-Backup mit einem Fehler fehl, der diese Variable nennt. | — |
 
 Das offizielle Runtime-Image (`rebasepro/server`) enthält die PostgreSQL-18-Client-Tools, sodass ein geplantes Backup darin gegen jeden Server bis zu Postgres 18 läuft. Außerhalb des Images müssen Sie diese selbst installieren (`apt-get install postgresql-client-18`, `brew install libpq`).
@@ -354,7 +354,7 @@ Ein verwaltetes Deployment enthält seinen Code nicht im Image: Die Runtime ruft
 
 | Variable | Beschreibung | Standard |
 |----------|--------------|----------|
-| `CORABASE_BUNDLE` | Pfad zu einem bereits entpackten Bundle-Verzeichnis. Was `corabase start` lokal setzt. | — |
+| `CORABASE_BUNDLE` | Pfad zu einem bereits entpackten Bundle-Verzeichnis. Was `cora start` lokal setzt. | — |
 | `CORABASE_BUNDLE_URL` | Woher das Bundle-Archiv abgerufen werden soll, wenn kein lokales vorhanden ist. | — |
 | `CORABASE_BUNDLE_TOKEN` | Das Bearer-Credential für diesen Abruf. Behandeln Sie es als Geheimnis: Es autorisiert einen Mandanten zum Herunterladen seines eigenen Codes. | — |
 | `CORABASE_BUNDLE_FETCH_DIR` | Wohin ein abgerufenes Bundle entpackt wird. Muss beschreibbar sein und zwischen dem Abruf und dem Start erhalten bleiben. | — |
@@ -362,7 +362,7 @@ Ein verwaltetes Deployment enthält seinen Code nicht im Image: Die Runtime ruft
 
 ### Ressourcen-Bindungen
 
-Jede Datenbank, jeder Bucket und jedes Topic, das ein Projekt in `backend/resources.ts` deklariert, wird durch nach ihnen benannte Umgebungsvariablen gebunden. Die Basisnamen finden Sie unten; eine nicht standardmäßige Ressource hängt `__` und ihren Schlüssel in Großbuchstaben an, sodass ein Bucket namens `media` beispielsweise `S3_BUCKET__MEDIA` liest. `corabase status` gibt pro Ressource die genaue Variable aus, die gelesen wird, und ob sie gesetzt ist.
+Jede Datenbank, jeder Bucket und jedes Topic, das ein Projekt in `backend/resources.ts` deklariert, wird durch nach ihnen benannte Umgebungsvariablen gebunden. Die Basisnamen finden Sie unten; eine nicht standardmäßige Ressource hängt `__` und ihren Schlüssel in Großbuchstaben an, sodass ein Bucket namens `media` beispielsweise `S3_BUCKET__MEDIA` liest. `cora status` gibt pro Ressource die genaue Variable aus, die gelesen wird, und ob sie gesetzt ist.
 
 | Variable | Beschreibung | Standard |
 |----------|--------------|----------|
@@ -375,25 +375,25 @@ Wird von `rebase` gelesen, nicht vom Server. Nichts hiervon wirkt sich auf ein D
 
 | Variable | Beschreibung | Standard |
 |----------|--------------|----------|
-| `CORABASE_BASE_URL` | Wohin `corabase api-keys`, `corabase storage` und `corabase auth reset-password` den Service-Key senden, in der Shell oder in `.env`. Setzen Sie diesen Wert, wenn der Server auf andere Weise als über `corabase dev` in diesem Projekt ausgeführt wird: `corabase start`, ein Container, ein anderer Host. Wenn nicht gesetzt, verwenden sie den von `corabase dev` aufgezeichneten Server, solange dieser läuft, und senden andernfalls nichts. | — |
+| `CORABASE_BASE_URL` | Wohin `cora api-keys`, `cora storage` und `cora auth reset-password` den Service-Key senden, in der Shell oder in `.env`. Setzen Sie diesen Wert, wenn der Server auf andere Weise als über `cora dev` in diesem Projekt ausgeführt wird: `cora start`, ein Container, ein anderer Host. Wenn nicht gesetzt, verwenden sie den von `cora dev` aufgezeichneten Server, solange dieser läuft, und senden andernfalls nichts. | — |
 | `CORABASE_SERVICE_KEY` | Der Service-Key, mit dem sich diese Befehle authentifizieren, gelesen aus `.env`: dieselbe Variable, die der Server liest (siehe oben). | — |
-| `SERVICE_KEY` | Eine ältere Bezeichnung für diesen Schlüssel. Wenn `.env` diesen setzt, lesen `corabase api-keys` und `corabase storage` ihn anstelle von `CORABASE_SERVICE_KEY`. | — |
+| `SERVICE_KEY` | Eine ältere Bezeichnung für diesen Schlüssel. Wenn `.env` diesen setzt, lesen `cora api-keys` und `cora storage` ihn anstelle von `CORABASE_SERVICE_KEY`. | — |
 | `CORABASE_ENV_FILE_PATH` | Welche `.env` die CLI liest und schreibt, wenn es nicht die des Projekts ist. | — |
-| `CORABASE_ROOT_RULES` | `0` verhindert, dass `corabase init` und `corabase skills install` die Regeln des Projekts in `CLAUDE.md` und `AGENTS.md` im Repository-Wurzelverzeichnis schreiben, falls Sie die Agentendateien manuell pflegen. | an |
-| `CORABASE_CLOUD_URL` | Die Control Plane, mit der `corabase cloud` kommuniziert. | — |
-| `CORABASE_CLOUD_EMAIL` | Das Konto, als das sich `corabase cloud login` anmeldet, anstatt danach zu fragen. | — |
+| `CORABASE_ROOT_RULES` | `0` verhindert, dass `cora init` und `cora skills install` die Regeln des Projekts in `CLAUDE.md` und `AGENTS.md` im Repository-Wurzelverzeichnis schreiben, falls Sie die Agentendateien manuell pflegen. | an |
+| `CORABASE_CLOUD_URL` | Die Control Plane, mit der `cora cloud` kommuniziert. | — |
+| `CORABASE_CLOUD_EMAIL` | Das Konto, als das sich `cora cloud login` anmeldet, anstatt danach zu fragen. | — |
 | `CORABASE_CLOUD_PASSWORD` | Dessen Passwort, damit ein Secret-Store es übergeben kann, ohne dass es in den Shell-Verlauf gelangt. | — |
-| `CORABASE_TOKEN` | Ein Token aus `corabase cloud tokens create`. Wenn gesetzt, authentifiziert sich jeder `corabase cloud`-Befehl damit anstelle der `corabase cloud login`-Sitzung und liest oder schreibt niemals die gespeicherte Sitzung. In einem Verzeichnis, das von `corabase cloud init --claim` verknüpft wurde, wird es zugunsten des projekteigenen Tokens zurückgestellt, wenn es keinen Scope für das Projekt besitzt. Die Methode zur Ausführung von `corabase cloud` in CI — siehe [CI und Agenten](/docs/deployment/cloud/#ci-and-agents). Der [MCP-Server](/docs/ai/mcp/) übergibt es an die CLI, die seine Cloud-Tools starten, und sendet es niemals an die App: Setzen Sie dafür `CORABASE_API_TOKEN`. | — |
-| `CORABASE_DEBUG` | `1` gibt den zugrunde liegenden Fehler und die Anfragedetails anstelle der Kurzmitteilung aus. Das Erste, was Sie setzen sollten, wenn ein `corabase cloud`-Befehl ohne hilfreiche Meldung fehlschlägt. | — |
-| `CORABASE_ATLAS_DEV_URL` | Die leere Datenbank, gegen die `corabase db push`, `db generate` und `db migrate` planen, anstelle der `<db>_dev_diff`, die sie neben `DATABASE_URL` erstellen. Corabase erstellt oder löscht hier angegebene Datenbanken nicht und lehnt eine Datenbank ab, die mit `DATABASE_URL` identisch ist. Auf der verwalteten Entwicklungsdatenbank setzt die CLI diesen Wert auf ein eigenes flüchtiges In-Memory-PGlite. Setzen Sie dies dort, wo `CREATE DATABASE` nicht gewährt wird. | `<db>_dev_diff` |
-| `CORABASE_DEV_NO_DB` | `corabase dev` startet keine Datenbank und provisioniert nichts — Sie bringen Ihre eigene mit. Identisch mit `--no-db`. | — |
-| `CORABASE_FRONTEND_PORT` | Legt den Port des Frontend-Dev-Servers fest, den `corabase dev` sonst aus dem Pfad des Projekts ableitet. | — |
-| `CORABASE_DEV_READY_TIMEOUT_MS` | Wie lange `corabase dev` darauf wartet, dass sich das Backend meldet, bevor gemeldet wird, dass es nicht gestartet ist. `0` deaktiviert den Bericht. | `30000` |
-| `DATABASE_PASSWORD` | Das Passwort, das `corabase dev --docker` in die aus `docker-compose.yml` abgeleitete Verbindungszeichenfolge einfügt. | — |
+| `CORABASE_TOKEN` | Ein Token aus `cora cloud tokens create`. Wenn gesetzt, authentifiziert sich jeder `cora cloud`-Befehl damit anstelle der `cora cloud login`-Sitzung und liest oder schreibt niemals die gespeicherte Sitzung. In einem Verzeichnis, das von `cora cloud init --claim` verknüpft wurde, wird es zugunsten des projekteigenen Tokens zurückgestellt, wenn es keinen Scope für das Projekt besitzt. Die Methode zur Ausführung von `cora cloud` in CI — siehe [CI und Agenten](/docs/deployment/cloud/#ci-and-agents). Der [MCP-Server](/docs/ai/mcp/) übergibt es an die CLI, die seine Cloud-Tools starten, und sendet es niemals an die App: Setzen Sie dafür `CORABASE_API_TOKEN`. | — |
+| `CORABASE_DEBUG` | `1` gibt den zugrunde liegenden Fehler und die Anfragedetails anstelle der Kurzmitteilung aus. Das Erste, was Sie setzen sollten, wenn ein `cora cloud`-Befehl ohne hilfreiche Meldung fehlschlägt. | — |
+| `CORABASE_ATLAS_DEV_URL` | Die leere Datenbank, gegen die `cora db push`, `db generate` und `db migrate` planen, anstelle der `<db>_dev_diff`, die sie neben `DATABASE_URL` erstellen. Corabase erstellt oder löscht hier angegebene Datenbanken nicht und lehnt eine Datenbank ab, die mit `DATABASE_URL` identisch ist. Auf der verwalteten Entwicklungsdatenbank setzt die CLI diesen Wert auf ein eigenes flüchtiges In-Memory-PGlite. Setzen Sie dies dort, wo `CREATE DATABASE` nicht gewährt wird. | `<db>_dev_diff` |
+| `CORABASE_DEV_NO_DB` | `cora dev` startet keine Datenbank und provisioniert nichts — Sie bringen Ihre eigene mit. Identisch mit `--no-db`. | — |
+| `CORABASE_FRONTEND_PORT` | Legt den Port des Frontend-Dev-Servers fest, den `cora dev` sonst aus dem Pfad des Projekts ableitet. | — |
+| `CORABASE_DEV_READY_TIMEOUT_MS` | Wie lange `cora dev` darauf wartet, dass sich das Backend meldet, bevor gemeldet wird, dass es nicht gestartet ist. `0` deaktiviert den Bericht. | `30000` |
+| `DATABASE_PASSWORD` | Das Passwort, das `cora dev --docker` in die aus `docker-compose.yml` abgeleitete Verbindungszeichenfolge einfügt. | — |
 | `DO_NOT_TRACK` | Die werkzeugübergreifende Konvention. Auf einen beliebigen Wert außer `0` gesetzt, sendet die CLI keine Telemetrie. | — |
 | `CORABASE_TELEMETRY_DISABLED` | Dasselbe, speziell für Corabase. Benötigt keine Datei, weshalb dies die bevorzugte Variable für CI und Images ist. | — |
 | `CORABASE_TELEMETRY_ENDPOINT` | Wohin Telemetriedaten gesendet werden, für einen selbst gehosteten Collector. | — |
-| `CORABASE_NO_UPDATE_CHECK` | `1` verhindert, dass die CLI die npm-Registry (oder `npm_config_registry`) einmal täglich in einem Hintergrundprozess nach den dist-tags von `@corabase/cli` abfragt, und blendet die Zeile „Corabase X is out; this CLI is Y“ aus, mit der jeder Befehl außer `corabase upgrade` auf stderr endet. Die Antwort wird in `~/.rebase/release-check.json` gespeichert, und die Anfrage sendet sonst nichts. In CI bereits deaktiviert; `NO_UPDATE_NOTIFIER` bewirkt dasselbe. | — |
+| `CORABASE_NO_UPDATE_CHECK` | `1` verhindert, dass die CLI die npm-Registry (oder `npm_config_registry`) einmal täglich in einem Hintergrundprozess nach den dist-tags von `@corabase/cli` abfragt, und blendet die Zeile „Corabase X is out; this CLI is Y“ aus, mit der jeder Befehl außer `cora upgrade` auf stderr endet. Die Antwort wird in `~/.rebase/release-check.json` gespeichert, und die Anfrage sendet sonst nichts. In CI bereits deaktiviert; `NO_UPDATE_NOTIFIER` bewirkt dasselbe. | — |
 | `CORABASE_RELEASE_NOTICE_SHOWN` | Wird von der CLI für die von ihr gestarteten Prozesse gesetzt, sodass ein Befehl, der die CLI erneut ausführt, die Zeile „Corabase X is out“ nur einmal ausgibt. Wenn Sie diesen Wert selbst setzen, wird die Zeile für diesen Prozess ausgeblendet, ähnlich wie bei `CORABASE_NO_UPDATE_CHECK`. | — |
 
 ## Secrets in der Entwicklung
@@ -423,14 +423,14 @@ The environment is not valid:
 
 ## Backend Config Object
 
-Das an `initializeRebaseBackend()` übergebene `RebaseBackendConfig` bietet programmatische Kontrolle:
+Das an `initializeCorabaseBackend()` übergebene `CorabaseBackendConfig` bietet programmatische Kontrolle:
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 import { createPostgresAdapter } from "@corabase/server-postgres";
 import { env } from "./env";
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     app,
     server,
     schemaDir: "./schema",     // The backend/schema directory: the tables, and what the schema editor writes
@@ -494,7 +494,7 @@ await initializeRebaseBackend({
 
 Dieselben Optionen,
 ohne `app`, `server` und `basePath` und mit einem erforderlichen `provision`, erstellen ein
-Backend, das nichts ausliefert, bis Sie es mounten: `createRebaseBackend`. Siehe
+Backend, das nichts ausliefert, bis Sie es mounten: `createCorabaseBackend`. Siehe
 [Benutzerdefinierte Server-Integration](/docs/backend/custom-server/).
 
 ### Ändern von `basePath`
@@ -503,9 +503,9 @@ Backend, das nichts ausliefert, bis Sie es mounten: `createRebaseBackend`. Siehe
 andernfalls fragt er weiterhin `/api/...` an und erhält für alles einen 404-Fehler:
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-export const rebase = createRebaseClient({
+export const rebase = createCorabaseClient({
     baseUrl: "https://api.example.com",
     apiPath: "/v1"          // must match the backend's basePath
 });

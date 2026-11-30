@@ -1,5 +1,5 @@
 /**
- * `corabase verify`'s recursion finding says what Postgres does.
+ * `cora verify`'s recursion finding says what Postgres does.
  *
  * Since 0.25 the compiler writes `rebase.uid()` as `(SELECT rebase.uid())`
  * and the admin policies as sub-selects, so a rule that reads its own table —
@@ -143,7 +143,7 @@ async function seedTeam(database: PGlite): Promise<void> {
 const CLAIM_OWNERSHIP = `INSERT INTO rebase.team_members (team_id, user_id, role) VALUES ('${TEAM}', '${OWNER}', 'owner') RETURNING id`;
 const recursions = (findings: VerifyFinding[]) => findings.filter(f => f.check === "rls-policy-recursion");
 
-describe("corabase verify and Postgres agree on policy recursion (42P17)", () => {
+describe("cora verify and Postgres agree on policy recursion (42P17)", () => {
     it("a rule that reads its own table: every write fails with 42P17, for users and admins, and verify fails it", async () => {
         const manages = "EXISTS (SELECT 1 FROM rebase.team_members tm WHERE tm.team_id = team_members.team_id " +
             "AND tm.user_id = rebase.uid() AND tm.role IN ('owner', 'admin'))";

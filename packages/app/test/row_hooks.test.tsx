@@ -7,14 +7,14 @@ import {
     type FetchCollectionProps,
     type FindParams,
     type FindResult,
-    type RebaseClient,
+    type CorabaseClient,
     unsupportedMethod
 } from "@corabase/types";
 import {
     type CollectionConfig,
-    type RebaseData
+    type CorabaseData
 } from "@corabase/cms-types";
-import { Rebase } from "../src/core/Rebase";
+import { Corabase } from "../src/core/Corabase";
 import { CollectionResolverRegistrationContext } from "../src/contexts/CollectionResolverContext";
 import { useData } from "../src/hooks/data/useData";
 import { useRows, type UseRowsOptions, type UseRowsResult } from "../src/hooks/data/useRows";
@@ -27,7 +27,7 @@ import { clientOver, fakeAuthController, fakeSdkTable, fakeStorageSource, fakeUs
 
 /**
  * The flat row hooks read the server's own rows — ISO date strings, a
- * belongsTo under its foreign-key column — whichever transport `<Rebase>` was
+ * belongsTo under its foreign-key column — whichever transport `<Corabase>` was
  * given: a client's `data`, or a driver read without the admin's view model.
  */
 
@@ -152,7 +152,7 @@ interface Captured {
     count?: UseRowCountResult;
     aggregate?: UseAggregateResult;
     writes?: UseRowWritesResult;
-    data?: RebaseData;
+    data?: CorabaseData;
     renders: number;
 }
 
@@ -209,11 +209,11 @@ describe("row hooks over a driver (buildSdkData)", () => {
         });
         const captured: Captured = { renders: 0 };
         const renderProbe = (props: Omit<React.ComponentProps<typeof Probe>, "captured"> = {}) => (
-            <Rebase authController={authController} storageSource={storageSource}
+            <Corabase authController={authController} storageSource={storageSource}
                 dataSources={[{ key: "(default)", engine: "postgres", driver: memory.driver }]}>
                 <RegisterPosts/>
                 <Probe captured={captured} {...props}/>
-            </Rebase>
+            </Corabase>
         );
         return { ...memory, captured, renderProbe };
     }
@@ -324,12 +324,12 @@ describe("row hooks over a driver (buildSdkData)", () => {
 
 describe("row hooks over a client's data", () => {
 
-    function renderWithClient(client: RebaseClient, props: Omit<React.ComponentProps<typeof Probe>, "captured"> = {}) {
+    function renderWithClient(client: CorabaseClient, props: Omit<React.ComponentProps<typeof Probe>, "captured"> = {}) {
         const captured: Captured = { renders: 0 };
         const tree = (next = props) => (
-            <Rebase authController={authController} storageSource={storageSource} client={client}>
+            <Corabase authController={authController} storageSource={storageSource} client={client}>
                 <Probe captured={captured} {...next}/>
-            </Rebase>
+            </Corabase>
         );
         const view = render(tree());
         return { captured, rerender: (next: typeof props) => view.rerender(tree(next)) };
@@ -372,9 +372,9 @@ describe("row hooks over a client's data", () => {
         });
         const captured: Captured = { renders: 0 };
         const view = render(
-            <Rebase authController={authController} storageSource={storageSource} client={client}>
+            <Corabase authController={authController} storageSource={storageSource} client={client}>
                 <Probe captured={captured}/>
-            </Rebase>
+            </Corabase>
         );
 
         await waitFor(() => expect(captured.rows!.rows).toEqual([row]));
@@ -532,8 +532,8 @@ describe("row hooks given new arguments", () => {
         return null;
     }
 
-    function tree(client: RebaseClient, child: React.ReactNode) {
-        return <Rebase authController={authController} storageSource={storageSource} client={client}>{child}</Rebase>;
+    function tree(client: CorabaseClient, child: React.ReactNode) {
+        return <Corabase authController={authController} storageSource={storageSource} client={client}>{child}</Corabase>;
     }
 
     it("useRows shows no row of the previous collection, from the first render after it changes", async () => {
@@ -619,14 +619,14 @@ describe("row hooks given new arguments", () => {
     });
 });
 
-describe("row hooks outside <Rebase>", () => {
+describe("row hooks outside <Corabase>", () => {
     it("say where they work", () => {
         function Lonely() {
             useRows("posts");
             return null;
         }
         const error = jest.spyOn(console, "error").mockImplementation(() => undefined);
-        expect(() => render(<Lonely/>)).toThrow(/useRows must be used inside <Rebase>/);
+        expect(() => render(<Lonely/>)).toThrow(/useRows must be used inside <Corabase>/);
         error.mockRestore();
     });
 });

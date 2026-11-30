@@ -1,5 +1,5 @@
 /**
- * `corabase doctor --policies` is documented as a CI gate: "It exits non-zero on
+ * `cora doctor --policies` is documented as a CI gate: "It exits non-zero on
  * drift, so it works as a CI gate." It used to fail open two independent ways —
  * a collections path that did not resolve produced a green tick from a scan of
  * zero collections, and every exception was caught, warned about, and exited 0.
@@ -46,7 +46,7 @@ orphaned: [],
 diverged: [],
 insecure: [] };
 
-describe("corabase doctor --policies", () => {
+describe("cora doctor --policies", () => {
     beforeEach(() => {
         jest.clearAllMocks();
         jest.spyOn(console, "log").mockImplementation(() => undefined);

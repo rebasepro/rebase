@@ -35,7 +35,7 @@ export const repoRoot = path.resolve(cliRoot, "../..");
  *
  * CORABASE_TELEMETRY_DISABLED is set here as well as in vitest.e2e.config.ts,
  * because this helper's whole job is to curate what a spawned CLI sees and
- * this suite spawns `corabase init` for real. Inheriting it from the runner
+ * this suite spawns `cora init` for real. Inheriting it from the runner
  * would work today and stop working the moment anyone runs one of these files
  * some other way — and the failure is silent, landing rows in the production
  * telemetry table rather than breaking a test.
@@ -234,7 +234,7 @@ async function reserveFreePort(): Promise<number> {
  * it had neither.
  *
  * The templates ship `PORT=3001`, which is also the port a developer's own
- * `corabase dev` sits on — so a local demo server and the scaffolded project want
+ * `cora dev` sits on — so a local demo server and the scaffolded project want
  * the same socket. The suite used to take the port out of the server's banner,
  * which sounds safer than hardcoding it but is not: the banner said 3001 while a
  * *two-day-old* backend held 3001, so every request went there. It answered
@@ -249,9 +249,9 @@ async function reserveFreePort(): Promise<number> {
  */
 export async function startBackend(projectDir: string, env: Record<string, string>, timeoutMs = 90_000): Promise<RunningBackend> {
     const assignedPort = await reserveFreePort();
-    // `corabase dev --backend-only` from the PROJECT ROOT, not `pnpm run dev` inside
+    // `cora dev --backend-only` from the PROJECT ROOT, not `pnpm run dev` inside
     // `backend/`. 3fbe27a2b moved the scaffolded backend onto the managed runtime
-    // and removed its `dev` script — the project root's `corabase dev` runs it now —
+    // and removed its `dev` script — the project root's `cora dev` runs it now —
     // so the old invocation died with ERR_PNPM_NO_SCRIPT before a server ever
     // started, taking all seven tests in this suite with it.
     //
@@ -278,7 +278,7 @@ export async function startBackend(projectDir: string, env: Record<string, strin
         const onData = (data: Buffer) => {
             buffer += data.toString();
             // Strip ANSI before matching: the banner now reaches us via
-            // `corabase dev`, which prefixes and colours each child line, and a
+            // `cora dev`, which prefixes and colours each child line, and a
             // colour escape landing inside the URL would silently defeat the
             // regex — the suite would then fail on the 90s timeout rather than
             // on anything describing the cause.
@@ -355,7 +355,7 @@ export interface AuthedUser {
  * Read a variable out of a scaffolded project's `.env`.
  *
  * A regex rather than a dotenv parse, because the two values this needs are
- * written by `corabase init` itself, on a line of their own, unquoted.
+ * written by `cora init` itself, on a line of their own, unquoted.
  */
 export function readEnvVar(projectDir: string, name: string): string | undefined {
     const envPath = path.join(projectDir, ".env");
@@ -369,7 +369,7 @@ export function readEnvVar(projectDir: string, name: string): string | undefined
  * The account the quickstart tells a reader to create, so a later boot in the
  * same suite can sign in as it again.
  *
- * Deliberately not `admin@example.com`: that is what `corabase init` writes into
+ * Deliberately not `admin@example.com`: that is what `cora init` writes into
  * `.env` as `CORABASE_ADMIN_EMAIL`, and a suite that used it would pass whether
  * the account came from the documented sign-up or from a seed that should not
  * have run in development.

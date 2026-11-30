@@ -172,14 +172,14 @@ const DEFAULT_ACCESS_EXPIRES_IN = "1h";
  * One backend's tokens: what it signs with, what it verifies against, and how
  * long what it mints lives.
  *
- * Every backend built by `createRebaseBackend` holds its own
+ * Every backend built by `createCorabaseBackend` holds its own
  * (`backend.services.jwt`), so two backends in one process sign and verify
  * with their own secrets and keys and a token one minted means nothing to the
  * other. {@link createJwtService} builds one by hand.
  *
  * The module-level functions of the same names — `generateAccessToken`,
  * `verifyAccessToken`, … — answer for the process default instead: what
- * {@link configureJwt} set, or the backend `initializeRebaseBackend` installed.
+ * {@link configureJwt} set, or the backend `initializeCorabaseBackend` installed.
  */
 export interface JwtService {
     /** The access-token lifetime, in the grammar {@link parseDurationMs} reads. */
@@ -510,7 +510,7 @@ function checkJwtConfig(config: JwtConfig): JwtState {
         secret: config.secret,
         accessExpiresIn: config.accessExpiresIn ?? DEFAULT_ACCESS_EXPIRES_IN,
         // 30 days, sliding — see getRefreshTokenTtlMs. The runtime's
-        // JWT_REFRESH_EXPIRES_IN and createRebaseBackend's fallback say the
+        // JWT_REFRESH_EXPIRES_IN and createCorabaseBackend's fallback say the
         // same, so a session lasts as long whichever way the server was started.
         refreshExpiresIn: config.refreshExpiresIn ?? DEFAULT_REFRESH_EXPIRES_IN,
         signingKeys: resolved,
@@ -878,8 +878,8 @@ function jwtServiceFrom(state: JwtState): JwtService {
  * The service the module-level functions below answer for.
  *
  * Unconfigured until {@link configureJwt} is called or a backend is installed
- * as the process default (`initializeRebaseBackend`, `setDefaultBackend`).
- * `createRebaseBackend` never touches it: a backend it builds signs and
+ * as the process default (`initializeCorabaseBackend`, `setDefaultBackend`).
+ * `createCorabaseBackend` never touches it: a backend it builds signs and
  * verifies with `backend.services.jwt`.
  */
 let processJwt: JwtService = jwtServiceFrom(UNCONFIGURED);

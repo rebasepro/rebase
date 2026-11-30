@@ -1,6 +1,6 @@
 /**
- * CLI handlers for `corabase db backup`, `corabase db restore`, and
- * `corabase db backups list`. Kept out of the main `cli.ts` dispatcher so the
+ * CLI handlers for `cora db backup`, `cora db restore`, and
+ * `cora db backups list`. Kept out of the main `cli.ts` dispatcher so the
  * backup surface stays self-contained.
  */
 import type arg from "arg";
@@ -98,8 +98,8 @@ export async function resolveStorageForDestination(
  *
  * The driver runs in the project's `backend/`, so a relative path resolved
  * against its own working directory named a different place from the one the
- * user typed it in: `corabase db backup --out ./backups` wrote to `<root>/backups`
- * (the CLI resolves explicit paths itself) while `corabase db backups list`
+ * user typed it in: `cora db backup --out ./backups` wrote to `<root>/backups`
+ * (the CLI resolves explicit paths itself) while `cora db backups list`
  * looked in `<root>/backend/backups`. Spelled the same in
  * `packages/cli/src/commands/db.ts`.
  */
@@ -160,12 +160,12 @@ function requireConnection(): string {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// corabase db backup
+// cora db backup
 // ─────────────────────────────────────────────────────────────────────────
 const BACKUP_FLAGS = {
     "--out": String,
     // The same alias `build` and `cloud env pull` carry. `--output` is the
-    // canonical spelling in this CLI, and `corabase db backup --output ./backups`
+    // canonical spelling in this CLI, and `cora db backup --output ./backups`
     // has to write there.
     "--output": "--out",
     "--exclude-schema": [String],
@@ -176,8 +176,8 @@ const BACKUP_FLAGS = {
 } satisfies arg.Spec;
 
 /**
- * Parse a `corabase db backup …` line. An undeclared flag is refused (see
- * `parseCommandFlags`), and so is a positional: `corabase db backup ./backups`
+ * Parse a `cora db backup …` line. An undeclared flag is refused (see
+ * `parseCommandFlags`), and so is a positional: `cora db backup ./backups`
  * means `--out ./backups`, and taken as nothing it wrote to the default
  * directory.
  */
@@ -187,7 +187,7 @@ export function parseBackupLine(rawArgs: string[]) {
     if (typed !== undefined) {
         const stray = redactConnectionPasswords(typed);
         throw new Error(
-            `\`corabase db backup\` takes no argument "${stray}". Nothing was run. ` +
+            `\`cora db backup\` takes no argument "${stray}". Nothing was run. ` +
             `To choose where the backup goes, pass --out ${stray}.`
         );
     }
@@ -413,7 +413,7 @@ export async function backupCommand(rawArgs: string[]): Promise<void> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// corabase db restore <backup>
+// cora db restore <backup>
 // ─────────────────────────────────────────────────────────────────────────
 const RESTORE_FLAGS = {
     "--target-db": String,
@@ -426,7 +426,7 @@ const RESTORE_FLAGS = {
 } satisfies arg.Spec;
 
 /**
- * Parse a `corabase db restore …` line; the one positional is the backup.
+ * Parse a `cora db restore …` line; the one positional is the backup.
  *
  * Strict, because this is the command where a typo costs most: parsed
  * permissively, `--targt-db x` became a second positional, the target fell
@@ -437,7 +437,7 @@ export function parseRestoreLine(rawArgs: string[]) {
     const args = parseCommandFlags(RESTORE_FLAGS, rawArgs.slice(2), "db restore");
     if (args._.length > 1) {
         throw new Error(
-            `\`corabase db restore\` restores one backup, and was given ${args._.length}: ` +
+            `\`cora db restore\` restores one backup, and was given ${args._.length}: ` +
             `${args._.map(word => `"${redactConnectionPasswords(word)}"`).join(", ")}. Nothing was run.`
         );
     }
@@ -499,8 +499,8 @@ export function describeRestoreConflict(
         message: `"${target}" already holds ${named}${more}, which this backup creates. ` +
             "Without --clean, pg_restore stops at the first of them. Nothing was restored or changed.",
         hint: [
-            `To replace them with the backup's copy:  corabase db restore ${backupArg}${sameTarget} --clean${carried}`,
-            `To restore beside them, in a new database:  corabase db restore ${backupArg} --create-db --target-db <new name>${carried}`
+            `To replace them with the backup's copy:  cora db restore ${backupArg}${sameTarget} --clean${carried}`,
+            `To restore beside them, in a new database:  cora db restore ${backupArg} --create-db --target-db <new name>${carried}`
         ].join("\n    ")
     };
 }
@@ -542,7 +542,7 @@ export function describeCleanRestoreFailure(
             : "a statement failed";
     const hints = [
         ...(failure.lockTimeout
-            ? ["Something holds a lock on it — usually a `corabase dev` serving from it. Stop that, then restore again."]
+            ? ["Something holds a lock on it — usually a `cora dev` serving from it. Stop that, then restore again."]
             : []),
         ...(rolesApplied > 0
             ? [`The ${rolesApplied} cluster role(s) recreated from the backup's sidecar before it stay.`]
@@ -772,14 +772,14 @@ export async function restoreCommand(rawArgs: string[]): Promise<void> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// corabase db backups list
+// cora db backups list
 // ─────────────────────────────────────────────────────────────────────────
 const BACKUPS_ACTIONS = ["list"] as const;
 
 const BACKUPS_LIST_FLAGS = { "--out": String, "--output": "--out", "-o": "--out" } satisfies arg.Spec;
 
 /**
- * Parse a `corabase db backups list …` line, or its `corabase db backup list …`
+ * Parse a `cora db backups list …` line, or its `cora db backup list …`
  * spelling: the flags start after `list`, the third word of either.
  */
 export function parseBackupsListLine(rawArgs: readonly string[]) {
@@ -790,8 +790,8 @@ export function parseBackupsListLine(rawArgs: readonly string[]) {
 export function unknownBackupsAction(action: string): string {
     const near = closestWord(action, BACKUPS_ACTIONS);
     return near
-        ? `Unknown db backups command "${action}" — did you mean \`${near}\`? Run \`corabase db backups --help\` for the rest.`
-        : `Unknown db backups command "${action}". Run \`corabase db backups --help\` for the ones there are.`;
+        ? `Unknown db backups command "${action}" — did you mean \`${near}\`? Run \`cora db backups --help\` for the rest.`
+        : `Unknown db backups command "${action}". Run \`cora db backups --help\` for the ones there are.`;
 }
 
 export async function backupsCommand(rawArgs: string[]): Promise<void> {
@@ -862,15 +862,15 @@ async function mentionBackendBackups(listed: string, flag: string | undefined): 
     const found = await listBackups({ kind: "local", path: backendBackups }).catch(() => []);
     if (found.length === 0) return;
     print(chalk.gray(`  ${found.length} backup(s) are in ${backendBackups}, where earlier releases of`));
-    print(chalk.gray(`  \`corabase db backup\` wrote by default. List them with:`));
-    print(chalk.gray(`    corabase db backups list --out ${path.relative(invocationDir(), backendBackups) || "."}`));
+    print(chalk.gray(`  \`cora db backup\` wrote by default. List them with:`));
+    print(chalk.gray(`    cora db backups list --out ${path.relative(invocationDir(), backendBackups) || "."}`));
 }
 
 /**
  * Verify a freshly written dump; abort the command if it looks corrupt.
  *
  * Discards the artifact on the way out. Refusing to *report* success was never
- * enough on its own: the file stayed on disk, `corabase db backups list` showed
+ * enough on its own: the file stayed on disk, `cora db backups list` showed
  * it as an ordinary entry, and retention — which ranks by timestamp and never
  * looks at size — would protect it as one of the `keepMinimum` newest while
  * pruning a real backup underneath it. The roles sidecar goes too; the two are
@@ -908,10 +908,10 @@ function reportError(err: unknown): void {
 
 function printBackupHelp(): void {
     print(`
-${chalk.bold("corabase db backup")} — Create a database backup (pg_dump, custom format)
+${chalk.bold("cora db backup")} — Create a database backup (pg_dump, custom format)
 
 ${chalk.green.bold("Usage")}
-  corabase db backup [--out <path|s3://bucket/prefix>] [options]
+  cora db backup [--out <path|s3://bucket/prefix>] [options]
 
 ${chalk.green.bold("Options")}
   ${chalk.blue("--out, -o")} <dest>        Local path or s3://…/gs://… URL (default: ./backups)
@@ -945,10 +945,10 @@ ${chalk.green.bold("Notes")}
 
 function printRestoreHelp(): void {
     print(`
-${chalk.bold("corabase db restore")} — Restore a database from a backup (pg_restore)
+${chalk.bold("cora db restore")} — Restore a database from a backup (pg_restore)
 
 ${chalk.green.bold("Usage")}
-  corabase db restore <backup> [options]
+  cora db restore <backup> [options]
 
 ${chalk.green.bold("Arguments")}
   <backup>                   Local .dump file, or s3://…/gs://… object key
@@ -981,10 +981,10 @@ ${chalk.red.bold("Warning")}
 
 function printBackupsHelp(): void {
     print(`
-${chalk.bold("corabase db backups")} — Manage stored backups
+${chalk.bold("cora db backups")} — Manage stored backups
 
 ${chalk.green.bold("Usage")}
-  corabase db backups list [--out <path|s3://bucket/prefix>]
-  corabase db backup list  [--out <path|s3://bucket/prefix>]   ${chalk.gray("(the same thing)")}
+  cora db backups list [--out <path|s3://bucket/prefix>]
+  cora db backup list  [--out <path|s3://bucket/prefix>]   ${chalk.gray("(the same thing)")}
 `);
 }

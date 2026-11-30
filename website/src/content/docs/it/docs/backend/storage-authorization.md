@@ -1,5 +1,5 @@
 ---
-sourceHash: 96bfdf18271c5ecf
+sourceHash: e128fd1f081baa92
 title: Autorizzazione dello storage
 sidebar_label: Autorizzazione dello storage
 description: Decidi chi può leggere, scrivere, eliminare o elencare ciascun oggetto dello storage con storagePolicies e l'hook storageAuthorize, e quali scope di storage sono necessari per una chiave API.
@@ -83,7 +83,7 @@ e la sua console modifica l'elenco in **File storage → Access rules**.
 :::caution[Lo storage non si avvierà in produzione senza uno di questi]
 Le tabelle sono protette dalla row-level security; lo storage no. Non esiste un
 equivalente per singolo oggetto nel bucket, quindi questo hook *è* il modello — e
-`initializeRebaseBackend` **genera un'eccezione all'avvio** con `NODE_ENV=production` quando
+`initializeCorabaseBackend` **genera un'eccezione all'avvio** con `NODE_ENV=production` quando
 lo storage è configurato e nessuno dei seguenti elementi è impostato:
 
 - `storageAuthorize` — un hook per singolo oggetto. Consigliato.
@@ -101,7 +101,7 @@ la *libreria di contenuti condivisi* di un CMS, che non ha la stessa struttura d
 `storageAuthorize` è l'analogo per lo storage della `rls` di una tabella, ed viene eseguito dopo l'autenticazione su ogni route di storage:
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     storage: { type: "s3", bucket: "app-files", /* ... */ },
     storageAuthorize: async ({ key, bucket, operation, user }) => {
         if (!user) return false;

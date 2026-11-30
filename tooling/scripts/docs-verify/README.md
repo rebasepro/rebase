@@ -101,7 +101,7 @@ Bare versions are checked only where a reader would copy them — inside a fence
 or on a non-comment line of a code file. Two things are deliberately left alone:
 
 - **Prose and comments**, because that is where the honest history lives.
-  "`corabase doctor --policies` catches this, from 0.10.0 on" is a frozen fact
+  "`cora doctor --policies` catches this, from 0.10.0 on" is a frozen fact
   about a past release, not a pin, and flagging it would mean an allowlist that
   grows every release.
 - **Thresholds.** The chart validator's `semverCompare "<=0.16.0"` names where
@@ -174,7 +174,7 @@ mistake had existed for months — it had just never been pointed at the file.
 
 That was the shell-command check alone. The name, prose-type and snippet stages
 followed after 0.21.0 (`PACKAGE_README_GLOBS` in `extract.mjs`), and their first
-run reported 27 findings in ten of the twenty-one READMEs — `<Rebase collections
+run reported 27 findings in ten of the twenty-one READMEs — `<Corabase collections
 dataSource>`, `buildSnapshotPropertiesFromData`, `RebaseUser`: names renamed or
 deleted months before, on the page npm shows for the package.
 

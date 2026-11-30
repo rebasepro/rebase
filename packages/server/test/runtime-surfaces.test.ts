@@ -4,7 +4,7 @@ import path from "node:path";
 import type { BackendBootstrapper, InitializedDriver } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
+import { initializeCorabaseBackend, type CorabaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver, fakeRealtimeProvider, idleServer } from "./helpers/server-b-fakes";
 import { ALL_RUNTIME_SURFACES, type RuntimeSurface } from "../src/init/surfaces";
@@ -14,7 +14,7 @@ import { tablesFrom } from "./helpers/tables";
  * The function and cron loaders take an injectable `ModuleImporter` precisely so
  * tests never depend on a native ESM `import()` inside jest's vm — see
  * `test/helpers/require-importer.ts`, which every other loader test injects.
- * This suite cannot: it boots through `initializeRebaseBackend`, which owns the
+ * This suite cannot: it boots through `initializeCorabaseBackend`, which owns the
  * loader calls and passes no importer, so it was the one place still reaching
  * for the real thing. Mocking the seam's default is how the boot path gets the
  * same determinism.
@@ -153,10 +153,10 @@ async function boot(
     surfaces?: Partial<Record<RuntimeSurface, boolean>>,
     functionsSelection?: { only?: string[]; exclude?: string[] },
     /** Config to override, for the shapes a scaffold actually has. */
-    overrides?: Partial<RebaseBackendConfig>
+    overrides?: Partial<CorabaseBackendConfig>
 ): Promise<Hono<HonoEnv>> {
     const app = new Hono<HonoEnv>();
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app,
         server: idleServer(),
         ...tablesFrom([collection("jobs")]),

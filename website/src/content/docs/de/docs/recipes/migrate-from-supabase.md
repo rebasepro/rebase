@@ -1,5 +1,5 @@
 ---
-sourceHash: c7fcd3676e93ba28
+sourceHash: 2ad66554e31ae57e
 title: "Rezept: Migration von Supabase"
 sidebar_label: Migration von Supabase
 description: "Ein Supabase-Projekt zu Corabase migrieren: Schema introspektieren, SQL-Objekte anwenden, die keine Tabellen sind, Daten unter Beibehaltung der Benutzer-IDs kopieren, Edge Functions portieren und deployen – alles über das CLI."
@@ -25,7 +25,7 @@ setzen Sie diesen zuerst in Ihrer Shell:
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
-corabase schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
+cora schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
 ```
 
 `--from supabase` übersetzt das, was eine Corabase-Datenbank nicht hat:
@@ -45,7 +45,7 @@ Text sind: Der Vergleich einer `uuid`-Spalte mit `rebase.uid()` in einer Policy 
 Der Durchlauf endet mit einer Liste dessen, was **nicht** übernommen wurde (Funktionen,
 Trigger, Extensions, CHECK-Constraints, weitere Indizes, zusammengesetzte Fremdschlüssel),
 und schreibt das SQL für jedes Element nach `backend/sql/_introspected-left-behind.sql` – einem
-Entwurf, den `corabase db push` erst anwendet, wenn Sie die Datei umbenennen.
+Entwurf, den `cora db push` erst anwendet, wenn Sie die Datei umbenennen.
 
 ## 2. Projekt auf die neue Datenbank ausrichten
 
@@ -54,7 +54,7 @@ Introspektion hinweist. Ändern Sie die Variable (oder entfernen Sie sie, um die
 Entwicklungsdatenbank zu nutzen), bevor Sie den ersten Push durchführen:
 
 ```bash
-corabase db push
+cora db push
 ```
 
 ## 3. SQL-Objekte anwenden
@@ -68,10 +68,10 @@ die Datei anschließend ohne das führende `_` um und führen Sie den Push aus:
 
 ```bash
 mv backend/sql/_introspected-left-behind.sql backend/sql/introspected.sql
-corabase db push
+cora db push
 ```
 
-`corabase db push` wendet jede `.sql`-Datei in `backend/sql` in alphabetischer Reihenfolge nach
+`cora db push` wendet jede `.sql`-Datei in `backend/sql` in alphabetischer Reihenfolge nach
 den Tabellen und vor den Policies an und erfasst jede Datei per Hash in
 `rebase.sql_files`, sodass eine Datei nur dann erneut ausgeführt wird, wenn sie sich ändert. Ein Deployment wendet
 sie auf dieselbe Weise an (Schritt 8).
@@ -103,16 +103,16 @@ Eine Funktion, die Schreibvorgänge durchführt, erfordert `write: true`.
 
 Behalten Sie die Supabase-Benutzer-IDs bei, damit jede `owner_id` weiterhin auf ihren Benutzer verweist:
 Importieren Sie zuerst die Benutzer mit ihren IDs und anschließend die Anwendungstabellen.
-`corabase users import` erstellt die Konten unter ihren bisherigen IDs, übernimmt mit der Option `--password-hashes bcrypt` die
+`cora users import` erstellt die Konten unter ihren bisherigen IDs, übernimmt mit der Option `--password-hashes bcrypt` die
 Supabase-Passwort-Hashes, versendet keine E-Mails und überspringt Konten, deren ID oder E-Mail-Adresse bereits vorhanden ist,
-sodass der Befehl wiederholt ausgeführt werden kann. Er erreicht Corabase Cloud wie jeder andere `corabase users`-Befehl
+sodass der Befehl wiederholt ausgeführt werden kann. Er erreicht Corabase Cloud wie jeder andere `cora users`-Befehl
 (`--project <slug>` oder `--cloud` in einem verknüpften Verzeichnis).
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
 psql "$SUPABASE_DB_URL" -c "\copy (select id, email, created_at, email_confirmed_at is not null as email_verified, encrypted_password from auth.users) to users.csv csv header"
-corabase users import users.csv --password-hashes bcrypt --dry-run
-corabase users import users.csv --password-hashes bcrypt
+cora users import users.csv --password-hashes bcrypt --dry-run
+cora users import users.csv --password-hashes bcrypt
 rm users.csv
 ```
 
@@ -123,7 +123,7 @@ für die Spalten, die gelesen werden (auch `display_name` und `roles`).
 Danach folgen die Anwendungstabellen mittels `pg_dump` für Quelle und
 Ziel. `TARGET_URL` ist der Verbindungsstring der neuen Datenbank: Ihre
 `DATABASE_URL` oder auf Corabase Cloud der `connectionString`, den
-`corabase cloud db connect --reveal` während der Ausführung ausgibt.
+`cora cloud db connect --reveal` während der Ausführung ausgibt.
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
@@ -175,18 +175,18 @@ wenn der Request abbricht. Siehe [Timeout einer Funktion](/docs/backend/custom-f
 ## 7. Anmelde-E-Mails
 
 Die Anmeldung per Magic Link und E-Mail-Code erfordert einen E-Mail-Dienst. Konfigurieren Sie `SMTP_HOST`,
-`SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` und `SMTP_FROM` (`corabase cloud env set`
-in der Cloud). Ohne diese Einstellungen antwortet die Route mit 503 und `corabase cloud status`
+`SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` und `SMTP_FROM` (`cora cloud env set`
+in der Cloud). Ohne diese Einstellungen antwortet die Route mit 503 und `cora cloud status`
 meldet `blockedOn: email_not_configured`.
 
 ## 8. Deploy
 
 ```bash
-corabase cloud projects create --name Triptelier --link
-corabase cloud deploy
+cora cloud projects create --name Triptelier --link
+cora cloud deploy
 ```
 
-Das Deployment wendet `backend/sql` genauso an wie `corabase db push`: Das Bundle enthält
+Das Deployment wendet `backend/sql` genauso an wie `cora db push`: Das Bundle enthält
 die Dateien, und beim Start der neuen Revision wird jede neue oder geänderte Datei einmal ausgeführt – nach
 den Tabellen und vor den Policies. Schlägt eine Datei fehl, bricht der Start ab und der Dateiname wird
 ausgegeben, sodass Fehler bereits beim Deployment sichtbar werden und nicht erst in einer laufenden Anwendung.

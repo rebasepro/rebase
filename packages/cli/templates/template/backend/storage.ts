@@ -60,8 +60,8 @@ import type { StorageAuthorize } from "@corabase/types";
  * `storagePublicRead: true` when the bucket genuinely is a public read-only CDN,
  * or `storageInsecureAllowAnyAuthenticated: true` for a single-tenant app where
  * every signed-in user is trusted with every file. Both are set on
- * `initializeRebaseBackend`, which this project does not call: the published
- * runtime boots it. `corabase eject` writes that entry point if you want one.
+ * `initializeCorabaseBackend`, which this project does not call: the published
+ * runtime boots it. `cora eject` writes that entry point if you want one.
  */
 export const storageAuthorize: StorageAuthorize = ({ key, user, operation }) => {
     // The `public/` prefix is the framework's convention for world-readable

@@ -1,8 +1,8 @@
 /**
- * `corabase cloud resources` — what a project declares against what the platform
+ * `cora cloud resources` — what a project declares against what the platform
  * holds for it, and the one removal a deploy is not allowed to make.
  *
- * `corabase resources` reads the code. This reads the platform: each database
+ * `cora resources` reads the code. This reads the platform: each database
  * and bucket the project's deploys recorded, whether the last deploy's code
  * still declares it, and whether the platform made it. The two disagree in
  * exactly two ways worth a line — declared and not configured, which is a 501
@@ -37,7 +37,7 @@ interface ResourceRow {
     note?: string;
 }
 
-/** The action words `corabase cloud resources` dispatches. No word lists. */
+/** The action words `cora cloud resources` dispatches. No word lists. */
 export const DECLARED_RESOURCES_ACTIONS = ["list", "prune"] as const;
 
 export async function declaredResourcesCommand(action: string | undefined, rawArgs: string[]): Promise<void> {
@@ -113,7 +113,7 @@ async function pruneResource(rawArgs: string[]): Promise<void> {
     const [kind, key] = positionals;
     if (kind !== "database" || !key) {
         fail(
-            "Say what to prune: `corabase cloud resources prune database <key>`.",
+            "Say what to prune: `cora cloud resources prune database <key>`.",
             "Only a database can be pruned here; a bucket and its files are removed in the project's storage settings.",
             "invalid_argument"
         );

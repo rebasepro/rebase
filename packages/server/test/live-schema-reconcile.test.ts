@@ -142,7 +142,7 @@ describe("reconciling the database with its collections", () => {
     });
 
     it("applies for the service key: a machine may reconcile, unlike live schema apply", async () => {
-        // Decided on purpose: `corabase schema reconcile` runs with the service
+        // Decided on purpose: `cora schema reconcile` runs with the service
         // key, and the digest is the confirmation. Adding /apply's person-only
         // check here would break that command.
         const { post, executed } = harness({ user: { uid: "service", roles: ["admin"] } });

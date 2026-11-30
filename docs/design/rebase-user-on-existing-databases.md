@@ -20,7 +20,7 @@ database.
 It is not sound on a database someone already runs. That includes a cluster
 shared with other apps, a second Corabase project on the same cluster, or a
 schema that already has its own roles and RLS. Corabase is sold as a backend
-"over any Postgres", and `corabase init --headless` and introspection target
+"over any Postgres", and `cora init --headless` and introspection target
 exactly those databases. Five things go wrong there (see [Findings](#findings)).
 The worst is that two Corabase projects on one cluster can read and write each
 other's data as each other's admins.
@@ -30,7 +30,7 @@ The plan:
 1. **Fix two bugs.** The `pgRoles` check uses the wrong membership test, and
    the grant check never settles on a shared schema.
 2. **Detect and explain.** Add a read-only database preflight to
-   `corabase doctor`, and boot warnings when other logins can switch into the
+   `cora doctor`, and boot warnings when other logins can switch into the
    request role.
 3. **Add one settings block, `rls`, on the Postgres driver.** Each setting
    defaults to what Corabase does today, and each choice Corabase makes about
@@ -74,7 +74,7 @@ Each finding was re-read in source and reproduced on PG 18.4 on 2026-11-09.
 | 2 | Grants cover whole schemas. `ensureAppRoleGrants` runs `GRANT … ON ALL TABLES IN SCHEMA` on `public`, `rebase` and every collection schema, plus `ALTER DEFAULT PRIVILEGES`. That reaches tables Corabase does not manage. If the connection has no privilege on some table in `public`, the statement errors, and boot aborts when the connection currently bypasses RLS (`PostgresBootstrapper.ts:1068-1072`). If it holds privileges without grant option, Postgres only warns, but `readSchemaGrants` keeps reporting the schema as incomplete, so the grant re-runs on every boot. Each run rewrites every table's `pg_class` row and invalidates cached plans. | `rls-enforcement.ts:522-540`, `readSchemaGrants` at `:441` | `ERROR: permission denied for table payroll`. With a plain `SELECT` grant: `WARNING: no privileges were granted for "payroll"` |
 | 3 | Default policies apply `TO public`. A rule without `pgRoles` compiles to `TO public` (`packages/common/src/util/policy/compileRulePolicies.ts:58`). The injected baseline's `rebase.uid() IS NULL` arm is true for any session that never sets `app.uid`. So any foreign role with a table grant sees every row, and with write grants can write every row. | `compileRulePolicies.ts:58`, `auth-default-policies.ts:63-72` | `other_app`, given `SELECT` and never setting `app.uid`, read 2 of 2 rows |
 | 4 | Existing role-based RLS never applies. A policy written `TO authenticated` (Supabase style) needs the current role to *have the privileges of* `authenticated`. `rebase_user` is `NOINHERIT`, so membership alone does not give them. `validatePolicyPgRoles` tests `pg_has_role(…, 'MEMBER')`, passes, and suggests `GRANT authenticated TO rebase_user`. That grant still yields 0 rows. | `rls-enforcement.ts:824-877`, test at `:849` | With `rebase_user` a member of `authenticated`: `MEMBER = t`, `USAGE = f`, rows seen 0 |
-| 5 | No preflight. Nothing tells an operator, before DDL runs, which privileges Corabase needs or what it will grant on their database. The error after the fact (`appRoleSetupInstructions`, `rls-enforcement.ts:283`) prints schema-wide grants, which reproduces finding 2. `corabase doctor` checks the environment and policy drift, not privileges. | `packages/cli/src/commands/doctor.ts` | n/a |
+| 5 | No preflight. Nothing tells an operator, before DDL runs, which privileges Corabase needs or what it will grant on their database. The error after the fact (`appRoleSetupInstructions`, `rls-enforcement.ts:283`) prints schema-wide grants, which reproduces finding 2. `cora doctor` checks the environment and policy drift, not privileges. | `packages/cli/src/commands/doctor.ts` | n/a |
 
 Not yet verified, and worth checking against a live Supabase project:
 Supabase's stock default privileges grant tables created in `public` to `anon`
@@ -131,7 +131,7 @@ only after the fact.
    A setting that hands a safety job to the operator logs once, at info, which
    job that is. For example, `grants: "none"` means "Corabase grants nothing;
    requests to a table you have not granted will be refused".
-5. **`corabase doctor --database` reports the effective settings** and checks
+5. **`cora doctor --database` reports the effective settings** and checks
    the database against them, not against the defaults.
 6. **No setting can disable the role switch while the connection bypasses
    RLS.** That stays fatal, as it is today. Without the switch, every user
@@ -219,7 +219,7 @@ what role its server-side code runs as.
 - `sharedRole` (default `"warn"`) decides what happens when another login role
   can switch into the request role. `pg_auth_members` is a shared catalogue,
   so any database can read it.
-- `corabase db request-role migrate --to <name>` creates the new role, re-issues
+- `cora db request-role migrate --to <name>` creates the new role, re-issues
   in this database only every grant the old one holds, records the new name,
   and leaves the old role alone. `ALTER ROLE … RENAME` is offered only when
   the preflight shows no other database uses the role, because a rename moves
@@ -284,7 +284,7 @@ with `pgRoles` set keeps exactly the `TO` list it names, in every mode.
 
 **Compatibility.** None by default. Switching a project to `"requestRole"`
 rewrites each permissive policy once, through `ensure-collection-policies`
-and in the next `corabase db generate`. Before building, check that Atlas plans
+and in the next `cora db generate`. Before building, check that Atlas plans
 this as an in-place change rather than a drop and recreate. Foreign roles that
 were reading through `TO public` stop seeing rows in that project, which is
 the point.
@@ -318,7 +318,7 @@ additive.
 ## Issue 5: no preflight
 
 **What gets built.**
-- **`corabase doctor --database`.** Read-only catalogue queries against
+- **`cora doctor --database`.** Read-only catalogue queries against
   `DATABASE_URL`. It reads the effective `rls` settings and reports, with the
   exact SQL to run as an administrator:
   - whether each request role exists, with its attributes;
@@ -333,7 +333,7 @@ additive.
   - for each finding, the setting that would adapt Corabase to it. For example,
     "`public` holds 40 tables Corabase does not manage: consider
     `grants: "managed"`".
-- **`corabase db provision --print`.** Exposes the `CORABASE_PROVISION_SQL_OUT`
+- **`cora db provision --print`.** Exposes the `CORABASE_PROVISION_SQL_OUT`
   recorder as a dry run, so a DBA can review the SQL and apply it themselves.
 - **A provider table in the docs:**
 
@@ -360,8 +360,8 @@ already read as empty.
 | Phase | What | Rough size |
 |---|---|---|
 | **0. Bug fixes (built, unreleased)** | `validatePolicyPgRoles` checks `USAGE`, and its hint names `WITH INHERIT TRUE` (or says plainly that PG 15 and older cannot do it). Grants go by name, only on what the connection may grant on, so the step settles on a shared schema and can no longer fail the boot. Boot warning for a collection table the connection cannot grant on. | Small |
-| **1. Detect and tell** | `corabase doctor --database`. `corabase db provision --print`. Boot warning for a request role other logins can become. Provider table and an "existing database" docs page. Re-check the Supabase default-privileges hypothesis on a live project. | Medium |
-| **2. The `rls` block and the role name** | The `rls` config block, its env overrides, and the boot line listing non-default settings. `requestRole` as a string, `provisionRole`, `sharedRole`. Recording the name in `schema_meta`, with refusal on mismatch. Every hardcoded site reads the driver's resolved name. `corabase db request-role migrate`. Deprecate the `CORABASE_USER_ROLE` export. rls-check `--request-role`. | Medium-large (~15 files plus CLI) |
+| **1. Detect and tell** | `cora doctor --database`. `cora db provision --print`. Boot warning for a request role other logins can become. Provider table and an "existing database" docs page. Re-check the Supabase default-privileges hypothesis on a live project. | Medium |
+| **2. The `rls` block and the role name** | The `rls` config block, its env overrides, and the boot line listing non-default settings. `requestRole` as a string, `provisionRole`, `sharedRole`. Recording the name in `schema_meta`, with refusal on mismatch. Every hardcoded site reads the driver's resolved name. `cora db request-role migrate`. Deprecate the `CORABASE_USER_ROLE` export. rls-check `--request-role`. | Medium-large (~15 files plus CLI) |
 | **3. Grants and policy hatches** | `grants: "managed" \| "none"`. `policyTarget: "requestRole"` with `rebase.is_request_role()`. Global `defaultPolicies`. | Medium |
 | **4. Other models** | `inheritRoles`. `identity: "supabase"` and function form. `requestRole` as a map or function, with `requestRoles`. Studio policy import. Worth building against one real Supabase database as the acceptance test. | Medium |
 
@@ -376,7 +376,7 @@ These are small enough to settle while building:
 1. **Naming.** `rls` for the block and `CORABASE_RLS_*` for the variables, or
    something else?
 2. **Function-valued settings.** `requestRole` and `identity` as functions
-   make Corabase fit almost anything, but `corabase doctor` and rls-check cannot
+   make Corabase fit almost anything, but `cora doctor` and rls-check cannot
    read a function. The proposal keeps both data forms and functions, and
    requires `requestRoles` alongside a function. Is that enough, or should
    functions wait until a real adopter needs one?
@@ -389,7 +389,7 @@ Phases 0–4 are on `main`, unreleased. Where the build departs from the text ab
   (added to the kind by amendment, never to its shipped literal), as well as a
   Postgres driver option. Precedence: declaration, then driver, then
   `CORABASE_RLS_*`. `policyTarget` and `defaultPolicies` must come from the
-  declaration or the environment. They change the SQL `corabase db generate`
+  declaration or the environment. They change the SQL `cora db generate`
   writes, and the CLI cannot see the driver's code, so a code-only value fails
   the boot with that explanation.
 - **Recorded roles.** `rebase.schema_meta` key `request_roles`. Every internal

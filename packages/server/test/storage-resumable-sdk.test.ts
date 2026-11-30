@@ -23,7 +23,7 @@ import { errorHandler } from "../src/api/errors";
 import { LocalStorageController } from "../src/storage/LocalStorageController";
 import { createStorageRoutes } from "../src/storage/routes";
 import { configureJwt, generateAccessToken } from "../src/auth/jwt";
-import { resolveCorsOptions, type RebaseBootEnv } from "../src/boot/env";
+import { resolveCorsOptions, type CorabaseBootEnv } from "../src/boot/env";
 import type { StorageAuthorizeContext } from "../src/storage/types";
 import type { StorageTriggerEvent } from "../src/storage/triggers";
 import { createTransport } from "../../client/src/transport";
@@ -169,7 +169,7 @@ describe("a large upload from the SDK", () => {
 
     it("can be read by a browser on another origin: the headers it answers in are exposed", async () => {
         const app = new Hono();
-        app.use("/*", cors(resolveCorsOptions({ NODE_ENV: "development" } as RebaseBootEnv)));
+        app.use("/*", cors(resolveCorsOptions({ NODE_ENV: "development" } as CorabaseBootEnv)));
         app.post("/api/storage/tus", (c) => c.body(null, 201));
         const res = await app.request("/api/storage/tus", { method: "POST", headers: { Origin: "http://localhost:5173" } });
         const exposed = (res.headers.get("access-control-expose-headers") ?? "").split(",").map(name => name.trim().toLowerCase());

@@ -48,7 +48,7 @@ function Probe({ run }: { run: (navigate: Navigate) => void }) {
 }
 
 /**
- * `createBrowserRouter` is what the app boots (see RebaseRouter), so the probe
+ * `createBrowserRouter` is what the app boots (see CorabaseRouter), so the probe
  * uses its in-memory twin rather than `MemoryRouter` — a data router navigates
  * asynchronously, which is the whole reason two calls can collide.
  */

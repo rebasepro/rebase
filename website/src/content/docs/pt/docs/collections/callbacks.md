@@ -1,5 +1,5 @@
 ---
-sourceHash: 9c0b366426e0036e
+sourceHash: c026489ac99a9cdf
 title: Hooks de tabela
 sidebar_label: Hooks de tabela
 description: "Execute código no servidor em cada etapa do ciclo de vida de uma tabela com hooks: restrinja leituras, mascare campos, valide e complete gravações, reaja a salvamentos e exclusões e transforme colunas individuais."
@@ -152,11 +152,11 @@ chamador recebe **400** com sua mensagem e o código `CALLBACK_REJECTED`:
 ```
 
 Para escolher o status e o código — 409 para um conflito, 422 para algo
-bem-formado mas inaceitável — lance um `RebaseApiError`:
+bem-formado mas inaceitável — lance um `CorabaseApiError`:
 
 ```ts
 import { defineTable, col } from "@corabase/server/schema";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 
 export const products = defineTable("products", {
     columns: {
@@ -169,7 +169,7 @@ export const products = defineTable("products", {
         beforeSave: async ({ values, context }) => {
             if (values.slug) {
                 const taken = await context.data.products.count({ where: { slug: ["==", values.slug] } });
-                if (taken > 0) throw new RebaseApiError("That slug is taken", { status: 409, code: "SLUG_TAKEN" });
+                if (taken > 0) throw new CorabaseApiError("That slug is taken", { status: 409, code: "SLUG_TAKEN" });
             }
             return values;
         },
@@ -177,7 +177,7 @@ export const products = defineTable("products", {
 });
 ```
 
-Importe `RebaseApiError` de `@corabase/types`: arquivos de schema não carregam
+Importe `CorabaseApiError` de `@corabase/types`: arquivos de schema não carregam
 código do servidor, e essa é a mesma classe que o SDK tipado lança.
 
 ## `afterSave` e `afterSaveError`

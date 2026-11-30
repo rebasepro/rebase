@@ -18,7 +18,7 @@ import { describeFailure, out, outError } from "../cli-output";
 import { nextStepAfterGenerate } from "./generate-next-step";
 
 /**
- * The two generators `corabase db push` runs as its step 1, as functions.
+ * The two generators `cora db push` runs as its step 1, as functions.
  *
  * They used to exist only as scripts, each its own `tsx` process: the driver
  * (itself a `tsx` process) spawned one for the Drizzle schema and then one for
@@ -83,18 +83,18 @@ export async function writeDrizzleSchema(options: GenerateFileOptions): Promise<
             out(String(schemaContent));
         }
 
-        // Inside `corabase init`, which closes on its own next steps.
+        // Inside `cora init`, which closes on its own next steps.
         if (options.nextStep !== false && parseEnvBoolean(process.env.CORABASE_INIT_SCAFFOLD) !== true) out(nextStepAfterGenerate());
     } catch (error) {
         outError(`Error generating schema: ${describeFailure(error)}`);
-        // `corabase db push` runs this as step 1 and must stop on it: going on
+        // `cora db push` runs this as step 1 and must stop on it: going on
         // applied whatever `src/schema.generated.ts` was already there.
         throw new GenerationFailed("Drizzle schema generation failed", { cause: error });
     }
 }
 
 /** A column whose DEFAULT calls one of Corabase's own `rebase.*` functions. */
-export interface RebaseFunctionDefault {
+export interface CorabaseFunctionDefault {
     table: string;
     column: string;
     expression: string;
@@ -113,8 +113,8 @@ export interface RebaseFunctionDefault {
  * migration, 2026-11-18). It is refused here instead, naming the column and
  * what to write.
  */
-export function rebaseFunctionDefaults(ddl: string): RebaseFunctionDefault[] {
-    const found: RebaseFunctionDefault[] = [];
+export function corabaseFunctionDefaults(ddl: string): CorabaseFunctionDefault[] {
+    const found: CorabaseFunctionDefault[] = [];
     const tableRe = /CREATE TABLE(?: IF NOT EXISTS)?\s+((?:"[^"]+"\.)?"[^"]+")\s*\(([\s\S]*?)\n\);/g;
     let table: RegExpExecArray | null;
     while ((table = tableRe.exec(ddl)) !== null) {
@@ -130,9 +130,9 @@ export function rebaseFunctionDefaults(ddl: string): RebaseFunctionDefault[] {
     return found;
 }
 
-/** The refusal for {@link rebaseFunctionDefaults}, or undefined when there is none. */
-export function rebaseFunctionDefaultsProblem(ddl: string): string | undefined {
-    const found = rebaseFunctionDefaults(ddl);
+/** The refusal for {@link corabaseFunctionDefaults}, or undefined when there is none. */
+export function corabaseFunctionDefaultsProblem(ddl: string): string | undefined {
+    const found = corabaseFunctionDefaults(ddl);
     if (found.length === 0) return undefined;
     return [
         `${found.length === 1 ? "A column's DEFAULT calls" : `${found.length} columns' DEFAULTs call`} a Corabase function, which the schema planner (Atlas) cannot build:`,
@@ -153,7 +153,7 @@ export async function writePostgresDdl(options: GenerateFileOptions): Promise<vo
 
         // `backend/schema` is the path this is given, so `backend/` — where
         // `resources.ts` lives — is its parent: the same relationship
-        // `corabase resources` and the boot loader assume.
+        // `cora resources` and the boot loader assume.
         await loadDeclaredResources(path.dirname(resolvedPath));
 
         const loaded = await loadTables(resolvedPath);
@@ -170,7 +170,7 @@ export async function writePostgresDdl(options: GenerateFileOptions): Promise<vo
             includeSearch: false,
             includeVector: false
         });
-        const functionDefaults = rebaseFunctionDefaultsProblem(ddlContent);
+        const functionDefaults = corabaseFunctionDefaultsProblem(ddlContent);
         if (functionDefaults) throw new Error(functionDefaults);
         const policiesContent = generatePostgresPoliciesDdl(tables);
         const searchContent = generatePostgresSearchDdl(tables);
@@ -245,9 +245,9 @@ export async function writePostgresDdl(options: GenerateFileOptions): Promise<vo
         }
     } catch (error) {
         outError(`Error generating DDL schema: ${describeFailure(error)}`);
-        // Step 1 of `corabase db push` is this, and a failure has to stop it.
+        // Step 1 of `cora db push` is this, and a failure has to stop it.
         // Going on made a resources module that does not evaluate — the single
-        // most common cause here — report `✓ corabase db push completed
+        // most common cause here — report `✓ cora db push completed
         // successfully` while Atlas applied whatever `drizzle/schema.sql`
         // happened to be on disk, sometimes minutes old. With no prior file the
         // same run died inside Atlas on `stat drizzle/schema.sql: no such file
@@ -255,3 +255,11 @@ export async function writePostgresDdl(options: GenerateFileOptions): Promise<vo
         throw new GenerationFailed("Postgres DDL generation failed", { cause: error });
     }
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseFunctionDefault` in 0.39. */
+export type { CorabaseFunctionDefault as RebaseFunctionDefault };
+/** @deprecated Renamed to `corabaseFunctionDefaults` in 0.39. */
+export { corabaseFunctionDefaults as rebaseFunctionDefaults };
+/** @deprecated Renamed to `corabaseFunctionDefaultsProblem` in 0.39. */
+export { corabaseFunctionDefaultsProblem as rebaseFunctionDefaultsProblem };

@@ -246,7 +246,7 @@ describe("a backend tsconfig that reached ../config without a rootDir", () => {
 });
 
 describe("a second static app beside the panel", () => {
-    it("is told to add the backend guard, which corabase build requires of every static app", async () => {
+    it("is told to add the backend guard, which cora build requires of every static app", async () => {
         const dir = materialize("blog");
         // The fixture is a project from before the rename, so its manifest is rebase.json.
         const manifest = [path.join(dir, "corabase.json"), path.join(dir, "rebase.json")].find(file => fs.existsSync(file)) ?? path.join(dir, "corabase.json");
@@ -322,7 +322,7 @@ describe("a relation field's form default", () => {
  * A project whose collections import each other as Node ESM does
  * (`./authors.js`) builds its backend with a plain `tsc` (NodeNext) and runs it
  * on Node, which resolves no extensionless relative import: an index
- * re-exporting `./posts` boots nowhere but under tsx or `corabase build`.
+ * re-exporting `./posts` boots nowhere but under tsx or `cora build`.
  */
 describe("collections that import with Node ESM specifiers (`./x.js`)", () => {
     /** Every relative specifier of a TypeScript module's imports and re-exports. */
@@ -413,9 +413,9 @@ describe("rules that change meaning", () => {
         expect(fs.readFileSync(path.join(dir, "backend", "schema", "customers.ts"), "utf8")).toContain('access: "authenticated"');
 
         const heading = printed.indexOf("Review before deploying: these rules change meaning");
-        expect(heading).toBeGreaterThan(printed.indexOf("corabase db push --dry-run"));
+        expect(heading).toBeGreaterThan(printed.indexOf("cora db push --dry-run"));
         expect(printed.slice(heading)).toContain("customers securityRules[0]");
-        expect(printed).toContain("corabase doctor --policies");
+        expect(printed).toContain("cora doctor --policies");
     }, 180_000);
 
     it("make --check fail unless --accept-rule-changes acknowledges them", async () => {
@@ -589,8 +589,8 @@ describe("modes", () => {
         const report = await run(dir, { dryRun: true });
         const step = report.manualSteps.find(entry => entry.title === "Add the backend guard to the Vite config");
         expect(step?.file).toBe("frontend/vite.config.ts");
-        expect(step?.snippet).toContain("import { rebaseBackendGuard } from \"@corabase/app/vitePlugin\";");
-        expect(step?.snippet).toContain("rebaseBackendGuard()");
+        expect(step?.snippet).toContain("import { corabaseBackendGuard } from \"@corabase/app/vitePlugin\";");
+        expect(step?.snippet).toContain("corabaseBackendGuard()");
         expect(report.files.map(file => file.path)).not.toContain("frontend/vite.config.ts");
     }, 120_000);
 

@@ -33,7 +33,7 @@ jest.mock("@corabase/app", () => {
 jest.mock("../../src/hooks", () => ({ useAdminContext: () => ({}) }));
 jest.mock("../../src/components/EntityViewBinding", () => ({ EntityViewBinding: () => null }));
 
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { DeleteEntityDialog } from "../../src/components/DeleteEntityDialog";
 
 const collection: AdminCollection<Record<string, unknown>> = { slug: "products", name: "Products", properties: {} };
@@ -52,14 +52,14 @@ const flush = () => act(async () => {
 
 function renderDialog(onClose: () => void) {
     return render(
-        <RebaseI18nProvider locale="en">
+        <CorabaseI18nProvider locale="en">
             <DeleteEntityDialog
                 target={selection}
                 path="products"
                 collection={collection}
                 open={true}
                 onClose={onClose}/>
-        </RebaseI18nProvider>
+        </CorabaseI18nProvider>
     );
 }
 

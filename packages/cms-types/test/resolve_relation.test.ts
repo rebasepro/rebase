@@ -135,7 +135,7 @@ describe("resolveRelation — import cycles", () => {
 
     it("takes the collection out of a module namespace, rather than rejecting it", () => {
         // What a loader that transpiles ESM to CJS — jiti, which `generate-sdk`
-        // and `corabase build` load collections with — hands the module entered
+        // and `cora build` load collections with — hands the module entered
         // second in a cycle: the namespace object, never replaced with a live
         // binding. The thunk is lazy, so by the time it runs `default` holds the
         // finished collection. Native ESM resolves the same thunk to `tags`.

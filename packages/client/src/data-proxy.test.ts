@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { createRebaseClient, RebaseClientError } from "./index";
+import { createCorabaseClient, CorabaseClientError } from "./index";
 
 // Minimal mock: we only need the proxy behavior, not real HTTP calls.
 // The global fetch mock prevents the transport from making real requests.
@@ -19,7 +19,7 @@ const COLLECTIONS = {
 } as const;
 
 describe("client.data proxy — strict mode (tables dictionary provided)", () => {
-    const client = createRebaseClient({
+    const client = createCorabaseClient({
         baseUrl: "http://localhost:3000",
         tables: { ...COLLECTIONS },
     });
@@ -39,7 +39,7 @@ describe("client.data proxy — strict mode (tables dictionary provided)", () =>
         // A client of its own: the shared one above captured `globalThis.fetch`
         // when this file was collected, which is before `beforeAll` swaps it.
         const fetchMock = jest.fn<typeof fetch>(async () => new Response(JSON.stringify({ data: [] })));
-        const wired = createRebaseClient({
+        const wired = createCorabaseClient({
             baseUrl: "http://localhost:3000",
             fetch: fetchMock as typeof fetch,
             tables: { ...COLLECTIONS }
@@ -56,31 +56,31 @@ describe("client.data proxy — strict mode (tables dictionary provided)", () =>
         expect(url).not.toContain("blog_posts");
     });
 
-    it("throws RebaseClientError on unknown key with suggestion", () => {
+    it("throws CorabaseClientError on unknown key with suggestion", () => {
         const access = () => (client.data as Record<string, unknown>)["prodcuts"];
-        expect(access).toThrow(RebaseClientError);
+        expect(access).toThrow(CorabaseClientError);
 
         try {
             access();
         } catch (e) {
-            expect(e).toBeInstanceOf(RebaseClientError);
-            expect((e as RebaseClientError).message).toContain("prodcuts");
-            expect((e as RebaseClientError).message).toContain("products");
-            expect((e as RebaseClientError).message).toContain("Did you mean");
-            expect((e as RebaseClientError).message).toContain("data.table");
+            expect(e).toBeInstanceOf(CorabaseClientError);
+            expect((e as CorabaseClientError).message).toContain("prodcuts");
+            expect((e as CorabaseClientError).message).toContain("products");
+            expect((e as CorabaseClientError).message).toContain("Did you mean");
+            expect((e as CorabaseClientError).message).toContain("data.table");
         }
     });
 
-    it("throws RebaseClientError on unknown key without a close match", () => {
+    it("throws CorabaseClientError on unknown key without a close match", () => {
         const access = () => (client.data as Record<string, unknown>)["zzz"];
-        expect(access).toThrow(RebaseClientError);
+        expect(access).toThrow(CorabaseClientError);
 
         try {
             access();
         } catch (e) {
-            expect(e).toBeInstanceOf(RebaseClientError);
-            expect((e as RebaseClientError).message).toContain("zzz");
-            expect((e as RebaseClientError).message).not.toContain("Did you mean");
+            expect(e).toBeInstanceOf(CorabaseClientError);
+            expect((e as CorabaseClientError).message).toContain("zzz");
+            expect((e as CorabaseClientError).message).not.toContain("Did you mean");
         }
     });
 
@@ -89,7 +89,7 @@ describe("client.data proxy — strict mode (tables dictionary provided)", () =>
         try {
             access();
         } catch (e) {
-            const msg = (e as RebaseClientError).message;
+            const msg = (e as CorabaseClientError).message;
             expect(msg).toContain("products");
             expect(msg).toContain("orders");
             expect(msg).toContain("blogPosts");
@@ -130,7 +130,7 @@ describe("client.data proxy — strict mode (tables dictionary provided)", () =>
 });
 
 describe("client.data proxy — untyped mode (no tables dictionary)", () => {
-    const client = createRebaseClient({
+    const client = createCorabaseClient({
         baseUrl: "http://localhost:3000",
     });
 
@@ -161,7 +161,7 @@ describe("client.data proxy — untyped mode (no tables dictionary)", () => {
         const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
         try {
             // Create a fresh client so the warning flag is reset
-            const freshClient = createRebaseClient({
+            const freshClient = createCorabaseClient({
                 baseUrl: "http://localhost:3000",
             });
             const readFirst = () => (freshClient.data as Record<string, unknown>)["firstAccess"];
@@ -201,7 +201,7 @@ describe("client.data — a table whose slug the proxy reserves", () => {
 
     it("reaches `/data/table` and `/data/then` through the renamed accessors", async () => {
         const fetchMock = jest.fn<typeof fetch>(async () => new Response(JSON.stringify({ data: [] })));
-        const client = createRebaseClient<Database>({
+        const client = createCorabaseClient<Database>({
             baseUrl: "http://localhost:3000",
             fetch: fetchMock as typeof fetch,
             anonymous: true,
@@ -220,7 +220,7 @@ describe("client.data — a table whose slug the proxy reserves", () => {
     });
 });
 
-describe("client.data.batch — the RebaseSdkData batch, over HTTP", () => {
+describe("client.data.batch — the CorabaseSdkData batch, over HTTP", () => {
     type Database = {
         orders: { Row: { id: string; total: number }; Slug: "orders" };
         orderItems: { Row: { id: string; order_id: string }; Slug: "order_items" };
@@ -230,7 +230,7 @@ describe("client.data.batch — the RebaseSdkData batch, over HTTP", () => {
 
     function wired(tables?: typeof tablesDictionary) {
         const fetchMock = jest.fn<typeof fetch>(async () => new Response(JSON.stringify({ data: [], meta: { operations: 1 } })));
-        const client = createRebaseClient<Database>({
+        const client = createCorabaseClient<Database>({
             baseUrl: "http://localhost:3000",
             fetch: fetchMock as typeof fetch,
             anonymous: true,

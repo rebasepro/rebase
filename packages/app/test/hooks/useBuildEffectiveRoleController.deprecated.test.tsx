@@ -1,6 +1,6 @@
 import React from "react";
 import { render, renderHook } from "@testing-library/react";
-import { Rebase, useBuildEffectiveRoleController } from "@corabase/app";
+import { Corabase, useBuildEffectiveRoleController } from "@corabase/app";
 import { resetDeprecationWarningsForTests } from "@corabase/common";
 import { fakeClient, fakeStorageSource } from "../helpers/fakes";
 
@@ -9,7 +9,7 @@ import { fakeClient, fakeStorageSource } from "../helpers/fakes";
  * listed: it sends nothing to the server and evaluates no policy, yet its name
  * and its old docs read as a way to test what a role can do. "Simulate access"
  * is that. The hook is deprecated in favour of it, and says so once when an
- * app calls it — but not because `<Rebase>` builds its own fallback controller.
+ * app calls it — but not because `<Corabase>` builds its own fallback controller.
  */
 
 const storageSource = fakeStorageSource();
@@ -53,11 +53,11 @@ describe("useBuildEffectiveRoleController", () => {
         expect(first.result.current.effectiveRole).toBe("editor");
     });
 
-    it("is not reported for <Rebase>'s own fallback controller", () => {
+    it("is not reported for <Corabase>'s own fallback controller", () => {
         render(
-            <Rebase authController={authController} client={client} storageSource={storageSource}>
+            <Corabase authController={authController} client={client} storageSource={storageSource}>
                 <div/>
-            </Rebase>
+            </Corabase>
         );
         expect(deprecationLines(warn)).toEqual([]);
     });

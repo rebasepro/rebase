@@ -1,7 +1,7 @@
 ---
-sourceHash: cf152e08b6008a74
-title: corabase cloud
-sidebar_label: corabase cloud
+sourceHash: 9f7313e4e814b945
+title: cora cloud
+sidebar_label: cora cloud
 description: Les groupes de commandes pour Corabase Cloud dans la CLI — auth, liaison de projet, déploiements, notifications, configuration, organisations, bases de données, ressources, calcul, stockage, clusters, facturation et utilisation.
 ---
 
@@ -20,15 +20,15 @@ plan de contrôle spécifique (ou `CORABASE_CLOUD_URL`), et `--project, -p <id>`
 ## Authentification
 
 ```bash
-corabase cloud login      # sign in through the browser: a link and a code, approved in the console
-corabase cloud login --no-browser   # print the link instead of opening it, e.g. over SSH
-corabase cloud login --email me@example.com   # with your password instead
-corabase cloud login --code   # with an emailed 6-digit code: accounts made with Google, GitHub or LinkedIn
-corabase cloud logout     # sign out
-corabase cloud whoami     # the current session, or what CORABASE_TOKEN may do
-corabase cloud access-token   # the bearer the CLI would send now, refreshed first; for scripts and the MCP server
-corabase cloud tokens create --can deploy,logs   # a token for CI, shown once
-corabase cloud tokens create --can billing --org <id>   # a token for an organization's billing
+cora cloud login      # sign in through the browser: a link and a code, approved in the console
+cora cloud login --no-browser   # print the link instead of opening it, e.g. over SSH
+cora cloud login --email me@example.com   # with your password instead
+cora cloud login --code   # with an emailed 6-digit code: accounts made with Google, GitHub or LinkedIn
+cora cloud logout     # sign out
+cora cloud whoami     # the current session, or what CORABASE_TOKEN may do
+cora cloud access-token   # the bearer the CLI would send now, refreshed first; for scripts and the MCP server
+cora cloud tokens create --can deploy,logs   # a token for CI, shown once
+cora cloud tokens create --can billing --org <id>   # a token for an organization's billing
 ```
 
 `--can` accepte `deploy`, `logs`, `env`, `database` et `backups` sur un projet
@@ -60,12 +60,12 @@ tokens. Consultez [Corabase Cloud](/docs/deployment/cloud#link-a-project).
 ## Liaison de projet
 
 ```bash
-corabase cloud link         # link this directory to a cloud project (picked from a list)
-corabase cloud link <slug>  # link the project with that slug or id, as --project <slug> does
-corabase cloud link [url]   # or straight at a backend: no control plane, no login, and the rest of the family refuses until you unlink
-corabase cloud unlink       # remove the link
-corabase cloud use [org]    # select the active organization
-corabase cloud open         # open the dashboard in a browser
+cora cloud link         # link this directory to a cloud project (picked from a list)
+cora cloud link <slug>  # link the project with that slug or id, as --project <slug> does
+cora cloud link [url]   # or straight at a backend: no control plane, no login, and the rest of the family refuses until you unlink
+cora cloud unlink       # remove the link
+cora cloud use [org]    # select the active organization
+cora cloud open         # open the dashboard in a browser
 ```
 
 Les commandes d'organisation (`orgs`, `billing`, `usage org`, `activity`,
@@ -77,9 +77,9 @@ du lien : elle nécessite `--org` ou une organisation sélectionnée.
 ### Connecter une instance auto-hébergée à Claude
 
 ```bash
-corabase cloud connect https://your-app.com      # add it to your account; prints two variables, waits until it answers
-corabase cloud connect --list                    # the instances you added, and whether each is connected
-corabase cloud connect --remove https://your-app.com
+cora cloud connect https://your-app.com      # add it to your account; prints two variables, waits until it answers
+cora cloud connect --list                    # the instances you added, and whether each is connected
+cora cloud connect --remove https://your-app.com
 ```
 
 Le [connecteur Corabase](/docs/ai/rebase-connector/) (`https://app.corabase.dev/mcp`)
@@ -92,14 +92,14 @@ l'organisation, `--no-wait` rend la main sans attendre. Propriétaires et admini
 ## Projets
 
 ```bash
-corabase cloud init --claim [--name <name>]   # a live backend with no account, and a link to claim it within 72 hours
-corabase cloud claim [--open]                 # that link again, and how long is left
-corabase cloud projects list
-corabase cloud projects list --all-orgs   # every organization you belong to
-corabase cloud projects create [--link]
-corabase cloud projects info [id]
-corabase cloud projects transfer [id] --to-org <id|slug>
-corabase cloud projects delete [id]
+cora cloud init --claim [--name <name>]   # a live backend with no account, and a link to claim it within 72 hours
+cora cloud claim [--open]                 # that link again, and how long is left
+cora cloud projects list
+cora cloud projects list --all-orgs   # every organization you belong to
+cora cloud projects create [--link]
+cora cloud projects info [id]
+cora cloud projects transfer [id] --to-org <id|slug>
+cora cloud projects delete [id]
 ```
 
 `claim` affiche le lien de réclamation du projet provisionné par `init --claim` dans ce
@@ -111,13 +111,13 @@ demande au plan de contrôle si le propre jeton du projet fonctionne toujours. U
 révoque ce jeton ; ainsi, dès que quelqu'un a réclamé le projet, `claim` refuse
 avec `already_claimed` au lieu d'afficher un lien mort. Il refuse également une fois le
 délai expiré (`claim_expired`), et dans un répertoire ne contenant aucun lien de réclamation
-(`no_claim_link`). `corabase cloud status` et `corabase cloud whoami` affichent le même
+(`no_claim_link`). `cora cloud status` et `cora cloud whoami` affichent le même
 lien tant que le projet n'est pas réclamé.
 
 `projects transfer` déplace un projet vers une autre organisation, sans modification :
 même identifiant, adresse, domaines personnalisés, base de données, stockage, variables d'environnement et
 déploiements. Seuls le propriétaire, les personnes pouvant le voir et celles qui le financent changent. Vous
-devez être propriétaire ou administrateur des deux organisations et être connecté avec `corabase cloud login` ;
+devez être propriétaire ou administrateur des deux organisations et être connecté avec `cora cloud login` ;
 un jeton d'accès ne peut pas déplacer un projet. La destination est facturée à partir de ce moment ;
 ainsi, une organisation sans carte bancaire enregistrée (et non facturée en interne) refuse le déplacement et
 rien ne change. Un projet encore en attente de réclamation est plutôt déplacé via son lien de réclamation.
@@ -127,18 +127,18 @@ zone de danger.
 ## Déployer et observer
 
 ```bash
-corabase cloud deploy [app] [--source .]   # deploy an app and stream build logs
-corabase cloud deploy [app] --preview [--preview-name <name>]  # its own address; production untouched
-corabase cloud previews [list|delete <name>]
-corabase cloud logs [--runtime] [-f] [--preview [name]]  # build log, or what the app prints
-corabase cloud deployments list [--limit N|--all]
-corabase cloud rollback [id] [-y]          # back to a successful deploy
-corabase cloud cancel [-y]                 # cancel the in-flight build
-corabase cloud start | stop | restart [-y] # stop and restart need -y
-corabase cloud sleep [status|on|off|wake]  # sleep when idle; `on --after 15m|30m|1h|4h`
-corabase cloud status                      # one-glance project status
-corabase cloud metrics                     # live CPU / memory / disk, realtime per instance
-corabase cloud debug [health|logs|…]       # diagnose a deployment, read-only
+cora cloud deploy [app] [--source .]   # deploy an app and stream build logs
+cora cloud deploy [app] --preview [--preview-name <name>]  # its own address; production untouched
+cora cloud previews [list|delete <name>]
+cora cloud logs [--runtime] [-f] [--preview [name]]  # build log, or what the app prints
+cora cloud deployments list [--limit N|--all]
+cora cloud rollback [id] [-y]          # back to a successful deploy
+cora cloud cancel [-y]                 # cancel the in-flight build
+cora cloud start | stop | restart [-y] # stop and restart need -y
+cora cloud sleep [status|on|off|wake]  # sleep when idle; `on --after 15m|30m|1h|4h`
+cora cloud status                      # one-glance project status
+cora cloud metrics                     # live CPU / memory / disk, realtime per instance
+cora cloud debug [health|logs|…]       # diagnose a deployment, read-only
 ```
 
 `deploy` sans nom d'application déploie le backend. Un déploiement de bundle backend
@@ -149,7 +149,7 @@ mise à niveau de la plateforme puisse le recompiler ; `--no-source` ignore cela
 Une mise à niveau de la plateforme peut recompiler une application gérée sur une version plus récente de `@corabase`
 que celle fixée par votre extraction (checkout). Un déploiement depuis cette extraction réinstallerait l'ancien panneau
 d'administration et l'ancien pilote ; il est donc refusé avant toute compilation, avec la
-commande permettant de corriger le problème (`corabase upgrade --to <version>`). `corabase cloud status`
+commande permettant de corriger le problème (`cora upgrade --to <version>`). `cora cloud status`
 signale la même chose plus tôt : une ligne `Rebuilt on`, et dans `--json`,
 `runtime.platformRebuiltVersion` et `frameworkDrift`.
 
@@ -166,19 +166,19 @@ Avant le téléversement, `deploy` analyse le JavaScript de chaque application s
 les fichiers `.js`/`.mjs`/`.cjs` dans son `output` et les blocs `<script>` intégrés dans
 son HTML. Une erreur de syntaxe interrompt le déploiement en indiquant `file:line:column` (code
 `syntax_error` sous `--json`), et `--no-verify` ignore cette vérification. Un déploiement
-réussi se termine par la commande de retour arrière, `corabase cloud rollback`. Une application statique déployée
+réussi se termine par la commande de retour arrière, `cora cloud rollback`. Une application statique déployée
 seule ne peut pas encore faire l'objet d'un rollback ; consultez
 [Retour arrière](/docs/deployment/cloud#roll-back).
 
 `--preview` sert le build à l'adresse `https://<project>--<name>.rebase.website` et
 ne touche pas à la production. Une prévisualisation du backend exécute son propre backend, sur
 sa propre base de données vide, avec ses applications statiques intégrées. Une application statique ne peut pas
-encore être prévisualisée seule sur Corabase Cloud : `corabase cloud deploy <app> --preview`
+encore être prévisualisée seule sur Corabase Cloud : `cora cloud deploy <app> --preview`
 est refusé avec `PREVIEW_STATIC_UNSERVED` et ne publie rien. Une prévisualisation de backend
 est facturée comme une unité applicative supplémentaire à la taille par défaut tant qu'elle existe, et
 le déploiement indique ce que cela représente par mois, d'après le devis du plan de contrôle
 (`cost` sous `--json` ; uniquement la règle et ce lien si le plan de contrôle ne peut pas en
-calculer le prix) ; `corabase cloud previews delete <name>` l'arrête. `corabase cloud previews`
+calculer le prix) ; `cora cloud previews delete <name>` l'arrête. `cora cloud previews`
 affiche une prévisualisation suspendue par la plateforme (sa base de données a dépassé la limite de prévisualisation) sous l'état
 `paused`, avec la raison (`statusMessage` sous `--json`). Une nouvelle adresse de prévisualisation
 peut être refusée avec `preview_cert_budget` lorsque le quota hebdomadaire de certificats de
@@ -187,16 +187,16 @@ Consultez [Prévisualiser une modification](/docs/deployment/cloud/#preview-a-ch
 
 ### Logs
 
-`corabase cloud logs` affiche le journal de compilation le plus récent, et `-f` suit en temps réel un build
+`cora cloud logs` affiche le journal de compilation le plus récent, et `-f` suit en temps réel un build
 encore en cours d'exécution. `--runtime` lit plutôt ce que l'application affiche, depuis chaque pod
 associé, chaque ligne précisant son pod lorsque plusieurs ont écrit :
 
 ```bash
-corabase cloud logs --runtime -f                    # follow until Ctrl-C (exits 0)
-corabase cloud logs --runtime --since 15m --grep timeout
-corabase cloud logs --runtime -f --level error      # errors only
-corabase cloud logs --runtime --previous            # a restarted container's last run
-corabase cloud logs --runtime --raw                 # the lines exactly as the pods wrote them
+cora cloud logs --runtime -f                    # follow until Ctrl-C (exits 0)
+cora cloud logs --runtime --since 15m --grep timeout
+cora cloud logs --runtime -f --level error      # errors only
+cora cloud logs --runtime --previous            # a restarted container's last run
+cora cloud logs --runtime --raw                 # the lines exactly as the pods wrote them
 ```
 
 - `--since` prend une durée (`30s`, `5m`, `1h`) ou une heure au format RFC3339.
@@ -229,13 +229,13 @@ journal d'exécution (runtime), car elle n'exécute aucun serveur.
 ## Configuration
 
 ```bash
-corabase cloud env list | set | unset | reveal | pull
-corabase cloud domains list | add <domain> | verify [domain] | remove <domain>
-corabase cloud extensions list | enable | disable
-corabase cloud settings show | set        # name, branch, repo, subdomain, rebuilds
-corabase cloud app-key [rotate]           # the app key init --claim wrote; owners and admins
-corabase cloud service-key [rotate]       # CORABASE_SERVICE_KEY; owners and admins
-corabase cloud service-key [rotate] --preview <name>  # a backend preview's own key
+cora cloud env list | set | unset | reveal | pull
+cora cloud domains list | add <domain> | verify [domain] | remove <domain>
+cora cloud extensions list | enable | disable
+cora cloud settings show | set        # name, branch, repo, subdomain, rebuilds
+cora cloud app-key [rotate]           # the app key init --claim wrote; owners and admins
+cora cloud service-key [rotate]       # CORABASE_SERVICE_KEY; owners and admins
+cora cloud service-key [rotate] --preview <name>  # a backend preview's own key
 ```
 
 `domains add` pour un hôte que le projet possède déjà, tel qu'un hôte enregistré par un déploiement
@@ -248,7 +248,7 @@ un handshake TLS avec chaque hôte vérifié ; `--json` le signale sous `certifi
 (`ready`, `pending` ou `unreachable`, avec un champ `reason`).
 
 `app-key` liste la
-clé que `corabase cloud init --claim` a générée sur l'application et écrite dans `.env` sous
+clé que `cora cloud init --claim` a générée sur l'application et écrite dans `.env` sous
 `CORABASE_API_TOKEN`, par son préfixe et jamais par sa valeur. La réclamation du projet
 transfère cette clé et celle-ci cesse d'expirer. `app-key rotate` en génère une nouvelle et
 révoque toutes les clés d'agent antérieures à la fois. La commande écrit la nouvelle clé dans un fichier `.env`
@@ -286,7 +286,7 @@ ligne de commande, où `ps` et l'historique de votre shell la rendraient visible
 
 ```bash
 read -rs STRIPE_KEY   # paste the value; nothing is echoed
-printf %s "$STRIPE_KEY" | corabase cloud env set STRIPE_KEY --stdin --secret
+printf %s "$STRIPE_KEY" | cora cloud env set STRIPE_KEY --stdin --secret
 ```
 
 Un saut de ligne final est supprimé. La fonction `rebase_cloud_env_set` du
@@ -301,10 +301,10 @@ vers `--stdin`.
 ## Organisations
 
 ```bash
-corabase cloud orgs list | create
-corabase cloud orgs members [list] | invite <email> [--role admin|member] | remove <email|uid> | role <email|uid> <role>
-corabase cloud orgs invites [list] | revoke <id|email> | resend <id|email>
-corabase cloud activity [--project <id|slug>] [--action <area|action>] [--actor <email>] [--limit N] [--before <cursor>]
+cora cloud orgs list | create
+cora cloud orgs members [list] | invite <email> [--role admin|member] | remove <email|uid> | role <email|uid> <role>
+cora cloud orgs invites [list] | revoke <id|email> | resend <id|email>
+cora cloud activity [--project <id|slug>] [--action <area|action>] [--actor <email>] [--limit N] [--before <cursor>]
 ```
 
 `members invite <email>` ajoute une personne disposant déjà d'un compte Corabase avec une
@@ -317,7 +317,7 @@ jours, accepté uniquement par un compte ayant vérifié cette adresse) ; `invit
 liste, révoque et renvoie ces invitations, et renvoie `not_served` dans les autres cas.
 `--role` correspond à `admin` ou `member` (par défaut). Personne n'est ajouté en tant qu'`owner` : ajoutez-les
 comme administrateurs, et un propriétaire les promouvra avec `members role <email> owner`.
-L'ajout de membres et la commande `invites` nécessitent une session `corabase cloud login` ;
+L'ajout de membres et la commande `invites` nécessitent une session `cora cloud login` ;
 `CORABASE_TOKEN` est refusé. Les deux requièrent le rôle de propriétaire ou d'administrateur ; un membre en est
 informé.
 `members remove` demande confirmation (`--yes` permet de la passer) ; supprimer ou rétrograder un propriétaire
@@ -327,11 +327,11 @@ autre que celle active.
 ### Accès aux projets
 
 ```bash
-corabase cloud access [list]
-corabase cloud access invite <email> [--role admin|developer|viewer]
-corabase cloud access role <email|uid> <admin|developer|viewer>
-corabase cloud access remove <email|uid>
-corabase cloud access invites [list] | revoke <id|email> | resend <id|email>
+cora cloud access [list]
+cora cloud access invite <email> [--role admin|developer|viewer]
+cora cloud access role <email|uid> <admin|developer|viewer>
+cora cloud access remove <email|uid>
+cora cloud access invites [list] | revoke <id|email> | resend <id|email>
 ```
 
 `access` gère qui accède à un projet spécifique, le projet lié ou `--project`. Les
@@ -349,7 +349,7 @@ projet et demandent confirmation au préalable (`--yes` permet de la passer) ; u
 projet par le biais de l'organisation est retirée via `orgs members remove`.
 La perte du rôle `admin` sur un projet révoque également le rôle `admin` que **Open admin
 panel** attribuait à cette personne au sein de l'application, et met fin à ses sessions. Chaque
-modification requiert une session `corabase cloud login` et les droits `admin` sur le projet ; un
+modification requiert une session `cora cloud login` et les droits `admin` sur le projet ; un
 plan de contrôle sans gestion des accès aux projets répond `not_served`.
 
 `activity` correspond au journal d'audit de l'organisation sélectionnée, du plus récent au plus ancien : qui
@@ -363,16 +363,16 @@ telle que `env.set`. Une page contient jusqu'à 100 entrées (`--limit`, 50 par 
 sortie affiche le curseur `--before` pour la page suivante. `--json` renvoie une valeur unique,
 `{ org, events, nextCursor }`. Cela requiert le rôle de propriétaire ou d'administrateur de l'organisation.
 Un jeton ne peut le lire qu'avec la capacité `audit` sur l'organisation
-(`corabase cloud tokens create --can audit`). La page **Activity** de la console
+(`cora cloud tokens create --can audit`). La page **Activity** de la console
 affiche le même journal.
 
 ## Bases de données
 
 ```bash
-corabase cloud db list | create | info | connect | test
-corabase cloud db query [sql] [--file <path>]
-corabase cloud db backup list | create | restore | status | download
-corabase cloud db pitr status | restore | cutover | discard
+cora cloud db list | create | info | connect | test
+cora cloud db query [sql] [--file <path>]
+cora cloud db backup list | create | restore | status | download
+cora cloud db pitr status | restore | cutover | discard
 ```
 
 `db connect` ouvre un port local qui *est* la base de données gérée (aucun point de
@@ -396,11 +396,11 @@ dans les utilisateurs du projet. Ces commandes comptent ces lignes et les suppri
 d'avoir à les parcourir une par une manuellement.
 
 ```bash
-corabase cloud guests                              # how many, and the ones last seen longest ago
-corabase cloud guests --older-than 30d --limit 100 # the ones not seen for 30 days
-corabase cloud guests delete <id>                  # one guest; asks first
-corabase cloud guests prune --older-than 30d       # dry run: how many would go
-corabase cloud guests prune --older-than 30d --yes # deletes them
+cora cloud guests                              # how many, and the ones last seen longest ago
+cora cloud guests --older-than 30d --limit 100 # the ones not seen for 30 days
+cora cloud guests delete <id>                  # one guest; asks first
+cora cloud guests prune --older-than 30d       # dry run: how many would go
+cora cloud guests prune --older-than 30d --yes # deletes them
 ```
 
 `prune` prend une durée avec une unité : `45m`, `12h`, `30d` ou `2w`. Sans `--yes`, la commande
@@ -430,16 +430,16 @@ Vérifiez lesquels de vos liens sont en cascade avant de passer `--yes` : l'opé
 
 La commande passe par le proxy Studio de la console, qui détient la clé de l'application, de sorte que la clé n'arrive jamais sur votre
 machine. Elle nécessite d'être propriétaire ou administrateur de l'organisation, sur un projet dont l'accès Studio est activé
-(`corabase cloud settings set --studio on`). Un projet utilisant un runtime plus ancien est averti qu'il doit être mis à niveau.
-`corabase users guests --project <slug>` est la commande équivalente dans la famille de commandes de projet.
+(`cora cloud settings set --studio on`). Un projet utilisant un runtime plus ancien est averti qu'il doit être mis à niveau.
+`cora users guests --project <slug>` est la commande équivalente dans la famille de commandes de projet.
 
 ## Ressources
 
 Ce que la plateforme conserve pour le projet, par rapport à ce que son code déclare.
 
 ```bash
-corabase cloud resources                       # each database and bucket: declared? provisioned?
-corabase cloud resources prune database <key>  # remove one the code no longer declares
+cora cloud resources                       # each database and bucket: declared? provisioned?
+cora cloud resources prune database <key>  # remove one the code no longer declares
 ```
 
 Un déploiement ne supprime jamais une base de données provisionnée lorsque sa déclaration disparaît — cela
@@ -451,8 +451,8 @@ la nettoie explicitement par son nom.
 Ce que le projet réserve et ce que cela coûte.
 
 ```bash
-corabase cloud compute            # the current reservation and its monthly cost
-corabase cloud compute set        # change it
+cora cloud compute            # the current reservation and its monthly cost
+cora cloud compute set        # change it
 ```
 
 `compute set` prend en charge `--cpu`, `--memory`, `--replicas`, `--spot`,
@@ -466,18 +466,18 @@ niveaux d'abonnements : tout est tarifié à la ressource. Consultez
 ## Stockage, notifications, clusters, facturation et utilisation
 
 ```bash
-corabase cloud storage             # list storage buckets
-corabase cloud storage create      # provision platform-managed storage
-corabase cloud storage attach      # attach your own S3-compatible bucket
-corabase cloud notifications [list] | add <url> | test <id> | remove <id>   # deploy, backup, billing and usage events to Slack, Discord or any URL
-corabase cloud clusters list | add | verify | registry | open | close   # the clusters tenants run on; `add` registers one from a kubeconfig
-corabase cloud billing             # the billing account and card on file
-corabase cloud billing setup       # attach a card, one-time, opens a browser
-corabase cloud billing checkout    # a Stripe session for one project
-corabase cloud billing invoices [--limit N]   # issued invoices, newest first, with Stripe's hosted page
-corabase cloud billing upcoming    # a preview of each subscription's next invoice
-corabase cloud usage [--month YYYY-MM]   # requests used this month against the allowance, and the overage so far
-corabase cloud usage org           # every project of the selected organization, with the total
+cora cloud storage             # list storage buckets
+cora cloud storage create      # provision platform-managed storage
+cora cloud storage attach      # attach your own S3-compatible bucket
+cora cloud notifications [list] | add <url> | test <id> | remove <id>   # deploy, backup, billing and usage events to Slack, Discord or any URL
+cora cloud clusters list | add | verify | registry | open | close   # the clusters tenants run on; `add` registers one from a kubeconfig
+cora cloud billing             # the billing account and card on file
+cora cloud billing setup       # attach a card, one-time, opens a browser
+cora cloud billing checkout    # a Stripe session for one project
+cora cloud billing invoices [--limit N]   # issued invoices, newest first, with Stripe's hosted page
+cora cloud billing upcoming    # a preview of each subscription's next invoice
+cora cloud usage [--month YYYY-MM]   # requests used this month against the allowance, and the overage so far
+cora cloud usage org           # every project of the selected organization, with the total
 ```
 
 `notifications add <url>` envoie les événements du projet lié à une URL. `--events`
@@ -529,7 +529,7 @@ civil, en UTC : les requêtes par rapport au quota inclus, les erreurs 5xx, le d
 actuel en euros et, pour le mois en cours, la projection à ce
 rythme (une estimation). Le dépassement correspond au calcul propre du rapport de dépassement,
 celui qui indique à Stripe ce qu'il faut facturer, et apparaît sur la facture du mois suivant.
-`usage org` liste tous les projets de l'organisation sélectionnée avec `corabase cloud
+`usage org` liste tous les projets de l'organisation sélectionnée avec `cora cloud
 use`, ainsi que le total. Tout membre de l'organisation peut le lire. Un jeton le lit
 avec la capacité `logs` sur le projet ; `usage org` liste les projets pour lesquels le
 jeton détient cette capacité.
@@ -545,18 +545,18 @@ facture pas encore). La réponse d'un projet avec mise à l'échelle automatique
 ## Hooks de déploiement, alertes et le reste
 
 ```bash
-corabase cloud deploy-hooks [list] | create [--name <name>] [--branch <branch>] | revoke <id>   # secret URLs a git host or CI calls to deploy
-corabase cloud alerts [list] [--all] | ack <id> | snooze <id> --hours <1-168>   # the project's incidents
-corabase cloud deploy --git [<branch>]     # build on the control plane from the connected repository
-corabase cloud metrics --runtime           # requests, errors and latency, per surface
-corabase cloud metrics --history [--series cpu_millicores|memory_bytes|event_loop_delay_ms|requests_<surface>|errors_<surface>] [--minutes <n>]
-corabase cloud domains primary <domain>    # make a verified domain the canonical one
-corabase cloud domains redirect <domain> [--off]   # answer it with a 308 to the primary, path and query kept
-corabase cloud settings set --studio on|off
-corabase cloud orgs rename <name> [--slug <slug>]
-corabase cloud orgs delete                 # refused while the organization has projects
-corabase cloud billing email <address>     # where invoices go
-corabase cloud clusters baseline <id> [--install]   # platform admins
+cora cloud deploy-hooks [list] | create [--name <name>] [--branch <branch>] | revoke <id>   # secret URLs a git host or CI calls to deploy
+cora cloud alerts [list] [--all] | ack <id> | snooze <id> --hours <1-168>   # the project's incidents
+cora cloud deploy --git [<branch>]     # build on the control plane from the connected repository
+cora cloud metrics --runtime           # requests, errors and latency, per surface
+cora cloud metrics --history [--series cpu_millicores|memory_bytes|event_loop_delay_ms|requests_<surface>|errors_<surface>] [--minutes <n>]
+cora cloud domains primary <domain>    # make a verified domain the canonical one
+cora cloud domains redirect <domain> [--off]   # answer it with a 308 to the primary, path and query kept
+cora cloud settings set --studio on|off
+cora cloud orgs rename <name> [--slug <slug>]
+cora cloud orgs delete                 # refused while the organization has projects
+cora cloud billing email <address>     # where invoices go
+cora cloud clusters baseline <id> [--install]   # platform admins
 ```
 
-`domains redirect` s'applique par domaine et est désactivé par défaut, de sorte qu'un projet servant un hôte `api.` à côté de son site conserve les deux ; la redirection prend effet lorsque le domaine est vérifié et qu'un autre domaine est défini comme principal, et ne s'applique jamais à un domaine sur lequel une application est servie. `deploy-hooks create` affiche l'URL du hook une seule fois. `deploy --git` ne peut pas être combiné avec les options d'un build local, et sur le runtime géré, il nécessite `--eject` car le plan de contrôle compile à partir des sources. `settings set --studio` est le commutateur que les commandes de projet (`corabase data`, `corabase users`, …) doivent avoir activé pour `--project` : elles accèdent à l'application via le proxy Studio de la console. Une commande dont la route sur le plan de contrôle n'est pas encore déployée répond `not_served` et la nomme. Les commandes destructives demandent confirmation au préalable et échouent avec `confirmation_required` lorsque personne ne peut répondre : utilisez `--yes`.
+`domains redirect` s'applique par domaine et est désactivé par défaut, de sorte qu'un projet servant un hôte `api.` à côté de son site conserve les deux ; la redirection prend effet lorsque le domaine est vérifié et qu'un autre domaine est défini comme principal, et ne s'applique jamais à un domaine sur lequel une application est servie. `deploy-hooks create` affiche l'URL du hook une seule fois. `deploy --git` ne peut pas être combiné avec les options d'un build local, et sur le runtime géré, il nécessite `--eject` car le plan de contrôle compile à partir des sources. `settings set --studio` est le commutateur que les commandes de projet (`cora data`, `cora users`, …) doivent avoir activé pour `--project` : elles accèdent à l'application via le proxy Studio de la console. Une commande dont la route sur le plan de contrôle n'est pas encore déployée répond `not_served` et la nomme. Les commandes destructives demandent confirmation au préalable et échouent avec `confirmation_required` lorsque personne ne peut répondre : utilisez `--yes`.

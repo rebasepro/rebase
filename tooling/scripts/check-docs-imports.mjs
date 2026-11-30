@@ -12,7 +12,7 @@
  * It had two live instances on 2026-08-27:
  *
  *  - `rebase-backend-postgres`'s SKILL.md told people to
- *    `import { initializeRebaseBackend, configureJwt } from "@corabase/server"`
+ *    `import { initializeCorabaseBackend, configureJwt } from "@corabase/server"`
  *    as the FIX for a confusing dual-package error — and `configureJwt` was
  *    internal, so the remedy for a hard-to-diagnose failure was itself a failure.
  *    (Fixed by exporting it: the advice was right.)

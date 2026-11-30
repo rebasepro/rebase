@@ -24,9 +24,9 @@ import {
     Typography
 } from "@corabase/ui";
 import { DbCronJobsPanel } from "./DbCronJobsPanel";
-import { useRebaseClient, useSnackbarController, useTranslation } from "@corabase/app";
+import { useCorabaseClient, useSnackbarController, useTranslation } from "@corabase/app";
 import type { CronJobListing, CronJobStatus, CronJobLogEntry, RejectedCronJob } from "@corabase/types";
-import type { RebaseClient } from "@corabase/types";
+import type { CorabaseClient } from "@corabase/types";
 
 import { classifyLoadFailure, type LoadFailure } from "../load-failure";
 import { LoadFailureView } from "../load-failure-view";
@@ -124,7 +124,7 @@ export function CronJobsView() {
 }
 
 function CronSchedulerMonitorView() {
-    const client = useRebaseClient<RebaseClient>();
+    const client = useCorabaseClient<CorabaseClient>();
     const snackbar = useSnackbarController();
     const { t, i18n } = useTranslation();
     const language = i18n?.language ?? "en";

@@ -11,7 +11,7 @@ Corabase provides built-in file storage with support for local filesystem, S3-co
 
 ## Declaring buckets (scaffolded projects)
 
-Since 0.17.0 a bucket is a **declared resource**, not a backend option. A scaffolded project never calls `initializeRebaseBackend` — declare the bucket in `backend/resources.ts` and bind it from the environment:
+Since 0.17.0 a bucket is a **declared resource**, not a backend option. A scaffolded project never calls `initializeCorabaseBackend` — declare the bucket in `backend/resources.ts` and bind it from the environment:
 
 ```ts
 // backend/resources.ts
@@ -25,14 +25,14 @@ export const media = bucket("media", { engine: "s3" });  // a named one: S3_BUCK
 - **Shared credentials.** `bucket("media", { engine: "s3", account: "minio" })` keeps its own `S3_BUCKET__MEDIA` but falls back to `S3_ACCESS_KEY_ID__MINIO`, `S3_SECRET_ACCESS_KEY__MINIO`, `S3_ENDPOINT__MINIO` (and region, path style) when no per-bucket value is set.
 - **One default.** Uploads whose column names no `source` go to the default-keyed `bucket()`, or to a named bucket marked `default: true`. Mark one; do not rely on declaration order.
 - **Engines** are `local`, `s3` and `gcs` on the server. `transport: "direct"` declares a bucket the client talks to itself, with the backend out of the path.
-- **Unbound is not an error.** In development an unbound bucket stands in as a local directory; in production it stays off — requests naming it answer `501 STORAGE_SOURCE_NOT_CONFIGURED`, and an unbound default answers requests that name no source with `501 STORAGE_NOT_CONFIGURED`. `corabase status` names the variable it is waiting on. A project that declares no bucket at all still gets one default bucket, typed by `STORAGE_TYPE`.
+- **Unbound is not an error.** In development an unbound bucket stands in as a local directory; in production it stays off — requests naming it answer `501 STORAGE_SOURCE_NOT_CONFIGURED`, and an unbound default answers requests that name no source with `501 STORAGE_NOT_CONFIGURED`. `cora status` names the variable it is waiting on. A project that declares no bucket at all still gets one default bucket, typed by `STORAGE_TYPE`.
 - **Point a column at a bucket by handle:** `col.storage({ path: "media/", source: media })` (the key string works too).
 
-The `storage` option below is the **ejected / custom-server** form — what you pass when you call `initializeRebaseBackend` yourself. Passing the removed `storageSources` config key is refused at boot.
+The `storage` option below is the **ejected / custom-server** form — what you pass when you call `initializeCorabaseBackend` yourself. Passing the removed `storageSources` config key is refused at boot.
 
 ## Storage Configuration
 
-The `storage` option in `initializeRebaseBackend()` accepts three forms:
+The `storage` option in `initializeCorabaseBackend()` accepts three forms:
 
 | Form | Type | Description |
 |------|------|-------------|
@@ -95,7 +95,7 @@ These options are set internally when mounting routes but are derived from the b
 
 > **REQUIRED FOR MULTI-TENANT APPS.** `requireAuth` and `publicRead` are *global* switches: they decide whether a caller must be signed in, not what that caller may touch. Without an `authorize` hook, **any authenticated user can read any key they can name** — the only thing separating two tenants' files is key unguessability, which is not an access-control model. Worse, they can `GET /storage/list?prefix=` first, so the keys need not even be guessed.
 
-> **STORAGE REFUSES TO BOOT IN PRODUCTION WITHOUT ONE.** Tables are protected by row-level security; storage is not, and there is no per-object equivalent in the bucket — so this hook *is* the model. When storage is configured and `NODE_ENV=production`, `initializeRebaseBackend` **throws at startup** unless one of these is set:
+> **STORAGE REFUSES TO BOOT IN PRODUCTION WITHOUT ONE.** Tables are protected by row-level security; storage is not, and there is no per-object equivalent in the bucket — so this hook *is* the model. When storage is configured and `NODE_ENV=production`, `initializeCorabaseBackend` **throws at startup** unless one of these is set:
 >
 > - `storageAuthorize` — a hook, per object. Recommended.
 > - `storagePolicies` — declarative path patterns (`{ path: "users/:uid/**", allow: ({ params, user }) => user?.uid === params.uid }`). A key no policy matches is refused unless a `storageAuthorize` hook allows it. Ejected-only.
@@ -105,10 +105,10 @@ These options are set internally when mounting routes but are derived from the b
 >
 > In development it logs a warning instead, so a project can be wrong about this and work fine locally right up until it is deployed. The environment spellings are `STORAGE_PUBLIC_READ` and `STORAGE_ALLOW_ANY_AUTHENTICATED`. A scaffolded project ships a hook in `backend/storage.ts` already (`export const storageAuthorize`, which the runtime reads) — read it before replacing it, and note that it models a CMS's *shared content library*, which is not the shape of per-user files.
 
-Export `storageAuthorize` from `backend/storage.ts` (or set it on `initializeRebaseBackend` when ejected). It is the storage analogue of a table's `rls`, and runs after authentication on every storage route:
+Export `storageAuthorize` from `backend/storage.ts` (or set it on `initializeCorabaseBackend` when ejected). It is the storage analogue of a table's `rls`, and runs after authentication on every storage route:
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     storage: { type: "s3", bucket: "app-files", /* ... */ },
     storageAuthorize: async ({ key, bucket, operation, user }) => {
         if (!user) return false;
@@ -172,9 +172,9 @@ Notes:
 Store files on the local filesystem. Best for development and simple single-server deployments.
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     server, app,
     bootstrappers: [/* ... */],
     storage: {
@@ -206,7 +206,7 @@ Local storage includes **path traversal protection** — any resolved path that 
 Works with AWS S3, MinIO, DigitalOcean Spaces, Cloudflare R2, Hetzner Object Storage, Backblaze B2, and any S3-compatible service.
 
 ```typescript
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     server, app,
     bootstrappers: [/* ... */],
     storage: {
@@ -231,7 +231,7 @@ The S3 controller:
 Native Google Cloud Storage support via the `@google-cloud/storage` SDK. This is the preferred approach for GCS — no S3 interop layer needed. (Also works with Firebase Storage buckets, which are GCS buckets under the hood).
 
 ```typescript
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     server, app,
     bootstrappers: [/* ... */],
     storage: {
@@ -254,7 +254,7 @@ The GCS controller:
 Corabase supports multiple storage backends simultaneously via the `StorageRegistry`:
 
 ```typescript
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     server, app,
     bootstrappers: [/* ... */],
     storage: {
@@ -317,7 +317,7 @@ The backend validates storage-related environment variables via a Zod schema. Th
 | Variable | Type | Default | Description |
 |----------|------|---------|-------------|
 | `STORAGE_TYPE` | `"local" \| "s3" \| "gcs"` | `"local"` | Storage provider type |
-| `STORAGE_PATH` | `string` | `<project>/uploads` | Base path for local storage / TUS temp directory. A relative path is read from the directory the server runs in: the project root under `corabase dev`, `backend/` after `corabase eject` — so suggest an absolute path. A named local bucket keeps its files beside it, in `<STORAGE_PATH>__<key>` (unless `STORAGE_PATH__<KEY>` names its own), so a durable volume goes on its parent |
+| `STORAGE_PATH` | `string` | `<project>/uploads` | Base path for local storage / TUS temp directory. A relative path is read from the directory the server runs in: the project root under `cora dev`, `backend/` after `cora eject` — so suggest an absolute path. A named local bucket keeps its files beside it, in `<STORAGE_PATH>__<key>` (unless `STORAGE_PATH__<KEY>` names its own), so a durable volume goes on its parent |
 | `FORCE_LOCAL_STORAGE` | `"true" \| "false"` | `false` | Allow local storage in production. Without it the local backend is not registered and uploads answer `501 STORAGE_NOT_CONFIGURED` — the backend still boots |
 | `S3_BUCKET` | `string` | — | S3 bucket name |
 | `S3_REGION` | `string` | `"auto"` | S3 region |
@@ -951,20 +951,20 @@ A file inside a JSON document is `json.storage({ … })` with the same options.
 
 Browser-side upload functions (a computed path, `processFile`, `postProcess`)
 are presentation: `fields.<key>.storage` in the table's `customizeTable`
-(see `rebase-tables`). The orphan sweep (`corabase storage orphans`) counts a
+(see `rebase-tables`). The orphan sweep (`cora storage orphans`) counts a
 file as referenced while a row holds its path.
 
 ## Frontend Storage Sources
 
-The `<Rebase>` component accepts a `storageSources` prop to register client-side storage sources, following the same pattern as `dataSources` for databases. This enables **direct** (client-to-provider) file operations, bypassing the Corabase backend.
+The `<Corabase>` component accepts a `storageSources` prop to register client-side storage sources, following the same pattern as `dataSources` for databases. This enables **direct** (client-to-provider) file operations, bypassing the Corabase backend.
 
 ### Registering Storage Sources
 
 ```tsx
-import type { RebaseStorageSource } from "@corabase/app";
+import type { CorabaseStorageSource } from "@corabase/app";
 import { myExternalStorageSource } from "./my-external-storage";
 
-<Rebase
+<Corabase
     client={rebaseClient}
     storageSources={[
         {
@@ -982,7 +982,7 @@ import { myExternalStorageSource } from "./my-external-storage";
     ]}
 >
     {children}
-</Rebase>
+</Corabase>
 ```
 
 ### StorageSourceDefinition

@@ -1,7 +1,7 @@
 ---
 title: Scripts and the Console
 sidebar_label: Scripts and the Console
-description: Open a project's data from a script, a test or a REPL with openRebase, or from the terminal with corabase console. No server, no schema changes.
+description: Open a project's data from a script, a test or a REPL with openCorabase, or from the terminal with cora console. No server, no schema changes.
 ---
 
 ## Overview
@@ -10,24 +10,24 @@ To look at some rows, fix one, try a filter or check what a policy lets a user
 see, you should not have to start a server. Corabase gives you the project's data
 as an object, in two places:
 
-- **`corabase console`**, a Node REPL in your terminal with the project open;
-- **`openRebase`**, the same object in a script or a test of your own.
+- **`cora console`**, a Node REPL in your terminal with the project open;
+- **`openCorabase`**, the same object in a script or a test of your own.
 
 Both open the database without changing it: no table, role, trigger or
-function is created. A script's `close()` ends what `openRebase` opened. On the
-managed development database, `corabase console` starts that database when it is
-not running and leaves it running afterwards, as the `corabase db` commands do;
-`corabase db stop` stops it. The object has the
+function is created. A script's `close()` ends what `openCorabase` opened. On the
+managed development database, `cora console` starts that database when it is
+not running and leaves it running afterwards, as the `cora db` commands do;
+`cora db stop` stops it. The object has the
 vocabulary a [custom function](/docs/backend/custom-functions/) gets from the
 server, `dataAsAdmin` and `sql`, so a snippet moves between a function, a script
 and the console unchanged.
 
-## `corabase console`
+## `cora console`
 
 Run it in your project:
 
 ```bash
-corabase console
+cora console
 ```
 
 ```text
@@ -43,10 +43,10 @@ Two names are in scope, and top-level `await` works:
 
 | Name | What it is |
 |---|---|
-| `rebase` | What [`openRebase`](#openrebase) returns: `dataAsAdmin`, `sql`, `withAuth(user)` and `close()` |
-| `tables` | The descriptors of the tables the project serves, loaded from `backend/schema` the way `corabase db push` loads them (`rebase.tables`) |
+| `rebase` | What [`openCorabase`](#opencorabase) returns: `dataAsAdmin`, `sql`, `withAuth(user)` and `close()` |
+| `tables` | The descriptors of the tables the project serves, loaded from `backend/schema` the way `cora db push` loads them (`rebase.tables`) |
 
-The console opens the project the way `corabase db push` does: the same `.env`,
+The console opens the project the way `cora db push` does: the same `.env`,
 the same database, and the same tables, from `backend/schema`. It also loads
 the global `hooks` from `backend/hooks.ts`, so its writes run the same hooks as
 a server write. A project on the managed
@@ -56,20 +56,20 @@ leaves out.
 
 Input piped in runs one line at a time, each after the previous line's `await`
 has settled, so the transcript above works as
-`printf '…\n…\n' | corabase console`. Anything after `.exit` is ignored, and
+`printf '…\n…\n' | cora console`. Anything after `.exit` is ignored, and
 values are coloured only on a terminal. Everything the console logs goes to
 stderr.
 
 ### One snippet: `--eval`
 
-`corabase console -e "<code>"` runs one piece of code instead of the REPL. An
+`cora console -e "<code>"` runs one piece of code instead of the REPL. An
 expression's value, or a function body's `return`, is awaited and printed as
 JSON on stdout, so the output can be piped:
 
 ```bash
-corabase console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
-corabase console -e "rebase.sql('select count(*) from posts')" | jq .
-corabase console -e "const u = await rebase.withAuth({ uid: 'u1', roles: ['user'] }); return (await u.data.posts.find()).data"
+cora console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
+cora console -e "rebase.sql('select count(*) from posts')" | jq .
+cora console -e "const u = await rebase.withAuth({ uid: 'u1', roles: ['user'] }); return (await u.data.posts.find()).data"
 ```
 
 Everything the console logs, whatever `LOG_LEVEL` says, goes to stderr, so
@@ -80,8 +80,8 @@ A database the
 console cannot open is reported once, and it exits `1`: the "Cannot connect to
 PostgreSQL" banner the `db` commands print, or, on the managed development
 database, that it has no free connection. That database accepts only a few
-connections at a time and a running `corabase dev` holds some, so close another
-client or stop `corabase dev` and run it again.
+connections at a time and a running `cora dev` holds some, so close another
+client or stop `cora dev` and run it again.
 
 ### Options
 
@@ -92,15 +92,15 @@ client or stop `corabase dev` and run it again.
 | `--database-url` | Open this database instead of the project's |
 | `--docker` | Use the database from docker compose, starting it if needed |
 
-## `openRebase`
+## `openCorabase`
 
-`openRebase` from `@corabase/server-postgres` is what the console calls. Use
+`openCorabase` from `@corabase/server-postgres` is what the console calls. Use
 it in a script, a seed, a data fix or a test. In a scaffolded project, put the
 script under `backend/`, say `backend/scripts/publish-drafts.ts`: the backend
 workspace is the one that depends on `@corabase/server-postgres`, and a script
 in the root `scripts/` folder cannot import it.
 
-`openRebase` takes the project's tables compiled: `compileSchema` from
+`openCorabase` takes the project's tables compiled: `compileSchema` from
 `@corabase/common` turns the `defineTable` results into the tables the driver
 runs on, hooks included. Put that in one module the scripts share,
 `backend/scripts/tables.ts`, after adding `@corabase/common` to
@@ -120,14 +120,14 @@ export const tables = compileSchema(
 Pass the global hooks `backend/hooks.ts` exports as `hooks`, and a script's
 writes run them as a server write does; without them, a global `beforeSave`
 that stamps a tenant or writes an audit row runs on no script write. Leave
-`tables` out and `openRebase` reads the tables from the database, as a server
-with no `backend/schema` does. `corabase console` loads both for you.
+`tables` out and `openCorabase` reads the tables from the database, as a server
+with no `backend/schema` does. `cora console` loads both for you.
 
 ```typescript
-import { openRebase } from "@corabase/server-postgres";
+import { openCorabase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
-const rebase = await openRebase({ databaseUrl: process.env.DATABASE_URL!, tables });
+const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
 
 const { data: drafts } = await rebase.dataAsAdmin.posts.find({ where: { status: ["==", "draft"] } });
 console.log(`${drafts.length} drafts`);
@@ -138,12 +138,12 @@ for (const draft of drafts) {
 await rebase.close();
 ```
 
-Run it from `backend/`. `corabase db url` prints the URL of the database the
+Run it from `backend/`. `cora db url` prints the URL of the database the
 project uses, the managed development one included:
 
 ```bash
 cd backend
-DATABASE_URL="$(pnpm exec corabase db url)" pnpm exec tsx scripts/publish-drafts.ts
+DATABASE_URL="$(pnpm exec cora db url)" pnpm exec tsx scripts/publish-drafts.ts
 ```
 
 | Member | What it does |
@@ -152,20 +152,20 @@ DATABASE_URL="$(pnpm exec corabase db url)" pnpm exec tsx scripts/publish-drafts
 | `sql(query, { params })` | Raw SQL on the owner connection, with the same calling convention as `rebase.sql` in a function. It runs on the one data source opened: `{ database }` naming any other is refused |
 | `withAuth(user)` | Resolves to `{ data }`: the tables as that user sees them. Every read and write runs as them, filtered by row-level security, as an HTTP request from that user would be |
 | `tables` | The descriptors of the tables it serves: the ones it was given, or the ones the database described |
-| `close()` | Ends the connection pool `openRebase` created. Safe to call twice |
+| `close()` | Ends the connection pool `openCorabase` created. Safe to call twice |
 
 Its options:
 
 | Option | What it does |
 |---|---|
-| `databaseUrl` | The database to open. `openRebase` creates the pool and `close()` ends it |
+| `databaseUrl` | The database to open. `openCorabase` creates the pool and `close()` ends it |
 | `connection` | A Drizzle connection you already hold (`createPostgresDatabaseConnection(url).db`), instead of `databaseUrl`. It stays yours: `close()` leaves it open |
 | `tables` | The project's tables, compiled with `compileSchema` (see above). Absent or empty reads them from the database instead, as a server with no `backend/schema` does, and serves them read-only |
 | `pool` | Pool settings, with `databaseUrl` |
 | `dataSourceKey` | The database these tables are served from. Default `(default)` |
-| `hooks` | The project's global hooks: the `hooks` `backend/hooks.ts` exports, which the server runs ahead of every table's own. Pass them here and a script write runs them too. `corabase console` does this for you |
+| `hooks` | The project's global hooks: the `hooks` `backend/hooks.ts` exports, which the server runs ahead of every table's own. Pass them here and a script write runs them too. `cora console` does this for you |
 
-`openRebase` reads no environment variable. The `DATABASE_URL` above is read by
+`openCorabase` reads no environment variable. The `DATABASE_URL` above is read by
 your script, and settings such as `CORABASE_DB_POOL_MAX` or `REALTIME_CDC` change
 nothing here.
 
@@ -178,28 +178,28 @@ enforcement active`) is logged at `debug`; a server's boot still prints it at
 `Cannot connect to PostgreSQL at <host>:<port>: <reason>.`, and logs nothing:
 what to print is the script's call.
 
-Its accessors are typed by the `Database` that `corabase generate-sdk --register`
+Its accessors are typed by the `Database` that `cora generate-sdk --register`
 registers, as a function's `rebase` is, so a misspelled table, field or
 enum value in a script is a type error. The scaffold's `backend/tsconfig.json`
 includes `scripts/`, so `tsc --noEmit` in `backend/` reports it. Without a registration, name it per call
-with `openRebase<Database>({ … })`; `OpenedRebase<Database>` is the type to give
+with `openCorabase<Database>({ … })`; `OpenedCorabase<Database>` is the type to give
 a helper that takes one. With neither, rows are untyped, which is why the first
 example converts `draft.id` with `String()`.
 
 ### Checking what a user can see
 
 `withAuth` is the quickest way to test a security rule against real data. The
-blog scaffold, `corabase init`'s default, declares rules on `posts` itself: a
+blog scaffold, `cora init`'s default, declares rules on `posts` itself: a
 signed-in user without a role reads published posts and no drafts, and only an
 admin writes one. (The other tables say `rls: "inherit"` and take the
 `defaultRls` in `backend/schema/index.ts`.) This checks both halves, as
 `backend/scripts/ada-check.ts`:
 
 ```typescript
-import { openRebase } from "@corabase/server-postgres";
+import { openCorabase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
-const rebase = await openRebase({ databaseUrl: process.env.DATABASE_URL!, tables });
+const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
 const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
 
 // A signed-in user reads published posts, and no drafts…
@@ -221,7 +221,7 @@ Run it the way the first script runs, and it prints `true` three times:
 
 ```bash
 cd backend
-DATABASE_URL="$(pnpm exec corabase db url)" pnpm exec tsx scripts/ada-check.ts
+DATABASE_URL="$(pnpm exec cora db url)" pnpm exec tsx scripts/ada-check.ts
 ```
 
 A rule that filters rows by owner is checked the same way: compare each row's
@@ -234,19 +234,19 @@ A user is `{ uid, roles?, isAnonymous?, claims? }`; `claims` are what
 `withAuth` runs as the restricted role a server boot creates (`rebase_user`).
 Against a database no Corabase server has booted on, that role does not exist, and
 `withAuth` requests fail with Postgres' unknown-role error rather than run
-unfiltered. Run `corabase db push`, or boot the server once, first.
+unfiltered. Run `cora db push`, or boot the server once, first.
 
 ### In a test
 
 ```typescript
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { openRebase, type OpenedRebase } from "@corabase/server-postgres";
+import { openCorabase, type OpenedCorabase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
-let rebase: OpenedRebase;
+let rebase: OpenedCorabase;
 before(async () => {
-    rebase = await openRebase({ databaseUrl: process.env.TEST_DATABASE_URL!, tables });
+    rebase = await openCorabase({ databaseUrl: process.env.TEST_DATABASE_URL!, tables });
 });
 after(() => rebase.close());
 
@@ -263,7 +263,7 @@ Node's test runner, pointing `TEST_DATABASE_URL` at a database a Corabase server
 has booted on:
 
 ```bash
-TEST_DATABASE_URL="$(pnpm exec corabase db url)" pnpm exec tsx --test scripts/posts.test.ts
+TEST_DATABASE_URL="$(pnpm exec cora db url)" pnpm exec tsx --test scripts/posts.test.ts
 ```
 
 The same works under Vitest or Jest.
@@ -274,14 +274,14 @@ A write to a table with [`history: true`](/docs/backend/history/) records
 its entry the way a server write does. The entry is written in the row's own
 transaction, so a write that rolls back leaves no entry. It is recorded as the
 identity the write ran as: `service` for `dataAsAdmin`, the user's `uid` under
-`withAuth`. Writes from `corabase console` are recorded the same way.
+`withAuth`. Writes from `cora console` are recorded the same way.
 
-`openRebase` creates nothing to record into. If no backend with history has
+`openCorabase` creates nothing to record into. If no backend with history has
 booted on the database, the `rebase.entity_history` table is missing. A write to
 a table with history is then refused with
 [`HISTORY_UNAVAILABLE`](/docs/backend/errors/#data-queries-and-writes) before
 any of its hooks run, and the message names what is missing. Reads work as
-usual. Boot the backend once with history on (`corabase dev` does), and the writes
+usual. Boot the backend once with history on (`cora dev` does), and the writes
 go through.
 
 Entries are recorded, never pruned. Retention is a server setting a script
@@ -290,7 +290,7 @@ and in its hourly sweep.
 
 ### What it leaves out
 
-`openRebase` opens the data layer and nothing else. It starts no realtime of its
+`openCorabase` opens the data layer and nothing else. It starts no realtime of its
 own, but its writes still reach live queries: the database's change-capture
 triggers announce every write, whoever made it, so subscribers on a running
 server refetch after a backfill too. Only with `REALTIME_CDC=off` on that server
@@ -300,14 +300,14 @@ administration and your functions are not on it.
 
 Each table's own hooks run on every write, as on the server. The project's
 global hooks run only when you pass them as the `callbacks` option.
-`corabase console` passes them for you: it reads the `hooks` your
+`cora console` passes them for you: it reads the `hooks` your
 `backend/hooks.ts` exports, so a global `beforeSave` runs on its writes too. If
 that file cannot be imported (for example, it needs an environment variable the
 console was not given), the console prints one line saying global hooks are
 off for the session and opens without them.
 
 When a script needs those too, build the backend without serving it:
-`createRebaseBackend({ …, provision: false })` gives you `backend.rebase`, the
+`createCorabaseBackend({ …, provision: false })` gives you `backend.rebase`, the
 full in-process client, with nothing mounted and nothing started. See
 [the backend without a server](/docs/backend/custom-server/#the-backend-without-a-server).
 To test one table hook without a database at all, call it with

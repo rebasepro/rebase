@@ -5,7 +5,7 @@ import currentNodesCollection from "./current_nodes";
 
 // Introspected as an owned-child: belongs to current_nodes (its only foreign key inside the primary key) and nothing else references it.
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "k" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "v" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 

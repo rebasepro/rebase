@@ -35,7 +35,7 @@ import { resolvedSelectedEntityView } from "../util/resolutions";
 import {
     useCustomizationController,
     useFetch,
-    useRebaseContext,
+    useCorabaseContext,
     useLargeLayout,
     useSlot,
     getIcon
@@ -345,7 +345,7 @@ export function EditViewBindingInner<M extends Record<string, unknown>>({
     const ResolvedEntityForm = useComponentOverride("Entity.Form", EntityFormBinding) as typeof EntityFormBinding;
     const ResolvedCollectionView = useComponentOverride("Collection.View", CollectionViewBinding);
 
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
     const adminContext = useAdminContext();
     const urlController = useUrlController();
     const navigate = useNavigate();

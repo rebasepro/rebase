@@ -13,25 +13,25 @@ export { aliasLegacyEnvironment, LEGACY_ENV_PREFIX, ENV_PREFIX } from "./legacy-
 // =============================================================================
 // Core Initialization
 // =============================================================================
-// The one-call boot, and the public steps it is made of: `createRebaseBackend`
+// The one-call boot, and the public steps it is made of: `createCorabaseBackend`
 // builds a backend that has mounted and started nothing; its `routes`, `mount`,
 // `attachRealtime`, `start` and `shutdown` are the rest.
-export { initializeRebaseBackend } from "./init";
+export { initializeCorabaseBackend, initializeRebaseBackend } from "./init";
 export {
-    createRebaseBackend,
+    createCorabaseBackend, createRebaseBackend,
     isDatabaseAdapter,
     realtimeSocketPath
 } from "./backend/create-backend";
 export type {
     AttachRealtimeOptions,
     BackendMountOptions,
-    RebaseBackend,
-    RebaseRoutes
+    CorabaseBackend, RebaseBackend,
+    CorabaseRoutes, RebaseRoutes
 } from "./backend/create-backend";
 // A backend's own state — its JWT keys, access model, API-key store, rate
 // limiters — as one value (`backend.services`), and the process default the
 // module-level API (`rebase`, `verifyCredential`, `getAccessModel`, …)
-// answers for: `initializeRebaseBackend` installs its backend there, and
+// answers for: `initializeCorabaseBackend` installs its backend there, and
 // `setDefaultBackend` installs one built by hand.
 export { setDefaultBackend } from "./backend/default-backend";
 export type { BackendServices } from "./backend/services";
@@ -46,16 +46,16 @@ export { isAuthAdapter } from "./auth/require-auth";
 // open where this is closed. See `auth/require-auth.ts`.
 export { resolveRequireAuth } from "./auth/require-auth";
 export type {
-    RebaseBackendConfig,
-    RebaseBackendInstance
+    CorabaseBackendConfig, RebaseBackendConfig,
+    CorabaseBackendInstance, RebaseBackendInstance
 } from "./init";
 export type {
-    RebaseBackendOptions,
+    CorabaseBackendOptions, RebaseBackendOptions,
     ProvisionOptions,
-    RebaseAuthConfig,
+    CorabaseAuthConfig, RebaseAuthConfig,
     LiveSchemaConfig,
     // The type of the `baas` option, exported for the same reason
-    // RebaseAuthConfig is: a backend author cannot name the shape otherwise.
+    // CorabaseAuthConfig is: a backend author cannot name the shape otherwise.
     BaasOptions,
     SchemaTablesOptions
 } from "./backend/options";
@@ -78,7 +78,7 @@ export type {
 // =============================================================================
 // Server-side singleton (import { rebase } from "@corabase/server")
 // =============================================================================
-export { rebase, _setRebaseMock, _resetRebaseMock } from "./singleton";
+export { rebase, _setCorabaseMock, _setRebaseMock, _resetCorabaseMock, _resetRebaseMock } from "./singleton";
 
 // Collection callbacks are plain functions: one combines sets of them, the
 // other builds the `context` one is called with, so a hook can be run from a
@@ -89,7 +89,7 @@ export { createCallContext } from "@corabase/common";
 // types — also served alone, loading no server code, as `@corabase/server/schema`.
 export * from "./schema/index";
 
-// The single definition of "the tables": boot, the stock runtime, `corabase db
+// The single definition of "the tables": boot, the stock runtime, `cora db
 // generate`, the doctor and SDK generation all read backend/schema through
 // this, so what is served and what is protected can never drift apart.
 export {
@@ -189,7 +189,7 @@ export {
     createJwksRoutes,
     // Exported because the documented fix for the dual-package hazard requires
     // it. Under pnpm with `--preserve-symlinks`, Node can resolve two module
-    // instances of this package: the one `initializeRebaseBackend` configures
+    // instances of this package: the one `initializeCorabaseBackend` configures
     // and the one the request path reads, which surfaces as
     // "JWT secret not configured. Call configureJwt() first" on a backend that
     // plainly did configure it. `rebase-backend-postgres`'s SKILL.md tells you
@@ -198,12 +198,12 @@ export {
     configureJwt,
     // The same, for the access model: a server wired by hand — or a test that
     // drives a credential through `verifyCredential` without booting — installs
-    // the app's roles and scopes the way `initializeRebaseBackend` does.
+    // the app's roles and scopes the way `initializeCorabaseBackend` does.
     configureAccess,
     accessModelFromAuthTable
 } from "./auth";
 export type {
-    // Named by `RebaseAuthConfig.signingKeys`, so it has to be nameable.
+    // Named by `CorabaseAuthConfig.signingKeys`, so it has to be nameable.
     JwtSigningKeyConfig,
     JwtSigningAlgorithm,
     PublicJwk,
@@ -392,7 +392,7 @@ export { createHistoryRoutes } from "./history";
 export { loadFunctions, loadFunctionsFromDirectory, loadFunctionsWithDiagnostics, createFunctionRoutes } from "./functions/internal";
 export type { FunctionApp, FunctionsRecord, LoadDirectoryOptions, LoadedFunction, LoadedFunctions } from "./functions/internal";
 export { defineFunction } from "./functions";
-export type { DefineFunctionOptions, RebaseFunctionContext } from "./functions";
+export type { DefineFunctionOptions, CorabaseFunctionContext, RebaseFunctionContext } from "./functions";
 export {
     // Request context
     getUser,
@@ -459,7 +459,7 @@ export type { Logger } from "./utils/logger";
 // Environment Validation
 // =============================================================================
 export { loadEnv } from "./env";
-export type { RebaseEnv } from "./env";
+export type { CorabaseEnv, RebaseEnv } from "./env";
 /**
  * The runtime's own Zod instance.
  *
@@ -521,9 +521,9 @@ export { serveSPA } from "./serve-spa";
 // Graceful shutdown
 // =============================================================================
 export { installShutdownHandlers } from "./init/shutdown";
-// The first of `initializeRebaseBackend`'s steps: a floating promise in a
+// The first of `initializeCorabaseBackend`'s steps: a floating promise in a
 // function file is logged rather than ending the process. Process-wide, so a
-// backend built with `createRebaseBackend` leaves it to the caller that owns
+// backend built with `createCorabaseBackend` leaves it to the caller that owns
 // the process.
 export { installUnhandledRejectionHandler } from "./init/process-safety";
 export type { ShutdownHandlerOptions } from "./init/shutdown";
@@ -569,7 +569,7 @@ export {
 export type { LoadedBundle, BundleProjectExports } from "./boot/bundle";
 export { overridableSecurityHeaders, DEFAULT_REFERRER_POLICY } from "./boot/security-headers";
 export { loadBootEnv, resolveCorsOrigin, isLocalhostOrigin, CORS_EXPOSED_HEADERS } from "./boot/env";
-export type { RebaseBootEnv, CorsOriginResolver } from "./boot/env";
+export type { CorabaseBootEnv, RebaseBootEnv, CorsOriginResolver } from "./boot/env";
 export { resolveAuthOptions, resolveEmailOptions } from "./boot/options";
 export {
     ACCOUNT_SCOPED_STORAGE_BASES,

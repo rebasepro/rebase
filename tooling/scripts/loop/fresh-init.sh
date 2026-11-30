@@ -7,7 +7,7 @@
 #     --pm pnpm|npm      pnpm dlx … / npx … (default pnpm)
 #     --registry <url>   serve packages from this registry (a local Verdaccio);
 #                        HOME is isolated under <scratch-dir> either way
-#     --keep             leave `corabase dev` running at the end (for browser checks);
+#     --keep             leave `cora dev` running at the end (for browser checks);
 #                        stop it later with: fresh-init.sh <scratch-dir> --stop
 #     --stop             stop a run left with --keep, and exit
 #
@@ -73,7 +73,7 @@ stop_dev() {
         rm -f "$PIDFILE"
     fi
     # The managed database is a detached daemon `dev` reuses; it outlives dev.
-    if [ -d "$APP" ]; then (cd "$APP" && $PM exec corabase db stop >/dev/null 2>&1 || true); fi
+    if [ -d "$APP" ]; then (cd "$APP" && $PM exec cora db stop >/dev/null 2>&1 || true); fi
 }
 
 if [ "$STOP" = 1 ]; then stop_dev; echo "stopped"; exit 0; fi
@@ -168,7 +168,7 @@ run_step example "$PM" run example
 
 # ── 7. build, 8. doctor ───────────────────────────────────────────────────
 run_step build "$PM" run build
-run_step doctor "$PM" exec corabase doctor
+run_step doctor "$PM" exec cora doctor
 
 if [ "$KEEP" = 1 ]; then
     echo "dev left running (pid $(cat "$PIDFILE")): Admin $ADMIN_URL · API $API_URL — stop with: $0 $DIR --stop"

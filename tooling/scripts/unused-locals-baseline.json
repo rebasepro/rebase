@@ -1,5 +1,5 @@
 {
-  "packages/app/src/auth/useRebaseAuthController.ts::setAuthError": 1,
+  "packages/app/src/auth/useCorabaseAuthController.ts::setAuthError": 1,
   "packages/app/src/components/UserSelectPopover.tsx::listHeight": 1,
   "packages/app/src/debug/crm-dashboard/CrmDashboardDemo.tsx::setRecentlyToggledIds": 1,
   "packages/app/src/hooks/data/useFetch.tsx::context": 1,

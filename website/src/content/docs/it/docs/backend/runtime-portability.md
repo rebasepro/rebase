@@ -1,8 +1,8 @@
 ---
-sourceHash: 9888a17650ce13d2
+sourceHash: 5c9e1fce146b9f33
 title: Portabilità del runtime
 sidebar_label: Portabilità del runtime
-description: "Ciò che una funzione personalizzata importa determina se può essere eseguita al di fuori di un processo Node: cosa è portabile, cosa è solo per Node e come corabase build e corabase doctor lo segnalano."
+description: "Ciò che una funzione personalizzata importa determina se può essere eseguita al di fuori di un processo Node: cosa è portabile, cosa è solo per Node e come cora build e cora doctor lo segnalano."
 ---
 
 Una funzione personalizzata è un'app Hono, e Hono può essere eseguito su qualsiasi runtime server JavaScript. Se la *tua* funzione possa essere eseguita altrove rispetto a un processo Node dipende quindi da ciò che il suo file importa e tocca.
@@ -32,7 +32,7 @@ Nulla di quanto riportato qui rappresenta una limitazione su ciò che puoi scriv
 
 ## Verificare le proprie funzioni
 
-`corabase build` stampa una riga per ogni segnalazione utile e registra il verdetto per ciascuna funzione nel manifest del bundle:
+`cora build` stampa una riga per ogni segnalazione utile e registra il verdetto per ciascuna funzione nel manifest del bundle:
 
 ```json
 {
@@ -44,7 +44,7 @@ Nulla di quanto riportato qui rappresenta una limitazione su ciò che puoi scriv
 }
 ```
 
-`corabase doctor` segnala la stessa cosa senza eseguire la build.
+`cora doctor` segnala la stessa cosa senza eseguire la build.
 
 ## Se hai bisogno di un percorso specifico per il runtime
 

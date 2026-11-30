@@ -5,7 +5,7 @@
  * A collection's override applies on top of the app's, not instead of it.
  *
  * A collection-level `wrap: true` override was handed the built-in component as
- * `OriginalComponent`, even when `<Rebase components>` overrode the same name —
+ * `OriginalComponent`, even when `<Corabase components>` overrode the same name —
  * so wrapping one collection's empty state silently threw the app's own empty
  * state away for that collection. The two scopes now compose: the global
  * override is applied to the default, and the collection's to the result.

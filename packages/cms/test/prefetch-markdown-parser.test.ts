@@ -4,7 +4,7 @@
  * The kit's `Markdown` imports markdown-it (~100 kB) the first time one
  * renders, and shows the source as plain text until it lands; the login
  * screen has no markdown, so it must not be preloaded there. Once someone is
- * signed in, `prefetchRecordViews` (run by `RebaseNavigation`, behind the auth
+ * signed in, `prefetchRecordViews` (run by `CorabaseNavigation`, behind the auth
  * gate) fetches it while the browser is idle, so it is in the module cache
  * before the first markdown cell or preview mounts.
  */

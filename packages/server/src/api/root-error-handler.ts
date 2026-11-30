@@ -45,7 +45,7 @@ export function installRootErrorHandler(app: Hono<HonoEnv>): boolean {
  * failure uses one envelope and carries a stable `code`, and
  * `troubleshooting.md` says it again; a client parsing `error.code` got a JSON
  * parse failure instead, which is the one shape no caller handles. Through the
- * SDK it arrived as `RebaseApiError { code: undefined }`, so `e.code ===
+ * SDK it arrived as `CorabaseApiError { code: undefined }`, so `e.code ===
  * "NOT_FOUND"` never matched.
  *
  * Written as middleware that inspects the answer, rather than as `app.notFound`
@@ -56,7 +56,7 @@ export function installRootErrorHandler(app: Hono<HonoEnv>): boolean {
  *   the error handler, which is readable and therefore respected — there is no
  *   way to tell an app that has one from an app that has the default.
  * - A catch-all route depends on being registered after every real route, and
- *   `boot.ts` registers `/api/health` *after* `initializeRebaseBackend` returns.
+ *   `boot.ts` registers `/api/health` *after* `initializeCorabaseBackend` returns.
  *   A catch-all would have swallowed the health probe.
  *
  * Post-processing has neither problem: it converts Hono's own default answer —

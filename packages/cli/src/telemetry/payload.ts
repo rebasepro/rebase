@@ -33,7 +33,7 @@ import { fileURLToPath } from "url";
  * Bumped whenever a field is added, removed or changes meaning.
  *
  * Sent with every event so the receiving end can reject or migrate old shapes,
- * and so `corabase telemetry show` can state which contract the user agreed to.
+ * and so `cora telemetry show` can state which contract the user agreed to.
  */
 export const TELEMETRY_SCHEMA_VERSION = 1;
 
@@ -44,7 +44,7 @@ export type TelemetryEventName =
     | "cli.deploy"
     // Named for the command group, not for one of its subcommands. These were
     // `cli.schema_generate` and `cli.db_push` and were sent for *every*
-    // subcommand of their group — so `corabase db restore` was recorded as a
+    // subcommand of their group — so `cora db restore` was recorded as a
     // push, and anything counting pushes counted every database command. The
     // subcommand travels as a property, where it can be read.
     | "cli.schema"

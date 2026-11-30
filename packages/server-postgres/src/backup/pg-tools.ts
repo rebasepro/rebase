@@ -409,7 +409,7 @@ function quoteIdentifier(name: string): string {
 /**
  * How long `restore --clean` waits for a lock before it gives up.
  *
- * A `corabase dev` serving from the database holds connections, and one inside a
+ * A `cora dev` serving from the database holds connections, and one inside a
  * transaction would otherwise make the restore wait without a word. The dump's
  * own script sets `lock_timeout = 0` after this, for the objects it creates.
  */
@@ -421,7 +421,7 @@ export const CLEAN_LOCK_TIMEOUT = "15s";
  * creates in a schema it does not (`public`), the same.
  *
  * `CASCADE`, which `pg_restore --clean` never uses: a table the backup lacks
- * in one of its schemas — `rebase.atlas_schema_revisions` from `corabase db
+ * in one of its schemas — `rebase.atlas_schema_revisions` from `cora db
  * migrate`, a table a newer runtime added — is exactly what stopped its plain
  * `DROP SCHEMA rebase`, and a table that references one of the backup's is what
  * stops a plain `DROP TABLE`. The dump's script follows, with its own `DROP …

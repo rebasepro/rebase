@@ -21,7 +21,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-`@corabase/studio` registers a set of developer tools into the Corabase CMS. The `<RebaseStudio>` component renders nothing visible — it declaratively registers tool views into the Corabase registry. Each tool (Monaco-based editors, xyflow graph, etc.) is lazy-loaded so it stays out of the initial bundle.
+`@corabase/studio` registers a set of developer tools into the Corabase CMS. The `<CorabaseStudio>` component renders nothing visible — it declaratively registers tool views into the Corabase registry. Each tool (Monaco-based editors, xyflow graph, etc.) is lazy-loaded so it stays out of the initial bundle.
 
 ## Available Tools
 
@@ -45,7 +45,7 @@ All 11 tools are enabled by default. A table declared with `defineTable` in `bac
 
 | Export | Type | Description |
 |---|---|---|
-| `RebaseStudio` | Component | Main entry point — registers tools into the Corabase registry |
+| `CorabaseStudio` | Component | Main entry point — registers tools into the Corabase registry |
 | `StudioHomePage` | Component | Default home page with tool cards and SDK quick-start snippet |
 | `StudioBridgeProvider` | Component | Re-exported from `@corabase/app` |
 | `StudioBridgeContext` | Context | Re-exported from `@corabase/app` |
@@ -63,24 +63,24 @@ not from the barrel, and not by path either. `@corabase/studio` exports `.`
 and nothing else, so a deep import fails at resolution with
 `ERR_PACKAGE_PATH_NOT_EXPORTED`.
 
-That is the point: `RebaseStudio` registers a route per tool and fetches its
+That is the point: `CorabaseStudio` registers a route per tool and fetches its
 chunk when the route is opened, and an importable `SQLEditor` would put Monaco
 in the initial bundle of anyone who reached for it. To add a tool of your own
-beside them, pass an `AppView` to `<RebaseStudio devViews>`.
+beside them, pass an `AppView` to `<CorabaseStudio devViews>`.
 
 ## Quick Start
 
 ```tsx
-import { RebaseStudio } from "@corabase/studio";
+import { CorabaseStudio } from "@corabase/studio";
 
 // Inside your Corabase app — enable all 11 tools (default)
-<RebaseStudio />
+<CorabaseStudio />
 
 // Or pick specific tools
-<RebaseStudio tools={["sql", "rls", "storage", "api"]} />
+<CorabaseStudio tools={["sql", "rls", "storage", "api"]} />
 
 // Custom home page
-<RebaseStudio homePage={<MyCustomHomePage />} />
+<CorabaseStudio homePage={<MyCustomHomePage />} />
 ```
 
 ### StudioHomePage Props

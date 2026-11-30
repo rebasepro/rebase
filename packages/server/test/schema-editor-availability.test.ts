@@ -6,7 +6,7 @@ import path from "node:path";
 import type { BackendBootstrapper, SchemaChangePlan } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
+import { initializeCorabaseBackend, type CorabaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, fakeDataDriver, idleServer } from "./helpers/server-b-fakes";
 import { generateAccessToken } from "../src/auth/jwt";
@@ -93,9 +93,9 @@ afterEach(() => {
  */
 const BOOTS_A_BACKEND = 30_000;
 
-async function boot(config: Partial<RebaseBackendConfig> = {}): Promise<Hono<HonoEnv>> {
+async function boot(config: Partial<CorabaseBackendConfig> = {}): Promise<Hono<HonoEnv>> {
     const app = new Hono<HonoEnv>();
-    await initializeRebaseBackend({
+    await initializeCorabaseBackend({
         app,
         server: idleServer(),
         ...tablesFrom([collection("posts")]),
@@ -172,7 +172,7 @@ describe("when the editor can write, it says so", () => {
 });
 
 /** A boot's config, and the `NODE_ENV` it runs under. */
-type CaseConfig = Partial<RebaseBackendConfig> & { nodeEnv?: string };
+type CaseConfig = Partial<CorabaseBackendConfig> & { nodeEnv?: string };
 
 describe("when the editor cannot write, it says why", () => {
     /**

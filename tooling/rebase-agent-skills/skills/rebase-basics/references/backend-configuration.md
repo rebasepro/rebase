@@ -5,56 +5,56 @@
 A backend you wire yourself comes from one of two calls in `@corabase/server`.
 They take the same options; what differs is who mounts and starts it.
 
-- **`initializeRebaseBackend(config)`** — the one-call boot. It builds the
+- **`initializeCorabaseBackend(config)`** — the one-call boot. It builds the
   backend, mounts every route group on your Hono `app` under `basePath`,
   attaches the realtime socket to your `server`, starts the timers (cron, job
   workers, sweeps), and returns the backend. This is what an ejected project's
   entry point calls.
-- **`createRebaseBackend(options)`** (new in 0.25) — builds the same backend and
+- **`createCorabaseBackend(options)`** (new in 0.25) — builds the same backend and
   mounts, starts and listens to **nothing**, and writes no process global.
-  `initializeRebaseBackend` is exactly `installUnhandledRejectionHandler()`,
-  `createRebaseBackend(…)`, `setDefaultBackend(backend)`,
+  `initializeCorabaseBackend` is exactly `installUnhandledRejectionHandler()`,
+  `createCorabaseBackend(…)`, `setDefaultBackend(backend)`,
   `backend.mount(app, { basePath })`, `await backend.attachRealtime(server)` and
   `backend.start()`. Drop to it when the shortcut stops fitting: only some route
   groups, another path, timers in another process, two backends in one process,
   or no server at all.
 
-A scaffolded project builds neither: `corabase dev` and the published runtime boot
+A scaffolded project builds neither: `cora dev` and the published runtime boot
 from the bundle, reading the tables from `backend/schema/index.ts`, global hooks
 from `backend/hooks.ts`, `storageAuthorize` from `backend/storage.ts`, and
 everything else from environment variables. Pass these options directly only when you own the
 server process (an ejected project, or Corabase embedded in your own server).
 
-### Options — `RebaseBackendOptions` / `RebaseBackendConfig`
+### Options — `CorabaseBackendOptions` / `CorabaseBackendConfig`
 
 ```typescript
 import {
-    createRebaseBackend,
-    initializeRebaseBackend,
-    type RebaseBackendConfig,
-    type RebaseBackendOptions
+    createCorabaseBackend,
+    initializeCorabaseBackend,
+    type CorabaseBackendConfig,
+    type CorabaseBackendOptions
 } from "@corabase/server";
 ```
 
-The options are `RebaseBackendOptions` (`packages/server/src/backend/options.ts`),
-what `createRebaseBackend` takes. `RebaseBackendConfig`, what
-`initializeRebaseBackend` takes, is the same options without `provision`, plus
+The options are `CorabaseBackendOptions` (`packages/server/src/backend/options.ts`),
+what `createCorabaseBackend` takes. `CorabaseBackendConfig`, what
+`initializeCorabaseBackend` takes, is the same options without `provision`, plus
 `app`, `server` and `basePath`. Where the runtime fills an option from the
 environment, the row says so.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `server` | `Server` (Node `http.Server`) | — | **Required by `initializeRebaseBackend`.** The HTTP server — the realtime socket attaches to it, and its `shutdown()` closes it. With `createRebaseBackend` you pass it to `attachRealtime(server)` and `shutdown(t, { server })` instead |
-| `app` | `Hono<HonoEnv>` | — | **Required by `initializeRebaseBackend`**, which mounts onto it. With `createRebaseBackend`: `backend.mount(app)`, or `app.route(path, backend.routes.data())` per group |
-| `provision` | `boolean \| { tables?: boolean; realtime?: boolean }` | — | **Required by `createRebaseBackend`** (new in 0.25); `initializeRebaseBackend` passes `true` (`false` under `CORABASE_PROVISION=false`). What building the backend may change in the database. `true`: the tables and their RLS policies, change capture for realtime, the role requests run as, and the framework's own tables (API keys, cron runs, jobs, metrics). `false`: nothing, at boot or later (not even the tables other backends make on first use) — the schema must already be there (a migration, or another process built with `true`); missing auth tables refuse at boot, and a missing optional table turns its feature off and is named in the log; what a script, a test or a second process wants. `{ tables: false, realtime: false }`: the framework's tables and the role only — a process that is not the schema's owner. `CORABASE_MIGRATE_ON_BOOT=none` still turns the table schema off. |
+| `server` | `Server` (Node `http.Server`) | — | **Required by `initializeCorabaseBackend`.** The HTTP server — the realtime socket attaches to it, and its `shutdown()` closes it. With `createCorabaseBackend` you pass it to `attachRealtime(server)` and `shutdown(t, { server })` instead |
+| `app` | `Hono<HonoEnv>` | — | **Required by `initializeCorabaseBackend`**, which mounts onto it. With `createCorabaseBackend`: `backend.mount(app)`, or `app.route(path, backend.routes.data())` per group |
+| `provision` | `boolean \| { tables?: boolean; realtime?: boolean }` | — | **Required by `createCorabaseBackend`** (new in 0.25); `initializeCorabaseBackend` passes `true` (`false` under `CORABASE_PROVISION=false`). What building the backend may change in the database. `true`: the tables and their RLS policies, change capture for realtime, the role requests run as, and the framework's own tables (API keys, cron runs, jobs, metrics). `false`: nothing, at boot or later (not even the tables other backends make on first use) — the schema must already be there (a migration, or another process built with `true`); missing auth tables refuse at boot, and a missing optional table turns its feature off and is named in the log; what a script, a test or a second process wants. `{ tables: false, realtime: false }`: the framework's tables and the role only — a process that is not the schema's owner. `CORABASE_MIGRATE_ON_BOOT=none` still turns the table schema off. |
 | `tables` | `(AnyTableDef \| AnyViewDef)[]` | — | The tables and views served: `defineTable`, `defineAuthTable` and `defineView` results, usually `Object.values()` of `backend/schema/index.ts` without its `defaultRls`. Compiled at boot; any problem refuses the boot with one `SchemaDefinitionError`. Users are stored in the `defineAuthTable` one. Declaring **none** (and no `schemaDir`) is what makes the server read the tables from the live database instead, so every RLS-protected table is served with nothing to define |
 | `defaultRls` | `DefaultRls` | — | What every `rls: "inherit"` table in `tables` takes — the `defaultRls` `backend/schema/index.ts` exports |
 | `schemaDir` | `string` | — | The project's `backend/schema` directory. Without `tables`, the served tables are loaded from it (its index's exports and `defaultRls`). Always what the schema editor rewrites, so passing it beside `tables` is not ambiguous: the values are served, the directory is edited |
-| `basePath` | `string` | `"/api"` | `initializeRebaseBackend` only: base path for all API routes. With `createRebaseBackend`: `backend.mount(app, { basePath })` |
+| `basePath` | `string` | `"/api"` | `initializeCorabaseBackend` only: base path for all API routes. With `createCorabaseBackend`: `backend.mount(app, { basePath })` |
 | `database` | `DatabaseAdapter` | — | Database adapter (takes precedence over `bootstrappers`) |
 | `bootstrappers` | `BackendBootstrapper[]` | — | Internal: the runtime builds these from the `database()` declarations in `backend/resources.ts`, one per data source, and a table's `database` routes by their `id`. Pass `database` instead |
 | ~~`dataSources`~~ | — | — | **Removed.** Declare each one with `database("<key>")` in `backend/resources.ts`. The backend reads the declarations; passing this key is refused at boot, by name, with the replacement in the message. Firestore and other `direct`/`custom` sources are client-only: the backend skips them |
-| `auth` | `RebaseAuthConfig \| AuthAdapter` | — | Authentication config or pluggable adapter. **`requireAuth`, `jwtSecret`, `serviceKey`, `allowRegistration`, OAuth providers and `email` all live inside this object**, not at the top level |
+| `auth` | `CorabaseAuthConfig \| AuthAdapter` | — | Authentication config or pluggable adapter. **`requireAuth`, `jwtSecret`, `serviceKey`, `allowRegistration`, OAuth providers and `email` all live inside this object**, not at the top level |
 | `storage` | `BackendStorageConfig \| StorageController \| Record<string, ...>` | — | File storage configuration. Supports `"local"`, `"s3"`, and `"gcs"` (GCS/Firebase Storage) backends. Use `Record<string, StorageController>` for multi-backend setups with named sources, and include a `"(default)"` key — none is promoted. The runtime builds it from the `bucket()` declarations |
 | `history` | `HistoryConfig` (`boolean \| { retention?: number }`) | off | Entity history / audit log. `retention` is in days. Omitted here means off; the runtime passes `CORABASE_HISTORY`, which defaults to `true` |
 | `enableSwagger` | `boolean` | unset | Unset serves `/api/docs` to the callers `GET /api/schema/tables` describes tables to, each the tables they may see, with no Swagger UI. `true` publishes the whole spec, with Swagger UI at `/api/swagger` outside production; `false` serves it to admins only. The runtime passes `CORABASE_ENABLE_SWAGGER` as written |
@@ -66,10 +66,10 @@ environment, the row says so.
 | `maxBodySize` | `number` | `10485760` (10 MB) | Max request body size in bytes. Set `0` to disable. Storage uploads use the storage config's `maxFileSize` instead |
 | `csrf` | `{ origin: string \| string[] \| ((origin: string) => boolean) }` | — | CSRF protection (opt-in, disabled by default: mobile apps, cross-origin SPAs and CLIs consume the same API) |
 | `hooks` | `TableHooks` | — | Global table hooks applied to every table — what a scaffolded project exports as `hooks` from `backend/hooks.ts`. Same type as a table's `hooks`, and fires on **every** data path (REST, realtime/WebSocket, MCP, server-side `rebase.dataAsAdmin`). Order: global → the table's hooks → column `.transform()`. Needs declared tables |
-| `baas` | `BaasOptions` | — | `baas` mode only: `{ unprotectedTables?: "exclude" \| "serve" }`. Default `"exclude"` — a table with RLS disabled carries no authorization model, and every authenticated request runs as `rebase_user`, so serving one hands every row to every logged-in user. Excluded tables are logged with the SQL to protect them. `"serve"` serves them anyway; only sensible when every caller is already trusted. It is an `initializeRebaseBackend` option, so it is reachable only after `corabase eject`: the managed runtime reads it from neither `backend/` nor the environment |
+| `baas` | `BaasOptions` | — | `baas` mode only: `{ unprotectedTables?: "exclude" \| "serve" }`. Default `"exclude"` — a table with RLS disabled carries no authorization model, and every authenticated request runs as `rebase_user`, so serving one hands every row to every logged-in user. Excluded tables are logged with the SQL to protect them. `"serve"` serves them anyway; only sensible when every caller is already trusted. It is an `initializeCorabaseBackend` option, so it is reachable only after `cora eject`: the managed runtime reads it from neither `backend/` nor the environment |
 | `schemaEditor` | `boolean` | — | Force the schema-editor routes on or off. Defaults to enabled when `schemaDir` is set, outside production, in `cms` mode. `false` on a built bundle |
 | `liveSchema` | `LiveSchemaConfig` | — | Live schema editing (changing the database and committing the change). Mounts whenever there is a `schemaDir`; this configures *who* may act |
-| ~~`storageSources`~~ | — | — | **Removed.** Declare each one with `bucket("<key>")` in `backend/resources.ts`. A `col.storage({ source })` column points at it by key. (The `<Rebase storageSources>` *prop* is unrelated and still exists — pass `declaredStorageSources()`) |
+| ~~`storageSources`~~ | — | — | **Removed.** Declare each one with `bucket("<key>")` in `backend/resources.ts`. A `col.storage({ source })` column points at it by key. (The `<Corabase storageSources>` *prop* is unrelated and still exists — pass `declaredStorageSources()`) |
 | `logging` | `{ level?: "error" \| "warn" \| "info" \| "debug" }` | `LOG_LEVEL`, else `"info"` | Log level configuration. Outranks `LOG_LEVEL` when set |
 | `storageAuthorize` | `StorageAuthorize` | — | **Per-object access control**, the storage analogue of RLS. Without one, any authenticated user can read, overwrite, delete or list any key they can name — and `GET /storage/list?prefix=` means they need not guess. See the boot guard below |
 | `storagePolicies` | `StoragePolicy[]` | — | Path-pattern access rules (`{ path: "users/:uid/**", allow: … }`). A key no policy matches is refused; `storageAuthorize` still runs when none matched. Satisfies the boot guard on its own |
@@ -85,7 +85,7 @@ environment, the row says so.
 | `functionsUpstream` | `string` | — | Internal: forward `/api/functions/*` to another process (`CORABASE_FUNCTIONS_UPSTREAM`). Only consulted when the `functions` surface is off |
 | `surfaces` | `RuntimeSurfaceOptions` | all but `mcp` | Which HTTP surfaces this process mounts, as `{ auth, data, storage, admin, functions, cron, meta, realtime, mcp }` booleans; name only what differs. Every surface is on unless named, except `mcp`, which is off unless named. The runtime derives it from `CORABASE_ROLE` |
 | `ownership` | `RuntimeOwnershipOptions` | all | Which background singletons this process runs: `{ cronScheduler, jobWorkers, rlsAudit }`. Separate from `surfaces` — serving the cron admin routes and firing the jobs are different questions |
-| `provisionSchema` | `boolean` | `true` | Internal, `initializeRebaseBackend` only: whether **this process** runs the table DDL. Exactly one process in a split deployment may; derived from `CORABASE_ROLE`. `false` becomes `provision: { tables: false, realtime: false }` |
+| `provisionSchema` | `boolean` | `true` | Internal, `initializeCorabaseBackend` only: whether **this process** runs the table DDL. Exactly one process in a split deployment may; derived from `CORABASE_ROLE`. `false` becomes `provision: { tables: false, realtime: false }` |
 | `rlsAudit` | `RlsAuditConfig` | off | Periodic RLS audit served at `GET /api/admin/rls-audit`: `{ enabled, intervalMs, runOnBoot, schemas }`. Needs the optional peer `@corabase/rls-check` |
 | `corsHandled` | `boolean` | `false` | Internal: declares that the app installs its own CORS middleware, suppressing the "no CORS configuration detected" warning |
 | `schemaVersion` / `runtimeVersion` | `string` | — | Stamps carried from the bundle manifest |
@@ -94,7 +94,7 @@ environment, the row says so.
 
 > **IMPORTANT FOR AGENTS: storage refuses to boot in production without an access
 > model.** When storage is configured and `NODE_ENV=production`,
-> `initializeRebaseBackend` **throws at startup** unless one of `storageAuthorize`,
+> `initializeCorabaseBackend` **throws at startup** unless one of `storageAuthorize`,
 > `storagePolicies`, `storagePublicRead: true`, or
 > `storageInsecureAllowAnyAuthenticated: true` is set. In development it logs a warning instead — so a project can be wrong about
 > this and work fine locally right up until it is deployed. A scaffolded project
@@ -102,7 +102,7 @@ environment, the row says so.
 
 > **IMPORTANT FOR AGENTS:** `maxBodySize` applies to all API routes under `basePath`. Storage upload routes have their **own** limit derived from the storage config's `maxFileSize` property (default: 50 MB), which overrides the global limit.
 
-### `RebaseAuthConfig` — Authentication Options
+### `CorabaseAuthConfig` — Authentication Options
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
@@ -142,17 +142,17 @@ environment, the row says so.
 | `slack` | `clientId`, `clientSecret` | Slack OAuth |
 | `spotify` | `clientId`, `clientSecret` | Spotify OAuth |
 
-### `RebaseBackend` — Return Value
+### `CorabaseBackend` — Return Value
 
-Both calls return a `RebaseBackend`. `RebaseBackendInstance`, the name
-`initializeRebaseBackend`'s return type has always had, is the same type — in
+Both calls return a `CorabaseBackend`. `CorabaseBackendInstance`, the name
+`initializeCorabaseBackend`'s return type has always had, is the same type — in
 0.24 and earlier it had every member below except those marked new in 0.25.
 
 | Property / Method | Type | Description |
 |-------------------|------|-------------|
-| `rebase` | `RebaseServerClient` | New in 0.25. The in-process client — what `import { rebase } from "@corabase/server"` answers inside the requests, cron runs and jobs this backend serves. `dataAsAdmin`, `sql`, `storage`, `bucket`, `email` call the drivers directly; `auth`, `admin`, `functions`, `cron` reach this backend's own routes in-process, mounted or not |
-| `routes` | `RebaseRoutes` | New in 0.25. `auth()`, `data()`, `storage()`, `functions()`, `admin()`, `cron()`, `meta()` — each a self-contained Hono sub-app (auth context, rate limits, scope guards, admin gate) to mount at any path: `app.route("/v2/data", backend.routes.data())`. A group whose surface is off throws |
-| `mount(app, { basePath })` | `void` | New in 0.25. Every group under `basePath` (default `/api`), with the process-wide middleware in front — the exact layout `initializeRebaseBackend` produces |
+| `rebase` | `CorabaseServerClient` | New in 0.25. The in-process client — what `import { rebase } from "@corabase/server"` answers inside the requests, cron runs and jobs this backend serves. `dataAsAdmin`, `sql`, `storage`, `bucket`, `email` call the drivers directly; `auth`, `admin`, `functions`, `cron` reach this backend's own routes in-process, mounted or not |
+| `routes` | `CorabaseRoutes` | New in 0.25. `auth()`, `data()`, `storage()`, `functions()`, `admin()`, `cron()`, `meta()` — each a self-contained Hono sub-app (auth context, rate limits, scope guards, admin gate) to mount at any path: `app.route("/v2/data", backend.routes.data())`. A group whose surface is off throws |
+| `mount(app, { basePath })` | `void` | New in 0.25. Every group under `basePath` (default `/api`), with the process-wide middleware in front — the exact layout `initializeCorabaseBackend` produces |
 | `attachRealtime(server, { path })` | `Promise<void>` | New in 0.25. Attach the realtime socket. It answers upgrades on `path` only — by default the `mount()` base path minus `/api` (`/api` → `/`, where the SDK dials) — and leaves other upgrades to the server's other listeners. Once only |
 | `start()` | `void` | New in 0.25. Start the timers: cron scheduler, job workers, expired-token and history-retention sweeps, metrics sampler, RLS audit — each where `ownership` gives it to this process. Idempotent |
 | `fetch(request)` | `Promise<Response>` | New in 0.25. The whole backend as one fetch handler, laid out at `/api` — for tests and scripts, no server or port: `backend.fetch(new Request("http://local/api/data/posts"))` |
@@ -170,7 +170,7 @@ Both calls return a `RebaseBackend`. `RebaseBackendInstance`, the name
 | `jobQueue` | `JobQueue \| undefined` | The durable job queue, when `jobs.enabled`. Enqueueing works at once; `start()` starts the workers |
 | `setTableHooks(slug, hooks)` | `void` | Attach hooks after the backend is built. It **replaces** the hooks the table declared — attach `composeTableHooks(declared, mine)` (from `@corabase/common`) to keep them |
 | `healthCheck()` | `() => Promise<HealthCheckResult>` | Deep health check (verifies DB connectivity, returns latency) |
-| `shutdown(timeoutMs?, { server })` | `Promise<void>` | Graceful shutdown, default 15s budget. Closes the HTTP server only when it has one: the backend `initializeRebaseBackend` returns closes the `server` it was given; one from `createRebaseBackend` closes the server you pass as `{ server }` |
+| `shutdown(timeoutMs?, { server })` | `Promise<void>` | Graceful shutdown, default 15s budget. Closes the HTTP server only when it has one: the backend `initializeCorabaseBackend` returns closes the `server` it was given; one from `createCorabaseBackend` closes the server you pass as `{ server }` |
 
 ### Shutdown Behavior
 
@@ -188,13 +188,13 @@ import { Hono } from "hono";
 import type { BackendStorageConfig, HonoEnv } from "@corabase/server";
 import { getRequestListener } from "@hono/node-server";
 import { createServer } from "http";
-import { initializeRebaseBackend, loadEnv } from "@corabase/server";
+import { initializeCorabaseBackend, loadEnv } from "@corabase/server";
 import { createPostgresAdapter, createPostgresDatabaseConnection } from "@corabase/server-postgres";
 import dotenv from "dotenv";
 // backend/schema/index.ts: every table (users is a defineAuthTable) and defaultRls.
 import { users, posts, tags, defaultRls } from "../schema/index.js";
 
-// `corabase dev` and `corabase start` name the project's .env in DOTENV_CONFIG_PATH.
+// `cora dev` and `cora start` name the project's .env in DOTENV_CONFIG_PATH.
 dotenv.config({ path: process.env.DOTENV_CONFIG_PATH, quiet: true });
 const env = loadEnv();
 
@@ -219,14 +219,14 @@ const storage: BackendStorageConfig = env.STORAGE_TYPE === "s3"
     }
     : { type: "local", basePath: "./uploads" };
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     app,
     server,
     database: createPostgresAdapter({ connection: db, connectionString }),
     tables: [users, posts, tags],   // every table backend/schema/index.ts exports
     defaultRls,
     schemaDir: "./schema",         // backend/schema: what the schema editor rewrites
-    functionsDir: "./functions",   // backend/functions, as `corabase eject` lays it out
+    functionsDir: "./functions",   // backend/functions, as `cora eject` lays it out
     cronsDir: "./crons",
     // Users live in the defineAuthTable table; nothing here names it.
     auth: {
@@ -246,7 +246,7 @@ console.log(`Server running at http://localhost:${env.PORT}`);
 
 ### The same backend, one step down (0.25+)
 
-`createRebaseBackend`, then the public steps `initializeRebaseBackend` takes
+`createCorabaseBackend`, then the public steps `initializeCorabaseBackend` takes
 after it. Each line is yours to change: mount only some groups, put them under
 another path, attach no socket, or leave `start()` to another process.
 
@@ -255,7 +255,7 @@ import { createServer } from "node:http";
 import { Hono } from "hono";
 import { getRequestListener } from "@hono/node-server";
 import {
-    createRebaseBackend,
+    createCorabaseBackend,
     installShutdownHandlers,
     installUnhandledRejectionHandler,
     loadEnv,
@@ -277,7 +277,7 @@ const app = new Hono<HonoEnv>();
 const server = createServer(getRequestListener(app.fetch));
 
 // Builds everything; mounts, starts and listens to nothing.
-const backend = await createRebaseBackend({
+const backend = await createCorabaseBackend({
     database: createPostgresAdapter({ connection: db, connectionString }),
     tables: [users, posts, tags],   // every table backend/schema/index.ts exports
     defaultRls,
@@ -295,12 +295,12 @@ installShutdownHandlers(
     { shutdown: (timeoutMs) => backend.shutdown(timeoutMs, { server }) },
     { onCleanup: () => pool.end() }
 );
-// PORT is the one `corabase dev` picked, and it waits for this line.
+// PORT is the one `cora dev` picked, and it waits for this line.
 server.listen(env.PORT, () => logger.info(`Server running at http://localhost:${env.PORT}`));
 ```
 
 This is the shape, not a whole scaffold server: the file that serves exactly
-what the runtime serves under `corabase dev` (the tables, functions, crons,
+what the runtime serves under `cora dev` (the tables, functions, crons,
 buckets, CORS for the admin panel, health routes) is in the docs, at
 https://corabase.dev/docs/backend/custom-server/.
 
@@ -313,7 +313,7 @@ one by one, add your own (`hono/body-limit`, `app.onError(errorHandler)`).
 
 ### Each backend owns its state; the module-level API answers for the default (0.25+)
 
-`createRebaseBackend` writes no process global. A backend keeps its JWT keys,
+`createCorabaseBackend` writes no process global. A backend keeps its JWT keys,
 access model, API-key store, rate limiters, tables and topic/queue runtimes
 in `backend.services` (`jwt`, `access`, `apiKeyStore`, `rateLimitStore`,
 `authLimiters`, `tables()`, `topics`, `queues`), so two backends in one
@@ -325,7 +325,7 @@ default's JWT config.
   resolve to the backend **serving** the current request, cron run or job.
   Anywhere else they answer for the **process default**.
 - The process default is set by `setDefaultBackend(backend)`;
-  `initializeRebaseBackend` and the bundle boot set it to their backend.
+  `initializeCorabaseBackend` and the bundle boot set it to their backend.
   `configureJwt` / `configureAccess` still set its JWT config / access model
   directly. The module-level helpers (`verifyAccessToken`, `getAccessModel`,
   `verifyCredential`, `extractUserFromToken`, …) answer for the default.
@@ -341,7 +341,7 @@ default's JWT config.
 With `provision: false` and no server, the same call is how a test or a script
 gets a whole backend: `backend.rebase.dataAsAdmin`, or `backend.fetch(request)`
 against its routes, then `await backend.shutdown()`. For data alone,
-`openRebase` from `@corabase/server-postgres` is lighter — see *Exploring
+`openCorabase` from `@corabase/server-postgres` is lighter — see *Exploring
 data from a script* in this skill's `SKILL.md`.
 
 ## Default row-level security lives with the tables, not here

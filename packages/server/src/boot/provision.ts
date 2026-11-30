@@ -14,14 +14,14 @@ import { schemaRecoveryGuidance } from "./version-skew";
  * This lives outside both boot paths on purpose. It used to live inside
  * `bootFromBundle`, which meant it ran for managed tenants and for nobody else:
  * an app that ships its own image (`runtimeMode: custom`) boots by calling
- * `initializeRebaseBackend` directly and never passes through the bundle path,
+ * `initializeCorabaseBackend` directly and never passes through the bundle path,
  * so its tables were never created. That app came up serving sign-in
  * — auth bootstraps its own tables — and 500ing every `/api/data/*` route, with
  * a green deploy and no failing check anywhere. It stayed that way for weeks.
  *
  * The fix is structural rather than a second copy of the logic in the other
- * path: `createRebaseBackend` is the one function every path goes through —
- * `initializeRebaseBackend` and the bundle boot are compositions of it — so
+ * path: `createCorabaseBackend` is the one function every path goes through —
+ * `initializeCorabaseBackend` and the bundle boot are compositions of it — so
  * provisioning belongs there, under its `provision` option, and this module is
  * what it calls.
  */
@@ -84,7 +84,7 @@ export interface ProvisionTarget {
      * adapter fall back to the connection it was constructed with.
      *
      * The bundle path has one because the coordinator opened the connection
-     * itself; an app calling `initializeRebaseBackend` directly passed its
+     * itself; an app calling `initializeCorabaseBackend` directly passed its
      * connection into the adapter and the framework never sees it.
      */
     driverResult?: InitializedDriver;
@@ -396,7 +396,7 @@ applied };
 
 /**
  * Apply the project's `backend/sql/*.sql` — the functions, triggers and CHECKs
- * a table declaration cannot say — as `corabase db push` does. This is how a
+ * a table declaration cannot say — as `cora db push` does. This is how a
  * deploy applies them: a Cloud project's database is provisioned by its own
  * boot, and nothing else reaches it.
  *
@@ -434,7 +434,7 @@ export async function provisionSqlFiles(
         if (dir) {
             logger.warn(
                 `backend/sql: not applied — ${describeAdapter(target)} does not apply SQL files at boot. ` +
-                "Apply them with `corabase db push`, or by hand."
+                "Apply them with `cora db push`, or by hand."
             );
         }
         return undefined;

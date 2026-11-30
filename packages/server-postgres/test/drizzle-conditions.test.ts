@@ -190,7 +190,7 @@ describe("DrizzleConditionBuilder - Many-to-Many Relations", () => {
                 // The name AND the way out of it: the same absence means either
                 // a stale generated schema or a table that was never created,
                 // and the message names the command for each.
-            }).toThrow(/"nonexistent_table".*corabase schema generate.*corabase db push/s);
+            }).toThrow(/"nonexistent_table".*cora schema generate.*cora db push/s);
         });
 
         it("should throw error when source column is not found in junction table", () => {

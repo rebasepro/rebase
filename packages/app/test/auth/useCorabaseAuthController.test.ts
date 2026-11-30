@@ -1,11 +1,11 @@
 import { renderHook, act } from "@testing-library/react";
-import { useRebaseAuthController } from "../../src/auth/useRebaseAuthController";
-import type { AuthChangeEvent, RebaseSession } from "@corabase/types";
+import { useCorabaseAuthController } from "../../src/auth/useCorabaseAuthController";
+import type { AuthChangeEvent, CorabaseSession } from "@corabase/types";
 import type { ClientAuth } from "../../src/auth/types";
 import { fakeAuthConfig } from "../helpers/fakes";
 
 /** What `onAuthStateChange` is handed. */
-type AuthListener = (event: AuthChangeEvent, session: RebaseSession | null) => void;
+type AuthListener = (event: AuthChangeEvent, session: CorabaseSession | null) => void;
 type DeviceSessions = Awaited<ReturnType<ClientAuth["getSessions"]>>;
 
 /**
@@ -55,7 +55,7 @@ const mockSession = {
     user: mockUser
 };
 
-describe("useRebaseAuthController hook (Unified Auth)", () => {
+describe("useCorabaseAuthController hook (Unified Auth)", () => {
     let mockAuth: jest.Mocked<ClientAuth>;
     let mockClient: {
         baseUrl: string;
@@ -86,7 +86,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const initPromise = new Promise<void>(resolve => { resolveInit = resolve; });
             mockAuth.isInitialized.mockReturnValue(initPromise);
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             expect(result.current.initialLoading).toBe(true);
             expect(result.current.user).toBeNull();
@@ -102,7 +102,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         it("should sync with existing SDK session on mount", async () => {
             mockAuth.getSession.mockReturnValue(mockSession);
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 await Promise.resolve();
@@ -114,7 +114,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         });
 
         it("should set initialLoading false when no client/auth is provided", async () => {
-            const { result } = renderHook(() => useRebaseAuthController({}));
+            const { result } = renderHook(() => useCorabaseAuthController({}));
 
             // No auth → immediately not loading
             expect(result.current.initialLoading).toBe(false);
@@ -124,7 +124,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         it("should set initialLoading false even if isInitialized rejects", async () => {
             mockAuth.isInitialized.mockRejectedValue(new Error("init failed"));
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 await Promise.resolve();
@@ -145,7 +145,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
                 return jest.fn();
             });
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => { await Promise.resolve(); });
 
@@ -168,7 +168,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
                 return jest.fn();
             });
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => { await Promise.resolve(); });
             expect(result.current.user?.uid).toBe("123");
@@ -190,7 +190,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
                 return jest.fn();
             });
 
-            renderHook(() => useRebaseAuthController({ client: mockClient, onSignOut }));
+            renderHook(() => useCorabaseAuthController({ client: mockClient, onSignOut }));
 
             await act(async () => { await Promise.resolve(); });
 
@@ -206,7 +206,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const unsubscribe = jest.fn();
             mockAuth.onAuthStateChange.mockReturnValue(unsubscribe);
 
-            const { unmount } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { unmount } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => { await Promise.resolve(); });
 
@@ -233,7 +233,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const config = fakeAuthConfig({ needsSetup: true, registrationEnabled: true, enabledProviders: [] });
             mockAuth.getAuthConfig.mockImplementation(async () => ({ ...config }));
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
             await act(async () => { await Promise.resolve(); });
             expect(result.current.needsSetup).toBe(true);
 
@@ -258,7 +258,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
                 return jest.fn();
             });
 
-            renderHook(() => useRebaseAuthController({ client: mockClient }));
+            renderHook(() => useCorabaseAuthController({ client: mockClient }));
             await act(async () => { await Promise.resolve(); });
             await act(async () => {
                 authListener("TOKEN_REFRESHED", mockSession);
@@ -276,7 +276,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             mockAuth.getSession.mockReturnValue(mockSession);
             const defineRolesFor = jest.fn().mockResolvedValue(["admin", "editor"]);
 
-            const { result } = renderHook(() => useRebaseAuthController({
+            const { result } = renderHook(() => useCorabaseAuthController({
                 client: mockClient,
                 defineRolesFor
             }));
@@ -308,7 +308,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             let resolveRoles!: (roles: string[]) => void;
             const defineRolesFor = jest.fn(() => new Promise<string[]>(resolve => { resolveRoles = resolve; }));
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient, defineRolesFor }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient, defineRolesFor }));
 
             await act(async () => {
                 authListener("SIGNED_OUT", null);
@@ -335,7 +335,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const defineRolesFor = jest.fn((user: { uid: string }) =>
                 new Promise<string[]>(resolve => { pending.set(user.uid, resolve); }));
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient, defineRolesFor }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient, defineRolesFor }));
             await act(async () => { await Promise.resolve(); });
 
             await act(async () => {
@@ -362,7 +362,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
 
     describe("Delegation to SDK", () => {
         it("should delegate emailPasswordLogin to auth.signInWithEmail", async () => {
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 await result.current.emailPasswordLogin("test@corabase.dev", "password123");
@@ -372,7 +372,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         });
 
         it("should delegate signOut to auth.signOut", async () => {
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 await result.current.signOut();
@@ -382,7 +382,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         });
 
         it("should delegate register to auth.signUp", async () => {
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 await result.current.register("new@user.com", "pass123", "New User");
@@ -393,7 +393,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
 
         it("should delegate googleLogin to auth.signInWithGoogle", async () => {
             const payload = { idToken: "google-id-token" } as const;
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 await result.current.googleLogin(payload);
@@ -403,7 +403,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         });
 
         it("should delegate oauthLogin to auth.signInWithOAuth", async () => {
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 await result.current.oauthLogin("github", { code: "abc" });
@@ -416,7 +416,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const updatedUser = { ...mockUser, displayName: "New Name" };
             mockAuth.updateUser.mockResolvedValue(updatedUser);
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             let returnedUser;
             await act(async () => {
@@ -431,7 +431,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         });
 
         it("should delegate forgotPassword to auth.resetPasswordForEmail", async () => {
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 await result.current.forgotPassword("user@example.com");
@@ -441,7 +441,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         });
 
         it("should delegate resetPassword to auth.resetPassword", async () => {
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 await result.current.resetPassword("reset-token-123", "new-password");
@@ -454,7 +454,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const sessions: DeviceSessions = [{ id: "sess-1", createdAt: "2026-11-01T10:00:00.000Z", isCurrentSession: true }];
             mockAuth.getSessions.mockResolvedValue(sessions);
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             let returned;
             await act(async () => {
@@ -466,7 +466,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         });
 
         it("should delegate revokeSession to auth.revokeSession", async () => {
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 await result.current.revokeSession("sess-1");
@@ -476,7 +476,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         });
 
         it("should delegate revokeAllSessions to auth.revokeAllSessions", async () => {
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 await result.current.revokeAllSessions();
@@ -493,7 +493,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const loginError = new Error("Invalid credentials");
             mockAuth.signInWithEmail.mockRejectedValue(loginError);
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 await expect(result.current.emailPasswordLogin("bad@email.com", "wrong"))
@@ -508,7 +508,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const mfaRequired = Object.assign(new Error("MFA required"), { code: "MFA_REQUIRED" });
             mockAuth.verifyMagicLink = jest.fn().mockRejectedValueOnce(mfaRequired).mockResolvedValueOnce(undefined);
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 await expect(result.current.magicLinkLogin!("link-token")).rejects.toBe(mfaRequired);
@@ -531,7 +531,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const listScopes = jest.fn().mockResolvedValue({ scopes: [], held: ["users:read", "users:write"] });
             const client = { ...mockClient, personalKeys: { listScopes } };
 
-            const { result } = renderHook(() => useRebaseAuthController({ client }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client }));
             const settle = () => act(async () => {
                 for (let i = 0; i < 5; i++) await Promise.resolve();
             });
@@ -554,14 +554,14 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         });
 
         it("offers no magic-link sign-in when the client has none", () => {
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
             expect(result.current.magicLinkLogin).toBeUndefined();
         });
 
         it("should set authProviderError when signOut fails", async () => {
             mockAuth.signOut.mockRejectedValue(new Error("network error"));
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 await result.current.signOut();
@@ -575,7 +575,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const loginError = new Error("fail");
             mockAuth.signInWithEmail.mockRejectedValue(loginError);
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 try { await result.current.emailPasswordLogin("x", "y"); } catch { /* expected */ }
@@ -616,7 +616,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
 
         it("opens the challenge with the sign-in's pending token and hands back its id", async () => {
             const mfa = withMfa();
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             let challengeId: string | undefined;
             await act(async () => {
@@ -630,7 +630,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         it("answers it with the same token, and drops the MFA_REQUIRED refusal once it is answered", async () => {
             const mfa = withMfa();
             mockAuth.signInWithEmail.mockRejectedValue(mfaRequired);
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 try { await result.current.emailPasswordLogin("mfa@corabase.dev", "pw"); } catch { /* expected */ }
@@ -653,7 +653,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const refused = Object.assign(new Error("Invalid verification code"), { code: "INVALID_CODE" });
             mfa.verifyChallenge.mockRejectedValue(refused);
             mockAuth.signInWithEmail.mockRejectedValue(mfaRequired);
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => {
                 try { await result.current.emailPasswordLogin("mfa@corabase.dev", "pw"); } catch { /* expected */ }
@@ -669,7 +669,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         });
 
         it("offers neither method when the client cannot answer a challenge", () => {
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             expect(result.current.startMfaChallenge).toBeUndefined();
             expect(result.current.verifyMfaChallenge).toBeUndefined();
@@ -686,7 +686,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             };
             mockAuth.getSession.mockReturnValue(futureSession);
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => { await Promise.resolve(); });
 
@@ -701,7 +701,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             mockAuth.getSession.mockReturnValue(nearExpired);
             mockAuth.refreshSession.mockResolvedValue(refreshed);
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => { await Promise.resolve(); });
 
@@ -718,7 +718,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const unstated = { ...mockSession, expiresAt: Number.NaN };
             mockAuth.getSession.mockReturnValue(unstated);
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
             await act(async () => { await Promise.resolve(); });
 
             await expect(result.current.getAuthToken()).resolves.toBe("access_token_123");
@@ -726,7 +726,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         });
 
         it("should throw when no auth is available", async () => {
-            const { result } = renderHook(() => useRebaseAuthController({}));
+            const { result } = renderHook(() => useCorabaseAuthController({}));
 
             await expect(result.current.getAuthToken())
                 .rejects.toThrow("Corabase client with auth is required");
@@ -738,7 +738,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         it("does not refresh when nobody is signed in", async () => {
             mockAuth.getSession.mockReturnValue(null);
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
             await act(async () => { await Promise.resolve(); });
 
             await expect(result.current.getAuthToken()).rejects.toMatchObject({ code: "NOT_SIGNED_IN" });
@@ -750,7 +750,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             mockAuth.isInitialized.mockReturnValue(new Promise<void>(resolve => { resolveInit = resolve; }));
             mockAuth.getSession.mockReturnValue(null);
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
             const token = result.current.getAuthToken();
             mockAuth.getSession.mockReturnValue(mockSession);
             await act(async () => { resolveInit(); await Promise.resolve(); });
@@ -768,7 +768,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             // mount, so "clears the user" is unfalsifiable without one to clear.
             mockAuth.getSession.mockReturnValue(mockSession);
 
-            const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
+            const { result } = renderHook(() => useCorabaseAuthController({ client: mockClient }));
 
             await act(async () => { await Promise.resolve(); });
             expect(result.current.user?.uid).toBe("123");
@@ -794,7 +794,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
                 enabledProviders: ["google", "github"]
             }));
 
-            const { result } = renderHook(() => useRebaseAuthController({
+            const { result } = renderHook(() => useCorabaseAuthController({
                 client: mockClient,
                 googleClientId: "google-client-id"
             }));

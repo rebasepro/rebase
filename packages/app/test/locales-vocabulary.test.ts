@@ -14,7 +14,7 @@
  * a user in that language sees it.
  *
  * Keys are checked too, not just values — `cms_users` is part of the public
- * `RebaseTranslations` type, so a consumer supplying their own translations has
+ * `CorabaseTranslations` type, so a consumer supplying their own translations has
  * to spell it.
  */
 import fs from "fs";

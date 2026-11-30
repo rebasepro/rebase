@@ -1,5 +1,5 @@
 ---
-sourceHash: d3fa6322381e8bb3
+sourceHash: e0bc4dcd3c45357e
 title: "API des tâches cron"
 sidebar_label: "API des tâches cron"
 description: "Lister, déclencher, suspendre et reprendre les tâches cron via l'API REST, ou avec client.cron du SDK typé."
@@ -12,7 +12,7 @@ La lecture exige la portée `cron:read`. Déclencher, mettre en pause et reprend
 qu'une clé API créée avec elles, ce que devrait porter un planificateur externe :
 
 ```bash
-corabase api-keys create -n "Scheduler" --scopes cron:read,cron:write
+cora api-keys create -n "Scheduler" --scopes cron:read,cron:write
 ```
 
 Voir [Rôles et portées](/docs/backend/roles-and-scopes/).
@@ -29,7 +29,7 @@ Voir [Rôles et portées](/docs/backend/roles-and-scopes/).
 
 `$TOKEN` est un jeton d'accès pour un compte qui détient `cron:read` : connectez-vous et utilisez
 l'`accessToken` renvoyé par la réponse de connexion. Une clé API qui détient cette portée fonctionne
-de la même façon. `$API_URL` correspond à ce que `corabase dev` a affiché — le port étant dérivé
+de la même façon. `$API_URL` correspond à ce que `cora dev` a affiché — le port étant dérivé
 du chemin du projet, il n'y a pas de port fixe.
 
 ```bash
@@ -131,9 +131,9 @@ passe quand l'une d'elles ne le peut pas, est décrit dans
 Le SDK typé de Corabase expose un espace de noms `cron` pour toutes les opérations :
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });
+const client = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 
 // List all jobs, and the ones that did not register
 const { jobs, rejected } = await client.cron.listJobs();

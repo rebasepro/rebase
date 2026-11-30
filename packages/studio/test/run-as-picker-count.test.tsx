@@ -25,8 +25,8 @@ const appContext = {
 const appClient = { admin: { listUsersPaginated } };
 
 jest.mock("@corabase/app", () => ({
-    useRebaseContext: () => appContext,
-    useRebaseClient: () => appClient,
+    useCorabaseContext: () => appContext,
+    useCorabaseClient: () => appClient,
     // The real picker; the design system under it is the test stub, whose
     // popover renders its content without being opened.
     UserSelectPopover: jest.requireActual<typeof import("../../app/src/components/UserSelectPopover")>(

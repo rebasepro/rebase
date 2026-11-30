@@ -1,5 +1,5 @@
 /**
- * What `corabase schema introspect` writes, for real schemas.
+ * What `cora schema introspect` writes, for real schemas.
  *
  * Every project asserted here is generated from metadata a live PostgreSQL
  * server produced — chinook, northwind, pagila, musicbrainz, openstreetmap and
@@ -15,7 +15,7 @@
  * 2. what the files say: the tables, relations, `rls`, customizations;
  * 3. every generated schema module typechecks against the workspace builders;
  * 4. the generated project, evaluated and planned through the same pipeline
- *    as `corabase db generate`, holds the same tables, columns, types, keys,
+ *    as `cora db generate`, holds the same tables, columns, types, keys,
  *    constraints and policies as the frozen legacy generation of the same
  *    captures (`test/fixtures/plan-golden/real-schema.*`, planned from
  *    `test/fixtures/plan-corpus-legacy/real-schema/**`) — every difference is

@@ -566,7 +566,7 @@ created_at: now }]))
          * `CREATE DATABASE ... TEMPLATE` and `DROP DATABASE` both require that
          * no other session is attached. `poolManager.disconnectDatabase` only
          * reaches pools in *this* process, and the CLI is its own process — so
-         * a `corabase dev` in another terminal is untouched by it. Wanting a
+         * a `cora dev` in another terminal is untouched by it. Wanting a
          * branch and running the app are the same moment, which makes this the
          * common path rather than the edge case.
          */
@@ -595,7 +595,7 @@ created_at: now }]))
             const error = await service.createBranch("feature").catch((e: unknown) => e);
             if (!(error instanceof Error)) throw new Error("createBranch should have failed");
 
-            expect(error.message).toContain("corabase dev");
+            expect(error.message).toContain("cora dev");
             expect(error.message).toContain("--force");
         });
 
@@ -718,7 +718,7 @@ created_at: now }]))
             expect(error.code).toBe("BRANCHING_UNSUPPORTED");
             // The message is the only part that tells the reader where
             // branching *does* work; `websocket.ts` forwards it verbatim.
-            expect(error.message).toContain("corabase dev --docker");
+            expect(error.message).toContain("cora dev --docker");
             expect(error.message).toContain("DATABASE_URL");
         });
 

@@ -9,7 +9,7 @@
  * ```ts finds them.
  *
  * That gap is not theoretical. It let a landing page ship `createClient()`
- * (never exported — the function is `createRebaseClient`), `client.orders
+ * (never exported — the function is `createCorabaseClient`), `client.orders
  * .retrieve(...)` and `.list(...)` (neither exists), `rebase.init({projectId})`
  * (a Firebase-shaped API Corabase never had), `.where("status", "eq", ...)`
  * (the operator is `"=="`), and `channel.on("message", ...)` — the exact call
@@ -25,7 +25,7 @@
  *      compiling them would be all false positives. Naming the specific wrong
  *      spellings costs nothing and catches the regression that actually
  *      happens, which is someone copying an old snippet forward.
- *   3. Every `corabase <cmd> <sub>` shown must dispatch. The command tree comes
+ *   3. Every `cora <cmd> <sub>` shown must dispatch. The command tree comes
  *      from `cli-commands.mjs`, which is derived from the CLI source; it lived
  *      here until the agent skills and the example READMEs needed the same
  *      thing (`check-doc-commands.mjs`).
@@ -56,11 +56,11 @@ const UNCHECKED_SPECIFIERS = [/^@corabase\/[a-z-]+\//];
 const FORBIDDEN = [
     {
         pattern: /\bcreateClient\s*\(/,
-        message: "`createClient()` is not exported — the factory is `createRebaseClient({ baseUrl })`."
+        message: "`createClient()` is not exported — the factory is `createCorabaseClient({ baseUrl })`."
     },
     {
         pattern: /\brebase\s*\.\s*init\s*\(/,
-        message: "`rebase.init()` does not exist — call `createRebaseClient({ baseUrl })`."
+        message: "`rebase.init()` does not exist — call `createCorabaseClient({ baseUrl })`."
     },
     {
         pattern: /\bclient\s*\.\s*[a-zA-Z_$][\w$]*\s*\.\s*(?:retrieve|list)\s*\(/,
@@ -78,14 +78,14 @@ const FORBIDDEN = [
     },
     {
         pattern: /@corabase\/sdk_generator/,
-        message: "there is no `@corabase/sdk_generator` package — the command is `corabase generate-sdk`."
+        message: "there is no `@corabase/sdk_generator` package — the command is `cora generate-sdk`."
     }
 ];
 
 /**
  * The dev ports nobody has.
  *
- * `corabase dev` derives both from a hash of the project path
+ * `cora dev` derives both from a hash of the project path
  * (`packages/cli/src/commands/dev.ts`: `3001 + |hash| % 999` and
  * `5173 + |hash| % 200`), so `localhost:3001` is the one URL a reader is
  * guaranteed NOT to be served on. The docs say so outright; the home terminal
@@ -168,7 +168,7 @@ export function checkMarketingSnippets(root) {
                     file: rel,
                     line: index + 1,
                     message:
-                        "`corabase dev` derives its ports from the project path — no reader is " +
+                        "`cora dev` derives its ports from the project path — no reader is " +
                         "served on :3001 or :5173. Show a sample port and say it is derived, " +
                         "or read the URL the command printed."
                 });
@@ -183,10 +183,10 @@ export function checkMarketingSnippets(root) {
                     let message = null;
 
                     if (!cli.top.has(command)) {
-                        message = `\`corabase ${command}\` is not a CLI command — it exits 1 with "Unknown command"`;
+                        message = `\`cora ${command}\` is not a CLI command — it exits 1 with "Unknown command"`;
                     } else if (subs && subcommand && !subs.has(subcommand)) {
                         message =
-                            `\`corabase ${command} ${subcommand}\` is not a subcommand of \`${command}\` — ` +
+                            `\`cora ${command} ${subcommand}\` is not a subcommand of \`${command}\` — ` +
                             `it exits 1. Known: ${[...subs].sort().join(", ")}`;
                     }
                     if (!message) continue;

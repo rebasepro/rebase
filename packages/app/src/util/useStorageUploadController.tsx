@@ -49,7 +49,7 @@ export function useStorageUploadController<M extends Record<string, unknown>>({
         property: StringProperty | ArrayProperty | StringProperty | ArrayProperty,
         storageSource: StorageSource,
         /** Optional explicit registry. When omitted, the hook reads from the
-         *  `StorageSourcesContext` provided by `<Rebase storageSources={...}>`. */
+         *  `StorageSourcesContext` provided by `<Corabase storageSources={...}>`. */
         storageSourceRegistry?: StorageSourceRegistry,
         /** The slug of the collection the property belongs to, so the server
          *  can hold the upload to the property's own `maxSize`/`acceptedFiles`. */

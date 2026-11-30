@@ -1,12 +1,12 @@
-import { openRebase, type OpenedRebase } from "../src/index";
+import { openCorabase, type OpenedCorabase } from "../src/index";
 
 /**
- * `openRebase` is typed by a project's `Database`, as a function's
+ * `openCorabase` is typed by a project's `Database`, as a function's
  * `rebase.dataAsAdmin` is.
  *
- * Its result was pinned to `RebaseServerClient<unknown>`, so `dataAsAdmin`
+ * Its result was pinned to `CorabaseServerClient<unknown>`, so `dataAsAdmin`
  * took any collection by any name and any field with any value — before and
- * after `corabase generate-sdk --register` — while the same line in a function
+ * after `cora generate-sdk --register` — while the same line in a function
  * was checked. It defaults to `RegisteredDatabase` now, and takes a
  * `Database` of its own as a type argument.
  *
@@ -27,7 +27,7 @@ type Database = {
 };
 
 export async function typedByItsTypeArgument(): Promise<void> {
-    const rebase = await openRebase<Database>({ databaseUrl: "postgres://localhost/app" });
+    const rebase = await openCorabase<Database>({ databaseUrl: "postgres://localhost/app" });
 
     const { data } = await rebase.dataAsAdmin.posts.find({ limit: 3 });
     const titles: string[] = data.map(post => post.title);
@@ -50,7 +50,7 @@ export async function typedByItsTypeArgument(): Promise<void> {
 }
 
 /** The interface carries the same type, for a helper that takes an opened project. */
-export async function countPosts(rebase: OpenedRebase<Database>): Promise<number> {
+export async function countPosts(rebase: OpenedCorabase<Database>): Promise<number> {
     // @ts-expect-error — a row has no such field
     const ids: number[] = (await rebase.dataAsAdmin.posts.find()).data.map(post => post.views);
     return ids.length;
@@ -62,7 +62,7 @@ export async function countPosts(rebase: OpenedRebase<Database>): Promise<number
  * generated types.
  */
 export async function untypedWithoutARegistration(): Promise<void> {
-    const rebase = await openRebase({ databaseUrl: "postgres://localhost/app" });
+    const rebase = await openCorabase({ databaseUrl: "postgres://localhost/app" });
     const { data } = await rebase.dataAsAdmin.anyCollection.find();
     const value: unknown = data[0]?.anyField;
     void value;

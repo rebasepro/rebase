@@ -101,7 +101,7 @@ export function StorageThumbnailInternal({
 }: StorageThumbnailProps) {
 
     const { t } = useTranslation();
-    // Not `useAuthController`: a thumbnail may render outside <Rebase>, where
+    // Not `useAuthController`: a thumbnail may render outside <Corabase>, where
     // there is no signed-in user to own anything.
     const owner = React.useContext(AuthControllerContext)?.user?.uid ?? "";
     claimThumbnailCaches(owner);

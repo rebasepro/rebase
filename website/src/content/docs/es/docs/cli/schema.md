@@ -1,5 +1,5 @@
 ---
-sourceHash: 0a8e56e0747855c0
+sourceHash: b9716c305ce4f1e8
 title: Generación de esquemas
 sidebar_label: Generación de esquemas
 description: Genera esquemas de Drizzle ORM a partir de las tablas en backend/schema, crea migraciones SQL, realiza introspección de una base de datos existente en archivos defineTable y mantén tu base de datos sincronizada con la CLI de Corabase.
@@ -21,11 +21,11 @@ Esta página cubre todos los comandos de la CLI involucrados en ese pipeline.
 
 Un cambio en una tabla llega a PostgreSQL de tres formas:
 
-- **Arranque (Boot), por sí solo.** El backend aplica la parte aditiva en cada inicio (`CORABASE_MIGRATE_ON_BOOT=ensure`, el valor predeterminado): tablas, columnas, tipos enum y políticas de seguridad a nivel de fila (RLS) faltantes. Bajo `corabase dev`, una tabla o columna agregada no necesita nada más. El arranque nunca elimina (drop), renombra ni restringe (narrow).
-- **`corabase db push`, en desarrollo.** Sincroniza el esquema directamente con la base de datos, incluyendo eliminaciones y cambios de nombre, tras su [filtro de cambios destructivos](#corabase-db-push). Úsalo en una base de datos que no migres.
-- **`corabase db generate` + `corabase db migrate`, en producción.** Cada cambio es un archivo SQL revisado en el control de versiones, aplicado en orden.
+- **Arranque (Boot), por sí solo.** El backend aplica la parte aditiva en cada inicio (`CORABASE_MIGRATE_ON_BOOT=ensure`, el valor predeterminado): tablas, columnas, tipos enum y políticas de seguridad a nivel de fila (RLS) faltantes. Bajo `cora dev`, una tabla o columna agregada no necesita nada más. El arranque nunca elimina (drop), renombra ni restringe (narrow).
+- **`cora db push`, en desarrollo.** Sincroniza el esquema directamente con la base de datos, incluyendo eliminaciones y cambios de nombre, tras su [filtro de cambios destructivos](#cora-db-push). Úsalo en una base de datos que no migres.
+- **`cora db generate` + `cora db migrate`, en producción.** Cada cambio es un archivo SQL revisado en el control de versiones, aplicado en orden.
 
-Mover a migraciones una base de datos que el arranque o `db push` ya ha configurado requiere un punto de referencia (baseline), ya que contiene previamente las tablas que crea la primera migración. `corabase db migrate` lee esto antes de ejecutar nada, se detiene e imprime el comando `corabase db migrate --baseline <version>` a ejecutar con la versión completada; consulta [Establecer una línea base en una base de datos que Corabase ya ha iniciado](#establecer-una-línea-base-baseline-en-una-base-de-datos-que-corabase-ya-ha-iniciado). A la inversa, `db push` en una base de datos que registra migraciones lo indica en una sola línea: la siguiente migración que realice el mismo cambio se detendrá en `already exists`.
+Mover a migraciones una base de datos que el arranque o `db push` ya ha configurado requiere un punto de referencia (baseline), ya que contiene previamente las tablas que crea la primera migración. `cora db migrate` lee esto antes de ejecutar nada, se detiene e imprime el comando `cora db migrate --baseline <version>` a ejecutar con la versión completada; consulta [Establecer una línea base en una base de datos que Corabase ya ha iniciado](#establecer-una-línea-base-baseline-en-una-base-de-datos-que-corabase-ya-ha-iniciado). A la inversa, `db push` en una base de datos que registra migraciones lo indica en una sola línea: la siguiente migración que realice el mismo cambio se detendrá en `already exists`.
 
 ## El Pipeline
 
@@ -43,7 +43,7 @@ Cada comando que lee el esquema acepta `--schema-dir <dir>` para proyectos
 que guardan sus tablas en otra ubicación; el valor predeterminado es `backend/schema`, o la
 clave `tables` de la aplicación backend en `corabase.json`. La opción previa a 0.31, `--collections` / `-c`,
 se rechaza con un mensaje que indica el codemod
-([`corabase migrate collections-to-tables`](#corabase-migrate)), al igual que cualquier
+([`cora migrate collections-to-tables`](#cora-migrate)), al igual que cualquier
 proyecto que todavía conserve `config/collections`.
 
 ### 2. Esquema de Drizzle → Migraciones
@@ -56,12 +56,12 @@ El comando `db migrate` aplica las migraciones pendientes a tu base de datos Pos
 
 ## Comandos
 
-### `corabase schema generate`
+### `cora schema generate`
 
 Genera un archivo de esquema de Drizzle ORM a partir de tus tablas:
 
 ```bash
-corabase schema generate
+cora schema generate
 ```
 
 **Qué hace:**
@@ -79,16 +79,16 @@ corabase schema generate
 El **modo de observación (watch mode)** es útil durante el desarrollo: edita un archivo de tabla y el esquema se regenerará instantáneamente:
 
 ```bash
-corabase schema generate --watch
+cora schema generate --watch
 ```
 
-### `corabase schema stale`
+### `cora schema stale`
 
 Comprueba si el esquema generado todavía coincide con las tablas:
 
 ```bash
-corabase schema stale          # report, and exit 1 if anything is stale
-corabase schema stale --fix    # regenerate the file instead
+cora schema stale          # report, and exit 1 if anything is stale
+cora schema stale --fix    # regenerate the file instead
 ```
 
 **Qué hace:**
@@ -96,17 +96,17 @@ corabase schema stale --fix    # regenerate the file instead
 - Especifica cada diferencia —una tabla faltante, una columna con tipo cambiado, una etiqueta enum eliminada o claves foráneas nombradas como las derivaba una versión anterior— y sale con un código distinto de cero
 - Con `--fix`, regenera el archivo en lugar de generar un reporte
 
-`corabase dev` mantiene el archivo actualizado automáticamente, por lo que esta comprobación es
+`cora dev` mantiene el archivo actualizado automáticamente, por lo que esta comprobación es
 ideal para una compilación o un paso de CI. Acepta `--schema-dir` y `--output` al
-igual que `corabase schema generate`.
+igual que `cora schema generate`.
 
-### `corabase schema reconcile`
+### `cora schema reconcile`
 
 Flexibiliza y elimina lo que el arranque no puede, después de haber revisado el plan:
 
 ```bash
-corabase schema reconcile                         # relax NOT NULL on columns made nullable or removed
-corabase schema reconcile --drop voice_cache.wav  # and drop a column no table declares
+cora schema reconcile                         # relax NOT NULL on columns made nullable or removed
+cora schema reconcile --drop voice_cache.wav  # and drop a column no table declares
 ```
 
 **Qué hace:**
@@ -115,18 +115,18 @@ corabase schema reconcile --drop voice_cache.wav  # and drop a column no table d
 - Lista cada columna que ninguna tabla declara. Una columna que sea `NOT NULL` sin valor predeterminado bloquea cada inserción, por lo que también se flexibiliza y sus datos se conservan. Solo elimina las columnas que indiques con `--drop <table>.<column>` y muestra cuántas filas contienen un valor en cada una.
 - Se aplica una vez que escribes `yes`. El servidor ejecuta el plan únicamente sobre el digest del que leíste; por lo tanto, si la base de datos o las tablas cambiaron entretanto, lo rechaza y debes revisar nuevamente. `--yes` omite la confirmación.
 
-El arranque solo añade elementos, por lo que después de eliminar una columna de su `defineTable`, su columna permanece en la base de datos con sus datos. Una columna `NOT NULL` sin un valor predeterminado provocará que cada inserción falle, y el registro de arranque sugerirá este comando: sin `--drop` para conservar los datos, con él para eliminar la columna. Despliega primero el cambio de la tabla, ya que reconcile planifica contra lo que el backend está ejecutando. Requiere `CORABASE_SERVICE_KEY` en `.env`. Localmente, `corabase db push` cubre lo mismo a través de su filtro de cambios destructivos.
+El arranque solo añade elementos, por lo que después de eliminar una columna de su `defineTable`, su columna permanece en la base de datos con sus datos. Una columna `NOT NULL` sin un valor predeterminado provocará que cada inserción falle, y el registro de arranque sugerirá este comando: sin `--drop` para conservar los datos, con él para eliminar la columna. Despliega primero el cambio de la tabla, ya que reconcile planifica contra lo que el backend está ejecutando. Requiere `CORABASE_SERVICE_KEY` en `.env`. Localmente, `cora db push` cubre lo mismo a través de su filtro de cambios destructivos.
 
-### `corabase schema introspect`
+### `cora schema introspect`
 
 Genera archivos `defineTable` a partir de una base de datos PostgreSQL existente:
 
 ```bash
-corabase schema introspect
+cora schema introspect
 ```
 
 **Qué hace:**
-- Se conecta a la base de datos de este proyecto, la que imprime `corabase db url` (se inicia la administrada si se trata de esa); `--database-url` especifica otra y `--docker` utiliza la de compose
+- Se conecta a la base de datos de este proyecto, la que imprime `cora db url` (se inicia la administrada si se trata de esa); `--database-url` especifica otra y `--docker` utiliza la de compose
 - Lee cada tabla, columna, tipo, clave foránea y política, y escribe
   `backend/schema/<table>.ts` —un `defineTable` por tabla— y el
   `backend/schema/index.ts` que las exporta (fusionado en un índice si
@@ -153,7 +153,7 @@ corabase schema introspect
 - Convierte un CHECK que puede interpretar (`total >= 0`) en el `.validate()` de la columna, y deja la restricción en la base de datos, donde el push posterior la conserva. Cada CHECK también se lista bajo "Not carried over" con su SQL: un push a una base de datos *nueva* crea la validación, no la restricción
 - Declara cada índice simple (solo columnas, btree, gin o brin, sin predicado) en los `indexes` de la tabla. Un índice exclusivo sobre una columna de clave foránea se delega a la relación, que crea uno automáticamente
 - Con `--from supabase`, traduce las convenciones de Supabase para una base de datos de la que estás migrando: un valor predeterminado de columna con `auth.uid()` se convierte en `.onCreateUser()` (el servidor escribe el id del emisor), una columna que almacena un id de usuario de Supabase (ese valor por defecto, o una clave foránea a `auth.users`) se convierte en `col.text().userId()`, ya que `rebase.users.id` y `rebase.uid()` son de tipo texto, y una política `TO authenticated` / `TO anon` pierde el rol (una base de datos de Corabase no tiene ninguno de los dos) y en su lugar exige un emisor autenticado / no autenticado; las políticas exclusivas para `service_role` se descartan. Cada cambio se anota al principio del archivo de la tabla. Sin este flag, se dejan tal como están (Corabase ejecutándose en la misma base de datos junto a Supabase aún las necesita) y la ejecución indica cuándo las detectó
-- Concluye con lo que **no** transfirió: funciones, disparadores (triggers), extensiones, CHECKs, índices que `indexes` no puede expresar, claves foráneas compuestas por varias columnas o que apuntan a otro esquema. El SQL que recrea cada elemento que Postgres puede imprimir se escribe en `backend/sql/_introspected-left-behind.sql`, un borrador: revísalo, hazlo seguro para reejecutar y renómbralo quitando el `_` inicial; `corabase db push` y cada despliegue lo aplicarán siempre que haya cambiado
+- Concluye con lo que **no** transfirió: funciones, disparadores (triggers), extensiones, CHECKs, índices que `indexes` no puede expresar, claves foráneas compuestas por varias columnas o que apuntan a otro esquema. El SQL que recrea cada elemento que Postgres puede imprimir se escribe en `backend/sql/_introspected-left-behind.sql`, un borrador: revísalo, hazlo seguro para reejecutar y renómbralo quitando el `_` inicial; `cora db push` y cada despliegue lo aplicarán siempre que haya cambiado
 - Te recuerda que `DATABASE_URL` aún apunta a la base de datos que leyó: en una migración esa es la fuente, y ejecutar `db push` ahora escribiría sobre ella
 - En un proyecto headless, reemplaza el archivo `ai-instructions.md` del scaffold ("la base de datos es el esquema") con las reglas de esquema en código exclusivas de backend siempre que el archivo esté exactamente como lo generó el scaffold; si ha sido editado, no se modifica y el comando indica cuáles de sus reglas ya no son válidas
 - Coloca lo que no pudo determinar con exactitud en un comentario al principio del archivo de la tabla y en la terminal —un conjunto cerrado de cadenas en una columna de texto, una columna generada cuya expresión no leyó, un tipo personalizado— junto con lo que un push le haría
@@ -185,12 +185,12 @@ run lo indicará. Un backend que se ejecuta sin ningún `backend/schema` sirve l
 base de datos directamente en su lugar; consulta [Solo backend](/docs/getting-started/headless/).
 ¿Migrando desde Supabase? Consulta [Migrar desde Supabase](/docs/recipes/migrate-from-supabase/).
 
-### `corabase db push`
+### `cora db push`
 
 Envía los cambios de esquema directamente a la base de datos sin archivos de migración:
 
 ```bash
-corabase db push
+cora db push
 ```
 
 **Qué hace:**
@@ -244,7 +244,7 @@ corabase db push
   tampoco las políticas que aplicó `db migrate`. Solo aquellas que no pudo comparar (por
   ejemplo, si el bloqueo de la tabla no se concedió en dos segundos) se listan por separado. El comando push
   en sí imprime una sola línea contando los cambios
-- Te avisa cuando `corabase dev` se está ejecutando sobre la misma base de datos: aplica nuevas tablas y columnas a medida que guardas, por lo que "No changes" puede significar que ya las aplicó
+- Te avisa cuando `cora dev` se está ejecutando sobre la misma base de datos: aplica nuevas tablas y columnas a medida que guardas, por lo que "No changes" puede significar que ya las aplicó
 - Muestra cada
   instrucción que Atlas aplica una sola vez. Atlas se conecta sin SSL a una base de datos en esta
   máquina (`localhost`, `127.x`, `::1`) cuya URL no especifique `sslmode`, al igual que la aplicación,
@@ -298,21 +298,21 @@ Esto solía ser muy importante: Postgres combina las políticas `PERMISSIVE` med
 
 Ahora `db push` concilia esto: elimina las políticas generadas que ya no coinciden con ninguna regla y reporta —sin eliminar— cualquier política con nombre personalizado que tus tablas no describan, ya que son indistinguibles de SQL escrito deliberadamente por alguien.
 
-Para auditar una base de datos a la que se le aplicó push antes de esta mejora, ejecuta `corabase doctor --policies`. Funciona como un filtro de CI: sale con un código distinto de cero si hay desfase (drift), y también cuando no pudo ejecutar la verificación en absoluto (falta de `DATABASE_URL`, una ruta de `--schema-dir` que no se resuelve o lectura de `pg_policies` no concedida al rol de CI). Un filtro que no pudo inspeccionar no ha pasado la comprobación.
+Para auditar una base de datos a la que se le aplicó push antes de esta mejora, ejecuta `cora doctor --policies`. Funciona como un filtro de CI: sale con un código distinto de cero si hay desfase (drift), y también cuando no pudo ejecutar la verificación en absoluto (falta de `DATABASE_URL`, una ruta de `--schema-dir` que no se resuelve o lectura de `pg_policies` no concedida al rol de CI). Un filtro que no pudo inspeccionar no ha pasado la comprobación.
 
-`doctor` y `db push` distinguen los dos tipos de elementos huérfanos. Una política con un nombre generado fue reemplazada y el siguiente push la elimina. Cualquier otro nombre fue escrito a mano o por otra herramienta y sigue en vigor: descríbela en el `rls` de su tabla para conservarla (la vista de RLS de Studio la importa) o elimínala con `corabase db push --prune-policies` si está obsoleta.
+`doctor` y `db push` distinguen los dos tipos de elementos huérfanos. Una política con un nombre generado fue reemplazada y el siguiente push la elimina. Cualquier otro nombre fue escrito a mano o por otra herramienta y sigue en vigor: descríbela en el `rls` de su tabla para conservarla (la vista de RLS de Studio la importa) o elimínala con `cora db push --prune-policies` si está obsoleta.
 :::
 
 :::caution
 `db push` modifica la base de datos directamente. Úsalo solo en desarrollo. Para producción, utiliza `db generate` + `db migrate` para crear archivos de migración revisables.
 :::
 
-### `corabase db generate`
+### `cora db generate`
 
 Genera archivos de migración SQL a partir de cambios en el esquema:
 
 ```bash
-corabase db generate
+cora db generate
 ```
 
 **Qué hace:**
@@ -326,7 +326,7 @@ corabase db generate
   o la eliminación de una restricción CHECK o EXCLUDE presente en la base de datos. Aún
   así escribe el archivo y sale con código 0, por lo que advierte y no rechaza la operación.
 - Concluye indicando los siguientes
-  pasos: `corabase db migrate` y, para la primera migración de un proyecto, la opción
+  pasos: `cora db migrate` y, para la primera migración de un proyecto, la opción
   `--baseline <version>` que necesita una base de datos que el arranque ya ha configurado. Las migraciones
   posteriores no incluyen línea de baseline, ya que si una migración destructiva se estableciera como línea base
   omitiría su `DROP`; además, una ejecución que no genere migraciones simplemente indicará eso.
@@ -338,18 +338,18 @@ migración, y que ninguna tabla pueda declarar, volverá como
 `ALTER TABLE … DROP CONSTRAINT …` en la siguiente migración generada, combinada en
 la misma instrucción que el cambio real. El reporte mencionado indica esa eliminación cuando
 la base de datos ya contiene la restricción; pero no la elimina del
-archivo. Borra la cláusula antes de ejecutar `corabase db migrate`, o permite que
-`corabase db migrate --refuse-destructive` se detenga en ella. `db push` lee la
+archivo. Borra la cláusula antes de ejecutar `cora db migrate`, o permite que
+`cora db migrate --refuse-destructive` se detenga en ella. `db push` lee la
 base de datos y conserva la restricción.
 
 Las migraciones generadas son archivos SQL planos: puedes inspeccionarlos y modificarlos antes de aplicarlos.
 
-### `corabase db migrate`
+### `cora db migrate`
 
 Ejecuta todas las migraciones pendientes:
 
 ```bash
-corabase db migrate
+cora db migrate
 ```
 
 **Qué hace:**
@@ -373,53 +373,53 @@ anteriores a esa instrucción. Sin el flag, `db migrate` se comporta como siempr
 aplica cada archivo pendiente:
 
 ```bash
-corabase db migrate --refuse-destructive
+cora db migrate --refuse-destructive
 ```
 
 Una migración que reconstruye una columna de búsqueda la elimina primero, por lo que esta opción también
-rechazará esa migración. Lee la lista que imprime y luego ejecuta `corabase db migrate`
+rechazará esa migración. Lee la lista que imprime y luego ejecuta `cora db migrate`
 sin la opción para aplicarla.
 
 #### Establecer una línea base (baseline) en una base de datos que Corabase ya ha iniciado
 
-Cada arranque de Corabase asegura el esquema y `corabase db push` lo aplica directamente. Por lo tanto, una base de datos en la que se haya ejecutado cualquiera de los dos ya contiene las tablas y tipos que crearía la primera migración. En una base de datos de este tipo sin historial de migraciones, `corabase db migrate` no ejecuta nada: indica las tablas que ya están presentes y el comando a ejecutar, con la versión de la migración más reciente ya completada. No registra la línea base automáticamente.
+Cada arranque de Corabase asegura el esquema y `cora db push` lo aplica directamente. Por lo tanto, una base de datos en la que se haya ejecutado cualquiera de los dos ya contiene las tablas y tipos que crearía la primera migración. En una base de datos de este tipo sin historial de migraciones, `cora db migrate` no ejecuta nada: indica las tablas que ya están presentes y el comando a ejecutar, con la versión de la migración más reciente ya completada. No registra la línea base automáticamente.
 
-No hay ningún problema con la migración: la base de datos se aprovisionó de otra manera. Registra el estado en el que ya se encuentra una sola vez; el mismo comando ejecutará las migraciones posteriores y cualquier `corabase db migrate` futuro será una ejecución común:
+No hay ningún problema con la migración: la base de datos se aprovisionó de otra manera. Registra el estado en el que ya se encuentra una sola vez; el mismo comando ejecutará las migraciones posteriores y cualquier `cora db migrate` futuro será una ejecución común:
 
 ```bash
-corabase db migrate --baseline 20260906101530
+cora db migrate --baseline 20260906101530
 ```
 
 La versión es el prefijo numérico del archivo de migración que describe lo que hay en la base de datos *ahora*. Esa migración y todo lo anterior a ella se registran como aplicados; todo lo posterior se ejecuta. El arranque nunca elimina ni renombra nada, por lo que si una de esas migraciones lo hace, establece la línea base en la versión anterior a ella. En una base de datos contra la que nunca se haya arrancado nada, no es necesaria una línea base: ejecuta las migraciones directamente.
 
-Lo mismo sucede más adelante en el flujo habitual: editas una tabla mientras `corabase dev` está en ejecución y el arranque añade la columna antes de que `corabase db generate` escriba la migración que la añade, por lo que `corabase db migrate` se detiene en `column … already exists (42701)`. Establece la línea base de esa migración de la misma manera. `--baseline` funciona en una base de datos que ya registra migraciones: marca todo hasta esa versión como aplicado con `atlas migrate set` y lo notifica, o indica que no hay nada que registrar cuando el historial ya la alcanza. Una versión que ningún archivo en `drizzle/migrations` posea se rechaza antes de que se ejecute nada, indicando las versiones disponibles.
+Lo mismo sucede más adelante en el flujo habitual: editas una tabla mientras `cora dev` está en ejecución y el arranque añade la columna antes de que `cora db generate` escriba la migración que la añade, por lo que `cora db migrate` se detiene en `column … already exists (42701)`. Establece la línea base de esa migración de la misma manera. `--baseline` funciona en una base de datos que ya registra migraciones: marca todo hasta esa versión como aplicado con `atlas migrate set` y lo notifica, o indica que no hay nada que registrar cuando el historial ya la alcanza. Una versión que ningún archivo en `drizzle/migrations` posea se rechaza antes de que se ejecute nada, indicando las versiones disponibles.
 
-### `corabase db branch`
+### `cora db branch`
 
 Ramificación de bases de datos para desarrollo en paralelo:
 
 ```bash
-corabase db branch create feature_auth
-corabase db branch switch feature_auth
-corabase db branch list
-corabase db branch switch --off
+cora db branch create feature_auth
+cora db branch switch feature_auth
+cora db branch list
+cora db branch switch --off
 
-corabase db branch info feature_auth
-corabase db branch delete feature_auth
+cora db branch info feature_auth
+cora db branch delete feature_auth
 ```
 
-`corabase db branch switch` (y `switch --off`) junto con `corabase db branch prune`
+`cora db branch switch` (y `switch --off`) junto con `cora db branch prune`
 son nuevos. `create`, `list`, `info` y `delete` se incorporaron en la versión 0.17.
 
 Cada rama es una copia completa de la base de datos creada con `CREATE DATABASE ... TEMPLATE`,
 por lo que requiere un servidor PostgreSQL real y consume el mismo espacio en disco que su origen.
 
-### `corabase doctor`
+### `cora doctor`
 
 Detecta desfases a tres vías entre tus tablas, el esquema generado de Drizzle y la base de datos PostgreSQL activa:
 
 ```bash
-corabase doctor
+cora doctor
 ```
 
 **Qué comprueba:**
@@ -429,30 +429,30 @@ corabase doctor
 
 Ejecuta `doctor` siempre que sientas que algo no está sincronizado. Señala con precisión exacta dónde está la discrepancia.
 
-La comparación de la base de datos incluye la que realiza el arranque antes de advertir que `schema.generated.ts` y la base de datos no coinciden, ejecutada a través del mismo código. Por lo tanto, cada diferencia sobre la que advierte el arranque también aparece en el reporte, con las mismas palabras: una columna que es NOT NULL en un lado y nullable en el otro, y una columna que la base de datos todavía tiene pero que el archivo no (el arranque nunca elimina una, por lo que una propiedad renombrada deja su columna anterior atrás). Cada una es una advertencia, y la solución sugiere ejecutar `corabase db push`.
+La comparación de la base de datos incluye la que realiza el arranque antes de advertir que `schema.generated.ts` y la base de datos no coinciden, ejecutada a través del mismo código. Por lo tanto, cada diferencia sobre la que advierte el arranque también aparece en el reporte, con las mismas palabras: una columna que es NOT NULL en un lado y nullable en el otro, y una columna que la base de datos todavía tiene pero que el archivo no (el arranque nunca elimina una, por lo que una propiedad renombrada deja su columna anterior atrás). Cada una es una advertencia, y la solución sugiere ejecutar `cora db push`.
 
-La comparación de la base de datos lee la base de datos del proyecto, resuelta de la forma en que lo hace `corabase db url` (en un scaffold nuevo, la administrada, la cual `doctor` inicia). Cuando ninguna puede resolverse, esa fase se reporta como **omitida** (skipped) en lugar de aprobada, y la ejecución nunca concluye con "All schemas are in sync": una comprobación que no se realizó no es un certificado de buena salud.
+La comparación de la base de datos lee la base de datos del proyecto, resuelta de la forma en que lo hace `cora db url` (en un scaffold nuevo, la administrada, la cual `doctor` inicia). Cuando ninguna puede resolverse, esa fase se reporta como **omitida** (skipped) en lugar de aprobada, y la ejecución nunca concluye con "All schemas are in sync": una comprobación que no se realizó no es un certificado de buena salud.
 
 También señala cada tabla sin un [bloque `search`](/docs/backend/search) que contenga más de unas 10,000 filas. Una búsqueda allí (el cuadro de búsqueda del panel de administración, `.search()`, `?searchString=`) se realiza mediante `ILIKE '%term%'` sobre las columnas de texto, lo cual ningún índice puede procesar de forma eficiente, por lo que cada una lee la tabla completa y su conteo vuelve a leerla (aproximadamente un tercio de segundo con 100,000 filas, aumentando con el tamaño de la tabla). El recuento de filas es la propia estimación de Postgres, por lo que la comprobación no escanea nada. Es una sugerencia: no modifica el código de salida y no indexa nada por ti.
 
 Señala una **unión huérfana (orphaned junction)**: una tabla en `public` con estructura de unión de muchos a muchos que ninguna tabla declara. Esta estructura consiste en dos columnas que juntas forman la clave primaria, siendo cada una de ellas una clave foránea hacia una tabla declarada. Renombrar o eliminar un `manyToMany` deja atrás su antigua tabla de unión, ya que push y el arranque solo crean tablas, y todas las filas de enlace permanecen en ella. Esta nota es solo informativa, por lo que no cambia el código de salida. Su solución es la instrucción `DROP TABLE`, la cual `doctor` muestra pero nunca ejecuta.
 
-### `corabase generate-sdk`
+### `cora generate-sdk`
 
 Genera un SDK tipado a partir de tus tablas:
 
 ```bash
-corabase generate-sdk
+cora generate-sdk
 ```
 
 **Qué hace:**
 - Lee las tablas que exporta `backend/schema/index.ts`, a través del cargador desde el que arranca el backend, de modo que el SDK describa exactamente las tablas servidas; un esquema que no compile detiene el proceso
 - Genera tipos de TypeScript para cada tabla en `generated/sdk/`
-- Genera un archivo `database.types.ts` para su uso con `createRebaseClient<Database>()`: el tipo `Database`, `TableName` (la unión de todos los slugs) y `tablesDictionary` / `TablesDictionary`, el mapeo de descriptor de acceso (accessor) a slug
+- Genera un archivo `database.types.ts` para su uso con `createCorabaseClient<Database>()`: el tipo `Database`, `TableName` (la unión de todos los slugs) y `tablesDictionary` / `TablesDictionary`, el mapeo de descriptor de acceso (accessor) a slug
 
-`corabase dev` ejecuta esto por ti al iniciar y con cada guardado dentro de
+`cora dev` ejecuta esto por ti al iniciar y con cada guardado dentro de
 `backend/schema/`. Ejecútalo manualmente en CI, en un repositorio que no tenga
-tablas propias (consulta `--from` más abajo) o en cualquier lugar donde `corabase dev` no se esté ejecutando.
+tablas propias (consulta `--from` más abajo) o en cualquier lugar donde `cora dev` no se esté ejecutando.
 
 **Opciones:**
 
@@ -477,10 +477,10 @@ retenida para un host no vinculado, una clave solo presente en `.env` o ninguna 
 **Uso tras la generación:**
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 import { tablesDictionary, type Database } from "./generated/sdk/database.types";
 
-const client = createRebaseClient<Database>({
+const client = createCorabaseClient<Database>({
     baseUrl: import.meta.env.VITE_API_URL,
     tables: tablesDictionary,
 });
@@ -497,16 +497,16 @@ en sí no se modifica. El *descriptor de acceso (accessor)* de la tabla se convi
 la misma manera (`my-notes` → `client.data.myNotes`), que es lo que `tablesDictionary`
 mapea de vuelta al slug.
 
-### `corabase migrate`
+### `cora migrate`
 
-`corabase migrate collections-to-tables [dir]` traslada `config/collections` a
+`cora migrate collections-to-tables [dir]` traslada `config/collections` a
 `backend/schema` (un `defineTable` por colección, cada columna explícita en
 su posición original, con la nomenclatura de Drizzle, e `index.ts` con
 `defaultRls`) y a `frontend/src/cms` (un `customizeTable` por colección
 personalizada, archivos `defineFirestoreCollection`, `ui-config.json`), escribe
 `backend/resources.ts`, `backend/storage.ts` y `backend/generated/register.ts`,
-añade `rebaseBackendGuard()` al `vite.config.ts` de un scaffold, y luego ejecuta
-`corabase migrate sdk-calls`, que reescribe `.collection(` a `.table(`, los
+añade `corabaseBackendGuard()` al `vite.config.ts` de un scaffold, y luego ejecuta
+`cora migrate sdk-calls`, que reescribe `.collection(` a `.table(`, los
 demás cambios de nombre del SDK y las fuentes de reglas `existsIn` / `membership` en tu código,
 y traslada las importaciones de identificadores que la versión 0.31 movió a otro paquete
 ([la lista](/docs/upgrading/0-30-to-0-31-imports/)), agregando el paquete a las
@@ -515,7 +515,7 @@ Cada ejecución vuelve a leer el resultado: el SQL generado (DDL, políticas, b�
 vectores, triggers, vistas, el esquema de Drizzle) debe ser idéntico byte por byte, o de lo
 contrario se restaura cada archivo. Lo que no pueda transferir se rechaza indicando su archivo y línea, y
 lo que quede pendiente para ti se imprime como pasos manuales numerados, terminando con
-`corabase skills install` si el proyecto contiene habilidades de agentes (agent skills). Tus propios módulos en
+`cora skills install` si el proyecto contiene habilidades de agentes (agent skills). Tus propios módulos en
 `config/` se conservan; la ejecución imprime la línea de `git rm` correspondiente a lo que reemplazó. También
 rastrea colecciones de Firestore que construye una función, alias de rutas, un panel montado
 fuera de `App.tsx` y cualquier aplicación estática no protegida ([la lista completa](/docs/upgrading/0-30-to-0-31/#108-tables-in-backendschema-replace-configcollections--run-the-codemod-first)).
@@ -537,9 +537,9 @@ tenía. La última sección de la salida, **"Review before deploying: these rule
 lista cada regla cuya política ahora otorga permisos diferentes
 —un simple `access: "authenticated"` no concedía nada y ahora admite a cualquier emisor que haya iniciado
 sesión ([las cuatro formas](/docs/upgrading/0-30-to-0-31/#review-before-deploying-these-rules-change-meaning)).
-Luego comprueba contra tu base de datos: `corabase db push --dry-run` debería imprimir "No
+Luego comprueba contra tu base de datos: `cora db push --dry-run` debería imprimir "No
 changes: the database already matches these tables.", y
-`corabase doctor --policies` ningún desfase (drift).
+`cora doctor --policies` ningún desfase (drift).
 
 ## Flujo de trabajo de desarrollo
 
@@ -548,10 +548,10 @@ El flujo de trabajo de iteración rápida para desarrollo:
 ```bash
 # 1. Edit a table in backend/schema/
 # 2. Generate the Drizzle schema
-corabase schema generate
+cora schema generate
 
 # 3. Push directly to dev database
-corabase db push
+cora db push
 ```
 
 ## Flujo de trabajo de producción
@@ -561,10 +561,10 @@ El flujo de trabajo seguro y revisable para producción:
 ```bash
 # 1. Edit a table in backend/schema/
 # 2. Generate the Drizzle schema
-corabase schema generate
+cora schema generate
 
 # 3. Generate SQL migration files
-corabase db generate
+cora db generate
 
 # 4. Review the generated SQL in backend/drizzle/migrations/
 # 5. Commit the migration to version control
@@ -573,7 +573,7 @@ git add backend/drizzle/migrations/
 # 6. Apply in production
 #    A database Corabase has already booted needs a baseline the first time —
 #    see "Baselining a database Corabase has already booted" above.
-corabase db migrate
+cora db migrate
 ```
 
 ## Solución de problemas
@@ -582,12 +582,12 @@ corabase db migrate
 |---------|----------|
 | `Could not detect an active database plugin` | Instala `@corabase/server-postgres` en `backend/package.json` |
 | El archivo de esquema no se actualiza | Comprueba que la ruta `--schema-dir` (o la clave `tables` en `corabase.json`) apunte al directorio correcto |
-| La migración muestra cambios inesperados | Ejecuta `corabase doctor` para identificar desfases (drift) |
+| La migración muestra cambios inesperados | Ejecuta `cora doctor` para identificar desfases (drift) |
 | `db push` falla en producción | Usa `db generate` + `db migrate` en su lugar |
-| Una migración no debe eliminar datos en CI ni en producción | `corabase db migrate --refuse-destructive` sale con código 1 y no aplica nada cuando una instrucción pendiente destruye datos |
-| `db migrate` se detiene con "already has the tables your migrations create", o falla con `already exists (42710)` | El arranque o `db push` ya aprovisionaron el esquema: regístralo con el comando `corabase db migrate --baseline <version>` que imprime |
-| `db migrate` falla con `column … already exists (42701)` | `corabase dev` añadió la columna en el arranque: establece la línea base para esa migración de la misma manera |
-| `db push` en la base de datos administrada falla con `Error: EOF` | Atlas perdió una conexión que mantiene activa `corabase dev`. Ejecútalo de nuevo; si sigue fallando, detén primero `corabase dev` |
+| Una migración no debe eliminar datos en CI ni en producción | `cora db migrate --refuse-destructive` sale con código 1 y no aplica nada cuando una instrucción pendiente destruye datos |
+| `db migrate` se detiene con "already has the tables your migrations create", o falla con `already exists (42710)` | El arranque o `db push` ya aprovisionaron el esquema: regístralo con el comando `cora db migrate --baseline <version>` que imprime |
+| `db migrate` falla con `column … already exists (42701)` | `cora dev` añadió la columna en el arranque: establece la línea base para esa migración de la misma manera |
+| `db push` en la base de datos administrada falla con `Error: EOF` | Atlas perdió una conexión que mantiene activa `cora dev`. Ejecútalo de nuevo; si sigue fallando, detén primero `cora dev` |
 
 ## Próximos pasos
 

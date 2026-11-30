@@ -1,5 +1,5 @@
 ---
-sourceHash: e9f173080c0e22f4
+sourceHash: 4869c0f5214d9e4e
 title: Herramientas de Studio
 sidebar_label: Studio
 description: Corabase Studio proporciona herramientas para desarrolladores para consultas SQL, scripts en JavaScript, gestión de directivas RLS, un diagrama de esquema y exploración de almacenamiento.
@@ -57,7 +57,7 @@ cuando la solicitud falla, cada una indica el motivo. La consola SQL, los
 registros, el almacenamiento y las demás herramientas que no leen el esquema
 funcionan independientemente.
 
-Estas se incluyen con Studio y se **cargan de forma diferida mediante `RebaseStudio`**;
+Estas se incluyen con Studio y se **cargan de forma diferida mediante `CorabaseStudio`**;
 cada una es un fragmento independiente que se descarga la primera vez que se abre.
 No se pueden importar por separado: `@corabase/studio` exporta deliberadamente
 solo el orquestador, por lo que una consola que nunca se abre no consume recursos.
@@ -66,7 +66,7 @@ solo el orquestador, por lo que una consola que nunca se abre no consume recurso
 |-----|------|-------|--------------|
 | Tablas | `tables` | Base de datos | Cada tabla y vista del esquema. Para la seleccionada: **Datos** lee sus filas como propietario de la base de datos a través de `/api/admin/db` (incluidas tablas no servidas y vistas) con paginación, orden y filtros en el servidor, celdas de clave foránea que abren la fila a la que apuntan, un visor de valores, ediciones en línea y en bloque e importación y exportación CSV, y **Leer como** un usuario de la API muestra las filas que devuelve su seguridad a nivel de fila; **Estructura** edita columnas (nombre, tipo, nulabilidad, valor por defecto), índices (con tamaño y lecturas), restricciones (clave foránea, única, comprobación) y triggers; **Políticas** es el editor de la herramienta Políticas para esa tabla, con sus permisos; **Relaciones** lista las claves foráneas en ambos sentidos y dibuja el entorno de la tabla; **Estadísticas** muestra tamaños, la estimación de filas, lecturas, filas muertas y el último vacuum y analyze, con **Analizar** y **Vacuum**; **Ajustes** contiene los metadatos de la tabla (`rebase.table_meta`), renombrar y eliminar. **Ver SQL** muestra la definición de la tabla como un único script. Un selector sobre la lista dibuja todo el esquema como **Diagrama**. Cada cambio de esquema muestra antes el SQL que ejecutará. La selección vive en la URL (`?table=schema.name&tableTab=…`), así otras vistas enlazan directamente a una tabla En la tabla de auth, cada fila también restablece la contraseña o la verificación en dos pasos de la cuenta y desactiva o reactiva la cuenta, como hace la colección de usuarios en el panel de administración. |
 | Editor SQL | `sql` | Base de datos | Ejecute SQL sin procesar en su base de datos PostgreSQL y lea los resultados en una tabla. Cada instrucción de una ejecución tiene su propia pestaña de resultados, con su comando y su número de filas, y las instrucciones comparten un presupuesto de 10 000 filas o 32 MB de valores; un resultado más extenso indica cuántas filas hubo, y las opciones de copiar y exportar incluyen únicamente las filas mostradas. Dicho resultado también ofrece **Download full result as CSV**: el servidor transmite la totalidad del mismo a través de un cursor de solo lectura (`POST /api/admin/sql/csv`), una consulta a la vez, en un servidor Postgres propio en lugar de la base de datos de desarrollo en proceso. Los valores son el texto de la base de datos, tal como los muestra psql, y **Export JSON** los escribe de esa forma; **Export typed JSON** escribe cada valor leído según el tipo de su columna —los enteros y valores numéricos que un número JSON contiene de forma exacta, booleanos, `json`/`jsonb` como JSON— y mantiene cualquier otro valor como texto. En cada CSV (exportación, copia y descarga completa), un valor que una hoja de cálculo ejecutaría como fórmula (uno que comience con `=`, `+`, `-`, `@`, una tabulación o un retorno de carro, que no sea un número con signo) se escribe con un `'` inicial, tal como lo escribe la exportación de colecciones. Mientras una ejecución está en curso, **Cancel run** devuelve el control a la consola de inmediato; un servidor que admita la trama `CANCEL_SQL` del socket (lista `cancel_sql` en el `hello` con el que responde al socket) también detiene la instrucción con `pg_cancel_backend`. La base de datos de desarrollo en proceso no se puede interrumpir, y se deja que un servidor más antiguo termine la instrucción dentro de su `statement_timeout`. **Explain analyze** ejecuta una instrucción dentro de una transacción que revierte y muestra para cada paso el tiempo real, las filas, los bucles y los buffers. Un marcador `:name` obtiene un campo encima del editor. Los fragmentos se guardan en el proyecto, compartidos o personales, y un resultado se puede dibujar como gráfico de barras o de líneas. |
-| Políticas | `rls` | Base de datos | Inspeccione y gestione directivas de Row Level Security para sus tablas. La parte declarada es lo que el servidor compiló a partir del `rls` de cada tabla (servido a las entidades que poseen `schema:read`), comparado con `pg_policies` del mismo modo en que `corabase doctor` evalúa las discrepancias: una directiva se lista tal como la contiene la base de datos, marcada con **Differs from code** cuando no coincide con lo declarado en el proyecto, y una regla declarada que no está presente en la base de datos se lista como no aplicada. Una directiva generada por Corabase no se puede editar directamente en la base de datos, y en una tabla administrada por Corabase un banner advierte que cada inicio del servidor y `corabase db push` vuelven a aplicar las directivas declaradas. Quien consulte sin el permiso `schema:read` ve lo que contiene la base de datos y se le informa por qué no se muestra la declaración |
+| Políticas | `rls` | Base de datos | Inspeccione y gestione directivas de Row Level Security para sus tablas. La parte declarada es lo que el servidor compiló a partir del `rls` de cada tabla (servido a las entidades que poseen `schema:read`), comparado con `pg_policies` del mismo modo en que `cora doctor` evalúa las discrepancias: una directiva se lista tal como la contiene la base de datos, marcada con **Differs from code** cuando no coincide con lo declarado en el proyecto, y una regla declarada que no está presente en la base de datos se lista como no aplicada. Una directiva generada por Corabase no se puede editar directamente en la base de datos, y en una tabla administrada por Corabase un banner advierte que cada inicio del servidor y `cora db push` vuelven a aplicar las directivas declaradas. Quien consulte sin el permiso `schema:read` ve lo que contiene la base de datos y se le informa por qué no se muestra la declaración |
 | Esquema | `schema-visualizer` | Base de datos | Diagrama de entidades de sus tablas y sus relaciones: los descriptores servidos (nombres SQL, tipos de Postgres, claves, valores de enumeración, claves foráneas, uniones) y, en un backend que sirve `/api/admin/db`, el catálogo de la base de datos — las tablas que el servidor no sirve, dibujadas como no servidas, y las claves foráneas que el código no declara. Donde está registrada la herramienta Tablas el diagrama es su modo **Diagrama**, y esta herramienta queda fuera de la navegación mientras su ruta sigue funcionando. La disposición se calcula en un web worker, así la página sigue respondiendo mientras se ordena un diagrama grande. Un esquema de más de 300 tablas se dibuja un entorno cada vez — las tablas a una o dos relaciones — empezando por la tabla más conectada |
 | Ramas | `branches` | Base de datos | Cree y gestione [ramas de base de datos](/docs/backend/branching) y revise una como si fuera una pull request: sus cambios de esquema y directivas RLS lado a lado, las filas que insertó, actualizó y eliminó, y una fusión en la base de datos a partir de la cual se creó que indica qué prevalece primero; consulte [Revisión y fusión de una rama](/docs/backend/branching/#reviewing-and-merging-a-branch) |
 | Copias de seguridad | `backups` | Base de datos | Explore y descargue copias de seguridad de la base de datos |
@@ -122,25 +122,25 @@ llegue a otra instancia reemplaza la ventana en lugar de mezclar ambos registros
 
 ## Activación de Studio
 
-Un solo componente, en cualquier lugar dentro de `<Rebase>`. No renderiza nada:
-registra las herramientas y `<RebaseShell>` las dibuja:
+Un solo componente, en cualquier lugar dentro de `<Corabase>`. No renderiza nada:
+registra las herramientas y `<CorabaseShell>` las dibuja:
 
 ```tsx
-import { RebaseStudio } from "@corabase/studio";
+import { CorabaseStudio } from "@corabase/studio";
 
 export function App() {
     return (
-        <Rebase client={client} authController={authController}>
-            <RebaseCMS tableCustomizations={tableCustomizations}/>
-            <RebaseStudio/>
-            <RebaseShell title="My App"/>
-        </Rebase>
+        <Corabase client={client} authController={authController}>
+            <CorabaseCMS tableCustomizations={tableCustomizations}/>
+            <CorabaseStudio/>
+            <CorabaseShell title="My App"/>
+        </Corabase>
     );
 }
 ```
 
 Las herramientas aparecen en el menú lateral mientras el modo Studio está activo.
-Si omite `<RebaseStudio>` por completo, distribuirá un CMS exclusivo para
+Si omite `<CorabaseStudio>` por completo, distribuirá un CMS exclusivo para
 contenido: sin modo Studio, sin interruptor y sin nada cargado de forma diferida.
 
 ## Agregar su propia herramienta
@@ -162,13 +162,13 @@ const queues: AppView = {
     view: <QueuesView/>
 };
 
-<RebaseStudio devViews={[queues]}/>
+<CorabaseStudio devViews={[queues]}/>
 ```
 
 | Registrado en | Aparece en | Para |
 |---|---|---|
-| `<RebaseCMS views>` | modo de contenido | lo que utilizan las personas que editan contenido |
-| `<RebaseStudio devViews>` | modo Studio | lo que usted utiliza para operar el backend |
+| `<CorabaseCMS views>` | modo de contenido | lo que utilizan las personas que editan contenido |
+| `<CorabaseStudio devViews>` | modo Studio | lo que usted utiliza para operar el backend |
 
 Una vista se incluye exactamente en uno de ellos: el menú lateral la clasifica
 según cuál la registró, por lo que listar un slug en ambos la oculta del modo de
@@ -186,7 +186,7 @@ registrar un subconjunto; por ejemplo, una consola alojada que tenga su propio
 explorador de almacenamiento puede omitir esa herramienta:
 
 ```tsx
-<RebaseStudio tools={["sql", "rls", "schema-visualizer", "api"]} />
+<CorabaseStudio tools={["sql", "rls", "schema-visualizer", "api"]} />
 ```
 
 `"schema"`, la herramienta Collections, ya no se acepta: la herramienta fue

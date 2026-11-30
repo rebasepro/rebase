@@ -1,10 +1,10 @@
-import { buildQueryString, FindParams, RebaseApiError } from "./transport";
+import { buildQueryString, FindParams, CorabaseApiError } from "./transport";
 import { FindAllParams, FindResult, IterateParams, LogicalCondition, SDKTableClient, WhereFilterOp, WhereValueFor, WriteOptions, hasFieldOperation, isUnsupported, type ByIdReadOptions, type FilteredWriteParams, type UpdateValues, type UpsertOptions } from "@corabase/types";
 import { collectAllPages, normalizeOrderBy, paginateFind, withETag } from "@corabase/common";
 import { TableClient, LiveResult, ObserveOptions, RowSnapshotMeta, byIdRead, etagOf, invalidBulkBody, type ObserveByIdOptions, type RestoreOptions, type TrashClient } from "./table";
 import { SDKQueryBuilder } from "./sdk_query_builder";
 import { dehydrateMutation, dehydrateRow, hydrateMutation, hydrateRow, setOwn } from "./offline-codec";
-import { RebaseClientError } from "./errors";
+import { CorabaseClientError } from "./errors";
 import {
     ConnectivityMonitor,
     isDuplicateKeyError,
@@ -138,7 +138,7 @@ export interface OfflineConfig {
      * it — the default — replay sends no precondition and the last writer
      * wins, per field.
      */
-    onConflict?: (error: RebaseApiError, mutation: PendingMutation) => ConflictResolution | Promise<ConflictResolution>;
+    onConflict?: (error: CorabaseApiError, mutation: PendingMutation) => ConflictResolution | Promise<ConflictResolution>;
     /**
      * Remember, on this device, the last user who signed in, and open their
      * local database when a reload cannot reach the server to restore the
@@ -269,19 +269,19 @@ export interface OfflineApi {
 // bringing the engine along — see offline-lazy.ts.
 export { isOfflineError } from "./offline-errors";
 
-function offlineError(message: string): RebaseApiError {
-    return new RebaseApiError(message, { status: 0, code: "OFFLINE" });
+function offlineError(message: string): CorabaseApiError {
+    return new CorabaseApiError(message, { status: 0, code: "OFFLINE" });
 }
 
 /**
  * What a write discarded because an earlier write it depends on was refused is
  * reported with. It was never sent; the refusal that doomed it is its `cause`.
  */
-function dependencyRejected(refused: PendingMutation, error: Error): RebaseApiError {
-    return new RebaseApiError(
+function dependencyRejected(refused: PendingMutation, error: Error): CorabaseApiError {
+    return new CorabaseApiError(
         `Not sent: an earlier queued write to the same row was refused (${error.message}).`,
         {
-            status: error instanceof RebaseApiError ? error.status : undefined,
+            status: error instanceof CorabaseApiError ? error.status : undefined,
             code: "DEPENDENCY_REJECTED",
             details: { rejectedMutationId: refused.mutationId },
             cause: error
@@ -295,7 +295,7 @@ function dependencyRejected(refused: PendingMutation, error: Error): RebaseApiEr
  * than about the row or the caller as a whole.
  */
 function isFieldRefusal(error: unknown): boolean {
-    if (!(error instanceof RebaseApiError)) return false;
+    if (!(error instanceof CorabaseApiError)) return false;
     return error.status === 400 || error.status === 403 || error.status === 422;
 }
 
@@ -391,12 +391,12 @@ function callSafely(callback: () => void): void {
 
 /** The server has no such row — deleted by someone else, or never visible to this user. */
 /** A `412`: the row is no longer the version an `If-Match` named. */
-function isPreconditionFailed(error: unknown): error is RebaseApiError {
-    return error instanceof RebaseApiError && error.status === 412;
+function isPreconditionFailed(error: unknown): error is CorabaseApiError {
+    return error instanceof CorabaseApiError && error.status === 412;
 }
 
 function isNotFoundError(error: unknown): boolean {
-    return error instanceof RebaseApiError && error.status === 404;
+    return error instanceof CorabaseApiError && error.status === 404;
 }
 
 function generateOfflineStringId(): string {
@@ -967,7 +967,7 @@ export class OfflineManager {
      */
     private assertOnlineForFilteredWrite(slug: string, method: string): void {
         if (this.sendsWrites() && !this.hasPendingIn(slug)) return;
-        throw new RebaseClientError(
+        throw new CorabaseClientError(
             `${method}() on "${slug}" needs the server: which rows a filter matches is the server's answer, ` +
             "so a filtered write is not queued offline, nor sent ahead of writes this table still has queued.",
             { code: "OFFLINE_FILTERED_WRITE_UNSUPPORTED" }
@@ -1164,7 +1164,7 @@ export class OfflineManager {
                 // differs.
                 const row = await wrapped.findById(id);
                 if (row === undefined) {
-                    throw new RebaseApiError(
+                    throw new CorabaseApiError(
                         `No record with id ${JSON.stringify(String(id))} in "${slug}".`,
                         { status: 404, code: "NOT_FOUND" }
                     );
@@ -1244,7 +1244,7 @@ export class OfflineManager {
                 // are about to be given ids that name none of them. A batch
                 // already sent is different — its replay is that same request.
                 if (!sent && options?.onConflict?.length) {
-                    throw new RebaseClientError(
+                    throw new CorabaseClientError(
                         `Cannot upsert into "${slug}" while offline: the rows it would replace can only be ` +
                         "found by the server. Upserting on the primary key, with the key in each row, is " +
                         "queued; upserting on a natural key is not.",
@@ -1311,14 +1311,14 @@ export class OfflineManager {
                 // Whether a conflict rule keeps the stored row is the server's to
                 // decide, on the row it holds: not something to guess and queue.
                 if (options?.where || options?.ignoreDuplicates) {
-                    throw new RebaseClientError(
+                    throw new CorabaseClientError(
                         `Cannot upsert into "${slug}" with \`where\` or \`ignoreDuplicates\` while offline: ` +
                         "whether the stored row is kept is decided by the server, on the row it holds.",
                         { code: "OFFLINE_UPSERT_UNSUPPORTED" }
                     );
                 }
                 if (options?.onConflict?.length || rowId === undefined) {
-                    throw new RebaseClientError(
+                    throw new CorabaseClientError(
                         `Cannot upsert into "${slug}" while offline: the row it would replace can only be ` +
                         "found by the server. Upserting on the primary key, with the key in the row, is " +
                         "queued; upserting on a natural key is not.",
@@ -1493,14 +1493,14 @@ data: u.data as AnyRow })),
                     // caller hears that the outcome is unknown, and gets the key
                     // under which a retry is applied at most once.
                     if (sent) {
-                        throw new RebaseApiError(
+                        throw new CorabaseApiError(
                             `The connection failed after a field operation on "${slug}" was sent, so it may ` +
                             "or may not have been applied. Retry it with the idempotencyKey in `details` " +
                             "to apply it at most once.",
                             { status: 0, code: "NETWORK_ERROR", details: { idempotencyKey }, cause: sendFailure }
                         );
                     }
-                    throw new RebaseClientError(
+                    throw new CorabaseClientError(
                         `Cannot apply a field operation to "${slug}" while offline: it is evaluated ` +
                         "against the stored value, which this device does not have a current copy of. " +
                         "Send the value itself, or retry when the connection is back.",
@@ -1748,7 +1748,7 @@ data: u.data as AnyRow })),
             } catch (error) {
                 if (!isNetworkError(error)) throw error;
                 this.connectivity.markFailure();
-                throw new RebaseApiError(message, { status: 0, code: "OFFLINE", cause: error });
+                throw new CorabaseApiError(message, { status: 0, code: "OFFLINE", cause: error });
             }
         };
         const settleQueued = async (what: string, ids: readonly (string | number)[]): Promise<void> => {
@@ -1756,7 +1756,7 @@ data: u.data as AnyRow })),
             await this.sync().catch(() => undefined);
             const stuck = ids.find((id) => this.hasPending(slug, id));
             if (stuck === undefined) return;
-            throw new RebaseClientError(
+            throw new CorabaseClientError(
                 `Cannot ${what} "${slug}" row ${String(stuck)} yet: a write to it is still queued, and the ` +
                 "trash acts on the server's copy. Retry once `client.offline.sync()` has sent it.",
                 { code: "TRASH_PENDING_WRITE", details: { id: stuck } }
@@ -3440,7 +3440,7 @@ data: u.data as AnyRow })),
      * throws, or none, is "overwrite" — what replay did before it knew of
      * conflicts.
      */
-    private async resolveConflict(op: PendingMutation, error: RebaseApiError, ticket: ScopeTicket): Promise<ConflictResolution> {
+    private async resolveConflict(op: PendingMutation, error: CorabaseApiError, ticket: ScopeTicket): Promise<ConflictResolution> {
         let resolution: ConflictResolution = "overwrite";
         if (this.onConflict) {
             try {

@@ -1,5 +1,5 @@
 /**
- * `CORABASE_TOKEN` and `corabase cloud tokens`, against a stand-in control plane.
+ * `CORABASE_TOKEN` and `cora cloud tokens`, against a stand-in control plane.
  *
  * What these hold:
  *  - with `CORABASE_TOKEN` set, the token is the only credential sent, and the
@@ -68,7 +68,7 @@ function mintedKey(request: Sent): Response {
 }
 
 function line(...words: string[]): string[] {
-    return ["node", "corabase", "cloud", ...words, "--url", CP];
+    return ["node", "cora", "cloud", ...words, "--url", CP];
 }
 
 /** The one JSON value the command printed on stdout. Narration on stderr is not it. */
@@ -152,7 +152,7 @@ describe("CORABASE_TOKEN", () => {
         const error = refusal();
         expect(error.code).toBe("token_rejected");
         expect(error.message).toContain("CORABASE_TOKEN was rejected");
-        expect(error.hint).toContain("corabase cloud tokens create");
+        expect(error.hint).toContain("cora cloud tokens create");
         expect(`${error.message} ${error.hint}`).not.toContain("cloud login");
         // The refused request, then the one probe that tells the two causes apart.
         expect(sent.map(request => request.path)).toEqual(["/api/data/projects", "/api/auth/scopes"]);
@@ -243,7 +243,7 @@ describe("a deprecated answer", () => {
     });
 });
 
-describe("corabase cloud tokens create", () => {
+describe("cora cloud tokens create", () => {
     it("mints from the session, with the capability map's scopes", async () => {
         signIn();
         respond = request => {

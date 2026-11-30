@@ -15,7 +15,7 @@ import React, { useState } from "react";
 import { describe, expect, it } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { NumberProperty } from "@corabase/cms-types";
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { TextFieldBinding } from "../../src/form/field_bindings/TextFieldBinding";
 import type { FieldProps } from "../../src/types/fields";
 import { fakeFieldProps, fakeFormContext } from "../helpers/fakes";
@@ -48,9 +48,9 @@ function Harness({ onValue }: { onValue: (value: number | null) => void }) {
 describe("number field typing", () => {
     it("keeps a trailing decimal zero while the number is typed", () => {
         const written: Array<number | null> = [];
-        render(<RebaseI18nProvider locale="en">
+        render(<CorabaseI18nProvider locale="en">
             <Harness onValue={(v) => written.push(v)}/>
-        </RebaseI18nProvider>);
+        </CorabaseI18nProvider>);
         const input = screen.getByLabelText("Price") as HTMLInputElement;
 
         fireEvent.change(input, { target: { value: "0" } });
@@ -67,9 +67,9 @@ describe("number field typing", () => {
 
     it("writes 0 for a typed zero and null for an emptied box", () => {
         const written: Array<number | null> = [];
-        render(<RebaseI18nProvider locale="en">
+        render(<CorabaseI18nProvider locale="en">
             <Harness onValue={(v) => written.push(v)}/>
-        </RebaseI18nProvider>);
+        </CorabaseI18nProvider>);
         const input = screen.getByLabelText("Price") as HTMLInputElement;
         fireEvent.change(input, { target: { value: "0" } });
         expect(written[written.length - 1]).toBe(0);

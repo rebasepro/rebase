@@ -1,5 +1,5 @@
 ---
-sourceHash: 5b70161d5798c4d7
+sourceHash: 44c749eaf00a27f9
 title: Cron su più istanze
 sidebar_label: Cron su più istanze
 description: "Come si comportano i cron job con più di un processo server: un'esecuzione per slot, uno slot perso a causa di un riavvio, una pausa rispettata da ogni replica ed esecuzioni che non si sovrappongono mai."
@@ -62,7 +62,7 @@ raggiunge ogni replica — e, in un [deployment suddiviso](/docs/deployment/spli
 il worker, quando la richiesta è stata gestita da un processo `api` che non esegue timer.
 Sopravvive inoltre a riavvii e nuovi deploy: un job sospeso in Studio rimane sospeso.
 
-`$TOKEN` è un token di accesso di amministrazione e `$API_URL` l'indirizzo stampato da `corabase dev`
+`$TOKEN` è un token di accesso di amministrazione e `$API_URL` l'indirizzo stampato da `cora dev`
 — vedi la [REST API](/docs/backend/cron-jobs-api/).
 
 ```bash

@@ -5,9 +5,9 @@ import path from "node:path";
 import { declaredResources, resetDeclaredResources, type BackendBootstrapper, type CronJobDefinition, type DataDriver, type InitializedDriver } from "@corabase/types";
 import { type LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { declareCrons, defineCron, defineFunction, initializeRebaseBackend, loadCrons, loadFunctions } from "../src/index";
-import { _resetRebaseMock } from "../src/singleton";
-import type { RebaseBackendConfig } from "../src/init";
+import { declareCrons, defineCron, defineFunction, initializeCorabaseBackend, loadCrons, loadFunctions } from "../src/index";
+import { _resetCorabaseMock } from "../src/singleton";
+import type { CorabaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { requireImporter } from "./helpers/require-importer";
 import { tablesFrom } from "./helpers/tables";
@@ -75,9 +75,9 @@ function bootstrapper(): BackendBootstrapper {
 
 const stops: Array<() => Promise<void>> = [];
 
-async function boot(extra: Partial<RebaseBackendConfig>) {
+async function boot(extra: Partial<CorabaseBackendConfig>) {
     const app = new Hono<HonoEnv>();
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app,
         // Never listened on: shutdown's close() finds it already stopped.
         server: createServer(),
@@ -93,7 +93,7 @@ async function boot(extra: Partial<RebaseBackendConfig>) {
 
 afterEach(async () => {
     while (stops.length) await stops.pop()!();
-    _resetRebaseMock();
+    _resetCorabaseMock();
     jest.restoreAllMocks();
 });
 

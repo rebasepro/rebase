@@ -1,5 +1,5 @@
 /**
- * A `corabase db push` that fails part-way must not leave a table open.
+ * A `cora db push` that fails part-way must not leave a table open.
  *
  * Push runs Atlas first — which commits the new tables — and then a row of
  * steps that can each refuse: the vector DDL, the search DDL, the triggers, the

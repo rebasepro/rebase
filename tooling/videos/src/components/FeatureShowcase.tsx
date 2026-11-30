@@ -6,7 +6,7 @@ import {
   useCurrentFrame,
   useVideoConfig
 } from "remotion";
-import { RebaseLogo } from "./RebaseLogo";
+import { CorabaseLogo } from "./CorabaseLogo";
 
 const FEATURES = [
   { icon: "📊",
@@ -105,7 +105,7 @@ extrapolateRight: "clamp" }
           opacity: logoOpacity
         }}
       >
-        <RebaseLogo size={90}/>
+        <CorabaseLogo size={90}/>
       </div>
 
       {/* Feature pills arranged in a circle */}

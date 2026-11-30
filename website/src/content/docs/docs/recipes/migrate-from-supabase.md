@@ -24,7 +24,7 @@ dashboard: Connect → Direct connection); set it in your shell first:
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
-corabase schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
+cora schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
 ```
 
 `--from supabase` translates what a Corabase database does not have:
@@ -44,7 +44,7 @@ text: a `uuid` column compared with `rebase.uid()` in a policy fails.
 The run ends with a list of what it did **not** carry over (functions,
 triggers, extensions, CHECK constraints, other indexes, composite foreign keys)
 and writes the SQL for each to `backend/sql/_introspected-left-behind.sql`, a
-draft that `corabase db push` does not apply until you rename it.
+draft that `cora db push` does not apply until you rename it.
 
 ## 2. Point the project at the new database
 
@@ -53,7 +53,7 @@ says so. Change it (or remove it, to use the managed development database)
 before the first push:
 
 ```bash
-corabase db push
+cora db push
 ```
 
 ## 3. Apply the SQL objects
@@ -67,10 +67,10 @@ the file without the leading `_` and push:
 
 ```bash
 mv backend/sql/_introspected-left-behind.sql backend/sql/introspected.sql
-corabase db push
+cora db push
 ```
 
-`corabase db push` applies every `.sql` file in `backend/sql` in name order, after
+`cora db push` applies every `.sql` file in `backend/sql` in name order, after
 the tables and before the policies, and records each by hash in
 `rebase.sql_files`, so a file runs again only when it changes. A deploy applies
 them the same way (step 8).
@@ -102,17 +102,17 @@ One that writes needs `write: true`.
 
 Keep the Supabase user ids, so every `owner_id` still points at its user:
 import the users first, with their ids, then the application tables.
-`corabase users import` creates the accounts under the ids they had, with their
+`cora users import` creates the accounts under the ids they had, with their
 Supabase password hashes when you pass `--password-hashes bcrypt`, sends no
 email, and skips one whose id or email is already there, so it can be run
-again. It reaches Corabase Cloud like every other `corabase users`
+again. It reaches Corabase Cloud like every other `cora users`
 command (`--project <slug>`, or `--cloud` in a linked directory).
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
 psql "$SUPABASE_DB_URL" -c "\copy (select id, email, created_at, email_confirmed_at is not null as email_verified, encrypted_password from auth.users) to users.csv csv header"
-corabase users import users.csv --password-hashes bcrypt --dry-run
-corabase users import users.csv --password-hashes bcrypt
+cora users import users.csv --password-hashes bcrypt --dry-run
+cora users import users.csv --password-hashes bcrypt
 rm users.csv
 ```
 
@@ -123,7 +123,7 @@ for the columns it reads (`display_name` and `roles` too).
 Then the application tables, with `pg_dump` against the source and the
 target. `TARGET_URL` is the new database's connection string: your
 `DATABASE_URL`, or on Corabase Cloud the `connectionString` that
-`corabase cloud db connect --reveal` prints while it runs.
+`cora cloud db connect --reveal` prints while it runs.
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
@@ -175,18 +175,18 @@ when the request does. See [a function's own timeout](/docs/backend/custom-funct
 ## 7. Sign-in email
 
 Magic-link and email-code sign-in need an email service. Set `SMTP_HOST`,
-`SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM` (`corabase cloud env set`
-on Cloud). Without them the route answers 503, and `corabase cloud status`
+`SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM` (`cora cloud env set`
+on Cloud). Without them the route answers 503, and `cora cloud status`
 reports `blockedOn: email_not_configured`.
 
 ## 8. Deploy
 
 ```bash
-corabase cloud projects create --name Triptelier --link
-corabase cloud deploy
+cora cloud projects create --name Triptelier --link
+cora cloud deploy
 ```
 
-The deploy applies `backend/sql` as `corabase db push` does: the bundle carries
+The deploy applies `backend/sql` as `cora db push` does: the bundle carries
 the files, and the new revision's boot runs each new or changed one once, after
 the tables and before the policies. A file that fails stops the boot and names
 the file, so a mistake in one shows up in the deploy, not in a running app.

@@ -1,5 +1,5 @@
 /**
- * Every preset `corabase init` writes passes its own `corabase verify --live`.
+ * Every preset `cora init` writes passes its own `cora verify --live`.
  *
  * The blog scaffold's `defaultRls` reads `access: "public"`, which
  * Corabase compiles to `USING (true)` select policies. rls-check reads those as
@@ -27,7 +27,7 @@ import { ensureTablePolicies } from "../../../server-postgres/src/schema/ensure-
 
 import { MANAGED_SERVER_MAX_CONNECTIONS } from "../dev-db/constraints";
 import { findFreePort } from "../dev-db/state";
-import { createRebaseApp, type TemplatePreset } from "./init";
+import { createCorabaseApp, type TemplatePreset } from "./init";
 import { runVerify } from "./verify";
 import { loadProjectSchema } from "../utils/project-schema";
 import { workspaceModuleAliases } from "../../test/helpers/project";
@@ -52,7 +52,7 @@ describe.each<TemplatePreset>(["blog", "ecommerce", "blank"])("a fresh %s scaffo
         const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
         const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
         try {
-            await createRebaseApp(["node", "corabase", "init", project, "--yes", "--template", preset]);
+            await createCorabaseApp(["node", "cora", "init", project, "--yes", "--template", preset]);
         } finally {
             vi.unstubAllEnvs();
             log.mockRestore();
@@ -101,7 +101,7 @@ describe.each<TemplatePreset>(["blog", "ecommerce", "blank"])("a fresh %s scaffo
         if (root) fs.rmSync(root, { recursive: true, force: true });
     });
 
-    it("passes corabase verify --live", async () => {
+    it("passes cora verify --live", async () => {
         const report = await runVerify({
             projectRoot: project,
             schemaDir: path.join(project, "backend", "schema"),

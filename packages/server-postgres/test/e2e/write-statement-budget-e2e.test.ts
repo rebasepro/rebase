@@ -32,7 +32,7 @@ import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@co
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import { RestApiGenerator } from "../../../server/src/api/rest/api-generator.js";
 import { errorHandler } from "../../../server/src/api/errors.js";
 import { createHistoryRoutes } from "../../../server/src/history/history-routes.js";
@@ -300,7 +300,7 @@ describe("a write's statements (E2E)", () => {
     let container: PgContainer;
     let admin: pg.Client;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     const app = new Hono<HonoEnv>();
     const originalNodeEnv = process.env.NODE_ENV;
 
@@ -346,7 +346,7 @@ describe("a write's statements (E2E)", () => {
         }
 
         connection = createPostgresDatabaseConnection(container.connectionString);
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app: new Hono(),
             server: createServer(),
             ...tablesFrom(collections),
@@ -378,7 +378,7 @@ describe("a write's statements (E2E)", () => {
     afterAll(async () => {
         clientPrototype.query = originalQuery;
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         process.env.NODE_ENV = originalNodeEnv;
         await connection?.pool.end().catch(() => {});
         await admin?.end().catch(() => {});

@@ -8,7 +8,7 @@ Microsoft Azure offers tight integrations and enterprise compliance. The optimal
 
 To adhere to European data compliance and fast local response times, provision your resources in regions like **West Europe (Amsterdam)**, **North Europe (Ireland)**, or **France Central (Paris)**.
 
-Nothing on this page is Azure-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `corabase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
+Nothing on this page is Azure-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `cora build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
 
 ## 1. Provision PostgreSQL Flexible Server
 
@@ -25,16 +25,16 @@ If your tables declare a `col.vector()` column, enable the extension once: Azure
 
 ## 2. Build the bundle and bake it into an image
 
-There is **no application image to build from your source**. `corabase build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend. The published runtime image runs it:
+There is **no application image to build from your source**. `cora build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend. The published runtime image runs it:
 
 ```bash
-corabase build
+cora build
 ```
 
 Container Apps pulls from a registry, so bake the bundle into a derived image. Three lines, and it pins exactly what runs:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
@@ -88,12 +88,12 @@ What `ensure` never does is change something that already exists: it does not al
 One thing therefore still needs the CLI, run from a checkout or a CI job with `DATABASE_URL` pointed at your Flexible Server (add a firewall rule allowing your client IP if needed):
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Any change that is not purely additive — a renamed column, a narrowed type, a removed field.
 
-The runtime image ships without the CLI, so this never runs inside the container. For versioned migrations, commit migration files with `corabase db generate` and run `corabase db migrate` as a release step instead.
+The runtime image ships without the CLI, so this never runs inside the container. For versioned migrations, commit migration files with `cora db generate` and run `cora db migrate` as a release step instead.
 
 ## File storage
 

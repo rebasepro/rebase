@@ -5,7 +5,7 @@
  *  1. Collection definitions → Generated Drizzle schema (staleness check)
  *  2. Collection definitions → Live PostgreSQL database (structural drift)
  *
- * Run via:  corabase doctor
+ * Run via:  cora doctor
  */
 import { promises as fsPromises } from "fs";
 import * as fs from "fs";
@@ -81,7 +81,7 @@ export interface DoctorPhase {
      * is a local situation a developer may be perfectly happy with, and "the
      * DATABASE_URL you set refuses connections" is not. The report renders them
      * the same way — a check that did not run is a check that did not run — but
-     * the exit code must not, or `corabase doctor` in CI goes green against a
+     * the exit code must not, or `cora doctor` in CI goes green against a
      * database it never reached.
      */
     blocked?: boolean;
@@ -218,7 +218,7 @@ export async function checkTablesVsSchema(
             severity: "error",
             category: "schema_stale",
             message: "Generated schema file does not exist.",
-            fix: "Run `corabase schema generate`"
+            fix: "Run `cora schema generate`"
         });
         return { passed: false,
 issues };
@@ -247,7 +247,7 @@ issues };
                 category: "schema_stale",
                 message: "Generated schema is out of date — table definitions have changed since last generation. "
                     + `Differs in: ${describeDeclarationDifferences(differences)}.`,
-                fix: "Run `corabase schema generate`"
+                fix: "Run `cora schema generate`"
             });
         }
     } catch (err: unknown) {
@@ -256,7 +256,7 @@ issues };
             severity: "warning",
             category: "schema_stale",
             message: `Could not regenerate schema for comparison: ${message}`,
-            fix: "Run `corabase schema generate` to verify"
+            fix: "Run `cora schema generate` to verify"
         });
     }
 
@@ -265,7 +265,7 @@ issues };
 }
 
 export async function checkTablesVsSdk(
-    /** The tables' compiled descriptors — what `corabase generate-sdk` generates from. */
+    /** The tables' compiled descriptors — what `cora generate-sdk` generates from. */
     descriptors: readonly TableDescriptor[],
     sdkFilePath: string
 ): Promise<DoctorPhase> {
@@ -280,7 +280,7 @@ export async function checkTablesVsSdk(
             severity: "info",
             category: "sdk_not_generated",
             message: "Typed SDK not generated (optional).",
-            fix: "Run `corabase generate-sdk` if you want typed table access"
+            fix: "Run `cora generate-sdk` if you want typed table access"
         });
         return { passed: true,
 issues,
@@ -304,7 +304,7 @@ notApplicable: "not generated (optional)" };
                 severity: "warning",
                 category: "sdk_stale",
                 message: "Generated SDK types are out of date — table definitions have changed since last SDK generation.",
-                fix: "Run `corabase generate-sdk`"
+                fix: "Run `cora generate-sdk`"
             });
         }
     } catch (err: unknown) {
@@ -320,14 +320,14 @@ notApplicable: "not generated (optional)" };
                 severity: "error",
                 category: "sdk_ungeneratable",
                 message: `The typed SDK cannot be generated from these tables: ${message}`,
-                fix: "Fix the table definitions named above, then run `corabase generate-sdk`"
+                fix: "Fix the table definitions named above, then run `cora generate-sdk`"
             });
         } else {
             issues.push({
                 severity: "warning",
                 category: "sdk_stale",
                 message: `Could not regenerate SDK types for comparison: ${message}`,
-                fix: "Run `corabase generate-sdk` to verify"
+                fix: "Run `cora generate-sdk` to verify"
             });
         }
     }
@@ -432,7 +432,7 @@ export async function schemaStampIssues(
             severity: "warning",
             category: "schema_stale",
             message: describeMismatch(stamped, expected),
-            fix: "Run `corabase db push` (or boot the process that owns the schema) once to restamp it."
+            fix: "Run `cora db push` (or boot the process that owns the schema) once to restamp it."
         }];
     }
 
@@ -440,7 +440,7 @@ export async function schemaStampIssues(
         severity: "warning",
         category: "schema_stale",
         message: `This database was provisioned from a different set of tables (stamp ${stamped}, this checkout computes ${expected}).`,
-        fix: "A hash says the two disagree, never which is ahead. Check you are pointed at the database you think you are; then `corabase db push` to bring it to these tables."
+        fix: "A hash says the two disagree, never which is ahead. Check you are pointed at the database you think you are; then `cora db push` to bring it to these tables."
     }];
 }
 
@@ -533,7 +533,7 @@ export function junctionKeyIssues(
                 table: displayName,
                 column: column.column,
                 message: `Junction table "${displayName}" has no "${column.column}" column.`,
-                fix: "Run `corabase db push` or `corabase db generate && corabase db migrate`"
+                fix: "Run `cora db push` or `cora db generate && cora db migrate`"
             });
             continue;
         }
@@ -572,24 +572,24 @@ const COVERING_CATEGORY: Record<SchemaDifference["kind"], DoctorIssue["category"
 
 /** What to do about one boot difference, said the way the boot warning says it. */
 function generatedDriftFix(difference: SchemaDifference): string {
-    const regenerate = " If backend/schema changed since schema.generated.ts was written, run `corabase schema generate` first.";
+    const regenerate = " If backend/schema changed since schema.generated.ts was written, run `cora schema generate` first.";
     switch (difference.kind) {
         case "nullability":
             return difference.generated === "NOT NULL"
-                ? "`corabase db push` applies it; a NOT NULL needs every row filled first (UPDATE the empty ones, or give "
+                ? "`cora db push` applies it; a NOT NULL needs every row filled first (UPDATE the empty ones, or give "
                     + "the property a default). Boot adds one only with a new column on an empty table." + regenerate
-                : "`corabase db push` drops the NOT NULL, which boot never does. If the column should stay required, "
+                : "`cora db push` drops the NOT NULL, which boot never does. If the column should stay required, "
                     + "mark the property `validation: { required: true }`." + regenerate;
         case "extra-column":
-            return "Boot never drops a column, so its data is still there. `corabase db push` removes it (it asks first, "
-                + "since that deletes the data), or a migration does (`corabase db generate`). If a property should still "
+            return "Boot never drops a column, so its data is still there. `cora db push` removes it (it asks first, "
+                + "since that deletes the data), or a migration does (`cora db generate`). If a property should still "
                 + "read it, declare it again." + regenerate;
         case "type":
-            return "`corabase db push` converts it (it asks first when values may not convert), or a migration does." + regenerate;
+            return "`cora db push` converts it (it asks first when values may not convert), or a migration does." + regenerate;
         case "missing-column":
-            return "`corabase db push` adds it." + regenerate;
+            return "`cora db push` adds it." + regenerate;
         case "missing-table":
-            return "Run `corabase db push` or `corabase db generate && corabase db migrate`";
+            return "Run `cora db push` or `cora db generate && cora db migrate`";
     }
 }
 
@@ -830,7 +830,7 @@ export async function checkTablesVsDatabase(
                         category: "missing_table",
                         table: fullTableName,
                         message: `View "${fullTableName}" does not exist in the database.`,
-                        fix: "Run `corabase db push` or `corabase db generate && corabase db migrate`"
+                        fix: "Run `cora db push` or `cora db generate && cora db migrate`"
                     });
                 }
                 continue;
@@ -843,7 +843,7 @@ export async function checkTablesVsDatabase(
                     category: "missing_table",
                     table: fullTableName,
                     message: `Table "${fullTableName}" does not exist in the database.`,
-                    fix: "Run `corabase db push` or `corabase db generate && corabase db migrate`"
+                    fix: "Run `cora db push` or `cora db generate && cora db migrate`"
                 });
                 continue; // Skip column checks for missing tables
             }
@@ -869,7 +869,7 @@ export async function checkTablesVsDatabase(
                         table: fullTableName,
                         column: fkColName,
                         message: `Foreign key column "${fkColName}" for relation "${relation.name}" is missing from table "${fullTableName}".`,
-                        fix: "Run `corabase db push` or `corabase db generate && corabase db migrate`"
+                        fix: "Run `cora db push` or `cora db generate && cora db migrate`"
                     });
                     continue;
                 }
@@ -891,7 +891,7 @@ export async function checkTablesVsDatabase(
                         table: fullTableName,
                         column: fkColName,
                         message: `Column "${fkColName}" exists but has no FOREIGN KEY constraint referencing "${targetSchemaName === "public" ? targetTableName : `${targetSchemaName}.${targetTableName}`}".`,
-                        fix: "Run `corabase db push` or add the constraint manually"
+                        fix: "Run `cora db push` or add the constraint manually"
                     });
                 }
             }
@@ -910,7 +910,7 @@ export async function checkTablesVsDatabase(
                         table: fullTableName,
                         column: colName,
                         message: `Column "${colName}" is defined in table "${descriptor.slug}" (backend/schema) but missing from table "${fullTableName}".`,
-                        fix: "Run `corabase db push` or `corabase db generate && corabase db migrate`"
+                        fix: "Run `cora db push` or `cora db generate && cora db migrate`"
                     });
                     continue;
                 }
@@ -960,7 +960,7 @@ export async function checkTablesVsDatabase(
                             column: colName,
                             expected: enumName,
                             message: `Enum type "${enumSchema}"."${enumName}" is defined in backend/schema but not found in the database.`,
-                            fix: "Run `corabase db push` or `corabase db generate && corabase db migrate`"
+                            fix: "Run `cora db push` or `cora db generate && cora db migrate`"
                         });
                     } else {
                         const expectedValues = planned.labels;
@@ -981,8 +981,8 @@ export async function checkTablesVsDatabase(
                                 message: `Enum values for "${colName}" in table "${fullTableName}" are out of sync (${parts.join("; ")}).`,
                                 fix: extra.length > 0 && missing.length === 0
                                     // A push cannot remove a label (no ALTER TYPE … DROP VALUE), so it was never the remedy for these.
-                                    ? `PostgreSQL cannot drop an enum label, so \`corabase db push\` leaves ${extra.join(", ")} in place. Harmless unless something still writes it; to retire it, UPDATE its rows to another value, then rewrite the type in a migration (\`corabase db generate\`: CREATE TYPE …, ALTER TABLE … TYPE … USING, DROP TYPE) and \`corabase db migrate\``
-                                    : "Run `corabase db push` to add the missing labels" + (extra.length > 0 ? `; it cannot remove ${extra.join(", ")} (PostgreSQL has no ALTER TYPE … DROP VALUE) — retire those with a migration that rewrites the type` : "")
+                                    ? `PostgreSQL cannot drop an enum label, so \`cora db push\` leaves ${extra.join(", ")} in place. Harmless unless something still writes it; to retire it, UPDATE its rows to another value, then rewrite the type in a migration (\`cora db generate\`: CREATE TYPE …, ALTER TABLE … TYPE … USING, DROP TYPE) and \`cora db migrate\``
+                                    : "Run `cora db push` to add the missing labels" + (extra.length > 0 ? `; it cannot remove ${extra.join(", ")} (PostgreSQL has no ALTER TYPE … DROP VALUE) — retire those with a migration that rewrites the type` : "")
                             });
                         }
                     }
@@ -1002,7 +1002,7 @@ export async function checkTablesVsDatabase(
                         category: "missing_table",
                         table: fullJunctionTable,
                         message: `Junction table "${fullJunctionTable}" for many-to-many relation "${relation.name}" is missing.`,
-                        fix: "Run `corabase db push` or `corabase db generate && corabase db migrate`"
+                        fix: "Run `cora db push` or `cora db generate && cora db migrate`"
                     });
                 } else if (!checkedJunctions.has(fullJunctionTable)) {
                     // Both sides declare the same junction; it is checked once.
@@ -1287,7 +1287,7 @@ export async function runDoctor(options: {
                     severity: "warning",
                     category: "schema_stale",
                     message: `schema.generated.ts could not be loaded, so it was not compared against the database as boot compares it: ${generated.error}`,
-                    fix: "Run `corabase schema generate`, then `corabase doctor` again"
+                    fix: "Run `cora schema generate`, then `cora doctor` again"
                 });
                 schemaToDatabase.passed = false;
             }

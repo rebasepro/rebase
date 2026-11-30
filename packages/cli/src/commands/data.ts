@@ -1,10 +1,10 @@
 /**
- * CLI command: corabase data <action>
+ * CLI command: cora data <action>
  *
  * The rows of a running app's tables, through its REST API — so row-level
  * security, field access, hooks and validation all apply, exactly as they do
  * for the SDK. The same target and credential every project command resolves:
- * the local `corabase dev`, `--url`, `CORABASE_BASE_URL`, or `--project <slug>` for
+ * the local `cora dev`, `--url`, `CORABASE_BASE_URL`, or `--project <slug>` for
  * a Corabase Cloud project.
  *
  * Filters are the API's own (`?status=eq.published`), passed through
@@ -12,7 +12,7 @@
  * `--where status=draft` for equality. Whatever the API documents, `--where`
  * takes — there is no second dialect to learn or to drift.
  *
- * `corabase console` is the other way into the rows: a local REPL on the
+ * `cora console` is the other way into the rows: a local REPL on the
  * database itself. This one goes through the server, and so reaches a deployed
  * project as well.
  */
@@ -112,8 +112,8 @@ function tablePath(table: string, ...rest: string[]): string {
 /** A table name, refused when it is missing or is not one path segment. */
 function requireTable(positionals: string[], command: string): string {
     const table = positionals[0];
-    if (!table) throw new UsageError(`corabase ${command} needs a table: corabase ${command} <table>. ` + "`corabase schema show --remote` lists them.");
-    if (table.includes("/")) throw new UsageError(`"${table}" is not a table name; nested paths go through \`corabase api\`.`);
+    if (!table) throw new UsageError(`cora ${command} needs a table: cora ${command} <table>. ` + "`cora schema show --remote` lists them.");
+    if (table.includes("/")) throw new UsageError(`"${table}" is not a table name; nested paths go through \`cora api\`.`);
     return table;
 }
 
@@ -131,7 +131,7 @@ export function whereParams(conditions: readonly string[] | undefined): Record<s
         }
         const column = raw.slice(0, at).trim();
         if (RESERVED_PARAMS.has(column)) {
-            throw new UsageError(`--where ${column}=… names a query option, not a column; use its own flag (see \`corabase data --help\`).`);
+            throw new UsageError(`--where ${column}=… names a query option, not a column; use its own flag (see \`cora data --help\`).`);
         }
         (query[column] ??= []).push(raw.slice(at + 1));
     }
@@ -340,7 +340,7 @@ async function getRow(rawArgs: string[]): Promise<void> {
     }));
     const { table, id } = parsedLine(() => {
         const t = requireTable(positionals, "data get");
-        if (!positionals[1]) throw new UsageError("corabase data get needs a row id: corabase data get <table> <id>.");
+        if (!positionals[1]) throw new UsageError("cora data get needs a row id: cora data get <table> <id>.");
         return { table: t, id: positionals[1] };
     });
     const target = await projectTarget(flags, { command: "data get" });
@@ -400,7 +400,7 @@ async function aggregateRows(rawArgs: string[]): Promise<void> {
     const { table, query, format } = parsedLine(() => {
         const t = requireTable(positionals, "data aggregate");
         if (!flags["--select"]) {
-            throw new UsageError("corabase data aggregate needs --select, e.g. --select \"count(),sum(total)\" (the API's `select`).");
+            throw new UsageError("cora data aggregate needs --select, e.g. --select \"count(),sum(total)\" (the API's `select`).");
         }
         return {
             table: t,
@@ -485,7 +485,7 @@ async function updateRows(rawArgs: string[]): Promise<void> {
         const id = positionals[1];
         const w = flags["--where"];
         if (id && w) throw new UsageError("Name one row by its id, or several with --where; not both.");
-        if (!id && !w) throw new UsageError("corabase data update needs a row id, or --where for several: corabase data update <table> <id> --data '{…}'.");
+        if (!id && !w) throw new UsageError("cora data update needs a row id, or --where for several: cora data update <table> <id> --data '{…}'.");
         const v = readJsonInput(flags["--data"], flags["--file"], "change");
         if (!isRecord(v)) throw new UsageError("The change is a JSON object of the columns to set.");
         return { table: t, id, value: v, where: w };
@@ -547,7 +547,7 @@ async function deleteRows(rawArgs: string[]): Promise<void> {
         const i = positionals[1];
         const w = flags["--where"];
         if (i && w) throw new UsageError("Name one row by its id, or several with --where; not both.");
-        if (!i && !w) throw new UsageError("corabase data delete needs a row id, or --where for several: corabase data delete <table> <id>.");
+        if (!i && !w) throw new UsageError("cora data delete needs a row id, or --where for several: cora data delete <table> <id>.");
         return { table: t, id: i, where: w };
     });
     const target = await projectTarget(flags, { command: "data delete" });
@@ -665,7 +665,7 @@ async function importRows(rawArgs: string[]): Promise<void> {
     const { table, rows, batch } = parsedLine(() => {
         const t = requireTable(positionals, "data import");
         const file = flags["--file"];
-        if (!file) throw new UsageError("corabase data import needs --file <path> (- for stdin): JSON, NDJSON or CSV.");
+        if (!file) throw new UsageError("cora data import needs --file <path> (- for stdin): JSON, NDJSON or CSV.");
         let text: string;
         try {
             text = fs.readFileSync(file === "-" ? 0 : file, "utf8");
@@ -728,7 +728,7 @@ async function rowHistory(rawArgs: string[]): Promise<void> {
     }));
     const { table, id } = parsedLine(() => {
         const t = requireTable(positionals, "data history");
-        if (!positionals[1]) throw new UsageError("corabase data history needs a row id: corabase data history <table> <id>.");
+        if (!positionals[1]) throw new UsageError("cora data history needs a row id: cora data history <table> <id>.");
         return { table: t, id: positionals[1] };
     });
     const target = await projectTarget(flags, { command: "data history" });
@@ -741,7 +741,7 @@ async function rowHistory(rawArgs: string[]): Promise<void> {
         for (const entry of entries) {
             console.log(`  ${chalk.bold(stringOf(entry.id) ?? "?")}  ${chalk.gray(stringOf(entry.created_at ?? entry.createdAt) ?? "")}  ${stringOf(entry.action ?? entry.operation) ?? ""}`);
         }
-        note(chalk.gray(`Put one back with: corabase data revert ${table} ${id} <historyId>`));
+        note(chalk.gray(`Put one back with: cora data revert ${table} ${id} <historyId>`));
     }, body);
 }
 
@@ -758,7 +758,7 @@ async function revertRow(rawArgs: string[]): Promise<void> {
     const { table, id, historyId } = parsedLine(() => {
         const t = requireTable(positionals, "data revert");
         if (!positionals[1] || !positionals[2]) {
-            throw new UsageError("corabase data revert needs a row id and a history id: corabase data revert <table> <id> <historyId> (`corabase data history` lists them).");
+            throw new UsageError("cora data revert needs a row id and a history id: cora data revert <table> <id> <historyId> (`cora data history` lists them).");
         }
         return { table: t, id: positionals[1], historyId: positionals[2] };
     });
@@ -809,12 +809,12 @@ async function watchRows(rawArgs: string[]): Promise<void> {
 }
 
 async function watchOverSocket(target: ProjectTarget, table: string, filter: Record<string, string[]>, limit: number | undefined): Promise<void> {
-    const { createRebaseClient } = await import("@corabase/client");
+    const { createCorabaseClient } = await import("@corabase/client");
     const { cliUserAgent } = await import("../utils/version");
     // The SDK opens and authenticates the socket itself, with the bearer the
     // target sends.
     const token = await target.bearer();
-    const client = createRebaseClient({
+    const client = createCorabaseClient({
         baseUrl: target.baseUrl,
         ...(token ? { token } : {}),
         headers: { "User-Agent": cliUserAgent() },
@@ -913,12 +913,12 @@ function printDataHelp(): void {
         actions: DATA_ACTIONS,
         notes: [
             "Examples:",
-            "  corabase data query posts --where status=eq.published --order-by created_at:desc -n 10",
-            "  corabase data insert posts --data '{\"title\":\"Hello\"}'",
-            "  corabase data import posts --file seed.csv --upsert slug",
-            "  corabase data query orders --all --format csv --project acme > orders.csv",
+            "  cora data query posts --where status=eq.published --order-by created_at:desc -n 10",
+            "  cora data insert posts --data '{\"title\":\"Hello\"}'",
+            "  cora data import posts --file seed.csv --upsert slug",
+            "  cora data query orders --all --format csv --project acme > orders.csv",
             "The service key is admin: row-level security still runs, as the admin role. Pass --token or --session to act as somebody else.",
-            "`corabase schema show --remote` lists the tables and their columns."
+            "`cora schema show --remote` lists the tables and their columns."
         ]
     });
 }

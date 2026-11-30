@@ -1,5 +1,5 @@
 ---
-sourceHash: 2906a4b999af6674
+sourceHash: 395b259dcf098704
 title: Cronologia entità
 sidebar_label: Cronologia entità
 description: "Traccia ogni modifica apportata alle tue entità con un audit trail completo: chi ha modificato cosa, quando e l'entità completa prima e dopo."
@@ -14,7 +14,7 @@ La cronologia delle entità registra uno snapshot dei valori dell'entità a ogni
 :::note[Dove va inserito]
 **Runtime gestito** — attivo per impostazione predefinita. `CORABASE_HISTORY=false` nel file `.env` lo disattiva.
 
-**Ejected** — `history: true` in `initializeRebaseBackend({ … })`. La forma a oggetto qui sotto — `{ retention }` — è disponibile solo in modalità ejected; la variabile d'ambiente è un booleano.
+**Ejected** — `history: true` in `initializeCorabaseBackend({ … })`. La forma a oggetto qui sotto — `{ retention }` — è disponibile solo in modalità ejected; la variabile d'ambiente è un booleano.
 
 La mappa completa si trova in [Panoramica del backend](/docs/backend/#where-each-option-lives).
 :::
@@ -23,13 +23,13 @@ La mappa completa si trova in [Panoramica del backend](/docs/backend/#where-each
 
 :::note[Dove va inserito]
 **Runtime gestito:** `CORABASE_HISTORY` (`true` per impostazione predefinita; impostare su `false` per disattivarlo). Le impostazioni di retention non hanno una controparte come variabile d'ambiente: è necessario eseguire l'eject per modificarle.
-**Ejected:** `initializeRebaseBackend({ history })` in `backend/src/index.ts`.
+**Ejected:** `initializeCorabaseBackend({ history })` in `backend/src/index.ts`.
 :::
 
-Abilita la cronologia in `initializeRebaseBackend`:
+Abilita la cronologia in `initializeCorabaseBackend`:
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     // ...
     history: true
 });
@@ -211,7 +211,7 @@ Dopo ogni modifica registrata dal server, viene eseguito il pruning dell'entità
 voci più vecchie del periodo di retention vengono rimosse, seguite da qualsiasi elemento oltre le
 200 più recenti. Questa operazione viene eseguita in modo asincrono e non blocca la scrittura.
 
-Una scrittura eseguita tramite [`openRebase` o `corabase console`](/docs/backend/scripts/)
+Una scrittura eseguita tramite [`openCorabase` o `cora console`](/docs/backend/scripts/)
 registra la voce nella cronologia ma non esegue alcun pruning, poiché uno script non può conoscere la
 retention con cui è configurato il server. Il server eseguirà il pruning di quell'entità alla
 scrittura successiva su di essa e durante la scansione oraria descritta di seguito.

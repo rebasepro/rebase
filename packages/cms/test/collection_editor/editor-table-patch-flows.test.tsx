@@ -15,7 +15,7 @@
 import React from "react";
 import { describe, expect, it, beforeEach, jest } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import type { AdminCollection, AdminPostgresCollection } from "@corabase/cms-types";
 import type { TableDescriptor, UiTablePreferences } from "@corabase/types";
 
@@ -89,7 +89,7 @@ function harness(collections: AdminCollection[], options: { presentation?: Prese
         controller = useLocalCollectionsConfigController(client, collections, { tables: options.tables ?? all, presentation: options.presentation });
         return <div>{controller.dialog}</div>;
     }
-    return render(<RebaseI18nProvider locale="en"><Body/></RebaseI18nProvider>);
+    return render(<CorabaseI18nProvider locale="en"><Body/></CorabaseI18nProvider>);
 }
 
 const run = async (fn: () => Promise<void>): Promise<unknown> => {

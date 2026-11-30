@@ -367,7 +367,7 @@ describe("loadBackendSchema — a compiled schema whose relative imports have no
         fs.writeFileSync(path.join(root, "package.json"), `{ "type": "module" }\n`);
     });
 
-    it("says the import needs its extension, and that corabase build adds it — keeping Node's message", async () => {
+    it("says the import needs its extension, and that cora build adds it — keeping Node's message", async () => {
         write("index.js", `export { users } from "./users";\n`);
         write("users.js", "export const users = 1;\n");
 
@@ -379,7 +379,7 @@ describe("loadBackendSchema — a compiled schema whose relative imports have no
         if (!isSchemaLoadError(error)) throw error;
         expect(error.file).toBe(path.join(path.resolve(dir), "index.js"));
         expect(error.message).toContain(`Cannot find module '${path.join(fs.realpathSync(dir), "users")}'`);
-        expect(error.message).toContain("The import `./users` in index.js has no extension, which Node's ESM loader needs on a relative import: write `./users.js` in the source, or build with `corabase build`, which adds it.");
+        expect(error.message).toContain("The import `./users` in index.js has no extension, which Node's ESM loader needs on a relative import: write `./users.js` in the source, or build with `cora build`, which adds it.");
         expect(error.message).toContain("Every module in backend/schema must import cleanly");
     });
 
@@ -393,6 +393,6 @@ describe("loadBackendSchema — a compiled schema whose relative imports have no
 
         if (!isSchemaLoadError(error)) throw error;
         expect(error.message).toContain("Cannot find module");
-        expect(error.message).not.toContain("corabase build");
+        expect(error.message).not.toContain("cora build");
     });
 });

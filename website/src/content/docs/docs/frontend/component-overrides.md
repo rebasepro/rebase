@@ -12,21 +12,21 @@ Corabase allows you to override default UI components with your own custom imple
 
 To change only how the admin *looks* — colour, fonts, corners, logo — you do not need an override: see [Theming & Branding](/docs/frontend/theming).
 
-Component overrides can be applied **globally** at the application level (on the `<Rebase>` provider) or **locally** at the collection level (inside individual collection definitions).
+Component overrides can be applied **globally** at the application level (on the `<Corabase>` provider) or **locally** at the collection level (inside individual collection definitions).
 
 ---
 
 ## Global Component Overrides
 
-To override components globally across your entire application, pass a `components` object to the root `<Rebase>` provider.
+To override components globally across your entire application, pass a `components` object to the root `<Corabase>` provider.
 
 ```tsx
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 import { MyAppBar } from "./components/MyAppBar";
 
 function App() {
     return (
-        <Rebase
+        <Corabase
             client={rebaseClient}
             components={{
                 // Eject Mode: Replace the default AppBar entirely
@@ -50,7 +50,7 @@ function App() {
         >
             {/* your app */}
             …
-        </Rebase>
+        </Corabase>
     );
 }
 ```
@@ -106,7 +106,7 @@ module loads, with what to write instead.
 
 ### When both scopes override a component
 
-The two scopes compose. The app-level override (`<Rebase components>`) is applied to the built-in component first, and the table's (`components` in `customizeTable`) is applied to the result:
+The two scopes compose. The app-level override (`<Corabase components>`) is applied to the built-in component first, and the table's (`components` in `customizeTable`) is applied to the result:
 
 | App level | Collection level | What renders inside that collection |
 |---|---|---|
@@ -123,7 +123,7 @@ So a collection can add something around a component your app already customises
 
 ### App-Scoped Components (`AppComponentName`)
 
-These components can only be overridden at the root `<Rebase>` provider level since they represent shell-level structure.
+These components can only be overridden at the root `<Corabase>` provider level since they represent shell-level structure.
 
 | Component Key | Description |
 |---|---|

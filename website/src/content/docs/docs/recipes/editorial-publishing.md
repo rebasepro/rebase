@@ -31,7 +31,7 @@ scaffold, add `writer` to the role options in `backend/schema/users.ts`.
 Each table is a file in `backend/schema/`, exported from its `index.ts`; how
 the admin panel presents it — the board, the buttons, the previews — is a
 `customizeTable` in `frontend/src/cms/`, passed to
-`<RebaseCMS tableCustomizations>`.
+`<CorabaseCMS tableCustomizations>`.
 
 ## Media
 

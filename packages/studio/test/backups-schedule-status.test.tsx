@@ -24,7 +24,7 @@ function t(key: string, values?: Record<string, string>): string {
 
 jest.mock("@corabase/app", () => ({
     useTranslation: () => ({ t, i18n: { language: "en" } }),
-    useRebaseClient: () => ({ backups: { list, download: jest.fn() } }),
+    useCorabaseClient: () => ({ backups: { list, download: jest.fn() } }),
     useSnackbarController: () => ({ open: jest.fn() })
 }));
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: fa889f62d31f2469
+sourceHash: f5adf96d89fbe665
 title: IA & Agentes
 sidebar_label: Visão Geral
 description: O que o Corabase oferece para assistentes de codificação de IA e agentes autônomos — um servidor MCP, agent skills locais do projeto, arquivos de instrução estruturados e o modelo de credenciais que decide o que um agente pode realmente acessar.
@@ -9,7 +9,7 @@ description: O que o Corabase oferece para assistentes de codificação de IA e 
 No Claude, abra **Settings → Connectors → Add custom connector**, insira
 `https://app.corabase.dev/mcp` e faça login com sua conta do Corabase. Seus projetos do
 Corabase Cloud estarão disponíveis imediatamente; adicione cada servidor self-hosted uma vez com
-`corabase cloud connect https://your-app.com`. Um único conector acessa todos eles.
+`cora cloud connect https://your-app.com`. Um único conector acessa todos eles.
 
 Além disso, o Corabase oferece cinco recursos distintos para assistentes de IA, e eles resolvem
 problemas diferentes. Vale a pena entender qual deles você precisa usar:
@@ -18,8 +18,8 @@ problemas diferentes. Vale a pena entender qual deles você precisa usar:
 |---|---|---|
 | [**Corabase connector**](/docs/ai/rebase-connector) | Um conector MCP hospedado em `app.corabase.dev/mcp` para cada projeto que você executa, no Corabase Cloud ou self-hosted: dados, esquema, cron e, em deploys no Cloud, variáveis de ambiente (env) e logs | Claude na web, desktop e mobile, atuando como você |
 | [**Servidor MCP**](/docs/ai/mcp) | Um servidor Model Context Protocol via stdio com 53 ferramentas sobre seu esquema, dados, usuários, armazenamento, cron, servidor de desenvolvimento e projeto do Corabase Cloud | Um assistente, em tempo de execução |
-| [**Agent skills**](/docs/ai/skills) | 24 arquivos Markdown de skills gravados em seu repositório por `corabase skills install` | Um assistente, como material de referência |
-| [**Arquivos de instrução**](/docs/ai/instruction-files) | `ai-instructions.md` mais arquivos de apontamento por assistente, gravados por `corabase init` | Um assistente, como regras sempre ativas |
+| [**Agent skills**](/docs/ai/skills) | 24 arquivos Markdown de skills gravados em seu repositório por `cora skills install` | Um assistente, como material de referência |
+| [**Arquivos de instrução**](/docs/ai/instruction-files) | `ai-instructions.md` mais arquivos de apontamento por assistente, gravados por `cora init` | Um assistente, como regras sempre ativas |
 | [**Chaves de API**](/docs/backend/api-keys) | Credenciais de máquina contendo [escopos](/docs/backend/roles-and-scopes), por tabela e por operação | Qualquer coisa que chame a API HTTP |
 
 Os quatro primeiros têm a ver com dar *conhecimento* e *ferramentas* a um assistente. O
@@ -81,7 +81,7 @@ Três coisas a saber antes de projetar em torno disso. **O Corabase armazena e b
 embeddings; ele não os calcula** — não há nenhum provedor de embeddings, configuração
 de modelo ou chave de API no Corabase, portanto, gerar os vetores é sua responsabilidade.
 **O pgvector é um pré-requisito e sua instalação é opcional.**
-`database({ extensions: ["vector"] })` em `backend/resources.ts` permite que o `corabase db push`
+`database({ extensions: ["vector"] })` em `backend/resources.ts` permite que o `cora db push`
 e a verificação de esquema de inicialização executem `CREATE EXTENSION IF NOT EXISTS vector` para
 você; sem isso, eles criam a coluna e deixam a extensão por sua conta. De qualquer
 forma, o servidor precisa de uma imagem contendo a biblioteca e de uma role com permissão para instalá-la.
@@ -101,5 +101,5 @@ mecanismo diferente e os dois não interagem.
 
 - [Corabase connector](/docs/ai/rebase-connector) — Claude conectado a todos os projetos que você executa
 - [Servidor MCP](/docs/ai/mcp) — conecte o Claude Code, Cursor ou qualquer cliente MCP
-- [Agent Skills](/docs/ai/skills) — `corabase skills install` e as 24 skills
+- [Agent Skills](/docs/ai/skills) — `cora skills install` e as 24 skills
 - [Arquivos de Instrução de IA](/docs/ai/instruction-files) — o padrão de regras estruturadas

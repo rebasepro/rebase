@@ -14,7 +14,7 @@
  * about the PLATFORM's own credentials: some role the control plane runs as is
  * missing a grant. Nothing in the user's project can change that — not the
  * collections, not `corabase.json`, not the deploy flags — and the error, printed
- * raw in the middle of `corabase cloud deploy`, reads exactly like a project
+ * raw in the middle of `cora cloud deploy`, reads exactly like a project
  * fault. Someone acting on that reading deletes working code looking for the
  * cause. (That is not hypothetical: three cron jobs were removed from a project
  * to test whether they caused a `cronjobs.batch` 403. They did not.)

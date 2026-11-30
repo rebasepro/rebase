@@ -1,5 +1,5 @@
 ---
-sourceHash: fed3b383148859df
+sourceHash: 281f3aa9a222b30c
 title: Trabajos en segundo plano
 sidebar_label: Trabajos en segundo plano
 description: Una cola de trabajos duradera respaldada por Postgres — trabajo que sobrevive a un reinicio, se reintenta con backoff y conserva los fallos en lugar de descartarlos.
@@ -29,18 +29,18 @@ sistema externo.
 :::note[Dónde va esto]
 **Runtime gestionado** — en ningún lugar. `jobs` recibe *funciones* handler, que
 ninguna variable de entorno ni exportación de `backend/storage.ts` o `backend/hooks.ts` puede contener,
-por lo que un proyecto generado no puede habilitar la cola. Ejecuta `corabase eject` (o escribe un
+por lo que un proyecto generado no puede habilitar la cola. Ejecuta `cora eject` (o escribe un
 [servidor personalizado](/docs/backend/custom-server/)) para acceder a ella. `CORABASE_JOB_WORKERS`
 en `.env` solo decide si los workers de una cola ya habilitada se ejecutan en *este*
 proceso.
 
-**Ejected** — el bloque `jobs` en `initializeRebaseBackend({ … })`, como se muestra a continuación.
+**Ejected** — el bloque `jobs` en `initializeCorabaseBackend({ … })`, como se muestra a continuación.
 
 El mapa completo se encuentra en [Visión general del backend](/docs/backend/#where-each-option-lives).
 :::
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     jobs: {
         enabled: true,
         tasks: {
@@ -78,7 +78,7 @@ día en lugar de 43.200.
 ## Encolado
 
 ```typescript no-verify
-const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true, tasks } });
+const { jobQueue } = await initializeCorabaseBackend({ jobs: { enabled: true, tasks } });
 
 await jobQueue?.enqueue("send-welcome", { email: "ada@example.com" });
 ```
@@ -190,13 +190,13 @@ de enviarse a dead-letter.
 
 ## Escaneos de huérfanos de almacenamiento
 
-`corabase storage orphans` se ejecuta en esta cola cuando está habilitada: cada escaneo, y cada
+`cora storage orphans` se ejecuta en esta cola cuando está habilitada: cada escaneo, y cada
 eliminación derivada de un escaneo, es un trabajo de `storage.orphans`, con un solo intento. El backend
 registra el handler automáticamente, en cada proceso con almacenamiento configurado, y
 solo los procesos cuyos workers de trabajos estén activos lo ejecutan. Un escaneo está limitado por
 `timeoutMs` como cualquier trabajo, por lo que un origen demasiado grande para escanearse en 15 minutos necesita un
 `timeoutMs` mayor, o 0. Sin la cola, el servidor ejecuta el escaneo dentro de
-su propio proceso. Consulta [la CLI](/docs/cli/#corabase-storage).
+su propio proceso. Consulta [la CLI](/docs/cli/#cora-storage).
 
 ## Webhooks duraderos
 
@@ -207,7 +207,7 @@ descarta el evento. Conéctalo a la cola y cada entrega se convertirá en una fi
 ```typescript no-verify
 import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@corabase/server";
 
-const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true } });
+const { jobQueue } = await initializeCorabaseBackend({ jobs: { enabled: true } });
 
 const dispatcher = new WebhookDispatcher({ jobQueue });
 dispatcher.setWebhooks(myWebhooks);

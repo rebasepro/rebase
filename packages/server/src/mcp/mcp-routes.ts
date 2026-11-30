@@ -353,7 +353,7 @@ type McpCallerEnv = HonoEnv & { Variables: { mcpCaller: McpCaller } };
  */
 export function createMcpRoutes(config: McpRoutesConfig): Hono<HonoEnv> {
     const router = new Hono<HonoEnv>();
-    // Per request, not once: under `corabase dev` the public URL is the port the
+    // Per request, not once: under `cora dev` the public URL is the port the
     // server bound, known only after these routes are built (`devLoopbackOrigin`).
     const canonicalResource = (): string => canonicalResourceUri(config.publicUrl, config.mcpPath);
     /** The configured origin this request was sent to; the primary otherwise. */
@@ -913,7 +913,7 @@ error });
             // by trying something else — so the message has to reach it.
             //
             // A refusal the server declared for its caller (`ApiError`, or the
-            // `RebaseApiError` a table hook's veto is) reaches the
+            // `CorabaseApiError` a table hook's veto is) reaches the
             // model too, through the predicate every other door uses — REST
             // hands the same message to the same person. A declared fault
             // (5xx) does not: it is not the model's to fix, and its text is

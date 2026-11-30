@@ -1,5 +1,5 @@
 ---
-sourceHash: a74a8158c838396d
+sourceHash: ff560b3ddd046a7b
 title: Despliegue de Corabase en Scaleway
 description: Aprenda cómo desplegar Corabase en Scaleway para obtener una infraestructura en la nube segura con sede en Francia utilizando Serverless Containers.
 sidebar_label: Scaleway
@@ -9,7 +9,7 @@ Scaleway es un proveedor de nube europeo con sede en Francia, con centros de dat
 
 Utilice **Managed Database** de Scaleway para Postgres y **Serverless Containers** para el runtime.
 
-Nada en esta página es específico de Scaleway con respecto a su proyecto. Un despliegue de Corabase consta de dos partes separables: la imagen de runtime publicada y el **bundle** que produce `corabase build`; y el mismo bundle se ejecuta bajo Docker Compose en una computadora portátil, en Corabase Cloud, bajo el [Helm chart](/docs/deployment/kubernetes) y aquí.
+Nada en esta página es específico de Scaleway con respecto a su proyecto. Un despliegue de Corabase consta de dos partes separables: la imagen de runtime publicada y el **bundle** que produce `cora build`; y el mismo bundle se ejecuta bajo Docker Compose en una computadora portátil, en Corabase Cloud, bajo el [Helm chart](/docs/deployment/kubernetes) y aquí.
 
 ## 1. Crear una base de datos Postgres gestionada
 
@@ -25,16 +25,16 @@ Si sus tablas declaran una columna `col.vector()`, habilite la extensión una ve
 
 ## 2. Compilar el bundle e integrarlo en una imagen
 
-**No hay ninguna imagen de aplicación que compilar desde su código fuente**. `corabase build` genera un directorio `dist-bundle` con sus tablas, funciones, tareas cron compiladas y, si su proyecto declara una aplicación estática, su frontend compilado. La imagen de runtime publicada se encarga de ejecutarlo:
+**No hay ninguna imagen de aplicación que compilar desde su código fuente**. `cora build` genera un directorio `dist-bundle` con sus tablas, funciones, tareas cron compiladas y, si su proyecto declara una aplicación estática, su frontend compilado. La imagen de runtime publicada se encarga de ejecutarlo:
 
 ```bash
-corabase build
+cora build
 ```
 
 Serverless Containers extrae imágenes de un registro, así que integre el bundle en una imagen derivada. Tres líneas, y fija con exactitud lo que se ejecuta:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
@@ -87,12 +87,12 @@ Lo que `ensure` nunca hace es cambiar algo que ya existe: no altera el tipo de u
 Por lo tanto, una cosa todavía requiere la CLI, ejecutada desde una copia local del código o un trabajo de CI con `DATABASE_URL` apuntando a su Managed Database:
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Cualquier cambio que no sea puramente aditivo: una columna renombrada, un tipo restringido, un campo eliminado.
 
-La imagen de runtime se distribuye sin la CLI, por lo que esto nunca se ejecuta dentro del contenedor. Para migraciones versionadas, confirme los archivos de migración con `corabase db generate` y ejecute `corabase db migrate` como un paso de release en su lugar.
+La imagen de runtime se distribuye sin la CLI, por lo que esto nunca se ejecuta dentro del contenedor. Para migraciones versionadas, confirme los archivos de migración con `cora db generate` y ejecute `cora db migrate` como un paso de release en su lugar.
 
 ## Almacenamiento de archivos
 

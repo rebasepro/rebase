@@ -278,7 +278,7 @@ describe("a table whose RLS is already on", () => {
     });
 
     /**
-     * On a database adopted with `corabase init`, the first boot is what switches
+     * On a database adopted with `cora init`, the first boot is what switches
      * RLS on for the user's own tables. It names them, rather than a count of
      * policy statements: who may read those tables just changed.
      */

@@ -3,7 +3,7 @@
  *
  * The website publishes from `main`. A feature merged this morning is on
  * corabase.dev this afternoon, months before the release that carries it — so a
- * reader on the installed version follows a page for `corabase status`, gets
+ * reader on the installed version follows a page for `cora status`, gets
  * "unknown command", and has no way to tell which half of the page applies to
  * them. Four of the six features this check now covers shipped their docs that
  * way, and the only signal was the CHANGELOG they were not reading.
@@ -96,8 +96,8 @@ const SHAPES = [
     // `timezone`, `belongsTo`, `RESTRICT`, `policy.registered()`, `rls-check`,
     // `admin.browserCallbacks`, `boot/sources.ts`
     /^[A-Za-z_$][\w$]*(?:[.\-/][A-Za-z_$][\w$]*)*(?:\(\))?$/,
-    // `corabase db branch switch`, `corabase db pull --database-url`
-    /^(?:corabase|rebase) [a-z][a-z0-9-]*(?:[ ][A-Za-z0-9.\-]+)*$/
+    // `cora db branch switch`, `cora db pull --database-url`
+    /^(?:cora|corabase|rebase) [a-z][a-z0-9-]*(?:[ ][A-Za-z0-9.\-]+)*$/
 ];
 
 /**
@@ -155,7 +155,7 @@ function readNotNew(root) {
  * Unreleased **behaviour** that no token names, as
  * `{ "<what>": { "entry": "<text of its [Unreleased] entry>", "pattern": "<regex>" } }`.
  *
- * A token is a name, and some changes rename nothing. `corabase dev` regenerating
+ * A token is a name, and some changes rename nothing. `cora dev` regenerating
  * the SDK types on every save is one: its entry's only backticked lead-in is the
  * flag it removed, and `generated/sdk` is a path that has shipped for releases.
  * So four pages — the quickstart among them — described the new behaviour as
@@ -263,8 +263,8 @@ function badgedPages(root) {
 }
 
 /**
- * The spelling a token had before Rebase became Corabase (0.39): the CLI was
- * `rebase`, env vars `REBASE_*`, packages `@rebasepro/*`, the manifest
+ * The spelling a token had before Corabase became Corabase (0.39): the CLI was
+ * `rebase` (now `cora`), env vars `REBASE_*`, packages `@rebasepro/*`, the manifest
  * `rebase.json`. A released section quotes the old spelling of a surface the
  * rename only re-spelled, and that surface is not new — the old names keep
  * working as aliases.
@@ -275,8 +275,9 @@ export function legacySpelling(token) {
         .replace(/\bCORABASE_/g, "REBASE_")
         .replace(/\bcorabase\.json\b/g, "rebase.json")
         .replace(/\bcorabase-mcp\b/g, "rebase-mcp")
-        .replace(/(^|[^\w@/.-])corabase(?=\s|$)/g, "$1rebase")
-        .replace(/\bCorabase/g, "Rebase");
+        .replace(/(^|[^\w@/.-])(?:cora|corabase)(?=\s|$)/g, "$1rebase")
+        .replace(/Corabase/g, "Rebase")
+        .replace(/\bcorabase(?=[A-Z])/g, "rebase");
 }
 
 export function checkUnreleasedBadges(root = DEFAULT_ROOT) {
@@ -320,7 +321,7 @@ export function checkUnreleasedBadges(root = DEFAULT_ROOT) {
     /** The subset of {@link tokens} that came from an import, matched differently below. */
     const imported = new Set();
     for (const name of importedIdentifiers(unreleased)) {
-        if (releasedImports.has(name)) continue;
+        if (releasedImports.has(name) || releasedImports.has(legacySpelling(name))) continue;
         if (NOT_NEW.has(name)) { suppressed.add(name); continue; }
         tokens.add(name);
         imported.add(name);
@@ -475,8 +476,8 @@ export function checkUnreleasedBadges(root = DEFAULT_ROOT) {
                     // `cron-jobs.md` names `timezone` exactly once, on the
                     // `timezone?: string;` line of `CronJobDefinition`. A
                     // token seen only there is still a section teaching it.
-                    // A command is a whole word too: `corabase cloud access` is
-                    // not `corabase cloud access-token`.
+                    // A command is a whole word too: `cora cloud access` is
+                    // not `cora cloud access-token`.
                     : new RegExp(`(^|[^\\w$.])${escaped}${token.includes(" ") ? "(?![\\w-])" : "\\b"}`).test(fenced);
                 const mentioned = token.includes("(")
                     ? body.includes(`\`${token}\``)

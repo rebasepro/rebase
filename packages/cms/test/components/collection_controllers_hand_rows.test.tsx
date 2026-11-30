@@ -19,7 +19,7 @@ import type {
     CollectionToolbarProps,
     SelectionController
 } from "@corabase/cms-types";
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 import { CollectionPanel, useSelectionController } from "@corabase/cms";
 import { CustomViewHost } from "../../src/components/CollectionViewBinding/CustomViewHost";
 import { fakeStorageSource } from "../helpers/fakes";
@@ -97,12 +97,12 @@ function Page({ children, slots, collectionViews }: {
     collectionViews?: CollectionCustomView[]
 }) {
     return (
-        <Rebase authController={authController} storageSource={fakeStorageSource()}
+        <Corabase authController={authController} storageSource={fakeStorageSource()}
             slots={slots}
             collectionViews={collectionViews}
             dataSources={[{ key: "(default)", engine: "postgres", driver }]}>
             <BrowserRouter>{children}</BrowserRouter>
-        </Rebase>
+        </Corabase>
     );
 }
 

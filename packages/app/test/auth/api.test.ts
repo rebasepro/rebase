@@ -1,5 +1,5 @@
 import * as authApi from "../../src/auth/api";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 
 const API_URL = "https://api.test.corabase.dev";
 
@@ -37,7 +37,7 @@ describe("auth API client", () => {
             expect(result).toEqual(configResponse);
         });
 
-        it("throws the unified RebaseApiError (with status + code) on non-ok HTTP response", async () => {
+        it("throws the unified CorabaseApiError (with status + code) on non-ok HTTP response", async () => {
             const mockErrorResponse = {
                 error: {
                     message: "Invalid credentials",
@@ -52,7 +52,7 @@ describe("auth API client", () => {
             });
 
             await expect(authApi.fetchAuthConfig(API_URL, authApi.createAuthConfigCache())).rejects.toMatchObject({
-                name: "RebaseApiError",
+                name: "CorabaseApiError",
                 message: "Invalid credentials",
                 code: "INVALID_CREDENTIALS",
                 status: 401
@@ -85,13 +85,13 @@ describe("auth API client", () => {
 
         // The `AuthApiError` alias this used to assert on is gone. What the alias
         // existed to promise — that a caller can `catch (e) { if (e instanceof
-        // RebaseApiError) … }` — is the thing worth pinning, so assert the
+        // CorabaseApiError) … }` — is the thing worth pinning, so assert the
         // instance rather than the name that pointed at its constructor.
-        it("throws a RebaseApiError instance, not a bare Error", async () => {
+        it("throws a CorabaseApiError instance, not a bare Error", async () => {
             (global.fetch as jest.Mock).mockRejectedValueOnce(new TypeError("Failed to fetch"));
 
             await expect(authApi.fetchAuthConfig(API_URL, authApi.createAuthConfigCache()))
-                .rejects.toBeInstanceOf(RebaseApiError);
+                .rejects.toBeInstanceOf(CorabaseApiError);
         });
     });
 

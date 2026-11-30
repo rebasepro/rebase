@@ -1,5 +1,5 @@
 ---
-sourceHash: 06edb406bf5d8d8a
+sourceHash: bd27af0cfd668bfd
 title: Slots
 sidebar_label: Slots
 description: Référence pour tous les slots de points d'extension d'interface utilisateur disponibles dans Corabase — des emplacements nommés où vous pouvez injecter des composants personnalisés.
@@ -13,10 +13,10 @@ Chaque slot du tableau ci-dessous est rendu. Si vous enregistrez un composant po
 
 ## Utilisation
 
-### Via la prop `<Rebase>`
+### Via la prop `<Corabase>`
 
 ```tsx no-verify
-<Rebase
+<Corabase
     client={client}
     slots={[
         {
@@ -35,7 +35,7 @@ Chaque slot du tableau ci-dessous est rendu. Si vous enregistrez un composant po
 ### Via un plugin
 
 ```typescript
-const myPlugin: RebasePlugin = {
+const myPlugin: CorabasePlugin = {
     key: "my-plugin",
     slots: [
         {

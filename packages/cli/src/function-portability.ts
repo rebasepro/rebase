@@ -171,7 +171,7 @@ function imports(source: string): Array<{ specifier: string; line: number; typeO
  *
  * Matched on the specifier's last path segment — `../config/resources`,
  * `../../config/resources.js`, `@app/config/resources` — because that is the
- * one convention `corabase resources` reads declarations from, and a function
+ * one convention `cora resources` reads declarations from, and a function
  * importing a handle from anywhere else has put its declaration somewhere
  * the graph does not look. Type-only imports are skipped: they reach nothing
  * at runtime.

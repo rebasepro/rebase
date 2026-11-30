@@ -23,7 +23,7 @@ import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
 import { resetConnectionBudget } from "../../src/connection-budget.js";
-import { initializeRebaseBackend, logger, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, logger, _resetCorabaseMock } from "../../../server/src/index.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import { tablesFrom } from "../helpers/tables.js";
 
@@ -52,7 +52,7 @@ describe("the boot weighs its pools against max_connections (E2E)", () => {
         const warnings: string[] = [];
         vi.spyOn(logger, "warn").mockImplementation((message: string) => { warnings.push(String(message)); });
         const connection = createPostgresDatabaseConnection(container.connectionString);
-        const backend = await initializeRebaseBackend({
+        const backend = await initializeCorabaseBackend({
             app: new Hono<HonoEnv>(),
             server: createServer(),
             ...tablesFrom([notes]),
@@ -75,7 +75,7 @@ describe("the boot weighs its pools against max_connections (E2E)", () => {
         await shutdown?.();
         shutdown = undefined;
         vi.restoreAllMocks();
-        _resetRebaseMock();
+        _resetCorabaseMock();
         resetConnectionBudget();
         if (originalPoolMax === undefined) delete process.env.CORABASE_DB_POOL_MAX;
         else process.env.CORABASE_DB_POOL_MAX = originalPoolMax;

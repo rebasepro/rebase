@@ -41,7 +41,7 @@ pnpm dlx @corabase/cli init my-api --headless --database-url "postgres://user:pa
 ```
 
 Or set `DATABASE_URL` in `.env` afterwards — it is the same thing. With no
-`DATABASE_URL`, `corabase dev` starts a managed PostgreSQL (PGlite) in the project
+`DATABASE_URL`, `cora dev` starts a managed PostgreSQL (PGlite) in the project
 directory, which is useful for trying the API out but is not what this flavour
 is for.
 
@@ -52,7 +52,7 @@ pnpm install
 pnpm run dev
 ```
 
-**Read the URL from the output.** `corabase dev` derives a free port from the
+**Read the URL from the output.** `cora dev` derives a free port from the
 project's path rather than using a fixed one, so it differs between projects and
 between machines.
 
@@ -92,7 +92,7 @@ reports it sooner, and is off by default.
 
 :::note
 `baas: { unprotectedTables: "serve" }` serves them anyway. It is an
-`initializeRebaseBackend` option, so it is reachable only after `corabase eject` —
+`initializeCorabaseBackend` option, so it is reachable only after `cora eject` —
 the managed runtime does not read it from any file or from the environment. Only sensible when every caller is already trusted.
 :::
 
@@ -109,7 +109,7 @@ pnpm dlx @corabase/cli init my-api --headless --database-url "postgres://…" --
 against the installed CLI. In an existing project the same thing is:
 
 ```bash
-pnpm corabase schema introspect
+pnpm cora schema introspect
 ```
 
 Files land in `backend/schema/`: one `defineTable` per table, with its columns,
@@ -118,7 +118,7 @@ that point the project has tables in code and the boot-time introspection stops
 being what defines the API.
 
 The headless
-scaffold installs Atlas in `backend/`, so `corabase db push`, `corabase db generate`
+scaffold installs Atlas in `backend/`, so `cora db push`, `cora db generate`
 and `pnpm run db:migrate` work on those tables as in any project.
 
 ## Use it
@@ -133,11 +133,11 @@ Or with the type-safe client, which is a dependency of the headless scaffold
 already:
 
 ```typescript title="scripts/example.ts"
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-// The URL `corabase dev` printed, or your deployment's. `pnpm example` reads it
+// The URL `cora dev` printed, or your deployment's. `pnpm example` reads it
 // from `.rebase-dev-url` when the variable is unset.
-const rebase = createRebaseClient({ baseUrl: process.env.CORABASE_URL! });
+const rebase = createCorabaseClient({ baseUrl: process.env.CORABASE_URL! });
 
 const { data: posts } = await rebase.data.table("posts").find({
     where: { published: ["==", true] },
@@ -174,33 +174,33 @@ nothing is broken — there is simply nothing to serve yet.
 Three things resolve it, in the order worth checking:
 
 1. **The database has no tables.** Create them — a migration, plain SQL, or a
-   `defineTable` file plus `corabase db push` — and restart.
+   `defineTable` file plus `cora db push` — and restart.
 2. **The tables do not have row-level security enabled**, so boot skipped
    them. The boot log names each one, with the SQL. Enable it and add a policy,
    as above. The
    response says so too: its message names the tables and gives the
    `ALTER TABLE … ENABLE ROW LEVEL SECURITY` for them, and
    `details.unprotectedTables` lists them.
-3. **`DATABASE_URL` points somewhere else** than you think. `corabase status`
+3. **`DATABASE_URL` points somewhere else** than you think. `cora status`
    prints the three files that decide what the backend reaches.
 
 ## Adding an admin panel later
 
 Nothing here locks you out of it. One command adds the `frontend/` that
-`corabase init` without `--headless` would have written, with its workspace and
+`cora init` without `--headless` would have written, with its workspace and
 its app in `corabase.json`:
 
 ```bash
-pnpm corabase apps add admin               # at /, or at /admin when another app is at /
-pnpm corabase apps add admin --path /admin
+pnpm cora apps add admin               # at /, or at /admin when another app is at /
+pnpm cora apps add admin --path /admin
 pnpm install
 pnpm run dev
 ```
 
-It writes what `corabase init` without `--headless` would have, from the same
+It writes what `cora init` without `--headless` would have, from the same
 templates:
 
-- `frontend/`, with `rebaseBackendGuard()` in its Vite config. The admin renders
+- `frontend/`, with `corabaseBackendGuard()` in its Vite config. The admin renders
   every table the backend serves, from `GET /api/schema/tables`, with no file per
   table; the `users` customization comes with it only when
   `backend/schema/users.ts` declares the auth table as the scaffold does. The
@@ -209,9 +209,9 @@ templates:
   in the project's package manager. A project with no `corabase.json` gets one.
 - `frontend` in `package.json`'s `workspaces` and in `pnpm-workspace.yaml`.
 - with tables in code (`backend/schema/index.ts`, by hand or from
-  `corabase schema introspect`), the scaffold's `db:push`, `db:generate` and
+  `cora schema introspect`), the scaffold's `db:push`, `db:generate` and
   `schema:generate` scripts, the backend build that runs
-  `corabase schema generate` first, and `ts-morph`. A script you changed is kept,
+  `cora schema generate` first, and `ts-morph`. A script you changed is kept,
   and named.
 
 Every `@corabase/*` package is pinned to the version the project already uses

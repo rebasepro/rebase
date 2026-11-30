@@ -1,0 +1,80 @@
+---
+slug: docs/upgrading/0-38-to-0-39
+title: Upgrading 0.38 to 0.39
+sidebar_label: 0.38 → 0.39
+description: The breaking changes 0.39 carries for an app on 0.38 — Rebase is now Corabase, so the packages are @corabase/* and the command is cora, and the users table's admin policies are written TO public.
+---
+
+# Upgrading 0.38 → 0.39
+
+These are the `### Breaking` entries 0.39 carries for an app on 0.38.
+
+---
+
+## 142. The packages are `@corabase/*`, and the command is `cora`
+
+**Who this hits:** every project. Rebase is now Corabase, and 0.39 is the first
+release published under the new names.
+
+**What changed:** the framework's packages are `@corabase/*` (`@corabase/server`,
+`@corabase/client`, `@corabase/cms`, …), the command is `cora`, the manifest is
+`corabase.json` and the environment variables are `CORABASE_*`. The
+`@rebasepro/*` packages are deprecated and their last release is 0.38.x, so a
+project that keeps them stays on 0.38.
+
+Nothing else has to change at once. The old names keep working:
+
+- `corabase` and `rebase` run the same CLI as `cora`;
+- `rebase.json` is read when there is no `corabase.json`, and its `"rebase"` key
+  when there is no `"corabase"` key;
+- a `REBASE_*` variable is read when its `CORABASE_*` twin is unset;
+- every `Rebase*` export (`createRebaseClient`, `initializeRebaseBackend`,
+  `<Rebase>`, `RebaseCMS`, …) is a deprecated alias of its `Corabase*` name;
+- the managed runtime links `@rebasepro/*` onto `@corabase/*`, so a bundle
+  built before the rename still boots.
+
+The `rebase` schema, the `rebase_user` and `rebase_admin` roles, the
+`X-Rebase-*` headers and the `rebase` singleton keep their names.
+
+**The symptom you would see:** `pnpm update` leaves every `@rebasepro/*`
+dependency on 0.38, and asking for `@rebasepro/server@0.39.0` answers that no
+such version exists.
+
+**What to do:** in the project, run
+
+```bash
+pnpm dlx @corabase/cli upgrade
+```
+
+It moves every `@rebasepro/*` dependency to `@corabase/*` at the new version,
+rewrites the imports and the tsconfig paths that name the old scope, and
+installs. Run `cora dev` afterwards. Rename `rebase.json`, the `REBASE_*`
+variables and the `Rebase*` names in your own code when it suits you; your
+editor marks the old exports as deprecated.
+
+See [`cora upgrade`](/docs/cli/#cora-upgrade) for its flags.
+
+---
+
+## 143. The users table's admin policies are written `TO public`
+
+**Who this hits:** a project on built-in auth whose database was provisioned by
+0.38 or earlier.
+
+**What changed:** the users table's server-or-admin policies are written
+`TO public`. Through 0.38 they were written `TO rebase_admin`, as four policies
+named `users_default_admin_read_ar_…`, `…_write_insert_ar_…`,
+`…_write_update_ar_…` and `…_write_delete_ar_…`. Auth reads and writes the
+users table on the connection's own role, so a deployment serving through a
+role that is not `rebase_admin` had every sign-up refused with
+`DB_PERMISSION_DENIED`. Every other table keeps its `TO rebase_admin` policies.
+
+**The symptom you would see:** none in the app. The four old names leave the
+database and the users table's policies are written again, once.
+
+**What to do:** nothing by hand. The next boot that provisions, or
+`cora db push`, drops the four old policies by name (`DROP POLICY IF EXISTS`)
+and writes the new ones. With `CORABASE_PROVISION=false`, run `cora db push`
+once against the database after upgrading.
+
+See [Row-level security](/docs/collections/security-rules/) for how the policies are written.

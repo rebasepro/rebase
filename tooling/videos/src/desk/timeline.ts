@@ -111,14 +111,14 @@ export interface DeskCues {
     /** The scan's report starts printing, timed so its tally ("critical 9")
      *  lands under "nine critical issues". 381 */
     scanReport: number | null;
-    /** `corabase init` is typed as the camera lands on the terminal. 538 */
+    /** `cora init` is typed as the camera lands on the terminal. 538 */
     shell: number | null;
-    /** `corabase db push` is typed as "You push it" is said. 1194 */
+    /** `cora db push` is typed as "You push it" is said. 1194 */
     push: number | null;
     /** The same scan re-runs once push has printed, timed so its clean
      *  report is up before "clean". 1226 */
     rerun: number | null;
-    /** `corabase dev` is typed as "Then you run it" begins. 1322 */
+    /** `cora dev` is typed as "Then you run it" begins. 1322 */
     dev: number | null;
     /** The query and its two answers, so the rows arrive on "Robert sees
      *  his own orders". 1416 */

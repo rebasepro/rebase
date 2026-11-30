@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { createRebaseClient } from "./index";
+import { createCorabaseClient } from "./index";
 import { setGlobalWebSocket } from "../test/support/global-websocket";
 
 /**
@@ -58,10 +58,10 @@ describe("realtime socket URL", () => {
         setGlobalWebSocket(FakeWebSocket);
         setWindow("https://app.example.com");
 
-        const relative = createRebaseClient({ baseUrl: "/backend" });
+        const relative = createCorabaseClient({ baseUrl: "/backend" });
         relative.table("posts").listen!(undefined, () => {});
 
-        const absolute = createRebaseClient({ baseUrl: "https://app.example.com/backend" });
+        const absolute = createCorabaseClient({ baseUrl: "https://app.example.com/backend" });
         absolute.table("posts").listen!(undefined, () => {});
 
         // The address; the query after it names the socket's opt-ins.
@@ -74,7 +74,7 @@ describe("realtime socket URL", () => {
         setGlobalWebSocket(FakeWebSocket);
         setWindow("https://app.example.com");
 
-        const client = createRebaseClient({});
+        const client = createCorabaseClient({});
         client.table("posts").listen!(undefined, () => {});
 
         expect(opened[0].split("?")[0]).toBe("wss://app.example.com");
@@ -86,7 +86,7 @@ describe("realtime socket URL", () => {
         // blamed `realtime: false` — an option the caller never passed.
         setWindow(undefined);
         const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
-        const client = createRebaseClient({ baseUrl: "/backend" });
+        const client = createCorabaseClient({ baseUrl: "/backend" });
 
         expect(client.ws).toBeUndefined();
         expect(warn).toHaveBeenCalledWith(expect.stringContaining("websocketUrl"));
@@ -97,7 +97,7 @@ describe("realtime socket URL", () => {
     });
 
     it("still blames the opt-out when realtime really was switched off", () => {
-        const client = createRebaseClient({ baseUrl: "https://api.example.com", realtime: false });
+        const client = createCorabaseClient({ baseUrl: "https://api.example.com", realtime: false });
         expect(() => client.realtime.channel("room")).toThrow(/realtime: false/);
     });
 });

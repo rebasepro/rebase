@@ -117,7 +117,7 @@ describe("normalizeEsmSpecifiers", () => {
 
     /**
      * tsx imports JSON however it is written; Node refuses one that does not
-     * say it is JSON. So a function that ran under `corabase dev` was skipped at
+     * say it is JSON. So a function that ran under `cora dev` was skipped at
      * boot on the runtime, with the file sitting right there in the bundle.
      */
     it("says a relative JSON import is JSON, which Node requires and tsx does not", () => {
@@ -186,7 +186,7 @@ describe("normalizeEsmSpecifiers", () => {
     /**
      * The stock template's own `config/resources.ts` documents
      * `import { media } from "../resources";` inside a docblock, so every
-     * `corabase build` of an untouched scaffold warned about an import that is
+     * `cora build` of an untouched scaffold warned about an import that is
      * prose. A warning that is wrong on the default project is a warning nobody
      * reads when it is right.
      */
@@ -453,7 +453,7 @@ dependencies: { a: "1" } }));
 });
 
 /**
- * `corabase dev` runs `backend/src/index.ts` when a project has one; a bundle
+ * `cora dev` runs `backend/src/index.ts` when a project has one; a bundle
  * never does. A project with routes in that file therefore worked locally,
  * built clean and 404'd in production, with nothing said anywhere.
  */
@@ -825,7 +825,7 @@ entry: {} });
 });
 
 /*
- * "What `corabase build` does with each runtime" used to live here, asserted by
+ * "What `cora build` does with each runtime" used to live here, asserted by
  * reading `commands/build.ts` as text and matching regexes against it —
  * including an `indexOf` ordering check that a variable rename would break and
  * a genuine behavioural regression would not. It now runs the command:
@@ -1068,7 +1068,7 @@ file: "package.json" });
     });
 
     /*
-     * The refusal lived in `corabase build` alone, and `corabase cloud deploy` builds
+     * The refusal lived in `cora build` alone, and `cora cloud deploy` builds
      * its own bundle: the same project was refused by one and deployed by the
      * other, with half of it compiled against a version that will never be
      * installed. In the builder, every caller gets it.

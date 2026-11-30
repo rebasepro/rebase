@@ -130,28 +130,28 @@ describe("wantsRawError", () => {
 
     it("is off by default and on with --debug", () => {
         delete process.env.CORABASE_DEBUG;
-        expect(wantsRawError(["node", "corabase", "cloud", "deploy"])).toBe(false);
-        expect(wantsRawError(["node", "corabase", "cloud", "deploy", "--debug"])).toBe(true);
+        expect(wantsRawError(["node", "cora", "cloud", "deploy"])).toBe(false);
+        expect(wantsRawError(["node", "cora", "cloud", "deploy", "--debug"])).toBe(true);
     });
 
     it("reads --debug the way the parser reads a switch", () => {
         delete process.env.CORABASE_DEBUG;
-        expect(wantsRawError(["node", "corabase", "cloud", "deploy", "--debug=true"])).toBe(true);
-        expect(wantsRawError(["node", "corabase", "cloud", "deploy", "--debug=1"])).toBe(true);
-        expect(wantsRawError(["node", "corabase", "cloud", "deploy", "--debug=false"])).toBe(false);
-        expect(wantsRawError(["node", "corabase", "cloud", "deploy", "--debug=0"])).toBe(false);
+        expect(wantsRawError(["node", "cora", "cloud", "deploy", "--debug=true"])).toBe(true);
+        expect(wantsRawError(["node", "cora", "cloud", "deploy", "--debug=1"])).toBe(true);
+        expect(wantsRawError(["node", "cora", "cloud", "deploy", "--debug=false"])).toBe(false);
+        expect(wantsRawError(["node", "cora", "cloud", "deploy", "--debug=0"])).toBe(false);
     });
 
     it.each(["1", "true", "yes"])("is on with CORABASE_DEBUG=%s", (value) => {
         // `=true` used to do nothing here while the quote fallbacks in
         // resources.ts, which tested the raw string, printed on it.
         process.env.CORABASE_DEBUG = value;
-        expect(wantsRawError(["node", "corabase", "cloud", "deploy"])).toBe(true);
+        expect(wantsRawError(["node", "cora", "cloud", "deploy"])).toBe(true);
     });
 
     it.each(["0", "false", "off", ""])("is off with CORABASE_DEBUG=%p", (value) => {
         // And `=0` was the reverse: set, so truthy, so the fallbacks printed.
         process.env.CORABASE_DEBUG = value;
-        expect(wantsRawError(["node", "corabase", "cloud", "deploy"])).toBe(false);
+        expect(wantsRawError(["node", "cora", "cloud", "deploy"])).toBe(false);
     });
 });

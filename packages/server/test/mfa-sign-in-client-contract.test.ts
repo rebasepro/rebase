@@ -10,13 +10,13 @@
  * the body with its own type. A rename on either side — `mfaToken` to
  * `pendingToken`, `factors[].id` to `factorId` — passed both.
  *
- * Here the real `createRebaseClient` signs in against the real auth routes,
+ * Here the real `createCorabaseClient` signs in against the real auth routes,
  * reads only what the server's refusal carries, and must end up signed in.
  */
 
 import { afterEach, beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
-import { createRebaseClient, RebaseApiError } from "@corabase/client";
+import { createCorabaseClient, CorabaseApiError } from "@corabase/client";
 import type { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
 import { createAuthRoutes } from "../src/auth/routes";
@@ -81,7 +81,7 @@ async function enrolledBackend() {
         return app.request(url.pathname + url.search, init);
     }) as typeof fetch;
 
-    const client = createRebaseClient({ baseUrl: ORIGIN, realtime: false, fetch: serverFetch });
+    const client = createCorabaseClient({ baseUrl: ORIGIN, realtime: false, fetch: serverFetch });
     clients.push(client);
     await client.auth.isInitialized();
     return { client, factorId: factor.id, secret, uid: user.id };
@@ -93,12 +93,12 @@ describe("the client finishes an MFA sign-in from the server's own refusal", () 
 
         const refusal = await client.auth.signInWithEmail(EMAIL, PASSWORD).catch((e: unknown) => e);
 
-        expect(refusal).toBeInstanceOf(RebaseApiError);
-        expect((refusal as RebaseApiError).status).toBe(401);
-        expect((refusal as RebaseApiError).code).toBe("MFA_REQUIRED");
+        expect(refusal).toBeInstanceOf(CorabaseApiError);
+        expect((refusal as CorabaseApiError).status).toBe(401);
+        expect((refusal as CorabaseApiError).code).toBe("MFA_REQUIRED");
         expect(client.auth.getSession()).toBeNull();
 
-        const { mfaToken, factors } = pendingSignIn((refusal as RebaseApiError).details);
+        const { mfaToken, factors } = pendingSignIn((refusal as CorabaseApiError).details);
         expect(factors).toEqual([{ id: factorId, factorType: "totp", friendlyName: "Phone" }]);
 
         const challenge = await client.auth.mfa.challenge(factors[0].id, { mfaToken });
@@ -116,12 +116,12 @@ describe("the client finishes an MFA sign-in from the server's own refusal", () 
     it("leaves the client signed out when the code is wrong", async () => {
         const { client } = await enrolledBackend();
         const refusal = await client.auth.signInWithEmail(EMAIL, PASSWORD).catch((e: unknown) => e);
-        const { mfaToken, factors } = pendingSignIn((refusal as RebaseApiError).details);
+        const { mfaToken, factors } = pendingSignIn((refusal as CorabaseApiError).details);
 
         const challenge = await client.auth.mfa.challenge(factors[0].id, { mfaToken });
         const wrong = await client.auth.mfa.verifyChallenge(challenge.challengeId, "000000", { mfaToken }).catch((e: unknown) => e);
-        expect(wrong).toBeInstanceOf(RebaseApiError);
-        expect((wrong as RebaseApiError).status).toBe(401);
+        expect(wrong).toBeInstanceOf(CorabaseApiError);
+        expect((wrong as CorabaseApiError).status).toBe(401);
         expect(client.auth.getSession()).toBeNull();
     });
 });

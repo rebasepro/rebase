@@ -3,7 +3,7 @@
  *
  * This existed for a while as a pnpm-only message. Then npm 12 began blocking a
  * dependency's install scripts by default, the way pnpm 10 does, and every npm
- * reader who ran `corabase db push` was handed `pnpm approve-builds` and a
+ * reader who ran `cora db push` was handed `pnpm approve-builds` and a
  * `"pnpm"` package.json key — correct advice, addressed to somebody else. The
  * failure mode is the one this codebase keeps finding: a remedy that is right
  * about the cause and unfollowable on the path the reader is actually on.
@@ -95,7 +95,7 @@ describe("describeBuildScriptRemedy", () => {
     });
 
     it("falls back to pnpm when the project cannot be identified", () => {
-        // Not neutral on purpose: pnpm is what `corabase init` scaffolds and what
+        // Not neutral on purpose: pnpm is what `cora init` scaffolds and what
         // the docs use, so it is the likeliest reader. An "unknown" that
         // printed nothing would leave the worst state of all — a diagnosis with
         // no remedy under it.

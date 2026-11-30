@@ -2,11 +2,11 @@ import React from "react";
 import { BrowserRouter } from "react-router";
 import type { DataDriver, FilterValues, OrderByTuple, User, WhereFilterOp } from "@corabase/types";
 import type { ComponentOverrideMap, CollectionCustomView } from "@corabase/cms-types";
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 import { fakeStorageSource } from "../helpers/fakes";
 
 /**
- * What every recipe test stands on: `<Rebase>` over an in-memory data driver
+ * What every recipe test stands on: `<Corabase>` over an in-memory data driver
  * and a router — the same two things a user's project mounts — and nothing
  * else. A recipe that needs more than this to run needs more than its own file
  * in a user's project too, and that is what the tests are here to notice.
@@ -160,12 +160,12 @@ export function InRebase({ children, user = userWith("ada"), auth, components, c
     collectionViews?: CollectionCustomView[];
 }) {
     return (
-        <Rebase authController={(auth ?? authControllerFor(user))}
+        <Corabase authController={(auth ?? authControllerFor(user))}
             storageSource={fakeStorageSource()}
             dataSources={[{ key: "(default)", engine: "postgres", driver: memoryDriver }]}
             components={components}
             collectionViews={collectionViews}>
             <BrowserRouter>{children}</BrowserRouter>
-        </Rebase>
+        </Corabase>
     );
 }

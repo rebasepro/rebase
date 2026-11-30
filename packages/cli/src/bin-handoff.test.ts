@@ -2,7 +2,7 @@
  * `bin/rebase.js`, run from a checkout, hands off to the CLI the project pinned.
  *
  * The global `rebase` on a CLI developer's machine is linked to the checkout,
- * so a bare `corabase cloud deploy` in a customer project ran the checkout's
+ * so a bare `cora cloud deploy` in a customer project ran the checkout's
  * `dist/` — 280h older than its source — and not the `@corabase/cli` 0.25.1
  * the project had installed.
  *

@@ -29,7 +29,7 @@
  * answering a narrower question than the one declared, so a predicate this
  * cannot read as the same is not adopted.
  */
-import { isRebaseIndexName, renderPredicate, type TableIndexSpec } from "./table-index";
+import { isCorabaseIndexName, renderPredicate, type TableIndexSpec } from "./table-index";
 
 /** What the catalogue says about one existing index. */
 export interface ExistingIndexShape {
@@ -173,7 +173,7 @@ export function planIndexAdoptions(
     for (const spec of specs) {
         if (held.has(`${spec.schema}.${spec.indexName}`)) continue;
         const match = shapes.find(shape =>
-            !taken.has(`${shape.schema}.${shape.index}`) && !isRebaseIndexName(shape.index) && indexMatchesSpec(spec, shape));
+            !taken.has(`${shape.schema}.${shape.index}`) && !isCorabaseIndexName(shape.index) && indexMatchesSpec(spec, shape));
         if (!match) continue;
         taken.add(`${match.schema}.${match.index}`);
         held.add(`${spec.schema}.${spec.indexName}`);
@@ -191,7 +191,7 @@ export function indexAdoptionStatement(adoption: IndexAdoption): string {
 
 /**
  * A migration's `CREATE INDEX` of a declared (Corabase-named) index, written
- * `CREATE INDEX IF NOT EXISTS`. `corabase db migrate` adopts an identical
+ * `CREATE INDEX IF NOT EXISTS`. `cora db migrate` adopts an identical
  * existing index before it applies — renaming it to the declared name — and
  * the migration's own statement then finds it there instead of failing on the
  * name. An index named any other way is left as Atlas wrote it.
@@ -201,7 +201,7 @@ export function declaredIndexesIfNotExists(migrationSql: string): { sql: string;
     const sql = migrationSql.replace(
         /\bCREATE\s+(UNIQUE\s+)?INDEX\s+(?!IF\s+NOT\s+EXISTS\b|CONCURRENTLY\b)"([^"]+)"/gi,
         (statement, unique: string | undefined, name: string) => {
-            if (!isRebaseIndexName(name)) return statement;
+            if (!isCorabaseIndexName(name)) return statement;
             rewritten++;
             return `CREATE ${unique ? "UNIQUE " : ""}INDEX IF NOT EXISTS "${name}"`;
         }

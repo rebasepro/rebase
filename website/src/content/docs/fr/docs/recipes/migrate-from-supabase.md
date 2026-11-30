@@ -1,5 +1,5 @@
 ---
-sourceHash: c7fcd3676e93ba28
+sourceHash: 2ad66554e31ae57e
 title: "Recette : Migrer depuis Supabase"
 sidebar_label: Migrer depuis Supabase
 description: "Transférez un projet Supabase vers Corabase : introspectez le schéma, appliquez les objets SQL qui ne sont pas des tables, copiez les données en conservant les identifiants d'utilisateurs, portez les edge functions et déployez, le tout depuis le CLI."
@@ -17,7 +17,7 @@ Introspectez la base de données Supabase, ou une copie locale de celle-ci. `SUP
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
-corabase schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
+cora schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
 ```
 
 `--from supabase` traduit ce qu'une base de données Corabase ne possède pas :
@@ -33,14 +33,14 @@ corabase schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
 
 Les colonnes d'identifiant utilisateur deviennent `text` car `rebase.users.id` et `rebase.uid()` sont de type text : une colonne `uuid` comparée à `rebase.uid()` dans une politique échoue.
 
-L'exécution se termine par une liste de ce qui n'a **pas** été reporté (fonctions, déclencheurs, extensions, contraintes CHECK, autres index, clés étrangères composites) et écrit le code SQL correspondant dans `backend/sql/_introspected-left-behind.sql`, un brouillon que `corabase db push` n'applique pas tant que vous ne l'avez pas renommé.
+L'exécution se termine par une liste de ce qui n'a **pas** été reporté (fonctions, déclencheurs, extensions, contraintes CHECK, autres index, clés étrangères composites) et écrit le code SQL correspondant dans `backend/sql/_introspected-left-behind.sql`, un brouillon que `cora db push` n'applique pas tant que vous ne l'avez pas renommé.
 
 ## 2. Pointer le projet vers la nouvelle base de données
 
 `DATABASE_URL` désigne toujours Supabase après l'étape 1, et la sortie de l'introspection le signale. Modifiez-la (ou supprimez-la pour utiliser la base de données de développement gérée) avant le premier push :
 
 ```bash
-corabase db push
+cora db push
 ```
 
 ## 3. Appliquer les objets SQL
@@ -49,10 +49,10 @@ Modifiez `backend/sql/_introspected-left-behind.sql` de la même manière que le
 
 ```bash
 mv backend/sql/_introspected-left-behind.sql backend/sql/introspected.sql
-corabase db push
+cora db push
 ```
 
-`corabase db push` applique chaque fichier `.sql` dans `backend/sql` par ordre alphabétique, après les tables et avant les politiques, et enregistre chacun d'eux par son hachage dans `rebase.sql_files`, afin qu'un fichier ne soit réexécuté que lorsqu'il change. Un déploiement les applique de la même manière (étape 8).
+`cora db push` applique chaque fichier `.sql` dans `backend/sql` par ordre alphabétique, après les tables et avant les politiques, et enregistre chacun d'eux par son hachage dans `rebase.sql_files`, afin qu'un fichier ne soit réexécuté que lorsqu'il change. Un déploiement les applique de la même manière (étape 8).
 
 Une fonction que le navigateur appelait avec `supabase.rpc('fn')` est déclarée avec [`defineRpc`](/docs/backend/rpc/), aux côtés des tables. Elle est ensuite servie sur `POST /api/rpc/<name>` et s'exécute en tant qu'appelant sous la sécurité au niveau des lignes, de sorte qu'une fonction `SECURITY DEFINER` se comporte comme elle le faisait sur Supabase :
 
@@ -75,19 +75,19 @@ Seules les fonctions déclarées peuvent être appelées, et chaque fonction `pu
 
 ## 4. Copier les données en conservant les identifiants d'utilisateurs
 
-Conservez les identifiants d'utilisateurs Supabase afin que chaque `owner_id` pointe toujours vers son utilisateur : importez d'abord les utilisateurs avec leurs identifiants, puis les tables applicatives. `corabase users import` crée les comptes sous les identifiants qu'ils avaient, avec leurs hachages de mot de passe Supabase lorsque vous transmettez `--password-hashes bcrypt`, n'envoie aucun e-mail et ignore les comptes dont l'identifiant ou l'e-mail est déjà présent, ce qui permet de réexécuter la commande. Elle contacte Corabase Cloud comme toute autre commande `corabase users` (`--project <slug>`, ou `--cloud` dans un répertoire lié).
+Conservez les identifiants d'utilisateurs Supabase afin que chaque `owner_id` pointe toujours vers son utilisateur : importez d'abord les utilisateurs avec leurs identifiants, puis les tables applicatives. `cora users import` crée les comptes sous les identifiants qu'ils avaient, avec leurs hachages de mot de passe Supabase lorsque vous transmettez `--password-hashes bcrypt`, n'envoie aucun e-mail et ignore les comptes dont l'identifiant ou l'e-mail est déjà présent, ce qui permet de réexécuter la commande. Elle contacte Corabase Cloud comme toute autre commande `cora users` (`--project <slug>`, ou `--cloud` dans un répertoire lié).
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
 psql "$SUPABASE_DB_URL" -c "\copy (select id, email, created_at, email_confirmed_at is not null as email_verified, encrypted_password from auth.users) to users.csv csv header"
-corabase users import users.csv --password-hashes bcrypt --dry-run
-corabase users import users.csv --password-hashes bcrypt
+cora users import users.csv --password-hashes bcrypt --dry-run
+cora users import users.csv --password-hashes bcrypt
 rm users.csv
 ```
 
 La commande indique pour chaque compte s'il a été créé, ignoré ou s'il a échoué avec la raison associée, et renvoie le code de sortie 1 en cas d'échec. Consultez [Importation de comptes](/docs/cli/project/#importing-accounts) pour connaître les colonnes prises en charge (`display_name` et `roles` également).
 
-Ensuite, importez les tables applicatives à l'aide de `pg_dump` entre la source et la cible. `TARGET_URL` est la chaîne de connexion de la nouvelle base de données : votre `DATABASE_URL`, ou sur Corabase Cloud la valeur `connectionString` affichée par `corabase cloud db connect --reveal` pendant son exécution.
+Ensuite, importez les tables applicatives à l'aide de `pg_dump` entre la source et la cible. `TARGET_URL` est la chaîne de connexion de la nouvelle base de données : votre `DATABASE_URL`, ou sur Corabase Cloud la valeur `connectionString` affichée par `cora cloud db connect --reveal` pendant son exécution.
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
@@ -126,13 +126,13 @@ Transmettez `getSignal(c)` au `fetch` qui appelle le modèle, afin que l'appel s
 
 ## 7. E-mail de connexion
 
-La connexion par magic link et par code envoyé par e-mail nécessite un service de messagerie. Définissez `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` et `SMTP_FROM` (`corabase cloud env set` sur le Cloud). Sans ces variables, la route renvoie un code 503, et `corabase cloud status` indique `blockedOn: email_not_configured`.
+La connexion par magic link et par code envoyé par e-mail nécessite un service de messagerie. Définissez `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` et `SMTP_FROM` (`cora cloud env set` sur le Cloud). Sans ces variables, la route renvoie un code 503, et `cora cloud status` indique `blockedOn: email_not_configured`.
 
 ## 8. Déploiement
 
 ```bash
-corabase cloud projects create --name Triptelier --link
-corabase cloud deploy
+cora cloud projects create --name Triptelier --link
+cora cloud deploy
 ```
 
-Le déploiement applique `backend/sql` de la même manière que `corabase db push` : le bundle inclut les fichiers, et le démarrage de la nouvelle révision exécute chaque fichier nouveau ou modifié une seule fois, après les tables et avant les politiques. Un fichier qui échoue interrompt le démarrage et est explicitement nommé, ce qui permet de détecter une erreur dès le déploiement plutôt que sur une application en production.
+Le déploiement applique `backend/sql` de la même manière que `cora db push` : le bundle inclut les fichiers, et le démarrage de la nouvelle révision exécute chaque fichier nouveau ou modifié une seule fois, après les tables et avant les politiques. Un fichier qui échoue interrompt le démarrage et est explicitement nommé, ce qui permet de détecter une erreur dès le déploiement plutôt que sur une application en production.

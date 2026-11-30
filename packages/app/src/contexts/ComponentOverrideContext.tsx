@@ -6,7 +6,7 @@ const EMPTY_OVERRIDES: ComponentOverrideMap = {};
 
 /**
  * Internal state for the component override resolution chain.
- * Holds both global overrides (set on `<Rebase>`) and collection-scoped
+ * Holds both global overrides (set on `<Corabase>`) and collection-scoped
  * overrides (set on individual collections).
  *
  * Resolution priority: collection > global > default.
@@ -24,10 +24,10 @@ export const ComponentOverrideContext = createContext<ComponentOverrideState>({
 });
 
 /**
- * Provider set at the `<Rebase>` root level to supply global component overrides.
+ * Provider set at the `<Corabase>` root level to supply global component overrides.
  *
  * @internal — Used by the Corabase component. End users set overrides via
- * the `components` prop on `<Rebase>`.
+ * the `components` prop on `<Corabase>`.
  */
 export function GlobalComponentOverrideProvider({
     overrides,

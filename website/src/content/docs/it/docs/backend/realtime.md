@@ -1,5 +1,5 @@
 ---
-sourceHash: 0d835f5191ea7699
+sourceHash: e142586f05f865ec
 title: Realtime & WebSocket
 sidebar_label: Realtime
 description: Sincronizzazione dei dati in tempo reale, canali di broadcast e tracciamento della presenza tramite WebSocket.
@@ -281,10 +281,10 @@ Per un flusso di operazioni (editing collaborativo o qualsiasi contesto in cui u
 La conservazione è facoltativa (opt-in) e si configura qui, sul server:
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 import { createPostgresAdapter } from "@corabase/server-postgres";
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     app,
     server,
     database: createPostgresAdapter({
@@ -386,7 +386,7 @@ L'SDK tipizzato si riconnette automaticamente in caso di caduta della connession
 
 - **Backoff esponenziale** — Ogni tentativo di riconnessione attende un intervallo che parte da 2 secondi e raddoppia a ogni tentativo, fino a 30 secondi. Il ritardo viene calcolato in modo casuale all'interno di tale intervallo, ma mai inferiore a un quarto di secondo, così che i client disconnessi contemporaneamente a seguito di un deploy si riconnettano scaglionati nell'arco dell'intero intervallo anziché all'unisono.
 - **Nessuna interruzione finché ci sono risorse attive** — Finché esiste una sottoscrizione o un canale a cui si è uniti, il client continua a tentare la riconnessione al limite massimo di 30 secondi per tutta la durata del disservizio. In assenza di elementi registrati si interrompe dopo 5 tentativi falliti, e la successiva sottoscrizione riavvia i tentativi. In un browser, l'evento `online` e il ritorno della scheda in primo piano avviano entrambi immediatamente la riconnessione senza attendere il backoff.
-- **I disservizi vengono segnalati una sola volta** — Quando la connessione è interrotta da 14 secondi, a prescindere dal numero di tentativi effettuati, l'`onError` di ogni sottoscrizione attiva e di ogni canale connesso riceve un `RebaseApiError` con codice `CONNECTION_LOST`. La sottoscrizione viene **mantenuta**: l'errore segnala che i dati non si stanno aggiornando, non che la sottoscrizione sia terminata.
+- **I disservizi vengono segnalati una sola volta** — Quando la connessione è interrotta da 14 secondi, a prescindere dal numero di tentativi effettuati, l'`onError` di ogni sottoscrizione attiva e di ogni canale connesso riceve un `CorabaseApiError` con codice `CONNECTION_LOST`. La sottoscrizione viene **mantenuta**: l'errore segnala che i dati non si stanno aggiornando, non che la sottoscrizione sia terminata.
 - **Risottoscrizione automatica** — In seguito a una riconnessione riuscita, tutte le sottoscrizioni attive vengono registrate nuovamente sul server e il successivo `onUpdate` di ciascuna conterrà qualsiasi dato scritto durante l'assenza del client. Tale aggiornamento costituisce il segnale di ripristino. Non è richiesto alcun intervento manuale.
 - **Le richieste sono at-most-once** — Una richiesta effettuata mentre il socket è inattivo attende la riconnessione per un massimo di 30 secondi dalla chiamata, per poi fallire con `REQUEST_TIMEOUT` senza venire mai inviata. Una richiesta già inviata nel momento in cui la connessione è caduta fallisce con `CONNECTION_LOST` e **non** viene inviata nuovamente: il server potrebbe averla già eseguita o meno, e solo il chiamante può sapere se sia sicuro rieseguirla.
 
@@ -439,7 +439,7 @@ Ogni scrittura sottoposta a commit emette eventi realtime, indipendentemente da 
 
 Per evitare che le richieste dei client rimangano bloccate all'infinito, tutte le operazioni WebSocket in sospeso che attendono una risposta dal server (come i fetch di tabelle one-shot `FETCH_COLLECTION`, i fetch di singole entità `FETCH_ONE`, la creazione/aggiornamento `SAVE`, le eliminazioni `DELETE`, i conteggi `COUNT` e i controlli di univocità `CHECK_UNIQUE_FIELD`) presentano un timeout predefinito di 30 secondi.
 
-Se il server non risponde entro questa finestra di 30 secondi, il client elimina automaticamente la richiesta in sospeso e rifiuta la promise con un `RebaseApiError` con codice `REQUEST_TIMEOUT`.
+Se il server non risponde entro questa finestra di 30 secondi, il client elimina automaticamente la richiesta in sospeso e rifiuta la promise con un `CorabaseApiError` con codice `REQUEST_TIMEOUT`.
 
 I messaggi unidirezionali che non attendono una risposta (come `subscribe_collection`, `subscribe_one`, `unsubscribe`, `join_channel`, `leave_channel`, `broadcast`, `presence_track`, `presence_untrack`, `presence_state` e `channel_history`) si risolvono immediatamente all'invio e non attivano questo timeout. Una sottoscrizione il cui primo frame non sia arrivato entro 30 secondi dall'invio della richiesta di sottoscrizione fallisce invece con `SUBSCRIPTION_TIMEOUT` sul proprio `onError`.
 

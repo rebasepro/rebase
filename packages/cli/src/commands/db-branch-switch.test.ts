@@ -1,5 +1,5 @@
 /**
- * `corabase db branch switch` is the CLI's own, and the dispatch found it by
+ * `cora db branch switch` is the CLI's own, and the dispatch found it by
  * counting words.
  *
  * The branch pointer is per-checkout state that the CLI writes; the driver runs
@@ -9,7 +9,7 @@
  * `bin/rebase.js` prints after *every* failure as the thing to re-run with, so
  * it is the single most likely token to precede them.
  *
- * `corabase --debug db branch switch feature` therefore missed this branch, went
+ * `cora --debug db branch switch feature` therefore missed this branch, went
  * to the driver, and came back reporting success while the checkout stayed on
  * the main database. Every later `dev`, `push` and `backup` then ran against
  * the wrong database in the belief that it was the branch — the exact failure
@@ -115,14 +115,14 @@ describe("db branch switch stays on the CLI side", () => {
         expect(execaSpy).not.toHaveBeenCalled();
     });
 
-    // "Every corabase command now uses it", while a `corabase dev` already running
+    // "Every cora command now uses it", while a `cora dev` already running
     // went on serving the database it had started on, with no word of it.
-    it("says a corabase dev already running keeps its database until restarted", async () => {
+    it("says a cora dev already running keeps its database until restarted", async () => {
         await dbCommand("branch", argv("db", "branch", "switch", "--off"));
 
         const printed = vi.mocked(console.log).mock.calls.map(c => c.join(" ")).join("\n");
         expect(printed).toContain("Back on the main database");
-        expect(printed).toContain("A `corabase dev` that is already running keeps the database it started on until you restart it.");
+        expect(printed).toContain("A `cora dev` that is already running keeps the database it started on until you restart it.");
     });
 
     it("leaves the other branch actions to the driver", async () => {
@@ -141,8 +141,8 @@ describe("the database a switch branches from", () => {
      * `branching.md` documents the order `--database-url` → shell
      * `DATABASE_URL` → branch → `.env`, and every sibling command follows it.
      *
-     * So `export DATABASE_URL=…; corabase db branch create feature_x` created a
-     * branch and `corabase db branch switch feature_x` answered "This project has
+     * So `export DATABASE_URL=…; cora db branch create feature_x` created a
+     * branch and `cora db branch switch feature_x` answered "This project has
      * no DATABASE_URL, so there is no database to branch from" — about a
      * project that had one, in the shell, that `create` had just used.
      */

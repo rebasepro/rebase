@@ -67,7 +67,7 @@ difference between per-caller and per-pod rate-limit buckets.
 
 `staticApps[]` is the one place independent release already works: each app is
 its own Deployment with **its own image repository and tag**, and
-`corabase build <app>` produces a per-app `kind: static` bundle
+`cora build <app>` produces a per-app `kind: static` bundle
 (`packages/cli/src/commands/build.ts:229`).
 
 ---
@@ -215,7 +215,7 @@ decision, but it means it is a feature to build, not a setting to document.
 
 ### G6 — Two answers to "how does the admin panel deploy", still
 
-`corabase cloud deploy` **folds the frontend into the backend bundle** by default
+`cora cloud deploy` **folds the frontend into the backend bundle** by default
 (`cloud/deploy.ts:239`, `--no-static` to opt out), while intake now *also*
 accepts a standalone `kind: static` bundle and the bucket path exists to serve
 it. Both are live in the same CLI. D2 was decided on paper (bucket for cloud, pod

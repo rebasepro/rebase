@@ -1,6 +1,6 @@
-import type { EntityStatus, RebaseSdkData, SDKTableClient, WriteOptions } from "@corabase/types";
-import { RebaseApiError } from "@corabase/types";
-import type { AdminCollection, RebaseContext } from "@corabase/cms-types";
+import type { EntityStatus, CorabaseSdkData, SDKTableClient, WriteOptions } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
+import type { AdminCollection, CorabaseContext } from "@corabase/cms-types";
 import { buildCompositeId } from "@corabase/common";
 import { resolvePrimaryKeys } from "@corabase/cms-types";
 import { toSnakeCase } from "@corabase/utils";
@@ -26,8 +26,8 @@ export const MAX_WRITE_DEPTH = 16;
  * The refusal of a write nested past {@link MAX_WRITE_DEPTH}: the backend's
  * `CALLBACK_RECURSION`, with its words.
  */
-function recursionError(slug: string, operation: "save" | "delete"): RebaseApiError {
-    return new RebaseApiError(
+function recursionError(slug: string, operation: "save" | "delete"): CorabaseApiError {
+    return new CorabaseApiError(
         `Writes started by hooks nested more than ${MAX_WRITE_DEPTH} deep, so this one was refused. ` +
         `A browser callback ${operation}s "${slug}" through \`context.data\`, which runs that collection's ` +
         "callbacks again, and nothing in the chain stops it. Make the hook's write conditional — " +
@@ -54,7 +54,7 @@ function idOf(row: Row): string | number | undefined {
 }
 
 /**
- * The single-row writes of a `<Rebase>`'s flat layer, each inside the
+ * The single-row writes of a `<Corabase>`'s flat layer, each inside the
  * collection's `browserCallbacks` and each said on its change signal: what
  * `useRowWrites` and the browser's `context.data` write through.
  *
@@ -88,15 +88,15 @@ export interface RowWriter {
  */
 export function createRowWriter(
     layer: SdkDataLayer,
-    context: () => RebaseContext,
+    context: () => CorabaseContext,
     depth = 1
 ): RowWriter {
     const { data, changes, resolveCollection } = layer;
 
     // What the callbacks of this writer's writes are handed: `context.data`
     // one level deeper. Made on the first write that runs callbacks.
-    let nested: RebaseSdkData | undefined;
-    const callbackContext = (): RebaseContext => {
+    let nested: CorabaseSdkData | undefined;
+    const callbackContext = (): CorabaseContext => {
         nested ??= buildContextData(layer, context, depth + 1);
         return { ...context(), data: nested };
     };
@@ -190,7 +190,7 @@ const SIGNALLED_WRITES = ["createMany", "updateMany", "upsert", "deleteMany"] as
  * @param depth how deep in callback-started writes its writes are
  * @internal
  */
-export function buildContextData(layer: SdkDataLayer, context: () => RebaseContext, depth = 1): RebaseSdkData {
+export function buildContextData(layer: SdkDataLayer, context: () => CorabaseContext, depth = 1): CorabaseSdkData {
     const writer = createRowWriter(layer, context, depth);
     const accessors = new Map<string, SDKTableClient>();
     return sdkDataOf((slug) => {
@@ -209,14 +209,14 @@ export function buildContextData(layer: SdkDataLayer, context: () => RebaseConte
  *
  * @internal
  */
-export function missingContextData(): RebaseSdkData {
+export function missingContextData(): CorabaseSdkData {
     return sdkDataOf(() => {
-        throw new Error("context.data must be used inside <Rebase>, with a `client` or a `dataSources` entry that has a driver.");
+        throw new Error("context.data must be used inside <Corabase>, with a `client` or a `dataSources` entry that has a driver.");
     });
 }
 
-/** A `RebaseSdkData` over `accessorFor`: `data.table(slug)`, and `data.products` named the way every data layer names it. */
-function sdkDataOf(accessorFor: (slug: string) => SDKTableClient): RebaseSdkData {
+/** A `CorabaseSdkData` over `accessorFor`: `data.table(slug)`, and `data.products` named the way every data layer names it. */
+function sdkDataOf(accessorFor: (slug: string) => SDKTableClient): CorabaseSdkData {
     const target = { table: accessorFor };
     return new Proxy(target, {
         get(_target, prop: string | symbol) {
@@ -224,7 +224,7 @@ function sdkDataOf(accessorFor: (slug: string) => SDKTableClient): RebaseSdkData
             if (typeof prop === "symbol" || prop === "then" || prop === "toJSON" || prop === "$$typeof") return undefined;
             return accessorFor(toSnakeCase(prop));
         }
-    }) as RebaseSdkData;
+    }) as CorabaseSdkData;
 }
 
 function withRowWrites(

@@ -89,10 +89,10 @@ export function graphQueues(graph: ResourceGraph): ResourceGraph["resources"] {
 const REPLACED_CONFIG_KEYS: Record<string, string> = {
     dataSources:
         'declare each one with database("<key>") in your config\'s resources.ts, ' +
-        "then run `corabase resources --write`",
+        "then run `cora resources --write`",
     storageSources:
         'declare each one with bucket("<key>") in your config\'s resources.ts, ' +
-        "then run `corabase resources --write`"
+        "then run `cora resources --write`"
 };
 
 /**

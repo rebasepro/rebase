@@ -1,5 +1,5 @@
 ---
-sourceHash: 92419e44c3899e83
+sourceHash: 19f20bf855b90c98
 title: Corabase erweitern
 sidebar_label: Corabase erweitern
 description: Ein Entscheidungsleitfaden zur Auswahl des richtigen Erweiterungsmechanismus – Plugins, Slots, Komponenten-Overrides, Entity Views, Aktionen und mehr.
@@ -15,7 +15,7 @@ Dieser Leitfaden hilft Ihnen, den richtigen Mechanismus für Ihren Anwendungsfal
 Hinter jedem der folgenden Mechanismen steckt im Grunde dasselbe: eine React-Komponente, die an einer bestimmten Stelle platziert wird. [Customizing the Admin](/docs/frontend/customizing) erklärt dieses Modell auf einer einzigen Seite – Bausteine, Hooks, Platzierungsorte – mit erprobten Rezepten für ein Einstellungen-Singleton, benutzerspezifische Einstellungen, eine Bulk-Aktion, eine Kalenderansicht, ein Dashboard und einen benutzerdefinierten Login-Bildschirm. Lesen Sie dies zuerst; kommen Sie hierher zurück, um den Ort auszuwählen.
 :::
 
-Alles hier bezieht sich auf das **Admin-Panel**. Für den Server – das Einschränken von Lesezugriffen, das Hinzufügen einer Route, das Einbetten des Treibers in Ihren eigenen Prozess, `corabase eject` – siehe [Corabase doesn't do X](/docs/backend/extending), eine entsprechende Tabelle für das Backend.
+Alles hier bezieht sich auf das **Admin-Panel**. Für den Server – das Einschränken von Lesezugriffen, das Hinzufügen einer Route, das Einbetten des Treibers in Ihren eigenen Prozess, `cora eject` – siehe [Corabase doesn't do X](/docs/backend/extending), eine entsprechende Tabelle für das Backend.
 
 ## Entscheidungstabelle
 
@@ -50,7 +50,7 @@ Jeder der folgenden Mechanismen übergibt Ihnen eine React-Komponente und macht 
 
 **Scope:** App.
 
-Ein Plugin bündelt injizierte oder modifizierte Collections, Ansichten, Slot-Beiträge, Field-Wrapper, Provider, Hooks und Lifecycle-Callbacks in einer einzigen installierbaren Einheit. Component Overrides, Entity Views, Entity Actions und `propertyConfigs` sind keine Plugin-Felder: Sie gehören zu `<Rebase>` oder in das `customizeTable` einer Tabelle.
+Ein Plugin bündelt injizierte oder modifizierte Collections, Ansichten, Slot-Beiträge, Field-Wrapper, Provider, Hooks und Lifecycle-Callbacks in einer einzigen installierbaren Einheit. Component Overrides, Entity Views, Entity Actions und `propertyConfigs` sind keine Plugin-Felder: Sie gehören zu `<Corabase>` oder in das `customizeTable` einer Tabelle.
 
 → [Plugin-Referenz](/docs/plugins)
 
@@ -93,7 +93,7 @@ Zwei Modi: **Eject** (vollständiger Ersatz) oder **Wrap** (Erweiterung des Orig
 - `EntityPreview`
 - `Entity.MissingReference`
 
-**Rangfolge:** Die `components` einer Tabelle greifen vor den app-weiten Standardwerten für denselben Komponentennamen: Ein Collection-Ersatz ersetzt beides, und ein Collection-Override mit `wrap: true` umschließt den Override auf App-Ebene. Komponentennamen, die nur für die App gelten (`Shell.*`, `HomePage`, `Auth.*`), können nur auf `<Rebase>`-Ebene überschrieben werden.
+**Rangfolge:** Die `components` einer Tabelle greifen vor den app-weiten Standardwerten für denselben Komponentennamen: Ein Collection-Ersatz ersetzt beides, und ein Collection-Override mit `wrap: true` umschließt den Override auf App-Ebene. Komponentennamen, die nur für die App gelten (`Shell.*`, `HomePage`, `Auth.*`), können nur auf `<Corabase>`-Ebene überschrieben werden.
 
 → [Component Overrides](/docs/frontend/component-overrides)
 
@@ -101,7 +101,7 @@ Zwei Modi: **Eject** (vollständiger Ersatz) oder **Wrap** (Erweiterung des Orig
 
 **Scope:** Entity (fügt Tabs hinzu).
 
-Benutzerdefinierte Ansichten, die als Tabs auf der Entity-Detailseite erscheinen. Sie werden pro Tabelle in `customizeTable` definiert oder einmalig auf `<Rebase entityViews>` (oder `<RebaseCMS entityViews>`) registriert und über den `key` in den `entityViews` einer Tabelle referenziert.
+Benutzerdefinierte Ansichten, die als Tabs auf der Entity-Detailseite erscheinen. Sie werden pro Tabelle in `customizeTable` definiert oder einmalig auf `<Corabase entityViews>` (oder `<CorabaseCMS entityViews>`) registriert und über den `key` in den `entityViews` einer Tabelle referenziert.
 
 → [Entity Views](/docs/frontend/entity-views)
 
@@ -109,7 +109,7 @@ Benutzerdefinierte Ansichten, die als Tabs auf der Entity-Detailseite erscheinen
 
 **Scope:** Entity.
 
-Benutzerdefinierte Aktionsschaltflächen für einzelne Entities (veröffentlichen, archivieren, klonen usw.). Sie werden pro Tabelle in `customizeTable` definiert oder einmalig auf `<Rebase entityActions>` (oder `<RebaseCMS entityActions>`) registriert und über den `key` in den `entityActions` einer Tabelle referenziert.
+Benutzerdefinierte Aktionsschaltflächen für einzelne Entities (veröffentlichen, archivieren, klonen usw.). Sie werden pro Tabelle in `customizeTable` definiert oder einmalig auf `<Corabase entityActions>` (oder `<CorabaseCMS entityActions>`) registriert und über den `key` in den `entityActions` einer Tabelle referenziert.
 
 → [Entity Actions](/docs/frontend/entity-actions)
 
@@ -147,7 +147,7 @@ export const tasksCms = customizeTable<typeof tasks>("tasks", {
 Oder registrieren Sie die Komponente einmalig und referenzieren Sie sie über ihren Schlüssel:
 
 ```tsx
-<RebaseCMS
+<CorabaseCMS
     tableCustomizations={tableCustomizations}
     collectionViews={[{ key: "map", name: "Map", icon: "Map", Builder: MapView }]}
 />
@@ -219,7 +219,7 @@ Berechnete Spalten, die in der Collection-Tabelle angezeigt werden. Sie entsprec
 
 **Scope:** Property-Typ.
 
-Wiederverwendbare Feldtypen, die einmalig auf `<Rebase propertyConfigs>` registriert und über die `propertyConfig` eines Feldes referenziert werden.
+Wiederverwendbare Feldtypen, die einmalig auf `<Corabase propertyConfigs>` registriert und über die `propertyConfig` eines Feldes referenziert werden.
 
 → [Custom Fields](/docs/frontend/custom-fields)
 
@@ -233,7 +233,7 @@ Wenn das, was Sie ändern möchten, das Verhalten des Servers betrifft und nicht
 | Einen Wert bei der Ausgabe maskieren | `afterRead`-Hook | [Table hooks](/docs/collections/callbacks) |
 | Einen eigenen Endpunkt hinzufügen | Benutzerdefinierte Funktion | [Custom Functions](/docs/backend/custom-functions) |
 | Dafür sorgen, dass die Suche Teilstrings findet *und* Akzente ignoriert | `search.mode: "hybrid"` | [Search](/docs/backend/search) |
-| Die vollständige Kontrolle über den Serverprozess übernehmen | Benutzerdefinierter Server, dann `corabase eject` | [Extending the server](/docs/backend/extending) |
+| Die vollständige Kontrolle über den Serverprozess übernehmen | Benutzerdefinierter Server, dann `cora eject` | [Extending the server](/docs/backend/extending) |
 
 → [Corabase doesn't do X](/docs/backend/extending)
 

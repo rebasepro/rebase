@@ -1,14 +1,14 @@
-import { AggregateParams, type FilterCondition, FindParams as TypesFindParams, IMPERSONATE_HEADER, type IncludeSpec, type LogicalCondition, RebaseApiError, SCHEMA_VERSION_HEADER } from "@corabase/types";
+import { AggregateParams, type FilterCondition, FindParams as TypesFindParams, IMPERSONATE_HEADER, type IncludeSpec, type LogicalCondition, CorabaseApiError, SCHEMA_VERSION_HEADER } from "@corabase/types";
 import { type IncludeNode, IncludeSpecError, normalizeInclude, RESERVED_QUERY_KEYS, resolveFindWindow, serializeFilter, serializeInclude, serializeLogicalCondition, serializeOrderBy } from "@corabase/common";
 
 // The canonical client error now lives in `@corabase/types` so every package
 // (client, auth, …) throws one type. Re-exported here to preserve the historical
-// `import { RebaseApiError } from ".../transport"` path used across the SDK.
-export { RebaseApiError } from "@corabase/types";
-export type { RebaseErrorInit } from "@corabase/types";
-import { RebaseClientError } from "@corabase/types";
+// `import { CorabaseApiError } from ".../transport"` path used across the SDK.
+export { CorabaseApiError, RebaseApiError } from "@corabase/types";
+export type { CorabaseErrorInit, RebaseErrorInit } from "@corabase/types";
+import { CorabaseClientError } from "@corabase/types";
 
-/** Options for the realtime socket: `createRebaseClient({ realtime: { ... } })`. */
+/** Options for the realtime socket: `createCorabaseClient({ realtime: { ... } })`. */
 export interface RealtimeClientOptions {
     /**
      * The group this client's socket belongs to, such as a room code.
@@ -24,7 +24,7 @@ export interface RealtimeClientOptions {
     affinity?: string;
 }
 
-export interface RebaseClientConfig {
+export interface CorabaseClientConfig {
     /**
      * Origin of the Corabase server — scheme, host and port **only**.
      *
@@ -104,7 +104,7 @@ export interface RebaseClientConfig {
     /**
      * The schema this client was generated against, sent as `x-rebase-schema`.
      *
-     * `corabase generate-sdk` writes the value into `schema.meta.ts` as
+     * `cora generate-sdk` writes the value into `schema.meta.ts` as
      * `SCHEMA_VERSION`; pass it here and every request carries it. Advisory —
      * nothing is ever refused for it — but it is what lets a server say "this
      * client was built against a schema three deploys old" instead of
@@ -211,7 +211,7 @@ export type FindParams<M extends Record<string, unknown> = Record<string, unknow
  */
 export function assertNoUndefinedFilterValues(where: Record<string, unknown>): void {
     const reject = (field: string, op: unknown): never => {
-        throw new RebaseClientError(
+        throw new CorabaseClientError(
             `Filter on "${field}" has an undefined value (["${String(op)}", undefined]). `
             + `Omit "${field}" from \`where\` to skip the filter, or use ["is-null", null] to match SQL NULL.`,
             { code: "INVALID_FILTER", details: { field, operator: String(op) } }
@@ -256,7 +256,7 @@ export function assertNoUndefinedInLogical(condition: LogicalCondition | FilterC
     const { column, operator, value } = condition;
     if (VALUELESS_OPERATORS.has(String(operator))) return;
     if (value === undefined || (Array.isArray(value) && value.some(v => v === undefined))) {
-        throw new RebaseClientError(
+        throw new CorabaseClientError(
             `Filter on "${column}" in a \`logical\` group has an undefined value `
             + `({ operator: "${String(operator)}", value: undefined }). `
             + `Leave the condition out to skip it, or use the "is-null" operator to match SQL NULL.`,
@@ -621,7 +621,7 @@ export interface Transport {
     setTokenRefresher?: (refresher: TokenRefresher | null) => void;
     readonly baseUrl: string;
     readonly apiPath: string;
-    /** See {@link RebaseClientConfig.storageUrlOrigin}. Undefined = use `baseUrl`. */
+    /** See {@link CorabaseClientConfig.storageUrlOrigin}. Undefined = use `baseUrl`. */
     readonly storageUrlOrigin?: string;
     readonly fetchFn: typeof globalThis.fetch;
     getHeaders: (init?: RequestInit) => Record<string, string>;
@@ -677,11 +677,11 @@ function resolveBaseUrl(configured?: string): string {
     return "";
 }
 
-export function createTransport(config: RebaseClientConfig, environment?: TransportEnvironment): Transport {
+export function createTransport(config: CorabaseClientConfig, environment?: TransportEnvironment): Transport {
     const rawFetch = config.fetch || globalThis.fetch;
 
     /**
-     * `fetch`, but its rejection is a `RebaseApiError` like everything else
+     * `fetch`, but its rejection is a `CorabaseApiError` like everything else
      * this client throws.
      *
      * A transport failure — DNS, a refused connection, CORS, an aborted
@@ -705,7 +705,7 @@ export function createTransport(config: RebaseClientConfig, environment?: Transp
         try {
             return await rawFetch(input, init);
         } catch (e) {
-            if (e instanceof RebaseApiError) throw e;
+            if (e instanceof CorabaseApiError) throw e;
             const url = typeof input === "string" ? input : String((input as Request).url ?? input);
             // No `baseUrl`, outside a browser: the URL is relative, and there
             // is no page origin for `fetch` to resolve it against. That is a
@@ -713,13 +713,13 @@ export function createTransport(config: RebaseClientConfig, environment?: Transp
             // a network failure, it sent people looking for a server that was
             // never the problem.
             if (!/^[a-z][a-z0-9+.-]*:/i.test(url) && typeof window === "undefined") {
-                throw new RebaseClientError(
+                throw new CorabaseClientError(
                     `This client has no \`baseUrl\`, and outside a browser the relative URL ${url} cannot be fetched. ` +
-                    "Pass `baseUrl` (e.g. \"http://localhost:3001\") to createRebaseClient().",
+                    "Pass `baseUrl` (e.g. \"http://localhost:3001\") to createCorabaseClient().",
                     { code: "BASE_URL_REQUIRED", cause: e }
                 );
             }
-            throw new RebaseApiError(
+            throw new CorabaseApiError(
                 `Could not reach the server at ${url}: ${e instanceof Error ? e.message : String(e)}`,
                 { status: 0, code: "NETWORK_ERROR", cause: e }
             );
@@ -823,7 +823,7 @@ export function createTransport(config: RebaseClientConfig, environment?: Transp
      * retry is a second copy of this whole response-reading path, and copies
      * are how one of them ends up fixed and the other not.
      */
-    function unreadableResponse(status: number, text: string, contentType: string | null): RebaseApiError {
+    function unreadableResponse(status: number, text: string, contentType: string | null): CorabaseApiError {
         const type = contentType?.split(";")[0].trim().toLowerCase() || "";
         // A body that says what it is — CSV, plain text, a PDF — was sent on
         // purpose, by a custom function or route; blaming the API URL for it
@@ -836,7 +836,7 @@ export function createTransport(config: RebaseClientConfig, environment?: Transp
             : "This usually means the request reached something other than the Corabase API — a single-page-app " +
               "fallback serving index.html, or a proxy error page — so check the API URL configuration " +
               "(e.g. VITE_API_URL).";
-        return new RebaseApiError(
+        return new CorabaseApiError(
             `The server answered ${status} with a body that is not JSON, so there is nothing to return. ` +
             `${cause} The body began: ${JSON.stringify(text.slice(0, 120))}`,
             { status, code: "INVALID_JSON_RESPONSE", ...(type ? { details: { contentType: type } } : {}) }
@@ -885,11 +885,11 @@ export function createTransport(config: RebaseClientConfig, environment?: Transp
         res: { status: number; statusText: string; headers?: { get(name: string): string | null } },
         body: Record<string, unknown>,
         fallbackMessage: string
-    ): RebaseApiError {
+    ): CorabaseApiError {
         const requestId = getErrorField(body, "requestId")
             ?? res.headers?.get("X-Request-ID")
             ?? undefined;
-        return new RebaseApiError(
+        return new CorabaseApiError(
             String(getErrorField(body, "message") || fallbackMessage || `Request failed with status ${res.status}`),
             {
                 status: res.status,
@@ -947,7 +947,7 @@ export function createTransport(config: RebaseClientConfig, environment?: Transp
     /**
      * Send a request and hand back the response that answers it: the token
      * attached, a token refusal answered by one refresh and resend, and an
-     * error status thrown as a {@link RebaseApiError}. The body of a success is
+     * error status thrown as a {@link CorabaseApiError}. The body of a success is
      * left unread, for the caller to read in whatever form it expects.
      *
      * One path for the first attempt and the post-refresh retry: the two used
@@ -1054,3 +1054,7 @@ headers: getHeaders(retryToken, init) });
         resolveToken: async () => (await tokenForRequest()) || null
     };
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseClientConfig` in 0.39. */
+export type { CorabaseClientConfig as RebaseClientConfig };

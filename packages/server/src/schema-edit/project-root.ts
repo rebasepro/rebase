@@ -6,7 +6,7 @@
  * given against its own root, and those two coincide only when the project is
  * the whole repository.
  *
- * A `corabase init` project is exactly that, so this was invisible. A project in
+ * A `cora init` project is exactly that, so this was invisible. A project in
  * a subdirectory — an app inside a monorepo, this repository's own `app/` —
  * is not: the commit created `backend/` beside `.git`, left the real generated
  * file untouched, and committed a source change alongside a
@@ -16,7 +16,7 @@
  * ## Why `corabase.json`
  *
  * Because the codebase already treats it as the project marker: it is the file
- * the CLI validates as the manifest and the file `corabase resources --write`
+ * the CLI validates as the manifest and the file `cora resources --write`
  * writes `rebase.resources.json` beside. Using the same anchor means one answer
  * to "where does this project start", not two that can disagree.
  */
@@ -88,7 +88,7 @@ export function commitPathsFor(
  * binary against a throwaway database. A server process has neither.
  *
  * What it *does* write is the schema source, which is exactly what
- * `corabase db generate` renders its desired state from — so the migration is
+ * `cora db generate` renders its desired state from — so the migration is
  * one command away.
  * The hazard is nobody saying so. A project that deploys by replaying
  * migrations would build its next environment without this change, having been
@@ -104,7 +104,7 @@ export function usesVersionedMigrations(schemaDir: string): boolean {
  * Where a project's migrations can be, project-relative.
  *
  * The driver writes `drizzle/migrations/` relative to the directory it runs in,
- * and every `corabase db` subcommand runs it from the backend, which the CLI takes
+ * and every `cora db` subcommand runs it from the backend, which the CLI takes
  * to be `backend/` — so that is where a scaffolded project keeps them. Looking
  * only at the project root answered "no migrations" for every one of those, and
  * the warning this feeds never appeared. The root stays on the list because the

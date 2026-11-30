@@ -2,7 +2,7 @@ import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 // Introspected as an owned-child: belongs to users (its only NOT NULL foreign key) and nothing else references it.
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "url" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 export const socialLinks = defineTable("social_links", {
     columns: {

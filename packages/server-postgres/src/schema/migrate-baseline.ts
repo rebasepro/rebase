@@ -1,5 +1,5 @@
 /**
- * What `corabase db migrate --baseline <version>` does, given the history the
+ * What `cora db migrate --baseline <version>` does, given the history the
  * database already has.
  *
  * The flag promises to record `<version>` as applied and migrate from the next
@@ -7,7 +7,7 @@
  * database with no revision history: once one row exists it ignores the flag
  * without a word, applies the migration anyway, and the CLI had already printed
  * "Recording … as already applied". That is the normal second time: a project
- * baselines once, then `corabase dev` adds a column at boot, `db generate` writes
+ * baselines once, then `cora dev` adds a column at boot, `db generate` writes
  * the migration for it, and `db migrate` fails on `column … already exists
  * (42701)` however the baseline is spelled.
  *
@@ -69,7 +69,7 @@ export function baselineVersionProblem(version: string, files: readonly string[]
     const versions = files.map(migrationVersionOf);
     if (versions.length === 0) {
         return `--baseline ${version}: There are no migrations in ${dir} to baseline. Nothing was run.\n` +
-            "Run `corabase db generate` to write the first one.";
+            "Run `cora db generate` to write the first one.";
     }
     if (versions.includes(version)) return null;
     const named = versions.slice(-VERSIONS_NAMED).join(", ");

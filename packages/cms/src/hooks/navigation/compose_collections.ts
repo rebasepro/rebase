@@ -1,5 +1,5 @@
 /**
- * What `<RebaseCMS>` registers: the tables the server serves, projected and
+ * What `<CorabaseCMS>` registers: the tables the server serves, projected and
  * customized, beside the collections whose rows live elsewhere (Firestore).
  *
  * ## The composition order
@@ -8,11 +8,11 @@
  *
  * 1. **the projected table** — `GET /api/schema/tables`, through the
  *    projector: every column, relation and rule, with zero configuration;
- * 2. **code customizations** — `<RebaseCMS tableCustomizations>`, the
+ * 2. **code customizations** — `<CorabaseCMS tableCustomizations>`, the
  *    `customizeTable(...)` results written in the frontend (components,
  *    actions, callbacks: everything that is code);
  * 3. **workspace preferences** — what the collection editor saved for
- *    everybody: `<RebaseCMS uiConfig>` (`frontend/src/cms/ui-config.json`,
+ *    everybody: `<CorabaseCMS uiConfig>` (`frontend/src/cms/ui-config.json`,
  *    shipped with the frontend), then the preferences the server stores for
  *    the workspace;
  * 4. **user preferences** — what the views remember for the signed-in user
@@ -36,11 +36,11 @@ export type PanelCollection = TableCollection | AdminCollection;
 export interface CollectionSources {
     /** The tables the server serves the caller. */
     tables: readonly TableDescriptor[];
-    /** `<RebaseCMS tableCustomizations>`. */
+    /** `<CorabaseCMS tableCustomizations>`. */
     tableCustomizations: readonly TableCustomization[];
-    /** `<RebaseCMS externalCollections>`. */
+    /** `<CorabaseCMS externalCollections>`. */
     externalCollections: readonly AdminCollection[];
-    /** `<RebaseCMS uiConfig>`: the workspace's preferences shipped with the frontend, as imported (validated here). */
+    /** `<CorabaseCMS uiConfig>`: the workspace's preferences shipped with the frontend, as imported (validated here). */
     uiConfig?: { tables?: { [slug: string]: object } };
     /** The workspace's preferences the server stores. */
     workspacePreferences?: UiPreferences;

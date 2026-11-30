@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
+import { initializeCorabaseBackend, type CorabaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, idleServer } from "./helpers/server-b-fakes";
 import { LocalStorageController } from "../src/storage/LocalStorageController";
@@ -26,9 +26,9 @@ import { tablesFrom } from "./helpers/tables";
 
 const bootstrapper = fakeBootstrapper();
 
-async function boot(storage?: RebaseBackendConfig["storage"], extra: Partial<RebaseBackendConfig> = {}) {
+async function boot(storage?: CorabaseBackendConfig["storage"], extra: Partial<CorabaseBackendConfig> = {}) {
     const app = new Hono<HonoEnv>();
-    await initializeRebaseBackend({
+    await initializeCorabaseBackend({
         app,
         server: idleServer(),
         bootstrappers: [bootstrapper],

@@ -27,7 +27,7 @@ import type { EnqueueOptions, JobQueueClient } from "../src/jobs/types";
 import { fakeDataDriver } from "./helpers/server-b-fakes";
 
 /**
- * `corabase storage orphans` as background work.
+ * `cora storage orphans` as background work.
  *
  * The scan read every object and every row inside one HTTP request, and an
  * ingress in front of a big project answered 504 long before it finished —

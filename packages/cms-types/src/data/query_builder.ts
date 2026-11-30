@@ -157,7 +157,7 @@ export class QueryBuilder<M extends Record<string, unknown> = Record<string, unk
      */
     listen(onUpdate: (data: FindResponse<M>) => void, onError?: (error: Error) => void): () => void {
         if (!this.collection.listen) {
-            throw new Error("Listen is only available when RebaseClient is configured with a websocketUrl.");
+            throw new Error("Listen is only available when CorabaseClient is configured with a websocketUrl.");
         }
         return this.collection.listen(this.params as FindParams<M>, onUpdate, onError);
     }

@@ -316,7 +316,7 @@ export type FilterValues<Key extends string> =
  *
  * When `M` is left at its default `Record<string, unknown>`, `keyof M` is
  * `string` and this collapses to `string`, so every query stays permissive.
- * That is what keeps an untyped `createRebaseClient()` behaving exactly as it
+ * That is what keeps an untyped `createCorabaseClient()` behaving exactly as it
  * did before the row type was threaded through.
  *
  * @group Models

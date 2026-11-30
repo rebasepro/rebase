@@ -62,7 +62,7 @@ export class HistoryService {
     /**
      * Whether recording an entry also prunes that row's history to
      * {@link retention}. Off for a process that does not know the retention the
-     * project's server is configured with — `openRebase` — which would
+     * project's server is configured with — `openCorabase` — which would
      * otherwise delete entries the server keeps. What it leaves is pruned by
      * the server: the row's next write, and the hourly sweep.
      */
@@ -93,7 +93,7 @@ export class HistoryService {
             `Table "${collection}" keeps history (\`history: true\`), but this database is missing ` +
             `${this.unavailable} — no backend with history enabled has provisioned it. The write was refused ` +
             "rather than made without its audit entry; reads still work. Provision it by starting the backend " +
-            "once with `history` enabled and `provision: true` (`corabase dev` does).",
+            "once with `history` enabled and `provision: true` (`cora dev` does).",
             "HISTORY_UNAVAILABLE"
         );
     }
@@ -287,7 +287,7 @@ export class HistoryService {
 
     /**
      * Every entry's `values` and `previous_values`, of every row, a page at a
-     * time in id order — for a whole-store sweep. `corabase storage orphans`
+     * time in id order — for a whole-store sweep. `cora storage orphans`
      * reads it because a history revert restores the values an entry holds,
      * so a file only an entry names is still in use.
      */

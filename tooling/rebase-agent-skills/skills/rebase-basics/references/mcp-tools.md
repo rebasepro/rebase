@@ -4,7 +4,7 @@
 is the hosted Corabase connector, not either server below: in Claude, Settings →
 Connectors → Add custom connector → `https://app.corabase.dev/mcp`, signed in with
 their Corabase account. Their Cloud projects are there at once; each self-hosted
-server joins once with `corabase cloud connect https://their-app.com` (it prints
+server joins once with `cora cloud connect https://their-app.com` (it prints
 two variables to set on that server, then waits until it answers). One
 connector reaches every project. Docs: `/docs/ai/rebase-connector/`.
 
@@ -133,19 +133,19 @@ Read and write the rows of a table through `@corabase/client` (`data.table(slug)
 
 ### Corabase Cloud (9)
 
-Spawn `corabase cloud … --json` in the active project directory, against the project it is linked to, with the CLI's own credential. Provisioning creates a project; deploy, env set and rollback change the linked one. The loopback gate does not apply to them, because they never use `baseUrl` or `DATABASE_URL`.
+Spawn `cora cloud … --json` in the active project directory, against the project it is linked to, with the CLI's own credential. Provisioning creates a project; deploy, env set and rollback change the linked one. The loopback gate does not apply to them, because they never use `baseUrl` or `DATABASE_URL`.
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_cloud_provision` | — | Give the active project a live backend on Corabase Cloud with no account or signup: provisions a project, sets CORABASE_BASE_URL in .env, links the directory and deploys the local backend to it (`corabase cloud init --claim`), then sets CORABASE_API_TOKEN in .env: a key the deployed app accepts, for reading and writing data through its row-level security, expiring with the claim window |
-| `rebase_cloud_projects_list` | — | List every Corabase Cloud project the signed-in account can reach, across all its organizations (`corabase cloud projects list --all-orgs`): id, name, slug, host and status |
-| `rebase_cloud_status` | — | Show the Corabase Cloud project this directory is linked to (`corabase cloud status`) |
-| `rebase_cloud_deploy` | — | Deploy this directory to its linked Corabase Cloud project (`corabase cloud deploy`) |
-| `rebase_cloud_logs` | — | Read the linked Corabase Cloud project's log once, the running app's or the latest build's (`corabase cloud logs`) |
-| `rebase_cloud_env_list` | — | List the linked Corabase Cloud project's environment variables, never their values (`corabase cloud env list`) |
-| `rebase_cloud_env_set` | `key`, `value` | Set one environment variable on the linked Corabase Cloud project (`corabase cloud env set KEY --stdin`) |
-| `rebase_cloud_deployments_list` | — | List the linked Corabase Cloud project's recent deployments, newest first (`corabase cloud deployments list`) |
-| `rebase_cloud_rollback` | — | Put a previous successful deployment of the linked Corabase Cloud project back into service (`corabase cloud rollback`) |
+| `rebase_cloud_provision` | — | Give the active project a live backend on Corabase Cloud with no account or signup: provisions a project, sets CORABASE_BASE_URL in .env, links the directory and deploys the local backend to it (`cora cloud init --claim`), then sets CORABASE_API_TOKEN in .env: a key the deployed app accepts, for reading and writing data through its row-level security, expiring with the claim window |
+| `rebase_cloud_projects_list` | — | List every Corabase Cloud project the signed-in account can reach, across all its organizations (`cora cloud projects list --all-orgs`): id, name, slug, host and status |
+| `rebase_cloud_status` | — | Show the Corabase Cloud project this directory is linked to (`cora cloud status`) |
+| `rebase_cloud_deploy` | — | Deploy this directory to its linked Corabase Cloud project (`cora cloud deploy`) |
+| `rebase_cloud_logs` | — | Read the linked Corabase Cloud project's log once, the running app's or the latest build's (`cora cloud logs`) |
+| `rebase_cloud_env_list` | — | List the linked Corabase Cloud project's environment variables, never their values (`cora cloud env list`) |
+| `rebase_cloud_env_set` | `key`, `value` | Set one environment variable on the linked Corabase Cloud project (`cora cloud env set KEY --stdin`) |
+| `rebase_cloud_deployments_list` | — | List the linked Corabase Cloud project's recent deployments, newest first (`cora cloud deployments list`) |
+| `rebase_cloud_rollback` | — | Put a previous successful deployment of the linked Corabase Cloud project back into service (`cora cloud rollback`) |
 
 <!-- /generated: mcp tool tables -->
 

@@ -1,12 +1,12 @@
 /**
- * `corabase apps add admin [--path <path>]`: the admin panel, added to a project
+ * `cora apps add admin [--path <path>]`: the admin panel, added to a project
  * that has none.
  *
- * A project scaffolded with `corabase init --headless`, or ported from elsewhere,
+ * A project scaffolded with `cora init --headless`, or ported from elsewhere,
  * has a backend and no `frontend/`. Adding the admin by hand meant scaffolding a
  * second project and copying its `frontend/`, the workspace entries, the app in
  * `corabase.json` and the backend's build script across. This writes the same
- * thing `corabase init` without `--headless` would have, from the same templates:
+ * thing `cora init` without `--headless` would have, from the same templates:
  *
  * - `frontend/` — the template's, with the blank preset's `App.tsx`. The
  *   `users` customization comes with it only when the project declares the auth
@@ -33,9 +33,9 @@ import path from "path";
 import chalk from "chalk";
 import {
     parseAppAddress,
-    type RebaseAppConfig,
-    type RebaseProjectManifest,
-    type RebaseStaticAppConfig
+    type CorabaseAppConfig,
+    type CorabaseProjectManifest,
+    type CorabaseStaticAppConfig
 } from "@corabase/types";
 import { failAsJson, requireProjectRoot, type JsonFailureIssue } from "../utils/project";
 import { detectPackageManager, getPMCommands, type PMCommands } from "../utils/package-manager";
@@ -62,7 +62,7 @@ import {
     templatesPath
 } from "./init";
 
-/** What `corabase apps add` can add. */
+/** What `cora apps add` can add. */
 export const ADDABLE_APPS = ["admin"] as const;
 
 /** Where the admin goes when the project root is already another app's. */
@@ -90,12 +90,12 @@ interface FileEdit {
     changes: string[];
 }
 
-/** Everything `corabase apps add admin` will do, decided before anything is written. */
+/** Everything `cora apps add admin` will do, decided before anything is written. */
 export interface AdminAdditionPlan {
     projectRoot: string;
     appName: string;
-    app: RebaseStaticAppConfig;
-    manifest: RebaseProjectManifest;
+    app: CorabaseStaticAppConfig;
+    manifest: CorabaseProjectManifest;
     /** There was no `corabase.json`: the one written is inferred, with the admin added. */
     manifestCreated: boolean;
     projectName: string;
@@ -205,7 +205,7 @@ export function addPnpmWorkspacePackage(text: string, dir: string): string | nul
 }
 
 /** The template's admin app: its name and its config in `templates/template/corabase.json`. */
-function templateAdminApp(): { name: string; app: RebaseStaticAppConfig } {
+function templateAdminApp(): { name: string; app: CorabaseStaticAppConfig } {
     const { manifest, issues } = validateManifest(readJsonObject(templatesPath("template", "corabase.json")));
     const declared = manifest ? cmsMountOf(manifest) : undefined;
     if (!declared) {
@@ -333,7 +333,7 @@ function declaresTemplateUsersTable(projectRoot: string, tablesDir: string): boo
 }
 
 /**
- * Decide everything `corabase apps add admin` will write, refusing — with
+ * Decide everything `cora apps add admin` will write, refusing — with
  * nothing written — when it cannot.
  */
 export function planAdminAddition(projectRoot: string, requestedPath: string | undefined): AdminAdditionPlan {
@@ -342,7 +342,7 @@ export function planAdminAddition(projectRoot: string, requestedPath: string | u
 
     if (fs.existsSync(path.join(projectRoot, root))) {
         throw new AppsAddRefusal(
-            `${root}/ already exists. corabase apps add admin writes a new ${root}/ and never merges into one.`,
+            `${root}/ already exists. cora apps add admin writes a new ${root}/ and never merges into one.`,
             "frontend_exists",
             `If ${root}/ is an admin already, declare it under "apps" in corabase.json; otherwise move it aside and run this again.`
         );
@@ -391,14 +391,14 @@ export function planAdminAddition(projectRoot: string, requestedPath: string | u
     const parsedPath = parseAppAddress(appPath);
     const pmName = detectPackageManager(projectRoot);
     const pm = getPMCommands(pmName);
-    const app: RebaseStaticAppConfig = {
+    const app: CorabaseStaticAppConfig = {
         ...template.app,
         build: pm.runWorkspace(root, "build").join(" "),
         path: appPath,
         cms: parsedPath.ok ? parsedPath.address.path : appPath
     };
-    const apps: Record<string, RebaseAppConfig> = { ...manifest.apps, [template.name]: app };
-    const next: RebaseProjectManifest = { ...manifest, apps };
+    const apps: Record<string, CorabaseAppConfig> = { ...manifest.apps, [template.name]: app };
+    const next: CorabaseProjectManifest = { ...manifest, apps };
     const { issues } = validateManifest(JSON.parse(JSON.stringify(next)));
     if (issues.length > 0) {
         const own = issues.some(issue => issue.path.startsWith(`apps.${template.name}.`));
@@ -415,7 +415,7 @@ export function planAdminAddition(projectRoot: string, requestedPath: string | u
         throw new AppsAddRefusal(
             "There is no package.json at the project root to add the admin's workspace to.",
             "no_package_json",
-            "The admin is a workspace beside backend/, as corabase init scaffolds it."
+            "The admin is a workspace beside backend/, as cora init scaffolds it."
         );
     }
     const packageText = fs.readFileSync(packageFile, "utf8");
@@ -524,7 +524,7 @@ export function planAdminAddition(projectRoot: string, requestedPath: string | u
 }
 
 /**
- * Assemble the admin's `frontend/` in `stagingDir` exactly as `corabase init`
+ * Assemble the admin's `frontend/` in `stagingDir` exactly as `cora init`
  * does — the template's frontend, the blank preset over it, the placeholders
  * filled — then take out the customizations the project has no table for.
  */
@@ -547,7 +547,7 @@ async function stageFrontend(stagingDir: string, plan: AdminAdditionPlan): Promi
         const importLine = /^import \{ usersCms \} from "\.\/cms\/users";\r?\n/m;
         const list = "tableCustomizations={[usersCms]}";
         if (!importLine.test(source) || !source.includes(list)) {
-            throw new Error("The blank preset's App.tsx no longer lists usersCms the way corabase apps add expects.");
+            throw new Error("The blank preset's App.tsx no longer lists usersCms the way cora apps add expects.");
         }
         fs.writeFileSync(appFile, source.replace(importLine, "").replace(list, "tableCustomizations={[]}"), "utf8");
     }
@@ -608,7 +608,7 @@ function nextStepCommands(plan: AdminAdditionPlan): string[][] {
     } catch {
         hasDevScript = false;
     }
-    return [plan.pm.install, hasDevScript ? plan.pm.run("dev") : plan.pm.exec("corabase", ["dev"])];
+    return [plan.pm.install, hasDevScript ? plan.pm.run("dev") : plan.pm.exec("cora", ["dev"])];
 }
 
 function printRefusal(refusal: AppsAddRefusal): never {
@@ -620,7 +620,7 @@ function printRefusal(refusal: AppsAddRefusal): never {
     process.exit(1);
 }
 
-/** `corabase apps add <kind>`. */
+/** `cora apps add <kind>`. */
 export async function addApp(kind: string | undefined, options: { path?: string; json: boolean }): Promise<void> {
     const { json } = options;
     const refuse = (refusal: AppsAddRefusal): never => json
@@ -630,10 +630,10 @@ export async function addApp(kind: string | undefined, options: { path?: string;
     if (kind !== "admin") {
         refuse(new AppsAddRefusal(
             kind === undefined
-                ? "Which app? Usage: corabase apps add admin [--path <path>]"
-                : `corabase apps add cannot add "${kind}". It adds: ${ADDABLE_APPS.join(", ")}.`,
+                ? "Which app? Usage: cora apps add admin [--path <path>]"
+                : `cora apps add cannot add "${kind}". It adds: ${ADDABLE_APPS.join(", ")}.`,
             kind === undefined ? "app_kind_not_named" : "unknown_app_kind",
-            "corabase apps add admin writes the admin panel corabase init scaffolds: frontend/, its workspace and its app in corabase.json."
+            "cora apps add admin writes the admin panel cora init scaffolds: frontend/, its workspace and its app in corabase.json."
         ));
     }
 
@@ -650,7 +650,7 @@ export async function addApp(kind: string | undefined, options: { path?: string;
     const next = nextStepCommands(plan);
     const root = plan.app.root;
     const changed = [
-        { file: `${root}/`, changes: [`corabase init's admin, @corabase/* at ${plan.version}`, ...plan.customizations.map(table => `src/cms/${table}.tsx`)] },
+        { file: `${root}/`, changes: [`cora init's admin, @corabase/* at ${plan.version}`, ...plan.customizations.map(table => `src/cms/${table}.tsx`)] },
         { file: "corabase.json", changes: [`${plan.manifestCreated ? "created, " : ""}apps.${plan.appName} at ${plan.app.path}`] },
         ...plan.edits.map(edit => ({ file: edit.file, changes: edit.changes }))
     ];
@@ -684,7 +684,7 @@ export async function addApp(kind: string | undefined, options: { path?: string;
         : `@corabase/* pinned to ${plan.version}: ${plan.versionNote ?? "this CLI's version"}.`));
     const own = cliVersion();
     if (plan.versionSource && own !== "unknown" && plan.version.replace(/^[\^~]/, "") !== own) {
-        console.log(chalk.dim(`The files are this CLI's (${own}) template. If they do not build on ${plan.version}, \`corabase upgrade\` moves the project to one release.`));
+        console.log(chalk.dim(`The files are this CLI's (${own}) template. If they do not build on ${plan.version}, \`cora upgrade\` moves the project to one release.`));
     }
     for (const entry of plan.kept) {
         console.log(chalk.yellow(`• Kept your ${entry}.`));

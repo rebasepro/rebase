@@ -1,4 +1,4 @@
-import type { RebaseContext } from "@corabase/cms-types";
+import type { CorabaseContext } from "@corabase/cms-types";
 
 /**
  * Helpers for the sample entity actions declared across `cms/*`.
@@ -15,7 +15,7 @@ import type { RebaseContext } from "@corabase/cms-types";
  */
 
 /** Copies `text` to the clipboard and says so. */
-export async function copyToClipboard(context: RebaseContext | undefined, text: string, message: string): Promise<void> {
+export async function copyToClipboard(context: CorabaseContext | undefined, text: string, message: string): Promise<void> {
     await navigator.clipboard.writeText(text);
     context?.snackbarController?.open({ type: "info", message });
 }

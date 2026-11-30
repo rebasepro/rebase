@@ -1,5 +1,5 @@
 ---
-sourceHash: fed3b383148859df
+sourceHash: 281f3aa9a222b30c
 title: Job in background
 sidebar_label: Job in background
 description: "Una coda di job persistente basata su Postgres: lavoro che sopravvive a un riavvio, ritentato con backoff, con i fallimenti conservati anziché scartati."
@@ -22,15 +22,15 @@ Utilizzalo per le attività che non devono andare perdute e non devono essere es
 ## Abilitazione
 
 :::note[Dove va inserito]
-**Runtime gestito** — da nessuna parte. `jobs` accetta *funzioni* di gestione (handler), che nessuna variabile d'ambiente e nessun export di `backend/storage.ts` o `backend/hooks.ts` può contenere, quindi un progetto generato tramite scaffold non può abilitare la coda. Esegui `corabase eject` (o scrivi un [server personalizzato](/docs/backend/custom-server/)) per accedervi. `CORABASE_JOB_WORKERS` nel file `.env` decide solo se i worker di una coda già abilitata vengono eseguiti in *questo* processo.
+**Runtime gestito** — da nessuna parte. `jobs` accetta *funzioni* di gestione (handler), che nessuna variabile d'ambiente e nessun export di `backend/storage.ts` o `backend/hooks.ts` può contenere, quindi un progetto generato tramite scaffold non può abilitare la coda. Esegui `cora eject` (o scrivi un [server personalizzato](/docs/backend/custom-server/)) per accedervi. `CORABASE_JOB_WORKERS` nel file `.env` decide solo se i worker di una coda già abilitata vengono eseguiti in *questo* processo.
 
-**Ejected** — il blocco `jobs` in `initializeRebaseBackend({ … })`, come mostrato di seguito.
+**Ejected** — il blocco `jobs` in `initializeCorabaseBackend({ … })`, come mostrato di seguito.
 
 La mappa completa si trova in [Panoramica del backend](/docs/backend/#where-each-option-lives).
 :::
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     jobs: {
         enabled: true,
         tasks: {
@@ -51,7 +51,7 @@ Il comando `LISTEN` necessita di una connessione dedicata, individuata nello ste
 ## Accodamento
 
 ```typescript no-verify
-const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true, tasks } });
+const { jobQueue } = await initializeCorabaseBackend({ jobs: { enabled: true, tasks } });
 
 await jobQueue?.enqueue("send-welcome", { email: "ada@example.com" });
 ```
@@ -128,7 +128,7 @@ Un'istanza prende in carico solo i task per cui possiede un handler. Durante un 
 
 ## Scansione degli orfani dello storage
 
-`corabase storage orphans` viene eseguito su questa coda quando è attiva: ogni scansione, e ogni eliminazione derivante da una scansione, è un job `storage.orphans`, con un solo tentativo. Il backend registra autonomamente l'handler in ogni processo con lo storage configurato, e viene eseguito solo dai processi in cui i job worker sono attivi. Una scansione è vincolata da `timeoutMs` come qualsiasi altro job, quindi una sorgente troppo grande per essere esaminata in 15 minuti richiede un `timeoutMs` più alto, oppure 0. In assenza della coda, il server esegue invece la scansione all'interno del proprio processo. Consulta [la CLI](/docs/cli/#corabase-storage).
+`cora storage orphans` viene eseguito su questa coda quando è attiva: ogni scansione, e ogni eliminazione derivante da una scansione, è un job `storage.orphans`, con un solo tentativo. Il backend registra autonomamente l'handler in ogni processo con lo storage configurato, e viene eseguito solo dai processi in cui i job worker sono attivi. Una scansione è vincolata da `timeoutMs` come qualsiasi altro job, quindi una sorgente troppo grande per essere esaminata in 15 minuti richiede un `timeoutMs` più alto, oppure 0. In assenza della coda, il server esegue invece la scansione all'interno del proprio processo. Consulta [la CLI](/docs/cli/#cora-storage).
 
 ## Webhook persistenti
 
@@ -137,7 +137,7 @@ Un'istanza prende in carico solo i task per cui possiede un handler. Durante un 
 ```typescript no-verify
 import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@corabase/server";
 
-const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true } });
+const { jobQueue } = await initializeCorabaseBackend({ jobs: { enabled: true } });
 
 const dispatcher = new WebhookDispatcher({ jobQueue });
 dispatcher.setWebhooks(myWebhooks);

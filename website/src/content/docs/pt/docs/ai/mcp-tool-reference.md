@@ -1,5 +1,5 @@
 ---
-sourceHash: d153ef739ca811b6
+sourceHash: 0ed9d077a3a17e80
 title: Referência de ferramentas MCP
 sidebar_label: Referência de ferramentas MCP
 description: Todas as ferramentas que o servidor MCP do Corabase registra, por grupo — o que cada uma precisa e faz, e quais o loopback gate recusa contra um projeto não local.
@@ -137,14 +137,14 @@ e o gate recusa as gravações.
 
 ## Corabase Cloud (9)
 
-Executa `corabase cloud … --json` no diretório do projeto ativo, contra o
+Executa `cora cloud … --json` no diretório do projeto ativo, contra o
 projeto ao qual está vinculado, com a própria credencial da CLI. Consulte
 [Corabase Cloud](/docs/ai/mcp#corabase-cloud) para ver sobre o que atuam e por que nenhuma
 delas passa pelo gate.
 
 | Ferramenta | Obrigatório | Descrição |
 |---|---|---|
-| `rebase_cloud_provision` | — | Um backend ativo sem conta (`corabase cloud init --claim`): a URL ativa, a URL de administração e uma URL de reivindicação (`name`, `deploy`, `confirm`). Sem `confirm: true`, informa apenas o que faria |
+| `rebase_cloud_provision` | — | Um backend ativo sem conta (`cora cloud init --claim`): a URL ativa, a URL de administração e uma URL de reivindicação (`name`, `deploy`, `confirm`). Sem `confirm: true`, informa apenas o que faria |
 | `rebase_cloud_status` | — | A URL do projeto vinculado, status, último deploy, runtime, banco de dados, storage e sua URL de reivindicação enquanto não for reivindicado |
 | `rebase_cloud_deploy` | — | Fazer o deploy e acompanhá-lo até o final (`app`, `bundle`, `message`, `wait`, `timeoutSeconds`, `preview`, `previewName`, `confirm`). Um deploy de produção sem `confirm: true` informa apenas o que faria |
 | `rebase_cloud_logs` | — | Um snapshot do log de runtime ou o log de build mais recente (`source`, `since`, `tail`, `grep`, `level`, `previous`, `preview`). Nunca acompanha em tempo real |

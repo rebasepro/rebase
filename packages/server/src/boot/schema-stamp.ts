@@ -169,7 +169,7 @@ export function describeMismatch(databaseVersion: string, processVersion: string
             `  The schema model changed in 0.31: versions are computed from the compiled tables (backend/schema), ` +
             `not from backend/schema, so every database reports this once and it says nothing about drift.\n` +
             `  Restamp it by provisioning once with this runtime — boot the process that owns the schema ` +
-            `(CORABASE_ROLE=api, or the migration Job) with provisioning on, or run \`corabase db push\`. ` +
+            `(CORABASE_ROLE=api, or the migration Job) with provisioning on, or run \`cora db push\`. ` +
             `With CORABASE_REQUIRE_SCHEMA_MATCH=true, restamp before rolling the other processes.`
         );
     }

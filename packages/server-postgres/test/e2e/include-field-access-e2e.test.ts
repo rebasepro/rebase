@@ -39,7 +39,7 @@ import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 import { testUser } from "./test-user.js";
 import { tablesFrom } from "../helpers/tables.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import { generateAccessToken } from "../../../server/src/auth/jwt.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import type { AuthRepository } from "../../../server/src/auth/interfaces.js";
@@ -131,7 +131,7 @@ describe("an include never embeds or counts a relation the caller may not read (
     let container: PgContainer;
     let admin: pg.Client;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     const app = new Hono<HonoEnv>();
     const server = createServer();
     const sockets: NodeWebSocket[] = [];
@@ -242,7 +242,7 @@ describe("an include never embeds or counts a relation the caller may not read (
         }
 
         connection = createPostgresDatabaseConnection(container.connectionString);
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app,
             server,
             ...tablesFrom(ALL),
@@ -276,7 +276,7 @@ describe("an include never embeds or counts a relation the caller may not read (
     afterAll(async () => {
         for (const ws of sockets) ws.terminate();
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         process.env.NODE_ENV = originalNodeEnv;
         await connection?.pool.end().catch(() => {});
         await admin?.end().catch(() => {});

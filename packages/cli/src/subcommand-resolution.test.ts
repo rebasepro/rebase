@@ -5,9 +5,9 @@
  * flag's value is such a word. So a group's own documented flags, written
  * before its subcommand, were refused as unknown subcommands:
  *
- *   corabase db --collections ./config/collections push   → db command "./config/collections"
- *   corabase api-keys --name ci create                    → api-keys command "ci"
- *   corabase skills --agent claude install                → skills command "claude"
+ *   cora db --collections ./config/collections push   → db command "./config/collections"
+ *   cora api-keys --name ci create                    → api-keys command "ci"
+ *   cora skills --agent claude install                → skills command "claude"
  *
  * Which flags take a value is not known at this level (for `db` and `schema`,
  * only the database driver's CLI knows), so the subcommand is read against the
@@ -71,13 +71,13 @@ describe("entry", () => {
         ["skills --agent claude install", skillsCommand, "install"],
         ["db --collections ./config/collections push", dbCommand, "push"]
     ] as const)("hands `rebase %s` to its group with the subcommand", async (line, handler, subcommand) => {
-        await entry(["node", "corabase", ...line.split(" ")]);
+        await entry(["node", "cora", ...line.split(" ")]);
         expect(handler).toHaveBeenCalledTimes(1);
         expect(vi.mocked(handler).mock.calls[0][0]).toBe(subcommand);
     });
 
     it("still hands a typo to the group, which refuses it", async () => {
-        await entry(["node", "corabase", "db", "psuh"]);
+        await entry(["node", "cora", "db", "psuh"]);
         expect(vi.mocked(dbCommand).mock.calls[0][0]).toBe("psuh");
     });
 });

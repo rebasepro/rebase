@@ -1,5 +1,5 @@
 ---
-sourceHash: a377c02dc9a46bcf
+sourceHash: db8a7cbf22bda261
 title: Le point de terminaison MCP distant
 sidebar_label: Point de terminaison MCP distant
 description: Servez MCP depuis un backend déployé sur /mcp, afin que les personnes utilisant votre application puissent connecter Claude ou Cursor en leur propre nom — OAuth avec écran de consentement, dix-sept outils sous trois scopes, chaque appel sous leur propre sécurité au niveau des lignes (RLS).
@@ -7,7 +7,7 @@ description: Servez MCP depuis un backend déployé sur /mcp, afin que les perso
 
 :::tip[Connecter Claude à vos propres projets ?]
 C'est le rôle du [connecteur Corabase](/docs/ai/rebase-connector/) : un seul connecteur pour
-tous vos projets, et un serveur auto-hébergé le rejoint avec `corabase cloud connect`. Cette
+tous vos projets, et un serveur auto-hébergé le rejoint avec `cora cloud connect`. Cette
 page s'adresse aux personnes qui **utilisent** votre application.
 :::
 
@@ -37,7 +37,7 @@ CORABASE_PUBLIC_URL_ALIASES=https://app.example.org   # comma-separated origins
 
 Une requête adressée à un alias reçoit des documents, un émetteur et un challenge qui nomment cet alias : un client connecté sous l'une ou l'autre URL continue donc de fonctionner, et un jeton émis sous n'importe laquelle d'entre elles est accepté. Un Host qui n'est pas listé reçoit la réponse de `CORABASE_PUBLIC_URL`. Une entrée qui n'est pas une origine est ignorée avec un avertissement.
 
-`corabase dev` est la seule exception : il active `/mcp` pour le serveur qu'il
+`cora dev` est la seule exception : il active `/mcp` pour le serveur qu'il
 démarre, et ce serveur définit sa propre adresse, `http://localhost:<port>`, comme
 URL publique, il n'y a donc rien à configurer. Une ligne `CORABASE_MCP_ENABLED`
 dans le shell ou dans `.env` reste prioritaire, y compris avec la valeur `false`. La bannière de dev
@@ -46,13 +46,13 @@ affiche le point de terminaison sur une ligne `MCP:` une fois qu'il est monté.
 ## Connecter un client
 
 ```bash
-corabase mcp connect            # pick the clients to connect, from a list
-corabase mcp connect --client claude-code,cursor
-corabase mcp connect --print    # the URL, the command and the install links; changes nothing
-corabase mcp url                # the URL alone
+cora mcp connect            # pick the clients to connect, from a list
+cora mcp connect --client claude-code,cursor
+cora mcp connect --print    # the URL, the command and the install links; changes nothing
+cora mcp url                # the URL alone
 ```
 
-`corabase mcp connect` demande au serveur où se trouve `/mcp` en lisant le document qu'il
+`cora mcp connect` demande au serveur où se trouve `/mcp` en lisant le document qu'il
 publie sur `/.well-known/oauth-protected-resource/mcp`, de sorte que l'URL soit correcte
 derrière un proxy, sous `CORABASE_PUBLIC_URL` et sur un port de dev qui aurait changé. Ensuite, il
 connecte chaque client que vous choisissez :
@@ -72,7 +72,7 @@ Sans terminal, ou avec `--json`, et sans `--client`, la commande affiche ce que
 fait `--print` et ne connecte rien.
 
 Le serveur interrogé est celui du projet : `CORABASE_BASE_URL`, ou sinon l'instance de
-`corabase dev` en cours d'exécution. `--cloud` interroge le projet Corabase Cloud auquel le répertoire est
+`cora dev` en cours d'exécution. `--cloud` interroge le projet Corabase Cloud auquel le répertoire est
 lié, et `--url <server>` n'importe quel backend. Un serveur dont le `/mcp` est désactivé ne répond rien
 à cet endroit, et la commande indique comment l'activer.
 
@@ -256,7 +256,7 @@ dans la configuration du backend :
 
 ```ts
 // skills/order-intake/SKILL.md, skills/order-intake/references/fields.md, …
-createRebaseBackend({
+createCorabaseBackend({
     ...options, // the rest of your backend config
     mcp: { skills: "./skills" }
 });

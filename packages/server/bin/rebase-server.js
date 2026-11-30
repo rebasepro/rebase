@@ -49,7 +49,7 @@ Key environment variables:
                         tables and columns at boot, INCLUDING your schema's,
                         additively, and applies their row-level security. It
                         never alters, drops or narrows: those go through
-                        'corabase db push' from a checkout
+                        'cora db push' from a checkout
 
 Additional databases and buckets are configured by suffixing the variable with
 the source key, e.g. DATABASE_URL__ANALYTICS or S3_BUCKET__MEDIA.

@@ -12,10 +12,10 @@ import {
     validateStaticRedirect,
     validateStaticRoute,
     type AppAddress,
-    type RebaseBundleManifest,
-    type RebaseBundleStatic,
-    type RebaseStaticRedirect,
-    type RebaseStaticRoute,
+    type CorabaseBundleManifest,
+    type CorabaseBundleStatic,
+    type CorabaseStaticRedirect,
+    type CorabaseStaticRoute,
     type TableHooks
 } from "@corabase/types";
 import type { StorageAuthorize } from "../storage/types";
@@ -33,10 +33,10 @@ export class BundleError extends Error {
 /** A bundle that has been located and whose manifest has been validated. */
 export interface LoadedBundle {
     dir: string;
-    manifest: RebaseBundleManifest;
+    manifest: CorabaseBundleManifest;
     /**
      * Absolute path to the `backend/schema` directory (compiled, or the source
-     * one for `corabase dev`), when the bundle declares tables.
+     * one for `cora dev`), when the bundle declares tables.
      */
     tablesDir?: string;
     /** Absolute path to the `backend/resources` module, when there is one. */
@@ -55,7 +55,7 @@ export interface LoadedBundle {
     uiConfigFile?: string;
     /**
      * Absolute path to the project's `backend/sql` (the bundle's copy,
-     * `entry.sql`, or the source directory for `corabase dev`), applied by a
+     * `entry.sql`, or the source directory for `cora dev`), applied by a
      * provisioning boot. Absent when there is none.
      */
     sqlDir?: string;
@@ -69,7 +69,7 @@ export interface LoadedBundle {
     staticApps: LoadedStaticApp[];
     /**
      * True when this "bundle" is a view over the project's own source tree —
-     * what `corabase dev` boots — rather than a built one.
+     * what `cora dev` boots — rather than a built one.
      *
      * The difference matters to anything that would write a file back: the
      * schema editor rewrites schema *source*, which exists on one of these
@@ -92,7 +92,7 @@ export interface LoadedStaticApp {
     path: string;
     /**
      * The one hostname this app answers on, lowercase — see
-     * {@link RebaseBundleStatic.host}. Absent means every hostname.
+     * {@link CorabaseBundleStatic.host}. Absent means every hostname.
      */
     host?: string;
     /** Absolute path to the built assets. */
@@ -101,20 +101,20 @@ export interface LoadedStaticApp {
     spa: boolean;
     /**
      * Paths a custom function answers instead of the build — see
-     * {@link RebaseBundleStatic.routes}. Absent when the app declares none.
+     * {@link CorabaseBundleStatic.routes}. Absent when the app declares none.
      */
-    routes?: RebaseStaticRoute[];
+    routes?: CorabaseStaticRoute[];
     /**
      * Origins besides its own that may frame this app — see
-     * {@link RebaseBundleStatic.frameAncestors}. Absent when it names none.
+     * {@link CorabaseBundleStatic.frameAncestors}. Absent when it names none.
      */
     frameAncestors?: string[];
     /**
      * Requests answered with a redirect before the build's files — see
-     * {@link RebaseBundleStatic.redirects}. Absent when it declares none.
+     * {@link CorabaseBundleStatic.redirects}. Absent when it declares none.
      */
-    redirects?: RebaseStaticRedirect[];
-    /** Serve `x.html` at `/x` — see {@link RebaseBundleStatic.cleanUrls}. Absent unless `true`. */
+    redirects?: CorabaseStaticRedirect[];
+    /** Serve `x.html` at `/x` — see {@link CorabaseBundleStatic.cleanUrls}. Absent unless `true`. */
     cleanUrls?: boolean;
 }
 
@@ -161,7 +161,7 @@ const LEGACY_ENTRY_KEYS = ["config", "collections", "usersCollection"] as const;
  * different API, announced as healthy. There is no in-runtime adapter: the
  * project's source is migrated once, with the codemod, and rebuilt.
  */
-function refuseLegacyLayout(manifest: RebaseBundleManifest, manifestPath: string): void {
+function refuseLegacyLayout(manifest: CorabaseBundleManifest, manifestPath: string): void {
     const entry: object = manifest.entry ?? {};
     const legacyKeys = LEGACY_ENTRY_KEYS.filter(key => key in entry);
     if (manifest.bundleFormat >= BUNDLE_FORMAT_VERSION && legacyKeys.length === 0) return;
@@ -184,19 +184,19 @@ function refuseLegacyLayout(manifest: RebaseBundleManifest, manifestPath: string
  * refuses to start is a deploy that rolls back; a container that starts and then
  * misbehaves is an incident.
  */
-export function readBundleManifest(bundleDir: string): RebaseBundleManifest {
+export function readBundleManifest(bundleDir: string): CorabaseBundleManifest {
     const manifestPath = path.join(bundleDir, MANIFEST_FILENAME);
 
     if (!fs.existsSync(manifestPath)) {
         throw new BundleError(
             `No ${MANIFEST_FILENAME} found in ${bundleDir}`,
-            "Build the project with `corabase build` and point the runtime at the output directory."
+            "Build the project with `cora build` and point the runtime at the output directory."
         );
     }
 
-    let manifest: RebaseBundleManifest;
+    let manifest: CorabaseBundleManifest;
     try {
-        manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as RebaseBundleManifest;
+        manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as CorabaseBundleManifest;
     } catch (err) {
         throw new BundleError(
             `${manifestPath} is not valid JSON: ${err instanceof Error ? err.message : String(err)}`
@@ -226,7 +226,7 @@ export function readBundleManifest(bundleDir: string): RebaseBundleManifest {
             `This bundle targets runtime contract v${contract}, but this runtime implements v${RUNTIME_CONTRACT_VERSION}.`,
             contract > RUNTIME_CONTRACT_VERSION
                 ? "Upgrade the runtime image to a version that implements the newer contract."
-                : "Rebuild the bundle against the current runtime (`corabase build`), or run a runtime image from the previous major."
+                : "Rebuild the bundle against the current runtime (`cora build`), or run a runtime image from the previous major."
         );
     }
 
@@ -266,7 +266,7 @@ export function resolveBundlePath(
     return resolved;
 }
 
-/** The extensions a project module is found under: compiled first, then source (`corabase dev` runs under tsx). */
+/** The extensions a project module is found under: compiled first, then source (`cora dev` runs under tsx). */
 const MODULE_EXTENSIONS = [".js", ".mjs", ".ts", ".mts"] as const;
 
 /**
@@ -288,7 +288,7 @@ export function loadBundle(bundleDir: string): LoadedBundle {
     if (!fs.existsSync(dir)) {
         throw new BundleError(
             `Bundle directory not found: ${dir}`,
-            "Run `corabase build` first, or pass the correct path (e.g. `rebase-server ./dist-bundle`)."
+            "Run `cora build` first, or pass the correct path (e.g. `rebase-server ./dist-bundle`)."
         );
     }
 
@@ -365,13 +365,13 @@ export function loadBundle(bundleDir: string): LoadedBundle {
  * would sit under routes that answer first: an app nobody can reach, booted
  * without a word.
  */
-function refuseReservedStaticPath(item: RebaseBundleStatic): void {
+function refuseReservedStaticPath(item: CorabaseBundleStatic): void {
     const reserved = reservedPrefixFor(item.path);
     if (!reserved) return;
     const name = item.name ?? path.basename(item.dir);
     throw new BundleError(
         `Static app "${name}" is at ${item.path}, under ${reserved}, which the backend serves.`,
-        "Move the app to another path in corabase.json and rebuild with `corabase build`."
+        "Move the app to another path in corabase.json and rebuild with `cora build`."
     );
 }
 
@@ -385,7 +385,7 @@ function refuseReservedStaticPath(item: RebaseBundleStatic): void {
  * here with a bad one was written by something else, and saying so at boot is
  * the only place left to say it.
  */
-function readStaticAppHost(item: RebaseBundleStatic): string | undefined {
+function readStaticAppHost(item: CorabaseBundleStatic): string | undefined {
     const host: unknown = item.host;
     if (host === undefined) return undefined;
     if (typeof host === "string" && isValidAppHost(host)) return host;
@@ -393,7 +393,7 @@ function readStaticAppHost(item: RebaseBundleStatic): string | undefined {
     throw new BundleError(
         `Static app "${name}" (at ${item.path}) declares host ${JSON.stringify(host)}, which is not a hostname this runtime can serve it on.`,
         "A static app's host is a lowercase public DNS name such as \"admin.example.com\" — no scheme, port or path. " +
-        "Fix the app's `path` in corabase.json and rebuild with `corabase build`."
+        "Fix the app's `path` in corabase.json and rebuild with `cora build`."
     );
 }
 
@@ -406,14 +406,14 @@ function readStaticAppHost(item: RebaseBundleStatic): string | undefined {
  * skipped is a path answered by the app's `index.html` instead of its
  * function. Absent, or an empty list, is `undefined`.
  */
-function readStaticAppRoutes(item: RebaseBundleStatic): RebaseStaticRoute[] | undefined {
+function readStaticAppRoutes(item: CorabaseBundleStatic): CorabaseStaticRoute[] | undefined {
     const routes: unknown = item.routes;
     if (routes === undefined) return undefined;
     const name = item.name ?? path.basename(item.dir);
     const refuse = (problem: string): never => {
         throw new BundleError(
             `Static app "${name}" (at ${item.path}) declares ${problem}`,
-            "Fix the app's `routes` in corabase.json and rebuild with `corabase build`."
+            "Fix the app's `routes` in corabase.json and rebuild with `cora build`."
         );
     };
     if (!Array.isArray(routes)) return refuse(`routes that are not a list: ${JSON.stringify(routes)}.`);
@@ -437,14 +437,14 @@ function readStaticAppRoutes(item: RebaseBundleStatic): RebaseStaticRoute[] | un
  * dropped: an app whose list is ignored is an app its CMS cannot preview, and
  * the boot is the only place left to say why.
  */
-function readStaticAppFrameAncestors(item: RebaseBundleStatic): string[] | undefined {
+function readStaticAppFrameAncestors(item: CorabaseBundleStatic): string[] | undefined {
     const origins: unknown = item.frameAncestors;
     if (origins === undefined) return undefined;
     const name = item.name ?? path.basename(item.dir);
     const refuse = (problem: string): never => {
         throw new BundleError(
             `Static app "${name}" (at ${item.path}) declares frameAncestors ${problem}`,
-            "Fix the app's `frameAncestors` in corabase.json and rebuild with `corabase build`."
+            "Fix the app's `frameAncestors` in corabase.json and rebuild with `cora build`."
         );
     };
     if (!Array.isArray(origins)) return refuse(`that is not a list: ${JSON.stringify(origins)}.`);
@@ -465,14 +465,14 @@ function readStaticAppFrameAncestors(item: RebaseBundleStatic): string[] | undef
  * quietly skipped is an old URL answered with a 404 or the app's index.html.
  * Absent, or an empty list, is `undefined`.
  */
-function readStaticAppRedirects(item: RebaseBundleStatic, host: string | undefined): RebaseStaticRedirect[] | undefined {
+function readStaticAppRedirects(item: CorabaseBundleStatic, host: string | undefined): CorabaseStaticRedirect[] | undefined {
     const redirects: unknown = item.redirects;
     if (redirects === undefined) return undefined;
     const name = item.name ?? path.basename(item.dir);
     const refuse = (problem: string): never => {
         throw new BundleError(
             `Static app "${name}" (at ${item.path}) declares ${problem}`,
-            "Fix the app's `redirects` in corabase.json and rebuild with `corabase build`."
+            "Fix the app's `redirects` in corabase.json and rebuild with `cora build`."
         );
     };
     if (!Array.isArray(redirects)) return refuse(`redirects that are not a list: ${JSON.stringify(redirects)}.`);
@@ -489,13 +489,13 @@ function readStaticAppRedirects(item: RebaseBundleStatic, host: string | undefin
 }
 
 /** Read a static app's `cleanUrls`, refusing anything but a boolean. */
-function readStaticAppCleanUrls(item: RebaseBundleStatic): boolean {
+function readStaticAppCleanUrls(item: CorabaseBundleStatic): boolean {
     const cleanUrls: unknown = item.cleanUrls;
     if (cleanUrls === undefined || typeof cleanUrls === "boolean") return cleanUrls === true;
     const name = item.name ?? path.basename(item.dir);
     throw new BundleError(
         `Static app "${name}" (at ${item.path}) declares cleanUrls ${JSON.stringify(cleanUrls)}, which is not true or false.`,
-        "Fix the app's `cleanUrls` in corabase.json and rebuild with `corabase build`."
+        "Fix the app's `cleanUrls` in corabase.json and rebuild with `cora build`."
     );
 }
 
@@ -545,7 +545,7 @@ export async function loadBundleSchema(bundle: LoadedBundle): Promise<BundleSche
 /**
  * Build a bundle view over a project's **source** directories.
  *
- * `corabase dev` runs TypeScript directly through tsx, so there is no compiled
+ * `cora dev` runs TypeScript directly through tsx, so there is no compiled
  * bundle to load — but everything downstream of loading (drivers, storage, auth,
  * routes) should be identical, or development stops predicting production. This
  * produces the same {@link LoadedBundle} shape from source paths, so the one boot
@@ -591,7 +591,7 @@ export function createSourceBundle(options: {
     // or no hooks module boots without being told its build is broken. A
     // project genuinely missing a file it should have still gets the warning,
     // because then the path is real and empty rather than never declared.
-    const manifest: RebaseBundleManifest = {
+    const manifest: CorabaseBundleManifest = {
         bundleFormat: BUNDLE_FORMAT_VERSION,
         runtime: {
             range: `^${RUNTIME_CONTRACT_VERSION}`,
@@ -627,8 +627,8 @@ createdAt: new Date().toISOString() }
         hooksModule: resolveModule(hooks),
         functionsDir: resolve(options.functions),
         cronsDir: resolve(options.crons),
-        // Beside the tables directory, where `corabase db push` reads it, so
-        // `corabase dev` applies the same files a deploy will.
+        // Beside the tables directory, where `cora db push` reads it, so
+        // `cora dev` applies the same files a deploy will.
         sqlDir: resolve(path.join(path.dirname(tables), "sql")),
         staticApps: sourceStaticApps(dir)
     };
@@ -645,7 +645,7 @@ createdAt: new Date().toISOString() }
  */
 export function createZeroCodeBundle(dir: string = process.cwd()): LoadedBundle {
     const resolvedDir = path.resolve(dir);
-    const manifest: RebaseBundleManifest = {
+    const manifest: CorabaseBundleManifest = {
         bundleFormat: BUNDLE_FORMAT_VERSION,
         runtime: {
             range: `^${RUNTIME_CONTRACT_VERSION}`,
@@ -675,18 +675,18 @@ export function createZeroCodeBundle(dir: string = process.cwd()): LoadedBundle 
 }
 
 /**
- * The static apps `corabase dev` serves from this process: the ones in
+ * The static apps `cora dev` serves from this process: the ones in
  * `corabase.json` with no build step (`output` is the directory itself, and no
  * `build`), straight from their sources. An app with a build is Vite's, which
- * `corabase dev` runs on its own port.
+ * `cora dev` runs on its own port.
  *
  * A no-build site (plain HTML, a script tag) used to be served by `rebase
- * build && corabase start` and by nothing in `corabase dev`, which printed only
+ * build && cora start` and by nothing in `cora dev`, which printed only
  * "No frontend/ directory found": such a site could not be developed against
  * the dev server at all. Exported for the test.
  *
  * Its `redirects` and `cleanUrls` are served as a bundle's are, through the
- * same validator, so a redirect behaves in `corabase dev` as it will deployed.
+ * same validator, so a redirect behaves in `cora dev` as it will deployed.
  * An app whose directory holds no `index.html` is served when it declares
  * redirects: an app that only sends a hostname elsewhere has no page.
  */
@@ -720,7 +720,7 @@ export function sourceStaticApps(projectRoot: string): LoadedStaticApp[] {
         if (reservedPrefixFor(address.address.path)) continue;
         const host = address.address.host?.toLowerCase();
         const at: AppAddress = host ? { host, path: address.address.path } : { path: address.address.path };
-        const redirects: RebaseStaticRedirect[] = [];
+        const redirects: CorabaseStaticRedirect[] = [];
         let refused: string | undefined;
         for (const [index, redirect] of (Array.isArray(app.redirects) ? app.redirects : []).entries()) {
             const result = validateStaticRedirect(redirect, at);
@@ -849,7 +849,7 @@ const READ_CONFIG_EXPORTS = new Set([
 ]);
 
 /**
- * `initializeRebaseBackend` options that a managed bundle cannot supply.
+ * `initializeCorabaseBackend` options that a managed bundle cannot supply.
  *
  * Every one of them is a function or a live handler — something no environment
  * variable can express — so on the managed runtime there is no route for them at
@@ -857,7 +857,7 @@ const READ_CONFIG_EXPORTS = new Set([
  * nothing, and says nothing. Each maps to the honest alternative.
  */
 const NO_MANAGED_ROUTE: Record<string, string> = {
-    jobs: "no managed route — enqueue from a custom function, or eject and pass `jobs` to initializeRebaseBackend",
+    jobs: "no managed route — enqueue from a custom function, or eject and pass `jobs` to initializeCorabaseBackend",
     storagePolicies: "no managed route for code — set the rules as data in `STORAGE_POLICIES` (\"owner\" and { roles } cover the usual predicates), or express the rule in `storageAuthorize`, which IS read from backend/storage",
     storageTriggers: "no managed route — react to the upload in a custom function, or eject",
     rateLimit: "no managed route — put the limit in front of the deployment, or eject",
@@ -866,7 +866,7 @@ const NO_MANAGED_ROUTE: Record<string, string> = {
 };
 
 /**
- * Say so when a backend module exports an `initializeRebaseBackend` option
+ * Say so when a backend module exports an `initializeCorabaseBackend` option
  * nothing will read.
  *
  * Warn, never throw: a project is free to export whatever it likes from its own

@@ -1,5 +1,5 @@
 ---
-sourceHash: 5b70161d5798c4d7
+sourceHash: 44c749eaf00a27f9
 title: Cron entre instâncias
 sidebar_label: Cron entre instâncias
 description: "Como os cron jobs se comportam com mais de um processo de servidor: uma execução por slot, um slot perdido por reinicialização, uma pausa que todas as réplicas respeitam e execuções que nunca se sobrepõem."
@@ -63,7 +63,7 @@ o worker, quando a requisição foi atendida por um processo `api` que não exec
 Ela também sobrevive a reinicializações e novos deploys: um job pausado no Studio permanece pausado.
 
 `$TOKEN` é um token de acesso de administrador e `$API_URL` é o endereço exibido
-pelo `corabase dev` — consulte a [REST API](/docs/backend/cron-jobs-api/).
+pelo `cora dev` — consulte a [REST API](/docs/backend/cron-jobs-api/).
 
 ```bash
 # Pause, for every process, until someone resumes it

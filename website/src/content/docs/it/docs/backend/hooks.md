@@ -1,5 +1,5 @@
 ---
-sourceHash: 009bff56e8a0888d
+sourceHash: b01f59bbc8c498c9
 title: Hook di backend globali
 sidebar_label: Hook globali
 description: "Applica hook del ciclo di vita trasversali a ogni tabella a livello di server: esporta gli hook da backend/hooks.ts, con la stessa struttura TableHooks utilizzata dagli hook della tabella stessa."
@@ -34,7 +34,7 @@ gli hook globali richiedono tabelle dichiarate: un backend che esegue l'introspe
 :::note[Dove va posizionato]
 **Managed runtime** — `export const hooks = { … }` da `backend/hooks.ts`. Il runtime legge tale esportazione all'avvio; non è necessario modificare nient'altro. Qualsiasi altra esportazione dal file viene segnalata all'avvio e ignorata.
 
-**Ejected** — la chiave `hooks` in `initializeRebaseBackend({ … })`.
+**Ejected** — la chiave `hooks` in `initializeCorabaseBackend({ … })`.
 
 La mappatura completa si trova nella [Panoramica del Backend](/docs/backend/#where-each-option-lives).
 :::
@@ -99,7 +99,7 @@ Ogni hook riceve un singolo oggetto props. Campi comuni:
 | `status` | `"new" \| "existing" \| "copy"` | `beforeSave`, `afterSave`, `afterSaveError` |
 | `error` | `unknown` | `afterSaveError` |
 | `operation`, `query` | tipo di lettura, la query del chiamante | `beforeQuery` |
-| `context` | `RebaseCallContext` | Tutti gli hook |
+| `context` | `CorabaseCallContext` | Tutti gli hook |
 
 `context.user` contiene l'utente autenticato (`uid`, `roles`, ecc.). Una richiesta senza token, dove l'API ne consente l'accesso, trasmette l'identità anonima `{ uid: "anonymous", roles: ["anon"] }` invece di `undefined`.
 
@@ -152,7 +152,7 @@ un'eccezione silente, pertanto non è prevista.
 un livello "fire and forget": la riga e tutto ciò che i suoi hook hanno eseguito vengono
 confermati (commit) insieme oppure per nulla.
 
-- **`beforeSave`, `beforeDelete`** — se l'hook genera un'eccezione (throw), l'operazione viene rifiutata con un HTTP 400 contenente il tuo messaggio e il codice `CALLBACK_REJECTED`, e la scrittura sul database non avviene mai. Genera un `RebaseApiError` da `@corabase/types` per scegliere autonomamente lo stato — consulta gli [Hook di tabella](/docs/collections/callbacks#beforesave). Un `beforeDelete` che *restituisce* `false` rappresenta lo stesso rifiuto ma senza messaggio, e risponde con **403** con quel codice.
+- **`beforeSave`, `beforeDelete`** — se l'hook genera un'eccezione (throw), l'operazione viene rifiutata con un HTTP 400 contenente il tuo messaggio e il codice `CALLBACK_REJECTED`, e la scrittura sul database non avviene mai. Genera un `CorabaseApiError` da `@corabase/types` per scegliere autonomamente lo stato — consulta gli [Hook di tabella](/docs/collections/callbacks#beforesave). Un `beforeDelete` che *restituisce* `false` rappresenta lo stesso rifiuto ma senza messaggio, e risponde con **403** con quel codice.
 - **`afterRead`** — la riga restituita (o trasformata) è ciò che il chiamante riceve, e solo il chiamante: in una scrittura modella la risposta, mentre `afterSave`, `beforeDelete`, `afterDelete` e la cronologia ricevono la riga così com'è memorizzata — un valore mascherato non viene mai registrato o ripristinato nella colonna. La sua transazione è `READ ONLY` — vedi [sotto](#afterread-non-può-scrivere).
 - **`afterSave`, `afterDelete`** — vengono eseguiti *prima* del commit, attesi con await. Un'eccezione qui esegue il rollback della riga e risponde con lo stesso **400 `CALLBACK_REJECTED`**, con `details.stage` che indica il nome dell'hook. Mantengono la transazione aperta durante la loro esecuzione, quindi un hook lento trattiene un blocco (lock).
 - **`afterSaveError`** — viene eseguito quando il salvataggio non è andato a buon fine, in fase di uscita. In una richiesta viene eseguito dopo il rollback della transazione della scrittura fallita, con un `context` le cui chiamate costituiscono ciascuna una transazione a sé stante, in modo tale che un job accodato per segnalare l'errore venga mantenuto. Un'eventuale eccezione generata al suo interno viene registrata nei log; il chiamante riceve l'errore originario del salvataggio.

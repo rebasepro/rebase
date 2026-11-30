@@ -1,5 +1,5 @@
 /**
- * One `corabase build` builds each static app once.
+ * One `cora build` builds each static app once.
  *
  * A static app has two consumers in one build: the backend bundle folds it in
  * (so one runtime serves the site and the API), and the app's own static
@@ -73,10 +73,10 @@ function scaffoldShape(): void {
 
 const runs = () => fs.readFileSync(path.join(projectRoot, "builds.log"), "utf8").split("\n").filter(Boolean).length;
 
-describe("corabase build", () => {
+describe("cora build", () => {
     it("runs a static app's build once, and both consumers get its output", async () => {
         scaffoldShape();
-        await buildCommand(["node", "corabase", "build"]);
+        await buildCommand(["node", "cora", "build"]);
 
         expect(runs()).toBe(1);
         // Folded into the backend bundle…
@@ -87,7 +87,7 @@ describe("corabase build", () => {
 
     it("still builds the app when only the static bundle is asked for", async () => {
         scaffoldShape();
-        await buildCommand(["node", "corabase", "build", "admin"]);
+        await buildCommand(["node", "cora", "build", "admin"]);
         expect(runs()).toBe(1);
     });
 });

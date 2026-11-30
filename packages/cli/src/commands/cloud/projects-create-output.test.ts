@@ -1,9 +1,9 @@
 /**
- * What `corabase cloud projects create` says.
+ * What `cora cloud projects create` says.
  *
  * Its confirmation read "Create project Shop at shop in org c2926495-805c-…":
  * the organization's id, for a person to recognise. And with `--link` it ended
- * on "Deploy it with: corabase cloud deploy --project shop" — a flag the linked
+ * on "Deploy it with: cora cloud deploy --project shop" — a flag the linked
  * directory does not need, in a scaffold whose README says `pnpm run deploy`.
  */
 import fs from "fs";
@@ -98,11 +98,11 @@ describe("the line projects create ends on", () => {
 
         await createProject(argv("--name", "Shop", "--subdomain", "shop", "--yes"));
 
-        expect(said.join("\n")).toContain("corabase cloud deploy --project shop");
+        expect(said.join("\n")).toContain("cora cloud deploy --project shop");
     });
 
     it("with --link, names the scaffold's own deploy script, with no --project", async () => {
-        fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "shop", scripts: { deploy: "corabase cloud deploy" } }));
+        fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "shop", scripts: { deploy: "cora cloud deploy" } }));
         fs.writeFileSync(path.join(dir, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
         fs.writeFileSync(path.join(dir, "corabase.json"), JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend" } } }));
         vi.mocked(context.requireClient).mockResolvedValue({ client: client({ name: "Camberi" }), url: "https://cp.example" });
@@ -128,11 +128,11 @@ describe("the line projects create ends on", () => {
 describe("deployHint", () => {
     it("is the bare command for a linked directory with no deploy script", () => {
         fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "shop" }));
-        expect(deployHint({ linked: true, slug: "shop", projectRoot: dir })).toBe("corabase cloud deploy");
+        expect(deployHint({ linked: true, slug: "shop", projectRoot: dir })).toBe("cora cloud deploy");
     });
 
     it("is npm's script runner under an npm lockfile", () => {
-        fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "shop", scripts: { deploy: "corabase cloud deploy" } }));
+        fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "shop", scripts: { deploy: "cora cloud deploy" } }));
         fs.writeFileSync(path.join(dir, "package-lock.json"), "{}");
         expect(deployHint({ linked: true, slug: "shop", projectRoot: dir })).toBe("npm run deploy");
     });

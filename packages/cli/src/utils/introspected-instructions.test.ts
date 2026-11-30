@@ -1,5 +1,5 @@
 /**
- * `ai-instructions.md` after `corabase schema introspect` has written
+ * `ai-instructions.md` after `cora schema introspect` has written
  * `backend/schema/` into a headless project.
  *
  * From a migration report: the project's instructions still said "headless,

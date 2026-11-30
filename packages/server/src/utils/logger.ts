@@ -92,7 +92,7 @@ let everyLineToStderr = false;
  * `undefined`, where errors (and in development, warnings) go to stderr and
  * the rest to stdout.
  *
- * For a process whose stdout is its answer: `corabase console --eval` prints a
+ * For a process whose stdout is its answer: `cora console --eval` prints a
  * value for `jq` to read, and a log line on stdout would be part of it.
  */
 export function setLogOutput(output?: "stderr"): void {

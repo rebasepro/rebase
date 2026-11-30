@@ -1,5 +1,5 @@
 ---
-sourceHash: 93baf75c5b79d44b
+sourceHash: 1ef123fb96a49bfd
 title: Corabase auf Hostman bereitstellen
 description: Ein rebase init-Projekt auf Hostman bereitstellen – App Platform mit Managed PostgreSQL und S3-Speicher oder ein Cloud-Server mit der projekteigenen Compose-Datei.
 sidebar_label: Hostman
@@ -10,7 +10,7 @@ sidebar_label: Hostman
 - **App Platform mit Managed PostgreSQL.** Hostman baut und betreibt Ihre App aus einem GitHub-Repository und verwaltet die Datenbank. Die Container starten bei jedem Deployment frisch, daher **benötigen Datei-Uploads vom ersten Tag an einen S3-kompatiblen Bucket**.
 - **Ein einzelner Cloud-Server.** Postgres und die Runtime auf einem VPS unter der `docker-compose.yml`, die Ihr Projekt bereits besitzt. **Uploads können auf der Festplatte des Servers verbleiben.**
 
-Nichts auf dieser Seite bezüglich Ihres Projekts ist spezifisch für Hostman. Ein Corabase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `corabase build` erzeugt – und dasselbe Bundle läuft auf einem Laptop, in Corabase Cloud und hier.
+Nichts auf dieser Seite bezüglich Ihres Projekts ist spezifisch für Hostman. Ein Corabase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `cora build` erzeugt – und dasselbe Bundle läuft auf einem Laptop, in Corabase Cloud und hier.
 
 ## App Platform
 
@@ -64,7 +64,7 @@ COPY . .
 RUN npx -y pnpm@11 install --frozen-lockfile && npx -y pnpm@11 run build
 
 # The published runtime, with nothing added but the bundle
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY --from=build --chown=node:node /app/dist-bundle /bundle
 ```
 
@@ -131,10 +131,10 @@ Auf einem Server verbleiben Uploads auf dessen Festplatte: Die Compose-Datei spe
 
 `ensure` ändert niemals etwas, das bereits existiert. Es ändert weder einen Spaltentyp, noch löscht es etwas oder bearbeitet die Labels eines bestehenden Enums, da ein Deployment ein Schema nicht als Nebeneffekt umgestalten darf.
 
-Jede Änderung, die nicht rein additiv ist – eine umbenannte Spalte, ein eingeschränkter Typ, ein entferntes Feld – erfordert `corabase db push`, ausgeführt aus einem Checkout:
+Jede Änderung, die nicht rein additiv ist – eine umbenannte Spalte, ein eingeschränkter Typ, ein entferntes Feld – erfordert `cora db push`, ausgeführt aus einem Checkout:
 
 ```bash
-pnpm exec corabase db push --dry-run --database-url '<connection string>'
+pnpm exec cora db push --dry-run --database-url '<connection string>'
 ```
 
 Prüfen Sie das SQL, das der Testlauf (Dry-Run) ausgibt, und führen Sie den Befehl anschließend ohne `--dry-run` erneut aus. Zwei Dinge müssen bei Managed PostgreSQL zuvor eingerichtet werden:
@@ -142,7 +142,7 @@ Prüfen Sie das SQL, das der Testlauf (Dry-Run) ausgibt, und führen Sie den Bef
 - **Erreichbarkeit.** Eine Datenbank in einem privaten Netzwerk ist von Ihrem Laptop aus nicht erreichbar. Aktivieren Sie für diese Dauer den öffentlichen Zugriff oder führen Sie den Befehl von einem Server im selben Netzwerk aus.
 - **Die Scratch-Datenbank.** `db push` plant jede Änderung in einer Wegwerf-Kopie des Schemas in einer Datenbank, die nach Ihrer benannt ist und auf `_dev_diff` endet. Weisen Sie `gen_user` das **CREATEDB**-Privileg zu oder erstellen Sie `default_db_dev_diff` einmalig über das Panel. Beides ist auf der kleinsten Konfiguration nicht möglich.
 
-Für versionierte Migrationen committen Sie Migrationsdateien mit `corabase db generate` und führen stattdessen `corabase db migrate` als Release-Schritt aus.
+Für versionierte Migrationen committen Sie Migrationsdateien mit `cora db generate` und führen stattdessen `cora db migrate` als Release-Schritt aus.
 
 ## Nächste Schritte
 

@@ -1,13 +1,13 @@
-import { createRebaseClient, RebaseApiError, type LiveResult } from "./index";
+import { createCorabaseClient, CorabaseApiError, type LiveResult } from "./index";
 import { MemoryOfflineStore } from "./offline-store";
 
 /**
  * End-to-end wiring test: a real client (real transport, real collection
  * client, real offline manager) against a fetch stub, proving the `offline`
- * option actually threads through `createRebaseClient` — the unit suite in
+ * option actually threads through `createCorabaseClient` — the unit suite in
  * offline.test.ts covers the manager against fakes, not this plumbing.
  */
-describe("createRebaseClient({ offline })", () => {
+describe("createCorabaseClient({ offline })", () => {
     // Tokenless clients in a Node environment, on purpose — that is what the
     // anonymous-server-client guard warns about (covered by
     // src/anonymous-client-guard.test.ts). Here it is only noise.
@@ -26,7 +26,7 @@ describe("createRebaseClient({ offline })", () => {
         const requests: { method: string; url: string; body?: unknown }[] = [];
         const fetchStub: typeof fetch = async (input, init) => {
             const url = String(input);
-            if (!network.online) throw new RebaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
+            if (!network.online) throw new CorabaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
             if (network.serverError) {
                 return new Response(JSON.stringify({ error: { message: "boom", code: "internal" } }), {
                     status: 500,
@@ -51,7 +51,7 @@ describe("createRebaseClient({ offline })", () => {
             return jsonResponse({});
         };
 
-        const client = createRebaseClient({
+        const client = createCorabaseClient({
             baseUrl: "http://localhost:9999",
             realtime: false,
             fetch: fetchStub,
@@ -64,7 +64,7 @@ describe("createRebaseClient({ offline })", () => {
         const { client } = createHarness();
         expect(client.offline).toBeDefined();
 
-        const plain = createRebaseClient({
+        const plain = createCorabaseClient({
             baseUrl: "http://localhost:9999",
             realtime: false
         });
@@ -136,7 +136,7 @@ describe("createRebaseClient({ offline })", () => {
         await posts.find();
 
         network.serverError = true;
-        await expect(posts.find()).rejects.toThrow(RebaseApiError);
+        await expect(posts.find()).rejects.toThrow(CorabaseApiError);
     });
 
     it("drives a live query through the data proxy, offline included", async () => {
@@ -162,7 +162,7 @@ describe("createRebaseClient({ offline })", () => {
 
     it("observes without offline support too, straight off the network", async () => {
         const { fetchStub } = createHarness();
-        const plain = createRebaseClient({
+        const plain = createCorabaseClient({
             baseUrl: "http://localhost:9999",
             realtime: false,
             fetch: fetchStub

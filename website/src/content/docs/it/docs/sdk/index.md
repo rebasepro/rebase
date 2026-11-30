@@ -1,5 +1,5 @@
 ---
-sourceHash: 448e90655d60fa71
+sourceHash: 9767f1ce19e63443
 title: Typed SDK — Per iniziare
 sidebar_label: Per iniziare
 description: Installa e configura l'SDK tipizzato di Corabase per interagire con il tuo backend da qualsiasi applicazione JavaScript o TypeScript.
@@ -25,12 +25,12 @@ pnpm add @corabase/client
 
 ## Creazione di un client
 
-`corabase dev` ricava una porta libera dal percorso del progetto invece di usarne una fissa, quindi **leggi `baseUrl` dall'URL che ha stampato** — non c'è una porta comune a tutti i progetti. In un frontend Vite, questa corrisponde alla variabile `VITE_API_URL` che lo scaffold scrive in `.env`; in uno script, a una tua variabile d'ambiente.
+`cora dev` ricava una porta libera dal percorso del progetto invece di usarne una fissa, quindi **leggi `baseUrl` dall'URL che ha stampato** — non c'è una porta comune a tutti i progetti. In un frontend Vite, questa corrisponde alla variabile `VITE_API_URL` che lo scaffold scrive in `.env`; in uno script, a una tua variabile d'ambiente.
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: import.meta.env.VITE_API_URL,
 });
 ```
@@ -38,7 +38,7 @@ const client = createRebaseClient({
 Il valore di `websocketUrl` viene ricavato automaticamente da `baseUrl` (`http → ws`, `https → wss`). Se necessario, puoi sovrascriverlo esplicitamente:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: import.meta.env.VITE_API_URL,
     websocketUrl: import.meta.env.VITE_WS_URL,
 });
@@ -48,7 +48,7 @@ const client = createRebaseClient({
 
 | Opzione | Tipo | Descrizione |
 |--------|------|-------------|
-| `baseUrl` | `string` | URL del backend. Leggilo da ciò che `corabase dev` ha stampato, o dal tuo deployment |
+| `baseUrl` | `string` | URL del backend. Leggilo da ciò che `cora dev` ha stampato, o dal tuo deployment |
 | `websocketUrl` | `string` | URL del WebSocket — ricavato automaticamente da `baseUrl` se omesso |
 | `token` | `string` | Token JWT statico per chiamate server-to-server |
 | `apiPath` | `string` | Prefisso dell'API (predefinito: `"/api"`) |
@@ -75,18 +75,18 @@ Si applica a partire dalla riga successiva registrata dal client, quindi una pag
 Genera un client completamente tipizzato a partire dalle tue tabelle:
 
 ```bash
-corabase generate-sdk
+cora generate-sdk
 ```
 
-Finché `corabase dev` è in esecuzione non è necessario farlo: rigenera i tipi in `generated/sdk/` all'avvio e a ogni salvataggio all'interno di `backend/schema/`. Esegui il comando manualmente in CI, in un repository frontend privo di tabelle proprie (`corabase generate-sdk --from link`), o ovunque `corabase dev` non sia in esecuzione. `generate-sdk` legge le tabelle esportate da `backend/schema/index.ts`, attraverso lo stesso loader utilizzato dal backend per avviarsi; `--from` legge invece le `tables` dell'endpoint `/api/meta/contract` di un backend in esecuzione.
+Finché `cora dev` è in esecuzione non è necessario farlo: rigenera i tipi in `generated/sdk/` all'avvio e a ogni salvataggio all'interno di `backend/schema/`. Esegui il comando manualmente in CI, in un repository frontend privo di tabelle proprie (`cora generate-sdk --from link`), o ovunque `cora dev` non sia in esecuzione. `generate-sdk` legge le tabelle esportate da `backend/schema/index.ts`, attraverso lo stesso loader utilizzato dal backend per avviarsi; `--from` legge invece le `tables` dell'endpoint `/api/meta/contract` di un backend in esecuzione.
 
-Passa quindi il parametro di tipo `Database` a `createRebaseClient` per ottenere l'autocompletamento completo:
+Passa quindi il parametro di tipo `Database` a `createCorabaseClient` per ottenere l'autocompletamento completo:
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 import { tablesDictionary, type Database } from "./generated/sdk/database.types";
 
-const client = createRebaseClient<Database>({
+const client = createCorabaseClient<Database>({
     baseUrl: import.meta.env.VITE_API_URL,
     tables: tablesDictionary,
 });
@@ -95,9 +95,9 @@ const client = createRebaseClient<Database>({
 const { data } = await client.data.products.find();
 ```
 
-Quando viene fornito `Database`, `createRebaseClient` restituisce un'istanza di `CreateRebaseClientResult<DB>`. Questa mappa gli accessor delle tabelle in camelCase direttamente su `client.data` con i relativi tipi corrispondenti, offrendo l'autocompletamento completo sulle operazioni delle tabelle e sui tipi (ad es. `client.data.products.find()`).
+Quando viene fornito `Database`, `createCorabaseClient` restituisce un'istanza di `CreateCorabaseClientResult<DB>`. Questa mappa gli accessor delle tabelle in camelCase direttamente su `client.data` con i relativi tipi corrispondenti, offrendo l'autocompletamento completo sulle operazioni delle tabelle e sui tipi (ad es. `client.data.products.find()`).
 
-`tablesDictionary` rimappa ciascun accessor allo slug utilizzato sulla rete. Il modulo generato esporta anche `TableName`, l'unione di tutti gli slug, e il tipo `TablesDictionary`. **`tables` è obbligatorio per un client tipizzato.** I tipi mettono a disposizione ogni accessor indipendentemente dal fatto che venga passato o meno, ma senza di esso `client.data.myNotes` viene inviato a `/data/my_notes`, ovvero l'accessor convertito in snake_case, pertanto uno slug come `my-notes` o un accessor rinominato restituirà 404. Il client emette un avviso una sola volta, indicando l'accessor e la soluzione. Con il dizionario, un accessor non presente al suo interno genera un errore `RebaseClientError` con codice `UNKNOWN_TABLE` e un suggerimento. Una versione futura renderà `tables` obbligatorio nei tipi quando viene specificato `Database`.
+`tablesDictionary` rimappa ciascun accessor allo slug utilizzato sulla rete. Il modulo generato esporta anche `TableName`, l'unione di tutti gli slug, e il tipo `TablesDictionary`. **`tables` è obbligatorio per un client tipizzato.** I tipi mettono a disposizione ogni accessor indipendentemente dal fatto che venga passato o meno, ma senza di esso `client.data.myNotes` viene inviato a `/data/my_notes`, ovvero l'accessor convertito in snake_case, pertanto uno slug come `my-notes` o un accessor rinominato restituirà 404. Il client emette un avviso una sola volta, indicando l'accessor e la soluzione. Con il dizionario, un accessor non presente al suo interno genera un errore `CorabaseClientError` con codice `UNKNOWN_TABLE` e un suggerimento. Una versione futura renderà `tables` obbligatorio nei tipi quando viene specificato `Database`.
 
 Alcuni nomi su `client.data` sono riservati: `table` è la funzione dinamica `table(slug)`, `batch` è [`client.batch`](/docs/sdk/writing/#writing-across-tables), e `then`, `toJSON` e `$$typeof` vengono lasciati invariati per i controlli sulle promise e sulla serializzazione. Una tabella il cui accessor corrisponderebbe a `table`, `then`, `toJSON` o `$$typeof` viene generata come `<name>Table` — lo slug `table` diventa `client.data.tableTable` — e `generate-sdk` stampa un avviso indicando entrambi i nomi. Anche `client.data.table("table")` consente di raggiungerla, ed è il modo in cui viene raggiunta una tabella il cui accessor sarebbe `batch`. `data.table(slug)` rifiuta con `INVALID_TABLE_PATH` qualsiasi slug contenente un segmento `.` o `..`, che uscirebbe da `/data`.
 
@@ -137,20 +137,20 @@ const unsubscribe = client.data.products.listen(
 In un frontend Corabase, il client viene creato una sola volta e condiviso tramite context:
 
 ```tsx no-verify
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: API_URL });
+const client = createCorabaseClient({ baseUrl: API_URL });
 
-<Rebase client={client} ...>
+<Corabase client={client} ...>
 ```
 
 Accedivi da qualsiasi componente:
 
 ```tsx
-import { useRebaseClient } from "@corabase/app";
+import { useCorabaseClient } from "@corabase/app";
 
 function MyComponent() {
-    const client = useRebaseClient();
+    const client = useCorabaseClient();
     // client.data, client.auth, client.storage, client.functions
 }
 ```

@@ -1,7 +1,7 @@
 import { User } from "@corabase/types";
-import { AuthController, RebaseContext } from "@corabase/cms-types";
+import { AuthController, CorabaseContext } from "@corabase/cms-types";
 import { useAuthController } from "./useAuthController";
-import { useRebaseClient } from "./useRebaseClient";
+import { useCorabaseClient } from "./useCorabaseClient";
 import { SdkDataLayerContext } from "./data/sdkData";
 import { buildContextData, missingContextData } from "./data/rowWrites";
 import { useStorageSource } from "./useStorageSource";
@@ -14,21 +14,21 @@ import { useEffectiveRoleController } from "./useEffectiveRoleController";
 import React, { useContext } from "react";
 
 
-// DatabaseAdmin is provided by <Rebase> via DatabaseAdminContext.
+// DatabaseAdmin is provided by <Corabase> via DatabaseAdminContext.
 import { DatabaseAdminContext } from "../contexts/DatabaseAdminContext";
 
 /**
- * Hook to retrieve the {@link RebaseContext}.
+ * Hook to retrieve the {@link CorabaseContext}.
  *
  * Consider that in order to use this hook you need to have a parent
  * `Corabase` component.
  *
- * @see RebaseContext
+ * @see CorabaseContext
  * @group Hooks and utilities
  */
-export const useRebaseContext = <USER extends User = User, AuthControllerType extends AuthController<USER> = AuthController<USER>>(): RebaseContext<USER, AuthControllerType> => {
+export const useCorabaseContext = <USER extends User = User, AuthControllerType extends AuthController<USER> = AuthController<USER>>(): CorabaseContext<USER, AuthControllerType> => {
 
-    const client = useRebaseClient<any>();
+    const client = useCorabaseClient<any>();
 
     const authController = useAuthController<USER, AuthControllerType>();
     // `context.data` is the flat layer the row hooks read — rows as the
@@ -36,7 +36,7 @@ export const useRebaseContext = <USER extends User = User, AuthControllerType ex
     // given a context behaves the same everywhere. Its writes run the
     // collection's browser callbacks, which are handed this same context.
     const layer = useContext(SdkDataLayerContext);
-    const contextRef = React.useRef<RebaseContext<USER, AuthControllerType> | undefined>(undefined);
+    const contextRef = React.useRef<CorabaseContext<USER, AuthControllerType> | undefined>(undefined);
     const data = React.useMemo(
         () => layer
             ? buildContextData(layer, () => {
@@ -61,7 +61,7 @@ export const useRebaseContext = <USER extends User = User, AuthControllerType ex
     // kept in a ref and refreshed from an effect, which put every reader one
     // render behind: a sign-in or sign-out that caused no further render was
     // never seen by anything that read `context.authController`.
-    const context = React.useMemo<RebaseContext<USER, AuthControllerType>>(() => ({
+    const context = React.useMemo<CorabaseContext<USER, AuthControllerType>>(() => ({
         authController,
         data,
         storageSource,
@@ -79,3 +79,7 @@ export const useRebaseContext = <USER extends User = User, AuthControllerType ex
     contextRef.current = context;
     return context;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `useCorabaseContext` in 0.39. */
+export { useCorabaseContext as useRebaseContext };

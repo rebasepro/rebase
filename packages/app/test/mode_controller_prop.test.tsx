@@ -1,11 +1,11 @@
 import React from "react";
 import { act, render } from "@testing-library/react";
-import { Rebase, useModeController } from "@corabase/app";
+import { Corabase, useModeController } from "@corabase/app";
 import type { ModeController } from "@corabase/app";
 import { fakeClient, fakeStorageSource } from "./helpers/fakes";
 
 /**
- * `<Rebase>` always built its own theme controller: it put `dark` on `<html>`,
+ * `<Corabase>` always built its own theme controller: it put `dark` on `<html>`,
  * listened to `prefers-color-scheme`, wrote localStorage — and left the class
  * behind when it unmounted. A host app with a theme of its own had two writers
  * fighting over one class, and an app that mounted Corabase on one page kept its
@@ -38,10 +38,10 @@ function Probe() {
 
 function renderRebase(modeController?: ModeController) {
     return render(
-        <Rebase authController={authController} client={client} storageSource={storageSource}
+        <Corabase authController={authController} client={client} storageSource={storageSource}
             modeController={modeController}>
             <Probe/>
-        </Rebase>
+        </Corabase>
     );
 }
 
@@ -51,7 +51,7 @@ beforeEach(() => {
     seen.controller = undefined;
 });
 
-describe("<Rebase> owning the theme", () => {
+describe("<Corabase> owning the theme", () => {
     it("puts the dark class on <html>, and removes it on unmount", () => {
         window.localStorage.setItem("prefers-dark-mode", "true");
         const view = renderRebase();
@@ -71,7 +71,7 @@ describe("<Rebase> owning the theme", () => {
     });
 });
 
-describe("<Rebase modeController>", () => {
+describe("<Corabase modeController>", () => {
     it("uses the host's controller and leaves <html>, the media query and storage alone", () => {
         const setMode = jest.fn();
         const hostController: ModeController = { mode: "dark", setMode };

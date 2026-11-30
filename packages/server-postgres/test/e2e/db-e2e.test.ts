@@ -311,7 +311,7 @@ describe("Database migration E2E", () => {
     // ── Scenario 4: A column boot already added, on a database with a history ──
 
     /**
-     * The development loop: `corabase dev` adds a new column at boot, `db
+     * The development loop: `cora dev` adds a new column at boot, `db
      * generate` writes the migration that adds it, and `db migrate` finds it
      * there (42701). The remedy is `--baseline <version>`, and on a database
      * that already records migrations Atlas ignored `apply --baseline` without
@@ -341,7 +341,7 @@ describe("Database migration E2E", () => {
         const failed = await run("db", "migrate");
         expect(failed.exitCode).toBe(1);
         expect(failed.all).toContain("42701");
-        expect(failed.all).toContain(`corabase db migrate --baseline ${version}`);
+        expect(failed.all).toContain(`cora db migrate --baseline ${version}`);
 
         // A baseline that names no migration file is refused before anything
         // runs, naming the versions there are — not after "Marking every
@@ -415,7 +415,7 @@ describe("Database migration E2E", () => {
             expect(failed.exitCode).toBe(1);
             expect(failed.all).toContain("records no migration as applied. Nothing was run.");
             expect(failed.all).toContain("\"tasks\"");
-            expect(failed.all).toContain(`corabase db migrate --baseline ${version}`);
+            expect(failed.all).toContain(`cora db migrate --baseline ${version}`);
             expect((await revisionTables()).filter(schema => schema !== "rebase")).toEqual([]);
 
             const baselined = await run("db", "migrate", "--baseline", version);

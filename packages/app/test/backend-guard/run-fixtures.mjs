@@ -8,7 +8,7 @@
  *
  * Every form is built twice:
  *
- * - with `rebaseBackendGuard()`: the build must fail, naming the importer and
+ * - with `corabaseBackendGuard()`: the build must fail, naming the importer and
  *   the backend file;
  * - without it (the control): the build must succeed and its output must
  *   contain the marker the backend hook file sets at load — proof that the
@@ -28,7 +28,7 @@ import { fileURLToPath } from "node:url";
 
 import { build, createServer } from "vite";
 
-import { rebaseBackendGuard } from "../../src/backend_guard.ts";
+import { corabaseBackendGuard } from "../../src/backend_guard.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 /** What the backend hook file sets at module scope: in the bundle means the hook shipped. */
@@ -176,7 +176,7 @@ function configFor(root, { guard, preserveSymlinks = false, extraPlugins = [] })
         configFile: false,
         logLevel: "silent",
         resolve: { alias: { "@backend": path.join(root, "backend") }, preserveSymlinks },
-        plugins: [...(guard ? [rebaseBackendGuard()] : []), ...extraPlugins],
+        plugins: [...(guard ? [corabaseBackendGuard()] : []), ...extraPlugins],
         build: { outDir: path.join(root, "frontend/dist"), emptyOutDir: true, minify: false, write: true }
     };
 }
@@ -263,10 +263,10 @@ async function main() {
             }
             const viewConfig = path.join(viewRoot, "frontend/vite.config.mjs");
             fs.writeFileSync(viewConfig, [
-                `import { rebaseBackendGuard } from ${JSON.stringify(path.join(here, "../../src/backend_guard.ts"))};`,
-                `import { rebaseMcpViewPlugin } from ${JSON.stringify(path.join(here, "../../src/vitePlugin.ts"))};`,
+                `import { corabaseBackendGuard } from ${JSON.stringify(path.join(here, "../../src/backend_guard.ts"))};`,
+                `import { corabaseMcpViewPlugin } from ${JSON.stringify(path.join(here, "../../src/vitePlugin.ts"))};`,
                 // No CSS minify: without Tailwind's plugin, the view's `@import … source(none)` is not CSS lightningcss reads.
-                "export default { logLevel: \"silent\", build: { cssMinify: false }, plugins: [rebaseBackendGuard(), rebaseMcpViewPlugin()] };"
+                "export default { logLevel: \"silent\", build: { cssMinify: false }, plugins: [corabaseBackendGuard(), corabaseMcpViewPlugin()] };"
             ].join("\n"));
             try {
                 await build({

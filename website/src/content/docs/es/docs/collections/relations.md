@@ -1,5 +1,5 @@
 ---
-sourceHash: 0d08622cd85d42e2
+sourceHash: 8ef7d3cb95489b4e
 title: Relaciones
 sidebar_label: Relaciones
 description: "Vincula tablas con rel.belongsTo, hasOne, hasMany, manyToMany y via: claves foráneas vinculadas o derivadas, tablas de unión con columnas _pivot, reglas de eliminación, reglas de nomenclatura y uniones de múltiples saltos."
@@ -202,7 +202,7 @@ export const tracks = defineTable("tracks", {
 });
 ```
 
-El destino también puede ser una vista (`defineView`): `db push`, el arranque y `schema generate` crean la tabla de unión para ella, y `corabase doctor` considera esa unión como administrada. Una vista no declara ningún `manyToMany` propio.
+El destino también puede ser una vista (`defineView`): `db push`, el arranque y `schema generate` crean la tabla de unión para ella, y `cora doctor` considera esa unión como administrada. Una vista no declara ningún `manyToMany` propio.
 
 ### `_pivot`: las columnas propias de la unión
 

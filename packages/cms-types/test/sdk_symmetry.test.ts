@@ -1,7 +1,7 @@
-import { buildRebaseData, wrapAsEntityData } from "../src/data/entity_data";
+import { buildCorabaseData, wrapAsEntityData } from "../src/data/entity_data";
 import { buildSdkData } from "@corabase/common";
-import { DataDriver, RebaseSdkData, SDKTableClient } from "@corabase/types";
-import { TableAccessor, RebaseData } from "@corabase/cms-types";
+import { DataDriver, CorabaseSdkData, SDKTableClient } from "@corabase/types";
+import { TableAccessor, CorabaseData } from "@corabase/cms-types";
 
 /**
  * Both data namespaces expose collections through a dynamic index signature
@@ -9,11 +9,11 @@ import { TableAccessor, RebaseData } from "@corabase/cms-types";
  * cannot narrow a bare `data.products`. A project generates a `Database` type
  * and gets the narrowing for free; a test does it here.
  */
-function sdk(data: RebaseSdkData, slug: string): SDKTableClient {
+function sdk(data: CorabaseSdkData, slug: string): SDKTableClient {
     return data[slug] as SDKTableClient;
 }
 
-function entity(data: RebaseData, slug: string): TableAccessor {
+function entity(data: CorabaseData, slug: string): TableAccessor {
     return data[slug] as TableAccessor;
 }
 
@@ -26,9 +26,9 @@ function entity(data: RebaseData, slug: string): TableAccessor {
  * Both return FLAT rows (`{ id, ...columns }`) — never `.values`.
  *
  * The admin CMS is the ONLY surface that uses the Entity view-model
- * (`{ id, path, values }`), built by `buildRebaseData`.
+ * (`{ id, path, values }`), built by `buildCorabaseData`.
  *
- * If someone points the backend `context.data` back at `buildRebaseData`
+ * If someone points the backend `context.data` back at `buildCorabaseData`
  * (Entity) — the exact regression that broke symmetry before — these tests
  * fail loudly.
  */
@@ -79,8 +79,8 @@ describe("SDK data symmetry (flat backend context.data == flat frontend client)"
         expect(updated).not.toHaveProperty("values");
     });
 
-    it("buildRebaseData.find() returns Entities — the admin CMS view-model", async () => {
-        const data = buildRebaseData(createMockDriver());
+    it("buildCorabaseData.find() returns Entities — the admin CMS view-model", async () => {
+        const data = buildCorabaseData(createMockDriver());
         const { data: entities } = await entity(data, "products").find();
 
         expect(entities).toHaveLength(1);
@@ -92,7 +92,7 @@ describe("SDK data symmetry (flat backend context.data == flat frontend client)"
     it("the flat SDK row and the Entity's .values carry the same fields", async () => {
         const driver = createMockDriver();
         const flat = (await sdk(buildSdkData(driver), "products").find()).data[0];
-        const snap = (await entity(buildRebaseData(driver), "products").find()).data[0];
+        const snap = (await entity(buildCorabaseData(driver), "products").find()).data[0];
 
         expect(flat).toEqual(snap.values);
         expect(flat.id).toBe(snap.id);
@@ -135,7 +135,7 @@ describe("SDK data symmetry (flat backend context.data == flat frontend client)"
         expect(flatOne.values).toBeUndefined();
 
         let snaps: any;
-        entity(buildRebaseData(driver), "products").listen!(undefined, (r) => { snaps = r.data; });
+        entity(buildCorabaseData(driver), "products").listen!(undefined, (r) => { snaps = r.data; });
         expect(snaps[0].path).toBe("products");
         expect(snaps[0].values.name).toBe("Widget");
     });
@@ -274,7 +274,7 @@ describe("SDK relation shape (one shape, with or without `include`)", () => {
     });
 
     it("a driver with no REST pipeline is untouched — the admin keeps its refs", async () => {
-        // The admin reaches rows through `buildRebaseData` over a browser
+        // The admin reaches rows through `buildCorabaseData` over a browser
         // driver, and no browser driver has a `restFetchService`. Nothing about
         // that path may change: the envelope is the view-model it renders.
         const cmsRow = () => ({ ...JOB, company: envelope({ ...COMPANY }, "companies") });
@@ -287,11 +287,11 @@ describe("SDK relation shape (one shape, with or without `include`)", () => {
             checkUniqueField: jest.fn()
         };
 
-        const row = (await entity(buildRebaseData(driver), "jobs").find()).data[0];
+        const row = (await entity(buildCorabaseData(driver), "jobs").find()).data[0];
         expect(shapeOf(row.values.company)).toBe("relation-envelope");
 
         let live: any;
-        entity(buildRebaseData(driver), "jobs").listen!(undefined, (r: { data: unknown[] }) => { live = r.data[0]; });
+        entity(buildCorabaseData(driver), "jobs").listen!(undefined, (r: { data: unknown[] }) => { live = r.data[0]; });
         expect(shapeOf(live.values.company)).toBe("relation-envelope");
     });
 });

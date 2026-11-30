@@ -8,7 +8,7 @@ import currentNodesCollection from "./current_nodes";
 import currentRelationsCollection from "./current_relations";
 import currentWaysCollection from "./current_ways";
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "created_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "closed_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 

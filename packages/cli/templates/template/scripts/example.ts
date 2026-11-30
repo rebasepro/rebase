@@ -3,7 +3,7 @@
  *
  * Scripts run OUTSIDE the server and need explicit authentication. This one
  * sends the project's service key as a Bearer token, which the API treats as
- * admin — similar to a Service Account credential. `corabase init` already wrote
+ * admin — similar to a Service Account credential. `cora init` already wrote
  * one into .env as CORABASE_SERVICE_KEY, and the dev server reads the same file,
  * so there is nothing to set up.
  *
@@ -21,9 +21,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import * as dotenv from "dotenv";
-import { createRebaseClient } from "@corabase/client";
-// Optional: fully typed tables. `corabase dev` writes these under
-// ./generated/sdk (`corabase generate-sdk` outside it) — the dictionary is what
+import { createCorabaseClient } from "@corabase/client";
+// Optional: fully typed tables. `cora dev` writes these under
+// ./generated/sdk (`cora generate-sdk` outside it) — the dictionary is what
 // maps a hyphenated slug to the property name, so a client built without it
 // 404s at runtime.
 // import { tablesDictionary, type Database } from "../generated/sdk/database.types";
@@ -68,7 +68,7 @@ if (!serviceKey) {
 }
 
 // ─── Initialize the SDK client ───────────────────────────────────────
-const rebase = createRebaseClient({
+const rebase = createCorabaseClient({
     baseUrl,
     // The service key is sent as a Bearer token for admin access
     token: serviceKey
@@ -102,8 +102,8 @@ async function run() {
             }
         }
 
-        // Typed access: `corabase dev` writes generated/sdk/database.types.ts. Pass
-        // its `tablesDictionary` and `Database` to createRebaseClient (see the
+        // Typed access: `cora dev` writes generated/sdk/database.types.ts. Pass
+        // its `tablesDictionary` and `Database` to createCorabaseClient (see the
         // import above) and `rebase.data.<table>.find()` is typed end to end.
 
         console.log("✨ Script finished successfully.");

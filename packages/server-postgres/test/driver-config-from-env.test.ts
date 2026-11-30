@@ -6,7 +6,7 @@ import { logger } from "@corabase/server";
 /**
  * The environment is read in one place — where the server's boot builds the
  * driver's config — and each variable lands on an explicit option. The driver
- * itself (`openPostgresDriver`, and so `openRebase`) reads none of them; this
+ * itself (`openPostgresDriver`, and so `openCorabase`) reads none of them; this
  * is the table of what the boot does instead, and of which side wins.
  */
 describe("postgresDriverConfigFromEnv", () => {

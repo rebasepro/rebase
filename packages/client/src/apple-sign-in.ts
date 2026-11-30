@@ -1,4 +1,4 @@
-import { RebaseClientError } from "./errors";
+import { CorabaseClientError } from "./errors";
 
 /**
  * The browser half of Sign in with Apple.
@@ -91,7 +91,7 @@ function loadAppleSdk(): Promise<AppleIdGlobal> {
         document.head.appendChild(script);
     }).catch((err: unknown) => {
         sdkLoad = null;
-        throw new RebaseClientError(
+        throw new CorabaseClientError(
             "Sign in with Apple could not be loaded. Check your connection or any script blockers, then try again.",
             { code: "APPLE_SIGN_IN_UNAVAILABLE", cause: err }
         );
@@ -121,14 +121,14 @@ function randomState(): string {
  * gesture opened. Call {@link preloadAppleSignIn} first (on mount) so the
  * popup does not wait on a script download.
  *
- * Throws a `RebaseClientError` whose `code` is `APPLE_SIGN_IN_CANCELLED` when
+ * Throws a `CorabaseClientError` whose `code` is `APPLE_SIGN_IN_CANCELLED` when
  * the visitor closes the popup or declines, `APPLE_SIGN_IN_UNAVAILABLE` when
  * Apple's script cannot load or this is not a browser, and
  * `APPLE_SIGN_IN_FAILED` otherwise.
  */
 export async function requestAppleAuthorization(request: AppleAuthorizationRequest): Promise<AppleAuthorization> {
     if (typeof window === "undefined" || typeof document === "undefined") {
-        throw new RebaseClientError(
+        throw new CorabaseClientError(
             "Sign in with Apple's popup needs a browser. A native app gets the code from ASAuthorizationController and passes it to signInWithApple({ code, bundleId }).",
             { code: "APPLE_SIGN_IN_UNAVAILABLE" }
         );
@@ -155,9 +155,9 @@ export async function requestAppleAuthorization(request: AppleAuthorizationReque
             ? err.error
             : undefined;
         if (reason && APPLE_CANCELLATIONS.has(reason)) {
-            throw new RebaseClientError("Sign in with Apple was cancelled.", { code: "APPLE_SIGN_IN_CANCELLED" });
+            throw new CorabaseClientError("Sign in with Apple was cancelled.", { code: "APPLE_SIGN_IN_CANCELLED" });
         }
-        throw new RebaseClientError(
+        throw new CorabaseClientError(
             reason ? `Sign in with Apple failed: ${reason}` : "Sign in with Apple failed. Please try again.",
             { code: "APPLE_SIGN_IN_FAILED", cause: err }
         );
@@ -165,10 +165,10 @@ export async function requestAppleAuthorization(request: AppleAuthorizationReque
 
     const authorization = response.authorization;
     if (!authorization?.code) {
-        throw new RebaseClientError("Apple returned no authorization code.", { code: "APPLE_SIGN_IN_FAILED" });
+        throw new CorabaseClientError("Apple returned no authorization code.", { code: "APPLE_SIGN_IN_FAILED" });
     }
     if (authorization.state !== state) {
-        throw new RebaseClientError(
+        throw new CorabaseClientError(
             "This Apple sign-in could not be verified as one started on this page. Please try again.",
             { code: "APPLE_SIGN_IN_FAILED" }
         );

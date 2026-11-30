@@ -1,5 +1,5 @@
 import { buildSdkData } from "../src/data/sdk-data";
-import { DataDriver, RebaseSdkData, SDKTableClient } from "@corabase/types";
+import { DataDriver, CorabaseSdkData, SDKTableClient } from "@corabase/types";
 
 /**
  * `trash` on the in-process accessor — `context.data.<slug>.trash` in a
@@ -11,7 +11,7 @@ import { DataDriver, RebaseSdkData, SDKTableClient } from "@corabase/types";
  * purging trashed rows meant raw SQL.
  */
 
-function sdk(data: RebaseSdkData, slug: string): SDKTableClient {
+function sdk(data: CorabaseSdkData, slug: string): SDKTableClient {
     return data[slug] as SDKTableClient;
 }
 

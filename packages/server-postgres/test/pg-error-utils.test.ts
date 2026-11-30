@@ -4,7 +4,7 @@ import { logger } from "@corabase/server";
 // Imported from the module rather than the package barrel: the barrel is
 // mocked below, so `ApiError` would come back undefined through it.
 import { ApiError } from "../../server/src/api/errors";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 
 // Suppress logger output during tests
 jest.mock("@corabase/server", () => ({
@@ -137,8 +137,8 @@ describe("pg-error-utils", () => {
             // `db push` in development and `db migrate` where migrations
             // are used: "(run migrations)" alone pointed a project on the
             // managed database, which nobody migrates, the wrong way.
-            expect(result.message).toContain("`corabase db push`");
-            expect(result.message).toContain("`corabase db migrate`");
+            expect(result.message).toContain("`cora db push`");
+            expect(result.message).toContain("`cora db migrate`");
             expect(result.message).not.toContain("(run migrations)");
         });
 
@@ -151,7 +151,7 @@ describe("pg-error-utils", () => {
             const result = pgErrorToFriendlyMessage(pgError, "clients");
             expect(result.code).toBe("42703");
             expect(result.message).toContain("Unknown column");
-            expect(result.message).toContain("`corabase db push`");
+            expect(result.message).toContain("`cora db push`");
             expect(result.message).not.toContain("(run migrations)");
         });
 
@@ -354,10 +354,10 @@ describe("pg-error-utils", () => {
             expect(result).toEqual({ message: "Row not visible", code: "NOT_FOUND" });
         });
 
-        it("passes a callback's RebaseApiError through, reading its `status`", () => {
+        it("passes a callback's CorabaseApiError through, reading its `status`", () => {
             // What an `afterRead` throws to refuse a read — the collection file
             // cannot import `ApiError`. REST answers it 403 with this message.
-            const refusal = new RebaseApiError("Drafts are visible to their author only.", {
+            const refusal = new CorabaseApiError("Drafts are visible to their author only.", {
                 status: 403,
                 code: "FORBIDDEN"
             });

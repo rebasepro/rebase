@@ -39,7 +39,7 @@ function findEnvFile(startDir: string): string | undefined {
     }
 }
 
-// `corabase start` sets DOTENV_CONFIG_PATH to the project's .env; honor it first,
+// `cora start` sets DOTENV_CONFIG_PATH to the project's .env; honor it first,
 // then fall back to searching up from this file. When neither is found (e.g. a
 // production host that injects env vars directly), skip dotenv entirely and let
 // the real process environment flow through.

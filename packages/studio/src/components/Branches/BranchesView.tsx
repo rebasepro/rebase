@@ -24,7 +24,7 @@ import {
     Trash2Icon,
     Typography
 } from "@corabase/ui";
-import { useRebaseContext, useSnackbarController, ConfirmationDialog, useTranslation } from "@corabase/app";
+import { useCorabaseContext, useSnackbarController, ConfirmationDialog, useTranslation } from "@corabase/app";
 import { isBranchAdmin } from "@corabase/types";
 import type { BranchInfo } from "@corabase/types";
 import { formatRelativeTime } from "@corabase/utils";
@@ -50,7 +50,7 @@ function formatRelative(date: Date | string | undefined): string {
 }
 
 export function BranchesView() {
-    const { databaseAdmin } = useRebaseContext();
+    const { databaseAdmin } = useCorabaseContext();
     const snackbar = useSnackbarController();
     const { t } = useTranslation();
 
@@ -320,11 +320,11 @@ export function BranchesView() {
                                             <Typography variant="body2" className="text-[13px]">
                                                 {t("studio_branches_usage_switch")}
                                             </Typography>
-                                            <UsageCommand command={`corabase db branch switch ${selected.name}`}/>
+                                            <UsageCommand command={`cora db branch switch ${selected.name}`}/>
                                             <Typography variant="body2" className="text-[13px]">
                                                 {t("studio_branches_usage_off")}
                                             </Typography>
-                                            <UsageCommand command="corabase db branch switch --off"/>
+                                            <UsageCommand command="cora db branch switch --off"/>
                                             <Typography variant="body2" className="text-[13px]">
                                                 {t("studio_branches_usage_isolated")}
                                             </Typography>

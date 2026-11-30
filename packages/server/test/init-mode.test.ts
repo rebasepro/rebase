@@ -5,7 +5,7 @@ import path from "node:path";
 import type { BackendBootstrapper, DataDriver, InitializedDriver, TableDescriptor } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
+import { initializeCorabaseBackend, type CorabaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 import { tablesFrom } from "./helpers/tables";
@@ -73,10 +73,10 @@ function fakeBootstrapper(reports: string[] | undefined): BackendBootstrapper {
     };
 }
 
-async function bootWith(config: Omit<RebaseBackendConfig, "app" | "server">) {
+async function bootWith(config: Omit<CorabaseBackendConfig, "app" | "server">) {
     const app = new Hono<HonoEnv>();
     const server = createServer();
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app,
         server,
         ...config

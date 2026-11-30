@@ -31,7 +31,7 @@ jest.mock("@corabase/app", () => {
 jest.mock("../../src/hooks", () => ({ useAdminContext: () => ({}) }));
 jest.mock("../../src/components/EntityViewBinding", () => ({ EntityViewBinding: () => null }));
 
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { DeleteEntityDialog } from "../../src/components/DeleteEntityDialog";
 
 const SOURCE = path.resolve(__dirname, "../../src/components/DeleteEntityDialog.tsx");
@@ -46,7 +46,7 @@ const rows = Array.from({ length: 3 }, (_, i): Entity<Record<string, unknown>> =
 
 function renderInGerman(target: Entity<Record<string, unknown>> | EntitySelection<Record<string, unknown>>, variant: "delete" | "unlink") {
     return render(
-        <RebaseI18nProvider locale="de">
+        <CorabaseI18nProvider locale="de">
             <DeleteEntityDialog
                 target={target}
                 variant={variant}
@@ -54,7 +54,7 @@ function renderInGerman(target: Entity<Record<string, unknown>> | EntitySelectio
                 collection={collection}
                 open={true}
                 onClose={() => undefined}/>
-        </RebaseI18nProvider>
+        </CorabaseI18nProvider>
     );
 }
 

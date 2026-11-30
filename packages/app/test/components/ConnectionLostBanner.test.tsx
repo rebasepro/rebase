@@ -1,7 +1,7 @@
 import React from "react";
 import { act, render, screen } from "@testing-library/react";
 import type { RealtimeConnectionState } from "@corabase/types";
-import { RebaseClientInstanceContext } from "../../src/contexts/RebaseClientInstanceContext";
+import { CorabaseClientInstanceContext } from "../../src/contexts/CorabaseClientInstanceContext";
 import { ConnectionLostBanner } from "../../src/components/ConnectionLostBanner";
 
 /**
@@ -38,9 +38,9 @@ function fakeSocket(initial: RealtimeConnectionState) {
 
 function renderWith(client: unknown) {
     return render(
-        <RebaseClientInstanceContext.Provider value={client}>
+        <CorabaseClientInstanceContext.Provider value={client}>
             <ConnectionLostBanner/>
-        </RebaseClientInstanceContext.Provider>
+        </CorabaseClientInstanceContext.Provider>
     );
 }
 

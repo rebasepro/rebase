@@ -41,7 +41,7 @@ const MIGRATE = path.join(REPO, "packages", "common", "src", "migrate", "index.t
 const STAND_IN = path.join(CODEMOD_FIXTURES, "__legacy-kernel-stand-in__.ts");
 const STAND_IN_SOURCE = `
 import type { DefinedLegacyCollection, LegacyWithAdminCollectionConfig } from ${JSON.stringify(MIGRATE)};
-import type { RebaseCallContext } from "@corabase/types";
+import type { CorabaseCallContext } from "@corabase/types";
 export type {
     LegacyAnyCollectionConfig as AnyCollectionConfig,
     LegacyCollectionCallbacks as CollectionCallbacks,
@@ -51,7 +51,7 @@ export type {
     LegacyWithAdminProperties as Properties
 } from ${JSON.stringify(MIGRATE)};
 export type { SecurityRule } from "@corabase/types";
-export type EntityCallbackContext = RebaseCallContext;
+export type EntityCallbackContext = CorabaseCallContext;
 // 0.30's policy builder: the same as today's but for existsIn, which named its table \`collection\`.
 export declare const policy: Omit<typeof import("@corabase/types").policy, "existsIn"> & {
     existsIn(args: { collection: string; where: import("@corabase/types").PolicyExpression }): import("@corabase/types").ExistsInPolicyExpression;

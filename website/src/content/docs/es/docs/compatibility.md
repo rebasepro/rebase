@@ -1,5 +1,5 @@
 ---
-sourceHash: 602a3d517ccf56ba
+sourceHash: 1f4a3d7dd1a48569
 slug: es/docs/compatibility
 title: Compatibilidad
 description: Lo que Corabase promete entre versiones y lo que no — los seis contratos versionados, cómo falla cada uno y qué puede seguir cambiando en una versión menor.
@@ -71,7 +71,7 @@ Las tres clasificaciones significan:
 | Servidor MCP + habilidades de agente | Beta | `@corabase/mcp` se ejecuta sobre stdio: cincuenta y tres herramientas, autenticación bearer por proyecto, las herramientas destructivas rechazan destinos no locales salvo activación explícita. Desde la versión 0.21 el servidor también puede montar un endpoint remoto `/mcp` — OAuth 2.1, diecisiete herramientas de datos (las cuatro para aplicaciones guardadas son experimentales), cada llamada bajo el propio RLS del usuario que inició sesión — desactivado a menos que `CORABASE_MCP_ENABLED=true`, y solo para Postgres |
 | Studio (SQL, esquema, RLS, explorador de API) | Beta | Utilizado a diario contra proyectos reales. La ramificación (branching) está presente en el paquete OSS y deliberadamente no está expuesta en Corabase Cloud, porque mover un despliegue en ejecución a una rama todavía no tiene un flujo definido |
 | CMS + panel de administración | Beta | Completo para CRUD, relaciones, campos de almacenamiento y roles. **La tabla de datos no tiene semántica de grid** — sin `role`, sin `aria-rowindex`, `tabIndex` eliminado — por lo que los usuarios de teclado y lectores de pantalla no pueden operar la vista principal. Sin borradores, sin contenido por configuración regional (per-locale), sin texto enriquecido en bloques |
-| Base de datos de desarrollo administrada por PGlite | Beta | `corabase dev` sin configuración y sin Docker. Una sesión a la vez, por lo que las peticiones se serializan y la concurrencia no se puede reproducir contra ella; los comandos respaldados por Atlas (`db push`, `generate`, `migrate`) planifican contra un segundo PGlite desechable iniciado para el comando; `db branch` no funciona allí y lo advierte |
+| Base de datos de desarrollo administrada por PGlite | Beta | `cora dev` sin configuración y sin Docker. Una sesión a la vez, por lo que las peticiones se serializan y la concurrencia no se puede reproducir contra ella; los comandos respaldados por Atlas (`db push`, `generate`, `migrate`) planifican contra un segundo PGlite desechable iniciado para el comando; `db branch` no funciona allí y lo advierte |
 | Chart de Helm | Beta | Renderiza la topología de procesos divididos y se publica en el registro OCI en cada versión. El valor predeterminado sigue siendo un único contenedor |
 | `@corabase/firebase` | Experimental | Firestore como fuente que el panel de administración lee directamente, junto a las tablas del backend: `defineFirestoreCollection` en `frontend/src/cms`, pasado como `externalCollections`. Sin RLS, sin superficie SQL; el conjunto de características de Postgres no se traslada. El controlador de Firestore ignora los grupos de filtros `or(...)`/`and(...)`, por lo que una consulta que use uno lee cada fila que sus filtros simples permitan |
 | Corabase Cloud | **Beta privada** | En producción, ejecutando tenants reales, acceso habilitado por lotes. No es de autoservicio |
@@ -113,7 +113,7 @@ versión estable que lo incluye, y el texto a su lado describe qué hace la vers
 
 Una canary es una compilación de `main` numerada según la versión hacia la que se
 dirige: `0.25.0-canary.g<commit>` es `main` en ese commit, después de 0.24.0 y antes
-de 0.25.0, y `corabase upgrade --to canary` instala la más reciente. Incluye todo lo
+de 0.25.0, y `cora upgrade --to canary` instala la más reciente. Incluye todo lo
 que había llegado a `main` cuando se compiló, por lo que un badge que indique su
 versión se aplica a ti, y la nota sobre la versión anterior describe la versión
 estable de la que provienes.
@@ -134,7 +134,7 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **compatible hacia atrás** donde la estructura lo permite — el formato 3 rechaza los formatos 1 y 2 |
 | 3 | `RUNTIME_CONTRACT_VERSION` | el mismo archivo | el mismo archivo | **coincidencia exacta, en ambas direcciones** |
 | 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | en el arranque, contra `rebase.schema_meta` | **solo hacia adelante** — un runtime nuevo migra bases de datos antiguas |
-| 5 | `manifest.schemaVersion` | emitido por `corabase build` | enviado por el SDK como `x-rebase-schema` cuando está configurado | informativo — identifica contra qué esquema se compiló un cliente |
+| 5 | `manifest.schemaVersion` | emitido por `cora build` | enviado por el SDK como `x-rebase-schema` cuando está configurado | informativo — identifica contra qué esquema se compiló un cliente |
 | 6 | Identificadores derivados de base de datos | `contracts/derived-names.txt` | `pnpm check:derived-names` | **congelado** — un nombre emitido por una versión nunca se vuelve a derivar |
 
 ### 1 — `rebase` en `corabase.json`
@@ -160,7 +160,7 @@ tenga que recompilar su proyecto.
   son rechazados, no actualizados**: contienen `config/collections`, que un runtime
   que lee `backend/schema` no tiene cómo interpretar, y arrancar uno inspeccionaría
   la base de datos y serviría una API diferente. El rechazo indica
-  `corabase migrate collections-to-tables`; migra el código fuente y recompila. Esta
+  `cora migrate collections-to-tables`; migra el código fuente y recompila. Esta
   fue la única ruptura de compatibilidad hacia atrás, adoptada junto con el incremento
   del contrato de runtime que se describe a continuación.
 
@@ -215,12 +215,12 @@ manifiesto del bundle y reflejado por un SDK generado en la cabecera `x-rebase-s
 (`SCHEMA_VERSION_HEADER`). Existe para que la plataforma pueda decir "esta aplicación
 se compiló contra un esquema más antiguo" en lugar de fallar misteriosamente en la primera petición.
 
-`corabase generate-sdk` escribe el valor en `schema.meta.ts`; pásalo al cliente para enviarlo:
+`cora generate-sdk` escribe el valor en `schema.meta.ts`; pásalo al cliente para enviarlo:
 
 ```typescript
 import { SCHEMA_VERSION } from "./generated/sdk/schema.meta";
 
-const rebase = createRebaseClient<Database>({
+const rebase = createCorabaseClient<Database>({
     baseUrl: "http://localhost:3001",
     tables: tablesDictionary,
     schemaVersion: SCHEMA_VERSION,
@@ -256,7 +256,7 @@ indicador de presencia. El código de un hook o la edición de una función no c
 el contrato del cliente y no debe invalidar cada SDK generado. Debido a que la versión
 0.31 trasladó el hash de colecciones a descriptores, cada base de datos estampada
 con `v1:` reporta el cambio una vez, con el reestampado (arrancar el propietario
-del esquema o `corabase db push`), y cada SDK generado se detecta como desactualizado una vez.
+del esquema o `cora db push`), y cada SDK generado se detecta como desactualizado una vez.
 
 ### Quién está llamando
 
@@ -266,7 +266,7 @@ Dos señales de identificación adicionales, ninguna de las cuales bloquea nada 
   `schemaVersion` del proyecto *y* su `runtime` (`version` y `contract`). Un trabajo
   de CI que compare su SDK generado contra un proyecto en vivo no necesita
   credenciales, y tampoco las necesita un cliente que pregunte con qué runtime se está comunicando.
-- **`User-Agent: rebase-cli/<version>`** se incluye en cada petición a `corabase cloud`.
+- **`User-Agent: rebase-cli/<version>`** se incluye en cada petición a `cora cloud`.
   El formato de red del plano de control avanza más rápido que lo publicado en npm,
   por lo que necesita ser capaz de responder a un cliente antiguo con `CLI_TOO_OLD`
   y la versión mínima requerida —lo cual solo puede hacer para un cliente que declare quién es.
@@ -278,7 +278,7 @@ una columna de clave foránea, una restricción de clave foránea, una tabla de 
 (junction table) y sus dos columnas clave, un tipo enum, el nombre de una política, la
 columna `snake_case` correspondiente a una clave de columna en `camelCase`. Desde 0.31
 las tablas se declaran con `defineTable`, que deriva exactamente los mismos nombres que
-derivaba una colección para un esquema equivalente; `corabase migrate collections-to-tables`
+derivaba una colección para un esquema equivalente; `cora migrate collections-to-tables`
 lo demuestra por proyecto comparando el SQL generado byte por byte.
 
 > **Un identificador derivado queda congelado en el momento en que una versión lo emite.**
@@ -342,7 +342,7 @@ anterior y la nueva una al lado de la otra. Un cambio puramente aditivo también
 pero con la indicación "regenerate", de modo que la línea base no pueda desajustarse
 por debajo de nadie.
 
-También garantiza que `corabase db push` y el boot-ensure del runtime administrado deriven
+También garantiza que `cora db push` y el boot-ensure del runtime administrado deriven
 los *mismos* nombres, lo cual es un segundo contrato oculto dentro del primero: compilan
 las mismas tablas a través de código diferente, y un proyecto que se haya subido con push
 una vez y arrancado después no debe terminar con dos esquemas distintos.
@@ -352,7 +352,7 @@ una vez y arrancado después no debe terminar con dos esquemas distintos.
 Dicho con total claridad, para que nadie infiera una promesa que nunca se hizo:
 
 - La API de TypeScript del autor — `defineTable` y `customizeTable`, opciones de
-  `initializeRebaseBackend`, propiedades del admin, nombres de métodos del SDK. La versión
+  `initializeCorabaseBackend`, propiedades del admin, nombres de métodos del SDK. La versión
   0.31 reemplazó las colecciones por tablas en una versión menor, con un codemod que demuestra
   que el SQL generado no sufre cambios. Los cambios que rompen la compatibilidad se introducen
   en versiones menores y se anuncian en el registro de cambios.

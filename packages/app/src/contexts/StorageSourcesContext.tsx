@@ -2,7 +2,7 @@ import React from "react";
 import type { StorageSource, StorageSourceDefinition, StorageSourceRegistry } from "@corabase/types";
 
 /**
- * The storage-source configuration provided to `<Rebase>`: the declared
+ * The storage-source configuration provided to `<Corabase>`: the declared
  * definitions and the built {@link StorageSource} instances, wrapped in a
  * {@link StorageSourceRegistry} for fast key-based lookup.
  *
@@ -29,7 +29,7 @@ const EMPTY: StorageSourcesContextValue = { registry: {}, sources: {} };
 export const StorageSourcesContext = React.createContext<StorageSourcesContextValue>(EMPTY);
 
 /**
- * Access the storage-source configuration provided to `<Rebase>` via the
+ * Access the storage-source configuration provided to `<Corabase>` via the
  * `storageSources` prop.
  * @internal
  */

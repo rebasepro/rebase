@@ -4,8 +4,8 @@
  *
  * On the managed path each declared database gets a PGlite instance of its own
  * and a `DATABASE_URL__<KEY>` in the child's environment — but only for the
- * keys `prepareDatabaseEnv` is handed. `corabase dev` handed them; every other
- * command handed none, so `corabase db push --database analytics`, the doctor
+ * keys `prepareDatabaseEnv` is handed. `cora dev` handed them; every other
+ * command handed none, so `cora db push --database analytics`, the doctor
  * and `console` against the managed database found no `DATABASE_URL__ANALYTICS`
  * at all. One reader, shared, so they cannot disagree about which databases
  * exist.

@@ -7,7 +7,7 @@ description: Guide for navigating the Corabase admin panel, opening entities in 
 
 The `@corabase/cms` package provides the admin-panel layer for Corabase. It handles collection views, entity editing, navigation, side panels (drawers), URL routing, breadcrumbs, and the full admin context. This skill covers the **programmatic APIs** for navigating and interacting with the admin.
 
-> **IMPORTANT FOR AGENTS:** All hooks in this skill must be called **inside** the `<RebaseShell>` component tree. They rely on React contexts provided by `<RebaseNavigation>`, `<SidePanelProvider>`, and `<RebaseRouteDefs>`. In a page of your own app with no shell, a `CollectionsProvider` provides the collection, URL, side-panel and side-dialog controllers instead (0.25+, see §4).
+> **IMPORTANT FOR AGENTS:** All hooks in this skill must be called **inside** the `<CorabaseShell>` component tree. They rely on React contexts provided by `<CorabaseNavigation>`, `<SidePanelProvider>`, and `<CorabaseRouteDefs>`. In a page of your own app with no shell, a `CollectionsProvider` provides the collection, URL, side-panel and side-dialog controllers instead (0.25+, see §4).
 
 > **Customizing the admin** — a settings page, a dashboard, a bulk action, an approval queue, a master-detail page, a new view mode, a replaced screen? Read the **`rebase-customize-admin`** skill first. It is one short page — building blocks, hooks, places — and points at tested recipes shipped in `node_modules/@corabase/cms/recipes`.
 
@@ -24,7 +24,7 @@ The `@corabase/cms` package provides the admin-panel layer for Corabase. It hand
 | One record's form in your own page | `<RecordForm>` | `@corabase/cms` |
 | One record, read-only, in your own page | `<RecordDetail>` | `@corabase/cms` |
 | One value of a row, drawn as the admin draws it | `<FieldValue>` | `@corabase/cms` |
-| Add custom top-level views | `<RebaseCMS views={[...]}>` | `@corabase/cms` |
+| Add custom top-level views | `<CorabaseCMS views={[...]}>` | `@corabase/cms` |
 | Replace how one field is edited or shown | `fields: { <key>: { Field, Preview } }` in `customizeTable` | see §12 |
 | Open an entity selection dialog | `useSelectionDialog()` | `@corabase/cms` |
 | Open a custom side dialog | `useSideDialogsController()` | `@corabase/cms` |
@@ -303,7 +303,7 @@ registry.collections?.forEach(c => {
 
 ## 4. Embedding Collections with CollectionPanel
 
-`CollectionPanel` is a high-level wrapper for embedding collection views inside custom pages (dashboards, home pages, entity detail views). Name the collection by `path` (registered with `<RebaseCMS>`), or hand it over as a value with `collection` (0.25+) — then it works in a page of your own app too, with no CMS around it (see *Outside the CMS* below).
+`CollectionPanel` is a high-level wrapper for embedding collection views inside custom pages (dashboards, home pages, entity detail views). Name the collection by `path` (registered with `<CorabaseCMS>`), or hand it over as a value with `collection` (0.25+) — then it works in a page of your own app too, with no CMS around it (see *Outside the CMS* below).
 
 ```typescript
 import { CollectionPanel } from "@corabase/cms";
@@ -313,7 +313,7 @@ import { CollectionPanel } from "@corabase/cms";
 
 ```typescript
 type CollectionPanelProps = {
-    /** The collection: its name ("tasks"), registered with RebaseCMS or a
+    /** The collection: its name ("tasks"), registered with CorabaseCMS or a
      *  CollectionsProvider, or the collection as a value */
     collection: AdminCollection | string;
 
@@ -420,27 +420,27 @@ itself out by its own width, not the window's. The collection's
 ### Outside the CMS: your own page, any router (0.25+)
 
 A collection's table, or one record's form, can live in a page of your own app
-with no `<RebaseCMS>`, `<RebaseNavigation>` or `<RebaseShell>`. They need
-`<Rebase>` above them and a React Router router — any router (`<BrowserRouter>`
+with no `<CorabaseCMS>`, `<CorabaseNavigation>` or `<CorabaseShell>`. They need
+`<Corabase>` above them and a React Router router — any router (`<BrowserRouter>`
 works; a data router is not required), at any path. A router is required:
 there is no router-less mode.
 
 ```tsx
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 import { CollectionPanel, RecordForm } from "@corabase/cms";
 
-<Rebase client={client} authController={authController}>
+<Corabase client={client} authController={authController}>
     <BrowserRouter>
         {/* A collection's table, the collection passed as a value */}
         <CollectionPanel collection={postsCollection}/>
 
-        {/* One record's form — loaded by id, saved through <Rebase>'s data layer.
+        {/* One record's form — loaded by id, saved through <Corabase>'s data layer.
             Leave out id to create a record. */}
         <RecordForm collection={postsCollection} id="123"
             onSaved={({ id }) => console.log("saved", id)}
             onClose={() => navigate("/posts")}/>
     </BrowserRouter>
-</Rebase>
+</Corabase>
 ```
 
 - `RecordForm` props (0.29+): `fields?: string[]` shows only those fields,
@@ -461,7 +461,7 @@ import { CollectionPanel, RecordForm } from "@corabase/cms";
   (0.29+) draws one value as the server sends it (`useRows`, `client.data`)
   through `PropertyPreview`. A belongsTo's foreign key
   (`field="customer" value={order.customerId}`) is shown as the target's title. It needs the collection
-  registered above it (`<RebaseCMS>` or `CollectionsProvider` — every table the server serves is); an unknown
+  registered above it (`<CorabaseCMS>` or `CollectionsProvider` — every table the server serves is); an unknown
   collection or field throws.
 
 - No CMS route serves the page, so a record clicked in the table opens in a
@@ -485,9 +485,9 @@ import { CollectionPanel, CollectionsProvider } from "@corabase/cms";
   (`createBrowserRouter`) blocks in-app navigation too; under `<BrowserRouter>`
   they fall back to the browser's leave-page prompt. In 0.24 and earlier the
   record views threw outside a data router.
-- **Theme:** `<Rebase>` puts a `dark` class on `<html>` and follows
+- **Theme:** `<Corabase>` puts a `dark` class on `<html>` and follows
   `prefers-color-scheme` unless the host app owns the theme. To own it, pass your
-  controller — `<Rebase modeController={{ mode, setMode }}>` (0.25+, a
+  controller — `<Corabase modeController={{ mode, setMode }}>` (0.25+, a
   `ModeController`: `mode: "light" | "dark"`, `setMode("light" | "dark" | "system")`)
   — and Corabase never touches `<html>`, the media query or localStorage.
 
@@ -668,7 +668,7 @@ type NavigationStateController = {
 
 ## 9. Admin Context (All-in-One)
 
-Use `useAdminContext()` to get the full admin context combining the core `RebaseContext` with all admin-specific controllers.
+Use `useAdminContext()` to get the full admin context combining the core `CorabaseContext` with all admin-specific controllers.
 
 ```typescript
 import { useAdminContext } from "@corabase/cms";
@@ -677,7 +677,7 @@ import { useAdminContext } from "@corabase/cms";
 ### AdminContext Type
 
 ```typescript
-type AdminContext = RebaseContext & {
+type AdminContext = CorabaseContext & {
     sidePanelController: SidePanelController;
     sideDialogsController: SideDialogsController;
     urlController: UrlController;
@@ -695,11 +695,11 @@ const context = useAdminContext();
 context.sidePanelController.open({ path: "products", id: "abc" });
 context.urlController.navigate(context.urlController.buildUrlCollectionPath("orders"));
 context.collectionRegistryController.getCollection("products");
-context.authController; // from RebaseContext
-context.data;           // flat rows from RebaseContext, as useRows and client.data return them
+context.authController; // from CorabaseContext
+context.data;           // flat rows from CorabaseContext, as useRows and client.data return them
 ```
 
-> **TIP:** Use `useAdminContext()` instead of `useRebaseContext()` when you need admin controllers (side panels, navigation, URL). Use `useRebaseContext()` from `@corabase/app` when you only need core context (auth, data, storage).
+> **TIP:** Use `useAdminContext()` instead of `useCorabaseContext()` when you need admin controllers (side panels, navigation, URL). Use `useCorabaseContext()` from `@corabase/app` when you only need core context (auth, data, storage).
 
 ---
 
@@ -775,7 +775,7 @@ function CreateButton() {
 
 ## 10. Custom Top-Level Views
 
-Add custom pages to the main admin navigation using the `views` prop on `<RebaseCMS>`. Views appear alongside collections in the sidebar and home page.
+Add custom pages to the main admin navigation using the `views` prop on `<CorabaseCMS>`. Views appear alongside collections in the sidebar and home page.
 
 ### AppView Interface
 
@@ -797,7 +797,7 @@ interface AppView {
 ### Static Views
 
 ```tsx
-<RebaseCMS
+<CorabaseCMS
     tableCustomizations={tableCustomizations}
     views={[
         { slug: "dashboard", name: "Dashboard", icon: "LayoutDashboard", view: <Dashboard /> },
@@ -812,7 +812,7 @@ interface AppView {
 Pass a function instead of an array to dynamically resolve views based on the current user:
 
 ```tsx
-<RebaseCMS
+<CorabaseCMS
     tableCustomizations={tableCustomizations}
     views={({ user, authController, data }) => [
         { slug: "dashboard", name: "Dashboard", icon: "LayoutDashboard", view: <Dashboard /> },
@@ -827,20 +827,20 @@ The builder receives `{ user, authController, data }` — `data` reads rows as t
 
 ### Plugin-Contributed Views
 
-Plugins can also contribute views via the `views` property on `RebasePlugin`:
+Plugins can also contribute views via the `views` property on `CorabasePlugin`:
 
 ```tsx
-const myPlugin: RebasePlugin = {
+const myPlugin: CorabasePlugin = {
     key: "analytics",
     views: [
         { slug: "analytics", name: "Analytics", icon: "BarChart3", view: <Analytics /> }
     ]
 };
 
-// `plugins` is a prop of <Rebase>, NOT of <RebaseCMS>.
-<Rebase plugins={[myPlugin]} client={client} authController={authController}>
-    {() => <RebaseCMS tableCustomizations={tableCustomizations} />}
-</Rebase>
+// `plugins` is a prop of <Corabase>, NOT of <CorabaseCMS>.
+<Corabase plugins={[myPlugin]} client={client} authController={authController}>
+    {() => <CorabaseCMS tableCustomizations={tableCustomizations} />}
+</Corabase>
 ```
 
 All views (admin, builder, plugin) are merged in order: **admin views → Studio dev views → Plugin views**.
@@ -852,11 +852,11 @@ All views (admin, builder, plugin) are merged in order: **admin views → Studio
   renders — the first plugin's innermost, the last plugin's outermost. In 0.24
   and earlier only the last plugin that returned a wrapper rendered.
 - **`hooks.modifyCollectionAsync` and `lifecycle.onCollectionChange` are
-  deprecated: nothing ever invoked them.** They still compile, and `<Rebase>`
+  deprecated: nothing ever invoked them.** They still compile, and `<Corabase>`
   warns once per plugin that sets one. For a change that needs data, fetch the
-  data before rendering `<Rebase>`, then build the plugin from the result, so its
+  data before rendering `<Corabase>`, then build the plugin from the result, so its
   `hooks.modifyCollection` is synchronous over data it already has — a plugin's
-  `loading: true` does not hold back `<Rebase>`'s plain children, and
+  `loading: true` does not hold back `<Corabase>`'s plain children, and
   `modifyCollection` is not re-applied when data arrives later. To react to
   changes, subscribe with `context.data.table(slug).listen(...)` from
   `lifecycle.onMount`, unsubscribing in `onUnmount`. (The `onCollectionChange`
@@ -884,7 +884,7 @@ The `roles` field provides declarative access control. When set, the view is exc
 Views participate in the same navigation group system as collections. Use the `group` property on the view, or control grouping centrally via `navigationGroupMappings`:
 
 ```tsx
-<RebaseCMS
+<CorabaseCMS
     tableCustomizations={tableCustomizations}
     views={[
         { slug: "dashboard", name: "Dashboard", view: <Dashboard />, group: "Analytics" },
@@ -901,7 +901,7 @@ Views participate in the same navigation group system as collections. Use the `g
 
 ## 11. Where the Admin Lives — Mounting Under a URL Prefix
 
-In the default scaffold the frontend **is** the admin panel: `App.tsx` renders `<RebaseAuth>` + `<RebaseCMS>` + `<RebaseShell>` at the root, so the deployed URL shows the admin directly. There is no separate admin URL — in production one server serves both the API (`/api/*`) and this SPA.
+In the default scaffold the frontend **is** the admin panel: `App.tsx` renders `<CorabaseAuth>` + `<CorabaseCMS>` + `<CorabaseShell>` at the root, so the deployed URL shows the admin directly. There is no separate admin URL — in production one server serves both the API (`/api/*`) and this SPA.
 
 When a project ships its **own product app** as the frontend, the admin is mounted under a prefix (commonly `/admin`) instead. Split the Vite entry by URL so each app is lazy-loaded and product visitors never download the admin bundle:
 
@@ -921,7 +921,7 @@ root.render(<RouterProvider router={router}/>);
 ```
 
 When the admin is the whole frontend, do not hand-write the prefix at all: set
-`apps.<name>.path` in `corabase.json` and `corabase build` passes it to Vite as
+`apps.<name>.path` in `corabase.json` and `cora build` passes it to Vite as
 `base`, which the scaffold's `main.tsx` already reads back out of
 `import.meta.env.BASE_URL` and gives to the router as `basename`.
 
@@ -930,10 +930,10 @@ no `basename`, is to tell the CMS about the prefix instead:
 
 ```tsx
 // frontend/src/AdminApp.tsx — tell the admin about the prefix
-<RebaseCMS tableCustomizations={tableCustomizations} basePath="/admin" />
+<CorabaseCMS tableCustomizations={tableCustomizations} basePath="/admin" />
 ```
 
-> **IMPORTANT FOR AGENTS:** Choose **either** a router `basename="/admin"` **or** `<RebaseCMS basePath="/admin">` — never both, or the prefix is applied twice. Without either, collection views hang on a spinner because URL⇄collection resolution never matches. `<RebaseCMS>` works under any React Router router (0.25+; in 0.24 and earlier it required a **data router**, `createBrowserRouter`, because of `useBlocker`). Prefer a data router anyway: under it, unsaved-changes guards also block in-app navigation, where under `<BrowserRouter>` they can only prompt when leaving the app.
+> **IMPORTANT FOR AGENTS:** Choose **either** a router `basename="/admin"` **or** `<CorabaseCMS basePath="/admin">` — never both, or the prefix is applied twice. Without either, collection views hang on a spinner because URL⇄collection resolution never matches. `<CorabaseCMS>` works under any React Router router (0.25+; in 0.24 and earlier it required a **data router**, `createBrowserRouter`, because of `useBlocker`). Prefer a data router anyway: under it, unsaved-changes guards also block in-app navigation, where under `<BrowserRouter>` they can only prompt when leaving the app.
 
 ---
 
@@ -991,8 +991,8 @@ The admin package exports the following components (from `@corabase/cms`):
 
 | Component | Description |
 |-----------|-------------|
-| `RebaseCMS` | Declarative admin config (`tableCustomizations`, `externalCollections`, views, editor) — renders nothing |
-| `RebaseShell` | App shell (drawer, nav, routes, layout) — renders the actual UI |
+| `CorabaseCMS` | Declarative admin config (`tableCustomizations`, `externalCollections`, views, editor) — renders nothing |
+| `CorabaseShell` | App shell (drawer, nav, routes, layout) — renders the actual UI |
 | `CollectionPanel` | Embed a collection view inside custom pages — `collection` by name or as a value; `where`, `orderBy`, `fields`, `toolbar`, `rowActions`, `onRowClick` (0.29+) |
 | `RecordForm` | One record's form in a page of your own app (0.25+); `fields`, `FormField` children, `compact`, `collectionOverrides` (0.29+) |
 | `FormField` | One field of the record form it is rendered in, by property name (0.29+) |
@@ -1012,10 +1012,10 @@ The admin package exports the following components (from `@corabase/cms`):
 | `Scaffold` | Layout scaffold component |
 | `AppBar` | Top app bar |
 | `Drawer` / `DefaultDrawer` | Sidebar drawer |
-| `RebaseAuthGate` | Auth-gated wrapper |
-| `RebaseNavigation` | Navigation provider |
-| `RebaseLayout` | Layout wrapper |
-| `RebaseRouteDefs` | Route definitions |
+| `CorabaseAuthGate` | Auth-gated wrapper |
+| `CorabaseNavigation` | Navigation provider |
+| `CorabaseLayout` | Layout wrapper |
+| `CorabaseRouteDefs` | Route definitions |
 
 > **IMPORTANT FOR AGENTS: a component-override *slot name* is not an export.**
 > `"DetailView"`, `"EntityPreview"`, `"Collection.View"`, `"Collection.Table"`,

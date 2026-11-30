@@ -188,7 +188,7 @@ export const FORBIDDEN_IN_EAGER = [
     {
         test: /packages\/app\/src\/locales\/(?!en\.ts)[^/]+$/,
         label: "a translation other than English",
-        why: "RebaseI18nProvider fetches the other six when their language is picked"
+        why: "CorabaseI18nProvider fetches the other six when their language is picked"
     },
     {
         test: /packages\/app\/src\/debug\//,
@@ -296,8 +296,8 @@ export const PROBES = {
     "sdk-minimal": {
         packages: ["client", "common", "utils", "types"],
         source: (root) => [
-            `import { createRebaseClient } from ${JSON.stringify(path.join(root, "packages", "client", "dist", "index.es.js"))};`,
-            `const client = createRebaseClient({ baseUrl: "https://api.example.com", realtime: false });`,
+            `import { createCorabaseClient } from ${JSON.stringify(path.join(root, "packages", "client", "dist", "index.es.js"))};`,
+            `const client = createCorabaseClient({ baseUrl: "https://api.example.com", realtime: false });`,
             `client.data.collection("posts").find({ limit: 10, where: { status: ["==", "published"] } }).then((r) => console.log(r));`
         ].join("\n"),
         forbidden: [
@@ -318,9 +318,9 @@ export const PROBES = {
     "cms-shell": {
         packages: ["cms", "app", "ui", "client", "common", "utils", "types", "cms-types"],
         source: (root) => [
-            `import { RebaseShell } from ${JSON.stringify(path.join(root, "packages", "cms", "dist", "index.js"))};`,
+            `import { CorabaseShell } from ${JSON.stringify(path.join(root, "packages", "cms", "dist", "index.js"))};`,
             // A side effect, so the build keeps the import.
-            `globalThis.__rebaseProbe = RebaseShell;`
+            `globalThis.__rebaseProbe = CorabaseShell;`
         ].join("\n"),
         // The app supplies React; its size is not the package's.
         external: [/^react($|\/)/, /^react-dom($|\/)/],
@@ -330,7 +330,7 @@ export const PROBES = {
                 // single-file layout split them into.
                 test: /packages\/cms\/dist\/(?:(?:components\/(?:CollectionViewBinding\/(?:CollectionViewBinding|useCollectionViewState|CollectionViewContent|CollectionViewDialogs)|EditViewBinding|DetailViewBinding|SidePanelBinding)|form\/(?:EntityForm|PropertyFieldBinding))\.js|(?:CollectionViewBinding|EditViewBinding|DetailViewBinding|SidePanelBinding|PropertyFieldBinding)-[\w-]+\.js)$/,
                 label: "the collection table, record views or entity form",
-                why: "RebaseShell reaches them through components/lazy_record_views.ts; the cms dist must stay one " +
+                why: "CorabaseShell reaches them through components/lazy_record_views.ts; the cms dist must stay one " +
                     "file per module (preserveModules), or a static import of a single-file `index.js` brings them along"
             }
         ]

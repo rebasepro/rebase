@@ -3,7 +3,7 @@ import React from "react";
 import type { SelectionController } from "../collections";
 import type { FormContext } from "./entity_views";
 import type { User } from "@corabase/types";
-import type { RebaseContext } from "../rebase_context";
+import type { CorabaseContext } from "../rebase_context";
 import type { SidePanelController } from "../controllers/side_panel_controller";
 import type { AdminCollection } from "@corabase/cms-types";
 
@@ -19,7 +19,7 @@ export interface EntityAction<M extends Record<string, unknown> = Record<string,
 
     /**
      * Translation key for the name, looked up in the admin's translations
-     * (`RebaseTranslations`, or keys you add through the `translations` prop).
+     * (`CorabaseTranslations`, or keys you add through the `translations` prop).
      * When set, the admin shows the translated text and falls back to
      * {@link name} where the key has no translation; when not, it shows
      * {@link name} as written. The built-in actions set it (`"edit"`,
@@ -126,7 +126,7 @@ export type EntityActionClickProps<M extends Record<string, unknown>, USER exten
      */
     id?: string | number;
 
-    context?: RebaseContext<USER>;
+    context?: CorabaseContext<USER>;
 
     /**
      * The collection path the record is at, subcollection segments included

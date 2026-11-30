@@ -9,7 +9,7 @@ Corabase is a **code-first** backend for Postgres, and the panel renders from th
 ## Quick Setup
 
 \`\`\`typescript
-const rebase = createRebaseClient(config);
+const rebase = createCorabaseClient(config);
 \`\`\`
 
 - Auto-generated REST APIs

@@ -3,7 +3,7 @@ import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { RebaseBackendAppConfig } from "@corabase/types";
+import type { CorabaseBackendAppConfig } from "@corabase/types";
 import {
     assessManagedCompatibility,
     buildableApps,
@@ -600,7 +600,7 @@ cms: "/admin" } }
         });
 
         it("accepts an app that is entirely the CMS", () => {
-            // What `corabase init` scaffolds: one frontend, at the root, and the
+            // What `cora init` scaffolds: one frontend, at the root, and the
             // whole of it is the panel.
             const { issues } = validateManifest({
                 corabase: "^1",
@@ -670,7 +670,7 @@ cms: "admin" } }
 
         it("refuses a second CMS, naming the app that already has one", () => {
             // Everything downstream says "the project's CMS" — the console
-            // button, the app row, `corabase apps list`. Two would make each of
+            // button, the app row, `cora apps list`. Two would make each of
             // them pick one arbitrarily.
             const { issues } = validateManifest({
                 corabase: "^1",
@@ -1226,7 +1226,7 @@ runtime: "managed" as const },
     });
 
     it("keeps a URL path as written through a rewrite", () => {
-        // `corabase eject` loads the manifest and writes it back. A load that
+        // `cora eject` loads the manifest and writes it back. A load that
         // stored the split pieces would have that rewrite turn
         // "https://admin.example.com" into "/" — the app silently moved off
         // its hostname, in a commit about the backend's runtime.
@@ -1255,8 +1255,8 @@ runtime: "managed" as const },
  *
  * `writeManifest` emitted exactly `$schema`, `rebase` and `apps`, and two
  * commands with no visible relationship to either key rewrite this file:
- * `corabase eject` (whose output announces `corabase.json … runtime: custom`) and
- * `corabase apps init --force`. So an organisation's committed
+ * `cora eject` (whose output announces `corabase.json … runtime: custom`) and
+ * `cora apps init --force`. So an organisation's committed
  * `"telemetry": false` — the only repository-wide privacy control the CLI
  * honours, which overrides every developer's own opt-in — was silently deleted,
  * and with it a multi-bucket project's whole `storage` topology.
@@ -1266,7 +1266,7 @@ runtime: "managed" as const },
  */
 describe("writeManifest preserves the whole file", () => {
     /**
-     * Every data key `RebaseProjectManifest` declares, read out of the type
+     * Every data key `CorabaseProjectManifest` declares, read out of the type
      * itself. A hand-listed set is exactly the mistake being fixed here: it
      * would lose the *next* key added the same way it lost these two.
      */
@@ -1275,8 +1275,8 @@ describe("writeManifest preserves the whole file", () => {
             path.resolve(here, "../../types/src/types/project_manifest.ts"),
             "utf8"
         );
-        const body = /export interface RebaseProjectManifest \{([\s\S]*?)\n\}/.exec(source)?.[1];
-        expect(body, "RebaseProjectManifest not found — did the interface move?").toBeTruthy();
+        const body = /export interface CorabaseProjectManifest \{([\s\S]*?)\n\}/.exec(source)?.[1];
+        expect(body, "CorabaseProjectManifest not found — did the interface move?").toBeTruthy();
         // Top-level members only: nested object literals are indented deeper.
         // `rebase` is the deprecated pre-0.39 spelling of `corabase`: read, never written.
         return [...(body as string).matchAll(/^ {4}(\$?[a-zA-Z]+)\??:/gm)].map(m => m[1]).filter(key => key !== "rebase");
@@ -1305,7 +1305,7 @@ describe("writeManifest preserves the whole file", () => {
     });
 
     it("keeps the telemetry opt-out a rewrite did not model", () => {
-        // `corabase apps init --force` writes a *synthesized* manifest: it cannot
+        // `cora apps init --force` writes a *synthesized* manifest: it cannot
         // know either key, because both are authored rather than inferred.
         fs.writeFileSync(
             path.join(scratch, "corabase.json"),
@@ -1358,7 +1358,7 @@ describe("writeManifest preserves the whole file", () => {
         const loaded = loadManifest(scratch).manifest;
         writeManifest(scratch, {
             ...loaded,
-            apps: { ...loaded.apps, backend: { ...loaded.apps.backend, registerDatabase: true } as RebaseBackendAppConfig }
+            apps: { ...loaded.apps, backend: { ...loaded.apps.backend, registerDatabase: true } as CorabaseBackendAppConfig }
         });
 
         const raw = JSON.parse(fs.readFileSync(path.join(scratch, "corabase.json"), "utf8"));
@@ -1602,7 +1602,7 @@ runtime: "managed" }, scratch)).toEqual({
     it("derives hasTables from the directory's index, not from the directory", () => {
         // This replaces `mode: "cms" | "baas"`. Where tables come from was
         // never an independent choice — and an index is what the loader reads.
-        const app: RebaseBackendAppConfig = { type: "backend", runtime: "managed" };
+        const app: CorabaseBackendAppConfig = { type: "backend", runtime: "managed" };
         mkdir("backend/schema");
         touch("backend/schema/posts.ts");
         expect(resolveBackendPaths(app, scratch).hasTables).toBe(false);
@@ -1617,7 +1617,7 @@ runtime: "managed" }, scratch)).toEqual({
 
     it("looks for the index where tables points", () => {
         touch("backend/schema/index.ts");
-        const moved: RebaseBackendAppConfig = { type: "backend", runtime: "managed", tables: "db/tables" };
+        const moved: CorabaseBackendAppConfig = { type: "backend", runtime: "managed", tables: "db/tables" };
         expect(resolveBackendPaths(moved, scratch).hasTables).toBe(false);
         touch("db/tables/index.ts");
         expect(resolveBackendPaths(moved, scratch).hasTables).toBe(true);

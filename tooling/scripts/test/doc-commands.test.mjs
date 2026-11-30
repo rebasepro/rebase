@@ -5,13 +5,13 @@
  * The check accepted commands the CLI rejects, in four ways:
  *
  *   - Subcommands were every `case "x":` anywhere in a command's module, so an
- *     inner switch counted too: `corabase apps backend` (a `switch (app.type)`
- *     case) and `corabase cloud list` (a case of `cloud projects`) passed, and
+ *     inner switch counted too: `cora apps backend` (a `switch (app.type)`
+ *     case) and `cora cloud list` (a case of `cloud projects`) passed, and
  *     both exit 1.
  *   - `telemetry` dispatches subcommands and was not in the map at all.
  *   - A command whose spec declares no flags was "not flag-checked", and the
  *     `generate-sdk` spec lives in `cli.ts`, which was never read — so
- *     `corabase generate-sdk --ouput` passed.
+ *     `cora generate-sdk --ouput` passed.
  *   - A fence indented under a list item was never read as commands.
  *
  * Run: node --test tooling/scripts/test/
@@ -135,12 +135,12 @@ const findingsFor = (doc) =>
 test("commands the CLI dispatches pass", () => {
     assert.deepEqual(findingsFor(
         "```bash\n" +
-        "corabase apps list --json\n" +
-        "corabase cloud projects list\n" +
-        "corabase cloud deploy\n" +
-        "corabase telemetry enable\n" +
-        "corabase generate-sdk -o ./sdk\n" +
-        "corabase dev -P 3005\n" +
+        "cora apps list --json\n" +
+        "cora cloud projects list\n" +
+        "cora cloud deploy\n" +
+        "cora telemetry enable\n" +
+        "cora generate-sdk -o ./sdk\n" +
+        "cora dev -P 3005\n" +
         "```\n"
     ), []);
 });
@@ -148,32 +148,32 @@ test("commands the CLI dispatches pass", () => {
 test("a case of an inner switch is not a subcommand", () => {
     assert.deepEqual(findingsFor(
         "```bash\n" +
-        "corabase apps backend\n" +
-        "corabase cloud list\n" +
-        "corabase cloud create my-app\n" +
+        "cora apps backend\n" +
+        "cora cloud list\n" +
+        "cora cloud create my-app\n" +
         "```\n"
     ), [
-        "2: `corabase apps backend` is not a subcommand of `apps`",
-        "3: `corabase cloud list` is not a subcommand of `cloud`",
-        "4: `corabase cloud create` is not a subcommand of `cloud`"
+        "2: `cora apps backend` is not a subcommand of `apps`",
+        "3: `cora cloud list` is not a subcommand of `cloud`",
+        "4: `cora cloud create` is not a subcommand of `cloud`"
     ]);
 });
 
 test("telemetry's subcommands and flags are checked", () => {
     assert.deepEqual(findingsFor(
         "```bash\n" +
-        "corabase telemetry frobnicate\n" +
-        "corabase telemetry status --frobnicate\n" +
+        "cora telemetry frobnicate\n" +
+        "cora telemetry status --frobnicate\n" +
         "```\n"
     ), [
-        "2: `corabase telemetry frobnicate` is not a subcommand of `telemetry`",
-        "3: `corabase telemetry` does not accept `--frobnicate`"
+        "2: `cora telemetry frobnicate` is not a subcommand of `telemetry`",
+        "3: `cora telemetry` does not accept `--frobnicate`"
     ]);
 });
 
 test("generate-sdk's flags are read from cli.ts", () => {
-    assert.deepEqual(findingsFor("```bash\ncorabase generate-sdk --ouput ./sdk\n```\n"), [
-        "2: `corabase generate-sdk` does not accept `--ouput`"
+    assert.deepEqual(findingsFor("```bash\ncora generate-sdk --ouput ./sdk\n```\n"), [
+        "2: `cora generate-sdk` does not accept `--ouput`"
     ]);
 });
 
@@ -182,12 +182,12 @@ test("a fence indented under a list item is read", () => {
         "1. Start it:\n" +
         "\n" +
         "   ```bash\n" +
-        "   corabase dev --bogus\n" +
+        "   cora dev --bogus\n" +
         "   corabase nosuchcommand\n" +
         "   ```\n"
     ), [
-        "4: `corabase dev` does not accept `--bogus`",
-        "5: `corabase nosuchcommand` is not a CLI command"
+        "4: `cora dev` does not accept `--bogus`",
+        "5: `cora nosuchcommand` is not a CLI command"
     ]);
 });
 
@@ -234,7 +234,7 @@ test("a variable the fence fills with `read` is assigned", () => {
     assert.deepEqual(findingsFor(
         "```bash\n" +
         "read -rs STRIPE_KEY   # paste the value\n" +
-        "printf %s \"$STRIPE_KEY\" | corabase cloud deploy\n" +
+        "printf %s \"$STRIPE_KEY\" | cora cloud deploy\n" +
         "read FIRST SECOND\n" +
         "echo \"$FIRST $SECOND\"\n" +
         "echo \"$NEVER_READ\"\n" +

@@ -11,8 +11,8 @@
  * To use it: put `userPreferences` in `backend/schema/user_preferences.ts`
  * (importing `defineTable` and `col` from `@corabase/server/schema`) and
  * export it from `backend/schema/index.ts`; put `userPreferencesCms` in
- * `frontend/src/cms/` and add it to `<RebaseCMS tableCustomizations={[…]}>`;
- * add `myPreferencesView` to `<RebaseCMS views={[…]}>`.
+ * `frontend/src/cms/` and add it to `<CorabaseCMS tableCustomizations={[…]}>`;
+ * add `myPreferencesView` to `<CorabaseCMS views={[…]}>`.
  */
 import React from "react";
 import { col, defineTable } from "@corabase/types";

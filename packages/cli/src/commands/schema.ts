@@ -1,5 +1,5 @@
 /**
- * CLI command: corabase schema <action>
+ * CLI command: cora schema <action>
  */
 import arg from "arg";
 import chalk from "chalk";
@@ -41,12 +41,12 @@ export async function schemaCommand(subcommand: string | undefined, rawArgs: str
     // reason.
     //
     // `cli.ts` rewrites the subcommand to `"--help"` only when the user named
-    // none, so `corabase schema --help` was covered and `corabase schema generate
+    // none, so `cora schema --help` was covered and `cora schema generate
     // --help` was not: the flag travelled into `rawArgs.slice(2)` and reached
     // the driver, whose own `schemaCommand` has no `--help` case. It *ran the
     // generator* — overwriting `src/schema.generated.ts` — for a flag whose
     // entire job is to print text. Worse, the first thing it hit outside a
-    // project was `requireProjectRoot`, so `corabase schema introspect --help` in
+    // project was `requireProjectRoot`, so `cora schema introspect --help` in
     // an empty directory exited 1 with "Could not find a Corabase project root":
     // help you cannot read until you already have a project is help for nobody.
     if (!subcommand || subcommand === "--help" || wantsHelp(rawArgs)) {
@@ -122,7 +122,7 @@ export async function schemaCommand(subcommand: string | undefined, rawArgs: str
     // `introspect` is the one schema command that reads a database, and it
     // reads the project's — resolved the way every `db` command resolves it,
     // started if that is what it takes. It used to pass `.env` and nothing
-    // else, so on the managed database or after `corabase dev --docker` (with
+    // else, so on the managed database or after `cora dev --docker` (with
     // the scaffold's DATABASE_URL commented out, on purpose) it said
     // "DATABASE_URL is not set", and `--docker` and `--database-url` passed the
     // flag check only to be ignored.
@@ -184,15 +184,15 @@ function reportInstructionsAfterIntrospect(projectRoot: string): void {
     console.log("");
 }
 
-/** One page per subcommand, so `corabase schema <action> --help` says something. */
+/** One page per subcommand, so `cora schema <action> --help` says something. */
 const SCHEMA_ACTION_HELP: Record<string, { usage: string; summary: string; notes?: string[] }> = {
     generate: {
-        usage: "corabase schema generate [--schema-dir <dir>] [--output <file>] [--watch]",
+        usage: "cora schema generate [--schema-dir <dir>] [--output <file>] [--watch]",
         summary: "Generate the Drizzle schema from the tables in backend/schema.",
         notes: ["--watch regenerates on every change to a schema file.", `--schema-dir <dir>: ${SCHEMA_DIR_FLAG_HELP}.`]
     },
     introspect: {
-        usage: "corabase schema introspect [--schema-dir <dir>] [--schema <name>] [--force] [--from supabase] [--data-inference | --no-data-inference] [--users]",
+        usage: "cora schema introspect [--schema-dir <dir>] [--schema <name>] [--force] [--from supabase] [--data-inference | --no-data-inference] [--users]",
         summary: "Read an existing database and write its tables as defineTable modules into backend/schema.",
         notes: [
             "--force overwrites table modules that are already there.",
@@ -203,7 +203,7 @@ const SCHEMA_ACTION_HELP: Record<string, { usage: string; summary: string; notes
             "--users also writes backend/schema/users.ts for rebase.users, as a defineAuthTable that matches it: "
                 + "the file to add columns, roles and hooks to the users table. Without it, rebase.users is "
                 + "served as the users table as it is.",
-            "Reads this project's database, the one `corabase db url` prints: --database-url <url> names another; "
+            "Reads this project's database, the one `cora db url` prints: --database-url <url> names another; "
                 + "--docker uses the compose one, starting it if needed."
         ]
     },
@@ -218,17 +218,17 @@ const SCHEMA_ACTION_HELP: Record<string, { usage: string; summary: string; notes
         ]
     },
     show: {
-        usage: "corabase schema show [table] [--remote] [--schema-dir <dir>]",
+        usage: "cora schema show [table] [--remote] [--schema-dir <dir>]",
         summary: "The tables, or one table's columns, relations and row-level security.",
         notes: [
             "Reads backend/schema by default (--schema-dir <dir> names another directory).",
             "--remote asks the running server instead (GET /api/schema/tables): what the API describes to this credential.",
             "Target flags imply --remote: --project <slug> (Corabase Cloud), --cloud (the linked project), --url <server>,",
-            "--token <bearer>, --session (after `corabase auth login`), --anon. --json prints the descriptors; --yes is accepted and unused."
+            "--token <bearer>, --session (after `cora auth login`), --anon. --json prints the descriptors; --yes is accepted and unused."
         ]
     },
     stale: {
-        usage: "corabase schema stale [--schema-dir <dir>] [--output <file>] [--fix]",
+        usage: "cora schema stale [--schema-dir <dir>] [--output <file>] [--fix]",
         summary: "Report generated schema files that no longer match the tables.",
         notes: ["--fix regenerates them instead of only reporting."]
     }
@@ -248,7 +248,7 @@ ${chalk.bold(`rebase schema ${action}`)}
 ${chalk.green.bold("Usage")}
   ${chalk.blue(entry.usage)}
 ${entry.notes?.length ? `\n${chalk.green.bold("Notes")}\n${entry.notes.map(n => `  ${chalk.gray(`• ${n}`)}`).join("\n")}\n` : ""}
-${chalk.gray("Run `corabase schema --help` for every subcommand.")}
+${chalk.gray("Run `cora schema --help` for every subcommand.")}
 `);
         return;
     }

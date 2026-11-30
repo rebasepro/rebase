@@ -7,7 +7,7 @@
  * 404), a 409 is whatever the test says, and `online: false` is a network error
  * before the request reaches anything.
  */
-import { RebaseApiError, type FindParams, type FindResult, type WriteOptions } from "@corabase/types";
+import { CorabaseApiError, type FindParams, type FindResult, type WriteOptions } from "@corabase/types";
 import { fakeTableClient } from "./fake-table";
 import { OfflineManager } from "../../src/offline";
 import { MemoryOfflineStore, type PendingMutation } from "../../src/offline-store";
@@ -23,7 +23,7 @@ export const frame = (data: Row[]): FindResult<Row> => ({
     meta: { total: data.length, limit: 20, offset: 0, hasMore: false }
 });
 
-export const networkError = () => new RebaseApiError("fetch failed", { status: 0, code: "NETWORK_ERROR" });
+export const networkError = () => new CorabaseApiError("fetch failed", { status: 0, code: "NETWORK_ERROR" });
 
 export interface Call {
     op: string;
@@ -79,7 +79,7 @@ export function fakeServer() {
             const replayed = key === undefined ? undefined : answered.get(key);
             if (replayed) return replayed;
             const existing = rows.get(String(id));
-            if (!existing) throw new RebaseApiError("Not found", { status: 404, code: "NOT_FOUND" });
+            if (!existing) throw new CorabaseApiError("Not found", { status: 404, code: "NOT_FOUND" });
             const row = { ...existing, ...data, id };
             rows.set(String(id), row);
             if (key !== undefined) answered.set(key, { ...row });
@@ -89,13 +89,13 @@ export function fakeServer() {
         },
         async delete(id: string | number, options?: WriteOptions) {
             check("delete", id, undefined, options);
-            if (!rows.has(String(id))) throw new RebaseApiError("Not found", { status: 404, code: "NOT_FOUND" });
+            if (!rows.has(String(id))) throw new CorabaseApiError("Not found", { status: 404, code: "NOT_FOUND" });
             rows.delete(String(id));
         },
         async deleteMany(ids: (string | number)[], options?: WriteOptions) {
             check("deleteMany", ids, undefined, options);
             // As the real route does: one missing id refuses the whole batch.
-            if (ids.some((id) => !rows.has(String(id)))) throw new RebaseApiError("Not found", { status: 404, code: "NOT_FOUND" });
+            if (ids.some((id) => !rows.has(String(id)))) throw new CorabaseApiError("Not found", { status: 404, code: "NOT_FOUND" });
             for (const id of ids) rows.delete(String(id));
         },
         async count(params?: FindParams) {

@@ -2,7 +2,7 @@ import React from "react";
 import { GoogleAuthProvider } from "firebase/auth";
 
 import {
-    Rebase,
+    Corabase,
     ModeControllerProvider,
     SnackbarProvider,
     useBrowserTitleAndIcon,
@@ -10,7 +10,7 @@ import {
     useBuildModeController,
     useBuildAdminModeController,
     AdminModeControllerProvider,
-    RebaseRoutes
+    CorabaseRoutes
 } from "@corabase/app";
 import {
     AppBar,
@@ -24,10 +24,10 @@ import {
     UrlContext,
     NavigationStateContext,
     SidePanelProvider,
-    RebaseRoute
+    CorabaseRoute
 } from "@corabase/cms";
 import { DEFAULT_DATA_SOURCE_KEY } from "@corabase/types";
-import { PropertyConfig, RebaseContext, buildRebaseData } from "@corabase/cms-types";
+import { PropertyConfig, CorabaseContext, buildCorabaseData } from "@corabase/cms-types";
 import { CenteredView, CircularProgressCenter } from "@corabase/ui";
 import { buildSdkData } from "@corabase/common";
 import { Route, Outlet, Navigate } from "react-router";
@@ -60,7 +60,7 @@ const DEFAULT_SIGN_IN_OPTIONS = [
  * configuration object.
  *
  * If you are building a larger app and need finer control, you can use
- * {@link Rebase}, {@link Scaffold}, {@link SideDialogs}
+ * {@link Corabase}, {@link Scaffold}, {@link SideDialogs}
  * and {@link NavigationRoutes} instead.
  *
  * @param props
@@ -171,7 +171,7 @@ export function RebaseFirebaseApp({
     } = useFirebaseAccessGate({
         authController,
         accessGate,
-        data: buildRebaseData(firestoreDelegate),
+        data: buildCorabaseData(firestoreDelegate),
         storageSource
     });
 
@@ -221,7 +221,7 @@ export function RebaseFirebaseApp({
                     <CollectionRegistryContext.Provider value={collectionRegistryController}>
                         <UrlContext.Provider value={urlController}>
                             <NavigationStateContext.Provider value={navigationStateController}>
-                                <Rebase
+                                <Corabase
                                     authController={authController}
                                     modeController={modeController}
                                     userConfigPersistence={userConfigPersistence}
@@ -236,7 +236,7 @@ export function RebaseFirebaseApp({
                         {({
                             context,
                             loading
-                        }: { context: RebaseContext, loading: boolean }) => {
+                        }: { context: CorabaseContext, loading: boolean }) => {
 
                             let component;
                             if (loading || authLoading) {
@@ -260,7 +260,7 @@ export function RebaseFirebaseApp({
 
                                     component = (
                                         <SidePanelProvider>
-                                            <RebaseRoutes>
+                                            <CorabaseRoutes>
                                                 <Route element={
                                                     <Scaffold
                                                         logo={usedLogo}
@@ -272,9 +272,9 @@ export function RebaseFirebaseApp({
                                                     </Scaffold>
                                                 }>
                                                     <Route path="/" element={components?.HomePage ? <components.HomePage/> : fallbackRoute}/>
-                                                    <Route path="/c/*" element={<RebaseRoute/>}/>
+                                                    <Route path="/c/*" element={<CorabaseRoute/>}/>
                                                 </Route>
-                                            </RebaseRoutes>
+                                            </CorabaseRoutes>
                                         </SidePanelProvider>
                                     );
                                 }
@@ -282,7 +282,7 @@ export function RebaseFirebaseApp({
 
                             return component;
                         }}
-                                </Rebase>
+                                </Corabase>
                             </NavigationStateContext.Provider>
                         </UrlContext.Provider>
                     </CollectionRegistryContext.Provider>

@@ -13,7 +13,7 @@ export interface BuildModeControllerOptions {
     /**
      * `false` builds a controller that touches nothing outside React: no `dark`
      * class on `<html>`, no `prefers-color-scheme` listener, no localStorage.
-     * `<Rebase>` passes it when the host app hands over its own
+     * `<Corabase>` passes it when the host app hands over its own
      * `modeController`. Defaults to `true`.
      */
     enabled?: boolean;

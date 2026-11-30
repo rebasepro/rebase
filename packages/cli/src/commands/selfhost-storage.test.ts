@@ -9,7 +9,7 @@ import { DEFAULT_STORAGE_SOURCE_KEY, type StorageSourceDefinition } from "@corab
  * Every local bucket a self-hosted container writes lands on a volume it can
  * write to.
  *
- * Asked of the compose files `corabase init` and `corabase eject` write, through
+ * Asked of the compose files `cora init` and `cora eject` write, through
  * the resolver boot runs, with a named bucket declared. Both pointed the
  * default source at a volume with `STORAGE_PATH` while `bucket("media")`
  * resolved beside the code's own base path, on the container's filesystem,
@@ -109,7 +109,7 @@ const cases = [
             path.posix.join(mounts.find(mount => mount.source === "./dist-bundle")!.target, "uploads")
     },
     {
-        name: "the docker-compose.custom.yml `corabase eject` writes",
+        name: "the docker-compose.custom.yml `cora eject` writes",
         compose: path.join(CLI_ROOT, "templates", "eject", "docker-compose.custom.yml"),
         service: "backend",
         dockerfile: path.join(CLI_ROOT, "templates", "eject", "Dockerfile"),

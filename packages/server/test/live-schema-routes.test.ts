@@ -484,8 +484,8 @@ describe("who may apply", () => {
 describe("a project that keeps versioned migrations", () => {
     it("says what still has to be done, on the plan and on the result", async () => {
         const { post } = harness({ usesVersionedMigrations: () => true });
-        expect(((await (await post("/plan", change)).json()) as { followUp: string[] }).followUp[0]).toContain("corabase db generate");
-        expect(((await (await post("/apply", change)).json()) as { followUp: string[] }).followUp[0]).toContain("corabase db generate");
+        expect(((await (await post("/plan", change)).json()) as { followUp: string[] }).followUp[0]).toContain("cora db generate");
+        expect(((await (await post("/apply", change)).json()) as { followUp: string[] }).followUp[0]).toContain("cora db generate");
     });
 
     it("stays quiet for a project that does not keep them, or a change with no DDL", async () => {

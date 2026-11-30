@@ -158,7 +158,7 @@ export function objectsLeftBehind(objects: readonly DatabaseObjectRow[]): LeftBe
         ...(object.table_name ? { table: object.table_name } : {}),
         why: object.kind === "extension"
             ? "an extension of the database; enable it on the new one (`CREATE EXTENSION`) if the app uses it"
-            : `a ${object.kind} is not part of a table definition; apply its SQL after \`db push\` (\`corabase cloud db query --file\` on Corabase Cloud)`,
+            : `a ${object.kind} is not part of a table definition; apply its SQL after \`db push\` (\`cora cloud db query --file\` on Corabase Cloud)`,
         ...(object.definition ? { sql: object.definition } : {})
     }));
 }
@@ -166,8 +166,8 @@ export function objectsLeftBehind(objects: readonly DatabaseObjectRow[]): LeftBe
 /** The left-behind objects' SQL as one reviewable file. */
 export function renderLeftBehindSql(schema: string, items: readonly LeftBehind[]): string {
     const lines = [
-        `-- Objects \`corabase schema introspect\` did not carry over from schema "${schema}".`,
-        "-- A draft: `corabase db push` does not apply a file whose name starts with `_`.",
+        `-- Objects \`cora schema introspect\` did not carry over from schema "${schema}".`,
+        "-- A draft: `cora db push` does not apply a file whose name starts with `_`.",
         "-- Review each one, make it safe to run again (DROP TRIGGER IF EXISTS before CREATE TRIGGER),",
         "-- then rename the file without the `_`: every push applies it, and again whenever it changes.",
         "-- Functions that referenced Supabase (auth.uid(), auth.users, roles anon/authenticated)",

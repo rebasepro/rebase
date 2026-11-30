@@ -5,7 +5,7 @@
  * in several `package.json` files — the root, `backend/`, `frontend/`,
  * `config/`, and whatever else the repository holds. Bumping them by hand means
  * finding every one, keeping each range's `^` or `~`, and noticing the override
- * that quietly wins over all of them. `corabase upgrade` is that job, done the same
+ * that quietly wins over all of them. `cora upgrade` is that job, done the same
  * way every time; the control plane runs it too, when it rebuilds a managed
  * project on a newer release.
  *
@@ -152,7 +152,7 @@ export interface ProjectFiles {
  * `dist-bundle`, `dist-bundle-admin`, …) and anything hidden (`.git`,
  * `.rebase`, an editor's worktrees). None of them hold a manifest anybody
  * authored for this project, and `dist-bundle/package.json` in particular is a
- * generated copy that `corabase build` rewrites anyway. They are skipped whether
+ * generated copy that `cora build` rewrites anyway. They are skipped whether
  * or not git ignores them.
  */
 function skipDirectory(name: string): boolean {
@@ -512,7 +512,7 @@ function planPackageJson(
         throw new UpgradeError(
             `Could not rewrite ${file} without disturbing it; nothing was written.`,
             "rewrite_failed",
-            "Move its @corabase versions by hand, then run `corabase upgrade` again."
+            "Move its @corabase versions by hand, then run `cora upgrade` again."
         );
     }
     return bom + next;
@@ -912,7 +912,7 @@ function planYamlCatalogs(
         throw new UpgradeError(
             `Could not rewrite ${file} without disturbing it; nothing was written.`,
             "rewrite_failed",
-            "Move its @corabase catalog entries by hand, then run `corabase upgrade` again."
+            "Move its @corabase catalog entries by hand, then run `cora upgrade` again."
         );
     }
     return content;
@@ -999,7 +999,7 @@ function planYamlOverrides(
         throw new UpgradeError(
             `Could not rewrite ${file} without disturbing it; nothing was written.`,
             "rewrite_failed",
-            "Move its @corabase overrides by hand, then run `corabase upgrade` again."
+            "Move its @corabase overrides by hand, then run `cora upgrade` again."
         );
     }
     return content;
@@ -1109,7 +1109,7 @@ function firstLine(text: string): string {
 
 /**
  * Whether moving from `from` to `to` goes backwards — the note the summary
- * prints, and what `corabase upgrade` refuses without `--allow-downgrade`.
+ * prints, and what `cora upgrade` refuses without `--allow-downgrade`.
  *
  * Prerelease identifiers compare as SemVer orders them: a release outranks its
  * own prereleases, numbers compare as numbers, and the channel (`alpha` <
@@ -1159,7 +1159,7 @@ export function isDowngrade(from: string, to: string): boolean {
  * on more than one channel.
  *
  * The channel is the prerelease's first identifier, which is also the dist-tag
- * it is published under. `corabase upgrade` with no `--to` stays on it rather than
+ * it is published under. `cora upgrade` with no `--to` stays on it rather than
  * defaulting to `latest`, which for a canary project is usually older than the
  * build it already has.
  */

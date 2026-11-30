@@ -12,7 +12,7 @@
  *  - **list** — `rebase.branches` lives in the database branches are made
  *    *from*, and a branch is a `CREATE DATABASE … TEMPLATE` copy. So `list` on
  *    a branch read that copy's snapshot and said `No branches found. Create one
- *    with: corabase db branch create <name>`, one command after `switch` had said
+ *    with: cora db branch create <name>`, one command after `switch` had said
  *    `● On branch feature_x`.
  */
 import path from "path";
@@ -128,7 +128,7 @@ describe("deleting the branch you are standing on", () => {
         await dbCommand("branch", argv("db", "branch", "delete", "feature_x")).catch(() => undefined);
 
         expect(printed()).toContain('You are on branch "feature_x"');
-        expect(printed()).toContain("corabase db branch switch --off");
+        expect(printed()).toContain("cora db branch switch --off");
     });
 
     it("never says `Cannot delete the main database`, which was about another database", async () => {
@@ -199,7 +199,7 @@ describe("listing branches from a branch", () => {
         const refused = await dbCommand("branch", argv("db", "branch", "list", "--json")).catch((error: unknown) => error);
 
         expect(refused).toMatchObject({ isUsageError: true });
-        expect(String(refused)).toContain("`corabase db branch list` has no option --json");
+        expect(String(refused)).toContain("`cora db branch list` has no option --json");
         expect(vi.mocked(console.log).mock.calls).toEqual([]);
         expect(driverLine()).toEqual([]);
     });
@@ -290,14 +290,14 @@ describe("the other branch actions from a branch", () => {
 /**
  * `--docker` on a `db` subcommand used to resolve a URL and start nothing.
  *
- * `corabase db branch list --docker` on a stock scaffold answered `✗ Failed
+ * `cora db branch list --docker` on a stock scaffold answered `✗ Failed
  * query: CREATE SCHEMA IF NOT EXISTS rebase` and `connect ECONNREFUSED
  * 127.0.0.1:5436` — two lines, no diagnosis box — while the managed-database
- * refusal that sends the reader to `--docker` says "`corabase dev --docker`
+ * refusal that sends the reader to `--docker` says "`cora dev --docker`
  * starts one, and branches work against it".
  */
 describe("`db … --docker`", () => {
-    it("runs the same ensure step `corabase dev --docker` runs", async () => {
+    it("runs the same ensure step `cora dev --docker` runs", async () => {
         await dbCommand("branch", argv("db", "branch", "list", "--docker")).catch(() => undefined);
 
         expect(ensureSpy).toHaveBeenCalledOnce();
@@ -305,7 +305,7 @@ describe("`db … --docker`", () => {
             projectRoot: SCRATCH,
             databaseUrl: "postgresql://u:p@127.0.0.1:5435/rebase",
             disabled: false,
-            // Never a push: `corabase db push --docker` is one, and it runs next.
+            // Never a push: `cora db push --docker` is one, and it runs next.
             hasTables: false
         });
     });

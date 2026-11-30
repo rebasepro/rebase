@@ -246,7 +246,7 @@ export function assertWritableColumns(
         "would have been dropped before the statement was built. " +
         "If you just added the propert" + (unknown.length > 1 ? "ies" : "y") +
         ", the database does not have the column yet: apply the schema " +
-        "(`corabase db push`, or redeploy so boot creates it).",
+        "(`cora db push`, or redeploy so boot creates it).",
         "VALIDATION_UNKNOWN_FIELDS"
     );
 }
@@ -270,7 +270,7 @@ export function relationMisconfigured(label: string, detail: string): ApiError {
         `Relation '${label}' does not resolve against the registered schema: ${detail}. ` +
         "The operation was refused rather than skipped — silently dropping it would report " +
         "success for a write that never happened, or emptiness for rows that exist. Run " +
-        "`corabase schema generate` if the generated schema is older than the database.",
+        "`cora schema generate` if the generated schema is older than the database.",
         "RELATION_MISCONFIGURED"
     );
 }

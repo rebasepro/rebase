@@ -4,7 +4,7 @@
  * `templates/template/ai-instructions.md` is loaded into every session an
  * assistant has in a scaffolded project, and the page that documents it is
  * translated into six locales. Rule 3 said "always use `rebase.data.<slug>`".
- * `RebaseServerClient` is declared as `Omit<RebaseClient, "data">` — `data` is
+ * `CorabaseServerClient` is declared as `Omit<CorabaseClient, "data">` — `data` is
  * removed there deliberately, so that server-side code has to say whose
  * identity a read runs under. The one rule an assistant sees before every task
  * named the one accessor that does not exist.
@@ -12,7 +12,7 @@
  * Two checks, both derived:
  *
  *   1. Every `rebase.<name>` in those files is a member of
- *      `RebaseServerClient`.
+ *      `CorabaseServerClient`.
  *   2. Every `@corabase/…` subpath in them is one the package actually
  *      publishes, read from its own `exports` map — which catches the other
  *      half of the same drift, a guard import pointed at a subpath that is not
@@ -111,7 +111,7 @@ function lineAt(text, index) {
 export function checkAiInstructions(root) {
     const findings = [];
     const { membersOf } = loadSdkExports(root);
-    const members = membersOf("@corabase/types", "RebaseServerClient");
+    const members = membersOf("@corabase/types", "CorabaseServerClient");
     const { specifiers, shipped } = publishedSpecifiers(root);
 
     // A resolution failure would silently pass every file. Say so instead.
@@ -122,7 +122,7 @@ export function checkAiInstructions(root) {
                     file: "packages/types/src/controllers/client.ts",
                     line: 0,
                     message:
-                        "`RebaseServerClient` resolved to no members — this check is not running. " +
+                        "`CorabaseServerClient` resolved to no members — this check is not running. " +
                         "Fix the type resolution before trusting a clean result."
                 }
             ],
@@ -154,7 +154,7 @@ export function checkAiInstructions(root) {
                 if (NOT_ACCESSORS.has(name) || members.has(name)) continue;
                 report(
                     lineAt(text, span.index),
-                    `\`rebase.${name}\` — \`RebaseServerClient\` has no \`${name}\`. ` +
+                    `\`rebase.${name}\` — \`CorabaseServerClient\` has no \`${name}\`. ` +
                         `Members: ${[...members].sort().join(", ")}`
                 );
             }
@@ -201,7 +201,7 @@ export function checkAiInstructions(root) {
 }
 
 /**
- * The `CLAUDE.md` block on the docs page against the file `corabase init` writes.
+ * The `CLAUDE.md` block on the docs page against the file `cora init` writes.
  *
  * The page showed a two-line pointer and said so in the prose ("Each pointer
  * file is two lines"). The template writes three: the third tells the assistant
@@ -233,7 +233,7 @@ function checkQuotedPointer(root, findings) {
             line: 0,
             message:
                 'no ```markdown title="CLAUDE.md" block — the page has stopped quoting the file ' +
-                "`corabase init` writes, and this check cannot compare them."
+                "`cora init` writes, and this check cannot compare them."
         });
         return;
     }
@@ -289,7 +289,7 @@ function checkQuotedPointer(root, findings) {
     }
 }
 
-/** The default `corabase init` layout — the one every quickstart produces. */
+/** The default `cora init` layout — the one every quickstart produces. */
 const SCAFFOLD = "packages/cli/templates/template";
 
 /** The MCP server's package — what `mcpServers.corabase` has to start. */
@@ -424,13 +424,13 @@ function checkScaffold(root, findings) {
 /**
  * Every pointer file the scaffold writes names an agent the installer supports.
  *
- * `corabase init` writes five: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`,
+ * `cora init` writes five: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`,
  * `.windsurfrules` and `.github/copilot-instructions.md`. `skills.ts` knew four
  * agents, and neither Codex nor Copilot was among them — so two of the five
  * files a project ships told their reader, in the project's own repository, to
  * run an installer that would answer "unknown agent".
  *
- * Each pointer file carries its own `corabase skills install --agent <key>` line,
+ * Each pointer file carries its own `cora skills install --agent <key>` line,
  * which is what makes this checkable rather than a hardcoded table: the mapping
  * lives in the file it describes, and the keys are read out of `AGENTS`.
  */
@@ -498,13 +498,13 @@ function checkPointerAgents(root, findings) {
         const text = readFileSync(path.join(root, rel), "utf8");
         // Only the pointer files — `ai-instructions.md` and `README.md` are not.
         if (!/instructions defined in \[ai-instructions\.md\]/.test(text)) continue;
-        const named = /(?:corabase|rebase) skills install --agent ([a-z][\w]*)/.exec(text);
+        const named = /(?:cora|corabase|rebase) skills install --agent ([a-z][\w]*)/.exec(text);
         if (!named) {
             findings.push({
                 file: rel,
                 line: 0,
                 message:
-                    "a pointer file with no `corabase skills install --agent <key>` line. " +
+                    "a pointer file with no `cora skills install --agent <key>` line. " +
                     "It is what says which installer target serves this assistant."
             });
             continue;

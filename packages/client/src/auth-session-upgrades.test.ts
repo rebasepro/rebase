@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "@jest/globals";
 import type { AuthChangeEvent } from "@corabase/types";
-import { createRebaseClient } from "./index";
+import { createCorabaseClient } from "./index";
 
 /**
  * The three answers that replace the session the client holds without being a
@@ -87,7 +87,7 @@ function createBrowser(options: { cookieAuth: boolean } = { cookieAuth: true }) 
     return {
         jarSession: () => (jar ? sessions.get(jar) : undefined),
         load() {
-            const client = createRebaseClient({
+            const client = createCorabaseClient({
                 baseUrl: "http://api.test",
                 realtime: false,
                 fetch: fetchFn,

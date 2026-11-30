@@ -731,7 +731,7 @@ describe("dedupeRuntimePackages", () => {
     /**
      * The absent case is the common one.
      *
-     * `corabase build` correctly does not declare `@corabase/server` in a
+     * `cora build` correctly does not declare `@corabase/server` in a
      * bundle's package.json — declaring it is what produces the duplicate this
      * collapses — so most bundles carry no copy at all. Treating absent as
      * "nothing to do" leaves Node resolving a function's import by walking up

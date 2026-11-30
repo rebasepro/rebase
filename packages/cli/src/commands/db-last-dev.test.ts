@@ -1,7 +1,7 @@
 /**
- * `corabase db url` after `corabase dev --docker`.
+ * `cora db url` after `cora dev --docker`.
  *
- * The tester's repro: with `corabase dev --docker` running, `corabase db url`
+ * The tester's repro: with `cora dev --docker` running, `cora db url`
  * printed `postgresql://postgres@127.0.0.1:64532/postgres` — a managed PGlite it
  * had just started — instead of the Docker database dev was serving, and left
  * that daemon running. Every `db` command resolved the same way.
@@ -38,7 +38,7 @@ const { recordLastDevDatabase } = await import("../dev-db/last-dev-database");
 const ensureSpy = vi.mocked(ensureDevDatabase);
 const COMPOSE_URL = "postgresql://rebase_app:s3cret@127.0.0.1:5435/rebase?options=-c%20search_path%3Dpublic&sslmode=disable";
 
-describe("corabase db url, after corabase dev --docker", () => {
+describe("cora db url, after cora dev --docker", () => {
     let stdout: string[];
     let stderr: string[];
 
@@ -69,7 +69,7 @@ describe("corabase db url, after corabase dev --docker", () => {
         fs.rmSync(state.root, { recursive: true, force: true });
     });
 
-    const url = () => dbCommand("url", ["node", "corabase", "db", "url"]);
+    const url = () => dbCommand("url", ["node", "cora", "db", "url"]);
 
     it("prints the Docker database, ensures it is up, and starts no PGlite", async () => {
         recordLastDevDatabase(state.root, "docker");
@@ -79,22 +79,22 @@ describe("corabase db url, after corabase dev --docker", () => {
         expect(stdout).toEqual([COMPOSE_URL]);
         expect(ensureSpy).toHaveBeenCalledOnce();
         expect(ensureSpy.mock.calls[0][0]).toMatchObject({ databaseUrl: COMPOSE_URL, hasTables: false });
-        // Said on stderr, so `$(corabase db url)` still captures only the URL.
-        expect(stderr.join("\n")).toContain("corabase dev --docker");
+        // Said on stderr, so `$(cora db url)` still captures only the URL.
+        expect(stderr.join("\n")).toContain("cora dev --docker");
     });
 
     it("says --docker is ignored when .env names a database, prints that one, and starts no container", async () => {
         const mine = "postgresql://u:pw@localhost:5432/mine";
         fs.writeFileSync(path.join(state.root, ".env"), `DATABASE_URL=${mine}\nDATABASE_PASSWORD=s3cret\n`);
 
-        await dbCommand("url", ["node", "corabase", "db", "url", "--docker"]);
+        await dbCommand("url", ["node", "cora", "db", "url", "--docker"]);
 
         expect(stdout).toEqual([mine]);
         expect(stderr.join("\n")).toContain("--docker is ignored: DATABASE_URL in .env outranks it");
         expect(ensureSpy).not.toHaveBeenCalled();
     });
 
-    it("goes back to the managed database once `corabase dev` runs without --docker", async () => {
+    it("goes back to the managed database once `cora dev` runs without --docker", async () => {
         recordLastDevDatabase(state.root, "docker");
         recordLastDevDatabase(state.root, "managed");
 

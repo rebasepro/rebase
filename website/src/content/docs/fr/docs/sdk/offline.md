@@ -1,5 +1,5 @@
 ---
-sourceHash: 97d169851914ab71
+sourceHash: a53b6609d6c01c53
 title: Synchronisation hors ligne et « Local-First »
 sidebar_label: Hors ligne
 description: Activez le moteur de synchronisation local-first du SDK typé Corabase — une base de données locale de lignes, des écritures hors ligne instantanées avec rollback et des requêtes réactives en direct.
@@ -18,7 +18,7 @@ Il en découle trois choses :
 Cette fonctionnalité est désactivée par défaut. Activez-la avec une seule option :
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: "https://api.example.com",
     offline: true
 });
@@ -149,7 +149,7 @@ Le rejeu s'effectue automatiquement : lorsque le navigateur émet l'événement 
 Une écriture en attente peut être rejetée — validation, sécurité au niveau des lignes (row-level security), une ligne supprimée par quelqu'un d'autre. Ces situations ne se résolvent jamais d'elles-mêmes ; le moteur restaure donc les lignes locales dans l'état où elles se trouvaient avant l'écriture, abandonne les modifications en attente qui ont été construites par-dessus, et vous en informe :
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         onSyncError: (error, mutation) => {
@@ -161,7 +161,7 @@ const client = createRebaseClient({
 
 Une ligne supprimée par quelqu'un d'autre est le seul cas où aucun rollback n'est effectué. Une suppression (`delete`) mise en file d'attente à son sujet a accompli son objectif, elle est donc considérée comme synchronisée et n'est pas signalée. Une modification en attente à son sujet est signalée, et la ligne est supprimée de la base de données locale au lieu d'être restaurée, car le serveur ne la possède plus.
 
-La cascade est restreinte : une opération `update` est abandonnée en même temps que l'écriture qu'elle modifiait, car elle ne peut échouer que de la même manière. Un `create` ou un `delete` ultérieur pour la même ligne est indépendant et conservé. Un `create` refusé pour une ligne créée hors ligne emporte également avec lui toute écriture en attente, dans n'importe quelle table, dont les valeurs référencent l'identifiant temporaire de cette ligne. Une écriture abandonnée n'a jamais été envoyée. Elle est signalée avec une erreur `RebaseApiError` dont le `code` est `DEPENDENCY_REJECTED` et dont la `cause` est le refus initial qui l'a condamnée, vous permettant ainsi de la distinguer de l'écriture réellement refusée par le serveur.
+La cascade est restreinte : une opération `update` est abandonnée en même temps que l'écriture qu'elle modifiait, car elle ne peut échouer que de la même manière. Un `create` ou un `delete` ultérieur pour la même ligne est indépendant et conservé. Un `create` refusé pour une ligne créée hors ligne emporte également avec lui toute écriture en attente, dans n'importe quelle table, dont les valeurs référencent l'identifiant temporaire de cette ligne. Une écriture abandonnée n'a jamais été envoyée. Elle est signalée avec une erreur `CorabaseApiError` dont le `code` est `DEPENDENCY_REJECTED` et dont la `cause` est le refus initial qui l'a condamnée, vous permettant ainsi de la distinguer de l'écriture réellement refusée par le serveur.
 
 Les modifications consécutives apportées à une même ligne hors ligne sont fusionnées en une seule écriture en attente, afin que la saisie dans un formulaire ne fasse pas gonfler la file d'attente. Une écriture que la file d'attente a commencé à envoyer n'est pas fusionnée : une modification apportée après une tentative de rejeu dont la réponse a été perdue se met en file d'attente comme une mise à jour distincte, et la suppression d'une ligne créée hors ligne est envoyée plutôt qu'annulée face à sa création, étant donné que le serveur peut déjà détenir la ligne. Si le serveur refuse l'écriture fusionnée en raison de son contenu (une erreur 400, 403 ou 422 — par exemple, un champ supprimé par une modification de schéma pendant que l'utilisateur était hors ligne), le moteur la sépare à nouveau en modifications distinctes et rejoue chacune d'elles. Seule la modification que le serveur refuse est annulée et signalée ; les autres sont conservées.
 
@@ -170,7 +170,7 @@ Les modifications consécutives apportées à une même ligne hors ligne sont fu
 Par défaut, une modification mise en file d'attente hors ligne écrase ce que possède le serveur pour les champs qu'elle modifie, même si quelqu'un d'autre les a modifiés entre-temps. Pour être informé à la place, passez `onConflict`. Un `update` en attente est alors rejoué avec `If-Match`, la version de la ligne sur laquelle il s'est basé, et si la ligne a changé depuis, le serveur le refuse avec un code 412 et `onConflict` prend la décision :
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         onConflict: async (error, mutation) =>
@@ -232,7 +232,7 @@ En mode cookie, aucune information sur la session n'est stockée sur l'appareil,
 `keepLastUser: true` change ce comportement. Le client mémorise le dernier utilisateur connecté sur l'appareil (son identifiant uniquement), et un rechargement hors ligne ouvre la base de données locale de cet utilisateur à la place. Les écritures effectuées à ce moment-là sont mises en file d'attente en son nom, mais aucune n'est rejouée tant que la session n'est pas confirmée : lorsque la connexion revient, le client rafraîchit la session, et une connexion la confirme également. Si le serveur refuse la session, ou si quelqu'un d'autre se connecte, l'appareil change d'utilisateur, et les écritures en attente restent associées à leur auteur jusqu'à ce qu'il se reconnecte. Pendant ce temps, `status().unverifiedUser` est à `true`, et cela s'applique également en ligne : jusqu'à ce que le rafraîchissement réponde, les écritures sont mises en attente plutôt que de partir sans identifiants, et les lectures reçoivent une réponse à partir des lignes locales de l'utilisateur. Ce que le serveur renvoie à une requête sans session correspond à ce qu'un appelant déconnecté peut voir, et n'est donc pas conservé.
 
 ```typescript
-createRebaseClient({
+createCorabaseClient({
     baseUrl: API_URL,
     auth: { authFlowMode: "cookie" },
     offline: { keepLastUser: true }
@@ -246,7 +246,7 @@ Cette option est désactivée par défaut car sur un appareil partagé, elle per
 `maxCachedRowsPerTable` et `maxCachedQueriesPerTable` s'appelaient auparavant `…PerCollection`.
 
 ```typescript
-createRebaseClient({
+createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         store: myCustomStore,                 // default: IndexedDB in the browser, memory elsewhere
@@ -300,9 +300,9 @@ Le client n'est pas un réplica de votre base de données, et ne prétend pas l'
 
 ```tsx
 import React from "react";
-import type { CreateRebaseClientResult } from "@corabase/client";
+import type { CreateCorabaseClientResult } from "@corabase/client";
 
-export function SyncIndicator({ client }: { client: CreateRebaseClientResult }) {
+export function SyncIndicator({ client }: { client: CreateCorabaseClientResult }) {
     const offline = client.offline!;
     const [status, setStatus] = React.useState(offline.status());
     React.useEffect(() => offline.onStatusChange(setStatus), [offline]);

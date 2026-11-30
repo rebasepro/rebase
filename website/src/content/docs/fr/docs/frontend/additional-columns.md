@@ -1,5 +1,5 @@
 ---
-sourceHash: 24d2129913aa6741
+sourceHash: 4177629c2788dd0e
 title: Colonnes supplémentaires
 sidebar_label: Colonnes supplémentaires
 description: Ajoutez des colonnes calculées/virtuelles aux tables de collection qui dérivent des valeurs à partir des données de l'entité.
@@ -59,7 +59,7 @@ export const productsCms = customizeTable<typeof products>("products", {
 |------|------|-------------|
 | `row` | `Record<string, unknown>` | L'enregistrement tel que le serveur envoie la ligne : les dates sous forme de chaînes ISO, un belongsTo sous sa colonne de clé étrangère, `id` uniquement lorsque la table possède cette colonne. Une relation chargée par l'administrateur est imbriquée sous son nom sous forme des propres colonnes de l'enregistrement associé |
 | `id` | `string` | L'identifiant de l'enregistrement : sa clé primaire sous forme de chaîne, les parties d'une clé composite étant jointes par `:::`. L'identifiant que prennent `useSidePanel().open` et une route |
-| `context` | `RebaseContext` | Contexte Corabase complet |
+| `context` | `CorabaseContext` | Contexte Corabase complet |
 
 `value({ row, id, context })` reçoit les mêmes props.
 

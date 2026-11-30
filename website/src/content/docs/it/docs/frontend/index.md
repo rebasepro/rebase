@@ -1,5 +1,5 @@
 ---
-sourceHash: 7725ba232afcd895
+sourceHash: 5ce36af78fea179d
 title: Panoramica del Frontend
 sidebar_label: Frontend
 description: "Costruisci e personalizza il pannello — Corabase CMS e Corabase Studio — con React: controller, scaffold, routing e viste."
@@ -15,43 +15,43 @@ Questo è un file `frontend/src/App.tsx` senza le importazioni dei font, l'error
 
 ```tsx
 import React from "react";
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
-import { RebaseCMS, RebaseShell } from "@corabase/cms";
-import { RebaseStudio } from "@corabase/studio";
-import { createRebaseClient } from "@corabase/client";
+import { Corabase, CorabaseAuth, useCorabaseAuthController } from "@corabase/app";
+import { CorabaseCMS, CorabaseShell } from "@corabase/cms";
+import { CorabaseStudio } from "@corabase/studio";
+import { createCorabaseClient } from "@corabase/client";
 import { tableCustomizations } from "./cms";
 
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: import.meta.env.VITE_API_URL,
     auth: { authFlowMode: "cookie" }
 });
 
 export function App() {
-    const authController = useRebaseAuthController({ client });
+    const authController = useCorabaseAuthController({ client });
 
     return (
-        <Rebase client={client} authController={authController}>
+        <Corabase client={client} authController={authController}>
             {/* Sign-in screen. Pass `loginView` to replace it. */}
-            <RebaseAuth/>
+            <CorabaseAuth/>
             {/* Every table the backend serves, plus your customizations. */}
-            <RebaseCMS tableCustomizations={tableCustomizations}/>
-            <RebaseStudio/>
-            <RebaseShell title="My App"/>
-        </Rebase>
+            <CorabaseCMS tableCustomizations={tableCustomizations}/>
+            <CorabaseStudio/>
+            <CorabaseShell title="My App"/>
+        </Corabase>
     );
 }
 ```
 
-I primi tre non renderizzano nulla: *registrano* la configurazione all'interno del provider. `<RebaseShell>` è ciò che disegna i componenti — legge quel registro e costruisce la navigazione, le rotte e il layout partendo da esso. L'ordine in cui compaiono non ha quindi importanza, e aggiungere una funzionalità significa aggiungere un componente, non dover ricablare l'albero.
+I primi tre non renderizzano nulla: *registrano* la configurazione all'interno del provider. `<CorabaseShell>` è ciò che disegna i componenti — legge quel registro e costruisce la navigazione, le rotte e il layout partendo da esso. L'ordine in cui compaiono non ha quindi importanza, e aggiungere una funzionalità significa aggiungere un componente, non dover ricablare l'albero.
 
 | Componente | Pacchetto | Cosa registra |
 |---|---|---|
-| `<RebaseAuth>` | `@corabase/app` | la schermata di accesso (`loginView`) |
-| `<RebaseCMS>` | `@corabase/cms` | le tabelle fornite con le relative personalizzazioni, collezioni esterne, viste personalizzate, la home page |
-| `<RebaseStudio>` | `@corabase/studio` | gli strumenti per sviluppatori (SQL, RLS, log, backup…) |
-| `<RebaseShell>` | `@corabase/cms` | nulla — esegue il rendering dell'admin a partire da tutto quanto sopra |
+| `<CorabaseAuth>` | `@corabase/app` | la schermata di accesso (`loginView`) |
+| `<CorabaseCMS>` | `@corabase/cms` | le tabelle fornite con le relative personalizzazioni, collezioni esterne, viste personalizzate, la home page |
+| `<CorabaseStudio>` | `@corabase/studio` | gli strumenti per sviluppatori (SQL, RLS, log, backup…) |
+| `<CorabaseShell>` | `@corabase/cms` | nulla — esegue il rendering dell'admin a partire da tutto quanto sopra |
 
-Rimuovi `<RebaseStudio>` e avrai un CMS per soli contenuti; rimuovi `<RebaseCMS>` e avrai unicamente gli strumenti per sviluppatori. Per impostare manualmente il layout della shell, vedi [Avanzate: layout manuale](#avanzate-layout-manuale).
+Rimuovi `<CorabaseStudio>` e avrai un CMS per soli contenuti; rimuovi `<CorabaseCMS>` e avrai unicamente gli strumenti per sviluppatori. Per impostare manualmente il layout della shell, vedi [Avanzate: layout manuale](#avanzate-layout-manuale).
 
 ## Dove risiedono i file del CMS
 
@@ -68,7 +68,7 @@ frontend/src/
 
 Il frontend importa il **tipo** di una tabella da `backend/schema`, mai un valore: `import type { posts } from "../../../backend/schema/posts"`. L'importazione di un tipo viene eliminata dal bundle finale, evitando che gli hook del backend e il codice del server raggiungano il browser. Il backend non importa nulla dal frontend.
 
-## Proprietà di RebaseCMS
+## Proprietà di CorabaseCMS
 
 <!-- rebase-cms-props:start -->
 | Proprietà | Descrizione |
@@ -98,18 +98,18 @@ Il modo in cui il pannello attende il caricamento delle tabelle e ciò che mostr
 
 ## Il Provider Corabase
 
-`<Rebase>` è il provider principale che rende disponibili tutte le funzionalità di Corabase ai componenti figli tramite context. Accetta:
+`<Corabase>` è il provider principale che rende disponibili tutte le funzionalità di Corabase ai componenti figli tramite context. Accetta:
 
 Tutte e ventitré le proprietà complete — la tabella in precedenza ne elencava dieci, e due di esse erano proprietà che il componente non leggeva mai:
 
 <!-- rebase-props:start -->
 | Proprietà | Descrizione |
 |------|-------------|
-| `children` | I componenti radice dell'admin — `<RebaseCMS>`, `<RebaseStudio>`, `<RebaseShell>`. Una render function funge da via di fuga per il layout manuale. |
+| `children` | I componenti radice dell'admin — `<CorabaseCMS>`, `<CorabaseStudio>`, `<CorabaseShell>`. Una render function funge da via di fuga per il layout manuale. |
 | `apiUrl` | URL di base dell'API di backend, resa disponibile a ciascun hook tramite `useApiConfig()` |
 | `dateTimeFormat` | Come vengono stampate le date. Il valore predefinito è `MMMM dd, yyyy, HH:mm:ss` |
 | `locale` | Lingua iniziale dell'admin e locale con cui formattare le date — vedi [Traduzioni](/docs/frontend/i18n) |
-| `client` | Istanza di `RebaseClient`: l'origine predefinita per dati, autenticazione e storage |
+| `client` | Istanza di `CorabaseClient`: l'origine predefinita per dati, autenticazione e storage |
 | `dataSources` | Origini dati aggiuntive, per collezioni che ne specificano una — vedi [Origini multiple](/docs/backend/multiple-sources) |
 | `authController` | Stato e metodi di autenticazione. Sostituisce del tutto la sottoscrizione a `client.auth` |
 | `storageSource` | L'origine di archiviazione predefinita, sovrascrive `client.storage` |
@@ -132,9 +132,9 @@ Tutte e ventitré le proprietà complete — la tabella in precedenza ne elencav
 | `components` | Sostituisci i componenti predefiniti — vedi [Sovrascrittura dei Componenti](/docs/frontend/component-overrides) |
 <!-- rebase-props:end -->
 
-I controller di navigazione, URL e del registro delle collezioni **non** sono proprietà di `<Rebase>`: vengono costruiti dagli hook sottostanti e consumati all'interno dell'albero dell'admin (`<RebaseShell>` li collega per te nello scaffold predefinito).
+I controller di navigazione, URL e del registro delle collezioni **non** sono proprietà di `<Corabase>`: vengono costruiti dagli hook sottostanti e consumati all'interno dell'albero dell'admin (`<CorabaseShell>` li collega per te nello scaffold predefinito).
 
-Lo stesso vale per il prefisso URL. Quando l'admin è montato sotto un percorso, tale configurazione appartiene a `<RebaseCMS basePath="/admin">`, che è ciò che risolve gli URL nelle collezioni — e solo quando il router non possiede già un proprio `basename`. Vedi [Modificare l'URL di base](/docs/getting-started/deployment#changing-the-base-url).
+Lo stesso vale per il prefisso URL. Quando l'admin è montato sotto un percorso, tale configurazione appartiene a `<CorabaseCMS basePath="/admin">`, che è ciò che risolve gli URL nelle collezioni — e solo quando il router non possiede già un proprio `basename`. Vedi [Modificare l'URL di base](/docs/getting-started/deployment#changing-the-base-url).
 
 ## Un'unica struttura dati
 
@@ -145,7 +145,7 @@ Il tuo codice riceve le righe così come le invia il server, ovunque vengano ric
 const { data: posts } = await client.data.posts.find();
 posts[0].title;
 
-// Inside the <Rebase> tree: the same rows, kept current after every write.
+// Inside the <Corabase> tree: the same rows, kept current after every write.
 const { rows } = useRows("posts");
 rows[0].title;
 ```
@@ -154,38 +154,38 @@ L'admin stesso effettua il rendering di un view model `Entity`: l'involucro `id`
 
 ## Una collezione o un record all'interno di una pagina personalizzata
 
-Non è necessario caricare l'intero admin per mostrare una singola tabella. `<CollectionPanel>`, `<RecordForm>`, `<RecordDetail>` e `<FieldValue>` funzionano ovunque all'interno di `<Rebase>` e di un router React Router, senza bisogno di `<RebaseCMS>`, `<RebaseNavigation>` o `<RebaseShell>`: una collezione con le colonne e la barra degli strumenti a tua scelta, il modulo di un record con solo determinati campi o con un layout personalizzato, un record in sola lettura o un singolo valore visualizzato come nell'admin. Vedi [Pannelli in una pagina personalizzata](/docs/frontend/panels).
+Non è necessario caricare l'intero admin per mostrare una singola tabella. `<CollectionPanel>`, `<RecordForm>`, `<RecordDetail>` e `<FieldValue>` funzionano ovunque all'interno di `<Corabase>` e di un router React Router, senza bisogno di `<CorabaseCMS>`, `<CorabaseNavigation>` o `<CorabaseShell>`: una collezione con le colonne e la barra degli strumenti a tua scelta, il modulo di un record con solo determinati campi o con un layout personalizzato, un record in sola lettura o un singolo valore visualizzato come nell'admin. Vedi [Pannelli in una pagina personalizzata](/docs/frontend/panels).
 
 ## Avanzate: layout manuale
 
-Tutto ciò che segue serve a sostituire `<RebaseShell>`. È necessario solo quando il layout predefinito rappresenta un limite: una struttura visiva differente attorno all'admin, un albero di rotte personalizzato, un'app in cui l'admin è una delle tante pagine. Se non stai sostituendo il layout, puoi fermarti a [Viste Personalizzate](#viste-personalizzate).
+Tutto ciò che segue serve a sostituire `<CorabaseShell>`. È necessario solo quando il layout predefinito rappresenta un limite: una struttura visiva differente attorno all'admin, un albero di rotte personalizzato, un'app in cui l'admin è una delle tante pagine. Se non stai sostituendo il layout, puoi fermarti a [Viste Personalizzate](#viste-personalizzate).
 
-`<RebaseShell>` è una sintassi abbreviata per quattro livelli distinti, che possono essere gestiti singolarmente:
+`<CorabaseShell>` è una sintassi abbreviata per quattro livelli distinti, che possono essere gestiti singolarmente:
 
 ```tsx
-<Rebase client={client} authController={authController}>
-    <RebaseCMS tableCustomizations={tableCustomizations}/>
-    <RebaseStudio/>
+<Corabase client={client} authController={authController}>
+    <CorabaseCMS tableCustomizations={tableCustomizations}/>
+    <CorabaseStudio/>
 
     {/* login screen until there is a user */}
-    <RebaseAuthGate>
+    <CorabaseAuthGate>
         {/* builds the navigation, URL and collection-registry controllers */}
-        <RebaseNavigation>
+        <CorabaseNavigation>
             {/* the admin's routes, drawn inside the layout you pass */}
-            <RebaseRouteDefs layout={<RebaseLayout title="My App"/>}/>
-        </RebaseNavigation>
-    </RebaseAuthGate>
-</Rebase>
+            <CorabaseRouteDefs layout={<CorabaseLayout title="My App"/>}/>
+        </CorabaseNavigation>
+    </CorabaseAuthGate>
+</Corabase>
 ```
 
-L'ordine è obbligatorio: `RebaseAuthGate → RebaseNavigation → RebaseRouteDefs → RebaseLayout`. `RebaseAuthGate` mostra la vista di accesso finché non è presente un utente, in modo che nulla di quanto sta al suo interno venga renderizzato per un visitatore non autenticato; `RebaseNavigation` crea i controller di navigazione, URL e registro delle collezioni letti da `RebaseRouteDefs` e da ogni vista delle collezioni, quindi usare `RebaseRouteDefs` al di fuori di esso genera un errore. Per incorporare la vista di una collezione o il modulo di un record all'interno di una pagina personalizzata, senza le rotte dell'admin, il componente più leggero `CollectionsProvider` si occupa di creare tali controller — vedi [Pannelli in una pagina personalizzata](/docs/frontend/panels).
+L'ordine è obbligatorio: `CorabaseAuthGate → CorabaseNavigation → CorabaseRouteDefs → CorabaseLayout`. `CorabaseAuthGate` mostra la vista di accesso finché non è presente un utente, in modo che nulla di quanto sta al suo interno venga renderizzato per un visitatore non autenticato; `CorabaseNavigation` crea i controller di navigazione, URL e registro delle collezioni letti da `CorabaseRouteDefs` e da ogni vista delle collezioni, quindi usare `CorabaseRouteDefs` al di fuori di esso genera un errore. Per incorporare la vista di una collezione o il modulo di un record all'interno di una pagina personalizzata, senza le rotte dell'admin, il componente più leggero `CollectionsProvider` si occupa di creare tali controller — vedi [Pannelli in una pagina personalizzata](/docs/frontend/panels).
 
-Ciascun livello è utilizzabile singolarmente. Il solo `<RebaseAuthGate>` protegge la tua applicazione dietro il login di Corabase. Sostituisci `<RebaseLayout>` con un componente personalizzato per preservare il routing eliminando l'interfaccia predefinita; ometti anche `<RebaseRouteDefs>` e potrai costruire le rotte autonomamente utilizzando i componenti descritti in [Componenti di Scaffold](#componenti-di-scaffold).
+Ciascun livello è utilizzabile singolarmente. Il solo `<CorabaseAuthGate>` protegge la tua applicazione dietro il login di Corabase. Sostituisci `<CorabaseLayout>` con un componente personalizzato per preservare il routing eliminando l'interfaccia predefinita; ometti anche `<CorabaseRouteDefs>` e potrai costruire le rotte autonomamente utilizzando i componenti descritti in [Componenti di Scaffold](#componenti-di-scaffold).
 
-A un livello ancora più basso, `<Rebase>` accetta anche una **render prop** al posto dei figli, la quale restituisce il contesto e il flag di caricamento lasciando l'intero albero di componenti sotto il tuo controllo:
+A un livello ancora più basso, `<Corabase>` accetta anche una **render prop** al posto dei figli, la quale restituisce il contesto e il flag di caricamento lasciando l'intero albero di componenti sotto il tuo controllo:
 
 ```tsx
-<Rebase client={rebaseClient} authController={authController}>
+<Corabase client={rebaseClient} authController={authController}>
     {({ context, loading }) => (
         <Scaffold>
             <AppBar/>
@@ -194,23 +194,23 @@ A un livello ancora più basso, `<Rebase>` accetta anche una **render prop** al 
             <SideDialogs/>
         </Scaffold>
     )}
-</Rebase>
+</Corabase>
 ```
 
 In questa modalità nulla viene configurato automaticamente: sarà necessario creare manualmente i controller descritti di seguito ed effettuare il rendering delle rotte in autonomia.
 
 ### Controller
 
-I controller sono hook React che configurano aspetti specifici del framework. `<RebaseNavigation>` li invoca tutti automaticamente — ricorri ad essi solo all'interno di una render prop.
+I controller sono hook React che configurano aspetti specifici del framework. `<CorabaseNavigation>` li invoca tutti automaticamente — ricorri ad essi solo all'interno di una render prop.
 
 #### `useBuildNavigationStateController`
 
 Il controller principale che collega tutti gli elementi:
 
-Il suo parametro `data` è ciò che viene passato ai builder di collezioni e viste: il `context.data` piatto del componente `<Rebase>` contenitore (vedi [Un'unica struttura dati](#ununica-struttura-dati)), pertanto questo hook deve essere chiamato all'interno dell'albero di `<Rebase>`.
+Il suo parametro `data` è ciò che viene passato ai builder di collezioni e viste: il `context.data` piatto del componente `<Corabase>` contenitore (vedi [Un'unica struttura dati](#ununica-struttura-dati)), pertanto questo hook deve essere chiamato all'interno dell'albero di `<Corabase>`.
 
 ```typescript
-const { data } = useRebaseContext();
+const { data } = useCorabaseContext();
 
 const navigationStateController = useBuildNavigationStateController({
     collections: () => [...collections],  // Collection definitions
@@ -257,9 +257,9 @@ modeController.mode;             // "light" | "dark"
 modeController.setMode("dark");  // "light" | "dark" | "system" — "system" follows the OS again
 ```
 
-`<Rebase>` ne istanzia uno internamente.
+`<Corabase>` ne istanzia uno internamente.
 
-Quando il componente che lo utilizza viene smontato, rimuove la classe `dark` che aveva aggiunto; un'eventuale classe `dark` già presente in precedenza sulla pagina viene preservata. Creane uno autonomamente a monte di `<Rebase>` solo quando anche componenti esterni necessitano di conoscere la modalità corrente, e passalo tramite la [proprietà `modeController`](#stili), così da avere un unico controller invece di due. `useBuildModeController({ enabled: false })` genera un controller inerte: mantiene `mode` nello stato di React senza toccare classi, media query o il localStorage. Se la tua applicazione gestisce già il tema in autonomia non avrai affatto bisogno di questo hook: passa semplicemente il tuo controller come `modeController`.
+Quando il componente che lo utilizza viene smontato, rimuove la classe `dark` che aveva aggiunto; un'eventuale classe `dark` già presente in precedenza sulla pagina viene preservata. Creane uno autonomamente a monte di `<Corabase>` solo quando anche componenti esterni necessitano di conoscere la modalità corrente, e passalo tramite la [proprietà `modeController`](#stili), così da avere un unico controller invece di due. `useBuildModeController({ enabled: false })` genera un controller inerte: mantiene `mode` nello stato di React senza toccare classi, media query o il localStorage. Se la tua applicazione gestisce già il tema in autonomia non avrai affatto bisogno di questo hook: passa semplicemente il tuo controller come `modeController`.
 
 #### `useBuildAdminModeController`
 
@@ -278,8 +278,8 @@ const adminModeController = useBuildAdminModeController();
 | `<AppBar>` | Barra di navigazione superiore con ricerca, selettore di tema, menu utente |
 | `<Drawer>` | Navigazione laterale con elenco delle collezioni e collegamenti alle viste |
 | `<SideDialogs>` | Contenitore per gli editor di entità a pannello laterale |
-| `<RebaseRoutes>` | Contenitore di rotte integrato con React Router |
-| `<RebaseRoute>` | Gestisce le rotte delle collezioni (`/c/*`) |
+| `<CorabaseRoutes>` | Contenitore di rotte integrato con React Router |
+| `<CorabaseRoute>` | Gestisce le rotte delle collezioni (`/c/*`) |
 | `<ContentHomePage>` | Home page predefinita che mostra le schede delle collezioni |
 | `<StudioHomePage>` | Home page in modalità Studio con strumenti per sviluppatori |
 
@@ -311,10 +311,10 @@ const views: AppView[] = [
 ];
 ```
 
-Passale a `<RebaseCMS>`, insieme alle tue personalizzazioni — è il componente responsabile della registrazione della navigazione:
+Passale a `<CorabaseCMS>`, insieme alle tue personalizzazioni — è il componente responsabile della registrazione della navigazione:
 
 ```tsx
-<RebaseCMS tableCustomizations={tableCustomizations} views={views}/>
+<CorabaseCMS tableCustomizations={tableCustomizations} views={views}/>
 ```
 
 | Campo | |
@@ -330,14 +330,14 @@ Passale a `<RebaseCMS>`, insieme alle tue personalizzazioni — è il componente
 | `roles` | solo gli utenti con uno di questi ruoli possono vedere o raggiungere la vista |
 | `description` | Markdown mostrato nella scheda della home page |
 
-Per posizionare una vista all'interno di **Studio** anziché del CMS, passala a [`<RebaseStudio devViews>`](/docs/studio#adding-your-own-tool).
+Per posizionare una vista all'interno di **Studio** anziché del CMS, passala a [`<CorabaseStudio devViews>`](/docs/studio#adding-your-own-tool).
 
 ## Stili
 
 Corabase utilizza **Tailwind CSS v4** e supporta le modalità light/dark. Può essere personalizzato tramite:
 
 - **Proprietà personalizzate CSS** — Sovrascrivi i design token
-- **`<Rebase modeController>`** — Assegna a Corabase la modalità light/dark della tua app
+- **`<Corabase modeController>`** — Assegna a Corabase la modalità light/dark della tua app
 - **Configurazione Tailwind** — Personalizzazione standard di Tailwind
 
 ```css
@@ -351,15 +351,15 @@ Corabase utilizza **Tailwind CSS v4** e supporta le modalità light/dark. Può e
 
 ### Modalità chiara e scura
 
-Per impostazione predefinita `<Rebase>` gestisce autonomamente il tema della pagina: inserisce la classe `dark` su `<html>`, adotta le preferenze di `prefers-color-scheme` fino a quando l'utente non seleziona manualmente una modalità nell'admin, e memorizza la scelta nel localStorage.
+Per impostazione predefinita `<Corabase>` gestisce autonomamente il tema della pagina: inserisce la classe `dark` su `<html>`, adotta le preferenze di `prefers-color-scheme` fino a quando l'utente non seleziona manualmente una modalità nell'admin, e memorizza la scelta nel localStorage.
 
-Quando `<Rebase>` viene smontato, rimuove la classe `dark` aggiunta; un'eventuale classe già presente sul documento rimane invariata.
+Quando `<Corabase>` viene smontato, rimuove la classe `dark` aggiunta; un'eventuale classe già presente sul documento rimane invariata.
 
 Se la tua applicazione include già un sistema di temi, passalo tramite `modeController`. Corabase leggerà `mode` da esso, ne invocherà `setMode` dal proprio interruttore di tema e non toccherà mai `<html>`, `prefers-color-scheme` o il localStorage:
 
 ```tsx
 import { useEffect, useMemo, useState } from "react";
-import { Rebase, type ModeController } from "@corabase/app";
+import { Corabase, type ModeController } from "@corabase/app";
 
 export function App() {
     const [mode, setMode] = useState<"light" | "dark">("light");
@@ -374,16 +374,16 @@ export function App() {
     }, [mode]);
 
     return (
-        <Rebase client={client} modeController={modeController}>
+        <Corabase client={client} modeController={modeController}>
             <MyAdmin/>
-        </Rebase>
+        </Corabase>
     );
 }
 ```
 
-Il CSS dello scaffold applica lo stile della modalità scura a qualsiasi elemento dotato della classe `dark` (`@custom-variant dark (&:where(.dark, .dark *))`). Poiché pannelli laterali, finestre di dialogo e menu vengono renderizzati all'interno di un portale su `<body>`, è opportuno inserire la classe su `<html>` o `<body>` piuttosto che su un wrapper intorno a `<Rebase>`.
+Il CSS dello scaffold applica lo stile della modalità scura a qualsiasi elemento dotato della classe `dark` (`@custom-variant dark (&:where(.dark, .dark *))`). Poiché pannelli laterali, finestre di dialogo e menu vengono renderizzati all'interno di un portale su `<body>`, è opportuno inserire la classe su `<html>` o `<body>` piuttosto che su un wrapper intorno a `<Corabase>`.
 
-Avvolgere `<Rebase>` all'interno di un `ModeControllerProvider` non produce questo effetto: `<Rebase>` fornisce già un proprio controller internamente.
+Avvolgere `<Corabase>` all'interno di un `ModeControllerProvider` non produce questo effetto: `<Corabase>` fornisce già un proprio controller internamente.
 
 ## Passaggi Successivi
 

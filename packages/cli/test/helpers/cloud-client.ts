@@ -1,5 +1,5 @@
-import { createRebaseClient } from "@corabase/client";
-import type { FunctionInvokeOptions, RebaseSession, User } from "@corabase/types";
+import { createCorabaseClient } from "@corabase/client";
+import type { FunctionInvokeOptions, CorabaseSession, User } from "@corabase/types";
 import type { CloudClient } from "../../src/commands/cloud/context";
 
 /**
@@ -71,8 +71,8 @@ export function userOf(fields: Partial<User> = {}): User {
     };
 }
 
-/** A full `RebaseSession` from what a test gives. */
-export function sessionOf(answer: SessionAnswer): RebaseSession {
+/** A full `CorabaseSession` from what a test gives. */
+export function sessionOf(answer: SessionAnswer): CorabaseSession {
     return {
         accessToken: answer.accessToken,
         refreshToken: answer.refreshToken ?? "refresh",
@@ -154,7 +154,7 @@ async function overTheWire<T>(value: unknown): Promise<T> {
 }
 
 export function fakeCloudClient(answers: CloudClientAnswers = {}): CloudClient {
-    const client = createRebaseClient({ baseUrl: CLOUD_URL, realtime: false, fetch: routeTo(answers) });
+    const client = createCorabaseClient({ baseUrl: CLOUD_URL, realtime: false, fetch: routeTo(answers) });
     const invoke = answers.invoke;
     client.functions = {
         // The arguments go through as the command passed them, so a test's

@@ -1,5 +1,5 @@
 ---
-sourceHash: 9d67afbb6588ec49
+sourceHash: 2fce6bc1bba7a564
 title: Vues d'entités
 sidebar_label: Vues d'entités
 description: Ajoutez des onglets et des vues personnalisés aux pages de détail des entités pour des prévisualisations, des analyses, des données associées ou une interface utilisateur personnalisée.
@@ -25,13 +25,13 @@ import { ArticlePreview } from "../../../../../components/ArticlePreview";
 export const productsCms = customizeTable<typeof products>("products", {
     entityViews: [
         { key: "preview", name: "Preview", Builder: ArticlePreview, position: "start" },
-        "related",   // registered once on <RebaseCMS entityViews>
+        "related",   // registered once on <CorabaseCMS entityViews>
     ],
 });
 ```
 
 Une entrée est une vue, ou la `key` d'une vue enregistrée une seule fois sur
-`<RebaseCMS entityViews>` (ou `<Rebase entityViews>`), pour les onglets partagés par
+`<CorabaseCMS entityViews>` (ou `<Corabase entityViews>`), pour les onglets partagés par
 plusieurs tables. Une vue enregistrée s'affiche uniquement sur les tables qui spécifient sa clé.
 `position: "start"` place l'onglet avant celui du formulaire ; sinon, il est placé après.
 

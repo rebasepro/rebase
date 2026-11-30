@@ -1,5 +1,5 @@
 ---
-sourceHash: f48a0474415009d4
+sourceHash: ed843c0ca4dc54cb
 slug: es/docs/troubleshooting
 title: Solución de problemas
 description: Los fallos que impiden que un backend de Corabase se inicie o preste servicio — una base de datos inaccesible, credenciales incorrectas, una extensión faltante, un rechazo de RLS, desfase de esquema (schema drift), un puerto ocupado, una función que no carga — y el aspecto de cada uno de ellos.
@@ -7,7 +7,7 @@ description: Los fallos que impiden que un backend de Corabase se inicie o prest
 
 Los fallos que impiden que un backend de Corabase se inicie o preste servicio, cómo se ve realmente cada uno en pantalla y qué hacer al respecto.
 
-El arranque falla de forma ruidosa y completa. Si la base de datos es inaccesible, las credenciales son incorrectas o el esquema no se puede compilar o aplicar, `initializeRebaseBackend` lanza una excepción, no se sirve nada y el proceso termina con código `1`. No hay modo degradado: un servidor que se inicia respondiendo al inicio de sesión mientras cada ruta `/api/data/*` falla es más difícil de diagnosticar que uno que nunca llega a iniciarse.
+El arranque falla de forma ruidosa y completa. Si la base de datos es inaccesible, las credenciales son incorrectas o el esquema no se puede compilar o aplicar, `initializeCorabaseBackend` lanza una excepción, no se sirve nada y el proceso termina con código `1`. No hay modo degradado: un servidor que se inicia respondiendo al inicio de sesión mientras cada ruta `/api/data/*` falla es más difícil de diagnosticar que uno que nunca llega a iniciarse.
 
 Por lo tanto, el primer lugar donde buscar es siempre lo último en el registro antes de la salida.
 
@@ -45,7 +45,7 @@ docker compose up -d db       # the service a Corabase scaffold ships
 brew services start postgresql@18
 ```
 
-O ejecuta `corabase dev` sin ninguna `DATABASE_URL`, lo que iniciará una base de datos PGlite administrada por ti y no necesita nada instalado.
+O ejecuta `cora dev` sin ninguna `DATABASE_URL`, lo que iniciará una base de datos PGlite administrada por ti y no necesita nada instalado.
 
 Si el host y el puerto en el recuadro no son los que esperabas, la `DATABASE_URL` en `.env` no es la que leyó el proceso; busca un segundo `.env`, una variable de shell ya exportada o un contenedor que se inició antes de que lo editaras.
 
@@ -62,11 +62,11 @@ Comprueba las credenciales en `DATABASE_URL`. Una contraseña que contenga `@`, 
 
 ## `SchemaDefinitionError` — el esquema no compila
 
-El arranque, `corabase db generate`, `db push`, `generate-sdk` y `doctor` compilan las tablas que exporta `backend/schema/index.ts` antes que cualquier otra cosa, y se detienen cuando alguna tabla no compila — sin `rls`, `"inherit"` sin `defaultRls`, una relación con una tabla que el index no exporta, un `defineTable` en un archivo hermano que el index omite —, nombrando cada tabla, clave y problema a la vez. Corrige cada uno; `corabase verify` reporta la misma lista sin iniciar nada.
+El arranque, `cora db generate`, `db push`, `generate-sdk` y `doctor` compilan las tablas que exporta `backend/schema/index.ts` antes que cualquier otra cosa, y se detienen cuando alguna tabla no compila — sin `rls`, `"inherit"` sin `defaultRls`, una relación con una tabla que el index no exporta, un `defineTable` en un archivo hermano que el index omite —, nombrando cada tabla, clave y problema a la vez. Corrige cada uno; `cora verify` reporta la misma lista sin iniciar nada.
 
 ## Se rechaza `config/collections`
 
-Un proyecto anterior a la versión 0.31 mantiene su modelo de datos en `config/collections`, el cual ya nada lee: el runtime, cada comando de la CLI y un bundle format-2 son rechazados con `corabase migrate collections-to-tables` en el mensaje. Ejecútalo en un árbol de git limpio; reescribe el proyecto como `backend/schema` y `frontend/src/cms`, demuestra que el SQL generado no ha cambiado y muestra los pasos que te quedan por hacer. Consulta [Actualización de 0.30 a 0.31](https://corabase.dev/docs/upgrading/0-30-to-0-31/).
+Un proyecto anterior a la versión 0.31 mantiene su modelo de datos en `config/collections`, el cual ya nada lee: el runtime, cada comando de la CLI y un bundle format-2 son rechazados con `cora migrate collections-to-tables` en el mensaje. Ejecútalo en un árbol de git limpio; reescribe el proyecto como `backend/schema` y `frontend/src/cms`, demuestra que el SQL generado no ha cambiado y muestra los pasos que te quedan por hacer. Consulta [Actualización de 0.30 a 0.31](https://corabase.dev/docs/upgrading/0-30-to-0-31/).
 
 ## `type "vector" does not exist`
 
@@ -109,13 +109,13 @@ SCHEMA_DRIFT — Schema drift: table "posts" does not exist.
 El código y la base de datos no coinciden. En desarrollo:
 
 ```bash
-corabase db push        # apply the tables to the database
-corabase doctor         # the full three-way drift report
+cora db push        # apply the tables to the database
+cora doctor         # the full three-way drift report
 ```
 
 En un tenant administrado de Cloud, `db push` no puede conectarse a la base de datos; el runtime aplica el esquema durante el arranque en su lugar, así que vuelve a desplegar en vez de hacer push.
 
-Si una tabla existe pero una columna no, la causa habitual es un archivo de tabla que se editó sin volver a generar: ejecuta `corabase schema generate` y haz push de nuevo.
+Si una tabla existe pero una columna no, la causa habitual es un archivo de tabla que se editó sin volver a generar: ejecuta `cora schema generate` y haz push de nuevo.
 
 ## `Error: EOF` de `db push` en la base de datos administrada
 
@@ -124,7 +124,7 @@ Error: EOF
 ✗ atlas schema apply --to file://.rebase/sql/schema.sql --dry-run failed.
 ```
 
-La base de datos de desarrollo administrada admite pocas conexiones a la vez, y una instancia en ejecución de `corabase dev` retiene algunas de ellas. Atlas, que planifica el push, abre dos más, y una se cerró repentinamente. No se aplicó nada, por lo que es seguro volver a ejecutar el comando; el servidor de desarrollo cierra las conexiones inactivas tras 30 segundos. Si sigue fallando, detén `corabase dev` mientras haces el push.
+La base de datos de desarrollo administrada admite pocas conexiones a la vez, y una instancia en ejecución de `cora dev` retiene algunas de ellas. Atlas, que planifica el push, abre dos más, y una se cerró repentinamente. No se aplicó nada, por lo que es seguro volver a ejecutar el comando; el servidor de desarrollo cierra las conexiones inactivas tras 30 segundos. Si sigue fallando, detén `cora dev` mientras haces el push.
 
 El push cierra sus propias conexiones antes de que Atlas comience, lo que deja espacio a Atlas en el caso habitual, y el error explica lo ocurrido.
 
@@ -134,13 +134,13 @@ El push cierra sus propias conexiones antes de que Atlas comience, lo que deja e
 Port 3001 is in use — trying 3002.
 ```
 
-El entorno de desarrollo se vincula al siguiente puerto libre y lo notifica. El mensaje importa porque todo lo demás — la variable `VITE_API_URL` de tu frontend, un marcador, un `curl` — todavía apunta al anterior. La causa habitual es un `corabase dev` previo que aún mantiene ocupado el socket.
+El entorno de desarrollo se vincula al siguiente puerto libre y lo notifica. El mensaje importa porque todo lo demás — la variable `VITE_API_URL` de tu frontend, un marcador, un `curl` — todavía apunta al anterior. La causa habitual es un `cora dev` previo que aún mantiene ocupado el socket.
 
 Pasa `--port` para fijar uno, o detén el otro proceso. En producción no hay reintentos: el puerto configurado es el puerto, y `EADDRINUSE` es fatal.
 
-## El backend falló y `corabase dev` siguió ejecutándose
+## El backend falló y `cora dev` siguió ejecutándose
 
-Un backend que lanza una excepción en el arranque no detiene el watcher: imprime la traza de error y espera un cambio de archivo. Cuando el backend no se ha anunciado dentro de `CORABASE_DEV_READY_TIMEOUT_MS` (30 segundos por defecto), `corabase dev` reporta esto:
+Un backend que lanza una excepción en el arranque no detiene el watcher: imprime la traza de error y espera un cambio de archivo. Cuando el backend no se ha anunciado dentro de `CORABASE_DEV_READY_TIMEOUT_MS` (30 segundos por defecto), `cora dev` reporta esto:
 
 ```
   ✗ The backend has not started after 30s.

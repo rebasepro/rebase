@@ -25,9 +25,9 @@ import { parseCommandArgs } from "../utils/args";
  *
  * ## Why it is a command
  *
- * `corabase build` has always done this to its own bundle — the specifiers in
+ * `cora build` has always done this to its own bundle — the specifiers in
  * `dist-bundle` are complete because {@link normalizeEsmSpecifiers} completes
- * them. Nothing did it for the plain `tsc` output that `corabase eject` runs
+ * them. Nothing did it for the plain `tsc` output that `cora eject` runs
  * (`node dist/backend/src/index.js`) or that a self-hoster runs after
  * `pnpm build`. So the templates wrote `.js` in source, which is the tax, and
  * removing it silently broke eject at `pnpm start` while `check:eject` — which
@@ -45,10 +45,10 @@ export const NORMALIZE_IMPORTS_FLAGS = {
 } as const;
 
 const HELP = `
-${chalk.bold("corabase normalize-imports")} — complete the relative imports in compiled output
+${chalk.bold("cora normalize-imports")} — complete the relative imports in compiled output
 
 ${chalk.green.bold("Usage")}
-  corabase normalize-imports ${chalk.blue("<dir>")} [--check]
+  cora normalize-imports ${chalk.blue("<dir>")} [--check]
 
 ${chalk.green.bold("What it does")}
   TypeScript emits your module specifiers verbatim, and Node's ESM loader does
@@ -67,7 +67,7 @@ ${chalk.green.bold("Options")}
 
 ${chalk.green.bold("Where it runs")}
   The scaffold's ${chalk.cyan("config")} and ${chalk.cyan("backend")} build scripts, after ${chalk.cyan("tsc")}.
-  ${chalk.cyan("corabase build")} already does the same to the bundle it writes.
+  ${chalk.cyan("cora build")} already does the same to the bundle it writes.
 `;
 
 export async function normalizeImportsCommand(rawArgs: string[]): Promise<void> {
@@ -121,7 +121,7 @@ export async function normalizeImportsCommand(rawArgs: string[]): Promise<void> 
         if (rewritten > 0) {
             console.error(chalk.red(
                 `✗ ${rewritten} relative import(s) in ${target} are incomplete for Node ESM. `
-                + `Run \`corabase normalize-imports ${target}\` as part of the build.`
+                + `Run \`cora normalize-imports ${target}\` as part of the build.`
             ));
         }
         if (rewritten > 0 || unresolved.length > 0) {

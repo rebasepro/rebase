@@ -121,7 +121,7 @@ export function legacyLoadAliases(configDir: string, shimDir: ShimDir, aliases: 
     if (!types) return out;
     // 0.30's `policy.existsIn({ collection, where })`: 0.31's builder reads `table` and would drop the name.
     const typesShim = [
-        `// Written by corabase migrate collections-to-tables to load a 0.30 config/: ${TYPES} as installed, with 0.30's policy.existsIn({ collection }).`,
+        `// Written by cora migrate collections-to-tables to load a 0.30 config/: ${TYPES} as installed, with 0.30's policy.existsIn({ collection }).`,
         `export * from ${JSON.stringify(types)};`,
         `import { policy as installedPolicy } from ${JSON.stringify(types)};`,
         "export const policy = installedPolicy && {",
@@ -137,7 +137,7 @@ export function legacyLoadAliases(configDir: string, shimDir: ShimDir, aliases: 
         const real = resolveFrom(configDir, aliases, name);
         if (!real) continue;
         const text = [
-            `// Written by corabase migrate collections-to-tables to load a 0.30 config/: ${name} as installed, plus 0.30's defineCollection.`,
+            `// Written by cora migrate collections-to-tables to load a 0.30 config/: ${name} as installed, plus 0.30's defineCollection.`,
             `export * from ${JSON.stringify(real)};`,
             `export { resolveResourceRefs as defineCollection } from ${JSON.stringify(types)};`,
             ""
@@ -202,7 +202,7 @@ export async function movedNameAliases(
             byDestination.set(destination, [...(byDestination.get(destination) ?? []), exported === row.symbol ? row.symbol : `${exported} as ${row.symbol}`]);
         }
         if (byDestination.size === 0) continue;
-        lines.push(`// Written by corabase migrate collections-to-tables to load a 0.30 config/: ${name} as installed, plus the names 0.31 moved out of it.`);
+        lines.push(`// Written by cora migrate collections-to-tables to load a 0.30 config/: ${name} as installed, plus the names 0.31 moved out of it.`);
         lines.push(`export * from ${JSON.stringify(current)};`);
         for (const [destination, names] of byDestination) lines.push(`export { ${names.join(", ")} } from ${JSON.stringify(destination)};`);
         const text = `${lines.join("\n")}\n`;

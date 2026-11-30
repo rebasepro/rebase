@@ -19,7 +19,7 @@ export type MigrationPostProcessOutcome =
  *
  * Atlas's own file creates the tables and nothing else: no `ENABLE ROW LEVEL
  * SECURITY`, no policy. Those arrive in the append. A failure here used to be a
- * yellow warning followed by "You can now run corabase db migrate", and when it
+ * yellow warning followed by "You can now run cora db migrate", and when it
  * struck before the file was rewritten the checksum still matched — so the
  * migration applied cleanly and created every new table with RLS off while
  * the schema's default privileges handed `rebase_user` full DML on it. On a

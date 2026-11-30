@@ -10,7 +10,7 @@ import { jest } from "@jest/globals";
 import { createCallContext } from "@corabase/common";
 import { wrapAsEntityData } from "@corabase/cms-types";
 import type {
-    RebaseSdkData,
+    CorabaseSdkData,
     StorageSource,
     User
 } from "@corabase/types";
@@ -30,7 +30,7 @@ import type {
     FormContext,
     FormexController,
     NavigationStateController,
-    RebaseContext,
+    CorabaseContext,
     UrlController,
     CollectionRegistryController,
     CollectionConfig,
@@ -38,7 +38,7 @@ import type {
     ResolvedBelongsTo,
     ResolvedManyToMany,
     Entity,
-    RebaseData
+    CorabaseData
 } from "@corabase/cms-types";
 // The field bindings' own props (with `hideLabel` and the other form-only
 // flags), which `@corabase/cms-types`' plugin-facing `FieldProps` leaves out.
@@ -209,7 +209,7 @@ export function fakeUrlController(rest: Partial<UrlController> = {}): UrlControl
  * `createCallContext`'s stand-ins, which throw a clear error when used, so a
  * test supplies only what the code under test should reach.
  */
-export function fakeRebaseContext(rest: Partial<RebaseContext> = {}): RebaseContext {
+export function fakeRebaseContext(rest: Partial<CorabaseContext> = {}): CorabaseContext {
     const call = createCallContext();
     return {
         ...call,
@@ -364,12 +364,12 @@ export function fakeSidePanelController() {
 }
 
 /** A data plane whose every read and write throws: for code that is handed one but must not use it. */
-export function fakeSdkData(): RebaseSdkData {
+export function fakeSdkData(): CorabaseSdkData {
     return createCallContext().data;
 }
 
 /** The entity-shaped data client, over the same refusing data plane: for code that is handed one but must not use it. */
-export function fakeRebaseData(): RebaseData {
+export function fakeRebaseData(): CorabaseData {
     return wrapAsEntityData(fakeSdkData());
 }
 

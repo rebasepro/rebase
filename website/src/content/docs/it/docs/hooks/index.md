@@ -1,5 +1,5 @@
 ---
-sourceHash: 74d9a5027bc71f78
+sourceHash: e8bedfc34afd4695
 title: Riferimento agli hook
 sidebar_label: Hook
 description: Hook di React forniti da Corabase per accedere ad autenticazione, dati, navigazione, pannelli laterali, archiviazione e stato dell'interfaccia utente.
@@ -7,17 +7,17 @@ description: Hook di React forniti da Corabase per accedere ad autenticazione, d
 
 ## Panoramica
 
-Corabase fornisce hook di React per accedere alle funzionalità del framework da qualsiasi componente all'interno dell'albero del provider `<Rebase>`.
+Corabase fornisce hook di React per accedere alle funzionalità del framework da qualsiasi componente all'interno dell'albero del provider `<Corabase>`.
 
-## `useRebaseContext`
+## `useCorabaseContext`
 
 L'hook principale — accedi a tutto:
 
 ```typescript
-import { useRebaseContext } from "@corabase/app";
+import { useCorabaseContext } from "@corabase/app";
 
 function MyComponent() {
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
 
     context.data                      // Rows, as the server sends them; writes run browserCallbacks
     context.client                    // The full SDK client
@@ -61,7 +61,7 @@ function UserMenu() {
 
 Leggi e scrivi le righe di una collection nel formato in cui le invia il server: date come stringhe ISO, un belongsTo sotto la sua colonna di foreign key (`author_id`). È la stessa struttura restituita da `client.data` e `context.data`, quindi il codice scritto con questi hook risulta naturale come quello scritto direttamente con l'SDK.
 
-Le righe di ciascuna collection provengono dalla sorgente dati dichiarata (`dataSource`, vedi [Origini dati multiple](/docs/backend/multiple-sources)), mentre quelle di qualsiasi altra collection provengono dalla sorgente dati predefinita dell'app. In presenza di un `client`, l'impostazione predefinita è `client.data`, e le aggregazioni avvengono tramite HTTP. In assenza di un client, viene utilizzato il driver della sorgente dati predefinita (un driver Firebase, ad esempio). Laddove la sorgente dati supporti le sottoscrizioni, le righe rimangono aggiornate in tempo reale. Dove non è supportato, ogni hook di una collection effettua nuovamente la lettura dopo ogni scrittura su di essa all'interno dello stesso `<Rebase>` (tramite `useRowWrites`, `context.data`, un form di record o una vista della collection) e dopo ogni modifica notificata dal driver della sorgente dati. Lo stesso vale per le viste delle collection del pannello di amministrazione. Le opzioni vengono confrontate per valore, pertanto un oggetto inline non attiva una nuova lettura a ogni render. `error` è una stringa contenente il messaggio, e una scrittura che fallisce genera anche un rifiuto della promise (reject).
+Le righe di ciascuna collection provengono dalla sorgente dati dichiarata (`dataSource`, vedi [Origini dati multiple](/docs/backend/multiple-sources)), mentre quelle di qualsiasi altra collection provengono dalla sorgente dati predefinita dell'app. In presenza di un `client`, l'impostazione predefinita è `client.data`, e le aggregazioni avvengono tramite HTTP. In assenza di un client, viene utilizzato il driver della sorgente dati predefinita (un driver Firebase, ad esempio). Laddove la sorgente dati supporti le sottoscrizioni, le righe rimangono aggiornate in tempo reale. Dove non è supportato, ogni hook di una collection effettua nuovamente la lettura dopo ogni scrittura su di essa all'interno dello stesso `<Corabase>` (tramite `useRowWrites`, `context.data`, un form di record o una vista della collection) e dopo ogni modifica notificata dal driver della sorgente dati. Lo stesso vale per le viste delle collection del pannello di amministrazione. Le opzioni vengono confrontate per valore, pertanto un oggetto inline non attiva una nuova lettura a ogni render. `error` è una stringa contenente il messaggio, e una scrittura che fallisce genera anche un rifiuto della promise (reject).
 
 ```typescript
 import { useRowWrites, useRows } from "@corabase/app";
@@ -358,15 +358,15 @@ function MyComponent() {
 }
 ```
 
-## `useRebaseClient`
+## `useCorabaseClient`
 
-Recupera l'istanza SDK tipizzata sottostante (`RebaseClient`) dal contesto React. Questo è utile per richiamare direttamente le operazioni dell'SDK (come la chiamata a endpoint personalizzati o caricamenti manuali) all'interno dei tuoi componenti.
+Recupera l'istanza SDK tipizzata sottostante (`CorabaseClient`) dal contesto React. Questo è utile per richiamare direttamente le operazioni dell'SDK (come la chiamata a endpoint personalizzati o caricamenti manuali) all'interno dei tuoi componenti.
 
 ```typescript
-import { useRebaseClient } from "@corabase/app";
+import { useCorabaseClient } from "@corabase/app";
 
 function CustomAction() {
-    const client = useRebaseClient();
+    const client = useCorabaseClient();
 
     const handleAction = async () => {
         const result = await client.functions.invoke("send-invoice", { invoiceId: "123" });
@@ -416,10 +416,10 @@ function EditForm() {
 Consente di cambiare il ruolo per cui è costruita la navigazione del pannello di amministrazione, senza effettuare il logout:
 determina quali viste Studio vengono elencate. Non invia nulla al server e non valuta le policy di
 row-level security, quindi una vista dati continuerà a mostrare solo ciò che hai i permessi di leggere. Per
-testare la RLS, usa **Simulate access** (sopra il tuo avatar nel drawer, una volta attivato da `<Rebase simulateAccess>`) o `client.simulate()` da
+testare la RLS, usa **Simulate access** (sopra il tuo avatar nel drawer, una volta attivato da `<Corabase simulateAccess>`) o `client.simulate()` da
 codice; vedi [Testing access](/docs/frontend/authentication/#testing-access-simulate-access).
 
-`<Rebase>` fornisce il controller. `useBuildEffectiveRoleController`, l'hook
+`<Corabase>` fornisce il controller. `useBuildEffectiveRoleController`, l'hook
 che ne costruiva uno da passare come `effectiveRoleController`, è deprecato a favore di
 Simulate access e genera un avviso la prima volta che viene chiamato.
 

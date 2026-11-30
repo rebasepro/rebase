@@ -4,7 +4,7 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, render, screen, waitFor } from "@testing-library/react";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import { type PostgresProperties, type Entity } from "@corabase/cms-types";
 import type { AdminCollection, EntityCustomViewParams, FormContext } from "@corabase/cms-types";
 
@@ -17,7 +17,7 @@ Object.assign(global, { ResizeObserver: ResizeObserverStub });
 
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
         useAuthController: () => ({ user: { uid: "u1" } }),
         useSnackbarController: () => ({ open: () => undefined })
@@ -30,7 +30,7 @@ jest.mock("@corabase/app", () => {
     });
 });
 
-import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@corabase/app";
+import { AuthControllerContext, CustomizationControllerContext, CorabaseI18nProvider } from "@corabase/app";
 import { EntityForm } from "../../src/form/EntityForm";
 import { rowOf, saving } from "../helpers/form_rows";
 import { fakeAuthController, fakeCustomization, fakeUser } from "../helpers/fakes";
@@ -86,14 +86,14 @@ function formFor(values: Post, onSubmit: (values: Post) => Promise<Entity<Post>>
         onSubmit={saving(onSubmit)}
         computedInitialValues={values}/>;
     if (withBuilder) return form;
-    return <RebaseI18nProvider locale={locale}>
+    return <CorabaseI18nProvider locale={locale}>
         <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
             <CustomizationControllerContext.Provider
                 value={fakeCustomization()}>
                 {form}
             </CustomizationControllerContext.Provider>
         </AuthControllerContext.Provider>
-    </RebaseI18nProvider>;
+    </CorabaseI18nProvider>;
 }
 
 function recordingSubmit(stored: () => Post) {
@@ -320,7 +320,7 @@ describe("EntityForm: a string transform reaches the save", () => {
 describe("EntityForm: a save the server refuses field by field", () => {
     it("marks each field the server names, under the property it belongs to", async () => {
         const stored: Post = { title: "Hello", price: 1, address: { street: "Main 1", city: "Rome" } };
-        const refusal = new RebaseApiError("Invalid values", {
+        const refusal = new CorabaseApiError("Invalid values", {
             status: 400,
             code: "VALIDATION_ERROR",
             details: {

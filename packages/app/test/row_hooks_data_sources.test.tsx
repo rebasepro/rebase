@@ -1,10 +1,10 @@
 import React, { useContext } from "react";
 import { act, render, waitFor } from "@testing-library/react";
 import type { DataDriver, FindResult } from "@corabase/types";
-import type { AdminCollection, RebaseContext } from "@corabase/cms-types";
-import { Rebase } from "../src/core/Rebase";
+import type { AdminCollection, CorabaseContext } from "@corabase/cms-types";
+import { Corabase } from "../src/core/Corabase";
 import { CollectionResolverRegistrationContext } from "../src/contexts/CollectionResolverContext";
-import { useRebaseContext } from "../src/hooks/useRebaseContext";
+import { useCorabaseContext } from "../src/hooks/useCorabaseContext";
 import { useRows, type UseRowsResult } from "../src/hooks/data/useRows";
 import { useRowWrites, type UseRowWritesResult } from "../src/hooks/data/useRowWrites";
 import { clientOver, fakeAuthController, fakeSdkTable, fakeStorageSource, fakeUser } from "./helpers/fakes";
@@ -82,14 +82,14 @@ interface Captured {
     tasks?: UseRowsResult;
     notes?: UseRowsResult;
     writes?: UseRowWritesResult;
-    context?: RebaseContext;
+    context?: CorabaseContext;
 }
 
 function Probe({ captured }: { captured: Captured }) {
     captured.tasks = useRows("tasks");
     captured.notes = useRows("notes");
     captured.writes = useRowWrites();
-    captured.context = useRebaseContext();
+    captured.context = useCorabaseContext();
     return null;
 }
 
@@ -100,14 +100,14 @@ describe("row hooks over several data sources", () => {
         const archive = memoryDriver("archive", { notes: [{ id: 1, text: "Note" }] });
         const captured: Captured = {};
         render(
-            <Rebase authController={authController} storageSource={storageSource}
+            <Corabase authController={authController} storageSource={storageSource}
                 dataSources={[
                     { key: "(default)", engine: "postgres", driver: main.driver },
                     { key: "archive", engine: "firestore", driver: archive.driver }
                 ]}>
                 <RegisterCollections/>
                 <Probe captured={captured}/>
-            </Rebase>
+            </Corabase>
         );
         return { main, archive, captured };
     }
@@ -160,11 +160,11 @@ describe("row hooks over several data sources", () => {
         });
         const captured: Captured = {};
         render(
-            <Rebase authController={authController} storageSource={storageSource} client={client}
+            <Corabase authController={authController} storageSource={storageSource} client={client}
                 dataSources={[{ key: "archive", engine: "firestore", driver: archive.driver }]}>
                 <RegisterCollections/>
                 <Probe captured={captured}/>
-            </Rebase>
+            </Corabase>
         );
         await waitFor(() => expect(captured.tasks!.rows).toEqual([{ id: 7, title: "From the client" }]));
         await waitFor(() => expect(captured.notes!.rows).toEqual([{ id: 1, text: "Note" }]));

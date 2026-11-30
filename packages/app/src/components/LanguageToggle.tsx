@@ -1,7 +1,7 @@
 import React from "react";
 import { CheckIcon, IconButton, iconSize, LanguagesIcon, Menu, MenuItem, Typography } from "@corabase/ui";
 import { useTranslation } from "../hooks";
-import { useRebaseLocales } from "../i18n/RebaseI18nProvider";
+import { useCorabaseLocales } from "../i18n/CorabaseI18nProvider";
 
 /** The shipped languages, each named in itself. */
 const LANGUAGE_NAMES: Record<string, string> = {
@@ -32,11 +32,11 @@ export function languageName(locale: string): string {
 
 /**
  * The language menu: every language the admin can be shown in, which is the
- * shipped ones plus any the app adds through `<Rebase translations>`.
+ * shipped ones plus any the app adds through `<Corabase translations>`.
  */
 export function LanguageToggle() {
     const { t, i18n } = useTranslation();
-    const locales = useRebaseLocales();
+    const locales = useCorabaseLocales();
 
     return (
         <Menu

@@ -523,10 +523,10 @@ fileNotFound: true });
 
             mockTransport.fetchFn.mockResolvedValueOnce(new Response(null, { status: 500 }));
 
-            // A RebaseApiError with the status, like every other failure the
+            // A CorabaseApiError with the status, like every other failure the
             // client reports — it was a plain Error with the status dropped.
             await expect(storage.getObject("error.txt")).rejects.toMatchObject({
-                name: "RebaseApiError", status: 500, code: "INTERNAL_ERROR"
+                name: "CorabaseApiError", status: 500, code: "INTERNAL_ERROR"
             });
         });
 

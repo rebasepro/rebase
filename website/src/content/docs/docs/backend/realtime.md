@@ -377,10 +377,10 @@ environment form. Eject to configure them.
 Retention is opt-in and configured here, on the server:
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 import { createPostgresAdapter } from "@corabase/server-postgres";
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     app,
     server,
     database: createPostgresAdapter({
@@ -482,7 +482,7 @@ The typed SDK automatically reconnects when the WebSocket connection drops:
 
 - **Exponential backoff** — Each redial waits for a step that starts at 2 seconds and doubles each time, up to 30 seconds. The delay is drawn at random from anywhere in its step, but never under a quarter of a second, so clients dropped together by a deploy come back spread across the whole step rather than at the same instant.
 - **No give-up while anything is live** — While a subscription or a joined channel exists, the client keeps redialling at the 30-second ceiling for as long as the outage lasts. With nothing registered it stops after 5 failed attempts, and the next subscription dials again. In a browser, the `online` event and the tab becoming visible again both redial at once instead of waiting out the backoff.
-- **Outages are reported once** — When the connection has been down for 14 seconds, however many redials that took, every live subscription's `onError` and every joined channel's `onError` receives one `RebaseApiError` with code `CONNECTION_LOST`. The subscription is **kept**: the error says its data is not updating, not that it has ended.
+- **Outages are reported once** — When the connection has been down for 14 seconds, however many redials that took, every live subscription's `onError` and every joined channel's `onError` receives one `CorabaseApiError` with code `CONNECTION_LOST`. The subscription is **kept**: the error says its data is not updating, not that it has ended.
 - **Automatic resubscription** — On successful reconnect, all active subscriptions are re-registered with the server, and each one's next `onUpdate` carries whatever was written while the client was away. That update is the recovery signal. No manual intervention needed.
 - **Requests are at-most-once** — A request made while the socket is down waits for it, for up to 30 seconds from the call, and then fails with `REQUEST_TIMEOUT` without ever being sent. A request that was already sent when the connection dropped fails with `CONNECTION_LOST` and is **not** sent again: the server may or may not have run it, and only the caller knows whether running it twice is safe.
 
@@ -547,7 +547,7 @@ SDK, Studio, `psql`, a cron job in another service. How the capture works, the
 
 To prevent client requests from hanging indefinitely, all pending WebSocket operations that expect a server response (such as one-shot table fetches `FETCH_COLLECTION`, single entity fetches `FETCH_ONE`, creating/updating `SAVE`, deletes `DELETE`, counts `COUNT`, and uniqueness checks `CHECK_UNIQUE_FIELD`) have a default timeout of 30 seconds.
 
-If the server does not respond within this 30-second window, the client automatically deletes the pending request and rejects the promise with a `RebaseApiError` whose code is `REQUEST_TIMEOUT`.
+If the server does not respond within this 30-second window, the client automatically deletes the pending request and rejects the promise with a `CorabaseApiError` whose code is `REQUEST_TIMEOUT`.
 
 One-way messages that do not expect a response (like `subscribe_collection`, `subscribe_one`, `unsubscribe`, `join_channel`, `leave_channel`, `broadcast`, `presence_track`, `presence_untrack`, `presence_state` and `channel_history`) resolve immediately upon transmission and do not trigger this timeout. A subscription whose first frame has not arrived 30 seconds after its subscribe was sent fails instead, with `SUBSCRIPTION_TIMEOUT` on its `onError`.
 

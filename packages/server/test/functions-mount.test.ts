@@ -6,17 +6,17 @@ import path from "node:path";
 import type { BackendBootstrapper, DataDriver, InitializedDriver } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
+import { initializeCorabaseBackend, type CorabaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { configureJwt, generateAccessToken } from "../src/auth/jwt";
-import { _resetRebaseMock } from "../src/singleton";
+import { _resetCorabaseMock } from "../src/singleton";
 import { defineFunction } from "../src/functions/define-function";
 import { getSignal } from "../src/functions/context";
 import { tablesFrom } from "./helpers/tables";
 
 /**
  * The operational contract of the `/api/functions` mount, asserted through the
- * real `initializeRebaseBackend` wiring rather than through the shapes of the
+ * real `initializeCorabaseBackend` wiring rather than through the shapes of the
  * middleware list.
  *
  * `test/fixtures` is used as the functions directory on purpose: it holds no
@@ -84,9 +84,9 @@ const asUser = async () => {
     return { headers: { authorization: `Bearer ${await generateAccessToken("u1", [])}` } };
 };
 
-async function boot(extra: Partial<RebaseBackendConfig> = {}, mode: "resolves" | "hangs" = "resolves") {
+async function boot(extra: Partial<CorabaseBackendConfig> = {}, mode: "resolves" | "hangs" = "resolves") {
     const app = new Hono<HonoEnv>();
-    await initializeRebaseBackend({
+    await initializeCorabaseBackend({
         app,
         server: createServer(),
         ...tablesFrom([collection("widgets")]),
@@ -106,7 +106,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-    _resetRebaseMock();
+    _resetCorabaseMock();
     process.env.NODE_ENV = originalNodeEnv;
     jest.restoreAllMocks();
 });
@@ -117,7 +117,7 @@ describe("the functions router is mounted for the directory, not for the functio
 
         // Mounting on `loadedFunctions.length > 0` meant three files sharing
         // one import that throws on a missing env var took the entire surface
-        // with them: /api/functions 404ed, and `corabase cloud debug` read that
+        // with them: /api/functions 404ed, and `cora cloud debug` read that
         // 404 as "this build shipped no functions". An empty list is the
         // honest answer, and it is a debuggable one.
         const res = await app.request("/api/functions", await asUser());

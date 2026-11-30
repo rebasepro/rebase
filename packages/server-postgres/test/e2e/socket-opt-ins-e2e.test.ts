@@ -28,7 +28,7 @@ import { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry.js"
 import { FixtureTableRegistry } from "../helpers/tables";
 import { RealtimeService } from "../../src/services/realtimeService.js";
 import { createPostgresWebSocket } from "../../src/websocket.js";
-import { RebaseWebSocketClient, RebaseRealtimeChannel, type BroadcastEvent } from "@corabase/client";
+import { CorabaseWebSocketClient, CorabaseRealtimeChannel, type BroadcastEvent } from "@corabase/client";
 import type { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 
 const HEARTBEAT_MS = 150;
@@ -50,7 +50,7 @@ describe("socket opt-ins (E2E)", () => {
     let server: Server;
     let port: number;
     const sockets: NodeWebSocket[] = [];
-    const clients: RebaseWebSocketClient[] = [];
+    const clients: CorabaseWebSocketClient[] = [];
 
     async function raw(query = ""): Promise<{ ws: NodeWebSocket; frames: Frame[] }> {
         const ws = new NodeWebSocket(`ws://127.0.0.1:${port}/${query}`);
@@ -64,8 +64,8 @@ describe("socket opt-ins (E2E)", () => {
         return { ws, frames };
     }
 
-    function sdk(): RebaseWebSocketClient {
-        const client = new RebaseWebSocketClient({
+    function sdk(): CorabaseWebSocketClient {
+        const client = new CorabaseWebSocketClient({
             websocketUrl: `ws://127.0.0.1:${port}`,
             WebSocket: NodeWebSocket
         });
@@ -140,8 +140,8 @@ describe("socket opt-ins (E2E)", () => {
     it("through the SDK: a sender's own messages leave no hole, and history names it by the id its hello gave", async () => {
         const writer = sdk();
         const watcher = sdk();
-        const writerChannel = new RebaseRealtimeChannel("doc:sdk", writer, { history: true });
-        const watcherChannel = new RebaseRealtimeChannel("doc:sdk", watcher, { history: true });
+        const writerChannel = new CorabaseRealtimeChannel("doc:sdk", writer, { history: true });
+        const watcherChannel = new CorabaseRealtimeChannel("doc:sdk", watcher, { history: true });
         const seen: BroadcastEvent[] = [];
         watcherChannel.onBroadcast((event) => seen.push(event));
         const writerSaw: BroadcastEvent[] = [];

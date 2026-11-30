@@ -1,14 +1,14 @@
 import type { AuthAdapter } from "@corabase/types";
 // Type-only, so it is erased at compile time and creates no runtime cycle with
 // `init.ts` — which imports the two functions below.
-import type { RebaseAuthConfig } from "../backend/options";
+import type { CorabaseAuthConfig } from "../backend/options";
 
 /**
  * Whether the `auth` config is an `AuthAdapter` (it can verify a request) or a
- * plain `RebaseAuthConfig`. Lives here rather than in `init.ts` so this module
+ * plain `CorabaseAuthConfig`. Lives here rather than in `init.ts` so this module
  * stays free of it; `init.ts` re-exports it under its original name.
  */
-export function isAuthAdapter(auth: RebaseAuthConfig | AuthAdapter): auth is AuthAdapter {
+export function isAuthAdapter(auth: CorabaseAuthConfig | AuthAdapter): auth is AuthAdapter {
     return typeof auth === "object" && auth !== null && "verifyRequest" in auth
         && typeof (auth as AuthAdapter).verifyRequest === "function";
 }
@@ -40,11 +40,11 @@ export function isAuthAdapter(auth: RebaseAuthConfig | AuthAdapter): auth is Aut
  * without pulling the backend entry point in behind it.
  *
  * - an `AuthAdapter` always implies auth is required (secure by default)
- * - a `RebaseAuthConfig` is honoured, and only an explicit `false` opens it
+ * - a `CorabaseAuthConfig` is honoured, and only an explicit `false` opens it
  * - no auth configuration at all defaults to required
  */
-export function resolveRequireAuth(auth?: RebaseAuthConfig | AuthAdapter): boolean {
+export function resolveRequireAuth(auth?: CorabaseAuthConfig | AuthAdapter): boolean {
     if (!auth) return true;
     if (isAuthAdapter(auth)) return true;
-    return (auth as RebaseAuthConfig).requireAuth !== false;
+    return (auth as CorabaseAuthConfig).requireAuth !== false;
 }

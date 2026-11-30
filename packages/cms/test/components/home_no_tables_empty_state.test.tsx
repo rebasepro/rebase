@@ -8,7 +8,7 @@ import { MemoryRouter } from "react-router";
 import type { AdminCollection, NavigationEntry, NavigationStateController } from "@corabase/cms-types";
 
 /**
- * A blank scaffold (`corabase init --template blank`) serves one table, the
+ * A blank scaffold (`cora init --template blank`) serves one table, the
  * users table. After sign-up its CMS home was a lone "Settings / Users" card
  * with nothing saying how content gets there. The home page now says how to
  * add a table while the project declares none of its own.
@@ -46,7 +46,7 @@ jest.mock("@corabase/app", () => {
         useNavigationBlocker: () => undefined,
         useCustomizationController: () => customization,
         useAdminModeController: () => adminMode,
-        useRebaseRegistry: () => registry,
+        useCorabaseRegistry: () => registry,
         useRestoreScroll: () => scroll,
         useCollapsedGroups: () => collapsed,
         useSlot: () => noSlots,

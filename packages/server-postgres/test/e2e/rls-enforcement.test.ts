@@ -9,7 +9,7 @@
  * `rebase.dataAsAdmin` is NOT in that list, though this header used to say it
  * was: `init.ts` scopes it with `withAuth({ uid: "service", roles: ["admin"] })`,
  * so it is user context with the admin role, not the owner connection. Nothing
- * here exercises it — the object only exists after `initializeRebaseBackend`.
+ * here exercises it — the object only exists after `initializeCorabaseBackend`.
  * `packages/server/test/functions-data-as-admin.test.ts` pins what it is.
  *
  * Exercised through the REAL modules (detectConnectionPosture → ensureAppRole

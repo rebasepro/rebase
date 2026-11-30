@@ -3,7 +3,7 @@
  *
  * ## Why processes and not `app.request()`
  *
- * Everything else covering `CORABASE_ROLE` drives `initializeRebaseBackend`
+ * Everything else covering `CORABASE_ROLE` drives `initializeCorabaseBackend`
  * in-process with a fake bootstrapper. That proves the gates are wired; it
  * cannot prove a split deployment *works*, because every interesting failure
  * lives outside what an in-process fake reaches:

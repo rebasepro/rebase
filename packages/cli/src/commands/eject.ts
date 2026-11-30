@@ -1,5 +1,5 @@
 /**
- * CLI command: corabase eject
+ * CLI command: cora eject
  *
  * The supported route from the managed runtime to a custom one.
  *
@@ -22,7 +22,7 @@ import chalk from "chalk";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import type { RebaseBackendAppConfig } from "@corabase/types";
+import type { CorabaseBackendAppConfig } from "@corabase/types";
 import { requireProjectRoot } from "../utils/project";
 import { findBackendApp, loadManifest, ManifestError, resolveBackendPaths, writeManifest } from "../manifest";
 import { parseCommandArgs, wantsHelp } from "../utils/args";
@@ -52,7 +52,7 @@ interface ProjectShape {
     /**
      * Tables declared in code: the schema directory has an index. Without
      * them the server derives its API from the live database instead — the
-     * same signal `corabase build` reads.
+     * same signal `cora build` reads.
      */
     tables: boolean;
     /** A `frontend` workspace for the image to build and the entrypoint to serve. */
@@ -142,7 +142,7 @@ const PAYLOAD: { from: string; to: string; overwrite: boolean }[] = [
     // there — but only with `--force`, and only after keeping the old file as
     // `.bak`. `runtime: "custom"` (the guard below) means "already ejected",
     // not "nobody wrote a server here": a managed project can have a
-    // hand-written `backend/src/index.ts` that `corabase dev` has been running.
+    // hand-written `backend/src/index.ts` that `cora dev` has been running.
     { from: "backend/src/index.ts",
 to: "backend/src/index.ts",
 overwrite: true },
@@ -187,7 +187,7 @@ function projectNameOf(projectRoot: string): string {
 
 function printHelp(): void {
     console.log(`
-${chalk.bold("corabase eject")} — take ownership of the server process
+${chalk.bold("cora eject")} — take ownership of the server process
 
 Writes the backend entrypoint and a Dockerfile into this project, and flips its
 backend to ${chalk.cyan('runtime: "custom"')}. From then on this repository builds its own
@@ -195,7 +195,7 @@ image: platform runtime upgrades no longer reach it, and CORS, auth wiring,
 storage and shutdown become yours to configure.
 
 ${chalk.bold("Usage")}
-  corabase eject [app]           Take ownership of the server process
+  cora eject [app]           Take ownership of the server process
 
 ${chalk.bold("Options")}
   --dry-run                    List what would change, and change nothing
@@ -246,7 +246,7 @@ export async function ejectCommand(rawArgs: string[] = []): Promise<void> {
     const { manifest } = loaded;
 
     let appName: string;
-    let app: RebaseBackendAppConfig;
+    let app: CorabaseBackendAppConfig;
 
     if (requested) {
         const declared = manifest.apps[requested];
@@ -317,7 +317,7 @@ export async function ejectCommand(rawArgs: string[] = []): Promise<void> {
     }
 
     if (blocked.length > 0) {
-        // A managed backend never loads `backend/src/index.ts`, but `corabase dev`
+        // A managed backend never loads `backend/src/index.ts`, but `cora dev`
         // does — it picks the entrypoint by file existence — so this file is very
         // often a server someone is running and editing. Replacing it without
         // being asked is the one unrecoverable thing this command could do.

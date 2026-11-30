@@ -9,7 +9,7 @@ import { Body, checkFilm, Headline, lines, Prompt, useBodyFor, useCue, type Film
  *
  * Moving off Supabase by hand fails on the first statement because schema
  * dumps depend on `auth.uid()`, `auth.users`, and proprietary roles. One
- * `corabase schema introspect --from supabase` command translates every table
+ * `cora schema introspect --from supabase` command translates every table
  * and policy into clean Corabase TypeScript, and writes everything outside
  * tables into a SQL file you can execute directly on Corabase Cloud.
  *
@@ -251,8 +251,8 @@ const Cmd: React.FC = () => {
     const doneAt = Math.max(translateAt + 24, Math.min(cFlag + 6, translateAt + 30));
 
     const command = tall
-        ? 'corabase schema introspect \\\n  --database-url "$SUPABASE_DB_URL" \\\n  --from supabase'
-        : 'corabase schema introspect --database-url "$SUPABASE_DB_URL" --from supabase';
+        ? 'cora schema introspect \\\n  --database-url "$SUPABASE_DB_URL" \\\n  --from supabase'
+        : 'cora schema introspect --database-url "$SUPABASE_DB_URL" --from supabase';
 
     const logSz = tall ? 19 : 22;
 
@@ -527,7 +527,7 @@ const Honest: React.FC = () => {
     const rpcO = ramp(frame, doneAt + 4, 12, ENTER);
     const usersO = ramp(frame, doneAt + 16, 12, ENTER);
 
-    const cloudCmd = "corabase cloud db query --file backend/sql/_introspected-left-behind.sql";
+    const cloudCmd = "cora cloud db query --file backend/sql/_introspected-left-behind.sql";
 
     return (
         <>
@@ -793,7 +793,7 @@ const Honest: React.FC = () => {
                                 </div>
                             </div>
 
-                            {/* 3. corabase users import */}
+                            {/* 3. cora users import */}
                             <div
                                 style={{
                                     padding: tall ? "10px 14px" : "12px 16px",
@@ -828,7 +828,7 @@ const Honest: React.FC = () => {
                                 </div>
                                 <div style={{ fontFamily: FONT.mono, fontSize: tall ? 15 : 16, color: INK.high, fontWeight: 600 }}>
                                     <span style={{ color: INK.muted, marginRight: 8 }}>$</span>
-                                    corabase users import users.csv
+                                    cora users import users.csv
                                 </div>
                                 <div style={{ fontFamily: FONT.mono, fontSize: tall ? 13 : 14, color: INK.copy }}>
                                     Creates each account under its Supabase id · sends no email
@@ -851,7 +851,7 @@ export const LEAVE_SUPABASE: FilmSpec = checkFilm({
     accent: ACCENT,
     backdrop: "neat",
     palette: "graphite",
-    endCommand: "corabase schema introspect --from supabase",
+    endCommand: "cora schema introspect --from supabase",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },
     close: { line: "close", plus: -2 },

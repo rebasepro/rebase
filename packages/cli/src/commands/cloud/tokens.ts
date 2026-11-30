@@ -1,10 +1,10 @@
 /**
- * `corabase cloud tokens` — API tokens for CI and agents.
+ * `cora cloud tokens` — API tokens for CI and agents.
  *
  * A token is a personal API key on the control plane (`/api/auth/keys`): it
  * acts as the account that created it, holds only the scopes it was minted
  * with, and never more than that account can do at the moment it is used. With
- * `CORABASE_TOKEN` set, every `corabase cloud` command authenticates with it
+ * `CORABASE_TOKEN` set, every `cora cloud` command authenticates with it
  * instead of the `cloud login` session — see `requireClient`.
  *
  * What a token may do is asked for as capabilities (`--can deploy,logs`) on one
@@ -53,7 +53,7 @@ import { announceOrgScope, linkedProjectOrg, NO_ORG_HINT, projectOrganization } 
 /** Every action the group dispatches. */
 export const TOKENS_ACTIONS = ["list", "create", "revoke"] as const;
 
-/** What `corabase cloud tokens create` parses, beside the global flags (`--project` among them). */
+/** What `cora cloud tokens create` parses, beside the global flags (`--project` among them). */
 export const CREATE_TOKEN_FLAGS = {
     "--can": [String],
     "--name": String,
@@ -198,7 +198,7 @@ async function createToken(rawArgs: string[]): Promise<void> {
             console.log("");
             console.log(`    export ${TOKEN_ENV}=${chalk.cyan(created.key)}`);
             console.log("");
-            console.log(chalk.gray(`  With ${TOKEN_ENV} set, every \`corabase cloud\` command uses the token instead of your login.`));
+            console.log(chalk.gray(`  With ${TOKEN_ENV} set, every \`cora cloud\` command uses the token instead of your login.`));
             console.log(chalk.gray("  In CI, store it as a secret and expose it under that name."));
             console.log("");
         },
@@ -267,7 +267,7 @@ async function listTokens(rawArgs: string[]): Promise<void> {
             console.log(chalk.bold("  🔑 Tokens"));
             console.log("");
             if (keys.length === 0) {
-                console.log(chalk.gray("  None yet. Create one with `corabase cloud tokens create --can deploy`."));
+                console.log(chalk.gray("  None yet. Create one with `cora cloud tokens create --can deploy`."));
                 console.log("");
                 return;
             }
@@ -312,7 +312,7 @@ async function revokeToken(rawArgs: string[]): Promise<void> {
         maxPositionals: 1
     });
     const id = positionals[0];
-    if (!id) fail("Usage: corabase cloud tokens revoke <id>", "`corabase cloud tokens list` shows the ids.", "usage");
+    if (!id) fail("Usage: cora cloud tokens revoke <id>", "`cora cloud tokens list` shows the ids.", "usage");
 
     const { client } = await requireSessionClient(rawArgs);
     await confirmDestructive({

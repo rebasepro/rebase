@@ -13,8 +13,8 @@
  * `sort_descending`, and not one of the seven locale files declared any of
  * them. The popover's section heading said "sort_then_by".
  *
- * `en.ts` is the authority rather than the `RebaseTranslations` interface,
- * because English is also the *runtime* fallback: `RebaseI18nProvider` seeds
+ * `en.ts` is the authority rather than the `CorabaseTranslations` interface,
+ * because English is also the *runtime* fallback: `CorabaseI18nProvider` seeds
  * every other locale from it, so a key missing there is missing everywhere no
  * matter what the type declares.
  *

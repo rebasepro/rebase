@@ -305,7 +305,7 @@ type TableEntryOf<T> = T extends SchemaTableLike ? {
  * The typed `Database` of a schema module, with no codegen run:
  * `DatabaseOf<typeof import("./backend/schema")>`.
  *
- * The same shape `corabase generate-sdk` emits — per table, under its accessor
+ * The same shape `cora generate-sdk` emits — per table, under its accessor
  * (`orderItems` for `order_items`): `Row`, `Insert`, `Update`, `Relations` and
  * `Slug` — as far as the type system can know it. Every export of the module
  * that is a `defineTable` / `defineAuthTable` / `defineView` result is a

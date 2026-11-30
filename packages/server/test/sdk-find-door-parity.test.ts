@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { Hono } from "hono";
-import { createRebaseClient, type FindParams } from "@corabase/client";
+import { createCorabaseClient, type FindParams } from "@corabase/client";
 import { buildSdkData, cond, encodeCursor, or } from "@corabase/common";
 import { DEFAULT_LIST_LIMIT, type DataDriver } from "@corabase/types";
 import { type LegacyCollectionConfig } from "@corabase/common/migrate";
@@ -107,7 +107,7 @@ function overHttp(driver: DataDriver) {
         await next();
     });
     app.route("/api/data", new RestApiGenerator(tablesFromCollections([authors, posts]), driver).generateRoutes());
-    return createRebaseClient({
+    return createCorabaseClient({
         baseUrl: "http://rebase.test",
         realtime: false,
         token: "t",

@@ -28,7 +28,7 @@ const create = jest.fn<(data: Row) => Promise<Entity<Row>>>();
 jest.mock("@corabase/app", () => {
     const data = { table: () => ({ create, update: create }) };
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useAuthController: () => ({ user: { uid: "u1", roles: ["admin"] } }),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
         useData: () => data,
@@ -50,7 +50,7 @@ jest.mock("../../src/hooks/navigation/contexts/CollectionRegistryContext", () =>
     return { useCollectionRegistryController: () => registry };
 });
 
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { EntityFormBinding } from "../../src/form/EntityFormBinding";
 
 const collection: AdminCollection = { slug: "tags", name: "Tags", singularName: "Tag", properties: { name: { type: "string", name: "Name" } } };
@@ -81,7 +81,7 @@ beforeEach(() => {
 
 describe("creating a record right after typing it", () => {
     it("leaves no draft for the next new record", async () => {
-        render(<RebaseI18nProvider locale="en"><NewTagPanel/></RebaseI18nProvider>);
+        render(<CorabaseI18nProvider locale="en"><NewTagPanel/></CorabaseI18nProvider>);
 
         await act(async () => {
             context.setFieldValue("name", "physics");

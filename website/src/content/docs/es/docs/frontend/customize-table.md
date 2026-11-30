@@ -1,5 +1,5 @@
 ---
-sourceHash: 98e4a8dfad9c7277
+sourceHash: c941bd9dc46ee05f
 title: customizeTable
 sidebar_label: customizeTable
 description: "customizeTable establece cómo la colección de una tabla difiere de lo que el CMS deriva: etiquetas, icono, vistas, kanban, ranuras de visualización, diseño de formularios, acciones y opciones por campo con componentes de React importados por valor. Cada opción, con su tipo y efecto."
@@ -62,8 +62,8 @@ export const postsCms = customizeTable<typeof posts>("posts", {
 });
 ```
 
-Pasa el resultado a `<RebaseCMS tableCustomizations={[postsCms]}/>`; consulta
-[la descripción general del frontend](/docs/frontend/#rebasecms-props).
+Pasa el resultado a `<CorabaseCMS tableCustomizations={[postsCms]}/>`; consulta
+[la descripción general del frontend](/docs/frontend/#corabasecms-props).
 
 :::note[¿Vienes de collections?]
 Estas son las opciones de presentación del antiguo bloque `admin`, en el nivel
@@ -82,7 +82,7 @@ frontend/src/cms/
 ```
 
 Los nombres son una convención. Lo importante es que los resultados lleguen a
-`<RebaseCMS tableCustomizations>`. Una tabla sin un archivo se muestra tal como fue derivada.
+`<CorabaseCMS tableCustomizations>`. Una tabla sin un archivo se muestra tal como fue derivada.
 
 El frontend solo importa el **tipo** de la tabla: `import type { posts }`. Las
 importaciones de tipos se eliminan al compilar el bundle, por lo que los hooks y el código
@@ -134,7 +134,7 @@ customizeTable("posts"): unknown options:
 ```
 
 El resultado se congela (frozen). Pasar dos personalizaciones del mismo slug a
-`<RebaseCMS>` lanza un error: cuál ganaría dependería del orden de importación.
+`<CorabaseCMS>` lanza un error: cuál ganaría dependería del orden de importación.
 
 Lo que sirve el servidor puede diferir de aquello contra lo que escribiste. Una columna puede
 retenerse para este emisor (consulta [acceso a campos](/docs/collections/field-access/)),
@@ -173,7 +173,7 @@ Cada clave es opcional. Una clave que omitas conserva lo que derivó el panel.
 | `defaultViewMode` | `ViewMode` | La vista a la que llega un visitante: `"list"`, `"table"`, `"cards"`, `"kanban"` o la clave de una vista personalizada. De lo contrario, `"list"`. |
 | `enabledViews` | `ViewMode[]` | Las vistas que se ofrecen en el selector. |
 | `kanban` | `{ columnField, orderField? }` | El tablero: la columna por la que agrupa y la columna de texto en la que almacena las claves de orden. Consulta [Modos de vista](/docs/frontend/view-modes/#kanban). |
-| `customViews` | `(string \| TableCustomView)[]` | Más formas de renderizar las filas: `{ key, name, Builder }`, o la clave de una registrada en `<RebaseCMS collectionViews>`. |
+| `customViews` | `(string \| TableCustomView)[]` | Más formas de renderizar las filas: `{ key, name, Builder }`, o la clave de una registrada en `<CorabaseCMS collectionViews>`. |
 | `defaultSize` | `"xs" \| "s" \| "m" \| "l" \| "xl"` | La altura de fila predeterminada. |
 
 `kanban` acepta dos claves:
@@ -265,7 +265,7 @@ Cada sección acepta:
 
 | Opción | Tipo | Efecto |
 |---|---|---|
-| `entityActions` | `(string \| TableEntityAction)[]` | Acciones sobre un registro. Un objeto, o la clave de uno registrado en `<RebaseCMS entityActions>`. Consulta [Acciones de entidad](/docs/frontend/entity-actions/). |
+| `entityActions` | `(string \| TableEntityAction)[]` | Acciones sobre un registro. Un objeto, o la clave de uno registrado en `<CorabaseCMS entityActions>`. Consulta [Acciones de entidad](/docs/frontend/entity-actions/). |
 | `disableDefaultActions` | `("edit" \| "copy" \| "delete")[]` | Acciones integradas que esta tabla no ofrece. |
 | `resetPasswordAction` | `false \| TableEntityAction` | Solo para la tabla de autenticación (`defineAuthTable`): `false` elimina la acción integrada de restablecer contraseña, una acción la reemplaza (ofrecida independientemente de lo que admita el adaptador de autenticación: el backend es tuyo). Se ignora, con una advertencia, en cualquier otra tabla. |
 | `entityViews` | `(string \| TableEntityView)[]` | Pestañas adicionales en un registro. Consulta [Vistas de entidad](/docs/frontend/entity-views/). |
@@ -299,7 +299,7 @@ modifica.
 | `span` | `1 \| 2 \| 3 \| 4` | Cuántas de las cuatro columnas de la cuadrícula del formulario abarca. |
 | `customProps` | `unknown` | Se pasa intacto a tus componentes `Field` y `Preview`. |
 | `filterOperators` | `WhereFilterOp[]` | Limita los operadores de filtro ofrecidos. `[]` desactiva el filtrado para él. |
-| `propertyConfig` | `string` | La clave de un tipo de campo registrado en `<Rebase propertyConfigs>`. |
+| `propertyConfig` | `string` | La clave de un tipo de campo registrado en `<Corabase propertyConfigs>`. |
 | `conditions` | `PropertyConditions` | Reglas JSON-logic que ocultan, deshabilitan o hacen obligatorio el campo a partir de los valores del registro. Solo formulario. Consulta [condiciones](/docs/collections/validation-and-conditions/#conditional-fields). |
 | `dynamicProps` | `(props) => options \| undefined` | Devuelve las opciones de campo que se aplican ahora, a partir del registro que se está editando. Solo formulario. |
 | `metadata` | `Record<string, unknown>` | Tus propios datos. |
@@ -454,29 +454,29 @@ sobre la anterior:
 Un `App.tsx` generado inicialmente (scaffolded) ya vincula el archivo:
 
 ```tsx
-import { RebaseCMS } from "@corabase/cms";
+import { CorabaseCMS } from "@corabase/cms";
 import { tableCustomizations } from "./cms";
 import uiConfig from "./cms/ui-config.json";
 
-export const Admin = () => <RebaseCMS tableCustomizations={tableCustomizations} uiConfig={uiConfig} />;
+export const Admin = () => <CorabaseCMS tableCustomizations={tableCustomizations} uiConfig={uiConfig} />;
 ```
 
 Las preferencias solo contienen aspectos de presentación: etiquetas, icono, modos de vista, orden de columnas,
 columnas ocultas, etiquetas y colores de enum, kanban y valores predeterminados de consulta. Un dato
 del esquema nunca va allí; estos residen en `backend/schema`.
 
-`corabase build` traslada `frontend/src/cms/ui-config.json` al bundle
+`cora build` traslada `frontend/src/cms/ui-config.json` al bundle
 (`entry.uiConfig`), por lo que un backend desplegado también lo conoce: `GET /api/admin/ui-config`
 lo sirve como `shipped` junto a las capas del espacio de trabajo y del usuario, y las vistas MCP
 y `describe_table` combinan las mismas tres capas —el archivo, el espacio de trabajo y
 la propia del emisor (ninguna para una clave de API)—, de modo que un agente ve las etiquetas, el orden,
 las columnas ocultas y las etiquetas de enum que ve una persona en el panel.
 
-`corabase verify` lee cada llamada a `customizeTable` en `frontend/src/cms` contra
+`cora verify` lee cada llamada a `customizeTable` en `frontend/src/cms` contra
 las tablas, sin ejecutarla: detecta una personalización para una tabla o un
 campo que no existe, una columna requerida que el formulario oculta, una tabla
-personalizada dos veces, un `ui-config.json` al que no se pasa ningún `<RebaseCMS>` y una
-configuración de Vite sin `rebaseBackendGuard()`. Consulta [`corabase verify`](/docs/cli/#corabase-verify).
+personalizada dos veces, un `ui-config.json` al que no se pasa ningún `<CorabaseCMS>` y una
+configuración de Vite sin `corabaseBackendGuard()`. Consulta [`cora verify`](/docs/cli/#cora-verify).
 
 ## Próximos pasos
 

@@ -12,7 +12,7 @@ import { loadManifest } from "../manifest";
 /**
  * The directories that hold the project's table customizations: `src/cms` of
  * each static app `corabase.json` declares, and `frontend/src/cms`, the layout
- * `corabase init` writes. Only those that exist; none for a headless project.
+ * `cora init` writes. Only those that exist; none for a headless project.
  */
 export function cmsDirectories(projectRoot: string): string[] {
     const roots = new Set<string>(["frontend"]);

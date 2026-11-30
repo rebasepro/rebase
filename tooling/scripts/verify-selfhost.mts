@@ -53,7 +53,7 @@ const { loadManifest, findBackendApp } = await import(`${ROOT}/packages/cli/src/
 // Stubs rather than the reference app's Vite build: what is under test is the
 // manifest → fold → mount → response chain, and a real SPA build would only add
 // ways for this to fail for reasons unrelated to it. Each stub does emit an
-// asset reference rooted at its declared path — which is what `corabase build`
+// asset reference rooted at its declared path — which is what `cora build`
 // asserts about a real one, and what a blank-page bug would violate.
 const stubs = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-acceptance-"));
 const appDir = (name: string): string => path.join(stubs, name);
@@ -125,7 +125,7 @@ const push = spawnSync(
         encoding: "utf8"
     }
 );
-check("corabase db push completed", push.status === 0,
+check("cora db push completed", push.status === 0,
     push.status === 0
         ? DATABASE_URL.replace(/:[^:@/]*@/, ":***@")
         : (push.stderr || push.stdout || "").split("\n").filter(Boolean).slice(-3).join(" / "));
@@ -134,7 +134,7 @@ if (push.status !== 0) process.exit(1);
 // ── Boot the runtime on the bundle, as the container does ────────────────────
 console.log("\n[1m▸ Booting the runtime on the bundle[0m");
 // A bundle ships a package.json and no node_modules; the container installs them
-// into /bundle on first start and `corabase start` links installed ones in.
+// into /bundle on first start and `cora start` links installed ones in.
 const bundleModules = path.join(outDir, "node_modules");
 if (!fs.existsSync(bundleModules)) {
     fs.symlinkSync(path.join(projectRoot, "backend", "node_modules"), bundleModules);

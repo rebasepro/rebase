@@ -10,7 +10,7 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 
 import {
     useLiveSchemaEditing,
@@ -106,7 +106,7 @@ function HarnessBody({ client, onSettled }: {
 
 /** The harness under the English the schema change dialog is written in. */
 function Harness(props: React.ComponentProps<typeof HarnessBody>) {
-    return <RebaseI18nProvider locale="en"><HarnessBody {...props}/></RebaseI18nProvider>;
+    return <CorabaseI18nProvider locale="en"><HarnessBody {...props}/></CorabaseI18nProvider>;
 }
 
 const start = async () => {

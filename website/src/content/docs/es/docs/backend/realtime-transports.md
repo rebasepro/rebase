@@ -1,5 +1,5 @@
 ---
-sourceHash: ceade128ed04a7e8
+sourceHash: 8ad155c018c9a54b
 title: Tiempo real entre instancias
 sidebar_label: Tiempo real entre instancias
 description: "Cómo los canales de broadcast y presencia sobreviven a más de un proceso de servidor: el bus LISTEN/NOTIFY, qué posee cada instancia y cómo escribir tu propio transporte."
@@ -113,7 +113,7 @@ Cada apertura y cierre de socket es además una línea info: `[WebSocket Server]
 
 Los contadores comienzan desde cero cuando la instancia arranca y cuentan frames, de los cuales el bus puede unir varios en una sola notificación. Los mensajes retenidos siempre viajan, por lo que nunca se omiten. En el bus predeterminado de `memory`, ambos permanecen en cero.
 
-Realiza el scraping en cada instancia en lugar de en un balanceador de carga frente a ellas: los números son por proceso. Un grupo que permanece en una sola instancia se refleja en un incremento de `skipped` mientras que `broadcast` y `presence_diff` se mantienen planos, y los sockets se distribuyen entre las instancias. Si las emisiones broadcast aumentan en todas las instancias, significa que los canales las abarcan. En Corabase Cloud, `corabase cloud metrics` muestra los mismos conteos por instancia.
+Realiza el scraping en cada instancia en lugar de en un balanceador de carga frente a ellas: los números son por proceso. Un grupo que permanece en una sola instancia se refleja en un incremento de `skipped` mientras que `broadcast` y `presence_diff` se mantienen planos, y los sockets se distribuyen entre las instancias. Si las emisiones broadcast aumentan en todas las instancias, significa que los canales las abarcan. En Corabase Cloud, `cora cloud metrics` muestra los mismos conteos por instancia.
 
 ### Coalescing
 

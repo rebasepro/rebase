@@ -1,5 +1,5 @@
-import type { AppView, AppViewsBuilder, EntityAction, CollectionConfigsBuilder, RebaseContext, RebasePlugin, UserCreationResult, AdminCollection, AuthCollectionConfig, CollectionCallbacks } from "@corabase/cms-types";
-import { type User, type RebaseSdkData } from "@corabase/types";
+import type { AppView, AppViewsBuilder, EntityAction, CollectionConfigsBuilder, CorabaseContext, CorabasePlugin, UserCreationResult, AdminCollection, AuthCollectionConfig, CollectionCallbacks } from "@corabase/cms-types";
+import { type User, type CorabaseSdkData } from "@corabase/types";
 import { type AuthController, resolveAdminCollection, canReadCollection } from "@corabase/cms-types";
 import { accountAccessAction, resetMfaAction, resetPasswordAction } from "../../components/common/default_entity_actions";
 import { CreationResultDialog } from "../../components/admin/CreationResultDialog";
@@ -7,10 +7,10 @@ import { RolesSelectFieldBinding } from "../../form/field_bindings/RolesSelectFi
 import React from "react";
 
 /**
- * Check whether a `RebaseCallContext` is actually the full frontend
- * `RebaseContext` (which carries `dialogsController`).
+ * Check whether a `CorabaseCallContext` is actually the full frontend
+ * `CorabaseContext` (which carries `dialogsController`).
  */
-function isRebaseContext(ctx: unknown): ctx is RebaseContext {
+function isRebaseContext(ctx: unknown): ctx is CorabaseContext {
     return typeof ctx === "object" && ctx !== null && "dialogsController" in ctx;
 }
 
@@ -220,8 +220,8 @@ function injectAuthCollectionConfig(
 export async function resolveCollections(
     collections: undefined | AdminCollection[] | CollectionConfigsBuilder,
     authController: AuthController,
-    data: RebaseSdkData,
-    plugins: RebasePlugin[] | undefined
+    data: CorabaseSdkData,
+    plugins: CorabasePlugin[] | undefined
 ): Promise<AdminCollection[]> {
     let resolvedCollections: AdminCollection[] = [];
     if (typeof collections === "function") {
@@ -267,8 +267,8 @@ export async function resolveCollections(
 export async function resolveAppViews(
     baseViews: AppView[] | AppViewsBuilder | undefined,
     authController: AuthController,
-    data: RebaseSdkData,
-    plugins?: RebasePlugin[]
+    data: CorabaseSdkData,
+    plugins?: CorabasePlugin[]
 ): Promise<AppView[]> {
     let resolvedViews: AppView[] = [];
     if (typeof baseViews === "function") {

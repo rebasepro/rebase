@@ -105,6 +105,6 @@ export function builtInUsersTable(table: CompiledTable): BuiltInTable {
         table,
         noun: "Users",
         remedy: "Sign-in still works. To manage users as a collection, declare the auth table yourself with a slug of " +
-            "your choice: `corabase schema introspect --users` writes backend/schema/users.ts, then set its `slug`."
+            "your choice: `cora schema introspect --users` writes backend/schema/users.ts, then set its `slug`."
     };
 }

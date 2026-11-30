@@ -38,7 +38,7 @@
  * A missing **permissive** policy only narrows access (Postgres ORs the
  * permissive policies), so the table is served and the boot log warns, naming
  * the policy. A policy the schema does not declare cannot be judged here — it
- * may be the database's own business — and is `corabase doctor`'s to report.
+ * may be the database's own business — and is `cora doctor`'s to report.
  *
  * Withheld is what introspection does with a table that has RLS off: not
  * served, the statements that protect it in the log. A request for it is
@@ -420,7 +420,7 @@ export function withholdUnprotectedTables(
                 : what;
         logger.error(
             `🔒 [rls] Not serving "${table.slug}" (${table.junction !== undefined ? "through " : ""}${table.qualified}): ${subject}. This boot did not change that ` +
-            "(it provisions nothing, or Postgres refused it). Run, as part of your change process (or `corabase db push`):\n" +
+            "(it provisions nothing, or Postgres refused it). Run, as part of your change process (or `cora db push`):\n" +
             table.remediationSql.split("\n").map(line => `      ${line}`).join("\n")
         );
     }
@@ -451,7 +451,7 @@ export function warnNarrowedTables(found: readonly NarrowedServedTable[]): void 
         logger.warn(
             `🔒 [rls] "${table.slug}" (${table.qualified}) is served without the polic${table.missingPolicies.length > 1 ? "ies" : "y"} ` +
             `${table.missingPolicies.map(name => `"${name}"`).join(", ")} it declares, so the callers ` +
-            (table.missingPolicies.length > 1 ? "they grant" : "it grants") + " are refused rows. Run (or `corabase db push`):\n" +
+            (table.missingPolicies.length > 1 ? "they grant" : "it grants") + " are refused rows. Run (or `cora db push`):\n" +
             table.remediationSql.split("\n").map(line => `      ${line}`).join("\n")
         );
     }

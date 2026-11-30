@@ -1,13 +1,13 @@
 /**
- * `corabase verify --live` (and `npx @corabase/rls-check "$(corabase db url)"`)
- * against the managed database while `corabase dev` runs.
+ * `cora verify --live` (and `npx @corabase/rls-check "$(cora db url)"`)
+ * against the managed database while `cora dev` runs.
  *
  * The managed database is one PGlite session every connection shares. The
  * audit used to `SET default_transaction_read_only = on` and a
  * `statement_timeout` at session level and never put them back, so after one
  * audit every client — the running dev backend, `db push`, `console`, sign-up —
  * failed its writes with `cannot execute … in a read-only transaction` until
- * `corabase db stop`.
+ * `cora db stop`.
  *
  * Built here as the daemon builds it (PGlite, the socket server with the same
  * limit, the notification proxy in front), with a connection held for the dev

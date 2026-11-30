@@ -1,5 +1,5 @@
 /**
- * `corabase storage orphans` reads every row as stored, past every read hook.
+ * `cora storage orphans` reads every row as stored, past every read hook.
  *
  * The scan used to read through `fetchCollection`, which runs `beforeQuery`
  * and `afterRead`. A sweep has no caller, so the documented hook —

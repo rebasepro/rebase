@@ -13,7 +13,7 @@ import {
     cleanUrlFor,
     compileStaticRedirects,
     isContentHashedFileName,
-    type RebaseStaticRedirect
+    type CorabaseStaticRedirect
 } from "@corabase/types";
 
 /**
@@ -108,13 +108,13 @@ export interface ServeSPAConfig {
     /**
      * Requests under `basePath` answered with a redirect before any file
      * (default: none). The first that matches answers, in declaration order;
-     * see `RebaseStaticAppConfig.redirects` in `@corabase/types`.
+     * see `CorabaseStaticAppConfig.redirects` in `@corabase/types`.
      *
      * Each must have passed `validateStaticRedirect`; the mount throws on one
      * that would not. Applied whether or not the build directory exists, so an
      * app whose only job is a redirect answers even with nothing to serve.
      */
-    redirects?: readonly RebaseStaticRedirect[];
+    redirects?: readonly CorabaseStaticRedirect[];
 
     /**
      * Serve `x.html` at `/x`, and answer `/x.html` with a 308 to `/x`
@@ -604,7 +604,7 @@ function isAssetRequest(requestPath: string, destination: string | undefined): b
  * Erring toward "not hashed" is therefore the safe direction: the cost is a
  * revalidation that usually answers 304, against serving a year-stale file with
  * no way to recall it. So this demands positive evidence of a hash rather than
- * assuming one, by the rule `corabase build` precompresses with
+ * assuming one, by the rule `cora build` precompresses with
  * (`isContentHashedFileName`): Vite's eight base64url characters after a `-`,
  * or 8+ after the last `-`, with a digit or a capital in them. A hand-written
  * `vendor-analytics.js` has neither, and gets revalidated.
@@ -631,7 +631,7 @@ const REVALIDATE_CACHE = "no-cache";
  * Serve a Single Page Application from an Hono app.
  *
  * @internal Not part of the stable public API. Exported only because the
- * entrypoint `corabase eject` writes
+ * entrypoint `cora eject` writes
  * (`packages/cli/templates/eject/backend/src/index.ts`) and `app/backend/src/index.ts`
  * call it to serve the built frontend in production — the scaffolded template
  * has no entrypoint of its own. Its request-handling behavior is an
@@ -640,7 +640,7 @@ const REVALIDATE_CACHE = "no-cache";
 /**
  * The frontends this process serves, by build directory. The MCP endpoint
  * looks in them for the project's own MCP App view (`rebase-view.html`, built
- * by `rebaseMcpViewPlugin`), which it serves in place of the generic one.
+ * by `corabaseMcpViewPlugin`), which it serves in place of the generic one.
  */
 const servedFrontends: string[] = [];
 

@@ -11,7 +11,7 @@
  *   column that does not exist (42703). `db push` could not build its desired
  *   state at all, and at boot the constraint failed — survivably, so it was
  *   simply never there, and the failure repeated on every boot. A database
- *   adopted with `corabase schema introspect` has exactly this shape.
+ *   adopted with `cora schema introspect` has exactly this shape.
  * - the type was derived from `isId` alone. `id: { isId: true, columnType:
  *   "uuid" }` made every linking column TEXT, and a TEXT column cannot reference
  *   a UUID one (42804); `columnType: "bigint"` made them INTEGER, which

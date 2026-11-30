@@ -8,7 +8,7 @@ Google Cloud Platform (GCP) offers a seamless developer experience for container
 
 To maintain strict European data compliance, operate entirely within an EU region such as **europe-west3 (Frankfurt)**, **europe-west9 (Paris)**, or **europe-west1 (Belgium)**.
 
-Nothing on this page is GCP-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `corabase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
+Nothing on this page is GCP-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `cora build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
 
 ## 1. Provision Cloud SQL (PostgreSQL)
 
@@ -24,16 +24,16 @@ If your tables declare a `col.vector()` column, enable the extension once: `CREA
 
 ## 2. Build the bundle and bake it into an image
 
-There is **no application image to build from your source**. `corabase build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend. The published runtime image runs it:
+There is **no application image to build from your source**. `cora build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend. The published runtime image runs it:
 
 ```bash
-corabase build
+cora build
 ```
 
 Cloud Run pulls from a registry, so bake the bundle into a derived image. Three lines, and it pins exactly what runs:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
@@ -82,12 +82,12 @@ What `ensure` never does is change something that already exists: it does not al
 One thing therefore still needs the CLI, run from a checkout or a CI job:
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Any change that is not purely additive — a renamed column, a narrowed type, a removed field.
 
-From your machine, connect through the [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/postgres/sql-proxy) and point `DATABASE_URL` at `localhost`. The runtime image ships without the CLI, so this never runs inside the Cloud Run container. For versioned migrations, commit migration files with `corabase db generate` and run `corabase db migrate` as a release step instead.
+From your machine, connect through the [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/postgres/sql-proxy) and point `DATABASE_URL` at `localhost`. The runtime image ships without the CLI, so this never runs inside the Cloud Run container. For versioned migrations, commit migration files with `cora db generate` and run `cora db migrate` as a release step instead.
 
 ## File storage
 

@@ -5,7 +5,7 @@ import path from "node:path";
 import { Hono } from "hono";
 import type { BackendBootstrapper, CompiledTable, SchemaChangePlan, TableDescriptor } from "@corabase/types";
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, fakeDataDriver, idleServer } from "./helpers/server-b-fakes";
 import { generateAccessToken } from "../src/auth/jwt";
@@ -81,7 +81,7 @@ function bootstrapper(options: { policies: "write" | "none" | "fail" }): Backend
 
 async function boot(policies: "write" | "none" | "fail"): Promise<Hono<HonoEnv>> {
     const app = new Hono<HonoEnv>();
-    await initializeRebaseBackend({
+    await initializeCorabaseBackend({
         app,
         server: idleServer(),
         schemaDir: fixture.dir,

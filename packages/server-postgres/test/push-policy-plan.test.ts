@@ -1,5 +1,5 @@
 /**
- * `corabase db push --dry-run` says what the push will do to row-level security,
+ * `cora db push --dry-run` says what the push will do to row-level security,
  * and the push does exactly that.
  *
  * After `schema introspect` on a database whose tables had their own policies
@@ -98,7 +98,7 @@ async function catalogue(db: PGlite): Promise<Catalogue> {
     };
 }
 
-/** What `corabase db push` does after Atlas, to row-level security, in its order. */
+/** What `cora db push` does after Atlas, to row-level security, in its order. */
 async function push(client: Queryable, collections: LegacyCollectionConfig[]): Promise<void> {
     await lockTables(client, compileSet(collections));
     const policiesSql = generatePostgresPoliciesDdl(compileSet(collections));

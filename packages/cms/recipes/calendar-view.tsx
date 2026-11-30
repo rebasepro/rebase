@@ -9,8 +9,8 @@
  * the layout.
  *
  * To use it:
- *   1. Register it: `<RebaseCMS collectionViews={[calendarView]}>`
- *      (or `<Rebase collectionViews>`).
+ *   1. Register it: `<CorabaseCMS collectionViews={[calendarView]}>`
+ *      (or `<Corabase collectionViews>`).
  *   2. Turn it on for a collection: `admin: { customViews: ["calendar"] }`,
  *      and `defaultViewMode: "calendar"` to open on it.
  * Change `DATE_FIELD` / `TITLE_FIELD` to your collection's keys.

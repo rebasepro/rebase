@@ -1,9 +1,9 @@
 /**
  * `db push` refuses, before Atlas, a column whose DEFAULT calls a `rebase.*`
- * function: Atlas cannot build one (see `rebaseFunctionDefaults`). End to end
+ * function: Atlas cannot build one (see `corabaseFunctionDefaults`). End to end
  * in `e2e/db-push-safety.test.ts`.
  */
-import { rebaseFunctionDefaults, rebaseFunctionDefaultsProblem } from "../src/schema/generate-files";
+import { corabaseFunctionDefaults, corabaseFunctionDefaultsProblem } from "../src/schema/generate-files";
 
 const ddl = `CREATE TABLE IF NOT EXISTS "public"."memos" (
     "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -17,9 +17,9 @@ CREATE TABLE IF NOT EXISTS "public"."plain" (
     "note" text DEFAULT 'rebase.uid() is just text here'
 );`;
 
-describe("rebaseFunctionDefaults", () => {
+describe("corabaseFunctionDefaults", () => {
     it("finds every column whose default calls a rebase function, and nothing else", () => {
-        expect(rebaseFunctionDefaults(ddl)).toEqual([
+        expect(corabaseFunctionDefaults(ddl)).toEqual([
             { table: "public.memos", column: "author", expression: "rebase.uid()" },
             { table: "public.memos", column: "tenant", expression: "(rebase.jwt() ->> 'tenant')" }
             // Not `plain.note`: its default only mentions the function in a string.
@@ -27,9 +27,9 @@ describe("rebaseFunctionDefaults", () => {
     });
 
     it("names the column and the remedy, and says nothing when there is none", () => {
-        const problem = rebaseFunctionDefaultsProblem(ddl) ?? "";
+        const problem = corabaseFunctionDefaultsProblem(ddl) ?? "";
         expect(problem).toMatch(/public\.memos\.author {2}DEFAULT rebase\.uid\(\)/);
         expect(problem).toMatch(/onCreateUser/);
-        expect(rebaseFunctionDefaultsProblem(`CREATE TABLE "public"."t" (\n    "id" uuid DEFAULT gen_random_uuid()\n);`)).toBeUndefined();
+        expect(corabaseFunctionDefaultsProblem(`CREATE TABLE "public"."t" (\n    "id" uuid DEFAULT gen_random_uuid()\n);`)).toBeUndefined();
     });
 });

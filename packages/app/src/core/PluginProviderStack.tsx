@@ -1,4 +1,4 @@
-import type { RebasePlugin } from "@corabase/cms-types";
+import type { CorabasePlugin } from "@corabase/cms-types";
 import React from "react";
 ;
 
@@ -6,7 +6,7 @@ import React from "react";
  * Wraps children with all provider components from plugins that match the given scope.
  *
  * Replaces the 3 copy-pasted `plugins.forEach(plugin => { if (plugin.form?.provider) ... })` patterns
- * in Rebase.tsx, EditViewBinding.tsx, and PopupFormField.tsx.
+ * in Corabase.tsx, EditViewBinding.tsx, and PopupFormField.tsx.
  *
  * @param plugins - Array of plugins to extract providers from.
  * @param scope - `"root"` or `"form"` — which providers to apply.
@@ -21,7 +21,7 @@ export function PluginProviderStack({
     scopeProps,
     children
 }: {
-    plugins: RebasePlugin[];
+    plugins: CorabasePlugin[];
     scope: "root" | "form";
     scopeProps?: Record<string, unknown>;
     children: React.ReactNode;

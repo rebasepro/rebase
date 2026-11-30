@@ -60,7 +60,7 @@ describe("findProjectRoot", () => {
     });
 
     /*
-     * `corabase.json` is the primary marker — the only one `corabase init` writes,
+     * `corabase.json` is the primary marker — the only one `cora init` writes,
      * and the one that makes a **frontend-only** repository discoverable at all:
      * such a repo has no `backend/`, no `config/`, and no "backend" workspace,
      * so it matches none of the heuristics below it.
@@ -308,8 +308,8 @@ describe("getActiveBackendPlugin", () => {
  * `indexOf("=")` loop in `api-keys`, a single-key regex in `auth`, and its own
  * splitting in `cloud env`. `dotenv` is a declared dependency of this package,
  * so three of those existed for no reason and diverged from the one that is
- * correct — with the result that the same project worked under `corabase start`
- * and failed under `corabase api-keys list`.
+ * correct — with the result that the same project worked under `cora start`
+ * and failed under `cora api-keys list`.
  */
 describe("readEnvFile", () => {
     function writeEnv(contents: string): string {
@@ -385,12 +385,12 @@ describe("dependenciesNotInstalled", () => {
  */
 describe("wantsJsonOutput", () => {
     it.each([
-        [["node", "corabase", "status", "--json"], true],
-        [["node", "corabase", "status", "--json=true"], true],
-        [["node", "corabase", "status", "--json=1"], true],
-        [["node", "corabase", "status", "--json=false"], false],
-        [["node", "corabase", "status", "--json=0"], false],
-        [["node", "corabase", "status"], false]
+        [["node", "cora", "status", "--json"], true],
+        [["node", "cora", "status", "--json=true"], true],
+        [["node", "cora", "status", "--json=1"], true],
+        [["node", "cora", "status", "--json=false"], false],
+        [["node", "cora", "status", "--json=0"], false],
+        [["node", "cora", "status"], false]
     ])("reads %j as %s", (argv, json) => {
         expect(wantsJsonOutput(argv)).toBe(json);
     });

@@ -10,10 +10,10 @@ import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, render, renderHook, waitFor } from "@testing-library/react";
 import type { AuthController } from "@corabase/cms-types";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import type { SchemaAPI, TableDescriptor, User } from "@corabase/types";
 import { AuthControllerContext } from "../../src/contexts/AuthControllerContext";
-import { RebaseClientInstanceContext } from "../../src/contexts/RebaseClientInstanceContext";
+import { CorabaseClientInstanceContext } from "../../src/contexts/CorabaseClientInstanceContext";
 import { useTableDescriptors } from "../../src/hooks/useTableDescriptors";
 import type { TableDescriptorsState } from "../../src/hooks/useTableDescriptors";
 
@@ -69,9 +69,9 @@ function harness(schema: SchemaAPI | undefined, initialAuth: AuthController, str
     const client = schema ? { schema } : {};
     const wrapper = ({ children }: { children: React.ReactNode }) => {
         const tree = (
-            <RebaseClientInstanceContext.Provider value={client}>
+            <CorabaseClientInstanceContext.Provider value={client}>
                 <AuthControllerContext.Provider value={current}>{children}</AuthControllerContext.Provider>
-            </RebaseClientInstanceContext.Provider>
+            </CorabaseClientInstanceContext.Provider>
         );
         return strict ? <React.StrictMode>{tree}</React.StrictMode> : tree;
     };
@@ -188,7 +188,7 @@ describe("useTableDescriptors", () => {
     });
 
     it("reports a failure, and recovers on reload", async () => {
-        const network = new RebaseApiError("Failed to fetch", { status: 0, code: "NETWORK_ERROR" });
+        const network = new CorabaseApiError("Failed to fetch", { status: 0, code: "NETWORK_ERROR" });
         const { schema } = fakeSchema(call => call === 1 ? Promise.reject(network) : Promise.resolve([table("posts")]));
         const { hook } = harness(schema, auth(user("ana", ["editor"])));
 
@@ -205,7 +205,7 @@ describe("useTableDescriptors", () => {
     it("keeps the same caller's tables when a reload fails", async () => {
         const { schema } = fakeSchema(call => call === 1
             ? Promise.resolve([table("posts")])
-            : Promise.reject(new RebaseApiError("Bad gateway", { status: 502 })));
+            : Promise.reject(new CorabaseApiError("Bad gateway", { status: 502 })));
         const { hook } = harness(schema, auth(user("ana", ["editor"])));
         await waitFor(() => expect(hook.result.current.status).toBe("ready"));
 
@@ -215,15 +215,15 @@ describe("useTableDescriptors", () => {
     });
 
     it("reads SCHEMA_UNAVAILABLE as a backend serving no tables, not as an error", async () => {
-        const { schema } = fakeSchema(() => Promise.reject(new RebaseApiError("No tables", { status: 404, code: "SCHEMA_UNAVAILABLE" })));
+        const { schema } = fakeSchema(() => Promise.reject(new CorabaseApiError("No tables", { status: 404, code: "SCHEMA_UNAVAILABLE" })));
         const { hook } = harness(schema, auth(user("ana", ["editor"])));
         await waitFor(() => expect(hook.result.current.status).toBe("ready"));
         expect(hook.result.current).toMatchObject({ unavailable: true, unavailableReason: "no-auth", tables: [], error: undefined });
     });
 
     it("tells a server older than the route (the client's wrapped bare 404) from one with no auth", async () => {
-        const bare = new RebaseApiError("Not Found", { status: 404 });
-        const wrapped = new RebaseApiError("This backend does not serve its tables", { status: 404, code: "SCHEMA_UNAVAILABLE", cause: bare });
+        const bare = new CorabaseApiError("Not Found", { status: 404 });
+        const wrapped = new CorabaseApiError("This backend does not serve its tables", { status: 404, code: "SCHEMA_UNAVAILABLE", cause: bare });
         const { schema } = fakeSchema(() => Promise.reject(wrapped));
         const { hook } = harness(schema, auth(user("ana", ["editor"])));
         await waitFor(() => expect(hook.result.current.status).toBe("ready"));
@@ -244,11 +244,11 @@ describe("useTableDescriptors", () => {
             return null;
         }
         render(
-            <RebaseClientInstanceContext.Provider value={{ schema }}>
+            <CorabaseClientInstanceContext.Provider value={{ schema }}>
                 <AuthControllerContext.Provider value={auth(user("ana", ["editor"]))}>
                     <Probe/><Probe/>
                 </AuthControllerContext.Provider>
-            </RebaseClientInstanceContext.Provider>
+            </CorabaseClientInstanceContext.Provider>
         );
         await waitFor(() => expect(seen.length).toBeGreaterThanOrEqual(2));
         expect(tables).toHaveBeenCalledTimes(1);
@@ -257,7 +257,7 @@ describe("useTableDescriptors", () => {
 
 describe("useTableDescriptors after the backend comes back", () => {
     it("asks again when the socket reconnects, and shows the table that appeared", async () => {
-        // `corabase dev` restarts the backend after a table file changes; the page
+        // `cora dev` restarts the backend after a table file changes; the page
         // showed the new table only after a manual reload.
         const { schema, tables } = fakeSchema(async call => call === 1 ? [table("posts")] : [table("posts"), table("comments")]);
         const reconnectHandlers = new Set<(...args: unknown[]) => void>();
@@ -271,9 +271,9 @@ describe("useTableDescriptors after the backend comes back", () => {
         const client = { schema, ws };
         const signedIn = auth(user("u1", ["admin"]));
         const wrapper = ({ children }: { children: React.ReactNode }) => (
-            <RebaseClientInstanceContext.Provider value={client}>
+            <CorabaseClientInstanceContext.Provider value={client}>
                 <AuthControllerContext.Provider value={signedIn}>{children}</AuthControllerContext.Provider>
-            </RebaseClientInstanceContext.Provider>
+            </CorabaseClientInstanceContext.Provider>
         );
         const hook = renderHook(() => useTableDescriptors(), { wrapper });
 

@@ -34,7 +34,7 @@ jest.mock("../../src/hooks/navigation/contexts/CollectionRegistryContext", () =>
     })
 }));
 
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { RelationFieldBinding } from "../../src/form/field_bindings/RelationFieldBinding";
 import { fakeFieldProps, fakeFormContext } from "../helpers/fakes";
 
@@ -89,7 +89,7 @@ const belongsTo: RelationProperty = {
 
 function renderField(property: RelationProperty) {
     const props: React.ComponentProps<typeof RelationFieldBinding> = fieldProps(property);
-    return render(<RebaseI18nProvider locale={"en"}><RelationFieldBinding {...props}/></RebaseI18nProvider>);
+    return render(<CorabaseI18nProvider locale={"en"}><RelationFieldBinding {...props}/></CorabaseI18nProvider>);
 }
 
 describe("a via relation in the form", () => {

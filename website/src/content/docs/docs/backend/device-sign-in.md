@@ -1,7 +1,7 @@
 ---
 title: Device sign-in
 sidebar_label: Device sign-in
-description: "Let a terminal or another device without a browser sign in through one: a short code, a link, and an approval by a signed-in user. RFC 8628's device authorization grant, as corabase cloud login uses it."
+description: "Let a terminal or another device without a browser sign in through one: a short code, a link, and an approval by a signed-in user. RFC 8628's device authorization grant, as cora cloud login uses it."
 ---
 
 A terminal, a TV app or a script has no browser of its own, and typing a
@@ -9,7 +9,7 @@ password into one is the thing to avoid. Device sign-in hands the work to a
 browser where the person is already signed in: the device shows a short code
 and a link, the person approves it there, and the device is answered with a
 session. It follows RFC 8628, the OAuth 2.0 device authorization grant; it is
-how `corabase cloud login` signs in to Corabase Cloud.
+how `cora cloud login` signs in to Corabase Cloud.
 
 ```ts
 auth: {
@@ -80,5 +80,5 @@ on.
 
 Next: the rest of the [`auth` options](/docs/backend/authentication/), the
 [endpoint index](/docs/backend/endpoints/) and the [error codes](/docs/backend/errors/)
-the approval routes answer, and [`corabase cloud login`](/docs/cli/cloud/), which
+the approval routes answer, and [`cora cloud login`](/docs/cli/cloud/), which
 signs in this way.

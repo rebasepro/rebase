@@ -1,17 +1,17 @@
 /**
  * The admin shell must not statically reach the record views.
  *
- * `<RebaseShell>` (and the `<RebaseCMS>` beside it) render on the login screen
+ * `<CorabaseShell>` (and the `<CorabaseCMS>` beside it) render on the login screen
  * and the home page, neither of which shows a collection table, a record form
  * or the side panel. Those are the heaviest part of the admin — the example
  * app's `form` chunk alone is ~415 kB — and they were modulepreloaded before
  * the login form could paint, because two static edges reached them:
  *
- *  - `routes/RebaseRoute.tsx` imported `CollectionViewBinding`,
+ *  - `routes/CorabaseRoute.tsx` imported `CollectionViewBinding`,
  *    `EditViewBinding` and `DetailViewBinding` at the top;
  *  - `hooks/useBuildSidePanel.tsx` imported two string constants from
  *    `components/EditViewBinding` (they live in `util/view_constants`) and
- *    `SidePanelBinding` itself, and `RebaseNavigation` mounts the provider
+ *    `SidePanelBinding` itself, and `CorabaseNavigation` mounts the provider
  *    that runs that hook on every page.
  *
  * Both now go through `components/lazy_record_views.ts`. Two more edges kept
@@ -36,8 +36,8 @@ import ts from "typescript";
 
 const SRC = path.resolve(__dirname, "../src");
 const SHELL_ENTRIES = [
-    path.join(SRC, "components/RebaseShell.tsx"),
-    path.join(SRC, "components/RebaseCMS.tsx")
+    path.join(SRC, "components/CorabaseShell.tsx"),
+    path.join(SRC, "components/CorabaseCMS.tsx")
 ];
 const RECORD_VIEWS = [
     "components/CollectionViewBinding/CollectionViewBinding.tsx",
@@ -93,7 +93,7 @@ describe("the admin shell loads the record views on demand", () => {
     const graph = staticGraph(SHELL_ENTRIES);
 
     it("reaches the routes and the side-panel provider statically (the premise)", () => {
-        expect(graph.has(path.join(SRC, "routes/RebaseRoute.tsx"))).toBe(true);
+        expect(graph.has(path.join(SRC, "routes/CorabaseRoute.tsx"))).toBe(true);
         expect(graph.has(path.join(SRC, "hooks/useBuildSidePanel.tsx"))).toBe(true);
     });
 

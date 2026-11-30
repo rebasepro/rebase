@@ -31,7 +31,7 @@ docker compose version >/dev/null 2>&1 || die "This needs Docker Compose v2 (\`d
 
 # ── The bundle ───────────────────────────────────────────────────────────────
 #
-# Built, not generated here: `corabase build` needs the project's own toolchain,
+# Built, not generated here: `cora build` needs the project's own toolchain,
 # takes minutes, and doing it silently inside something called quickstart would
 # hide the one step the reader most needs to know about.
 BUNDLE="${CORABASE_BUNDLE_DIR:-$ROOT/dist-bundle}"
@@ -39,7 +39,7 @@ if [ ! -f "$BUNDLE/manifest.json" ]; then
     die "No bundle at $BUNDLE.
     Build your project first:
 
-        corabase build
+        cora build
 
     Then run this again. (Set CORABASE_BUNDLE_DIR to point somewhere else.)"
 fi

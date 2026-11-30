@@ -1,5 +1,5 @@
 ---
-sourceHash: a4bac6fd9cd60be7
+sourceHash: fa2d5e549e0919ea
 title: Seu Próprio Provedor de Autenticação
 sidebar_label: Seu Próprio Provedor de Autenticação
 description: "Autenticando o SDK do Corabase com um provedor próprio — Clerk, Firebase Auth ou uma sessão existente — por meio de um getter de token, via HTTP e socket em tempo real."
@@ -8,9 +8,9 @@ description: "Autenticando o SDK do Corabase com um provedor próprio — Clerk,
 Quando os usuários fazem login com um provedor próprio (Clerk, Firebase Auth ou uma sessão que seu aplicativo já possui), o `client.auth` não é envolvido. Em vez disso, forneça ao cliente um getter para o token do provedor. Ele é chamado sempre que um token for necessário: para cada requisição HTTP e sempre que o socket em tempo real se autenticar.
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });
+const client = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));
 
@@ -28,4 +28,4 @@ client.data.posts.listen({}, (response) => render(response.data));
 - A opção `token` é lida sempre que um token for necessário, até que `setToken()` ou um login o substitua, portanto, ela pode ser declarada como um getter (`get token() { return currentToken; }`).
 - O `setOnUnauthorized` cobre erros 401 via HTTP e erros de autenticação no socket, substituindo a própria atualização de sessão do cliente.
 
-O backend precisa verificar o token do provedor: consulte [Adaptadores de autenticação personalizados](/docs/backend/auth-adapters). No painel de administração, defina o getter no cliente passado para `<Rebase client>` ([Seu Próprio Provedor de Autenticação](/docs/frontend/authentication#your-own-auth-provider)).
+O backend precisa verificar o token do provedor: consulte [Adaptadores de autenticação personalizados](/docs/backend/auth-adapters). No painel de administração, defina o getter no cliente passado para `<Corabase client>` ([Seu Próprio Provedor de Autenticação](/docs/frontend/authentication#your-own-auth-provider)).

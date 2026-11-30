@@ -1,8 +1,8 @@
 /**
- * `corabase doctor` and the boot warning answer the same drift question.
+ * `cora doctor` and the boot warning answer the same drift question.
  *
  * Boot compares `schema.generated.ts` against the catalogue and warns once per
- * difference; the warning box sends the reader to `corabase doctor` for "the full
+ * difference; the warning box sends the reader to `cora doctor` for "the full
  * report". The doctor compared the collections against the database on its own
  * terms, which never looked at nullability or at columns no collection
  * declares. So after renaming `authors.email` to a required `contactEmail`,
@@ -119,7 +119,7 @@ describe("doctor and boot agree about schema drift", () => {
         await mockDb.exec('CREATE SCHEMA IF NOT EXISTS "rebase";');
         // The table as it was, with a row in it, then boot's additive ensure
         // for the renamed property — which adds `contact_email` and leaves
-        // `email` alone, as the boot of `corabase dev` does.
+        // `email` alone, as the boot of `cora dev` does.
         expect((await ensureTables(mockDb, compileSet([authorsBefore]))).failures).toEqual([]);
         await mockDb.exec(`INSERT INTO "public"."authors" (id, name, email) VALUES (gen_random_uuid(), 'Ada', 'ada@example.com')`);
         expect((await ensureTables(mockDb, compileSet([authorsAfter]))).failures).toEqual([]);
@@ -148,7 +148,7 @@ describe("doctor and boot agree about schema drift", () => {
         for (const difference of boot) {
             expect(phase.issues.map(i => i.message)).toContain(describeSchemaDifference(difference));
         }
-        expect(nullability?.fix).toMatch(/corabase db push/);
+        expect(nullability?.fix).toMatch(/cora db push/);
         expect(nullability?.fix).toMatch(/every row/);
         expect(extra?.fix).toMatch(/never drops a column/);
     });

@@ -1,5 +1,5 @@
 
-import type { AppView, UrlController, RebasePlugin, NavigationEntry, NavigationGroupMapping, NavigationResult, AdminCollection } from "@corabase/cms-types";
+import type { AppView, UrlController, CorabasePlugin, NavigationEntry, NavigationGroupMapping, NavigationResult, AdminCollection } from "@corabase/cms-types";
 import { useCallback, useMemo, useRef } from "react";
 import { deepEqual as equal } from "fast-equals";
 
@@ -11,7 +11,7 @@ export type UseTopLevelNavigationProps = {
     collections: AdminCollection[];
     views: AppView[] | undefined;
     adminViews: AppView[] | undefined;
-    plugins?: RebasePlugin[];
+    plugins?: CorabasePlugin[];
     navigationGroupMappings?: NavigationGroupMapping[];
     viewsOrder?: string[];
     urlController: UrlController;
@@ -63,8 +63,8 @@ export function useTopLevelNavigation(
         const filteredEntries = entries.filter(entry => entry.entries.length > 0);
 
         // Persist to backend via plugins
-        if (plugins.some((plugin: RebasePlugin) => plugin.hooks?.onNavigationEntriesUpdate)) {
-            plugins.forEach((plugin: RebasePlugin) => {
+        if (plugins.some((plugin: CorabasePlugin) => plugin.hooks?.onNavigationEntriesUpdate)) {
+            plugins.forEach((plugin: CorabasePlugin) => {
                 if (plugin.hooks?.onNavigationEntriesUpdate) {
                     plugin.hooks.onNavigationEntriesUpdate(filteredEntries);
                 }
@@ -233,7 +233,7 @@ export function useTopLevelNavigation(
         const uniqueGroups = [...otherGroups, ...lastGroups] as string[];
 
         const computedTopLevelNav = {
-            allowDragAndDrop: plugins?.some((plugin: RebasePlugin) => plugin.hooks?.allowDragAndDrop) ?? false,
+            allowDragAndDrop: plugins?.some((plugin: CorabasePlugin) => plugin.hooks?.allowDragAndDrop) ?? false,
             navigationEntries,
             groups: uniqueGroups,
             onNavigationEntriesUpdate: onNavigationEntriesOrderUpdate

@@ -1,5 +1,5 @@
 ---
-sourceHash: c7fcd3676e93ba28
+sourceHash: 2ad66554e31ae57e
 title: "Receita: Migrando do Supabase"
 sidebar_label: Migrando do Supabase
 description: "Mova um projeto Supabase para o Corabase: faça a introspecção do esquema, aplique os objetos SQL que não são tabelas, copie os dados mantendo os IDs de usuário, porte as edge functions e faça o deploy, tudo a partir da CLI."
@@ -25,7 +25,7 @@ Connect → Direct connection); defina-a no seu shell primeiro:
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
-corabase schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
+cora schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
 ```
 
 `--from supabase` traduz o que um banco de dados Corabase não possui:
@@ -45,7 +45,7 @@ text: uma coluna `uuid` comparada com `rebase.uid()` em uma política falha.
 A execução termina com uma lista do que **não** foi transferido (funções,
 gatilhos, extensões, restrições CHECK, outros índices, chaves estrangeiras compostas)
 e grava o SQL de cada um em `backend/sql/_introspected-left-behind.sql`, um
-rascunho que o `corabase db push` não aplica até que você o renomeie.
+rascunho que o `cora db push` não aplica até que você o renomeie.
 
 ## 2. Apontar o projeto para o novo banco de dados
 
@@ -54,7 +54,7 @@ informa isso. Altere-a (ou remova-a, para usar o banco de dados de desenvolvimen
 antes do primeiro push:
 
 ```bash
-corabase db push
+cora db push
 ```
 
 ## 3. Aplicar os objetos SQL
@@ -68,10 +68,10 @@ o arquivo sem o `_` inicial e faça o push:
 
 ```bash
 mv backend/sql/_introspected-left-behind.sql backend/sql/introspected.sql
-corabase db push
+cora db push
 ```
 
-O `corabase db push` aplica cada arquivo `.sql` em `backend/sql` em ordem alfabética de nome, após
+O `cora db push` aplica cada arquivo `.sql` em `backend/sql` em ordem alfabética de nome, após
 as tabelas e antes das políticas, e registra cada um por hash em
 `rebase.sql_files`, para que um arquivo só seja executado novamente quando for modificado. Um deploy os
 aplica da mesma forma (etapa 8).
@@ -103,17 +103,17 @@ Uma função que realiza escritas precisa de `write: true`.
 
 Mantenha os IDs de usuário do Supabase para que cada `owner_id` continue apontando para o seu usuário:
 importe os usuários primeiro, com seus IDs, e depois as tabelas da aplicação.
-O comando `corabase users import` cria as contas com os IDs que elas tinham, com seus
+O comando `cora users import` cria as contas com os IDs que elas tinham, com seus
 hashes de senha do Supabase quando você passa `--password-hashes bcrypt`, não envia
 e-mails e ignora contas cujo ID ou e-mail já existam, permitindo que seja executado
-novamente. Ele alcança o Corabase Cloud como qualquer outro comando `corabase users`
+novamente. Ele alcança o Corabase Cloud como qualquer outro comando `cora users`
 (`--project <slug>`, ou `--cloud` em um diretório vinculado).
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
 psql "$SUPABASE_DB_URL" -c "\copy (select id, email, created_at, email_confirmed_at is not null as email_verified, encrypted_password from auth.users) to users.csv csv header"
-corabase users import users.csv --password-hashes bcrypt --dry-run
-corabase users import users.csv --password-hashes bcrypt
+cora users import users.csv --password-hashes bcrypt --dry-run
+cora users import users.csv --password-hashes bcrypt
 rm users.csv
 ```
 
@@ -124,7 +124,7 @@ para conhecer as colunas que ele lê (`display_name` e `roles` também).
 Em seguida, as tabelas da aplicação, com o `pg_dump` apontando para a origem e o
 destino. `TARGET_URL` é a string de conexão do novo banco de dados: sua
 `DATABASE_URL`, ou no Corabase Cloud a `connectionString` que
-`corabase cloud db connect --reveal` exibe enquanto estiver em execução.
+`cora cloud db connect --reveal` exibe enquanto estiver em execução.
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
@@ -176,18 +176,18 @@ quando a requisição for cancelada. Consulte [o timeout próprio de uma funçã
 ## 7. E-mail de login
 
 O login por magic link e por código de e-mail requer um serviço de e-mail. Defina `SMTP_HOST`,
-`SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `SMTP_FROM` (`corabase cloud env set`
-no Cloud). Sem eles, a rota responde com 503, e `corabase cloud status`
+`SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `SMTP_FROM` (`cora cloud env set`
+no Cloud). Sem eles, a rota responde com 503, e `cora cloud status`
 reporta `blockedOn: email_not_configured`.
 
 ## 8. Deploy
 
 ```bash
-corabase cloud projects create --name Triptelier --link
-corabase cloud deploy
+cora cloud projects create --name Triptelier --link
+cora cloud deploy
 ```
 
-O deploy aplica `backend/sql` da mesma forma que o `corabase db push`: o bundle transporta
+O deploy aplica `backend/sql` da mesma forma que o `cora db push`: o bundle transporta
 os arquivos, e a inicialização da nova revisão executa cada arquivo novo ou modificado uma única vez, após
 as tabelas e antes das políticas. Um arquivo que falhar interrompe a inicialização e exibe
 o nome do arquivo, de forma que um erro em um deles apareça no deploy, e não em uma aplicação em execução.

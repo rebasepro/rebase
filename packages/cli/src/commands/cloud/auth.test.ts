@@ -1,5 +1,5 @@
 /**
- * `corabase cloud login --password` says what it just did.
+ * `cora cloud login --password` says what it just did.
  *
  * A password written as an argument is in the shell's history file and in the
  * process table for as long as the command runs, and neither is something this

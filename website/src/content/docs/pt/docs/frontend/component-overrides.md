@@ -1,5 +1,5 @@
 ---
-sourceHash: d6148eea3a4e7e2c
+sourceHash: d8d58d0558d6e00b
 title: Substituições de Componentes (Swizzling)
 sidebar_label: Substituições de Componentes
 description: Substitua componentes de interface padrão por implementações personalizadas no nível da aplicação ou da coleção.
@@ -13,21 +13,21 @@ O Corabase permite que você substitua componentes de UI padrão por suas própr
 
 Para alterar apenas a *aparência* do admin — cores, fontes, cantos, logotipo — você não precisa de uma substituição: consulte [Theming & Branding](/docs/frontend/theming).
 
-As substituições de componentes podem ser aplicadas **globalmente** no nível da aplicação (no provedor `<Rebase>`) ou **localmente** no nível da coleção (dentro das definições individuais de coleção).
+As substituições de componentes podem ser aplicadas **globalmente** no nível da aplicação (no provedor `<Corabase>`) ou **localmente** no nível da coleção (dentro das definições individuais de coleção).
 
 ---
 
 ## Substituições Globais de Componentes
 
-Para substituir componentes globalmente em toda a sua aplicação, passe um objeto `components` para o provedor raiz `<Rebase>`.
+Para substituir componentes globalmente em toda a sua aplicação, passe um objeto `components` para o provedor raiz `<Corabase>`.
 
 ```tsx
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 import { MyAppBar } from "./components/MyAppBar";
 
 function App() {
     return (
-        <Rebase
+        <Corabase
             client={rebaseClient}
             components={{
                 // Eject Mode: Replace the default AppBar entirely
@@ -51,7 +51,7 @@ function App() {
         >
             {/* your app */}
             …
-        </Rebase>
+        </Corabase>
     );
 }
 ```
@@ -101,7 +101,7 @@ Um caminho de string ou um thunk lazy `() => import(…)` em `Component` lança 
 
 ### Quando ambos os escopos substituem um componente
 
-Os dois escopos se compõem. A substituição no nível da aplicação (`<Rebase components>`) é aplicada primeiro ao componente integrado, e a da tabela (`components` em `customizeTable`) é aplicada ao resultado:
+Os dois escopos se compõem. A substituição no nível da aplicação (`<Corabase components>`) é aplicada primeiro ao componente integrado, e a da tabela (`components` em `customizeTable`) é aplicada ao resultado:
 
 | Nível da aplicação | Nível da coleção | O que é renderizado dentro dessa coleção |
 |---|---|---|
@@ -118,7 +118,7 @@ Dessa forma, uma coleção pode adicionar algo ao redor de um componente que sua
 
 ### Componentes com Escopo de Aplicação (`AppComponentName`)
 
-Esses componentes só podem ser substituídos no nível do provedor raiz `<Rebase>`, pois representam a estrutura no nível do shell.
+Esses componentes só podem ser substituídos no nível do provedor raiz `<Corabase>`, pois representam a estrutura no nível do shell.
 
 | Chave do Componente | Descrição |
 |---|---|

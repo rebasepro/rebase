@@ -8,21 +8,21 @@ description: Set up the auth controller, login view, and role simulation in your
 
 Corabase provides ready-to-use React components and hooks for authentication:
 
-- **`useRebaseAuthController`** — Manages auth state, tokens, and session persistence
+- **`useCorabaseAuthController`** — Manages auth state, tokens, and session persistence
 - **`LoginView`** — Pre-built login/signup form with OAuth support
 - **Role simulation** — Test different roles without logging out
 
 ## Auth Controller
 
-The `useRebaseAuthController` hook is the core of frontend authentication. It manages the current user, tokens, and session:
+The `useCorabaseAuthController` hook is the core of frontend authentication. It manages the current user, tokens, and session:
 
 ```typescript
-import { useRebaseAuthController } from "@corabase/app";
-import { createRebaseClient } from "@corabase/client";
+import { useCorabaseAuthController } from "@corabase/app";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: API_URL, websocketUrl: WS_URL });
+const client = createCorabaseClient({ baseUrl: API_URL, websocketUrl: WS_URL });
 
-const authController = useRebaseAuthController({
+const authController = useCorabaseAuthController({
     client,
     googleClientId: GOOGLE_CLIENT_ID  // Optional — enables Google OAuth
 });
@@ -34,12 +34,12 @@ authController.signOut()      // Log out
 authController.getAuthToken() // Get current JWT for API calls
 ```
 
-Pass the `authController` to `<Rebase authController>`. `<RebaseShell>` (or `<RebaseAuthGate>` in a manual layout) reads it from there and gates the entire admin panel behind authentication.
+Pass the `authController` to `<Corabase authController>`. `<CorabaseShell>` (or `<CorabaseAuthGate>` in a manual layout) reads it from there and gates the entire admin panel behind authentication.
 
 ## Your Own Auth Provider
 
 If your app signs users in with its own provider (Clerk, Firebase Auth, a
-session of its own), give the client you pass to `<Rebase client>` a token
+session of its own), give the client you pass to `<Corabase client>` a token
 getter. The panel's HTTP requests and its realtime socket both send what it
 returns, so live views run as the same user:
 
@@ -102,11 +102,11 @@ To check what a role, a user or a service key can read, an administrator uses
 **Simulate access**. It is off by default; turn it on where you mount the app:
 
 ```tsx
-<Rebase client={rebaseClient} authController={authController} simulateAccess>
-    <RebaseAuth/>
-    <RebaseCMS/>
-    <RebaseShell title="Admin"/>
-</Rebase>
+<Corabase client={rebaseClient} authController={authController} simulateAccess>
+    <CorabaseAuth/>
+    <CorabaseCMS/>
+    <CorabaseShell title="Admin"/>
+</Corabase>
 ```
 
 It is then the pill above your avatar in the admin panel's drawer (in
@@ -147,7 +147,7 @@ is a client of its own: `close()` it when you are done.
 The effective-role switch is not an RLS tester: it only changes which Studio
 views the navigation lists, sends nothing to the server, and evaluates no
 policy. `useBuildEffectiveRoleController`, which built one, is deprecated and
-warns once when called: `<Rebase>` builds its own controller when none is
+warns once when called: `<Corabase>` builds its own controller when none is
 passed, and Simulate access is the way to test what a role can do.
 
 ## Next Steps

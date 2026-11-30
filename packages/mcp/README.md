@@ -8,7 +8,7 @@ Model Context Protocol (MCP) server that exposes the schema, database, document 
 pnpm add -D @corabase/mcp
 ```
 
-A project made by `corabase init` already has it, pinned to the CLI's version: the
+A project made by `cora init` already has it, pinned to the CLI's version: the
 server drives the project's own CLI and calls its own backend, so it should be
 the same release as both.
 
@@ -33,7 +33,7 @@ It also serves the 24 Corabase agent skills (from `@corabase/agent-skills`) over
 The MCP server supports managing multiple Corabase projects simultaneously. This is ideal when working in an IDE with multiple open workspaces or when interacting with both local development servers and remote staging/production environments.
 
 - **Registry**: Project configurations are stored in `~/.rebase/projects.json`.
-- **Auto-Discovery**: If `corabase dev` is running locally, the MCP server automatically discovers the active development port and service key from `.rebase/state.json` inside the project directory, giving you **zero-config local development**.
+- **Auto-Discovery**: If `cora dev` is running locally, the MCP server automatically discovers the active development port and service key from `.rebase/state.json` inside the project directory, giving you **zero-config local development**.
 
 ### Which project a run resolves to
 
@@ -45,9 +45,9 @@ One precedence, in this order:
 
 A `default` derived from 1 or 2 is never written back to the registry: it is recomputed at every start, and persisting it would put one project's directory, backend URL and dev service key in the file every other project on the machine reads.
 
-Auto-discovery fills gaps in all three cases and **never overrules** a value one of them supplied — not the token and not the `baseUrl`. Discovery reads the dev server's *service key*, which is an unscoped admin secret, so a narrow `rk_live_*` key you registered is what gets used even while `corabase dev` is running; likewise a project registered against `https://staging.example.com` stays there rather than being silently redirected to the local dev port. A `baseUrl` disagreement between the two is reported on stderr. Filling a gap is not: with no token registered, the SDK tools run on the discovered service key — full admin — and nothing says so.
+Auto-discovery fills gaps in all three cases and **never overrules** a value one of them supplied — not the token and not the `baseUrl`. Discovery reads the dev server's *service key*, which is an unscoped admin secret, so a narrow `rk_live_*` key you registered is what gets used even while `cora dev` is running; likewise a project registered against `https://staging.example.com` stays there rather than being silently redirected to the local dev port. A `baseUrl` disagreement between the two is reported on stderr. Filling a gap is not: with no token registered, the SDK tools run on the discovered service key — full admin — and nothing says so.
 
-`corabase init` writes `"env": { "CORABASE_PROJECT_DIR": "." }` into the scaffolded `.mcp.json` — relative to the client's working directory, which for a project-level config file is the project.
+`cora init` writes `"env": { "CORABASE_PROJECT_DIR": "." }` into the scaffolded `.mcp.json` — relative to the client's working directory, which for a project-level config file is the project.
 
 ## Configuration
 
@@ -69,7 +69,7 @@ The server attempts to load `.env` from `$CORABASE_PROJECT_DIR/.env` or `$CORABA
 **Every tool that changes the target environment is refused unless that target is on the loopback interface.** The gate is a list of what is *not* gated, so a newly added tool is protected by default:
 
 - **Not gated — reads:** `rebase_schema_plan`, `rebase_doctor`, `rebase_db_branch_list`, `rebase_db_branch_info`, `rebase_db_branch_diff`, `list_documents`, `get_document`, `list_users`, `list_roles`, `storage_list_objects`, `storage_get_download_url`, `cron_list_jobs`, `cron_get_job`, `cron_get_job_logs`, `rebase_dev_logs`, and the Corabase Cloud reads `rebase_cloud_status`, `rebase_cloud_logs`, `rebase_cloud_env_list`, `rebase_cloud_deployments_list`.
-- **Not gated — Corabase Cloud writes:** `rebase_cloud_provision`, `rebase_cloud_deploy`, `rebase_cloud_env_set`, `rebase_cloud_rollback`. Provisioning creates a project and links this directory; the others change the linked cloud project, but they spawn `corabase cloud`, which acts on the project `.rebase/cloud.json` links with the CLI's own credential and the control plane's own permission checks; they never use `baseUrl` or `DATABASE_URL`, which is all the gate can check.
+- **Not gated — Corabase Cloud writes:** `rebase_cloud_provision`, `rebase_cloud_deploy`, `rebase_cloud_env_set`, `rebase_cloud_rollback`. Provisioning creates a project and links this directory; the others change the linked cloud project, but they spawn `cora cloud`, which acts on the project `.rebase/cloud.json` links with the CLI's own credential and the control plane's own permission checks; they never use `baseUrl` or `DATABASE_URL`, which is all the gate can check.
 - **Not gated — local only:** `rebase_schema_introspect`, `rebase_db_branch_switch`, `rebase_schema_generate`, `rebase_db_generate`, `rebase_generate_sdk`, the dev-server tools, and the project-registry tools. These write local files or local state and have no remote target to check.
 - **Gated against `DATABASE_URL`:** every other CLI tool — `rebase_db_push`, `rebase_db_migrate`, `rebase_db_branch_create`, `rebase_db_branch_delete`.
 - **Gated against the project `baseUrl`:** every other SDK tool — `create_document`, `update_document`, `delete_document`, `create_user`, `update_user`, `delete_user`, `rebase_auth_reset_password`, `storage_delete_object`, `cron_trigger_job`, `cron_toggle_job`, `invoke_function`.
@@ -194,19 +194,19 @@ Read and write the rows of a table through `@corabase/client` (`data.table(slug)
 
 ### Corabase Cloud (9)
 
-Spawn `corabase cloud … --json` in the active project directory, against the project it is linked to, with the CLI's own credential. Provisioning creates a project; deploy, env set and rollback change the linked one. The loopback gate does not apply to them, because they never use `baseUrl` or `DATABASE_URL`.
+Spawn `cora cloud … --json` in the active project directory, against the project it is linked to, with the CLI's own credential. Provisioning creates a project; deploy, env set and rollback change the linked one. The loopback gate does not apply to them, because they never use `baseUrl` or `DATABASE_URL`.
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_cloud_provision` | — | Give the active project a live backend on Corabase Cloud with no account or signup: provisions a project, sets CORABASE_BASE_URL in .env, links the directory and deploys the local backend to it (`corabase cloud init --claim`), then sets CORABASE_API_TOKEN in .env: a key the deployed app accepts, for reading and writing data through its row-level security, expiring with the claim window |
-| `rebase_cloud_projects_list` | — | List every Corabase Cloud project the signed-in account can reach, across all its organizations (`corabase cloud projects list --all-orgs`): id, name, slug, host and status |
-| `rebase_cloud_status` | — | Show the Corabase Cloud project this directory is linked to (`corabase cloud status`) |
-| `rebase_cloud_deploy` | — | Deploy this directory to its linked Corabase Cloud project (`corabase cloud deploy`) |
-| `rebase_cloud_logs` | — | Read the linked Corabase Cloud project's log once, the running app's or the latest build's (`corabase cloud logs`) |
-| `rebase_cloud_env_list` | — | List the linked Corabase Cloud project's environment variables, never their values (`corabase cloud env list`) |
-| `rebase_cloud_env_set` | `key`, `value` | Set one environment variable on the linked Corabase Cloud project (`corabase cloud env set KEY --stdin`) |
-| `rebase_cloud_deployments_list` | — | List the linked Corabase Cloud project's recent deployments, newest first (`corabase cloud deployments list`) |
-| `rebase_cloud_rollback` | — | Put a previous successful deployment of the linked Corabase Cloud project back into service (`corabase cloud rollback`) |
+| `rebase_cloud_provision` | — | Give the active project a live backend on Corabase Cloud with no account or signup: provisions a project, sets CORABASE_BASE_URL in .env, links the directory and deploys the local backend to it (`cora cloud init --claim`), then sets CORABASE_API_TOKEN in .env: a key the deployed app accepts, for reading and writing data through its row-level security, expiring with the claim window |
+| `rebase_cloud_projects_list` | — | List every Corabase Cloud project the signed-in account can reach, across all its organizations (`cora cloud projects list --all-orgs`): id, name, slug, host and status |
+| `rebase_cloud_status` | — | Show the Corabase Cloud project this directory is linked to (`cora cloud status`) |
+| `rebase_cloud_deploy` | — | Deploy this directory to its linked Corabase Cloud project (`cora cloud deploy`) |
+| `rebase_cloud_logs` | — | Read the linked Corabase Cloud project's log once, the running app's or the latest build's (`cora cloud logs`) |
+| `rebase_cloud_env_list` | — | List the linked Corabase Cloud project's environment variables, never their values (`cora cloud env list`) |
+| `rebase_cloud_env_set` | `key`, `value` | Set one environment variable on the linked Corabase Cloud project (`cora cloud env set KEY --stdin`) |
+| `rebase_cloud_deployments_list` | — | List the linked Corabase Cloud project's recent deployments, newest first (`cora cloud deployments list`) |
+| `rebase_cloud_rollback` | — | Put a previous successful deployment of the linked Corabase Cloud project back into service (`cora cloud rollback`) |
 
 <!-- /generated: mcp tool tables -->
 

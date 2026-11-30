@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { LoginView } from "@corabase/app";
 import { Button, Checkbox, Typography } from "@corabase/ui";
-import type { RebaseAuthController } from "@corabase/app";
+import type { CorabaseAuthController } from "@corabase/app";
 
 const DEMO_EMAIL = "demo@corabase.dev";
 const DEMO_PASSWORD = "DemoRebase2026!";
@@ -23,7 +23,7 @@ function subscribeToNewsletter(email: string) {
 }
 
 export interface DemoLoginViewProps {
-    authController: RebaseAuthController;
+    authController: CorabaseAuthController;
     googleClientId?: string;
 }
 

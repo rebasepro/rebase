@@ -1,5 +1,5 @@
 /**
- * `corabase cloud extensions` — allowlisted Postgres extensions.
+ * `cora cloud extensions` — allowlisted Postgres extensions.
  *
  *   extensions list                Every allowlisted extension + its real state
  *   extensions enable <name> [-y]   Install one (may restart the DB ⇒ needs -y)
@@ -98,7 +98,7 @@ export async function extensionsCommand(action: string | undefined, rawArgs: str
             printExtensionsHelp();
             break;
         default:
-            fail(`Unknown extensions command: ${action}`, "Run `corabase cloud extensions --help`.", "unknown_command");
+            fail(`Unknown extensions command: ${action}`, "Run `cora cloud extensions --help`.", "unknown_command");
     }
 }
 
@@ -145,7 +145,7 @@ extensions: res.extensions }
 /**
  * The extension `enable`/`disable` names, plus the flags that gate it.
  *
- * Under the old operand filter `corabase cloud extensions enable -p acme` read
+ * Under the old operand filter `cora cloud extensions enable -p acme` read
  * `--project`'s value as the extension name and asked the server to install one
  * called "acme"; `extensions disable -p acme vector` dropped "acme" rather than
  * vector. Strict parsing consumes the flag with its value.
@@ -164,7 +164,7 @@ name: positionals[0] };
 
 async function enableExtension(rawArgs: string[]): Promise<void> {
     const { flags: args, name: raw } = resolveExtensionArgs(rawArgs, "enable");
-    if (!raw) fail("Usage: corabase cloud extensions enable <name>", undefined, "usage");
+    if (!raw) fail("Usage: cora cloud extensions enable <name>", undefined, "usage");
     const { client } = await requireClient(rawArgs);
     const projectId = await requireProject(rawArgs, client);
     const name = resolveExtensionAlias(raw!);
@@ -219,7 +219,7 @@ extensionName: name }, { path: "enable" });
 
 async function disableExtension(rawArgs: string[]): Promise<void> {
     const { flags: args, name: raw } = resolveExtensionArgs(rawArgs, "disable");
-    if (!raw) fail("Usage: corabase cloud extensions disable <name>", undefined, "usage");
+    if (!raw) fail("Usage: cora cloud extensions disable <name>", undefined, "usage");
     const { client } = await requireClient(rawArgs);
     const projectId = await requireProject(rawArgs, client);
     const name = resolveExtensionAlias(raw!);

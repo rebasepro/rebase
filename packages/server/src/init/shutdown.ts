@@ -46,7 +46,7 @@ interface ShutdownConfig {
 /**
  * Minimal structural view of the backend instance needed by
  * {@link installShutdownHandlers}. Structural (rather than importing
- * `RebaseBackendInstance`) to avoid a circular import with `../init`.
+ * `CorabaseBackendInstance`) to avoid a circular import with `../init`.
  */
 interface ShutdownCapableBackend {
     shutdown(timeoutMs?: number): Promise<void>;
@@ -99,7 +99,7 @@ export interface ShutdownHandlerOptions {
  *
  * @example
  * ```ts
- * const backend = await initializeRebaseBackend({ ... });
+ * const backend = await initializeCorabaseBackend({ ... });
  * installShutdownHandlers(backend, { onCleanup: () => pool.end() });
  * ```
  */

@@ -1,5 +1,5 @@
 ---
-sourceHash: abe658ed75ee94ac
+sourceHash: caca12d0e72dcd16
 title: "Recette : Publication éditoriale"
 sidebar_label: Publication éditoriale
 description: "Gérez un blog ou une salle de rédaction sur Corabase : rédacteurs et éditeurs, révision, publication planifiée, brouillons d'articles en ligne, prévisualisations, traductions, médiathèque, blocs de contenu, flux, notes éditoriales et import WordPress."
@@ -26,7 +26,7 @@ Cette recette met en place le volet éditorial d'une publication sur Corabase. C
 
 Elle étend le modèle de rôles de la [recette CMS de blog](/docs/recipes/blog-cms/) : `writer` et `editor` sont des entrées dans le tableau `roles` d'un utilisateur. Si vous êtes parti du scaffold de base, ajoutez `writer` aux options de rôle dans `backend/schema/users.ts`.
 
-Chaque table est un fichier dans `backend/schema/`, exporté depuis son fichier `index.ts` ; la façon dont le panneau d'administration la présente — le tableau, les boutons, les prévisualisations — est définie par un `customizeTable` dans `frontend/src/cms/`, transmis à `<RebaseCMS tableCustomizations>`.
+Chaque table est un fichier dans `backend/schema/`, exporté depuis son fichier `index.ts` ; la façon dont le panneau d'administration la présente — le tableau, les boutons, les prévisualisations — est définie par un `customizeTable` dans `frontend/src/cms/`, transmis à `<CorabaseCMS tableCustomizations>`.
 
 ## Médias
 

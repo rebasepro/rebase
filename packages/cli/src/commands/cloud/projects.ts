@@ -1,5 +1,5 @@
 /**
- * `corabase cloud projects` — list / create / info / delete / transfer.
+ * `cora cloud projects` — list / create / info / delete / transfer.
  */
 import fs from "fs";
 import path from "path";
@@ -94,7 +94,7 @@ maxPositionals: 0 });
 
                 if (projects.length === 0) {
                     console.log(
-                        chalk.gray("  No projects yet. Create one with `corabase cloud projects create`.")
+                        chalk.gray("  No projects yet. Create one with `cora cloud projects create`.")
                     );
                     console.log("");
                     return;
@@ -223,7 +223,7 @@ async function resolveRequestedTarget(
     return chosen;
 }
 
-/** The flags `corabase cloud projects create` takes. */
+/** The flags `cora cloud projects create` takes. */
 export const CREATE_PROJECT_FLAGS = {
     "--name": String,
     "--subdomain": String,
@@ -248,10 +248,10 @@ export const CREATE_PROJECT_FLAGS = {
      * dials on a database that exists. This is whether there is one.
      */
     "--db": String,
-    /** For `--db byodb`. Same spelling as `corabase cloud db create` uses. */
+    /** For `--db byodb`. Same spelling as `cora cloud db create` uses. */
     "--connection-string": String,
     "-n": "--name",
-    // The resource dials, same spelling as `corabase cloud compute set`. Every
+    // The resource dials, same spelling as `cora cloud compute set`. Every
     // one is optional: a project that names none takes the platform default.
     // `--vm-size` used to sit here and named a machine on a price list this
     // platform does not buy from; the column it wrote was dropped on 2026-08-20.
@@ -271,16 +271,16 @@ export const CREATE_PROJECT_FLAGS = {
  *
  * `--project <slug>` only when the directory was not linked to it. Linked, the
  * bare command acts on it, and a scaffold's own `deploy` script (`pnpm run
- * deploy`, which is `corabase cloud deploy`) is what its README says to run, so
+ * deploy`, which is `cora cloud deploy`) is what its README says to run, so
  * that is named when the project root's package.json has one.
  */
 export function deployHint(opts: { linked: boolean; slug: string; projectRoot?: string | null }): string {
-    if (!opts.linked) return `corabase cloud deploy --project ${opts.slug}`;
+    if (!opts.linked) return `cora cloud deploy --project ${opts.slug}`;
     const root = opts.projectRoot;
     if (root && hasDeployScript(root)) {
         return getPMCommands(detectPackageManager(root)).run("deploy").join(" ");
     }
-    return "corabase cloud deploy";
+    return "cora cloud deploy";
 }
 
 function hasDeployScript(root: string): boolean {
@@ -295,7 +295,7 @@ function hasDeployScript(root: string): boolean {
 }
 
 /**
- * @param opts.thenDeploying set when `corabase cloud deploy` created the project
+ * @param opts.thenDeploying set when `cora cloud deploy` created the project
  *   for an unlinked directory and goes on to deploy it: the closing "Deploy it
  *   with" line would name the command already running, so it is left out.
  */
@@ -409,7 +409,7 @@ message: "Subdomain:" });
     try {
         const user = await client.auth.getUser();
         if (!user) {
-            fail("Session is no longer valid.", "Run `corabase cloud login` again.", "session_invalid");
+            fail("Session is no longer valid.", "Run `cora cloud login` again.", "session_invalid");
         }
         const created = requireCloudRow<ProjectRow>(await client.data.table("projects").create({
             name,
@@ -460,7 +460,7 @@ orgId: String(org) });
                     // A new project has no bucket, so uploads answer 501 until
                     // one is attached. Said here, where the project is first
                     // described, not only after a deploy has shipped without it.
-                    ["Files", `off ${chalk.gray("· turn on with")} ${chalk.bold("corabase cloud storage create")}`]
+                    ["Files", `off ${chalk.gray("· turn on with")} ${chalk.bold("cora cloud storage create")}`]
                 ]);
                 if (linked) note(chalk.gray("Linked this directory to the new project."));
                 noteBlank();
@@ -519,7 +519,7 @@ async function attachRequestedDatabase(
             // thing owed is the command that undoes it.
             notes: [
                 "No database attached (--db none). This project cannot deploy until one is:",
-                "  corabase cloud db create --type managed"
+                "  cora cloud db create --type managed"
             ],
             payload: { attached: false,
 type: null,
@@ -536,7 +536,7 @@ reason: "requested_none" }
         return {
             line: input.choice === "managed"
                 ? `managed ${chalk.gray("· created at the first deploy")}`
-                : `byodb ${chalk.gray("· not tested (`corabase cloud db test`)")}`,
+                : `byodb ${chalk.gray("· not tested (`cora cloud db test`)")}`,
             notes: [],
             payload: { attached: true,
 id: String(row.id),
@@ -554,7 +554,7 @@ materializedAt: input.choice === "managed" ? "first_deploy" : "now" }
             // `database.attached: false` in the payload.
             warning: [
                 `The project was created, but attaching its ${input.choice} database failed: ${message}`,
-                `Finish it with:  corabase cloud db create --type ${input.choice} --project ${input.projectRef}`
+                `Finish it with:  cora cloud db create --type ${input.choice} --project ${input.projectRef}`
             ],
             payload: { attached: false,
 type: input.choice,
@@ -572,7 +572,7 @@ error: message }
  * The id is optional — omitted, it falls back to `--project` or the link file —
  * and the dispatcher used to read it off `positionals()`, which skips only
  * LEADING `-` tokens and declares only the global cloud flags. So an undeclared
- * flag written after the action became the id: `corabase cloud projects delete
+ * flag written after the action became the id: `cora cloud projects delete
  * --force` looked up a project named "--force" and reported it missing, rather
  * than saying there is no such flag. Benign next to the deletes and writes the
  * rest of this family aimed at the wrong resource, but the same mistake, and
@@ -748,7 +748,7 @@ export async function deleteProject(rawArgs: string[], projectRef: string): Prom
 
 /* ─── transfer ─────────────────────────────────────────────────── */
 
-/** The flags `corabase cloud projects transfer` takes. */
+/** The flags `cora cloud projects transfer` takes. */
 export const TRANSFER_PROJECT_FLAGS = {
     "--to-org": String
 } as const;
@@ -783,7 +783,7 @@ export async function transferProject(rawArgs: string[], projectRef: string): Pr
     if (!toOrgRef) {
         fail(
             "Say which organization to move the project to.",
-            `Pass ${chalk.bold("--to-org <id|slug>")}; ${chalk.bold("corabase cloud orgs list")} shows yours.`,
+            `Pass ${chalk.bold("--to-org <id|slug>")}; ${chalk.bold("cora cloud orgs list")} shows yours.`,
             "missing_param"
         );
     }
@@ -823,7 +823,7 @@ export async function transferProject(rawArgs: string[], projectRef: string): Pr
     emit(
         () => {
             note(chalk.gray("  Its address, domains, database, variables and deployments are unchanged."));
-            note(chalk.gray(`  Select that organization to keep working on it:  ${chalk.bold(`corabase cloud use ${toOrg.id}`)}`));
+            note(chalk.gray(`  Select that organization to keep working on it:  ${chalk.bold(`cora cloud use ${toOrg.id}`)}`));
         },
         {
             success: true,
@@ -847,7 +847,7 @@ limit: 1 }).catch(() => ({ data: [] }))).data[0];
     if (!row) {
         fail(
             `No organization ${ref} that you belong to.`,
-            `${chalk.bold("corabase cloud orgs list")} shows yours; create one with ${chalk.bold("corabase cloud orgs create <name>")}.`,
+            `${chalk.bold("cora cloud orgs list")} shows yours; create one with ${chalk.bold("cora cloud orgs create <name>")}.`,
             "org_not_found"
         );
     }

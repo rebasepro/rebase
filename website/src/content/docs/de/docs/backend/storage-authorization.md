@@ -1,5 +1,5 @@
 ---
-sourceHash: 96bfdf18271c5ecf
+sourceHash: e128fd1f081baa92
 title: Storage-Autorisierung
 sidebar_label: Storage-Autorisierung
 description: Entscheiden Sie mit storagePolicies und dem storageAuthorize-Hook, wer jedes Storage-Objekt lesen, schreiben, löschen oder auflisten darf und welche Storage-Scopes ein API-Schlüssel benötigt.
@@ -64,7 +64,7 @@ Diese werden zu `storagePolicies` kompiliert, daher entsprechen Musterabgleich, 
 `requireAuth` und `publicRead` sind *globale* Schalter: Sie entscheiden, ob ein Aufrufer angemeldet sein muss, nicht, worauf dieser Aufrufer zugreifen darf. Ohne einen Autorisierungs-Hook kann **jeder authentifizierte Benutzer jeden Schlüssel lesen, den er benennen kann** – das Einzige, was die Dateien zweier Mandanten trennt, ist die Unvorhersehbarkeit der Schlüssel, was kein Zugriffskontrollmodell darstellt. Schlimmer noch: Aufrufer können zuerst `GET /storage/list?prefix=` ausführen, sodass die Schlüssel nicht einmal erraten werden müssen.
 
 :::caution[Storage startet in der Produktion nicht ohne Autorisierung]
-Tabellen sind durch Row-Level Security geschützt; Storage ist es nicht. Es gibt kein objektbezogenes Äquivalent im Bucket, daher *ist* dieser Hook das Modell – und `initializeRebaseBackend` **wirft beim Start eine Exception** unter `NODE_ENV=production`, wenn Storage konfiguriert ist und keines der folgenden Elemente gesetzt ist:
+Tabellen sind durch Row-Level Security geschützt; Storage ist es nicht. Es gibt kein objektbezogenes Äquivalent im Bucket, daher *ist* dieser Hook das Modell – und `initializeCorabaseBackend` **wirft beim Start eine Exception** unter `NODE_ENV=production`, wenn Storage konfiguriert ist und keines der folgenden Elemente gesetzt ist:
 
 - `storageAuthorize` — ein Hook pro Objekt. Empfohlen.
 - `storagePolicies` — die oben deklarierten Regeln.
@@ -77,7 +77,7 @@ In der Entwicklungsumgebung wird stattdessen eine Warnung protokolliert, sodass 
 `storageAuthorize` ist das Storage-Analogon zum `rls` einer Tabelle und wird nach der Authentifizierung auf jeder Storage-Route ausgeführt:
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     storage: { type: "s3", bucket: "app-files", /* ... */ },
     storageAuthorize: async ({ key, bucket, operation, user }) => {
         if (!user) return false;

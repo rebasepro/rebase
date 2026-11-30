@@ -3,7 +3,7 @@
  *
  * Deleting a row leaves its files behind, on purpose (a key may be named by
  * another row, a history entry, or app code). What these pin is that the sweep
- * deletes only what `corabase storage orphans --delete` would: unnamed files past
+ * deletes only what `cora storage orphans --delete` would: unnamed files past
  * the grace period, nothing at all when a collection cannot be read, and that a
  * declaration it cannot honour is refused out loud rather than swept wrongly.
  */
@@ -170,9 +170,9 @@ describe("a backend whose bucket declares a sweep", () => {
 
     it("lists the sweep with its crons, without a crons directory", async () => {
         bucket({ orphanSweep: { olderThanHours: 48 } });
-        const { initializeRebaseBackend } = await import("../src/init");
+        const { initializeCorabaseBackend } = await import("../src/init");
         const { Hono } = await import("hono");
-        const backend = await initializeRebaseBackend({
+        const backend = await initializeCorabaseBackend({
             app: new Hono<HonoEnv>(),
             server: idleServer(),
             tables: [plainTable("voice_cache")],

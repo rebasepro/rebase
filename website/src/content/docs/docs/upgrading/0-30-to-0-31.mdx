@@ -94,7 +94,7 @@ It also carries what used to need hand work:
 - **Imports of `config/` through a path alias** (a tsconfig `paths` entry, a Vite `resolve.alias`) are rewritten or listed like relative ones, and a `storageAuthorize` that `config/index.ts` re-exports is carried to `backend/storage.ts`.
 - **A relation renamed to `<key>Relation`** keeps its label, list column and title: the customization names the new key. Code that includes it does not follow ([what to change](/docs/upgrading/0-30-to-0-31-by-hand/#a-belongsto-key-is-a-column-and-a-relation-can-be-renamed)).
 
-What it cannot carry exactly is refused with its file and line, and nothing is written: a collection built by calling a function, a spread or accessor it cannot read through, an engine other than Postgres or Firestore, an output file that exists with other content (move it aside, or `--force`). A dirty git tree or a project outside git is refused too, so the migration is one reviewable diff. `--json` prints the whole report for a script or an agent. See [`corabase migrate`](/docs/cli/schema/#corabase-migrate) and [Tables](/docs/schema/).
+What it cannot carry exactly is refused with its file and line, and nothing is written: a collection built by calling a function, a spread or accessor it cannot read through, an engine other than Postgres or Firestore, an output file that exists with other content (move it aside, or `--force`). A dirty git tree or a project outside git is refused too, so the migration is one reviewable diff. `--json` prints the whole report for a script or an agent. See [`corabase migrate`](/docs/cli/schema/#cora-migrate) and [Tables](/docs/schema/).
 
 The tables it writes spell their columns as Drizzle's `pg-core` does — `col.varchar({ length: 160 })`, `col.timestamp({ withTimezone: true })`, `col.text().array()`, `pgEnum(...)`, `` .default(sql`…`) ``, `.generatedByDefaultAsIdentity()` — so its output needs nothing more; see [Columns](/docs/schema/columns/). A table written by hand against a 0.31 pre-release in the earlier spellings (`col.timestamptz()`, `col.varchar(160)`, `col.array(col.text())`, `col.enum(values, { name })`, `.defaultSql()`, `.identity()`, `.column("…")`) no longer compiles: `tooling/scripts/drizzle-sweep.mts` in the Corabase repository converts it, rewriting only the builder chains, and with `--verify` proves every converted table compiles to the same descriptor (`npx tsx drizzle-sweep.mts --verify backend/schema`).
 
@@ -151,7 +151,7 @@ Hooks attached to a collection object you passed at a call site no longer run: t
 +const rebase = await openRebase({ databaseUrl, tables: compileSchema([products, orders]), hooks });
 ```
 
-See [Scripts](/docs/backend/scripts/#openrebase). See [Backend overview](/docs/backend/) and [Global hooks](/docs/backend/hooks/).
+See [Scripts](/docs/backend/scripts/#opencorabase). See [Backend overview](/docs/backend/) and [Global hooks](/docs/backend/hooks/).
 
 ## 111. The admin panel renders the tables the server serves
 

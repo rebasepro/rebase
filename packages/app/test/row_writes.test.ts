@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import type { SDKTableClient } from "@corabase/types";
-import type { AdminCollection, RebaseContext, CollectionCallbacks } from "@corabase/cms-types";
+import type { AdminCollection, CorabaseContext, CollectionCallbacks } from "@corabase/cms-types";
 import { createDataChanges, type DataChanges } from "../src/hooks/data/dataChanges";
 import { buildContextData, createRowWriter, MAX_WRITE_DEPTH } from "../src/hooks/data/rowWrites";
 import type { SdkDataLayer } from "../src/hooks/data/sdkData";
@@ -67,7 +67,7 @@ function layerOver(accessor: object, callbacks?: CollectionCallbacks, changes: D
 }
 
 // The writer only hands the context to callbacks, and these callbacks read none of it.
-const context = () => ({}) as RebaseContext;
+const context = () => ({}) as CorabaseContext;
 
 describe("createRowWriter", () => {
     it("passes a write's options on, for an update, a create and a delete", async () => {

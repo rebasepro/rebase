@@ -7,11 +7,11 @@ description: Guide for setting up and using Corabase Authentication, roles, Row-
 
 Corabase ships a complete, built-in authentication system with JWT sessions, OAuth, MFA/TOTP, API keys, Row-Level Security, and lifecycle hooks — or you can plug in an external auth system (e.g., Clerk, Auth0, or custom identity providers) via the `AuthAdapter` interface.
 
-> **IMPORTANT FOR AGENTS:** Always read the `rebase-basics` skill first. The auth system is configured inside `initializeRebaseBackend()` which is covered there.
+> **IMPORTANT FOR AGENTS:** Always read the `rebase-basics` skill first. The auth system is configured inside `initializeCorabaseBackend()` which is covered there.
 
 ## Table of Contents
 
-- [Server-Side Configuration (RebaseAuthConfig)](#server-side-configuration)
+- [Server-Side Configuration (CorabaseAuthConfig)](#server-side-configuration)
 - [OAuth Providers](#oauth-providers)
 - [Auth Lifecycle Hooks](#auth-lifecycle-hooks)
 - [MFA / TOTP](#mfa--totp)
@@ -31,11 +31,11 @@ Corabase ships a complete, built-in authentication system with JWT sessions, OAu
 
 ## Server-Side Configuration
 
-Authentication is configured via the `auth` property of `initializeRebaseBackend()` — or of `createRebaseBackend()`, which takes the same options (0.25+). It accepts **either** a `RebaseAuthConfig` object (built-in auth) or an `AuthAdapter` (external auth).
+Authentication is configured via the `auth` property of `initializeCorabaseBackend()` — or of `createCorabaseBackend()`, which takes the same options (0.25+). It accepts **either** a `CorabaseAuthConfig` object (built-in auth) or an `AuthAdapter` (external auth).
 
 > **Auth & multiple data sources.** The built-in auth system (users, sessions, API keys) is bootstrapped on the **default** data source — the users table (`defineAuthTable`) must live there (the backend warns at boot otherwise). **RLS protects every table**: Postgres is the only server engine, and each database a project declares carries its own policies. **Direct data sources (e.g. Firestore) bypass Corabase auth entirely** — they're governed by the external backend's own rules/token; use an `AuthAdapter` to unify identity. See the **rebase-tables** skill for the data-source model.
 
-### RebaseAuthConfig
+### CorabaseAuthConfig
 
 | Property | Type | Default | Description |
 |---|---|---|---|
@@ -66,10 +66,10 @@ Authentication is configured via the `auth` property of `initializeRebaseBackend
 ### Minimal Example
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 import { createPostgresAdapter } from "@corabase/server-postgres";
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
   server,
   app,
   database: createPostgresAdapter({ connection: db, schema }),
@@ -118,7 +118,7 @@ whether the project declares its tables or they are read from the database. If
 the project has another table called `users` that is not the auth table,
 `rebase.users` is not served and the boot says to declare the users table under
 another slug. To add columns, roles or hooks, declare it (the scaffold's
-`backend/schema/users.ts`, or `corabase schema introspect --users`). A backend
+`backend/schema/users.ts`, or `cora schema introspect --users`). A backend
 whose `auth` is an `AuthAdapter` serves no users table of its own.
 
 ```typescript
@@ -182,7 +182,7 @@ RLS-protected from the client. **Do not** hand-roll an admin server function for
 this — enable `allowUserLookup` and use the built-in primitive:
 
 ```typescript no-verify
-// backend: initializeRebaseBackend({ auth: { allowUserLookup: true } })
+// backend: initializeCorabaseBackend({ auth: { allowUserLookup: true } })
 
 // client:
 const profile = await rebase.auth.findUserByEmail("teammate@example.com");
@@ -200,10 +200,10 @@ signed-in user.
 ### Creating accounts from the CLI, and importing them
 
 ```bash
-corabase users create ada@example.com --role admin   # emails an invitation
-corabase users create ada@example.com --no-invite    # no password, no email
-corabase users import users.csv --dry-run
-corabase users import users.csv --password-hashes bcrypt
+cora users create ada@example.com --role admin   # emails an invitation
+cora users create ada@example.com --no-invite    # no password, no email
+cora users import users.csv --dry-run
+cora users import users.csv --password-hashes bcrypt
 ```
 
 - `create` emails an invitation, or prints a temporary password once when no
@@ -240,7 +240,7 @@ boot about a value with a hash or a file path and no `{token}`.
 
 ## OAuth Providers
 
-Corabase supports 12 built-in OAuth providers. Each provider is configured via a shorthand property on `RebaseAuthConfig` and automatically mounts a `POST /api/auth/{providerId}` endpoint.
+Corabase supports 12 built-in OAuth providers. Each provider is configured via a shorthand property on `CorabaseAuthConfig` and automatically mounts a `POST /api/auth/{providerId}` endpoint.
 
 ### Provider Reference
 
@@ -669,13 +669,13 @@ interface ApiKeyMasked {
 
 ```bash
 # A scoped service key (read + write orders, no delete), expiring in 30 days
-corabase api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders --expires-in 30
+cora api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders --expires-in 30
 
 # A scheduler that triggers cron jobs
-corabase api-keys create --name "Scheduler" --scopes cron:read,cron:write
+cora api-keys create --name "Scheduler" --scopes cron:read,cron:write
 
 # CI / migrations: every scope you hold (less keys:*), and the admin RLS role
-corabase api-keys create --name "CI" --full-access --roles admin --expires-in 90
+cora api-keys create --name "CI" --full-access --roles admin --expires-in 90
 
 # REST
 curl -X POST http://localhost:3000/api/admin/api-keys \
@@ -721,11 +721,11 @@ Old rows (`permissions` + `admin`) are rewritten on boot, never widened: `{colle
 ### CLI
 
 ```bash
-corabase api-keys list
-corabase api-keys scopes                       # every scope, and which you hold
-corabase api-keys create --name "Read Only" --scopes data:read:orders
-corabase api-keys get <key-id>
-corabase api-keys revoke <key-id>
+cora api-keys list
+cora api-keys scopes                       # every scope, and which you hold
+cora api-keys create --name "Read Only" --scopes data:read:orders
+cora api-keys get <key-id>
+cora api-keys revoke <key-id>
 ```
 
 `--scopes` (comma-separated or repeated), `--full-access`, `--roles`, `--rate-limit`, `--expires-in <days>`, `--expires-at <ISO date>`. `--permissions`, `--admin` and `--expires` are gone.
@@ -842,12 +842,12 @@ The client SDK's `auth` module is created via `createAuth(transport, options?)`.
 | `authPath` | `string` | `"/auth"` | Base path for auth endpoints. |
 | `autoRefresh` | `boolean` | `true` | Auto-refresh access tokens 2 minutes before expiry. |
 | `persistSession` | `boolean` | `true` | Persist session to storage between page loads. |
-| `authFlowMode` | `"json" \| "cookie"` | `"cookie"` in a browser without your own `storage`, else `"json"` | `"cookie"`: the refresh token travels in an httpOnly cookie and the session's `refreshToken` is `""`. Must match the server: every Corabase backend uses `cookieAuth` by default (one booted with `initializeRebaseBackend` unless it sets `cookieAuth: false`), and a json client is answered in the body because it sends `x-rebase-auth-flow: json`. Against a backend with `cookieAuth: false` a cookie-mode client keeps nothing, so every reload signs it out. |
+| `authFlowMode` | `"json" \| "cookie"` | `"cookie"` in a browser without your own `storage`, else `"json"` | `"cookie"`: the refresh token travels in an httpOnly cookie and the session's `refreshToken` is `""`. Must match the server: every Corabase backend uses `cookieAuth` by default (one booted with `initializeCorabaseBackend` unless it sets `cookieAuth: false`), and a json client is answered in the body because it sends `x-rebase-auth-flow: json`. Against a backend with `cookieAuth: false` a cookie-mode client keeps nothing, so every reload signs it out. |
 
 ### Client SDK Methods
 
 ```typescript
-const { auth } = createRebaseClient({ baseUrl: "http://localhost:3000" });
+const { auth } = createCorabaseClient({ baseUrl: "http://localhost:3000" });
 
 // Email/password
 await auth.signInWithEmail(email, password);
@@ -877,7 +877,7 @@ await auth.signInWithOAuth(providerId, payload); // Generic
 // Session
 await auth.signOut();
 await auth.refreshSession();
-auth.getSession();                    // RebaseSession | null (sync). A snapshot: renewal replaces it, so never keep it
+auth.getSession();                    // CorabaseSession | null (sync). A snapshot: renewal replaces it, so never keep it
 await auth.getAccessToken();          // string | null, renewed when spent: the token for a request of your own
 // A function in backend/functions/ needs neither: functions.invoke() renews and retries on a 401.
 
@@ -912,7 +912,7 @@ const unsubscribe = auth.onAuthStateChange((event, session) => {
 ### Client Types
 
 ```typescript
-// `User` and `RebaseSession` are exported from `@corabase/client` — you do
+// `User` and `CorabaseSession` are exported from `@corabase/client` — you do
 // not need `@corabase/types` in package.json to name them.
 type User = {
   readonly uid: string;
@@ -926,7 +926,7 @@ type User = {
   createdAt?: Date | string | null;
 };
 
-interface RebaseSession {
+interface CorabaseSession {
   accessToken: string;
   refreshToken: string;
   expiresAt: number;           // Timestamp (ms)
@@ -1025,7 +1025,7 @@ internal plumbing — `@corabase/server` deliberately does not republish them at
 package root, because the limits a backend author actually wants are these:
 
 ```typescript no-verify
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     // ... server, app, database, auth
     rateLimit: {
         windowMs: 60 * 1000,   // the window every count below is measured in
@@ -1141,8 +1141,8 @@ const auth = createCustomAuthAdapter({
   },
 });
 
-// Pass to initializeRebaseBackend:
-await initializeRebaseBackend({
+// Pass to initializeCorabaseBackend:
+await initializeCorabaseBackend({
   server, app,
   database: createPostgresAdapter({ connection: db, schema }),
   auth, // AuthAdapter directly
@@ -1163,9 +1163,9 @@ The adapter verifies the token; the client has to send it. With your own sign-in
 client:
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
 
 // Asked before every HTTP request and every time the realtime socket authenticates.
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));
@@ -1186,7 +1186,7 @@ client.setOnUnauthorized(async () => {
   anonymous and live queries ran as a visitor — there, also call
   `client.ws?.setAuthTokenGetter(getter)`. That socket-only call is deprecated
   from 0.25: it still works and warns once.
-- The client you hand `<Rebase client>` authenticates the admin panel the same
+- The client you hand `<Corabase client>` authenticates the admin panel the same
   way, HTTP and realtime.
 
 ### AuthAdapterCapabilities
@@ -1346,7 +1346,7 @@ A role nobody declares (e.g. `editor`) holds no admin-plane scope but still mean
 "anonymous" | "magic-link" | "otp" | "mfa"`.
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     // ...
     auth: {
         jwtSecret: process.env.JWT_SECRET,
@@ -1518,8 +1518,8 @@ All auth endpoints validate input with Zod schemas:
 - Source: `packages/server/src/auth/auth-hooks.ts` — Lifecycle hooks
 - Source: `packages/server/src/auth/api-keys/` — API key system
 - Source: `packages/server/src/auth/rate-limiter.ts` — Rate limiting
-- Source: `packages/server/src/backend/options.ts` — `RebaseAuthConfig` and every backend option
-- Source: `packages/server/src/init.ts` / `packages/server/src/backend/create-backend.ts` — `initializeRebaseBackend` / `createRebaseBackend`
+- Source: `packages/server/src/backend/options.ts` — `CorabaseAuthConfig` and every backend option
+- Source: `packages/server/src/init.ts` / `packages/server/src/backend/create-backend.ts` — `initializeCorabaseBackend` / `createCorabaseBackend`
 - Source: `packages/client/src/auth.ts` — Client SDK auth module
 - Source: `packages/types/src/types/auth_adapter.ts` — `AuthAdapter` interface
 - Source: `packages/server/src/auth/rls-scope.ts` — RLS scoping

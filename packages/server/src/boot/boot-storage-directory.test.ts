@@ -22,17 +22,17 @@ import type { EnvBag } from "./sources";
 /**
  * Where local uploads land when `STORAGE_PATH` names no directory.
  *
- * `corabase dev` boots a view over the project's source, so its uploads were in
- * `<project>/uploads`. `corabase start` boots `<project>/dist-bundle`, and its
+ * `cora dev` boots a view over the project's source, so its uploads were in
+ * `<project>/uploads`. `cora start` boots `<project>/dist-bundle`, and its
  * uploads were in `dist-bundle/uploads`: a file uploaded under dev answered 404
  * under start, on the same database, and a file uploaded under start was
- * deleted by the next `corabase build`, which writes `dist-bundle/` afresh, while
+ * deleted by the next `cora build`, which writes `dist-bundle/` afresh, while
  * the row naming it stayed.
  *
  * Each test drives the storage step `bootFromBundle` runs and serves the result
  * through the real storage routes.
  */
-describe("local uploads, under corabase dev and corabase start", () => {
+describe("local uploads, under cora dev and cora start", () => {
     let scratch: string;
     let project: string;
 
@@ -49,7 +49,7 @@ describe("local uploads, under corabase dev and corabase start", () => {
         fs.rmSync(scratch, { recursive: true, force: true });
     });
 
-    /** A backend bundle's directory, written the way `corabase build` writes it: removed first. */
+    /** A backend bundle's directory, written the way `cora build` writes it: removed first. */
     const writeBundle = (dir: string): LoadedBundle => {
         fs.rmSync(dir, { recursive: true, force: true });
         fs.mkdirSync(dir, { recursive: true });
@@ -67,10 +67,10 @@ describe("local uploads, under corabase dev and corabase start", () => {
         return loadBundle(dir);
     };
 
-    /** `corabase build`, then the bundle `corabase start` boots. */
+    /** `cora build`, then the bundle `cora start` boots. */
     const build = (): LoadedBundle => writeBundle(path.join(project, "dist-bundle"));
 
-    /** The bundle `corabase dev` boots. */
+    /** The bundle `cora dev` boots. */
     const dev = (): LoadedBundle => createSourceBundle({ projectRoot: project });
 
     /** What `config/resources.ts` declares, evaluated the way boot evaluates it. */
@@ -112,7 +112,7 @@ describe("local uploads, under corabase dev and corabase start", () => {
         return body.data.items.map(item => item.fullPath);
     };
 
-    it("serves under corabase start what corabase dev stored, and both survive the next build", async () => {
+    it("serves under cora start what cora dev stored, and both survive the next build", async () => {
         const underDev = await serve(dev());
         expect(await upload(underDev.app, "author_pictures/ada.txt")).toBe(201);
 
@@ -127,7 +127,7 @@ describe("local uploads, under corabase dev and corabase start", () => {
         expect(fs.readdirSync(path.join(project, "dist-bundle"))).toEqual(["manifest.json"]);
     });
 
-    it("keeps a named local bucket beside the project's uploads/ too, as corabase dev does", async () => {
+    it("keeps a named local bucket beside the project's uploads/ too, as cora dev does", async () => {
         const definitions = await declare(({ bucket }) => { bucket("media", { engine: "local" }); });
 
         const underDev = await serve(dev(), {}, definitions);
@@ -150,7 +150,7 @@ describe("local uploads, under corabase dev and corabase start", () => {
             .toMatchObject({ type: "local", basePath: volume });
     });
 
-    it("names the files an earlier corabase start left inside the bundle, which the next build deletes", async () => {
+    it("names the files an earlier cora start left inside the bundle, which the next build deletes", async () => {
         const bundle = build();
         const left = path.join(bundle.dir, "uploads", "default", "docs");
         fs.mkdirSync(left, { recursive: true });

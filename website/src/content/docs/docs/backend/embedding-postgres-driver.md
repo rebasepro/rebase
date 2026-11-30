@@ -114,7 +114,7 @@ async function startServer() {
 startServer();
 ```
 
-`./tables` is a module of yours that compiles your `defineTable`s with `compileSchema` from `@corabase/common`: each table's descriptor with its hooks, which is what the driver builds its runtime model from ([Scripts](/docs/backend/scripts/#openrebase) takes the same list):
+`./tables` is a module of yours that compiles your `defineTable`s with `compileSchema` from `@corabase/common`: each table's descriptor with its hooks, which is what the driver builds its runtime model from ([Scripts](/docs/backend/scripts/#opencorabase) takes the same list):
 
 ```typescript
 import { compileSchema } from "@corabase/common";
@@ -125,7 +125,7 @@ export const tables = compileSchema([products, orders]);
 
 `openPostgresDriver` is what `createPostgresAdapter` runs when the Corabase server boots, after `postgresDriverConfigFromEnv` has read the environment into the config. Its second argument says what to open: the `tables`, whether opening may run its own DDL (`provision`, default `true`), and what part this process takes in realtime (`realtime: false` for none).
 
-It creates no application table, so against a database without one `POST /api/products` answers `500` "Table not found for 'products' (table: products)". Create the tables first. `corabase db push` does it from a Corabase project whose `backend/schema` declares them. In this server, `await createPostgresAdapter(pgConfig).ensureTableSchema?.(tables)` before `openPostgresDriver` adds the tables and columns the database lacks, as the Corabase server's boot does, and changes nothing that exists.
+It creates no application table, so against a database without one `POST /api/products` answers `500` "Table not found for 'products' (table: products)". Create the tables first. `cora db push` does it from a Corabase project whose `backend/schema` declares them. In this server, `await createPostgresAdapter(pgConfig).ensureTableSchema?.(tables)` before `openPostgresDriver` adds the tables and columns the database lacks, as the Corabase server's boot does, and changes nothing that exists.
 
 ## Read Replica Connections
 Set `readConnectionString` on the driver config, or the `DATABASE_READ_URL` environment variable, which the server's boot and `postgresDriverConfigFromEnv` read into it, and the driver opens a second connection pool against your read replica, under `internals.readDb`. Reads go to the replica; writes stay on the primary.

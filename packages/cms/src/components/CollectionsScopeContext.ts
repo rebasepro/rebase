@@ -3,7 +3,7 @@ import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * Whether a collections scope — the registry, URL controller, navigation state
- * and record panels — is mounted above: `<RebaseNavigation>` (the full CMS) or
+ * and record panels — is mounted above: `<CorabaseNavigation>` (the full CMS) or
  * a `<CollectionsProvider>`. The components that can stand on their own
  * (`CollectionPanel`, `RecordForm`) read it to decide whether to bring
  * their own.

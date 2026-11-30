@@ -85,7 +85,7 @@ import type {
     SelectionController,
     ViewMode
 } from "./collections";
-import type { RebaseContext } from "./rebase_context";
+import type { CorabaseContext } from "./rebase_context";
 import type { CollectionCustomView, CollectionCustomViewParams } from "./types/collection_views";
 import type { CollectionComponentName, FilterFieldBindingProps } from "./types/component_overrides";
 import type { EntityAction, EntityActionClickProps } from "./types/entity_actions";
@@ -794,7 +794,7 @@ export type TableDisplayResolver<Row = Record<string, unknown>, R = unknown, USE
      * Given the row, its id and the panel's context, return the slot's value —
      * `undefined` leaves the slot empty.
      */
-    resolve(params: { row: Row; id: string; context: RebaseContext<USER> }): R | undefined | Promise<R | undefined>;
+    resolve(params: { row: Row; id: string; context: CorabaseContext<USER> }): R | undefined | Promise<R | undefined>;
 }["resolve"];
 
 /**
@@ -985,7 +985,7 @@ export interface TableCustomizationOptions<T extends CustomizableTable | undefin
     enabledViews?: ViewMode[];
     /** The kanban board: which column groups it, which column orders it. */
     kanban?: TableKanban<KanbanColumnKey<T>, TextColumnKeyOf<T>>;
-    /** More ways to render the rows, by value or by the key of one registered on `<RebaseCMS collectionViews>`. */
+    /** More ways to render the rows, by value or by the key of one registered on `<CorabaseCMS collectionViews>`. */
     customViews?: (string | TableCustomView)[];
     /** The default row size. */
     defaultSize?: CollectionSize;
@@ -1064,7 +1064,7 @@ export interface TableCustomizationOptions<T extends CustomizableTable | undefin
 
     // Actions, views, overrides
 
-    /** Actions on a record, by value or by the key of one registered on `<RebaseCMS entityActions>`. */
+    /** Actions on a record, by value or by the key of one registered on `<CorabaseCMS entityActions>`. */
     entityActions?: (string | TableEntityAction<TableRow<T>, USER>)[];
     /** Built-in actions this table does not offer. */
     disableDefaultActions?: ("edit" | "copy" | "delete")[];
@@ -1076,7 +1076,7 @@ export interface TableCustomizationOptions<T extends CustomizableTable | undefin
      * is yours). Ignored, with a warning, on any other table.
      */
     resetPasswordAction?: false | TableEntityAction<TableRow<T>, USER>;
-    /** Extra tabs on a record, by value or by the key of one registered on `<RebaseCMS entityViews>`. */
+    /** Extra tabs on a record, by value or by the key of one registered on `<CorabaseCMS entityViews>`. */
     entityViews?: (string | TableEntityView)[];
     /** Components rendered in the collection's toolbar. */
     Actions?: ComponentSlot<CollectionActionsProps>[];
@@ -1099,7 +1099,7 @@ export const TABLE_CUSTOMIZATION_BRAND = "rebase.table-customization";
 
 /**
  * A table's customization: what `customizeTable` returns, and what
- * `<RebaseCMS tableCustomizations>` takes.
+ * `<CorabaseCMS tableCustomizations>` takes.
  *
  * Frozen. `table` is the slug of the table it applies to.
  *

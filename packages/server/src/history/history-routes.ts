@@ -298,7 +298,7 @@ export interface HistoryService {
     pruneExpired?(options?: { signal?: AbortSignal }): Promise<number>;
     /**
      * Every entry's stored values, of every row, a page at a time — what
-     * `corabase storage orphans` reads, since a revert restores them. A service
+     * `cora storage orphans` reads, since a revert restores them. A service
      * without it makes that scan refuse to delete anything.
      */
     scanStoredValues?(pageSize?: number): AsyncIterable<unknown[]>;

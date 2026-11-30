@@ -30,8 +30,8 @@ const JS_IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
  *                          "',' expected"
  *
  * That file is imported by the server, so the failure is not one broken
- * collection — `corabase build` and `db push` fail at tsc for the whole
- * directory. And it is reachable from a documented flow: `corabase init` against
+ * collection — `cora build` and `db push` fail at tsc for the whole
+ * directory. And it is reachable from a documented flow: `cora init` against
  * a database holding a table called `2024_archive` writes a collection file
  * that parses and a schema file that does not.
  *

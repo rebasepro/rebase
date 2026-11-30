@@ -2,7 +2,7 @@
  * `context.client` in a collection callback, as a running server hands it —
  * checked against what the type says it is.
  *
- * The type said `RebaseClient`, `data` included. The object is the server
+ * The type said `CorabaseClient`, `data` included. The object is the server
  * singleton, which has had no `data` since the admin plane was given one name
  * (`dataAsAdmin`), and the driver passed it through a cast. So
  * `context.client.data.table(...)` compiled and threw "Cannot read
@@ -11,7 +11,7 @@
  * (found 2026-09-13). Its test fixture modelled `client: { data }` — the shape
  * the code assumed, not the one it got — so that suite was green throughout.
  *
- * So nothing here is modelled. The client comes from `initializeRebaseBackend`,
+ * So nothing here is modelled. The client comes from `initializeCorabaseBackend`,
  * which builds the singleton and attaches it to the driver; the context comes
  * from a real `PostgresBackendDriver` over PGlite; the write goes through the
  * singleton's own `dataAsAdmin`, the scoped transaction path a request takes.
@@ -22,9 +22,9 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { pgTable, varchar } from "drizzle-orm/pg-core";
 import { Hono } from "hono";
-import type { BackendBootstrapper, InitializedDriver, RebaseCallContext } from "@corabase/types";
+import type { BackendBootstrapper, InitializedDriver, CorabaseCallContext } from "@corabase/types";
 import type { LegacyCollectionCallbacks, LegacyCollectionConfig } from "@corabase/common/migrate";
-import { initializeRebaseBackend, rebase, _resetRebaseMock, type HonoEnv } from "@corabase/server";
+import { initializeCorabaseBackend, rebase, _resetCorabaseMock, type HonoEnv } from "@corabase/server";
 
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
@@ -40,7 +40,7 @@ import { tablesFrom } from "./helpers/tables";
  * therefore takes both halves: a type that declares it and a server that
  * provides it.
  */
-type ClientDeclaresData = "data" extends keyof RebaseCallContext["client"] ? true : false;
+type ClientDeclaresData = "data" extends keyof CorabaseCallContext["client"] ? true : false;
 const CLIENT_DECLARES_DATA: ClientDeclaresData = false;
 
 /** Whether `client` carries a `data` accessor anyone could query through. */
@@ -61,7 +61,7 @@ let db: PGlite;
  * whose module registry jest had already torn down.
  */
 let shutdown: (() => Promise<void>) | undefined;
-let seen: RebaseCallContext[];
+let seen: CorabaseCallContext[];
 /** Whether the callback below reaches for `context.client` — most never do. */
 let readsClient: boolean;
 
@@ -122,7 +122,7 @@ beforeEach(async () => {
 afterEach(async () => {
     await shutdown?.();
     shutdown = undefined;
-    _resetRebaseMock();
+    _resetCorabaseMock();
     process.env.NODE_ENV = originalNodeEnv;
     await db.close();
 });
@@ -130,7 +130,7 @@ afterEach(async () => {
 describe("a collection callback's `context.client`, on a booted server", () => {
     async function boot(): Promise<PostgresBackendDriver> {
         const driver = driverOver(db);
-        const backend = await initializeRebaseBackend({
+        const backend = await initializeCorabaseBackend({
             app: new Hono<HonoEnv>(),
             // Never listening: its `close` is all the shutdown needs.
             server: createServer(),

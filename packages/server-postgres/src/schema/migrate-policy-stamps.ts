@@ -1,5 +1,5 @@
 /**
- * The stamps `corabase db migrate` leaves on the policies it applied.
+ * The stamps `cora db migrate` leaves on the policies it applied.
  *
  * A boot leaves a table's policies alone only when each carries the stamp a
  * boot or a push writes (`COMMENT ON POLICY … IS 'rebase:<hash>'`, see
@@ -32,7 +32,7 @@ import { underSearchPath } from "./push-policy-plan";
 import { loadTables } from "./load-tables";
 
 /**
- * `corabase db migrate`'s last step: stamp what the migration left as its rules
+ * `cora db migrate`'s last step: stamp what the migration left as its rules
  * make it, on this process's connection. Never fatal — a policy left
  * unstamped costs the next boot a re-apply of its table, which is what every
  * boot after a migrate did before this.

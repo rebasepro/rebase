@@ -76,10 +76,10 @@ describe("releaseNoticeEnabled", () => {
 });
 
 describe("releaseNoticeLines", () => {
-    it("in a project, names `corabase upgrade` and the skills it refreshes", () => {
+    it("in a project, names `cora upgrade` and the skills it refreshes", () => {
         const text = releaseNoticeLines("0.34.2", "0.35.0", true).join("\n");
         expect(text).toContain("Corabase 0.35.0 is out; this CLI is 0.34.2.");
-        expect(text).toContain("`corabase upgrade`");
+        expect(text).toContain("`cora upgrade`");
         expect(text).toContain("agent skills");
         expect(text).toContain("CORABASE_NO_UPDATE_CHECK=1");
     });

@@ -16,7 +16,7 @@ import { describe, it, expect, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { pgTable, varchar } from "drizzle-orm/pg-core";
-import type { DataDriver, RebaseServerClient } from "@corabase/types";
+import type { DataDriver, CorabaseServerClient } from "@corabase/types";
 import type { LegacyCollectionCallbacks, LegacyCollectionConfig } from "@corabase/common/migrate";
 import { rebase } from "@corabase/server";
 
@@ -52,9 +52,9 @@ const widgets: LegacyCollectionConfig = {
 };
 
 /** The owning backend's client, as far as the hook can tell: its `sql` names it. */
-// Only `sql` is reached by the hook; RebaseServerClient is the whole SDK
+// Only `sql` is reached by the hook; CorabaseServerClient is the whole SDK
 // surface, and no builder makes one from a single answer.
-const backendB = { sql: async () => [{ name: "B" }] } as unknown as RebaseServerClient;
+const backendB = { sql: async () => [{ name: "B" }] } as unknown as CorabaseServerClient;
 
 let db: PGlite;
 let realtime: RealtimeService;

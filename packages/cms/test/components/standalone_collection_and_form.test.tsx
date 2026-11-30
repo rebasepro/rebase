@@ -5,10 +5,10 @@
  * One collection's table, or one record's form, in a page of the host app.
  *
  * `CollectionPanel` and the record form worked only inside the whole CMS:
- * `<Rebase>` → `<RebaseCMS collections>` → `<RebaseNavigation>` under a React
+ * `<Corabase>` → `<CorabaseCMS collections>` → `<CorabaseNavigation>` under a React
  * Router *data* router, plus `<SideDialogs/>`. Anywhere else the panel said
  * "Collection not found" and the form's hooks threw. Here they are rendered the
- * way an app that already has its own pages would: inside `<Rebase>` and a
+ * way an app that already has its own pages would: inside `<Corabase>` and a
  * plain `<BrowserRouter>`, with the collection handed over as a value, and
  * nothing else.
  */
@@ -18,7 +18,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { BrowserRouter } from "react-router";
 import type { DataDriver } from "@corabase/types";
 import type { AdminCollection, PluginFormActionProps } from "@corabase/cms-types";
-import { Rebase, RlsSimulationContext } from "@corabase/app";
+import { Corabase, RlsSimulationContext } from "@corabase/app";
 import type { RlsSimulationController } from "@corabase/app";
 import { CollectionPanel, CollectionsProvider, EntityFormPanel, RecordForm, FormField } from "@corabase/cms";
 import { resetDeprecationWarningsForTests } from "@corabase/common";
@@ -119,12 +119,12 @@ const authController = {
 
 function Page({ children, dataDriver = driver }: { children: React.ReactNode, dataDriver?: DataDriver }) {
     return (
-        <Rebase authController={authController} storageSource={fakeStorageSource()}
+        <Corabase authController={authController} storageSource={fakeStorageSource()}
             dataSources={[{ key: "(default)", engine: "postgres", driver: dataDriver }]}>
             <BrowserRouter>
                 <main data-testid={"host-page"}>{children}</main>
             </BrowserRouter>
-        </Rebase>
+        </Corabase>
     );
 }
 
@@ -141,7 +141,7 @@ beforeEach(() => {
 });
 
 describe("a collection's table in a page of the host app", () => {
-    it("renders the rows, without RebaseCMS, RebaseNavigation or a data router", async () => {
+    it("renders the rows, without CorabaseCMS, CorabaseNavigation or a data router", async () => {
         render(<Page><CollectionPanel collection={posts}/></Page>);
 
         expect(await screen.findByText("Hello world")).toBeTruthy();
@@ -380,7 +380,7 @@ describe("one record's form in a page of the host app", () => {
     it("names its record to the form slots by `id`", async () => {
         const seen: PluginFormActionProps[] = [];
         render(
-            <Rebase authController={authController} storageSource={fakeStorageSource()}
+            <Corabase authController={authController} storageSource={fakeStorageSource()}
                 slots={[{
                     slot: "form.before",
                     Component: (props: PluginFormActionProps) => {
@@ -390,7 +390,7 @@ describe("one record's form in a page of the host app", () => {
                 }]}
                 dataSources={[{ key: "(default)", engine: "postgres", driver }]}>
                 <BrowserRouter><RecordForm collection={posts} id={"p1"}/></BrowserRouter>
-            </Rebase>
+            </Corabase>
         );
         expect(await screen.findByDisplayValue("Hello world")).toBeTruthy();
         expect(seen[seen.length - 1]).toMatchObject({ id: "p1", path: "posts" });

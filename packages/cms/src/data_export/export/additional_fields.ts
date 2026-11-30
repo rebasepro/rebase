@@ -1,5 +1,5 @@
 import type { CollectionConfig, Entity } from "@corabase/cms-types";
-import { AdditionalFieldDelegate, ExportMappingFunction, RebaseContext } from "@corabase/cms-types";
+import { AdditionalFieldDelegate, ExportMappingFunction, CorabaseContext } from "@corabase/cms-types";
 import { rowOfEntity } from "@corabase/app";
 
 /**
@@ -36,7 +36,7 @@ export async function resolveAdditionalExportValues<M extends Record<string, unk
     collection: CollectionConfig | undefined;
     exportFields: ExportMappingFunction[] | undefined;
     additionalFields: AdditionalFieldDelegate<M>[] | undefined;
-    context: RebaseContext;
+    context: CorabaseContext;
 }): Promise<Record<string, unknown>[]> {
 
     const resolvedExportColumnsValues: Record<string, unknown>[] = exportFields

@@ -45,13 +45,13 @@ beforeEach(() => {
 
 jest.mock("@corabase/app", () => ({
     useSlot: fakeUseSlot,
-    useRebaseContext: () => ({ marker: "context" }),
+    useCorabaseContext: () => ({ marker: "context" }),
     useAuthController: () => ({ user: { uid: "u1", displayName: "Ada" }, signOut: async () => undefined }),
     useLargeLayout: () => true,
     useModeController: () => ({ mode: "light", setMode: () => undefined }),
     useAdminModeController: () => ({ mode: "cms" }),
     useTranslation: () => ({ t: (k: string) => k }),
-    RebaseLogo: () => <svg/>,
+    CorabaseLogo: () => <svg/>,
     LanguageToggle: () => <span/>,
     RlsSimulatorBar: () => null,
     McpConnectButton: () => null,

@@ -76,7 +76,7 @@ const snackbarOpen = jest.fn((_props: Record<string, unknown>) => undefined);
 
 jest.mock("@corabase/app", () => ({
     useTranslation: () => translation,
-    useRebaseContext: () => ({ databaseAdmin }),
+    useCorabaseContext: () => ({ databaseAdmin }),
     useStudioCollectionRegistry: () => ({ getCollection: (slug: string) => slug === "orders" ? ordersCollection : undefined }),
     useTableDescriptors: () => servedTables,
     useStudioSidePanelController: () => ({ open: sidePanelOpen, close: jest.fn() }),

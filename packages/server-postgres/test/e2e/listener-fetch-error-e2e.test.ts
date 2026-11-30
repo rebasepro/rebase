@@ -8,7 +8,7 @@
  * driver never gave the realtime service its `onError` at all.
  *
  * In-process code is trusted, so the listener gets the error as thrown: here
- * the `RebaseApiError` an `afterRead` throws, the same instance, not the
+ * the `CorabaseApiError` an `afterRead` throws, the same instance, not the
  * masked text a socket frame carries.
  *
  * A real Postgres, the real driver running the real `afterRead` in the real
@@ -20,7 +20,7 @@ import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { pgTable, varchar } from "drizzle-orm/pg-core";
-import { RebaseApiError, type DataDriver, type User } from "@corabase/types";
+import { CorabaseApiError, type DataDriver, type User } from "@corabase/types";
 import { type LegacyCollectionConfig } from "@corabase/common/migrate";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
@@ -34,7 +34,7 @@ const contractsTable = pgTable("contracts", {
 });
 
 /** One instance, thrown on every sealed read, so `toBe` can check it arrived as thrown. */
-const contractSealed = new RebaseApiError("This contract is sealed.", { status: 403, code: "FORBIDDEN" });
+const contractSealed = new CorabaseApiError("This contract is sealed.", { status: 403, code: "FORBIDDEN" });
 
 /** Readable until sealed, so the listener loads and a refetch then fails. */
 let sealed = false;

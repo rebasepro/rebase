@@ -3,7 +3,7 @@
  *
  * A gate nobody tests is a gate that quietly stops gating, and this one had
  * stopped: `memberNames` read `decl.type?.members`, which is null for a type
- * *reference*, so `export declare const rebase: RebaseServerClient` was recorded
+ * *reference*, so `export declare const rebase: CorabaseServerClient` was recorded
  * as the bare line `const rebase`. A bare entry has no members to lose, so the
  * diff's `goneMembers` was empty by construction — dropping `rebase.email`
  * printed "✓ API surface unchanged" while every tenant hook calling it was one

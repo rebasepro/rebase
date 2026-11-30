@@ -145,11 +145,11 @@ gets **400** with your message and the code `CALLBACK_REJECTED`:
 ```
 
 To choose the status and code — a 409 for a clash, a 422 for something
-well-formed but unacceptable — throw a `RebaseApiError`:
+well-formed but unacceptable — throw a `CorabaseApiError`:
 
 ```ts
 import { defineTable, col } from "@corabase/server/schema";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 
 export const products = defineTable("products", {
     columns: {
@@ -162,7 +162,7 @@ export const products = defineTable("products", {
         beforeSave: async ({ values, context }) => {
             if (values.slug) {
                 const taken = await context.data.products.count({ where: { slug: ["==", values.slug] } });
-                if (taken > 0) throw new RebaseApiError("That slug is taken", { status: 409, code: "SLUG_TAKEN" });
+                if (taken > 0) throw new CorabaseApiError("That slug is taken", { status: 409, code: "SLUG_TAKEN" });
             }
             return values;
         },
@@ -170,7 +170,7 @@ export const products = defineTable("products", {
 });
 ```
 
-Import `RebaseApiError` from `@corabase/types`: schema files load no server
+Import `CorabaseApiError` from `@corabase/types`: schema files load no server
 code, and it is the same class the typed SDK throws.
 
 ## `afterSave` and `afterSaveError`

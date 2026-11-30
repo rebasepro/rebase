@@ -91,7 +91,7 @@ export interface ResourceKindSpec {
      * The subset of `envBases` that matters for a given engine.
      *
      * The binder reads every base and takes whichever is set — harmless, and it
-     * keeps binding tolerant. A GENERATOR cannot be that relaxed: `corabase eject
+     * keeps binding tolerant. A GENERATOR cannot be that relaxed: `cora eject
      * infra` writing S3_BUCKET, GCS_BUCKET, STORAGE_BUCKET and
      * STORAGE_PUBLIC_URL for a `local` bucket hands somebody four variables of
      * which three are noise, and a config file full of irrelevant keys is one
@@ -389,7 +389,7 @@ export function registerResourceKind(spec: ResourceKindSpec): void {
     );
 }
 
-/** Every registered kind, for validators and for `corabase doctor`. */
+/** Every registered kind, for validators and for `cora doctor`. */
 export function resourceKinds(): ResourceKindSpec[] {
     return [...visibleKinds().values()].map(effectiveKind);
 }

@@ -69,7 +69,7 @@ describe("withBuiltInTables", () => {
         expect(withBuiltInTables(declared, builtIns, message => warnings.push(message))).toBe(declared);
         expect(warnings).toHaveLength(1);
         expect(warnings[0]).toContain("Users are not served as a table");
-        expect(warnings[0]).toContain("corabase schema introspect --users");
+        expect(warnings[0]).toContain("cora schema introspect --users");
     });
 });
 

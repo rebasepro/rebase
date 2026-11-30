@@ -1,6 +1,6 @@
 # Corabase AI Rules
 Please refer to and follow the instructions defined in [ai-instructions.md](ai-instructions.md).
-The Corabase skills for this assistant live in `.agents/skills/`. If they are not there yet, install them, with the Corabase MCP server: `corabase skills install --agent codex --mcp`.
+The Corabase skills for this assistant live in `.agents/skills/`. If they are not there yet, install them, with the Corabase MCP server: `cora skills install --agent codex --mcp`.
 
 ## Before you write any code
 

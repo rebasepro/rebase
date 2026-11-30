@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import { fakeTableClient } from "./support/fake-table";
 import { OfflineManager, type ConflictResolution } from "../src/offline";
 import { MemoryOfflineStore, type PendingMutation } from "../src/offline-store";
@@ -16,7 +16,7 @@ import { restoreNavigator, setNavigatorOnLine } from "./support/offline-fake-ser
 
 type Row = Record<string, unknown>;
 
-const networkError = () => new RebaseApiError("fetch failed", { status: 0, code: "NETWORK_ERROR" });
+const networkError = () => new CorabaseApiError("fetch failed", { status: 0, code: "NETWORK_ERROR" });
 
 /** A row as a read that reports its version hands it over: the tag beside the row, not in it. */
 function tagged(row: Row, etag: string): Row {
@@ -50,9 +50,9 @@ function fakeServer() {
             if (!state.online) throw networkError();
             updates.push({ id, data, ...(options?.ifMatch ? { ifMatch: options.ifMatch } : {}) });
             const stored = rows.get(String(id));
-            if (!stored) throw new RebaseApiError("Not found", { status: 404, code: "NOT_FOUND" });
+            if (!stored) throw new CorabaseApiError("Not found", { status: 404, code: "NOT_FOUND" });
             if (options?.ifMatch && options.ifMatch !== etag(stored.version)) {
-                throw new RebaseApiError("The row has changed", { status: 412, code: "PRECONDITION_FAILED" });
+                throw new CorabaseApiError("The row has changed", { status: 412, code: "PRECONDITION_FAILED" });
             }
             stored.row = { ...stored.row, ...data, id };
             stored.version++;
@@ -79,7 +79,7 @@ function fakeServer() {
 }
 
 function setup(options: {
-    onConflict?: (error: RebaseApiError, mutation: PendingMutation) => ConflictResolution | Promise<ConflictResolution>;
+    onConflict?: (error: CorabaseApiError, mutation: PendingMutation) => ConflictResolution | Promise<ConflictResolution>;
     onSyncError?: (error: Error, mutation: PendingMutation) => void;
 } = {}) {
     const server = fakeServer();
@@ -122,7 +122,7 @@ describe("offline.onConflict", () => {
     });
 
     it("a queued edit replays with the version its row was read at, and nothing is asked when it still matches", async () => {
-        const onConflict = jest.fn<(error: RebaseApiError, mutation: PendingMutation) => ConflictResolution>();
+        const onConflict = jest.fn<(error: CorabaseApiError, mutation: PendingMutation) => ConflictResolution>();
         const { server, offline, posts } = setup({ onConflict });
         server.put({ id: "p1", title: "first" });
         await posts.findById("p1");
@@ -139,7 +139,7 @@ describe("offline.onConflict", () => {
 
     it("\"overwrite\" sends the edit again without the precondition", async () => {
         const onSyncError = jest.fn();
-        const onConflict = jest.fn((_error: RebaseApiError, _mutation: PendingMutation): ConflictResolution => "overwrite");
+        const onConflict = jest.fn((_error: CorabaseApiError, _mutation: PendingMutation): ConflictResolution => "overwrite");
         const { server, offline, posts } = setup({ onConflict, onSyncError });
         server.put({ id: "p1", title: "first", body: "b" });
         await posts.findById("p1");

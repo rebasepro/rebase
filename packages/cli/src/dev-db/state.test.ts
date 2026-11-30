@@ -187,7 +187,7 @@ describe("ports", () => {
         expect(port).toBeGreaterThan(0);
         expect(port).toBeLessThanOrEqual(65535);
         // The probe binds loopback, which is where the daemon listens — a port
-        // that binds here binds there. `corabase init`'s probe has a documented
+        // that binds here binds there. `cora init`'s probe has a documented
         // failure where a port is free to probe and unusable to publish.
         expect(await portAccepting(port, 300)).toBe(false);
     });
@@ -203,7 +203,7 @@ describe("ports", () => {
  * The managed database listens where it listened last time.
  *
  * Its port was whatever the operating system handed out, so every restart
- * moved it: `corabase db stop` under a running `corabase dev`, then `corabase db
+ * moved it: `cora db stop` under a running `cora dev`, then `cora db
  * url`, brought it back on another port, and the backend — started with the
  * old URL — answered 503 until dev was restarted. The docs said the port is
  * derived from the project path; it is now, and it is kept.

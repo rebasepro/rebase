@@ -24,10 +24,10 @@ const PUNCT = "text-[#d1d4d9]";
 const INDENT: Seg = { t: "    " };
 
 const PREAMBLE: Seg[][] = [
-    [{ t: "import", c: CTRL }, { t: " { ", c: PUNCT }, { t: "createRebaseClient", c: ID }, { t: " } ", c: PUNCT }, { t: "from", c: CTRL }, { t: " " }, { t: "'@corabase/client'", c: STR }, { t: ";", c: PUNCT }],
+    [{ t: "import", c: CTRL }, { t: " { ", c: PUNCT }, { t: "createCorabaseClient", c: ID }, { t: " } ", c: PUNCT }, { t: "from", c: CTRL }, { t: " " }, { t: "'@corabase/client'", c: STR }, { t: ";", c: PUNCT }],
     [{ t: "import", c: CTRL }, { t: " " }, { t: "type", c: CTRL }, { t: " { ", c: PUNCT }, { t: "Database", c: TYPE }, { t: " } ", c: PUNCT }, { t: "from", c: CTRL }, { t: " " }, { t: "'./generated/sdk/database.types'", c: STR }, { t: ";", c: PUNCT }],
     [],
-    [{ t: "const", c: KW }, { t: " " }, { t: "client", c: ID }, { t: " = ", c: PUNCT }, { t: "createRebaseClient", c: FN }, { t: "<", c: PUNCT }, { t: "Database", c: TYPE }, { t: ">({ ", c: PUNCT }, { t: "baseUrl", c: ID }, { t: ": ", c: PUNCT }, { t: "API_URL", c: ID }, { t: " });", c: PUNCT }],
+    [{ t: "const", c: KW }, { t: " " }, { t: "client", c: ID }, { t: " = ", c: PUNCT }, { t: "createCorabaseClient", c: FN }, { t: "<", c: PUNCT }, { t: "Database", c: TYPE }, { t: ">({ ", c: PUNCT }, { t: "baseUrl", c: ID }, { t: ": ", c: PUNCT }, { t: "API_URL", c: ID }, { t: " });", c: PUNCT }],
     [],
 ];
 

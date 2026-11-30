@@ -1,22 +1,22 @@
 "use client";
-import type { RebaseProps } from "./RebaseProps";
-import type { CustomizationController, RebasePlugin, AnySlotContribution } from "@corabase/cms-types";
+import type { CorabaseProps } from "./CorabaseProps";
+import type { CustomizationController, CorabasePlugin, AnySlotContribution } from "@corabase/cms-types";
 import type { ComponentOverrideMap } from "@corabase/cms-types";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { buildThemeStyleSheet, CenteredView, deriveRebaseTheme, TooltipProvider, Typography } from "@corabase/ui";
+import { buildThemeStyleSheet, CenteredView, deriveCorabaseTheme, TooltipProvider, Typography } from "@corabase/ui";
 import { AccessSimulation, User, DataDriver, DataSourceDefinition, DEFAULT_DATA_SOURCE_KEY, StorageSource, StorageSourceDefinition, DEFAULT_STORAGE_SOURCE_KEY } from "@corabase/types";
-import { RebaseContext, UNRENDERED_SLOTS, CollectionRegistryController, CollectionRegistry, collectionEntityDataOptions, buildRebaseData, wrapAsEntityData, RebaseData } from "@corabase/cms-types";
+import { CorabaseContext, UNRENDERED_SLOTS, CollectionRegistryController, CollectionRegistry, collectionEntityDataOptions, buildCorabaseData, wrapAsEntityData, CorabaseData } from "@corabase/cms-types";
 import { PluginProviderStack } from "./PluginProviderStack";
 import { PluginLifecycleManager } from "./PluginLifecycleManager";
 import { warnDeprecatedPluginKeys } from "./deprecated_plugin_keys";
 import { AuthControllerContext, CollectionResolverRegistrationContext, CollectionResolver, CollectionResolverRegistration, DataPathResolver } from "../contexts";
-import { useCustomizationController, useRebaseContext, useAuthSubscription } from "../hooks";
+import { useCustomizationController, useCorabaseContext, useAuthSubscription } from "../hooks";
 import { ApiConfigProvider, useApiConfig } from "../hooks/ApiConfigContext";
 import { ErrorView } from "../components";
 import { StorageSourceContext } from "../contexts/StorageSourceContext";
 import { UserConfigurationPersistenceContext } from "../contexts/UserConfigurationPersistenceContext";
-import { RebaseDataContext } from "../contexts/RebaseDataContext";
+import { CorabaseDataContext } from "../contexts/CorabaseDataContext";
 import { SdkDataLayerContext, useBuildSdkDataLayer } from "../hooks/data/sdkData";
 import { createDataChanges, DataChangesContext, withDataChanges } from "../hooks/data/dataChanges";
 import { RlsSimulationContext, type RlsSimulationController, type RlsSimulationLabel } from "../contexts/RlsSimulationContext";
@@ -24,17 +24,17 @@ import { DataSourcesContext, DataSourcesContextValue } from "../contexts/DataSou
 import { StorageSourcesContext, StorageSourcesContextValue } from "../contexts/StorageSourcesContext";
 import { DatabaseAdminContext } from "../contexts/DatabaseAdminContext";
 import { ModeControllerProvider, AdminModeControllerProvider, SnackbarProvider } from "../contexts";
-import { RebaseI18nProvider } from "../i18n/RebaseI18nProvider";
-import { RebaseRegistryProvider } from "../hooks/useRebaseRegistry";
+import { CorabaseI18nProvider } from "../i18n/CorabaseI18nProvider";
+import { CorabaseRegistryProvider } from "../hooks/useCorabaseRegistry";
 import { SchemaDriftProvider } from "../components/SchemaDriftBanner";
 import { GlobalComponentOverrideProvider } from "../contexts/ComponentOverrideContext";
 import { useBuildModeController } from "../hooks/useBuildModeController";
 import type { ModeController } from "../hooks/useModeController";
 import type { AuthController } from "@corabase/cms-types";
-import { useRebaseEmbedHost } from "./embed_host";
+import { useCorabaseEmbedHost } from "./embed_host";
 import { useBuildAdminModeController } from "../hooks/useBuildAdminModeController";
 import { useBuildLocalConfigurationPersistence } from "../hooks/useBuildLocalConfigurationPersistence";
-import { RebaseClientInstanceContext } from "../contexts/RebaseClientInstanceContext";
+import { CorabaseClientInstanceContext } from "../contexts/CorabaseClientInstanceContext";
 import { DialogsProvider } from "../contexts/DialogsProvider";
 import { CustomizationControllerContext } from "../contexts/CustomizationControllerContext";
 import { AnalyticsContext } from "../contexts/AnalyticsContext";
@@ -56,7 +56,7 @@ import { useEffectiveRoleState } from "./effective_role_state";
 /**
  * Does this socket carry the admin surface?
  *
- * `RebaseWebSocket` declares none of `DatabaseAdmin`'s methods — the SQL console
+ * `CorabaseWebSocket` declares none of `DatabaseAdmin`'s methods — the SQL console
  * is served over the same socket only when the backend enables it — so the
  * question is genuinely a runtime one. It used to be asked as
  * `typeof ws.executeSql === "function"`, after a double cast of `ws` through `unknown`,
@@ -72,15 +72,15 @@ function canExecuteSql(ws: object): ws is import("@corabase/types").DatabaseAdmi
 /**
  * The `slots` default. A `[]` in the parameter list was a new array on every
  * render, which rebuilt the customization controller — and with it
- * `useRebaseContext()` for every consumer — each time `<Rebase>` rendered.
+ * `useCorabaseContext()` for every consumer — each time `<Corabase>` rendered.
  */
 const EMPTY_SLOTS: AnySlotContribution[] = [];
 
-export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER, DB>) {
+export function Corabase<USER extends User, DB = unknown>(props: CorabaseProps<USER, DB>) {
 
     // Inside an embedding (an MCP App view), the host's data, auth and
     // storage stand in for the app's own client: see `embed_host.ts`.
-    const embed = useRebaseEmbedHost();
+    const embed = useCorabaseEmbedHost();
     const modeOfEmbed = embed?.mode;
     const embeddedMode = useMemo<ModeController | undefined>(
         () => modeOfEmbed ? { mode: modeOfEmbed, setMode: () => undefined } : undefined,
@@ -188,7 +188,7 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
     // Rows arrive as columns only; their address is derived from the
     // collection's primary keys. A direct driver is handed the path a
     // collection declares for its store rather than its slug. The collections
-    // live below us (in RebaseCMS), so they register both resolvers here and we
+    // live below us (in CorabaseCMS), so they register both resolvers here and we
     // read them lazily, per call. Headless apps register nothing and are
     // unaffected.
     //
@@ -233,17 +233,17 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
 
     // What says a collection changed, to every view of it below: both data
     // layers emit on each write that succeeds, and so does a driver that
-    // learns of changes made elsewhere. One per `<Rebase>`, so two on one
+    // learns of changes made elsewhere. One per `<Corabase>`, so two on one
     // page do not refresh each other.
     const [dataChanges] = useState(() => createDataChanges(entityDataOptions.resolveDataPath));
 
-    // Build the data-source context: the declared registry plus a RebaseData
+    // Build the data-source context: the declared registry plus a CorabaseData
     // per direct/custom source (those carrying a client-side driver). Server-
     // mediated sources have no entry — they ride the default client.
     //
     // Shallow-compared against the previous build (key/engine/transport +
     // driver instances) so inline `dataSources` literals don't rebuild
-    // RebaseData instances every render and thrash data-fetch effects that
+    // CorabaseData instances every render and thrash data-fetch effects that
     // key off the data identity.
     const dataSourcesRef = useRef<{
         sig: { key: string; engine: string; transport?: string; driver?: DataDriver }[];
@@ -261,7 +261,7 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
             return prev.value;
         }
         const registry: Record<string, DataSourceDefinition> = {};
-        const sources: Record<string, RebaseData> = {};
+        const sources: Record<string, CorabaseData> = {};
         for (const ds of normalizedDataSources) {
             const { driver, ...definition } = ds;
             // Materialize the inferred transport so downstream consumers
@@ -270,7 +270,7 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
                 ...definition,
                 transport: ds.transport ?? (driver ? "direct" : "server")
             };
-            if (driver) sources[ds.key] = withDataChanges(buildRebaseData(driver, entityDataOptions), dataChanges);
+            if (driver) sources[ds.key] = withDataChanges(buildCorabaseData(driver, entityDataOptions), dataChanges);
         }
         const value: DataSourcesContextValue = { registry, sources };
         dataSourcesRef.current = { sig, value };
@@ -437,7 +437,7 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
         }
 
         // 2. Server-backed named sources wired on the client registry: the
-        //    default, `createRebaseClient({ storageSources })`, and any
+        //    default, `createCorabaseClient({ storageSources })`, and any
         //    server-transport sources auto-registered by `fetchStorageSources`.
         if (client?.storageRegistry) {
             for (const key of client.storageRegistry.list()) {
@@ -530,7 +530,7 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
     if (!resolvedStorage && typeof console !== "undefined") {
         console.warn(
             "[Corabase] No storageSource provided. File upload features will not work. " +
-            "Provide storageSource via props or through a RebaseClient."
+            "Provide storageSource via props or through a CorabaseClient."
         );
     }
 
@@ -572,7 +572,7 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
         if (!themeConfig || (!themeConfig.accent && !themeConfig.background && !themeConfig.contrast)) {
             return null;
         }
-        return buildThemeStyleSheet(deriveRebaseTheme(themeConfig));
+        return buildThemeStyleSheet(deriveCorabaseTheme(themeConfig));
     }, [themeConfig]);
 
     useEffect(() => {
@@ -601,12 +601,12 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
     // delay (moving along a row of icons does not wait on each).
     const content = (
         <TooltipProvider>
-        <RebaseI18nProvider locale={locale} translations={translations}>
+        <CorabaseI18nProvider locale={locale} translations={translations}>
         <GlobalComponentOverrideProvider overrides={componentsProp}>
         <SnackbarProvider>
         <ModeControllerProvider value={modeController}>
         <AdminModeControllerProvider value={adminModeController}>
-        <RebaseClientInstanceContext.Provider value={client}>
+        <CorabaseClientInstanceContext.Provider value={client}>
         <AnalyticsContext.Provider value={analyticsController}>
             <CustomizationControllerContext.Provider value={customizationController}>
                 <UserConfigurationPersistenceContext.Provider
@@ -621,7 +621,7 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
                             value={dataSourcesValue}>
                         <RlsSimulationContext.Provider
                             value={rlsSimulationController}>
-                        <RebaseDataContext.Provider
+                        <CorabaseDataContext.Provider
                             value={resolvedData}>
                         <SdkDataLayerContext.Provider
                             value={sdkDataLayer}>
@@ -634,13 +634,13 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
                                         <EffectiveRoleControllerContext.Provider value={activeEffectiveRoleController}>
                                             <DialogsProvider>
                                                 <SchemaDriftProvider>
-                                                <RebaseRegistryProvider>
+                                                <CorabaseRegistryProvider>
                                                     <RebaseInternal
                                                         loading={loading}
                                                         resetKey={simulationResetKey}>
                                                         {children}
                                                     </RebaseInternal>
-                                                </RebaseRegistryProvider>
+                                                </CorabaseRegistryProvider>
                                                 </SchemaDriftProvider>
                                             </DialogsProvider>
                                         </EffectiveRoleControllerContext.Provider>
@@ -648,7 +648,7 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
                             </DatabaseAdminContext.Provider>
                         </DataChangesContext.Provider>
                         </SdkDataLayerContext.Provider>
-                        </RebaseDataContext.Provider>
+                        </CorabaseDataContext.Provider>
                         </RlsSimulationContext.Provider>
                         </DataSourcesContext.Provider>
                         </CollectionResolverRegistrationContext.Provider>
@@ -657,12 +657,12 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
                 </UserConfigurationPersistenceContext.Provider>
             </CustomizationControllerContext.Provider>
         </AnalyticsContext.Provider>
-        </RebaseClientInstanceContext.Provider>
+        </CorabaseClientInstanceContext.Provider>
         </AdminModeControllerProvider>
         </ModeControllerProvider>
         </SnackbarProvider>
         </GlobalComponentOverrideProvider>
-        </RebaseI18nProvider>
+        </CorabaseI18nProvider>
         </TooltipProvider>
     );
 
@@ -692,10 +692,10 @@ function RebaseInternal({
     loading: boolean;
     /** Remounts the app below when it changes — see `simulationResetKey`. */
     resetKey: string;
-    children: React.ReactNode | ((props: { context: RebaseContext; loading: boolean; }) => React.ReactNode);
+    children: React.ReactNode | ((props: { context: CorabaseContext; loading: boolean; }) => React.ReactNode);
 }) {
 
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
     const customizationController = useCustomizationController();
 
     const childrenResult = (
@@ -725,3 +725,6 @@ function RebaseInternal({
     return childrenResult;
 }
 
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `Corabase` in 0.39. */
+export { Corabase as Rebase };

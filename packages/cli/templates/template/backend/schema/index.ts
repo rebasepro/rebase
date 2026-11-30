@@ -2,7 +2,7 @@ import type { DefaultRls } from "@corabase/server/schema";
 
 /**
  * Every table this backend serves. A `defineTable` that is not exported from
- * here is refused at boot and by `corabase db generate`.
+ * here is refused at boot and by `cora db generate`.
  */
 export { posts } from "./posts";
 export { authors } from "./authors";
@@ -20,7 +20,7 @@ export { users } from "./users";
  * `AUTH_REQUIRE=false` in the backend's environment; access then rests entirely
  * on these rules, which is what they are for.
  *
- * These live beside the tables because `corabase db push` and boot generate the
+ * These live beside the tables because `cora db push` and boot generate the
  * Postgres policies from them — that is what actually enforces access.
  */
 export const defaultRls: DefaultRls = [

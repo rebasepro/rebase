@@ -1,5 +1,5 @@
 import { deleteEntityWithCallbacks } from "../src/hooks/data/delete";
-import type { AdminCollection, RebaseContext, CollectionCallbacks, Entity, RebaseData } from "@corabase/cms-types";
+import type { AdminCollection, CorabaseContext, CollectionCallbacks, Entity, CorabaseData } from "@corabase/cms-types";
 import { fakeTableAccessor, rebaseDataOver } from "./helpers/fakes";
 
 /**
@@ -21,7 +21,7 @@ describe("deleteEntityWithCallbacks", () => {
         values: { name: "Test Entity" }
     };
 
-    const mockContext = {} as RebaseContext;
+    const mockContext = {} as CorabaseContext;
 
     const collectionWith = (browserCallbacks?: CollectionCallbacks): AdminCollection => ({
         slug: "test-collection",
@@ -30,7 +30,7 @@ describe("deleteEntityWithCallbacks", () => {
         ...(browserCallbacks ? { browserCallbacks } : {})
     });
 
-    function createMockData(deleteFn = jest.fn().mockResolvedValue(undefined)): RebaseData {
+    function createMockData(deleteFn = jest.fn().mockResolvedValue(undefined)): CorabaseData {
         return rebaseDataOver((slug) => fakeTableAccessor(slug, { delete: deleteFn }));
     }
 

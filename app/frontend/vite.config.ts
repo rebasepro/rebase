@@ -4,7 +4,7 @@ import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import svgr from "vite-plugin-svgr";
 import tailwindcss from "@tailwindcss/vite";
-import { rebaseBackendGuard, rebaseMcpViewPlugin, rebasePreloadFonts } from "@corabase/app/vitePlugin";
+import { corabaseBackendGuard, corabaseMcpViewPlugin, corabasePreloadFonts } from "@corabase/app/vitePlugin";
 import { visualizer } from "rollup-plugin-visualizer";
 
 const PACKAGES_DIR = path.resolve(__dirname, "../../packages");
@@ -49,7 +49,7 @@ export default defineConfig({
         }
     },
     // No `esbuild` block: Vite 8 transforms with oxc and ignores it, and
-    // having one made every `corabase dev` and build print "Both esbuild and oxc
+    // having one made every `cora dev` and build print "Both esbuild and oxc
     // options were set".
     build: {
         minify: true,
@@ -184,7 +184,7 @@ export default defineConfig({
                                 // `packages/app` followed: `rebase-ui` pulled the lucide map
                                 // back in until it was exempted, and `rebase-core` carried
                                 // the /debug/ui design reference (`App.tsx` lazy-loads it)
-                                // and six translations `RebaseI18nProvider` fetches on
+                                // and six translations `CorabaseI18nProvider` fetches on
                                 // demand — 760 kB the login screen never used. That made
                                 // this build unrepresentative of every real one, which is a
                                 // bad property for the app the bundle budget measures, and
@@ -217,14 +217,14 @@ export default defineConfig({
         tailwindcss(),
         // Refuses any module that resolves into ../backend: the tables there
         // carry server hooks, and the frontend imports them as types only.
-        rebaseBackendGuard(),
+        corabaseBackendGuard(),
         // The view Claude shows this app's data in (show_table, show_record,
         // show_app), built from this app's `App` so its table customizations,
         // custom views and fields come along.
-        rebaseMcpViewPlugin(),
+        corabaseMcpViewPlugin(),
         // Inter, the body font, downloads alongside the JavaScript instead of
         // after the first render.
-        rebasePreloadFonts(),
+        corabasePreloadFonts(),
         visualizer({ filename: "stats.json",
 template: "raw-data" })
     ],

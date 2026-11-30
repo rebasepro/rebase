@@ -116,7 +116,7 @@ export function getKeyOwnerResolver(): KeyOwnerResolver | undefined {
  * Set the process default's access model, and — when the app enables
  * `auth.personalKeys` and has an account store to read owners from — how
  * personal keys find their owner. For a test, or a server wired by hand that
- * uses the module-level API; a backend built by `createRebaseBackend` carries
+ * uses the module-level API; a backend built by `createCorabaseBackend` carries
  * its own.
  */
 export function configureAccess(options: { model: AccessModel; resolveKeyOwner?: KeyOwnerResolver }): void {

@@ -43,8 +43,8 @@ import { NO_TABLES } from "./helpers/tableDescriptors";
 
 jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => ({ codebase: true }),
-    useRebaseContext: () => appContext,
-    useRebaseClient: () => appClient,
+    useCorabaseContext: () => appContext,
+    useCorabaseClient: () => appClient,
     useApiConfig: () => apiConfig,
     useSnackbarController: () => ({ open: jest.fn() }),
     useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),

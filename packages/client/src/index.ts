@@ -1,5 +1,5 @@
-import { createTransport, RebaseApiError, RebaseClientConfig } from "./transport";
-import { RebaseClientError } from "./errors";
+import { createTransport, CorabaseApiError, CorabaseClientConfig } from "./transport";
+import { CorabaseClientError } from "./errors";
 import { createAuth, CreateAuthOptions, createMemoryStorage, resolveAuthFlowMode } from "./auth";
 import { createAdmin, CreateAdminOptions } from "./admin";
 import { createCron, CreateCronOptions } from "./cron";
@@ -12,8 +12,8 @@ import { createRpcCall, type RpcCall } from "./rpc";
 import { createPushClient, type PushClient } from "./push";
 import { createStorage } from "./storage";
 import { ClientStorageSourceRegistry } from "./storage-registry";
-import { RebaseWebSocketClient } from "./websocket";
-import { RebaseRealtimeChannel, type ChannelOptions } from "./realtime-channel";
+import { CorabaseWebSocketClient } from "./websocket";
+import { CorabaseRealtimeChannel, type ChannelOptions } from "./realtime-channel";
 import type { OfflineApi, OfflineConfig } from "./offline";
 import { LazyOfflineManager } from "./offline-lazy";
 import {
@@ -23,8 +23,8 @@ import {
     DEFAULT_STORAGE_SOURCE_KEY,
     type IncludeOf,
     InsertOf,
-    RebaseClient,
-    RebaseSdkData,
+    CorabaseClient,
+    CorabaseSdkData,
     RowOf,
     ClientStorageSource,
     StorageSource,
@@ -44,28 +44,28 @@ import { toSnakeCase } from "@corabase/utils";
 // (`createTransport`, `createAuth`, `createTableClient`, …), the raw
 // `Transport`, the storage-source registry impl, and the
 // concrete `SDKQueryBuilder` class are intentionally NOT re-exported: they are
-// implementation details of `createRebaseClient()` and have no external
+// implementation details of `createCorabaseClient()` and have no external
 // consumers. App developers reach them through the client instance, never by
 // importing the factory. To add something to the public surface, add it here
 // deliberately.
 
 // Errors — the single error type thrown by SDK HTTP calls, plus the
 // data-proxy's unknown-table error.
-export { RebaseApiError } from "./transport";
-export { RebaseClientError } from "./errors";
-// The codes `RebaseApiError.code` carries. An open union — routes add their own
+export { CorabaseApiError, RebaseApiError } from "./transport";
+export { CorabaseClientError, RebaseClientError } from "./errors";
+// The codes `CorabaseApiError.code` carries. An open union — routes add their own
 // — so it gives completion on the common ones without pretending to be closed.
-export type { RebaseErrorCode } from "@corabase/types";
+export type { CorabaseErrorCode, RebaseErrorCode } from "@corabase/types";
 
 // Query + table types (annotate SDK results; construct via the fluent API).
-export type { RebaseClientConfig, RealtimeClientOptions, FindParams } from "./transport";
+export type { CorabaseClientConfig, RebaseClientConfig, RealtimeClientOptions, FindParams } from "./transport";
 export type { TableClient, RestoreOptions, TrashClient } from "./table";
 export type { FindResult, SDKTableClient, SDKQueryBuilderInterface, PaginationMeta } from "@corabase/types";
 
 // Pagination: `iterate()` / `findAll()` parameter types and the error a walk
 // throws instead of quietly returning a truncated answer.
 export type { IterateParams, FindAllParams, PageWalkOptions, CursorSpec } from "@corabase/types";
-export { RebasePaginationError } from "@corabase/common";
+export { CorabasePaginationError, RebasePaginationError } from "@corabase/common";
 export type { PaginationErrorCode } from "@corabase/common";
 
 // Logical-condition helpers for `.where(or(...), and(...))`.
@@ -97,7 +97,7 @@ export type { AppleAuthorization, AppleAuthorizationRequest } from "./apple-sign
 // `User` is re-exported alongside the session types because `client.auth` hands
 // one back and a browser app installs `@corabase/client` only — `@corabase/types`
 // is a transitive dependency there, not something a consumer can import from.
-export type { User, RebaseSession, AuthTokens, AuthChangeEvent, DeviceSession } from "@corabase/types";
+export type { User, CorabaseSession, RebaseSession, AuthTokens, AuthChangeEvent, DeviceSession } from "@corabase/types";
 
 // Control-plane client option/DTO types (the client instance exposes the impls).
 export type { CreateAdminOptions, ListGuestsOptions, ListUsersOptions } from "./admin";
@@ -122,12 +122,12 @@ export type { FunctionInvokeOptions, FunctionsClient } from "./functions";
 export type { RpcCall } from "./rpc";
 export type { PushClient, PushSubscribeOptions, PushRegistrationOptions } from "./push";
 
-// Realtime: the WebSocket client class is internal to `createRebaseClient()`,
+// Realtime: the WebSocket client class is internal to `createCorabaseClient()`,
 // but re-exported (see @internal on the class) so a data-source driver can
 // construct it directly. Not a stable app-facing API.
-export { RebaseWebSocketClient } from "./websocket";
+export { CorabaseWebSocketClient, RebaseWebSocketClient } from "./websocket";
 export type { RealtimeDisconnectInfo, RealtimeDisconnectCause } from "./websocket";
-export { RebaseRealtimeChannel } from "./realtime-channel";
+export { CorabaseRealtimeChannel, RebaseRealtimeChannel } from "./realtime-channel";
 export type {
     PresenceState,
     PresenceDiff,
@@ -189,7 +189,7 @@ export type {
 export type { OfflineStore, OfflineCacheEntry, OfflineCacheRecord, PendingMutation, MutationRollback } from "./offline-store";
 export { MemoryOfflineStore } from "./offline-store";
 
-export interface CreateRebaseClientOptions extends RebaseClientConfig {
+export interface CreateCorabaseClientOptions extends CorabaseClientConfig {
     auth?: CreateAuthOptions;
     admin?: CreateAdminOptions;
     cron?: CreateCronOptions;
@@ -208,7 +208,7 @@ export interface CreateRebaseClientOptions extends RebaseClientConfig {
      * serves (e.g. `{ companyMembers: "company-members" }`): the generated
      * `tablesDictionary`.
      *
-     * **Required for a typed client** (`createRebaseClient<Database>`). The
+     * **Required for a typed client** (`createCorabaseClient<Database>`). The
      * types offer every accessor, but without the map the proxy sends
      * `client.data.companyMembers` to `/data/company_members`, so a kebab-case
      * slug or a renamed accessor (`tableTable`) answers 404; a
@@ -284,32 +284,32 @@ type TypedDataLayer<DB> = {
     // Untyped, every name is a table: the index signature is the point.
     // Typed, it is the opposite — it was intersected in unconditionally, and
     // its `[slug: string]` made `client.data.nopeTable` compile on a
-    // `createRebaseClient<Database>`, to throw UNKNOWN_TABLE (or 404)
+    // `createCorabaseClient<Database>`, to throw UNKNOWN_TABLE (or 404)
     // at runtime. Only the by-slug `table<M>()` overload is kept, and
-    // `batch`, without which the result is no `RebaseClient<DB>`.
-    string extends keyof DB ? RebaseSdkData : Pick<RebaseSdkData, "table"> & Pick<RebaseSdkData<DB>, "batch">
+    // `batch`, without which the result is no `CorabaseClient<DB>`.
+    string extends keyof DB ? CorabaseSdkData : Pick<CorabaseSdkData, "table"> & Pick<CorabaseSdkData<DB>, "batch">
 );
 
 /**
- * The return type of `createRebaseClient<DB>()`.
+ * The return type of `createCorabaseClient<DB>()`.
  *
- * This is `RebaseClient` (from `@corabase/types`) with all optional
+ * This is `CorabaseClient` (from `@corabase/types`) with all optional
  * capabilities populated and the `data` layer narrowed to provide
  * typed table accessors when a `DB` schema generic is supplied.
  */
-export type CreateRebaseClientResult<DB = Record<string, unknown>> = Omit<RebaseClient<DB>, "data" | "email" | "simulate"> & {
+export type CreateCorabaseClientResult<DB = Record<string, unknown>> = Omit<CorabaseClient<DB>, "data" | "email" | "simulate"> & {
     /**
      * A client whose data requests run with simulated access — as a role, a
      * uid holding a role, or a service key — for an administrator checking
      * what row-level security lets that identity read. See
-     * {@link RebaseClient.simulate} for what the server honours and refuses.
+     * {@link CorabaseClient.simulate} for what the server honours and refuses.
      *
      * Always present here, typed by the same `Database` (it is built with the
      * same `tables` dictionary), and closable: it is a client of its own,
-     * so release it with `close()` when done. On `RebaseClient` it is optional,
+     * so release it with `close()` when done. On `CorabaseClient` it is optional,
      * because a server-side client has none.
      */
-    simulate: (simulation: AccessSimulation) => CreateRebaseClientResult<DB>;
+    simulate: (simulation: AccessSimulation) => CreateCorabaseClientResult<DB>;
     /**
      * Send this token from now on, over HTTP and on the realtime socket. An
      * open socket is rebuilt to authenticate with it. A token getter, when one
@@ -362,7 +362,7 @@ export type CreateRebaseClientResult<DB = Record<string, unknown>> = Omit<Rebase
     rpc: RpcCall;
     /** Web Push from the browser: subscribe and unsubscribe through a service worker. Needs `push: true` on the backend. */
     push: PushClient;
-    ws?: RebaseWebSocketClient;
+    ws?: CorabaseWebSocketClient;
     /**
      * Broadcast and presence channels.
      *
@@ -379,7 +379,7 @@ export type CreateRebaseClientResult<DB = Record<string, unknown>> = Omit<Rebase
          * Pass `{ history: true }` to have the channel replay what it missed on
          * join and on every reconnect, for channels the server retains.
          */
-        channel: (name: string, options?: ChannelOptions) => RebaseRealtimeChannel;
+        channel: (name: string, options?: ChannelOptions) => CorabaseRealtimeChannel;
         /**
          * Name the group this client's socket belongs to, or clear it with
          * `null` — {@link RealtimeClientOptions.affinity}, for a key that is
@@ -526,10 +526,10 @@ function deriveWebSocketUrl(baseUrl?: string): string {
     return toWsProtocol(baseUrl);
 }
 
-export function createRebaseClient<DB = Record<string, unknown>>(options: CreateRebaseClientOptions): CreateRebaseClientResult<DB> {
+export function createCorabaseClient<DB = Record<string, unknown>>(options: CreateCorabaseClientOptions): CreateCorabaseClientResult<DB> {
     // `credentialOutOfBand`: in cookie auth mode the credential is an httpOnly
     // cookie, so a tokenless transport is not an anonymous client and must not
-    // trip the server-side anonymous guard (see `RebaseClientConfig.anonymous`).
+    // trip the server-side anonymous guard (see `CorabaseClientConfig.anonymous`).
     const transport = createTransport(options, { credentialOutOfBand: resolveAuthFlowMode(options.auth) === "cookie" });
     const auth = createAuth(transport, options.auth);
     const admin = createAdmin(transport, options.admin);
@@ -623,11 +623,11 @@ export function createRebaseClient<DB = Record<string, unknown>>(options: Create
     let onUnauthorized: () => Promise<boolean> = options.onUnauthorized ?? (() => auth.handleUnauthorized());
     transport.setOnUnauthorized(() => onUnauthorized());
 
-    let ws: RebaseWebSocketClient | undefined;
+    let ws: CorabaseWebSocketClient | undefined;
     /** One channel object per name — see `realtime.channel`. */
-    const realtimeChannels = new Map<string, RebaseRealtimeChannel>();
+    const realtimeChannels = new Map<string, CorabaseRealtimeChannel>();
     if (resolvedWsUrl) {
-        ws = new RebaseWebSocketClient({
+        ws = new CorabaseWebSocketClient({
             websocketUrl: resolvedWsUrl,
             affinity: options.realtime && options.realtime !== true ? options.realtime.affinity : undefined,
             // The socket's token is the one an HTTP request would carry now,
@@ -798,7 +798,7 @@ export function createRebaseClient<DB = Record<string, unknown>>(options: Create
                 if (confirming || auth.getSession()) return;
                 confirming = true;
                 auth.refreshSession().catch((error: unknown) => {
-                    const refused = error instanceof RebaseApiError
+                    const refused = error instanceof CorabaseApiError
                         && error.status !== undefined && error.status >= 400 && error.status < 500;
                     if (refused && !auth.getSession()) offlineManager.setScope(undefined);
                 }).finally(() => {
@@ -844,7 +844,7 @@ export function createRebaseClient<DB = Record<string, unknown>>(options: Create
 
     /**
      * `client.batch()`, and `client.data.batch()` — the same function, so the
-     * HTTP client's data layer is the `RebaseSdkData` that `<Rebase>` and the
+     * HTTP client's data layer is the `CorabaseSdkData` that `<Corabase>` and the
      * in-process `context.data` take.
      */
     const batch = async (operations: unknown[], batchOptions?: WriteOptions): Promise<BatchResult> => {
@@ -921,7 +921,7 @@ export function createRebaseClient<DB = Record<string, unknown>>(options: Create
                 let msg = `Unknown table accessor "${prop}". Known tables: ${knownList}.`;
                 if (suggestion) msg += ` Did you mean "${suggestion}"?`;
                 msg += ` Use data.table("<slug>") for dynamic slugs.`;
-                throw new RebaseClientError(msg, {
+                throw new CorabaseClientError(msg, {
                     code: "UNKNOWN_TABLE",
                     details: { accessor: prop, known: knownKeys }
                 });
@@ -933,7 +933,7 @@ export function createRebaseClient<DB = Record<string, unknown>>(options: Create
                 untypedWarned = true;
                 // Once per client, and it names everything needed to act:
                 // which accessor, where it went, and the two fixes. A typed
-                // client (`createRebaseClient<Database>`) without the
+                // client (`createCorabaseClient<Database>`) without the
                 // dictionary compiles every accessor and 404s on any slug that
                 // is not the accessor in snake_case.
                 console.warn(
@@ -941,7 +941,7 @@ export function createRebaseClient<DB = Record<string, unknown>>(options: Create
                     `its name in snake_case, because this client has no \`tables\` dictionary. ` +
                     `A table whose slug is not that (a kebab-case slug, a renamed accessor) answers 404. ` +
                     `With generated types, pass \`tables: tablesDictionary\` (from generated/sdk/database.types) ` +
-                    `to createRebaseClient(); a typed client needs it. Otherwise use client.data.table("<slug>").`
+                    `to createCorabaseClient(); a typed client needs it. Otherwise use client.data.table("<slug>").`
                 );
             }
             return table(slug);
@@ -961,7 +961,7 @@ export function createRebaseClient<DB = Record<string, unknown>>(options: Create
     // `data` and `table` are typed by `DB`, which exists only at the type
     // level: at runtime the proxy resolves any accessor through the dictionary,
     // so nothing here can check them against a generated `Database`.
-    type Result = CreateRebaseClientResult<DB>;
+    type Result = CreateCorabaseClientResult<DB>;
     const target: Result = {
         auth,
         admin,
@@ -987,13 +987,13 @@ export function createRebaseClient<DB = Record<string, unknown>>(options: Create
              * own membership — and `leave()` from one would otherwise silently
              * cut off the others.
              */
-            channel: (name: string, options?: ChannelOptions): RebaseRealtimeChannel => {
+            channel: (name: string, options?: ChannelOptions): CorabaseRealtimeChannel => {
                 // Being merely *unconnected* is not an error: the socket opens
                 // on the first channel operation, which is the whole point of
                 // asking for a channel before you use one. Having no socket at
                 // all is, and there are two reasons for it — say which.
                 if (!ws) {
-                    throw new RebaseClientError(
+                    throw new CorabaseClientError(
                         realtimeUnreachable
                             ? `Realtime is enabled but ${unreachableReason}`
                             : "Realtime is disabled on this client (realtime: false), so channels are unavailable.",
@@ -1002,7 +1002,7 @@ export function createRebaseClient<DB = Record<string, unknown>>(options: Create
                 }
                 let existing = realtimeChannels.get(name);
                 if (!existing) {
-                    existing = new RebaseRealtimeChannel(name, ws, options);
+                    existing = new CorabaseRealtimeChannel(name, ws, options);
                     realtimeChannels.set(name, existing);
                 } else if (options?.history) {
                     // Same object by name, so options on a later call have no
@@ -1054,13 +1054,13 @@ export function createRebaseClient<DB = Record<string, unknown>>(options: Create
             onUnauthorized = handler;
         },
         resolveToken: transport.resolveToken,
-        simulate: (simulation: AccessSimulation): CreateRebaseClientResult<DB> => {
+        simulate: (simulation: AccessSimulation): CreateCorabaseClientResult<DB> => {
             // A data client and nothing more: no socket (the server honours
             // the headers over HTTP only), no offline store (simulated rows
             // must never land in the administrator's cache), no session of its
             // own — the token is this client's, asked for on every request, so
             // this client's session is the one that refreshes.
-            const derived = createRebaseClient<DB>({
+            const derived = createCorabaseClient<DB>({
                 baseUrl: options.baseUrl,
                 apiPath: options.apiPath,
                 fetch: options.fetch,
@@ -1106,3 +1106,10 @@ export function createRebaseClient<DB = Record<string, unknown>>(options: Create
     return target;
 }
 
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CreateCorabaseClientOptions` in 0.39. */
+export type { CreateCorabaseClientOptions as CreateRebaseClientOptions };
+/** @deprecated Renamed to `CreateCorabaseClientResult` in 0.39. */
+export type { CreateCorabaseClientResult as CreateRebaseClientResult };
+/** @deprecated Renamed to `createCorabaseClient` in 0.39. */
+export { createCorabaseClient as createRebaseClient };

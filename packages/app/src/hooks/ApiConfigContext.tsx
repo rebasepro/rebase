@@ -53,7 +53,7 @@ export function useApiBase(): string | undefined {
 /**
  * The same prefix, derived from a client rather than from context.
  *
- * For the code that holds a `RebaseClient` but sits outside (or above) an
+ * For the code that holds a `CorabaseClient` but sits outside (or above) an
  * `ApiConfigProvider`. Returns `undefined` when the client has no base URL,
  * which is the signal every caller already treats as "cannot build a request".
  */
@@ -64,7 +64,7 @@ export function apiBaseOf(client?: { baseUrl?: string; apiPath?: string }): stri
 
 /**
  * Provide API configuration (apiUrl, apiPath, getAuthToken) to the entire subtree.
- * Typically rendered inside `<Rebase>` or at the app root.
+ * Typically rendered inside `<Corabase>` or at the app root.
  */
 export function ApiConfigProvider({
     apiUrl,

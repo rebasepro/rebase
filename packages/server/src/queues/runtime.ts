@@ -14,7 +14,7 @@
  *
  * ## Why this exists beside `jobs.tasks`
  *
- * `initializeRebaseBackend({ jobs: { tasks } })` has always been the way to
+ * `initializeCorabaseBackend({ jobs: { tasks } })` has always been the way to
  * register a job handler — and it is only reachable from an entrypoint a
  * project writes itself. A project on the managed runtime has no entrypoint:
  * the platform boots the bundle, and there was no way to hand it a task. So the

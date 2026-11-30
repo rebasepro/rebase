@@ -1,5 +1,5 @@
 ---
-sourceHash: fa889f62d31f2469
+sourceHash: f5adf96d89fbe665
 title: IA & Agents
 sidebar_label: Vue d'ensemble
 description: Ce que Corabase fournit pour les assistants de code IA et les agents autonomes — un serveur MCP, des compétences d'agent locales au projet, des fichiers d'instructions échafaudés, et le modèle d'identifiants qui détermine ce qu'un agent peut réellement atteindre.
@@ -9,7 +9,7 @@ description: Ce que Corabase fournit pour les assistants de code IA et les agent
 Dans Claude, ouvrez **Settings → Connectors → Add custom connector**, saisissez
 `https://app.corabase.dev/mcp` et connectez-vous avec votre compte Corabase. Vos projets
 Corabase Cloud sont immédiatement accessibles ; ajoutez chaque serveur auto-hébergé une seule fois avec
-`corabase cloud connect https://your-app.com`. Un seul connecteur permet d'accéder à l'ensemble d'entre eux.
+`cora cloud connect https://your-app.com`. Un seul connecteur permet d'accéder à l'ensemble d'entre eux.
 
 Au-delà de cela, Corabase fournit cinq éléments distincts pour les assistants IA, chacun répondant à
 des problématiques différentes. Il est utile de savoir vers lequel vous vous tournez :
@@ -18,8 +18,8 @@ des problématiques différentes. Il est utile de savoir vers lequel vous vous t
 |---|---|---|
 | [**Connecteur Corabase**](/docs/ai/rebase-connector) | Un connecteur MCP hébergé sur `app.corabase.dev/mcp` pour chaque projet que vous exécutez, sur Corabase Cloud ou auto-hébergé : données, schéma, cron, et sur les déploiements Cloud, env et logs | Claude sur le web, desktop et mobile, en votre nom |
 | [**Serveur MCP**](/docs/ai/mcp) | Un serveur Model Context Protocol stdio avec 53 outils sur votre schéma, vos données, vos utilisateurs, votre stockage, cron, votre serveur de dev et votre projet Corabase Cloud | Un assistant, lors de l'exécution |
-| [**Compétences d'agent**](/docs/ai/skills) | 24 fichiers de compétences Markdown écrits dans votre dépôt par `corabase skills install` | Un assistant, comme matériel de référence |
-| [**Fichiers d'instructions**](/docs/ai/instruction-files) | `ai-instructions.md` ainsi que des fichiers pointeurs par assistant, créés par `corabase init` | Un assistant, en tant que règles permanentes |
+| [**Compétences d'agent**](/docs/ai/skills) | 24 fichiers de compétences Markdown écrits dans votre dépôt par `cora skills install` | Un assistant, comme matériel de référence |
+| [**Fichiers d'instructions**](/docs/ai/instruction-files) | `ai-instructions.md` ainsi que des fichiers pointeurs par assistant, créés par `cora init` | Un assistant, en tant que règles permanentes |
 | [**Clés API**](/docs/backend/api-keys) | Identifiants machine détenant des [portées (scopes)](/docs/backend/roles-and-scopes), par table et par opération | Tout ce qui appelle l'API HTTP |
 
 Les quatre premiers visent à donner à un assistant des *connaissances* et des *outils*. Le
@@ -81,7 +81,7 @@ Trois choses à savoir avant de concevoir votre application autour de cette fonc
 des plongements (embeddings) ; il ne les calcule pas** — il n'y a aucun fournisseur d'embeddings,
 paramètre de modèle ou clé d'API nulle part dans Corabase, la génération des vecteurs est donc à votre charge.
 **pgvector est un prérequis, et son installation est facultative.**
-`database({ extensions: ["vector"] })` dans `backend/resources.ts` permet à `corabase db
+`database({ extensions: ["vector"] })` dans `backend/resources.ts` permet à `cora db
 push` et à la vérification de schéma au démarrage d'exécuter `CREATE EXTENSION IF NOT EXISTS vector` à votre
 place ; sans cela, ils créent la colonne et vous laissent gérer l'extension. Dans les deux
 cas, le serveur a besoin d'une image contenant la bibliothèque et d'un rôle autorisé à l'installer.
@@ -101,5 +101,5 @@ différent et les deux n'interagissent pas.
 
 - [Connecteur Corabase](/docs/ai/rebase-connector) — Claude, connecté à chacun de vos projets
 - [Serveur MCP](/docs/ai/mcp) — connectez Claude Code, Cursor ou n'importe quel client MCP
-- [Compétences d'agent](/docs/ai/skills) — `corabase skills install` et les 24 compétences
+- [Compétences d'agent](/docs/ai/skills) — `cora skills install` et les 24 compétences
 - [Fichiers d'instructions IA](/docs/ai/instruction-files) — le modèle de règles générées

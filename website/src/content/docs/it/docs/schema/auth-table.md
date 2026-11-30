@@ -1,5 +1,5 @@
 ---
-sourceHash: 6b07c99a3d7571d3
+sourceHash: d2adfbd45fa323c0
 title: La tabella utenti
 sidebar_label: Tabella utenti
 description: "defineAuthTable dichiara la tabella in cui auth memorizza gli utenti: le colonne necessarie ad auth, un criterio di auto-lettura, colonne di privilegio per soli amministratori e il modello di accesso — ruoli, ambiti dell'app, chiavi personali e hook del ciclo di vita dell'utente."
@@ -86,7 +86,7 @@ con un altro slug, per gestire gli utenti come collection.
 
 Per aggiungere colonne, ruoli o hook, dichiarala: parti dal file
 `backend/schema/users.ts` dello scaffold oppure esegui
-`corabase schema introspect --users` su un database che contiene già
+`cora schema introspect --users` su un database che contiene già
 `rebase.users`. Entrambi corrispondono alla tabella creata da auth (una chiave
 `text` e tutte le colonne di auth), quindi `db push` non vi apporta modifiche e
 una migrazione generata con `db generate` la crea con `IF NOT EXISTS`.

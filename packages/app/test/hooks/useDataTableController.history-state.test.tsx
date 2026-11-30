@@ -37,7 +37,7 @@ if (typeof globalThis.Request === "undefined") {
 const mockData = { table: () => ({ find: () => new Promise(() => undefined) }) };
 const mockContext = {};
 jest.mock("../../src/hooks", () => ({
-    useRebaseContext: () => mockContext
+    useCorabaseContext: () => mockContext
 }));
 jest.mock("../../src/hooks/data/useData", () => ({
     useData: () => mockData

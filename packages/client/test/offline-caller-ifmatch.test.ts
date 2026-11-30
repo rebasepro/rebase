@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "@jest/globals";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import { etagOf } from "../src/table";
 import { OfflineManager, type OfflineConfig } from "../src/offline";
 import { MemoryOfflineStore, type PendingMutation } from "../src/offline-store";
@@ -18,7 +18,7 @@ import { fakeTableClient } from "./support/fake-table";
  */
 
 type Row = Record<string, unknown>;
-const networkError = () => new RebaseApiError("fetch failed", { status: 0, code: "NETWORK_ERROR" });
+const networkError = () => new CorabaseApiError("fetch failed", { status: 0, code: "NETWORK_ERROR" });
 
 function fakeServer() {
     const state = { online: true };
@@ -46,7 +46,7 @@ function fakeServer() {
             if (!state.online) throw networkError();
             calls.push({ op: "update", id, ...(o?.ifMatch ? { ifMatch: o.ifMatch } : {}) });
             const s = rows.get(String(id))!;
-            if (o?.ifMatch && o.ifMatch !== etag(s.version)) throw new RebaseApiError("changed", { status: 412, code: "PRECONDITION_FAILED" });
+            if (o?.ifMatch && o.ifMatch !== etag(s.version)) throw new CorabaseApiError("changed", { status: 412, code: "PRECONDITION_FAILED" });
             s.row = { ...s.row, ...data, id };
             s.version++;
             return read(id)!;
@@ -55,7 +55,7 @@ function fakeServer() {
             if (!state.online) throw networkError();
             calls.push({ op: "delete", id, ...(o?.ifMatch ? { ifMatch: o.ifMatch } : {}) });
             const s = rows.get(String(id))!;
-            if (o?.ifMatch && o.ifMatch !== etag(s.version)) throw new RebaseApiError("changed", { status: 412, code: "PRECONDITION_FAILED" });
+            if (o?.ifMatch && o.ifMatch !== etag(s.version)) throw new CorabaseApiError("changed", { status: 412, code: "PRECONDITION_FAILED" });
             rows.delete(String(id));
         },
         listenById() {
@@ -117,7 +117,7 @@ describe("a caller's own ifMatch with offline enabled", () => {
 
         expect(server.calls).toEqual([{ op: "update", id: "p1", ifMatch: "\"v1\"" }]);
         expect(server.rows.get("p1")!.row.title).toBe("theirs");
-        expect(errors.map(e => (e.error as RebaseApiError).code)).toEqual(["PRECONDITION_FAILED"]);
+        expect(errors.map(e => (e.error as CorabaseApiError).code)).toEqual(["PRECONDITION_FAILED"]);
         expect(await offline.api.pending()).toEqual([]);
     });
 
@@ -158,6 +158,6 @@ describe("a caller's own ifMatch with offline enabled", () => {
         await offline.sync();
 
         expect(server.rows.has("p1")).toBe(true);
-        expect(errors.map(e => (e.error as RebaseApiError).code)).toEqual(["PRECONDITION_FAILED"]);
+        expect(errors.map(e => (e.error as CorabaseApiError).code)).toEqual(["PRECONDITION_FAILED"]);
     });
 });

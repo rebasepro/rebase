@@ -1,5 +1,5 @@
 ---
-sourceHash: b372b5ecc6bc3e1c
+sourceHash: b83d2e7f80cdf8e5
 title: Interroger les relations
 sidebar_label: Relations
 description: "Inclure des entités liées dans une requête et lire une table enfant via son parent grâce aux accesseurs de relations du SDK."
@@ -181,7 +181,7 @@ Le seul cas où les trois formes se confondent est lorsqu'une relation porte exa
 
 ### Includes typés
 
-`corabase generate-sdk` écrit le graphe de relations dans votre type `Database`, ainsi que deux helpers basés sur celui-ci :
+`cora generate-sdk` écrit le graphe de relations dans votre type `Database`, ainsi que deux helpers basés sur celui-ci :
 
 ```typescript no-verify
 import type { IncludeFor, RowWith } from "./database.types";

@@ -90,7 +90,7 @@ const major = floor.split(".")[0];
  * Every manifest this repository owns.
  *
  * Templates included: a scaffold's `package.json` is a manifest the user then
- * owns, and `corabase init` writing `>=20` into it is this repo publishing a
+ * owns, and `cora init` writing `>=20` into it is this repo publishing a
  * stale floor by another route.
  */
 function manifests(dir, out = []) {

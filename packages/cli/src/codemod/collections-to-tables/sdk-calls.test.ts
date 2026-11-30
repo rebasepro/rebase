@@ -55,7 +55,7 @@ const run = (dir: string) => rewriteSdkCalls(dir, {
     collectionsDir: path.join(dir, "config", "collections")
 });
 
-describe("corabase migrate sdk-calls", () => {
+describe("cora migrate sdk-calls", () => {
     it("rewrites every rule, as recorded, and leaves what is not the SDK", async () => {
         const dir = materialize();
         const { files, report } = await run(dir);

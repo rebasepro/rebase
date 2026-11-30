@@ -539,7 +539,7 @@ const BARE_IDENTIFIER = /^[a-z_][a-z0-9_$]*$/;
  * Three ways a bare name goes wrong, in ascending order of how long it takes to
  * notice:
  *
- * - **Case.** `columnName` is used verbatim, and `corabase schema introspect`
+ * - **Case.** `columnName` is used verbatim, and `cora schema introspect`
  *   populates it from a live database, so a legacy `"createdAt"` column arrives
  *   spelled exactly that way. Unquoted, Postgres folds it to `createdat` and
  *   `CREATE POLICY` fails with "column does not exist" — the collection keeps

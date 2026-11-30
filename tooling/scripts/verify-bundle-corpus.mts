@@ -13,7 +13,7 @@
  *
  * So: frozen bundles, checked into `fixtures/bundles/`, booted for real against
  * a real Postgres. They are recorded once and frozen by hand, never regenerated
- * by `corabase build`, and that is deliberate — a fixture the builder regenerates moves whenever the
+ * by `cora build`, and that is deliberate — a fixture the builder regenerates moves whenever the
  * builder moves, which is the one thing a regression corpus must not do. A
  * fixture here is a historical artifact. When one stops working, the finding is
  * that a bundle already deployed would stop working.
@@ -154,7 +154,7 @@ const asService = { authorization: `Bearer ${process.env.CORABASE_SERVICE_KEY}` 
  *
  * A checked-in bundle has no `node_modules`; a deployed one does, because the
  * container npm-installs the bundle's dependencies into it on first start and
- * `corabase start` links already-installed ones in. Booting the fixture in place
+ * `cora start` links already-installed ones in. Booting the fixture in place
  * would therefore be testing something no deployment ever looks like — and would
  * also mean writing symlinks into the corpus, which must stay pristine.
  *
@@ -183,8 +183,37 @@ function stage(bundleDir: string, name: string): string {
             "Run an install first (and in a git worktree, symlink app/backend/node_modules from the primary checkout)."
         );
     }
-    fs.symlinkSync(donor, path.join(staged, "node_modules"), "dir");
+    // The donor's packages, plus each `@corabase/*` again under `@rebasepro/*`:
+    // a bundle built before the rename imports the old scope, and the runtime
+    // image links it onto the new one (infra/docker/entrypoint.mjs, RUNTIME_LINKS).
+    const modules = path.join(staged, "node_modules");
+    fs.mkdirSync(modules);
+    for (const entry of fs.readdirSync(donor)) {
+        if (entry === LEGACY_SCOPE) continue;
+        fs.symlinkSync(path.join(donor, entry), path.join(modules, entry));
+    }
+    linkLegacyScope(modules, path.join(donor, "@corabase"));
     return staged;
+}
+
+/** The package scope before the rename to Corabase (0.39). */
+const LEGACY_SCOPE = "@rebasepro";
+
+/** `<modules>/@rebasepro/<name>` → `<from>/<name>` for every package in `from`. */
+function linkLegacyScope(modules: string, from: string): void {
+    const legacy = path.join(modules, LEGACY_SCOPE);
+    fs.mkdirSync(legacy, { recursive: true });
+    for (const name of fs.readdirSync(from)) {
+        const target = path.join(legacy, name);
+        if (fs.existsSync(target)) continue;
+        fs.symlinkSync(path.join(from, name), target, "dir");
+    }
+}
+
+/** The driver's npm name at `version`: every release before 0.39 is `@rebasepro/server-postgres`. */
+function driverPackage(version: string): string {
+    const [major, minor] = version.split(".").map(Number);
+    return major === 0 && minor < 39 ? "@rebasepro/server-postgres" : "@corabase/server-postgres";
 }
 
 const staged: string[] = [];
@@ -288,7 +317,7 @@ function stageWithDriver(fixtureDir: string, name: string, driverVersion: string
     execFileSync(
         "npm",
         ["install", "--no-save", "--no-audit", "--no-fund", "--loglevel=error",
-            `@corabase/server-postgres@${driverVersion}`],
+            `${driverPackage(driverVersion)}@${driverVersion}`],
         { cwd: dir, stdio: "pipe", encoding: "utf8" }
     );
 
@@ -310,6 +339,13 @@ function stageWithDriver(fixtureDir: string, name: string, driverVersion: string
         fs.rmSync(target, { recursive: true, force: true });
         fs.mkdirSync(path.dirname(target), { recursive: true });
         fs.symlinkSync(source, target, "dir");
+        // The image links the old scope onto the same copy (RUNTIME_LINKS).
+        if (pkg.startsWith("@corabase/")) {
+            const legacyTarget = path.join(dir, "node_modules", LEGACY_SCOPE, pkg.slice("@corabase/".length));
+            fs.rmSync(legacyTarget, { recursive: true, force: true });
+            fs.mkdirSync(path.dirname(legacyTarget), { recursive: true });
+            fs.symlinkSync(source, legacyTarget, "dir");
+        }
     }
 
     return dir;
@@ -460,7 +496,7 @@ async function runSkewPass(): Promise<void> {
             bundleDir = stageWithDriver(fixtureDir, SKEW_FIXTURE, driverVersion);
             staged.push(bundleDir);
         } catch (err) {
-            check(`installs @corabase/server-postgres@${driverVersion}`, false,
+            check(`installs ${driverPackage(driverVersion)}@${driverVersion}`, false,
                 err instanceof Error ? err.message.split("\n")[0] : String(err));
             continue;
         }

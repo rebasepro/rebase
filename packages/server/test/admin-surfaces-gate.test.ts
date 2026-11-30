@@ -8,10 +8,10 @@ import { createServer } from "node:http";
 import type { BackendBootstrapper, DataDriver, InitializedDriver } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import type { HonoEnv } from "../src/api/types";
-import type { RebaseAuthConfig } from "../src/backend/options";
+import type { CorabaseAuthConfig } from "../src/backend/options";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import { generateAccessToken } from "../src/auth/jwt";
 import { tablesFrom } from "./helpers/tables";
 
@@ -116,9 +116,9 @@ const bootstrapper: BackendBootstrapper = {
 
 type Boot = { app: Hono<HonoEnv>; stop: () => void };
 
-async function boot(auth: RebaseAuthConfig | undefined): Promise<Boot> {
+async function boot(auth: CorabaseAuthConfig | undefined): Promise<Boot> {
     const app = new Hono<HonoEnv>();
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app,
         // Never listened on: the backend only attaches its websocket to it.
         server: createServer(),
@@ -136,7 +136,7 @@ async function boot(auth: RebaseAuthConfig | undefined): Promise<Boot> {
 }
 
 /** The configuration this is all about: public data, real auth. */
-const publicDataPlane: RebaseAuthConfig = {
+const publicDataPlane: CorabaseAuthConfig = {
     requireAuth: false,
     jwtSecret: JWT_SECRET
 };
@@ -144,7 +144,7 @@ const publicDataPlane: RebaseAuthConfig = {
 const bearer = (token: string) => ({ headers: { authorization: `Bearer ${token}` } });
 
 const started: Boot[] = [];
-async function bootTracked(auth: RebaseAuthConfig | undefined): Promise<Hono<HonoEnv>> {
+async function bootTracked(auth: CorabaseAuthConfig | undefined): Promise<Hono<HonoEnv>> {
     const b = await boot(auth);
     started.push(b);
     return b.app;
@@ -285,7 +285,7 @@ describe("the contract and the private docs read admin live", () => {
 
     async function bootLive(): Promise<Hono<HonoEnv>> {
         const app = new Hono<HonoEnv>();
-        const backend = await initializeRebaseBackend({
+        const backend = await initializeCorabaseBackend({
             app,
             server: createServer(),
             ...tablesFrom([collection("jobs")]),
@@ -358,7 +358,7 @@ describe("a backup download link, through the real admin gates", () => {
     /** Roles read live, as the admin gates read them: `admin-1` is an admin. */
     async function bootWithBackups(): Promise<Hono<HonoEnv>> {
         const app = new Hono<HonoEnv>();
-        const backend = await initializeRebaseBackend({
+        const backend = await initializeCorabaseBackend({
             app,
             server: createServer(),
             ...tablesFrom([collection("jobs")]),

@@ -5,7 +5,7 @@
  * It was `psql "$DATABASE_URL" -c 'DROP TYPE "<name>" CASCADE;'`. On the
  * managed development database `.env` leaves DATABASE_URL commented out, so
  * the shell has none and psql connected to its own default. The NOT NULL box
- * beside it reads the project's connection string from `corabase db url`,
+ * beside it reads the project's connection string from `cora db url`,
  * spelled the way the project runs `rebase`; this one now does the same.
  */
 import fs from "fs";
@@ -33,9 +33,9 @@ describe("the dependency box's DROP TYPE command", () => {
         fs.rmSync(project, { recursive: true, force: true });
     });
 
-    it("reads the connection string from `corabase db url`, spelled from the project's lockfile", () => {
+    it("reads the connection string from `cora db url`, spelled from the project's lockfile", () => {
         const banner = stripVTControlCharacters(diagnoseDbError(DEPENDENCY_DROP) ?? "");
-        expect(banner).toContain("psql \"$(pnpm exec corabase db url)\" -c 'DROP TYPE \"<name>\" CASCADE;'");
+        expect(banner).toContain("psql \"$(pnpm exec cora db url)\" -c 'DROP TYPE \"<name>\" CASCADE;'");
         expect(banner).not.toContain("$DATABASE_URL");
     });
 });

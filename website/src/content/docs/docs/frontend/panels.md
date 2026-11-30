@@ -5,25 +5,25 @@ description: "Show one table, one record's form, one record or one value in a pa
 ---
 
 You do not need the whole admin to show one table. `<CollectionPanel>` takes
-a table by its slug and works anywhere under `<Rebase>` and a React Router
-router, with no `<RebaseCMS>`, `<RebaseNavigation>` or `<RebaseShell>`:
+a table by its slug and works anywhere under `<Corabase>` and a React Router
+router, with no `<CorabaseCMS>`, `<CorabaseNavigation>` or `<CorabaseShell>`:
 
 ```tsx
-import { Rebase, useRebaseAuthController } from "@corabase/app";
+import { Corabase, useCorabaseAuthController } from "@corabase/app";
 import { CollectionPanel } from "@corabase/cms";
 // Plus BrowserRouter, or any other router, from "react-router".
 
 export function App() {
-    const authController = useRebaseAuthController({ client });
+    const authController = useCorabaseAuthController({ client });
 
     return (
-        <Rebase client={client} authController={authController}>
+        <Corabase client={client} authController={authController}>
             <BrowserRouter>
                 <MyPageLayout>
                     <CollectionPanel collection="posts"/>
                 </MyPageLayout>
             </BrowserRouter>
-        </Rebase>
+        </Corabase>
     );
 }
 ```
@@ -34,7 +34,7 @@ panel, and `useUrlController().routesMounted` is `false` for your own
 components there. Any router works: a plain `<BrowserRouter>`, a
 `<MemoryRouter>`, or a data router. A router is still required. A data router
 also lets a record with unsaved changes stop in-app navigation; under the
-others only the browser's leave-page prompt guards it. Wrap the panel in `<RebaseAuthGate>` if the page
+others only the browser's leave-page prompt guards it. Wrap the panel in `<CorabaseAuthGate>` if the page
 should show Corabase's sign-in first.
 
 ## What a panel shows
@@ -133,7 +133,7 @@ place, pass `fields`.
 
 `<RecordForm>` does the same for one record's form (it was `EntityFormPanel`
 before 0.29; that name still works and warns once). It loads the record
-by `id`, saves it through `<Rebase>`'s data layer as the admin's own
+by `id`, saves it through `<Corabase>`'s data layer as the admin's own
 form does, and calls `onSaved` after every save with the saved record as the
 server sends the row, `row`, and its `id`. Omit `id` to create a
 record. `onClose` is called when the form asks to be left, for example after
@@ -149,7 +149,7 @@ its record is deleted:
 
 Like `CollectionPanel`, the form and `RecordDetail` take a table by its slug
 (`path="posts"` works too). Every table the server serves is known to them,
-under `<RebaseCMS>`, under a `CollectionsProvider`, or with no scope above, in
+under `<CorabaseCMS>`, under a `CollectionsProvider`, or with no scope above, in
 which case the panel brings its own. An external collection is handed over as
 a value. One named by a path nothing serves says the record is not found.
 
@@ -214,7 +214,7 @@ import { RecordDetail } from "@corabase/cms";
 value as the server sends it. A belongsTo arrives as its foreign key
 (`order.customerId`), so `field="customer" value={order.customerId}` draws the
 related record's title; naming the foreign key itself, `field="customerId"`,
-does the same. It needs the table known above it, by `<RebaseCMS>` or a
+does the same. It needs the table known above it, by `<CorabaseCMS>` or a
 `CollectionsProvider`. An unknown collection or field throws an error
 that names it.
 
@@ -239,7 +239,7 @@ function OrderList() {
 The three panels bring their own `CollectionsProvider` when none is above them. That is
 the step underneath, and you can mount it yourself to share one scope between
 several panels, or to use the lower-level pieces (`CollectionViewBinding`,
-`useSidePanel`) under it. It takes the same inputs as `<RebaseCMS>`:
+`useSidePanel`) under it. It takes the same inputs as `<CorabaseCMS>`:
 
 ```tsx
 import { CollectionPanel, CollectionsProvider } from "@corabase/cms";

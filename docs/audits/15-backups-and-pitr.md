@@ -113,7 +113,7 @@ enforced or written down, which is the standard this codebase sets elsewhere.
 #### H1 — every scheduled backup silently omits API keys, record history, cron logs, channel history, branches, idempotency keys and the CDC trigger function
 
 > **Fixed 2026-09-14.** `createBackupCron` now excludes nothing by default, the
-> same as `corabase db backup`; `excludeSchemas` remains the override. The gap was
+> same as `cora db backup`; `excludeSchemas` remains the override. The gap was
 > wider than listed below: auth moved into `rebase` since this audit, so the
 > dump also lost every user account. The restore-abort scenario is now
 > confirmed by execution. `test/e2e/scheduled-backup-e2e.test.ts` runs the
@@ -145,7 +145,7 @@ of the user's collections:
 | `rebase.rebase_cdc_notify()` — the CDC trigger function | `packages/server-postgres/src/services/cdc/trigger-cdc.ts:29,55-95` |
 
 The manual path does **not** exclude it: `backupCommand` forwards only what the
-user passed (`backup-cli.ts:161,177`). So `corabase db backup` and the nightly cron
+user passed (`backup-cli.ts:161,177`). So `cora db backup` and the nightly cron
 capture different databases from the same server — bug class 2, one predicate
 with two implementations, where the divergent one is the unattended one.
 
@@ -204,7 +204,7 @@ prints that warning at the point of use.
 
 **Failure scenario:** the operator's recovery path is the product's own Backups
 panel (`packages/studio/src/components/Backups/BackupsView.tsx:167-177`). They
-download the `.dump`, run `corabase db restore` on it, and hit the "No roles
+download the `.dump`, run `cora db restore` on it, and hit the "No roles
 sidecar" warning followed by an abort at the first `GRANT … TO rebase_user`. If
 they reach for `--continue-on-error` to get past it — which is what the message
 does not tell them not to do — the restore "succeeds" with RLS un-enforced.
@@ -275,14 +275,14 @@ control *and* from backups, which is every copy the operator has.
 
 **Fix direction:** the honest minimum is a scope statement at the top of
 `docs/backups.md` — "this backs up the database, not your storage bucket; back
-that up separately, here is how" — and the same sentence in the `corabase db
+that up separately, here is how" — and the same sentence in the `cora db
 backup` success output. The generous version is a `--include-storage` that walks
 the configured `StorageController`, which is already the abstraction both the CLI
 and the cron hold.
 
 ### MEDIUM
 
-#### M1 — `corabase db backup` with no `--out` writes the whole database into a directory the scaffold does not gitignore
+#### M1 — `cora db backup` with no `--out` writes the whole database into a directory the scaffold does not gitignore
 
 `packages/server-postgres/src/backup/backup-cli.ts:117` defaults `--out` to
 `path.join(process.cwd(), "backups")`, and `docs/backups.md:17` makes
@@ -559,7 +559,7 @@ entirely. A field with no writer, displayed to customers — class 14.
   before asserting the refusal (`:76-78`) — the comment records that the earlier
   version passed with the guard deleted.
 * **The destructive CLI path fails closed in CI.** `promptConfirm` returns
-  `false` on a non-TTY (`backup-cli.ts:84`), so a piped or scripted `corabase db
+  `false` on a non-TTY (`backup-cli.ts:84`), so a piped or scripted `cora db
   restore` without `--yes` aborts.
 * **The admin gate on `/admin/backups` is the shared one and is deliberately not
   tied to `requireAuth`**, with a long comment explaining that reusing the

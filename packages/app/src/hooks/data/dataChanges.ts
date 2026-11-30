@@ -1,11 +1,11 @@
 import React, { useContext, useEffect, useReducer } from "react";
-import type { TableAccessor, TableTrashAccessor, RebaseData } from "@corabase/cms-types";
+import type { TableAccessor, TableTrashAccessor, CorabaseData } from "@corabase/cms-types";
 import { toSnakeCase } from "@corabase/utils";
 
 /**
- * Says that a collection's rows changed, to every view of it in one `<Rebase>`.
+ * Says that a collection's rows changed, to every view of it in one `<Corabase>`.
  *
- * One per `<Rebase>`. The admin's data (`useData()`, so the form and the
+ * One per `<Corabase>`. The admin's data (`useData()`, so the form and the
  * collection views) and the flat layer the row hooks and `context.data` read
  * both emit on every write that succeeds, and a driver can
  * announce changes made elsewhere (`DataDriver.subscribeToExternalChanges`).
@@ -183,7 +183,7 @@ export function useDataChangeVersion(path: string, enabled: boolean): number {
  *
  * @internal
  */
-export function withDataChanges(data: RebaseData, changes: DataChanges): RebaseData {
+export function withDataChanges(data: CorabaseData, changes: DataChanges): CorabaseData {
     const accessors = new Map<string, TableAccessor>();
     const accessorFor = (path: string): TableAccessor => {
         let accessor = accessors.get(path);
@@ -208,7 +208,7 @@ export function withDataChanges(data: RebaseData, changes: DataChanges): RebaseD
 /**
  * Send one write to the collection at `path`, saying on `changes` that it is
  * in flight and, once it succeeds, that the collection changed. What every
- * data layer of a `<Rebase>` writes through.
+ * data layer of a `<Corabase>` writes through.
  *
  * @internal
  */

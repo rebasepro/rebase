@@ -20,7 +20,7 @@ export const PORT = Number(process.env.CORABASE_E2E_PORT ?? 5399);
 /**
  * The API port, pinned.
  *
- * `corabase dev` otherwise derives one per project ("your .env PORT / VITE_API_URL
+ * `cora dev` otherwise derives one per project ("your .env PORT / VITE_API_URL
  * are ignored here"), so the backend lands somewhere unpredictable — 3070 on
  * this checkout. That matters because `webServer.url` below can only wait for
  * one thing, and Vite binds 5173 whether or not the backend ever came up: the
@@ -75,8 +75,8 @@ export default defineConfig({
     }
   ],
   webServer: {
-    // `corabase dev` direct, rather than the root `dev` script, so --port reaches it.
-    command: `pnpm exec corabase dev --port ${API_PORT}`,
+    // `cora dev` direct, rather than the root `dev` script, so --port reaches it.
+    command: `pnpm exec cora dev --port ${API_PORT}`,
     // Crons off: the demo's hourly `reset-demo` truncates and reseeds every
     // collection, and a run that crossed the hour lost the rows it had written.
     env: {

@@ -326,7 +326,7 @@ describe("resolveStorageSources", () => {
 
 describe("a key whose uppercase is not letter-for-letter", () => {
     /**
-     * The CLI (`corabase dev`) and the control plane name a database's variable
+     * The CLI (`cora dev`) and the control plane name a database's variable
      * with `resourceEnvSuffix` — uppercase, then drop what is not A–Z or 0–9 —
      * so `straße` is written as `DATABASE_URL__STRASSE`. The runtime read it
      * with `storageEnvSuffix`, which drops first and uppercases after, and asked

@@ -1,5 +1,5 @@
 ---
-sourceHash: bd3b9864394684b1
+sourceHash: f238ec5e0177d07f
 title: Redirections et URLs propres
 sidebar_label: Redirections & URLs propres
 description: "Une application statique dans corabase.json peut répondre aux requêtes par des redirections (correspondance :param façon Vercel, conditions d'hôte, d'hôte exclu et de requête) et servir x.html à l'adresse /x avec cleanUrls."
@@ -87,7 +87,7 @@ le chemin et la requête :
 un fichier indicatif (placeholder), comme un `index.html`, puisque git ne conserve aucun
 répertoire vide. Aucune requête ne l'atteint. Sur Corabase Cloud, le déploiement enregistre
 `example.com` comme n'importe quel nom d'hôte d'application, et affiche l'enregistrement A dont
-l'apex du domaine a besoin. Contrairement à [`corabase cloud domains redirect`](/docs/cli/cloud/), qui
+l'apex du domaine a besoin. Contrairement à [`cora cloud domains redirect`](/docs/cli/cloud/), qui
 envoie un domaine vers le domaine principal du projet, une redirection peut l'envoyer
 n'importe où, et un domaine sur lequel une application est servie n'est jamais redirigé vers le domaine principal.
 
@@ -152,12 +152,12 @@ fonction, qui peut répondre avec la redirection de son choix.
 ## Où ils s'appliquent
 
 Tous deux sont servis par le runtime, à partir du bundle compilé, quel que soit l'endroit où il s'exécute :
-`corabase start`, un serveur auto-hébergé, et sur Corabase Cloud chaque application statique que
-`corabase cloud deploy` intègre dans le bundle du backend. Sous `corabase dev`, une
+`cora start`, un serveur auto-hébergé, et sur Corabase Cloud chaque application statique que
+`cora cloud deploy` intègre dans le bundle du backend. Sous `cora dev`, une
 application sans étape de build est servie par le backend de dev avec les deux. Une application avec un
 build s'exécute sur le serveur de dev de Vite, qui n'applique ni l'un ni l'autre ; testez-les par rapport à un
-build avec `corabase start`. Une application statique déployée seule sur Corabase Cloud
-(`corabase cloud deploy <app>`) est servie par l'hébergement statique, qui ne les applique
+build avec `cora start`. Une application statique déployée seule sur Corabase Cloud
+(`cora cloud deploy <app>`) est servie par l'hébergement statique, qui ne les applique
 pas encore, ce déploiement est donc refusé ; déployez le backend, qui intègre
 l'application.
 

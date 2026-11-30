@@ -93,7 +93,7 @@ describe("relation validation against a database the schema was never applied to
         // behind, so "apply the schema" resolves the state while advice to edit
         // the collection destroys it.
         const message = bootMessage();
-        const apply = message.indexOf("corabase db push");
+        const apply = message.indexOf("cora db push");
         const perDefect = message.indexOf("•");
 
         expect(apply).toBeGreaterThan(-1);

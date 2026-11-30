@@ -28,13 +28,13 @@ Push is off until you turn it on.
 :::note[Where this goes]
 **Managed runtime** — `CORABASE_PUSH=true` in `.env`.
 
-**Ejected** — `push: true` on `initializeRebaseBackend({ … })`.
+**Ejected** — `push: true` on `initializeCorabaseBackend({ … })`.
 :::
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     app,
     server,
     // …
@@ -108,9 +108,9 @@ With a signed-in user, register the worker and subscribe. Call `subscribe()` fro
 a click, because Safari only asks for permission inside a user gesture:
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
 
 await navigator.serviceWorker.register("/sw.js");
 
@@ -127,7 +127,7 @@ defaults to `navigator.language`. The server hands it back to you when it writes
 each browser's message. Calling it again is safe: it refreshes the same
 subscription, and replaces one made with an old key.
 
-It throws `RebaseClientError` with one of these codes:
+It throws `CorabaseClientError` with one of these codes:
 
 | Code | Meaning |
 |------|---------|
@@ -139,9 +139,9 @@ It throws `RebaseClientError` with one of these codes:
 To stop notifications on this browser:
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
 
 await client.push.unsubscribe();
 const subscription = await client.push.getSubscription(); // null now
@@ -302,9 +302,9 @@ an internal address. To allow another push service, for example a local test
 double, list it in `push.allowedHosts`:
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     app,
     server,
     push: { allowedHosts: ["127.0.0.1:8443"] }
@@ -329,7 +329,7 @@ the push service's status. The built-in sender signs, encrypts and posts with
 `fetch`. To send through a relay, or record messages in tests, pass your own:
 
 ```typescript
-import { initializeRebaseBackend, type PushSender } from "@corabase/server";
+import { initializeCorabaseBackend, type PushSender } from "@corabase/server";
 
 const recorded: string[] = [];
 const sender: PushSender = {
@@ -339,7 +339,7 @@ const sender: PushSender = {
     }
 };
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     app,
     server,
     push: { sender }

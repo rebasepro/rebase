@@ -1,5 +1,5 @@
 ---
-sourceHash: 5cbeeb3598857423
+sourceHash: c71b9033349a92db
 title: Intégrer le pilote Postgres
 sidebar_label: Intégrer le pilote Postgres
 description: Ouvrez le pilote de données et le socket temps réel de @corabase/server-postgres dans Express, Fastify ou Node standard, sans le serveur Corabase — réplicas de lecture, Drizzle et vidage de connexions inclus.
@@ -115,7 +115,7 @@ async function startServer() {
 startServer();
 ```
 
-`./tables` est un de vos modules qui compile vos `defineTable` avec `compileSchema` de `@corabase/common` : le descripteur de chaque table avec ses hooks, à partir duquel le pilote construit son modèle d'exécution ([Scripts](/docs/backend/scripts/#openrebase) prend la même liste) :
+`./tables` est un de vos modules qui compile vos `defineTable` avec `compileSchema` de `@corabase/common` : le descripteur de chaque table avec ses hooks, à partir duquel le pilote construit son modèle d'exécution ([Scripts](/docs/backend/scripts/#opencorabase) prend la même liste) :
 
 ```typescript
 import { compileSchema } from "@corabase/common";
@@ -126,7 +126,7 @@ export const tables = compileSchema([products, orders]);
 
 `openPostgresDriver` est ce que `createPostgresAdapter` exécute au démarrage du serveur Corabase, après que `postgresDriverConfigFromEnv` a chargé l'environnement dans la configuration. Son second argument indique ce qu'il faut ouvrir : les `tables`, si l'ouverture peut exécuter son propre DDL (`provision`, par défaut `true`), et le rôle que ce processus joue dans le temps réel (`realtime: false` pour aucun).
 
-Il ne crée aucune table applicative, donc sur une base de données qui n'en possède pas, `POST /api/products` répondra `500` « Table not found for 'products' (table: products) ». Créez d'abord les tables. `corabase db push` s'en charge depuis un projet Corabase dont le `backend/schema` les déclare. Dans ce serveur, `await createPostgresAdapter(pgConfig).ensureTableSchema?.(tables)` avant `openPostgresDriver` ajoute les tables et les colonnes manquantes dans la base de données, tout comme le fait le démarrage du serveur Corabase, sans modifier ce qui existe déjà.
+Il ne crée aucune table applicative, donc sur une base de données qui n'en possède pas, `POST /api/products` répondra `500` « Table not found for 'products' (table: products) ». Créez d'abord les tables. `cora db push` s'en charge depuis un projet Corabase dont le `backend/schema` les déclare. Dans ce serveur, `await createPostgresAdapter(pgConfig).ensureTableSchema?.(tables)` avant `openPostgresDriver` ajoute les tables et les colonnes manquantes dans la base de données, tout comme le fait le démarrage du serveur Corabase, sans modifier ce qui existe déjà.
 
 ## Connexions aux réplicas de lecture
 Définissez `readConnectionString` dans la configuration du pilote, ou la variable d'environnement `DATABASE_READ_URL`, que le démarrage du serveur et `postgresDriverConfigFromEnv` y lisent, et le pilote ouvrira un second pool de connexions vers votre réplica de lecture, accessible sous `internals.readDb`. Les lectures vont vers le réplica ; les écritures restent sur le primaire.

@@ -39,12 +39,12 @@ describe("the refresh-skills manual step", () => {
         });
         const step = refreshSkillsStep(root);
         expect(step?.title).toBe("Refresh the project's agent skills");
-        expect(step?.snippet).toBe("corabase skills install --agent cursor,claude");
+        expect(step?.snippet).toBe("cora skills install --agent cursor,claude");
         expect(step?.detail).toContain(".cursor/rules, .claude/skills hold copies");
         expect(step?.detail).toContain("--force");
     });
 
     it("finds an install from before skills manifests by its rebase-* entries, for every agent reading that directory", () => {
-        expect(refreshSkillsStep(project({ ".agents/skills/rebase-collections/SKILL.md": "" }))?.snippet).toMatch(/^corabase skills install --agent [a-z,]+$/);
+        expect(refreshSkillsStep(project({ ".agents/skills/rebase-collections/SKILL.md": "" }))?.snippet).toMatch(/^cora skills install --agent [a-z,]+$/);
     });
 });

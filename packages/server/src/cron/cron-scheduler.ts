@@ -6,7 +6,7 @@ import type {
     CronJobContext,
     RejectedCronJob
 } from "@corabase/types";
-import type { RebaseServerClient } from "@corabase/types";
+import type { CorabaseServerClient } from "@corabase/types";
 import { hostname } from "node:os";
 import { randomUUID } from "node:crypto";
 import type { LoadedCronJob } from "./cron-loader";
@@ -660,7 +660,7 @@ export class CronScheduler {
     private rejected = new Map<string, RefusedJob>();
     private started = false;
     private store?: CronStore;
-    private client?: RebaseServerClient;
+    private client?: CorabaseServerClient;
     /**
      * Work `stop()` has to wait for: every run executing right now, and every
      * run's log write still on its way to the store.
@@ -682,12 +682,12 @@ export class CronScheduler {
     /**
      * Set the server singleton to make it available to cron job handlers.
      *
-     * `RebaseServerClient`, not `RebaseClient`: the object `init.ts` passes is
+     * `CorabaseServerClient`, not `CorabaseClient`: the object `init.ts` passes is
      * the same one it registers as the singleton, so this was always the true
      * type — and the wider annotation is what let `ctx.client.data` look like a
      * user-scoped plane inside a cron, when it is the admin-scoped one.
      */
-    setClient(client: RebaseServerClient): void {
+    setClient(client: CorabaseServerClient): void {
         this.client = client;
     }
 
@@ -1740,7 +1740,7 @@ export class CronScheduler {
             },
             // `rebase`, and only `rebase`: it matches the singleton import and
             // `defineFunction`'s context. The old `client` alias re-exposed
-            // `client.data`, the name `RebaseServerClient` deliberately omits so
+            // `client.data`, the name `CorabaseServerClient` deliberately omits so
             // that the admin-scoped plane is spelled `dataAsAdmin` everywhere.
             rebase: this.client!
         };

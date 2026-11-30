@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import type { ArrayProperty, EnumValues } from "@corabase/cms-types";
-import { apiBaseOf, useAuthController, useRebaseClient, useTranslation } from "@corabase/app";
+import { apiBaseOf, useAuthController, useCorabaseClient, useTranslation } from "@corabase/app";
 import type { FieldProps } from "../../types/fields";
 import { MultiSelectFieldBinding } from "./MultiSelectFieldBinding";
 
@@ -29,7 +29,7 @@ interface RoleOption {
  * @group Form fields
  */
 export function RolesSelectFieldBinding(props: FieldProps<ArrayProperty, unknown, Record<string, unknown>>) {
-    const client = useRebaseClient();
+    const client = useCorabaseClient();
     const { getAuthToken } = useAuthController();
     const { t } = useTranslation();
     const [roles, setRoles] = useState<RoleOption[] | undefined>(undefined);

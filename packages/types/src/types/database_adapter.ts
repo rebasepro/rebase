@@ -11,7 +11,7 @@
  * ```ts
  * import { createPostgresAdapter } from "@corabase/server-postgres";
  *
- * initializeRebaseBackend({
+ * initializeCorabaseBackend({
  *   database: createPostgresAdapter({ connection: db, schema }),
  *   auth: { jwtSecret: "..." },
  * });
@@ -303,7 +303,7 @@ export interface DatabaseAdapterInitConfig {
      * True when the project declared no tables, so there is nothing to serve
      * unless the driver reads the live database and reports what it found on
      * `InitializedDriver.tables`. Drivers that cannot introspect may
-     * ignore it — `initializeRebaseBackend` fails the boot with their name
+     * ignore it — `initializeCorabaseBackend` fails the boot with their name
      * rather than serving nothing.
      *
      * This was a `mode: "cms" | "baas"` flag, which was never independent of
@@ -322,7 +322,7 @@ export interface DatabaseAdapterInitConfig {
      */
     builtInTables?: readonly BuiltInTableSpec[];
     /**
-     * Options for an introspecting driver — see `RebaseBackendConfig.baas`.
+     * Options for an introspecting driver — see `CorabaseBackendConfig.baas`.
      * Drivers that introspect should honour `unprotectedTables`.
      */
     baas?: { unprotectedTables?: "exclude" | "serve" };

@@ -1,5 +1,5 @@
 ---
-sourceHash: deffdce61c695fe0
+sourceHash: b948f54118bcb6a0
 title: Índice de endpoints
 sidebar_label: Índice de endpoints
 description: Cada ruta HTTP que monta un backend de Corabase — datos, autenticación, almacenamiento, administración, meta — con el control de acceso en cada una y la página que la explica.
@@ -161,8 +161,8 @@ clave con alcance limitado a una tabla no accede a nada de esto. Consulta [Roles
 | `DELETE` | `/api/admin/storage/orphans?scan=:id` | `database:write` | Elimina los huérfanos de un escaneo completado en segundo plano, `202`. Cada uno se verifica nuevamente contra cada fila y entrada de historial, y se consulta de nuevo justo antes de ser eliminado. El resultado es el campo `deletion` del registro de escaneo. `409` con `STORAGE_SCAN_NOT_COMPLETE`, `STORAGE_SCAN_INCOMPLETE`, `STORAGE_SCAN_EXPIRED` o `STORAGE_SCAN_DELETION_STARTED` |
 | `GET` | `/api/admin/storage/orphans` | `database:read` | Obsoleto: el escaneo dentro de la solicitud, `?storageId=&olderThanHours=`. Responde con `Deprecation: true`. Usa `POST /orphans/scans` |
 | `DELETE` | `/api/admin/storage/orphans` | `database:write` | Obsoleto, sin `?scan=`: escanea nuevamente y elimina dentro de la solicitud. `409 STORAGE_SCAN_INCOMPLETE` cuando una tabla no se pudo leer |
-| `POST` | `/api/admin/storage/move` | `database:write` | Copia una carpeta a otro origen bajo las mismas claves, una página por llamada — lo que envía `corabase storage move`; `400 STORAGE_SAME_LOCATION` para `deleteSource` entre dos orígenes que almacenan en el mismo lugar |
-| `POST` | `/api/admin/storage/move/verify` | `database:write` | Lista el origen nuevamente después de un traslado, con el mismo cuerpo, una página por llamada: `{ checked, notMoved: [{ key, reason }], cursor? }` — cada archivo que aún permanece en el origen con `deleteSource`, cada archivo del cual el destino no tiene copia sin él. `corabase storage move` lo consulta cuando se completa el traslado |
+| `POST` | `/api/admin/storage/move` | `database:write` | Copia una carpeta a otro origen bajo las mismas claves, una página por llamada — lo que envía `cora storage move`; `400 STORAGE_SAME_LOCATION` para `deleteSource` entre dos orígenes que almacenan en el mismo lugar |
+| `POST` | `/api/admin/storage/move/verify` | `database:write` | Lista el origen nuevamente después de un traslado, con el mismo cuerpo, una página por llamada: `{ checked, notMoved: [{ key, reason }], cursor? }` — cada archivo que aún permanece en el origen con `deleteSource`, cada archivo del cual el destino no tiene copia sin él. `cora storage move` lo consulta cuando se completa el traslado |
 | `GET` | `/api/admin/logs` | `logs:read` | El búfer de registros recientes |
 | `GET` | `/api/admin/logs/latest` | `logs:read` | Las entradas más recientes |
 | `GET` | `/api/admin/logs/stream` | `logs:read` | Server-sent events |
@@ -179,7 +179,7 @@ clave con alcance limitado a una tabla no accede a nada de esto. Consulta [Roles
 | `GET` | `/api/admin/schema/status` | `schema:read` | [Edición de esquemas en vivo](/docs/backend/live-schema-editing/) |
 | `POST` | `/api/admin/schema/plan` | `schema:read` | Planifica un cambio; nunca aplica ninguno |
 | `POST` | `/api/admin/schema/apply` | `schema:write` | Solo una persona, a menos que esté definido `CORABASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY` |
-| `POST` | `/api/admin/schema/reconcile/plan` | `schema:read` | Planifica relajar restricciones `NOT NULL` y eliminar las columnas no declaradas nombradas en `drop`, para [reconciliación de esquema](/docs/cli/schema/#corabase-schema-reconcile); nunca aplica ninguno |
+| `POST` | `/api/admin/schema/reconcile/plan` | `schema:read` | Planifica relajar restricciones `NOT NULL` y eliminar las columnas no declaradas nombradas en `drop`, para [reconciliación de esquema](/docs/cli/schema/#cora-schema-reconcile); nunca aplica ninguno |
 | `POST` | `/api/admin/schema/reconcile/apply` | `schema:write` | Aplica un plan de reconciliación, únicamente si su `digest` coincide con el `confirm` enviado |
 | `POST` | `/api/admin/schema/reload` | `schema:write` | Reintrospecciona PostgreSQL y recarga REST, Realtime, OpenAPI, políticas de almacenamiento, webhooks, roles y trabajos programados en el lugar sin necesidad de reiniciar |
 | `GET` | `/api/admin/db/tables` | `database:read` | Lista las tablas de PostgreSQL del usuario con columnas, índices, políticas RLS y superposiciones `rebase.table_meta` |
@@ -299,7 +299,7 @@ no-cache` y el encabezado `x-rebase-schema`; una solicitud cuyo `If-None-Match`
 especifique la etiqueta actual recibe `304`. La etiqueta cambia cuando cambia el
 esquema, incluso tras una edición del esquema en vivo.
 
-`schemaTables` es una opción de `initializeRebaseBackend` sin variable de entorno:
+`schemaTables` es una opción de `initializeCorabaseBackend` sin variable de entorno:
 un proyecto generado mediante scaffolding accede a ella realizando un eject.
 
 ## Almacenamiento
@@ -368,7 +368,7 @@ RPC_NOT_FOUND`, incluso cuando la base de datos tenga una función con ese nombr
 | `GET` | `/api/docs` | la audiencia del endpoint de esquema por defecto (401 anónimo a menos que sea `schemaTables.public`, 403 para una credencial sin un scope de esquema o datos); none cuando `enableSwagger` es `true`; el gate de admin cuando es `false` | El documento OpenAPI 3.0 de las tablas que `GET /api/schema/tables` describe al emisor (todas ellas con `enableSwagger: true`). `404 DOCS_UNAVAILABLE` cuando no hay autenticación configurada |
 | `GET` | `/api/swagger` | none | Swagger UI. Solo cuando `enableSwagger` es `true`, y nunca en producción |
 | `GET` | `/api/meta/schema-version` | none | El hash del esquema a partir del cual se compiló este backend y la versión del runtime, y nada más |
-| `GET` | `/api/meta/contract` | `schema:read` | `{ schemaVersion, runtime: { version, contract }, tables }` — cada tabla tal como la ve un administrador, la entrada de `corabase generate-sdk --from`. `404` cuando no hay autenticación configurada |
+| `GET` | `/api/meta/contract` | `schema:read` | `{ schemaVersion, runtime: { version, contract }, tables }` — cada tabla tal como la ve un administrador, la entrada de `cora generate-sdk --from`. `404` cuando no hay autenticación configurada |
 | `GET` | `/metrics` | `CORABASE_METRICS_TOKEN` cuando esté configurado | Métricas de Prometheus, cuando `CORABASE_METRICS=true` |
 | `GET` | `/metrics/history` | `CORABASE_METRICS_TOKEN` cuando esté configurado | Las series registradas detrás de los gráficos de Studio. `501` en un runtime sin backend |
 | `GET` | `/metrics/history/batch` | `CORABASE_METRICS_TOKEN` cuando esté configurado | Hasta 16 series registradas a la vez, `?series=<a>,<b>&minutes=<n>&bucket=<1\|5\|30\|180>`, agrupadas en intervalos. Incluye solicitudes por minuto y errores por superficie. `501` en un runtime sin backend |

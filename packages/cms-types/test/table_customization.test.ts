@@ -402,7 +402,7 @@ const loose: TableCustomizationOptions = {
     entityActions: [{ name: "Go", isEnabled: ({ row }) => row?.anything !== undefined, onClick: () => undefined }]
 };
 
-/** A typed customization is usable wherever an untyped one is expected: `<RebaseCMS tableCustomizations>`. */
+/** A typed customization is usable wherever an untyped one is expected: `<CorabaseCMS tableCustomizations>`. */
 function asLoose(customization: TableCustomization<Posts>): TableCustomization {
     return customization;
 }

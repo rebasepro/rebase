@@ -1,5 +1,5 @@
 ---
-sourceHash: 009bff56e8a0888d
+sourceHash: b01f59bbc8c498c9
 title: Globale Backend-Hooks
 sidebar_label: Globale Hooks
 description: "Wenden Sie übergreifende Lifecycle-Hooks auf Serverebene auf jede Tabelle an: Exportieren Sie Hooks aus backend/hooks.ts in derselben TableHooks-Struktur, die auch die tabelleneigenen Hooks verwenden."
@@ -32,7 +32,7 @@ Jeder Hook erhält den Deskriptor der Tabelle, für die er ausgeführt wird, als
 :::note[Wo dies platziert wird]
 **Managed Runtime** — `export const hooks = { … }` aus `backend/hooks.ts`. Die Runtime liest diesen Export beim Booten; sonst muss nichts geändert werden. Jeder andere Export aus der Datei wird beim Booten gemeldet und ignoriert.
 
-**Ejected** — Der `hooks`-Schlüssel bei `initializeRebaseBackend({ … })`.
+**Ejected** — Der `hooks`-Schlüssel bei `initializeCorabaseBackend({ … })`.
 
 Die vollständige Zuordnung finden Sie in der [Backend-Übersicht](/docs/backend/#where-each-option-lives).
 :::
@@ -93,7 +93,7 @@ Jeder Hook empfängt ein einzelnes Props-Objekt. Gemeinsame Felder:
 | `status` | `"new" \| "existing" \| "copy"` | `beforeSave`, `afterSave`, `afterSaveError` |
 | `error` | `unknown` | `afterSaveError` |
 | `operation`, `query` | Art des Lesevorgangs, Abfrage des Aufrufers | `beforeQuery` |
-| `context` | `RebaseCallContext` | Allen Hooks |
+| `context` | `CorabaseCallContext` | Allen Hooks |
 
 `context.user` enthält den authentifizierten Benutzer (`uid`, `roles` usw.). Eine Anfrage ohne Token trägt, sofern die API sie zulässt, die anonyme Identität `{ uid: "anonymous", roles: ["anon"] }` anstelle von `undefined`.
 
@@ -137,7 +137,7 @@ Jeder Hook empfängt ein einzelnes Props-Objekt. Gemeinsame Felder:
 
 **Jeder Hook in der folgenden Liste wird mit `await` abgewartet, und alle außer `afterSaveError` laufen innerhalb der Transaktion, die den Schreibvorgang ausführt.** Es gibt keine "Fire-and-Forget"-Ebene: Die Zeile und alles, was ihre Hooks getan haben, werden gemeinsam committet oder gar nicht.
 
-- **`beforeSave`, `beforeDelete`** — Wenn der Hook einen Fehler wirft, wird die Operation mit einem HTTP 400 abgelehnt, der Ihre Nachricht und den Code `CALLBACK_REJECTED` enthält, und der Schreibvorgang in der Datenbank findet niemals statt. Werfen Sie einen `RebaseApiError` aus `@corabase/types`, um den Status selbst zu wählen — siehe [Tabellen-Hooks](/docs/collections/callbacks#beforesave). Ein `beforeDelete`, das `false` *zurückgibt*, ist dieselbe Ablehnung ohne Nachricht und antwortet mit **403** und diesem Code.
+- **`beforeSave`, `beforeDelete`** — Wenn der Hook einen Fehler wirft, wird die Operation mit einem HTTP 400 abgelehnt, der Ihre Nachricht und den Code `CALLBACK_REJECTED` enthält, und der Schreibvorgang in der Datenbank findet niemals statt. Werfen Sie einen `CorabaseApiError` aus `@corabase/types`, um den Status selbst zu wählen — siehe [Tabellen-Hooks](/docs/collections/callbacks#beforesave). Ein `beforeDelete`, das `false` *zurückgibt*, ist dieselbe Ablehnung ohne Nachricht und antwortet mit **403** und diesem Code.
 - **`afterRead`** — Die zurückgegebene (oder transformierte) Zeile ist das, was der Aufrufer erhält, und zwar ausschließlich der Aufrufer: Bei einem Schreibvorgang formt sie die Antwort, während `afterSave`, `beforeDelete`, `afterDelete` und der Verlauf die Zeile so erhalten, wie sie gespeichert ist — ein maskierter Wert wird niemals in der Spalte erfasst oder dorthin zurückgesetzt. Seine Transaktion ist `READ ONLY` — siehe [unten](#afterread-kann-nicht-schreiben).
 - **`afterSave`, `afterDelete`** — Werden *vor* dem Commit ausgeführt und abgewartet. Ein Fehler hier rollt die Zeile zurück und liefert denselben Fehler **400 `CALLBACK_REJECTED`**, wobei `details.stage` den Hook benennt. Sie halten die Transaktion während ihrer Ausführung offen, ein langsamer Hook blockiert also mit einem Lock.
 - **`afterSaveError`** — Wird ausgeführt, wenn das Speichern fehlgeschlagen ist, auf dem Rückweg. Bei einer Anfrage läuft er, nachdem die Transaktion des fehlgeschlagenen Schreibvorgangs zurückgerollt wurde, mit einem `context`, bei dem jeder Aufruf eine eigene Transaktion darstellt, sodass ein Job, den er zur Meldung des Fehlers einreiht, erhalten bleibt. Ein von ihm geworfener Fehler wird protokolliert; der Aufrufer erhält den eigentlichen Fehler des Speichervorgangs.

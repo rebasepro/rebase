@@ -14,7 +14,7 @@
  * it is not in the first.
  *
  * Against PGlite rather than a Postgres container, because that is what
- * `corabase dev` serves and the only Postgres this suite can rely on; the
+ * `cora dev` serves and the only Postgres this suite can rely on; the
  * managed daemon runs the same DDL a server does.
  */
 import fs from "fs";
@@ -95,7 +95,7 @@ describe("two declared databases", () => {
         // Hono is the server's dependency, not this package's; resolved from
         // the server so the test uses the copy the backend itself mounts on.
         const requireFromServer = createRequire(requireFromHere.resolve("@corabase/server"));
-        type BackendApp = Parameters<typeof server.initializeRebaseBackend>[0]["app"];
+        type BackendApp = Parameters<typeof server.initializeCorabaseBackend>[0]["app"];
         const { Hono } = await import(pathToFileURL(requireFromServer.resolve("hono")).href) as { Hono: new () => BackendApp };
         const resolved = server.resolveDataSources(env, declaredDataSources());
         expect(resolved.map(r => r.key).sort()).toEqual(["(default)", "analytics"]);
@@ -103,7 +103,7 @@ describe("two declared databases", () => {
         // server's own directory does not.
         const sources = await server.initializeDataSources(resolved, undefined, [HERE]);
 
-        const backend = await server.initializeRebaseBackend({
+        const backend = await server.initializeCorabaseBackend({
             app: new Hono(),
             // Never listened on: the websocket layer attaches to it at boot.
             server: http.createServer(),

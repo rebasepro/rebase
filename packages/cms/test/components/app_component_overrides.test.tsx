@@ -6,7 +6,7 @@
  * nowhere.
  *
  * `"Shell.AppBar"`, `"HomePage.CollectionCard"` and `"Auth.LoginView"` are in
- * `AppComponentName`, the docs' override table and the `<Rebase components>`
+ * `AppComponentName`, the docs' override table and the `<Corabase components>`
  * example — and nothing passed them to `useComponentOverride`, so setting one
  * did nothing, silently. `component-override-render-sites.test.ts` in
  * `@corabase/cms-types` keeps every declared name resolved somewhere; this
@@ -25,7 +25,7 @@ jest.mock("@corabase/app", () => {
     const actual = jest.requireActual("@corabase/app") as Record<string, unknown>;
     const overrides: Record<string, unknown> = {
         useAdminModeController: () => ({ mode: "cms" }),
-        useRebaseRegistry: () => registry,
+        useCorabaseRegistry: () => registry,
         useAuthController: () => authState,
         LoginView: () => <div>built-in login</div>
     };
@@ -49,8 +49,8 @@ jest.mock("../../src/components/HomePage/NavigationCardBinding", () => ({
 }));
 
 import { GlobalComponentOverrideProvider } from "@corabase/app";
-import { RebaseLayout } from "../../src/components/RebaseLayout";
-import { RebaseAuthGate } from "../../src/components/RebaseAuthGate";
+import { CorabaseLayout } from "../../src/components/CorabaseLayout";
+import { CorabaseAuthGate } from "../../src/components/CorabaseAuthGate";
 import { SortableNavigationCard } from "../../src/components/HomePage/HomePageDnD";
 
 function withOverrides(overrides: ComponentOverrideMap, node: React.ReactNode) {
@@ -67,27 +67,27 @@ type Wrapped = { OriginalComponent?: React.ComponentType<Record<string, unknown>
 describe("\"Shell.AppBar\"", () => {
 
     test("without an override there is no top bar, as before", () => {
-        withOverrides({}, <RebaseLayout title={"Admin"}/>);
+        withOverrides({}, <CorabaseLayout title={"Admin"}/>);
         expect(screen.queryByRole("banner")).toBeNull();
     });
 
     test("a replacement renders as the top bar, with the layout's title", () => {
         const MyAppBar = ({ title }: { title?: string }) => <header>my app bar: {title}</header>;
-        withOverrides({ "Shell.AppBar": { Component: MyAppBar } }, <RebaseLayout title={"Admin"}/>);
+        withOverrides({ "Shell.AppBar": { Component: MyAppBar } }, <CorabaseLayout title={"Admin"}/>);
         expect(screen.getByRole("banner").textContent).toBe("my app bar: Admin");
     });
 
     test("a wrapper is handed the default bar", () => {
         const Wrapper = ({ OriginalComponent, ...props }: Wrapped) =>
             <div data-testid={"wrapper"}>{OriginalComponent && <OriginalComponent {...props}/>}</div>;
-        withOverrides({ "Shell.AppBar": { Component: Wrapper, wrap: true } }, <RebaseLayout title={"Admin"}/>);
+        withOverrides({ "Shell.AppBar": { Component: Wrapper, wrap: true } }, <CorabaseLayout title={"Admin"}/>);
         expect(screen.getByTestId("wrapper").textContent).toBe("default app bar: Admin");
     });
 
     test("an `appBar` element still wins, as `drawer` does over \"Shell.Drawer\"", () => {
         const MyAppBar = () => <header>override</header>;
         withOverrides({ "Shell.AppBar": { Component: MyAppBar } },
-            <RebaseLayout appBar={<header>element</header>}/>);
+            <CorabaseLayout appBar={<header>element</header>}/>);
         expect(screen.getByRole("banner").textContent).toBe("element");
     });
 });
@@ -98,7 +98,7 @@ describe("\"Auth.LoginView\"", () => {
         registry.authConfig = undefined;
         const MyLogin = () => <div>my login</div>;
         withOverrides({ "Auth.LoginView": { Component: MyLogin } },
-            <RebaseAuthGate><div>app</div></RebaseAuthGate>);
+            <CorabaseAuthGate><div>app</div></CorabaseAuthGate>);
         expect(screen.getByText("my login")).toBeTruthy();
         expect(screen.queryByText("built-in login")).toBeNull();
     });
@@ -108,15 +108,15 @@ describe("\"Auth.LoginView\"", () => {
         const Wrapper = ({ OriginalComponent, ...props }: Wrapped) =>
             <div data-testid={"brand"}>{OriginalComponent && <OriginalComponent {...props}/>}</div>;
         withOverrides({ "Auth.LoginView": { Component: Wrapper, wrap: true } },
-            <RebaseAuthGate><div>app</div></RebaseAuthGate>);
+            <CorabaseAuthGate><div>app</div></CorabaseAuthGate>);
         expect(screen.getByTestId("brand").textContent).toBe("built-in login");
     });
 
-    test("`<RebaseAuth loginView>` still wins", () => {
+    test("`<CorabaseAuth loginView>` still wins", () => {
         registry.authConfig = { loginView: <div>element login</div> };
         const MyLogin = () => <div>my login</div>;
         withOverrides({ "Auth.LoginView": { Component: MyLogin } },
-            <RebaseAuthGate><div>app</div></RebaseAuthGate>);
+            <CorabaseAuthGate><div>app</div></CorabaseAuthGate>);
         expect(screen.getByText("element login")).toBeTruthy();
         registry.authConfig = undefined;
     });

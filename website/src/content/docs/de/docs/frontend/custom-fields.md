@@ -1,5 +1,5 @@
 ---
-sourceHash: bc6c3c65f7e20b6a
+sourceHash: bf2617ba473dcee0
 title: Benutzerdefinierte Felder
 sidebar_label: Benutzerdefinierte Felder
 description: Erstellen Sie benutzerdefinierte Formularfelder für die Entitätsbearbeitung mit vollem Zugriff auf den Formularkontext, Entitätswerte und Corabase-Hooks.
@@ -87,7 +87,7 @@ Tabelle aus `backend/schema`.
 ## Ein wiederverwendbarer Feldtyp
 
 Ein Feld, das Sie über mehrere Tabellen hinweg verwenden, kann einmalig in
-`<Rebase propertyConfigs>` registriert werden, mit dem Namen als Schlüssel, und
+`<Corabase propertyConfigs>` registriert werden, mit dem Namen als Schlüssel, und
 auf jedem Feld über `propertyConfig: "color_picker"` angegeben werden.
 
 ## Zugriff auf den Formularkontext

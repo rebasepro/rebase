@@ -68,9 +68,9 @@ const NC = "[0m";
  */
 const NOT_OURS = new Map([
     ["NODE_ENV", "the platform's, and the page explains it in prose"],
-    // A test hook: the e2e suite keeps the sessions `corabase auth login`
+    // A test hook: the e2e suite keeps the sessions `cora auth login`
     // stores out of the home directory of whoever runs it.
-    ["CORABASE_SESSIONS_FILE", "a test hook: where `corabase auth login` keeps sessions, for the suite"],
+    ["CORABASE_SESSIONS_FILE", "a test hook: where `cora auth login` keeps sessions, for the suite"],
     ["DOTENV_CONFIG_PATH", "dotenv's own preload variable"],
     ["DOTENV_CONFIG_QUIET", "dotenv's own preload variable"],
     // libuv's: Node sizes its thread pool from it. Read only to learn how many
@@ -91,32 +91,32 @@ const NOT_OURS = new Map([
     ["JEST_WORKER_ID", "the test runner's; read to refuse a dev secret under test"],
     ["VITEST_WORKER_ID", "the test runner's; read to refuse a dev secret under test"],
     ["CORABASE_E2E", "a test hook: the e2e suite sets it to skip a prompt"],
-    ["CORABASE_RESET_EMAIL", "a test hook for `corabase auth reset-password`"],
-    ["CORABASE_RESET_PASSWORD", "a test hook for `corabase auth reset-password`"],
-    ["CORABASE_DEV_PROJECT_ROOT", "set by `corabase dev` for the child process it spawns"],
+    ["CORABASE_RESET_EMAIL", "a test hook for `cora auth reset-password`"],
+    ["CORABASE_RESET_PASSWORD", "a test hook for `cora auth reset-password`"],
+    ["CORABASE_DEV_PROJECT_ROOT", "set by `cora dev` for the child process it spawns"],
     // `--port` is known in the CLI and needed in the server, and the child's
     // environment is the only channel between them. Nobody sets it by hand; a
     // reader who did would be telling the server a port was named when it was
     // derived, and turning a harmless walk into a boot failure.
-    ["CORABASE_DEV_PORT_EXPLICIT", "set by `corabase dev` for the backend it spawns"],
-    // `corabase init` closes on its own numbered next steps, so the introspect and
+    ["CORABASE_DEV_PORT_EXPLICIT", "set by `cora dev` for the backend it spawns"],
+    // `cora init` closes on its own numbered next steps, so the introspect and
     // generate children it runs leave out theirs. Nobody sets it by hand.
-    ["CORABASE_INIT_SCAFFOLD", "set by `corabase init` for the introspect and generate children it runs"],
+    ["CORABASE_INIT_SCAFFOLD", "set by `cora init` for the introspect and generate children it runs"],
     // The port dev hands its backend, for the `generate-sdk` child it runs
     // before that backend has bound — the SDK README's example names it.
     // Nobody sets it; the README of a hand-run `generate-sdk` reads
     // `.rebase/state.json` instead.
-    ["CORABASE_DEV_BACKEND_URL", "set by `corabase dev` for the generate-sdk child it spawns"],
+    ["CORABASE_DEV_BACKEND_URL", "set by `cora dev` for the generate-sdk child it spawns"],
     // The CLI resolves which database this project is on — a pure decision, no
     // daemon started — and tells the driver, so the driver's own text can stop
-    // recommending `corabase db generate` on a database that refuses it. Nobody
+    // recommending `cora db generate` on a database that refuses it. Nobody
     // sets it; a reader who did would only be lying to the driver about which
     // database they are on.
     ["CORABASE_DEV_DATABASE_KIND", "set by the CLI for the driver child it spawns"],
-    // `corabase cloud init --claim` asks for the app's key itself once the deploy
+    // `cora cloud init --claim` asks for the app's key itself once the deploy
     // it runs is done, so it tells that child deploy not to ask too: a second
     // key would revoke the first. Nobody sets it by hand.
-    ["CORABASE_CLOUD_INIT_DEPLOY", "set by `corabase cloud init` for the deploy it spawns"],
+    ["CORABASE_CLOUD_INIT_DEPLOY", "set by `cora cloud init` for the deploy it spawns"],
     // The driver runs in `backend/`, so it cannot see where `rebase` was run;
     // the CLI tells it, and backup paths resolve against that. Nobody sets it.
     ["CORABASE_INVOCATION_CWD", "set by the CLI for the driver child it spawns"],
@@ -126,7 +126,7 @@ const NOT_OURS = new Map([
     ["CORABASE_DATABASE_SOURCE", "set by the CLI for the driver child it spawns"],
     // The database the checkout is switched to, from the CLI's branch pointer,
     // so the driver's `branch prune` keeps it and `branch list` marks it.
-    // Nobody sets it; `corabase db branch switch` is how a checkout moves.
+    // Nobody sets it; `cora db branch switch` is how a checkout moves.
     ["CORABASE_ACTIVE_BRANCH_DATABASE", "set by the CLI for the driver child it spawns"],
     ["CORABASE_JSON", "set by the CLI for its own subprocesses"],
     // Only in the frozen 0.17.3 `bucket` literal in resource_kinds.ts; the

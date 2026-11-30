@@ -1,7 +1,7 @@
 
 import type { FieldProps as CoreFieldProps, AdminCollection } from "@corabase/cms-types";
 import type { FieldProps, PropertyFieldBindingProps } from "../types/fields";
-import type { RebasePlugin, PluginFieldBuilderParams, PropertyConfig, Property } from "@corabase/cms-types";
+import type { CorabasePlugin, PluginFieldBuilderParams, PropertyConfig, Property } from "@corabase/cms-types";
 import React, { ComponentType, ReactElement, Suspense, useCallback, useRef } from "react";
 import { deepEqual as equal } from "fast-equals"
 
@@ -15,7 +15,7 @@ import { useClearRestoreValue } from "./useClearRestoreValue";
 
 import { isPropertyBuilder, resolveProperty } from "@corabase/cms-types";
 import { isDisabled, isHidden, isReadOnly } from "@corabase/app";
-import { useAuthController, useCustomizationController, useRebaseContext, useSlot, useTranslation } from "@corabase/app";
+import { useAuthController, useCustomizationController, useCorabaseContext, useSlot, useTranslation } from "@corabase/app";
 import { Typography } from "@corabase/ui";
 import { getFieldConfig, getFieldId } from "../components/field_configs";
 import { ErrorBoundary } from "@corabase/ui";
@@ -259,7 +259,7 @@ function FieldInternal<CustomProps, M extends Record<string, unknown>>
     // two field slots render here rather than in each field binding: a slot
     // honoured by the string field and not by the date field is worse than one
     // that never renders at all.
-    const rebaseContext = useRebaseContext();
+    const rebaseContext = useCorabaseContext();
     const fieldSlotProps = React.useMemo(() => ({
         propertyKey,
         property,
@@ -397,7 +397,7 @@ const MemoisedField = React.memo(
  *   field is resolved through it.
  * Inside maps, arrays and blocks too, since their bindings render the children.
  */
-const shouldPropertyReRender = (property: Property | undefined, plugins?: RebasePlugin[], propertyConfigs?: Record<string, PropertyConfig>): boolean => {
+const shouldPropertyReRender = (property: Property | undefined, plugins?: CorabasePlugin[], propertyConfigs?: Record<string, PropertyConfig>): boolean => {
     if (!property) return false;
     if (plugins?.some((plugin) => plugin.fieldBuilder)) {
         return true;
@@ -437,7 +437,7 @@ interface UseWrappedComponentParams<M extends Record<string, unknown> = Record<s
     propertyKey: string,
     property: Property,
     Component: ComponentType<FieldProps<Property, unknown, M>>,
-    plugins?: RebasePlugin[]
+    plugins?: CorabasePlugin[]
 }
 
 function useWrappedComponent<T, M extends Record<string, unknown> = Record<string, unknown>>(

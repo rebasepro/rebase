@@ -3,7 +3,7 @@ import { users } from "./users";
 
 const formatEnum = pgEnum("format_enum", ["html", "markdown", "text"]);
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "title" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 export const messages = defineTable("messages", {
     columns: {

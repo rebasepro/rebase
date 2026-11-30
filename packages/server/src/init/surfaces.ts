@@ -163,7 +163,7 @@ export function resolveSurfaces(options?: RuntimeSurfaceOptions, env: SurfaceEnv
     }
     // `mcp` is documented as switched on by `CORABASE_MCP_ENABLED`, and the
     // containerized boot path reads it (`resolveRole`). A backend built in
-    // code — `initializeRebaseBackend`, `createRebaseBackend` — passed only its
+    // code — `initializeCorabaseBackend`, `createCorabaseBackend` — passed only its
     // own options here, so following the documentation left `/mcp` a bare 404
     // with nothing in the log. The variable now answers for a caller that did
     // not decide; a `surfaces.mcp` in code still wins.

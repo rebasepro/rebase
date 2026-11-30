@@ -1,7 +1,7 @@
 /**
  * Storage maintenance: the objects a source holds that no row names
- * (`corabase storage orphans`), and copying a folder of objects from one source
- * to another (`corabase storage move`).
+ * (`cora storage orphans`), and copying a folder of objects from one source
+ * to another (`cora storage move`).
  *
  * Nothing deletes a stored file when its field is cleared, its file replaced or
  * its row deleted — two rows may hold one key, so the panel cannot know a file

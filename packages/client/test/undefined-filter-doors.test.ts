@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { RebaseClientError, type FindParams, type LogicalCondition } from "@corabase/types";
+import { CorabaseClientError, type FindParams, type LogicalCondition } from "@corabase/types";
 import { buildAggregateQueryString, buildQueryBody, buildQueryString, writeFilterBody } from "../src/transport";
 import { createTableClient } from "../src/table";
 import { createMockTransport } from "./support/fake-transport";
@@ -22,11 +22,11 @@ const uid: string | undefined = undefined;
 
 const neqUnset: LogicalCondition = { type: "and", conditions: [{ column: "owner_id", operator: "!=", value: uid }] };
 
-function refusal(run: () => unknown): RebaseClientError {
+function refusal(run: () => unknown): CorabaseClientError {
     try {
         run();
     } catch (error) {
-        if (error instanceof RebaseClientError) return error;
+        if (error instanceof CorabaseClientError) return error;
         throw error;
     }
     throw new Error("expected an INVALID_FILTER refusal, and the call went through");
@@ -152,7 +152,7 @@ describe("a subscription refuses what the listing refuses", () => {
         await flush();
 
         expect(realtime.listenCollection).not.toHaveBeenCalled();
-        expect((onError.mock.calls[0][0] as RebaseClientError).code).toBe("INVALID_FILTER");
+        expect((onError.mock.calls[0][0] as CorabaseClientError).code).toBe("INVALID_FILTER");
     });
 
     it("listen() with an undefined value in an include's `where`", async () => {
@@ -165,7 +165,7 @@ describe("a subscription refuses what the listing refuses", () => {
         await flush();
 
         expect(realtime.listenCollection).not.toHaveBeenCalled();
-        expect((onError.mock.calls[0][0] as RebaseClientError).code).toBe("INVALID_FILTER");
+        expect((onError.mock.calls[0][0] as CorabaseClientError).code).toBe("INVALID_FILTER");
     });
 
     it("listenCount() with an undefined value in `where` or `logical`", async () => {
@@ -180,8 +180,8 @@ describe("a subscription refuses what the listing refuses", () => {
 
         expect(realtime.listenCollection).not.toHaveBeenCalled();
         expect(onError).toHaveBeenCalledTimes(2);
-        expect((onError.mock.calls[0][0] as RebaseClientError).code).toBe("INVALID_FILTER");
-        expect((onError.mock.calls[1][0] as RebaseClientError).code).toBe("INVALID_FILTER");
+        expect((onError.mock.calls[0][0] as CorabaseClientError).code).toBe("INVALID_FILTER");
+        expect((onError.mock.calls[1][0] as CorabaseClientError).code).toBe("INVALID_FILTER");
     });
 
     it("listenById() with an undefined value in an include's `where`", async () => {
@@ -194,6 +194,6 @@ describe("a subscription refuses what the listing refuses", () => {
         await flush();
 
         expect(realtime.listenOne).not.toHaveBeenCalled();
-        expect((onError.mock.calls[0][0] as RebaseClientError).code).toBe("INVALID_FILTER");
+        expect((onError.mock.calls[0][0] as CorabaseClientError).code).toBe("INVALID_FILTER");
     });
 });

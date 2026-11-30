@@ -1,5 +1,5 @@
 ---
-sourceHash: 0397905a0cf1ecee
+sourceHash: 2cc0654009a0a882
 title: Déployer Corabase sur Fly.io
 description: Découvrez comment déployer Corabase mondialement ou restreindre son déploiement aux centres de données européens avec Fly.io.
 sidebar_label: Fly.io
@@ -7,7 +7,7 @@ sidebar_label: Fly.io
 
 Fly.io exécute des conteneurs Docker au plus près de vos utilisateurs sur un réseau Anycast mondial, et offre une grande flexibilité quant à l'emplacement des données — une solution idéale pour un déploiement Corabase ciblé strictement sur l'Europe. Fly dispose de centres de données à **Amsterdam (ams)**, **Francfort (fra)**, **Madrid (mad)** et **Paris (cdg)**.
 
-Rien sur cette page n'est spécifique à Fly concernant votre projet. Un déploiement Corabase est composé de deux éléments distincts — l'image runtime publiée, et le **bundle** produit par `corabase build` — et ce même bundle s'exécute sous Docker Compose sur un ordinateur portable, sur Corabase Cloud, via le [Helm chart](/docs/deployment/kubernetes) et ici.
+Rien sur cette page n'est spécifique à Fly concernant votre projet. Un déploiement Corabase est composé de deux éléments distincts — l'image runtime publiée, et le **bundle** produit par `cora build` — et ce même bundle s'exécute sous Docker Compose sur un ordinateur portable, sur Corabase Cloud, via le [Helm chart](/docs/deployment/kubernetes) et ici.
 
 ## 1. Initialiser l'application Fly
 
@@ -29,16 +29,16 @@ Si vos tables déclarent une colonne `col.vector()`, activez l'extension une seu
 
 ## 2. Construire le bundle et faire pointer fly.toml vers l'image runtime
 
-Il n'y a **aucune image applicative à construire à partir de vos sources**. `corabase build` produit un répertoire `dist-bundle` contenant vos tables compilées, vos fonctions, vos tâches cron et — si votre projet déclare une application statique — votre frontend compilé :
+Il n'y a **aucune image applicative à construire à partir de vos sources**. `cora build` produit un répertoire `dist-bundle` contenant vos tables compilées, vos fonctions, vos tâches cron et — si votre projet déclare une application statique — votre frontend compilé :
 
 ```bash
-corabase build
+cora build
 ```
 
 Commitez un `Dockerfile` de trois lignes à la racine du projet :
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
@@ -102,12 +102,12 @@ Ce que `ensure` ne fait jamais, en revanche, c'est modifier quelque chose qui ex
 Une chose nécessite donc toujours la CLI, exécutée depuis un checkout local ou un job de CI :
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Toute modification qui n'est pas purement additive — une colonne renommée, un type restreint, un champ supprimé.
 
-Pour un Postgres Fly privé, ouvrez un tunnel avec `fly proxy 5432 -a <your-db-app>` et faites pointer `DATABASE_URL` vers `localhost:5432`. L'image runtime étant fournie sans la CLI, celle-ci ne s'exécute jamais à l'intérieur de la machine et une `release_command` ne peut pas non plus l'appeler. Pour des migrations versionnées, commitez les fichiers de migration avec `corabase db generate` et exécutez plutôt `corabase db migrate` en tant qu'étape de release.
+Pour un Postgres Fly privé, ouvrez un tunnel avec `fly proxy 5432 -a <your-db-app>` et faites pointer `DATABASE_URL` vers `localhost:5432`. L'image runtime étant fournie sans la CLI, celle-ci ne s'exécute jamais à l'intérieur de la machine et une `release_command` ne peut pas non plus l'appeler. Pour des migrations versionnées, commitez les fichiers de migration avec `cora db generate` et exécutez plutôt `cora db migrate` en tant qu'étape de release.
 
 ## Stockage de fichiers
 

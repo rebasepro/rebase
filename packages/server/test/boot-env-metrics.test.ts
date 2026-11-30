@@ -1,9 +1,9 @@
 import { isLocalhostOrigin, loadBootEnv, resolveCorsOrigin, resolveEnableSwagger } from "../src/boot/env";
-import type { RebaseBootEnv } from "../src/boot/env";
+import type { CorabaseBootEnv } from "../src/boot/env";
 import { MetricsRegistry, classifySurface, isUncountedPath } from "../src/metrics";
 
-function env(overrides: Partial<RebaseBootEnv>): RebaseBootEnv {
-    return { NODE_ENV: "development", ...overrides } as RebaseBootEnv;
+function env(overrides: Partial<CorabaseBootEnv>): CorabaseBootEnv {
+    return { NODE_ENV: "development", ...overrides } as CorabaseBootEnv;
 }
 
 /**
@@ -182,7 +182,7 @@ describe("resolveCorsOrigin", () => {
 /**
  * This defaulted to a flat `false`, and the runtime is how every scaffolded
  * project boots — so `/api/docs` and `/api/swagger` 404'd for projects that
- * never asked, including the one `corabase init` tells the user to open. The
+ * never asked, including the one `cora init` tells the user to open. The
  * distinction the tests below pin is that "unset" is not "off": it defers to the
  * server's own policy (the schema endpoint's audience) in every environment.
  */

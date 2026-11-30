@@ -1,5 +1,5 @@
 /**
- * Shared foundation for the `corabase cloud` command family.
+ * Shared foundation for the `cora cloud` command family.
  *
  * Everything cloud subcommands need in common lives here:
  *   - credential storage  (~/.rebase/credentials.json, keyed per control-plane host)
@@ -20,7 +20,7 @@ import { spawn } from "child_process";
 import chalk from "chalk";
 import arg from "arg";
 import inquirer from "inquirer";
-import { createMemoryStorage, createRebaseClient, type AuthStorage } from "@corabase/client";
+import { createMemoryStorage, createCorabaseClient, type AuthStorage } from "@corabase/client";
 import { findProjectRoot } from "../../utils/project";
 import { parseCommandArgs } from "../../utils/args";
 import { cliUserAgent } from "../../utils/version";
@@ -57,7 +57,7 @@ function credentialsPath(): string {
  * REST serves every column under its own property name, so the relation comes
  * back as `billingAccountId`. Both readers in this CLI checked
  * `billing_account_id` and `billingAccount` — neither is what arrives — so
- * `corabase cloud billing` answered "no billing account" for every organization,
+ * `cora cloud billing` answered "no billing account" for every organization,
  * and the deploy pre-check never saw an internal plan. The other two spellings
  * are still accepted: older servers and fixtures send them.
  */
@@ -88,12 +88,12 @@ export function projectLinkPath(cwd: string = process.cwd()): string {
 */
 
 interface CloudContextEntry {
-    /** Raw JSON blob the SDK auth module persists (the RebaseSession). */
+    /** Raw JSON blob the SDK auth module persists (the CorabaseSession). */
     auth?: string;
     /** Active organization id for this host, if the user selected one. */
     org?: string;
     /**
-     * Unclaimed projects `corabase cloud init --claim` provisioned on this host,
+     * Unclaimed projects `cora cloud init --claim` provisioned on this host,
      * keyed by project id: each one's token and claim link. See
      * {@link EphemeralGrant}.
      */
@@ -218,7 +218,7 @@ export function grantForLink(link: ProjectLink | null | undefined): EphemeralGra
 
 /**
  * The grant a link names as it is stored, expired or not, with the host it is
- * kept under: what `corabase cloud claim` reads, so it can say "expired" rather
+ * kept under: what `cora cloud claim` reads, so it can say "expired" rather
  * than "never had one".
  */
 export function storedGrantForLink(link: ProjectLink | null | undefined): { url: string; grant: EphemeralGrant } | undefined {
@@ -251,16 +251,16 @@ export function projectDotenvSetsAppKey(): boolean {
  * it. It is minted to expire with the claim window; a claim hands it over to
  * the person who claims (the control plane lifts its expiry), so an unclaimed
  * project's key stops at the window's end and a claimed one's does not. The
- * claimer replaces it — the agent holds a copy — with `corabase cloud app-key
+ * claimer replaces it — the agent holds a copy — with `cora cloud app-key
  * rotate`. Every command that knows the date says so.
  */
 export function appKeyExpiryNote(expiresAt: string): string {
     return `${APP_KEY_ENV} in .env stops working at ${new Date(expiresAt).toLocaleString()} unless the project is claimed first: `
         + "claiming hands the key to the person who claims it, and it stops expiring. "
-        + `They can replace it with \`corabase cloud app-key rotate\`.`;
+        + `They can replace it with \`cora cloud app-key rotate\`.`;
 }
 
-/** Host that a bare `corabase cloud` command should target, if any. */
+/** Host that a bare `cora cloud` command should target, if any. */
 function currentContextUrl(): string | undefined {
     return readCredentials().current;
 }
@@ -351,7 +351,7 @@ source: "env" };
     /*
      * A direct link is a tenant, not a control plane.
      *
-     * `corabase cloud link <url>` points this checkout at ONE running Corabase API
+     * `cora cloud link <url>` points this checkout at ONE running Corabase API
      * — "no control plane, no login", as its own help page puts it — so its URL
      * is the customer's own backend. Returning it here made it the control
      * plane for the entire `cloud` family: `whoami` reported "Not logged in to
@@ -412,7 +412,7 @@ permissive: true }
 
     fail(
         `This directory is linked directly to ${chalk.cyan(link.url)} — `
-        + `${chalk.bold("corabase cloud unlink")} first, or pass ${chalk.bold("--project")}.`,
+        + `${chalk.bold("cora cloud unlink")} first, or pass ${chalk.bold("--project")}.`,
         "A direct link is one backend, not a control plane: it has no projects, no organizations and no session.",
         "direct_link"
     );
@@ -428,7 +428,7 @@ function normalizeUrl(url: string): string {
    Corabase client factory + auth guard
    ═══════════════════════════════════════════════════════════════ */
 
-export type CloudClient = ReturnType<typeof createRebaseClient>;
+export type CloudClient = ReturnType<typeof createCorabaseClient>;
 
 /**
  * Build an SDK client bound to a control-plane host, backed by the on-disk
@@ -437,7 +437,7 @@ export type CloudClient = ReturnType<typeof createRebaseClient>;
  * by `requireClient`.
  */
 export function createCloudClient(url: string): CloudClient {
-    return createRebaseClient({
+    return createCorabaseClient({
         baseUrl: url,
         // No cloud subcommand needs a socket. The one that looks like it might —
         // `logs -f` — polls `deployments.findById` on a timer (see
@@ -448,7 +448,7 @@ export function createCloudClient(url: string): CloudClient {
         // meaning it when the client grew a diagnostic for the case it produces:
         // realtime is on unless you switch it off, so "on, with no usable URL"
         // reads as a misconfiguration and warns. The warning is right — and it
-        // was firing on every single `corabase cloud` invocation, telling the user
+        // was firing on every single `cora cloud` invocation, telling the user
         // to fix the CLI's own client construction, in prose they had no way to
         // act on. `realtime: false` is the escape it names: it is the difference
         // between "no socket, because I never asked for one" and "no socket, and
@@ -488,7 +488,7 @@ const STATIC_TOKENS = new WeakMap<object, string>();
 const GRANT_CLIENTS = new WeakMap<object, string>();
 
 /**
- * The project whose `corabase cloud init --claim` token a client holds, or
+ * The project whose `cora cloud init --claim` token a client holds, or
  * undefined for a session or `CORABASE_TOKEN`: what `whoami` reports, since
  * {@link requireClient} may pick the grant over `CORABASE_TOKEN`.
  */
@@ -506,7 +506,7 @@ export function grantProjectOf(client: object): string | undefined {
  * refresh and "log in again" is the wrong remedy for a token.
  */
 export function createTokenClient(url: string, token: string, ephemeralProjectId?: string): CloudClient {
-    const client = createRebaseClient({
+    const client = createCorabaseClient({
         baseUrl: url,
         realtime: false,
         headers: { "User-Agent": cliUserAgent() },
@@ -649,13 +649,13 @@ async function explainRefusedToken(url: string, token: string): Promise<never> {
     if (await probeToken(url, token) === "accepted") {
         fail(
             `This command needs a signed-in session, and ${TOKEN_ENV} is an API token.`,
-            `Unset ${TOKEN_ENV} and run ${chalk.bold("corabase cloud login")} to run it.`,
+            `Unset ${TOKEN_ENV} and run ${chalk.bold("cora cloud login")} to run it.`,
             "session_required"
         );
     }
     fail(
         `${TOKEN_ENV} was rejected by ${url}: it has expired, been revoked, or was not issued by this control plane.`,
-        `Create a new one with ${chalk.bold("corabase cloud tokens create")} and put it in ${TOKEN_ENV}.`,
+        `Create a new one with ${chalk.bold("cora cloud tokens create")} and put it in ${TOKEN_ENV}.`,
         "token_rejected"
     );
 }
@@ -708,21 +708,21 @@ async function explainRefusedGrant(url: string, projectId: string, token: string
     const verdict = await probeToken(url, token);
     if (verdict === "accepted") {
         fail(
-            `This command needs a signed-in session, and this directory uses the token \`corabase cloud init --claim\` stored for project ${projectId}.`,
+            `This command needs a signed-in session, and this directory uses the token \`cora cloud init --claim\` stored for project ${projectId}.`,
             // As narrowed on the control plane: an unclaimed project's token
             // reads no secret back — no variable's value, no database
             // password — and opens no tunnel or preview.
             "That token still deploys, reads logs and metrics, sets environment variables and runs `db info`, "
                 + "but reads no secret back (no variable's value, no database password) and cannot open `db connect` or a preview; "
-                + `${chalk.bold("corabase cloud whoami")} shows it, the claim URL and when it expires. `
-                + `Run this command as a person once the project is claimed: ${chalk.bold("corabase cloud login")}.`,
+                + `${chalk.bold("cora cloud whoami")} shows it, the claim URL and when it expires. `
+                + `Run this command as a person once the project is claimed: ${chalk.bold("cora cloud login")}.`,
             "session_required"
         );
     }
     if (verdict === "unknown") {
         fail(
-            `The token \`corabase cloud init --claim\` stored for project ${projectId} was refused by ${url}, and the control plane could not say why.`,
-            `The token and the claim URL are kept. Check your connection and run the command again; ${chalk.bold("corabase cloud whoami")} shows the claim URL.`,
+            `The token \`cora cloud init --claim\` stored for project ${projectId} was refused by ${url}, and the control plane could not say why.`,
+            `The token and the claim URL are kept. Check your connection and run the command again; ${chalk.bold("cora cloud whoami")} shows the claim URL.`,
             "token_rejected"
         );
     }
@@ -734,7 +734,7 @@ async function explainRefusedGrant(url: string, projectId: string, token: string
     const keyNote = grant && projectDotenvSetsAppKey() ? ` ${appKeyExpiryNote(grant.expiresAt)}` : "";
     if (readCredentials().contexts[url]?.auth) {
         fail(
-            `The token \`corabase cloud init --claim\` stored for project ${projectId} was refused by ${url}: the project was claimed, or it expired.`,
+            `The token \`cora cloud init --claim\` stored for project ${projectId} was refused by ${url}: the project was claimed, or it expired.`,
             `It is forgotten, and you are signed in to ${url}: run the command again and it uses your login.${keyNote}`,
             "token_rejected"
         );
@@ -744,10 +744,10 @@ async function explainRefusedGrant(url: string, projectId: string, token: string
             + keyNote
         : "";
     fail(
-        `The token \`corabase cloud init --claim\` stored for project ${projectId} was refused by ${url}.`,
+        `The token \`cora cloud init --claim\` stored for project ${projectId} was refused by ${url}.`,
         "Once a project is claimed its agent token stops working: sign in with "
-            + `${chalk.bold("corabase cloud login")} as the account that claimed it, or create a token there with `
-            + `${chalk.bold("corabase cloud tokens create")}.${claim}`,
+            + `${chalk.bold("cora cloud login")} as the account that claimed it, or create a token there with `
+            + `${chalk.bold("cora cloud tokens create")}.${claim}`,
         "token_rejected"
     );
 }
@@ -760,7 +760,7 @@ async function explainRefusedGrant(url: string, projectId: string, token: string
  * project `init --claim` provisioned, when `CORABASE_TOKEN` holds no scope on that
  * project (one `/api/auth/scopes` call): the project's own token acts there
  * instead, and the command says so once. Next, a directory linked to a
- * project `corabase cloud init --claim` provisioned uses the token stored for it
+ * project `cora cloud init --claim` provisioned uses the token stored for it
  * (see {@link EphemeralGrant}) until it expires: nobody can sign in as that
  * project's owner, so a login could not reach it anyway. Otherwise it is the
  * `cloud login` session — see {@link requireSessionClient}.
@@ -804,7 +804,7 @@ export async function requireClient(rawArgs: string[]): Promise<{ client: CloudC
                 if (!TOLD_GRANT_PREFERRED.has(displaced.projectId)) {
                     TOLD_GRANT_PREFERRED.add(displaced.projectId);
                     warn(
-                        `${TOKEN_ENV} holds no scope on project ${displaced.projectId}, so the token \`corabase cloud init --claim\` stored for it is used instead.`,
+                        `${TOKEN_ENV} holds no scope on project ${displaced.projectId}, so the token \`cora cloud init --claim\` stored for it is used instead.`,
                         `Pass --project to act on another project with ${TOKEN_ENV}, or give ${TOKEN_ENV} a capability on this one.`
                     );
                 }
@@ -812,7 +812,7 @@ export async function requireClient(rawArgs: string[]): Promise<{ client: CloudC
             }
         }
         warn(
-            `${TOKEN_ENV} is set, so it is used instead of the token \`corabase cloud init --claim\` stored for project ${displaced.projectId}.`,
+            `${TOKEN_ENV} is set, so it is used instead of the token \`cora cloud init --claim\` stored for project ${displaced.projectId}.`,
             `Unset ${TOKEN_ENV} to act on that project with its own token.`
         );
     }
@@ -847,13 +847,13 @@ export async function requireSessionClient(
         if (envToken()) {
             fail(
                 `This command needs a signed-in session for ${chalk.cyan(url)}, and ${TOKEN_ENV} is an API token.`,
-                `A token cannot ${action}. Run ${chalk.bold("corabase cloud login")} first.`,
+                `A token cannot ${action}. Run ${chalk.bold("cora cloud login")} first.`,
                 "session_required"
             );
         }
         fail(
             `Not logged in to ${chalk.cyan(url)}.`,
-            `Run ${chalk.bold("corabase cloud login")} first.`,
+            `Run ${chalk.bold("cora cloud login")} first.`,
             "not_logged_in"
         );
     }
@@ -864,7 +864,7 @@ export async function requireSessionClient(
         } catch {
             fail(
                 `Your session for ${chalk.cyan(url)} has expired.`,
-                `Run ${chalk.bold("corabase cloud login")} to sign in again.`,
+                `Run ${chalk.bold("cora cloud login")} to sign in again.`,
                 // Distinct from `not_logged_in`: a caller retrying on a stale
                 // session should re-authenticate, not conclude it was never set
                 // up. Same remedy, different diagnosis.
@@ -1048,7 +1048,7 @@ export function removeLink(cwd: string = process.cwd()): boolean {
 }
 
 /**
- * Flags that may appear anywhere on a `corabase cloud` line, including *before*
+ * Flags that may appear anywhere on a `cora cloud` line, including *before*
  * the resource group.
  *
  * They have to be declared wherever positionals are resolved, because `arg`'s
@@ -1105,7 +1105,7 @@ export function requireProjectRef(rawArgs: string[]): string {
 
 /**
  * Whether this machine can act on the control plane at `url` as someone: a
- * `corabase cloud login` session for that host, or `CORABASE_TOKEN`. Read from the
+ * `cora cloud login` session for that host, or `CORABASE_TOKEN`. Read from the
  * credentials file only — no request — so a refusal can say which step is next.
  */
 export function hasCloudCredential(url: string): boolean {
@@ -1115,8 +1115,8 @@ export function hasCloudCredential(url: string): boolean {
 /**
  * What a command that needs a project says in a directory that is not linked.
  *
- * It said "Pass --project <slug> or run corabase cloud link" to everyone, and
- * `deploy` is the last step `corabase init` prints — so a new user's first
+ * It said "Pass --project <slug> or run cora cloud link" to everyone, and
+ * `deploy` is the last step `cora init` prints — so a new user's first
  * deploy bounced four times: link wants a sign-in, then a project, which
  * `link` cannot make. Someone with no session is shown the whole first deploy
  * in order, as the Cloud docs give it; someone signed in, the two ways to get
@@ -1128,18 +1128,18 @@ export function notLinkedGuidance(signedIn: boolean): [message: string, hint: st
             "This directory is not linked to a Corabase Cloud project, and you are not signed in.",
             [
                 "To deploy it for the first time:",
-                `  ${chalk.bold("corabase cloud login")}`,
-                `  ${chalk.bold("corabase cloud billing setup")}            once per organization`,
-                `  ${chalk.bold("corabase cloud projects create --link")}   creates the project and links this directory`,
-                `  ${chalk.bold("corabase cloud deploy")}`,
-                `A project you already have: ${chalk.bold("corabase cloud link <slug>")} after signing in, or ${chalk.bold("--project <slug>")}.`
+                `  ${chalk.bold("cora cloud login")}`,
+                `  ${chalk.bold("cora cloud billing setup")}            once per organization`,
+                `  ${chalk.bold("cora cloud projects create --link")}   creates the project and links this directory`,
+                `  ${chalk.bold("cora cloud deploy")}`,
+                `A project you already have: ${chalk.bold("cora cloud link <slug>")} after signing in, or ${chalk.bold("--project <slug>")}.`
             ].join("\n  ")
         ];
     }
     return [
         "No project specified and this directory is not linked.",
-        `Create one and link this directory: ${chalk.bold("corabase cloud projects create --link")}.\n`
-        + `  Link one you have: ${chalk.bold("corabase cloud link <slug>")}, or pass ${chalk.bold("--project <slug>")}.`
+        `Create one and link this directory: ${chalk.bold("cora cloud projects create --link")}.\n`
+        + `  Link one you have: ${chalk.bold("cora cloud link <slug>")}, or pass ${chalk.bold("--project <slug>")}.`
     ];
 }
 
@@ -1204,7 +1204,7 @@ export async function resolveProjectRef(ref: string, client: CloudClient): Promi
     if (id === undefined) {
         fail(
             `No project with slug ${chalk.bold(ref)}.`,
-            `List yours with ${chalk.bold("corabase cloud projects")}.`,
+            `List yours with ${chalk.bold("cora cloud projects")}.`,
             "project_not_found"
         );
     }
@@ -1314,7 +1314,7 @@ export function initOutputMode(
 permissive: true });
     // Most explicit wins. `CORABASE_JSON=0` is the half that was missing: the
     // "stdout is not a TTY" rule is right for a result, and wrong for the reader
-    // who ran `corabase cloud env --help | less` and got a JSON object. There was
+    // who ran `cora cloud env --help | less` and got a JSON object. There was
     // no way to say so — `--json` could only turn the mode ON, and `CORABASE_JSON`
     // was tested against "1" alone, so any other value including "0" fell
     // through to the TTY test and set it anyway. Any spelling of yes or no now
@@ -1347,7 +1347,7 @@ function stripAnsi(s: string): string {
  *
  * Indented, because the overwhelmingly common reader is a person or an agent
  * looking at a terminal — JSON mode is entered automatically whenever stdout is
- * not a TTY, so `corabase cloud deployments list` piped anywhere at all produced
+ * not a TTY, so `cora cloud deployments list` piped anywhere at all produced
  * a project's entire deployment history as one unwrapped line. `JSON.parse`
  * does not care about the whitespace; everything else does.
  */
@@ -1371,7 +1371,7 @@ export function emit<T>(human: () => void, json: JsonArg<T>): void {
  * `json: unknown` accepted a function without complaint, and four call sites in
  * `resources.ts` passed `() => ({ … })` — mirroring the human argument beside
  * it, which *is* a thunk. In JSON mode `printJson` then stringified a function,
- * which is `undefined`. So `corabase cloud compute`, `compute set` and two
+ * which is `undefined`. So `cora cloud compute`, `compute set` and two
  * cluster commands printed the single word `undefined` on every piped or
  * `--json` run — and since this family forces JSON mode off a TTY, that is
  * every scripted use of them.
@@ -1386,7 +1386,7 @@ export type JsonArg<T> = T extends (...args: never[]) => unknown ? never : T;
  * same command in JSON mode.
  *
  * `--help` is the one place where "stdout is not a TTY" is a weak signal: a
- * person runs `corabase cloud db --help | less` and wants the page. But the rule
+ * person runs `cora cloud db --help | less` and wants the page. But the rule
  * this family promises is that stdout carries one JSON value whenever it is not
  * a terminal, and a help page is the easiest possible thing to describe
  * structurally — so rather than carve out an exception, help answers the same
@@ -1416,7 +1416,7 @@ actions: actions.map(entry => describeAction(entry, command)),
  *
  * The page used to exist twice: a hand-formatted template literal for a
  * terminal, and a bare list of action WORDS for everything else. So the two
- * answers to `--help` were not the same answer — piped, `corabase cloud env
+ * answers to `--help` were not the same answer — piped, `cora cloud env
  * --help` said `["list","set","unset","reveal","pull"]` and not one description,
  * not one flag, and not the sentence about build-time variables that is the
  * whole reason the page exists. This family forces JSON mode off a TTY, so that
@@ -1437,7 +1437,7 @@ export interface HelpAction {
     section?: string;
 }
 
-/** A whole group page — `corabase cloud env --help`. */
+/** A whole group page — `cora cloud env --help`. */
 export interface GroupHelp {
     /** The command words, no leading `rebase`: `cloud env`, or `cloud` itself. */
     command: string;
@@ -1451,7 +1451,7 @@ export interface GroupHelp {
     /**
      * The options every command of this family takes, under "Global options".
      * Defaults to the cloud family's ({@link GLOBAL_HELP_FLAGS}); the project
-     * commands (`corabase data`, `users`, …) pass their target flags.
+     * commands (`cora data`, `users`, …) pass their target flags.
      */
     globalFlags?: Array<[string, string]>;
     /** The usage line's tail, for a command that is not a group of actions: `[METHOD] <path>`. */
@@ -1463,7 +1463,7 @@ export interface GroupHelp {
  * lists group names, which are not actions of the command being described.
  *
  * `command` is the page's own command (`cloud env`), so the usage line a caller
- * reads is a line it can run: without it the answer said `corabase cloud set
+ * reads is a line it can run: without it the answer said `cora cloud set
  * KEY=VALUE`, which is a command that does not exist.
  */
 function describeAction(entry: string | HelpAction, command: string): Record<string, unknown> {
@@ -1472,7 +1472,7 @@ description: "",
 flags: [] };
     return {
         action: entry.action,
-        usage: `corabase ${command} ${entry.action}${entry.args ? ` ${entry.args}` : ""}`,
+        usage: `cora ${command} ${entry.action}${entry.args ? ` ${entry.args}` : ""}`,
         description: entry.description,
         flags: (entry.flags ?? []).map(([flag, description]) => ({ flag,
 description }))
@@ -1525,10 +1525,10 @@ export function printGroupHelp(page: GroupHelp): void {
         page.actions,
         () => {
             console.log("");
-            console.log(`${chalk.bold(`corabase ${page.command}`)} — ${page.title}`);
+            console.log(`${chalk.bold(`cora ${page.command}`)} — ${page.title}`);
             console.log("");
             console.log(chalk.green.bold("Usage"));
-            console.log(`  corabase ${page.command} ${chalk.blue(page.usage ?? "<action>")} [options]`);
+            console.log(`  cora ${page.command} ${chalk.blue(page.usage ?? "<action>")} [options]`);
 
             let section: string | undefined;
             for (const entry of page.actions) {
@@ -1569,7 +1569,7 @@ export function printGroupHelp(page: GroupHelp): void {
             console.log("");
         },
         {
-            usage: `corabase ${page.command} ${page.usage ?? "<action>"} [options]`,
+            usage: `cora ${page.command} ${page.usage ?? "<action>"} [options]`,
             summary: page.title,
             // `flags`, as on an action's page, so a reader takes one shape for
             // every page: the group's own options and the global ones. Each
@@ -1724,11 +1724,11 @@ export function requireInteractive(what: string, flags: string): void {
  * tell from a real one. `--project` is the flag every one of these commands
  * documents, so the failure was reachable from the help page:
  *
- *   corabase cloud env unset -p acme            → removed the variable "acme"
- *   corabase cloud env set KEY -p acme          → stored the value "acme"
- *   corabase cloud domains add -p acme          → registered the domain "acme"
- *   corabase cloud webhooks delete -p acme 42   → deleted webhook "acme", not 42
- *   corabase cloud cancel -p acme               → cancelled deployment id "acme"
+ *   cora cloud env unset -p acme            → removed the variable "acme"
+ *   cora cloud env set KEY -p acme          → stored the value "acme"
+ *   cora cloud domains add -p acme          → registered the domain "acme"
+ *   cora cloud webhooks delete -p acme 42   → deleted webhook "acme", not 42
+ *   cora cloud cancel -p acme               → cancelled deployment id "acme"
  *
  * The filter's other half is quieter. A flag nobody declared *is* dropped by
  * it — but only from the operands, never from the run: nothing rejects it, so
@@ -1756,7 +1756,7 @@ export function requireInteractive(what: string, flags: string): void {
  *    usage. (`parseCommandArgs` adds `--debug`/`--help` on top of that.)
  *  - A parse error is reported through `fail`, not thrown. A throw reaches
  *    `bin/rebase.js`, which prints `✗ …` to stderr — which is right for every
- *    other command and wrong here: `corabase cloud` is in JSON mode whenever
+ *    other command and wrong here: `cora cloud` is in JSON mode whenever
  *    stdout is not a TTY, i.e. always for the agents this family is built for,
  *    and it promises them exactly one JSON value. `fail` keeps that promise,
  *    with the same `usage` code the other refusals in this family use.
@@ -1788,8 +1788,8 @@ positionals: parsed.positionals };
  * The groups that switch on their action already do this in a `default:` case.
  * The groups written as a chain of `if (action === "x") return …` did not: a
  * word that matched nothing fell out of the chain into the *default* action, so
- * `corabase cloud storage creat` listed the buckets and exited 0, and
- * `corabase cloud billing usage` printed the account. Reporting a typo as a
+ * `cora cloud storage creat` listed the buckets and exited 0, and
+ * `cora cloud billing usage` printed the account. Reporting a typo as a
  * successful run of a different command is the failure mode this family exists
  * to not have — an agent branching on the exit code learns nothing, and a person
  * reads the output of a command they did not ask for.
@@ -1806,7 +1806,7 @@ export function requireKnownAction(
     if (action === undefined || known.includes(action)) return;
     fail(
         `Unknown ${group} command: ${action}`,
-        `Run \`corabase cloud ${group} --help\`. Actions: ${known.join(", ")}.`,
+        `Run \`cora cloud ${group} --help\`. Actions: ${known.join(", ")}.`,
         "unknown_command"
     );
 }
@@ -1832,7 +1832,7 @@ export function resolveTimeoutMs(
     if (!Number.isFinite(seconds) || seconds <= 0) {
         fail(
             `--timeout takes a number of seconds (got "${value}").`,
-            `Run \`corabase ${opts.command} --help\`.`,
+            `Run \`cora ${opts.command} --help\`.`,
             "usage"
         );
     }
@@ -1845,7 +1845,7 @@ export function resolveTimeoutMs(
  * On **stderr**, in both modes. It reads like a result and is not one: the
  * result is the JSON value (or the table) on stdout, and every JSON payload in
  * this family already carries `success: true`. Leaving this on stdout meant a
- * successful `corabase cloud link | jq` was handed a green tick followed by an
+ * successful `cora cloud link | jq` was handed a green tick followed by an
  * object — one stream, two syntaxes, and only the second parseable.
  *
  * It stays visible in JSON mode, unlike `note`: an agent that got a `success`
@@ -1871,7 +1871,7 @@ export function success(message: string): void {
  *   - A warning is a *condition*. It is as true when piped as when watched, so
  *     silencing it hides something the caller would want to know. `warn` never
  *     silences.
- *   - A note is *hand-holding*. "Next: run `corabase generate-sdk`" tells a person
+ *   - A note is *hand-holding*. "Next: run `cora generate-sdk`" tells a person
  *     what to type; the agent reading the JSON already has the same information
  *     structurally, or does not need it. Printing it anyway is transcript noise.
  *
@@ -1925,7 +1925,7 @@ export function keyValues(rows: Array<[string, string | null | undefined]>): voi
 }
 
 /**
- * Surface an SDK/HTTP error consistently. The SDK throws RebaseApiError with
+ * Surface an SDK/HTTP error consistently. The SDK throws CorabaseApiError with
  * a `.status` and `.message`; anything else falls back to its string form.
  *
  * The message is summarised rather than printed — see `summarizeError`. What

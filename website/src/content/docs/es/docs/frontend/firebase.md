@@ -1,5 +1,5 @@
 ---
-sourceHash: 0b11e8ecbececd54
+sourceHash: 93bb75483e96831a
 title: Firestore junto a Postgres
 sidebar_label: Firebase
 description: "Muestra colecciones de Firestore en el CMS junto a tus tablas de Postgres: defineFirestoreCollection, useFirestoreDataSource, externalCollections y referencias cruzadas entre documentos de Firestore y filas de Postgres en ambas direcciones."
@@ -68,7 +68,7 @@ export const firestoreEvents = defineFirestoreCollection({
 | `slug` | El nombre de la colección en el panel: su URL y el destino al que apuntan otras referencias. Debe ser diferente del slug de cada tabla. |
 | `path` | Dónde residen los documentos en Firestore, cuando no coincide con el slug. |
 | `name` | La etiqueta en la navegación. |
-| `dataSource` | La clave de la entrada `<Rebase dataSources>` que la lee: la `key` proporcionada a `useFirestoreDataSource`. Omítela únicamente cuando Firestore sea la fuente por defecto. |
+| `dataSource` | La clave de la entrada `<Corabase dataSources>` que la lee: la `key` proporcionada a `useFirestoreDataSource`. Omítela únicamente cuando Firestore sea la fuente por defecto. |
 | `databaseId` | Una base de datos de Firestore distinta de la predeterminada. |
 | `fields` | Los campos del documento, por clave. |
 | `subcollections` | Colecciones anidadas bajo cada documento, mostradas como pestañas del documento y almacenadas en `<path>/<id>/<child path>`. Cada una también es un `defineFirestoreCollection`. |
@@ -86,43 +86,43 @@ panel, no las de `customizeTable`, que es para tablas.
 
 ## Montarla junto a las tablas
 
-Dos pasos: registrar Firestore como fuente de datos en `<Rebase>`, y pasar la
-colección a `<RebaseCMS externalCollections>`.
+Dos pasos: registrar Firestore como fuente de datos en `<Corabase>`, y pasar la
+colección a `<CorabaseCMS externalCollections>`.
 
 ```tsx
 // frontend/src/App.tsx
 import React from "react";
 import { initializeApp } from "firebase/app";
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
-import { RebaseCMS, RebaseShell } from "@corabase/cms";
-import { RebaseStudio } from "@corabase/studio";
-import { createRebaseClient } from "@corabase/client";
+import { Corabase, CorabaseAuth, useCorabaseAuthController } from "@corabase/app";
+import { CorabaseCMS, CorabaseShell } from "@corabase/cms";
+import { CorabaseStudio } from "@corabase/studio";
+import { createCorabaseClient } from "@corabase/client";
 import { useFirestoreDataSource } from "@corabase/firebase";
 import { postsCms } from "./cms/posts";
 import { customersCms } from "./cms/customers";
 import { firestoreEvents } from "./cms/events";
 
-const rebaseClient = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });
+const rebaseClient = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 const firebaseApp = initializeApp({ projectId: "acme-ops", apiKey: "…", appId: "…" });
 
 export function App() {
-    const authController = useRebaseAuthController({ client: rebaseClient });
+    const authController = useCorabaseAuthController({ client: rebaseClient });
     const firestoreSource = useFirestoreDataSource({ key: "firestore", firebaseApp });
 
     return (
-        <Rebase
+        <Corabase
             client={rebaseClient}            // the default data source: the Postgres backend
             dataSources={[firestoreSource]}  // a second, direct source: Firestore
             authController={authController}
         >
-            <RebaseAuth/>
-            <RebaseCMS
+            <CorabaseAuth/>
+            <CorabaseCMS
                 tableCustomizations={[postsCms, customersCms]}
                 externalCollections={[firestoreEvents]}
             />
-            <RebaseStudio/>
-            <RebaseShell title="Acme Ops"/>
-        </Rebase>
+            <CorabaseStudio/>
+            <CorabaseShell title="Acme Ops"/>
+        </Corabase>
     );
 }
 ```
@@ -130,7 +130,7 @@ export function App() {
 El panel muestra cada tabla que sirve el backend, con `postsCms` y
 `customersCms` aplicados, y luego `fs_events`, en la misma navegación. Un slug
 identifica a una sola colección: se rechazará una colección externa que use el slug
-de una tabla, señalando ambas (consulta [collisions](/docs/frontend/#rebasecms-props)).
+de una tabla, señalando ambas (consulta [collisions](/docs/frontend/#corabasecms-props)).
 
 `useFirestoreDataSource` devuelve el mismo objeto en cada renderizado mientras sus
 opciones sean las mismas, por lo que puede ubicarse de forma inline en `dataSources`. Sus opciones:
@@ -246,5 +246,5 @@ Studio y `rls-check` no tienen nada que inspeccionar.
 
 - [Tablas en el CMS](/docs/collections/): lo que muestra la parte de Postgres sin configuración
 - [customizeTable](/docs/frontend/customize-table/): `referenceTo` y todas las demás opciones de tabla
-- [Visión general del frontend](/docs/frontend/): props de `<Rebase dataSources>` y `<RebaseCMS>`
+- [Visión general del frontend](/docs/frontend/): props de `<Corabase dataSources>` y `<CorabaseCMS>`
 - [Autenticación e inicio de sesión](/docs/frontend/authentication/): la superficie de inicio de sesión

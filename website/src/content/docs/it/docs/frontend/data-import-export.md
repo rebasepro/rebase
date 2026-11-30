@@ -1,5 +1,5 @@
 ---
-sourceHash: 67702547ad8f976d
+sourceHash: 9df14417c08f2f57
 title: Importazione ed esportazione dati
 sidebar_label: Importazione ed esportazione dati
 description: Importa dati da file CSV, JSON ed Excel nelle tue collezioni ed esporta i dati delle collezioni in formato CSV o JSON con campi calcolati opzionali.
@@ -145,7 +145,7 @@ Ciascuna voce di `additionalFields` presenta:
 | `key` | `string` | Nome della colonna nell'esportazione |
 | `builder` | `({ row, id, context }) => string \| Promise<string>` | Funzione che calcola il valore |
 
-La funzione `builder` riceve ciascun record esportato come `row`, nella struttura inviata dal server (date come stringhe ISO, una relazione belongsTo rappresentata dalla colonna della chiave esterna), l'`id` del record associato (la sua chiave primaria come stringa, con le parti di una chiave composita unite da `:::`), e l'oggetto `RebaseContext` (che include l'utente autenticato), consentendo di calcolare i valori in base sia ai dati che ai permessi.
+La funzione `builder` riceve ciascun record esportato come `row`, nella struttura inviata dal server (date come stringhe ISO, una relazione belongsTo rappresentata dalla colonna della chiave esterna), l'`id` del record associato (la sua chiave primaria come stringa, con le parti di una chiave composita unite da `:::`), e l'oggetto `CorabaseContext` (che include l'utente autenticato), consentendo di calcolare i valori in base sia ai dati che ai permessi.
 
 ## Passaggi successivi
 

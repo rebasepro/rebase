@@ -2,7 +2,7 @@
  * The per-action `--help` pages, held to the specs they describe.
  *
  * A help page that lists flags is only worth having if it is the SAME list the
- * command parses. `corabase cloud projects create --help` printed the generic
+ * command parses. `cora cloud projects create --help` printed the generic
  * index — no flags at all — so `--name`, `--subdomain` and `--type` were found
  * by reading `dist/index.es.js.map` on a real first deploy. A page that lists
  * them but drifts is the same problem one release later, and worse, because it
@@ -410,7 +410,7 @@ code: code ? code[1] : null });
         function isActionGroup(page: { command: string; usage: string; examples?: string[] }): boolean {
             const alternatives = actionAlternatives(page);
             if (!alternatives.length) return false;
-            const prefix = `corabase ${page.command} `;
+            const prefix = `cora ${page.command} `;
             return (page.examples ?? []).some(example =>
                 example.startsWith(prefix)
                 && alternatives.includes(example.slice(prefix.length).split(/\s+/)[0])
@@ -487,7 +487,7 @@ describe("no command's spec redeclares a global flag", () => {
      *
      * The renderer appends the globals under every page's own flag list, so a
      * page that also declares one prints it twice, with two descriptions that do
-     * not have to agree — and did not: `corabase cloud resources prune --help`
+     * not have to agree — and did not: `cora cloud resources prune --help`
      * showed `"--yes": "Skip the confirmation. Off a terminal it refuses rather
      * than assuming."` followed by `"--yes, -y": "Skip confirmation prompts"`,
      * and `db backup` and `db pitr` each had a third wording of their own.
@@ -574,7 +574,7 @@ describe("ACTION_HELP", () => {
         // Every example is a runnable line, not a fragment — this is what a
         // reader copies, and `check-doc-commands.mjs` checks the same shape for
         // the markdown.
-        for (const example of entry.examples) expect(example.startsWith("corabase cloud ")).toBe(true);
+        for (const example of entry.examples) expect(example.startsWith("cora cloud ")).toBe(true);
     });
 
     /**
@@ -640,7 +640,7 @@ describe("the compute pages", () => {
         expect(set).toContain(
             "On Belgium (europe-west1) the default reserves 100m CPU and 384Mi and can burst to 2 CPU and 2 GiB; "
             + "in Falkenstein and Helsinki memory may stretch to 1.4× the request and CPU to 10× (at most 1.7 vCPU). "
-            + "`corabase cloud compute` shows your project's numbers."
+            + "`cora cloud compute` shows your project's numbers."
         );
         expect(set).not.toMatch(/bursting to 2/);
     });

@@ -1,7 +1,7 @@
 import type { DataDriver } from "./controllers/data_driver";
 import type { StorageSource } from "./controllers/storage";
-import type { RebaseClient } from "./controllers/client";
-import type { RebaseSdkData } from "./controllers/data";
+import type { CorabaseClient } from "./controllers/client";
+import type { CorabaseSdkData } from "./controllers/data";
 import type { User } from "./users";
 import type { Register, RegisteredDatabase } from "./types/register";
 import type { CallerCredential } from "./types/api_keys";
@@ -10,13 +10,13 @@ import type { CallerCredential } from "./types/api_keys";
  * The client a collection callback is handed as `context.client`: the Corabase
  * client **without `data`**.
  *
- * A callback's queries go through {@link RebaseCallContext.data}. This client
+ * A callback's queries go through {@link CorabaseCallContext.data}. This client
  * is for everything else — functions, storage, email, and `dataAsAdmin` when a
  * callback deliberately needs an admin's reach.
  *
  * `data` is left off because server-side there is none. The object is the
  * `rebase` singleton, which omits `data` so that its admin-scoped plane has
- * exactly one name. This used to be declared as the full `RebaseClient`, so
+ * exactly one name. This used to be declared as the full `CorabaseClient`, so
  * `context.client.data.table(…)` compiled and then threw "Cannot read
  * properties of undefined" in production. In the browser the panel's client
  * does carry a `data`, but `context.data` is the accessor there too: one name
@@ -24,14 +24,14 @@ import type { CallerCredential } from "./types/api_keys";
  *
  * @group Hooks and utilities
  */
-export type RebaseCallbackClient<DB = RegisteredDatabase> = Omit<RebaseClient<DB>, "data">;
+export type CorabaseCallbackClient<DB = RegisteredDatabase> = Omit<CorabaseClient<DB>, "data">;
 
 /**
  * Context that is provided to entity callbacks (hooks).
  * It contains only the dependencies that are available in both the frontend and the backend.
  *
  * This is the *whole* context a collection callback gets, and it lives apart from
- * {@link RebaseContext} on purpose. `RebaseContext` widens it with nine admin-panel
+ * {@link CorabaseContext} on purpose. `CorabaseContext` widens it with nine admin-panel
  * controllers — navigation, side dialogs, snackbars — none of which exist in a
  * backend process. Keeping them in one type meant every backend module that
  * touched a callback signature transitively named the admin UI.
@@ -58,7 +58,7 @@ export type RebaseCallbackClient<DB = RegisteredDatabase> = Omit<RebaseClient<DB
  *
  * @group Hooks and utilities
  */
-export type RebaseCallContext<USER extends User = User, DB = RegisteredDatabase> = {
+export type CorabaseCallContext<USER extends User = User, DB = RegisteredDatabase> = {
 
     /**
      * The Corabase client instance.
@@ -75,7 +75,7 @@ export type RebaseCallContext<USER extends User = User, DB = RegisteredDatabase>
      * user-scoped operation to admin. For queries in a callback use
      * {@link data}; come here for functions, storage and email.
      *
-     * There is no `context.client.data`: see {@link RebaseCallbackClient}.
+     * There is no `context.client.data`: see {@link CorabaseCallbackClient}.
      *
      * @example
      * // In a beforeSave callback:
@@ -86,7 +86,7 @@ export type RebaseCallContext<USER extends User = User, DB = RegisteredDatabase>
      * const { client } = props.context;
      * const result = await client.functions.invoke('extract-job', { url });
      */
-    client: RebaseCallbackClient<DB>;
+    client: CorabaseCallbackClient<DB>;
 
     /**
      * Unified data access — `context.data.products.create(...)`.
@@ -129,7 +129,7 @@ export type RebaseCallContext<USER extends User = User, DB = RegisteredDatabase>
      * Untyped until the project registers its generated `Database` on
      * {@link Register}; typed from it from then on.
      */
-    data: RebaseSdkData<DB>;
+    data: CorabaseSdkData<DB>;
 
     /**
      * The driver executing the operation this callback is attached to.
@@ -138,7 +138,7 @@ export type RebaseCallContext<USER extends User = User, DB = RegisteredDatabase>
      * practice — the backend has always passed it, and the callbacks guide
      * documented `context.driver.withAuth(user)` in all six locales. The
      * contract simply did not name it, so `buildCallContext` was cast through
-     * `as RebaseCallContext` and nothing about the object was
+     * `as CorabaseCallContext` and nothing about the object was
      * type-checked at all.
      *
      * The guide no longer recommends `withAuth` — {@link data} is already
@@ -183,3 +183,9 @@ export type RebaseCallContext<USER extends User = User, DB = RegisteredDatabase>
      */
     credential?: CallerCredential;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseCallbackClient` in 0.39. */
+export type { CorabaseCallbackClient as RebaseCallbackClient };
+/** @deprecated Renamed to `CorabaseCallContext` in 0.39. */
+export type { CorabaseCallContext as RebaseCallContext };

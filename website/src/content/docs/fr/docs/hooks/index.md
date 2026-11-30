@@ -1,5 +1,5 @@
 ---
-sourceHash: 74d9a5027bc71f78
+sourceHash: e8bedfc34afd4695
 title: Référence des hooks
 sidebar_label: Hooks
 description: Hooks React fournis par Corabase pour accéder à l'authentification, aux données, à la navigation, aux panneaux latéraux, au stockage et à l'état de l'interface utilisateur.
@@ -7,17 +7,17 @@ description: Hooks React fournis par Corabase pour accéder à l'authentificatio
 
 ## Vue d'ensemble
 
-Corabase fournit des hooks React pour accéder aux fonctionnalités du framework depuis n'importe quel composant au sein de l'arbre du fournisseur `<Rebase>`.
+Corabase fournit des hooks React pour accéder aux fonctionnalités du framework depuis n'importe quel composant au sein de l'arbre du fournisseur `<Corabase>`.
 
-## `useRebaseContext`
+## `useCorabaseContext`
 
 Le hook principal — accédez à tout :
 
 ```typescript
-import { useRebaseContext } from "@corabase/app";
+import { useCorabaseContext } from "@corabase/app";
 
 function MyComponent() {
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
 
     context.data                      // Rows, as the server sends them; writes run browserCallbacks
     context.client                    // The full SDK client
@@ -61,7 +61,7 @@ function UserMenu() {
 
 Lisez et écrivez les lignes d'une collection dans le format envoyé par le serveur : les dates sous forme de chaînes ISO, une relation belongsTo sous sa colonne de clé étrangère (`author_id`). Il s'agit du même format que celui renvoyé par `client.data` et `context.data`, de sorte que le code écrit avec ces hooks se lit comme du code écrit directement avec le SDK.
 
-Les lignes de chaque collection proviennent de la source de données qu'elle déclare (`dataSource`, voir [Sources de données multiples](/docs/backend/multiple-sources)), et celles de toute autre collection proviennent de la source de données par défaut de l'application. Avec un `client`, la valeur par défaut est `client.data`, et les agrégations passent par HTTP. Sans client, il s'agit du pilote de la source de données par défaut (un pilote Firebase, par exemple). Lorsque la source de données prend en charge les souscriptions, les lignes restent synchronisées en temps réel. Dans le cas contraire, chaque hook d'une collection effectue une nouvelle lecture après chaque écriture effectuée au sein du même `<Rebase>` (via `useRowWrites`, `context.data`, un formulaire d'enregistrement ou une vue de collection) et après chaque changement signalé par le pilote de la source de données. Il en va de même pour les vues de collection de l'administration. Les options sont comparées par valeur, de sorte qu'un objet inline ne déclenche pas une nouvelle lecture à chaque rendu. `error` est une chaîne de message, et une écriture qui échoue est également rejetée.
+Les lignes de chaque collection proviennent de la source de données qu'elle déclare (`dataSource`, voir [Sources de données multiples](/docs/backend/multiple-sources)), et celles de toute autre collection proviennent de la source de données par défaut de l'application. Avec un `client`, la valeur par défaut est `client.data`, et les agrégations passent par HTTP. Sans client, il s'agit du pilote de la source de données par défaut (un pilote Firebase, par exemple). Lorsque la source de données prend en charge les souscriptions, les lignes restent synchronisées en temps réel. Dans le cas contraire, chaque hook d'une collection effectue une nouvelle lecture après chaque écriture effectuée au sein du même `<Corabase>` (via `useRowWrites`, `context.data`, un formulaire d'enregistrement ou une vue de collection) et après chaque changement signalé par le pilote de la source de données. Il en va de même pour les vues de collection de l'administration. Les options sont comparées par valeur, de sorte qu'un objet inline ne déclenche pas une nouvelle lecture à chaque rendu. `error` est une chaîne de message, et une écriture qui échoue est également rejetée.
 
 ```typescript
 import { useRowWrites, useRows } from "@corabase/app";
@@ -357,15 +357,15 @@ function MyComponent() {
 }
 ```
 
-## `useRebaseClient`
+## `useCorabaseClient`
 
-Récupérez l'instance sous-jacente du SDK typé (`RebaseClient`) depuis le contexte React. Cela est utile pour invoquer des opérations brutes du SDK (comme l'appel d'endpoints personnalisés ou des téléversements manuels) au sein de vos composants.
+Récupérez l'instance sous-jacente du SDK typé (`CorabaseClient`) depuis le contexte React. Cela est utile pour invoquer des opérations brutes du SDK (comme l'appel d'endpoints personnalisés ou des téléversements manuels) au sein de vos composants.
 
 ```typescript
-import { useRebaseClient } from "@corabase/app";
+import { useCorabaseClient } from "@corabase/app";
 
 function CustomAction() {
-    const client = useRebaseClient();
+    const client = useCorabaseClient();
 
     const handleAction = async () => {
         const result = await client.functions.invoke("send-invoice", { invoiceId: "123" });
@@ -415,10 +415,10 @@ function EditForm() {
 Changez le rôle pour lequel la navigation du panneau d'administration est construite, sans vous déconnecter :
 c'est-à-dire les vues Studio qu'il liste. Cela n'envoie rien au serveur et n'évalue
 aucune politique de sécurité au niveau des lignes (RLS), de sorte qu'une vue de données affiche toujours ce que vous êtes autorisé à lire. Pour
-tester les règles RLS, utilisez **Simuler l'accès** (au-dessus de votre avatar dans le menu latéral, une fois activé par `<Rebase simulateAccess>`) ou `client.simulate()` dans
+tester les règles RLS, utilisez **Simuler l'accès** (au-dessus de votre avatar dans le menu latéral, une fois activé par `<Corabase simulateAccess>`) ou `client.simulate()` dans
 le code ; voir [Tester l'accès](/docs/frontend/authentication/#testing-access-simulate-access).
 
-`<Rebase>` fournit le contrôleur. `useBuildEffectiveRoleController`, le hook
+`<Corabase>` fournit le contrôleur. `useBuildEffectiveRoleController`, le hook
 qui en construisait un à transmettre comme `effectiveRoleController`, est obsolète au profit de
 « Simuler l'accès » et affiche un avertissement lors de son appel.
 

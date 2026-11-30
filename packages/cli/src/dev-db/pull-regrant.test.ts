@@ -1,6 +1,6 @@
 /**
- * `corabase db pull` gives the restored copy back the grants `pg_dump` stripped,
- * through the grant tier boot runs — and, like boot and `corabase db push`, with
+ * `cora db pull` gives the restored copy back the grants `pg_dump` stripped,
+ * through the grant tier boot runs — and, like boot and `cora db push`, with
  * the project's declared tables, so a table named like one of Corabase's own
  * (`public.jobs`, served with `rls: "unmanaged"`) is granted, not withheld.
  * When the declared tables cannot be read (or there are none yet: a pull

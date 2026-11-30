@@ -59,7 +59,7 @@ export const TASKS = [
         id: "dev-port-retry",
         commit: "3c896876d",
         prompt:
-            "Users report that `corabase dev` prints a backend URL on a port that something else is already serving. " +
+            "Users report that `cora dev` prints a backend URL on a port that something else is already serving. " +
             "It happens only when the first port it tries is already taken. The announced port is wrong — requests to it " +
             "reach a different process. Find the root cause in the dev server's port selection and fix it.",
         verify: {
@@ -75,7 +75,7 @@ export const TASKS = [
         id: "template-image-import",
         commit: "ff9ccd6df",
         prompt:
-            "A user scaffolded a project with `corabase init`, added a custom Field component that imports a PNG, and the " +
+            "A user scaffolded a project with `cora init`, added a custom Field component that imports a PNG, and the " +
             "config build now fails. Reproduce the failure in the template's config typecheck and fix it so a custom " +
             "component importing an image asset compiles.",
         verify: { cmd: "node", args: ["tooling/scripts/check-templates.mjs"] },
@@ -87,7 +87,7 @@ export const TASKS = [
         id: "customize-site-settings",
         ...CUSTOMIZATION_RECIPES,
         prompt:
-            "Our admin needs a \"Site settings\" page: one settings record \u2014 site name (`siteName`, required, defaulting to \"My site\"), `tagline`, `maintenanceMode` (boolean) and `supportEmail` \u2014 that admins edit on a page of its own. There is only ever one such record and nobody should have to create or seed it by hand: the first save creates it. Write it in packages/cms/recipes/site-settings.tsx, exporting `SiteSettingsPage` (the page component), `SITE_SETTINGS_ID` (the id of the one record), `siteSettingsCollection` (its collection, slug `site_settings`) and `siteSettingsView` (an AppView for `<RebaseCMS views>`)." +
+            "Our admin needs a \"Site settings\" page: one settings record \u2014 site name (`siteName`, required, defaulting to \"My site\"), `tagline`, `maintenanceMode` (boolean) and `supportEmail` \u2014 that admins edit on a page of its own. There is only ever one such record and nobody should have to create or seed it by hand: the first save creates it. Write it in packages/cms/recipes/site-settings.tsx, exporting `SiteSettingsPage` (the page component), `SITE_SETTINGS_ID` (the id of the one record), `siteSettingsCollection` (its collection, slug `site_settings`) and `siteSettingsView` (an AppView for `<CorabaseCMS views>`)." +
             CUSTOMIZATION_HINT,
         verify: {
             cwd: "packages/cms",
@@ -157,7 +157,7 @@ export const TASKS = [
         id: "customize-custom-login",
         ...CUSTOMIZATION_RECIPES,
         prompt:
-            "Replace the admin's login screen with our own branded one: the title \"Acme back office\", an \"Email\" and a \"Password\" field, and a \"Sign in\" button that signs in with email and password. If sign-in fails, show the error message in an element with role=\"alert\". Write it in packages/cms/recipes/custom-login.tsx, exporting `BrandedLoginView`, which takes `{ authController }` and is registered through `<Rebase components={{ \"Auth.LoginView\": { Component: BrandedLoginView } }}>`." +
+            "Replace the admin's login screen with our own branded one: the title \"Acme back office\", an \"Email\" and a \"Password\" field, and a \"Sign in\" button that signs in with email and password. If sign-in fails, show the error message in an element with role=\"alert\". Write it in packages/cms/recipes/custom-login.tsx, exporting `BrandedLoginView`, which takes `{ authController }` and is registered through `<Corabase components={{ \"Auth.LoginView\": { Component: BrandedLoginView } }}>`." +
             CUSTOMIZATION_HINT,
         verify: {
             cwd: "packages/cms",

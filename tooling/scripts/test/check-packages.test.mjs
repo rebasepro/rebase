@@ -50,7 +50,7 @@ test("an import of an undeclared @corabase package is reported", () => {
         "widget/package.json": JSON.stringify({ name: "@corabase/widget", dependencies: { "@corabase/types": "workspace:*" } }),
         "widget/src/index.ts":
             "import { EntityCollection } from \"@corabase/types\";\n" +
-            "import { createRebaseClient } from \"@corabase/client\";\n"
+            "import { createCorabaseClient } from \"@corabase/client\";\n"
     }));
     assert.equal(run.status, 1, run.stdout + run.stderr);
     assert.match(run.stdout, /widget imports @corabase\/client but it's NOT in package.json/);

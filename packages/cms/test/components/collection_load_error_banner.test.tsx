@@ -45,7 +45,7 @@ jest.mock("@corabase/app", () => {
         useTranslation: () => ({ t: (key: string) => key }),
         useData: () => ({ table: () => ({ count: async () => rows.length, find: async () => ({ data: [] }) }) }),
         useAuthController: () => ({ user: { uid: "u1" } }),
-        useRebaseContext: () => ({ authController: { user: { uid: "u1" } } }),
+        useCorabaseContext: () => ({ authController: { user: { uid: "u1" } } }),
         useUserConfigurationPersistence: () => undefined,
         useAnalyticsController: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], components: {}, resolvedSlots: [] }),

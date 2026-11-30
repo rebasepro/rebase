@@ -54,7 +54,7 @@ Twelve tools; every one has a `title` and annotations.
 
 ## 3. Listing
 
-- **Server name:** `Rebase`
+- **Server name:** `Corabase`
 - **One-liner** (≤200): `Your Corabase projects in Claude: read and change data, deploy, roll back, set env vars and run cron jobs, on Corabase Cloud or self-hosted. Every change is confirmed first.`
 - **Description** (≤2,000):
 
@@ -81,7 +81,7 @@ Twelve tools; every one has a `title` and annotations.
 > projects of your organizations, your role in each, and your project's
 > row-level security on every data call. It holds no key of its own.
 >
-> Self-hosted Corabase servers join with one command, `corabase cloud connect
+> Self-hosted Corabase servers join with one command, `cora cloud connect
 > <url>`, and then appear beside your Cloud projects. On those, the connector
 > reads and changes data, reads the schema and runs cron jobs; deploys, env
 > vars and logs stay on your own server.
@@ -119,7 +119,7 @@ Twelve tools; every one has a `title` and annotations.
   re-running a cron job.
 - **What users need first:** a Corabase account (app.corabase.dev) with at
   least one project, or a self-hosted Corabase 0.28.1+ server added with
-  `corabase cloud connect`. Data, schema and cron need the organization's owner
+  `cora cloud connect`. Data, schema and cron need the organization's owner
   or admin role and, on Cloud, Studio access switched on for the project.
 - **Reads, writes or both:** both.
 
@@ -156,7 +156,7 @@ Twelve tools; every one has a `title` and annotations.
    dozen rows each), at least one cron job, and a few deployments (deploy it
    twice, so a rollback has somewhere to go).
 3. Switch **Studio access** on for the project (project settings).
-4. Optional: add one self-hosted instance with `corabase cloud connect` so
+4. Optional: add one self-hosted instance with `cora cloud connect` so
    reviewers see a linked instance next to the Cloud project.
 5. Paste into the form:
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 4fee2a2483a13fd4
+sourceHash: ea3a09283bce8690
 title: Visão Geral do Backend
 sidebar_label: Backend
 description: O backend do Corabase fornece um servidor completo com API REST, autenticação, armazenamento, WebSocket em tempo real e histórico de entidades — tudo inicializado com uma única chamada de função.
@@ -34,12 +34,12 @@ linha de `backend/resources.ts` a ser escrita em seu lugar.
 :::
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 import { createPostgresAdapter } from "@corabase/server-postgres";
 import path from "node:path";
 import { env } from "./env";
 
-const instance = await initializeRebaseBackend({
+const instance = await initializeCorabaseBackend({
     app,
     server,
     schemaDir: path.resolve(__dirname, "../schema"),
@@ -57,7 +57,7 @@ const instance = await initializeRebaseBackend({
 
 Essa chamada única é
 um atalho sobre etapas públicas: `installUnhandledRejectionHandler` evita que uma rejeição
-inesperada encerre o processo, `createRebaseBackend` cria o backend,
+inesperada encerre o processo, `createCorabaseBackend` cria o backend,
 `setDefaultBackend` o define como aquele pelo qual a API a nível de módulo responde, e
 `mount`, `attachRealtime` e `start` o servem. Para montar apenas alguns grupos de
 rotas, colocá-los em outros caminhos, deixar os temporizadores para outro processo ou executar
@@ -66,9 +66,9 @@ dois backends em um único processo, execute as etapas você mesmo. Veja
 
 ## Onde cada opção reside
 
-Essa chamada é o formato **ejetado** — aquele que você mesmo escreve após `corabase eject` ou em um servidor customizado. Um projeto gerado via scaffold não o possui: o runtime publicado inicializa o projeto, e cada opção chega como uma variável de ambiente em `.env`, uma exportação de `backend/storage.ts` ou `backend/hooks.ts`, ou um diretório declarado pelo bundle em `corabase.json`.
+Essa chamada é o formato **ejetado** — aquele que você mesmo escreve após `cora eject` ou em um servidor customizado. Um projeto gerado via scaffold não o possui: o runtime publicado inicializa o projeto, e cada opção chega como uma variável de ambiente em `.env`, uma exportação de `backend/storage.ts` ou `backend/hooks.ts`, ou um diretório declarado pelo bundle em `corabase.json`.
 
-Ambos os caminhos chegam ao mesmo `RebaseBackendConfig`. Este é o mapa completo.
+Ambos os caminhos chegam ao mesmo `CorabaseBackendConfig`. Este é o mapa completo.
 
 | Opção | Runtime gerenciado |
 |---|---|
@@ -103,7 +103,7 @@ Ambos os caminhos chegam ao mesmo `RebaseBackendConfig`. Este é o mapa completo
 
 ### Opções sem rota gerenciada
 
-Estas não possuem variável de ambiente nem exportação de módulo. Elas são acessíveis apenas a partir de uma chamada manual de `initializeRebaseBackend` — `corabase eject` ou em um [servidor customizado](/docs/backend/custom-server/):
+Estas não possuem variável de ambiente nem exportação de módulo. Elas são acessíveis apenas a partir de uma chamada manual de `initializeCorabaseBackend` — `cora eject` ou em um [servidor customizado](/docs/backend/custom-server/):
 
 `rateLimit` · `jobs` · `csrf` · `cronPersistence` ·
 `storagePolicies` · `storageTriggers` · `baas` · `schemaTables` ·
@@ -138,7 +138,7 @@ Após a inicialização, estas rotas são montadas:
 
 ## O Ciclo de Vida de Inicialização
 
-Quando você invoca `initializeRebaseBackend()`, o framework dispara uma sequência de inicialização sequencial de 5 estágios:
+Quando você invoca `initializeCorabaseBackend()`, o framework dispara uma sequência de inicialização sequencial de 5 estágios:
 
 ```
 [Start Boot]
@@ -167,7 +167,7 @@ Quando você invoca `initializeRebaseBackend()`, o framework dispara uma sequên
 ## O que acontece quando a inicialização falha
 
 **A inicialização falha de forma ruidosa (loudly).** Se o banco de dados estiver inacessível, as credenciais estiverem
-incorretas ou o schema não puder ser compilado ou aplicado, o `initializeRebaseBackend`
+incorretas ou o schema não puder ser compilado ou aplicado, o `initializeCorabaseBackend`
 lança um erro, nada é servido e o processo é encerrado com código `1`. Não há modo degradado
 nem servidor parcial: um contêiner que não consegue alcançar seu banco de dados é reiniciado, e
 o erro que causou a falha é a última coisa registrada em seus logs.
@@ -209,7 +209,7 @@ possui `/livez` a menos que você adicione um.
 A opção `rpc` abaixo.
 
 ```typescript
-interface RebaseBackendConfig {
+interface CorabaseBackendConfig {
     // HTTP framework
     app: Hono;               // Hono application instance
     server: Server;           // Node.js HTTP server (for WebSocket attachment)
@@ -225,7 +225,7 @@ interface RebaseBackendConfig {
     database?: DatabaseAdapter;
 
     // Authentication configuration or custom adapter
-    auth?: RebaseAuthConfig | AuthAdapter;
+    auth?: CorabaseAuthConfig | AuthAdapter;
 
     // File storage
     storage?: BackendStorageConfig | Record<string, BackendStorageConfig>;
@@ -272,7 +272,7 @@ Cinco dessas opções passam facilmente despercebidas e alteram comportamentos q
 | `cronPersistence` | `true` | Define se os logs de execução são gravados em `rebase.cron_logs`. `false` mantém as tarefas em execução e o histórico apenas em memória, que o painel do Studio perde após a reinicialização. |
 | `schemaEditor` | ativado fora de produção, quando `schemaDir` estiver configurado | Força a ativação ou desativação das rotas do editor de schema. O editor reescreve os *arquivos-fonte* de `backend/schema`, necessitando de um diretório para gravação — e um bundle compilado não tem diretório, razão pela qual ele nunca está presente em produção. |
 
-O restante de `RebaseBackendConfig` é documentado em sua própria página (`auth`,
+O restante de `CorabaseBackendConfig` é documentado em sua própria página (`auth`,
 `storage`, `jobs`, `hooks`, `liveSchema`, `rlsAudit`, `schemaTables`) ou marcado como `@internal`:
 `bootstrappers`, `provisioningDriverResult`, `provisionSchema`, `corsHandled`,
 `functionsSelection`, `functionsUpstream` e `runtimeVersion` são preenchidos pelo
@@ -281,12 +281,12 @@ entrar em conflito com o runtime sobre a natureza deste processo.
 
 ## A Instância do Backend
 
-`initializeRebaseBackend` retorna o backend construído, já montado e
-iniciado. Seu tipo é `RebaseBackendInstance`, que é `RebaseBackend`, o
-tipo retornado por `createRebaseBackend`:
+`initializeCorabaseBackend` retorna o backend construído, já montado e
+iniciado. Seu tipo é `CorabaseBackendInstance`, que é `CorabaseBackend`, o
+tipo retornado por `createCorabaseBackend`:
 
 ```typescript
-const instance = await initializeRebaseBackend(config);
+const instance = await initializeCorabaseBackend(config);
 
 // Internal service access
 instance.driver              // Default data driver
@@ -309,7 +309,7 @@ como sub-aplicações do Hono, `services`, suas próprias chaves JWT, modelo de 
 limitadores de taxa (rate limiters), e `verifyCredential(token)`; veja
 [Integração com Servidor Customizado](/docs/backend/custom-server/).
 
-> **Nota:** Embora a `instance` exponha esses serviços internos, o código da aplicação (como funções customizadas e cron jobs) deve usar o singleton `rebase` de `@corabase/server` para interagir com a API do backend. Dentro de uma requisição, execução de cron ou tarefa, `rebase` é o backend que a atende; em outros locais, é o padrão do processo, definido por `initializeRebaseBackend` para o seu backend.
+> **Nota:** Embora a `instance` exponha esses serviços internos, o código da aplicação (como funções customizadas e cron jobs) deve usar o singleton `rebase` de `@corabase/server` para interagir com a API do backend. Dentro de uma requisição, execução de cron ou tarefa, `rebase` é o backend que a atende; em outros locais, é o padrão do processo, definido por `initializeCorabaseBackend` para o seu backend.
 
 ## API REST
 
@@ -374,7 +374,7 @@ Toda falha — de qualquer rota, em qualquer subsistema — retorna em um único
 O status HTTP está na resposta, não no corpo. Trate as condições com base no `code`, e não na
 `message` — mensagens são escritas para humanos e estão sujeitas a alterações.
 
-O SDK tipado converte cada um desses erros em um `RebaseApiError` contendo
+O SDK tipado converte cada um desses erros em um `CorabaseApiError` contendo
 `status`, `code` e `details` — incluindo as falhas que nunca chegaram a alcançar um
 servidor. Uma conexão recusada, uma falha de DNS, CORS ou um cancelamento (abort) chega como
 `status: 0`, `code: "NETWORK_ERROR"`, trazendo o erro do próprio runtime em `cause`,
@@ -395,7 +395,7 @@ async function setPrice(id: string, price: number) {
     try {
         return await client.data.products.update(id, { price });
     } catch (e) {
-        if (e instanceof RebaseApiError && e.code === "NOT_FOUND") return null;
+        if (e instanceof CorabaseApiError && e.code === "NOT_FOUND") return null;
         throw e;
     }
 }

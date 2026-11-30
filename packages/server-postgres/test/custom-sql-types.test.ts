@@ -2,7 +2,7 @@
  * `col.custom(sqlType)` end to end: a type no other builder names is planned.
  *
  * A table holding `inet`, `interval`, `timestamp`, a range and an `inet[]` is
- * created in one database, generated from it (`corabase schema introspect`'s
+ * created in one database, generated from it (`cora schema introspect`'s
  * generator), and the generated definitions are then pushed into a fresh
  * database (`schema.sql`), booted over (`ensureTables`, which plans
  * nothing on the pushed tables and nothing more on a second boot), rendered as

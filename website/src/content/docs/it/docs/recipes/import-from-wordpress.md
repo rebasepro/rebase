@@ -1,5 +1,5 @@
 ---
-sourceHash: b339d15e257aad86
+sourceHash: af55bf9dfa8a9156
 title: "Ricetta: Importazione da WordPress"
 sidebar_label: Importazione da WordPress
 description: "Sposta i post da WordPress a Corabase con uno script che legge l'API REST di WordPress ed esegue l'upsert di ciascun post in base allo slug, così da poter essere eseguito di nuovo in tutta sicurezza."
@@ -13,12 +13,12 @@ nomi delle colonne in base a quelli della tua tabella.
 
 Uno [script](/docs/backend/scripts/) legge l'API REST di WordPress ed esegue l'upsert di ciascun
 post in base al suo slug, in modo che eseguendolo di nuovo aggiorni i dati invece di duplicarli. Apre
-il progetto con le `tables` compilate generate dalla pagina degli [Script](/docs/backend/scripts/#openrebase)
+il progetto con le `tables` compilate generate dalla pagina degli [Script](/docs/backend/scripts/#opencorabase)
 in `backend/scripts/tables.ts`:
 
 ```typescript
 // backend/scripts/import-wordpress.ts
-import { openRebase } from "@corabase/server-postgres";
+import { openCorabase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
 type WpPost = {
@@ -33,7 +33,7 @@ type WpPost = {
 const WP = "https://blog.example.com/wp-json/wp/v2/posts";
 const STATUS: Record<string, string> = { publish: "published", future: "scheduled", draft: "draft", pending: "review" };
 
-const rebase = await openRebase({ databaseUrl: process.env.DATABASE_URL!, tables });
+const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
 const posts = rebase.dataAsAdmin.table<Record<string, unknown>>("posts");
 
 for (let page = 1; ; page++) {
@@ -60,7 +60,7 @@ await rebase.close();
 ```
 
 Eseguilo da `backend/` con
-`DATABASE_URL="$(pnpm exec corabase db url)" WP_APP_PASSWORD=… pnpm exec tsx scripts/import-wordpress.ts`.
+`DATABASE_URL="$(pnpm exec cora db url)" WP_APP_PASSWORD=… pnpm exec tsx scripts/import-wordpress.ts`.
 `WP_APP_PASSWORD` è la stringa in base64 di `user:application-password`, richiesta da
 WordPress per restituire le bozze. Le immagini possono seguire la stessa logica: scarica ciascuna di esse,
 caricala con lo [storage](/docs/sdk/storage/) dell'SDK e crea la relativa riga in `media`.

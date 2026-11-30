@@ -13,18 +13,18 @@
  * and Chromium's low-chroma powerless-hue bug) and WCAG AA contrast enforcement.
  */
 
-export type RebaseThemeContrast = "normal" | "high";
+export type CorabaseThemeContrast = "normal" | "high";
 
-export interface RebaseThemeConfig {
+export interface CorabaseThemeConfig {
     /** Brand accent hex color (e.g. `"#0070F4"`, `"#10B981"`, `"#EAB308"`). */
     accent?: string;
     /** Optional base background hex color used to derive the neutral tint & tone. */
     background?: string;
     /** Surface & hairline contrast tier. Defaults to `"normal"`. */
-    contrast?: RebaseThemeContrast;
+    contrast?: CorabaseThemeContrast;
 }
 
-export interface DerivedRebaseTheme {
+export interface DerivedCorabaseTheme {
     /** CSS custom properties applied to `:root` / light theme. */
     light: Record<string, string>;
     /** CSS custom properties applied to `.dark` / `[data-theme="dark"]`. */
@@ -186,8 +186,8 @@ const DEFAULT_ACCENT = "#0070F4";
  * Derive a complete, WCAG-checked Corabase UI token set from 3 inputs:
  * `accent`, `background`, and `contrast`.
  */
-export function deriveRebaseTheme(config: RebaseThemeConfig = {}): DerivedRebaseTheme {
-    const contrast: RebaseThemeContrast = config.contrast ?? "normal";
+export function deriveCorabaseTheme(config: CorabaseThemeConfig = {}): DerivedCorabaseTheme {
+    const contrast: CorabaseThemeContrast = config.contrast ?? "normal";
     const high = contrast === "high";
 
     const accentRgb = parseHex(config.accent ?? DEFAULT_ACCENT) ?? parseHex(DEFAULT_ACCENT)!;
@@ -288,10 +288,10 @@ export function deriveRebaseTheme(config: RebaseThemeConfig = {}): DerivedRebase
 }
 
 /**
- * Format a {@link DerivedRebaseTheme} into a `<style>` sheet string so light
+ * Format a {@link DerivedCorabaseTheme} into a `<style>` sheet string so light
  * and dark selectors switch seamlessly without clobbering inline styles.
  */
-export function buildThemeStyleSheet(derived: DerivedRebaseTheme): string {
+export function buildThemeStyleSheet(derived: DerivedCorabaseTheme): string {
     const serialize = (vars: Record<string, string>) =>
         Object.entries(vars)
             .map(([k, v]) => `  ${k}: ${v};`)
@@ -306,3 +306,13 @@ export function buildThemeStyleSheet(derived: DerivedRebaseTheme): string {
         "}"
     ].join("\n");
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseThemeContrast` in 0.39. */
+export type { CorabaseThemeContrast as RebaseThemeContrast };
+/** @deprecated Renamed to `CorabaseThemeConfig` in 0.39. */
+export type { CorabaseThemeConfig as RebaseThemeConfig };
+/** @deprecated Renamed to `DerivedCorabaseTheme` in 0.39. */
+export type { DerivedCorabaseTheme as DerivedRebaseTheme };
+/** @deprecated Renamed to `deriveCorabaseTheme` in 0.39. */
+export { deriveCorabaseTheme as deriveRebaseTheme };

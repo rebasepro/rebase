@@ -2,7 +2,7 @@ import { execFileSync } from "child_process";
 import path from "path";
 
 /**
- * `rebaseBackendGuard` refuses, in a real Vite build, every import form that
+ * `corabaseBackendGuard` refuses, in a real Vite build, every import form that
  * reaches `backend/` — the security review's ten (S-2) and the ones beyond
  * them — and a control build of the same project without the guard ships the
  * marker the backend's hook file sets, so each refusal is a refusal of
@@ -119,7 +119,7 @@ const NON_SHIPPING_FORMS = [
     "new-url-concat", "new-url-variable", "meta-resolve"
 ];
 
-describe("rebaseBackendGuard in a real build", () => {
+describe("corabaseBackendGuard in a real build", () => {
     it("outside-project: a module outside the project that reaches backend/ is refused when the file loads", () => {
         const { guarded, control } = report.forms["outside-project"];
         expect(control).toEqual({ ok: true, leaked: true });

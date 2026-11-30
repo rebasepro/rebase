@@ -1,7 +1,7 @@
 /**
  * Each database is judged by its own connection string.
  *
- * `corabase status` asks the runtime's resolver about every declared database.
+ * `cora status` asks the runtime's resolver about every declared database.
  * With no dev database standing in for the default — a production `.env` with
  * no `DATABASE_URL` — a bound `database("analytics")` with its own
  * `DATABASE_URL__ANALYTICS` was marked ✗ with the default's message, "Data

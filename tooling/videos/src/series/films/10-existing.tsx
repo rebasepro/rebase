@@ -57,7 +57,7 @@ const Point: React.FC = () => {
             <Headline text={H_POINT} accent={ACCENT} mark={["you", "have."]} />
             <div style={{ position: "absolute", left: x, top: y, width: tall ? w : 1300 }}>
                 <Window title="zsh">
-                    <Prompt command={tall ? "corabase init shop \\\n  --database-url postgresql://… \\\n  --introspect" : "corabase init shop --database-url postgresql://… --introspect"} at={cmd} size={tall ? 24 : 27} rate={0.35} />
+                    <Prompt command={tall ? "cora init shop \\\n  --database-url postgresql://… \\\n  --introspect" : "cora init shop --database-url postgresql://… --introspect"} at={cmd} size={tall ? 24 : 27} rate={0.35} />
                     <Log
                         size={size}
                         lines={[

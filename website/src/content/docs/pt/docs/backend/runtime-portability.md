@@ -1,8 +1,8 @@
 ---
-sourceHash: 9888a17650ce13d2
+sourceHash: 5c9e1fce146b9f33
 title: Portabilidade de runtime
 sidebar_label: Portabilidade de runtime
-description: O que uma custom function importa decide se ela pode ser executada fora de um processo Node — o que é portátil, o que é exclusivo do Node e como o corabase build e o corabase doctor relatam isso.
+description: O que uma custom function importa decide se ela pode ser executada fora de um processo Node — o que é portátil, o que é exclusivo do Node e como o cora build e o cora doctor relatam isso.
 ---
 
 Uma custom function é um app Hono, e o Hono roda em qualquer runtime JavaScript de servidor. Se a *sua* função pode rodar em outro lugar além de um processo Node depende, portanto, do que o próprio arquivo dela importa e acessa.
@@ -32,7 +32,7 @@ Nada aqui é uma restrição ao que você pode escrever hoje. Toda implantação
 
 ## Verificando suas próprias funções
 
-O `corabase build` imprime uma linha por constatação acionável e registra o veredito por função no manifesto do bundle:
+O `cora build` imprime uma linha por constatação acionável e registra o veredito por função no manifesto do bundle:
 
 ```json
 {
@@ -44,7 +44,7 @@ O `corabase build` imprime uma linha por constatação acionável e registra o v
 }
 ```
 
-O `corabase doctor` relata a mesma coisa sem compilar.
+O `cora doctor` relata a mesma coisa sem compilar.
 
 ## Se você precisar de um caminho específico para o runtime
 

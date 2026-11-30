@@ -6,8 +6,8 @@ import {
     SIMULATE_ROLE_HEADER,
     SIMULATE_USER_ID_HEADER
 } from "@corabase/types";
-import type { AccessSimulation, RebaseClient } from "@corabase/types";
-import { createRebaseClient } from "./index";
+import type { AccessSimulation, CorabaseClient } from "@corabase/types";
+import { createCorabaseClient } from "./index";
 
 /**
  * `client.simulate()` derives the client the admin panel's data views read
@@ -32,17 +32,17 @@ function recordingFetch() {
     return { fetchImpl, calls };
 }
 
-/** `simulate` is optional on `RebaseClient`; the one `createRebaseClient` builds has it. */
-function simulateOf(client: { simulate?: (simulation: AccessSimulation) => RebaseClient<Record<string, unknown>> }) {
+/** `simulate` is optional on `CorabaseClient`; the one `createCorabaseClient` builds has it. */
+function simulateOf(client: { simulate?: (simulation: AccessSimulation) => CorabaseClient<Record<string, unknown>> }) {
     const { simulate } = client;
-    if (!simulate) throw new Error("createRebaseClient built a client without simulate()");
+    if (!simulate) throw new Error("createCorabaseClient built a client without simulate()");
     return simulate.bind(client);
 }
 
 describe("simulate", () => {
     it("sends the role and uid on each data request, with the parent client's token", async () => {
         const { fetchImpl, calls } = recordingFetch();
-        const parent = createRebaseClient({ baseUrl: "http://localhost:1234", token: "admin-token", realtime: false, fetch: fetchImpl });
+        const parent = createCorabaseClient({ baseUrl: "http://localhost:1234", token: "admin-token", realtime: false, fetch: fetchImpl });
         const simulated = simulateOf(parent)({ role: "customer", userId: "u_1" });
 
         await simulated.data.table("tickets").find();
@@ -57,7 +57,7 @@ describe("simulate", () => {
 
     it("leaves the parent client's requests alone, and opens no socket", async () => {
         const { fetchImpl, calls } = recordingFetch();
-        const parent = createRebaseClient({ baseUrl: "http://localhost:1234", token: "admin-token", realtime: false, fetch: fetchImpl });
+        const parent = createCorabaseClient({ baseUrl: "http://localhost:1234", token: "admin-token", realtime: false, fetch: fetchImpl });
         const simulated = simulateOf(parent)({ apiKeyId: "key-1" });
 
         await parent.data.table("tickets").find();

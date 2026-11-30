@@ -1,5 +1,5 @@
 /**
- * `corabase generate view <slug>` — scaffold a custom admin screen and register it.
+ * `cora generate view <slug>` — scaffold a custom admin screen and register it.
  *
  * Most back-office screens are a table, a form or a board, and the admin draws
  * those from the table. The rest — a dispatch board, a reconciliation
@@ -13,7 +13,7 @@
  *
  * - **A screen** (default): `<frontend>/src/views/<Name>View.tsx`, listed in
  *   `<frontend>/src/views/index.ts` as an `AppView`, which `App.tsx` hands to
- *   `<RebaseCMS views>`. The first run wires `App.tsx`; later runs only append
+ *   `<CorabaseCMS views>`. The first run wires `App.tsx`; later runs only append
  *   to the list.
  * - **A record tab** (`--collection <slug>`, the slug of a table in
  *   `backend/schema`): the same file location, with a component that takes
@@ -24,8 +24,8 @@
  *   listed in `cms/index.ts`'s `tableCustomizations` when there is one.
  *
  * The frontend is where `corabase.json` says the CMS is (the static app with a
- * `cms` mount), which is `frontend/` in everything `corabase init` writes. A
- * project with no admin panel (`corabase init --headless`) is refused: there is
+ * `cms` mount), which is `frontend/` in everything `cora init` writes. A
+ * project with no admin panel (`cora init --headless`) is refused: there is
  * nowhere for a view to render.
  *
  * Edits to existing files are textual and conservative. When `App.tsx` already
@@ -47,7 +47,7 @@ import { parseCommandArgs, UsageError, wantsHelp } from "../utils/args";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-/** What `corabase generate` dispatches. Read by `cli.ts` to name the subcommand. */
+/** What `cora generate` dispatches. Read by `cli.ts` to name the subcommand. */
 export const GENERATE_SUBCOMMANDS = ["view"] as const;
 
 const VIEW_FLAGS = {
@@ -62,7 +62,7 @@ const VIEW_FLAGS = {
 const SLUG_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
 /**
- * Top-level paths the admin's own routes answer (`RebaseRouteDefs` in
+ * Top-level paths the admin's own routes answer (`CorabaseRouteDefs` in
  * `@corabase/cms`): `/c/*` the collections, `/s` Studio, `/settings`. They are
  * declared before custom views, so a screen at one of them was listed in the
  * sidebar and opened the built-in page instead.
@@ -481,7 +481,7 @@ function defaultCollectionFor(projectRoot: string): string {
 }
 
 /**
- * Everything `corabase generate view` would write, without writing it.
+ * Everything `cora generate view` would write, without writing it.
  *
  * @throws UsageError when the slug is not a slug, there is no admin panel, the
  *   view already exists (without `force`), or `--collection` names nothing.
@@ -503,7 +503,7 @@ export function planGenerateView(options: GenerateViewOptions): GenerateViewPlan
     if (!frontendDir) {
         throw new UsageError(
             "This project has no admin panel to add a view to: corabase.json declares no app with a `cms` mount, and there is no frontend/src. " +
-            "A project created with `corabase init --headless` has no admin."
+            "A project created with `cora init --headless` has no admin."
         );
     }
 
@@ -593,7 +593,7 @@ export function planGenerateView(options: GenerateViewOptions): GenerateViewPlan
             });
             // Handed to the admin where the project lists its customizations:
             // a `tableCustomizations` list exported by `cms/index.ts`, else
-            // the one `App.tsx` passes to `<RebaseCMS>`.
+            // the one `App.tsx` passes to `<CorabaseCMS>`.
             const indexFile = path.join(cmsDir, "index.ts");
             const appFile = path.join(frontendDir, "src", "App.tsx");
             const index = readIfExists(indexFile);
@@ -609,7 +609,7 @@ export function planGenerateView(options: GenerateViewOptions): GenerateViewPlan
             } else {
                 manualSteps.push(
                     `Hand the customization to the admin: import { ${identifier} } from "./cms/${table}" and add it to ` +
-                    `<RebaseCMS tableCustomizations={[…]}> in ${path.relative(projectRoot, appFile)}.`
+                    `<CorabaseCMS tableCustomizations={[…]}> in ${path.relative(projectRoot, appFile)}.`
                 );
             }
         }
@@ -646,13 +646,13 @@ export function planGenerateView(options: GenerateViewOptions): GenerateViewPlan
         }
     }
 
-    // App.tsx hands the list to <RebaseCMS>, once.
+    // App.tsx hands the list to <CorabaseCMS>, once.
     const appFile = path.join(frontendDir, "src", "App.tsx");
     const app = readIfExists(appFile);
     const wired = app === undefined ? undefined : wireViewsIntoApp(app);
     if (wired === undefined) {
         manualSteps.push(
-            `Pass the screens to the admin: import { views } from "./views" and add views={views} to <RebaseCMS> in ${path.relative(projectRoot, appFile)}` +
+            `Pass the screens to the admin: import { views } from "./views" and add views={views} to <CorabaseCMS> in ${path.relative(projectRoot, appFile)}` +
             " (or spread ...views into the views it already passes)."
         );
     } else if (wired !== "already") {
@@ -690,15 +690,15 @@ export function registerAppView(
 }
 
 /**
- * `App.tsx` with `views={views}` on `<RebaseCMS>` and its import, `"already"`
+ * `App.tsx` with `views={views}` on `<CorabaseCMS>` and its import, `"already"`
  * when it passes exactly that, or `undefined` when it cannot be done safely:
- * no `<RebaseCMS`, a `views` prop of its own, or a `views` name already in scope.
+ * no `<CorabaseCMS`, a `views` prop of its own, or a `views` name already in scope.
  *
  * Exported for its tests.
  */
 export function wireViewsIntoApp(source: string): string | "already" | undefined {
     const masked = maskCode(source);
-    const tag = /<RebaseCMS\b/.exec(masked);
+    const tag = /<CorabaseCMS\b/.exec(masked);
     if (!tag) return undefined;
     const tagEnd = masked.indexOf(">", tag.index);
     if (tagEnd === -1) return undefined;
@@ -709,7 +709,7 @@ export function wireViewsIntoApp(source: string): string | "already" | undefined
     }
     if (/\bviews\b/.test(masked)) return undefined;
 
-    const insertAt = tag.index + "<RebaseCMS".length;
+    const insertAt = tag.index + "<CorabaseCMS".length;
     const afterTag = source.slice(insertAt);
     const nextLine = /^[ \t]*\r?\n([ \t]*)\S/.exec(afterTag);
     const attribute = nextLine ? `\n${nextLine[1]}views={views}` : " views={views}";
@@ -759,7 +759,7 @@ export function registerEntityView(
 /**
  * A source with `identifier` imported from `importPath` and appended to its
  * list of table customizations — `export const tableCustomizations = [ … ]`
- * (`cms/index.ts`) or `tableCustomizations={[ … ]}` on `<RebaseCMS>`
+ * (`cms/index.ts`) or `tableCustomizations={[ … ]}` on `<CorabaseCMS>`
  * (`App.tsx`); `"already"` when it is listed; `undefined` when the source has
  * no such list.
  *
@@ -795,16 +795,16 @@ export function listCustomization(source: string, identifier: string, importPath
 
 function printHelp(): void {
     console.log(`
-${chalk.bold("corabase generate")} — scaffold code into this project
+${chalk.bold("cora generate")} — scaffold code into this project
 
 ${chalk.bold("Usage")}
-  corabase generate view <slug>                     A screen of the admin, in the sidebar
-  corabase generate view <slug> --collection <slug> A tab on every record of a table
+  cora generate view <slug>                     A screen of the admin, in the sidebar
+  cora generate view <slug> --collection <slug> A tab on every record of a table
 
 ${chalk.bold("What it writes")}
   <frontend>/src/views/<Name>View.tsx  The component, drawn with @corabase/ui
   <frontend>/src/views/index.ts        The screens list (AppView[]), wired into
-                                       <RebaseCMS views> in App.tsx on first run
+                                       <CorabaseCMS views> in App.tsx on first run
   With --collection, the table's customizeTable(…) in <frontend>/src/cms gains
   an entityViews entry with the component (a new <slug>.tsx when it has none).
 
@@ -828,7 +828,7 @@ export async function generateCommand(subcommand: string | undefined, rawArgs: s
             await generateViewCommand(rawArgs);
             return;
         default:
-            throw new UsageError(`Unknown generate command "${subcommand}". Available: ${GENERATE_SUBCOMMANDS.join(", ")}. See \`corabase generate --help\`.`);
+            throw new UsageError(`Unknown generate command "${subcommand}". Available: ${GENERATE_SUBCOMMANDS.join(", ")}. See \`cora generate --help\`.`);
     }
 }
 
@@ -846,7 +846,7 @@ async function generateViewCommand(rawArgs: string[]): Promise<void> {
     });
     const slug = positionals[0];
     if (!slug) {
-        throw new UsageError("Name the view: `corabase generate view <slug>`, e.g. `corabase generate view orders-board`.");
+        throw new UsageError("Name the view: `cora generate view <slug>`, e.g. `cora generate view orders-board`.");
     }
     if (flags["--icon"] && flags["--collection"]) {
         throw new UsageError("--icon is for a screen in the sidebar; a record tab (--collection) has no icon here.");

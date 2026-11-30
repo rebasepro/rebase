@@ -33,7 +33,7 @@
  *
  *   * `push` — `generatePostgresDdl` plus the two files Atlas is not shown,
  *     `generatePostgresSearchDdl` and `generatePostgresVectorDdl`; together,
- *     what `corabase db push` writes — and
+ *     what `cora db push` writes — and
  *   * `boot` — `planTableSchemaEnsure` / `planTablePolicies`, what the
  *     managed runtime applies at boot against an empty database
  *
@@ -493,7 +493,7 @@ export async function render(): Promise<string> {
         "# On an authored line the load-bearing part is the tag, not the name.",
         "#",
         "# The [push,boot] tag is which producer emits it. Both, or it is a bug:",
-        "# `corabase db push` and the managed runtime's boot compile the same",
+        "# `cora db push` and the managed runtime's boot compile the same",
         "# collections and must describe the same database.",
         "#",
         "# One documented exception: `schema` lines are push-only. Boot does create",

@@ -1,5 +1,5 @@
 ---
-sourceHash: 9309e8792e9b33b3
+sourceHash: bb668989a9134ef3
 title: Fichiers d'instructions pour l'IA
 sidebar_label: Fichiers d'instructions pour l'IA
 description: Chaque projet Corabase initialisé inclut ai-instructions.md ainsi que des fichiers pointeurs pour Claude, Cursor, Windsurf, Copilot et AGENTS.md contenant les cinq règles que les assistants enfreignent le plus — une source unique de vérité, plusieurs noms de fichiers.
@@ -11,7 +11,7 @@ Copilot lit `.github/copilot-instructions.md`, et la convention inter-fournisseu
 est `AGENTS.md`. Maintenir les mêmes directives dans cinq fichiers est le meilleur moyen pour que quatre d'entre eux
 deviennent obsolètes.
 
-`corabase init` génère les cinq — sous forme de **pointeurs vers un fichier unique que vous
+`cora init` génère les cinq — sous forme de **pointeurs vers un fichier unique que vous
 éditez réellement** :
 
 ```text
@@ -30,7 +30,7 @@ Chaque fichier pointeur désigne le fichier réel, indique où se trouvent les s
 ```markdown title="CLAUDE.md"
 # Corabase AI Rules
 Please refer to and follow the instructions defined in [ai-instructions.md](./ai-instructions.md).
-The Corabase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Corabase MCP server: `corabase skills install --agent claude --mcp`.
+The Corabase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Corabase MCP server: `cora skills install --agent claude --mcp`.
 
 ## Before you write any code
 
@@ -48,13 +48,13 @@ Les autres ne diffèrent que par le répertoire de skills de l'agent et sa valeu
 `--agent cursor`, `--agent windsurf`, `--agent codex`, `--agent copilot` — ainsi que par
 le chemin relatif, qui est `../ai-instructions.md` dans
 `.github/copilot-instructions.md` et `ai-instructions.md` dans `AGENTS.md`. La
-troisième ligne est conditionnelle car `corabase init --agent` a peut-être déjà
+troisième ligne est conditionnelle car `cora init --agent` a peut-être déjà
 installé les skills avant même que l'assistant ne les lise.
 
-Cela se produit à chaque `corabase init`, pour chaque préréglage, y compris `--headless`.
+Cela se produit à chaque `cora init`, pour chaque préréglage, y compris `--headless`.
 Il n'y a aucun flag ni aucune invite de commande.
 
-`corabase init` écrit également `.mcp.json`, qui oriente Claude Code, Cursor et
+`cora init` écrit également `.mcp.json`, qui oriente Claude Code, Cursor et
 tout autre client MCP vers le [serveur MCP Corabase](/docs/ai/mcp) — la propre copie
 du projet, une devDependency épinglée avec la CLI (`npx --no corabase-mcp` dans un
 projet npm) :
@@ -107,7 +107,7 @@ des dépôts qui ne sont pas du tout des projets Corabase.
 ## Par quoi commence `ai-instructions.md`
 
 Le fichier généré est délibérément court — il renvoie à
-[`corabase skills install`](/docs/ai/skills) pour plus de détails, puis énonce les règles que les
+[`cora skills install`](/docs/ai/skills) pour plus de détails, puis énonce les règles que les
 assistants enfreignent suffisamment souvent pour mériter d'être répétées au début de chaque
 session :
 
@@ -156,11 +156,11 @@ site public ou une application statique servis par le projet.
 
 `ai-instructions.md` est votre fichier. Rien ne le régénère ni ne l'écrase — contrairement aux
 [skills installés](/docs/ai/skills), qui sont remplacés à chaque
-`corabase skills install`. C'est ici que doivent figurer les conventions spécifiques à votre projet.
+`cora skills install`. C'est ici que doivent figurer les conventions spécifiques à votre projet.
 
 Une exception concerne un fichier auquel personne n'a touché : l'`ai-instructions.md` d'un
 projet headless indique que la base de données constitue le schéma et qu'il n'y a pas de
-`backend/schema/`, et `corabase schema introspect` crée précisément ce
+`backend/schema/`, et `cora schema introspect` crée précisément ce
 répertoire. Lorsque le fichier est encore à l'octet près celui généré par le scaffold,
 l'introspection le remplace par les règles de schéma-dans-le-code réservées au backend ; dès lors que vous
 l'avez modifié, il reste inchangé et la commande indique lesquelles de ses règles ne

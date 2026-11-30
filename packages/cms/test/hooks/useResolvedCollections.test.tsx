@@ -4,7 +4,7 @@
 
 import { configure, renderHook, waitFor } from "@testing-library/react";
 import { useResolvedCollections } from "../../src/hooks/navigation/useResolvedCollections";
-import { RebaseSdkData } from "@corabase/types";
+import { CorabaseSdkData } from "@corabase/types";
 import { CollectionRegistry, type AdminCollection } from "@corabase/cms-types";
 import { jest } from "@jest/globals";
 import { fakeAuthController, fakeCollection, fakeCollectionRegistry, fakeSdkData, fakeUser } from "../helpers/fakes";

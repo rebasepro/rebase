@@ -42,7 +42,7 @@ const AUTH = { getAuthToken: async () => "token" };
 jest.mock("@corabase/app", () => ({
     apiBaseOf: () => API_BASE,
     useTranslation: () => ({ t: (key: string) => key }),
-    useRebaseClient: () => CLIENT,
+    useCorabaseClient: () => CLIENT,
     useAuthController: () => AUTH,
     UserDisplay: ({ user }: { user: { uid: string, displayName?: string | null } }) =>
         <span data-testid="user">{user.displayName ?? user.uid}</span>

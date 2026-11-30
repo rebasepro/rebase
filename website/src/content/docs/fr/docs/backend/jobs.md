@@ -1,5 +1,5 @@
 ---
-sourceHash: fed3b383148859df
+sourceHash: 281f3aa9a222b30c
 title: Tâches en arrière-plan
 sidebar_label: Tâches en arrière-plan
 description: Une file d'attente de tâches durable basée sur Postgres — des traitements qui survivent à un redémarrage, réessayés avec backoff, avec conservation des échecs plutôt que leur abandon.
@@ -22,15 +22,15 @@ Utilisez-le pour les tâches qui ne doivent pas être perdues et ne doivent pas 
 ## Activation
 
 :::note[Emplacement de cette configuration]
-**Runtime managé** — nulle part. `jobs` prend des *fonctions* de gestionnaires, ce qu'aucune variable d'environnement ni aucun export de `backend/storage.ts` ou `backend/hooks.ts` ne peut véhiculer, de sorte qu'un projet généré par scaffolding ne peut pas activer la file d'attente. Exécutez `corabase eject` (ou écrivez un [serveur personnalisé](/docs/backend/custom-server/)) pour y accéder. `CORABASE_JOB_WORKERS` dans `.env` détermine uniquement si les workers d'une file d'attente déjà activée s'exécutent dans *ce* processus.
+**Runtime managé** — nulle part. `jobs` prend des *fonctions* de gestionnaires, ce qu'aucune variable d'environnement ni aucun export de `backend/storage.ts` ou `backend/hooks.ts` ne peut véhiculer, de sorte qu'un projet généré par scaffolding ne peut pas activer la file d'attente. Exécutez `cora eject` (ou écrivez un [serveur personnalisé](/docs/backend/custom-server/)) pour y accéder. `CORABASE_JOB_WORKERS` dans `.env` détermine uniquement si les workers d'une file d'attente déjà activée s'exécutent dans *ce* processus.
 
-**Éjecté** — le bloc `jobs` sur `initializeRebaseBackend({ … })`, comme ci-dessous.
+**Éjecté** — le bloc `jobs` sur `initializeCorabaseBackend({ … })`, comme ci-dessous.
 
 La vue d'ensemble complète se trouve dans [Vue d'ensemble du backend](/docs/backend/#where-each-option-lives).
 :::
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     jobs: {
         enabled: true,
         tasks: {
@@ -51,7 +51,7 @@ Le `LISTEN` a besoin de sa propre connexion, trouvée de la même manière que p
 ## Mise en file d'attente
 
 ```typescript no-verify
-const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true, tasks } });
+const { jobQueue } = await initializeCorabaseBackend({ jobs: { enabled: true, tasks } });
 
 await jobQueue?.enqueue("send-welcome", { email: "ada@example.com" });
 ```
@@ -128,7 +128,7 @@ Une instance ne réserve que les tâches pour lesquelles elle dispose d'un gesti
 
 ## Scans des orphelins de stockage
 
-`corabase storage orphans` s'exécute sur cette file d'attente lorsqu'elle est activée : chaque scan, et chaque suppression issue d'un scan, est une tâche `storage.orphans`, avec une seule tentative. Le backend enregistre lui-même le gestionnaire, dans chaque processus où le stockage est configuré, et seuls les processus dont les workers de tâches sont activés l'exécutent. Un scan est soumis à `timeoutMs` comme n'importe quelle tâche ; par conséquent, une source trop volumineuse pour être analysée en 15 minutes nécessite un `timeoutMs` plus élevé, ou 0. Sans la file d'attente, le serveur exécute le scan au sein de son propre processus. Voir [la CLI](/docs/cli/#corabase-storage).
+`cora storage orphans` s'exécute sur cette file d'attente lorsqu'elle est activée : chaque scan, et chaque suppression issue d'un scan, est une tâche `storage.orphans`, avec une seule tentative. Le backend enregistre lui-même le gestionnaire, dans chaque processus où le stockage est configuré, et seuls les processus dont les workers de tâches sont activés l'exécutent. Un scan est soumis à `timeoutMs` comme n'importe quelle tâche ; par conséquent, une source trop volumineuse pour être analysée en 15 minutes nécessite un `timeoutMs` plus élevé, ou 0. Sans la file d'attente, le serveur exécute le scan au sein de son propre processus. Voir [la CLI](/docs/cli/#cora-storage).
 
 ## Webhooks durables
 
@@ -137,7 +137,7 @@ Une instance ne réserve que les tâches pour lesquelles elle dispose d'un gesti
 ```typescript no-verify
 import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@corabase/server";
 
-const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true } });
+const { jobQueue } = await initializeCorabaseBackend({ jobs: { enabled: true } });
 
 const dispatcher = new WebhookDispatcher({ jobQueue });
 dispatcher.setWebhooks(myWebhooks);

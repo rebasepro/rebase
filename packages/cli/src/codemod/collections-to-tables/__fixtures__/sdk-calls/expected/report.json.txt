@@ -109,8 +109,8 @@
     },
     {
       "title": "Regenerate the typed SDK",
-      "detail": "frontend/src/generated/sdk/database.types.ts is generated SDK output from before the rename; the rewrite never edits generated files. Once the legacy files are removed (the `git rm` line this run prints — the command refuses a project that still has config/collections), run `corabase generate-sdk` (with the same output path and options as before) to write it again.",
-      "snippet": "corabase generate-sdk"
+      "detail": "frontend/src/generated/sdk/database.types.ts is generated SDK output from before the rename; the rewrite never edits generated files. Once the legacy files are removed (the `git rm` line this run prints — the command refuses a project that still has config/collections), run `cora generate-sdk` (with the same output path and options as before) to write it again.",
+      "snippet": "cora generate-sdk"
     }
   ],
   "notes": [],

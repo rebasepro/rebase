@@ -1,6 +1,6 @@
 /**
- * Regression tests for `corabase cloud billing checkout` when checkout is skipped
- * (card on file / already paid) and `corabase cloud access-token` piped output.
+ * Regression tests for `cora cloud billing checkout` when checkout is skipped
+ * (card on file / already paid) and `cora cloud access-token` piped output.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { billingCommand } from "./resources";
@@ -8,7 +8,7 @@ import { setJsonModeForTest, initOutputMode, isJsonMode } from "./context";
 import * as context from "./context";
 import { fakeCloudClient } from "../../../test/helpers/cloud-client";
 
-describe("corabase cloud billing checkout — skipped checkout responses", () => {
+describe("cora cloud billing checkout — skipped checkout responses", () => {
     let stdout: string[];
     let stderr: string[];
 
@@ -62,7 +62,7 @@ describe("corabase cloud billing checkout — skipped checkout responses", () =>
     it("resolves the relative setup URL and reports card_on_file clearly", async () => {
         mockClient({ url: "/p/acme/setup", skipped: "card_on_file" });
 
-        await billingCommand(["node", "corabase", "cloud", "billing", "checkout", "--project", "acme"]);
+        await billingCommand(["node", "cora", "cloud", "billing", "checkout", "--project", "acme"]);
 
         const out = stdout.join("") + stderr.join("");
         expect(out).toContain("Billed card on file");
@@ -74,7 +74,7 @@ describe("corabase cloud billing checkout — skipped checkout responses", () =>
         setJsonModeForTest(true);
         mockClient({ url: "/p/acme/setup", skipped: "already_paid" });
 
-        await billingCommand(["node", "corabase", "cloud", "billing", "checkout", "--project", "acme", "--json"]);
+        await billingCommand(["node", "cora", "cloud", "billing", "checkout", "--project", "acme", "--json"]);
 
         const parsed = JSON.parse(stdout.join("")) as { url: string; projectId: string; skipped: string };
         expect(parsed).toEqual({
@@ -87,7 +87,7 @@ describe("corabase cloud billing checkout — skipped checkout responses", () =>
     it("prints the Stripe Checkout URL verbatim when checkout is not skipped", async () => {
         mockClient({ url: "https://checkout.stripe.com/c/pay/cs_test_123" });
 
-        await billingCommand(["node", "corabase", "cloud", "billing", "checkout", "--project", "acme"]);
+        await billingCommand(["node", "cora", "cloud", "billing", "checkout", "--project", "acme"]);
 
         const out = stdout.join("");
         expect(out).toContain("Complete checkout in your browser:");
@@ -102,10 +102,10 @@ describe("access-token output mode when piped", () => {
     });
 
     it("stays in human (bare token) mode when piped unless --json is passed", () => {
-        initOutputMode(["node", "corabase", "cloud", "access-token"], { whenPiped: "human" });
+        initOutputMode(["node", "cora", "cloud", "access-token"], { whenPiped: "human" });
         expect(isJsonMode()).toBe(false);
 
-        initOutputMode(["node", "corabase", "cloud", "access-token", "--json"], { whenPiped: "human" });
+        initOutputMode(["node", "cora", "cloud", "access-token", "--json"], { whenPiped: "human" });
         expect(isJsonMode()).toBe(true);
     });
 });

@@ -4,7 +4,7 @@ import type { AnyCollectionConfig } from "../../../legacy-model";
 import activeStorageAttachmentsCollection from "./active_storage_attachments";
 import activeStorageVariantRecordsCollection from "./active_storage_variant_records";
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "key" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "filename" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "content_type" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.

@@ -15,7 +15,7 @@ import type { DataDriver } from "@corabase/types";
 import { col, defineTable } from "@corabase/types";
 import { compileTables } from "@corabase/common";
 import type { FieldProps } from "@corabase/cms-types";
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 import { CollectionPanel, CollectionsProvider, customizeTable, RecordForm, updateRecord } from "@corabase/cms";
 import { clearFetchCache } from "../../../app/src/hooks/data/useFetch";
 import { fakeStorageSource } from "../helpers/fakes";
@@ -111,12 +111,12 @@ const authController = {
 
 function renderIn(children: React.ReactNode) {
     return render(
-        <Rebase authController={authController} storageSource={fakeStorageSource()}
+        <Corabase authController={authController} storageSource={fakeStorageSource()}
             dataSources={[{ key: "(default)", engine: "postgres", driver }]}>
             <BrowserRouter>
                 <CollectionsProvider tables={tables} tableCustomizations={[postsCms]}>{children}</CollectionsProvider>
             </BrowserRouter>
-        </Rebase>
+        </Corabase>
     );
 }
 

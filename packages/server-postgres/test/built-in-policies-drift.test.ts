@@ -10,7 +10,7 @@ import { compileSet } from "./helpers/plan-tables";
  * Built-in auth serves `rebase.users` where no project table is the auth
  * table, and every boot writes its policies from the framework's own
  * definition. A project whose declared tables put `rebase` in scope used to
- * see those policies as orphans, and `corabase doctor` failed. They are the
+ * see those policies as orphans, and `cora doctor` failed. They are the
  * boot's. A stranger on any other undeclared table in the schema is still
  * reported.
  */

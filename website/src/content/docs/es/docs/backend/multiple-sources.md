@@ -1,5 +1,5 @@
 ---
-sourceHash: 58a3ddf76ac74843
+sourceHash: 74a786230daa9255
 title: Múltiples bases de datos y buckets
 sidebar_label: Múltiples fuentes
 description: Enruta tablas a diferentes bases de datos y columnas de almacenamiento a diferentes buckets, y configura cada una desde el entorno.
@@ -80,16 +80,16 @@ export default defineFunction((app, { rebase }) => {
 ### Ver lo que has declarado
 
 ```bash
-corabase resources            # list them
-corabase resources --write    # regenerate rebase.resources.json
-corabase resources --check    # fail if that file is stale
+cora resources            # list them
+cora resources --write    # regenerate rebase.resources.json
+cora resources --check    # fail if that file is stale
 ```
 
 `rebase.resources.json` se **genera** y se incluye en el control de versiones. Es lo que lee un host para decidir qué aprovisionar *antes* de ejecutar nada — que es como una consola puede decir «este proyecto requiere un bucket `media` y no tiene ninguno» en un primer despliegue. Edita las declaraciones, nunca el archivo; `--check` hace fallar la compilación si los dos no coinciden.
 
 Cada entrada también registra **quién la usa** — `table:page_views` en una base de datos, `column:posts.cover` en un bucket, `function:report` en lo que sea que la función importe de `resources.ts`. Ese es el mapa que necesita una consola para responder «qué se rompe si elimino esto».
 
-`corabase status` va un paso más allá: para cada declaración indica si el entorno la vincula, utilizando los mismos resolvers que usa el arranque, por lo que no puede darte falsas seguridades sobre un despliegue que está a punto de negarse a iniciar.
+`cora status` va un paso más allá: para cada declaración indica si el entorno la vincula, utilizando los mismos resolvers que usa el arranque, por lo que no puede darte falsas seguridades sobre un despliegue que está a punto de negarse a iniciar.
 
 ### Un motor desconocido para la compilación
 
@@ -117,9 +117,9 @@ La modificación se aplica solo a las lecturas a través de esta copia, por lo q
 
 ### Pasarlos al frontend
 
-El frontend no importa `backend/resources.ts`: `pnpm check:frontend-backend-imports` rechaza cualquier importación de valores de algo bajo `backend/` desde `frontend/`, porque enviaría módulos del servidor al navegador. Y no es necesario que lo haga. El proveedor `<Rebase>` lee los buckets que sirve el backend desde `GET /api/storage/sources` y conecta cada uno, y cada tabla que sirve el backend, independientemente de la base de datos en la que resida, es accesible a través de la API.
+El frontend no importa `backend/resources.ts`: `pnpm check:frontend-backend-imports` rechaza cualquier importación de valores de algo bajo `backend/` desde `frontend/`, porque enviaría módulos del servidor al navegador. Y no es necesario que lo haga. El proveedor `<Corabase>` lee los buckets que sirve el backend desde `GET /api/storage/sources` y conecta cada uno, y cada tabla que sirve el backend, independientemente de la base de datos en la que resida, es accesible a través de la API.
 
-Lo que el frontend declara por sí mismo es una fuente `direct` — una con la que el navegador se comunica sin pasar por el backend, como Firestore —, que se pasa a `<Rebase>` como una instancia activa a través de `dataSources` o `storageSources`. Consulta [Firebase](/docs/frontend/firebase/).
+Lo que el frontend declara por sí mismo es una fuente `direct` — una con la que el navegador se comunica sin pasar por el backend, como Firestore —, que se pasa a `<Corabase>` como una instancia activa a través de `dataSources` o `storageSources`. Consulta [Firebase](/docs/frontend/firebase/).
 
 ## Configuración de cada fuente
 
@@ -147,7 +147,7 @@ CORABASE_DRIVER__ANALYTICS=@corabase/server-postgres
 
 El driver se elige a partir del `engine` declarado — `postgres` es aquel para el que Corabase incluye un driver de servidor, y el único al que se puede enrutar una tabla — y `CORABASE_DRIVER__<KEY>` lo sobrescribe para usar un driver propio. Una base de datos Firestore no es un recurso del backend: el CMS la lee desde el navegador, a través de [`defineFirestoreCollection`](/docs/frontend/firebase/). `CORABASE_DB_POOL_MAX` es un límite para todo el proceso, no una vinculación por fuente, por lo que no lleva sufijo.
 
-En desarrollo no configuras nada de esto: `corabase dev` sirve cada base de datos declarada desde su Postgres gestionado — una segunda instancia para `analytics`, iniciada bajo demanda — y exporta `DATABASE_URL__ANALYTICS` automáticamente. Una variable configurada manualmente nunca se sobrescribe.
+En desarrollo no configuras nada de esto: `cora dev` sirve cada base de datos declarada desde su Postgres gestionado — una segunda instancia para `analytics`, iniciada bajo demanda — y exporta `DATABASE_URL__ANALYTICS` automáticamente. Una variable configurada manualmente nunca se sobrescribe.
 
 Las tablas y las políticas de seguridad a nivel de fila (row-level security) se aprovisionan **por fuente**: una tabla enrutada a `analytics` obtiene su tabla y sus políticas en la base de datos de analytics.
 
@@ -174,7 +174,7 @@ Para enviar subidas no cualificadas a un bucket con nombre en su lugar, márcalo
 export const media = bucket("media", { engine: "s3", default: true });
 ```
 
-El predeterminado pasa entonces a *ser* `media`. Los archivos que el predeterminado contenía antes se quedan donde están y ya no se sirven a través de él, así que cópialos antes: `corabase storage move --from "(default)" --to media`.
+El predeterminado pasa entonces a *ser* `media`. Los archivos que el predeterminado contenía antes se quedan donde están y ya no se sirven a través de él, así que cópialos antes: `cora storage move --from "(default)" --to media`.
 
 Dos fuentes no pueden compartir una ubicación. Si un bucket con nombre resolviera al directorio del predeterminado (o a uno dentro de él), o al mismo bucket de almacenamiento de objetos en el mismo endpoint, el arranque lo rechazará e indicará la variable que se debe cambiar.
 
@@ -269,11 +269,11 @@ Existen dos opciones de escape por entorno para los casos en que ese sea verdade
 
 Sin ningún bucket configurado, el almacenamiento está **desactivado** en producción y las subidas responden `501`. El disco local es el sistema de archivos del contenedor, por lo que los archivos escritos allí desaparecen en el siguiente reinicio: una subida que falla de forma evidente se puede reintentar, pero una que tuvo éxito en un disco a punto de borrarse, no. Establece `FORCE_LOCAL_STORAGE=true` solo cuando realmente haya un volumen persistente montado.
 
-Ese volumen debe albergar todos los buckets locales, no solo el predeterminado. El directorio de un bucket local con nombre se ubica junto al del predeterminado, `<STORAGE_PATH>__<key>`. Con `STORAGE_PATH=/storage/uploads`, `bucket("media", { engine: "local" })` escribe en `/storage/uploads__media`. Monta el volumen en su directorio padre, `/storage`, tal como lo hace el archivo compose generado por `corabase init`, y no en el propio `STORAGE_PATH`. `STORAGE_PATH__MEDIA` establece explícitamente el directorio de un bucket. Consulta [Self-hosting](/docs/deployment/self-hosting/#file-storage).
+Ese volumen debe albergar todos los buckets locales, no solo el predeterminado. El directorio de un bucket local con nombre se ubica junto al del predeterminado, `<STORAGE_PATH>__<key>`. Con `STORAGE_PATH=/storage/uploads`, `bucket("media", { engine: "local" })` escribe en `/storage/uploads__media`. Monta el volumen en su directorio padre, `/storage`, tal como lo hace el archivo compose generado por `cora init`, y no en el propio `STORAGE_PATH`. `STORAGE_PATH__MEDIA` establece explícitamente el directorio de un bucket. Consulta [Self-hosting](/docs/deployment/self-hosting/#file-storage).
 
 Declarar buckets no cambia el bucket predeterminado. Con solo `bucket("media")` declarado, el predeterminado sigue leyendo sus propias variables. En desarrollo es `./uploads`. En producción, al no estar vinculado, está desactivado como cualquier bucket no vinculado: las subidas que no especifiquen ningún `source` responden `501 STORAGE_NOT_CONFIGURED`. El arranque lo indica una vez, con ambas soluciones: vincularlo (`STORAGE_TYPE=s3` y `S3_BUCKET`, o `STORAGE_TYPE=gcs` y `GCS_BUCKET`), o marcar un bucket con nombre como `default: true`.
 
-En desarrollo, un bucket declarado que nada vincula es un directorio local — `uploads__media` junto al `uploads` predeterminado —, independientemente del motor que declare, por lo que `bucket("media", { engine: "s3" })` junto con `corabase dev` es suficiente para subir un archivo. El arranque indica qué motor está sustituyendo el directorio, y `corabase status` lo muestra en amarillo junto a la marca de verificación. Eso nunca ocurre en producción ni en el runtime gestionado: un bucket simulado allí escribiría las subidas en el sistema de archivos del contenedor que desaparece en el siguiente despliegue, por lo que un bucket no vinculado permanece no vinculado y responde 501.
+En desarrollo, un bucket declarado que nada vincula es un directorio local — `uploads__media` junto al `uploads` predeterminado —, independientemente del motor que declare, por lo que `bucket("media", { engine: "s3" })` junto con `cora dev` es suficiente para subir un archivo. El arranque indica qué motor está sustituyendo el directorio, y `cora status` lo muestra en amarillo junto a la marca de verificación. Eso nunca ocurre en producción ni en el runtime gestionado: un bucket simulado allí escribiría las subidas en el sistema de archivos del contenedor que desaparece en el siguiente despliegue, por lo que un bucket no vinculado permanece no vinculado y responde 501.
 
 ## Relacionado
 
@@ -286,15 +286,15 @@ En desarrollo, un bucket declarado que nada vincula es un directorio local — `
 El PostgreSQL gestionado de un proyecto en [Corabase Cloud](/docs/deployment/cloud/) es un **servidor de bases de datos**, y aloja todas las bases de datos que declara el proyecto. En el siguiente despliegue tras `export const analytics = database("analytics")`, la plataforma crea una base de datos llamada `analytics` en ese servidor y la vincula a tu app como `DATABASE_URL__ANALYTICS`, la misma variable que lee un backend autoalojado.
 
 - **Facturación.** Todas las bases de datos del servidor comparten su CPU, memoria y disco, que es lo que se factura al proyecto. Una segunda base de datos no cuesta nada por sí misma; los datos que contiene hacen crecer el disco, y el disco se factura según su tamaño. Dimensiona el servidor para todas ellas en **Compute**.
-- **Copias de seguridad y recuperación.** Están incluidas en las copias de seguridad del servidor y se mueven con él en una recuperación a un punto en el tiempo. `corabase cloud db backup create --database analytics` genera un volcado de una de ellas, y restaurar ese volcado escribe de nuevo en la misma base de datos.
-- **Conexión.** `corabase cloud db list` las muestra, y `db info`, `db connect` y `db query` aceptan `--database <key>`:
+- **Copias de seguridad y recuperación.** Están incluidas en las copias de seguridad del servidor y se mueven con él en una recuperación a un punto en el tiempo. `cora cloud db backup create --database analytics` genera un volcado de una de ellas, y restaurar ese volcado escribe de nuevo en la misma base de datos.
+- **Conexión.** `cora cloud db list` las muestra, y `db info`, `db connect` y `db query` aceptan `--database <key>`:
 
   ```bash
-  corabase cloud db connect --database analytics
+  cora cloud db connect --database analytics
   ```
 
-- **Eliminación.** Un despliegue nunca elimina una base de datos. Una que tu código deja de declarar permanece en el servidor hasta que ejecutes `corabase cloud resources prune database analytics`.
+- **Eliminación.** Un despliegue nunca elimina una base de datos. Una que tu código deja de declarar permanece en el servidor hasta que ejecutes `cora cloud resources prune database analytics`.
 
 Una variable que defines tú mismo tiene prioridad: con tu propia `DATABASE_URL__ANALYTICS` en el entorno del proyecto, la plataforma no crea nada para esa clave. En un proyecto que aporta su propio servidor de bases de datos no se crea ninguna base de datos; en su lugar, define una `DATABASE_URL__<KEY>` para cada una.
 
-Los buckets funcionan igual. En cuanto el bucket predeterminado del proyecto se ejecuta en [Corabase Storage](/docs/deployment/rebase-storage/), cada `bucket("media")` obtiene un bucket y una clave propios en el siguiente despliegue, vinculados como `S3_BUCKET__MEDIA` y el resto de sus variables `__MEDIA`. Los bytes almacenados se miden por proyecto, sumando todos sus buckets. Con buckets propios, asocia cada uno con `corabase cloud storage attach --source <key>`.
+Los buckets funcionan igual. En cuanto el bucket predeterminado del proyecto se ejecuta en [Corabase Storage](/docs/deployment/rebase-storage/), cada `bucket("media")` obtiene un bucket y una clave propios en el siguiente despliegue, vinculados como `S3_BUCKET__MEDIA` y el resto de sus variables `__MEDIA`. Los bytes almacenados se miden por proyecto, sumando todos sus buckets. Con buckets propios, asocia cada uno con `cora cloud storage attach --source <key>`.

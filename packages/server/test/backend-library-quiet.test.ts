@@ -3,18 +3,18 @@ import { Hono } from "hono";
 import { createServer } from "node:http";
 import type { BackendBootstrapper, DataDriver, InitializedDriver, RealtimeProvider } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
-import type { RebaseBackendOptions } from "../src/backend/options";
+import type { CorabaseBackendOptions } from "../src/backend/options";
 
-import { createRebaseBackend, initializeRebaseBackend, logger, type HonoEnv, type RebaseBackend } from "../src/index";
-import { _resetRebaseMock } from "../src/singleton";
+import { createCorabaseBackend, initializeCorabaseBackend, logger, type HonoEnv, type CorabaseBackend } from "../src/index";
+import { _resetCorabaseMock } from "../src/singleton";
 import { tablesFrom } from "./helpers/tables";
 
 /**
  * A backend built in a script says nothing on stdout; a backend that serves
  * says what it always said.
  *
- * `createRebaseBackend({ …, provision: false })` is what the scripts page
- * sends a script to when it needs more than `openRebase`. Its stdout opened
+ * `createCorabaseBackend({ …, provision: false })` is what the scripts page
+ * sends a script to when it needs more than `openCorabase`. Its stdout opened
  * with the boot's info lines — the posture, change capture, the per-boot key,
  * the request log of `backend.fetch`, the shutdown — ahead of the script's own
  * JSON, and its stderr carried a "routes are mounted but DISABLED" warning for
@@ -79,10 +79,10 @@ function bootstrapper(options: { fail?: boolean } = {}): BackendBootstrapper {
     };
 }
 
-const built: RebaseBackend[] = [];
+const built: CorabaseBackend[] = [];
 
-async function build(extra: Partial<RebaseBackendOptions> = {}): Promise<RebaseBackend> {
-    const backend = await createRebaseBackend({
+async function build(extra: Partial<CorabaseBackendOptions> = {}): Promise<CorabaseBackend> {
+    const backend = await createCorabaseBackend({
         ...tablesFrom([collection("widgets")]),
         bootstrappers: [bootstrapper()],
         cronPersistence: false,
@@ -110,7 +110,7 @@ beforeEach(() => {
 
 afterEach(async () => {
     while (built.length) await built.pop()!.shutdown(0);
-    _resetRebaseMock();
+    _resetCorabaseMock();
     jest.restoreAllMocks();
     delete process.env.LOG_LEVEL;
 });
@@ -150,7 +150,7 @@ describe("a backend used from a script, never mounted", () => {
     });
 
     it("writes what the build said when the build fails, so the failure has its context", async () => {
-        await expect(createRebaseBackend({
+        await expect(createCorabaseBackend({
             ...tablesFrom([collection("widgets")]),
             bootstrappers: [bootstrapper({ fail: true })],
             cronPersistence: false,
@@ -189,8 +189,8 @@ describe("a backend that serves", () => {
         expect(stdout.join("\n")).toContain("Storage not configured");
     });
 
-    it("initializeRebaseBackend boots with the same lines a server always printed", async () => {
-        const backend = await initializeRebaseBackend({
+    it("initializeCorabaseBackend boots with the same lines a server always printed", async () => {
+        const backend = await initializeCorabaseBackend({
             app: new Hono<HonoEnv>(),
             server: createServer(),
             ...tablesFrom([collection("widgets")]),

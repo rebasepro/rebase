@@ -1,5 +1,5 @@
 /**
- * `corabase storage orphans` and `corabase storage move`, against a fake backend.
+ * `cora storage orphans` and `cora storage move`, against a fake backend.
  *
  * The server decides what is unused and does the copying; what the command
  * owes is to ask, to never delete without a yes, and to keep asking for the
@@ -89,7 +89,7 @@ afterEach(() => {
     process.exitCode = undefined;
 });
 
-describe("corabase storage orphans", () => {
+describe("cora storage orphans", () => {
     it("starts a scan with the service key, asks about it until it is done, and deletes nothing", async () => {
         answers.push(scan.queued, scan.running, scan.completed);
         await storageCommand("orphans", argv("storage", "orphans", "--source", "media", "--older-than", "48"));
@@ -205,7 +205,7 @@ describe("corabase storage orphans", () => {
     });
 });
 
-describe("corabase storage move", () => {
+describe("cora storage move", () => {
     it("asks for page after page until the folder is done", async () => {
         answers.push(
             { moved: [{ key: "avatars/1.png", outcome: "copied" }, { key: "avatars/2.png", outcome: "exists" }], cursor: "c1" },
@@ -277,7 +277,7 @@ describe("corabase storage move", () => {
 
     it("names the flag a typo was one swap away from, and sends nothing", async () => {
         await expect(storageCommand("move", argv("storage", "move", "--form", "(default)", "--to", "media")))
-            .rejects.toThrow("`corabase storage move` has no option --form — did you mean --from? Nothing was run.");
+            .rejects.toThrow("`cora storage move` has no option --form — did you mean --from? Nothing was run.");
         await expect(storageCommand("orphans", argv("storage", "orphans", "--older-then", "48")))
             .rejects.toThrow(/did you mean --older-than\?/);
         expect(calls).toEqual([]);
@@ -291,7 +291,7 @@ describe("corabase storage move", () => {
 
 describe("with no server to reach", () => {
     it("sends the service key nowhere — not to .env's PORT", async () => {
-        // Every scaffold writes PORT=3001, and with `corabase dev` stopped that
+        // Every scaffold writes PORT=3001, and with `cora dev` stopped that
         // was where the key went: to whatever else listened there.
         const saved = project.env;
         project.env = { CORABASE_SERVICE_KEY: "svc_this_project", PORT: "3001" };

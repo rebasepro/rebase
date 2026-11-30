@@ -7,7 +7,7 @@
  * in `@corabase/cms`):
  *
  * 1. **shipped** — `frontend/src/cms/ui-config.json`, the reviewed
- *    presentation the project's frontend imports as `<RebaseCMS uiConfig>`.
+ *    presentation the project's frontend imports as `<CorabaseCMS uiConfig>`.
  *    In development the server reads it in the project's tree; deployed, it
  *    reads the copy a built bundle carries (`entry.uiConfig` in the bundle
  *    manifest). A server that knows neither has an empty layer.
@@ -80,7 +80,7 @@ export async function readUiPreferenceLayers(sources: UiPreferenceSources, uid?:
 
 /**
  * The layers as the panel folds them, for a consumer that composes them
- * itself (the MCP view): `<RebaseCMS uiConfig>`'s layer, then the server's
+ * itself (the MCP view): `<CorabaseCMS uiConfig>`'s layer, then the server's
  * workspace layer, then the user's. In development the workspace layer is
  * the shipped file, so it is not repeated.
  */

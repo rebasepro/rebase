@@ -1,5 +1,5 @@
 /**
- * Which foreign-key indexes `corabase db push` builds before Atlas plans.
+ * Which foreign-key indexes `cora db push` builds before Atlas plans.
  *
  * The derived index on an existing table was left to Atlas, which builds it
  * with a plain `CREATE INDEX` inside the push's transaction — holding the

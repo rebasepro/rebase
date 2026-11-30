@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { RebaseWebSocketClient } from "./websocket";
+import { CorabaseWebSocketClient } from "./websocket";
 import { createTableClient, type TableRealtime } from "./table";
 import { fakeRequest, type RequestAnswer } from "../test/support/fake-transport";
 
@@ -49,7 +49,7 @@ describe("record subscriptions shared across listeners", () => {
 
     it("opens one server subscription per record, however many cells watch it", async () => {
         const { FakeWS, sent } = fakeSocket();
-        const client = new RebaseWebSocketClient({
+        const client = new CorabaseWebSocketClient({
             websocketUrl: "ws://localhost:1234",
             WebSocket: FakeWS,
             getAuthToken: async () => "token"
@@ -72,7 +72,7 @@ describe("record subscriptions shared across listeners", () => {
 
     it("asks for the relations a listener names, and shares a subscription only between listeners that name the same", async () => {
         const { FakeWS, sent } = fakeSocket();
-        const client = new RebaseWebSocketClient({
+        const client = new CorabaseWebSocketClient({
             websocketUrl: "ws://localhost:1234",
             WebSocket: FakeWS,
             getAuthToken: async () => "token"

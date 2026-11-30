@@ -2,7 +2,7 @@
  * This test suite must not appear in our own telemetry.
  *
  * Several tests spawn the real `bin/rebase.js`: `bin-output.test.ts` runs
- * `corabase status extra` five times to prove a redirected stderr carries no
+ * `cora status extra` five times to prove a redirected stderr carries no
  * ANSI escapes, and the e2e suite scaffolds and runs whole projects. A spawned
  * CLI inherits the environment, reads the developer's own
  * `~/.rebase/telemetry.json`, and posts to the production collector — so on a

@@ -1,7 +1,7 @@
 import type { NavigationEntry, NavigationResult } from "@corabase/cms-types";
 import React, { useCallback, useMemo } from "react";
 
-import { useCollapsedGroups, buildCollapsedDefaults, useLargeLayout, useAdminModeController, useAuthController, useModeController, useTranslation, useSlot, useRebaseContext, useAnalyticsController, useRebaseRegistry, useComponentOverride } from "@corabase/app";
+import { useCollapsedGroups, buildCollapsedDefaults, useLargeLayout, useAdminModeController, useAuthController, useModeController, useTranslation, useSlot, useCorabaseContext, useAnalyticsController, useCorabaseRegistry, useComponentOverride } from "@corabase/app";
 import type { AdminModeController } from "@corabase/app";
 import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
 import { useNavigationStateController } from "../hooks/navigation/contexts/NavigationStateContext";
@@ -34,7 +34,7 @@ import {
 import { DrawerNavigationGroup } from "./DrawerNavigationGroup";
 import { openCommandPalette } from "./CommandPalette";
 import { DrawerExpansionContext, useDrawerExpansion } from "./drawer_expansion";
-import { LanguageToggle, McpConnectButton, RebaseLogo, RlsSimulatorBar, useCanConnectMcp, useCanSimulateAccess } from "@corabase/app";
+import { LanguageToggle, McpConnectButton, CorabaseLogo, RlsSimulatorBar, useCanConnectMcp, useCanSimulateAccess } from "@corabase/app";
 import { useApp } from "./app/useApp";
 import { BrandLogo } from "./BrandLogo";
 
@@ -177,17 +177,17 @@ function AdminNavigationContent() {
 
     const analyticsController = useAnalyticsController();
     const navigationState = useNavigationStateController();
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
 
     const largeLayout = useLargeLayout();
     const adminModeController = useAdminModeController();
-    const registry = useRebaseRegistry();
+    const registry = useCorabaseRegistry();
     const ResolvedDrawerNavigationGroup = useComponentOverride("Shell.DrawerNavigationGroup", DrawerNavigationGroup);
 
     const allNavigationEntries = navigationState.topLevelNavigation?.navigationEntries ?? [];
 
     // Build a set of Studio-only dev view slugs so we can distinguish them from
-    // admin custom views added via <RebaseCMS views={...}> or plugins.
+    // admin custom views added via <CorabaseCMS views={...}> or plugins.
     const studioViewSlugs = useMemo(() => {
         const slugs = new Set<string>();
         (registry.studioConfig?.devViews ?? []).forEach(v => slugs.add(v.slug));
@@ -305,7 +305,7 @@ export function DrawerLogo({
         <div className="flex flex-row items-center shrink-0 pt-4 pb-0 px-2">
             {/* Logo — always visible */}
             {/* Named explicitly because neither branch below carries text: the
-                stock `RebaseLogo` is a bare <svg> with no <title>, and a custom
+                stock `CorabaseLogo` is a bare <svg> with no <title>, and a custom
                 `logo` only ever gets the generic alt "Logo", which names the image
                 rather than saying where the link goes. The title link beside it is
                 no help either — it renders only when a `title` is set. */}
@@ -316,7 +316,7 @@ export function DrawerLogo({
             >
                 {logo
                     ? <BrandLogo logo={logo} logoDark={logoDark} className="w-[28px] h-[28px] object-contain"/>
-                    : <RebaseLogo width="28px" height="28px"/>
+                    : <CorabaseLogo width="28px" height="28px"/>
                 }
             </Link>
 

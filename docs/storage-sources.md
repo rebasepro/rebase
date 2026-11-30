@@ -39,14 +39,14 @@ path). `label` is what the console and admin UI show.
 a host must be able to read the topology before running a build. That argument
 was right and the conclusion was wrong: storage could then be declared in *both*
 places, and the merge silently kept the JSON's engine and discarded the code's.
-`corabase resources --write` generates `rebase.resources.json` from the
+`cora resources --write` generates `rebase.resources.json` from the
 declarations instead, so a host still reads a file without running anything, and
 there is still exactly one place the fact is stated. A `storage` block in
 `corabase.json` is now **refused** by the manifest validator rather than ignored —
 a key that still parses and no longer does anything is the same failure wearing
 a nicer hat.
 
-Run `corabase resources` to list what a project declares.
+Run `cora resources` to list what a project declares.
 
 ## Configuring them
 
@@ -185,7 +185,7 @@ account buys, and it is unchanged.
 
 ## Local development
 
-`corabase dev` uses local disk by default. In **production** a `local` backend is
+`cora dev` uses local disk by default. In **production** a `local` backend is
 dropped rather than honoured: a container filesystem is erased on every restart,
 so uploads would succeed into a disk about to be wiped. Set
 `FORCE_LOCAL_STORAGE=true` only where a durable volume really holds

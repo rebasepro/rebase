@@ -1,7 +1,7 @@
 # One-click deploy configurations
 
 Platform blueprints for a Corabase project. Each one deploys a project built with
-`corabase build` and started with `corabase start` — the same bundle, the same
+`cora build` and started with `cora start` — the same bundle, the same
 runtime, four different hosts.
 
 These live here rather than in the scaffolded project because a config file only
@@ -83,5 +83,5 @@ storage back on, which only keeps files on a durable volume at the storage path.
 The runtime provisions collection tables and their RLS at boot, additively — so
 a first deploy against an empty database comes up serving them. What boot does
 not do is anything destructive: it never alters a column type, drops a column or
-edits an existing enum label. Those go through `corabase db push` from a checkout
+edits an existing enum label. Those go through `cora db push` from a checkout
 or CI, where the destructive-change gate and a backup are in reach.

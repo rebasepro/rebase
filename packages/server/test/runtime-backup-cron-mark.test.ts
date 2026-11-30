@@ -3,10 +3,10 @@ import { Hono } from "hono";
 import type { BackendBootstrapper, CronJobDefinition, DataDriver } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend } from "../src/index";
+import { initializeCorabaseBackend } from "../src/index";
 import { cronJobsFrom } from "../src/cron/cron-loader";
 import { BACKUP_CRON_MARK, isBackupCronDefinition } from "../src/backup/backup-schedule";
-import { _resetRebaseMock } from "../src/singleton";
+import { _resetCorabaseMock } from "../src/singleton";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, fakeDataDriver, idleServer } from "./helpers/server-b-fakes";
 import { tablesFrom } from "./helpers/tables";
@@ -53,7 +53,7 @@ const stops: Array<() => Promise<void>> = [];
 
 afterEach(async () => {
     while (stops.length) await stops.pop()!();
-    _resetRebaseMock();
+    _resetCorabaseMock();
     jest.restoreAllMocks();
 });
 
@@ -67,7 +67,7 @@ describe("the backup cron's mark", () => {
 
     it("reaches the scheduler a backend boots", async () => {
         const app = new Hono<HonoEnv>();
-        const backend = await initializeRebaseBackend({
+        const backend = await initializeCorabaseBackend({
             app,
             server: idleServer(),
             ...tablesFrom([collection("widgets")]),

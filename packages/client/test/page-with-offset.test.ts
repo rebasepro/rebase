@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { resolvePagination, runLocalQuery } from "../src/offline-query";
-import { createRebaseClient } from "../src/index";
+import { createCorabaseClient } from "../src/index";
 import { buildQueryBody, buildQueryString } from "../src/transport";
 
 /**
@@ -32,7 +32,7 @@ describe("page together with offset, sent over HTTP", () => {
         const fetchMock = jest.fn<typeof fetch>(async () => new Response(JSON.stringify({ data: [] }), {
             status: 200, headers: { "Content-Type": "application/json" }
         }));
-        const client = createRebaseClient({
+        const client = createCorabaseClient({
             baseUrl: "http://localhost:3000",
             fetch: fetchMock as typeof fetch,
             anonymous: true,

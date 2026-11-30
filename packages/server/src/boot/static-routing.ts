@@ -1,5 +1,5 @@
 import type { Env, Hono, MiddlewareHandler } from "hono";
-import { compareStaticRoutes, matchStaticRoute, type RebaseStaticRoute } from "@corabase/types";
+import { compareStaticRoutes, matchStaticRoute, type CorabaseStaticRoute } from "@corabase/types";
 import { isUnderPath, nestedAppPaths, normalizeRequestHost, type StaticAppRequest } from "../serve-spa";
 import { compareStaticApps, type LoadedStaticApp } from "./bundle";
 import { staticAppCsp } from "./security-headers";
@@ -96,7 +96,7 @@ export function planStaticAppMounts(apps: readonly LoadedStaticApp[]): StaticApp
 export interface StaticRouteMatch {
     /** The app that owns the request, whose route matched. */
     app: LoadedStaticApp;
-    route: RebaseStaticRoute;
+    route: CorabaseStaticRoute;
     /**
      * The function's own URL path: `<api>/functions/<name>`, then whatever a
      * wildcard matched beneath its prefix.
@@ -150,7 +150,7 @@ export function createStaticRouteResolver(
 export function staticRoutesShadowedByApi(
     apps: readonly LoadedStaticApp[],
     apiBasePath: string
-): Array<{ app: LoadedStaticApp; route: RebaseStaticRoute }> {
+): Array<{ app: LoadedStaticApp; route: CorabaseStaticRoute }> {
     const base = apiBasePath.replace(/\/+$/, "");
     if (base === "") return [];
     return apps.flatMap(app => (app.routes ?? [])

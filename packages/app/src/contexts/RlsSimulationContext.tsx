@@ -23,7 +23,7 @@ export type RlsSimulationLabel =
  */
 export interface RlsSimulationController {
     /**
-     * Whether simulation is offered here: `<Rebase simulateAccess>` asked for
+     * Whether simulation is offered here: `<Corabase simulateAccess>` asked for
      * it, the client can derive a simulated one, and the default data source
      * is that client (not a direct driver).
      */

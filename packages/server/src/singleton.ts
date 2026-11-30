@@ -1,4 +1,4 @@
-import type { RebaseServerClient } from "@corabase/types";
+import type { CorabaseServerClient } from "@corabase/types";
 import { hostEnv } from "./utils/host";
 
 /**
@@ -10,7 +10,7 @@ import { hostEnv } from "./utils/host";
  * image ships the framework at `/app/node_modules`, while a project's bundle
  * installs its own dependencies into `/bundle/node_modules` — and every custom
  * function imports `defineFunction` from `@corabase/server`, which resolves to
- * the bundle's transitively-installed copy. `initializeRebaseBackend()` then ran
+ * the bundle's transitively-installed copy. `initializeCorabaseBackend()` then ran
  * against `/app`'s copy while every function held `/bundle`'s, so `rebase.data`,
  * `rebase.storage` and `rebase.dataAsAdmin` threw "server not initialized yet"
  * on EVERY request, forever, in an otherwise healthy process.
@@ -46,11 +46,11 @@ const INSTANCE_SLOT = Symbol.for("@corabase/server:singleton-instance");
 const RESOLVER_SLOT = Symbol.for("@corabase/server:singleton-resolver");
 
 type GlobalWithInstance = typeof globalThis & {
-    [INSTANCE_SLOT]?: RebaseServerClient | null;
-    [RESOLVER_SLOT]?: (() => RebaseServerClient | null) | null;
+    [INSTANCE_SLOT]?: CorabaseServerClient | null;
+    [RESOLVER_SLOT]?: (() => CorabaseServerClient | null) | null;
 };
 
-function getInstance(): RebaseServerClient | null {
+function getInstance(): CorabaseServerClient | null {
     const global = globalThis as GlobalWithInstance;
     // Resolver first: a host that registered one knows something per-request
     // that a process-wide slot cannot express, and a host that boots normally
@@ -63,7 +63,7 @@ function getInstance(): RebaseServerClient | null {
     return global[INSTANCE_SLOT] ?? null;
 }
 
-function setInstance(client: RebaseServerClient | null): void {
+function setInstance(client: CorabaseServerClient | null): void {
     (globalThis as GlobalWithInstance)[INSTANCE_SLOT] = client;
 }
 
@@ -73,9 +73,9 @@ function setInstance(client: RebaseServerClient | null): void {
  * For runtime adapters, not for application code. Pass `null` to unregister.
  * Returns the previous resolver so an adapter can restore it.
  */
-export function _setRebaseResolver(
-    resolve: (() => RebaseServerClient | null) | null
-): (() => RebaseServerClient | null) | null {
+export function _setCorabaseResolver(
+    resolve: (() => CorabaseServerClient | null) | null
+): (() => CorabaseServerClient | null) | null {
     const global = globalThis as GlobalWithInstance;
     const previous = global[RESOLVER_SLOT] ?? null;
     global[RESOLVER_SLOT] = resolve;
@@ -85,9 +85,9 @@ export function _setRebaseResolver(
 /**
  * @internal Set the process default's client — what `rebase` is outside any
  * backend's scope. Invoked by `setDefaultBackend()` (and so by
- * `initializeRebaseBackend()`) — never call it manually.
+ * `initializeCorabaseBackend()`) — never call it manually.
  */
-export function _initRebase(client: RebaseServerClient): void {
+export function _initCorabase(client: CorabaseServerClient): void {
     setInstance(client);
 }
 
@@ -95,20 +95,20 @@ export function _initRebase(client: RebaseServerClient): void {
  * @internal Allows overriding the underlying instance for unit testing.
  * Throws an error if used in a non-test environment to prevent production abuse.
  */
-export function _setRebaseMock(mockInstance: Partial<RebaseServerClient>): void {
+export function _setCorabaseMock(mockInstance: Partial<CorabaseServerClient>): void {
     if (hostEnv().NODE_ENV !== "test") {
-        throw new Error("_setRebaseMock can only be called in a test environment (NODE_ENV=test).");
+        throw new Error("_setCorabaseMock can only be called in a test environment (NODE_ENV=test).");
     }
-    setInstance({ ...(getInstance() || {} as RebaseServerClient),
-...mockInstance } as RebaseServerClient);
+    setInstance({ ...(getInstance() || {} as CorabaseServerClient),
+...mockInstance } as CorabaseServerClient);
 }
 
 /**
  * @internal Resets the singleton instance, useful for afterEach() in test suites.
  */
-export function _resetRebaseMock(): void {
+export function _resetCorabaseMock(): void {
     if (hostEnv().NODE_ENV !== "test") {
-        throw new Error("_resetRebaseMock can only be called in a test environment.");
+        throw new Error("_resetCorabaseMock can only be called in a test environment.");
     }
     setInstance(null);
 }
@@ -119,7 +119,7 @@ export function _resetRebaseMock(): void {
  * Inside a request, cron run or job a backend serves, it is that backend's
  * client (`backend.rebase`) — so with two backends in one process, each one's
  * functions see their own. Anywhere else it is the process default's, which
- * `initializeRebaseBackend` (or `setDefaultBackend`) installs. Provides access
+ * `initializeCorabaseBackend` (or `setDefaultBackend`) installs. Provides access
  * to all app-scoped services: **data**, **auth**, **storage**, and **email**.
  *
  * **Admin data plane** (`rebase.dataAsAdmin`):
@@ -150,7 +150,7 @@ export function _resetRebaseMock(): void {
  * request handler, run user-scoped queries through the request-scoped driver
  * (`c.var.driver`), which carries the caller's identity.
  *
- * `rebase.data` is **gone**: `RebaseServerClient` omits it, and the property is
+ * `rebase.data` is **gone**: `CorabaseServerClient` omits it, and the property is
  * removed from the object at boot, so the admin-scoped accessor has exactly one
  * name and the privilege is visible at the call site. It was left as a runtime
  * alias for a while — which defeated the point, since untyped code could still
@@ -172,7 +172,7 @@ export function _resetRebaseMock(): void {
  * const jobs = await rebase.dataAsAdmin.jobs.find({ limit: 10 });
  * ```
  */
-export const rebase: RebaseServerClient = new Proxy({} as RebaseServerClient, {
+export const rebase: CorabaseServerClient = new Proxy({} as CorabaseServerClient, {
     get(_, prop) {
         const instance = getInstance();
         if (!instance) {
@@ -181,7 +181,7 @@ export const rebase: RebaseServerClient = new Proxy({} as RebaseServerClient, {
                 "The singleton is available after Corabase starts — don't call it at import time."
             );
         }
-        return instance[prop as keyof RebaseServerClient];
+        return instance[prop as keyof CorabaseServerClient];
     },
     set(_, prop) {
         throw new Error(
@@ -190,3 +190,13 @@ export const rebase: RebaseServerClient = new Proxy({} as RebaseServerClient, {
         );
     }
 });
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `_setCorabaseResolver` in 0.39. */
+export { _setCorabaseResolver as _setRebaseResolver };
+/** @deprecated Renamed to `_initCorabase` in 0.39. */
+export { _initCorabase as _initRebase };
+/** @deprecated Renamed to `_setCorabaseMock` in 0.39. */
+export { _setCorabaseMock as _setRebaseMock };
+/** @deprecated Renamed to `_resetCorabaseMock` in 0.39. */
+export { _resetCorabaseMock as _resetRebaseMock };

@@ -1,5 +1,5 @@
 ---
-sourceHash: 6d49f568fa3740ee
+sourceHash: b9ba80ed038acf91
 title: Auth-Endpunkte und Tokens
 sidebar_label: Auth-Endpunkte
 description: Die Authentifizierungs-Routen, die das Corabase-Backend bereitstellt, ihre Antwortformate, Multi-Faktor-Authentifizierung, der Datenbankkontext für Policies, JWKS und Service-Keys.
@@ -68,7 +68,7 @@ selbst. Siehe [Rollen und Scopes](/docs/backend/roles-and-scopes/).
 | `GET` | `/api/admin/users/:uid` | Einen Benutzer lesen |
 | `PUT` | `/api/admin/users/:uid` | Einen Benutzer aktualisieren. `{ disabled: true }` deaktiviert das Konto, ohne es zu löschen: Jede Anmeldung und Aktualisierung wird verweigert (`ACCOUNT_DISABLED`), die Sessions enden und jedes gehaltene Token wird abgelehnt; `false` aktiviert es wieder |
 | `DELETE` | `/api/admin/users/:uid` | Einen Benutzer löschen. Dessen Sessions enden und jedes gehaltene Access-Token wird ab dieser Anfrage verweigert |
-| `POST` | `/api/admin/users/:uid/reset-password` | Das Passwort eines Benutzers ohne dessen aktuelles Passwort zurücksetzen. `corabase auth reset-password` ruft dies auf und schreibt nur dann direkt in die Datenbank, wenn das Backend nicht erreichbar ist; in beiden Fällen enden die Sessions des Kontos |
+| `POST` | `/api/admin/users/:uid/reset-password` | Das Passwort eines Benutzers ohne dessen aktuelles Passwort zurücksetzen. `cora auth reset-password` ruft dies auf und schreibt nur dann direkt in die Datenbank, wenn das Backend nicht erreichbar ist; in beiden Fällen enden die Sessions des Kontos |
 | `DELETE` | `/api/admin/users/:uid/mfa` | Zweite Faktoren und Wiederherstellungscodes eines Benutzers entfernen und dessen Sessions beenden – für jemanden, der beides verloren hat |
 | `GET` | `/api/admin/roles` | `admin` und die von der users-Tabelle deklarierten Rollen mit ihren Scopes |
 | `POST` | `/api/admin/bootstrap` | Dem am frühesten registrierten Benutzer erlauben, die Admin-Rolle zu beanspruchen, solange keine existiert. In der Produktion verweigert – siehe [First User Bootstrap](/docs/backend/authentication/#first-user-bootstrap) |
@@ -146,7 +146,7 @@ Die Antwort ist `200` mit einem Ergebnis pro Konto in der entsprechenden Reihenf
 }
 ```
 
-`corabase users import <file>` sendet eine CSV- oder JSON-Datei auf diese Weise, 100 Konten
+`cora users import <file>` sendet eine CSV- oder JSON-Datei auf diese Weise, 100 Konten
 auf einmal, und `client.admin.importUsers(users, { dryRun })` ist der Aufruf im SDK.
 
 ### Passwort-Richtlinie
@@ -311,7 +311,7 @@ Tabelle `users` ist clientseitig durch RLS geschützt. Anstatt eine eigene Admin
 zu schreiben, aktivieren Sie das integrierte Lookup:
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     auth: {
         // ...
         allowUserLookup: true,   // enables POST /api/auth/find-user

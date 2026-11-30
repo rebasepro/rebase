@@ -8,8 +8,8 @@
  */
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { Rebase } from "@corabase/app";
-import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { Corabase } from "@corabase/app";
+import { CorabaseCMS, CorabaseShell } from "@corabase/cms";
 import { startMcpView, type ViewBridge } from "@corabase/cms/mcp-view";
 import "../index.css";
 
@@ -25,10 +25,10 @@ export function startGenericView(bridge?: ViewBridge): ViewBridge {
         // An admin with nothing of its own: the embed host fills in the data,
         // the person, and the tables the server sent.
         mountApp: () => createRoot(root()).render(
-            <Rebase>
-                <RebaseCMS/>
-                <RebaseShell/>
-            </Rebase>
+            <Corabase>
+                <CorabaseCMS/>
+                <CorabaseShell/>
+            </Corabase>
         )
     });
 }

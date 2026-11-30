@@ -1,5 +1,5 @@
 ---
-sourceHash: 644710bd489fee42
+sourceHash: 5ac3c705bb488728
 title: O que a versão beta do Corabase Cloud não inclui
 sidebar_label: Limites da Beta do Cloud
 description: O que a versão beta privada do Corabase Cloud ainda não faz — regiões, acesso self-service, um SLA, deploys de branch, identidades de máquina, um endpoint de banco de dados público — e o que significa fazer deploy com segredos de produção.
@@ -12,7 +12,7 @@ O [Corabase Cloud](/docs/deployment/cloud/) está em versão beta privada. Expli
   `projects create --provider` e `--region` não são a exceção que parecem ser:
   eles registram a qual dos alvos de deploy registrados no plano de controle um
   projeto pertence, e há apenas um, portanto ambos assumem o valor padrão dele e
-  nenhum deles move um projeto para outro lugar. `corabase cloud projects create --help`
+  nenhum deles move um projeto para outro lugar. `cora cloud projects create --help`
   diz o mesmo.
 - **Sem self-service.** O acesso é concedido em lotes; não existe um fluxo de
   cadastro e pagamento imediato.
@@ -33,15 +33,15 @@ O [Corabase Cloud](/docs/deployment/cloud/) está em versão beta privada. Expli
   nomeado apenas pelo arquivo obtido no checkout.
 - **Sem endpoint de banco de dados público.** Um banco de dados gerenciado não fica
   exposto à internet; portanto, o host exibido no console é o endereço que o seu
-  backend usa para acessá-lo e não resolve para nada na sua máquina. `corabase cloud db connect`
+  backend usa para acessá-lo e não resolve para nada na sua máquina. `cora cloud db connect`
   abre uma porta local que representa esse banco de dados, tunelado através do plano
   de controle, enquanto você o mantiver em execução — mas não existe um hostname
   permanente ao qual um serviço de terceiros possa se conectar. Para executar SQL
-  sem um cliente Postgres local, `corabase cloud db query "<sql>"` ou
-  `corabase cloud db query --file file.sql` abre o mesmo túnel para uma consulta,
+  sem um cliente Postgres local, `cora cloud db query "<sql>"` ou
+  `cora cloud db query --file file.sql` abre o mesmo túnel para uma consulta,
   executa o texto como um script único (interrompendo no primeiro erro) e imprime a
   resposta de cada instrução (`--json` para scripts). Esse túnel e a senha por trás
-  de `corabase cloud db info --reveal` exigem a função de proprietário (owner) ou
+  de `cora cloud db info --reveal` exigem a função de proprietário (owner) ou
   administrador (admin) da organização: a mesma exigida pelo editor SQL do Studio,
   pois todos os três resultam em uma sessão nos seus dados de produção.
 - **Fazer deploy é executar código com os segredos de produção.** O ambiente do
@@ -50,7 +50,7 @@ O [Corabase Cloud](/docs/deployment/cloud/) está em versão beta privada. Expli
   apenas proprietários e administradores possam revelá-los no console. Convide como
   membro apenas alguém em quem você confiaria esses valores.
 - **A chave de serviço pode ser substituída.** As **Configurações** (Settings) do
-  projeto (ou `corabase cloud service-key rotate`) emitem uma nova `CORABASE_SERVICE_KEY`
+  projeto (ou `cora cloud service-key rotate`) emitem uma nova `CORABASE_SERVICE_KEY`
   e reiniciam o aplicativo com ela. A chave antiga funciona até que o reinício
   seja concluído, e nada após isso; portanto, qualquer coisa que a tenha copiado
   será recusada a partir de então. Reivindicar um projeto faz o mesmo.

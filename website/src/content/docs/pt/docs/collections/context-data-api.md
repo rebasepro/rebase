@@ -1,5 +1,5 @@
 ---
-sourceHash: 5c04a29c1fd369f5
+sourceHash: 6c9d15a9315baeb5
 title: A API context.data
 sidebar_label: API context.data
 description: Leia e escreva em outras tabelas a partir de um table hook com context.data — seus métodos, os privilégios com os quais é executado, semântica de transações e a conexão que um hook mantém.
@@ -154,7 +154,7 @@ O comportamento acima é verificado de ponta a ponta em relação ao Postgres pe
 
 Portanto, a escrita disparadora e tudo o que seus hooks escreveram são comitados juntos ou não são comitados:
 
-- Um erro lançado (`throw`) a partir de `afterSave` ou `afterDelete` reverte a escrita disparadora (rollback), junto com todas as escritas de `context.data` feitas pelos hooks. O chamador recebe a resposta **400 `CALLBACK_REJECTED`** com `details.stage` informando o nome do hook — ou com o próprio status do erro quando este o possuir: um `RebaseApiError` lançado por você, um 409 de violação de unicidade.
+- Um erro lançado (`throw`) a partir de `afterSave` ou `afterDelete` reverte a escrita disparadora (rollback), junto com todas as escritas de `context.data` feitas pelos hooks. O chamador recebe a resposta **400 `CALLBACK_REJECTED`** com `details.stage` informando o nome do hook — ou com o próprio status do erro quando este o possuir: um `CorabaseApiError` lançado por você, um 409 de violação de unicidade.
 - Os assinantes em tempo real (realtime) são notificados sobre a linha somente após o commit, portanto uma escrita que sofreu rollback nunca é anunciada.
 - Um hook mantém a transação aberta enquanto é executado, de modo que um hook lento significa um lock retido e uma conexão do pool ocupada — tanto no `beforeSave` e `beforeDelete` quanto nos hooks `after`. Consulte [Um hook mantém uma conexão](#um-hook-mantém-uma-conexão).
 - Uma escrita com `context.data` também executa os hooks da tabela de destino, portanto um `afterSave` que atualiza sua própria linha executará a si mesmo novamente. Escritas aninhadas com mais de 16 níveis de profundidade são recusadas com **500 `CALLBACK_RECURSION`**, identificando o hook e a tabela, e toda a escrita sofre rollback. Torne essa escrita condicional, como no exemplo abaixo.

@@ -1,7 +1,7 @@
 /**
  * The metrics sampler stops when the backend does.
  *
- * `initializeRebaseBackend` started it and threw away the stop it returned, so
+ * `initializeCorabaseBackend` started it and threw away the stop it returned, so
  * nothing could end it: after `backend.shutdown()` the one-minute interval kept
  * firing into a pool the embedder had just closed, and the event-loop histogram
  * stayed enabled for the life of the process. In a test suite or anything else

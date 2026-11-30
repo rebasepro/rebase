@@ -24,7 +24,7 @@ jest.mock("react-router", () => ({ useLocation: () => mockLocation }));
 
 const findMock = jest.fn();
 jest.mock("../../src/hooks", () => ({
-    useRebaseContext: () => ({ someContextField: true })
+    useCorabaseContext: () => ({ someContextField: true })
 }));
 jest.mock("../../src/hooks/data/useData", () => ({
     useData: () => ({ table: () => ({ find: findMock }) })

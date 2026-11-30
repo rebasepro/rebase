@@ -1,5 +1,5 @@
 ---
-sourceHash: bc6c3c65f7e20b6a
+sourceHash: bf2617ba473dcee0
 title: Champs personnalisés
 sidebar_label: Champs personnalisés
 description: Créez des champs de formulaire personnalisés pour l'édition d'entités avec un accès complet au contexte du formulaire, aux valeurs de l'entité et aux hooks Corabase.
@@ -87,7 +87,7 @@ jamais le composant, et le frontend importe uniquement le type de la table depui
 ## Un type de champ réutilisable
 
 Un champ utilisé sur plusieurs tables peut être enregistré une seule fois dans
-`<Rebase propertyConfigs>`, indexé par son nom, et spécifié sur chaque champ avec
+`<Corabase propertyConfigs>`, indexé par son nom, et spécifié sur chaque champ avec
 `propertyConfig: "color_picker"`.
 
 ## Accéder au contexte du formulaire

@@ -249,14 +249,14 @@ The WebSocket client handles authentication automatically:
 - On **sign-out**, the WebSocket connection is disconnected. The client stays usable; a later subscription reconnects anonymously.
 - If the connection drops, the client **reconnects automatically** and re-establishes all active subscriptions. It never stops trying while a subscription or a joined channel exists; the delay between attempts grows to at most 30 seconds.
 - If the server ends the socket's session — the user signed out everywhere, this session was revoked, the account was deleted, or the token expired before a refresh reached the socket — it closes the socket with code `4001`. The client reconnects like after any drop, authenticating with the session it holds then (refreshed if it can be), or anonymously when there is none. A role taken away does not close the socket: it applies from the next frame. See [Authentication & RLS](/docs/backend/realtime/#authentication--rls).
-- If the connection stays down for more than about 15 seconds, each subscription's `onError` (and each joined channel's `onError`) is called **once** with a `RebaseApiError` whose `code` is `CONNECTION_LOST`. The subscription is not ended: keep showing what you have, mark it as possibly stale, and wait. When the socket is back, the subscription's next `onUpdate` carries everything written in the meantime.
+- If the connection stays down for more than about 15 seconds, each subscription's `onError` (and each joined channel's `onError`) is called **once** with a `CorabaseApiError` whose `code` is `CONNECTION_LOST`. The subscription is not ended: keep showing what you have, mark it as possibly stale, and wait. When the socket is back, the subscription's next `onUpdate` carries everything written in the meantime.
 - `client.ws.state` is the connection's state — `idle`, `connecting`, `connected`, `reconnecting`, `disconnected` or `closed` — and `client.ws.onStateChange(listener)` is told every change. `disconnected` is the state in which `CONNECTION_LOST` has been reported.
 - Requests sent over the socket are **at-most-once**. One that was sent when the connection dropped fails with `CONNECTION_LOST` and is never sent again, since the server may already have run it. One that is still waiting for a socket after 30 seconds fails with `REQUEST_TIMEOUT` without being sent.
 
 Everything in the list after sign-out arrived in 0.24.
 
 ```typescript
-import { RebaseApiError } from "@corabase/client";
+import { CorabaseApiError } from "@corabase/client";
 
 const unsubscribe = client.data.orders.listen(
     { where: { status: ["==", "open"] } },
@@ -265,7 +265,7 @@ const unsubscribe = client.data.orders.listen(
         setStale(false);
     },
     (error) => {
-        if (error instanceof RebaseApiError && error.code === "CONNECTION_LOST") {
+        if (error instanceof CorabaseApiError && error.code === "CONNECTION_LOST") {
             setStale(true); // keep the rows; the next update clears it
             return;
         }
@@ -312,7 +312,7 @@ See [Your Own Auth Provider](/docs/sdk/your-own-auth-provider/).
 Creating a client opens **no** WebSocket. It is dialled on the first operation that actually needs one — a `listen()` / `listenById()` subscription, or a channel operation such as `join()`, `track()` or `broadcast()`. Obtaining a channel is not using it.
 
 ```typescript
-const client = createRebaseClient({ baseUrl });   // no socket
+const client = createCorabaseClient({ baseUrl });   // no socket
 const channel = client.realtime.channel("doc:1"); // still no socket
 await channel.join();                             // socket opens here
 ```
@@ -321,7 +321,7 @@ This matters for apps with meaningful signed-out traffic — marketing pages, pu
 
 Two related behaviours:
 
-- `realtime: false` remains a hard opt-out: no socket ever, and `client.realtime.channel()` throws. So do `listen()` and `listenById()` — they are always there to call, and on a client with no socket they throw a `RebaseClientError` naming the option that would enable them. `observe()` does not: it degrades to a single fetch.
+- `realtime: false` remains a hard opt-out: no socket ever, and `client.realtime.channel()` throws. So do `listen()` and `listenById()` — they are always there to call, and on a client with no socket they throw a `CorabaseClientError` naming the option that would enable them. `observe()` does not: it degrades to a single fetch.
 - `client.close()` is final. It releases the socket and its reconnect timer, and nothing queued afterwards will redial. In Node, an open socket keeps the event loop alive, so a script that never calls it will not exit on its own.
 
 ### Keeping a group on one instance
@@ -329,7 +329,7 @@ Two related behaviours:
 With more than one server instance, members of a channel can land on different instances, and every message between them then [crosses the channel bus](/docs/backend/realtime-transports/#channels-and-presence-across-instances). `affinity` names the group a socket belongs to, such as a room or a document, so a platform can send the whole group to the same instance:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl,
     realtime: { affinity: roomCode }
 });
@@ -338,7 +338,7 @@ const client = createRebaseClient({
 When the key is only known later, set it before the socket opens:
 
 ```typescript
-const client = createRebaseClient({ baseUrl });
+const client = createCorabaseClient({ baseUrl });
 
 client.realtime.setAffinity(roomCode);          // no socket yet
 await client.realtime.channel(roomCode).join(); // opens with the key

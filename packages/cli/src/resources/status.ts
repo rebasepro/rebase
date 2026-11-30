@@ -5,7 +5,7 @@
  * ## Why this exists
  *
  * Every piece of this was already knowable and none of it was visible in one
- * place. `corabase resources` lists what you declared. The environment holds the
+ * place. `cora resources` lists what you declared. The environment holds the
  * variables. The resolvers decide whether a source is usable. So the question a
  * developer actually has — *"why does uploading to `media` answer 501"* — could
  * only be answered by knowing the suffix rule, deriving the variable name by
@@ -124,12 +124,12 @@ export function bindingsFor(
 /**
  * What the managed development database covers, when a project is on it.
  *
- * `corabase init` leaves `DATABASE_URL` commented out on purpose and the managed
+ * `cora init` leaves `DATABASE_URL` commented out on purpose and the managed
  * PGlite fills the vacuum — the documented first-run state. Judging that state
  * by the environment alone produced `○ (default) postgres · DATABASE_URL not
- * set` and the remedy "set DATABASE_URL", at the same moment `corabase db url`
+ * set` and the remedy "set DATABASE_URL", at the same moment `cora db url`
  * was printing a working connection string for the same project and
- * `corabase dev` was serving from it. The status view was reading the one place
+ * `cora dev` was serving from it. The status view was reading the one place
  * the answer deliberately is not.
  *
  * Resolved by the caller, because deciding it needs the project's `.env`, its
@@ -149,7 +149,7 @@ export interface ManagedDatabaseStatus {
 /**
  * The compose `db` service, when a project is on Postgres in Docker.
  *
- * `corabase dev --docker` is remembered, and every command follows it with the
+ * `cora dev --docker` is remembered, and every command follows it with the
  * scaffold's `DATABASE_URL` still commented out — so, judged by `.env` alone,
  * this view said the default database had no connection string while `rebase
  * dev --docker` served the project from it. Unlike the managed database it
@@ -305,7 +305,7 @@ export function computeStatus(
                 detail: managed.url
                     ? "the managed development database (PGlite), this project only"
                     : "the managed development database (PGlite), this project only — "
-                        + "not running; start it with `corabase dev`"
+                        + "not running; start it with `cora dev`"
             });
             continue;
         }

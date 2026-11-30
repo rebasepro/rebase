@@ -24,7 +24,7 @@ import {
     SqlSnippetError,
     type SqlSnippetStore
 } from "../../server/src/api/sql-snippet-store";
-import { initializeRebaseBackend } from "../../server/src/init";
+import { initializeCorabaseBackend } from "../../server/src/init";
 import { generateAccessToken } from "../../server/src/auth/jwt";
 import type { HonoEnv } from "../../server/src/api/types";
 import { fakeDataDriver } from "../../server/test/helpers/server-a-fakes";
@@ -129,7 +129,7 @@ describe("/api/admin/sql/snippets", () => {
             properties: { id: { name: "ID", type: "string", isId: "uuid" }, email: { name: "Email", type: "string" } }
         };
         const app = new Hono<HonoEnv>();
-        const backend = await initializeRebaseBackend({
+        const backend = await initializeCorabaseBackend({
             app,
             server: createServer(),
             ...tablesFrom([users]),

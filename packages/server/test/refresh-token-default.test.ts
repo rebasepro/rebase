@@ -7,7 +7,7 @@ import { loadEnv } from "../src/env";
  * There are three places a refresh lifetime can come from when nobody sets
  * one: the runtime's `JWT_REFRESH_EXPIRES_IN` default, the module default in
  * `jwt.ts` (a server that calls `configureJwt` without a lifetime), and the
- * fallback `initializeRebaseBackend` passes. They disagreed — the runtime said
+ * fallback `initializeCorabaseBackend` passes. They disagreed — the runtime said
  * 400 days while a hand-written backend and the scaffold `.env.example` said
  * 30 — so how long a user stayed signed in depended on which entry point the
  * project happened to use. Each is pinned here, so one of them drifting is a

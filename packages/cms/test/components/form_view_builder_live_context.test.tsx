@@ -71,7 +71,7 @@ jest.mock("@corabase/app", () => {
         useData: () => ({ table: () => ({ find: async () => ({ data: [] }) }) }),
         useSnackbarController: () => ({ open: () => undefined }),
         useAnalyticsController: () => ({}),
-        useRebaseContext: () => ({})
+        useCorabaseContext: () => ({})
     };
     return new Proxy({}, {
         get: (_t, key: string | symbol) =>
@@ -85,7 +85,7 @@ jest.mock("../../src/hooks/useAdminContext", () => ({
     useAdminContext: () => ({ sidePanelController: {} })
 }));
 
-import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@corabase/app";
+import { AuthControllerContext, CustomizationControllerContext, CorabaseI18nProvider } from "@corabase/app";
 import { EditViewBinding } from "../../src/components/EditViewBinding";
 import { DetailViewBinding } from "../../src/components/DetailViewBinding";
 import { UrlContext } from "../../src/hooks/navigation/contexts/UrlContext";
@@ -147,7 +147,7 @@ function renderRecord(
     { entityId, selectedTab }: { entityId?: string, selectedTab?: string } = { entityId: "m1" }
 ) {
     return render(
-        <RebaseI18nProvider locale={"en"}>
+        <CorabaseI18nProvider locale={"en"}>
             <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
             <CustomizationControllerContext.Provider value={customization}>
                 <MemoryRouter>
@@ -166,14 +166,14 @@ function renderRecord(
                 </MemoryRouter>
             </CustomizationControllerContext.Provider>
             </AuthControllerContext.Provider>
-        </RebaseI18nProvider>
+        </CorabaseI18nProvider>
     );
 }
 
 /** The read-only detail view — `defaultEntityAction: "view"`'s first screen. */
 function renderDetail(collection: AdminCollection) {
     return render(
-        <RebaseI18nProvider locale={"en"}>
+        <CorabaseI18nProvider locale={"en"}>
             <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
             <CustomizationControllerContext.Provider value={customization}>
                 <MemoryRouter>
@@ -191,7 +191,7 @@ function renderDetail(collection: AdminCollection) {
                 </MemoryRouter>
             </CustomizationControllerContext.Provider>
             </AuthControllerContext.Provider>
-        </RebaseI18nProvider>
+        </CorabaseI18nProvider>
     );
 }
 

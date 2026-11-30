@@ -1,7 +1,7 @@
 /**
  * E2E: `rebase.sql(q, { database: analytics })` runs on the analytics data
  * source — the example docs/backend/multiple-sources.md gives — and
- * `openRebase(…).sql` refuses a source it did not open.
+ * `openCorabase(…).sql` refuses a source it did not open.
  *
  * `database("analytics")` is bound by `DATABASE_URL__ANALYTICS` to whatever
  * that variable names: here a database called `warehouse`, as it would be on a
@@ -20,8 +20,8 @@ import { database } from "@corabase/types";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { openRebase, type OpenedRebase } from "../../src/index.js";
-import { createRebaseBackend, _resetRebaseMock, type RebaseBackend } from "../../../server/src/index.js";
+import { openCorabase, type OpenedCorabase } from "../../src/index.js";
+import { createCorabaseBackend, _resetCorabaseMock, type CorabaseBackend } from "../../../server/src/index.js";
 import { adapterToBootstrapper } from "../../../server/src/boot/driver.js";
 import { tablesFromCollections, tablesFrom } from "../helpers/tables.js";
 
@@ -50,8 +50,8 @@ function urlFor(base: string, db: string): string {
 
 describe("rebase.sql({ database }) on two real data sources (E2E)", () => {
     let container: PgContainer;
-    let backend: RebaseBackend | undefined;
-    let script: OpenedRebase | undefined;
+    let backend: CorabaseBackend | undefined;
+    let script: OpenedCorabase | undefined;
     const connections: Array<ReturnType<typeof createPostgresDatabaseConnection>> = [];
 
     beforeAll(async () => {
@@ -81,7 +81,7 @@ describe("rebase.sql({ database }) on two real data sources (E2E)", () => {
                 isDefault
             );
         };
-        backend = await createRebaseBackend({
+        backend = await createCorabaseBackend({
             ...tablesFrom([posts, pageViews]),
             bootstrappers: [source("app", "(default)", true), source("warehouse", "analytics", false)],
             auth: { jwtSecret: "sql-data-source-e2e-secret-long-enough-0123456789" },
@@ -89,7 +89,7 @@ describe("rebase.sql({ database }) on two real data sources (E2E)", () => {
             provision: true
         });
 
-        script = await openRebase({
+        script = await openCorabase({
             databaseUrl: urlFor(container.connectionString, "warehouse"), tables: tablesFromCollections([pageViews]).tables,
             dataSourceKey: "analytics"
         });
@@ -98,7 +98,7 @@ describe("rebase.sql({ database }) on two real data sources (E2E)", () => {
     afterAll(async () => {
         await script?.close().catch(() => {});
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         for (const connection of connections) await connection.pool.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
@@ -116,7 +116,7 @@ describe("rebase.sql({ database }) on two real data sources (E2E)", () => {
             .rejects.toThrow(/no data source "warehouse" is configured on this backend/);
     });
 
-    it("openRebase runs SQL on the source it opened, and refuses any other", async () => {
+    it("openCorabase runs SQL on the source it opened, and refuses any other", async () => {
         expect(await script!.sql("select name from whoami", { database: analytics })).toEqual([{ name: "warehouse" }]);
         expect(await script!.sql("select name from whoami")).toEqual([{ name: "warehouse" }]);
         await expect(script!.sql("select name from whoami", { database: "app" }))

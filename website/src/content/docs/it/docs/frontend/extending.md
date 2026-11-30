@@ -1,5 +1,5 @@
 ---
-sourceHash: 92419e44c3899e83
+sourceHash: 19f20bf855b90c98
 title: Estendere Corabase
 sidebar_label: Estendere Corabase
 description: Una guida alle decisioni per scegliere il meccanismo di estensione corretto — plugin, slot, override di componenti, viste entità, azioni e altro ancora.
@@ -16,7 +16,7 @@ Sotto il cofano, ogni meccanismo riportato di seguito è la stessa cosa: un comp
 :::
 
 Tutto ciò che trovi qui riguarda il **pannello di amministrazione**. Per il server — restringere una lettura,
-aggiungere una route, incorporare il driver nel proprio processo, `corabase eject` — consulta
+aggiungere una route, incorporare il driver nel proprio processo, `cora eject` — consulta
 [Corabase non fa X](/docs/backend/extending), che offre lo stesso tipo di tabella
 per il backend.
 
@@ -57,7 +57,7 @@ e un colore hardcoded risulterà invisibile in uno dei due temi. Consulta
 
 **Ambito:** app.
 
-Un plugin raggruppa collezioni iniettate o modificate, viste, contributi a slot, wrapper di campi, provider, hook e callback del ciclo di vita in un'unica unità installabile. Gli override dei componenti, le viste entità, le azioni entità e `propertyConfigs` non sono campi dei plugin: vanno impostati su `<Rebase>` o nel `customizeTable` di una tabella.
+Un plugin raggruppa collezioni iniettate o modificate, viste, contributi a slot, wrapper di campi, provider, hook e callback del ciclo di vita in un'unica unità installabile. Gli override dei componenti, le viste entità, le azioni entità e `propertyConfigs` non sono campi dei plugin: vanno impostati su `<Corabase>` o nel `customizeTable` di una tabella.
 
 → [Riferimento plugin](/docs/plugins)
 
@@ -100,7 +100,7 @@ Due modalità: **Eject** (sostituzione completa) o **Wrap** (estensione dell'ori
 - `EntityPreview`
 - `Entity.MissingReference`
 
-**Precedenza:** Le proprietà `components` di una tabella si applicano al di sopra dei valori predefiniti a livello di app per lo stesso nome di componente: una sostituzione a livello di collezione sostituisce entrambi, mentre un override con `wrap: true` a livello di collezione racchiude quello a livello di app. I nomi di componenti disponibili solo a livello di app (`Shell.*`, `HomePage`, `Auth.*`) possono essere sovrascritti solo a livello di `<Rebase>`.
+**Precedenza:** Le proprietà `components` di una tabella si applicano al di sopra dei valori predefiniti a livello di app per lo stesso nome di componente: una sostituzione a livello di collezione sostituisce entrambi, mentre un override con `wrap: true` a livello di collezione racchiude quello a livello di app. I nomi di componenti disponibili solo a livello di app (`Shell.*`, `HomePage`, `Auth.*`) possono essere sovrascritti solo a livello di `<Corabase>`.
 
 → [Override dei componenti](/docs/frontend/component-overrides)
 
@@ -108,7 +108,7 @@ Due modalità: **Eject** (sostituzione completa) o **Wrap** (estensione dell'ori
 
 **Ambito:** entità (aggiunge schede).
 
-Viste personalizzate che appaiono come schede (tab) nella pagina di dettaglio dell'entità. Vengono definite per tabella in `customizeTable`, oppure registrate una sola volta su `<Rebase entityViews>` (o `<RebaseCMS entityViews>`) e richiamate tramite la loro `key` nel campo `entityViews` di una tabella.
+Viste personalizzate che appaiono come schede (tab) nella pagina di dettaglio dell'entità. Vengono definite per tabella in `customizeTable`, oppure registrate una sola volta su `<Corabase entityViews>` (o `<CorabaseCMS entityViews>`) e richiamate tramite la loro `key` nel campo `entityViews` di una tabella.
 
 → [Viste entità](/docs/frontend/entity-views)
 
@@ -116,7 +116,7 @@ Viste personalizzate che appaiono come schede (tab) nella pagina di dettaglio de
 
 **Ambito:** entità.
 
-Pulsanti di azione personalizzati sulle singole entità (pubblica, archivia, clona, ecc.). Definiti per tabella in `customizeTable`, oppure registrati una sola volta su `<Rebase entityActions>` (o `<RebaseCMS entityActions>`) e richiamati tramite `key` nel campo `entityActions` di una tabella.
+Pulsanti di azione personalizzati sulle singole entità (pubblica, archivia, clona, ecc.). Definiti per tabella in `customizeTable`, oppure registrati una sola volta su `<Corabase entityActions>` (o `<CorabaseCMS entityActions>`) e richiamati tramite `key` nel campo `entityActions` di una tabella.
 
 → [Azioni entità](/docs/frontend/entity-actions)
 
@@ -155,7 +155,7 @@ export const tasksCms = customizeTable<typeof tasks>("tasks", {
 Oppure registra il componente una volta e richiamalo tramite chiave:
 
 ```tsx
-<RebaseCMS
+<CorabaseCMS
     tableCustomizations={tableCustomizations}
     collectionViews={[{ key: "map", name: "Map", icon: "Map", Builder: MapView }]}
 />
@@ -245,7 +245,7 @@ Colonne calcolate mostrate nella tabella della collezione. Non corrispondono a c
 
 **Ambito:** tipo di proprietà.
 
-Tipi di campo riutilizzabili, registrati una sola volta su `<Rebase propertyConfigs>` e richiamati tramite il `propertyConfig` di un campo.
+Tipi di campo riutilizzabili, registrati una sola volta su `<Corabase propertyConfigs>` e richiamati tramite il `propertyConfig` di un campo.
 
 → [Campi personalizzati](/docs/frontend/custom-fields)
 
@@ -260,7 +260,7 @@ pannello, questa non è la pagina giusta. Il server ha la sua scala di opzioni:
 | Oscurare un valore in uscita | hook `afterRead` | [Hook di tabella](/docs/collections/callbacks) |
 | Aggiungere un endpoint personalizzato | funzione personalizzata | [Funzioni personalizzate](/docs/backend/custom-functions) |
 | Fare in modo che la ricerca trovi sottostringhe *e* ignori gli accenti | `search.mode: "hybrid"` | [Ricerca](/docs/backend/search) |
-| Gestire direttamente il processo del server | server personalizzato, poi `corabase eject` | [Estendere il server](/docs/backend/extending) |
+| Gestire direttamente il processo del server | server personalizzato, poi `cora eject` | [Estendere il server](/docs/backend/extending) |
 
 → [Corabase non fa X](/docs/backend/extending)
 

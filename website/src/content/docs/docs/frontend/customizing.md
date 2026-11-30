@@ -40,7 +40,7 @@ always opens the same row. `RecordForm` given an id edits that record, and
 creates it under that id the first time, so nothing needs seeding.
 
 ```ts
-// backend/schema/site_settings.ts: `corabase db push` creates the table.
+// backend/schema/site_settings.ts: `cora db push` creates the table.
 import { defineTable, col } from "@corabase/server/schema";
 
 export const siteSettings = defineTable("site_settings", {
@@ -68,7 +68,7 @@ export const siteSettingsCms = customizeTable<typeof siteSettings>("site_setting
     hideIdFromForm: true,
 });
 
-// Add to <RebaseCMS views={[siteSettingsView]}>.
+// Add to <CorabaseCMS views={[siteSettingsView]}>.
 export const siteSettingsView: AppView = {
     slug: "settings/site",
     name: "Site settings",
@@ -95,14 +95,14 @@ validates only what it shows — see
 
 | To add… | Put a component in |
 |---|---|
-| A page | `<RebaseCMS views={[{ slug, name, icon, view }]}>` |
-| A view mode for a table | `customViews` in its `customizeTable`, or `<RebaseCMS collectionViews>` and the key — see [Custom view modes](/docs/frontend/extending#custom-view-modes) |
+| A page | `<CorabaseCMS views={[{ slug, name, icon, view }]}>` |
+| A view mode for a table | `customViews` in its `customizeTable`, or `<CorabaseCMS collectionViews>` and the key — see [Custom view modes](/docs/frontend/extending#custom-view-modes) |
 | A button in a collection's toolbar | `Actions: [Component]` in `customizeTable` |
 | A button on a record | `entityActions` in `customizeTable` — see [Entity Actions](/docs/frontend/entity-actions) |
 | A tab on a record | `entityViews` in `customizeTable` — see [Entity Views](/docs/frontend/entity-views) |
 | How one field is edited or shown | `Field` / `Preview` on the field in `customizeTable` — see [Custom Fields](/docs/frontend/custom-fields) |
-| Something beside a built-in part | `<Rebase slots>` — see [Slots](/docs/frontend/slots) |
-| A replacement for a built-in part | `<Rebase components>` — see [Component Overrides](/docs/frontend/component-overrides) |
+| Something beside a built-in part | `<Corabase slots>` — see [Slots](/docs/frontend/slots) |
+| A replacement for a built-in part | `<Corabase components>` — see [Component Overrides](/docs/frontend/component-overrides) |
 
 ## What each place hands your component
 
@@ -121,7 +121,7 @@ validates only what it shows — see
 |---|---|---|
 | `useRows` / `useRow` | `@corabase/app` | A live list of rows / one live row, as the server sends them. |
 | `useRowWrites` | `@corabase/app` | `create / update / remove`, through the server, so table hooks and row-level security apply. |
-| `useRebaseContext` | `@corabase/app` | `context.data.orders.find / findById / create / update / delete`, for code outside React state; the same rows, and writes that run the same hooks. |
+| `useCorabaseContext` | `@corabase/app` | `context.data.orders.find / findById / create / update / delete`, for code outside React state; the same rows, and writes that run the same hooks. |
 | `useAuthController` | `@corabase/app` | The signed-in `user` (uid, roles), sign-in and sign-out. |
 | `useSnackbarController` | `@corabase/app` | `open({ type, message })` for a toast. |
 | `useSidePanel` | `@corabase/cms` | Open any record in the side panel. |
@@ -133,7 +133,7 @@ validates only what it shows — see
 When a built-in part is close to what you want, copy its source from the
 `@corabase/cms` (or `@corabase/app`) repository into your project, point its
 relative imports at the packages, change it, and register it under its name in
-`<Rebase components>`. Everything a part imports is a public export, so the copy
+`<Corabase components>`. Everything a part imports is a public export, so the copy
 compiles — for every part except three, and the three are deliberate:
 
 - **`Collection.View`** is the composition of every view mode — list, table,

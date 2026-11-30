@@ -1,5 +1,5 @@
 ---
-sourceHash: 6d7ee9afa76c76f4
+sourceHash: 20246fa957ab26e2
 title: Entitätsaktionen
 sidebar_label: Entitätsaktionen
 description: Fügen Sie Entitäten benutzerdefinierte Aktionsschaltflächen zum Archivieren, Veröffentlichen, Exportieren, Klonen und mehr hinzu.
@@ -62,7 +62,7 @@ export const productsCms = customizeTable<typeof products>("products", {
 });
 ```
 
-Mit der Tabelle als Typargument ist `row` in `onClick`, `isEnabled` und `disabledReason` der Zeilentyp der Tabelle, sodass `row?.status` gegen die Werte der Spalte geprüft wird. Ein Eintrag kann auch ein String sein: der `key` einer Aktion, die einmalig auf `<RebaseCMS entityActions>` (oder `<Rebase entityActions>`) registriert wurde, für Aktionen, die sich mehrere Tabellen teilen.
+Mit der Tabelle als Typargument ist `row` in `onClick`, `isEnabled` und `disabledReason` der Zeilentyp der Tabelle, sodass `row?.status` gegen die Werte der Spalte geprüft wird. Ein Eintrag kann auch ein String sein: der `key` einer Aktion, die einmalig auf `<CorabaseCMS entityActions>` (oder `<Corabase entityActions>`) registriert wurde, für Aktionen, die sich mehrere Tabellen teilen.
 
 ## `updateRecord`
 

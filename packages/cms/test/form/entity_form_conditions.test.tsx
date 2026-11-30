@@ -32,7 +32,7 @@ Object.assign(global, { ResizeObserver: ResizeObserverStub });
 
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
         useAuthController: () => ({ user: { uid: "u1", roles: ["admin"] } }),
         useSnackbarController: () => ({ open: () => undefined })
@@ -45,7 +45,7 @@ jest.mock("@corabase/app", () => {
     });
 });
 
-import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@corabase/app";
+import { AuthControllerContext, CustomizationControllerContext, CorabaseI18nProvider } from "@corabase/app";
 import { EntityForm } from "../../src/form/EntityForm";
 import { getInitialEntityValues } from "../../src/form/form_utils";
 import { rowOf, saving } from "../helpers/form_rows";
@@ -240,7 +240,7 @@ describe("conditions where the field is drawn", () => {
 
     function renderFields(properties: PostgresProperties, values: Row) {
         const collection: AdminCollection = { slug: "products", name: "Products", properties };
-        render(<RebaseI18nProvider locale="en">
+        render(<CorabaseI18nProvider locale="en">
             <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
                 <CustomizationControllerContext.Provider
                     value={fakeCustomization()}>
@@ -254,7 +254,7 @@ describe("conditions where the field is drawn", () => {
                         computedInitialValues={values}/>
                 </CustomizationControllerContext.Provider>
             </AuthControllerContext.Provider>
-        </RebaseI18nProvider>);
+        </CorabaseI18nProvider>);
     }
 
     it("a rule that holds hides the field, label and all", () => {

@@ -122,7 +122,7 @@ For standard scenarios (such as validating JWTs from a third-party service), you
 To connect a Corabase backend with **Clerk**, you can verify Clerk JWT tokens using Clerk's JSON Web Key Set (JWKS):
 
 ```typescript no-verify
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 import { createCustomAuthAdapter } from "@corabase/server";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
@@ -167,7 +167,7 @@ const clerkAuthAdapter = createCustomAuthAdapter({
     }
 });
 
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     auth: clerkAuthAdapter,
     // ...
 });
@@ -178,7 +178,7 @@ const backend = await initializeRebaseBackend({
 To verify Firebase Auth tokens using Firebase's public certificates:
 
 ```typescript no-verify
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 import { createCustomAuthAdapter } from "@corabase/server";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
@@ -217,7 +217,7 @@ const firebaseAuthAdapter = createCustomAuthAdapter({
     }
 });
 
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     auth: firebaseAuthAdapter,
     // ...
 });
@@ -236,7 +236,7 @@ With Firebase Auth the getter is
 `() => auth.currentUser?.getIdToken() ?? Promise.resolve(null)`. The client
 asks it for every HTTP request and every time the realtime socket
 authenticates, so live queries run as the same user as REST calls. In the
-admin panel, set it on the client you pass to `<Rebase client>`. See
+admin panel, set it on the client you pass to `<Corabase client>`. See
 [Your Own Auth Provider](/docs/sdk/your-own-auth-provider/).
 
 ---

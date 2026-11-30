@@ -1,5 +1,5 @@
 ---
-sourceHash: d153ef739ca811b6
+sourceHash: 0ed9d077a3a17e80
 title: MCP-Tool-Referenz
 sidebar_label: MCP-Tool-Referenz
 description: Jedes vom Corabase-MCP-Server registrierte Tool nach Gruppen geordnet – was jedes Tool benötigt und tut, und welche das Loopback-Gate bei nicht-lokalen Projekten verweigert.
@@ -118,11 +118,11 @@ Dies ruft Code auf, den der MCP-Server noch nie gesehen hat, mit einer Methode u
 
 ## Corabase Cloud (9)
 
-Führt `corabase cloud … --json` im aktiven Projektverzeichnis für das verknüpfte Projekt mit den eigenen Anmeldedaten der CLI aus. Siehe [Corabase Cloud](/docs/ai/mcp#corabase-cloud) für Informationen darüber, worauf sie wirken und warum keines davon durch das Gate beschränkt ist.
+Führt `cora cloud … --json` im aktiven Projektverzeichnis für das verknüpfte Projekt mit den eigenen Anmeldedaten der CLI aus. Siehe [Corabase Cloud](/docs/ai/mcp#corabase-cloud) für Informationen darüber, worauf sie wirken und warum keines davon durch das Gate beschränkt ist.
 
 | Tool | Erforderlich | Beschreibung |
 |---|---|---|
-| `rebase_cloud_provision` | — | Ein Live-Backend ohne Konto (`corabase cloud init --claim`): die Live-URL, die Admin-URL und eine Claim-URL (`name`, `deploy`, `confirm`). Ohne `confirm: true` wird nur ausgegeben, was getan werden würde |
+| `rebase_cloud_provision` | — | Ein Live-Backend ohne Konto (`cora cloud init --claim`): die Live-URL, die Admin-URL und eine Claim-URL (`name`, `deploy`, `confirm`). Ohne `confirm: true` wird nur ausgegeben, was getan werden würde |
 | `rebase_cloud_status` | — | URL, Status, letztes Deployment, Laufzeit, Datenbank, Storage des verknüpften Projekts sowie dessen Claim-URL, solange es nicht beansprucht wurde |
 | `rebase_cloud_deploy` | — | Führt ein Deployment durch und verfolgt es bis zum Ende (`app`, `bundle`, `message`, `wait`, `timeoutSeconds`, `preview`, `previewName`, `confirm`). Ein Produktions-Deployment ohne `confirm: true` gibt nur aus, was getan werden würde |
 | `rebase_cloud_logs` | — | Ein Snapshot des Laufzeitprotokolls oder des neuesten Build-Protokolls (`source`, `since`, `tail`, `grep`, `level`, `previous`, `preview`). Verfolgt den Log-Stream nicht fortlaufend |

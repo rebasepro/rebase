@@ -11,10 +11,10 @@ import { At, checkFilm, Editor, Headline, lines, Log, Prompt, useBody, useBodyFo
  * the second, and under it the stack — your app, the API, Postgres — never
  * changes shape; the panel only joins it as one more caller of the same API.
  *
- * Real: `corabase init --headless` and the choice it stands for ("Backend only —
+ * Real: `cora init --headless` and the choice it stands for ("Backend only —
  * headless API over your database. No collections, no UI"; commands/init.ts);
- * the headless corabase.json; the panel's React tree (<Rebase>, <RebaseAuth>,
- * <RebaseCMS>, <RebaseShell>); its data source is client.data over the same
+ * the headless corabase.json; the panel's React tree (<Corabase>, <CorabaseAuth>,
+ * <CorabaseCMS>, <CorabaseShell>); its data source is client.data over the same
  * /api/data routes as the app (it also has admin routes, so "only the public
  * API" is not claimed). The views are captures of the demo (render-demo.mjs).
  */
@@ -115,7 +115,7 @@ const Headless: React.FC = () => {
             <Switch from={false} />
             <At x={x} y={y} w={tall ? w : 1300}>
                 <Window title="zsh">
-                    <Prompt command="corabase init my-app --headless" at={flag} size={tall ? 26 : 30} />
+                    <Prompt command="cora init my-app --headless" at={flag} size={tall ? 26 : 30} />
                     <Log
                         size={tall ? 21 : 24}
                         lines={[{ text: "Backend only — headless API over your database. No collections, no UI", at: flag + 24, color: ACCENT }]}
@@ -128,11 +128,11 @@ const Headless: React.FC = () => {
     );
 };
 
-const TREE = `<Rebase client={rebaseClient} authController={authController}>
-    <RebaseAuth />
-    <RebaseCMS collections={collections} />
-    <RebaseShell title="Corabase" />
-</Rebase>`;
+const TREE = `<Corabase client={rebaseClient} authController={authController}>
+    <CorabaseAuth />
+    <CorabaseCMS collections={collections} />
+    <CorabaseShell title="Corabase" />
+</Corabase>`;
 
 const Add: React.FC = () => {
     const { x, y, w, format } = useBodyFor("The panel is a React app on top.");

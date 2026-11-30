@@ -5,7 +5,7 @@
  *   → `splitEdit` routes them to the presentation delta (no schema edit)
  *   → the server's `/api/admin/ui-config/workspace/:slug`, on a dev server,
  *     writes `frontend/src/cms/ui-config.json` (creating it when missing)
- *   → the frontend imports that file as `<RebaseCMS uiConfig>`, and the
+ *   → the frontend imports that file as `<CorabaseCMS uiConfig>`, and the
  *     composed collection shows the edit.
  *
  * The file is written by the server's own writer (`saveToUiConfigFile`, what
@@ -57,7 +57,7 @@ describe("a presentation edit in development", () => {
         const shipped: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
         expect(shipped).toEqual({ tables: { posts: { name: "Articles", fields: { title: { name: "Headline", columnWidth: 320 } } } } });
 
-        // What `import uiConfig from "./cms/ui-config.json"` hands <RebaseCMS>.
+        // What `import uiConfig from "./cms/ui-config.json"` hands <CorabaseCMS>.
         const reloaded = compose(JSON.parse(fs.readFileSync(file, "utf8")));
         expect(reloaded.name).toBe("Articles");
         expect(reloaded.properties.title).toMatchObject({ name: "Headline", admin: { columnWidth: 320 } });

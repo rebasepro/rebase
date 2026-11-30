@@ -1,7 +1,7 @@
 /**
  * One rule for a `--schema-dir` path: relative to where you run the command.
  *
- * It was three, under the flag's old name. `corabase schema generate`, `db
+ * It was three, under the flag's old name. `cora schema generate`, `db
  * push`/`generate` and `doctor` handed the path to the driver unchanged, and
  * the driver runs in `backend/`, so from the project root a path typed from
  * the root was "not found", while the same spelling worked for
@@ -42,7 +42,7 @@ describe("a relative --schema-dir reaches the driver resolved from the cwd", () 
 
     it("schema generate resolves --schema-dir and --output, wherever the flags sit", () => {
         const args = schemaDriverArgs(
-            ["node", "corabase", "--debug", "schema", "generate", "--schema-dir", "backend/schema", "--output", "backend/src/schema.generated.ts"],
+            ["node", "cora", "--debug", "schema", "generate", "--schema-dir", "backend/schema", "--output", "backend/src/schema.generated.ts"],
             ROOT
         );
         expect(args).toEqual([
@@ -54,13 +54,13 @@ describe("a relative --schema-dir reaches the driver resolved from the cwd", () 
     });
 
     it("schema introspect leaves --schema alone: there it names a Postgres schema, not a file", () => {
-        const args = schemaDriverArgs(["node", "corabase", "schema", "introspect", "--schema", "analytics", "--schema-dir", "backend/schema"], ROOT);
+        const args = schemaDriverArgs(["node", "cora", "schema", "introspect", "--schema", "analytics", "--schema-dir", "backend/schema"], ROOT);
         expect(args).toEqual(["schema", "introspect", "--schema", "analytics", "--schema-dir", path.join(ROOT, "backend/schema")]);
     });
 
     it("doctor resolves every path it takes: --schema-dir, --schema and --sdk", () => {
         const args = doctorDriverArgs(
-            ["node", "corabase", "doctor", "--schema-dir", "backend/schema", "-s", "backend/src/schema.generated.ts", "--sdk=generated/sdk/database.types.ts", "--policies"],
+            ["node", "cora", "doctor", "--schema-dir", "backend/schema", "-s", "backend/src/schema.generated.ts", "--sdk=generated/sdk/database.types.ts", "--policies"],
             ROOT
         );
         expect(args).toEqual([
@@ -90,7 +90,7 @@ describe("a typed --collections", () => {
         const sentence = removedCollectionsFlag(words, command);
         expect(sentence).toContain(`${flag} was removed`);
         expect(sentence).toContain("--schema-dir <dir>");
-        expect(sentence).toContain("corabase migrate collections-to-tables");
+        expect(sentence).toContain("cora migrate collections-to-tables");
         expect(sentence).toContain("Nothing was run");
     });
 
@@ -101,9 +101,9 @@ describe("a typed --collections", () => {
     });
 
     it.each([
-        ["schema generate", () => schemaCommand("generate", ["node", "corabase", "schema", "generate", "--collections", "x"])],
-        ["doctor", () => doctorCommand(["node", "corabase", "doctor", "-c", "x"])],
-        ["console", () => consoleCommand(["node", "corabase", "console", "--collections", "x"])]
+        ["schema generate", () => schemaCommand("generate", ["node", "cora", "schema", "generate", "--collections", "x"])],
+        ["doctor", () => doctorCommand(["node", "cora", "doctor", "-c", "x"])],
+        ["console", () => consoleCommand(["node", "cora", "console", "--collections", "x"])]
     ])("stops rebase %s before anything starts", async (_name, run) => {
         const cwd = process.cwd();
         const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-collections-flag-"));
@@ -159,7 +159,7 @@ describe("a --schema-dir path that is not there", () => {
 
     it("says what was spared in the terms of the command that refused", () => {
         // The schema writers' warning — an empty schema drops every table — was
-        // printed by `corabase console` and `corabase doctor` too, which drop nothing.
+        // printed by `cora console` and `cora doctor` too, which drop nothing.
         const root = path.join(scratch, "app");
         const said = (use?: "schema" | "console" | "doctor") =>
             missingSchemaDir(["x", "--schema-dir", "nope"], root, path.join(root, "backend"), use)!.join("\n").replace(ANSI, "");
@@ -185,11 +185,11 @@ describe("every help page states the rule in the same words", () => {
     const linesNaming = (flag: string) => printed.join("\n").replace(ANSI, "").split("\n").filter(line => line.includes(flag));
 
     it.each([
-        ["schema", () => schemaCommand("--help", ["node", "corabase", "schema", "--help"])],
-        ["doctor", () => doctorCommand(["node", "corabase", "doctor", "--help"])],
-        ["db push", () => dbCommand("push", ["node", "corabase", "db", "push", "--help"])],
-        ["db generate", () => dbCommand("generate", ["node", "corabase", "db", "generate", "--help"])],
-        ["generate-sdk", async () => (await import("../cli")).entry(["node", "corabase", "generate-sdk", "--help"])]
+        ["schema", () => schemaCommand("--help", ["node", "cora", "schema", "--help"])],
+        ["doctor", () => doctorCommand(["node", "cora", "doctor", "--help"])],
+        ["db push", () => dbCommand("push", ["node", "cora", "db", "push", "--help"])],
+        ["db generate", () => dbCommand("generate", ["node", "cora", "db", "generate", "--help"])],
+        ["generate-sdk", async () => (await import("../cli")).entry(["node", "cora", "generate-sdk", "--help"])]
     ])("rebase %s --help", async (_name, run) => {
         await run();
         const text = printed.join("\n").replace(ANSI, "");

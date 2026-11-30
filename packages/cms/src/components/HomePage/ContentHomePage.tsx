@@ -19,7 +19,7 @@ import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { restrictToVerticalAxis, restrictToWindowEdges } from "@dnd-kit/modifiers";
 import { RenameGroupDialog } from "./RenameGroupDialog";
 import { toArray } from "@corabase/utils";
-import { useCollapsedGroups, buildCollapsedDefaults, useComponentOverride, useCustomizationController, useTranslation, useSlot, useAdminModeController, useRebaseRegistry } from "@corabase/app";
+import { useCollapsedGroups, buildCollapsedDefaults, useComponentOverride, useCustomizationController, useTranslation, useSlot, useAdminModeController, useCorabaseRegistry } from "@corabase/app";
 import { useRestoreScroll } from "@corabase/app";
 
 import { SchemaDriftBanner } from "@corabase/app";
@@ -59,7 +59,7 @@ export function ContentHomePage({
     const { navigationStateController } = context;
     const customizationController = useCustomizationController();
     const adminModeController = useAdminModeController();
-    const registry = useRebaseRegistry();
+    const registry = useCorabaseRegistry();
 
     const { resolvedSlots } = customizationController;
     const ResolvedCollectionCard = useComponentOverride("HomePage.CollectionCard", NavigationCardBinding);
@@ -78,7 +78,7 @@ export function ContentHomePage({
     } = navigationStateController.topLevelNavigation || {};
 
     // Build a set of Studio-only dev view slugs so we can distinguish them from
-    // admin custom views added via <RebaseCMS views={...}> or plugins.
+    // admin custom views added via <CorabaseCMS views={...}> or plugins.
     const studioViewSlugs = useMemo(() => {
         const slugs = new Set<string>();
         (registry.studioConfig?.devViews ?? []).forEach(v => slugs.add(v.slug));

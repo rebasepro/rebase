@@ -1,5 +1,5 @@
 ---
-sourceHash: 61bd878fdf011a27
+sourceHash: 56c8f728c98b7443
 title: "Receta: Integración de webhooks"
 sidebar_label: Webhooks
 description: Usa hooks de tabla para enviar webhooks a servicios externos cuando cambien los datos, sin mantener abierta la transacción de escritura.
@@ -20,18 +20,18 @@ Por lo tanto: nunca uses `await` con una petición HTTP saliente en un hook. Pon
 
 `WebhookDispatcher` se exporta desde `@corabase/server`. `enqueueEntityChange` retorna inmediatamente —el POST se realiza una vez que la escritura se confirma (commit), nunca para una que se revierte— y el dispatcher valida el destino, firma el payload, limita cada intento con un tiempo límite y reintenta los fallos.
 
-Proporciónale la cola de trabajos (job queue) del backend y cada entrega se convertirá en una fila en `rebase.jobs`: sobrevive a un despliegue o a una caída, se reintenta con backoff por el worker de cualquier instancia que lo reclame, y un receptor que esté caído durante un día cuesta filas, no memoria. Activa la cola con `jobs: { enabled: true }` en `initializeRebaseBackend`, y conecta el dispatcher una vez que haya retornado:
+Proporciónale la cola de trabajos (job queue) del backend y cada entrega se convertirá en una fila en `rebase.jobs`: sobrevive a un despliegue o a una caída, se reintenta con backoff por el worker de cualquier instancia que lo reclame, y un receptor que esté caído durante un día cuesta filas, no memoria. Activa la cola con `jobs: { enabled: true }` en `initializeCorabaseBackend`, y conecta el dispatcher una vez que haya retornado:
 
 ```typescript
 import {
     WebhookDispatcher,
     WEBHOOK_DELIVERY_TASK,
     type QueuedWebhookDelivery,
-    type RebaseBackendInstance
+    type CorabaseBackendInstance
 } from "@corabase/server";
 
-// Call once, with what `initializeRebaseBackend({ …, jobs: { enabled: true } })` returned.
-export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
+// Call once, with what `initializeCorabaseBackend({ …, jobs: { enabled: true } })` returned.
+export function sendOrderWebhooks(backend: CorabaseBackendInstance): void {
     const dispatcher = new WebhookDispatcher({
         // Each delivery is a job: kept across deploys, retried by the queue.
         jobQueue: backend.jobQueue,
@@ -81,10 +81,10 @@ Solo el id del webhook se almacena en el trabajo, por lo que su secreto de firma
 Omite `jobQueue` —o ejecuta la aplicación donde el backend no tenga cola de trabajos— y las entregas se pondrán en cola en memoria, dentro del proceso que realizó el cambio. Esto es más sencillo y resulta suficiente para notificaciones que te puedas permitir perder:
 
 ```typescript
-import { WebhookDispatcher, type RebaseBackendInstance } from "@corabase/server";
+import { WebhookDispatcher, type CorabaseBackendInstance } from "@corabase/server";
 
-// Server-only, like the version above: call it with what `initializeRebaseBackend` returned.
-export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
+// Server-only, like the version above: call it with what `initializeCorabaseBackend` returned.
+export function sendOrderWebhooks(backend: CorabaseBackendInstance): void {
     const dispatcher = new WebhookDispatcher({
         onDelivery: (result) => {
             if (!result.success) {
@@ -114,7 +114,7 @@ export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
 }
 ```
 
-Mantén el dispatcher fuera del propio archivo de la tabla. `backend/schema` es cargado por cada comando que lee el esquema —`corabase db push`, `generate-sdk`, `doctor`— y un dispatcher inicializado en la parte superior del archivo se crearía en cada uno de ellos. Conéctalo donde se crea el backend, como se indicó anteriormente.
+Mantén el dispatcher fuera del propio archivo de la tabla. `backend/schema` es cargado por cada comando que lee el esquema —`cora db push`, `generate-sdk`, `doctor`— y un dispatcher inicializado en la parte superior del archivo se crearía en cada uno de ellos. Conéctalo donde se crea el backend, como se indicó anteriormente.
 
 Una caída o un despliegue entre la confirmación y la entrega descartará el evento. Cada webhook tiene su propia cola, por lo que un receptor que esté caído solo retrasará sus propias entregas, nunca las de otro webhook. La cola de cada webhook almacena un máximo de 10.000 entregas en espera; mientras esté llena, cualquier entrega nueva será rechazada y reportada a `onDelivery` con `success: false`, `statusCode: 0`, `attemptNumber: 0` y `responseBody: "queue full"`, notificándolo una vez en el log del servidor. Llama a `await dispatcher.flush(10_000)` durante el apagado: esperará a lo que esté en cola y devolverá `false` si el tiempo límite se agota antes, ya que un receptor caído puede demorar cada una de sus entregas hasta ~36 segundos de reintentos.
 

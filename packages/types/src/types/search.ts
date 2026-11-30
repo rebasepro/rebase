@@ -24,7 +24,7 @@
  * column, which stems, drops stopwords, AND-es the terms, and ranks.
  *
  * These are stated consequences, not hidden ones: the column and the index
- * appear in generated DDL, in `schema.generated.ts`, and in `corabase db push`
+ * appear in generated DDL, in `schema.generated.ts`, and in `cora db push`
  * output like any other declared object.
  *
  * @example

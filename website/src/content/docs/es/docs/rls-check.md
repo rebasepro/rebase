@@ -1,5 +1,5 @@
 ---
-sourceHash: 9baf3133fe9b430b
+sourceHash: 106129a5a147351b
 slug: es/docs/rls-check
 title: rls-check
 description: Audite la seguridad a nivel de fila en cualquier base de datos PostgreSQL — Supabase, Neon, RDS o su propio servidor. De solo lectura, sin registro y sin necesidad de Corabase.
@@ -150,9 +150,9 @@ mostrar el resultado en el panel de administración:
 
 ```ts
 import { scan } from "@corabase/rls-check";
-import type { RebaseBackendConfig } from "@corabase/server";
+import type { CorabaseBackendConfig } from "@corabase/server";
 
-const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
+const rlsAudit: CorabaseBackendConfig["rlsAudit"] = {
     enabled: true,
     scan,
     intervalMs: 24 * 60 * 60 * 1000,  // the default
@@ -160,9 +160,9 @@ const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
 };
 ```
 
-Pase eso como `rlsAudit` en el objeto que entregue a `initializeRebaseBackend`.
+Pase eso como `rlsAudit` en el objeto que entregue a `initializeCorabaseBackend`.
 
-En el runtime (`corabase dev`, `corabase start` y la imagen de servidor publicada)
+En el runtime (`cora dev`, `cora start` y la imagen de servidor publicada)
 no existe tal objeto que entregar, por lo que debe establecer `CORABASE_RLS_AUDIT=true` en su lugar,
 con el intervalo y umbral predeterminados. El escáner todavía debe provenir de su
 proyecto: añada `@corabase/rls-check` a sus dependencias para que el bundle lo incluya.
@@ -242,7 +242,7 @@ Cuando vea una corrección que lo indique:
 2. modifique su `rls` —consulte [seguridad a nivel de fila](/docs/collections/security-rules);
 3. si la tabla indica `rls: "inherit"`, toma `defaultRls` de
    `backend/schema/index.ts`, y ese es el archivo a editar;
-4. vuelva a desplegar (el arranque vuelve a aplicar las políticas) o ejecute `corabase db push`.
+4. vuelva a desplegar (el arranque vuelve a aplicar las políticas) o ejecute `cora db push`.
 
 Una política escrita a mano, en una migración, no se ve afectada por nada de esto, y su corrección
 sigue siendo el SQL a ejecutar.

@@ -1,5 +1,5 @@
 ---
-sourceHash: 5c04a29c1fd369f5
+sourceHash: 6c9d15a9315baeb5
 title: Die context.data-API
 sidebar_label: context.data-API
 description: Lesen und schreiben Sie andere Tabellen aus einem Tabellen-Hook heraus mit context.data – seine Methoden, die Berechtigungen, mit denen er ausgeführt wird, Transaktionssemantiken und die Verbindung, die ein Hook hält.
@@ -129,7 +129,7 @@ Das obige Verhalten wird durch den Testfall `"scopes context.data to the caller 
 
 Der auslösende Schreibvorgang und alles, was seine Hooks geschrieben haben, werden also gemeinsam committet oder überhaupt nicht:
 
-- Ein `throw` aus `afterSave` oder `afterDelete` rollt den auslösenden Schreibvorgang zurück, zusammen mit jedem `context.data`-Schreibvorgang, den die Hooks durchgeführt haben. Der Aufrufer erhält als Antwort **400 `CALLBACK_REJECTED`**, wobei `details.stage` den Hook benennt – oder mit dem eigenen Status des Fehlers, falls vorhanden: ein von Ihnen geworfener `RebaseApiError`, der 409-Status einer Unique-Constraint-Verletzung.
+- Ein `throw` aus `afterSave` oder `afterDelete` rollt den auslösenden Schreibvorgang zurück, zusammen mit jedem `context.data`-Schreibvorgang, den die Hooks durchgeführt haben. Der Aufrufer erhält als Antwort **400 `CALLBACK_REJECTED`**, wobei `details.stage` den Hook benennt – oder mit dem eigenen Status des Fehlers, falls vorhanden: ein von Ihnen geworfener `CorabaseApiError`, der 409-Status einer Unique-Constraint-Verletzung.
 - Realtime-Abonnenten erfahren erst nach dem Commit von der Zeile, sodass ein zurückgerollter Schreibvorgang niemals angekündigt wird.
 - Ein Hook hält die Transaktion während seiner Ausführung offen; ein langsamer Hook bedeutet also eine gehaltene Sperre und eine gebundene gepoolte Verbindung – `beforeSave` und `beforeDelete` ebenso wie die `after`-Hooks. Siehe [Ein Hook hält eine Verbindung](#ein-hook-hält-eine-verbindung).
 - Ein `context.data`-Schreibvorgang führt auch die Hooks der Zieltabelle aus; ein `afterSave`, das seine eigene Zeile aktualisiert, führt sich also selbst erneut aus. Schreibvorgänge, die tiefer als 16 Ebenen verschachtelt sind, werden mit **500 `CALLBACK_RECURSION`** unter Nennung des Hooks und der Tabelle abgewiesen, und der gesamte Schreibvorgang wird zurückgerollt. Machen Sie solche Schreibvorgänge von Bedingungen abhängig, wie im folgenden Beispiel gezeigt.

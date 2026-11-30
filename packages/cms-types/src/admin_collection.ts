@@ -140,7 +140,7 @@ export type AdminCollectionOptions<
      *
      * Either a Lucide icon name (`"FileText"`, `"ShoppingCart"`) or a rendered
      * element. Prefer the name: it survives serialization, so the collection file
-     * stays loadable by the backend and by `corabase generate-sdk`, and it is what
+     * stays loadable by the backend and by `cora generate-sdk`, and it is what
      * the schema editor writes back.
      */
     icon?: string | React.ReactNode;
@@ -522,7 +522,7 @@ export type AdminCollectionOptions<
      * switcher beside list / table / cards / kanban.
      *
      * Can be an array of `CollectionCustomView` or a string naming the `key` of
-     * one registered globally on `<RebaseCMS collectionViews={…}>`. The
+     * one registered globally on `<CorabaseCMS collectionViews={…}>`. The
      * string form is what lets a React-free config package reference React UI,
      * and it is what the collection editor stores.
      *
@@ -586,7 +586,7 @@ export type AdminCollectionOptions<
      * Actions that can be performed on the entities in this collection.
      *
      * An entry may be the action itself, or the `key` of one registered app-level
-     * on `<RebaseCMS entityActions={…}>` — `resolveEntityAction` looks a string
+     * on `<CorabaseCMS entityActions={…}>` — `resolveEntityAction` looks a string
      * up against that list.
      *
      * The key form is what lets a collection declared in a React-free config
@@ -608,12 +608,12 @@ export type AdminCollectionOptions<
 
     /**
      * Collection-scoped component overrides. These take precedence over
-     * global overrides set on `<Rebase>`, but only within this collection's
+     * global overrides set on `<Corabase>`, but only within this collection's
      * views (entity form, detail view, table, empty state, etc.).
      *
      * Only collection-scoped components (like `Entity.Form`, `Collection.EmptyState`,
      * `Collection.Card`, etc.) can be overridden here. App-level components
-     * (like `Shell.AppBar`, `HomePage`) can only be overridden at the `<Rebase>` level.
+     * (like `Shell.AppBar`, `HomePage`) can only be overridden at the `<Corabase>` level.
      *
      * @example
      * ```tsx
@@ -744,7 +744,7 @@ export type AdminPostgresCollection<
  *
  * Idempotent — flattening an already-flat collection returns an equivalent one —
  * because the panel resolves collections at more than one entry point (the
- * registry, `<Rebase collections>`, a plugin's `modifyCollection`) and they must
+ * registry, `<Corabase collections>`, a plugin's `modifyCollection`) and they must
  * not fight over which has run.
  */
 export function resolveAdminCollection<

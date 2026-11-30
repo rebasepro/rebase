@@ -27,7 +27,7 @@ import {
 import {
     useApiBase,
     useApiConfig,
-    useRebaseClient,
+    useCorabaseClient,
     useStorageSources,
     useTableDescriptors,
     useTranslation
@@ -38,7 +38,7 @@ import {
     scopeTargets,
     type ApiKeyKind,
     type ApiKeyWithSecret,
-    type RebaseClient,
+    type CorabaseClient,
     type RoleSummary,
     type ScopeSummary
 } from "@corabase/types";
@@ -224,7 +224,7 @@ export function CreateApiKeyDialog({
     onClose: () => void;
     onCreated: (key: ApiKeyWithSecret) => void;
 }) {
-    const client = useRebaseClient<RebaseClient>();
+    const client = useCorabaseClient<CorabaseClient>();
     const { t } = useTranslation();
     const descriptors = useTableDescriptors();
     const storageSources = useStorageSources();

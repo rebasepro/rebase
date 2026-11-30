@@ -1,5 +1,5 @@
 ---
-sourceHash: 2770d83ffa857f4d
+sourceHash: b06e4616dc0fc486
 title: API-Schlüssel
 sidebar_label: API-Schlüssel
 description: "Langlebige Schlüssel für Skripte, CI, Agenten und Integrationen: Service-Schlüssel und persönliche Schlüssel, die Scopes, die sie besitzen, wie sie mit Row-Level Security zusammenspielen und die Routen, die sie verwalten."
@@ -24,7 +24,7 @@ Es gibt zwei Arten:
 ### Verwendung eines Schlüssels
 
 Senden Sie ihn als Bearer-Token, ähnlich wie ein Access-Token. `$API_URL` ist die
-Adresse Ihres Backends: das, was `corabase dev` ausgegeben hat, oder die URL Ihres
+Adresse Ihres Backends: das, was `cora dev` ausgegeben hat, oder die URL Ihres
 Deployments.
 
 ```bash
@@ -44,7 +44,7 @@ Ein Service-Schlüssel benötigt einen Namen und mindestens einen Scope.
 
 ```bash
 # CLI: talks to the backend with the service key from .env
-corabase api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders
+cora api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders
 
 # REST: needs keys:write
 curl -X POST "$API_URL/api/admin/api-keys" \
@@ -152,7 +152,7 @@ und der Admin-Plane. Fügen Sie `--roles admin` hinzu, und Row-Level Security sc
 nicht mehr ein, welche Zeilen gelesen, geändert oder gelöscht werden:
 
 ```bash
-corabase api-keys create -n "CI" --full-access --roles admin --expires-in 90
+cora api-keys create -n "CI" --full-access --roles admin --expires-in 90
 ```
 
 Das ist die passende Form für CI, Migrationen und vertrauenswürdige First-Party-Tools.
@@ -323,7 +323,7 @@ Aufgabe ausreicht. Beginnen Sie mit spezifischen Scopes und setzen Sie ein
 Ablaufdatum:
 
 ```bash
-corabase api-keys create -n "My Agent" --scopes data:read:articles --expires-in 30
+cora api-keys create -n "My Agent" --scopes data:read:articles --expires-in 30
 ```
 
 Lassen Sie `data:delete` weg, wenn der Agent bearbeiten, aber nicht löschen können
@@ -365,13 +365,13 @@ Jede Route gibt Schlüssel maskiert zurück: `key_prefix`, niemals den Hash. Jed
 Schlüssel meldet seine Art (`kind`, `service` oder `personal`), seine `scopes`,
 seine `roles` und bei einem persönlichen Schlüssel seine `owner_uid`.
 
-Das CLI unterstützt Service-Schlüssel: `corabase api-keys list`, `get`, `create`,
+Das CLI unterstützt Service-Schlüssel: `cora api-keys list`, `get`, `create`,
 `revoke` sowie `scopes`, welches jeden dem Backend bekannten Scope auflistet.
-Siehe die [CLI-Referenz](/docs/cli/#corabase-api-keys). Es authentifiziert sich mit
+Siehe die [CLI-Referenz](/docs/cli/#cora-api-keys). Es authentifiziert sich mit
 `CORABASE_SERVICE_KEY` aus `.env` und sendet diesen nur an den Server, den
-`corabase dev` für dieses Projekt ausführt; ist dieser Server gestoppt, wird nichts
+`cora dev` für dieses Projekt ausführt; ist dieser Server gestoppt, wird nichts
 gesendet. Für einen Server, der auf andere Weise ausgeführt wird, wie etwa
-`corabase start` oder ein Container, setzen Sie `CORABASE_BASE_URL` auf dessen Adresse
+`cora start` oder ein Container, setzen Sie `CORABASE_BASE_URL` auf dessen Adresse
 ([die eigene Umgebung des CLI](/docs/getting-started/configuration/#the-clis-own-environment)).
 
 ## Vor der Einführung von Scopes erstellte Schlüssel

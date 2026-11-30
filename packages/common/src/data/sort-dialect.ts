@@ -48,7 +48,7 @@ export function normalizeOrderBy(orderBy?: OrderBySpec): OrderByTuple[] | undefi
     // query API spells a sort) and a bare number. Both used to come back as
     // `TypeError: object is not iterable`, from a package the caller has never
     // heard of, with no `code` and no field name, while the same call's `where`
-    // clause answers with a `RebaseClientError` naming the field and the fix.
+    // clause answers with a `CorabaseClientError` naming the field and the fix.
     return list.map((entry, index) => toStrictTuple(entry, index));
 }
 

@@ -73,7 +73,7 @@ export interface RoutedRealtimeOptions {
 /**
  * Compose multiple per-engine {@link RealtimeProvider}s into one that routes
  * each subscription to the provider owning the subscribed collection — the
- * realtime counterpart of `buildRoutedRebaseData`.
+ * realtime counterpart of `buildRoutedCorabaseData`.
  *
  * The WebSocket server stays single and engine-agnostic; this composite is
  * passed in its place. Routing rules:

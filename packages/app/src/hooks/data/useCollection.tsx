@@ -93,7 +93,7 @@ export function useCollection<M extends Record<string, any>, USER extends User>(
     const dataClient = useData();
     const { reportSchemaDrift } = useSchemaDriftContext();
     // A source that cannot subscribe is read again on every write to the
-    // collection in this `<Rebase>`, and every change its driver announces.
+    // collection in this `<Corabase>`, and every change its driver announces.
     const changeVersion = useDataChangeVersion(path, !dataClient.table(path).listen);
 
     const sortByProperty = sortBy ? sortBy[0] : undefined;

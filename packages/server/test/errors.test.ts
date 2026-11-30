@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { ApiError, declaredErrorAnswer, errorHandler } from "../src/api/errors";
 import type { HonoEnv } from "../src/api/types";
 import { logger } from "../src/utils/logger";
-import { RebaseApiError, RebaseClientError } from "@corabase/types";
+import { CorabaseApiError, CorabaseClientError } from "@corabase/types";
 import { callbackRefusal, toCallbackError } from "@corabase/common";
 
 // ── A real Hono app whose one route throws ───────────────────────────────
@@ -215,8 +215,8 @@ describe("declaredErrorAnswer", () => {
         expect(declaredErrorAnswer(otherCopy)).toMatchObject({ status: 409, code: "CONFLICT", message: "Refused" });
     });
 
-    it("reads a RebaseApiError by name, since instanceof fails across copies", () => {
-        const otherCopy = Object.assign(new Error("Over quota"), { name: "RebaseApiError", status: 429, code: "RATE_LIMITED" });
+    it("reads a CorabaseApiError by name, since instanceof fails across copies", () => {
+        const otherCopy = Object.assign(new Error("Over quota"), { name: "CorabaseApiError", status: 429, code: "RATE_LIMITED" });
         expect(declaredErrorAnswer(otherCopy)).toMatchObject({ status: 429, code: "RATE_LIMITED", message: "Over quota" });
     });
 
@@ -224,9 +224,9 @@ describe("declaredErrorAnswer", () => {
         expect(declaredErrorAnswer(ApiError.unauthenticated("No session"))?.expected).toBe(true);
     });
 
-    it("declines a RebaseApiError with no status — it has not chosen an answer", () => {
-        expect(declaredErrorAnswer(new RebaseApiError("x"))).toBeUndefined();
-        expect(declaredErrorAnswer(new RebaseClientError("x", { code: "REALTIME_DISABLED" }))).toBeUndefined();
+    it("declines a CorabaseApiError with no status — it has not chosen an answer", () => {
+        expect(declaredErrorAnswer(new CorabaseApiError("x"))).toBeUndefined();
+        expect(declaredErrorAnswer(new CorabaseClientError("x", { code: "REALTIME_DISABLED" }))).toBeUndefined();
     });
 
     it("declines everything else, which each door masks as a server fault", () => {

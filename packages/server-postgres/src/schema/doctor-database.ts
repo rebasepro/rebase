@@ -1,5 +1,5 @@
 /**
- * `corabase doctor --database`: whether this database can host Corabase's request
+ * `cora doctor --database`: whether this database can host Corabase's request
  * role(s) under the project's `rls` settings, read from the catalogue without
  * changing anything.
  *

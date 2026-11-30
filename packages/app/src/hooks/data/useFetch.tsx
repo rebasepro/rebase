@@ -1,10 +1,10 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { User } from "@corabase/types";
-import { RebaseContext, AdminCollection, Entity } from "@corabase/cms-types";
+import { CorabaseContext, AdminCollection, Entity } from "@corabase/cms-types";
 import { useData } from "./useData";
 import { useDataChangeVersion } from "./dataChanges";
-import { useRebaseContext } from "../useRebaseContext";
+import { useCorabaseContext } from "../useCorabaseContext";
 import { isConnectionLostError } from "../../util/realtime";
 import { getRelationIncludeParams } from "../../util/previews";
 
@@ -165,13 +165,13 @@ export function useFetch<M extends Record<string, any>, USER extends User = User
     const dataClient = useData();
 
     // Without a subscription the record is one read, and nothing else tells
-    // it the row changed: the `<Rebase>`'s change signal does — a save,
+    // it the row changed: the `<Corabase>`'s change signal does — a save,
     // `useRowWrites`, a change the driver heard of — and it is read again.
     // A subscribed record already receives the change.
     const canListen = Boolean(dataClient.table(path).listenById);
     const changeVersion = useDataChangeVersion(path, entityId !== undefined && !canListen);
 
-    const context: RebaseContext<USER> = useRebaseContext();
+    const context: CorabaseContext<USER> = useCorabaseContext();
 
     // Seed initial state from the cache to avoid skeleton flashes.
     // Even when useCache is false, we show cached data instantly while

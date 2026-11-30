@@ -1,5 +1,5 @@
 
-import type { AppView, RebasePlugin, NavigationGroupMapping, AdminCollection } from "@corabase/cms-types";
+import type { AppView, CorabasePlugin, NavigationGroupMapping, AdminCollection } from "@corabase/cms-types";
 
 import { getSubcollections } from "@corabase/cms-types";
 import { deepEqual as equal } from "fast-equals";
@@ -51,7 +51,7 @@ export function computeNavigationGroups({
     navigationGroupMappings?: NavigationGroupMapping[],
     collections?: AdminCollection[],
     views?: AppView[],
-    plugins?: RebasePlugin[]
+    plugins?: CorabasePlugin[]
 }): NavigationGroupMapping[] {
 
     // Deep clone the input groups upfront to avoid mutating the caller's data

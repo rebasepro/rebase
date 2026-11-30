@@ -1,5 +1,5 @@
 ---
-sourceHash: 77da137d04b2b261
+sourceHash: 399e8fd0da6aa1c0
 title: Tables
 sidebar_label: Tables
 description: "Déclarez des tables Postgres dans backend/schema avec defineTable : colonnes, relations et posture de sécurité au niveau des lignes obligatoire. Chaque table devient du SQL, des politiques, des routes REST, temps réel et MCP, ainsi que des types SDK."
@@ -114,7 +114,7 @@ par rapport à une table, sans intégrer de code backend dans le bundle du navig
 
 | À partir de la déclaration | Corabase génère |
 |---|---|
-| `columns`, `relations`, `indexes` | le `CREATE TABLE`, les clés étrangères, les tables de jonction et les index, écrits dans `schema.sql` par `corabase db push` et `corabase db generate` |
+| `columns`, `relations`, `indexes` | le `CREATE TABLE`, les clés étrangères, les tables de jonction et les index, écrits dans `schema.sql` par `cora db push` et `cora db generate` |
 | `rls`, `tenant`, la table d'authentification | `ENABLE ROW LEVEL SECURITY` et un `CREATE POLICY` par règle et opération, dans `policies.sql` |
 | `search`, colonnes vectorielles | la colonne générée `tsvector` ainsi que les index GIN et ANN |
 | le slug | les routes REST sous `/api/data/<slug>`, les abonnements en temps réel, les outils MCP et le document OpenAPI |
@@ -228,8 +228,8 @@ base de données. Il est refusé à trois niveaux :
    une colonne qui n'est pas un builder `col.*`, une relation qui n'est pas le résultat d'un
    `rel.*`, une relation ayant la même clé qu'une colonne, ou une absence de `rls` utilisable. Cela
    intercepte également le code JavaScript et les transtypages (casts) invisibles pour les types.
-3. **Lors de la compilation du schéma.** `corabase db generate`, `corabase db push`,
-   `corabase doctor` et le démarrage du serveur compilent chaque table ensemble et s'arrêtent avec
+3. **Lors de la compilation du schéma.** `cora db generate`, `cora db push`,
+   `cora doctor` et le démarrage du serveur compilent chaque table ensemble et s'arrêtent avec
    une erreur `SchemaDefinitionError` qui liste chaque problème, chacun avec la table, la
    colonne ou la relation concernée, et ce qu'il faut écrire à la place :
 

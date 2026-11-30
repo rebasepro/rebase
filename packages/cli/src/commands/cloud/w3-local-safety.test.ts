@@ -1,5 +1,5 @@
 /**
- * What `corabase cloud` does on this machine with what it is handed: a URL to
+ * What `cora cloud` does on this machine with what it is handed: a URL to
  * open, a token to send, a `.env` to write.
  *
  *  - A URL opens through a program's argv, never a shell: `cmd.exe` reads `&`
@@ -175,7 +175,7 @@ describe("CORABASE_TOKEN and a linked control plane", () => {
     });
 });
 
-describe("corabase cloud env pull", () => {
+describe("cora cloud env pull", () => {
     beforeEach(() => {
         process.env.CORABASE_TOKEN = "rk_live_ci_token";
         vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request) => {

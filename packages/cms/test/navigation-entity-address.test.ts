@@ -1,5 +1,5 @@
 import { User } from "@corabase/types";
-import { RebaseContext, CollectionConfig } from "@corabase/cms-types";
+import { CorabaseContext, CollectionConfig } from "@corabase/cms-types";
 import { NavigationResolutionContext, resolveNavigationFrom } from "../src/hooks/useResolvedNavigationFrom";
 import { fakeCollectionRegistry, fakeNavigationState } from "./helpers/fakes";
 

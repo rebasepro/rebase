@@ -11,7 +11,7 @@
  * `roles`, admin scopes included — while the data API answered 401 to the same
  * strings.
  *
- * Used the way an application would: a backend from `createRebaseBackend`
+ * Used the way an application would: a backend from `createCorabaseBackend`
  * with the built-in auth, its data group mounted on a Hono app, and the same
  * token handed to both.
  */
@@ -22,13 +22,13 @@ import type { BackendBootstrapper, DataDriver } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import {
     createJwtService,
-    createRebaseBackend,
+    createCorabaseBackend,
     setDefaultBackend,
     verifyCredential,
     type HonoEnv,
-    type RebaseBackend
+    type CorabaseBackend
 } from "../src/index";
-import { _resetRebaseMock } from "../src/singleton";
+import { _resetCorabaseMock } from "../src/singleton";
 import { MemoryAuthStore } from "./helpers/memory-auth-store";
 import { fakeBootstrapper, fakeDataDriver, fakeRealtimeProvider } from "./helpers/server-b-fakes";
 import type { ScopeIdentity } from "../src/auth/rls-scope";
@@ -63,16 +63,16 @@ function bootstrapper(store: MemoryAuthStore): BackendBootstrapper {
     });
 }
 
-const built: RebaseBackend[] = [];
+const built: CorabaseBackend[] = [];
 
 afterEach(async () => {
     while (built.length) await built.pop()!.shutdown(0);
-    _resetRebaseMock();
+    _resetCorabaseMock();
 });
 
 async function world() {
     const store = new MemoryAuthStore();
-    const backend = await createRebaseBackend({
+    const backend = await createCorabaseBackend({
         ...tablesFrom([widgets]),
         bootstrappers: [bootstrapper(store)],
         auth: { jwtSecret: JWT_SECRET, serviceKey: SERVICE_KEY },

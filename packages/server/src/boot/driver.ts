@@ -228,12 +228,25 @@ export function resolveBundlePackage(packageName: string, resolveFrom: string[])
     /** Where the package was found, when it resolved from a `node_modules` tree. */
     packageDir?: string;
 } {
+    // A bundle built before the rename to Corabase (0.39) installed its driver
+    // as `@rebasepro/*`, and one built after names `@corabase/*`: either
+    // spelling finds the package under the other.
+    const names = [packageName, ...renamedPackageNames(packageName)];
     for (const root of resolveFrom) {
-        const packageDir = findPackageDir(root, packageName);
-        const entry = packageDir ? resolvePackageEntry(packageDir) : undefined;
-        if (entry) return { specifier: pathToFileURL(entry).href, packageDir };
+        for (const name of names) {
+            const packageDir = findPackageDir(root, name);
+            const entry = packageDir ? resolvePackageEntry(packageDir) : undefined;
+            if (entry) return { specifier: pathToFileURL(entry).href, packageDir };
+        }
     }
     return { specifier: packageName };
+}
+
+/** The same package under the scope it had on the other side of the 0.39 rename. */
+function renamedPackageNames(packageName: string): string[] {
+    if (packageName.startsWith("@corabase/")) return [`@rebasepro/${packageName.slice("@corabase/".length)}`];
+    if (packageName.startsWith("@rebasepro/")) return [`@corabase/${packageName.slice("@rebasepro/".length)}`];
+    return [];
 }
 
 /**
@@ -301,7 +314,7 @@ async function importDriver(packageName: string, resolveFrom: string[] = []): Pr
 /**
  * Wrap a `DatabaseAdapter` as a `BackendBootstrapper` carrying a registry id.
  *
- * `initializeRebaseBackend` does this internally for its single-adapter
+ * `initializeCorabaseBackend` does this internally for its single-adapter
  * convenience path, but that path hardcodes one anonymous driver. Multiple
  * sources need an explicit `id` per adapter, because the id is exactly what
  * `collection.dataSource` routes against.

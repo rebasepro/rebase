@@ -1,7 +1,7 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
-import { RebaseApiError } from "@corabase/types";
-import { RebaseWebSocketClient } from "../src/websocket";
-import { RebaseRealtimeChannel } from "../src/realtime-channel";
+import { CorabaseApiError } from "@corabase/types";
+import { CorabaseWebSocketClient } from "../src/websocket";
+import { CorabaseRealtimeChannel } from "../src/realtime-channel";
 import { FaultServer } from "./support/fault-socket";
 
 /**
@@ -22,10 +22,10 @@ import { FaultServer } from "./support/fault-socket";
  * re-subscribed, so its next `onUpdate` carries the rows written meanwhile.
  */
 
-let clients: RebaseWebSocketClient[] = [];
+let clients: CorabaseWebSocketClient[] = [];
 
-function connect(server: FaultServer): RebaseWebSocketClient {
-    const client = new RebaseWebSocketClient({ websocketUrl: "ws://test", WebSocket: server.WebSocket });
+function connect(server: FaultServer): CorabaseWebSocketClient {
+    const client = new CorabaseWebSocketClient({ websocketUrl: "ws://test", WebSocket: server.WebSocket });
     client.ensureConnected();
     clients.push(client);
     return client;
@@ -52,8 +52,8 @@ describe("an outage longer than the retry budget", () => {
         server.setRows("items", [{ id: "1", title: "one" }]);
         const client = connect(server);
         const updates: number[] = [];
-        const errors: RebaseApiError[] = [];
-        client.listenCollection({ path: "items" }, rows => updates.push(rows.length), error => errors.push(error as RebaseApiError));
+        const errors: CorabaseApiError[] = [];
+        client.listenCollection({ path: "items" }, rows => updates.push(rows.length), error => errors.push(error as CorabaseApiError));
         await jest.advanceTimersByTimeAsync(20);
         expect(updates).toEqual([1]);
 
@@ -63,7 +63,7 @@ describe("an outage longer than the retry budget", () => {
         await jest.advanceTimersByTimeAsync(10 * 60_000);
 
         expect(errors).toHaveLength(1);
-        expect(errors[0]).toBeInstanceOf(RebaseApiError);
+        expect(errors[0]).toBeInstanceOf(CorabaseApiError);
         expect(errors[0].code).toBe("CONNECTION_LOST");
         expect(client.state).toBe("disconnected");
 
@@ -124,8 +124,8 @@ describe("an outage longer than the retry budget", () => {
         // would tell every live view its data stopped updating.
         const server = new FaultServer();
         const client = connect(server);
-        const errors: RebaseApiError[] = [];
-        client.listenCollection({ path: "items" }, () => undefined, error => errors.push(error as RebaseApiError));
+        const errors: CorabaseApiError[] = [];
+        client.listenCollection({ path: "items" }, () => undefined, error => errors.push(error as CorabaseApiError));
         await jest.advanceTimersByTimeAsync(20);
         // Every redial at the 250 ms floor.
         jest.spyOn(Math, "random").mockReturnValue(0);
@@ -146,7 +146,7 @@ describe("an outage longer than the retry budget", () => {
 
     it("walks its states, and says so", async () => {
         const server = new FaultServer();
-        const client = new RebaseWebSocketClient({ websocketUrl: "ws://test", WebSocket: server.WebSocket });
+        const client = new CorabaseWebSocketClient({ websocketUrl: "ws://test", WebSocket: server.WebSocket });
         clients.push(client);
         const seen: string[] = [];
         client.onStateChange(state => seen.push(state));
@@ -173,8 +173,8 @@ describe("an outage longer than the retry budget", () => {
         server.current!.drop();
         await jest.advanceTimersByTimeAsync(5 * 60_000);
 
-        const errors: RebaseApiError[] = [];
-        client.listenOne({ path: "items", id: "9" }, () => undefined, error => errors.push(error as RebaseApiError));
+        const errors: CorabaseApiError[] = [];
+        client.listenOne({ path: "items", id: "9" }, () => undefined, error => errors.push(error as CorabaseApiError));
         await jest.advanceTimersByTimeAsync(0);
         expect(errors.map(error => error.code)).toEqual(["CONNECTION_LOST"]);
     });
@@ -183,8 +183,8 @@ describe("an outage longer than the retry budget", () => {
         const server = new FaultServer();
         const client = connect(server);
         await jest.advanceTimersByTimeAsync(20);
-        const channel = new RebaseRealtimeChannel("room", client);
-        const errors: RebaseApiError[] = [];
+        const channel = new CorabaseRealtimeChannel("room", client);
+        const errors: CorabaseApiError[] = [];
         channel.onError(error => errors.push(error));
         await channel.join();
 

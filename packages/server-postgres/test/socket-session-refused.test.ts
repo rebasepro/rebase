@@ -21,7 +21,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { WebSocket } from "ws";
 import { configureJwt, createBuiltinAuthAdapter } from "@corabase/server";
-import { RebaseWebSocketClient } from "@corabase/client";
+import { CorabaseWebSocketClient } from "@corabase/client";
 import { generateAccessToken } from "../../server/src/auth/jwt";
 import { createPostgresWebSocket } from "../src/websocket";
 import type { SocketRealtimeService } from "../src/websocket";
@@ -42,7 +42,7 @@ const authRepository: AuthRepository = {
 };
 
 const servers: Server[] = [];
-const clients: RebaseWebSocketClient[] = [];
+const clients: CorabaseWebSocketClient[] = [];
 
 beforeAll(() => {
     configureJwt({ secret: "socket-session-refused-test-secret-0123456789", accessExpiresIn: "1h" });
@@ -143,8 +143,8 @@ describe("the SDK in a Node script", () => {
         jest.spyOn(console, "warn").mockImplementation((...args: unknown[]) => { warnings.push(args.map(String).join(" ")); });
     });
 
-    function socketClient(port: number, token: string): RebaseWebSocketClient {
-        const client = new RebaseWebSocketClient({
+    function socketClient(port: number, token: string): CorabaseWebSocketClient {
+        const client = new CorabaseWebSocketClient({
             websocketUrl: `ws://127.0.0.1:${port}`,
             getAuthToken: async () => token,
             // A refresh the server refuses, as it refuses a revoked session's.

@@ -1,5 +1,5 @@
 ---
-sourceHash: bc6c3c65f7e20b6a
+sourceHash: bf2617ba473dcee0
 title: Campos personalizados
 sidebar_label: Campos personalizados
 description: Construye campos de formulario personalizados para la edición de entidades con acceso total al contexto del formulario, los valores de la entidad y los hooks de Corabase.
@@ -86,7 +86,7 @@ componente, y el frontend solo importa el tipo de la tabla desde
 ## Un tipo de campo reutilizable
 
 Un campo que utilices en varias tablas se puede registrar una sola vez en
-`<Rebase propertyConfigs>`, indexado por nombre, y referenciado en cada campo mediante
+`<Corabase propertyConfigs>`, indexado por nombre, y referenciado en cada campo mediante
 `propertyConfig: "color_picker"`.
 
 ## Acceder al contexto del formulario

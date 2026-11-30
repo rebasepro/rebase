@@ -9,7 +9,7 @@ Two layers route data, and they route different things:
   retired in 0.31).
 - **The admin panel** routes each **collection** — a served table as the panel
   shows it, or a Firestore collection the browser reads itself — to a data
-  source. The served tables all ride the `RebaseClient`; a Firestore collection
+  source. The served tables all ride the `CorabaseClient`; a Firestore collection
   rides a direct driver.
 
 ## The three axes of a panel collection
@@ -22,7 +22,7 @@ Two layers route data, and they route different things:
 
 Transport values:
 
-- **`server`** — through the Corabase backend (the `RebaseClient`). This is every
+- **`server`** — through the Corabase backend (the `CorabaseClient`). This is every
   table the backend serves. **Server sources need no frontend driver.**
 - **`direct`** — straight from the client to the external backend via its own
   SDK (Firestore). The Corabase backend is not in the data path.
@@ -70,14 +70,14 @@ its policies in its own database, and routes every request — REST, realtime,
 ## Frontend
 
 ```tsx
-<Rebase
+<Corabase
   client={rebaseClient}                       // every served table
   dataSources={[
     { key: "firestore", engine: "firestore", transport: "direct", driver: firestoreDriver }
   ]}
 >
-  <RebaseCMS tableCustomizations={tableCustomizations} externalCollections={[events]} />
-</Rebase>
+  <CorabaseCMS tableCustomizations={tableCustomizations} externalCollections={[events]} />
+</Corabase>
 ```
 
 - Only register **direct** and **custom** sources. The backend's tables, in any
@@ -113,7 +113,7 @@ its policies in its own database, and routes every request — REST, realtime,
   reached straight from the client, so the Corabase JWT, RLS and API keys never
   apply — security is governed by Firestore's own rules and token.
 - **Overriding auth completely.** Pass an `AuthAdapter` as `auth` to
-  `initializeRebaseBackend` to replace the built-in system (Clerk, Auth0, …). It
+  `initializeCorabaseBackend` to replace the built-in system (Clerk, Auth0, …). It
   controls `verifyRequest` and optionally `userManagement`, and is the way to
   unify identity across the backend and a direct source. Per-request database
   routing works identically under an adapter.
@@ -132,7 +132,7 @@ const { key, engine, transport, databaseId, capabilities } =
 
 `backend/schema` holds only Postgres tables, so every SQL tool — the generated
 Drizzle schema and DDL, boot-time table creation and RLS, the `db push` include
-list, `corabase doctor` — reads exactly the tables declared there. A Firestore
+list, `cora doctor` — reads exactly the tables declared there. A Firestore
 collection cannot reach any of them: it is declared in the frontend. Before
 0.31 one directory held every engine's collections and each tool had to filter
 the SQL ones out — a Firestore collection called `exercises` once put a real,
@@ -143,22 +143,22 @@ Within those tables, each database gets its own. The generated Drizzle schema
 (`src/schema.generated.ts`) holds every table, because the server reads it for
 all of its databases. Everything that is applied to a database — boot's table
 creation and policies, and the DDL, migrations and include list of
-`corabase db push | generate | migrate` — holds only the tables that database
+`cora db push | generate | migrate` — holds only the tables that database
 stores: those whose `database` names it, and on the default database those that
 name none.
 
 ## Several databases from the CLI
 
-`corabase db push`, `corabase db generate` and `corabase db migrate` act on one
+`cora db push`, `cora db generate` and `cora db migrate` act on one
 database per run. Without a flag it is the default database, at `DATABASE_URL`,
 with only the default database's tables — exactly what these commands do in a
 project with one database.
 
 ```bash
-corabase db push                          # the default database
-corabase db push --database analytics     # analytics, at DATABASE_URL__ANALYTICS
-corabase db generate --database analytics # a migration for analytics alone
-corabase db migrate --all-databases       # the default, then every declared database
+cora db push                          # the default database
+cora db push --database analytics     # analytics, at DATABASE_URL__ANALYTICS
+cora db generate --database analytics # a migration for analytics alone
+cora db migrate --all-databases       # the default, then every declared database
 ```
 
 - `--database <key>` names a database declared in `backend/resources.ts`. Its
@@ -178,13 +178,13 @@ corabase db migrate --all-databases       # the default, then every declared dat
   default database, so a run on another database creates neither. The RLS
   helper functions and the request role are set up in each database, as boot
   does.
-- On `corabase dev`'s managed database, every `corabase db`, `doctor`, `console`,
+- On `cora dev`'s managed database, every `cora db`, `doctor`, `console`,
   `verify` and `schema` command binds `DATABASE_URL__<KEY>` for each declared
-  database, as `corabase dev` does, unless you set the variable yourself.
+  database, as `cora dev` does, unless you set the variable yourself.
 
 ## What is gone
 
-- A plain app needs no `dataSources`: `<Rebase client>` alone serves every
+- A plain app needs no `dataSources`: `<Corabase client>` alone serves every
   table through the backend. The frontend's only two data props are `client`
   and `dataSources`.
 - On a table, `database` is the routing key. There is no `dataSource`,

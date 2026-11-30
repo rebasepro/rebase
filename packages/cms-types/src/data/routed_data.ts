@@ -1,17 +1,17 @@
-import { RebaseData } from "../types/table_accessor";
+import { CorabaseData } from "../types/table_accessor";
 import { toSnakeCase } from "@corabase/utils";
 
 /**
- * What the admin's router routes: its Entity-shaped {@link RebaseData}, or
+ * What the admin's router routes: its Entity-shaped {@link CorabaseData}, or
  * just a `.table(slug)` accessor of one, which is all the router needs. The
  * SDK's rows are routed by `buildRoutedSdkData` (`@corabase/common`).
  */
-export type RoutableData = RebaseData | Pick<RebaseData, "table">;
+export type RoutableData = CorabaseData | Pick<CorabaseData, "table">;
 
 /**
- * Parameters for {@link buildRoutedRebaseData}.
+ * Parameters for {@link buildRoutedCorabaseData}.
  */
-export interface RoutedRebaseDataParams<T extends RoutableData = RebaseData> {
+export interface RoutedCorabaseDataParams<T extends RoutableData = CorabaseData> {
     /**
      * The default data source. Handles every table that does not
      * resolve to an entry in `sources` (i.e. server-transport tables,
@@ -44,7 +44,7 @@ export interface RoutedRebaseDataParams<T extends RoutableData = RebaseData> {
 }
 
 /**
- * Build the admin's {@link RebaseData} that routes each table to the right
+ * Build the admin's {@link CorabaseData} that routes each table to the right
  * backend based on its resolved data source.
  *
  * `.table(path)` (and dynamic `data.products`-style access) resolves the
@@ -59,20 +59,20 @@ export interface RoutedRebaseDataParams<T extends RoutableData = RebaseData> {
  * effect dependencies that key off the data instance).
  *
  * @example
- * const data = buildRoutedRebaseData({
+ * const data = buildRoutedCorabaseData({
  *     defaultData: wrapAsEntityData(client.data, entityDataOptions),
- *     sources: { analytics: buildRebaseData(firestoreDriver) },
+ *     sources: { analytics: buildCorabaseData(firestoreDriver) },
  *     resolveKey: (path) => resolveDataSource(registry.getCollection(path), defs).key
  * });
  * await data.products.find();        // → default (server / Postgres)
  * await data.events.find();          // → Firestore, if `events.dataSource === "analytics"`
  */
-export function buildRoutedRebaseData<T extends RoutableData = RebaseData>({
+export function buildRoutedCorabaseData<T extends RoutableData = CorabaseData>({
     defaultData,
     sources,
     resolveKey,
     resolveAccessor
-}: RoutedRebaseDataParams<T>): T {
+}: RoutedCorabaseDataParams<T>): T {
 
     // Fast path: nothing to route → return the default untouched (preserves
     // referential identity for effect dependencies).
@@ -103,8 +103,14 @@ export function buildRoutedRebaseData<T extends RoutableData = RebaseData>({
             if (prop === "then" || prop === "toJSON" || prop === "$$typeof") return undefined;
 
             // A table's own accessor name, else camelCase → snake_case,
-            // mirroring buildRebaseData so dynamic access routes consistently.
+            // mirroring buildCorabaseData so dynamic access routes consistently.
             return getAccessor(resolveAccessor?.(prop) ?? toSnakeCase(prop));
         }
     }) as T;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `RoutedCorabaseDataParams` in 0.39. */
+export type { RoutedCorabaseDataParams as RoutedRebaseDataParams };
+/** @deprecated Renamed to `buildRoutedCorabaseData` in 0.39. */
+export { buildRoutedCorabaseData as buildRoutedRebaseData };

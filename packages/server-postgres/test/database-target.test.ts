@@ -164,13 +164,13 @@ describe("the migration directory", () => {
         expect(baselineVersionProblem("1", [], "drizzle/migrations/analytics"))
             .toContain("no migrations in drizzle/migrations/analytics");
         expect(nextStepAfterDbGenerate({ newestVersion: "2", wrote: true, first: true, commandSuffix: " --database analytics" }).join("\n"))
-            .toContain("corabase db migrate --database analytics --baseline 2");
+            .toContain("cora db migrate --database analytics --baseline 2");
         expect(provisionedWithoutHistoryProblem({
             latestRecorded: null,
             existing: [{ schema: "public", table: "events" }],
             newestVersion: "2",
             commandSuffix: " --database analytics"
-        })).toContain("corabase db migrate --database analytics --baseline 2");
+        })).toContain("cora db migrate --database analytics --baseline 2");
     });
 });
 

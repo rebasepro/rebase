@@ -64,7 +64,7 @@ export function frameworkDrift(
 ): FrameworkDrift | undefined {
     const live = platformRebuiltVersion?.trim();
     if (!live || !local || !isDowngrade(live, local)) return undefined;
-    return { live, local, nextAction: `corabase upgrade --to ${live}` };
+    return { live, local, nextAction: `cora upgrade --to ${live}` };
 }
 
 /** What both commands say about a drift: the fact, and what to do before deploying. */

@@ -56,8 +56,8 @@ Provides the canonical type definitions used across all Corabase packages — bo
 
 | Export | Description |
 |--------|-------------|
-| `RebaseClient` | Top-level client interface (data, auth, storage, email) |
-| `RebaseServerClient` | The server-side `rebase` singleton: `RebaseClient` without `data`, plus `dataAsAdmin` |
+| `CorabaseClient` | Top-level client interface (data, auth, storage, email) |
+| `CorabaseServerClient` | The server-side `rebase` singleton: `CorabaseClient` without `data`, plus `dataAsAdmin` |
 | `StorageSource` | File storage interface |
 
 ### Other
@@ -67,7 +67,7 @@ Provides the canonical type definitions used across all Corabase packages — bo
 | `CronJobDefinition` | Cron job configuration type |
 | `WebSocketMessage` | WebSocket protocol message types |
 
-The admin panel's own types — `AuthController`, the plugin type `RebasePlugin`, `Locale`, and the collection and property view model it draws (`CollectionConfig`, `StringProperty` and every `…Property`, `CollectionCallbacks`) — live in `@corabase/cms-types`.
+The admin panel's own types — `AuthController`, the plugin type `CorabasePlugin`, `Locale`, and the collection and property view model it draws (`CollectionConfig`, `StringProperty` and every `…Property`, `CollectionCallbacks`) — live in `@corabase/cms-types`.
 
 ## Quick Start
 
@@ -88,5 +88,5 @@ Every `@corabase/*` package depends on this one. Key consumers:
 |---------|------|
 | `@corabase/server` | the table builders, `DataDriver`, `DatabaseAdapter`, `BackendBootstrapper`, `AuthAdapter` |
 | `@corabase/server-postgres` | `BackendBootstrapper`, `InitializedDriver`, `RealtimeProvider` |
-| `@corabase/client` | `RebaseClient`, `StorageSource` |
+| `@corabase/client` | `CorabaseClient`, `StorageSource` |
 | `@corabase/cms` | `TableDescriptor`, controller interfaces |

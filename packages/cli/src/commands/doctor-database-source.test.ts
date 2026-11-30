@@ -1,11 +1,11 @@
 /**
- * `corabase doctor` tells the driver what named the database.
+ * `cora doctor` tells the driver what named the database.
  *
  * The driver's "Cannot connect" banner chooses its fixes by
  * `CORABASE_DATABASE_SOURCE`, which the `db` commands pass and doctor did not.
  * So with the remembered Docker database stopped, doctor's banner listed
  * "Verify DATABASE_URL in your .env file" — a file that played no part, since
- * the URL came from the earlier `corabase dev --docker` — beside the
+ * the URL came from the earlier `cora dev --docker` — beside the
  * `docker compose up -d db` that was the whole answer.
  */
 import fs from "fs";
@@ -29,7 +29,7 @@ vi.mock("../dev-db/prepare", async importOriginal => ({
     ...await importOriginal<typeof import("../dev-db/prepare")>(),
     prepareDatabaseEnv: async () => ({
         database: { kind: "docker", source: "last-dev", url: "postgresql://rebase:rebase@127.0.0.1:5433/rebase" },
-        description: "Postgres in Docker (remembered from your last `corabase dev --docker`)",
+        description: "Postgres in Docker (remembered from your last `cora dev --docker`)",
         env: { DATABASE_URL: "postgresql://rebase:rebase@127.0.0.1:5433/rebase" }
     })
 }));
@@ -43,7 +43,7 @@ class Exit extends Error {
     }
 }
 
-describe("what corabase doctor tells the driver about its database", () => {
+describe("what cora doctor tells the driver about its database", () => {
     beforeEach(() => {
         state.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-doctor-source-")));
         fs.mkdirSync(path.join(state.root, "backend"));
@@ -70,7 +70,7 @@ describe("what corabase doctor tells the driver about its database", () => {
     it("passes CORABASE_DATABASE_SOURCE, so the banner names the remembered Docker database", async () => {
         // An environment finding may still end the run with exit 1; the
         // driver has been spawned by then.
-        await doctorCommand(["node", "corabase", "doctor"]).catch((err: unknown) => {
+        await doctorCommand(["node", "cora", "doctor"]).catch((err: unknown) => {
             if (!(err instanceof Exit)) throw err;
         });
 

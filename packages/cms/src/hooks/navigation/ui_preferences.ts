@@ -151,7 +151,7 @@ export function applyUiPreferences(collection: TableCollection, preferences: UiT
 }
 
 /**
- * The tables of `<RebaseCMS uiConfig>` (the contents of
+ * The tables of `<CorabaseCMS uiConfig>` (the contents of
  * `frontend/src/cms/ui-config.json`), keeping only valid preferences: an
  * entry that is not one is skipped, with a warning in development.
  */

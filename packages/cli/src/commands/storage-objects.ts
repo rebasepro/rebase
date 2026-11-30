@@ -1,5 +1,5 @@
 /**
- * CLI commands: corabase storage ls | cp | rm | url | stat
+ * CLI commands: cora storage ls | cp | rm | url | stat
  *
  * A running app's stored files, through its `/api/storage` routes and the
  * SDK's storage client — so the storage policies (`storageAuthorize`,
@@ -9,8 +9,8 @@
  * A remote object is written with a colon: `:avatars/me.png` in the default
  * storage source, `media:avatars/me.png` in the source keyed `media`. A local
  * path never starts with one, so `cp` reads its direction from which side has
- * it: `corabase storage cp ./me.png :avatars/me.png` uploads,
- * `corabase storage cp :avatars/me.png ./me.png` downloads.
+ * it: `cora storage cp ./me.png :avatars/me.png` uploads,
+ * `cora storage cp :avatars/me.png ./me.png` downloads.
  *
  * `orphans` and `move` (the whole-store maintenance in `storage.ts`) are the
  * other half of the group.
@@ -60,9 +60,9 @@ function describeRemote(object: RemoteObject): string {
 
 /** The SDK's storage source for a target and a source key. */
 async function storageFor(target: ProjectTarget, source: string) {
-    const { createRebaseClient } = await import("@corabase/client");
+    const { createCorabaseClient } = await import("@corabase/client");
     const token = await target.bearer();
-    const client = createRebaseClient({
+    const client = createCorabaseClient({
         baseUrl: target.baseUrl,
         ...(token ? { token } : {}),
         realtime: false,
@@ -143,12 +143,12 @@ export async function storageCp(rawArgs: string[]): Promise<void> {
     }));
     const { from, to } = parsedLine(() => {
         if (positionals.length !== 2) {
-            throw new UsageError("corabase storage cp takes a source and a destination; a remote object starts with a colon: corabase storage cp ./me.png :avatars/me.png.");
+            throw new UsageError("cora storage cp takes a source and a destination; a remote object starts with a colon: cora storage cp ./me.png :avatars/me.png.");
         }
         const [a, b] = positionals;
         const remoteA = remoteObjectOf(a);
         const remoteB = remoteObjectOf(b);
-        if (remoteA && remoteB) throw new UsageError("Both sides are remote objects; copying between sources is `corabase storage move`.");
+        if (remoteA && remoteB) throw new UsageError("Both sides are remote objects; copying between sources is `cora storage move`.");
         if (!remoteA && !remoteB) throw new UsageError("Neither side is a remote object: write the stored one with a colon, :key or <source>:key.");
         return { from: remoteA ?? a, to: remoteB ?? b };
     });
@@ -230,7 +230,7 @@ export async function storageRm(rawArgs: string[]): Promise<void> {
 
 /** A remote object, or a refusal naming the colon syntax. Takes a bare key as the default source's. */
 function requireRemote(raw: string | undefined, command: string): RemoteObject {
-    if (!raw) throw new UsageError(`corabase ${command} needs a stored object: corabase ${command} :avatars/me.png (or <source>:key).`);
+    if (!raw) throw new UsageError(`cora ${command} needs a stored object: cora ${command} :avatars/me.png (or <source>:key).`);
     return remoteObjectOf(raw) ?? { source: "", key: raw };
 }
 

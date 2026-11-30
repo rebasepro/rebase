@@ -80,7 +80,7 @@ const Mcp: React.FC = () => {
         <>
             <Headline text="One file connects your agent." accent={ACCENT} mark={["agent."]} />
             <At x={x} y={y} w={tall ? w : 680}>
-                <Label at={6} color={ACCENT} size={tall ? 20 : 18}>.mcp.json · written by corabase init</Label>
+                <Label at={6} color={ACCENT} size={tall ? 20 : 18}>.mcp.json · written by cora init</Label>
                 <div style={{ height: 14 }} />
                 <Frame surface="well" delay={4} bodyStyle={{ padding: "22px 26px" }}>
                     <Code code={MCP_JSON} size={tall ? 22 : 28} delay={10} step={2} />
@@ -126,7 +126,7 @@ const Key: React.FC = () => {
             <Headline text="A key that holds exactly one permission." accent={ACCENT} mark={["one"]} />
             <At x={x} y={y} w={w}>
                 <Frame title="zsh" surface="well" delay={8} bodyStyle={{ padding: "22px 30px" }}>
-                    <Terminal command={`corabase api-keys create -n "Support agent" --scopes data:read:articles`} delay={16} rate={0.5} size={tall ? 30 : 32} />
+                    <Terminal command={`cora api-keys create -n "Support agent" --scopes data:read:articles`} delay={16} rate={0.5} size={tall ? 30 : 32} />
                 </Frame>
             </At>
             <At x={x} y={y + (tall ? 290 : 190)}>
@@ -209,7 +209,7 @@ const Skills: React.FC = () => {
             <Headline text="Skills teach it the framework." accent={ACCENT} mark={["framework."]} />
             <At x={x} y={y} w={tall ? w : 1300}>
                 <Frame title="zsh" surface="well" delay={0} bodyStyle={{ padding: "20px 28px" }}>
-                    <Terminal command="corabase skills install --agent claude,cursor" delay={8} rate={0.55} size={tall ? 28 : 30} />
+                    <Terminal command="cora skills install --agent claude,cursor" delay={8} rate={0.55} size={tall ? 28 : 30} />
                 </Frame>
                 <div style={{ display: "grid", gridTemplateColumns: tall ? "1fr 1fr" : "1fr 1fr 1fr", gap: "10px 28px", marginTop: 26 }}>
                     {list.map((sk, i) => (

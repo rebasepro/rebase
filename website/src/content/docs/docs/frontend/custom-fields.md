@@ -85,7 +85,7 @@ component, and the frontend imports only the table's type from
 ## A reusable field type
 
 A field you use across many tables can be registered once on
-`<Rebase propertyConfigs>`, keyed by name, and named on each field with
+`<Corabase propertyConfigs>`, keyed by name, and named on each field with
 `propertyConfig: "color_picker"`.
 
 ## Accessing Form Context

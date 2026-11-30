@@ -231,8 +231,8 @@ function unwrapModuleNamespace(value: unknown): unknown {
  * or move the relation into the collection that does not close it.
  *
  * A third shape is *not* an error, and used to be reported as one. A loader that
- * transpiles ESM to CJS — jiti, which is what `corabase generate-sdk` and
- * `corabase build` load collections with — gives the module entered second in a
+ * transpiles ESM to CJS — jiti, which is what `cora generate-sdk` and
+ * `cora build` load collections with — gives the module entered second in a
  * cycle a namespace object rather than the default export, and never replaces it
  * with a live binding. The thunk then returns `{ __esModule: true, default: … }`
  * holding the fully-initialised collection. Native ESM resolves the same thunk

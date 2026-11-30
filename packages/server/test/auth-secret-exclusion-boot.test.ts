@@ -6,7 +6,7 @@ import type { LegacyCollectionConfig, LegacyStringProperty } from "@corabase/com
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import { tablesFrom } from "./helpers/tables";
 
 /**
@@ -102,7 +102,7 @@ describe("auth secret exclusion at boot", () => {
         jest.spyOn(console, "warn").mockImplementation(() => {});
         const seen: TableDescriptor[][] = [];
 
-        await initializeRebaseBackend({
+        await initializeCorabaseBackend({
             app: new Hono<HonoEnv>(),
             server: createServer(),
             ...tablesFrom([redeclaredUsersCollection()]),
@@ -122,7 +122,7 @@ describe("auth secret exclusion at boot", () => {
     it("still says so, once, in the logs", async () => {
         const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
 
-        await initializeRebaseBackend({
+        await initializeCorabaseBackend({
             app: new Hono<HonoEnv>(),
             server: createServer(),
             ...tablesFrom([redeclaredUsersCollection()]),

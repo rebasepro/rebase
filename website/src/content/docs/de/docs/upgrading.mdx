@@ -1,5 +1,5 @@
 ---
-sourceHash: 4dd21f50fade3a08
+sourceHash: 135cb4d0cc7dc3b1
 slug: de/docs/upgrading
 title: Upgrade
 description: Was kaputtgeht, wenn Sie eine bestehende App auf das aktuelle Release migrieren, und was jeweils dagegen zu tun ist.
@@ -7,18 +7,19 @@ description: Was kaputtgeht, wenn Sie eine bestehende App auf das aktuelle Relea
 
 # Upgrade einer bestehenden App
 
-Dreizehn Schritte, die neuesten zuerst. Beginnen Sie bei dem Schritt direkt über Ihrer aktuellen Version und arbeiten Sie sich nach unten durch — oder fangen Sie, wenn Sie von 0.12 kommen, ganz unten an und arbeiten sich nach oben vor.
+Vierzehn Schritte, die neuesten zuerst. Beginnen Sie bei dem Schritt direkt über Ihrer aktuellen Version und arbeiten Sie sich nach unten durch — oder fangen Sie, wenn Sie von 0.12 kommen, ganz unten an und arbeiten sich nach oben vor.
 
 | Aktuelle Version | Lesen | Was sich für Sie ändert |
 |---|---|---|
+| **0.32 – 0.38** | [0.38 → 0.39](/docs/upgrading/0-38-to-0-39/) | Rebase heißt jetzt Corabase: Die Pakete heißen `@corabase/*` und der Befehl `cora`, führen Sie also `pnpm dlx @corabase/cli upgrade` aus, um die Abhängigkeiten umzustellen und die Imports umzuschreiben; die alten Namen funktionieren weiterhin. Die Admin-Richtlinien der Users-Tabelle werden `TO public` geschrieben, und der nächste provisionierende Boot oder `cora db push` tauscht sie aus. 0.32 bis 0.38 deklarieren selbst keine Breaking Changes. |
 | **0.31** | [das 0.32.0-Changelog](/docs/changelog/) | 0.32 deklariert keine Breaking Changes: Aktualisieren Sie jedes `@corabase`-Paket. Zwei Dinge fallen Skripten auf: Ein destruktiver CLI-Befehl (`api-keys revoke`, `db branch delete`, `cloud env unset`, `cloud compute set`, …) verlangt zuerst eine Bestätigung und verweigert ohne Terminal oder unter `--json` die Ausführung mit `confirmation_required`, bis Sie `--yes` übergeben; und die Befehle `rebase_cloud_deploy`, `rebase_cloud_env_set`, `rebase_cloud_rollback` sowie `rebase_cloud_provision` des lokalen MCP-Servers werden nur mit `confirm: true` ausgeführt. `REALTIME_CDC=auto` liest jetzt das Write-Ahead-Log, sofern die Datenbank dies erlaubt; setzen Sie `REALTIME_CDC=trigger`, um die Erfassung über Trigger beizubehalten. |
-| **0.30** | [0.30 → 0.31](/docs/upgrading/0-30-to-0-31/) | Tabellen in `backend/schema` (`defineTable`) ersetzen `config/collections`, und es gibt kein Config-Paket mehr: Führen Sie `corabase migrate collections-to-tables` aus, was das Projekt migriert und nachweist, dass das generierte SQL unverändert bleibt. Das Admin-Panel rendert die Tabellen, die der Server bereitstellt, angepasst über `frontend/src/cms`; das SDK nutzt `data.table(slug)` und `tables: tablesDictionary`; Bundles haben das Format 3, daher vor dem Deployment neu bauen; MongoDB wird eingestellt. |
-| **0.29** | [0.29 → 0.30](/docs/upgrading/0-29-to-0-30/) | Ein Backend, das mit `initializeRebaseBackend` gestartet wird, speichert das Refresh-Token in einem Cookie, sofern nicht `cookieAuth: false` gesetzt ist. Ein Aufrufer, der es ohne `x-rebase-auth-flow: json` aus dem Body liest, erhält daher `""`. |
+| **0.30** | [0.30 → 0.31](/docs/upgrading/0-30-to-0-31/) | Tabellen in `backend/schema` (`defineTable`) ersetzen `config/collections`, und es gibt kein Config-Paket mehr: Führen Sie `cora migrate collections-to-tables` aus, was das Projekt migriert und nachweist, dass das generierte SQL unverändert bleibt. Das Admin-Panel rendert die Tabellen, die der Server bereitstellt, angepasst über `frontend/src/cms`; das SDK nutzt `data.table(slug)` und `tables: tablesDictionary`; Bundles haben das Format 3, daher vor dem Deployment neu bauen; MongoDB wird eingestellt. |
+| **0.29** | [0.29 → 0.30](/docs/upgrading/0-29-to-0-30/) | Ein Backend, das mit `initializeCorabaseBackend` gestartet wird, speichert das Refresh-Token in einem Cookie, sofern nicht `cookieAuth: false` gesetzt ist. Ein Aufrufer, der es ohne `x-rebase-auth-flow: json` aus dem Body liest, erhält daher `""`. |
 | **0.27 – 0.28** | [0.27 → 0.29](/docs/upgrading/0-27-to-0-29/) | Alles, was der Admin an Ihren Code übergibt, ist die Zeile des Servers mit der zugehörigen ID: `context.data` und `browserCallbacks` des Browsers übergeben ISO-Strings und Fremdschlüssel anstelle von `Date`-Objekten und Beziehungsobjekten, was kein Compiler erkennt; die `Entity`-Daten-Hooks werden intern; und Callbacks, Panels, das Seitenpanel sowie die Auswahl erwarten `row` und `id` anstelle von `entity` und `entityId`. 0.28 enthält keine Breaking Changes, daher ist dies ein einzelner Schritt von 0.27. |
 | **0.26** | [0.26 → 0.27](/docs/upgrading/0-26-to-0-27/) | Ein Cron-Zeitplan, der beide Tagesfelder einschränkt, greift bei jedem der beiden und läuft daher häufiger; ein Zeitplan mit einer fehlerhaften Zahl wird abgelehnt, sodass dieser Job nicht mehr ausgeführt wird. Ein Schlüssel, dessen `isId`-Strategie vom Typ nicht erfüllt werden kann, verhindert den Start. Auf Corabase Cloud schlägt ein Deploy oder Preview fehl, wenn eine Funktions- oder Cron-Datei nicht geladen werden kann. |
-| **0.25** | [0.25 → 0.26](/docs/upgrading/0-25-to-0-26/) | Ein Schreibvorgang, der eine Multi-Hop-`via`-Relation benennt, ein Rollenname, der keine einzelne Rolle darstellt, ein Local-Storage-Page-Token von vor dem Upgrade und ein nicht funktionsfähiger Functions-Upstream werden abgewiesen. OAuth-Sign-in bestätigt ein nicht verifiziertes Konto, anstatt mit `local-account-unverified` zu antworten, der MCP-Server sendet `CORABASE_TOKEN` nicht mehr an die App, und generierte Typen verwerfen den Schlüssel eines `excludeFromApi`-belongsTo. Auf Corabase Cloud wurden `corabase cloud webhooks` und `--scale-to-zero true` eingestellt, und ältere Tokens müssen möglicherweise neu erstellt werden. |
+| **0.25** | [0.25 → 0.26](/docs/upgrading/0-25-to-0-26/) | Ein Schreibvorgang, der eine Multi-Hop-`via`-Relation benennt, ein Rollenname, der keine einzelne Rolle darstellt, ein Local-Storage-Page-Token von vor dem Upgrade und ein nicht funktionsfähiger Functions-Upstream werden abgewiesen. OAuth-Sign-in bestätigt ein nicht verifiziertes Konto, anstatt mit `local-account-unverified` zu antworten, der MCP-Server sendet `CORABASE_TOKEN` nicht mehr an die App, und generierte Typen verwerfen den Schlüssel eines `excludeFromApi`-belongsTo. Auf Corabase Cloud wurden `cora cloud webhooks` und `--scale-to-zero true` eingestellt, und ältere Tokens müssen möglicherweise neu erstellt werden. |
 | **0.24** | [0.24 → 0.25](/docs/upgrading/0-24-to-0-25/) | `?count=` bei einer REST-Liste wird zum Schalter für die Anzahl hinter `meta.total`, sodass ein Filter auf eine Spalte namens `count` in `?where=` gehört; `list_collections` des Remote-MCP sendet seine Auflistung nur im Textblock ohne `structuredContent`; und `@corabase/app` exportiert die spanische Übersetzungstabelle `es` nicht mehr. Ein einfaches `OPTIONS` auf eine Route ohne Handler, kollidierende Tabellennamen beim Start, ein Upsert auf die Users-Collection, `page` zusammen mit `offset`, ein leerer String bei einem Pflichtfeld und ein Administrator-Passwort, das die Passwortrichtlinie verletzt, werden abgewiesen. Sitzungen bleiben standardmäßig 30 Tage bei Inaktivität gültig, `client.cron` ruft `/api/admin/cron` auf, Offline-Lesezugriffe, die nicht vollständig beantwortet werden können, schlagen mit `OFFLINE` fehl, und einige interne Exporte sowie ungenutzte Props wurden entfernt. |
-| **0.23** | [0.23 → 0.24](/docs/upgrading/0-23-to-0-24/) | Das von `db push` und `db generate` erzeugte SQL wandert aus `drizzle/` in das nicht versionierte `.rebase/sql/`, das Flag `--generate` von `corabase dev` entfällt, da `dev` die SDK-Typen immer neu generiert, und eine Live-Schemaänderung committet kein SQL. Berechtigungen werden zu Scopes: Admin-Oberflächen verlangen nach einem Scope statt der Admin-Rolle, API-Schlüssel enthalten Scopes statt einer Berechtigungsliste und eines `admin`-Flags, und `schema-admin` ist kein Administrator mehr. Ein relatives `--collections` wird von dem Verzeichnis aus gelesen, in dem der Befehl ausgeführt wird; ein Upsert in eine gelöschte Zeile (Papierkorb) sowie ein Update, das einen Schlüssel ändert, werden abgelehnt; der Remote-MCP-Endpunkt akzeptiert die Argumente des SDKs; und offene Realtime-Sockets, E-Mail-Verifizierungslinks, `signUp` und MFA-Wiederherstellungscodes ändern ihren Umgang mit Sitzungen. |
+| **0.23** | [0.23 → 0.24](/docs/upgrading/0-23-to-0-24/) | Das von `db push` und `db generate` erzeugte SQL wandert aus `drizzle/` in das nicht versionierte `.rebase/sql/`, das Flag `--generate` von `cora dev` entfällt, da `dev` die SDK-Typen immer neu generiert, und eine Live-Schemaänderung committet kein SQL. Berechtigungen werden zu Scopes: Admin-Oberflächen verlangen nach einem Scope statt der Admin-Rolle, API-Schlüssel enthalten Scopes statt einer Berechtigungsliste und eines `admin`-Flags, und `schema-admin` ist kein Administrator mehr. Ein relatives `--collections` wird von dem Verzeichnis aus gelesen, in dem der Befehl ausgeführt wird; ein Upsert in eine gelöschte Zeile (Papierkorb) sowie ein Update, das einen Schlüssel ändert, werden abgelehnt; der Remote-MCP-Endpunkt akzeptiert die Argumente des SDKs; und offene Realtime-Sockets, E-Mail-Verifizierungslinks, `signUp` und MFA-Wiederherstellungscodes ändern ihren Umgang mit Sitzungen. |
 | **0.21 – 0.22** | [0.21 → 0.23](/docs/upgrading/0-21-to-0-23/) | Ein API-Schlüssel auf einem verschachtelten Pfad benötigt `read` auf übergeordneten Pfaden, unlesbare numerische Variablen und Sitzungsdauern verhindern den Start, ein benutzerdefiniertes Auth-Repository benötigt `unlinkUserIdentity`, und Gast-Upgrades verwenden das `register`-Captcha. 0.22 enthält keine Breaking Changes, daher ist dies ein einzelner Schritt von 0.21. |
 | **0.18 – 0.20** | [0.18 → 0.21](/docs/upgrading/0-18-to-0-21/) | `context.client.data` kompiliert in einem Collection-Callback nicht mehr — fragen Sie Daten stattdessen über `context.data` ab — und `selectedEntities` weicht einer Selektion, die auch für Zeilen stehen kann, die noch niemand geladen hat. 0.19 und 0.20 deklarieren keine Breaking Changes, daher ist dies ein einzelner Schritt von 0.18. |
 | **0.17** | [0.17 → 0.18](/docs/upgrading/0-17-to-0-18/) | Elf Breaking Changes, die meisten davon Compiler-Fehler statt stiller Verhaltensänderungen. `rebase.data` verschwindet zur Laufzeit, Peer-Dependency-Bereiche werden auf Carets (`^`) eingeschränkt und die Mindestanforderung für Node steigt auf 22.22.0. |
@@ -50,25 +51,25 @@ Danach, unabhängig davon, welchen Schritt Sie gemacht haben:
 [ ] grep for .userId
 [ ] grep for row.id on tables not keyed on id
 [ ] run db push
-[ ] run corabase doctor --policies — expect no Insecure or Orphaned entries
+[ ] run cora doctor --policies — expect no Insecure or Orphaned entries
 [ ] SELECT ... FROM pg_policies again — confirm every intended change landed
 [ ] exercise the app signed OUT, in a private window — watch the websocket too
 
 --- 0.13 → 0.14 (part 2) ---
-[ ] re-run corabase generate-sdk, then build — the compiler finds row.author_id
+[ ] re-run cora generate-sdk, then build — the compiler finds row.author_id
 [ ] grep for snake_case where/orderBy keys; a stale one is a 400, not a warning
 [ ] grep for raw fetch consumers reading row.<something>_id — these read
     undefined and raise nothing
-[ ] if the project was introspected, re-run corabase schema introspect
+[ ] if the project was introspected, re-run cora schema introspect
 [ ] decide anonymous sign-in: set auth.allowAnonymous: true, or confirm you
     never used it (grep for signInAnonymously)
 [ ] drop @corabase/client-postgres from package.json
 
 --- 0.14 → 0.17 (part 3) ---
 [ ] rename @corabase/admin → @corabase/cms and admin-types → cms-types,
-    and RebaseAdmin → RebaseCMS
+    and RebaseAdmin → CorabaseCMS
 [ ] move dataSources / storageSources out of the backend config into
-    corabase.json and config/, then `corabase build` — an old bundle will not boot
+    corabase.json and config/, then `cora build` — an old bundle will not boot
 [ ] grep collections for admin.titleProperty; it is refused at boot now
 [ ] grep crons for ctx.client and for `userId` as an identity key
 [ ] rename --legacy to --workspace wherever build/start is scripted
@@ -76,9 +77,9 @@ Danach, unabhängig davon, welchen Schritt Sie gemacht haben:
 
 --- 0.30 → 0.31 ---
 [ ] bump every @corabase package to 0.31 first, then pnpm install
-[ ] corabase migrate collections-to-tables on a clean tree; read the manual steps
+[ ] cora migrate collections-to-tables on a clean tree; read the manual steps
 [ ] move config/index.ts `callbacks` to backend/hooks.ts by hand, if you had them
-[ ] corabase generate-sdk; corabase db push --dry-run plans no change
+[ ] cora generate-sdk; cora db push --dry-run plans no change
 [ ] run the git rm line the codemod printed (your own config/ modules may stay)
 [ ] send a to-one relation as its key, not { id } — that is a 400 now
 [ ] call /api/docs signed in, or set CORABASE_ENABLE_SWAGGER=true to publish it
@@ -88,11 +89,16 @@ Danach, unabhängig davon, welchen Schritt Sie gemacht haben:
 --- 0.31 → 0.32 ---
 [ ] bump every @corabase package to 0.32, then pnpm install
 [ ] add --yes to scripted destructive CLI commands (they refuse with confirmation_required)
-[ ] corabase verify — fix any rls-policy-recursion it reports
-[ ] corabase build — it warns when config/index.ts still exports storageAuthorize
+[ ] cora verify — fix any rls-policy-recursion it reports
+[ ] cora build — it warns when config/index.ts still exports storageAuthorize
+
+--- 0.38 → 0.39 ---
+[ ] pnpm dlx @corabase/cli upgrade — @rebasepro/* → @corabase/*, imports rewritten
+[ ] cora dev; with CORABASE_PROVISION=false, cora db push once
+[ ] rename rebase.json, REBASE_* and Rebase* names when it suits you
 ```
 
-`corabase doctor --policies` ist der Befehl, den Sie in Ihre CI einbinden sollten: Er bricht mit einem Exit-Code ungleich null ab, wenn eine Richtlinie noch die freizügige Tautologie enthält oder durch einen früheren Push ersetzt wurde. Die Leseabfragen von `pg_policies` davor und danach lohnen sich dennoch — sie zeigen Ihnen die Ausdrücke selbst, was die einzige Möglichkeit ist, eine Fail-Open-Richtlinie zu erkennen, die in einer Schreibweise verfasst ist, die der Detektor nicht erkennt. Weder die Pakete noch das Typsystem weisen Sie darauf hin: Die Änderung befindet sich in der Datenbank, und `db push` ist das Einzige, was sie dorthin bringt.
+`cora doctor --policies` ist der Befehl, den Sie in Ihre CI einbinden sollten: Er bricht mit einem Exit-Code ungleich null ab, wenn eine Richtlinie noch die freizügige Tautologie enthält oder durch einen früheren Push ersetzt wurde. Die Leseabfragen von `pg_policies` davor und danach lohnen sich dennoch — sie zeigen Ihnen die Ausdrücke selbst, was die einzige Möglichkeit ist, eine Fail-Open-Richtlinie zu erkennen, die in einer Schreibweise verfasst ist, die der Detektor nicht erkennt. Weder die Pakete noch das Typsystem weisen Sie darauf hin: Die Änderung befindet sich in der Datenbank, und `db push` ist das Einzige, was sie dorthin bringt.
 
 ## Rollback eines Releases
 
@@ -102,4 +108,4 @@ Bevor Sie ein Rollback auf ein Release durchführen, das älter ist als jenes, d
 
 - [Changelog](/docs/changelog/) — die Release Notes, die jeder dieser Abschnitte zusammenfasst
 - [Kompatibilität](/docs/compatibility/) — die sechs Schnittstellenverträge und welche davon eine Version brechen kann
-- [CLI-Befehle](/docs/cli/) — `corabase doctor` und die Befehle, die in den Checklisten ausgeführt werden
+- [CLI-Befehle](/docs/cli/) — `cora doctor` und die Befehle, die in den Checklisten ausgeführt werden

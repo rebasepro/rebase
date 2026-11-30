@@ -1,5 +1,5 @@
 /**
- * Typecheck every scaffold `corabase init` writes — once per preset, laid out the
+ * Typecheck every scaffold `cora init` writes — once per preset, laid out the
  * way `applyPreset` lays it out, and the `--headless` shape the way
  * `applyHeadless` does — and hold the scaffolds to the invariants a new project
  * must start with.
@@ -32,7 +32,7 @@
  *     allowlists, single-declared deps, the PGlite pins, `.env.example`
  *     coverage, Node floors, quoted files and getting-started paths;
  *   - the template-pins import half: a template imports only what the version
- *     `corabase init` pins exports.
+ *     `cora init` pins exports.
  *
  * Run: pnpm run check:templates [-- --released-as <version>]
  */
@@ -55,7 +55,7 @@ const baasOverlay = path.join(templatesRoot, "overlays/baas");
 const initSource = path.join(repoRoot, "packages/cli/src/commands/init.ts");
 const tsc = path.join(repoRoot, "node_modules/.bin/tsc");
 
-/** Presets offered by `corabase init`, from TemplatePreset. */
+/** Presets offered by `cora init`, from TemplatePreset. */
 const PRESETS = ["blog", "ecommerce", "blank"];
 
 /** The `--headless` scaffold, checked as its own variant. */
@@ -64,7 +64,7 @@ const HEADLESS = "headless";
 /**
  * `BLOG_PRESET_FILES` from commands/init.ts, read from its source rather than
  * copied here: a second list is a list that drifts, and this gate would then
- * check a layout `corabase init` does not produce.
+ * check a layout `cora init` does not produce.
  */
 function blogPresetFiles() {
     const source = fs.readFileSync(initSource, "utf8");
@@ -129,7 +129,7 @@ function copyDir(from, to) {
     }
 }
 
-/** Lay out one preset the way `corabase init` does: the template, then the preset over it. */
+/** Lay out one preset the way `cora init` does: the template, then the preset over it. */
 function materialize(preset, into) {
     copyDir(templateRoot, into);
     if (preset === "blog") return;
@@ -209,7 +209,7 @@ const INCLUDES = {
  *     config build$ tsc
  *     error TS2688: Cannot find type definition file for 'node'
  *
- * That is `pnpm -r build` failing in a project one minute after `corabase init`.
+ * That is `pnpm -r build` failing in a project one minute after `cora init`.
  *
  * The compile step below cannot catch it and should not try. It writes its own
  * tsconfig with `typeRoots` pointed at the repo's `node_modules`, because it is
@@ -230,7 +230,7 @@ function checkPinnedTypesAreDeclared() {
         return `@types/${entry}`;
     };
 
-    // Every flavour, as `corabase init` lays it out. The headless overlay replaces
+    // Every flavour, as `cora init` lays it out. The headless overlay replaces
     // some of the template's files and keeps the rest, so a workspace there pairs
     // whichever tsconfig and package.json the project actually ends up with — an
     // overlay manifest beside a template tsconfig is exactly the pair that once
@@ -285,7 +285,7 @@ function checkPinnedTypesAreDeclared() {
  * variables". It must actually be one.
  *
  * Two producers write into a scaffold's `.env` and neither consults this file:
- * `corabase init` (which generates secrets, a database password and the pinned
+ * `cora init` (which generates secrets, a database password and the pinned
  * runtime version) and `docker-compose.yml` (which interpolates `${VAR}` at
  * `docker compose up`). Both had drifted from it — `DATABASE_PASSWORD` and
  * `CORABASE_VERSION` were in the generated `.env` and in compose and nowhere
@@ -422,8 +422,8 @@ function checkInstallAllowlistsAgree() {
 /**
  * The Windows Atlas download the CLI prints is one the scaffold's range accepts.
  *
- * `@ariga/atlas` has no Windows build, so on Windows `corabase db push` and
- * `corabase doctor` print a pinned `atlas-windows-amd64-v<version>.exe` URL
+ * `@ariga/atlas` has no Windows build, so on Windows `cora db push` and
+ * `cora doctor` print a pinned `atlas-windows-amd64-v<version>.exe` URL
  * instead. The npm package's version is the Atlas version, so that URL names
  * the floor of the scaffold's `@ariga/atlas` range — the oldest release it
  * accepts. Raise the floor and forget the constants, and Windows readers are
@@ -511,7 +511,7 @@ function checkPgliteStackIsPinned() {
  * every bundle built from a default project asked the runtime for dotenv 16
  * while the backend had been compiled against 17.
  *
- * `corabase build` refuses on a *disjoint* pair, because refusing on a merely
+ * `cora build` refuses on a *disjoint* pair, because refusing on a merely
  * different one would break projects that have a reason. A template has no such
  * reason: it is the file every new project starts from, and two ranges for one
  * name in it are a mistake whether or not they overlap. So this is the stricter
@@ -558,7 +558,7 @@ function checkScaffoldDeclaresEachDepOnce() {
 /**
  * Every script a scaffold ships can succeed on the tree it is scaffolded into.
  *
- * The headless overlay shipped `"generate:sdk": "corabase generate-sdk"`, and a
+ * The headless overlay shipped `"generate:sdk": "cora generate-sdk"`, and a
  * headless project has no `backend/schema` by design — its API is
  * introspected from the live database at boot. So the script could never
  * succeed, in 0.17.3 and on main, on the documented headless path. `rebase
@@ -567,7 +567,7 @@ function checkScaffoldDeclaresEachDepOnce() {
  *
  * Two questions, neither of which needs the scripts to be run:
  *
- *   1. Every `corabase <command>` a script names is a command this CLI has. This
+ *   1. Every `cora <command>` a script names is a command this CLI has. This
  *      is the same class as the failure above, one layer up: a script naming
  *      something that is not there.
  *   2. Every script is declared here with what it needs before it can succeed,
@@ -632,17 +632,17 @@ function checkScaffoldedScriptsCanSucceed() {
                     + "scaffold has no backend/schema."
                 );
             }
-            // `corabase db push --schema-dir …` → command `db`, subcommand `push`.
-            const invocation = /(?:^|&&\s*|\|\|\s*)(?:corabase|rebase)\s+([a-z][a-z0-9-]*)(?:\s+([a-z][a-z0-9-]*))?/.exec(command);
+            // `cora db push --schema-dir …` → command `db`, subcommand `push`.
+            const invocation = /(?:^|&&\s*|\|\|\s*)(?:cora|corabase|rebase)\s+([a-z][a-z0-9-]*)(?:\s+([a-z][a-z0-9-]*))?/.exec(command);
             if (!invocation) continue;
             const [, cmd, subcommand] = invocation;
             if (!top.has(cmd)) {
-                problems.push(`${label}'s "${name}" runs \`corabase ${cmd}\`, which this CLI has no command for.`);
+                problems.push(`${label}'s "${name}" runs \`cora ${cmd}\`, which this CLI has no command for.`);
                 continue;
             }
             const known = sub.get(cmd);
             if (subcommand && known && !known.has(subcommand)) {
-                problems.push(`${label}'s "${name}" runs \`corabase ${cmd} ${subcommand}\`, which is not a subcommand of \`corabase ${cmd}\`.`);
+                problems.push(`${label}'s "${name}" runs \`cora ${cmd} ${subcommand}\`, which is not a subcommand of \`cora ${cmd}\`.`);
             }
         }
     }
@@ -858,19 +858,19 @@ function checkGettingStartedPathsExist() {
     /**
      * Paths that are correct and are not in the template.
      *
-     * Two kinds: files `corabase init` or `corabase dev` *writes* at runtime, and
-     * files that exist only after `corabase eject` — which the pages name in
+     * Two kinds: files `cora init` or `cora dev` *writes* at runtime, and
+     * files that exist only after `cora eject` — which the pages name in
      * order to say the scaffold has none.
      */
     const NOT_SHIPPED = new Map([
-        ["backend/src/schema.generated.ts", "`corabase init` writes the chosen preset's copy from packages/cli/templates/generated-schemas/"],
-        ["backend/src/index.ts", "only after `corabase eject`; the pages name it to say a scaffold has none"],
-        ["backend/src/env.ts", "only after `corabase eject`, where the project owns its own env schema"],
+        ["backend/src/schema.generated.ts", "`cora init` writes the chosen preset's copy from packages/cli/templates/generated-schemas/"],
+        ["backend/src/index.ts", "only after `cora eject`; the pages name it to say a scaffold has none"],
+        ["backend/src/env.ts", "only after `cora eject`, where the project owns its own env schema"],
         ["backend/hooks.ts", "optional: the project creates it for global table hooks, and the pages say so"]
     ]);
 
     const EXT = /\.(ts|tsx|json|md|mdx|mjs|cjs|js|yml|yaml|example|toml)$/;
-    /** The template ships these without their leading dot; `corabase init` renames them. */
+    /** The template ships these without their leading dot; `cora init` renames them. */
     const ALIAS = { ".gitignore": "gitignore", ".npmrc": "npmrc" };
 
     const problems = [];
@@ -938,11 +938,11 @@ if (zodImportProblems.length > 0) {
 //
 // Everything below this line compiles the templates against `packages/*/src`
 // through tsconfig `paths` — the working tree, which is not what a scaffold
-// installs. `corabase init` pins the CLI's own version from the registry, and for
+// installs. `cora init` pins the CLI's own version from the registry, and for
 // most of a release cycle that version is one already published, so the tree and
 // the pin disagree. That is how a template importing `queue` from
 // `@corabase/types@0.17.3` — which has no such export — compiled green here and
-// failed at `corabase dev` in every fresh project.
+// failed at `cora dev` in every fresh project.
 //
 // So ask the other question first, and stop here if the answer is no: a
 // typecheck against the working tree has nothing useful to say about a template
@@ -1219,7 +1219,7 @@ if (engineFindings.length > 0) {
 //
 // Project Structure is page three, and its `App.tsx` block is the first entry
 // point a newcomer reads: the scaffold's own, which creates its client once at
-// module scope and hands it, with the auth controller, to `<Rebase>`. A block
+// module scope and hands it, with the auth controller, to `<Corabase>`. A block
 // that paraphrased the file drifted into one that exists nowhere (no default
 // export, controllers such as `useBuildNavigationStateController` that no
 // package exports). A newcomer who meets that concludes the scaffold is broken;

@@ -1,5 +1,5 @@
 ---
-sourceHash: bbce1ff6465cdcba
+sourceHash: 944ae0ce274fc975
 title: Découpage en plusieurs processus
 sidebar_label: Processus découpés
 description: Exécutez un même bundle sous la forme de plusieurs processus coopérants — une API, une couche de fonctions, un worker — à partir de la même image de runtime publiée, afin qu'une fonction personnalisée lourde ne concurrence plus l'API de données.
@@ -160,7 +160,7 @@ schéma n'a jamais été prévu pour fonctionner ainsi.
 
 Dans un
 [serveur personnalisé](/docs/backend/custom-server/), la même décision correspond à l'option
-`provision` de `createRebaseBackend` : `true` dans le processus propriétaire du
+`provision` de `createCorabaseBackend` : `true` dans le processus propriétaire du
 schéma, et `{ tables: false, realtime: false }` dans tous les autres, ce qui
 conserve tout de même les tables internes du framework. `CORABASE_MIGRATE_ON_BOOT=none` y désactive
 également le schéma des tables. Les tâches en arrière-plan sont déterminées de la même manière :
@@ -273,7 +273,7 @@ split: true
 functions:
   enabled: true
   image:
-    tag: "0.38.1"     # this unit only; the rest stay on the release-wide tag
+    tag: "0.39.0"     # this unit only; the rest stay on the release-wide tag
 ```
 
 Seul le tag vaut généralement la peine d'être figé : le dépôt est hérité, il s'agit donc d'un

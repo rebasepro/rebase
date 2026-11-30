@@ -93,7 +93,7 @@ export async function startPgContainer(): Promise<PgContainer> {
         throw new Error(`Failed to parse host port from docker port output: ${portOutput}`);
     }
     const port = parseInt(portMatch[1], 10);
-    // sslmode=disable: the container has no TLS and atlas (corabase db push)
+    // sslmode=disable: the container has no TLS and atlas (cora db push)
     // defaults to requiring SSL when the URL doesn't say otherwise.
     const connectionString = `postgresql://rebase:rebase@localhost:${port}/rebase?options=-c%20search_path%3Dpublic&sslmode=disable`;
 

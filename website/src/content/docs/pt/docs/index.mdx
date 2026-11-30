@@ -1,5 +1,5 @@
 ---
-sourceHash: 6baf5c4ddc0bbdc5
+sourceHash: 63fa21f00db082b7
 title: Introdução
 sidebar_label: Introdução
 description: O Corabase é o backend de código aberto para Postgres, com um painel de administração para a sua equipe, desenvolvido com React e TypeScript. Defina seu schema em TypeScript e o Corabase gera uma interface CRUD completa, API REST, autenticação, armazenamento e sincronização em tempo real — alimentado por PostgreSQL.
@@ -73,11 +73,11 @@ pnpm run dev
 ```
 
 Essa é toda a primeira execução. Não há banco de dados para instalar nem etapa de schema:
-sem nenhuma `DATABASE_URL` configurada, o `corabase dev` inicia um PostgreSQL gerenciado (PGlite) no
+sem nenhuma `DATABASE_URL` configurada, o `cora dev` inicia um PostgreSQL gerenciado (PGlite) no
 diretório do projeto, gera o schema a partir das suas tabelas e cria
 as tabelas na inicialização.
 
-**Verifique as URLs na saída do terminal.** O `corabase dev` escolhe uma porta livre por projeto
+**Verifique as URLs na saída do terminal.** O `cora dev` escolhe uma porta livre por projeto
 em vez de portas fixas, de modo que elas variam entre projetos e entre máquinas.
 A primeira conta que você registrar se torna o admin — na sua máquina. Uma
 implantação em produção, em vez disso, define seu admin através de `CORABASE_ADMIN_EMAIL` e

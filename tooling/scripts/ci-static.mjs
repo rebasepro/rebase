@@ -323,8 +323,8 @@ search anyone ran, and an empty result reads exactly like "no matches".`
         run: "check:entry-guards",
         why: `The driver CLI ran its command only when its module URL equalled "file://"
 plus argv[1] — a percent-encoded URL against a plain path. In a project under a
-directory with a space in its name, \`corabase db push | generate | migrate\`,
-\`rebase schema\` and \`corabase doctor\` exited 0 having run nothing, and on
+directory with a space in its name, \`cora db push | generate | migrate\`,
+\`rebase schema\` and \`cora doctor\` exited 0 having run nothing, and on
 Windows they never ran.`
     },
     {
@@ -367,10 +367,10 @@ explanation is on its methods, so methods count.`
     },
     {
         run: "check:rebase-props",
-        why: `The \`<Rebase>\` props table documented ten of twenty-four props, and two
-of the ten were declared on RebaseProps and never read by Rebase.tsx. A
-hand-written table drifts the moment a prop is added. \`<RebaseCMS>\` has its own
-table since 0.31 (\`RebaseCMSConfig\`), held the same way.`
+        why: `The \`<Corabase>\` props table documented ten of twenty-four props, and two
+of the ten were declared on CorabaseProps and never read by Corabase.tsx. A
+hand-written table drifts the moment a prop is added. \`<CorabaseCMS>\` has its own
+table since 0.31 (\`CorabaseCMSConfig\`), held the same way.`
     },
     {
         run: "check:property-options",
@@ -391,7 +391,7 @@ the reader can configure to fix it.`
     {
         run: "check:studio-tools",
         why: `The Studio docs table names each tool's slug and drawer group, which are
-facts about one useMemo in RebaseStudio.tsx. cron-jobs.md sent readers to
+facts about one useMemo in CorabaseStudio.tsx. cron-jobs.md sent readers to
 an "Automation" section that has never existed.`
     },
     {
@@ -551,7 +551,7 @@ without anybody editing anything — a library upgrade moves a derived
 foreign-key name, the collections watcher never fires, and boot-ensure
 renames the column while relation validation refuses to start on the
 stale module. It can also go stale the ordinary way: a collection added,
-the generator not re-run. \`corabase dev\` runs the first check with \`--fix\`
+the generator not re-run. \`cora dev\` runs the first check with \`--fix\`
 on a developer's machine; nothing ran either against this repository,
 whose generated schema is also what the self-host acceptance gate builds
 its bundle from — and which broke every deploy once already.

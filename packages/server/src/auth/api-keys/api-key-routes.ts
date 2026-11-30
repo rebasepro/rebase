@@ -85,7 +85,7 @@ const rejectApiKeyAuth: MiddlewareHandler<HonoEnv> = async (c, next) => {
         // reserved, so `env set` refuses it.
         throw ApiError.forbidden(
             "API keys cannot manage API keys. Authenticate as a person, or use the service key — " +
-            "CORABASE_SERVICE_KEY in this server's environment, or `corabase cloud env reveal CORABASE_SERVICE_KEY` " +
+            "CORABASE_SERVICE_KEY in this server's environment, or `cora cloud env reveal CORABASE_SERVICE_KEY` " +
             "on Corabase Cloud.",
             "API_KEY_SELF_MANAGEMENT_FORBIDDEN"
         );

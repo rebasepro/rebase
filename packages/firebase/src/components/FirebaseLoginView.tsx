@@ -2,7 +2,7 @@
 import React, { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { FirebaseApp, FirebaseError } from "firebase/app";
-import { ErrorView, RebaseLogo, useModeController, useSnackbarController } from "@corabase/app";
+import { ErrorView, CorabaseLogo, useModeController, useSnackbarController } from "@corabase/app";
 import {
     ArrowLeftIcon,
     Button,
@@ -250,7 +250,7 @@ export function FirebaseLoginView({
             }}
             alt={"Logo"}/>;
     } else {
-        logoComponent = <RebaseLogo/>;
+        logoComponent = <CorabaseLogo/>;
     }
 
     let notAllowedMessage: string | undefined;

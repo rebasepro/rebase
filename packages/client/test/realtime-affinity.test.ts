@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "@jest/globals";
-import { createRebaseClient } from "../src/index";
+import { createCorabaseClient } from "../src/index";
 import { setGlobalWebSocket } from "./support/global-websocket";
 
 /**
@@ -43,7 +43,7 @@ describe("realtime affinity", () => {
 
     it("names nothing unless asked", () => {
         const dialled = recordDials();
-        const client = createRebaseClient({ baseUrl: "http://localhost:3000" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3000" });
 
         client.ws?.ensureConnected();
 
@@ -54,7 +54,7 @@ describe("realtime affinity", () => {
 
     it("names the option on the socket's address, beside the opt-ins, and leaves the address itself alone", () => {
         const dialled = recordDials();
-        const client = createRebaseClient({ baseUrl: "http://localhost:3000", realtime: { affinity: "ROOM-1" } });
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3000", realtime: { affinity: "ROOM-1" } });
 
         client.ws?.ensureConnected();
 
@@ -66,7 +66,7 @@ describe("realtime affinity", () => {
 
     it("encodes a key that isn't URL-safe", () => {
         const dialled = recordDials();
-        const client = createRebaseClient({ baseUrl: "http://localhost:3000", realtime: { affinity: "a b&c=d" } });
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3000", realtime: { affinity: "a b&c=d" } });
 
         client.ws?.ensureConnected();
 
@@ -76,7 +76,7 @@ describe("realtime affinity", () => {
 
     it("takes a key known only later, before the socket connects", () => {
         const dialled = recordDials();
-        const client = createRebaseClient({ baseUrl: "http://localhost:3000" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3000" });
 
         client.realtime.setAffinity("ROOM-2");
         expect(dialled).toHaveLength(0);
@@ -88,7 +88,7 @@ describe("realtime affinity", () => {
 
     it("leaves an open socket where it is, and uses the new key at the next dial", () => {
         const dialled = recordDials();
-        const client = createRebaseClient({ baseUrl: "http://localhost:3000", realtime: { affinity: "ROOM-1" } });
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3000", realtime: { affinity: "ROOM-1" } });
         client.ws?.ensureConnected();
 
         client.realtime.setAffinity("ROOM-2");
@@ -102,7 +102,7 @@ describe("realtime affinity", () => {
 
     it("clears with null, and an empty key names nothing", () => {
         const dialled = recordDials();
-        const client = createRebaseClient({ baseUrl: "http://localhost:3000", realtime: { affinity: "ROOM-1" } });
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3000", realtime: { affinity: "ROOM-1" } });
 
         client.realtime.setAffinity(null);
         client.ws?.ensureConnected();
@@ -117,7 +117,7 @@ describe("realtime affinity", () => {
 
     it("keeps an address that already names one, and replaces it rather than sending two", () => {
         const dialled = recordDials();
-        const client = createRebaseClient({
+        const client = createCorabaseClient({
             baseUrl: "http://localhost:3000",
             websocketUrl: "wss://host.example/?affinity=HAND&other=1"
         });
@@ -135,11 +135,11 @@ describe("realtime affinity", () => {
 
     it("an options object leaves realtime on, and realtime: false stays off", () => {
         const dialled = recordDials();
-        const on = createRebaseClient({ baseUrl: "http://localhost:3000", realtime: {} });
+        const on = createCorabaseClient({ baseUrl: "http://localhost:3000", realtime: {} });
         expect(on.ws).toBeDefined();
         on.close();
 
-        const off = createRebaseClient({ baseUrl: "http://localhost:3000", realtime: false });
+        const off = createCorabaseClient({ baseUrl: "http://localhost:3000", realtime: false });
         expect(() => off.realtime.setAffinity("ROOM-1")).not.toThrow();
         expect(off.ws).toBeUndefined();
         expect(dialled).toHaveLength(0);

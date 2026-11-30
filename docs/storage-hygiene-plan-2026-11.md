@@ -16,7 +16,7 @@ calls are Francesco's to make, not a side effect of a fix.
 
 **Today.** A `storage` property holds an object key. Deleting the row deletes
 the row, and the object stays in the bucket for good. The only cleanup is
-manual. `corabase storage orphans` (CLI → `GET /api/admin/storage/orphans`)
+manual. `cora storage orphans` (CLI → `GET /api/admin/storage/orphans`)
 scans every collection's storage properties, lists the stored objects no row
 names, and `--delete` removes them after a prompt. Files newer than
 `--older-than` hours (24 by default) are left out.
@@ -45,7 +45,7 @@ for those who ask for it:
   the sweep only adds the grace period.
 - *(Built.)* A scheduled orphan sweep, opted into per bucket
   (`bucket("voice", { orphanSweep: { olderThanHours: 168 } })`), running the
-  same scan as `corabase storage orphans --delete --older-than`. It is grace-period based, so an
+  same scan as `cora storage orphans --delete --older-than`. It is grace-period based, so an
   upload whose row hasn't been written yet is never swept. Sources with
   unscannable collections (the scan already reports `unscanned`) refuse to
   sweep rather than guess.
@@ -73,7 +73,7 @@ exists.
 - **Garage, BYOS, local**: no native rule to rely on, so the runtime runs the
   same rules as a daily cron over `listObjects`. That's slower and costs list
   operations, but it is the same declaration everywhere.
-- `corabase status` / the console show the effective rules per source, and which
+- `cora status` / the console show the effective rules per source, and which
   side enforces them.
 
 **Recommendation (2026-11-07): don't add it yet.** Every case SongBuzz has is
@@ -89,7 +89,7 @@ covered without a rule that deletes files by age alone:
 
 What is left is expiry sooner than a day, or of files rows still name on
 purpose. If that is ever wanted, it is control-plane work, not a CLI flag on
-`corabase cloud storage create`: the tenant's HMAC service account holds only
+`cora cloud storage create`: the tenant's HMAC service account holds only
 `roles/storage.objectAdmin` on its bucket, so it cannot set bucket lifecycle
 over the S3 interop API; the control plane would read the declaration from
 the deployed resources, write the rules through the JSON API with

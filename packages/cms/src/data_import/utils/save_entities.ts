@@ -3,7 +3,7 @@ import { findEntitiesByIds } from "../../util/find_entities_by_ids";
 
 /**
  * The reads and writes an import makes through a collection accessor. A
- * `RebaseData` accessor is one, and so is any source that can find rows by id
+ * `CorabaseData` accessor is one, and so is any source that can find rows by id
  * and create and update them.
  */
 export type ImportAccessor = Pick<TableAccessor, "find" | "findById" | "create" | "update" | "createMany" | "updateMany">;

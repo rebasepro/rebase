@@ -1,5 +1,5 @@
 /**
- * `corabase generate view` against the layout `corabase init` writes.
+ * `cora generate view` against the layout `cora init` writes.
  *
  * The scaffold is copied from `templates/template`, not described here, so a
  * change to the template's `App.tsx`, a table or a customization is a change these
@@ -42,7 +42,7 @@ const TEMPLATE_DECLARES_CMS_TYPES = (() => {
 })();
 
 /**
- * A project as `corabase init` lays it out: the manifest, the frontend's entry,
+ * A project as `cora init` lays it out: the manifest, the frontend's entry,
  * the blog tables and their customizations.
  */
 function scaffold(): string {
@@ -127,7 +127,7 @@ describe("a screen", () => {
         write(plan);
 
         const app = read("frontend/src/App.tsx");
-        expect(app).toMatch(/<RebaseCMS\s+views=\{views\}\s+tableCustomizations=/);
+        expect(app).toMatch(/<CorabaseCMS\s+views=\{views\}\s+tableCustomizations=/);
         expect(app).toContain("import { views } from \"./views\";");
         expect(syntaxErrors("App.tsx", app)).toEqual([]);
 
@@ -186,7 +186,7 @@ describe("a screen", () => {
 
     it("leaves an App.tsx that passes its own views alone and says what to add", () => {
         const appFile = path.join(project, "frontend/src/App.tsx");
-        fs.writeFileSync(appFile, read("frontend/src/App.tsx").replace("<RebaseCMS", "<RebaseCMS views={myViews}"));
+        fs.writeFileSync(appFile, read("frontend/src/App.tsx").replace("<CorabaseCMS", "<CorabaseCMS views={myViews}"));
         const plan = planGenerateView({ projectRoot: project, slug: "orders-board" });
         expect(plan.files.map(f => path.relative(project, f.path))).not.toContain("frontend/src/App.tsx");
         expect(plan.manualSteps.join("\n")).toMatch(/\.\.\.views/);
@@ -233,7 +233,7 @@ describe("a record tab (--collection)", () => {
         expect(again.files.map(f => path.relative(project, f.path))).not.toContain("frontend/src/cms/posts.tsx");
     });
 
-    it("gives a table with no customization one, and hands it to <RebaseCMS>", () => {
+    it("gives a table with no customization one, and hands it to <CorabaseCMS>", () => {
         fs.writeFileSync(path.join(project, "backend/schema/orders.ts"),
             "export const orders = defineTable(\"orders\", { columns: {}, rls: \"admin-only\" });\n");
         const plan = planGenerateView({ projectRoot: project, slug: "audit-trail", collection: "orders" });
@@ -312,12 +312,12 @@ describe("listCustomization", () => {
 
 describe("wireViewsIntoApp", () => {
     it("refuses when a views name is already in scope", () => {
-        expect(wireViewsIntoApp("const views = [];\nexport const A = () => <RebaseCMS collections={c}/>;")).toBeUndefined();
+        expect(wireViewsIntoApp("const views = [];\nexport const A = () => <CorabaseCMS collections={c}/>;")).toBeUndefined();
     });
 
     it("puts the prop on the same line when the tag is on one line", () => {
-        expect(wireViewsIntoApp("import x from \"x\";\nexport const A = () => <RebaseCMS collections={c}/>;"))
-            .toBe("import x from \"x\";\nimport { views } from \"./views\";\nexport const A = () => <RebaseCMS views={views} collections={c}/>;");
+        expect(wireViewsIntoApp("import x from \"x\";\nexport const A = () => <CorabaseCMS collections={c}/>;"))
+            .toBe("import x from \"x\";\nimport { views } from \"./views\";\nexport const A = () => <CorabaseCMS views={views} collections={c}/>;");
     });
 });
 
@@ -348,7 +348,7 @@ describe("the command", () => {
         });
         process.chdir(project);
         try {
-            await generateCommand("view", ["node", "corabase", "generate", "view", "orders-board", "--dry-run"]);
+            await generateCommand("view", ["node", "cora", "generate", "view", "orders-board", "--dry-run"]);
         } finally {
             process.chdir(cwd);
         }
@@ -357,9 +357,9 @@ describe("the command", () => {
     });
 
     it("rejects --icon on a record tab and an unknown flag", async () => {
-        await expect(generateCommand("view", ["node", "corabase", "generate", "view", "a", "--collection", "posts", "--icon", "X"]))
+        await expect(generateCommand("view", ["node", "cora", "generate", "view", "a", "--collection", "posts", "--icon", "X"]))
             .rejects.toThrow(/--icon is for a screen/);
-        await expect(generateCommand("view", ["node", "corabase", "generate", "view", "a", "--colection", "posts"]))
+        await expect(generateCommand("view", ["node", "cora", "generate", "view", "a", "--colection", "posts"]))
             .rejects.toThrow(/did you mean --collection/);
     });
 });

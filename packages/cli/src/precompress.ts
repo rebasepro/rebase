@@ -1,6 +1,6 @@
 /**
  * `.br` and `.gz` beside a static build's content-hashed assets, written when
- * the build is folded into a bundle. A Vite build with `rebasePrecompress()`
+ * the build is folded into a bundle. A Vite build with `corabasePrecompress()`
  * (`@corabase/app/vitePlugin`) has written them already, by the same rule
  * (`isPrecompressibleAsset`), and an existing sibling is never rewritten.
  *

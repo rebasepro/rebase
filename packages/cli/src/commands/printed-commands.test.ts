@@ -1,10 +1,10 @@
 /**
- * Every `rebase …` the CLI prints at a user is a command the CLI runs.
+ * Every `cora …` the CLI prints at a user is a command the CLI runs.
  *
- * `corabase link <url>` was printed by three of them — `corabase apps config
+ * `corabase link <url>` was printed by three of them — `cora apps config
  * backend` on an unlinked checkout, and `generate-sdk` on both of its "this is
  * not linked" paths — and there has never been a top-level `link` command. The
- * link lives in the cloud family, so the correct line is `corabase cloud link`.
+ * link lives in the cloud family, so the correct line is `cora cloud link`.
  * Each of those three is the last line of a message whose entire job is to say
  * what to run next, so the one place the CLI is asked "what now?" answered with
  * something that exits 1.
@@ -59,11 +59,11 @@ function sourceFiles(dir: string): string[] {
 }
 
 /**
- * `corabase <word>` where the CLI is quoting a command at a reader.
+ * `cora <word>` where the CLI is quoting a command at a reader.
  *
  * The opening delimiter is required, and it is what separates a command from
- * prose about one: this repo writes a command as `` `corabase db push` `` or as
- * `chalk.cyan("corabase cloud link")`, so a match must start right after a
+ * prose about one: this repo writes a command as `` `cora db push` `` or as
+ * `chalk.cyan("cora cloud link")`, so a match must start right after a
  * backtick or a quote. Without that rule the sweep also catches "Every rebase
  * command in this checkout now uses it" and `raw.rebase as string` — two lines
  * that are correct, which is the kind of finding that gets a check deleted
@@ -80,7 +80,7 @@ function printedCommands(source: string): Array<{ word: string; line: number }> 
         const line = lines[i];
         const trimmed = line.trim();
         if (trimmed.startsWith("*") || trimmed.startsWith("//")) continue;
-        for (const match of line.matchAll(/[`"']corabase ([a-z][a-z0-9-]*)/g)) {
+        for (const match of line.matchAll(/[`"']cora ([a-z][a-z0-9-]*)/g)) {
             found.push({ word: match[1],
 line: i + 1 });
         }
@@ -112,7 +112,7 @@ describe("commands the CLI prints", () => {
         for (const file of sourceFiles(SRC)) {
             const source = fs.readFileSync(file, "utf8");
             for (const { word, line } of printedCommands(source)) {
-                if (!commands.has(word)) offenders.push(`${path.relative(SRC, file)}:${line} → corabase ${word}`);
+                if (!commands.has(word)) offenders.push(`${path.relative(SRC, file)}:${line} → cora ${word}`);
             }
         }
         expect(
@@ -144,14 +144,14 @@ describe("flags the CLI prints", () => {
         ["dev --generate", "the error for the removed flag, which tells the reader to drop it"]
     ]);
 
-    /** `corabase <rest>` up to the closing delimiter, per printed occurrence. */
+    /** `cora <rest>` up to the closing delimiter, per printed occurrence. */
     function printedLines(source: string): Array<{ text: string; line: number }> {
         const found: Array<{ text: string; line: number }> = [];
         const lines = source.split("\n");
         for (let i = 0; i < lines.length; i++) {
             const trimmed = lines[i].trim();
             if (trimmed.startsWith("*") || trimmed.startsWith("//")) continue;
-            for (const match of lines[i].matchAll(/([`"'])corabase ([^`"'\n]*)/g)) {
+            for (const match of lines[i].matchAll(/([`"'])cora ([^`"'\n]*)/g)) {
                 found.push({ text: match[2], line: i + 1 });
             }
         }
@@ -189,7 +189,7 @@ describe("flags the CLI prints", () => {
                     if (!/^--?[a-zA-Z]/.test(flag)) continue;
                     if (QUOTED_AS_REFUSED.has(`${spec.command} ${flag}`)) continue;
                     if (!ALWAYS.has(flag) && !spec.accepted.includes(flag)) {
-                        offenders.push(`${path.relative(SRC, file)}:${line} → corabase ${text.trim()} (${flag})`);
+                        offenders.push(`${path.relative(SRC, file)}:${line} → cora ${text.trim()} (${flag})`);
                     }
                 }
             }

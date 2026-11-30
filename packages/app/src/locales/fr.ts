@@ -1,6 +1,6 @@
-import { RebaseTranslations } from "@corabase/cms-types";
+import { CorabaseTranslations } from "@corabase/cms-types";
 
-export const fr: RebaseTranslations = {
+export const fr: CorabaseTranslations = {
     // ─── Form actions ────────────────────────────────────────────
     save: "Enregistrer",
     create: "Créer",
@@ -243,7 +243,7 @@ export const fr: RebaseTranslations = {
     mcp_grants_error: "Impossible de charger vos agents connectés : {{message}}",
     mcp_off_title: "Les agents IA ne peuvent pas encore se connecter à ce projet",
     mcp_off_description: "Activez le point de terminaison MCP pour que les gens puissent connecter Claude, ChatGPT ou leur éditeur. Chaque agent se connecte au nom d'une personne et respecte sa sécurité au niveau des lignes.",
-    mcp_off_local: "Redémarrez corabase dev : il active le point de terminaison, sauf si CORABASE_MCP_ENABLED vaut false dans .env ou dans le shell.",
+    mcp_off_local: "Redémarrez cora dev : il active le point de terminaison, sauf si CORABASE_MCP_ENABLED vaut false dans .env ou dans le shell.",
     mcp_off_deployed: "Définissez ces variables sur le serveur et redémarrez-le :",
     rls_simulate_tab_role: "Rôle",
     rls_simulate_tab_user: "Utilisateur",
@@ -300,7 +300,7 @@ export const fr: RebaseTranslations = {
     // ─── Home page with no tables of its own ─────────────────────
     home_no_tables_title: "Aucune table pour l'instant",
     home_no_tables_body: "Le contenu vient des tables que votre backend déclare, et ce projet ne déclare que la table des utilisateurs intégrée. Ajoutez un fichier dans backend/schema/ qui appelle defineTable, puis exportez-le depuis backend/schema/index.ts :",
-    home_no_tables_dev: "Tant que corabase dev tourne, il détecte la nouvelle table, la crée dans la base de données et l'affiche ici.",
+    home_no_tables_dev: "Tant que cora dev tourne, il détecte la nouvelle table, la crée dans la base de données et l'affiche ici.",
     home_no_tables_docs: "Définir une table",
 
     // ─── Navigation groups ────────────────────────────────────────
@@ -1924,11 +1924,11 @@ export const fr: RebaseTranslations = {
     studio_backups_read_failed: "Impossible de lire les sauvegardes de ce projet",
     studio_backups_downloading: "Téléchargement…",
     studio_backups_roles_file: "Fichier des rôles",
-    studio_backups_roles_file_hint: "Le .globals.sql enregistré avec cette sauvegarde. Il recrée les rôles de base de données auxquels se réfèrent les autorisations et la sécurité au niveau des lignes du dump, et `corabase db restore` le lit à côté du .dump : gardez les deux fichiers ensemble.",
+    studio_backups_roles_file_hint: "Le .globals.sql enregistré avec cette sauvegarde. Il recrée les rôles de base de données auxquels se réfèrent les autorisations et la sécurité au niveau des lignes du dump, et `cora db restore` le lit à côté du .dump : gardez les deux fichiers ensemble.",
     studio_backups_no_roles_file: "Aucun fichier des rôles",
     studio_backups_no_roles_file_hint: "Aucun .globals.sql n'a été enregistré avec cette sauvegarde. Une restauration dans un nouveau Postgres s'arrête à la première autorisation accordée à un rôle de base de données qui n'y existe pas.",
     studio_backups_empty: "Aucune sauvegarde pour l'instant.",
-    studio_backups_empty_hint: "Créez-en une avec `corabase db backup`, ou planifiez-les avec un fichier cron qui exporte createBackupCron.",
+    studio_backups_empty_hint: "Créez-en une avec `cora db backup`, ou planifiez-les avec un fichier cron qui exporte createBackupCron.",
     studio_backups_last_run_failed: "La dernière sauvegarde planifiée a échoué ({{when}})",
     studio_backups_last_run_ok: "Dernière sauvegarde planifiée : {{when}}",
     studio_backups_never_ran: "La sauvegarde planifiée ne s'est pas encore exécutée",
@@ -2127,7 +2127,7 @@ export const fr: RebaseTranslations = {
     studio_branches_read_failed: "Impossible de lire les branches de ce projet",
     studio_schema_no_tables_declared: "Aucune table déclarée",
     studio_schema_no_tables_declared_body: "Il n'y a encore rien à dessiner. Déclarez une table avec defineTable dans backend/schema/ et exportez-la depuis backend/schema/index.ts.",
-    studio_schema_introspect_hint: "Sur une base de données qui a déjà des tables, corabase schema introspect écrit leurs définitions pour vous.",
+    studio_schema_introspect_hint: "Sur une base de données qui a déjà des tables, cora schema introspect écrit leurs définitions pour vous.",
     studio_schema_visualizer_source: "Dessiné à partir des tables que sert votre backend : tables, colonnes, types et relations tels qu'il les déclare. Seuls les indicateurs RLS sont lus dans la base de données.",
     studio_auth_service_key: "Clé de service",
     studio_auth_service_key_hint: "Chaque requête ici s'exécute avec la clé de service du projet. Il n'y a pas d'utilisateur connecté au nom duquel l'exécuter, et elle ne peut pas être envoyée sans identifiant.",
@@ -2196,11 +2196,11 @@ export const fr: RebaseTranslations = {
     studio_rls_drop_policy_title: "Supprimer cette politique ?",
     studio_rls_drop_policy_body: "{{policy}} est retirée de {{table}} dans la base de données. Rien n'est écrit dans votre code, un déploiement peut donc la rétablir.",
     studio_rls_unapplied: "Non appliquée",
-    studio_rls_unapplied_tooltip: "Déclarée dans votre code, pas encore dans la base de données. Corabase l'applique au prochain démarrage du serveur ou au prochain `corabase db push` ; si elle manque toujours ensuite, le journal du serveur indique pourquoi.",
+    studio_rls_unapplied_tooltip: "Déclarée dans votre code, pas encore dans la base de données. Corabase l'applique au prochain démarrage du serveur ou au prochain `cora db push` ; si elle manque toujours ensuite, le journal du serveur indique pourquoi.",
     studio_rls_drift: "Diffère du code",
-    studio_rls_drift_tooltip: "Dans la base de données, {{fields}} diffèrent de ce que le projet déclare pour cette politique. La version déclarée revient au prochain démarrage du serveur ou au prochain `corabase db push`.",
-    studio_rls_reapplied_on_start: "Corabase gère les politiques de {{table}}. À chaque démarrage du serveur, et à chaque `corabase db push`, il réactive la sécurité au niveau des lignes sur cette table et recrée chaque politique que le projet déclare pour elle. Une modification faite ici à l'une de ces politiques, ou à l'interrupteur RLS, ne dure que jusque-là. Une politique que vous ajoutez sous un nom à vous est conservée.",
-    studio_rls_disable_reapplied: "Corabase gère {{table}} : la sécurité au niveau des lignes est réactivée au prochain démarrage du serveur ou au prochain `corabase db push`.",
+    studio_rls_drift_tooltip: "Dans la base de données, {{fields}} diffèrent de ce que le projet déclare pour cette politique. La version déclarée revient au prochain démarrage du serveur ou au prochain `cora db push`.",
+    studio_rls_reapplied_on_start: "Corabase gère les politiques de {{table}}. À chaque démarrage du serveur, et à chaque `cora db push`, il réactive la sécurité au niveau des lignes sur cette table et recrée chaque politique que le projet déclare pour elle. Une modification faite ici à l'une de ces politiques, ou à l'interrupteur RLS, ne dure que jusque-là. Une politique que vous ajoutez sous un nom à vous est conservée.",
+    studio_rls_disable_reapplied: "Corabase gère {{table}} : la sécurité au niveau des lignes est réactivée au prochain démarrage du serveur ou au prochain `cora db push`.",
     studio_rls_nothing_changed: "Rien n'a changé, donc rien n'a été enregistré.",
 
 
@@ -2250,7 +2250,7 @@ export const fr: RebaseTranslations = {
     studio_branch_diff_merge_writes: "Ceci écrit les lignes de la branche dans {{target}} : {{inserted}} insérées, {{updated}} mises à jour et {{deleted}} supprimées.",
     studio_branch_diff_merge_target_kept: "Rien de ce que {{target}} a changé depuis la création de la branche n'est touché.",
     studio_branch_diff_merge_target_kept_count: "Les {{count}} lignes que {{target}} a changées depuis la création de la branche restent telles quelles.",
-    studio_branch_diff_merge_schema_skipped: "Les {{count}} modifications de schéma et de politiques ne sont pas fusionnées. Appliquez-les avec vos migrations (corabase db push).",
+    studio_branch_diff_merge_schema_skipped: "Les {{count}} modifications de schéma et de politiques ne sont pas fusionnées. Appliquez-les avec vos migrations (cora db push).",
     studio_branch_diff_merge_conflicts: "{{count}} lignes ont changé des deux côtés. Quelle version l'emporte ?",
     studio_branch_diff_merge_referenced_conflicts: "Certaines sont des lignes que la branche a supprimées et que {{count}} lignes écrites depuis par {{target}} référencent encore : {{tables}}. Garder la version de {{target}} garde ces lignes et celles qui les référencent.",
     studio_branch_diff_merge_referenced_reached: "Si la branche gagne, des lignes que {{count}} lignes écrites depuis par {{target}} référencent encore sont supprimées, et les clés étrangères atteignent ces lignes : {{tables}}. Les autres lignes que {{target}} a changées restent telles quelles.",
@@ -2263,7 +2263,7 @@ export const fr: RebaseTranslations = {
     studio_branch_diff_merge_confirm: "Fusionner",
     studio_branch_diff_merged: "{{count}} lignes fusionnées dans {{target}}",
     studio_backups_not_configured_title: "Les sauvegardes ne sont pas configurées",
-    studio_backups_not_configured_body: "Définissez BACKUP_DESTINATION sur un chemin local ou une URL s3:// ou gs://, puis créez une sauvegarde avec `corabase db backup` ou un cron planifié.",
+    studio_backups_not_configured_body: "Définissez BACKUP_DESTINATION sur un chemin local ou une URL s3:// ou gs://, puis créez une sauvegarde avec `cora db backup` ou un cron planifié.",
     studio_cron_empty_title: "Aucune tâche cron enregistrée",
     studio_cron_empty_body: "Ajoutez un fichier dans backend/crons/ qui exporte par défaut une CronJobDefinition.",
     studio_read_the_docs: "Consulter la documentation",

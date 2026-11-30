@@ -3,16 +3,16 @@
  * own page — inside an MCP App view in Claude — and stands in for what that
  * place cannot give it.
  *
- * The admin app is written once, as `<Rebase>` with its client and auth,
- * `<RebaseCMS>` with its collections, custom views, entity views, plugins and
+ * The admin app is written once, as `<Corabase>` with its client and auth,
+ * `<CorabaseCMS>` with its collections, custom views, entity views, plugins and
  * slots, the login screen, Studio and the shell. In an embedding there is no
  * address bar, no sign-in (the host holds the connection) and no network of
  * the app's own: data comes through the host. So the host is set before the
  * app renders, and each part reads it:
  *
- *  - `<Rebase>` takes its data driver, its auth and its storage from the host,
+ *  - `<Corabase>` takes its data driver, its auth and its storage from the host,
  *    and leaves its own `client` alone;
- *  - `<RebaseCMS>` renders the host's tables in place of the ones its client
+ *  - `<CorabaseCMS>` renders the host's tables in place of the ones its client
  *    would fetch, sets up everything its props declare — table
  *    customizations, custom views, entity views — and draws the host's screen
  *    in place of its routes and navigation;
@@ -26,7 +26,7 @@
  *
  * @internal Framework plumbing between `@corabase/cms`' MCP view
  * (`startMcpView`) and the parts that read it — not an app-facing API: an app
- * gives `<Rebase>` its data, auth and storage through its props.
+ * gives `<Corabase>` its data, auth and storage through its props.
  */
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
@@ -34,7 +34,7 @@ import type { AdminCollection, AuthController } from "@corabase/cms-types";
 import type { DataDriver, StorageSource, TableDescriptor, UiPreferences } from "@corabase/types";
 
 /** @internal */
-export interface RebaseEmbedHost {
+export interface CorabaseEmbedHost {
     /** Every read and write of the embedded app. */
     dataDriver: DataDriver;
     /**
@@ -55,13 +55,13 @@ export interface RebaseEmbedHost {
      * the server for (the embedding has no network of its own): the
      * descriptors the host received, already redacted for this person. The
      * panel projects them and applies the app's `tableCustomizations`, as on
-     * the app's own page. Tables handed to `<RebaseCMS tables>` still win.
+     * the app's own page. Tables handed to `<CorabaseCMS tables>` still win.
      */
     tables?: readonly TableDescriptor[];
     /**
      * How the tables are presented, as the server holds it for this person:
      * the UI preference layers the embedding received, folded by
-     * `<RebaseCMS>` exactly as on the app's own page — `file` where the app
+     * `<CorabaseCMS>` exactly as on the app's own page — `file` where the app
      * passes no `uiConfig` of its own, then `workspace`, then `user` (with
      * what the person changes in the embedding over it). The panel asks the
      * server for none itself in an embedding.
@@ -77,29 +77,29 @@ export interface RebaseEmbedHost {
     /**
      * The app's collections as the embedding may show them to this person —
      * what their connection was not granted closed. Applied to the
-     * collections `<RebaseCMS>` composes, so every view and form the app
+     * collections `<CorabaseCMS>` composes, so every view and form the app
      * draws is drawn from the narrowed config, with its components.
      */
     narrowCollections: (collections: AdminCollection[]) => AdminCollection[];
     /**
-     * What `<RebaseShell>` draws in place of its sign-in gate, routes and
-     * layout, inside the providers `<RebaseNavigation>` sets up from what the
+     * What `<CorabaseShell>` draws in place of its sign-in gate, routes and
+     * layout, inside the providers `<CorabaseNavigation>` sets up from what the
      * app registered.
      */
     renderCms: () => ReactNode;
 }
 
-let current: RebaseEmbedHost | undefined;
+let current: CorabaseEmbedHost | undefined;
 const listeners = new Set<() => void>();
 
 /** @internal Set (or change) the embed host. Called by an embedding before the app renders, and when its context changes. */
-export function setRebaseEmbedHost(host: RebaseEmbedHost | undefined): void {
+export function setCorabaseEmbedHost(host: CorabaseEmbedHost | undefined): void {
     current = host;
     for (const listener of listeners) listener();
 }
 
 /** The embed host, outside React. */
-function getRebaseEmbedHost(): RebaseEmbedHost | undefined {
+function getRebaseEmbedHost(): CorabaseEmbedHost | undefined {
     return current;
 }
 
@@ -111,6 +111,14 @@ function subscribe(listener: () => void): () => void {
 }
 
 /** @internal The embed host, re-rendering when it changes; `undefined` outside an embedding. */
-export function useRebaseEmbedHost(): RebaseEmbedHost | undefined {
+export function useCorabaseEmbedHost(): CorabaseEmbedHost | undefined {
     return useSyncExternalStore(subscribe, getRebaseEmbedHost, getRebaseEmbedHost);
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseEmbedHost` in 0.39. */
+export type { CorabaseEmbedHost as RebaseEmbedHost };
+/** @deprecated Renamed to `setCorabaseEmbedHost` in 0.39. */
+export { setCorabaseEmbedHost as setRebaseEmbedHost };
+/** @deprecated Renamed to `useCorabaseEmbedHost` in 0.39. */
+export { useCorabaseEmbedHost as useRebaseEmbedHost };

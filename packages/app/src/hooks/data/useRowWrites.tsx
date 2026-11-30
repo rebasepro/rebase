@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { useRebaseContext } from "../useRebaseContext";
+import { useCorabaseContext } from "../useCorabaseContext";
 import { messageOf, useSdkData } from "./sdkData";
 import { createRowWriter } from "./rowWrites";
 
@@ -24,7 +24,7 @@ export interface UseRowWritesResult {
 /**
  * Create, change and delete rows through the same flat data layer
  * {@link useRows} reads. Each write that succeeds refreshes every view of
- * that collection in this `<Rebase>` that cannot subscribe to it — `useRows`,
+ * that collection in this `<Corabase>` that cannot subscribe to it — `useRows`,
  * `useRow`, `useRowCount`, `useAggregate` and the admin's collection views. A
  * failed write rejects, and also sets `error`.
  *
@@ -46,7 +46,7 @@ export interface UseRowWritesResult {
  */
 export function useRowWrites(): UseRowWritesResult {
     const layer = useSdkData("useRowWrites");
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
     // Read when a write runs, so a new context does not make new functions.
     const contextRef = useRef(context);
     contextRef.current = context;

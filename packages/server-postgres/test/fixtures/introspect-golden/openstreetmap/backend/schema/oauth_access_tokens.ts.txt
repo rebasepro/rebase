@@ -3,7 +3,7 @@ import { oauthApplications } from "./oauth_applications";
 import { users } from "./users";
 
 // Introspected as an owned-child: belongs to oauth_applications (its only NOT NULL foreign key) and nothing else references it.
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "token" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 //   - "refresh_token" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 //   - "scopes" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.

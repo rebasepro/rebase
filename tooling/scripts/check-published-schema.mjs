@@ -3,7 +3,7 @@
  * The JSON Schema a `corabase.json` points at is a published artifact, and the
  * repository is not where a developer's editor reads it.
  *
- * Every manifest this project ships — `app/corabase.json`, the `corabase init`
+ * Every manifest this project ships — `app/corabase.json`, the `cora init`
  * template, the headless overlay — opens with
  * `"$schema": "https://corabase.dev/schemas/corabase.json"`. That URL is served by
  * Firebase Hosting from `website/public/schemas/`, which reaches the live site
@@ -58,7 +58,7 @@ const NC = "\x1b[0m";
  * Manifests a developer receives from this project, rather than writes.
  *
  * These are the files whose `$schema` is a promise we make: the demo everyone
- * is pointed at, what `corabase init` scaffolds, and the overlay it applies for a
+ * is pointed at, what `cora init` scaffolds, and the overlay it applies for a
  * headless project.
  */
 const SHIPPED_MANIFESTS = [

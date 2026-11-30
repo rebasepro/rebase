@@ -1,5 +1,5 @@
 ---
-sourceHash: 473cf90265d893c4
+sourceHash: ef810ad3426312b2
 title: Cloud-Benachrichtigungen
 sidebar_label: Benachrichtigungen
 description: Wie Corabase Cloud Personen benachrichtigt, wenn ein Deployment fehlschlägt, Backups aufhören, eine Zahlung abgelehnt wird oder die Nutzung 80 % überschreitet – signierte Webhooks an Slack, Discord oder eine beliebige URL, und E-Mail pro Person.
@@ -18,11 +18,11 @@ oder an eine beliebige https-URL senden, über **Settings → Notifications** in
 oder mit der CLI:
 
 ```bash
-corabase cloud notifications add https://hooks.slack.com/services/T000/B000/XXXX
-corabase cloud notifications add https://ops.example.com/rebase --events deploy.failed,backup.unhealthy
-corabase cloud notifications test <id>
-corabase cloud notifications            # each destination, and how its last delivery went
-corabase cloud notifications remove <id>
+cora cloud notifications add https://hooks.slack.com/services/T000/B000/XXXX
+cora cloud notifications add https://ops.example.com/rebase --events deploy.failed,backup.unhealthy
+cora cloud notifications test <id>
+cora cloud notifications            # each destination, and how its last delivery went
+cora cloud notifications remove <id>
 ```
 
 Die Ereignisse sind `deploy.failed` (der Standard), `deploy.succeeded`,
@@ -62,7 +62,7 @@ Jedes Ereignis erreicht jede Person und jedes Ziel einmal, egal wie oft es
 gemeldet wird. Ein von einer Person abgebrochenes Deployment und ein erfolgreiches
 Plattform-Upgrade werden nicht gemeldet.
 
-`corabase cloud webhooks` ist stillgelegt. Es hat nie etwas zugestellt, und jede
+`cora cloud webhooks` ist stillgelegt. Es hat nie etwas zugestellt, und jede
 Aktion beendet sich jetzt mit 1 und dem Code `command_retired`. Um einen POST zu erhalten, wenn sich Zeilen
 in den eigenen Tabellen Ihrer App ändern, verwenden Sie einen `WebhookDispatcher` im Code Ihrer App (siehe
 [das Webhook-Rezept](/docs/recipes/webhooks/)).

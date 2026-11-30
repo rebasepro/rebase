@@ -230,7 +230,7 @@ All five relation kinds in `packages/types/src/types/relations.ts` are preserved
 1. **In `defineTable`:** `rls` is a **required property** on the TypeScript interface (not optional!). Three explicit values are accepted:
    * `rls: "admin-only"` — Enables RLS on the table and generates only the baseline `default_admin` policy (only `admin` role and server-internal `dataAsAdmin` can access rows; ordinary authenticated and anonymous callers get 0 rows / 403).
    * `rls: [ ...SecurityRule[] ]` — Explicit permissive/restrictive rules (`ownerField`, `access: "public" | "authenticated"`, `roles`, structured `condition`/`check`, or raw SQL `using`/`withCheck` with `rebase.uid()`, `rebase.roles()`, `rebase.jwt()`).
-   * `rls: "inherit"` — Explicitly opts into `defaultRls` exported from `backend/schema/index.ts`. (If `"inherit"` is used and `backend/schema/index.ts` exports no `defaultRls`, `corabase db generate` and server boot fail hard.)
+   * `rls: "inherit"` — Explicitly opts into `defaultRls` exported from `backend/schema/index.ts`. (If `"inherit"` is used and `backend/schema/index.ts` exports no `defaultRls`, `cora db generate` and server boot fail hard.)
 2. **In `defineAuthTable`:** Automatically injects self-read (`id = rebase.uid()`) and admin-only privilege-column protection (`roles` cannot be self-escalated), matching today's auth table guarantees.
 3. **In `defineView`:**
    * Standard view (`materialized: false`): Created with `WITH (security_invoker = true)` so underlying base tables' RLS policies govern every query automatically.
@@ -261,8 +261,8 @@ For authenticated callers (or Studio/CMS), the backend exposes its normalized `T
 
 This single wire payload powers **three** consumers with zero duplicate config files:
 
-1. **Zero-Config `<RebaseCMS />`** — Renders every Postgres table immediately without a single frontend config file.
-2. **`<RebaseStudio />`** — Renders the Schema Visualizer, SQL autocomplete, API Explorer, and RLS Policy Editor.
+1. **Zero-Config `<CorabaseCMS />`** — Renders every Postgres table immediately without a single frontend config file.
+2. **`<CorabaseStudio />`** — Renders the Schema Visualizer, SQL autocomplete, API Explorer, and RLS Policy Editor.
 3. **Hosted & Local MCP (`show_collection` / `@corabase/mcp-apps`)** — Renders interactive table/form UIs inside Claude directly from the table descriptor.
 
 ---
@@ -271,7 +271,7 @@ This single wire payload powers **three** consumers with zero duplicate config f
 
 ### 6.1 Zero-Config Defaults (Postgres Tables -> CMS Views)
 
-When `<RebaseCMS />` mounts connected to `rebaseClient`, every table from `GET /api/schema/tables` automatically receives sensible UI defaults:
+When `<CorabaseCMS />` mounts connected to `rebaseClient`, every table from `GET /api/schema/tables` automatically receives sensible UI defaults:
 
 * **Labels:** `first_name` / `firstName` -> `"First Name"`; table `order_items` -> `"Order Items"` (singular `"Order Item"`).
 * **Widgets from `PgType` + Metadata:**
@@ -350,13 +350,13 @@ Your client project running **both Postgres and Firestore** works cleanly withou
 
 1. **`@corabase/firebase` owns `defineFirestoreCollection`:**
    * Supports Firestore-native concepts: `path`, `subcollections: () => [...]`, `FirebaseProperties` (`string`, `number`, `boolean`, `date`, `map`, `array`, `geopoint`, `reference`), and Firestore security-rule awareness.
-2. **Unified Mounting & Cross-Engine References in `<Rebase>`:**
+2. **Unified Mounting & Cross-Engine References in `<Corabase>`:**
 
 ```tsx
 // frontend/src/App.tsx — Hybrid Postgres + Firestore App
-import { Rebase, RebaseAuth } from "@corabase/app";
-import { RebaseCMS, RebaseShell } from "@corabase/cms";
-import { RebaseStudio } from "@corabase/studio";
+import { Corabase, CorabaseAuth } from "@corabase/app";
+import { CorabaseCMS, CorabaseShell } from "@corabase/cms";
+import { CorabaseStudio } from "@corabase/studio";
 import { useFirestoreDataSource, defineFirestoreCollection } from "@corabase/firebase";
 import { postsCms } from "./cms/posts";
 
@@ -378,21 +378,21 @@ export function App() {
     const firestoreSource = useFirestoreDataSource({ key: "firestore", firebaseApp });
 
     return (
-        <Rebase
+        <Corabase
             client={rebaseClient}          // Default data source → Postgres BaaS
             dataSources={[firestoreSource]} // Secondary direct data source → Firestore
             authController={authController}
         >
-            <RebaseAuth />
-            <RebaseCMS
+            <CorabaseAuth />
+            <CorabaseCMS
                 // Auto-discovers all Postgres tables from `rebaseClient`, merges `postsCms`,
                 // and mounts `firestoreEvents` side-by-side in the same navigation & reference router!
                 tableCustomizations={[postsCms]}
                 externalCollections={[firestoreEvents]}
             />
-            <RebaseStudio />
-            <RebaseShell title="Acme Ops" />
-        </Rebase>
+            <CorabaseStudio />
+            <CorabaseShell title="Acme Ops" />
+        </Corabase>
     );
 }
 ```
@@ -425,7 +425,7 @@ Under the split:
 | Row & Field Hooks + PII Masking | `callbacks` + `Property.callbacks` | `hooks` + `col.transform(...)` | **100% Parity** |
 | SQL Views & Materialized Views | `PostgresCollectionConfig.view` | Dedicated `defineView(name, { query, materialized, roles })` | **Cleaner, 100% Parity** |
 | Auth Tables (OAuth, MFA, Magic Link, API Keys) | `auth: true \| AuthCollectionConfig` | `defineAuthTable("users", { ... })` | **Cleaner, 100% Parity** |
-| Typed SDK Codegen (`corabase generate-sdk`) | Reads `config/collections` | Reads `backend/schema` (or live DB introspection) | **100% Parity** |
+| Typed SDK Codegen (`cora generate-sdk`) | Reads `config/collections` | Reads `backend/schema` (or live DB introspection) | **100% Parity** |
 | Remote `/mcp`, Local MCP, `plugin-review`, `mcp-apps` | Built on REST/DataDriver + RLS | Unchanged; operates on `TableDescriptor` under RLS | **100% Parity** |
 | Kanban, Spreadsheet, Cards, Custom React Fields/Actions | `admin: { ... }` with lazy import thunks | `customizeTable` in `frontend/` with native React imports | **Simpler, 100% Parity** |
 | Hybrid Postgres + Firestore App | Shared `CollectionConfig` union | `defineTable` (PG) + `defineFirestoreCollection` (`@corabase/firebase`) | **100% Parity** |
@@ -442,12 +442,12 @@ Under the split:
 2. **Phase 2 — Ship `defineTable`, `defineAuthTable`, `defineView`, `col.*`, `rel.*`:**
    * Implement the `defineTable` builder in `@corabase/types` / `@corabase/server` with mandatory `rls`.
    * Write the ~300-line adapter from `TableDef` -> `SchemaPlan` + runtime `TableDescriptor` (`GET /api/schema/tables`), keeping full test coverage across `server-postgres` and `rls-check`.
-3. **Phase 3 — Ship Zero-Config `<RebaseCMS />` + `customizeTable` + Codemod:**
+3. **Phase 3 — Ship Zero-Config `<CorabaseCMS />` + `customizeTable` + Codemod:**
    * Teach `@corabase/cms` to hydrate default collections from `GET /api/schema/tables`, layered with `tableCustomizations={[...]}` and `externalCollections={[...]}`.
    * Build `tooling/scripts/migrate-collections-to-tables.mts` (`ts-morph`): automatically splits any existing `config/collections/*.ts` file into `backend/schema/<table>.ts` (`defineTable`) + `frontend/src/cms/<table>.tsx` (`customizeTable`, emitted *only* if the collection actually had non-default `admin` customizations!) + `defineFirestoreCollection` for `engine: "firestore"`.
    * Run the codemod on `app/` and verify all unit + Playwright E2E lanes pass.
 4. **Phase 4 — Remove Legacy `defineCollection` Backend Loader & Headless Guards:**
-   * Update CLI templates (`corabase init` and `corabase init --headless`), `SchemaSourceEditor`, SDK codegen, docs, and `llms.txt`.
+   * Update CLI templates (`cora init` and `cora init --headless`), `SchemaSourceEditor`, SDK codegen, docs, and `llms.txt`.
    * Delete obsolete React-in-backend guard complexity (`admin.d.ts` declaration merging, Vite string-to-lazy-import rewriter).
 
 ---
@@ -617,12 +617,12 @@ rule that silently drops a clause.
   names the codemod.
 - `frontend/src/cms/*.tsx` holds `customizeTable(...)` and
   `defineFirestoreCollection(...)`. The frontend imports `backend/**` as types
-  only: `rebaseBackendGuard()` (`@corabase/app/vitePlugin`) fails `vite build`
-  and `vite dev` on a value import, and `corabase build` refuses a frontend whose
+  only: `corabaseBackendGuard()` (`@corabase/app/vitePlugin`) fails `vite build`
+  and `vite dev` on a value import, and `cora build` refuses a frontend whose
   Vite config lacks it. This replaces what the Vite collections plugin did to
   keep server hooks out of the browser bundle.
 - `frontend/src/cms/ui-config.json` holds the workspace's presentation saved in
-  development; `corabase build` ships it in the bundle (`entry.uiConfig`).
+  development; `cora build` ships it in the bundle (`entry.uiConfig`).
 
 ## D. Inside the backend
 
@@ -721,7 +721,7 @@ named) · `[ ]` not met (what is missing) · `[?]` could not verify here (why) �
 - [~] 3.1 server packages know no UI/Firestore/Mongo — no import of a UI package from `server`/`server-postgres` src (grep). Deviation NOT recorded in Part II G: `server-postgres/src/schema/introspect-db-customization.ts` emits `customizeTable` files (labels, icon, board, hide stamps) — same as main's introspection emitting `admin` blocks; history decoding still reads legacy `{__type}` envelopes of OLD stored entries (`server/src/history/history-routes.ts:189`). Both defensible; record them (note N-6).
 - [x] 3.2 `server-mongo` retired — package gone; guide §120, CHANGELOG.
 - [x] 4.1 Firestore first-class, cross-source refs both ways — Proof: `firebase/test/cross_engine_references.test.ts`, `define_firestore_collection.test.ts`, `firestore_data_source.test.ts` (ran), `cms-types/test/routing_integration.test.ts` (ran), `cms/test/hooks/useReferencePaths.test.tsx` (ran).
-- [~] 5.1 Deterministic codemod for `config/collections/*.ts` — `corabase migrate collections-to-tables`. Proof: `cli/.../migrate.test.ts` (ran: blog/typed/firestore fixtures, SQL byte-identical, idempotent), plan-golden (lift of `app` + presets, ran). BUT `corpus.test.ts` now SKIPS all 5 real projects (`app`, 3 presets, `saas`) because they are migrated — the end-to-end run on the richest legacy project is no longer exercised (gap S-2). Real-project runs: `~/.rebase-audits/pgfirst/migrate-real.md` (builder record, not re-run by me).
+- [~] 5.1 Deterministic codemod for `config/collections/*.ts` — `cora migrate collections-to-tables`. Proof: `cli/.../migrate.test.ts` (ran: blog/typed/firestore fixtures, SQL byte-identical, idempotent), plan-golden (lift of `app` + presets, ran). BUT `corpus.test.ts` now SKIPS all 5 real projects (`app`, 3 presets, `saas`) because they are migrated — the end-to-end run on the richest legacy project is no longer exercised (gap S-2). Real-project runs: `~/.rebase-audits/pgfirst/migrate-real.md` (builder record, not re-run by me).
 
 ### §2 Topology
 - [x] Kernel has zero UI and zero non-Postgres engine unions — `types/utils/common/client` src import no UI; Firestore only in the capability registry (kept, Part II G "registerDataSourceCapabilities stays in the kernel"). Proof: `pnpm check:baas-types` program (`tests/e2e/baas-typecheck/tsconfig.json`) — I ran `tsc -p` on it: 0 errors.
@@ -733,7 +733,7 @@ named) · `[ ]` not met (what is missing) · `[?]` could not verify here (why) �
 ### §3 Layout
 - [x] Mode A — `backend/schema/` optional (introspection), `functions/`, `crons/`, `drizzle/`, `corabase.json`. Proof: `server/test/load-schema.test.ts`, `introspected-servable-tables.test.ts` (ran); templates in `packages/cli/templates/template/backend`.
 - [x] Mode B — `frontend/src/cms/` with `customizeTable` + Firestore collections; `app/frontend/src/cms/*.tsx` + `ui-config.json` exist. Proof: `cms/test/tables/*` (ran).
-- [x] `app/config/` gone; frontend imports types from `backend/schema`; backend never imports frontend (build) — `rebaseBackendGuard()`. Proof: `app/test/backend_guard.test.ts` (ran), `tooling/scripts/test/frontend-backend-imports.test.mjs` (ran).
+- [x] `app/config/` gone; frontend imports types from `backend/schema`; backend never imports frontend (build) — `corabaseBackendGuard()`. Proof: `app/test/backend_guard.test.ts` (ran), `tooling/scripts/test/frontend-backend-imports.test.mjs` (ran).
 
 ### §4 Layer 1
 - [x] 4.1 `defineTable` (slug, schema, columns, relations, rls, tenant, softDelete, history, search, indexes, hooks), `defineAuthTable`, `defineView` — `packages/types/src/schema/table.ts`. Proof: `common/test/schema/print-table.test.ts` "reproduces the spec's §4.1 example, token for token" (ran), `codegen/test/spec-posts-fixture.test.ts` (exists); probe: description/metadata/tenant.bypassRoles/indexes.reason/strictWrites/history/column `.describe()` all reach the descriptor (ran).
@@ -748,13 +748,13 @@ named) · `[ ]` not met (what is missing) · `[?]` could not verify here (why) �
 ### §5 Compiler and wire
 - [x] One IR → plan/policies, `schema.generated.ts`, REST + realtime + OpenAPI + `/mcp`, `GET /api/schema/tables`, codegen — lowering bridge deleted. Proof: plan-golden, `descriptor-plan-agreement` (ran), `server/test/openapi-table-rules.test.ts` (ran), `schema-tables-route.test.ts` (ran), `codegen/test/sdk-generator.test.ts` (ran).
 - [~] `GET /api/schema/tables` — authenticated callers; never hook source; a person sees only what they may reach — Part II G "describes a person only what their roles reach" (S-3), `schemaTables.persons: "all"`. Proof: `server/test/schema-tables-route.test.ts`, `schema-tables-serializer.test.ts` (ran).
-- [x] Consumers: zero-config `<RebaseCMS />`, `<RebaseStudio />`, MCP `show_table` / `mcp-apps` — Proof: `cms/test/tables/projected_defaults_parity.test.tsx` (ran), `studio/test/RebaseStudio-devViews.test.tsx`, `rls-editor-*`, `schema-visualizer-graph` (ran), `server/test/mcp-apps.test.ts` (ran).
+- [x] Consumers: zero-config `<CorabaseCMS />`, `<CorabaseStudio />`, MCP `show_table` / `mcp-apps` — Proof: `cms/test/tables/projected_defaults_parity.test.tsx` (ran), `studio/test/CorabaseStudio-devViews.test.tsx`, `rls-editor-*`, `schema-visualizer-graph` (ran), `server/test/mcp-apps.test.ts` (ran).
 
 ### §6 Layer 2
 - [~] 6.1 Zero-config defaults (labels, widgets per type, enum chips + palette, storage, date pickers, stamps read-only + hidden, JSON editor, relation pickers + tabs) — Proof: `cms/test/tables/project_table.test.ts`, `column_property.test.ts`, `labels.test.ts`, `relations.test.ts`, `projected_defaults_parity.test.tsx` (ran). Deviation (G "CMS defaults"): no forced view mode / display slots; tenant column shown. Audit stamps hidden from list columns is spec §6.1 but is a visible change for a migrated project and is NOT in CHANGELOG / upgrade guide (gap S-3).
 - [x] 6.1 Client-side permission reflection from structured `rls` — Proof: `cms/test/hooks/projected_rules_once.test.ts`, `cms/test/tables/rls.test.ts` (ran), `studio/test/policy-rules.test.ts` (ran).
 - [x] 6.2 `customizeTable` — every option of the example (name, icon, group, view modes, kanban, display, per-field overrides incl. direct component import, entity actions with `updateRecord`) — Proof: `cms/test/tables/customize_table.test.tsx` (ran; the §6.2 object literally), `customize_apply.test.tsx`, `customize_render.test.tsx` (ran).
-- [x] 6.3 `defineFirestoreCollection`, `useFirestoreDataSource`, `<RebaseCMS tableCustomizations externalCollections>`, cross-engine refs both ways — Proof: firebase tests above (ran).
+- [x] 6.3 `defineFirestoreCollection`, `useFirestoreDataSource`, `<CorabaseCMS tableCustomizations externalCollections>`, cross-engine refs both ways — Proof: firebase tests above (ran).
 - [x] 6.4 Schema editor reads/writes `backend/schema/*.ts` only (+ Firestore files via the frontend editor, G "Firestore collections are edited in development") — Proof: `server/test/table-source-editor.test.ts`, `frontend-source-editor.test.ts` (ran), `cms/test/collection_editor/editor-table-patch-flows.test.tsx`, `split_edit.test.ts`, `firestore-edit.test.ts` (ran), `firebase/test/firestore_collection_edit_round_trip.test.ts` (ran).
 - [x] 6.4 UI layout persistence — JSON in dev, `rebase.ui_preferences` deployed — Proof: `cms/test/collection_editor/ui-config-file-flow.test.ts` (ran), `server-postgres/test/ui-preferences-store.test.ts` (ran), `server/test/ui-config-routes.test.ts` (ran), `app/test/ui_preferences.test.tsx` (ran).
 
@@ -764,8 +764,8 @@ named) · `[ ]` not met (what is missing) · `[?]` could not verify here (why) �
 ### §8 Phases
 - [x] P1 mongo retired; Firestore types isolated (see 3.2, §2 line 4 `[~]`).
 - [x] P2 builders + adapter + endpoint, tests across server-postgres and rls-check — `rls-check/src/remediation.test.ts` (ran, 154) + the server-postgres files above.
-- [~] P3 zero-config CMS + `customizeTable` + codemod (`tooling/scripts/` → shipped as `corabase migrate collections-to-tables` in `packages/cli/src/codemod/`), run on `app/` — app migrated (`app/backend/schema`, `app/frontend/src/cms`). "Unit + Playwright lanes green": not run by me (`[?]` for the Playwright half; separate verification run).
-- [x] P4 templates (`corabase init`, `--headless`), schema editor, codegen, docs, `llms.txt`; legacy loader and guards deleted — `packages/cli/templates/template/backend`, `website/public/llms.txt` has `defineTable` (3) and no `defineCollection`; `server/test/validate-templates.test.ts` (exists); `cms/test/collection_editor/split_edit.test.ts` "the %s template is a createTable the server accepts" (ran).
+- [~] P3 zero-config CMS + `customizeTable` + codemod (`tooling/scripts/` → shipped as `cora migrate collections-to-tables` in `packages/cli/src/codemod/`), run on `app/` — app migrated (`app/backend/schema`, `app/frontend/src/cms`). "Unit + Playwright lanes green": not run by me (`[?]` for the Playwright half; separate verification run).
+- [x] P4 templates (`cora init`, `--headless`), schema editor, codegen, docs, `llms.txt`; legacy loader and guards deleted — `packages/cli/templates/template/backend`, `website/public/llms.txt` has `defineTable` (3) and no `defineCollection`; `server/test/validate-templates.test.ts` (exists); `cms/test/collection_editor/split_edit.test.ts` "the %s template is a createTable the server accepts" (ran).
 
 ### §9 — decisions (Part II A): entry point, builder vs Drizzle, FK style
 - [x] Recorded in Part II A; FK in `relations` (`.references()` refused, G).
@@ -863,7 +863,7 @@ One line each: what, and why. Grouped by area.
 - **The driver itself refuses restricted columns** in reads made on a caller's
   behalf, in process included, as REST and the socket did; a socket nested
   write it cannot judge is refused, not passed through.
-- **The frontend/backend boundary is a build plugin** (`rebaseBackendGuard()`,
+- **The frontend/backend boundary is a build plugin** (`corabaseBackendGuard()`,
   S-2), not only a lint: the lint could not see aliases, globs or dynamic
   imports, and the build can.
 
@@ -900,10 +900,10 @@ One line each: what, and why. Grouped by area.
 - **`warnOnKeysTheAdminCannotResolve` is retired**: the panel reads served
   descriptors and compiles no collection file.
 - **The codemod finishes the project**: it creates and mounts
-  `ui-config.json`, adds `rebaseBackendGuard()` to a scaffold's Vite config,
+  `ui-config.json`, adds `corabaseBackendGuard()` to a scaffold's Vite config,
   rewrites `existsIn` / `membership` sources, carries `uniqueInArray`,
   `auth.actions` and relation `defaultValue`, and ends with
-  `corabase skills install` when skills are installed.
+  `cora skills install` when skills are installed.
 - **Engine routing in provisioning is gone**; Postgres is the only server
   engine.
 - **A restore into another cluster re-stamps the default-admin policies once**
@@ -917,9 +917,9 @@ One line each: what, and why. Grouped by area.
 - **The SDK is built on rows; `Entity` left the kernel.** `buildSdkData`
   (`rebase.data`, `context.data`, `rebase.dataAsAdmin`) wraps
   `createDriverTableRows` directly, and `buildRoutedSdkData` routes it by data
-  source; the admin's accessor (`buildRebaseData`, `wrapAsEntityData`,
+  source; the admin's accessor (`buildCorabaseData`, `wrapAsEntityData`,
   `QueryBuilder`, `EntityDataOptions`) and its types (`Entity`, `TableAccessor`,
-  `RebaseData`, …) moved to `@corabase/cms-types`; `wrapAsSdkData` is gone;
+  `CorabaseData`, …) moved to `@corabase/cms-types`; `wrapAsSdkData` is gone;
   `PolicyEvalContext` takes a `row`. Why: the SDK went through the admin's
   view model to serve rows it already had. No SDK behaviour changed — pinned by
   characterisation tests written before the move.
@@ -963,7 +963,7 @@ One line each: what, and why. Grouped by area.
   protects it** — row-level security on, at least one declared policy present
   by its planned name, and every declared restrictive policy present; else 503
   `TABLE_WITHHELD`. A missing permissive policy is served with a boot warning;
-  undeclared policies are `corabase doctor`'s. Why: a restrictive policy missing
+  undeclared policies are `cora doctor`'s. Why: a restrictive policy missing
   widens access, a permissive one missing only narrows it.
 - **A link is its key column.** A restriction on a `belongsTo`'s key column is
   a restriction on the link: writing by relation name is held to the key's

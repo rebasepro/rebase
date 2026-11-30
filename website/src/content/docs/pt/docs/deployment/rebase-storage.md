@@ -1,5 +1,5 @@
 ---
-sourceHash: 08c8cd08571430e2
+sourceHash: d44c22a4ea114036
 title: Corabase Storage
 sidebar_label: Corabase Storage
 description: "Armazenamento de objetos compatível com S3 no Corabase Cloud: o endpoint, buckets e chaves, as operações S3 suportadas, limites, preços, onde os dados são armazenados e como conectar aws-cli, rclone, boto3 e o AWS SDK para JavaScript."
@@ -23,8 +23,8 @@ Ambos os estilos de URL funcionam, portanto um cliente pode usar qualquer um del
 Crie um bucket no console ou com a CLI:
 
 ```bash
-corabase cloud storage create my-bucket
-corabase cloud storage delete my-bucket
+cora cloud storage create my-bucket
+cora cloud storage delete my-bucket
 ```
 
 Os nomes dos buckets são globais em todo o Corabase Storage: de 3 a 63 caracteres, letras minúsculas, dígitos e hífens, sem pontos.
@@ -36,9 +36,9 @@ Os buckets não são criados por meio da chamada `CreateBucket` do S3. `CreateBu
 O Corabase emite as chaves de acesso. Cada chave é **somente leitura** ou **leitura e escrita**, e abrange um único bucket ou todos os buckets do projeto.
 
 ```bash
-corabase cloud storage keys create
-corabase cloud storage keys rotate
-corabase cloud storage keys revoke
+cora cloud storage keys create
+cora cloud storage keys rotate
+cora cloud storage keys revoke
 ```
 
 O console faz o mesmo. O secret é exibido apenas uma vez, quando a chave é criada ou rotacionada, e é armazenado criptografado. Uma chave revogada para de funcionar em questão de segundos.
@@ -85,7 +85,7 @@ Qualquer outra operação responde com `NotImplemented`. Isso inclui:
 
 ### CORS
 
-Defina as regras de CORS de um bucket no console ou com `corabase cloud storage cors`. O Corabase Storage responde a requisições preflight com base nessas regras, permitindo que um navegador faça `GET` ou `PUT` em uma URL pré-assinada a partir do seu site.
+Defina as regras de CORS de um bucket no console ou com `cora cloud storage cors`. O Corabase Storage responde a requisições preflight com base nessas regras, permitindo que um navegador faça `GET` ou `PUT` em uma URL pré-assinada a partir do seu site.
 
 ## Limites
 
@@ -124,10 +124,10 @@ Os objetos não são criptografados em repouso: o armazenamento de objetos do pr
 
 ## Importando um bucket existente
 
-O comando `corabase cloud storage import` copia um bucket de qualquer serviço compatível com S3 para o Corabase Storage:
+O comando `cora cloud storage import` copia um bucket de qualquer serviço compatível com S3 para o Corabase Storage:
 
 ```bash
-corabase cloud storage import --from s3://old-bucket --endpoint https://s3.example.com --to my-bucket
+cora cloud storage import --from s3://old-bucket --endpoint https://s3.example.com --to my-bucket
 ```
 
 Ele copia todos os objetos, verifica a cópia e nunca modifica a origem. Com `--switch-app`, ele direciona sua aplicação Corabase para o novo bucket (suas configurações de armazenamento e suas próprias variáveis `S3_*`, caso estejam definidas). A aplicação passa a usar o novo bucket a partir do próximo deploy; até lá, continuará gravando no antigo.
@@ -135,18 +135,18 @@ Ele copia todos os objetos, verifica a cópia e nunca modifica a origem. Com `--
 Para uma aplicação no Corabase Cloud, `--from-app-storage` seleciona o bucket que a aplicação usa atualmente, com a chave que a plataforma já possui, de forma que nenhum dado confidencial seja exposto na linha de comando. Após a troca e o novo deploy, copie o que chegou ao bucket antigo nesse intervalo com `--from-import <id>`, que lê novamente a origem daquela importação anterior:
 
 ```bash
-corabase cloud storage import --from-app-storage --to my-bucket --switch-app
-corabase cloud deploy
-corabase cloud storage import --from-import <importId> --to my-bucket
+cora cloud storage import --from-app-storage --to my-bucket --switch-app
+cora cloud deploy
+cora cloud storage import --from-import <importId> --to my-bucket
 ```
 
 Objetos já copiados com o mesmo tamanho são ignorados, de modo que uma segunda importação copia apenas o que há de novo.
 
-Para o Google Cloud Storage, utilize seu endpoint de interoperabilidade S3 (`https://storage.googleapis.com`) com uma chave HMAC. O comando `corabase cloud storage import --help` mostra como passar as credenciais de origem.
+Para o Google Cloud Storage, utilize seu endpoint de interoperabilidade S3 (`https://storage.googleapis.com`) com uma chave HMAC. O comando `cora cloud storage import --help` mostra como passar as credenciais de origem.
 
 ## Conectando um cliente
 
-Os exemplos abaixo usam uma chave criada com `corabase cloud storage keys create`.
+Os exemplos abaixo usam uma chave criada com `cora cloud storage keys create`.
 
 ### aws-cli
 

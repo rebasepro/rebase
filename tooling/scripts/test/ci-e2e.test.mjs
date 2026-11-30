@@ -56,7 +56,7 @@ test("inside one suite, a failed step ends that suite and only that suite", () =
         {
             name: "admin",
             steps: [
-                { cwd: "app", command: ["pnpm", "exec", "corabase", "db", "push", "--yes"] },
+                { cwd: "app", command: ["pnpm", "exec", "cora", "db", "push", "--yes"] },
                 { cwd: ".", command: ["pnpm", "exec", "playwright", "test"] }
             ]
         },
@@ -65,7 +65,7 @@ test("inside one suite, a failed step ends that suite and only that suite", () =
     const { ran, exec } = fakeExec(new Map([["db push", 1]]));
     const results = runSuites(suites, { exec });
 
-    assert.deepEqual(ran, ["pnpm exec corabase db push --yes", "pnpm run verify:corpus"]);
+    assert.deepEqual(ran, ["pnpm exec cora db push --yes", "pnpm run verify:corpus"]);
     assert.equal(results[0].ok, false);
     assert.match(results[0].failedStep, /db push/);
     assert.equal(results[1].ok, true);

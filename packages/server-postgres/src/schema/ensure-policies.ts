@@ -9,7 +9,7 @@
  * `rebase_user` role, so a read with no `SELECT` policy returns nothing (a
  * public table answered 401) and a write with no `INSERT`/`UPDATE` policy
  * is denied. The policies live in the tables' `rls`; nothing at
- * boot applied them. `corabase db push` does — but it drives Atlas against a
+ * boot applied them. `cora db push` does — but it drives Atlas against a
  * local `DATABASE_URL`, and a managed tenant's database is reachable only from
  * inside the cluster, by the runtime that is already connected to it. So the
  * runtime is the only thing that *can* apply them, and this is where it does.
@@ -549,7 +549,7 @@ export interface TableLockResult {
  * Switch RLS on for every table the tables declare — each collection's
  * and each junction's — and do nothing else.
  *
- * The first thing `corabase db push` does once Atlas has committed. Atlas cannot
+ * The first thing `cora db push` does once Atlas has committed. Atlas cannot
  * carry `ENABLE ROW LEVEL SECURITY` (its free tier neither plans nor reads it),
  * so a table it creates arrives with RLS off — while the user role already
  * holds DML on it through the schema's default privileges. Everything push runs
@@ -718,7 +718,7 @@ export async function ensureTablePolicies(
         if (!table) {
             result.skipped.push({
                 table: plan.qualified,
-                reason: "table is not present in the database; create it with `corabase db push` / `corabase db migrate`"
+                reason: "table is not present in the database; create it with `cora db push` / `cora db migrate`"
             });
             continue;
         }
@@ -840,8 +840,8 @@ export function describeRulesDropped(dropped: { table: string; policies: string[
  * The warning a boot gives for {@link PolicyEnsureResult.rlsEnabled}: the
  * tables it switched row-level security on for, by name.
  *
- * On a project adopted from an existing database (`corabase init` over it), the
- * first `corabase dev` is what does what `corabase db push` was said to do, and a
+ * On a project adopted from an existing database (`cora init` over it), the
+ * first `cora dev` is what does what `cora db push` was said to do, and a
  * count of policy statements did not tell the developer that their own tables
  * had just changed who may read them.
  */

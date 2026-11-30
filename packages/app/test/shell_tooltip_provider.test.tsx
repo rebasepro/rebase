@@ -1,5 +1,5 @@
 /**
- * `<Rebase>` mounts one tooltip provider for the whole admin.
+ * `<Corabase>` mounts one tooltip provider for the whole admin.
  *
  * Every kit `Tooltip` used to mount a provider of its own — a page of table
  * rows mounted hundreds — and with one provider per tooltip the skip-delay
@@ -9,7 +9,7 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Tooltip } from "@corabase/ui";
-import { Rebase } from "../src/core/Rebase";
+import { Corabase } from "../src/core/Corabase";
 import { fakeAuthController, fakeClient, fakeStorageSource, fakeUser } from "./helpers/fakes";
 
 const storageSource = fakeStorageSource();
@@ -24,16 +24,16 @@ const authController = fakeAuthController({
 
 const client = fakeClient();
 
-describe("<Rebase> and kit tooltips", () => {
+describe("<Corabase> and kit tooltips", () => {
 
     it("share the shell's provider: the next tooltip opens without the delay", () => {
         jest.useFakeTimers();
         try {
             render(
-                <Rebase authController={authController} client={client} storageSource={storageSource}>
+                <Corabase authController={authController} client={client} storageSource={storageSource}>
                     <Tooltip title={"First"} asChild={true}><button type={"button"}>first</button></Tooltip>
                     <Tooltip title={"Second"} asChild={true}><button type={"button"}>second</button></Tooltip>
-                </Rebase>
+                </Corabase>
             );
 
             act(() => {

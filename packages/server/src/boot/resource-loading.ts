@@ -9,7 +9,7 @@
  * evaluated.
  *
  * So the runtime evaluates, and the file is for readers who do not. That the
- * two agree is what `corabase resources --check` gates.
+ * two agree is what `cora resources --check` gates.
  *
  * `backend/resources.ts` is imported directly, by the path the bundle names,
  * so a project gets its resources without having to re-export them anywhere.

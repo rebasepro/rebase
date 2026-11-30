@@ -10,7 +10,7 @@
  * views, fields, previews, actions, plugins and slots are the ones drawn.
  *
  * The tables are the descriptors the tool result carries, redacted by the
- * server for this person: `<RebaseCMS>` renders them in place of the ones
+ * server for this person: `<CorabaseCMS>` renders them in place of the ones
  * its client would fetch, projected and customized exactly as on the
  * project's own page — the project's code customizations, then the UI
  * preferences the result carries (`ui-config.json` as the server knows it,
@@ -23,9 +23,9 @@
  * startMcpView({ mountApp: () => import("./main") });
  * ```
  *
- * The app mounts as it does on its own page; `<Rebase>`, `<RebaseCMS>`,
- * `<RebaseStudio>` and `<RebaseShell>` find the embed host this sets
- * (`setRebaseEmbedHost` in `@corabase/app`) and stand in what the frame
+ * The app mounts as it does on its own page; `<Corabase>`, `<CorabaseCMS>`,
+ * `<CorabaseStudio>` and `<CorabaseShell>` find the embed host this sets
+ * (`setCorabaseEmbedHost` in `@corabase/app`) and stand in what the frame
  * cannot give them: data through the tools, the tables from the result, the
  * person already signed in, no routes, no network.
  *
@@ -33,7 +33,7 @@
  */
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { getTitlePropertyKeyForValues, looksLikeIdentifierValue, setRebaseEmbedHost, type RebaseEmbedHost } from "@corabase/app";
+import { getTitlePropertyKeyForValues, looksLikeIdentifierValue, setCorabaseEmbedHost, type CorabaseEmbedHost } from "@corabase/app";
 import type { AdminCollection, AuthController } from "@corabase/cms-types";
 import type { SecurityOperation, SecurityRule, User } from "@corabase/types";
 import { Alert } from "@corabase/ui";
@@ -83,7 +83,7 @@ export function startMcpView(options: McpViewOptions): ViewBridge {
             showError(parsed.message);
             return;
         }
-        setRebaseEmbedHost(embedHost(bridge, parsed.screen));
+        setCorabaseEmbedHost(embedHost(bridge, parsed.screen));
         Promise.resolve(options.mountApp(parsed.screen))
             .catch(error => showError(`The view could not start: ${error instanceof Error ? error.message : String(error)}`));
     };
@@ -98,7 +98,7 @@ export function startMcpView(options: McpViewOptions): ViewBridge {
 }
 
 /** What the app runs on, here: the tools, the person, the frame's storage and theme, and the screen to draw. */
-function embedHost(bridge: ViewBridge, screen: Screen): RebaseEmbedHost {
+function embedHost(bridge: ViewBridge, screen: Screen): CorabaseEmbedHost {
     const pending = createViewStore<PendingPlan | undefined>(undefined);
     const refused = createViewStore<WriteFailure | undefined>(undefined);
     const saved = createViewStore<WriteIntent | undefined>(undefined);
@@ -107,7 +107,7 @@ function embedHost(bridge: ViewBridge, screen: Screen): RebaseEmbedHost {
 
     const told = modelContext(bridge);
     // The tables as the panel draws them — projected and customized, then
-    // narrowed — once `<RebaseCMS>` has composed them; until then, and for a
+    // narrowed — once `<CorabaseCMS>` has composed them; until then, and for a
     // table the app left out, as the CMS projects the descriptor. What a write
     // is sent by (a date-only column as its day, a belongsTo under its key) and
     // what a row is called.
@@ -141,7 +141,7 @@ function embedHost(bridge: ViewBridge, screen: Screen): RebaseEmbedHost {
         }
     });
 
-    const host: RebaseEmbedHost = {
+    const host: CorabaseEmbedHost = {
         dataDriver: tools.driver,
         // Code can write without a click, so the row hooks ask the person
         // before each write; a save made with the admin's own controls goes
@@ -174,7 +174,7 @@ function embedHost(bridge: ViewBridge, screen: Screen): RebaseEmbedHost {
         const mode = next.theme === "dark" ? "dark" : "light";
         if (mode !== host.mode) {
             host.mode = mode;
-            setRebaseEmbedHost({ ...host });
+            setCorabaseEmbedHost({ ...host });
         }
     });
     return host;

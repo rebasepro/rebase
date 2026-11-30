@@ -1,7 +1,7 @@
 // @ts-nocheck — a frozen legacy input of the plan-golden corpus: see plan-corpus-legacy/legacy-model.ts.
 import { defineCollection } from "../../../legacy-model";
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "address" is inet, which no property type stores; it is read as text, and a push would plan converting the column to text.
 //   - "k" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "v" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.

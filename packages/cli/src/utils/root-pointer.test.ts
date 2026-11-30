@@ -121,7 +121,7 @@ describe("root pointer", () => {
     });
 
     it("writes nothing at the home directory, or above it", () => {
-        // A dotfiles repository at ~, and `corabase init ~/code/app` before the
+        // A dotfiles repository at ~, and `cora init ~/code/app` before the
         // app has a repository of its own.
         const app = path.join(repo, "code", "app");
         fs.mkdirSync(app, { recursive: true });

@@ -1,7 +1,7 @@
 /**
- * What a running `corabase dev` says about itself, for the commands run beside it.
+ * What a running `cora dev` says about itself, for the commands run beside it.
  *
- * `.rebase/dev.json`, written by the `corabase dev` process when it starts the
+ * `.rebase/dev.json`, written by the `cora dev` process when it starts the
  * backend and removed when it stops:
  *
  *     { "pid": 4242, "database": "localhost:54329/postgres",
@@ -11,21 +11,21 @@
  * one is for:
  *
  * - **Where the backend is.** `state.json` belongs to whichever backend in the
- *   project bound last. A `corabase dev` killed without its Ctrl+C leaves its
+ *   project bound last. A `cora dev` killed without its Ctrl+C leaves its
  *   backend running under `tsx watch`, and that orphan restarts on the next
  *   file save and writes `state.json` again with its own port — so
- *   `corabase auth emails` asked a stale server on 3083 while `corabase dev`
- *   served on 3082, and printed its empty mailbox. Only one `corabase dev`
+ *   `cora auth emails` asked a stale server on 3083 while `cora dev`
+ *   served on 3082, and printed its empty mailbox. Only one `cora dev`
  *   process is alive per run, and it records the port its own backend
  *   announced.
- * - **Which database.** A running `corabase dev` applies schema edits as files
- *   are saved (boot creates missing tables and columns), so `corabase db push
+ * - **Which database.** A running `cora dev` applies schema edits as files
+ *   are saved (boot creates missing tables and columns), so `cora db push
  *   --dry-run` beside it answers "No changes" for a column added a minute
  *   earlier. Saying so needs to know the two are on the same database.
  *
  * `database` is the address alone — host, port, database name — never the
  * connection string: no credentials are written here. Every read checks that
- * the pid is still alive, because a `corabase dev` that was killed leaves the
+ * the pid is still alive, because a `cora dev` that was killed leaves the
  * file behind.
  */
 import fs from "fs";
@@ -33,9 +33,9 @@ import path from "path";
 
 import type { PreparedDatabase } from "../dev-db/prepare";
 
-/** One `corabase dev` run, as {@link readRunningDev} returns it. */
+/** One `cora dev` run, as {@link readRunningDev} returns it. */
 export interface DevRun {
-    /** The `corabase dev` process. */
+    /** The `cora dev` process. */
     pid: number;
     /** `host:port/name` of the database its backend runs on, or null when it was not resolved. */
     database: string | null;
@@ -128,7 +128,7 @@ function writeRecord(projectRoot: string, run: DevRun): void {
 
 /**
  * Whether a process with this pid is alive and this user's. `EPERM` is a
- * process of another user's, which is not a `corabase dev` this user started.
+ * process of another user's, which is not a `cora dev` this user started.
  */
 export function isOwnProcessAlive(pid: number): boolean {
     try {
@@ -139,7 +139,7 @@ export function isOwnProcessAlive(pid: number): boolean {
     }
 }
 
-/** Record this `corabase dev` run, on the database its backend is about to use. */
+/** Record this `cora dev` run, on the database its backend is about to use. */
 export function recordDevRun(projectRoot: string, databaseUrl: string | null): void {
     writeRecord(projectRoot, {
         pid: process.pid,
@@ -156,7 +156,7 @@ export function recordDevBackendUrl(projectRoot: string, backendUrl: string): vo
     writeRecord(projectRoot, { ...run, backendUrl });
 }
 
-/** Remove this run's record, and only this run's: another `corabase dev` may have taken it over. */
+/** Remove this run's record, and only this run's: another `cora dev` may have taken it over. */
 export function forgetDevRun(projectRoot: string): void {
     if (readRecord(projectRoot)?.pid !== process.pid) return;
     try {
@@ -166,13 +166,13 @@ export function forgetDevRun(projectRoot: string): void {
     }
 }
 
-/** The `corabase dev` running for this project, or null when none is. */
+/** The `cora dev` running for this project, or null when none is. */
 export function readRunningDev(projectRoot: string): DevRun | null {
     const run = readRecord(projectRoot);
     return run && isOwnProcessAlive(run.pid) ? run : null;
 }
 
-/** The `corabase dev` running for this project on the database `databaseUrl` names, or null. */
+/** The `cora dev` running for this project on the database `databaseUrl` names, or null. */
 export function runningDevOnDatabase(projectRoot: string, databaseUrl: string | null): DevRun | null {
     const address = databaseAddress(databaseUrl);
     if (!address) return null;
@@ -181,12 +181,12 @@ export function runningDevOnDatabase(projectRoot: string, databaseUrl: string | 
 }
 
 /**
- * What `corabase db push` adds when a `corabase dev` runs on the database it just
+ * What `cora db push` adds when a `cora dev` runs on the database it just
  * planned against: that server applies new tables and columns as files are
  * saved, so a change it already applied is not in the plan.
  */
 export function devServerAppliesSchemaNote(run: DevRun): string {
     const where = run.backendUrl ? ` at ${run.backendUrl}` : "";
-    return `ℹ \`corabase dev\` is running on this database${where} (pid ${run.pid}). It applies new tables and columns ` +
+    return `ℹ \`cora dev\` is running on this database${where} (pid ${run.pid}). It applies new tables and columns ` +
         "as you save, so a change it has already applied is not listed here.";
 }

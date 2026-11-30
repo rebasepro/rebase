@@ -1,5 +1,5 @@
 /**
- * `corabase cloud login`: through the browser (the default where the control
+ * `cora cloud login`: through the browser (the default where the control
  * plane offers it), and for the accounts a password cannot sign in — console
  * sign-ups through Google, GitHub or LinkedIn (an emailed code), and accounts
  * with two-factor authentication on (the second factor, on any path).
@@ -183,7 +183,7 @@ const DEVICE = {
     interval: 5
 };
 
-describe("corabase cloud login through the browser", () => {
+describe("cora cloud login through the browser", () => {
     beforeEach(() => {
         routes["GET /api/auth/config"] = [{ status: 200, body: { emailOtp: true, deviceLogin: true } }];
         routes["POST /api/auth/device"] = [{ status: 200, body: DEVICE }];
@@ -277,7 +277,7 @@ describe("corabase cloud login through the browser", () => {
 
         const error = firstJsonError();
         expect(error.code).toBe("access_denied");
-        expect(error.hint).toContain("corabase cloud login");
+        expect(error.hint).toContain("cora cloud login");
     });
 
     it("stops when the link expires, and says how to get a new one", async () => {
@@ -288,7 +288,7 @@ describe("corabase cloud login through the browser", () => {
 
         const error = firstJsonError();
         expect(error.code).toBe("expired_token");
-        expect(error.hint).toBe("Run `corabase cloud login` again for a new link.");
+        expect(error.hint).toBe("Run `cora cloud login` again for a new link.");
     });
 
     it("signs in with an email when one is given, as before", async () => {
@@ -341,7 +341,7 @@ describe("corabase cloud login through the browser", () => {
     });
 });
 
-describe("corabase cloud login --code", () => {
+describe("cora cloud login --code", () => {
     it("mails a code, then trades what is typed for a session", async () => {
         routes["POST /api/auth/otp"] = [{ status: 200, body: { success: true, expiresInSeconds: 600 } }];
         routes["POST /api/auth/otp/verify"] = [session("ada@example.com")];
@@ -387,7 +387,7 @@ describe("corabase cloud login --code", () => {
         await expect(loginCommand(argv("login", "--code", "-e", "ada@example.com"))).rejects.toThrow("__exit_1");
 
         expect(signInPaths().filter(p => p.endsWith("/otp/verify"))).toHaveLength(3);
-        expect(printedErrors()).toContain("corabase cloud login --code");
+        expect(printedErrors()).toContain("cora cloud login --code");
     });
 
     it("says so when the control plane sends no codes", async () => {
@@ -419,7 +419,7 @@ describe("corabase cloud login --code", () => {
     });
 });
 
-describe("corabase cloud login at a terminal with no password given", () => {
+describe("cora cloud login at a terminal with no password given", () => {
     it("offers a code when the control plane mails them", async () => {
         routes["POST /api/auth/otp"] = [{ status: 200, body: { success: true } }];
         routes["POST /api/auth/otp/verify"] = [session("ada@example.com")];
@@ -547,7 +547,7 @@ describe("a refused password", () => {
         expect(error.code).toBe("invalid_credentials");
         expect(error.message).toBe("Invalid email or password.");
         expect(error.hint).toBe(NO_PASSWORD_HINT);
-        expect(error.hint).toContain("corabase cloud login --code");
+        expect(error.hint).toContain("cora cloud login --code");
         expect(error.hint).toContain("Settings → Access tokens");
         expect(error.hint).toContain("CORABASE_TOKEN");
     });

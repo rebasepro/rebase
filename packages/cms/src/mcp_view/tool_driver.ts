@@ -2,15 +2,15 @@
  * The admin panel's data layer, over the MCP tools of the server that served
  * this view.
  *
- * `<Rebase>` reads and writes through a `DataDriver`; this one turns each read
+ * `<Corabase>` reads and writes through a `DataDriver`; this one turns each read
  * and write into a `tools/call` the host relays to the server — the same
  * tools, the same person, the same RLS as the model's own calls. Rows go and
  * come in the REST shape those tools speak (dates as ISO text, a belongsTo as
- * its foreign key); `<Rebase>` turns them into the admin panel's view model
+ * its foreign key); `<Corabase>` turns them into the admin panel's view model
  * and back, as it does for any driver.
  *
  * An app's row hooks (`useRows`, `useAggregate`, …) read the same driver
- * through the flat data layer (`buildRebaseData`), which keeps the wire's
+ * through the flat data layer (`buildCorabaseData`), which keeps the wire's
  * rows and takes aggregates from `restFetchService`: here, the aggregate tool.
  *
  * A write the server answers with a plan (the hosted connector's two-step
@@ -22,8 +22,8 @@
  * a moment longer, or one that failed with "Not saved".
  *
  * The driver does not subscribe (no `listenCollection`/`listenOne`): every
- * write it makes comes through `<Rebase>`'s data layers, which say so on the
- * `<Rebase>`'s change signal, and each view of the collection reads again on
+ * write it makes comes through `<Corabase>`'s data layers, which say so on the
+ * `<Corabase>`'s change signal, and each view of the collection reads again on
  * it. It learns of no change it did not make — the host relays no other
  * tool's calls — so it has nothing to announce either
  * (`subscribeToExternalChanges`).
@@ -232,7 +232,7 @@ export interface ToolDriverOptions {
 type Row = Record<string, unknown>;
 
 export interface ToolDriver {
-    /** For `<Rebase>`: the admin panel's reads and saves. */
+    /** For `<Corabase>`: the admin panel's reads and saves. */
     driver: CmsDataDriver;
     /**
      * The same driver, asking the person before each write the tool does not
@@ -322,7 +322,7 @@ export function createToolDriver(options: ToolDriverOptions): ToolDriver {
     /**
      * What a write changed: what was read of its collection is dropped (the
      * seeded page, the rows), and the model is told. The views read again on
-     * `<Rebase>`'s change signal, which the write's data layer emits.
+     * `<Corabase>`'s change signal, which the write's data layer emits.
      */
     const changed = (change: ViewChange) => {
         // Every seed, not only this collection's: a page carries the related

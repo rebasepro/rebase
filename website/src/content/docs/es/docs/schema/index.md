@@ -1,5 +1,5 @@
 ---
-sourceHash: 77da137d04b2b261
+sourceHash: 399e8fd0da6aa1c0
 title: Tablas
 sidebar_label: Tablas
 description: "Declara tablas de Postgres en backend/schema con defineTable: columnas, relaciones y una postura obligatoria de seguridad a nivel de fila. Cada tabla se convierte en SQL, políticas, rutas REST, realtime y MCP, y tipos de SDK."
@@ -114,7 +114,7 @@ con respecto a una tabla, sin incluir código del backend en el bundle del naveg
 
 | A partir de la declaración | Corabase genera |
 |---|---|
-| `columns`, `relations`, `indexes` | el `CREATE TABLE`, claves foráneas, tablas de unión e índices, escritos en `schema.sql` mediante `corabase db push` y `corabase db generate` |
+| `columns`, `relations`, `indexes` | el `CREATE TABLE`, claves foráneas, tablas de unión e índices, escritos en `schema.sql` mediante `cora db push` y `cora db generate` |
 | `rls`, `tenant`, the auth table | `ENABLE ROW LEVEL SECURITY` y un `CREATE POLICY` por cada regla y operación, en `policies.sql` |
 | `search`, vector columns | la columna `tsvector` generada y los índices GIN y ANN |
 | the slug | las rutas REST bajo `/api/data/<slug>`, suscripciones realtime, las herramientas MCP y el documento OpenAPI |
@@ -228,8 +228,8 @@ base de datos. Se rechaza en tres puntos:
    una columna que no sea un constructor `col.*`, una relación que no sea el resultado
    de `rel.*`, una relación con la misma clave que una columna o la ausencia de un `rls` utilizable. Esto
    también detecta código JavaScript y conversiones de tipo (casts) que los tipos no pueden advertir.
-3. **Cuando se compila el esquema.** `corabase db generate`, `corabase db push`,
-   `corabase doctor` y el arranque del servidor compilan todas las tablas juntas y se detienen con
+3. **Cuando se compila el esquema.** `cora db generate`, `cora db push`,
+   `cora doctor` y el arranque del servidor compilan todas las tablas juntas y se detienen con
    un `SchemaDefinitionError` que enumera cada problema, indicando la tabla, la
    columna o relación, y qué escribir en su lugar:
 

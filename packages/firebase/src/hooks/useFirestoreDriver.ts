@@ -66,11 +66,11 @@ export interface FirestoreDataDriverProps {
     firestoreIndexesBuilder?: FirestoreIndexesBuilder;
 
     /**
-     * The key of the `<Rebase dataSources>` entry this driver serves — what a
+     * The key of the `<Corabase dataSources>` entry this driver serves — what a
      * collection's `dataSource` names. With it the driver tells a reference to
      * a record of its own Firestore database (written as a
      * `DocumentReference`) from one to a record of another data source
-     * (written as the record's id, see {@link rebaseToFirestoreModel}), and
+     * (written as the record's id, see {@link corabaseToFirestoreModel}), and
      * stamps it on every reference it reads back. `useFirestoreDataSource`
      * passes its `key`.
      */
@@ -102,7 +102,7 @@ export type FirestoreDataDriver = DataDriver & {
  * The window a read has to ask Firestore for in order to honour `offset`.
  *
  * Firestore's web SDK has no `offset()` — it pages by cursor (`startAfter`)
- * only. Callers that page by offset (`buildRebaseData`, and through it every
+ * only. Callers that page by offset (`buildCorabaseData`, and through it every
  * `findAll()` and `iterate()`) were therefore served page one every time:
  * `count` is a real server count, so `hasMore` never went false, the walk
  * accumulated the same rows over and over, and it ended by tripping its row
@@ -229,7 +229,7 @@ function firestoreCondition(key: string, op: WhereFilterOp, value: unknown, fire
             "(array-contains) or any of a list (array-contains-any)."
         );
     }
-    return whereClause(key, op, rebaseToFirestoreModel(value, firestore, options));
+    return whereClause(key, op, corabaseToFirestoreModel(value, firestore, options));
 }
 
 /**
@@ -672,7 +672,7 @@ export function useFirestoreDriver({
         })
         const databaseId = collection?.databaseId;
         const firestore = firestoreOf(firebaseApp, databaseId);
-        const values = rebaseToFirestoreModel(valuesProp, firestore, modelOptions);
+        const values = corabaseToFirestoreModel(valuesProp, firestore, modelOptions);
 
         console.debug("2", {
             path,
@@ -699,7 +699,7 @@ export function useFirestoreDriver({
         return setDoc(documentReference, values as Record<string, unknown>, { merge: true })
             .then(() => {
                 return {
-                    ...(firestoreToRebaseModel(values, modelOptions) as Record<string, unknown>),
+                    ...(firestoreToCorabaseModel(values, modelOptions) as Record<string, unknown>),
                     id: documentReference.id
                 };
             })
@@ -754,7 +754,7 @@ export function useFirestoreDriver({
         if (value === undefined || value === null) {
             return Promise.resolve(true);
         }
-        const q = query(collectionClause(firestore, path), whereClause(name, "==", rebaseToFirestoreModel(value, firestore, modelOptions)));
+        const q = query(collectionClause(firestore, path), whereClause(name, "==", corabaseToFirestoreModel(value, firestore, modelOptions)));
         const entity = await getDocs(q);
         return entity.docs.filter(doc => doc.id !== id).length === 0;
 
@@ -871,7 +871,7 @@ export function useFirestoreDriver({
 export interface FirestoreModelOptions {
     /**
      * The key of the data source the converted values belong to — the
-     * `<Rebase dataSources>` entry the driver serves.
+     * `<Corabase dataSources>` entry the driver serves.
      *
      * With it, a reference whose `driver` names *another* data source (a
      * Postgres table's record, picked in a Firestore form) is written as the
@@ -904,7 +904,7 @@ const createRowFromDocument = (
     docSnap: DocumentSnapshot,
     options?: FirestoreModelOptions
 ): Record<string, unknown> => {
-    const values = firestoreToRebaseModel(docSnap.data(), options) as Record<string, unknown>;
+    const values = firestoreToCorabaseModel(docSnap.data(), options) as Record<string, unknown>;
     return {
         ...values,
         // Spread the canonical document id last so it wins over a literal `id` field
@@ -924,14 +924,14 @@ const createRowFromDocument = (
  * driver's data source — that key as their `driver`.
  *
  * A reference to a record of another data source is stored as the record's
- * id (see {@link rebaseToFirestoreModel}) and comes back as that id: the
+ * id (see {@link corabaseToFirestoreModel}) and comes back as that id: the
  * document holds no more than that. The admin turns it back into a reference
  * from the field's `target`, which it knows and this function does not.
  * @param data
  * @param options
  * @group Firestore
  */
-export function firestoreToRebaseModel(data: unknown, options?: FirestoreModelOptions): unknown {
+export function firestoreToCorabaseModel(data: unknown, options?: FirestoreModelOptions): unknown {
     if (data === null || data === undefined) return null;
     if (typeof data === "object" && data !== null && "isEqual" in data && typeof (data as FieldValue).isEqual === "function" && deleteField().isEqual(data as FieldValue)) {
         return undefined;
@@ -971,12 +971,12 @@ value: (data as { toArray: () => number[] }).toArray() };
         return data;
     }
     if (Array.isArray(data)) {
-        return data.map(item => firestoreToRebaseModel(item, options)).filter(v => v !== undefined);
+        return data.map(item => firestoreToCorabaseModel(item, options)).filter(v => v !== undefined);
     }
     if (typeof data === "object") {
         const result: Record<string, unknown> = {};
         for (const key of Object.keys(data)) {
-            const childValue = firestoreToRebaseModel((data as Record<string, unknown>)[key], options);
+            const childValue = firestoreToCorabaseModel((data as Record<string, unknown>)[key], options);
             if (childValue !== undefined)
                 result[key] = childValue;
         }
@@ -1015,7 +1015,7 @@ function getCMSPathFromFirestorePath(fsPath: string): string {
  * internal (an element of an array cannot hold a field deletion)
  * @group Firestore
  */
-export function rebaseToFirestoreModel(
+export function corabaseToFirestoreModel(
     data: unknown,
     firestore: Firestore,
     options?: FirestoreModelOptions & { inArray?: boolean }
@@ -1029,7 +1029,7 @@ export function rebaseToFirestoreModel(
     } else if (data === null) {
         return null;
     } else if (Array.isArray(data)) {
-        return (data as unknown[]).filter(v => v !== undefined).map(v => rebaseToFirestoreModel(v, firestore, { ...options, inArray: true }));
+        return (data as unknown[]).filter(v => v !== undefined).map(v => corabaseToFirestoreModel(v, firestore, { ...options, inArray: true }));
     } else if (data instanceof EntityReference || (typeof data === "object" && "isEntityReference" in data && typeof data.isEntityReference === "function" && data.isEntityReference() === true && "path" in data && "id" in data)) {
         const entityRef = data instanceof EntityReference
             ? data
@@ -1054,7 +1054,7 @@ export function rebaseToFirestoreModel(
     } else if (data && typeof data === "object") {
         return Object.entries(data)
             .map(([key, v]) => {
-                const firestoreModel = rebaseToFirestoreModel(v, firestore, options);
+                const firestoreModel = corabaseToFirestoreModel(v, firestore, options);
                 if (firestoreModel !== undefined)
                     return ({ [key]: firestoreModel });
                 else
@@ -1124,3 +1124,9 @@ function buildTextSearchControllerWithLocalSearch({
         }
     }
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `firestoreToCorabaseModel` in 0.39. */
+export { firestoreToCorabaseModel as firestoreToRebaseModel };
+/** @deprecated Renamed to `corabaseToFirestoreModel` in 0.39. */
+export { corabaseToFirestoreModel as rebaseToFirestoreModel };

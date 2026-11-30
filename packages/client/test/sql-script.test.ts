@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
-import { RebaseWebSocketClient } from "../src/websocket";
+import { CorabaseWebSocketClient } from "../src/websocket";
 import { readSqlScriptResult } from "../src/sql-script";
 
 /**
@@ -44,10 +44,10 @@ class MockWebSocket {
     }
 }
 
-let client: RebaseWebSocketClient;
+let client: CorabaseWebSocketClient;
 
 async function connected(): Promise<MockWebSocket> {
-    client = new RebaseWebSocketClient({
+    client = new CorabaseWebSocketClient({
         websocketUrl: "ws://localhost:1234",
         WebSocket: MockWebSocket
     });

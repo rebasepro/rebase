@@ -3,7 +3,7 @@
  * to ask *that* backend for — its keys, its roles and scopes, its rate-limit
  * counts, its API keys, its collections.
  *
- * Every backend built by `createRebaseBackend` has its own, on
+ * Every backend built by `createCorabaseBackend` has its own, on
  * `backend.services`, and its route groups put them on each request
  * (`c.var.services`) before anything else runs. Nothing here is process state:
  * two backends in one process are two sets of these, and a token, a key or a
@@ -11,7 +11,7 @@
  *
  * The module-level API — `verifyAccessToken`, `getAccessModel`,
  * `verifyCredential`, the auth limiters — answers for the process default
- * instead, which `initializeRebaseBackend` (or `setDefaultBackend`) installs.
+ * instead, which `initializeCorabaseBackend` (or `setDefaultBackend`) installs.
  *
  * Types only, so the request-path modules that read `c.var.services` can name
  * the shape without importing anything.

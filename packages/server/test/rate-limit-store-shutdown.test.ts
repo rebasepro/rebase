@@ -10,7 +10,7 @@
 import { createServer } from "http";
 import { Hono } from "hono";
 import type { BackendBootstrapper } from "@corabase/types";
-import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
+import { initializeCorabaseBackend, type CorabaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, fakeDataDriver } from "./helpers/server-b-fakes";
 import { tablesFrom } from "./helpers/tables";
@@ -42,8 +42,8 @@ afterEach(() => {
     dispose.mockClear();
 });
 
-async function boot(over: Partial<RebaseBackendConfig> = {}) {
-    return initializeRebaseBackend({
+async function boot(over: Partial<CorabaseBackendConfig> = {}) {
+    return initializeCorabaseBackend({
         app: new Hono<HonoEnv>(),
         server: createServer(),
         cronPersistence: false,

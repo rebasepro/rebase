@@ -62,7 +62,7 @@ export interface LoadDirectoryOptions {
  * @example
  * ```ts
  * const functions = await loadFunctions(path.resolve("functions"));
- * const backend = await createRebaseBackend({ database, functions, provision: true });
+ * const backend = await createCorabaseBackend({ database, functions, provision: true });
  * ```
  */
 export async function loadFunctions(directory: string, options: LoadDirectoryOptions = {}): Promise<FunctionsRecord> {
@@ -97,7 +97,7 @@ export function functionList(functions: FunctionsRecord): LoadedFunction[] {
 
 /**
  * Extensions the bundler compiles (or a developer might reasonably write) that
- * this loader cannot import. `corabase build` globs `functions/**\/*.ts`, so the
+ * this loader cannot import. `cora build` globs `functions/**\/*.ts`, so the
  * build's idea of "a function file" is strictly wider than the runtime's — the
  * worst direction for a mismatch to go. Anything listed here is reported as a
  * problem instead of vanishing; non-code files (`.md`, `.json`, `.txt`) stay
@@ -166,7 +166,7 @@ export async function readFunctionsDirectory(
     // `withFileTypes` so a directory entry is a *reported* skip rather than a
     // filter miss. `readdirSync(dir)` returned bare names, and a subdirectory
     // simply failed the `.ts`/`.js` test — so `functions/admin/users.ts` was
-    // compiled by `corabase build`, shipped in the bundle, and then dropped at
+    // compiled by `cora build`, shipped in the bundle, and then dropped at
     // boot without a single log line.
     const entries = fs.readdirSync(directory, { withFileTypes: true });
     for (const entry of entries) {

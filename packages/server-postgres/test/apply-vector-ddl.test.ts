@@ -1,5 +1,5 @@
 /**
- * `corabase db push` has to explain a missing pgvector as well as the boot does.
+ * `cora db push` has to explain a missing pgvector as well as the boot does.
  *
  * The boot ensure runs every statement through an applier that appends
  * `vectorExtensionHint`; `applyVectorDdl` runs the whole file through one

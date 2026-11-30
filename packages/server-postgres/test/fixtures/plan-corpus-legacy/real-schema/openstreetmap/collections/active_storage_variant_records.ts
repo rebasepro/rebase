@@ -5,7 +5,7 @@ import activeStorageBlobsCollection from "./active_storage_blobs";
 
 // Introspected as an owned-child: belongs to active_storage_blobs (its only NOT NULL foreign key) and nothing else references it.
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "variation_digest" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 
 const activeStorageVariantRecordsCollection = defineCollection({

@@ -118,7 +118,7 @@ function sameRoles(a: readonly string[], b: readonly string[]): boolean {
 /**
  * Where a live policy differs from the one the code compiles to.
  *
- * The same comparison `corabase doctor` makes: the `TO` list, the command, the
+ * The same comparison `cora doctor` makes: the `TO` list, the command, the
  * mode, and whether each clause is there at all. Never the clause text —
  * Postgres rewrites an expression when it stores it, so the text of a policy
  * that matches its declaration exactly still differs from the declaration's.

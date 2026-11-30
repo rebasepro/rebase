@@ -7,7 +7,7 @@
  *
  * ```tsx
  * import { savedAppsView } from "@corabase/cms";
- * <RebaseCMS tableCustomizations={tableCustomizations} views={[savedAppsView]} />
+ * <CorabaseCMS tableCustomizations={tableCustomizations} views={[savedAppsView]} />
  * ```
  */
 import React, { useEffect, useMemo, useState } from "react";

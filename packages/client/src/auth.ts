@@ -1,10 +1,10 @@
-import { RebaseApiError, Transport } from "./transport";
-import { AUTH_FLOW_HEADER, RebaseClientError } from "@corabase/types";
+import { CorabaseApiError, Transport } from "./transport";
+import { AUTH_FLOW_HEADER, CorabaseClientError } from "@corabase/types";
 import { requestAppleAuthorization } from "./apple-sign-in";
-import type { AuthConfigDocument, AuthChangeEvent, RebaseSession, AuthTokens, DeviceSession, User } from "@corabase/types";
+import type { AuthConfigDocument, AuthChangeEvent, CorabaseSession, AuthTokens, DeviceSession, User } from "@corabase/types";
 
-// Re-export canonical types so `import { RebaseSession } from "@corabase/client"` keeps working
-export type { RebaseSession, AuthTokens, AuthChangeEvent, DeviceSession } from "@corabase/types";
+// Re-export canonical types so `import { CorabaseSession } from "@corabase/client"` keeps working
+export type { CorabaseSession, RebaseSession, AuthTokens, AuthChangeEvent, DeviceSession } from "@corabase/types";
 
 /** Minimal, non-sensitive user profile returned by {@link findUserByEmail}. */
 export interface PublicUserProfile {
@@ -152,7 +152,7 @@ export interface CreateAuthOptions {
  *
  * Cookie in a browser. A Corabase backend keeps the refresh token in a cookie
  * and answers the body's with `""` (the runtime always; one booted with
- * `initializeRebaseBackend` unless it sets `cookieAuth: false`), so a browser
+ * `initializeCorabaseBackend` unless it sets `cookieAuth: false`), so a browser
  * client defaulting to json held nothing to renew with, and was signed out
  * without a word once its access token expired, about an hour after sign-in.
  *
@@ -202,7 +202,7 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
     const REFRESH_RETRY_BASE_MS = 1000;
     const REFRESH_RETRY_MAX_MS = 30000;
 
-    let currentSession: RebaseSession | null = null;
+    let currentSession: CorabaseSession | null = null;
     /**
      * Which sign-in `currentSession` belongs to. Bumped whenever the session
      * is replaced by anything other than its own refresh — a sign-in, a
@@ -214,13 +214,13 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
      * since.
      */
     let sessionEpoch = 0;
-    const listeners = new Set<(event: AuthChangeEvent, session: RebaseSession | null) => void>();
+    const listeners = new Set<(event: AuthChangeEvent, session: CorabaseSession | null) => void>();
     let refreshTimeout: ReturnType<typeof setTimeout> | null = null;
     // De-dupe concurrent refreshes. On boot (esp. cookie mode + React StrictMode)
     // multiple callers can trigger refresh at once; without this they race — the
     // server rotates the refresh token twice and the browser can end up with a
     // cookie the DB no longer matches. A single in-flight promise is shared.
-    let inFlightRefresh: Promise<RebaseSession> | null = null;
+    let inFlightRefresh: Promise<CorabaseSession> | null = null;
     /** The `sessionEpoch` the in-flight refresh was started for. */
     let inFlightEpoch = -1;
     let resolveInitialized: (value: void | PromiseLike<void>) => void;
@@ -353,13 +353,13 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
      * quietly ended on its login screen.
      */
     function isMalformedRefreshError(err: unknown): boolean {
-        return err instanceof RebaseApiError && err.status === 400;
+        return err instanceof CorabaseApiError && err.status === 400;
     }
 
     type ErrorBody = { error?: { message?: string; code?: string; details?: unknown }; message?: string; code?: string; details?: unknown } | undefined;
 
-    function apiError(status: number, body: ErrorBody, statusText: string): RebaseApiError {
-        return new RebaseApiError(
+    function apiError(status: number, body: ErrorBody, statusText: string): CorabaseApiError {
+        return new CorabaseApiError(
             body?.error?.message || body?.message || statusText,
             {
                 status,
@@ -373,7 +373,7 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
         throw apiError(status, body, statusText);
     }
 
-    function emit(event: AuthChangeEvent, session: RebaseSession | null) {
+    function emit(event: AuthChangeEvent, session: CorabaseSession | null) {
         for (const fn of listeners) {
             try {
                 fn(event, session);
@@ -388,7 +388,7 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
         }
     }
 
-    function saveSession(session: RebaseSession) {
+    function saveSession(session: CorabaseSession) {
         if (!persistSession || authFlowMode === "cookie") return;
         try {
             storage.setItem(STORAGE_KEY, JSON.stringify(session));
@@ -401,10 +401,10 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
         } catch (e) { /* ignore */ }
     }
 
-    function loadStoredSession(): RebaseSession | null {
+    function loadStoredSession(): CorabaseSession | null {
         try {
             const raw = storage.getItem(STORAGE_KEY);
-            if (raw) return JSON.parse(raw) as RebaseSession;
+            if (raw) return JSON.parse(raw) as CorabaseSession;
         } catch (e) { /* ignore */ }
         return null;
     }
@@ -415,7 +415,7 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
      * backend restart mid-session) are transient and must NOT log the user out.
      */
     function isFatalRefreshError(err: unknown): boolean {
-        if (!(err instanceof RebaseApiError)) return false; // network/other → transient
+        if (!(err instanceof CorabaseApiError)) return false; // network/other → transient
         // Another tab (or a retry of our own request) rotated the token we
         // were holding. In cookie mode the jar may ALREADY contain the
         // replacement, so this is the one 401 that is worth retrying: giving
@@ -528,7 +528,7 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
      * Whether a request about to carry this session's token should first get a
      * fresh one: the token has expired or is about to, and can be renewed.
      */
-    function needsFreshToken(session: RebaseSession): boolean {
+    function needsFreshToken(session: CorabaseSession): boolean {
         // An expiry nobody stated is not one that has passed (see
         // `scheduleRefresh`): read as spent, it refreshed before every request.
         if (!Number.isFinite(session.expiresAt)) return false;
@@ -606,7 +606,7 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
                 // one it rejected outright. A server that could not be reached,
                 // or kept failing, has said nothing about the token: the
                 // session stays, and the next request it refuses tries again.
-                if (err instanceof RebaseApiError && (err.status === 401 || err.status === 403)) {
+                if (err instanceof CorabaseApiError && (err.status === 401 || err.status === 403)) {
                     abandonSessionLocally();
                 }
                 return;
@@ -681,11 +681,11 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
         }
     }
 
-    function handleAuthResponse(data: { tokens: AuthTokens, user: Record<string, unknown> }, event?: AuthChangeEvent): RebaseSession {
+    function handleAuthResponse(data: { tokens: AuthTokens, user: Record<string, unknown> }, event?: AuthChangeEvent): CorabaseSession {
         sessionEpoch++;
         reportFlowMismatch(data.tokens.refreshToken, data.tokens.accessTokenExpiresAt);
         const user: User = mapRawUser(data.user);
-        const session: RebaseSession = {
+        const session: CorabaseSession = {
             accessToken: data.tokens.accessToken,
             refreshToken: heldRefreshToken(data.tokens.refreshToken),
             expiresAt: data.tokens.accessTokenExpiresAt,
@@ -862,13 +862,13 @@ redirectUri });
      * defaults to this page's origin plus `/`; either way it must be a Return
      * URL registered on the Services ID.
      *
-     * A closed popup rejects with a `RebaseClientError` whose `code` is
+     * A closed popup rejects with a `CorabaseClientError` whose `code` is
      * `APPLE_SIGN_IN_CANCELLED` — an answer, not a failure.
      */
     async function signInWithApplePopup(options: { clientId?: string; redirectUri?: string } = {}) {
         const clientId = options.clientId ?? (await getAuthConfig()).providerClientIds?.apple;
         if (!clientId) {
-            throw new RebaseClientError(
+            throw new CorabaseClientError(
                 "Sign in with Apple needs a Services ID: set APPLE_CLIENT_ID on the backend, or pass clientId.",
                 { code: "APPLE_SIGN_IN_UNAVAILABLE" }
             );
@@ -973,7 +973,7 @@ redirectUri });
         }
     }
 
-    function refreshSession(): Promise<RebaseSession> {
+    function refreshSession(): Promise<CorabaseSession> {
         return startRefresh(false);
     }
 
@@ -992,11 +992,11 @@ redirectUri });
      * `401 NO_SESSION`, which means the same. A cookie that is presented and
      * refused is a 401 either way.
      */
-    function probeSession(): Promise<RebaseSession> {
+    function probeSession(): Promise<CorabaseSession> {
         return startRefresh(true);
     }
 
-    function startRefresh(probe: boolean): Promise<RebaseSession> {
+    function startRefresh(probe: boolean): Promise<CorabaseSession> {
         // Share a single in-flight refresh across concurrent callers — of the
         // same session. One started for a session that has since ended answers
         // with nothing of use to the session that replaced it.
@@ -1018,9 +1018,9 @@ redirectUri });
      * out whoever had signed in since. The caller gets the session there is
      * now — or, if there is none, is told so.
      */
-    function supersededRefresh(): RebaseSession {
+    function supersededRefresh(): CorabaseSession {
         if (currentSession) return currentSession;
-        throw new RebaseClientError(
+        throw new CorabaseClientError(
             "The session was signed out while it was being refreshed.",
             { code: "NOT_SIGNED_IN" }
         );
@@ -1041,7 +1041,7 @@ redirectUri });
      * means another tab signed someone else in, and that is not this tab's
      * session to take over.
      */
-    function siblingSession(): RebaseSession | null {
+    function siblingSession(): CorabaseSession | null {
         if (!persistSession || authFlowMode === "cookie" || !currentSession) return null;
         const persisted = loadStoredSession();
         if (!persisted?.accessToken || !persisted.refreshToken) return null;
@@ -1056,7 +1056,7 @@ redirectUri });
      * otherwise this answers `null` and the caller refreshes, now with the
      * sibling's refresh token rather than the superseded one.
      */
-    function adoptSibling(sibling: RebaseSession): RebaseSession | null {
+    function adoptSibling(sibling: CorabaseSession): CorabaseSession | null {
         currentSession = sibling;
         if (sibling.expiresAt - REFRESH_BUFFER_MS <= Date.now()) return null;
         transport.setToken(sibling.accessToken);
@@ -1065,7 +1065,7 @@ redirectUri });
         return sibling;
     }
 
-    async function doRefreshSession(probe: boolean): Promise<RebaseSession> {
+    async function doRefreshSession(probe: boolean): Promise<CorabaseSession> {
         const epoch = sessionEpoch;
         try {
             // Inside the refresh lock, so a sibling that held it has finished
@@ -1081,7 +1081,7 @@ redirectUri });
                 // Refused as already used: a sibling rotated it while this
                 // request was on the wire (or without taking the lock).
                 const late = epoch === sessionEpoch
-                    && err instanceof RebaseApiError
+                    && err instanceof CorabaseApiError
                     && err.code === "TOKEN_ALREADY_USED"
                     ? siblingSession()
                     : null;
@@ -1094,12 +1094,12 @@ redirectUri });
         }
     }
 
-    async function requestRefresh(epoch: number, probe: boolean): Promise<RebaseSession> {
+    async function requestRefresh(epoch: number, probe: boolean): Promise<CorabaseSession> {
         if (authFlowMode !== "cookie" && !currentSession?.refreshToken) {
-            // A `RebaseClientError`, not a bare `Error`: the SDK documents one
+            // A `CorabaseClientError`, not a bare `Error`: the SDK documents one
             // class a `catch` block has to check for, and this is raised before
             // any request is made, which is exactly what that class is.
-            throw new RebaseClientError(
+            throw new CorabaseClientError(
                 "No active session to refresh. Sign in first, or set `authFlowMode: \"cookie\"` " +
                 "if the refresh token is held in an HttpOnly cookie.",
                 { code: "NOT_SIGNED_IN" }
@@ -1117,7 +1117,7 @@ redirectUri });
         if (res.status === 204) {
             // The server's answer to a probe that presented no refresh token:
             // there is no session here to restore. See `probeSession`.
-            throw new RebaseClientError("Not signed in: this browser holds no session to restore.", { code: "NOT_SIGNED_IN" });
+            throw new CorabaseClientError("Not signed in: this browser holds no session to restore.", { code: "NOT_SIGNED_IN" });
         }
         if (!res.ok) {
             const err = apiError(res.status, body, res.statusText);
@@ -1161,7 +1161,7 @@ redirectUri });
             if (epoch !== sessionEpoch) return supersededRefresh();
         }
 
-        const session: RebaseSession = {
+        const session: CorabaseSession = {
             accessToken,
             refreshToken: heldRefreshToken(body.tokens.refreshToken),
             expiresAt: body.tokens.accessTokenExpiresAt,
@@ -1873,7 +1873,7 @@ refreshToken: session.refreshToken };
         }
     }
 
-    function onAuthStateChange(callback: (event: AuthChangeEvent, session: RebaseSession | null) => void) {
+    function onAuthStateChange(callback: (event: AuthChangeEvent, session: CorabaseSession | null) => void) {
         listeners.add(callback);
         return () => listeners.delete(callback);
     }
@@ -1935,7 +1935,7 @@ refreshToken: session.refreshToken };
                 // one — and means there is nothing to restore. Only a failure
                 // to reach the server leaves the question open.
                 const answered = isFatalRefreshError(err) || isMalformedRefreshError(err)
-                    || (err instanceof RebaseClientError && err.code === "NOT_SIGNED_IN");
+                    || (err instanceof CorabaseClientError && err.code === "NOT_SIGNED_IN");
                 settleRestore(answered
                     ? (currentSession ? "restored" : "none")
                     : (currentSession ? "restored" : "unreachable"));

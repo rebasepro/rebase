@@ -24,7 +24,7 @@ Object.assign(global, { ResizeObserver: ResizeObserverStub });
 
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
         useAuthController: () => ({ user: { uid: "u1", roles: ["admin"] } }),
         useSnackbarController: () => ({ open: () => undefined })
@@ -53,7 +53,7 @@ jest.mock("../../src/form/field_bindings/TextFieldBinding", () => {
     };
 });
 
-import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@corabase/app";
+import { AuthControllerContext, CustomizationControllerContext, CorabaseI18nProvider } from "@corabase/app";
 import { EntityForm } from "../../src/form/EntityForm";
 import { FormField } from "../../src/form/FormField";
 import { useFormexGetter } from "@corabase/forms";
@@ -63,14 +63,14 @@ import { fakeAuthController, fakeCustomization, fakeUser } from "../helpers/fake
 type Row = Record<string, unknown>;
 
 function Providers({ children }: { children: React.ReactNode }) {
-    return <RebaseI18nProvider locale="en">
+    return <CorabaseI18nProvider locale="en">
         <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1", { roles: ["admin"] }) })}>
             <CustomizationControllerContext.Provider
                 value={fakeCustomization()}>
                 {children}
             </CustomizationControllerContext.Provider>
         </AuthControllerContext.Provider>
-    </RebaseI18nProvider>;
+    </CorabaseI18nProvider>;
 }
 
 const properties: PostgresProperties = {

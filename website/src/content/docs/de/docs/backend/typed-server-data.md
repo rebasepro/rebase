@@ -1,12 +1,12 @@
 ---
-sourceHash: 80b2647dbe7f212d
+sourceHash: 744593548602959f
 title: Typisierte serverseitige Daten
 sidebar_label: Typisierte serverseitige Daten
 description: "Registrieren Sie Ihren generierten Database-Typ einmalig, und context.data, rebase.dataAsAdmin sowie das rebase, das eine Funktion oder ein Cron erhält, werden davon typisiert: Zeilen, Filter, Sortierungen, Includes und Schreib-Inputs."
 ---
 
 Der Browser-Client wird typisiert, indem Sie Ihre generierte `Database` an
-`createRebaseClient<Database>()` übergeben (siehe [Generierung des typisierten SDKs](/docs/sdk#typed-sdk-generation)).
+`createCorabaseClient<Database>()` übergeben (siehe [Generierung des typisierten SDKs](/docs/sdk#typed-sdk-generation)).
 Die serverseitigen Datenoberflächen besitzen keinen solchen Aufruf, an den sie übergeben werden könnte:
 
 - `context.data` in einem [Table-Hook](/docs/collections/callbacks),
@@ -24,7 +24,7 @@ Es gibt zwei Möglichkeiten der Registrierung: über die generierte `Database`, 
 ## Die generierte `Database` registrieren
 
 ```bash
-corabase generate-sdk --register
+cora generate-sdk --register
 ```
 
 Neben dem SDK in `generated/sdk/` schreibt dies zwei Dateien nach
@@ -49,14 +49,14 @@ wie zuvor. `--register` weigert sich, eine `register.ts` zu überschreiben, die 
 erstellt hat.
 
 Das Flag wird in `corabase.json` als `"registerDatabase": true` in der
-Backend-App gespeichert, sodass jedes spätere `corabase generate-sdk` und `corabase dev` bei jeder
+Backend-App gespeichert, sodass jedes spätere `cora generate-sdk` und `cora dev` bei jeder
 Änderung unter `backend/schema/` beide Dateien aktuell hält. Die `.gitignore` des Scaffolds
 ignoriert `generated/`-Verzeichnisse, sodass ein frischer Clone keine der beiden
-Dateien enthält, bis sie erneut geschrieben werden. `corabase build` (und
-`corabase cloud deploy`, welches dasselbe Bundle erstellt) generiert sie aus den
-Tabellen, bevor es kompiliert, sodass ein CI-Job, der `corabase build` auf einem frischen
+Dateien enthält, bis sie erneut geschrieben werden. `cora build` (und
+`cora cloud deploy`, welches dasselbe Bundle erstellt) generiert sie aus den
+Tabellen, bevor es kompiliert, sodass ein CI-Job, der `cora build` auf einem frischen
 Clone ausführt, typisierte Hooks kompiliert. Ein CI-Schritt, der das Backend auf andere Weise kompiliert
-(`tsc`, `pnpm build`), benötigt weiterhin zuerst `corabase generate-sdk`, andernfalls kompilieren Hooks,
+(`tsc`, `pnpm build`), benötigt weiterhin zuerst `cora generate-sdk`, andernfalls kompilieren Hooks,
 die typisierte Zeilen lesen, gegen das untypisierte `context.data` und schlagen fehl. Ein Projekt
 ohne `corabase.json` bleibt registriert, solange
 `backend/generated/register.ts` vorhanden ist. Um zu untypisierten serverseitigen
@@ -177,13 +177,13 @@ Eine Helper-Funktion, die `context.data` oder `rebase.dataAsAdmin` entgegennimmt
 registrierten Typ an, sodass sie typisiert bleibt und beides akzeptiert:
 
 ```ts
-import type { RebaseSdkData, RegisteredDatabase } from "@corabase/types";
+import type { CorabaseSdkData, RegisteredDatabase } from "@corabase/types";
 
-export async function paidOrders(data: RebaseSdkData<RegisteredDatabase>) {
+export async function paidOrders(data: CorabaseSdkData<RegisteredDatabase>) {
     return data.orders.find({ where: { status: ["==", "paid"] } });
 }
 ```
 
-Ein Helper, der mit einem einfachen `RebaseSdkData` deklariert ist, behält den untypisierten Typ, und ein
+Ein Helper, der mit einem einfachen `CorabaseSdkData` deklariert ist, behält den untypisierten Typ, und ein
 typisiertes Datenobjekt kann ihm nicht zugewiesen werden. Passen Sie den Parameter wie oben gezeigt an,
 wenn Sie die Registrierung vornehmen.

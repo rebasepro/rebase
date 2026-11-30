@@ -1,5 +1,5 @@
 ---
-sourceHash: 5c04a29c1fd369f5
+sourceHash: 6c9d15a9315baeb5
 title: La API context.data
 sidebar_label: API context.data
 description: Lee y escribe en otras tablas desde dentro de un hook de tabla con context.data — sus métodos, los privilegios con los que se ejecuta, la semántica de transacciones y la conexión que mantiene un hook.
@@ -154,7 +154,7 @@ El comportamiento anterior está verificado de extremo a extremo contra Postgres
 
 Por lo tanto, la escritura desencadenante y todo lo que escribieron sus hooks se confirman juntos o no se confirma nada:
 
-- Un error lanzado (`throw`) desde `afterSave` o `afterDelete` revierte la escritura desencadenante, junto con cada escritura de `context.data` realizada por los hooks. A quien invocó se le responde con **400 `CALLBACK_REJECTED`** con `details.stage` indicando el hook, o con el propio estado del error cuando lo tenga: un `RebaseApiError` que hayas lanzado, o el 409 de una infracción de unicidad.
+- Un error lanzado (`throw`) desde `afterSave` o `afterDelete` revierte la escritura desencadenante, junto con cada escritura de `context.data` realizada por los hooks. A quien invocó se le responde con **400 `CALLBACK_REJECTED`** con `details.stage` indicando el hook, o con el propio estado del error cuando lo tenga: un `CorabaseApiError` que hayas lanzado, o el 409 de una infracción de unicidad.
 - Los suscriptores en tiempo real se enteran de la fila solo después de la confirmación, por lo que una escritura revertida nunca se anuncia.
 - Un hook mantiene abierta la transacción mientras se ejecuta, por lo que uno lento implica un bloqueo retenido y una conexión del pool ocupada — tanto en `beforeSave` y `beforeDelete` como en los hooks `after`. Consulta [Un hook mantiene una conexión](#un-hook-mantiene-una-conexión).
 - Una escritura de `context.data` también ejecuta los hooks de la tabla de destino, por lo que un `afterSave` que actualiza su propia fila se ejecuta de nuevo a sí mismo. Las escrituras anidadas con más de 16 niveles de profundidad se rechazan con **500 `CALLBACK_RECURSION`**, indicando el hook y la tabla, y toda la escritura se revierte. Haz que una escritura de este tipo sea condicional, tal como lo hace el ejemplo siguiente.

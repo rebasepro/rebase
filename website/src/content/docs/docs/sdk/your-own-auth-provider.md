@@ -11,9 +11,9 @@ needed: for every HTTP request, and every time the realtime socket
 authenticates.
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });
+const client = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));
 
@@ -38,5 +38,5 @@ client.data.posts.listen({}, (response) => render(response.data));
 
 The backend has to verify the provider's token: see
 [Custom auth adapters](/docs/backend/auth-adapters). In the admin panel, set
-the getter on the client you pass to `<Rebase client>`
+the getter on the client you pass to `<Corabase client>`
 ([Your Own Auth Provider](/docs/frontend/authentication#your-own-auth-provider)).

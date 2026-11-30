@@ -34,7 +34,7 @@ test("props tables: both components are read, and each stops at its own closing 
     const cmsProps = declaredProps(cms, ROOT);
     assert.ok(rebaseProps.includes("translations"));
     assert.ok(cmsProps.includes("tableCustomizations"));
-    // `RebaseStudioConfig` follows `RebaseCMSConfig` in the same file; reading
+    // `CorabaseStudioConfig` follows `CorabaseCMSConfig` in the same file; reading
     // past the closing brace would take its `tools` as a CMS prop.
     assert.ok(!cmsProps.includes("tools"));
     assert.ok(documentedProps(cms, ROOT).length > 0);

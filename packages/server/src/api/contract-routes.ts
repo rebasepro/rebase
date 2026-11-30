@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import {
     RUNTIME_CONTRACT_VERSION,
     SCHEMA_VERSION_HEADER,
-    type RebaseProjectContract
+    type CorabaseProjectContract
 } from "@corabase/types";
 import type { HonoEnv } from "./types";
 import { logger } from "../utils/logger";
@@ -49,7 +49,7 @@ export function createContractRoutes(config: ContractRoutesConfig): Hono<HonoEnv
 
     router.get("/contract", (c) => {
         const schemaVersion = schemaVersionOf();
-        const contract: RebaseProjectContract = {
+        const contract: CorabaseProjectContract = {
             schemaVersion,
             runtime: {
                 version: config.runtimeVersion ?? "unknown",

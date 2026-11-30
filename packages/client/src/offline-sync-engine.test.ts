@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import { OfflineManager, type LiveResult, type OfflineStatus, type RowSnapshotMeta } from "./offline";
 import { MemoryOfflineStore, type PendingMutation } from "./offline-store";
-import { RebaseApiError } from "./transport";
+import { CorabaseApiError } from "./transport";
 import type { TableClient } from "./table";
 import type { WriteOptions } from "@corabase/types";
 import type { FindParams } from "./transport";
@@ -25,7 +25,7 @@ function createFakeServer() {
     const tables = new Map<string, Map<string, Row>>();
     const calls: { collection: string; op: string; id?: unknown }[] = [];
     /** Keyed by `${op}:${id}`, or `${op}:*` for any row. */
-    const rejections = new Map<string, RebaseApiError>();
+    const rejections = new Map<string, CorabaseApiError>();
     /** Ids the server insists on assigning itself, keyed by the client's id. */
     const idRewrites = new Map<string, string>();
 
@@ -44,7 +44,7 @@ function createFakeServer() {
 
     function guard(slug: string, op: string, id?: unknown) {
         calls.push({ collection: slug, op, id });
-        if (!state.online) throw new RebaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
+        if (!state.online) throw new CorabaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
         const rejection = rejections.get(`${op}:${String(id)}`) ?? rejections.get(`${op}:*`);
         if (rejection) throw rejection;
     }
@@ -85,7 +85,7 @@ function createFakeServer() {
             async update(id: string | number, data: Row) {
                 guard(slug, "update", id);
                 const existing = table(slug).get(String(id));
-                if (!existing) throw new RebaseApiError("Not found", { status: 404 });
+                if (!existing) throw new CorabaseApiError("Not found", { status: 404 });
                 const row = { ...existing, ...data, id };
                 table(slug).set(String(id), row);
                 return row;
@@ -93,7 +93,7 @@ function createFakeServer() {
             async updateMany(updates: { id: string | number; data: Row }[]) {
                 guard(slug, "updateMany");
                 // One transaction, as the real route is: a missing row refuses the batch.
-                if (updates.some((u) => !table(slug).has(String(u.id)))) throw new RebaseApiError("Not found", { status: 404 });
+                if (updates.some((u) => !table(slug).has(String(u.id)))) throw new CorabaseApiError("Not found", { status: 404 });
                 return updates.map((u) => {
                     const row = { ...table(slug).get(String(u.id)), ...u.data, id: u.id };
                     table(slug).set(String(u.id), row);
@@ -102,13 +102,13 @@ function createFakeServer() {
             },
             async deleteMany(ids: (string | number)[]) {
                 guard(slug, "deleteMany");
-                if (ids.some((id) => !table(slug).has(String(id)))) throw new RebaseApiError("Not found", { status: 404 });
+                if (ids.some((id) => !table(slug).has(String(id)))) throw new CorabaseApiError("Not found", { status: 404 });
                 for (const id of ids) table(slug).delete(String(id));
             },
             async delete(id: string | number) {
                 guard(slug, "delete", id);
                 // As the real route does: a missing row is a 404, not a no-op.
-                if (!table(slug).delete(String(id))) throw new RebaseApiError("Not found", { status: 404 });
+                if (!table(slug).delete(String(id))) throw new CorabaseApiError("Not found", { status: 404 });
             },
             async count(params?: FindParams) {
                 guard(slug, "count");
@@ -368,7 +368,7 @@ describe("rollback", () => {
         expect(await posts.findById("p1")).toMatchObject({ title: "optimistic" });
 
         server.state.online = true;
-        server.rejections.set("update:p1", new RebaseApiError("denied", { status: 403 }));
+        server.rejections.set("update:p1", new CorabaseApiError("denied", { status: 403 }));
         await manager.sync();
 
         expect(await posts.findById("p1")).toMatchObject({ title: "original" });
@@ -388,7 +388,7 @@ describe("rollback", () => {
         expect((await posts.find()).data).toHaveLength(1);
 
         server.state.online = true;
-        server.rejections.set("create:*", new RebaseApiError("invalid", { status: 400 }));
+        server.rejections.set("create:*", new CorabaseApiError("invalid", { status: 400 }));
         await manager.sync();
 
         expect((await posts.find()).data).toHaveLength(0);
@@ -408,7 +408,7 @@ describe("rollback", () => {
         expect(await posts.findById("p1")).toBeUndefined();
 
         server.state.online = true;
-        server.rejections.set("delete:p1", new RebaseApiError("denied", { status: 403 }));
+        server.rejections.set("delete:p1", new CorabaseApiError("denied", { status: 403 }));
         await manager.sync();
 
         expect(await posts.findById("p1")).toMatchObject({ title: "keep me" });
@@ -430,7 +430,7 @@ describe("rollback", () => {
         expect(await manager.api.pending()).toHaveLength(3);
 
         server.state.online = true;
-        server.rejections.set("create:x1", new RebaseApiError("invalid", { status: 400 }));
+        server.rejections.set("create:x1", new CorabaseApiError("invalid", { status: 400 }));
         await manager.sync();
 
         // The edit could only have failed too, and keeping it would leave the
@@ -554,7 +554,7 @@ describe("replay", () => {
         await posts.create({ title: "later" }, "p1");
 
         server.state.online = true;
-        server.rejections.set("create:p1", new RebaseApiError("slow down", { status: 429 }));
+        server.rejections.set("create:p1", new CorabaseApiError("slow down", { status: 429 }));
         expect(await manager.sync()).toMatchObject({ flushed: 0, remaining: 1 });
         expect(onSyncError).not.toHaveBeenCalled();
 
@@ -574,7 +574,7 @@ describe("replay", () => {
         await posts.create({ title: "stuck" }, "p1");
 
         server.state.online = true;
-        server.rejections.set("create:*", new RebaseApiError("down", { status: 503 }));
+        server.rejections.set("create:*", new CorabaseApiError("down", { status: 503 }));
         await manager.sync();
         expect(await manager.api.pending()).toHaveLength(1);
         await manager.sync();
@@ -597,7 +597,7 @@ describe("replay", () => {
 
         // Replay the create only, by making the update fail on the network.
         server.state.online = true;
-        server.rejections.set("update:p1", new RebaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" }));
+        server.rejections.set("update:p1", new CorabaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" }));
         await manager.sync();
 
         // The create landed; the update has not — and the row must still show
@@ -947,7 +947,7 @@ describe("replaying a create whose response was lost", () => {
         // The first attempt committed; only the ACK was lost. The replay
         // therefore finds the row already present.
         server.table("posts").set(id, { id, title: "saved" });
-        server.rejections.set(`create:${id}`, new RebaseApiError("duplicate key", { status: 409, code: "23505" }));
+        server.rejections.set(`create:${id}`, new CorabaseApiError("duplicate key", { status: 409, code: "23505" }));
 
         server.state.online = true;
         await manager.sync();
@@ -975,7 +975,7 @@ describe("replaying a create whose response was lost", () => {
         // The caller chose this id, so a duplicate may well be someone else's
         // row. Swallowing that would hide a genuine collision.
         await posts.create({ title: "mine" }, "chosen-1");
-        server.rejections.set("create:chosen-1", new RebaseApiError("duplicate key", { status: 409, code: "23505" }));
+        server.rejections.set("create:chosen-1", new CorabaseApiError("duplicate key", { status: 409, code: "23505" }));
 
         server.state.online = true;
         await manager.sync();
@@ -1002,12 +1002,12 @@ function createKeyedServer() {
 
     function keyed<T>(op: string, body: unknown, key: string | undefined, write: () => T): T {
         sent.push({ op, key, body });
-        if (!state.online) throw new RebaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
+        if (!state.online) throw new CorabaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
         const fingerprint = `${op} ${JSON.stringify(body)}`;
         const claimed = key ? keys.get(key) : undefined;
         if (claimed) {
             if (claimed.fingerprint !== fingerprint) {
-                throw new RebaseApiError("Idempotency key reused", { status: 422, code: "IDEMPOTENCY_KEY_REUSED" });
+                throw new CorabaseApiError("Idempotency key reused", { status: 422, code: "IDEMPOTENCY_KEY_REUSED" });
             }
             return claimed.answer as T;
         }
@@ -1015,7 +1015,7 @@ function createKeyedServer() {
         if (key) keys.set(key, { fingerprint, answer });
         if (state.loseNextAnswer) {
             state.loseNextAnswer = false;
-            throw new RebaseApiError("Could not reach the server: socket hang up", { status: 0, code: "NETWORK_ERROR" });
+            throw new CorabaseApiError("Could not reach the server: socket hang up", { status: 0, code: "NETWORK_ERROR" });
         }
         return answer;
     }
@@ -1046,7 +1046,7 @@ function createKeyedServer() {
         async update(id: string | number, data: Row, options?: WriteOptions) {
             return keyed(`update ${String(id)}`, data, options?.idempotencyKey, () => {
                 const existing = rows.get(String(id));
-                if (!existing) throw new RebaseApiError("Not found", { status: 404 });
+                if (!existing) throw new CorabaseApiError("Not found", { status: 404 });
                 const row: Row = { ...existing, id };
                 for (const [field, value] of Object.entries(data)) {
                     const increment = typeof value === "object" && value !== null && "$inc" in value
@@ -1060,7 +1060,7 @@ function createKeyedServer() {
         },
         async delete(id: string | number, options?: WriteOptions) {
             return keyed(`delete ${String(id)}`, { id }, options?.idempotencyKey, () => {
-                if (!rows.has(String(id))) throw new RebaseApiError("Not found", { status: 404 });
+                if (!rows.has(String(id))) throw new CorabaseApiError("Not found", { status: 404 });
                 rows.delete(String(id));
             });
         },
@@ -1258,9 +1258,9 @@ describe("a write whose answer was lost before it was queued", () => {
         // Applied once on the server. Telling the caller it "cannot be
         // applied" and to retry would apply it twice.
         expect(server.rows.get("p1")?.views).toBe(6);
-        expect(failure).toBeInstanceOf(RebaseApiError);
+        expect(failure).toBeInstanceOf(CorabaseApiError);
         expect(failure).toMatchObject({ status: 0, code: "NETWORK_ERROR" });
-        const key = (failure as RebaseApiError).details as { idempotencyKey?: string } | undefined;
+        const key = (failure as CorabaseApiError).details as { idempotencyKey?: string } | undefined;
         expect(key?.idempotencyKey).toBe(server.sent[0].key);
 
         await posts.update("p1", { views: { $inc: 1 } } as Row, { idempotencyKey: key?.idempotencyKey });
@@ -1306,7 +1306,7 @@ function createProjectingServer() {
     const listeners: { params?: FindParams; onUpdate: (result: FindResult<Row>) => void }[] = [];
 
     function unreachable() {
-        return new RebaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
+        return new CorabaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
     }
 
     function project(row: Row, params?: FindParams): Row {
@@ -1556,7 +1556,7 @@ describe("writes in another collection that reference a row created offline", ()
         const author = await authors.create({ name: "" });
         await posts.create({ title: "hello", author_id: author.id }, "p1");
         await posts.create({ title: "unrelated" }, "p2");
-        server.rejections.set(`create:${String(author.id)}`, new RebaseApiError("name is required", { status: 400 }));
+        server.rejections.set(`create:${String(author.id)}`, new CorabaseApiError("name is required", { status: 400 }));
 
         server.state.online = true;
         await manager.sync();
@@ -1566,7 +1566,7 @@ describe("writes in another collection that reference a row created offline", ()
         expect(onSyncError).toHaveBeenCalledTimes(2);
         const [, child] = onSyncError.mock.calls;
         expect(child[1].collection).toBe("posts");
-        expect((child[0] as RebaseApiError).code).toBe("DEPENDENCY_REJECTED");
+        expect((child[0] as CorabaseApiError).code).toBe("DEPENDENCY_REJECTED");
         expect(await manager.api.pending()).toHaveLength(0);
     });
 });

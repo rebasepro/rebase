@@ -10,7 +10,7 @@ Copilot reads `.github/copilot-instructions.md`, and the cross-vendor convention
 is `AGENTS.md`. Maintaining the same guidance in five files is how four of them
 end up stale.
 
-`corabase init` writes all five — as **pointers to a single file you actually
+`cora init` writes all five — as **pointers to a single file you actually
 edit**:
 
 ```text
@@ -29,7 +29,7 @@ Each pointer file names the real one, says where the skills live, and carries th
 ```markdown title="CLAUDE.md"
 # Corabase AI Rules
 Please refer to and follow the instructions defined in [ai-instructions.md](./ai-instructions.md).
-The Corabase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Corabase MCP server: `corabase skills install --agent claude --mcp`.
+The Corabase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Corabase MCP server: `cora skills install --agent claude --mcp`.
 
 ## Before you write any code
 
@@ -47,13 +47,13 @@ The others differ only in the agent's skills directory and its `--agent` value �
 `--agent cursor`, `--agent windsurf`, `--agent codex`, `--agent copilot` — and in
 the relative path, which is `../ai-instructions.md` in
 `.github/copilot-instructions.md` and `ai-instructions.md` in `AGENTS.md`. The
-third line is conditional because `corabase init --agent` may already have
+third line is conditional because `cora init --agent` may already have
 installed the skills before the assistant ever reads it.
 
-This happens on every `corabase init`, for every preset including `--headless`.
+This happens on every `cora init`, for every preset including `--headless`.
 There is no flag and no prompt.
 
-`corabase init` also writes `.mcp.json`, which points Claude Code, Cursor and
+`cora init` also writes `.mcp.json`, which points Claude Code, Cursor and
 any other MCP client at the [Corabase MCP server](/docs/ai/mcp) — the project's
 own copy, a devDependency pinned with the CLI (`npx --no corabase-mcp` in an npm
 project):
@@ -106,7 +106,7 @@ repos that are not Corabase projects at all.
 ## What `ai-instructions.md` starts with
 
 The scaffolded file is deliberately short — it points at
-[`corabase skills install`](/docs/ai/skills) for depth, then states the rules that
+[`cora skills install`](/docs/ai/skills) for depth, then states the rules that
 assistants get wrong often enough to be worth repeating at the top of every
 session:
 
@@ -155,11 +155,11 @@ public site or static app the project serves.
 
 `ai-instructions.md` is your file. Nothing regenerates or overwrites it — unlike
 [installed skills](/docs/ai/skills), which are replaced on every
-`corabase skills install`. Project-specific conventions belong here.
+`cora skills install`. Project-specific conventions belong here.
 
 One exception, for a file nobody has touched: a headless project's
 `ai-instructions.md` says the database is the schema and that there is no
-`backend/schema/`, and `corabase schema introspect` writes exactly that
+`backend/schema/`, and `cora schema introspect` writes exactly that
 directory. When the file is still byte for byte the one the scaffold wrote,
 introspection replaces it with the backend-only schema-in-code rules; once you
 have edited it, it is left as it is and the command says which of its rules no

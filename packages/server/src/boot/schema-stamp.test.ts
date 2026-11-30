@@ -214,7 +214,7 @@ describe("the message", () => {
         expect(message).toContain("v1:0123456789abcdef");
         expect(message).toContain("v2:process");
         expect(message).toMatch(/schema model changed in 0\.31/);
-        expect(message).toMatch(/corabase db push/);
+        expect(message).toMatch(/cora db push/);
         expect(message).toContain("CORABASE_REQUIRE_SCHEMA_MATCH");
 
         const tables = [collection("posts")];

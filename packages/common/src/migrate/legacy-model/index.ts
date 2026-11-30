@@ -7,7 +7,7 @@
  * tables (`defineTable`), and the shared kernel (`@corabase/types`,
  * `@corabase/common`) no longer carries the collection model. What a 0.30
  * project's `config/collections` could say is restated here, frozen at 0.30,
- * so that `corabase migrate collections-to-tables` — the migration path of every
+ * so that `cora migrate collections-to-tables` — the migration path of every
  * existing project — and the test fixtures written as legacy literals have a
  * type to be read against after the kernel types are gone.
  *

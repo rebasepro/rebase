@@ -1,5 +1,5 @@
 /**
- * `corabase cloud start | stop | restart` — power operations.
+ * `cora cloud start | stop | restart` — power operations.
  *
  * These flip the project's `status`, exactly as the console's `handleServerAction`
  * does: stop → `stopped`, start → `active`, restart → stop then start with a

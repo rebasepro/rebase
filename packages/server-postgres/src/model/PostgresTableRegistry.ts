@@ -1,4 +1,4 @@
-import { RebaseApiError, type CompiledTable, type RelationDescriptor, type TableHooks, type TableMutationListener, type TableRegistryInterface } from "@corabase/types";
+import { CorabaseApiError, type CompiledTable, type RelationDescriptor, type TableHooks, type TableMutationListener, type TableRegistryInterface } from "@corabase/types";
 import { UNSERVED_TABLE, viaJoinTableNames, type RelatedTables } from "@corabase/common";
 import { PgEnum, PgTable } from "drizzle-orm/pg-core";
 import { Relations } from "drizzle-orm";
@@ -79,7 +79,7 @@ export class PostgresTableRegistry implements TableRegistryInterface {
         const slug = name.replace(/-/g, "_");
         for (const [key, entry] of this.withheldTables) {
             if (key === name || key === slug || entry.table === name) {
-                throw new RebaseApiError(entry.message, { status: 503, code: "TABLE_WITHHELD", details: { table: key } });
+                throw new CorabaseApiError(entry.message, { status: 503, code: "TABLE_WITHHELD", details: { table: key } });
             }
         }
     }
@@ -197,8 +197,8 @@ export class PostgresTableRegistry implements TableRegistryInterface {
 
     /**
      * Take the global hooks — the ones that run for every table this driver
-     * serves, before each table's own (`initializeRebaseBackend({ hooks })`,
-     * `openRebase({ hooks })`). Replaces any set before; `undefined` clears.
+     * serves, before each table's own (`initializeCorabaseBackend({ hooks })`,
+     * `openCorabase({ hooks })`). Replaces any set before; `undefined` clears.
      */
     setGlobalHooks(hooks: TableHooks | undefined): void {
         this.globalTableHooks = hooks;

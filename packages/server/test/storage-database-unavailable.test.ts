@@ -16,8 +16,8 @@ import path from "node:path";
 import { Hono } from "hono";
 import type { DataDriver } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
-import { createRebaseBackend, errorHandler, type HonoEnv, type RebaseBackend } from "../src/index";
-import { _resetRebaseMock } from "../src/singleton";
+import { createCorabaseBackend, errorHandler, type HonoEnv, type CorabaseBackend } from "../src/index";
+import { _resetCorabaseMock } from "../src/singleton";
 import { MemoryAuthStore } from "./helpers/memory-auth-store";
 import { fakeBootstrapper, fakeDataDriver, fakeRealtimeProvider } from "./helpers/server-b-fakes";
 import { tablesFrom } from "./helpers/tables";
@@ -41,13 +41,13 @@ const connectionRefused = () => Object.assign(new Error("connect ECONNREFUSED 12
     code: "ECONNREFUSED", syscall: "connect", address: "127.0.0.1", port: 5432
 });
 
-const built: RebaseBackend[] = [];
+const built: CorabaseBackend[] = [];
 const dirs: string[] = [];
 
 afterEach(async () => {
     while (built.length) await built.pop()!.shutdown(0);
     while (dirs.length) rmSync(dirs.pop()!, { recursive: true, force: true });
-    _resetRebaseMock();
+    _resetCorabaseMock();
 });
 
 async function world() {
@@ -71,7 +71,7 @@ async function world() {
 
     const basePath = mkdtempSync(path.join(tmpdir(), "rebase-storage-db-down-"));
     dirs.push(basePath);
-    const backend = await createRebaseBackend({
+    const backend = await createCorabaseBackend({
         ...tablesFrom([widgets]),
         bootstrappers: [bootstrapper],
         auth: { jwtSecret: "storage-database-unavailable-secret-0123456789" },

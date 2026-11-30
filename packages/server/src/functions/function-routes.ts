@@ -45,7 +45,7 @@ export function createFunctionRoutes(
     // receiver has to be — but the index of them does not: it is an inventory
     // of every custom endpoint, for whoever asks. `requireAuth` admits any
     // resolved identity (a signed-in user, an API key, the service key), so
-    // `corabase doctor` and `corabase cloud debug` keep their answer; the latter
+    // `cora doctor` and `cora cloud debug` keep their answer; the latter
     // already reads a 401 here as "mounted".
     router.get("/", requireAuth, (c) => {
         const at = c.get("mountPath") ?? mountPath;
@@ -70,7 +70,7 @@ export function createFunctionRoutes(
     // Registered last so every real route wins it. Without it, a typo'd
     // function name — the single most likely 404 a developer meets on this
     // surface — fell through to Hono's default `404 Not Found` as `text/plain`,
-    // and through the SDK arrived as `RebaseApiError { code: undefined }`, so
+    // and through the SDK arrived as `CorabaseApiError { code: undefined }`, so
     // the documented `e.code === "FUNCTION_NOT_FOUND"` branch never ran.
     //
     // What the message may say depends on who is asking. The mounted names are

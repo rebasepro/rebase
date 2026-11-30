@@ -4,7 +4,7 @@ import path from "node:path";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 
-import { CORS_EXPOSED_HEADERS, resolveCorsOptions, type RebaseBootEnv } from "../src/boot/env";
+import { CORS_EXPOSED_HEADERS, resolveCorsOptions, type CorabaseBootEnv } from "../src/boot/env";
 
 /**
  * Every response header the SDK reads is one a browser on another origin is
@@ -13,7 +13,7 @@ import { CORS_EXPOSED_HEADERS, resolveCorsOptions, type RebaseBootEnv } from "..
  * Outside the CORS-safelisted few (`Content-Type`, `Cache-Control`, …) a
  * cross-origin `fetch` sees a header only when `Access-Control-Expose-Headers`
  * names it. The runtime sent none, so in every cross-origin setup — and every
- * `corabase dev` project is one, a Vite frontend on its own port talking to the
+ * `cora dev` project is one, a Vite frontend on its own port talking to the
  * backend's — `etagOf(row)` was always `undefined` and an `ifMatch` update went
  * out with no `If-Match`: a conditional write silently became an unconditional
  * one. `retryAfterSeconds` and `requestId` on a 429 were lost the same way.
@@ -81,7 +81,7 @@ describe("CORS exposes every response header the SDK reads", () => {
 
     it("the runtime's CORS config names each one", async () => {
         const app = new Hono();
-        app.use("/*", cors(resolveCorsOptions({ NODE_ENV: "development" } as RebaseBootEnv)));
+        app.use("/*", cors(resolveCorsOptions({ NODE_ENV: "development" } as CorabaseBootEnv)));
         app.get("/api/data/posts/1", (c) => c.json({ id: 1 }));
 
         const res = await app.request("/api/data/posts/1", { headers: { Origin: "http://localhost:5173" } });

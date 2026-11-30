@@ -1,5 +1,5 @@
 /**
- * E2E: `corabase db push` leaves alone the DEFAULT of a column declared
+ * E2E: `cora db push` leaves alone the DEFAULT of a column declared
  * `databaseDefault: true`.
  *
  * The flag says the database fills the column and somebody else wrote its

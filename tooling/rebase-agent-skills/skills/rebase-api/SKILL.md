@@ -416,10 +416,10 @@ A missing scope answers `403 SCOPE_MISSING` with `details.requiredScope`. API ke
 
 ```bash
 # CLI: a scoped key
-corabase api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders --expires-in 30
+cora api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders --expires-in 30
 
 # CLI: CI / migrations — every scope you hold (less keys:*), plus the admin RLS role
-corabase api-keys create --name "CI" --full-access --roles admin
+cora api-keys create --name "CI" --full-access --roles admin
 
 # REST
 POST /api/admin/api-keys
@@ -439,7 +439,7 @@ POST /api/admin/api-keys
 There is no `hooks.data` block and no `BackendHooks` type. Server-side logic on
 a table's rows is a **table hook**: the `hooks` of a `defineTable`, or, for
 **every** table, `export const hooks` from `backend/hooks.ts` (the top-level
-`hooks` option of an ejected `initializeRebaseBackend`). Both are the same
+`hooks` option of an ejected `initializeCorabaseBackend`). Both are the same
 `TableHooks` type — one concept, one signature, applied at two scopes.
 
 ```typescript
@@ -614,7 +614,7 @@ GET /api/health    # the same answer, under basePath
 
 `status` is `"ok"` with HTTP 200, or `"degraded"` with HTTP **503**. Outside production a `details` object is included when the driver supplies one; a `dataSources` array lists any secondary source that failed its probe (in production, only its `key`).
 
-Both paths are registered by the bundle boot path (`packages/server/src/boot/boot.ts`), not by `initializeRebaseBackend` — an orchestrator probes `/health`, so it cannot live under `basePath` alone.
+Both paths are registered by the bundle boot path (`packages/server/src/boot/boot.ts`), not by `initializeCorabaseBackend` — an orchestrator probes `/health`, so it cannot live under `basePath` alone.
 
 `GET /livez` answers `{ "status": "ok" }` without touching the database. Use `/livez` for liveness and `/health` for readiness: a database blip should not make an orchestrator kill an otherwise healthy process.
 
@@ -640,7 +640,7 @@ Gated — needs `schema:read`: an admin, the service key, or an API key holding 
 ```json
 {
   "schemaVersion": "a1b2c3…",
-  "runtime": { "version": "0.38.1", "contract": 1 },
+  "runtime": { "version": "0.39.0", "contract": 1 },
   "tables": [ "…TableDescriptor[], as GET /api/schema/tables serves an administrator…" ]
 }
 ```
@@ -652,13 +652,13 @@ GET /api/meta/schema-version
 Unauthenticated and deliberately tiny — `{ "schemaVersion": "a1b2c3…", "runtime": { "version": "0.25.1", "contract": 1 } }`. Use it in CI to tell whether a generated SDK is stale without holding admin credentials. Both responses also carry the value in an `x-rebase-schema` header.
 
 
-## Server Configuration (RebaseBackendConfig)
+## Server Configuration (CorabaseBackendConfig)
 
-The backend is configured by the object passed to `initializeRebaseBackend(config)`. The type is **`RebaseBackendConfig`**, defined in `packages/server/src/init.ts`: the backend's options, **`RebaseBackendOptions`** (`packages/server/src/backend/options.ts`), plus `app`, `server` and `basePath`. There is no `ApiConfig` type.
+The backend is configured by the object passed to `initializeCorabaseBackend(config)`. The type is **`CorabaseBackendConfig`**, defined in `packages/server/src/init.ts`: the backend's options, **`CorabaseBackendOptions`** (`packages/server/src/backend/options.ts`), plus `app`, `server` and `basePath`. There is no `ApiConfig` type.
 
-`createRebaseBackend(options)` (new in 0.25) takes `RebaseBackendOptions` itself, with a required `provision`, and mounts nothing: the routes this skill describes are then `backend.mount(app, { basePath })` — the same layout — or one group at a time, at any path, with `app.route("/v2/data", backend.routes.data())` (`routes.auth()`, `data()`, `storage()`, `functions()`, `admin()`, `cron()`, `meta()`). Every path below assumes the default `/api` base path.
+`createCorabaseBackend(options)` (new in 0.25) takes `CorabaseBackendOptions` itself, with a required `provision`, and mounts nothing: the routes this skill describes are then `backend.mount(app, { basePath })` — the same layout — or one group at a time, at any path, with `app.route("/v2/data", backend.routes.data())` (`routes.auth()`, `data()`, `storage()`, `functions()`, `admin()`, `cron()`, `meta()`). Every path below assumes the default `/api` base path.
 
-> A scaffolded project does not build this object itself. `corabase dev` and the published runtime boot from the bundle: the tables come from `backend/schema/index.ts`, `storageAuthorize` from `backend/storage.ts`, global hooks from `backend/hooks.ts`, and everything else from environment variables. Pass this object directly only when embedding Corabase in a server you own.
+> A scaffolded project does not build this object itself. `cora dev` and the published runtime boot from the bundle: the tables come from `backend/schema/index.ts`, `storageAuthorize` from `backend/storage.ts`, global hooks from `backend/hooks.ts`, and everything else from environment variables. Pass this object directly only when embedding Corabase in a server you own.
 
 Every option, with its default and what the runtime fills it from, is in the **`rebase-basics`** skill: `../rebase-basics/references/backend-configuration.md`. The points that matter for the API:
 
@@ -688,8 +688,8 @@ A `?limit` above the maximum is a **400, not a clamp** — the request is reject
 - **Query Parser:** `packages/server/src/api/rest/query-parser.ts`
 - **OpenAPI Generator:** `packages/server/src/api/openapi-generator.ts`
 - **Error Handling:** `packages/server/src/api/errors.ts`
-- **Server Setup:** `packages/server/src/init.ts` (`initializeRebaseBackend`, `RebaseBackendConfig`) and `packages/server/src/backend/create-backend.ts` (`createRebaseBackend`, `routes`, `mount`)
-- **Backend options:** `packages/server/src/backend/options.ts` (`RebaseBackendOptions`)
+- **Server Setup:** `packages/server/src/init.ts` (`initializeCorabaseBackend`, `CorabaseBackendConfig`) and `packages/server/src/backend/create-backend.ts` (`createCorabaseBackend`, `routes`, `mount`)
+- **Backend options:** `packages/server/src/backend/options.ts` (`CorabaseBackendOptions`)
 - **Bundle boot (health, CORS, static apps):** `packages/server/src/boot/boot.ts`
 - **API Types:** `packages/server/src/api/types.ts`
 - **Auth Middleware:** `packages/server/src/auth/middleware.ts`

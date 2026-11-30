@@ -12,7 +12,7 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
 import type { DataDriver } from "@corabase/types";
 import type { AdminCollection, Entity } from "@corabase/cms-types";
-import { Rebase, RlsSimulationContext } from "@corabase/app";
+import { Corabase, RlsSimulationContext } from "@corabase/app";
 import type { RlsSimulationController } from "@corabase/app";
 
 jest.mock("../../../src/hooks/useHistory", () => ({
@@ -89,13 +89,13 @@ function renderHistory(simulation: RlsSimulationController["simulation"]) {
         setSimulation: () => undefined
     };
     return render(
-        <Rebase authController={authController} storageSource={fakeStorageSource()}
+        <Corabase authController={authController} storageSource={fakeStorageSource()}
             dataSources={[{ key: "(default)", engine: "postgres", driver }]}>
             <RlsSimulationContext.Provider value={controller}>
                 <EntityHistoryView collection={posts} entity={entity}
                     formContext={fakeFormContext(entity.values)}/>
             </RlsSimulationContext.Provider>
-        </Rebase>
+        </Corabase>
     );
 }
 

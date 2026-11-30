@@ -1,5 +1,5 @@
 ---
-sourceHash: 9309e8792e9b33b3
+sourceHash: bb668989a9134ef3
 title: KI-Anweisungsdateien
 sidebar_label: KI-Anweisungsdateien
 description: Jedes gerüstete Corabase-Projekt enthält ai-instructions.md sowie Pointer-Dateien für Claude, Cursor, Windsurf, Copilot und AGENTS.md, die die fünf Regeln enthalten, gegen die Assistenten am häufigsten verstoßen – eine Single Source of Truth, viele Dateinamen.
@@ -11,7 +11,7 @@ Copilot liest `.github/copilot-instructions.md`, und die herstellerübergreifend
 ist `AGENTS.md`. Dieselben Anweisungen in fünf Dateien zu pflegen, führt unweigerlich dazu, dass vier davon
 veralten.
 
-`corabase init` schreibt alle fünf – als **Pointer auf eine einzige Datei, die Sie tatsächlich
+`cora init` schreibt alle fünf – als **Pointer auf eine einzige Datei, die Sie tatsächlich
 bearbeiten**:
 
 ```text
@@ -30,7 +30,7 @@ Jede Pointer-Datei nennt die eigentliche Datei, gibt an, wo sich die Skills befi
 ```markdown title="CLAUDE.md"
 # Corabase AI Rules
 Please refer to and follow the instructions defined in [ai-instructions.md](./ai-instructions.md).
-The Corabase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Corabase MCP server: `corabase skills install --agent claude --mcp`.
+The Corabase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Corabase MCP server: `cora skills install --agent claude --mcp`.
 
 ## Before you write any code
 
@@ -47,13 +47,13 @@ These hold before you have opened ai-instructions.md, and in every session:
 Die anderen unterscheiden sich nur im Skills-Verzeichnis des Agents und dessen `--agent`-Wert –
 `--agent cursor`, `--agent windsurf`, `--agent codex`, `--agent copilot` – sowie im
 relativen Pfad, der in `.github/copilot-instructions.md` `../ai-instructions.md` und in `AGENTS.md`
-`ai-instructions.md` lautet. Die dritte Zeile ist bedingt, da `corabase init --agent` die Skills
+`ai-instructions.md` lautet. Die dritte Zeile ist bedingt, da `cora init --agent` die Skills
 möglicherweise bereits installiert hat, bevor der Assistent sie überhaupt liest.
 
-Dies geschieht bei jedem `corabase init`, für jedes Preset einschließlich `--headless`.
+Dies geschieht bei jedem `cora init`, für jedes Preset einschließlich `--headless`.
 Es gibt kein Flag und keine Eingabeaufforderung.
 
-`corabase init` schreibt außerdem `.mcp.json`, was Claude Code, Cursor und
+`cora init` schreibt außerdem `.mcp.json`, was Claude Code, Cursor und
 jeden anderen MCP-Client auf den [Corabase MCP-Server](/docs/ai/mcp) verweist – die projekteigene
 Kopie, eine devDependency, die mit der CLI fixiert ist (`npx --no corabase-mcp` in einem npm-Projekt):
 
@@ -104,7 +104,7 @@ Repositorys zu übernehmen, die überhaupt keine Corabase-Projekte sind.
 ## Womit `ai-instructions.md` beginnt
 
 Die generierte Datei ist bewusst kurz gehalten – sie verweist für Details auf
-[`corabase skills install`](/docs/ai/skills) und nennt dann die Regeln, die
+[`cora skills install`](/docs/ai/skills) und nennt dann die Regeln, die
 Assistenten so oft falsch machen, dass es sich lohnt, sie zu Beginn jeder
 Sitzung zu wiederholen:
 
@@ -153,11 +153,11 @@ laufende Admin-Panel. Diese Regeln gelten für Ansichten innerhalb des Admin-Pan
 
 `ai-instructions.md` ist Ihre Datei. Nichts generiert sie neu oder überschreibt sie – anders als
 [installierte Skills](/docs/ai/skills), die bei jedem
-`corabase skills install` ersetzt werden. Projektspezifische Konventionen gehören hierher.
+`cora skills install` ersetzt werden. Projektspezifische Konventionen gehören hierher.
 
 Eine Ausnahme gilt für Dateien, die noch niemand berührt hat: Bei einem Headless-Projekt besagt die
 `ai-instructions.md`, dass die Datenbank das Schema ist und dass es kein
-`backend/schema/` gibt, und `corabase schema introspect` schreibt genau dieses
+`backend/schema/` gibt, und `cora schema introspect` schreibt genau dieses
 Verzeichnis. Wenn die Datei noch Byte für Byte dem entspricht, was das Gerüst generiert hat,
 ersetzt die Introspektion sie durch die Backend-only-Schema-in-Code-Regeln; sobald Sie sie
 bearbeitet haben, bleibt sie unverändert, und der Befehl gibt an, welche ihrer Regeln nicht mehr zutreffen.

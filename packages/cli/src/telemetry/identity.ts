@@ -107,7 +107,7 @@ export const PROJECT_ID_FILE = "telemetry-project.json";
  *
  * The directory is created when it is missing, but **only** where a
  * `corabase.json` proves this really is a project root. An earlier version
- * required `.rebase/` to already exist, on the assumption that `corabase init`
+ * required `.rebase/` to already exist, on the assumption that `cora init`
  * created it — it does not. It is written only when a scaffold is linked to
  * Corabase Cloud, so every self-hosted project reported no `projectId` at all,
  * for ever. That silently broke the funnel this id exists for, on exactly the
@@ -120,7 +120,7 @@ export const PROJECT_ID_FILE = "telemetry-project.json";
  * A file of its own, written by nothing else. The id used to be a key in
  * `.rebase/state.json`, which is the dev server's runtime file: rewritten
  * from scratch on every start and deleted on every shutdown. So every
- * restart of `corabase dev` minted a new id, and one checkout read as a new
+ * restart of `cora dev` minted a new id, and one checkout read as a new
  * project each time — the error this split exists to prevent, by another way.
  */
 export function ensureProjectId(projectRoot: string): string | undefined {

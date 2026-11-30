@@ -1,6 +1,6 @@
 {
   "name": "@corabase/plugin-insights",
-  "version": "0.38.1",
+  "version": "0.39.0",
   "description": "KPI tiles and charts for the admin panel of Corabase, the open-source Postgres BaaS: useInsightData loads each figure once per signed-in user and shares it.",
   "keywords": [
     "corabase",

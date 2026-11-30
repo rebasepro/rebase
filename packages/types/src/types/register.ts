@@ -7,7 +7,7 @@ import type { DatabaseOf } from "../schema/infer";
  * `context.data`, `rebase.dataAsAdmin`, a cron's `ctx.rebase` and a function's
  * `ctx.rebase` accept any collection by any name and hand back open records.
  *
- * A project that generated its types with `corabase generate-sdk` registers its
+ * A project that generated its types with `cora generate-sdk` registers its
  * `Database` once, in any file the TypeScript program includes:
  *
  * ```ts

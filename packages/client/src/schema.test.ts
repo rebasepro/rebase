@@ -1,8 +1,8 @@
 import { describe, it, expect, jest } from "@jest/globals";
-import { RebaseApiError, type TableDescriptor } from "@corabase/types";
+import { CorabaseApiError, type TableDescriptor } from "@corabase/types";
 import { createTransport } from "./transport";
 import { createSchema, isSchemaUnavailable, SCHEMA_UNAVAILABLE } from "./schema";
-import { createRebaseClient } from "./index";
+import { createCorabaseClient } from "./index";
 
 /**
  * `client.schema.tables()` — the contract `GET /api/schema/tables` is served
@@ -112,7 +112,7 @@ describe("client.schema.tables()", () => {
         const schema = createSchema(createTransport({ baseUrl: "https://api.test", token: "tkn", fetch }));
 
         const error = await schema.tables().catch((e: unknown) => e);
-        expect(error).toBeInstanceOf(RebaseApiError);
+        expect(error).toBeInstanceOf(CorabaseApiError);
         expect(error).toMatchObject({ status: 401, code: "UNAUTHORIZED", message: "Sign in first" });
         expect(isSchemaUnavailable(error)).toBe(false);
     });
@@ -141,7 +141,7 @@ describe("client.schema.tables()", () => {
         const schema = createSchema(createTransport({ baseUrl: "https://api.test", token: "tkn", fetch }));
 
         const error = await schema.tables().catch((e: unknown) => e);
-        expect(error).toBeInstanceOf(RebaseApiError);
+        expect(error).toBeInstanceOf(CorabaseApiError);
         expect(error).toMatchObject({ status: 0, code: "NETWORK_ERROR" });
     });
 
@@ -161,7 +161,7 @@ describe("client.schema.tables()", () => {
 
     it("is reachable as client.schema", async () => {
         const { fetch, calls } = fakeFetch(json(200, [posts]));
-        const client = createRebaseClient({ baseUrl: "https://api.test", token: "tkn", fetch, realtime: false });
+        const client = createCorabaseClient({ baseUrl: "https://api.test", token: "tkn", fetch, realtime: false });
         await expect(client.schema.tables()).resolves.toEqual([posts]);
         expect(calls[0].url).toBe("https://api.test/api/schema/tables");
         client.close?.();

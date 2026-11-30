@@ -160,8 +160,8 @@ a table reaches none of this. See [Roles and scopes](/docs/backend/roles-and-sco
 | `DELETE` | `/api/admin/storage/orphans?scan=:id` | `database:write` | Deletes a completed scan's orphans in the background, `202`. Each one is checked against every row and history entry again, and asked for again right before it is deleted. The outcome is the scan record's `deletion`. `409` with `STORAGE_SCAN_NOT_COMPLETE`, `STORAGE_SCAN_INCOMPLETE`, `STORAGE_SCAN_EXPIRED` or `STORAGE_SCAN_DELETION_STARTED` |
 | `GET` | `/api/admin/storage/orphans` | `database:read` | Deprecated: the scan inside the request, `?storageId=&olderThanHours=`. Answers with `Deprecation: true`. Use `POST /orphans/scans` |
 | `DELETE` | `/api/admin/storage/orphans` | `database:write` | Deprecated, without `?scan=`: scans again and deletes inside the request. `409 STORAGE_SCAN_INCOMPLETE` when a table could not be read |
-| `POST` | `/api/admin/storage/move` | `database:write` | Copies a folder to another source under the same keys, a page per call — what `corabase storage move` sends; `400 STORAGE_SAME_LOCATION` for `deleteSource` between two sources that store in the same place |
-| `POST` | `/api/admin/storage/move/verify` | `database:write` | Lists the source again after a move, with the same body, a page per call: `{ checked, notMoved: [{ key, reason }], cursor? }` — every file still in the source with `deleteSource`, every file the target has no copy of without it. `corabase storage move` asks it when the move is done |
+| `POST` | `/api/admin/storage/move` | `database:write` | Copies a folder to another source under the same keys, a page per call — what `cora storage move` sends; `400 STORAGE_SAME_LOCATION` for `deleteSource` between two sources that store in the same place |
+| `POST` | `/api/admin/storage/move/verify` | `database:write` | Lists the source again after a move, with the same body, a page per call: `{ checked, notMoved: [{ key, reason }], cursor? }` — every file still in the source with `deleteSource`, every file the target has no copy of without it. `cora storage move` asks it when the move is done |
 | `GET` | `/api/admin/logs` | `logs:read` | The recent log buffer |
 | `GET` | `/api/admin/logs/latest` | `logs:read` | The most recent entries |
 | `GET` | `/api/admin/logs/stream` | `logs:read` | Server-sent events |
@@ -178,7 +178,7 @@ a table reaches none of this. See [Roles and scopes](/docs/backend/roles-and-sco
 | `GET` | `/api/admin/schema/status` | `schema:read` | [Live schema editing](/docs/backend/live-schema-editing/) |
 | `POST` | `/api/admin/schema/plan` | `schema:read` | Plans a change; never applies one |
 | `POST` | `/api/admin/schema/apply` | `schema:write` | A person only, unless `CORABASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY` |
-| `POST` | `/api/admin/schema/reconcile/plan` | `schema:read` | Plans relaxing `NOT NULL` and dropping the undeclared columns named in `drop`, for [schema reconcile](/docs/cli/schema/#corabase-schema-reconcile); never applies one |
+| `POST` | `/api/admin/schema/reconcile/plan` | `schema:read` | Plans relaxing `NOT NULL` and dropping the undeclared columns named in `drop`, for [schema reconcile](/docs/cli/schema/#cora-schema-reconcile); never applies one |
 | `POST` | `/api/admin/schema/reconcile/apply` | `schema:write` | Applies a reconcile plan, only if its `digest` is the `confirm` sent |
 | `POST` | `/api/admin/schema/reload` | `schema:write` | Re-introspects PostgreSQL and reloads REST, Realtime, OpenAPI, storage policies, webhooks, roles, and scheduled jobs in place without a restart |
 | `GET` | `/api/admin/db/tables` | `database:read` | Lists user PostgreSQL tables with columns, indexes, RLS policies, and `rebase.table_meta` overlays |
@@ -298,7 +298,7 @@ no-cache` and the `x-rebase-schema` header; a request whose `If-None-Match`
 names the current tag gets `304`. The tag changes when the schema does,
 including after a live schema edit.
 
-`schemaTables` is an option of `initializeRebaseBackend` with no environment
+`schemaTables` is an option of `initializeCorabaseBackend` with no environment
 variable: a scaffolded project reaches it by ejecting.
 
 ## Storage
@@ -366,7 +366,7 @@ RPC_NOT_FOUND`, even when the database has a function of that name.
 | `GET` | `/api/docs` | the schema endpoint's audience by default (401 anonymous unless `schemaTables.public`, 403 for a credential without a schema or data scope); none when `enableSwagger` is `true`; the admin gate when `false` | The OpenAPI 3.0 document of the tables `GET /api/schema/tables` describes to the caller (all of them with `enableSwagger: true`). `404 DOCS_UNAVAILABLE` when no authentication is configured |
 | `GET` | `/api/swagger` | none | Swagger UI. Only when `enableSwagger` is `true`, and never in production |
 | `GET` | `/api/meta/schema-version` | none | The schema hash this backend was built from and the runtime version, and nothing else |
-| `GET` | `/api/meta/contract` | `schema:read` | `{ schemaVersion, runtime: { version, contract }, tables }` — every table as an administrator sees it, the input of `corabase generate-sdk --from`. `404` when no auth is configured |
+| `GET` | `/api/meta/contract` | `schema:read` | `{ schemaVersion, runtime: { version, contract }, tables }` — every table as an administrator sees it, the input of `cora generate-sdk --from`. `404` when no auth is configured |
 | `GET` | `/metrics` | `CORABASE_METRICS_TOKEN` when set | Prometheus metrics, when `CORABASE_METRICS=true` |
 | `GET` | `/metrics/history` | `CORABASE_METRICS_TOKEN` when set | The recorded series behind the Studio charts. `501` on a runtime with no backend |
 | `GET` | `/metrics/history/batch` | `CORABASE_METRICS_TOKEN` when set | Up to 16 recorded series at once, `?series=<a>,<b>&minutes=<n>&bucket=<1\|5\|30\|180>`, bucketed. Includes per-minute requests and errors per surface. `501` on a runtime with no backend |

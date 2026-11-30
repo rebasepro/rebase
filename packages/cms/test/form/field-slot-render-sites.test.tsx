@@ -33,7 +33,7 @@ const TheField = () => <input data-testid="the-field"/>;
 
 jest.mock("@corabase/app", () => ({
     useSlot: fakeUseSlot,
-    useRebaseContext: () => ({ marker: "context" }),
+    useCorabaseContext: () => ({ marker: "context" }),
     useAuthController: () => ({ user: undefined }),
     useCustomizationController: () => ({ propertyConfigs: {}, plugins: [] }),
     useTranslation: () => ({ t: (key: string) => key }),

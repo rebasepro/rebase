@@ -2,7 +2,7 @@
  * `databaseDefault` given as SQL is a DEFAULT the planner writes.
  *
  * `databaseDefault: true` declares that the database fills a column on create
- * and leaves the DEFAULT itself to whoever made it, so `corabase db push` planned
+ * and leaves the DEFAULT itself to whoever made it, so `cora db push` planned
  * dropping it. Given the expression — `` databaseDefault: "sql`gen_random_uuid()`" ``,
  * the template form `isId` takes — the planner writes it back: in `schema.sql`,
  * in the Drizzle table, and as `SET DEFAULT` on a column that has none.

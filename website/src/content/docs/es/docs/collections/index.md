@@ -1,5 +1,5 @@
 ---
-sourceHash: fe2836072e9ab96c
+sourceHash: d146a5ff8c9512d1
 title: Tablas en el CMS
 sidebar_label: Tablas en el CMS
 description: "Cómo muestra el CMS cada tabla de Postgres sin configuración en el frontend: etiquetas, el widget que recibe cada tipo de columna, campos obligatorios y de solo lectura, relaciones, display slots y controles de Crear, Editar y Eliminar que respetan la seguridad a nivel de fila (RLS) de la tabla."
@@ -14,11 +14,11 @@ una colección es cómo la muestra el panel.
 
 ```tsx
 // frontend/src/App.tsx: nothing about posts, users or tags here.
-<Rebase client={rebaseClient} authController={authController}>
-    <RebaseAuth/>
-    <RebaseCMS/>
-    <RebaseShell title="Acme"/>
-</Rebase>
+<Corabase client={rebaseClient} authController={authController}>
+    <CorabaseAuth/>
+    <CorabaseCMS/>
+    <CorabaseShell title="Acme"/>
+</Corabase>
 ```
 
 Todo lo que figura a continuación se deriva del descriptor de la tabla: sus
@@ -36,7 +36,7 @@ las tablas que sirve el backend, y la presentación reside en
 
 ## De dónde provienen las tablas
 
-`<RebaseCMS>` llama a `client.schema.tables()`, que lee
+`<CorabaseCMS>` llama a `client.schema.tables()`, que lee
 `GET /api/schema/tables`. La respuesta es la lista de descriptores de tablas,
 redactada para quien realiza la llamada: una tabla que no puede leer no
 aparece, al igual que una columna que sus roles no pueden leer (consulta
@@ -203,7 +203,7 @@ escritura rechazada, nunca una escritura que no debió haber ocurrido.
 Las tablas aparecen en la navegación en el orden en que las sirve el backend, es
 decir, el orden en que se exportan desde `backend/schema/index.ts`. Cada una se
 abre en la vista de tabla. `customizeTable` configura `group`, `icon`,
-`defaultViewMode` y el resto; `<RebaseCMS navigationGroupMappings>` organiza los
+`defaultViewMode` y el resto; `<CorabaseCMS navigationGroupMappings>` organiza los
 grupos entre las tablas.
 
 ## Carga y errores
@@ -228,9 +228,9 @@ Nada limita la cantidad de tablas. El panel necesita todas las colecciones para
 renderizar la navegación, por lo que los descriptores se obtienen tras iniciar
 sesión, y lo necesario para abrir una colección (la tabla, las vistas de
 registro, el formulario) se carga únicamente en ese momento. Un esquema grande
-ralentiza más a `corabase db push` que al panel: con 400 o más tablas, un push
+ralentiza más a `cora db push` que al panel: con 400 o más tablas, un push
 tarda decenas de segundos; consulta
-[cuánto tarda un push](/docs/cli/schema#corabase-db-push).
+[cuánto tarda un push](/docs/cli/schema#cora-db-push).
 
 ## Próximos pasos
 

@@ -1,7 +1,7 @@
 import { buildSdkData } from "../src/data/sdk-data";
 import { buildRoutedSdkData } from "../src/data/buildRoutedSdkData";
 import { createAccessorSlugResolver, toTableAccessor } from "../src/data/table-accessor";
-import { DataDriver, RebaseSdkData, SDKTableClient } from "@corabase/types";
+import { DataDriver, CorabaseSdkData, SDKTableClient } from "@corabase/types";
 
 /**
  * A server-side data proxy resolves a property through the collections'
@@ -13,7 +13,7 @@ import { DataDriver, RebaseSdkData, SDKTableClient } from "@corabase/types";
  * slug's snake_case: with `table: "notes"` the typed accessor reached nothing.
  */
 
-function sdk(data: RebaseSdkData, property: string): SDKTableClient {
+function sdk(data: CorabaseSdkData, property: string): SDKTableClient {
     return data[property] as SDKTableClient;
 }
 
@@ -91,7 +91,7 @@ describe("server data proxies resolve through the collections first", () => {
     it("the routed proxy resolves the same way", async () => {
         const { driver, paths } = pathRecordingDriver();
         const other = pathRecordingDriver();
-        const routed = buildRoutedSdkData<RebaseSdkData>({
+        const routed = buildRoutedSdkData<CorabaseSdkData>({
             defaultData: buildSdkData(driver, { resolveAccessor }),
             sources: { analytics: buildSdkData(other.driver, { resolveAccessor }) },
             resolveKey: (slug) => (slug === "my-notes" ? "analytics" : undefined),

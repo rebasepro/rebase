@@ -27,7 +27,7 @@ if (typeof globalThis.ResizeObserver === "undefined") {
 
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useAuthController: () => ({ user: null }),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, locale: undefined }),
         useData: () => ({ table: () => ({}) }),

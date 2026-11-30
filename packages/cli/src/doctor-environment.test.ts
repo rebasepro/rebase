@@ -17,7 +17,7 @@ import {
 /**
  * One fixture per check, each of which fails it.
  *
- * `corabase doctor` compared three descriptions of a schema — the right check for
+ * `cora doctor` compared three descriptions of a schema — the right check for
  * a project that works, and the wrong one for a project that has never worked.
  * Everything below breaks a first run, and every one of them happens before a
  * table is compared.

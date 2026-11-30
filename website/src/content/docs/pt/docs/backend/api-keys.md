@@ -1,5 +1,5 @@
 ---
-sourceHash: 2770d83ffa857f4d
+sourceHash: b06e4616dc0fc486
 title: Chaves de API
 sidebar_label: Chaves de API
 description: "Chaves de longa duração para scripts, CI, agentes e integrações: chaves de serviço e chaves pessoais, os escopos que elas possuem, como elas se compõem com a segurança em nível de linha (RLS) e as rotas que as gerenciam."
@@ -24,7 +24,7 @@ Existem dois tipos:
 ### Usando uma chave
 
 Envie-a como um token bearer, como um token de acesso. `$API_URL` é o endereço do
-seu backend: o que quer que o `corabase dev` tenha exibido, ou a URL do seu deploy.
+seu backend: o que quer que o `cora dev` tenha exibido, ou a URL do seu deploy.
 
 ```bash
 curl "$API_URL/api/data/orders" \
@@ -43,7 +43,7 @@ Uma chave de serviço precisa de um nome e de pelo menos um escopo.
 
 ```bash
 # CLI: talks to the backend with the service key from .env
-corabase api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders
+cora api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders
 
 # REST: needs keys:write
 curl -X POST "$API_URL/api/admin/api-keys" \
@@ -152,7 +152,7 @@ plano de administração. Adicione `--roles admin` e a segurança em nível de l
 não limitará mais quais linhas ela pode ler, alterar ou excluir:
 
 ```bash
-corabase api-keys create -n "CI" --full-access --roles admin --expires-in 90
+cora api-keys create -n "CI" --full-access --roles admin --expires-in 90
 ```
 
 Essa é a configuração ideal para CI, migrações e ferramentas próprias confiáveis.
@@ -316,7 +316,7 @@ Um agente precisa da chave *mais restrita* possível para realizar sua tarefa.
 Comece delimitando os escopos e defina uma data de expiração:
 
 ```bash
-corabase api-keys create -n "My Agent" --scopes data:read:articles --expires-in 30
+cora api-keys create -n "My Agent" --scopes data:read:articles --expires-in 30
 ```
 
 Omita `data:delete` quando o agente puder editar, mas não deva remover dados.
@@ -357,13 +357,13 @@ Todas as rotas retornam as chaves mascaradas: `key_prefix`, nunca o hash. Cada c
 informa seu tipo (`kind`: `service` ou `personal`), seus `scopes`, suas `roles` e,
 para uma chave pessoal, seu `owner_uid`.
 
-A CLI abrange chaves de serviço: `corabase api-keys list`, `get`, `create`, `revoke`
+A CLI abrange chaves de serviço: `cora api-keys list`, `get`, `create`, `revoke`
 e `scopes`, que lista todos os escopos conhecidos pelo backend. Consulte a
-[referência da CLI](/docs/cli/#corabase-api-keys). Ela se autentica com
+[referência da CLI](/docs/cli/#cora-api-keys). Ela se autentica com
 `CORABASE_SERVICE_KEY` do arquivo `.env` e a envia apenas para o servidor que o
-`corabase dev` está executando para este projeto, portanto, se esse servidor estiver
+`cora dev` está executando para este projeto, portanto, se esse servidor estiver
 parado, nada será enviado. Para um servidor executado de outra forma, como
-`corabase start` ou em um contêiner, defina `CORABASE_BASE_URL` com seu endereço
+`cora start` ou em um contêiner, defina `CORABASE_BASE_URL` com seu endereço
 ([o próprio ambiente da CLI](/docs/getting-started/configuration/#the-clis-own-environment)).
 
 ## Chaves criadas antes dos escopos

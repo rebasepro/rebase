@@ -5,7 +5,7 @@ description: "Register your generated Database type once, and context.data, reba
 ---
 
 The browser client is typed by passing your generated `Database` to
-`createRebaseClient<Database>()` (see [Typed SDK Generation](/docs/sdk#typed-sdk-generation)).
+`createCorabaseClient<Database>()` (see [Typed SDK Generation](/docs/sdk#typed-sdk-generation)).
 The server-side data surfaces have no such call to pass it to:
 
 - `context.data` in a [table hook](/docs/collections/callbacks),
@@ -23,7 +23,7 @@ your `backend/schema` module itself, which needs no codegen run.
 ## Register the generated `Database`
 
 ```bash
-corabase generate-sdk --register
+cora generate-sdk --register
 ```
 
 Besides the SDK in `generated/sdk/`, this writes two files to
@@ -48,14 +48,14 @@ it did before. `--register` refuses to overwrite a `register.ts` it did not
 write.
 
 The flag is remembered in `corabase.json`, as `"registerDatabase": true` on the
-backend app, so every later `corabase generate-sdk`, and `corabase dev` on each
+backend app, so every later `cora generate-sdk`, and `cora dev` on each
 change under `backend/schema/`, keeps both files current. The scaffold's
 `.gitignore` ignores `generated/` directories, so a fresh clone has neither
-file until something writes them again. `corabase build` (and
-`corabase cloud deploy`, which builds the same bundle) writes them from the
-tables before it compiles, so a CI job that runs `corabase build` on a fresh
+file until something writes them again. `cora build` (and
+`cora cloud deploy`, which builds the same bundle) writes them from the
+tables before it compiles, so a CI job that runs `cora build` on a fresh
 clone compiles typed hooks. A CI step that compiles the backend some other way
-(`tsc`, `pnpm build`) still needs `corabase generate-sdk` first, or hooks that
+(`tsc`, `pnpm build`) still needs `cora generate-sdk` first, or hooks that
 read typed rows compile against the untyped `context.data` and fail. A project
 with no `corabase.json` keeps registering for as long as
 `backend/generated/register.ts` is there. To go back to untyped server-side
@@ -176,13 +176,13 @@ A helper that receives `context.data` or `rebase.dataAsAdmin` names the
 registered type, so it stays typed and accepts both:
 
 ```ts
-import type { RebaseSdkData, RegisteredDatabase } from "@corabase/types";
+import type { CorabaseSdkData, RegisteredDatabase } from "@corabase/types";
 
-export async function paidOrders(data: RebaseSdkData<RegisteredDatabase>) {
+export async function paidOrders(data: CorabaseSdkData<RegisteredDatabase>) {
     return data.orders.find({ where: { status: ["==", "paid"] } });
 }
 ```
 
-A helper declared with a bare `RebaseSdkData` keeps the untyped type, and a
+A helper declared with a bare `CorabaseSdkData` keeps the untyped type, and a
 typed data object is not assignable to it. Change the parameter as above when
 you register.

@@ -40,7 +40,7 @@ let editorAvailable = true;
 /**
  * Whether the host can write to the project's collection source.
  *
- * `true` for a `corabase dev` server sitting next to its own `collectionsDir`,
+ * `true` for a `cora dev` server sitting next to its own `collectionsDir`,
  * `false` for the hosted console, whose container is rebuilt from the
  * customer's repository on every deploy. The RLS editor's save branches on it,
  * and that branch is what the render-level tests below are about.
@@ -112,7 +112,7 @@ jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => ({ codebase: hasCodebase }),
     useApiBase: () => "http://api.test/api",
     useApiConfig: () => ({ getAuthToken: async () => "token" }),
-    useRebaseContext: () => ({ databaseAdmin }),
+    useCorabaseContext: () => ({ databaseAdmin }),
     useSnackbarController: () => ({ open: snackbarOpen }),
     // The policy editor's expression fields are Monaco, which asks the host
     // whether it is in dark mode.

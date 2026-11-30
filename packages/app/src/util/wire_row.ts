@@ -18,7 +18,7 @@ import { rowToViewModel, fieldKeyForColumn, resolveCollectionRelations, EntityRe
  * - a map's children by the same rules.
  *
  * Everything else is left as it is. The inverse of the conversion
- * `buildRebaseData` makes for the admin (`rowToViewModel`), for where the
+ * `buildCorabaseData` makes for the admin (`rowToViewModel`), for where the
  * admin hands a record to an app's code.
  *
  * @param options.included `false` leaves the loaded targets out — for a row

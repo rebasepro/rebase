@@ -6,7 +6,7 @@
  * Before: each shim lived at a fixed, content-named path under the system's
  * temporary directory and was used if it already existed — on a shared `/tmp`
  * another user could plant `_rebasepro_types.ts` there first, and the next
- * `corabase migrate collections-to-tables` (`--dry-run` included) ran it.
+ * `cora migrate collections-to-tables` (`--dry-run` included) ran it.
  */
 import fs from "node:fs";
 import os from "node:os";

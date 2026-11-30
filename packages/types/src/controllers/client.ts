@@ -1,6 +1,6 @@
 import type { ImportedPasswordHashAlgorithm, ImportUserInput, ImportUsersResult, User } from "../users";
 import type { ResourceRef } from "../types/resources";
-import type { RebaseSdkData } from "./data";
+import type { CorabaseSdkData } from "./data";
 import type { EmailService } from "./email";
 import type { PushService } from "./push";
 import type { StorageSource } from "./storage";
@@ -26,7 +26,7 @@ export type AuthChangeEvent = "SIGNED_IN" | "SIGNED_OUT" | "TOKEN_REFRESHED" | "
  * There is exactly one canonical definition of this type (here in
  * `@corabase/types`). The `@corabase/client` package re-exports it.
  */
-export interface RebaseSession {
+export interface CorabaseSession {
     accessToken: string;
     /**
      * `""` under `authFlowMode: "cookie"`: the refresh token is in an HttpOnly
@@ -56,7 +56,7 @@ export interface AuthTokens {
  * A device-level session entry as returned by `GET /auth/sessions`.
  *
  * Represents one refresh-token / device pair. Not to be confused with
- * {@link RebaseSession}, which is the client-side representation of the
+ * {@link CorabaseSession}, which is the client-side representation of the
  * *current* authenticated state (user + tokens).
  *
  * @group Auth
@@ -87,7 +87,7 @@ export interface AuthClient {
      * token the server refuses once it expires. Read it when you need it, and
      * use {@link getAccessToken} for a token to send.
      */
-    getSession(): RebaseSession | null;
+    getSession(): CorabaseSession | null;
 
     /**
      * The access token to send on a request of your own, renewed first when
@@ -113,12 +113,12 @@ export interface AuthClient {
     /**
      * Subscribe to authentication state changes
      */
-    onAuthStateChange(callback: (event: AuthChangeEvent, session: RebaseSession | null) => void): () => void;
+    onAuthStateChange(callback: (event: AuthChangeEvent, session: CorabaseSession | null) => void): () => void;
 
     /**
      * Manually refresh the session token
      */
-    refreshSession(): Promise<RebaseSession>;
+    refreshSession(): Promise<CorabaseSession>;
 
     /**
      * Whether a session could exist that this client has not loaded yet.
@@ -315,7 +315,7 @@ export interface SchemaAPI {
      * Asked again, the request carries the `ETag` of the last answer in
      * `If-None-Match`, and a `304` hands back the tables that answer held.
      *
-     * Rejects with a `RebaseApiError`: status `401` when nobody is signed in;
+     * Rejects with a `CorabaseApiError`: status `401` when nobody is signed in;
      * code `SCHEMA_UNAVAILABLE` (status `404`) when the backend serves no
      * tables — auth is not configured there, or it predates the route.
      */
@@ -365,7 +365,7 @@ export interface FunctionInvokeOptions {
      * A function is a Hono route, so it may answer `c.text(csv)` or
      * `c.body(pdf)`: ask for `"text"` (a string), `"blob"` (a `Blob`) or
      * `"response"` (the `Response` itself, body unread, for streaming or
-     * headers). An error status is thrown as a `RebaseApiError` in every mode.
+     * headers). An error status is thrown as a `CorabaseApiError` in every mode.
      */
     responseType?: "json" | "text" | "blob" | "response";
 }
@@ -396,7 +396,7 @@ export interface FunctionsAPI {
  */
 export type HistoryConfig = boolean | { retention?: number };
 
-// ─── RebaseWebSocket ─────────────────────────────────────────────────────────
+// ─── CorabaseWebSocket ─────────────────────────────────────────────────────────
 
 /**
  * Where the realtime connection is.
@@ -425,12 +425,12 @@ export type RealtimeConnectionState =
     | "closed";
 
 /**
- * Minimal WebSocket client contract exposed on {@link RebaseClient}.
+ * Minimal WebSocket client contract exposed on {@link CorabaseClient}.
  *
- * The full implementation (`RebaseWebSocketClient` in `@corabase/client`)
+ * The full implementation (`CorabaseWebSocketClient` in `@corabase/client`)
  * adds subscription helpers, CRUD-over-WS, SQL execution, etc.
  */
-export interface RebaseWebSocket {
+export interface CorabaseWebSocket {
     /** Disconnect the WebSocket and stop reconnecting. */
     disconnect(): void;
     /** Send an authentication token to the server. */
@@ -450,26 +450,26 @@ export interface RebaseWebSocket {
     onStateChange(listener: (state: RealtimeConnectionState) => void): () => void;
 }
 
-// ─── RebaseClient ────────────────────────────────────────────────────────────
+// ─── CorabaseClient ────────────────────────────────────────────────────────────
 
 /**
  * The single, canonical Corabase client interface.
  *
  * Used everywhere: the server-side `rebase` singleton, the SDK's
- * `createRebaseClient()`, React context, cron job context, etc.
+ * `createCorabaseClient()`, React context, cron job context, etc.
  *
  * Core fields (`data`, `auth`) are always present. Everything else
  * is optional — which capabilities are populated depends on the
  * runtime environment and adapter.
  */
-export interface RebaseClient<DB = unknown> {
+export interface CorabaseClient<DB = unknown> {
     /** Unified Data access layer */
-    data: RebaseSdkData<DB>;
+    data: CorabaseSdkData<DB>;
 
     /**
      * Admin-scoped data accessor — **not** an RLS bypass.
      *
-     * Present on the **server** singleton only (see {@link RebaseServerClient}).
+     * Present on the **server** singleton only (see {@link CorabaseServerClient}).
      * It runs as the service identity `{ uid: "service", roles: ["admin"] }`,
      * and the driver is scoped with `withAuth()` at boot, so every read and
      * write runs in a transaction that has switched to the restricted
@@ -495,7 +495,7 @@ export interface RebaseClient<DB = unknown> {
      *
      * Undefined in the browser SDK.
      */
-    dataAsAdmin?: RebaseSdkData<DB>;
+    dataAsAdmin?: CorabaseSdkData<DB>;
 
     /** Unified Authentication layer */
     auth: AuthClient;
@@ -592,7 +592,7 @@ export interface RebaseClient<DB = unknown> {
     apiPath?: string;
 
     /** WebSocket client for realtime subscriptions */
-    ws?: RebaseWebSocket;
+    ws?: CorabaseWebSocket;
 
     /** Set the auth token for subsequent requests */
     setToken?(token: string | null): void;
@@ -623,7 +623,7 @@ export interface RebaseClient<DB = unknown> {
      * call through it is refused with `403 SIMULATION_READ_ONLY`, since it
      * would run as the simulated identity rather than the administrator.
      */
-    simulate?(simulation: AccessSimulation): RebaseClient<DB>;
+    simulate?(simulation: AccessSimulation): CorabaseClient<DB>;
 
     /**
      * POST to an arbitrary path on the backend — the escape hatch, not the way
@@ -647,7 +647,7 @@ export interface RebaseClient<DB = unknown> {
      * Execute raw SQL against the database.
      * Only available server-side with a SQL database.
      *
-     * The same options as {@link RebaseServerClient.sql}: pass values through
+     * The same options as {@link CorabaseServerClient.sql}: pass values through
      * `params` as `$1`, `$2`, … rather than into the query text. This is what
      * a collection callback's `context.client.sql` is typed by, and it used to
      * have no `params`, so the one typed way to run SQL from a hook left
@@ -656,13 +656,13 @@ export interface RebaseClient<DB = unknown> {
     sql?(query: string, options?: { database?: ResourceRef; role?: string; params?: unknown[] }): Promise<Record<string, unknown>[]>;
 }
 
-// ─── RebaseServerClient ──────────────────────────────────────────────────────
+// ─── CorabaseServerClient ──────────────────────────────────────────────────────
 
 /**
  * The server-side Corabase surface — the shape of the `rebase` singleton exported
  * from `@corabase/server`.
  *
- * Narrows {@link RebaseClient} to the guarantees that always hold on the server:
+ * Narrows {@link CorabaseClient} to the guarantees that always hold on the server:
  * the admin-scoped {@link dataAsAdmin} accessor, raw {@link sql}, and the
  * {@link email} service are all present (non-optional).
  *
@@ -670,18 +670,18 @@ export interface RebaseClient<DB = unknown> {
  * `{ uid: "service", roles: ["admin"] }`, so policies are still evaluated
  * against that identity rather than skipped — and it is the only name for it
  * here: the `data` alias that used to sit beside it is deliberately `Omit`ted
- * from {@link RebaseClient} so the privilege has to be spelled out at every
+ * from {@link CorabaseClient} so the privilege has to be spelled out at every
  * call site. {@link sql} is the unconditional bypass: raw SQL on the owner
  * connection, no policies. For user-scoped queries inside a request handler use
  * the request-scoped driver (`c.var.driver`) instead — never `dataAsAdmin`.
  */
-export interface RebaseServerClient<DB = RegisteredDatabase> extends Omit<RebaseClient<DB>, "data"> {
+export interface CorabaseServerClient<DB = RegisteredDatabase> extends Omit<CorabaseClient<DB>, "data"> {
     /**
      * Admin-scoped data accessor (RLS is evaluated as the service identity, not
-     * skipped). Always present server-side. See {@link RebaseClient.dataAsAdmin}
+     * skipped). Always present server-side. See {@link CorabaseClient.dataAsAdmin}
      * for the full safety contract.
      */
-    dataAsAdmin: RebaseSdkData<DB>;
+    dataAsAdmin: CorabaseSdkData<DB>;
 
     /**
      * Server-side email service. Always present — including on a backend that
@@ -760,10 +760,10 @@ export interface RebaseServerClient<DB = RegisteredDatabase> extends Omit<Rebase
     /**
      * The storage source a bucket handle names. Always present server-side.
      *
-     * Always, for the same reason {@link RebaseServerClient.email} is: a
+     * Always, for the same reason {@link CorabaseServerClient.email} is: a
      * backend with no storage configured at all answers with a refusal naming
      * what to set, rather than with `undefined` and a `is not a function`
-     * three frames from the cause. See {@link RebaseClient.bucket}.
+     * three frames from the cause. See {@link CorabaseClient.bucket}.
      */
     bucket(source: ResourceRef): StorageSource;
 }
@@ -807,3 +807,12 @@ export interface StorageSourceRegistry {
     list(): string[];
 }
 
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseSession` in 0.39. */
+export type { CorabaseSession as RebaseSession };
+/** @deprecated Renamed to `CorabaseWebSocket` in 0.39. */
+export type { CorabaseWebSocket as RebaseWebSocket };
+/** @deprecated Renamed to `CorabaseClient` in 0.39. */
+export type { CorabaseClient as RebaseClient };
+/** @deprecated Renamed to `CorabaseServerClient` in 0.39. */
+export type { CorabaseServerClient as RebaseServerClient };

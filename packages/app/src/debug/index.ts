@@ -6,7 +6,7 @@
  * component in the kit, `CrmDashboardDemo` is a fake CRM with sample data, and
  * `UIStyleGuide` is a token sheet. Nobody building an admin panel imports any
  * of them, and nothing in the framework does either — the `/debug/ui` route
- * that rendered `UIReferenceView` was hardcoded into `RebaseRouteDefs`, so the
+ * that rendered `UIReferenceView` was hardcoded into `CorabaseRouteDefs`, so the
  * whole reference was a static dependency of the admin's route table.
  *
  * They are not dead, though: `/debug/ui` in the dogfood app is where the design

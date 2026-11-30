@@ -35,8 +35,8 @@ type GlobalWithHandler = typeof globalThis & {
  *
  * Set `CORABASE_EXIT_ON_UNHANDLED_REJECTION=1` to restore Node's default.
  *
- * `initializeRebaseBackend` calls it first. A process that builds its backend
- * with `createRebaseBackend` calls it itself if it wants the same — it is the
+ * `initializeCorabaseBackend` calls it first. A process that builds its backend
+ * with `createCorabaseBackend` calls it itself if it wants the same — it is the
  * process's decision, not a backend's. Idempotent across every copy of this
  * package in the process.
  *

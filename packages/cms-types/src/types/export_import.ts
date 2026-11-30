@@ -1,5 +1,5 @@
 import type { User } from "@corabase/types";
-import type { RebaseContext } from "../rebase_context";
+import type { CorabaseContext } from "../rebase_context";
 
 /**
  * You can use this configuration to add additional fields to the data
@@ -27,6 +27,6 @@ export interface ExportMappingFunction<USER extends User = User> {
     }: {
         row: Record<string, unknown>,
         id: string,
-        context: RebaseContext<USER>
+        context: CorabaseContext<USER>
     }) => Promise<string> | string;
 }

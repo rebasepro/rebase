@@ -11,11 +11,11 @@
  *
  *  - The scaffolded template declared `runtime: "managed"` while shipping a
  *    `backend/Dockerfile` whose `CMD` ran an entrypoint that had been moved
- *    behind `corabase eject`. `docker compose up` on a fresh project built an
+ *    behind `cora eject`. `docker compose up` on a fresh project built an
  *    image around a file that no longer existed.
  *  - `app/`, the reference project, was labelled `managed` while owning a
  *    177-line entrypoint and a Dockerfile that `cloudbuild.yaml` builds and
- *    Cloud Run runs. Once `corabase cloud deploy` started honouring the declared
+ *    Cloud Run runs. Once `cora cloud deploy` started honouring the declared
  *    runtime, that would have switched the demo from its image to a bundle.
  */
 import fs from "fs";
@@ -69,7 +69,7 @@ describe.each(MANIFESTS)("$name", ({ dir }) => {
     // manifests and compared them to their neighbours, but nothing ever put one
     // through the validator the CLI uses. So a manifest could ship declaring a
     // path the router reserves, or a field validation rejects, and the first
-    // person to find out would be a developer running `corabase build` on a
+    // person to find out would be a developer running `cora build` on a
     // freshly scaffolded project.
     it("passes the validator the CLI runs on it", () => {
         const raw = manifestOf(dir);
@@ -97,7 +97,7 @@ describe.each(MANIFESTS)("$name", ({ dir }) => {
 
     // The failure this prevents has no error message: an app built with Vite's
     // default `base: "/"` and served under a prefix loads index.html and 404s
-    // every asset. `corabase build` asserts the emitted HTML honours
+    // every asset. `cora build` asserts the emitted HTML honours
     // CORABASE_APP_BASE, but only for someone who runs it — a shipped config that
     // ignores the variable is a blank page waiting for the first project that
     // moves its app off the root.
@@ -270,7 +270,7 @@ describe("the scaffolded project references only files it contains", () => {
         expect(missing).toEqual([]);
     });
 
-    it("mounts a bundle directory that `corabase build` actually produces", () => {
+    it("mounts a bundle directory that `cora build` actually produces", () => {
         // The managed compose mounts ./dist-bundle at /bundle. If DEFAULT_BUNDLE_DIR
         // ever changes, the mount silently becomes an empty directory and the
         // runtime boots with no bundle — which reads as a corrupt image.
@@ -286,11 +286,11 @@ describe("the scaffolded project references only files it contains", () => {
  * The published JSON Schema and the TypeScript type describe the same file.
  *
  * `corabase.json` has two contracts and they are maintained by hand in two places:
- * `RebaseProjectManifest` in `@corabase/types`, which decides what compiles,
+ * `CorabaseProjectManifest` in `@corabase/types`, which decides what compiles,
  * and `website/public/schemas/corabase.json`, which decides what a developer's
  * editor accepts. Nothing connected them, and they drifted — the schema declared
  * `additionalProperties: false` while omitting `telemetry`, the repository-wide
- * usage-sharing opt-out. That key is implemented, surfaced in `corabase telemetry`
+ * usage-sharing opt-out. That key is implemented, surfaced in `cora telemetry`
  * output, and unit-tested; a project that used it got
  * `Property telemetry is not allowed` in VS Code. Neither artifact was wrong on
  * its own, which is exactly why no other test caught it.
@@ -331,7 +331,7 @@ describe("corabase.json — the schema and the type agree", () => {
     }
 
     it("declares the same top-level keys on both sides", () => {
-        expect(schemaKeys()).toEqual(typeKeys("RebaseProjectManifest"));
+        expect(schemaKeys()).toEqual(typeKeys("CorabaseProjectManifest"));
     });
 
     /**
@@ -340,14 +340,14 @@ describe("corabase.json — the schema and the type agree", () => {
      * Only the top level was compared here, and every field of a `corabase.json`
      * that is not `rebase`, `apps` or `telemetry` sits one level down — so the
      * parity claim covered three keys and left the other sixteen unguarded. A
-     * field added to `RebaseStaticAppConfig` and to the CLI validator but not to
+     * field added to `CorabaseStaticAppConfig` and to the CLI validator but not to
      * the schema is invisible to the check above, ships green, and turns every
      * editor red on a file the CLI accepts. `$defs` is closed for the same
      * reason the root is, so an omission there is a rejection, not a gap.
      */
     it.each([
-        ["backendApp", "RebaseBackendAppConfig"],
-        ["staticApp", "RebaseStaticAppConfig"]
+        ["backendApp", "CorabaseBackendAppConfig"],
+        ["staticApp", "CorabaseStaticAppConfig"]
     ])("declares the same keys on %s as on %s", (def, interfaceName) => {
         expect(schemaKeys(def)).toEqual(typeKeys(interfaceName));
     });
@@ -394,14 +394,14 @@ describe("corabase.json — the schema and the type agree", () => {
     /**
      * And the set it dispatches over is the type's, not a copy that drifted.
      *
-     * `RebaseAppType` has been edited twice — `admin` and `custom` were removed
+     * `CorabaseAppType` has been edited twice — `admin` and `custom` were removed
      * — and a schema still offering a departed type completes it in an editor,
      * then rejects the file it just helped write.
      */
     it("offers exactly the app types the union declares", () => {
         const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
         const source = fs.readFileSync(typePath, "utf8");
-        const union = source.match(/export type RebaseAppType =([^;]+);/)?.[1] ?? "";
+        const union = source.match(/export type CorabaseAppType =([^;]+);/)?.[1] ?? "";
         const declared = [...union.matchAll(/"([^"]+)"/g)].map(m => m[1]).sort();
         expect(declared.length).toBeGreaterThan(0);
         expect([...(schema.properties?.apps?.additionalProperties?.properties?.type?.enum ?? [])].sort())
@@ -523,7 +523,7 @@ rejected: false });
  * triples the ways they can disagree: the scheme, the hostname rules
  * `parseAppAddress` applies, and the path rules applied to the part after the
  * hostname. A disagreement either way is a bug somebody meets: an editor
- * blessing a value `corabase build` refuses, or a red squiggle on a manifest the
+ * blessing a value `cora build` refuses, or a red squiggle on a manifest the
  * CLI deploys.
  */
 describe("corabase.json — the static path rules agree", () => {

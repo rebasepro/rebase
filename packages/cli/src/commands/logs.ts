@@ -1,12 +1,12 @@
 /**
- * CLI command: corabase logs
+ * CLI command: cora logs
  *
  * A running server's request and application log — the in-memory ring buffer
  * the Studio Logs Explorer reads, through `/api/admin/logs` — once, or followed
  * live (`-f`, over the route's server-sent events). The buffer is one process's:
- * the `corabase dev` backend, or the one instance `--url` reaches.
+ * the `cora dev` backend, or the one instance `--url` reaches.
  *
- * On a Corabase Cloud project this hands over to `corabase cloud logs --runtime`,
+ * On a Corabase Cloud project this hands over to `cora cloud logs --runtime`,
  * which reads every replica's output through the control plane instead of one
  * pod's buffer.
  */
@@ -50,7 +50,7 @@ const LEVELS = new Set(["debug", "info", "warn", "error"]);
 const SOURCES = new Set(["api", "auth", "storage", "realtime", "system"]);
 
 /**
- * One entry of the buffer as a person reads it, the way `corabase cloud logs
+ * One entry of the buffer as a person reads it, the way `cora cloud logs
  * --runtime` prints a record: `HH:MM:SS.mmm LEVEL  [source] message  key=value …`,
  * coloured by level, with the metadata of every level on the same line. A
  * request's message already says `GET /path 404 16ms`, so the fields it was
@@ -118,7 +118,7 @@ export async function logsCommand(rawArgs: string[]): Promise<void> {
 
     if (flags["--project"] || flags["--cloud"]) {
         if (flags["--token"] || flags["--session"] || flags["--anon"]) {
-            fail("On a Corabase Cloud project `corabase logs` reads the pods' output through the control plane; --token, --session and --anon do not apply.", undefined, "usage");
+            fail("On a Corabase Cloud project `cora logs` reads the pods' output through the control plane; --token, --session and --anon do not apply.", undefined, "usage");
         }
         await cloudRuntimeLogs(flags);
         return;
@@ -208,9 +208,9 @@ function handleFrame(frame: string): void {
     }
 }
 
-/** The pods' output, through `corabase cloud logs --runtime`, with this command's flags translated. */
+/** The pods' output, through `cora cloud logs --runtime`, with this command's flags translated. */
 async function cloudRuntimeLogs(flags: Record<string, unknown>): Promise<void> {
-    const argv = ["node", "corabase", "cloud", "logs", "--runtime"];
+    const argv = ["node", "cora", "cloud", "logs", "--runtime"];
     const project = typeof flags["--project"] === "string" ? flags["--project"] : undefined;
     if (project) argv.push("--project", project);
     if (flags["--follow"] === true) argv.push("--follow");
@@ -248,8 +248,8 @@ function printLogsHelp(): void {
             }
         ],
         notes: [
-            "The buffer is one process's: `corabase dev`'s backend, or the instance --url reaches.",
-            "With --project or --cloud this is `corabase cloud logs --runtime`: every pod's output, through the control plane."
+            "The buffer is one process's: `cora dev`'s backend, or the instance --url reaches.",
+            "With --project or --cloud this is `cora cloud logs --runtime`: every pod's output, through the control plane."
         ]
     });
 }

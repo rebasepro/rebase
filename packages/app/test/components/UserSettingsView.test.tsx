@@ -26,7 +26,7 @@ jest.mock("../../src/hooks", () => {
 type Harness = { signOuts: number };
 
 /**
- * A controller that behaves like `useRebaseAuthController`: `changePassword`
+ * A controller that behaves like `useCorabaseAuthController`: `changePassword`
  * resolves and has already signed the user out.
  */
 function Host({ harness, unmountOnSignOut }: { harness: Harness; unmountOnSignOut: boolean }) {

@@ -1,5 +1,5 @@
 ---
-sourceHash: 24d2129913aa6741
+sourceHash: 4177629c2788dd0e
 title: Colonne aggiuntive
 sidebar_label: Colonne aggiuntive
 description: Aggiungi colonne calcolate/virtuali alle tabelle delle collezioni che derivano valori dai dati delle entità.
@@ -59,7 +59,7 @@ export const productsCms = customizeTable<typeof products>("products", {
 |------|------|-------------|
 | `row` | `Record<string, unknown>` | Il record così come il server invia la riga: date come stringhe ISO, un belongsTo come colonna di chiave esterna, `id` solo se la tabella include tale colonna. Una relazione caricata dall'admin è nidificata sotto il proprio nome con le colonne del record correlato |
 | `id` | `string` | L'id del record: la sua chiave primaria come stringa, con le parti di una chiave composta unite da `:::`. L'id accettato da `useSidePanel().open` e da una route |
-| `context` | `RebaseContext` | Contesto Corabase completo |
+| `context` | `CorabaseContext` | Contesto Corabase completo |
 
 `value({ row, id, context })` riceve le stesse prop.
 

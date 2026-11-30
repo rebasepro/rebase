@@ -1,5 +1,5 @@
 /**
- * The moved-symbol pass of `corabase migrate sdk-calls` on a fixture project
+ * The moved-symbol pass of `cora migrate sdk-calls` on a fixture project
  * that looks like real custom code (`__fixtures__/moved-imports`): a custom
  * field and a custom view importing names that left `@corabase/types` /
  * `@corabase/common`, an aliased import, a mixed import where only some
@@ -53,7 +53,7 @@ function materialize(): string {
 
 const read = (dir: string, file: string): string => fs.readFileSync(path.join(dir, file), "utf8");
 
-describe("corabase migrate sdk-calls: moved, renamed and removed names", () => {
+describe("cora migrate sdk-calls: moved, renamed and removed names", () => {
     it("rewrites the imports as recorded and lists what it leaves", async () => {
         const dir = materialize();
         const { files, report } = await rewriteSdkCalls(dir);

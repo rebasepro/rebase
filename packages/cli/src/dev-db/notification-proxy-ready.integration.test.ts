@@ -5,7 +5,7 @@
  * ErrorResponse and a ReadyForQuery at once, then answers the Sync after it
  * with a second ReadyForQuery — one Sync, two. Real Postgres sends one. When
  * the two arrive in one read, `pg` absorbs the extra one; when they arrive
- * apart, which a busy event loop does (a script beside a running `corabase dev`),
+ * apart, which a busy event loop does (a script beside a running `cora dev`),
  * `pg` takes the second as the answer to the next query it sent:
  *
  *  - a refused `withAuth` write's ROLLBACK "finished" on the extra one, the

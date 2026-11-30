@@ -1,5 +1,5 @@
 /**
- * What `corabase cloud deploy` ends on.
+ * What `cora cloud deploy` ends on.
  *
  * A successful deploy of a project live at `songbuzz.rebase.website` printed
  * `{"success":true,…,"following":true,"status":"success","hosts":[]}` — no URL,

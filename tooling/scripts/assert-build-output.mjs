@@ -61,7 +61,7 @@ function declaredEntryPoints(manifest) {
  *
  * These exist because TypeScript's legacy `moduleResolution: "node"` ignores
  * the `exports` map entirely and resolves a subpath as a directory. A project
- * scaffolded by `corabase init` compiles that way, so `@corabase/server/functions`
+ * scaffolded by `cora init` compiles that way, so `@corabase/server/functions`
  * type-checks *only* through one of these. They are inert at runtime — Node
  * honours `exports` and never looks at them — which is exactly what makes a
  * broken one invisible: the import keeps working, the types silently become

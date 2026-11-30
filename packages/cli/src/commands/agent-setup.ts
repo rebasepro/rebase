@@ -2,7 +2,7 @@
  * Setting a project up for the AI coding assistants a developer uses: the
  * Corabase skills, and the Corabase MCP server in each assistant's own config.
  *
- * `corabase init` used to end by *printing* `corabase skills install`, and nothing
+ * `cora init` used to end by *printing* `cora skills install`, and nothing
  * ran it — so a generated project had pointer files telling every assistant to
  * read skills that were not there, and an MCP server only Claude Code knew
  * about. This asks once, while the project is being made, pre-ticking the
@@ -51,7 +51,7 @@ export interface McpLaunch {
  * the project's package manager.
  *
  * Not `npx -y @corabase/mcp`, which fetched the newest release on every first
- * start. The server drives the project's own CLI (`pnpm exec corabase …`) and calls
+ * start. The server drives the project's own CLI (`pnpm exec cora …`) and calls
  * the project's own backend (`/api/admin/schema/plan`, …), whose versions the
  * lockfile pins — so a server from the registry ran ahead of both, at every
  * start, and downloaded before it could answer. `@corabase/mcp` is a
@@ -191,7 +191,7 @@ export type McpDependencyStatus =
  * Make the project depend on {@link MCP_PACKAGE}, which the config written by
  * {@link writeMcpConfig} runs from the project's own install.
  *
- * Pinned to this CLI's version, as `corabase init` pins every `@corabase`
+ * Pinned to this CLI's version, as `cora init` pins every `@corabase`
  * package; a project that already lists it keeps its own choice.
  */
 export function ensureMcpDependency(projectDir: string): McpDependencyStatus {
@@ -248,7 +248,7 @@ export function retargetScaffoldMcpConfig(projectDir: string, pm: PackageManager
 /**
  * Whether the agent's project-level config already registers the Corabase
  * server: `null` for an agent that has no such config, `false` when the file
- * is missing or does not name it. Reads only — for the hint `corabase skills
+ * is missing or does not name it. Reads only — for the hint `cora skills
  * install` prints when it was not asked to write one.
  */
 export function mcpServerRegistered(agentKey: AgentKey, projectDir: string): boolean | null {
@@ -363,7 +363,7 @@ export function printAgentSetup(
 
     if (skillsError) {
         console.log(chalk.yellow(`  Could not install the Corabase skills: ${skillsError}`));
-        console.log(chalk.yellow("  Run `corabase skills install` in the project once dependencies are installed."));
+        console.log(chalk.yellow("  Run `cora skills install` in the project once dependencies are installed."));
     }
 }
 
@@ -412,15 +412,15 @@ export async function promptForAgents(home?: string): Promise<AgentKey[]> {
 
 /**
  * The guardrail every scaffold ships for Claude Code: a PostToolUse hook that
- * runs `corabase verify --quiet` after each edit under `backend/schema/` (or the
+ * runs `cora verify --quiet` after each edit under `backend/schema/` (or the
  * `tables` directory corabase.json names) or `frontend/src/cms/`, and hands any
  * problem back to the agent (exit 2, the message on stderr).
  *
  * The script keeps the file name it first shipped with: it is how
  * {@link installAgentHooks} and the settings entry find a copy already installed.
  *
- * The files live in the template, under `.claude/`, so `corabase init` copies
- * them like everything else and `corabase skills --hooks` installs the very same
+ * The files live in the template, under `.claude/`, so `cora init` copies
+ * them like everything else and `cora skills --hooks` installs the very same
  * bytes into a project that predates them. Paths are project-relative.
  */
 export const AGENT_HOOK_SCRIPT = ".claude/hooks/post-edit-collection.sh";
@@ -503,7 +503,7 @@ function mergeHookSettings(filePath: string, shippedText: string): HookWriteStat
  * so a Windows checkout of an untouched copy still matches.
  *
  * A copy that differs from today's script was read as "edited" and kept, so a
- * fix to the hook never reached a project scaffolded before it: `corabase skills
+ * fix to the hook never reached a project scaffolded before it: `cora skills
  * install --hooks` answered "was edited, so it was kept — pass --force" about a
  * file nobody had touched. A copy whose hash is one of ours is our old
  * version, and is replaced like any stale file; only a copy we never shipped is
@@ -521,7 +521,7 @@ export const SHIPPED_HOOK_SCRIPT_SHA256S: readonly string[] = [
     "dbdbfcec9c4c4e1d2643900a615585594869f6ba9fc19b5652013526367363f6", // 08a7cd9ec8 — skip when not installed
     "beda0ca36c3700933aab02162bca47b582a6c231bf94e494bbe84131d5e72fa8", // backend/schema and frontend/src/cms, not config/collections
     "15b3066983649f11a982f7096b432b82c47a02eec267f77cedb032100e5e5c1a", // the product name is Corabase
-    "8e8dc070a34b8f6424da60cad0533419d37b901692f9b9e95331a1b2c518f810" // corabase command, corabase.json, CORABASE_* names
+    "04b7b6d70bc843c2619326573c269f779d08123ecde99cf607ad7e91b4b5fad4" // 0.39: the cora command (rebase as fallback), corabase.json, CORABASE_* names
 ];
 
 /** The hash {@link SHIPPED_HOOK_SCRIPT_SHA256S} records for a script's text. */

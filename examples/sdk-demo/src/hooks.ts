@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { client } from "./client";
-import type { User, RebaseSession } from "@corabase/client";
+import type { User, CorabaseSession } from "@corabase/client";
 
 // ===== Auth Hook =====
 export function useAuth() {
@@ -18,7 +18,7 @@ export function useAuth() {
     // signed-out view for one round trip on every reload.
     client.auth.isInitialized().then(() => {
       if (cancelled) return;
-      const session: RebaseSession | null = client.auth.getSession();
+      const session: CorabaseSession | null = client.auth.getSession();
       setUser(session?.user ?? null);
       setLoading(false);
     });

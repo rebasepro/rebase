@@ -1,10 +1,10 @@
 /**
- * `corabase doctor`'s connection-string check.
+ * `cora doctor`'s connection-string check.
  *
  * The plugin's drift check connects through node-postgres, which parses these
  * URLs happily — so it cannot see this defect. Without this check a project
  * scaffolded before 2026-08-18 gets a clean bill of health while
- * `corabase db backup` has never once worked on it.
+ * `cora db backup` has never once worked on it.
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "fs";
@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 describe("findLibpqUrlProblems", () => {
-    it("finds the URL corabase init used to generate", () => {
+    it("finds the URL cora init used to generate", () => {
         fs.writeFileSync(path.join(root, ".env"), `DATABASE_URL=${BROKEN}\n`);
         const findings = findLibpqUrlProblems(root);
         expect(findings).toHaveLength(1);
@@ -102,7 +102,7 @@ describe("hasDeclaredTables", () => {
 
     it("is false for a headless project, which is why doctor stops before the driver", () => {
         // The driver's doctor opens by loading the tables and exits 1 on none,
-        // so `corabase doctor` failed on the documented headless path while every
+        // so `cora doctor` failed on the documented headless path while every
         // check above it had just passed. All three of its phases compare
         // *against* declared tables; there is nothing here for them to do.
         fs.writeFileSync(path.join(root, "corabase.json"), JSON.stringify(manifest));

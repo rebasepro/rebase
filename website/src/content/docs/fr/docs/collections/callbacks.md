@@ -1,5 +1,5 @@
 ---
-sourceHash: 9c0b366426e0036e
+sourceHash: c026489ac99a9cdf
 title: Hooks de table
 sidebar_label: Hooks de table
 description: "Exécutez du code côté serveur à chaque étape du cycle de vie d'une table avec les hooks : restreindre les lectures, masquer des champs, valider et compléter les écritures, réagir aux enregistrements et suppressions, et transformer des colonnes individuelles."
@@ -114,11 +114,11 @@ Levez une exception pour **refuser l'écriture**. Rien n'atteint la base de donn
              "details": { "stage": "beforeSave", "path": "products" } } }
 ```
 
-Pour choisir le statut et le code — un 409 en cas de conflit, un 422 pour un élément bien formé mais inacceptable — levez une exception `RebaseApiError` :
+Pour choisir le statut et le code — un 409 en cas de conflit, un 422 pour un élément bien formé mais inacceptable — levez une exception `CorabaseApiError` :
 
 ```ts
 import { defineTable, col } from "@corabase/server/schema";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 
 export const products = defineTable("products", {
     columns: {
@@ -131,7 +131,7 @@ export const products = defineTable("products", {
         beforeSave: async ({ values, context }) => {
             if (values.slug) {
                 const taken = await context.data.products.count({ where: { slug: ["==", values.slug] } });
-                if (taken > 0) throw new RebaseApiError("That slug is taken", { status: 409, code: "SLUG_TAKEN" });
+                if (taken > 0) throw new CorabaseApiError("That slug is taken", { status: 409, code: "SLUG_TAKEN" });
             }
             return values;
         },
@@ -139,7 +139,7 @@ export const products = defineTable("products", {
 });
 ```
 
-Importez `RebaseApiError` depuis `@corabase/types` : les fichiers de schéma ne chargent pas de code serveur, et il s'agit de la même classe que celle levée par le SDK typé.
+Importez `CorabaseApiError` depuis `@corabase/types` : les fichiers de schéma ne chargent pas de code serveur, et il s'agit de la même classe que celle levée par le SDK typé.
 
 ## `afterSave` et `afterSaveError`
 

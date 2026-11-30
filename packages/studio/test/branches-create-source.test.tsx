@@ -33,7 +33,7 @@ jest.mock("@corabase/app", () => ({
         t: (key: string) => en[key as keyof typeof en] ?? key,
         i18n: { language: "en" }
     }),
-    useRebaseContext: () => ({ databaseAdmin }),
+    useCorabaseContext: () => ({ databaseAdmin }),
     useSnackbarController: () => ({ open: jest.fn() }),
     ConfirmationDialog: () => null
 }));

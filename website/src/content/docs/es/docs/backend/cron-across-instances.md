@@ -1,5 +1,5 @@
 ---
-sourceHash: 5b70161d5798c4d7
+sourceHash: 44c749eaf00a27f9
 title: Cron en múltiples instancias
 sidebar_label: Cron en múltiples instancias
 description: "Cómo se comportan los cron jobs con más de un proceso de servidor: una ejecución por slot, un slot que un reinicio perdió, una pausa que cada réplica respeta y ejecuciones que nunca se superponen."
@@ -63,7 +63,7 @@ al worker, cuando la solicitud fue atendida por un proceso `api` que no ejecuta 
 También sobrevive a reinicios y redespliegues: un job pausado en Studio permanece pausado.
 
 `$TOKEN` es un token de acceso de administrador y `$API_URL` la dirección que imprimió
-`corabase dev` — consulte la [API REST](/docs/backend/cron-jobs-api/).
+`cora dev` — consulte la [API REST](/docs/backend/cron-jobs-api/).
 
 ```bash
 # Pause, for every process, until someone resumes it

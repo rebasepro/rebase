@@ -6,7 +6,7 @@ import { App } from "./App";
 import "./index.css"
 
 // Where this app is mounted, from the `path` declared in corabase.json — passed
-// to Vite as `base` by `corabase build` and read back here. At "/" this is "".
+// to Vite as `base` by `cora build` and read back here. At "/" this is "".
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const router = createBrowserRouter([

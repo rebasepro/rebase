@@ -1,13 +1,13 @@
 /**
  * Recipe: your own login screen.
  *
- * Any built-in screen can be replaced or wrapped through `<Rebase components>`.
+ * Any built-in screen can be replaced or wrapped through `<Corabase components>`.
  * The login screen is `"Auth.LoginView"`, and it is handed the auth controller:
  * sign in with `emailPasswordLogin`, and read a failure from
  * `authProviderError`. Once a user is signed in, the admin renders instead.
  *
  * To use it:
- *   <Rebase components={{ "Auth.LoginView": { Component: BrandedLoginView } }} …>
+ *   <Corabase components={{ "Auth.LoginView": { Component: BrandedLoginView } }} …>
  * Or keep the built-in form and only frame it: `{ Component: …, wrap: true }`
  * hands you the original as `OriginalComponent`.
  */

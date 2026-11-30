@@ -1,5 +1,5 @@
 /**
- * `corabase cloud env` — a project's environment variables.
+ * `cora cloud env` — a project's environment variables.
  *
  *   env list                Keys only — a value is NEVER printed here
  *   env set KEY=VALUE        Create/replace one variable (`--secret` ⇒ write-only)
@@ -9,7 +9,7 @@
  *   env pull [--out .env]    Write revealable values to a local dotenv file
  *
  * With `--preview`, `list`, `set` and `unset` act on what the project's
- * PREVIEWS run with instead (`corabase cloud deploy --preview`), and `reset KEY
+ * PREVIEWS run with instead (`cora cloud deploy --preview`), and `reset KEY
  * --preview` hands a variable back to production's value. A backend preview
  * starts from a copy of production's environment, live third-party keys
  * included; this is how a preview gets a test key instead, or none. Production
@@ -137,13 +137,13 @@ export async function envCommand(action: string | undefined, rawArgs: string[]):
             printEnvHelp();
             break;
         default:
-            fail(`Unknown env command: ${action}`, "Run `corabase cloud env --help`.", "unknown_command");
+            fail(`Unknown env command: ${action}`, "Run `cora cloud env --help`.", "unknown_command");
     }
 }
 
 /** A short human hint about redeploy state (the JSON carries `pendingRedeploy`). */
 function pendingHint(pending: boolean | null): string | undefined {
-    if (pending === true) return chalk.yellow("A variable changed since the last deploy — run `corabase cloud deploy` to apply it.");
+    if (pending === true) return chalk.yellow("A variable changed since the last deploy — run `cora cloud deploy` to apply it.");
     if (pending === null) return chalk.gray("Redeploy state is unknown (deployment history unavailable).");
     return undefined;
 }
@@ -169,7 +169,7 @@ maxPositionals: 0 });
                 console.log(chalk.bold(`  🔑 Environment — project ${projectRef}`));
                 console.log("");
                 if (!res.vars.length) {
-                    console.log(chalk.gray("  No variables. Add one with `corabase cloud env set KEY=VALUE`."));
+                    console.log(chalk.gray("  No variables. Add one with `cora cloud env set KEY=VALUE`."));
                     console.log("");
                     return;
                 }
@@ -231,7 +231,7 @@ async function listPreviewEnv(client: CloudClient, projectId: string, projectRef
             console.log("");
             if (!vars.length) {
                 console.log(chalk.gray("  Nothing — previews get production's values, live keys included."));
-                console.log(chalk.gray("  Replace one with `corabase cloud env set KEY=VALUE --preview`."));
+                console.log(chalk.gray("  Replace one with `cora cloud env set KEY=VALUE --preview`."));
                 console.log("");
                 return;
             }
@@ -284,7 +284,7 @@ export function buildTimeEnvPrefix(key: string): string | undefined {
     return BUILD_TIME_ENV_PREFIXES.find((prefix) => key.toUpperCase().startsWith(prefix));
 }
 
-/** The flags `corabase cloud env set` takes, on top of the global cloud ones. */
+/** The flags `cora cloud env set` takes, on top of the global cloud ones. */
 export const ENV_SET_FLAGS = {
     "--secret": Boolean,
     "--force": Boolean,
@@ -331,11 +331,11 @@ export function envKeyForPrompt(
 ): string {
     const first = operands[0] ?? "";
     if (flags["--stdin"]) {
-        fail("--prompt and --stdin are two ways to give the value; pass one.", "`corabase cloud env set KEY --prompt` on a terminal, or pipe it to `--stdin`.", "usage");
+        fail("--prompt and --stdin are two ways to give the value; pass one.", "`cora cloud env set KEY --prompt` on a terminal, or pipe it to `--stdin`.", "usage");
     }
     if (operands.length !== 1 || first.includes("=") || first.trim() === "") {
         fail(
-            "With --prompt, name only the variable: `corabase cloud env set KEY --prompt`.",
+            "With --prompt, name only the variable: `cora cloud env set KEY --prompt`.",
             "The value is typed at the prompt, so it cannot also be on the command line.",
             "usage"
         );
@@ -343,7 +343,7 @@ export function envKeyForPrompt(
     if (!isTTY) {
         fail(
             "--prompt asks for the value on a terminal, and standard input is not one.",
-            "Pipe it in instead: `printf %s \"$VALUE\" | corabase cloud env set KEY --stdin --secret`.",
+            "Pipe it in instead: `printf %s \"$VALUE\" | cora cloud env set KEY --stdin --secret`.",
             "input_required"
         );
     }
@@ -369,7 +369,7 @@ export function envValueFromStdin(
     const first = operands[0] ?? "";
     if (operands.length !== 1 || first.includes("=")) {
         fail(
-            "With --stdin, name only the variable: `corabase cloud env set KEY --stdin`.",
+            "With --stdin, name only the variable: `cora cloud env set KEY --stdin`.",
             "The value is read from standard input, so it cannot also be on the command line.",
             "usage"
         );
@@ -377,7 +377,7 @@ export function envValueFromStdin(
     if (isTTY) {
         fail(
             "--stdin reads the value from a pipe, and standard input is a terminal.",
-            "Pipe it in: `printf %s \"$VALUE\" | corabase cloud env set KEY --stdin`.",
+            "Pipe it in: `printf %s \"$VALUE\" | cora cloud env set KEY --stdin`.",
             "usage"
         );
     }
@@ -388,7 +388,7 @@ export function envValueFromStdin(
  * What `env set` was asked to store.
  *
  * The sharp one in this family: the old operand filter left `--project`'s value
- * in the operand list, so `corabase cloud env set KEY -p acme` parsed as the
+ * in the operand list, so `cora cloud env set KEY -p acme` parsed as the
  * `KEY VALUE` form and stored the project slug as KEY's value — a write that
  * succeeds, reports success, and is wrong. Strict parsing consumes `-p` with
  * its value, leaving `["KEY"]` and the documented empty value.
@@ -426,7 +426,7 @@ async function setEnv(rawArgs: string[]): Promise<void> {
     const projectRef = displayProjectRef(rawArgs);
 
     if (!parsed || !parsed.key) {
-        fail("Usage: corabase cloud env set KEY=VALUE [--secret]", undefined, "usage");
+        fail("Usage: cora cloud env set KEY=VALUE [--secret]", undefined, "usage");
     }
 
     // Refused rather than warned. A warning is the wrong instrument here: this
@@ -446,7 +446,7 @@ async function setEnv(rawArgs: string[]): Promise<void> {
             // `VITE_API_URL` is the exception: the local build reads it from the
             // shell alone (`staticBuildEnv`), never from a file.
             "A managed deploy builds the frontend on this machine: set it in your shell when you run " +
-                `\`corabase cloud deploy\`${parsed!.key === "VITE_API_URL" ? "" : ", or in the app's .env.production"}. ` +
+                `\`cora cloud deploy\`${parsed!.key === "VITE_API_URL" ? "" : ", or in the app's .env.production"}. ` +
                 "A --source build runs on the platform and " +
                 "never receives .env files: set it in the build itself — an ENV line in your Dockerfile, or " +
                 "`define` in your bundler config. Pass --force if your build genuinely reads this at run time.",
@@ -475,7 +475,7 @@ async function setEnv(rawArgs: string[]): Promise<void> {
         emit(
             () => {
                 success(`Previews of ${projectRef} now run with their own ${chalk.bold(res!.var.key)}${res!.var.secret ? chalk.magenta(" (secret)") : ""}. Production is unchanged.`);
-                console.log(`  ${chalk.yellow("Pending redeploy")} — each preview takes it at its next \`corabase cloud deploy --preview\`.`);
+                console.log(`  ${chalk.yellow("Pending redeploy")} — each preview takes it at its next \`cora cloud deploy --preview\`.`);
                 console.log("");
             },
             { success: true, preview: true, key: res!.var.key, secret: res!.var.secret, pendingRedeploy: true }
@@ -492,7 +492,7 @@ async function setEnv(rawArgs: string[]): Promise<void> {
         emit(
             () => {
                 success(`Set ${chalk.bold(res.var.key)}${res.var.secret ? chalk.magenta(" (secret)") : ""}`);
-                console.log(`  ${chalk.yellow("Pending redeploy")} — run \`corabase cloud deploy\` to apply it.`);
+                console.log(`  ${chalk.yellow("Pending redeploy")} — run \`cora cloud deploy\` to apply it.`);
                 console.log("");
             },
             {
@@ -512,7 +512,7 @@ async function setEnv(rawArgs: string[]): Promise<void> {
  * The variable `env unset` / `env reveal` names.
  *
  * `unset` is a delete, and the operand filter aimed it at the wrong variable:
- * `corabase cloud env unset -p acme` removed a variable called "acme" from the
+ * `cora cloud env unset -p acme` removed a variable called "acme" from the
  * linked project instead of reporting a missing KEY, and `env unset -p acme
  * KEY` removed "acme" instead of KEY. Both read `--project`'s value as the
  * operand — a plain word in the right position that no flag filter can catch.
@@ -544,7 +544,7 @@ export function resolveEnvKeyArgs(rawArgs: string[], action: string): { key: str
     });
     const preview = flags["--preview"] === true;
     if (positionals.length > 1 && !preview) {
-        fail(`\`corabase cloud env ${action} ${positionals.join(" ")}\`: one KEY at most.`, "A preview is named after --preview.", "usage");
+        fail(`\`cora cloud env ${action} ${positionals.join(" ")}\`: one KEY at most.`, "A preview is named after --preview.", "usage");
     }
     return {
         key: positionals[0],
@@ -558,7 +558,7 @@ async function unsetEnv(rawArgs: string[], action: string): Promise<void> {
     const { key, preview, yes } = resolveEnvKeyArgs(rawArgs, action);
     // Refused before the login round-trip: an unusable line is unusable whether
     // or not there is a session behind it.
-    if (!key) fail("Usage: corabase cloud env unset KEY [--preview]", undefined, "usage");
+    if (!key) fail("Usage: cora cloud env unset KEY [--preview]", undefined, "usage");
     const { client } = await requireClient(rawArgs);
     const projectId = await requireProject(rawArgs, client);
 
@@ -574,7 +574,7 @@ async function unsetEnv(rawArgs: string[], action: string): Promise<void> {
         emit(
             () => {
                 success(`Previews now run without ${chalk.bold(key!)}. Production is unchanged.`);
-                console.log(`  ${chalk.yellow("Pending redeploy")} — each preview takes it at its next \`corabase cloud deploy --preview\`.`);
+                console.log(`  ${chalk.yellow("Pending redeploy")} — each preview takes it at its next \`cora cloud deploy --preview\`.`);
                 console.log("");
             },
             { success: true, preview: true, key, unset: true, pendingRedeploy: true }
@@ -598,7 +598,7 @@ async function unsetEnv(rawArgs: string[], action: string): Promise<void> {
         emit(
             () => {
                 success(`Removed ${chalk.bold(key!)}`);
-                console.log(`  ${chalk.yellow("Pending redeploy")} — run \`corabase cloud deploy\` to apply it.`);
+                console.log(`  ${chalk.yellow("Pending redeploy")} — run \`cora cloud deploy\` to apply it.`);
                 console.log("");
             },
             { success: true,
@@ -615,7 +615,7 @@ async function resetPreviewEnv(rawArgs: string[]): Promise<void> {
     const { key, preview } = resolveEnvKeyArgs(rawArgs, "reset");
     if (!key || !preview) {
         fail(
-            "Usage: corabase cloud env reset KEY --preview",
+            "Usage: cora cloud env reset KEY --preview",
             "`reset` hands a variable in previews back to production's value; production itself has nothing to reset to.",
             "usage"
         );
@@ -630,14 +630,14 @@ async function resetPreviewEnv(rawArgs: string[]): Promise<void> {
     } catch (e) {
         previewsUnavailable(e);
         if ((e as { status?: number })?.status === 404) {
-            fail(`Previews have no value of their own for ${key}.`, "`corabase cloud env list --preview` lists them.", "not_found");
+            fail(`Previews have no value of their own for ${key}.`, "`cora cloud env list --preview` lists them.", "not_found");
         }
         reportError(e, "Failed to reset the preview variable");
     }
     emit(
         () => {
             success(`Previews take production's ${chalk.bold(key!)} again.`);
-            console.log(`  ${chalk.yellow("Pending redeploy")} — each preview takes it at its next \`corabase cloud deploy --preview\`.`);
+            console.log(`  ${chalk.yellow("Pending redeploy")} — each preview takes it at its next \`cora cloud deploy --preview\`.`);
             console.log("");
         },
         { success: true, preview: true, key, reset: true, pendingRedeploy: true }
@@ -646,19 +646,19 @@ async function resetPreviewEnv(rawArgs: string[]): Promise<void> {
 
 async function revealEnv(rawArgs: string[]): Promise<void> {
     const { key, preview, previewName } = resolveEnvKeyArgs(rawArgs, "reveal");
-    if (!key) fail("Usage: corabase cloud env reveal KEY [--preview <name>]", undefined, "usage");
+    if (!key) fail("Usage: cora cloud env reveal KEY [--preview <name>]", undefined, "usage");
     if (preview) {
         // Refused before the login round-trip, like every unusable line.
         if (key !== "CORABASE_SERVICE_KEY") {
             fail(
                 `Only CORABASE_SERVICE_KEY is revealed per preview; ${key} is not one a preview holds of its own.`,
-                "A preview runs with production's variables and the overrides `corabase cloud env list --preview` shows.",
+                "A preview runs with production's variables and the overrides `cora cloud env list --preview` shows.",
                 "usage"
             );
         }
-        const name = previewNameArg(previewName, "corabase cloud env reveal CORABASE_SERVICE_KEY --preview <name>");
+        const name = previewNameArg(previewName, "cora cloud env reveal CORABASE_SERVICE_KEY --preview <name>");
         const { client } = await requireClient(rawArgs);
-        // The same call as `corabase cloud service-key --preview <name>`.
+        // The same call as `cora cloud service-key --preview <name>`.
         return revealPreviewServiceKey(client, await requireProject(rawArgs, client), name);
     }
     const { client } = await requireClient(rawArgs);
@@ -688,7 +688,7 @@ async function revealEnv(rawArgs: string[]): Promise<void> {
     if (found?.secret) {
         fail(
             `${key} is a secret (write-only) variable; its value cannot be revealed.`,
-            "Replace it with `corabase cloud env set KEY=VALUE` if you need to change it.",
+            "Replace it with `cora cloud env set KEY=VALUE` if you need to change it.",
             "secret_write_only"
         );
     }

@@ -1,22 +1,22 @@
 import React, { useMemo } from "react";
 import { MemoryRouter } from "react-router";
 import {
-    useRebaseEmbedHost,
-    useRebaseRegistry
+    useCorabaseEmbedHost,
+    useCorabaseRegistry
 } from "@corabase/app";
 import { ErrorBoundary } from "@corabase/ui";
 
-import { RebaseAuthGate } from "./RebaseAuthGate";
-import { RebaseNavigation } from "./RebaseNavigation";
+import { CorabaseAuthGate } from "./CorabaseAuthGate";
+import { CorabaseNavigation } from "./CorabaseNavigation";
 import { SideDialogs } from "./SideDialogs";
-import { RebaseLayout } from "./RebaseLayout";
-import { RebaseRouteDefs } from "./RebaseRouteDefs";
+import { CorabaseLayout } from "./CorabaseLayout";
+import { CorabaseRouteDefs } from "./CorabaseRouteDefs";
 
-export interface RebaseShellProps {
+export interface CorabaseShellProps {
     title?: string;
     /**
      * Top bar. Only rendered if provided — pass `<AppBar/>` for the default
-     * one — or when `<Rebase components>` overrides `"Shell.AppBar"`.
+     * one — or when `<Corabase components>` overrides `"Shell.AppBar"`.
      */
     appBar?: React.ReactNode;
     drawer?: React.ReactNode;
@@ -38,19 +38,19 @@ export interface RebaseShellProps {
  * Convenience component that composes all four admin layers:
  *
  * ```
- * <RebaseAuthGate>
- *   <RebaseNavigation>
- *     <RebaseRouteDefs layout={<RebaseLayout>}>
+ * <CorabaseAuthGate>
+ *   <CorabaseNavigation>
+ *     <CorabaseRouteDefs layout={<CorabaseLayout>}>
  *       {children}
- *     </RebaseRouteDefs>
- *   </RebaseNavigation>
- * </RebaseAuthGate>
+ *     </CorabaseRouteDefs>
+ *   </CorabaseNavigation>
+ * </CorabaseAuthGate>
  * ```
  *
  * Each layer is independently usable — see their individual docs.
- * RebaseShell is sugar that composes them all with sensible defaults.
+ * CorabaseShell is sugar that composes them all with sensible defaults.
  */
-export function RebaseShell(props: RebaseShellProps) {
+export function CorabaseShell(props: CorabaseShellProps) {
     const {
         title = "Corabase",
         appBar,
@@ -62,8 +62,8 @@ export function RebaseShell(props: RebaseShellProps) {
         children
     } = props;
 
-    const registry = useRebaseRegistry();
-    const embed = useRebaseEmbedHost();
+    const registry = useCorabaseRegistry();
+    const embed = useCorabaseEmbedHost();
 
     // Compute devViews for the layout's AdminModeSyncer
     const devViews = useMemo(() => {
@@ -76,22 +76,22 @@ export function RebaseShell(props: RebaseShellProps) {
     if (embed) {
         return (
             <MemoryRouter>
-                <RebaseNavigation>
+                <CorabaseNavigation>
                     <ErrorBoundary>{embed.renderCms()}</ErrorBoundary>
                     {/* Where records open over the screen; the layout draws it otherwise. */}
                     <SideDialogs/>
-                </RebaseNavigation>
+                </CorabaseNavigation>
             </MemoryRouter>
         );
     }
 
     return (
-        <RebaseAuthGate logo={logo} logoDark={logoDark}>
-            <RebaseNavigation>
+        <CorabaseAuthGate logo={logo} logoDark={logoDark}>
+            <CorabaseNavigation>
                 <ErrorBoundary fullPage>
-                    <RebaseRouteDefs
+                    <CorabaseRouteDefs
                         layout={
-                            <RebaseLayout
+                            <CorabaseLayout
                                 title={title}
                                 appBar={appBar}
                                 drawer={drawer}
@@ -104,9 +104,15 @@ export function RebaseShell(props: RebaseShellProps) {
                         }
                     >
                         {children}
-                    </RebaseRouteDefs>
+                    </CorabaseRouteDefs>
                 </ErrorBoundary>
-            </RebaseNavigation>
-        </RebaseAuthGate>
+            </CorabaseNavigation>
+        </CorabaseAuthGate>
     );
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseShellProps` in 0.39. */
+export type { CorabaseShellProps as RebaseShellProps };
+/** @deprecated Renamed to `CorabaseShell` in 0.39. */
+export { CorabaseShell as RebaseShell };

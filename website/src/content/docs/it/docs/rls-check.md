@@ -1,5 +1,5 @@
 ---
-sourceHash: 9baf3133fe9b430b
+sourceHash: 106129a5a147351b
 slug: it/docs/rls-check
 title: rls-check
 description: Esegui l'audit della row-level security su qualsiasi database PostgreSQL — Supabase, Neon, RDS o il tuo server. Sola lettura, nessuna registrazione, Corabase non richiesto.
@@ -149,9 +149,9 @@ mostrarne il risultato nel pannello di amministrazione:
 
 ```ts
 import { scan } from "@corabase/rls-check";
-import type { RebaseBackendConfig } from "@corabase/server";
+import type { CorabaseBackendConfig } from "@corabase/server";
 
-const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
+const rlsAudit: CorabaseBackendConfig["rlsAudit"] = {
     enabled: true,
     scan,
     intervalMs: 24 * 60 * 60 * 1000,  // the default
@@ -159,9 +159,9 @@ const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
 };
 ```
 
-Passalo come `rlsAudit` nell'oggetto fornito a `initializeRebaseBackend`.
+Passalo come `rlsAudit` nell'oggetto fornito a `initializeCorabaseBackend`.
 
-Nel runtime — `corabase dev`, `corabase start` e l'immagine server pubblicata —
+Nel runtime — `cora dev`, `cora start` e l'immagine server pubblicata —
 non c'è un oggetto di questo tipo da passare, quindi imposta invece `CORABASE_RLS_AUDIT=true`,
 con intervallo e soglia predefiniti. Lo scanner deve comunque provenire dal tuo
 progetto: aggiungi `@corabase/rls-check` alle relative dipendenze affinché il bundle lo includa.
@@ -242,7 +242,7 @@ Quando trovi un fix di questo tipo:
 2. modifica il relativo `rls` — consulta [row-level security](/docs/collections/security-rules);
 3. se la tabella specifica `rls: "inherit"`, eredita `defaultRls` da
    `backend/schema/index.ts`, che è quindi il file da modificare;
-4. esegui nuovamente il deploy — l'avvio riapplica le policy — oppure esegui `corabase db push`.
+4. esegui nuovamente il deploy — l'avvio riapplica le policy — oppure esegui `cora db push`.
 
 Una policy creata a mano, all'interno di una migrazione, non viene toccata da questo meccanismo e la relativa soluzione rimane l'SQL da eseguire.
 

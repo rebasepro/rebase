@@ -1,5 +1,5 @@
 ---
-sourceHash: 17c570bd03cfcf85
+sourceHash: 40624a66a6aed398
 title: Aggregate und Suche
 sidebar_label: Aggregate & Suche
 description: "Zählen, summieren und gruppieren mit dem SDK, in JSON-Spalten filtern und Volltext- sowie Vektorsuche über den Client ausführen."
@@ -247,9 +247,9 @@ Mit einem `threshold` enthält das Ergebnis kein `meta.total` – das Zählen de
 
   Wenn Sie nichts angeben, installiert Corabase nichts – installieren Sie sie stattdessen einmalig manuell. In beiden Fällen wird die Spalte erstellt, und Postgres lehnt sie auf einer Datenbank, die über keines von beidem verfügt, mit `type "vector" does not exist` ab und weist auf beide Lösungswege hin.
 
-Die Spalte, ihr ANN-Index und dieser `CREATE EXTENSION`-Befehl werden in `.rebase/sql/vector.sql` neben `schema.sql` und `policies.sql` generiert, und `corabase db push` wendet sie für Sie an. Sie befinden sich in einer eigenen Datei, da Atlas – die Engine hinter `db push` – sein Diff berechnet, indem es `schema.sql` in einer temporären Scratch-Datenbank materialisiert, die zu Beginn jedes Laufs geleert wird. Ein `VECTOR(n)` darin würde sonst gegen eine Datenbank aufgelöst, die niemals über pgvector verfügen kann.
+Die Spalte, ihr ANN-Index und dieser `CREATE EXTENSION`-Befehl werden in `.rebase/sql/vector.sql` neben `schema.sql` und `policies.sql` generiert, und `cora db push` wendet sie für Sie an. Sie befinden sich in einer eigenen Datei, da Atlas – die Engine hinter `db push` – sein Diff berechnet, indem es `schema.sql` in einer temporären Scratch-Datenbank materialisiert, die zu Beginn jedes Laufs geleert wird. Ein `VECTOR(n)` darin würde sonst gegen eine Datenbank aufgelöst, die niemals über pgvector verfügen kann.
 
-`corabase db generate` hängt diese Datei an die geschriebene Migration an, sodass eine Migration, die auf einer frischen Datenbank ausgeführt wird, die Spalte ebenfalls erstellt. Eine Änderung ausschließlich an der Vector-Eigenschaft erzeugt keine Migration, da das von Atlas verglichene Schema unverändert ist – `db generate` weist darauf hin, wenn dies geschieht.
+`cora db generate` hängt diese Datei an die geschriebene Migration an, sodass eine Migration, die auf einer frischen Datenbank ausgeführt wird, die Spalte ebenfalls erstellt. Eine Änderung ausschließlich an der Vector-Eigenschaft erzeugt keine Migration, da das von Atlas verglichene Schema unverändert ist – `db generate` weist darauf hin, wenn dies geschieht.
 
 ### Der Index
 

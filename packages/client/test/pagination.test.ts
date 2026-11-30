@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { createTableClient } from "../src/table";
-import { RebaseApiError, Transport } from "../src/transport";
-import { RebasePaginationError } from "@corabase/common";
+import { CorabaseApiError, Transport } from "../src/transport";
+import { CorabasePaginationError } from "@corabase/common";
 import { createMockTransport as createSharedMockTransport, type RequestAnswer } from "./support/fake-transport";
 
 /**
@@ -107,7 +107,7 @@ describe("TableClient.iterate", () => {
             for await (const _row of client.iterate({ pageSize: 2, maxPages: 4 })) {
                 // drain
             }
-        })()).rejects.toThrow(RebasePaginationError);
+        })()).rejects.toThrow(CorabasePaginationError);
 
         expect(mockRequest).toHaveBeenCalledTimes(4);
     });
@@ -477,7 +477,7 @@ describe("count on the wire", () => {
         // column name and answers 400 UNKNOWN_FILTER_FIELD.
         const client = createTableClient<JobModel>(transport, "jobs");
         mockRequest
-            .mockRejectedValueOnce(new RebaseApiError("Unknown filter field 'count' on table 'jobs'", {
+            .mockRejectedValueOnce(new CorabaseApiError("Unknown filter field 'count' on table 'jobs'", {
                 status: 400,
                 code: "UNKNOWN_FILTER_FIELD",
                 details: { field: "count", collection: "jobs" }
@@ -499,7 +499,7 @@ describe("count on the wire", () => {
     it("any other unknown-field 400 is the caller's, not retried", async () => {
         // Untyped rows: the filter names a field the model does not have, on purpose.
         const client = createTableClient(transport, "jobs");
-        mockRequest.mockRejectedValueOnce(new RebaseApiError("Unknown filter field 'nope'", {
+        mockRequest.mockRejectedValueOnce(new CorabaseApiError("Unknown filter field 'nope'", {
             status: 400,
             code: "UNKNOWN_FILTER_FIELD",
             details: { field: "nope", collection: "jobs" }

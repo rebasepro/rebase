@@ -206,7 +206,7 @@ const EXTENDED_MESSAGES = new Set(["P", "B", "D", "E", "C"]);
  * second ReadyForQuery. Real Postgres sends one: after an error it ignores
  * everything up to the Sync and answers the Sync. `pg` absorbs the extra one
  * when both arrive in one read. When they arrive apart — under load, a script
- * beside a running `corabase dev` — it takes the second as the answer to the
+ * beside a running `cora dev` — it takes the second as the answer to the
  * next query it sent:
  *
  *  - a refused write's ROLLBACK "finished" on it, the pool saw the client
@@ -262,9 +262,9 @@ export class ReadyForQueryLedger {
 /** What a client over the managed database's limit is told, and what to do. */
 export const NO_FREE_CONNECTION = {
     message: "The managed development database has no free connection: it accepts only a few at a time, " +
-        "and other clients hold them — a running `corabase dev` holds some.",
-    hint: "Stop another process that uses it (a second backend, `corabase console`, psql or a database GUI) " +
-        "and connect again. For several backends at once, run Postgres in Docker: `corabase dev --docker`."
+        "and other clients hold them — a running `cora dev` holds some.",
+    hint: "Stop another process that uses it (a second backend, `cora console`, psql or a database GUI) " +
+        "and connect again. For several backends at once, run Postgres in Docker: `cora dev --docker`."
 };
 
 /**
@@ -405,8 +405,8 @@ export class NotificationProxy {
         // (0.2.9) handles a reset by detaching the connection's listeners
         // before its `close`, the one event it stops counting a connection
         // on, so every such exit cost one of the few connections it accepts
-        // until the daemon restarted, and the next `corabase db migrate` beside
-        // a running `corabase dev` got `Error: EOF`. Ended, the server reads an
+        // until the daemon restarted, and the next `cora db migrate` beside
+        // a running `cora dev` got `Error: EOF`. Ended, the server reads an
         // ordinary close, and the proxy's upstream closes once it has.
         const close = () => {
             this.connections.delete(connection);

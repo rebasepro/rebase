@@ -28,7 +28,7 @@ jest.mock("@corabase/app", () => {
         useFetch: () => ({ entity, dataLoading: false, dataLoadingError: undefined }),
         usePermissions: () => ({ canEdit: () => true, canCreate: () => false, canDelete: () => false }),
         useAuthController: () => ({ user: { uid: "u1" } }),
-        useRebaseContext: () => context,
+        useCorabaseContext: () => context,
         useData: () => data
     };
     return new Proxy({}, {
@@ -74,7 +74,7 @@ jest.mock("../../src/components/SideDialogs", () => {
     return { useSideDialogContext: () => context };
 });
 
-import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@corabase/app";
+import { AuthControllerContext, CustomizationControllerContext, CorabaseI18nProvider } from "@corabase/app";
 import { EditViewBinding } from "../../src/components/EditViewBinding";
 import { DetailViewBinding } from "../../src/components/DetailViewBinding";
 import { UrlContext } from "../../src/hooks/navigation/contexts/UrlContext";
@@ -128,7 +128,7 @@ function renderRecord(layout: "split" | "side_panel", props: { onCloseRequest?: 
             parentEntityIds={[]}
             onCloseRequest={props.onCloseRequest}/>;
     return render(
-        <RebaseI18nProvider locale="en">
+        <CorabaseI18nProvider locale="en">
             <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
             <CustomizationControllerContext.Provider value={customization}>
                 <MemoryRouter>
@@ -138,7 +138,7 @@ function renderRecord(layout: "split" | "side_panel", props: { onCloseRequest?: 
                 </MemoryRouter>
             </CustomizationControllerContext.Provider>
             </AuthControllerContext.Provider>
-        </RebaseI18nProvider>
+        </CorabaseI18nProvider>
     );
 }
 

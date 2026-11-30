@@ -43,7 +43,7 @@ import { type LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import { testUser } from "./test-user.js";
 import { tablesFrom } from "../helpers/tables.js";
 import { tablesFromCollections } from "../helpers/tables.js";
@@ -133,7 +133,7 @@ describe("behind PgBouncer in transaction mode, with a hot standby (E2E)", () =>
     let poolerIp: string;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
     let adapter: ReturnType<typeof createPostgresAdapter>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     let admin: SQLAdmin;
     const originalNodeEnv = process.env.NODE_ENV;
 
@@ -166,7 +166,7 @@ describe("behind PgBouncer in transaction mode, with a hot standby (E2E)", () =>
             // paused standby must keep serving, which is what shows it serves.
             readRouting: { stickyMs: STICKY_MS, maxLagMs: 600_000 }
         });
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app: new Hono(),
             server: createServer(),
             ...tablesFrom([notes]),
@@ -179,7 +179,7 @@ describe("behind PgBouncer in transaction mode, with a hot standby (E2E)", () =>
 
     afterAll(async () => {
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         process.env.NODE_ENV = originalNodeEnv;
         await connection?.pool.end().catch(() => {});
         await compose("down", "-v", "--remove-orphans").catch(() => {});

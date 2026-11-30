@@ -2,7 +2,7 @@
  * What this project needs from wherever it runs.
  *
  * One declaration per resource, and this is the only place they are declared.
- * The backend reads them, `corabase resources --write` records them in
+ * The backend reads them, `cora resources --write` records them in
  * `rebase.resources.json` for a host to read before it runs anything, and the
  * frontend can be handed the same list with `declaredStorageSources()`.
  *

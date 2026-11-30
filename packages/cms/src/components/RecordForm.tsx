@@ -37,7 +37,7 @@ export type RecordFormProps<M extends Record<string, unknown> = Record<string, u
 export type RecordPanelCollection<M extends Record<string, unknown> = Record<string, unknown>> = {
     /**
      * The collection the record belongs to: its name (`"orders"`), registered
-     * with `<RebaseCMS>` or a {@link CollectionsProvider} above, or the
+     * with `<CorabaseCMS>` or a {@link CollectionsProvider} above, or the
      * collection as a value — a `defineFirestoreCollection`, or a table's
      * collection you built (`collectionFromTable`). Handed over as a value
      * where no CMS navigation is mounted above, the panel brings its own
@@ -125,22 +125,22 @@ export type RecordFormOptions<M extends Record<string, unknown> = Record<string,
 };
 
 /**
- * One record's form — loaded by id, saved through `<Rebase>`'s data layer —
+ * One record's form — loaded by id, saved through `<Corabase>`'s data layer —
  * to drop into a page of your own app.
  *
- * Needs `<Rebase>` and a React Router router above it (any router, any path).
+ * Needs `<Corabase>` and a React Router router above it (any router, any path).
  * Where no CMS navigation is mounted above, it brings its own
- * {@link CollectionsProvider}, so `<RebaseCMS>`, `<RebaseNavigation>` and
- * `<RebaseShell>` are not needed.
+ * {@link CollectionsProvider}, so `<CorabaseCMS>`, `<CorabaseNavigation>` and
+ * `<CorabaseShell>` are not needed.
  *
  * @example
  * ```tsx
- * <Rebase client={client} authController={authController}>
+ * <Corabase client={client} authController={authController}>
  *     <BrowserRouter>
  *         <RecordForm collection={postsCollection} id="123"
  *             onSaved={({ id }) => toast(`Saved ${id}`)}/>
  *     </BrowserRouter>
- * </Rebase>
+ * </Corabase>
  * ```
  *
  * @group Components

@@ -686,7 +686,7 @@ const StorageFilesBrowser = () => {
     const snackbarController = useSnackbarController();
 
     // Available backends to browse. Always includes the default; named
-    // sources come from `<Rebase storageSources={...}>`.
+    // sources come from `<Corabase storageSources={...}>`.
     const sourceKeys = useMemo(() => {
         const keys = Object.keys(storageSources.sources);
         if (!keys.includes(DEFAULT_STORAGE_SOURCE_KEY)) keys.unshift(DEFAULT_STORAGE_SOURCE_KEY);

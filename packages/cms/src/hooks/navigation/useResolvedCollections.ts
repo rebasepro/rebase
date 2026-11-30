@@ -1,8 +1,8 @@
 
-import type { RebasePlugin, AdminCollection } from "@corabase/cms-types";
+import type { CorabasePlugin, AdminCollection } from "@corabase/cms-types";
 import { useRef, useMemo } from "react";
 
-import { RebaseSdkData, User } from "@corabase/types";
+import { CorabaseSdkData, User } from "@corabase/types";
 import { AuthController, CollectionRegistryController, CollectionRegistry } from "@corabase/cms-types";
 import type { CollectionConfigsBuilder } from "@corabase/cms-types";
 
@@ -13,8 +13,8 @@ import { useAsyncResolver } from "./useAsyncResolver";
 export type UseResolvedCollectionsProps<EC extends AdminCollection, USER extends User> = {
     authController: AuthController<USER>;
     collections?: EC[] | CollectionConfigsBuilder<EC>;
-    data: RebaseSdkData;
-    plugins?: RebasePlugin[];
+    data: CorabaseSdkData;
+    plugins?: CorabasePlugin[];
     disabled?: boolean;
     /**
      * What the collections are built from is still being fetched (the tables

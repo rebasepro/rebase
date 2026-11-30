@@ -1,5 +1,5 @@
 /**
- * Make `corabase dev` the only command a new project needs.
+ * Make `cora dev` the only command a new project needs.
  *
  * The scaffolded project prints three steps — start the database container,
  * push the schema, start the dev server — and a first-time reader has to
@@ -18,7 +18,7 @@
  *   2. Nothing is listening on it. A database that answers is left completely
  *      alone — no push, no inspection, no connection.
  *   3. The project has a `docker-compose.yml` declaring a `db` service, i.e.
- *      the one `corabase init` wrote. Without it there is nothing to start and
+ *      the one `cora init` wrote. Without it there is nothing to start and
  *      the backend's own error is the better message.
  *   4. Docker is available. If it is not, the manual steps are printed and dev
  *      continues — a preflight must never be the reason the command fails.
@@ -135,7 +135,7 @@ export function composeDeclaresDbService(yamlText: string): boolean {
  *
  * So the URL is derived rather than required: the compose file names the user,
  * the database and the published host port, and `.env` holds the password
- * compose itself interpolates. That is the same string `corabase init` writes as
+ * compose itself interpolates. That is the same string `cora init` writes as
  * the commented-out `DATABASE_URL`, which is what makes uncommenting that line
  * and passing `--docker` reach the same database.
  *
@@ -323,7 +323,7 @@ export function closedDatabaseName(error: unknown): string | null {
     return "cause" in error ? closedDatabaseName(error.cause) : null;
 }
 
-/** Open `databaseUrl`'s database again with the driver, as every `corabase db branch` command does first. */
+/** Open `databaseUrl`'s database again with the driver, as every `cora db branch` command does first. */
 async function reopenWithDriver(databaseUrl: string): Promise<ClosedDatabaseHeal> {
     const { reopenClosedDatabases, reopenedDatabasesNotice } = await import("@corabase/server-postgres");
     const result = await reopenClosedDatabases(databaseUrl);
@@ -342,7 +342,7 @@ async function reopenWithDriver(databaseUrl: string): Promise<ClosedDatabaseHeal
  * "not yet" into an answer.
  *
  * Except one, which is not "not yet": a database closed to new connections
- * (`closedDatabaseName`), which is what a `corabase db branch create --force`
+ * (`closedDatabaseName`), which is what a `cora db branch create --force`
  * killed mid-copy leaves its source as. Waiting cannot open it, and it was
  * waited on for the whole minute. It is opened again with the driver's
  * `reopenClosedDatabases`, once, and then either answers or the wait ends at
@@ -403,7 +403,7 @@ export async function waitForQueryable(
 /**
  * What a failed schema push printed, as lines to show.
  *
- * `corabase dev` runs the push with its output captured, so a successful start
+ * `cora dev` runs the push with its output captured, so a successful start
  * stays quiet. On a failure that captured output is the diagnosis, and it was
  * being dropped: the warning said "fix the error above" over nothing at all.
  * The child's stdout and stderr are what is shown — not execa's own message,
@@ -688,7 +688,7 @@ export interface EnsureDevDatabaseOptions {
     disabled: boolean;
     /** Whether the project declares tables worth pushing (`backend/schema/index.ts`). */
     hasTables: boolean;
-    /** Runs `corabase db push` for this project. Injected so tests need no database. */
+    /** Runs `cora db push` for this project. Injected so tests need no database. */
     pushSchema: () => Promise<void>;
     /**
      * Brings the compose `db` service up. Injected for the same reason
@@ -754,13 +754,13 @@ export async function ensureDevDatabase(options: EnsureDevDatabaseOptions): Prom
     if (composeText === null || !composeDeclaresDbService(composeText)) return { action: "no-compose" };
 
     const manualSteps =
-        `${chalk.cyan("docker compose up -d db")} then ${chalk.cyan("corabase db push")}`;
+        `${chalk.cyan("docker compose up -d db")} then ${chalk.cyan("cora db push")}`;
 
     // Would starting that container answer *this* DSN? A `.env` naming a port
     // the compose file does not publish is the commonest way to get here, and
     // starting the container then told the reader the exact opposite of the
     // truth: `⚠ The database container did not begin listening on port 3139.
-    // Run docker compose up -d db then corabase db push to see why.` The
+    // Run docker compose up -d db then cora db push to see why.` The
     // container was up and healthy on 5436; the port in `.env` was what was
     // wrong. And a container nobody asked for was left running.
     const composePort = composeHostPort(composeText);
@@ -815,9 +815,9 @@ export async function ensureDevDatabase(options: EnsureDevDatabaseOptions): Prom
     if (!readiness.ready && readiness.closedDatabase !== undefined) {
         const name = readiness.closedDatabase;
         const hint = `Database "${name}" on port ${target.port} is closed to new connections (ALLOW_CONNECTIONS false), `
-            + "and could not be opened again. `corabase db branch create --force` closes its source for the copy, and one "
+            + "and could not be opened again. `cora db branch create --force` closes its source for the copy, and one "
             + "stopped before it finished leaves it closed; nothing in it is lost. Open it with "
-            + `${chalk.cyan("corabase db branch list")} (every corabase db branch command opens it first), or run, connected `
+            + `${chalk.cyan("cora db branch list")} (every cora db branch command opens it first), or run, connected `
             + `to the server's postgres database: ALTER DATABASE "${name.replace(/"/g, '""')}" ALLOW_CONNECTIONS true;`;
         log(`  ${chalk.yellow("⚠")} ${chalk.gray(hint)}`);
         return { action: "start-failed", hint };
@@ -826,7 +826,7 @@ export async function ensureDevDatabase(options: EnsureDevDatabaseOptions): Prom
         const seconds = Math.round((options.readyTimeoutMs ?? 60_000) / 1000);
         const hint = `The database container is listening on port ${target.port} but did not answer a query `
             + `within ${seconds}s (${readiness.error}). Run ${chalk.cyan("docker compose logs db")} to see why, `
-            + `then ${chalk.cyan("corabase db push")}.`;
+            + `then ${chalk.cyan("cora db push")}.`;
         log(`  ${chalk.yellow("⚠")} ${chalk.gray(hint)}`);
         return { action: "start-failed", hint };
     }
@@ -845,7 +845,7 @@ export async function ensureDevDatabase(options: EnsureDevDatabaseOptions): Prom
         // here, before the line that refers to it. Then the one thing the
         // reader needs next: the server is still starting, and against what.
         for (const line of pushFailureOutput(error)) log(`    ${chalk.gray(line)}`);
-        log(`  ${chalk.yellow("⚠")} ${chalk.gray(`Schema push failed. The database is running; fix the error above and run ${chalk.cyan("corabase db push")}.`)}`);
+        log(`  ${chalk.yellow("⚠")} ${chalk.gray(`Schema push failed. The database is running; fix the error above and run ${chalk.cyan("cora db push")}.`)}`);
         return { action: "started", port: target.port, pushed: false };
     }
 }

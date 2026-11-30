@@ -6,10 +6,10 @@
  * does with those variables. Keeping it a registry rather than a switch is
  * what makes the next kind an afternoon: a `cache` arrives as a spec in
  * `@corabase/types`, a resolver here, and a driver — and nothing else in the
- * boot path, `corabase status` or the gate that holds the two halves together
+ * boot path, `cora status` or the gate that holds the two halves together
  * has to learn its name.
  *
- * Two readers, one answer. Boot calls a resolver to bind; `corabase status`
+ * Two readers, one answer. Boot calls a resolver to bind; `cora status`
  * calls the same resolver to say whether a binding would succeed. The first
  * time those two disagreed, status would be reassuring somebody about a
  * deployment that was about to refuse to start — which is why status has no
@@ -97,7 +97,7 @@ export function resourceResolver(kind: string): ResourceResolver | undefined {
     return resolvers.get(kind);
 }
 
-/** Every registered resolver, for the gate and for `corabase doctor`. */
+/** Every registered resolver, for the gate and for `cora doctor`. */
 export function resourceResolvers(): ResourceResolver[] {
     return [...resolvers.values()];
 }
@@ -248,7 +248,7 @@ registerResourceResolver(codeOnly("function", (declaration) => `mounted at /api/
  *
  * Empty in a consistent build. Non-empty means the two packages disagree —
  * a kind was added to one and not the other — which the gate reports and
- * `corabase doctor` can show.
+ * `cora doctor` can show.
  */
 export function unbindableKinds(): string[] {
     return resourceKinds().map(k => k.kind).filter(kind => !resolvers.has(kind));

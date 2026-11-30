@@ -1,8 +1,8 @@
 ---
-sourceHash: 9888a17650ce13d2
+sourceHash: 5c9e1fce146b9f33
 title: Laufzeit-Portabilität
 sidebar_label: Laufzeit-Portabilität
-description: Was eine Custom Function importiert, entscheidet darüber, ob sie außerhalb eines Node-Prozesses ausgeführt werden kann – was portabel ist, was Node-exklusiv ist und wie corabase build und corabase doctor dies melden.
+description: Was eine Custom Function importiert, entscheidet darüber, ob sie außerhalb eines Node-Prozesses ausgeführt werden kann – was portabel ist, was Node-exklusiv ist und wie cora build und cora doctor dies melden.
 ---
 
 Eine Custom Function ist eine Hono-App, und Hono läuft auf jeder JavaScript-Server-Runtime. Ob *Ihre* Funktion woanders als in einem Node-Prozess laufen kann, hängt daher davon ab, was ihre eigene Datei importiert und verwendet.
@@ -32,7 +32,7 @@ Nichts davon schränkt ein, was Sie heute schreiben können. Jedes Corabase-Depl
 
 ## Eigene Funktionen überprüfen
 
-`corabase build` gibt pro relevantem Befund eine Zeile aus und erfasst das Ergebnis pro Funktion im Bundle-Manifest:
+`cora build` gibt pro relevantem Befund eine Zeile aus und erfasst das Ergebnis pro Funktion im Bundle-Manifest:
 
 ```json
 {
@@ -44,7 +44,7 @@ Nichts davon schränkt ein, was Sie heute schreiben können. Jedes Corabase-Depl
 }
 ```
 
-`corabase doctor` meldet dasselbe, ohne einen Build durchzuführen.
+`cora doctor` meldet dasselbe, ohne einen Build durchzuführen.
 
 ## Wenn Sie einen Runtime-spezifischen Pfad benötigen
 

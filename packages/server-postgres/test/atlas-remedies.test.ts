@@ -3,7 +3,7 @@
  *
  * All three were raw database errors with no next step:
  *
- *  - `pq: type "posts_status" already exists (42710)` — every `corabase db
+ *  - `pq: type "posts_status" already exists (42710)` — every `cora db
  *    migrate` against a database Corabase has ever booted, because boot-ensure
  *    provisions the schema. It is the normal case, and `cli/schema.md`'s "apply
  *    in production" step was unreachable without the remedy below.
@@ -48,7 +48,7 @@ const ALREADY_EXISTS_TABLE =
 
 /**
  * The development loop's version, from Atlas 1.2.3 against PostgreSQL 16:
- * `corabase dev` added `subtitle` at boot, `db generate` wrote the migration
+ * `cora dev` added `subtitle` at boot, `db generate` wrote the migration
  * adding it, and `db migrate` found it there.
  */
 const ALREADY_EXISTS_COLUMN =
@@ -83,7 +83,7 @@ describe("a migration against a database boot has already provisioned", () => {
             latestMigrationVersion: "20260906101530"
         });
 
-        expect(hint).toContain("corabase db migrate --baseline 20260906101530");
+        expect(hint).toContain("cora db migrate --baseline 20260906101530");
         expect(hint).toContain("already has the schema");
         expect(hint).toContain("posts_status");
     });
@@ -105,7 +105,7 @@ describe("a migration against a database boot has already provisioned", () => {
             latestMigrationVersion: "20261013201353"
         });
 
-        expect(hint).toContain("corabase db migrate --baseline 20261013201353");
+        expect(hint).toContain("cora db migrate --baseline 20261013201353");
         expect(hint).toContain("posts.subtitle");
     });
 
@@ -122,9 +122,9 @@ describe("a migration against a database boot has already provisioned", () => {
             latestMigrationVersion: "20261014090000"
         });
 
-        expect(hint).toContain("corabase db migrate --baseline 20261014090000");
+        expect(hint).toContain("cora db migrate --baseline 20261014090000");
         expect(hint).toContain("To mark only the migration that failed");
-        expect(hint).toContain("corabase db migrate --baseline 20261013201353");
+        expect(hint).toContain("cora db migrate --baseline 20261013201353");
     });
 
     it("names one command when the failed migration is the newest", () => {
@@ -133,7 +133,7 @@ describe("a migration against a database boot has already provisioned", () => {
     });
 
     it("still prints a typeable shape when no migration file is on disk", () => {
-        expect(formatBaselineRemedy(null)).toContain("corabase db migrate --baseline <version>");
+        expect(formatBaselineRemedy(null)).toContain("cora db migrate --baseline <version>");
     });
 
     /**
@@ -189,7 +189,7 @@ describe("a required property added to a populated table", () => {
         expect(formatNotNullViolationBanner({ table: "tags", column: "colour" }, 1)).toContain("holds 1 row");
     });
 
-    it("says why `corabase dev` accepted the same edit", () => {
+    it("says why `cora dev` accepted the same edit", () => {
         expect(formatNotNullViolationBanner({ table: "tags", column: "colour" }, 2))
             .toContain("boot sets NOT NULL only when it is safe");
     });
@@ -254,7 +254,7 @@ describe("an enum option id that was renamed", () => {
         expect(hint).toContain("review");
         expect(hint).toContain("posts_status");
         expect(hint).toContain("never removes one");
-        expect(hint).toContain("corabase db migrate");
+        expect(hint).toContain("cora db migrate");
     });
 
     it("says nothing was applied — the push failed safe", () => {
@@ -374,7 +374,7 @@ describe("an Atlas failure with no known remedy", () => {
 /**
  * A connection closed before the database answered.
  *
- * The first `corabase db push --dry-run` on the managed database after `rebase
+ * The first `cora db push --dry-run` on the managed database after `rebase
  * dev` started printed only `Error: EOF` and `✗ atlas schema apply … failed`.
  * Reproduced against the managed daemon's own layout (PGlite behind the
  * notification proxy, four connections allowed): with three held, as a running
@@ -401,7 +401,7 @@ describe("Atlas losing its connection", () => {
         });
 
         expect(hint).toContain("Atlas lost its connection to the database (EOF)");
-        expect(hint).toContain("corabase dev");
+        expect(hint).toContain("cora dev");
         expect(hint).toContain("Run the command again");
     });
 

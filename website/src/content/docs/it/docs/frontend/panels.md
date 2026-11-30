@@ -1,30 +1,30 @@
 ---
-sourceHash: 09903b2d132b9a13
+sourceHash: e363f64e1f694e32
 title: Pannelli in una pagina personalizzata
 sidebar_label: Pannelli nelle tue pagine
 description: "Mostra una tabella, il form di un record, un record o un singolo valore in una pagina personalizzata: CollectionPanel, RecordForm, RecordDetail, FieldValue e CollectionsProvider, senza alcuna shell di amministrazione attorno."
 ---
 
 Non hai bisogno dell'intero pannello di amministrazione per mostrare una singola tabella. `<CollectionPanel>` accetta
-una tabella tramite il suo slug e funziona ovunque sotto `<Rebase>` e un router
-di React Router, senza la necessità di `<RebaseCMS>`, `<RebaseNavigation>` o `<RebaseShell>`:
+una tabella tramite il suo slug e funziona ovunque sotto `<Corabase>` e un router
+di React Router, senza la necessità di `<CorabaseCMS>`, `<CorabaseNavigation>` o `<CorabaseShell>`:
 
 ```tsx
-import { Rebase, useRebaseAuthController } from "@corabase/app";
+import { Corabase, useCorabaseAuthController } from "@corabase/app";
 import { CollectionPanel } from "@corabase/cms";
 // Più BrowserRouter, o qualsiasi altro router, da "react-router".
 
 export function App() {
-    const authController = useRebaseAuthController({ client });
+    const authController = useCorabaseAuthController({ client });
 
     return (
-        <Rebase client={client} authController={authController}>
+        <Corabase client={client} authController={authController}>
             <BrowserRouter>
                 <MyPageLayout>
                     <CollectionPanel collection="posts"/>
                 </MyPageLayout>
             </BrowserRouter>
-        </Rebase>
+        </Corabase>
     );
 }
 ```
@@ -34,7 +34,7 @@ nessuna route di amministrazione serve la pagina, quindi `full_screen` e `split`
 laterale, e `useUrlController().routesMounted` è `false` per i tuoi componenti personalizzati in quel contesto. Qualsiasi router funziona: un semplice `<BrowserRouter>`, un
 `<MemoryRouter>`, o un data router. Un router è comunque richiesto. Un data router
 consente inoltre a un record con modifiche non salvate di bloccare la navigazione in-app; con gli
-altri router, solo il prompt del browser per l'uscita dalla pagina fornisce protezione. Avvolgi il pannello in `<RebaseAuthGate>` se la pagina
+altri router, solo il prompt del browser per l'uscita dalla pagina fornisce protezione. Avvolgi il pannello in `<CorabaseAuthGate>` se la pagina
 deve mostrare prima il login di Corabase.
 
 ## Cosa mostra un pannello
@@ -132,7 +132,7 @@ singolo punto, passa `fields`.
 
 `<RecordForm>` fa lo stesso per il form di un singolo record (chiamato `EntityFormPanel`
 prima della versione 0.29; tale nome continua a funzionare emettendo un warning singolo). Carica il record
-tramite `id`, lo salva attraverso il data layer di `<Rebase>` come fa il form
+tramite `id`, lo salva attraverso il data layer di `<Corabase>` come fa il form
 dell'admin, e richiama `onSaved` dopo ogni salvataggio con il record salvato nella forma in cui il
 server restituisce la riga, `row`, e il suo `id`. Ometti `id` per creare un nuovo
 record. `onClose` viene richiamato quando il form richiede la chiusura, ad esempio dopo
@@ -148,7 +148,7 @@ che il relativo record è stato eliminato:
 
 Come `CollectionPanel`, il form e `RecordDetail` accettano una tabella tramite il suo slug
 (funziona anche `path="posts"`). Tutte le tabelle fornite dal server sono accessibili a questi componenti,
-sotto `<RebaseCMS>`, sotto un `CollectionsProvider`, o senza alcuno scope superiore, nel
+sotto `<CorabaseCMS>`, sotto un `CollectionsProvider`, o senza alcuno scope superiore, nel
 qual caso il pannello ne include uno proprio. Una collezione esterna viene passata come
 valore. Una collezione identificata da un path non fornito da alcun servizio segnala che il record non è stato trovato.
 
@@ -213,7 +213,7 @@ import { RecordDetail } from "@corabase/cms";
 valore così come viene restituito dal server. Una relazione belongsTo arriva come foreign key
 (`order.customerId`), quindi `field="customer" value={order.customerId}` renderizza il
 titolo del record correlato; specificare direttamente la foreign key, `field="customerId"`,
-produce lo stesso risultato. Richiede che la tabella sia nota nel contesto superiore, tramite `<RebaseCMS>` o un
+produce lo stesso risultato. Richiede che la tabella sia nota nel contesto superiore, tramite `<CorabaseCMS>` o un
 `CollectionsProvider`. Una collezione o un campo sconosciuto genera un errore
 indicandone il nome.
 
@@ -238,7 +238,7 @@ function OrderList() {
 I tre pannelli integrano il proprio `CollectionsProvider` quando non ne è presente uno superiore. Questo è
 il componente sottostante, e puoi montarlo autonomamente per condividere un unico scope tra
 più pannelli, o per usare le parti a livello inferiore (`CollectionViewBinding`,
-`useSidePanel`) sotto di esso. Accetta gli stessi input di `<RebaseCMS>`:
+`useSidePanel`) sotto di esso. Accetta gli stessi input di `<CorabaseCMS>`:
 
 ```tsx
 import { CollectionPanel, CollectionsProvider } from "@corabase/cms";

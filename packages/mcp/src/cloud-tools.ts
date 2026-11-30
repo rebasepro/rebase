@@ -4,11 +4,11 @@ import type { JSONValue } from "@modelcontextprotocol/server";
  * The Corabase Cloud tools past provisioning: status, deploy, logs, env,
  * deployment history and rollback.
  *
- * Each one is `corabase cloud <command> --json`, spawned in the active project
+ * Each one is `cora cloud <command> --json`, spawned in the active project
  * directory — the same command a person runs, against the project that
  * directory is linked to, with whatever credential the CLI resolves there
- * (`CORABASE_TOKEN`, the token `corabase cloud init --claim` stored, or the
- * `corabase cloud login` session). So there is no second implementation to drift
+ * (`CORABASE_TOKEN`, the token `cora cloud init --claim` stored, or the
+ * `cora cloud login` session). So there is no second implementation to drift
  * and no second authority: the control plane checks the call exactly as it
  * checks the CLI's.
  *
@@ -152,7 +152,7 @@ export interface CloudCall {
 
 /**
  * The cloud tools that act on the project this call resolved to, with
- * `--project`, which every `corabase cloud` command takes.
+ * `--project`, which every `cora cloud` command takes.
  *
  * The call's project is resolved before the tool runs (`project-scope.ts`):
  * from the `project` argument, the session directory's link, or the active
@@ -234,13 +234,13 @@ function buildCloudToolCall(name: CloudCommandTool, schema: ToolInputSchema, raw
 
     switch (name) {
         case "rebase_cloud_status":
-            return { argv: ["cloud", "status", "--json"], secrets: [], command: "corabase cloud status", tailLines: CLOUD_LOGS_DEFAULT_TAIL };
+            return { argv: ["cloud", "status", "--json"], secrets: [], command: "cora cloud status", tailLines: CLOUD_LOGS_DEFAULT_TAIL };
 
         case "rebase_cloud_projects_list":
             return {
                 argv: ["cloud", "projects", "list", "--all-orgs", "--json"],
                 secrets: [],
-                command: "corabase cloud projects list --all-orgs",
+                command: "cora cloud projects list --all-orgs",
                 tailLines: CLOUD_LOGS_DEFAULT_TAIL
             };
 
@@ -264,7 +264,7 @@ function buildCloudToolCall(name: CloudCommandTool, schema: ToolInputSchema, raw
             const previewName = str("previewName");
             if (previewName !== undefined) argv.push(`--preview-name=${previewName}`);
             else if (flag("preview")) argv.push("--preview");
-            return { argv, secrets: [], command: `corabase cloud deploy${app ? ` ${app}` : ""}`, tailLines: CLOUD_LOGS_DEFAULT_TAIL };
+            return { argv, secrets: [], command: `cora cloud deploy${app ? ` ${app}` : ""}`, tailLines: CLOUD_LOGS_DEFAULT_TAIL };
         }
 
         case "rebase_cloud_logs": {
@@ -292,13 +292,13 @@ function buildCloudToolCall(name: CloudCommandTool, schema: ToolInputSchema, raw
             }
             const preview = str("preview");
             if (preview !== undefined) argv.push("--preview", preview);
-            return { argv, secrets: [], command: `corabase cloud logs${source === "runtime" ? " --runtime" : ""}`, tailLines };
+            return { argv, secrets: [], command: `cora cloud logs${source === "runtime" ? " --runtime" : ""}`, tailLines };
         }
 
         case "rebase_cloud_env_list": {
             const argv = ["cloud", "env", "list", "--json"];
             if (flag("preview")) argv.push("--preview");
-            return { argv, secrets: [], command: "corabase cloud env list", tailLines: CLOUD_LOGS_DEFAULT_TAIL };
+            return { argv, secrets: [], command: "cora cloud env list", tailLines: CLOUD_LOGS_DEFAULT_TAIL };
         }
 
         case "rebase_cloud_env_set": {
@@ -310,14 +310,14 @@ function buildCloudToolCall(name: CloudCommandTool, schema: ToolInputSchema, raw
             const argv = ["cloud", "env", "set", key, "--stdin", "--json"];
             if (flag("secret")) argv.push("--secret");
             if (flag("preview")) argv.push("--preview");
-            return { argv, stdin: value, secrets: value ? [value] : [], command: `corabase cloud env set ${key}`, tailLines: CLOUD_LOGS_DEFAULT_TAIL };
+            return { argv, stdin: value, secrets: value ? [value] : [], command: `cora cloud env set ${key}`, tailLines: CLOUD_LOGS_DEFAULT_TAIL };
         }
 
         case "rebase_cloud_deployments_list": {
             const argv = ["cloud", "deployments", "list", "--json"];
             const limit = num("limit");
             if (limit !== undefined) argv.push(`--limit=${limit}`);
-            return { argv, secrets: [], command: "corabase cloud deployments list", tailLines: CLOUD_LOGS_DEFAULT_TAIL };
+            return { argv, secrets: [], command: "cora cloud deployments list", tailLines: CLOUD_LOGS_DEFAULT_TAIL };
         }
 
         case "rebase_cloud_rollback": {
@@ -328,7 +328,7 @@ function buildCloudToolCall(name: CloudCommandTool, schema: ToolInputSchema, raw
             // user agreed in the conversation, and the CLI's own prompt has no
             // terminal to ask on.
             argv.push("--yes", "--json");
-            return { argv, secrets: [], command: `corabase cloud rollback${id ? ` ${id}` : ""}`, tailLines: CLOUD_LOGS_DEFAULT_TAIL };
+            return { argv, secrets: [], command: `cora cloud rollback${id ? ` ${id}` : ""}`, tailLines: CLOUD_LOGS_DEFAULT_TAIL };
         }
     }
 }
@@ -434,25 +434,25 @@ export function cloudRefusalNext(tool: CloudCommandTool, refusal: { code: string
                     "selects one for this tool; rebase_cloud_provision gives the directory one without an account."
                 : "This directory is not linked to a Corabase Cloud project. A deploy, an env change and a rollback act only on the " +
                     "linked project, whatever rebase_project_use_cloud selected. rebase_cloud_provision gives this directory one " +
-                    "without an account; otherwise ask the user to run `corabase cloud link` (or `corabase cloud projects create --link`) here.";
+                    "without an account; otherwise ask the user to run `cora cloud link` (or `cora cloud projects create --link`) here.";
         case "not_logged_in":
         case "session_expired":
-            return "The CLI holds no usable credential for the control plane here. Ask the user to run `corabase cloud login`, " +
-                "or to set CORABASE_TOKEN (from `corabase cloud tokens create`) in this server's environment.";
+            return "The CLI holds no usable credential for the control plane here. Ask the user to run `cora cloud login`, " +
+                "or to set CORABASE_TOKEN (from `cora cloud tokens create`) in this server's environment.";
         case "token_rejected":
             return "The control plane refused the CLI's token. An unclaimed project's token stops working once it is claimed or expires: " +
-                "ask the user to sign in with `corabase cloud login` as the account that claimed it.";
+                "ask the user to sign in with `cora cloud login` as the account that claimed it.";
         case "session_required":
             return "This needs a person's signed-in session, and the CLI here holds a token. Ask the user to run it.";
         case "payment_required":
             return "The project's organization has no payment method on file, so nothing was deployed. Only the user can add one: " +
-                "`corabase cloud billing setup`.";
+                "`cora cloud billing setup`.";
         case "managed_project":
             return "This project runs on the managed runtime: call rebase_cloud_deploy again with `bundle: true`. " +
                 "Moving it off the managed runtime is the user's decision, and no tool here makes it.";
         case "FRAMEWORK_DOWNGRADE":
             return "The bundle was built on an older framework release than the project runs, so nothing was deployed. " +
-                "Run `corabase upgrade` in the project and deploy again. Deploying the older release on purpose is the user's call.";
+                "Run `cora upgrade` in the project and deploy again. Deploying the older release on purpose is the user's call.";
         case "deploy_failed":
             return "The deploy failed: `reason` and the end of `logs` below say why. Fix it and deploy again; " +
                 "rebase_cloud_rollback puts the last good deployment back if production is broken.";
@@ -463,7 +463,7 @@ export function cloudRefusalNext(tool: CloudCommandTool, refusal: { code: string
         case "no_deployments":
             return "Nothing was rolled back. rebase_cloud_deployments_list marks the deployments that can be returned to (`rollbackable: true`).";
         case "already_claimed":
-            return "The project was claimed: ask the user to sign in with `corabase cloud login` as the account that claimed it.";
+            return "The project was claimed: ask the user to sign in with `cora cloud login` as the account that claimed it.";
         default:
             break;
     }
@@ -472,7 +472,7 @@ export function cloudRefusalNext(tool: CloudCommandTool, refusal: { code: string
             "(this server never puts a value on a command line).";
     }
     if (refusal.status === 403 || refusal.code === "platform_permission_denied") {
-        return "The credential the CLI used may not do this on this project. Ask the user; a token from `corabase cloud tokens create` " +
+        return "The credential the CLI used may not do this on this project. Ask the user; a token from `cora cloud tokens create` " +
             "can be granted the capability.";
     }
     return null;

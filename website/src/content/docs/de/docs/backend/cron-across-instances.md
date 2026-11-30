@@ -1,5 +1,5 @@
 ---
-sourceHash: 5b70161d5798c4d7
+sourceHash: 44c749eaf00a27f9
 title: Cron über Instanzen hinweg
 sidebar_label: Cron über Instanzen hinweg
 description: "Wie sich Cron-Jobs bei mehr als einem Serverprozess verhalten: ein Durchlauf pro Slot, Wiederherstellung von durch Neustarts verpassten Slots, Pause-Status für alle Replikate und sich niemals überschneidende Durchläufe."
@@ -62,7 +62,7 @@ jedes Replikat – und bei einem [Split Deployment](/docs/deployment/split-proce
 auch den Worker, wenn die Anfrage von einem `api`-Prozess bedient wurde, auf dem keine Timer laufen.
 Sie übersteht außerdem Neustarts und erneute Deployments: Ein in Studio pausierter Job bleibt pausiert.
 
-`$TOKEN` ist ein Admin-Access-Token und `$API_URL` die Adresse, die `corabase dev`
+`$TOKEN` ist ein Admin-Access-Token und `$API_URL` die Adresse, die `cora dev`
 ausgegeben hat – siehe die [REST API](/docs/backend/cron-jobs-api/).
 
 ```bash

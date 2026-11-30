@@ -1,5 +1,5 @@
 /**
- * `corabase cloud claim`: the stored claim link, the time left, and a clean
+ * `cora cloud claim`: the stored claim link, the time left, and a clean
  * refusal once the project has been claimed or its window has ended.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -28,7 +28,7 @@ const GRANT = {
     expiresAt: "2026-10-26T05:00:00.000Z"
 };
 const LINK: ProjectLink = { projectId: "proj_eph", slug: "todo-k3j9", url: "https://cp.example", mode: "cloud" };
-const argv = (...rest: string[]) => ["node", "corabase", "cloud", "claim", ...rest, "--json"];
+const argv = (...rest: string[]) => ["node", "cora", "cloud", "claim", ...rest, "--json"];
 
 async function run(...rest: string[]): Promise<{ out: Record<string, unknown>; exited: boolean }> {
     const chunks: string[] = [];
@@ -64,7 +64,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-describe("corabase cloud claim", () => {
+describe("cora cloud claim", () => {
     it("prints the stored claim link and its expiry once the control plane accepts the project's token", async () => {
         const { out, exited } = await run();
         expect(exited).toBe(false);

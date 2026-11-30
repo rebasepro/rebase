@@ -13,7 +13,7 @@ import { Hono } from "hono";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, idleServer } from "./helpers/server-b-fakes";
 import { LocalStorageController } from "../src/storage/LocalStorageController";
@@ -46,7 +46,7 @@ describe("storage rules from STORAGE_POLICIES, on the routes", () => {
             await storage.putObject({ file: new File([Buffer.from(key)], path.basename(key), { type: "text/plain" }), key });
         }
         app = new Hono<HonoEnv>();
-        await initializeRebaseBackend({
+        await initializeCorabaseBackend({
             app,
             server: idleServer(),
             bootstrappers: [fakeBootstrapper()],

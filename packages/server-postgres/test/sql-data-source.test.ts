@@ -22,7 +22,7 @@ import { CORABASE_USER_ROLE } from "@corabase/common";
 import type { BackendBootstrapper, DataDriver, InitializedDriver } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { database as declareDatabase } from "@corabase/types";
-import { createRebaseBackend, type RebaseBackend } from "@corabase/server";
+import { createCorabaseBackend, type CorabaseBackend } from "@corabase/server";
 import { tablesFrom } from "./helpers/tables";
 
 async function whoamiDb(name: string): Promise<PGlite> {
@@ -85,7 +85,7 @@ const main = declareDatabase();
 
 let mainDb: PGlite;
 let analyticsDb: PGlite;
-let backend: RebaseBackend;
+let backend: CorabaseBackend;
 
 beforeAll(async () => {
     mainDb = await whoamiDb("main");
@@ -94,7 +94,7 @@ beforeAll(async () => {
     // `analytics`: that source is a server of its own.
     const mainDriver = driverFor(mainDb, {});
     const analyticsDriver = driverFor(analyticsDb, {});
-    backend = await createRebaseBackend({
+    backend = await createCorabaseBackend({
         ...tablesFrom([collection("posts"), collection("page_views", "analytics")]),
         bootstrappers: [
             bootstrapper("(default)", true, mainDriver),

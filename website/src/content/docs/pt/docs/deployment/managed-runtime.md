@@ -1,5 +1,5 @@
 ---
-sourceHash: a9ac9006c6b6328a
+sourceHash: a71b99982aec0401
 title: Runtime de backend gerenciado
 sidebar_label: Runtime Gerenciado
 description: O que um backend com runtime "managed" pode e não pode fazer no Corabase Cloud — pacotes e binários, memória e CPU, limites de tempo e tamanhos de corpo, o sistema de arquivos, estado em memória, segredos, armazenamento para arquivos gerados e rede de saída.
@@ -15,7 +15,7 @@ Um aplicativo de backend declarado desta forma no `corabase.json` é executado n
 }
 ```
 
-Gerenciado significa que você envia um bundle, não uma imagem. O comando `corabase cloud deploy` compila suas tabelas, `backend/functions/` e crons no `dist-bundle`, faz o upload dele e o Corabase Cloud o inicializa na imagem publicada `rebasepro/server`. Você nunca precisa escrever um Dockerfile e também não pode alterar o conteúdo da imagem. Esta página lista o que isso permite, para que você possa planejar uma funcionalidade antes de desenvolvê-la.
+Gerenciado significa que você envia um bundle, não uma imagem. O comando `cora cloud deploy` compila suas tabelas, `backend/functions/` e crons no `dist-bundle`, faz o upload dele e o Corabase Cloud o inicializa na imagem publicada `rebasepro/server`. Você nunca precisa escrever um Dockerfile e também não pode alterar o conteúdo da imagem. Esta página lista o que isso permite, para que você possa planejar uma funcionalidade antes de desenvolvê-la.
 
 Os números aqui apresentados provêm do runtime e da plataforma como são hoje. Alguns são ajustes que você pode alterar, e a página indica quais são. As poucas coisas que ainda não estão garantidas estão reunidas [ao final](#ainda-não-prometido).
 
@@ -25,16 +25,16 @@ Os números aqui apresentados provêm do runtime e da plataforma como são hoje.
 |---|---|
 | Versão do Node | Node 22, no Debian slim, `linux`/`x64` |
 | Pacotes npm | Sim, do registro público ou de um privado. Instalados no bundle quando você faz o deploy |
-| Módulos nativos (`.node`, node-gyp) | Não. O `corabase cloud deploy` recusa o bundle |
+| Módulos nativos (`.node`, node-gyp) | Não. O `cora cloud deploy` recusa o bundle |
 | WebAssembly | Sim |
 | Criar um processo filho (child process) | Sim, para um binário `linux`/`x64` fornecido por um pacote npm. Consulte [Binários](#binários-e-processos-filhos) |
-| Memória e CPU | Definidos por projeto com `corabase cloud compute`. Consulte [Computação](#computação-e-instâncias) |
+| Memória e CPU | Definidos por projeto com `cora cloud compute`. Consulte [Computação](#computação-e-instâncias) |
 | Instâncias | 1 por padrão, sempre ativa. Você pode fixar até 5, ou permitir que o autoscaler suba até 16 |
 | Limite de tempo da função (timeout) | 30 segundos, depois `504 FUNCTION_TIMEOUT`. Configurável em até 10 minutos |
 | Corpo da requisição | 10 MiB, depois `413`. Configurável, até os 64 MiB aceitos pelo edge |
 | Sistema de arquivos gravável | Sim, mas é temporário e pertence a uma única instância |
 | Estado em nível de módulo (um cache `Map`) | Sobrevive entre requisições na mesma instância. Perdido em cada deploy e reinicialização, e não compartilhado entre instâncias |
-| Variáveis de ambiente e segredos | `corabase cloud env set`, aplicados no próximo deploy |
+| Variáveis de ambiente e segredos | `cora cloud env set`, aplicados no próximo deploy |
 | Armazenamento de arquivos | Um bucket por projeto, servido pelo seu backend em `/api/storage/file/…` |
 | HTTP de saída | Sim, nas portas 80 e 443 (e 465, 587, 993 para e-mail). Outras portas são bloqueadas. Um IP de saída fixo: `207.175.138.15` |
 
@@ -42,12 +42,12 @@ Os números aqui apresentados provêm do runtime e da plataforma como são hoje.
 
 **Node e a imagem.** A imagem do runtime é baseada em `node:22-slim` (Debian), e seu bundle roda em `linux`/`x64` como um usuário não-root. O seu `tsconfig` e a versão do Node na sua máquina não alteram isso.
 
-**Dependências.** O `corabase cloud deploy` instala as dependências que seus arquivos `package.json` declaram no bundle, para `linux`/`x64`, e faz o upload delas junto com ele, para que uma nova instância não precise instalar nada. Um bundle que ultrapassaria o limite de upload de 1 GB com elas é enviado sem elas, e o deploy avisa: cada instância as instala ao iniciar, com `npm ci` (ou `npm install` sem um arquivo lockfile). Quatro regras decorrem da forma como são instaladas:
+**Dependências.** O `cora cloud deploy` instala as dependências que seus arquivos `package.json` declaram no bundle, para `linux`/`x64`, e faz o upload delas junto com ele, para que uma nova instância não precise instalar nada. Um bundle que ultrapassaria o limite de upload de 1 GB com elas é enviado sem elas, e o deploy avisa: cada instância as instala ao iniciar, com `npm ci` (ou `npm install` sem um arquivo lockfile). Quatro regras decorrem da forma como são instaladas:
 
 - **Scripts de instalação nunca são executados.** A instalação usa `--ignore-scripts`. Um pacote que baixa um binário ou compila algo no `postinstall` é instalado sem isso.
 - **Apenas versões de registro são instaladas.** Dependências do tipo `file:`, `link:`, `git+…` ou `github:` falham na compilação, porque o runtime não tem como resolvê-las.
 - **Alguns pacotes vêm da imagem, não de você.** `@corabase/server`, `@corabase/types`, `@corabase/client`, `@corabase/common`, `@corabase/utils`, `hono`, `@hono/node-server` e `zod` são removidos das dependências do bundle e as próprias cópias da imagem são vinculadas, portanto a sua versão deles não é aplicada. Outros pacotes `@corabase/*`, como o driver de banco de dados, são instalados a partir do seu `package.json` como qualquer dependência. `typescript` e `tsx` também são removidos; eles são ferramentas de compilação (build).
-- **Pacotes privados precisam de um `.npmrc`.** O `corabase build` copia o `.npmrc` do projeto (e `backend/.npmrc`) para o bundle, para que a instalação use as mesmas configurações de registro da sua máquina. Cada credencial nele deve ser uma referência de variável de ambiente, nunca o token em si; um token literal causará falha na compilação, pois o bundle é enviado junto com o seu código:
+- **Pacotes privados precisam de um `.npmrc`.** O `cora build` copia o `.npmrc` do projeto (e `backend/.npmrc`) para o bundle, para que a instalação use as mesmas configurações de registro da sua máquina. Cada credencial nele deve ser uma referência de variável de ambiente, nunca o token em si; um token literal causará falha na compilação, pois o bundle é enviado junto com o seu código:
 
   ```ini title=".npmrc"
   @acme:registry=https://npm.pkg.github.com
@@ -55,12 +55,12 @@ Os números aqui apresentados provêm do runtime e da plataforma como são hoje.
   ```
 
   ```bash
-  corabase cloud env set NPM_TOKEN=ghp_… --secret
+  cora cloud env set NPM_TOKEN=ghp_… --secret
   ```
 
 O upload do bundle tem limite máximo de 1 GB, compactado.
 
-**Módulos nativos são recusados.** Um pacote que fornece um binário compilado `.node` não pode ser carregado no runtime gerenciado. O `corabase build` avisa sobre isso, e o `corabase cloud deploy` é interrompido antes do upload:
+**Módulos nativos são recusados.** Um pacote que fornece um binário compilado `.node` não pode ser carregado no runtime gerenciado. O `cora build` avisa sobre isso, e o `cora cloud deploy` é interrompido antes do upload:
 
 ```text no-verify
 This bundle depends on native modules (sharp), which the managed runtime cannot run
@@ -83,11 +83,11 @@ Se um recurso precisar de um binário, use uma API hospedada para essa tarefa ou
 Cada projeto roda em seus próprios pods. Memória e CPU são por instância, e você os define com os [ajustes de computação](/docs/deployment/cloud/#compute-and-what-it-costs):
 
 ```bash
-corabase cloud compute                              # what the project reserves now
-corabase cloud compute set --cpu 500m --memory 1Gi
+cora cloud compute                              # what the project reserves now
+cora cloud compute set --cpu 500m --memory 1Gi
 ```
 
-Um projeto que nunca configurou esses valores roda como um pod burstable. Na Bélgica (europe-west1), o padrão reserva 100m de CPU e 384Mi, podendo fazer burst até 2 CPU e 2 GiB; em Falkenstein e Helsinque, a memória pode se estender até 1,4× a solicitação e a CPU até 10× (no máximo 1.7 vCPU). O comando `corabase cloud compute` exibe os números do seu projeto.
+Um projeto que nunca configurou esses valores roda como um pod burstable. Na Bélgica (europe-west1), o padrão reserva 100m de CPU e 384Mi, podendo fazer burst até 2 CPU e 2 GiB; em Falkenstein e Helsinque, a memória pode se estender até 1,4× a solicitação e a CPU até 10× (no máximo 1.7 vCPU). O comando `cora cloud compute` exibe os números do seu projeto.
 
 Instâncias:
 
@@ -149,16 +149,16 @@ Uma requisição vinda de um monitor de uptime conhecido (identificado pelo seu 
 Defina-os usando a CLI ou no console. Não há campo para eles no `corabase.json`.
 
 ```bash
-corabase cloud env set TTS_API_URL=https://api.example.com/v1/speech
-corabase cloud env set TTS_API_KEY=sk-… --secret   # write-only: never shown again
-corabase cloud env list                            # names only, never values
-corabase cloud deploy                              # applies the change
+cora cloud env set TTS_API_URL=https://api.example.com/v1/speech
+cora cloud env set TTS_API_KEY=sk-… --secret   # write-only: never shown again
+cora cloud env list                            # names only, never values
+cora cloud deploy                              # applies the change
 ```
 
 - **Uma alteração entra em vigor no próximo deploy.** As instâncias em execução mantêm os valores com os quais iniciaram. Os comandos `set` e `unset` lembram você disso (`Pending redeploy`).
 - **Limites:** até 100 variáveis por projeto, 32 KiB por valor e 256 KiB no total. Os nomes seguem `[A-Za-z_][A-Za-z0-9_]*`.
 - **Alguns nomes são reservados.** A própria plataforma define `DATABASE_URL`, `DATABASE_DIRECT_URL`, `DATABASE_READ_URL`, `JWT_SECRET`, `CORABASE_SERVICE_KEY`, `PORT` e `NODE_ENV`, e determina a forma de execução do processo (`CORABASE_ROLE`, `TRUSTED_PROXY_HOPS`, …). Tentar definir um desses é recusado, e o erro lista todos eles.
-- **`CORS_ORIGINS` começa a partir dos seus domínios.** A plataforma o define com o host do projeto e seus [domínios personalizados](/docs/deployment/cloud/#the-rest-of-the-surface) verificados. Um `CORS_ORIGINS` configurado por você é adicionado a essa lista, para um frontend hospedado em outro lugar: `corabase cloud env set CORS_ORIGINS=https://app.example.org`.
+- **`CORS_ORIGINS` começa a partir dos seus domínios.** A plataforma o define com o host do projeto e seus [domínios personalizados](/docs/deployment/cloud/#the-rest-of-the-surface) verificados. Um `CORS_ORIGINS` configurado por você é adicionado a essa lista, para um frontend hospedado em outro lugar: `cora cloud env set CORS_ORIGINS=https://app.example.org`.
 - **As variáveis de storage são padrões.** A plataforma define as variáveis `STORAGE_*` e `S3_*` para o seu bucket, e um valor definido por você tem precedência.
 - **Nomes de build-time são recusados.** Variáveis como `VITE_`, `NEXT_PUBLIC_`, `PUBLIC_` e `REACT_APP_` são destinadas a frontends em tempo de build, e o backend nunca as recebe a tempo. `--force` força o salvamento de uma delas mesmo assim.
 
@@ -182,11 +182,11 @@ A leitura de `process.env` no escopo do módulo que retorne vazia faz com que to
 Um projeto Cloud ganha armazenamento de arquivos assim que você o cria:
 
 ```bash
-corabase cloud storage create   # a managed bucket and its credentials
-corabase cloud deploy           # the running backend gets the credentials at deploy
+cora cloud storage create   # a managed bucket and its credentials
+cora cloud deploy           # the running backend gets the credentials at deploy
 ```
 
-Ou aponte o projeto para um bucket que você já possui com `corabase cloud storage attach` (S3, R2, MinIO, ou qualquer bucket compatível com S3). Sem nenhum dos dois, uploads respondem com `501 STORAGE_NOT_CONFIGURED`. Mais buckets podem ser declarados em `backend/resources.ts`; consulte [Vários Buckets](/docs/backend/storage/#several-buckets).
+Ou aponte o projeto para um bucket que você já possui com `cora cloud storage attach` (S3, R2, MinIO, ou qualquer bucket compatível com S3). Sem nenhum dos dois, uploads respondem com `501 STORAGE_NOT_CONFIGURED`. Mais buckets podem ser declarados em `backend/resources.ts`; consulte [Vários Buckets](/docs/backend/storage/#several-buckets).
 
 Um deploy com storage é recusado até que o projeto defina quem pode ler e gravar arquivos. O scaffold `backend/storage.ts` exporta um hook `storageAuthorize` para isso. Consulte [Autorização por Objeto](/docs/backend/storage-authorization/).
 
@@ -278,11 +278,11 @@ Mude o backend para `"runtime": "custom"` quando ele precisar de:
 - pacotes de sistema ou uma imagem base diferente;
 - uma conexão de longa duração com algo fora das portas permitidas.
 
-Um runtime customizado compila seu próprio Dockerfile, e você passa a gerenciar a imagem a partir de então. O comando `corabase cloud deploy --eject` faz essa transição. Consulte [Corabase Cloud](/docs/deployment/cloud/#deploy).
+Um runtime customizado compila seu próprio Dockerfile, e você passa a gerenciar a imagem a partir de então. O comando `cora cloud deploy --eject` faz essa transição. Consulte [Corabase Cloud](/docs/deployment/cloud/#deploy).
 
 ## Ainda não prometido
 
-- **Histórico de logs.** `corabase cloud logs --runtime` lê das instâncias em execução, e `corabase cloud debug logs --previous` da última execução de uma que reiniciou. A saída de uma instância substituída por um deploy é perdida. Escreva qualquer informação que precise reter no banco de dados ou em um serviço de logs próprio.
+- **Histórico de logs.** `cora cloud logs --runtime` lê das instâncias em execução, e `cora cloud debug logs --previous` da última execução de uma que reiniciou. A saída de uma instância substituída por um deploy é perdida. Escreva qualquer informação que precise reter no banco de dados ou em um serviço de logs próprio.
 - **Escalar para zero** não é oferecido. Todo backend executa pelo menos uma instância o tempo todo.
 
 ## Páginas relacionadas

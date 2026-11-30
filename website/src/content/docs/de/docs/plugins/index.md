@@ -1,5 +1,5 @@
 ---
-sourceHash: 3afa1865b9fc4c6e
+sourceHash: f2733db50a0c4675
 title: Plugin-System
 sidebar_label: Plugins
 description: Erweitern Sie Corabase mit Plugins – binden Sie UI-Komponenten ein, modifizieren Sie Collections, fügen Sie Toolbar-Aktionen hinzu und erstellen Sie benutzerdefinierte Field Builder.
@@ -24,7 +24,7 @@ Plugins sind der primäre Erweiterungsmechanismus im Panel. Sie können:
 ## Plugin-Interface
 
 ```typescript
-interface RebasePlugin {
+interface CorabasePlugin {
     key: string;                    // Unique identifier
     loading?: boolean;              // Hold admin content until the plugin is ready
 
@@ -33,7 +33,7 @@ interface RebasePlugin {
     slots?: AnySlotContribution[];
 
     // HOC providers. `scope: "root"` wraps the whole admin below
-    // RebaseContext; `scope: "form"` wraps each entity form / edit view.
+    // CorabaseContext; `scope: "form"` wraps each entity form / edit view.
     providers?: PluginProvider[];
 
     // Behavioural (non-UI) hooks: collection modification and injection,
@@ -60,18 +60,18 @@ der Seite **[Slots](/docs/frontend/slots)**.
   angemeldet oder die Anmeldung wurde übersprungen.
 - `onAuthStateChange(user)` wird bei jeder späteren Änderung des Benutzers ausgeführt: der neue Benutzer bei
   einer Anmeldung, `null` bei einer Abmeldung. Das Plugin bleibt über beides hinweg gemountet.
-- `onUnmount()` wird ausgeführt, wenn `<Rebase>` unmountet.
+- `onUnmount()` wird ausgeführt, wenn `<Corabase>` unmountet.
 
-`lifecycle.onCollectionChange` ist veraltet. Es wurde nie aufgerufen. Ein Plugin, das es setzt, kompiliert weiterhin, und `<Rebase>` warnt einmal pro
+`lifecycle.onCollectionChange` ist veraltet. Es wurde nie aufgerufen. Ein Plugin, das es setzt, kompiliert weiterhin, und `<Corabase>` warnt einmal pro
 Plugin. Um den Zeilen einer Collection zu folgen, abonnieren Sie diese in `onMount` und
 beenden Sie das Abonnement in `onUnmount`:
 
 ```tsx
-import type { RebasePlugin } from "@corabase/cms-types";
+import type { CorabasePlugin } from "@corabase/cms-types";
 
 let stopListening: (() => void) | undefined;
 
-const openOrdersPlugin: RebasePlugin = {
+const openOrdersPlugin: CorabasePlugin = {
     key: "open_orders",
     lifecycle: {
         onMount: (context) => {
@@ -87,42 +87,42 @@ const openOrdersPlugin: RebasePlugin = {
 
 ## Verwendung von Plugins
 
-Plugins werden `<Rebase>` neben dem Client übergeben. Alles darunter – die
+Plugins werden `<Corabase>` neben dem Client übergeben. Alles darunter – die
 Navigation, die Collection-Views, die Formulare – liest sie von dort:
 
 ```tsx
-import { Rebase, useRebaseAuthController } from "@corabase/app";
-import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { Corabase, useCorabaseAuthController } from "@corabase/app";
+import { CorabaseCMS, CorabaseShell } from "@corabase/cms";
 import { useDataEnhancementPlugin } from "@corabase/plugin-ai";
 
 export function App() {
-    const authController = useRebaseAuthController({ client });
+    const authController = useCorabaseAuthController({ client });
     const dataEnhancementPlugin = useDataEnhancementPlugin();
 
     return (
-        <Rebase
+        <Corabase
             client={client}
             authController={authController}
             plugins={[dataEnhancementPlugin]}
         >
-            <RebaseCMS tableCustomizations={tableCustomizations}/>
-            <RebaseShell title="My App"/>
-        </Rebase>
+            <CorabaseCMS tableCustomizations={tableCustomizations}/>
+            <CorabaseShell title="My App"/>
+        </Corabase>
     );
 }
 ```
 
 Plugins werden normalerweise durch einen Hook erstellt, daher wird das Array bei jedem Rendern neu erzeugt;
 das ist völlig in Ordnung und der Grund, warum `plugins` eine Prop ist, anstatt etwas, das Sie
-manuell memoizieren müssen. Zwei Plugins mit demselben `key` sind ein Fehler – `<Rebase>`
+manuell memoizieren müssen. Zwei Plugins mit demselben `key` sind ein Fehler – `<Corabase>`
 protokolliert die Duplikate, anstatt eines stillschweigend zu verwerfen.
 
-Für einen einzelnen Beitrag benötigen Sie überhaupt kein Plugin: `<Rebase slots>`
+Für einen einzelnen Beitrag benötigen Sie überhaupt kein Plugin: `<Corabase slots>`
 akzeptiert dieselben `SlotContribution`-Einträge direkt.
 
 ### Bei manueller Komposition
 
-Nur wenn Sie `<RebaseShell>` durch die darunter liegenden Ebenen ersetzt haben,
+Nur wenn Sie `<CorabaseShell>` durch die darunter liegenden Ebenen ersetzt haben,
 muss die Plugin-Liste manuell in den Navigations-Controller weitergereicht werden:
 
 ```tsx
@@ -137,8 +137,8 @@ const navigationStateController = useBuildNavigationStateController({
 });
 ```
 
-`<RebaseNavigation>` übernimmt genau diesen Aufruf für Sie und liest `plugins` aus dem
-Customization-Controller, den `<Rebase>` bereitstellt. Siehe
+`<CorabaseNavigation>` übernimmt genau diesen Aufruf für Sie und liest `plugins` aus dem
+Customization-Controller, den `<Corabase>` bereitstellt. Siehe
 [Erweitert: Manuelles Layout](/docs/frontend#advanced-manual-layout).
 
 ## Erstellen eines Plugins
@@ -146,9 +146,9 @@ Customization-Controller, den `<Rebase>` bereitstellt. Siehe
 Hier ist ein minimales Plugin, das jeder Collection eine Toolbar-Aktion hinzufügt:
 
 ```tsx
-import type { RebasePlugin } from "@corabase/cms-types";
+import type { CorabasePlugin } from "@corabase/cms-types";
 
-function useMyPlugin(): RebasePlugin {
+function useMyPlugin(): CorabasePlugin {
     return {
         key: "my_plugin",
 
@@ -179,10 +179,10 @@ für das Feld `false` zurückgibt, reicht es unverändert weiter. Ein Wrapper, d
 `Field` rendert, behält somit jeden Wrapper davor bei:
 
 ```tsx
-import type { RebasePlugin } from "@corabase/cms-types";
+import type { CorabasePlugin } from "@corabase/cms-types";
 import { Typography } from "@corabase/ui";
 
-const descriptionPlugin: RebasePlugin = {
+const descriptionPlugin: CorabasePlugin = {
     key: "description_below",
     fieldBuilder: {
         // `Field` is the built-in field, or the earlier plugins' wrapper of it.
@@ -282,18 +282,18 @@ zeichnen wird.
 
 `modifyCollection` ist synchron, und der Admin wendet es an, wenn er seine
 Collections auflöst, nicht jedes Mal, wenn sich das Plugin ändert. Wenn die Änderung Daten
-erfordert, die Sie abrufen müssen, rufen Sie diese vor dem Rendern von `<Rebase>` ab und erstellen Sie das Plugin
+erfordert, die Sie abrufen müssen, rufen Sie diese vor dem Rendern von `<Corabase>` ab und erstellen Sie das Plugin
 aus den zurückgegebenen Daten:
 
 ```tsx
 import { useEffect, useMemo, useState } from "react";
-import { Rebase, useRebaseAuthController } from "@corabase/app";
-import { RebaseCMS, RebaseShell } from "@corabase/cms";
-import type { RebasePlugin } from "@corabase/cms-types";
+import { Corabase, useCorabaseAuthController } from "@corabase/app";
+import { CorabaseCMS, CorabaseShell } from "@corabase/cms";
+import type { CorabasePlugin } from "@corabase/cms-types";
 import { CircularProgressCenter } from "@corabase/ui";
 
 export function App() {
-    const authController = useRebaseAuthController({ client });
+    const authController = useCorabaseAuthController({ client });
     const [labels, setLabels] = useState<Record<string, string>>();
 
     useEffect(() => {
@@ -302,7 +302,7 @@ export function App() {
             .then(setLabels);
     }, []);
 
-    const labelsPlugin = useMemo<RebasePlugin | undefined>(() => labels && {
+    const labelsPlugin = useMemo<CorabasePlugin | undefined>(() => labels && {
         key: "collection_labels",
         hooks: {
             modifyCollection: (collection) => ({
@@ -315,15 +315,15 @@ export function App() {
     if (!labelsPlugin) return <CircularProgressCenter/>;
 
     return (
-        <Rebase client={client} authController={authController} plugins={[labelsPlugin]}>
-            <RebaseCMS tableCustomizations={tableCustomizations}/>
-            <RebaseShell title="My App"/>
-        </Rebase>
+        <Corabase client={client} authController={authController} plugins={[labelsPlugin]}>
+            <CorabaseCMS tableCustomizations={tableCustomizations}/>
+            <CorabaseShell title="My App"/>
+        </Corabase>
     );
 }
 ```
 
-`hooks.modifyCollectionAsync` ist veraltet. Es wurde nie aufgerufen. Ein Plugin, das es setzt, kompiliert weiterhin, und `<Rebase>` warnt einmal pro
+`hooks.modifyCollectionAsync` ist veraltet. Es wurde nie aufgerufen. Ein Plugin, das es setzt, kompiliert weiterhin, und `<Corabase>` warnt einmal pro
 Plugin. Verwenden Sie `modifyCollection` wie oben beschrieben.
 
 ## Nächste Schritte

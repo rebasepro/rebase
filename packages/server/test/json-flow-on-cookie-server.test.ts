@@ -15,13 +15,13 @@
  * The cookie path is unchanged, and a json request can never turn the cookie
  * into a token in a body the page's script can read.
  *
- * The real `createRebaseClient` talks to the real auth routes through a
+ * The real `createCorabaseClient` talks to the real auth routes through a
  * `fetch` that keeps a cookie jar the way a browser does.
  */
 
 import { afterEach, beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
-import { createRebaseClient, createMemoryStorage } from "@corabase/client";
+import { createCorabaseClient, createMemoryStorage } from "@corabase/client";
 import { AUTH_FLOW_HEADER } from "@corabase/types";
 import type { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
@@ -116,8 +116,8 @@ async function createSite() {
     const noCookieFetch = ((input: RequestInfo | URL, init?: RequestInit) =>
         browserFetch(input, { ...init, credentials: "omit" })) as typeof fetch;
 
-    const open = (options: Parameters<typeof createRebaseClient>[0]) => {
-        const client = createRebaseClient({ baseUrl: ORIGIN, realtime: false, ...options });
+    const open = (options: Parameters<typeof createCorabaseClient>[0]) => {
+        const client = createCorabaseClient({ baseUrl: ORIGIN, realtime: false, ...options });
         clients.push(client);
         return client;
     };

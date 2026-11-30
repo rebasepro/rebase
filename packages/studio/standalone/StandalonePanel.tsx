@@ -1,10 +1,10 @@
 import React from "react";
-import { createRebaseClient } from "@corabase/client";
-import { Rebase, RebaseAuth, useRebaseAuthController, useTranslation } from "@corabase/app";
-import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { createCorabaseClient } from "@corabase/client";
+import { Corabase, CorabaseAuth, useCorabaseAuthController, useTranslation } from "@corabase/app";
+import { CorabaseCMS, CorabaseShell } from "@corabase/cms";
 import { Alert, ErrorBoundary, Typography } from "@corabase/ui";
 import { ContentHomePage } from "../../cms/src/components/HomePage/ContentHomePage";
-import { RebaseStudio } from "../src/components/RebaseStudio";
+import { CorabaseStudio } from "../src/components/CorabaseStudio";
 
 /**
  * The admin panel a project with no code is served at `/_studio`: the same
@@ -14,7 +14,7 @@ import { RebaseStudio } from "../src/components/RebaseStudio";
  * customise it with. Its home says so, and how to move to code.
  */
 
-const client = createRebaseClient({ baseUrl: window.location.origin });
+const client = createCorabaseClient({ baseUrl: window.location.origin });
 
 /** The command that writes the project out as code, from the database it runs on. */
 const INIT_COMMAND = "pnpm dlx @corabase/cli init my-app --database-url \"<your database URL>\" --introspect --install";
@@ -36,15 +36,15 @@ function CodeNotice() {
 }
 
 export function StandalonePanel() {
-    const authController = useRebaseAuthController({ client });
+    const authController = useCorabaseAuthController({ client });
     return (
         <ErrorBoundary fullPage>
-            <Rebase client={client} authController={authController}>
-                <RebaseAuth/>
-                <RebaseCMS homePage={<ContentHomePage additionalChildrenStart={<CodeNotice/>}/>}/>
-                <RebaseStudio/>
-                <RebaseShell title="Corabase"/>
-            </Rebase>
+            <Corabase client={client} authController={authController}>
+                <CorabaseAuth/>
+                <CorabaseCMS homePage={<ContentHomePage additionalChildrenStart={<CodeNotice/>}/>}/>
+                <CorabaseStudio/>
+                <CorabaseShell title="Corabase"/>
+            </Corabase>
         </ErrorBoundary>
     );
 }

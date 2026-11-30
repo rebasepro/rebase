@@ -33,7 +33,7 @@ three limits that no setting inside it can fix:
   can be on page seven.
 - **It cannot use an index.** A leading `%` defeats a B-tree, so every search is
   a sequential scan. Fine at a thousand rows; a cliff at a million.
-  `corabase doctor` names the tables where this has started to matter: no
+  `cora doctor` names the tables where this has started to matter: no
   `search` block and more than about 10,000 rows.
 
 The term is matched **literally**: `%` and `_` are LIKE metacharacters, and they
@@ -97,7 +97,7 @@ attempt to write it directly, so the index cannot drift from the row. The column
 is never returned by the API.
 
 They are generated into `.rebase/sql/search.sql`, next to `schema.sql` and
-`policies.sql`, and `corabase db push` applies them for you — nothing extra to
+`policies.sql`, and `cora db push` applies them for you — nothing extra to
 run. They get their own file because a generated `tsvector` column needs an
 `IMMUTABLE` helper function to exist first (`unaccent` is only `STABLE`, and
 flattening a `jsonb` document needs a set-returning function), and Atlas — the
@@ -105,10 +105,10 @@ engine behind `db push` — cannot manage functions on its free tier.
 
 One consequence worth knowing if you deploy by migration rather than by push:
 adding a `search` block on its own produces no migration, because the schema
-Atlas compares has not changed. `corabase db generate` says so when it happens.
-The block is still applied by `corabase db push` and by the boot-time schema
+Atlas compares has not changed. `cora db generate` says so when it happens.
+The block is still applied by `cora db push` and by the boot-time schema
 ensure; to put it in a migration explicitly, append `.rebase/sql/search.sql`,
-which `corabase db generate` has just written, to one.
+which `cora db generate` has just written, to one.
 
 ### Changing the block later
 

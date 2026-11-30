@@ -1,9 +1,9 @@
 import { defineConfig } from "vite";
-import { rebaseBackendGuard, rebaseMcpViewPlugin } from "@corabase/app/vitePlugin";
+import { corabaseBackendGuard, rebaseMcpViewPlugin } from "@corabase/app/vitePlugin";
 
 export default defineConfig({
     plugins: [
-        rebaseBackendGuard(),
+        corabaseBackendGuard(),
         rebaseMcpViewPlugin()
     ]
 });

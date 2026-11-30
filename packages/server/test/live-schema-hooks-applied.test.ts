@@ -6,7 +6,7 @@ import { Hono } from "hono";
 import type { BackendBootstrapper, CompiledTable, SchemaChangePlan, TableDescriptor, TableHooks, TableRefreshOutcome } from "@corabase/types";
 import { createCallContext } from "@corabase/common";
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, fakeDataDriver, idleServer } from "./helpers/server-b-fakes";
 import { generateAccessToken } from "../src/auth/jwt";
@@ -121,7 +121,7 @@ function bootstrapper(registry: DriverTables, options: { refreshes: boolean }): 
 
 async function boot(registry: DriverTables, options: { refreshes: boolean }) {
     const app = new Hono<HonoEnv>();
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app,
         server: idleServer(),
         schemaDir: fixture.dir,

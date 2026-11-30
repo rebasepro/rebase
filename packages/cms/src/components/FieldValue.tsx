@@ -42,7 +42,7 @@ export type FieldValueProps = {
  * A belongsTo arrives as its foreign key: `field="customer"
  * value={order.customerId}` draws the customer's title.
  *
- * Needs the collection registered above it — `<RebaseCMS>`, or a
+ * Needs the collection registered above it — `<CorabaseCMS>`, or a
  * `<CollectionsProvider>` around your page. An unknown collection or field
  * throws, naming it.
  *
@@ -86,7 +86,7 @@ export function FieldValue({ collection: path, field: fieldProp, value: rawValue
         [rawValue, fieldProp, field, path, property, collection, collectionRegistry]);
 
     if (!inScope) {
-        throw new Error(`<FieldValue collection="${path}">: no collections are registered above it. Render it inside <RebaseCMS>, or wrap your page in a <CollectionsProvider>.`);
+        throw new Error(`<FieldValue collection="${path}">: no collections are registered above it. Render it inside <CorabaseCMS>, or wrap your page in a <CollectionsProvider>.`);
     }
     if (!collection) {
         if (!settled) return null;

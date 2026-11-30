@@ -1,4 +1,4 @@
-import type { Entity, RebaseData } from "@corabase/cms-types";
+import type { Entity, CorabaseData } from "@corabase/cms-types";
 import React from "react";
 import { fakeTableAccessor, rebaseDataOver } from "./helpers/fakes";
 import { act, renderHook } from "@testing-library/react";
@@ -224,7 +224,7 @@ describe("createDataChanges", () => {
 });
 
 describe("withDataChanges", () => {
-    function fakeData(writes: string[]): RebaseData {
+    function fakeData(writes: string[]): CorabaseData {
         const accessor = fakeTableAccessor("posts", {
             find: async () => ({ data: [], meta: { total: 0, limit: 50, offset: 0, hasMore: false } }),
             create: async () => {
@@ -246,7 +246,7 @@ describe("withDataChanges", () => {
     }
 
     /** Writes that each answer `ms` later, in a task of their own, as an HTTP response or an MCP reply does. */
-    function slowData(ms: (index: number) => number): RebaseData {
+    function slowData(ms: (index: number) => number): CorabaseData {
         let sent = 0;
         const accessor = fakeTableAccessor("posts", {
             update: (id) => {

@@ -1,4 +1,4 @@
-import { RebaseApiError, type SchemaAPI, type SchemaTablesOptions, type TableDescriptor } from "@corabase/types";
+import { CorabaseApiError, type SchemaAPI, type SchemaTablesOptions, type TableDescriptor } from "@corabase/types";
 import type { ResponseMeta, Transport } from "./transport";
 
 /**
@@ -17,7 +17,7 @@ export const SCHEMA_UNAVAILABLE = "SCHEMA_UNAVAILABLE";
  * @group Schema
  */
 export function isSchemaUnavailable(error: unknown): boolean {
-    return error instanceof RebaseApiError && error.code === SCHEMA_UNAVAILABLE;
+    return error instanceof CorabaseApiError && error.code === SCHEMA_UNAVAILABLE;
 }
 
 /** The path of the route, under the API base path. */
@@ -54,15 +54,15 @@ export function createSchema(transport: Transport): SchemaAPI {
                 ...(options?.signal ? { signal: options.signal } : {})
             }, meta);
         } catch (error) {
-            if (!(error instanceof RebaseApiError)) throw error;
+            if (!(error instanceof CorabaseApiError)) throw error;
             // `fetch` hands a 304 to the caller that sent `If-None-Match`
             // itself, and the transport reads every status outside 2xx as a
             // failure.
             if (error.status === 304 && cached) return cached.tables;
             if (error.status === 404 && error.code !== SCHEMA_UNAVAILABLE) {
-                throw new RebaseApiError(
+                throw new CorabaseApiError(
                     `This backend does not serve its tables (GET ${transport.apiPath}${TABLES_PATH} answered 404): it predates the route. ` +
-                    "Upgrade @corabase/server, or pass the collections to <RebaseCMS collections> yourself.",
+                    "Upgrade @corabase/server, or pass the collections to <CorabaseCMS collections> yourself.",
                     {
                         status: 404,
                         code: SCHEMA_UNAVAILABLE,
@@ -75,7 +75,7 @@ export function createSchema(transport: Transport): SchemaAPI {
         }
 
         if (!Array.isArray(body) || !body.every(isTableDescriptor)) {
-            throw new RebaseApiError(
+            throw new CorabaseApiError(
                 `GET ${transport.apiPath}${TABLES_PATH} answered something other than a list of tables. ` +
                 "Check that the client's baseUrl points at the Corabase backend.",
                 { status: meta.status, code: "INVALID_RESPONSE" }

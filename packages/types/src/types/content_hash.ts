@@ -1,6 +1,6 @@
 /**
  * Whether a static build's file name carries a content hash: the files the
- * runtime serves `immutable` for a year, and the ones `corabase build` writes
+ * runtime serves `immutable` for a year, and the ones `cora build` writes
  * `.br` and `.gz` beside. One rule for both, so a file is never precompressed
  * and revalidated, or cached for a year and compressed on every request.
  *
@@ -59,8 +59,8 @@ const PRECOMPRESSIBLE_EXTENSION = /\.(?:js|mjs|cjs|css|html|htm|txt|csv|md|xml|j
  * the runtime serves it `immutable` and a sibling can never go stale) and of a
  * type worth compressing. The size floor is {@link PRECOMPRESS_MIN_BYTES}.
  *
- * One rule for `corabase build` (`precompressStaticAssets` in the CLI) and the
- * Vite plugin (`rebasePrecompress` in `@corabase/app/vitePlugin`).
+ * One rule for `cora build` (`precompressStaticAssets` in the CLI) and the
+ * Vite plugin (`corabasePrecompress` in `@corabase/app/vitePlugin`).
  */
 export function isPrecompressibleAsset(fileName: string): boolean {
     return PRECOMPRESSIBLE_EXTENSION.test(fileName) && isContentHashedFileName(fileName);

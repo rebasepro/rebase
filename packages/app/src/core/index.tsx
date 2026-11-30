@@ -1,5 +1,5 @@
-export * from "./Rebase";
+export * from "./Corabase";
 export * from "./PluginProviderStack";
 
-export * from "./RebaseRouter";
-export * from "./RebaseRoutes";
+export * from "./CorabaseRouter";
+export * from "./CorabaseRoutes";

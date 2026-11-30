@@ -1,8 +1,8 @@
 /**
- * `corabase console` on the managed database while other clients hold
+ * `cora console` on the managed database while other clients hold
  * connections to it.
  *
- * Against a PGlite with two other clients attached — a running `corabase dev` —
+ * Against a PGlite with two other clients attached — a running `cora dev` —
  * it failed with `read ECONNRESET`, logged as one line holding the whole stack
  * as JSON. Two causes, measured apart here: the socket server leaked a slot to
  * every client that died mid-response, so "two attached" was really more
@@ -12,7 +12,7 @@
  *
  * Built as the daemon builds it (PGlite, the socket server with the same
  * limit, the notification proxy in front), with the driver's own CLI run from
- * source, as `corabase console` spawns it.
+ * source, as `cora console` spawns it.
  */
 import fs from "fs";
 import os from "os";
@@ -40,7 +40,7 @@ export const tasks = defineTable("tasks", {
 });
 `;
 
-describe("corabase console against the managed database beside other clients", () => {
+describe("cora console against the managed database beside other clients", () => {
     let db: { close(): Promise<void> };
     let server: { stop(): Promise<void> };
     let proxy: NotificationProxy;
@@ -99,7 +99,7 @@ describe("corabase console against the managed database beside other clients", (
         if (project) fs.rmSync(project, { recursive: true, force: true });
     });
 
-    /** `corabase console -e <code>` as the CLI spawns it on the managed database. */
+    /** `cora console -e <code>` as the CLI spawns it on the managed database. */
     const consoleEval = (code: string) => execa(TSX, [DRIVER_CLI, "console", "--eval", code], {
         cwd: path.join(project, "backend"),
         reject: false,
@@ -130,9 +130,9 @@ describe("corabase console against the managed database beside other clients", (
         expect(result.exitCode).toBe(1);
         expect(result.stdout).toBe("");
         expect(result.stderr).toContain("no free connection");
-        expect(result.stderr).toContain("corabase dev");
+        expect(result.stderr).toContain("cora dev");
         // The console's own remedy, now that the proxy refuses with SQLSTATE 53300.
-        expect(result.stderr).toContain("Close another `corabase console`, psql or database GUI");
+        expect(result.stderr).toContain("Close another `cora console`, psql or database GUI");
         // Not a serialised error: no stack, no JSON.
         expect(result.stderr).not.toMatch(/"stack"|\n\s+at /);
     });

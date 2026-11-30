@@ -8,7 +8,7 @@ import {
     getDisplayPropertyKey,
     getDisplayResolver,
     getPropertyInPath,
-    useRebaseContext
+    useCorabaseContext
 } from "@corabase/app";
 import { getValueInPath } from "@corabase/utils";
 
@@ -110,7 +110,7 @@ export function useEntityDisplay<T = unknown, M extends Record<string, unknown> 
     }: UseEntityDisplayParams<M>
 ): ResolvedDisplayValue<T> {
 
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
     const cache = useEntityDisplayCache();
 
     const values = valuesProp ?? entity?.values;

@@ -5,7 +5,7 @@
         "`bundler` / `node16` / `nodenext` — the same arrangement as ../functions.",
         "",
         "The `exports` map in ../package.json is the real declaration, and it is what",
-        "Node uses at runtime. A project scaffolded by `corabase init` compiles with",
+        "Node uses at runtime. A project scaffolded by `cora init` compiles with",
         "`moduleResolution: \"node\"`, which ignores `exports` and resolves subpaths as",
         "directories; its backend/schema files import `@corabase/server/schema`.",
         "`files` in ../package.json ships it; assert-build-output.mjs verifies the",

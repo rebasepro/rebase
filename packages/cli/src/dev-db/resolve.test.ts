@@ -121,8 +121,8 @@ describe("resolveDevDatabase", () => {
  * A `--docker` typed on the command line and then outranked says so.
  *
  * The order is documented and stays as it is, but a flag that changes nothing
- * without a word reads as a flag that works: `corabase dev --docker` printed
- * "your database (DATABASE_URL in .env)" and `corabase db url --docker` printed
+ * without a word reads as a flag that works: `cora dev --docker` printed
+ * "your database (DATABASE_URL in .env)" and `cora db url --docker` printed
  * the `.env` URL, and neither mentioned the flag at all.
  */
 describe("outrankedDockerFlagNotice", () => {
@@ -148,7 +148,7 @@ describe("outrankedDockerFlagNotice", () => {
 
     it("names the branch this checkout is switched to", () => {
         expect(notice({ flagDocker: true, branch: { name: "feat", url: URL_B }, envFile: { DATABASE_URL: URL_A } }))
-            .toMatch(/^--docker is ignored: branch "feat" \(corabase db branch switch\) outranks it\./);
+            .toMatch(/^--docker is ignored: branch "feat" \(cora db branch switch\) outranks it\./);
     });
 
     it("is one line", () => {
@@ -159,15 +159,15 @@ describe("outrankedDockerFlagNotice", () => {
         expect(notice({ flagDocker: true, composeUrl: COMPOSE_URL })).toBeNull();
     });
 
-    it("says nothing when --docker was not typed, whatever the last `corabase dev` did", () => {
+    it("says nothing when --docker was not typed, whatever the last `cora dev` did", () => {
         expect(notice({ lastDevDocker: true, envFile: { DATABASE_URL: URL_B }, composeUrl: COMPOSE_URL })).toBeNull();
         expect(notice({ envFile: { DATABASE_URL: URL_B } })).toBeNull();
     });
 });
 
-describe("the database the last `corabase dev` ran on", () => {
+describe("the database the last `cora dev` ran on", () => {
     /**
-     * `corabase dev --docker` was not remembered, so while it ran `corabase db url`
+     * `cora dev --docker` was not remembered, so while it ran `cora db url`
      * printed — and started — a managed PGlite, and `db push` and `console`
      * would have used that empty database too.
      */
@@ -204,9 +204,9 @@ describe("the database the last `corabase dev` ran on", () => {
     });
 
     it("says where the choice came from, in a sentence", () => {
-        // "(as the last `corabase dev --docker`)" was missing its verb.
+        // "(as the last `cora dev --docker`)" was missing its verb.
         expect(describeDevDatabase({ kind: "docker", source: "last-dev", url: COMPOSE_URL }))
-            .toBe("Postgres in Docker, as the last `corabase dev --docker` did");
+            .toBe("Postgres in Docker, as the last `cora dev --docker` did");
     });
 });
 

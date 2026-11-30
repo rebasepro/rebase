@@ -39,7 +39,7 @@ const mockAccessor = {
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useData: () => ({ table: () => mockAccessor }),
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useAuthController: () => ({ user: { uid: "u1", roles: ["admin"] } }),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] })
     };
@@ -55,7 +55,7 @@ jest.mock("../../src/hooks/useAdminContext", () => ({
     useAdminContext: () => ({})
 }));
 
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { ExportCollectionAction } from "../../src/data_export/export/ExportCollectionAction";
 import { downloadEntitiesExport } from "../../src/data_export/export/export";
 import { fakeRebaseContext, fakeSelectionController, fakeTableController } from "../helpers/fakes";
@@ -86,7 +86,7 @@ function readBlob(blob: Blob): Promise<string> {
 }
 
 async function exportAs(format: "CSV" | "JSON"): Promise<string> {
-    render(<RebaseI18nProvider locale="en">
+    render(<CorabaseI18nProvider locale="en">
         <ExportCollectionAction
             collection={collection}
             path="items"
@@ -98,7 +98,7 @@ async function exportAs(format: "CSV" | "JSON"): Promise<string> {
             collectionEntitiesCount={6}
             tableController={fakeTableController()}
             selectionController={fakeSelectionController()}/>
-    </RebaseI18nProvider>);
+    </CorabaseI18nProvider>);
     fireEvent.click(screen.getByRole("button", { name: "Export" }));
     if (format === "JSON") fireEvent.click(screen.getByRole("radio", { name: /json/i }));
     await act(async () => {

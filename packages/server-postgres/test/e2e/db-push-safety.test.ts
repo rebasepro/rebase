@@ -1,5 +1,5 @@
 /**
- * E2E test for `corabase db push`'s destructive-change safety gate.
+ * E2E test for `cora db push`'s destructive-change safety gate.
  *
  * The highest silent-data-loss risk in the product was `db push` running
  * `atlas schema apply --auto-approve` with no confirmation — a removed field
@@ -152,7 +152,7 @@ describe("db push destructive-change gate E2E", () => {
     }, 30_000);
 
     /**
-     * Run `corabase db push` NON-INTERACTIVELY (stdin ignored ⇒ not a TTY) so
+     * Run `cora db push` NON-INTERACTIVELY (stdin ignored ⇒ not a TTY) so
      * the gate's non-interactive branch is exercised. `reject: false` lets us
      * assert on the exit code; `all: true` merges stdout+stderr for message
      * checks.

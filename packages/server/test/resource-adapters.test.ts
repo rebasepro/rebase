@@ -65,7 +65,7 @@ describe("translating", () => {
 describe("the clean break", () => {
     it("refuses dataSources, naming the replacement", () => {
         expect(() => assertNoReplacedResourceConfig({ dataSources: [] }))
-            .toThrow(/`dataSources` is no longer read.*database\("<key>"\).*corabase resources --write/s);
+            .toThrow(/`dataSources` is no longer read.*database\("<key>"\).*cora resources --write/s);
     });
 
     it("refuses storageSources, naming the replacement", () => {

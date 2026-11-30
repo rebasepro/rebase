@@ -1,6 +1,6 @@
 import React from "react";
 
-export const RebaseLogo: React.FC<{
+export const CorabaseLogo: React.FC<{
   size?: number;
   style?: React.CSSProperties;
 }> = ({ size = 80, style }) => {
@@ -80,3 +80,7 @@ export const RebaseLogo: React.FC<{
     </svg>
   );
 };
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseLogo` in 0.39. */
+export { CorabaseLogo as RebaseLogo };

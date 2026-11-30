@@ -20,7 +20,7 @@ vi.mock("node:os", async (importOriginal) => {
     const actual = await importOriginal<typeof import("node:os")>();
     return { ...actual, homedir: () => `${actual.tmpdir()}/rebase-mcp-scope-test-home` };
 });
-vi.mock("@corabase/client", () => ({ createRebaseClient: () => ({}) }));
+vi.mock("@corabase/client", () => ({ createCorabaseClient: () => ({}) }));
 
 import { spawn } from "node:child_process";
 import { toolCallHandler } from "./helpers/server-handlers";

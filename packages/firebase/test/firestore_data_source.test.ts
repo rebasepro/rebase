@@ -3,9 +3,9 @@ import { deleteApp, initializeApp } from "firebase/app";
 import { getFirestore, terminate } from "firebase/firestore";
 
 /**
- * `useFirestoreDataSource` hands `<Rebase>` the same entry on every render.
+ * `useFirestoreDataSource` hands `<Corabase>` the same entry on every render.
  *
- * `<Rebase>` rebuilds the data layer — and every view refetches — when an
+ * `<Corabase>` rebuilds the data layer — and every view refetches — when an
  * entry's driver changes identity, so an entry written inline in
  * `dataSources={[useFirestoreDataSource(…)]}` must not be a new driver per
  * render. This package's tests run without a DOM, so the hook runs here under
@@ -62,7 +62,7 @@ describe("useFirestoreDataSource", () => {
         slots.length = 0;
     });
 
-    it("is the entry <Rebase dataSources> takes: a direct Firestore source with its driver", () => {
+    it("is the entry <Corabase dataSources> takes: a direct Firestore source with its driver", () => {
         const source = render({ key: "firestore", firebaseApp, databaseId: "events-db", label: "Live events" });
         expect(source).toMatchObject({
             key: "firestore",

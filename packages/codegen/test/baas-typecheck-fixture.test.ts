@@ -12,7 +12,7 @@ import { tables } from "../../../tests/e2e/baas-typecheck/src/typed-sdk/schema";
  * `tests/e2e/baas-typecheck/src/typed-sdk/probes.ts` asserts — with
  * `@ts-expect-error`, in a program `pnpm check:baas-types` runs — what a typed
  * client refuses and accepts. Those assertions are only about the real SDK if
- * the `Database` they read is what `corabase generate-sdk` writes today. So the
+ * the `Database` they read is what `cora generate-sdk` writes today. So the
  * file is checked in (the type program cannot run the generator) and this
  * fails the moment the generator's output and the checked-in copy differ.
  *

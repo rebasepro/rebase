@@ -17,7 +17,7 @@ import { tablesFromCollections } from "./helpers/tables";
  * the column from every row the API serves, for every caller, admins and
  * service keys included — and the generator consulted it nowhere. Three loops
  * (read schema, input schema, filter parameters) each skipped `relation` and
- * nothing else, so every project scaffolded by `corabase init` published its
+ * nothing else, so every project scaffolded by `cora init` published its
  * `users` collection's `passwordHash` and `emailVerificationToken` by name,
  * described as readable, writable and filterable.
  *
@@ -141,7 +141,7 @@ describe("relation properties", () => {
 });
 
 describe("the scaffolded users table", () => {
-    // The table every `corabase init` project starts with, through the generator
+    // The table every `cora init` project starts with, through the generator
     // that publishes it. Loaded from the template itself, the way boot loads it,
     // so a rename there cannot quietly retire the test.
     const templateSchema = path.resolve(__dirname, "../../cli/templates/template/backend/schema");

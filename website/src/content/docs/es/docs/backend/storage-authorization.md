@@ -1,5 +1,5 @@
 ---
-sourceHash: 96bfdf18271c5ecf
+sourceHash: e128fd1f081baa92
 title: Autorización de almacenamiento
 sidebar_label: Autorización de almacenamiento
 description: Decide quién puede leer, escribir, eliminar o listar cada objeto de almacenamiento con storagePolicies y el hook storageAuthorize, y qué scopes de almacenamiento necesita una clave API.
@@ -64,7 +64,7 @@ Se compilan a `storagePolicies`, por lo que la coincidencia, el orden y el fallb
 `requireAuth` y `publicRead` son interruptores *globales*: deciden si un llamador debe haber iniciado sesión, no qué puede tocar ese llamador. Sin un hook de autorización, **cualquier usuario autenticado puede leer cualquier clave que pueda nombrar** — lo único que separa los archivos de dos inquilinos (tenants) es la imposibilidad de adivinar la clave, lo cual no es un modelo de control de acceso. Peor aún, pueden hacer `GET /storage/list?prefix=` primero, por lo que ni siquiera es necesario adivinar las claves.
 
 :::caution[El almacenamiento no arrancará en producción sin uno]
-Las tablas están protegidas por seguridad a nivel de fila (row-level security); el almacenamiento no. No hay un equivalente por objeto en el bucket, por lo que este hook *es* el modelo — y `initializeRebaseBackend` **lanza un error al iniciar** bajo `NODE_ENV=production` cuando el almacenamiento está configurado y no se ha establecido ninguno de estos:
+Las tablas están protegidas por seguridad a nivel de fila (row-level security); el almacenamiento no. No hay un equivalente por objeto en el bucket, por lo que este hook *es* el modelo — y `initializeCorabaseBackend` **lanza un error al iniciar** bajo `NODE_ENV=production` cuando el almacenamiento está configurado y no se ha establecido ninguno de estos:
 
 - `storageAuthorize` — un hook, por objeto. Recomendado.
 - `storagePolicies` — las reglas declaradas anteriormente.
@@ -77,7 +77,7 @@ En desarrollo, en su lugar registra una advertencia en el log, por lo que un pro
 `storageAuthorize` es el análogo en almacenamiento del `rls` de una tabla, y se ejecuta después de la autenticación en cada ruta de almacenamiento:
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     storage: { type: "s3", bucket: "app-files", /* ... */ },
     storageAuthorize: async ({ key, bucket, operation, user }) => {
         if (!user) return false;

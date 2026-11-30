@@ -1,6 +1,6 @@
 import { buildSdkData } from "../src/data/sdk-data";
 import { resolveFindWindow } from "../src/data/paginate";
-import { DataDriver, FetchCollectionProps, RebaseSdkData, SDKTableClient } from "@corabase/types";
+import { DataDriver, FetchCollectionProps, CorabaseSdkData, SDKTableClient } from "@corabase/types";
 
 /**
  * `page` and `offset` name one window twice. `page` used to win silently, so a
@@ -14,7 +14,7 @@ interface Row extends Record<string, unknown> {
     id: number;
 }
 
-function jobsOf(data: RebaseSdkData): SDKTableClient<Row> {
+function jobsOf(data: CorabaseSdkData): SDKTableClient<Row> {
     return data.jobs as SDKTableClient<Row>;
 }
 

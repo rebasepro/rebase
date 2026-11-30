@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { createRebaseClient } from "../src/index";
+import { createCorabaseClient } from "../src/index";
 import { createMemoryStorage } from "../src/auth";
 
 /**
@@ -61,7 +61,7 @@ afterEach(() => {
 
 describe.each(["json", "cookie"] as const)("a signed URL after a change of user (%s auth)", (authFlowMode) => {
     function client(server: ReturnType<typeof backend>) {
-        const rebase = createRebaseClient({
+        const rebase = createCorabaseClient({
             baseUrl: "http://api.test",
             realtime: false,
             fetch: server.fetchStub,

@@ -34,7 +34,7 @@ someone running `docker compose up`.
 ## Building a bundle
 
 ```bash
-corabase build
+cora build
 ```
 
 This regenerates the database schema from your tables, type-checks and
@@ -57,7 +57,7 @@ before it agrees to boot:
 ```jsonc
 {
   "bundleFormat": 3,
-  "runtime": { "range": "^1", "builtAgainst": "0.38.1", "contract": 2 },
+  "runtime": { "range": "^1", "builtAgainst": "0.39.0", "contract": 2 },
   "schemaVersion": "v2:3f0c9a1e7d2b5c48",
   "kind": "backend",
   "entry": {
@@ -89,11 +89,11 @@ whether `entry.tables` is there.
 ## Running a bundle
 
 ```bash
-corabase start                       # locally
+cora start                       # locally
 docker run -v ./dist-bundle:/bundle rebasepro/server   # anywhere
 ```
 
-`corabase start` loads the bundle in-process, so signals and stack traces reach
+`cora start` loads the bundle in-process, so signals and stack traces reach
 you directly. Locally it links your already-installed dependencies into the
 bundle so there is no second install; a deployment installs the bundle's own
 `package.json` instead.
@@ -111,7 +111,7 @@ bundles carry `config/collections` — `defineCollection` objects — and a runt
 that reads only `backend/schema` has nothing to read them with; booting one
 would introspect the database instead of serving the declared tables. The
 refusal names the fix: run
-[`corabase migrate collections-to-tables`](/docs/cli/schema/#corabase-migrate) on the
+[`cora migrate collections-to-tables`](/docs/cli/schema/#cora-migrate) on the
 project's source, then rebuild the bundle.
 
 **`runtime.contract`** is the interface between a bundle and the engine; 0.31
@@ -123,18 +123,18 @@ different one rather than start and misbehave later.
 This is why upgrading Corabase in a self-hosted deployment is a tag change:
 
 ```yaml
-image: rebasepro/server:0.38.1   # a newer tag — your bundle is untouched
+image: rebasepro/server:0.39.0   # a newer tag — your bundle is untouched
 ```
 
 ## Development uses the same path
 
-`corabase dev` boots the same runtime over your TypeScript source instead of a
+`cora dev` boots the same runtime over your TypeScript source instead of a
 compiled bundle. Hot reload still works, and development predicts production
 because both go through one boot path rather than two implementations that
 drift.
 
 A project that needs something the stock runtime does not do can still write its
-own `backend/src/index.ts` and import the server as a library. `corabase dev`
+own `backend/src/index.ts` and import the server as a library. `cora dev`
 detects it and runs it. See [Custom server](/docs/backend/custom-server/) — you
 lose the stock runtime, not the API surface.
 

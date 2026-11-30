@@ -4,7 +4,7 @@ import { generateForeignKeyName, legacyForeignKeyName } from "@corabase/utils";
 /**
  * Notice a generated Drizzle schema that a *library upgrade* invalidated.
  *
- * `corabase dev` already watches `backend/schema` and warns when a table file
+ * `cora dev` already watches `backend/schema` and warns when a table file
  * changes. That covers drift the developer caused. It cannot cover this one,
  * because nothing the developer owns changed: 0.13 derives `category_id` where
  * 0.12 derived `categorie_id`, from the same unedited table. The watcher
@@ -257,7 +257,7 @@ export function describeMissingGeneratedNames(missing: MissingGeneratedName[]): 
         .join("\n");
 }
 
-/** What `corabase schema stale` found, and what that costs. */
+/** What `cora schema stale` found, and what that costs. */
 export interface StaleVerdict {
     /** The lines to print, in order. Empty only under `--fix` with nothing to fix. */
     lines: string[];
@@ -279,7 +279,7 @@ export interface StaleVerdict {
  * `import.meta`, which the driver's jest suite cannot load at all.
  *
  * `--fix` is the exception, and stays silent when there is nothing to fix.
- * `corabase dev` runs `schema stale --fix` before every boot with inherited
+ * `cora dev` runs `schema stale --fix` before every boot with inherited
  * stdio, and "nothing was wrong" is not news a hundred lines into a start-up
  * transcript. The flag is the automated caller's; its silence is the point.
  */
@@ -325,7 +325,7 @@ export function staleVerdict(input: {
         // something to fix.
         return {
             lines: quiet([`  No generated schema yet at ${input.outputPath} — nothing to compare.`,
-                "  `corabase schema generate` creates it."]),
+                "  `cora schema generate` creates it."]),
             exitCode: 0,
             regenerate: false
         };
@@ -397,7 +397,7 @@ export function staleVerdict(input: {
                 : []),
             "  The server reads the database, so it will still start — but `db push`, Atlas, `eject` "
             + "and any code importing this file are all reading a description that no longer matches.",
-            "  Run `corabase schema generate` to regenerate it."
+            "  Run `cora schema generate` to regenerate it."
         ],
         exitCode: 1,
         regenerate: false
@@ -452,7 +452,7 @@ function declarations(source: string): Map<string, string> {
  * What differs between the schema the current collections generate and the one
  * on disk — by declaration, not by byte.
  *
- * `corabase doctor` used to whitespace-normalise both files and compare the
+ * `cora doctor` used to whitespace-normalise both files and compare the
  * strings, which answers "are these the same text" when the question is "does
  * this file still describe the same schema". The difference is not academic:
  * the answer was a single yes/no with nothing to act on, so a developer told
@@ -581,7 +581,7 @@ function changesWithin(expected: string, actual: string): string[] {
     return changes.length > 0 ? changes : ["its indexes, constraints or policies differ"];
 }
 
-/** The differences, as the line a developer reads in `corabase doctor` and `corabase schema stale`. */
+/** The differences, as the line a developer reads in `cora doctor` and `cora schema stale`. */
 export function describeDeclarationDifferences(differences: DeclarationDifference[]): string {
     const shown = differences.slice(0, 5).map(difference => {
         if (difference.kind === "missing") return `${difference.name} (not in the file)`;

@@ -51,7 +51,7 @@ jest.mock("../../src/hooks", () => {
             mode: "light",
             setMode: jest.fn()
         }),
-        useRebaseContext: () => ({
+        useCorabaseContext: () => ({
             baseUrl: "http://localhost:3001"
         })
     };

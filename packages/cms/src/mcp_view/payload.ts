@@ -66,7 +66,7 @@ export interface TableGrant {
 
 /**
  * How the screen's tables are presented: the UI preference layers the server
- * holds, folded by `<RebaseCMS>` as on the project's page — `file` as its
+ * holds, folded by `<CorabaseCMS>` as on the project's page — `file` as its
  * `uiConfig`, then `workspace`, then `user`.
  */
 export interface ScreenPreferences {

@@ -1,8 +1,8 @@
-import type { LiveSchemaConfig, RebaseAuthConfig } from "../backend/options";
+import type { LiveSchemaConfig, CorabaseAuthConfig } from "../backend/options";
 import type { EmailConfig } from "../email";
 import { createDevEmailSink, registerDevEmailSink } from "../email/dev-sink";
 import type { CaptchaConfig, CaptchaRoute } from "../auth/captcha";
-import type { RebaseBootEnv } from "./env";
+import type { CorabaseBootEnv } from "./env";
 import { normalizePemFromEnv } from "../auth/jwt-keys";
 import { logger } from "../utils/logger";
 import { magicLinkUrlProblem } from "../email/link-base";
@@ -44,7 +44,7 @@ function hasAbsoluteLinkBase(value: string | undefined): boolean {
  * When any of those does not hold this returns `undefined`, exactly as before,
  * and the auth routes report the missing service for themselves.
  */
-export function resolveEmailOptions(env: RebaseBootEnv): EmailConfig | undefined {
+export function resolveEmailOptions(env: CorabaseBootEnv): EmailConfig | undefined {
     const magicLinkProblem = magicLinkUrlProblem(env.MAGIC_LINK_URL);
     if (magicLinkProblem) logger.warn(`[Auth] ${magicLinkProblem}`);
     if (!env.SMTP_HOST) {
@@ -92,7 +92,7 @@ pass: env.SMTP_PASS ?? "" }
  * being silently absent while the config says otherwise.
  */
 export function resolveCaptchaOptions(
-    env: Pick<RebaseBootEnv, "CAPTCHA_PROVIDER" | "CAPTCHA_SECRET" | "CAPTCHA_ROUTES">
+    env: Pick<CorabaseBootEnv, "CAPTCHA_PROVIDER" | "CAPTCHA_SECRET" | "CAPTCHA_ROUTES">
 ): CaptchaConfig | undefined {
     if (!env.CAPTCHA_PROVIDER || !env.CAPTCHA_SECRET) return undefined;
 
@@ -120,7 +120,7 @@ export function resolveCaptchaOptions(
  */
 /**
  * The OAuth providers configured from a plain `<PROVIDER>_CLIENT_ID` /
- * `_CLIENT_SECRET` pair, spelled exactly as the field on `RebaseAuthConfig`.
+ * `_CLIENT_SECRET` pair, spelled exactly as the field on `CorabaseAuthConfig`.
  *
  * Google, GitHub and Microsoft are handled above because their shapes differ
  * (Google's secret is optional, Microsoft carries a tenant); Apple is below
@@ -135,10 +135,10 @@ const ENV_PAIR_PROVIDERS = [
     "bitbucket",
     "slack",
     "spotify"
-] as const satisfies readonly (keyof RebaseAuthConfig)[];
+] as const satisfies readonly (keyof CorabaseAuthConfig)[];
 
-export function resolveAuthOptions(env: RebaseBootEnv): RebaseAuthConfig {
-    const auth: RebaseAuthConfig = {
+export function resolveAuthOptions(env: CorabaseBootEnv): CorabaseAuthConfig {
+    const auth: CorabaseAuthConfig = {
         jwtSecret: env.JWT_SECRET,
         // One key from the environment. A rotation window needs two at once,
         // which is more than an env var wants to express — configure
@@ -218,8 +218,8 @@ export function resolveAuthOptions(env: RebaseBootEnv): RebaseAuthConfig {
     // `ls src/auth/*-oauth.ts` than nine hand-written ifs. `oauth-env-coverage`
     // does that comparison.
     for (const provider of ENV_PAIR_PROVIDERS) {
-        const clientId = env[`${provider.toUpperCase()}_CLIENT_ID` as keyof RebaseBootEnv] as string | undefined;
-        const clientSecret = env[`${provider.toUpperCase()}_CLIENT_SECRET` as keyof RebaseBootEnv] as string | undefined;
+        const clientId = env[`${provider.toUpperCase()}_CLIENT_ID` as keyof CorabaseBootEnv] as string | undefined;
+        const clientSecret = env[`${provider.toUpperCase()}_CLIENT_SECRET` as keyof CorabaseBootEnv] as string | undefined;
         if (clientId && clientSecret) {
             auth[provider] = { clientId, clientSecret };
         }
@@ -251,7 +251,7 @@ export function resolveAuthOptions(env: RebaseBootEnv): RebaseAuthConfig {
 const LIVE_SCHEMA_DOCS = "See https://corabase.dev/docs/backend/live-schema-editing/ for live schema editing from a bundle.";
 
 /** The variables live schema editing is configured by — all `resolveLiveSchemaOptions` reads. */
-export type LiveSchemaEnv = Pick<RebaseBootEnv,
+export type LiveSchemaEnv = Pick<CorabaseBootEnv,
     | "CORABASE_LIVE_SCHEMA_REPOSITORY"
     | "CORABASE_LIVE_SCHEMA_GITHUB_TOKEN"
     | "CORABASE_LIVE_SCHEMA_GITHUB_APP_ID"

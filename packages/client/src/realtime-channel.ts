@@ -62,13 +62,13 @@ export interface BroadcastEvent {
 }
 
 /**
- * One retained message, as returned by {@link RebaseRealtimeChannel.history}.
+ * One retained message, as returned by {@link CorabaseRealtimeChannel.history}.
  *
  * Re-exported rather than re-declared: the copy that used to live here had
  * drifted `at` to optional, while the server always sends it.
  */
 export type { ChannelHistoryEntry } from "@corabase/types";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import { unref } from "@corabase/utils";
 
 /** The answer to a catch-up request. */
@@ -101,7 +101,7 @@ export interface ChannelOptions {
     history?: boolean;
 }
 
-/** The socket operations a channel needs; satisfied by RebaseWebSocketClient. */
+/** The socket operations a channel needs; satisfied by CorabaseWebSocketClient. */
 export interface ChannelTransport {
     sendMessage(message: Record<string, unknown>): Promise<unknown>;
     onChannelMessage(channel: string, handler: (message: ChannelMessage) => void): () => void;
@@ -110,7 +110,7 @@ export interface ChannelTransport {
      * Notified once per outage that outlasted a blip. Optional so a test
      * transport need not implement it.
      */
-    onConnectionLost?(handler: (error: RebaseApiError) => void): () => void;
+    onConnectionLost?(handler: (error: CorabaseApiError) => void): () => void;
     /**
      * Whether the server agreed, for the current socket, to `name` (see the
      * socket's `hello`). A transport without it is one whose server agreed to
@@ -145,10 +145,10 @@ const PRESENCE_HEARTBEAT_MS = 20_000;
  */
 const CATCH_UP_TIMEOUT_MS = 10_000;
 
-export class RebaseRealtimeChannel {
+export class CorabaseRealtimeChannel {
     private presenceHandlers = new Set<(state: PresenceState, diff?: PresenceDiff) => void>();
     private broadcastHandlers = new Set<(event: BroadcastEvent) => void>();
-    private errorHandlers = new Set<(error: RebaseApiError) => void>();
+    private errorHandlers = new Set<(error: CorabaseApiError) => void>();
     private unsubscribers: (() => void)[] = [];
 
     /** Last known roster, kept so handlers always get a full picture. */
@@ -500,7 +500,7 @@ export class RebaseRealtimeChannel {
      *
      * @returns An unsubscribe function.
      */
-    onError(handler: (error: RebaseApiError) => void): () => void {
+    onError(handler: (error: CorabaseApiError) => void): () => void {
         this.errorHandlers.add(handler);
         void this.join();
         return () => this.errorHandlers.delete(handler);
@@ -742,7 +742,7 @@ export class RebaseRealtimeChannel {
                     ?? (typeof raw === "string" ? raw : undefined)
                     ?? message.error
                     ?? "The server refused a channel operation.";
-                this.emitError(new RebaseApiError(text, {
+                this.emitError(new CorabaseApiError(text, {
                     ...(asObject?.code ? { code: asObject.code } : {})
                 }));
                 if (this.joined && rejoinsAfter(asObject?.code, text)) this.scheduleRejoin();
@@ -780,13 +780,13 @@ export class RebaseRealtimeChannel {
 
     /** Tell the app that retention dropped messages it never received. */
     private reportHistoryGap(from: number, to: number): void {
-        this.emitError(new RebaseApiError(
+        this.emitError(new CorabaseApiError(
             `Channel "${this.name}" missed messages ${from}–${to}: the server no longer retains them. Resync this channel's state.`,
             { code: "CHANNEL_HISTORY_GAP", details: { from, to } }
         ));
     }
 
-    private emitError(error: RebaseApiError): void {
+    private emitError(error: CorabaseApiError): void {
         if (this.errorHandlers.size === 0) {
             // Not silence: an unobserved refusal is exactly the failure
             // this exists for.
@@ -861,3 +861,7 @@ export function rejoinsAfter(code: string | undefined, message: string): boolean
     if (code === "ROLE_LOOKUP_FAILED" || code === "DATABASE_UNAVAILABLE") return true;
     return code === "CHANNEL_FORBIDDEN" && /not a member/i.test(message);
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseRealtimeChannel` in 0.39. */
+export { CorabaseRealtimeChannel as RebaseRealtimeChannel };

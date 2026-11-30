@@ -98,7 +98,7 @@ export const Push: React.FC = () => {
                         <Terminal
                             delay={104}
                             size={21}
-                            command="corabase db push"
+                            command="cora db push"
                             output={[
                                 { text: "", at: 10 },
                                 { text: "Detected 1 change to `orders`.", tone: "muted", at: 14 },

@@ -1,7 +1,7 @@
 /**
  * Stop the dev server this run started — both halves of it.
  *
- * `corabase dev` is two processes: Vite on 5173 and the backend on the API port.
+ * `cora dev` is two processes: Vite on 5173 and the backend on the API port.
  * Playwright's teardown kills the supervisor but not the children, so they
  * outlive the run. Reaping only Vite is worse than reaping neither: the next run
  * sees 5173 free and starts a fresh server, whose backend cannot bind the API

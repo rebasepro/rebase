@@ -1,5 +1,5 @@
 /**
- * `corabase db pull` — copy a database's contents into local development.
+ * `cora db pull` — copy a database's contents into local development.
  *
  * The common case is production into local, and the reason it exists is that
  * the alternative is worse: without it people hand-roll a `pg_dump | psql` and
@@ -372,7 +372,7 @@ export async function anonymizeCopy(client: Client): Promise<AnonymizeOutcome> {
  * every `ALTER … OWNER TO` and `GRANT … TO <prod role>` in the dump fails
  * against roles that do not exist on a laptop, and buries the real output. The
  * repair belongs after the restore, and belongs to `ensureAppRole` — the same
- * routine boot and `corabase db push` call — rather than to a second list of
+ * routine boot and `cora db push` call — rather than to a second list of
  * grants written here.
  *
  * Which schemas: every non-system schema the restored database actually has.
@@ -396,7 +396,7 @@ export interface DeclaredTableName {
 /**
  * The tables the project at `projectRoot` declares (views aside), or
  * `undefined` when that cannot be said: its schema does not load, or it
- * declares none yet — a pull taken before `corabase schema introspect`. The
+ * declares none yet — a pull taken before `cora schema introspect`. The
  * re-grant reads `undefined` as "unknown", never as "none".
  *
  * @param aliases module specifiers mapped to files, for tests (see `loadProjectSchema`).
@@ -420,7 +420,7 @@ export async function declaredTablesFor(
 
 /**
  * Give each request role back what `pg_dump --no-privileges` stripped, with
- * the grant tier boot and `corabase db push` run — and, like them, the declared
+ * the grant tier boot and `cora db push` run — and, like them, the declared
  * tables, so a project's `public.jobs` (RLS off, `rls: "unmanaged"`) is
  * granted rather than withheld as if it were Corabase's queue. With the declared
  * tables unknown, the internal-table sweep takes nothing back outside `rebase`.
@@ -733,7 +733,7 @@ async function dumpInto(plan: PullPlan, dumpFile: string): Promise<DumpOutcome> 
                     `The driver said: ${connectionErrorText(read.error)}`, [
                         "That is the local database the pull would replace, and nothing",
                         "was read from the source.",
-                        "Start it — `corabase dev` starts the managed one, `corabase dev --docker`",
+                        "Start it — `cora dev` starts the managed one, `cora dev --docker`",
                         "Postgres in Docker — or check DATABASE_URL in .env, then pull again."
                     ])
             };
@@ -909,7 +909,7 @@ export function restoreOutcome(
         : engine === "pglite"
             ? "Pulling again repeats these errors until what they name is fixed — most often an extension the "
                 + `source uses that the managed database does not have (it has ${PGLITE_EXTENSIONS.map(extension => extension.name).join(", ")}). `
-                + "Pull into Postgres in Docker instead (`corabase db pull --docker`), or pull only the schemas that do "
+                + "Pull into Postgres in Docker instead (`cora db pull --docker`), or pull only the schemas that do "
                 + "not need it (--schema)."
             : "Pulling again repeats these errors until what they name is fixed — most often an extension "
                 + "the source uses that this Postgres does not have installed. Install it here, or pull only the schemas "
@@ -1028,7 +1028,7 @@ export function schemasToClear(present: readonly { schema: string }[], planned: 
  * The statements that empty those schemas, in one transaction.
  *
  * `CASCADE`, which `pg_restore --clean` never uses: a table the source lacks —
- * `rebase.atlas_schema_revisions` from `corabase db migrate`, a collection added
+ * `rebase.atlas_schema_revisions` from `cora db migrate`, a collection added
  * locally that references a pulled table — is exactly what blocked its plain
  * `DROP SCHEMA` and `DROP TABLE`. `public` is put back empty, with the access
  * every role has to it by default, because a dump does not create a default
@@ -1044,7 +1044,7 @@ export function clearStatements(schemas: readonly string[]): string[] {
 /**
  * How long emptying the local database waits for a lock before giving up.
  *
- * A `corabase dev` serving from the database holds connections, and one inside
+ * A `cora dev` serving from the database holds connections, and one inside
  * a transaction would otherwise make the pull hang without a word.
  */
 const CLEAR_LOCK_TIMEOUT = "15s";
@@ -1053,7 +1053,7 @@ const CLEAR_LOCK_TIMEOUT = "15s";
  * How long one statement of {@link restoreCopy}'s may take before the pull
  * stops waiting on the database: twice the short bound, 30s. It has to stay
  * above {@link CLEAR_LOCK_TIMEOUT}, so that a lock the clear waits on is
- * reported as the lock it is (`55P03`, "stop `corabase dev`"). This bound is for
+ * reported as the lock it is (`55P03`, "stop `cora dev`"). This bound is for
  * a database that answers nothing at all.
  */
 const CLEAR_QUERY_TIMEOUT_MS = 2 * LOCAL_QUERY_TIMEOUT_MS;
@@ -1064,7 +1064,7 @@ const CLEAR_QUERY_TIMEOUT_MS = 2 * LOCAL_QUERY_TIMEOUT_MS;
  * pg_restore starts every restore with the dump's own `SET client_encoding`.
  * PGlite cannot convert. Sent `SET client_encoding = 'LATIN1'`, its daemon
  * closed the connection and then answered nobody, on that connection or any
- * later one, until `corabase db stop`. A pull from a LATIN1 database had
+ * later one, until `cora db stop`. A pull from a LATIN1 database had
  * already emptied the local one by then. Every statement after the SET failed
  * on "no connection to the server".
  */
@@ -1092,7 +1092,7 @@ export function encodingRefusal(engine: PullTargetEngine, encoding: string | nul
         failure: `The managed development database cannot take this dump: pg_dump wrote it in the ${encoding} encoding `
             + "(the source database's, unless PGCLIENTENCODING named another), and PGlite restores UTF8 only. "
             + `The \`SET client_encoding = '${encoding}'\` a restore starts with leaves it answering nobody.`,
-        advice: "Pull into Postgres in Docker instead, which converts it: `corabase db pull --docker` with the same --from. "
+        advice: "Pull into Postgres in Docker instead, which converts it: `cora db pull --docker` with the same --from. "
             + "Or set DATABASE_URL in .env to a Postgres you run, and pull into that."
     };
 }
@@ -1102,7 +1102,7 @@ function clearFailure(error: unknown): RestoreOutcome {
     const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
     const reason = errorText(error);
     const advice = code === "55P03"
-        ? "Something holds a lock on it — usually `corabase dev` serving from it. Stop that, then pull again."
+        ? "Something holds a lock on it — usually `cora dev` serving from it. Stop that, then pull again."
         : code === "42501"
             ? "This connection may not drop those schemas. Connect as the role that owns them — the one "
                 + "that created them — and pull with that."
@@ -1131,7 +1131,7 @@ function clearFailure(error: unknown): RestoreOutcome {
  * before anything is emptied. And afterwards its one session —
  * every connection's — is given back its own settings: pg_restore leaves
  * `search_path` empty and `row_security` off behind it, which a running
- * `corabase dev` would otherwise query under.
+ * `cora dev` would otherwise query under.
  */
 export async function restoreCopy(plan: PullPlan, dumpFile: string): Promise<RestoreOutcome> {
     // Read from the dump, which is not the database: an encoding the managed
@@ -1162,7 +1162,7 @@ export async function restoreCopy(plan: PullPlan, dumpFile: string): Promise<Res
                 cleared: false,
                 started: false,
                 failure: "The managed development database cannot take this dump: its rows are COPY data, which PGlite's socket server cannot receive.",
-                advice: "Pull into Postgres in Docker instead: `corabase db pull --docker`."
+                advice: "Pull into Postgres in Docker instead: `cora db pull --docker`."
             };
         }
         const refused = encodingRefusal(engine, encoding);
@@ -1209,7 +1209,7 @@ export async function restoreCopy(plan: PullPlan, dumpFile: string): Promise<Res
  *
  * `RESET ALL` and `DEALLOCATE ALL`, not `DISCARD ALL`: the session is every
  * connection's, and `DISCARD` would also drop the `LISTEN` a running
- * `corabase dev`'s realtime holds on it. The same pair the backup service runs
+ * `cora dev`'s realtime holds on it. The same pair the backup service runs
  * after its tools (`resetSharedSession` in server-postgres' backup-service). Best effort: a daemon that cannot take this cannot take the
  * re-grant that follows either, and that step reports it.
  */

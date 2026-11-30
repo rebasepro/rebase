@@ -1,5 +1,5 @@
 /**
- * Compile-time tests for `RebaseAuthConfig`.
+ * Compile-time tests for `CorabaseAuthConfig`.
  *
  * The Jest assertions are trivial (always true) — the real value is that
  * `tsc` validates the `@ts-expect-error` annotations: if a line compiles
@@ -7,12 +7,12 @@
  * regression of the `[key: string]: unknown` catch-all that used to make
  * every key (including typos) compile silently.
  */
-import type { RebaseAuthConfig } from "../src/backend/options";
+import type { CorabaseAuthConfig } from "../src/backend/options";
 
-describe("RebaseAuthConfig", () => {
+describe("CorabaseAuthConfig", () => {
 
     it("accepts known top-level keys", () => {
-        const config: RebaseAuthConfig = {
+        const config: CorabaseAuthConfig = {
             jwtSecret: "secret",
             allowRegistration: true,
             defaultRole: "viewer",
@@ -22,16 +22,16 @@ describe("RebaseAuthConfig", () => {
     });
 
     it("rejects a misspelled top-level key (compile-time)", () => {
-        const config: RebaseAuthConfig = {
+        const config: CorabaseAuthConfig = {
             jwtSecret: "secret",
-            // @ts-expect-error — "jwtSecrt" is a typo, not a real RebaseAuthConfig key
+            // @ts-expect-error — "jwtSecrt" is a typo, not a real CorabaseAuthConfig key
             jwtSecrt: "secret"
         };
         expect(config).toBeDefined();
     });
 
     it("rejects an unknown provider-shaped key (compile-time)", () => {
-        const config: RebaseAuthConfig = {
+        const config: CorabaseAuthConfig = {
             // @ts-expect-error — "seedDefaultRoles" is not a supported option
             seedDefaultRoles: true
         };

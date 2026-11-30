@@ -76,7 +76,7 @@ describe("history is not lossy", () => {
         });
 
         it("records without pruning when told the retention is not its to apply", async () => {
-            // `openRebase` does not know the retention the project's server is
+            // `openCorabase` does not know the retention the project's server is
             // configured with; pruning to the default would delete entries the
             // server keeps. One statement — the entry — and no DELETE after it.
             const { db, queries } = recordingDb();

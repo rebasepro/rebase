@@ -3,7 +3,7 @@ import { withoutManualChunks } from "../src/mcp_view_build";
 /**
  * The MCP view builds as one chunk from the app's own config file, and rolldown
  * refuses `manualChunks` beside `codeSplitting: false`. Every scaffold sets
- * `manualChunks: rebaseManualChunks`, so a leftover key failed `corabase build`.
+ * `manualChunks: corabaseManualChunks`, so a leftover key failed `cora build`.
  */
 describe("withoutManualChunks", () => {
     it("removes manualChunks from one output object and keeps the rest", () => {

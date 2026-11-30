@@ -1,5 +1,5 @@
 ---
-sourceHash: 59a1cf1812cff3e2
+sourceHash: b6cfb3bd9297154c
 title: Windows
 sidebar_label: Windows
 description: "Instala y ejecuta un proyecto Corabase en Windows: qué funciona de forma nativa, la única herramienta (Atlas) que necesita su propio binario de Windows para db push, db generate y db migrate, y cuándo usar WSL2 en su lugar."
@@ -10,8 +10,8 @@ Un proyecto de Corabase se instala y ejecuta en Windows. Una herramienta requier
 npm, `@ariga/atlas`, solo incluye compilaciones para Linux y macOS, por lo que en Windows
 debes instalar el binario propio de Atlas para Windows en su lugar.
 
-Solo tres comandos utilizan Atlas: [`corabase db push`, `corabase db generate` y
-`corabase db migrate`](/docs/cli/database/#commands). Ejecutar la aplicación no lo necesita. `corabase dev` crea las
+Solo tres comandos utilizan Atlas: [`cora db push`, `cora db generate` y
+`cora db migrate`](/docs/cli/database/#commands). Ejecutar la aplicación no lo necesita. `cora dev` crea las
 tablas y columnas faltantes al iniciar sin él, por lo que puedes comenzar a construir antes de
 instalarlo.
 
@@ -72,7 +72,7 @@ por lo que una vez que `atlas.exe` está en el `PATH`, los tres comandos lo enco
 pnpm run db:push
 ```
 
-[`corabase doctor`](/docs/cli/#corabase-doctor) también lo comprueba. Hasta que `atlas.exe` esté en el `PATH`, mostrará
+[`cora doctor`](/docs/cli/#cora-doctor) también lo comprueba. Hasta que `atlas.exe` esté en el `PATH`, mostrará
 una advertencia y enlazará a esta página.
 
 ## Un proyecto creado con anterioridad

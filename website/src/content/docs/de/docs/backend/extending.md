@@ -1,5 +1,5 @@
 ---
-sourceHash: 20c19b4bca3e08b8
+sourceHash: 73ece67f7e3f1295
 title: Corabase unterstützt X nicht
 sidebar_label: Server erweitern
 description: Die serverseitige Erweiterungsleiter – Deklaration, Tabellen-Hook, benutzerdefinierte Funktion, eigene Routen, eigener Server, Eject – und worauf die jeweilige Stufe zugreifen kann und worauf nicht.
@@ -17,7 +17,7 @@ und benutzerdefinierte Ansichten. Diese Seite hier behandelt den Server.
 
 Die Regel, die der Leiter zugrunde liegt: **Jede Stufe kostet Sie etwas, das die darunterliegende Stufe
 beibehalten hat.** Eine Deklaration ist portabel, aktualisierbar und wird vom Schema-Planer,
-dem generierten SDK und dem Admin-Panel verstanden. Sobald Sie `corabase eject` erreichen,
+dem generierten SDK und dem Admin-Panel verstanden. Sobald Sie `cora eject` erreichen,
 liegt die Boot-Sequenz in Ihrer Hand, und Plattform-Laufzeitaktualisierungen erreichen
 Ihr Projekt nicht mehr. Klettern Sie also nur so weit, wie es unbedingt nötig ist.
 
@@ -29,8 +29,8 @@ Ihr Projekt nicht mehr. Klettern Sie also nur so weit, wie es unbedingt nötig i
 | 2 | **Tabellen-Hook** – `beforeQuery`, `afterRead`, `beforeSave`, `afterSave`, `beforeDelete`, `afterDelete` | Jeden Lese- und Schreibvorgang einer Tabelle, auf jedem Transportweg, innerhalb der transaktionseigenen Anfrage | Anfragen, die keine Tabelle berühren; die Response-Envelope; alles, was asynchron zum Schreibvorgang ist | Läuft auf dem Hot Path und hält die Transaktion offen |
 | 3 | **Benutzerdefinierte Funktion** – eine Hono-App in `functions/` | Die eigene URL, mit aufgelöster Auth, dem Driver im Scope des Aufrufers und verfügbarem `rebase` | Die integrierten `/api/data`-Routen. Sie sitzt *neben* ihnen, nicht davor | Eine weitere Angriffsfläche zur Autorisierung; es wird keine SDK-Methode dafür generiert |
 | 4 | **Eigene Routen und Middleware** auf der Hono-App | Alles über HTTP, einschließlich Pfade, die *vor* den Corabase-Routern ausgeführt werden | Den Driver und die Identität des Aufrufers, es sei denn, Sie sichern die Route selbst ab | Liegt außerhalb aller Corabase-Router: Es wurde keine Auth-Middleware ausgeführt |
-| 5 | **Eigener Server** – Erstellen Sie das Backend mit `createRebaseBackend` und binden Sie die gewünschten Routengruppen ein, oder betten Sie den Driver allein in Express, Fastify oder reinem `http` ein | Jede Routengruppe am Pfad Ihrer Wahl und welcher Prozess die Timer startet; ganz unten: der Datenadapter und Realtime allein | Mit dem Driver allein: alles andere, von Auth-Routen und Storage bis hin zu Cron und der Admin-API | Sie rufen jeden Schritt selbst auf, den `initializeRebaseBackend` für Sie übernommen hatte |
-| 6 | **`corabase eject`** | Den Entrypoint und das `Dockerfile` in Ihrem Repository | — | **Plattform-Laufzeitaktualisierungen erreichen dieses Projekt nicht mehr.** CORS, Auth-Verdrahtung, Storage und Shutdown liegen in Ihrer Verantwortung |
+| 5 | **Eigener Server** – Erstellen Sie das Backend mit `createCorabaseBackend` und binden Sie die gewünschten Routengruppen ein, oder betten Sie den Driver allein in Express, Fastify oder reinem `http` ein | Jede Routengruppe am Pfad Ihrer Wahl und welcher Prozess die Timer startet; ganz unten: der Datenadapter und Realtime allein | Mit dem Driver allein: alles andere, von Auth-Routen und Storage bis hin zu Cron und der Admin-API | Sie rufen jeden Schritt selbst auf, den `initializeCorabaseBackend` für Sie übernommen hatte |
+| 6 | **`cora eject`** | Den Entrypoint und das `Dockerfile` in Ihrem Repository | — | **Plattform-Laufzeitaktualisierungen erreichen dieses Projekt nicht mehr.** CORS, Auth-Verdrahtung, Storage und Shutdown liegen in Ihrer Verantwortung |
 
 :::tip[Zwei Stufen werden häufig grundlos übersprungen]
 `beforeQuery` (Stufe 2) schränkt einen Lesevorgang ein, *bevor er kompiliert wird* – genau das,
@@ -44,7 +44,7 @@ neu genug, dass ältere Antworten im Internet sie noch nicht erwähnen.
 Das meiste, was ein Backend benötigt, ist eine Deklaration in der Tabelle, da eine
 Deklaration die einzige Stufe ist, die der Rest des Systems interpretieren kann. Der Schema-Planer
 macht daraus DDL, der Codegenerator erzeugt daraus SDK-Methoden, das Admin-Panel
-rendert sie und `corabase doctor` vergleicht sie mit der aktiven Datenbank.
+rendert sie und `cora doctor` vergleicht sie mit der aktiven Datenbank.
 
 | Ich möchte… | Deklarieren | Referenz |
 |---|---|---|
@@ -65,7 +65,7 @@ Eine Deklaration besteht aus Daten. Wenn die Antwort davon abhängt, wer die Anf
 ## 2. Tabellen-Hooks
 
 **Geltungsbereich:** eine Tabelle oder jede Tabelle, wenn sie als `hooks` aus
-`backend/hooks.ts` exportiert wird (`initializeRebaseBackend({ hooks })` im Ejected-Zustand).
+`backend/hooks.ts` exportiert wird (`initializeCorabaseBackend({ hooks })` im Ejected-Zustand).
 
 Hooks werden auf **jedem** Datenpfad ausgelöst – REST, dem SDK, WebSocket-Abonnements
 und serverseitigen Schreibvorgängen über `rebase.dataAsAdmin` – und jeder läuft innerhalb der
@@ -182,7 +182,7 @@ generierte SDK-Methode; Aufrufer erreichen sie über `client.functions.invoke(..
 
 **Geltungsbereich:** die Hono-App, bevor Corabase sie modifiziert.
 
-`initializeRebaseBackend` akzeptiert die App, die Sie übergeben. Alles, was Sie auf dieser
+`initializeCorabaseBackend` akzeptiert die App, die Sie übergeben. Alles, was Sie auf dieser
 App registrieren, *bevor* Sie die Initialisierung aufrufen, wird vor jedem Corabase-Router ausgeführt – siehe
 [Reihenfolge der Routenregistrierung](/docs/backend/custom-functions#route-registration-order)
 für Details. Eine Routengruppe, die Sie selbst aus `backend.routes` (Stufe 5) einbinden,
@@ -211,14 +211,14 @@ wurde von einem Corabase-Router ausgeführt.
 
 **Geltungsbereich:** der Prozess.
 
-`initializeRebaseBackend` ist eine Vereinfachung für einige öffentliche Aufrufe, und diese Stufe
-besteht darin, diese selbst aufzurufen. `createRebaseBackend` erstellt das Backend und mountet,
+`initializeCorabaseBackend` ist eine Vereinfachung für einige öffentliche Aufrufe, und diese Stufe
+besteht darin, diese selbst aufzurufen. `createCorabaseBackend` erstellt das Backend und mountet,
 startet und lauscht auf nichts. `backend.routes` stellt jede Routengruppe als
 Hono-Sub-App bereit, die Sie separat an jedem beliebigen Pfad einbinden können. `mount`, `attachRealtime` und
 `start` übernehmen den Rest, falls gewünscht:
 
 ```typescript
-const backend = await createRebaseBackend({ database: adapter, auth, schemaDir, provision: true });
+const backend = await createCorabaseBackend({ database: adapter, auth, schemaDir, provision: true });
 
 app.route("/v2/data", backend.routes.data());   // only the parts you want,
 app.route("/v2/auth", backend.routes.auth());   // at the paths you want
@@ -239,7 +239,7 @@ Corabase-Server komplett weglassen.
 
 → [Eigene Server-Integration](/docs/backend/custom-server)
 
-**Worauf kein Zugriff besteht:** Mit `createRebaseBackend` ist nichts unerreichbar;
+**Worauf kein Zugriff besteht:** Mit `createCorabaseBackend` ist nichts unerreichbar;
 Sie übernehmen lediglich die Reihenfolge der Aufrufe. Mit dem Driver allein müssen Sie alles,
 was der Server sonst verdrahtet, selbst aufbauen: die Auth-Routen und Token-Aktualisierung, Storage,
 die Job-Queue, Cron, die Admin-API, mit der Studio kommuniziert, den MCP-Server, die
@@ -249,7 +249,7 @@ Greifen Sie dazu, wenn Sie einen bestehenden Server haben, der der Entrypoint bl
 wenn nur ein Teil des Backends in diesen Prozess gehört. Wenn Sie eigentlich nur
 eine einzelne benutzerdefinierte Route benötigen, entspricht das Stufe 3 oder 4 – bei einem Bruchteil der Angriffsfläche.
 
-## 6. `corabase eject`
+## 6. `cora eject`
 
 **Geltungsbereich:** das Repository.
 
@@ -258,11 +258,11 @@ Backend um, sodass das Repository sein eigenes Image baut, anstatt die
 veröffentlichte Laufzeitumgebung auszuführen.
 
 ```bash
-corabase eject --dry-run   # lists what would change, changes nothing
-corabase eject
+cora eject --dry-run   # lists what would change, changes nothing
+cora eject
 ```
 
-→ [`corabase eject`](/docs/cli#corabase-eject)
+→ [`cora eject`](/docs/cli#cora-eject)
 
 **Was es kostet:** **Plattform-Laufzeitaktualisierungen erreichen das Projekt nicht mehr.**
 CORS, Auth-Verdrahtung, Storage und Shutdown müssen von Ihnen selbst konfiguriert und

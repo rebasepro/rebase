@@ -1,5 +1,5 @@
 import { describe, it, expect, jest } from "@jest/globals";
-import { RebaseApiError, RebaseClientError, isUnsupported } from "@corabase/types";
+import { CorabaseApiError, CorabaseClientError, isUnsupported } from "@corabase/types";
 import { createTransport } from "./transport";
 import { createFunctionsClient } from "./functions";
 import { isNetworkError } from "./offline-connectivity";
@@ -15,7 +15,7 @@ import { isOfflineError } from "./offline";
  * check for this one" did not cover it, and `e.status` / `e.code` were
  * undefined on the error an app is most likely to write a branch for.
  */
-describe("a transport failure is a RebaseApiError like everything else", () => {
+describe("a transport failure is a CorabaseApiError like everything else", () => {
     const downstream = (reason: unknown) =>
         createTransport({
             baseUrl: "http://127.0.0.1:1",
@@ -30,12 +30,12 @@ describe("a transport failure is a RebaseApiError like everything else", () => {
             (e: unknown) => e
         );
 
-        expect(error).toBeInstanceOf(RebaseApiError);
-        expect((error as RebaseApiError).code).toBe("NETWORK_ERROR");
+        expect(error).toBeInstanceOf(CorabaseApiError);
+        expect((error as CorabaseApiError).code).toBe("NETWORK_ERROR");
         // 0, not a fabricated 5xx: there was no response, and a made-up status
         // would be indistinguishable from one the server actually sent.
-        expect((error as RebaseApiError).status).toBe(0);
-        expect((error as RebaseApiError).message).toContain("http://127.0.0.1:1");
+        expect((error as CorabaseApiError).status).toBe(0);
+        expect((error as CorabaseApiError).message).toContain("http://127.0.0.1:1");
     });
 
     it("keeps the original failure on `cause`, so nothing is hidden", async () => {
@@ -53,12 +53,12 @@ describe("a transport failure is a RebaseApiError like everything else", () => {
 
         const error = await transport.request("/data/posts").catch((e: unknown) => e);
 
-        expect(error).toBeInstanceOf(RebaseApiError);
-        expect((error as RebaseApiError).code).toBe("NETWORK_ERROR");
+        expect(error).toBeInstanceOf(CorabaseApiError);
+        expect((error as CorabaseApiError).code).toBe("NETWORK_ERROR");
     });
 
     it("does not re-wrap an error this client already raised", async () => {
-        const already = new RebaseApiError("nope", { status: 418, code: "TEAPOT" });
+        const already = new CorabaseApiError("nope", { status: 418, code: "TEAPOT" });
         const transport = downstream(already);
 
         const error = await transport.request("/data/posts").catch((e: unknown) => e);
@@ -83,13 +83,13 @@ describe("a transport failure is a RebaseApiError like everything else", () => {
     });
 });
 
-describe("client-side refusals are RebaseClientError", () => {
+describe("client-side refusals are CorabaseClientError", () => {
     it("refuses a function name carrying a path segment", async () => {
         const transport = createTransport({ baseUrl: "http://localhost:3000" });
         const functions = createFunctionsClient(transport);
 
         await expect(functions.invoke("storage-provision/abc"))
-            .rejects.toBeInstanceOf(RebaseClientError);
+            .rejects.toBeInstanceOf(CorabaseClientError);
     });
 });
 
@@ -100,8 +100,8 @@ describe("client-side refusals are RebaseClientError", () => {
  */
 describe("the offline code is spelled like every other code", () => {
     it("answers to OFFLINE", () => {
-        expect(isOfflineError(new RebaseApiError("x", { status: 0, code: "OFFLINE" }))).toBe(true);
-        expect(isOfflineError(new RebaseApiError("x", { status: 0, code: "offline" }))).toBe(false);
+        expect(isOfflineError(new CorabaseApiError("x", { status: 0, code: "OFFLINE" }))).toBe(true);
+        expect(isOfflineError(new CorabaseApiError("x", { status: 0, code: "offline" }))).toBe(false);
     });
 });
 
@@ -132,7 +132,7 @@ describe("a failed response carries what it said about itself", () => {
         });
 
         const error = await transport.request("/data/posts").catch((e: unknown) => e);
-        expect((error as RebaseApiError).requestId).toBe("req-9f1c");
+        expect((error as CorabaseApiError).requestId).toBe("req-9f1c");
     });
 
     it("falls back to the X-Request-ID header when the body carries none", async () => {
@@ -143,7 +143,7 @@ describe("a failed response carries what it said about itself", () => {
         });
 
         const error = await transport.request("/data/posts").catch((e: unknown) => e);
-        expect((error as RebaseApiError).requestId).toBe("req-from-header");
+        expect((error as CorabaseApiError).requestId).toBe("req-from-header");
     });
 
     it("reads Retry-After as seconds", async () => {
@@ -154,7 +154,7 @@ describe("a failed response carries what it said about itself", () => {
         });
 
         const error = await transport.request("/data/posts").catch((e: unknown) => e);
-        expect((error as RebaseApiError).retryAfterSeconds).toBe(30);
+        expect((error as CorabaseApiError).retryAfterSeconds).toBe(30);
     });
 
     it("reads Retry-After as an HTTP date too, which is the other legal spelling", async () => {
@@ -166,7 +166,7 @@ describe("a failed response carries what it said about itself", () => {
         });
 
         const error = await transport.request("/data/posts").catch((e: unknown) => e);
-        const seconds = (error as RebaseApiError).retryAfterSeconds!;
+        const seconds = (error as CorabaseApiError).retryAfterSeconds!;
         expect(seconds).toBeGreaterThanOrEqual(43);
         expect(seconds).toBeLessThanOrEqual(46);
     });
@@ -178,8 +178,8 @@ describe("a failed response carries what it said about itself", () => {
         });
 
         const error = await transport.request("/data/posts").catch((e: unknown) => e);
-        expect((error as RebaseApiError).requestId).toBeUndefined();
-        expect((error as RebaseApiError).retryAfterSeconds).toBeUndefined();
+        expect((error as CorabaseApiError).requestId).toBeUndefined();
+        expect((error as CorabaseApiError).retryAfterSeconds).toBeUndefined();
     });
 });
 

@@ -10,7 +10,7 @@
  */
 import { buildSdkData } from "@corabase/common";
 import { createCallContext, defineCron, defineFunction, rebase } from "@corabase/server";
-import type { TableHooks, DataDriver, RebaseSdkData, RegisteredDatabase, TableDescriptor } from "@corabase/types";
+import type { TableHooks, DataDriver, CorabaseSdkData, RegisteredDatabase, TableDescriptor } from "@corabase/types";
 
 import type { Database } from "../src/typed-sdk/database.types";
 
@@ -103,12 +103,12 @@ export const cron = defineCron({
 });
 
 /**
- * A helper that takes the data object names `RebaseSdkData<RegisteredDatabase>`
+ * A helper that takes the data object names `CorabaseSdkData<RegisteredDatabase>`
  * — the type `context.data` and `rebase.dataAsAdmin` have — and stays typed.
  * (A typed data object is not an untyped one: the untyped index signature
  * would have to admit the object's own `collection` method.)
  */
-const publishedCount = (data: RebaseSdkData<RegisteredDatabase>): Promise<number> | undefined =>
+const publishedCount = (data: CorabaseSdkData<RegisteredDatabase>): Promise<number> | undefined =>
     data.posts.count?.({ where: { status: ["==", "published"] } });
 export const helperProbes: TableHooks = {
     async afterSave({ context }) {

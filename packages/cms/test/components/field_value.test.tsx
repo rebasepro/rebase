@@ -12,7 +12,7 @@ import { render, screen } from "@testing-library/react";
 import { BrowserRouter } from "react-router";
 import type { DataDriver } from "@corabase/types";
 import type { AdminCollection } from "@corabase/cms-types";
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 import { CollectionsProvider, FieldValue } from "@corabase/cms";
 import { fakeStorageSource } from "../helpers/fakes";
 import { NO_TABLES } from "../helpers/tables";
@@ -84,14 +84,14 @@ const authController = {
 
 function Page({ children }: { children: React.ReactNode }) {
     return (
-        <Rebase authController={authController} storageSource={fakeStorageSource()}
+        <Corabase authController={authController} storageSource={fakeStorageSource()}
             dataSources={[{ key: "(default)", engine: "postgres", driver }]}>
             <BrowserRouter>
                 <CollectionsProvider externalCollections={[orders, customers]} tables={NO_TABLES}>
                     {children}
                 </CollectionsProvider>
             </BrowserRouter>
-        </Rebase>
+        </Corabase>
     );
 }
 

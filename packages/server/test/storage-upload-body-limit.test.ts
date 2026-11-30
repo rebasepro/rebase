@@ -4,7 +4,7 @@ import * as os from "os";
 import * as path from "path";
 import { Hono } from "hono";
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import { signedInEditor } from "./helpers/server-b-g3-auth";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, idleServer } from "./helpers/server-b-fakes";
@@ -24,7 +24,7 @@ import { tablesFrom } from "./helpers/tables";
  * before the storage limit was consulted, and the admin panel uploads through
  * exactly this route.
  *
- * The app under test is the real one, booted through `initializeRebaseBackend`,
+ * The app under test is the real one, booted through `initializeCorabaseBackend`,
  * because the bug was in how init.ts wires the two limits together. A router
  * assembled by hand would pass whatever init.ts does.
  */
@@ -58,7 +58,7 @@ afterAll(async () => {
 /** Default limits unless a test names one: no `maxBodySize`, no `maxFileSize`. */
 async function boot(storage: { maxFileSize?: number } = {}) {
     const app = new Hono<HonoEnv>();
-    await initializeRebaseBackend({
+    await initializeCorabaseBackend({
         app,
         server: idleServer(),
         bootstrappers: [bootstrapper],
@@ -245,7 +245,7 @@ describe("a refusal names the limit that was configured", () => {
     // "Maximum size is 0MB" and a 512 KiB upload limit said "1MB".
     async function bootWith(config: { maxBodySize?: number; maxFileSize?: number }) {
         const app = new Hono<HonoEnv>();
-        await initializeRebaseBackend({
+        await initializeCorabaseBackend({
             app,
             server: idleServer(),
             bootstrappers: [bootstrapper],

@@ -4,7 +4,7 @@
     "description": "Corabase BaaS — headless PostgreSQL API",
     "type": "module",
     "scripts": {
-        "build": "tsc && corabase normalize-imports dist"
+        "build": "tsc && cora normalize-imports dist"
     },
     "dependencies": {
         "@corabase/server": "workspace:*",

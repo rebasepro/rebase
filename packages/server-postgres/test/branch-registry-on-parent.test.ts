@@ -10,13 +10,13 @@ import { answerStatements, queryResult, spiedDrizzle, type SpiedDrizzle } from "
 import { quietRealtime } from "./helpers/spg-a-driver";
 
 /**
- * Studio's Branches pane while `corabase dev` runs on a branch.
+ * Studio's Branches pane while `cora dev` runs on a branch.
  *
  * A branch is a `CREATE DATABASE … TEMPLATE` copy, so it carries a snapshot of
  * the main database's `rebase.branches`, taken before its own row was
  * written. The pane read that snapshot: it never listed the branch it was on
  * nor any made since, and a branch created from it was recorded there — where
- * `corabase db branch list`, which reads the main database, never saw it. Its
+ * `cora db branch list`, which reads the main database, never saw it. Its
  * "Default (main database)" copied the branch.
  *
  * The CLI names the main database when it starts the server on a branch

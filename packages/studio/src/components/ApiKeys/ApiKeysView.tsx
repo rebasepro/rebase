@@ -26,7 +26,7 @@ import {
     AlertCircleIcon,
     CheckCircleIcon
 } from "@corabase/ui";
-import { useRebaseClient, useSnackbarController, useStudioCapabilities, useTranslation } from "@corabase/app";
+import { useCorabaseClient, useSnackbarController, useStudioCapabilities, useTranslation } from "@corabase/app";
 import {
     ADMIN_ROLE,
     hasAdminRole,
@@ -34,7 +34,7 @@ import {
     type ApiKeyKind,
     type ApiKeyMasked,
     type ApiKeyWithSecret,
-    type RebaseClient,
+    type CorabaseClient,
     type ScopeSummary
 } from "@corabase/types";
 
@@ -107,7 +107,7 @@ function scopeBrief(t: Translate, groups: ScopeGroup[]): string {
  * labels a key's scopes with it, and falls back to the built-in wording while
  * it is loading or when this backend does not serve it.
  */
-function useScopeListing(client: RebaseClient | undefined): [ScopeListingState, () => void] {
+function useScopeListing(client: CorabaseClient | undefined): [ScopeListingState, () => void] {
     const [state, setState] = useState<ScopeListingState>({ status: "loading" });
     const [attempt, setAttempt] = useState(0);
 
@@ -139,7 +139,7 @@ function useScopeListing(client: RebaseClient | undefined): [ScopeListingState, 
    ═══════════════════════════════════════════════════════════════ */
 
 export function ApiKeysView() {
-    const client = useRebaseClient<RebaseClient>();
+    const client = useCorabaseClient<CorabaseClient>();
     const { t } = useTranslation();
     // Under a host whose requests all run as a service key there is no
     // signed-in account to own personal keys: only service keys are shown.
@@ -187,7 +187,7 @@ function KeysPane({
     scopeListing: ScopeListingState;
     onRetryScopes: () => void;
 }) {
-    const client = useRebaseClient<RebaseClient>();
+    const client = useCorabaseClient<CorabaseClient>();
     const snackbar = useSnackbarController();
     const { t } = useTranslation();
     const [keys, setKeys] = useState<ApiKeyMasked[]>([]);

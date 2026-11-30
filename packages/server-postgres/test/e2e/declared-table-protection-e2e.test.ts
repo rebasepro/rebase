@@ -36,7 +36,7 @@ import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresBootstrapper } from "../../src/PostgresBootstrapper.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import { generateAccessToken } from "../../../server/src/auth/jwt.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import type { AuthRepository } from "../../../server/src/auth/interfaces.js";
@@ -88,7 +88,7 @@ describe("a declared table the database does not protect is withheld (E2E)", () 
         const app = new Hono<HonoEnv>();
         const server = createServer();
         const connection = createPostgresDatabaseConnection(container.connectionString);
-        const backend = await initializeRebaseBackend({
+        const backend = await initializeCorabaseBackend({
             app, server,
             tables,
             provisionSchema,
@@ -103,7 +103,7 @@ describe("a declared table the database does not protect is withheld (E2E)", () 
         };
         const stop = async () => {
             await backend.shutdown(1_000).catch(() => {});
-            _resetRebaseMock();
+            _resetCorabaseMock();
             await connection.pool.end().catch(() => {});
         };
         return { backend, get, stop };

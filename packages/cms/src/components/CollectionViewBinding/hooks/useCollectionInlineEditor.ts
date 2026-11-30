@@ -1,13 +1,13 @@
 import { useCallback, useMemo } from "react";
 import { getIn, setIn } from "@corabase/forms";
-import { RebaseContext, AdminCollection, RebaseData } from "@corabase/cms-types";
+import { CorabaseContext, AdminCollection, CorabaseData } from "@corabase/cms-types";
 import { OnCellValueChange, saveEntityWithCallbacks, SaveEntityWithCallbacksProps, UniqueFieldValidator } from "@corabase/app";
 
 export interface UseCollectionInlineEditorParams<M extends Record<string, unknown>> {
     path: string;
     collection: AdminCollection<M>;
-    dataClient: RebaseData;
-    context: RebaseContext;
+    dataClient: CorabaseData;
+    context: CorabaseContext;
 }
 
 export function useCollectionInlineEditor<M extends Record<string, unknown>>({

@@ -114,7 +114,7 @@ describe("provisionTableSchema — every exit says why", () => {
 
         expect(warnSpy).toHaveBeenCalled();
         expect(logged()).toContain("@corabase/server-postgres");
-        expect(logged()).toContain("corabase db push");
+        expect(logged()).toContain("cora db push");
         expect(outcome.status).toBe("skipped");
 
         // The real cause, twice now, was a driver that DID implement this on a
@@ -165,7 +165,7 @@ describe("provisionTableSchema — the path that does the work", () => {
  * type-checks and then dies inside the driver on `undefined.db`: a real driver
  * reads its own opaque handle off `internals`. Every other test here mocks the
  * bootstrapper and ignores its second argument, so a whole suite can pass while
- * `corabase dev` crashes at boot.
+ * `cora dev` crashes at boot.
  *
  * The fakes below therefore consume the argument the way PostgresBootstrapper
  * does, so the seam is asserted from the driver's side rather than the

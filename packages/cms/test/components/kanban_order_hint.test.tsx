@@ -24,7 +24,7 @@ jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useTranslation: () => ({ t: (key: string) => key }),
         useData: () => ({ table: () => ({ count: async () => 0, find: async () => ({ data: [] }) }) }),
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useAnalyticsController: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {} }),
         useSnackbarController: () => ({ open: () => undefined, close: () => undefined }),

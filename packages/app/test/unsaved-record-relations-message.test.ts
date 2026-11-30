@@ -12,7 +12,7 @@
  * `remove_from_record` uses, so the message speaks the vocabulary the rest of
  * that translation does.
  */
-import type { RebaseTranslations } from "@corabase/cms-types";
+import type { CorabaseTranslations } from "@corabase/cms-types";
 import { de } from "../src/locales/de";
 import { en } from "../src/locales/en";
 import { es } from "../src/locales/es";
@@ -28,7 +28,7 @@ interface Vocabulary {
     internal: RegExp;
 }
 
-const LOCALES: [string, RebaseTranslations, Vocabulary][] = [
+const LOCALES: [string, CorabaseTranslations, Vocabulary][] = [
     ["en", en, { record: "record", internal: /entit|collection/i }],
     ["de", de, { record: "Datensatz", internal: /entität|sammlung/i }],
     ["es", es, { record: "registro", internal: /entidad|colecci/i }],

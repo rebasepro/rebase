@@ -1,5 +1,5 @@
 ---
-sourceHash: 77da137d04b2b261
+sourceHash: 399e8fd0da6aa1c0
 title: Tabelas
 sidebar_label: Tabelas
 description: "Declare tabelas do Postgres em backend/schema com defineTable: colunas, relações e uma postura obrigatória de row-level security. Cada tabela se torna SQL, políticas, rotas REST, realtime e MCP, e tipos de SDK."
@@ -114,7 +114,7 @@ em relação a uma tabela, sem incluir código do backend no bundle do navegador
 
 | A partir da declaração | O Corabase gera |
 |---|---|
-| `columns`, `relations`, `indexes` | o `CREATE TABLE`, chaves estrangeiras, tabelas de junção e índices, gravados em `schema.sql` por `corabase db push` e `corabase db generate` |
+| `columns`, `relations`, `indexes` | o `CREATE TABLE`, chaves estrangeiras, tabelas de junção e índices, gravados em `schema.sql` por `cora db push` e `cora db generate` |
 | `rls`, `tenant`, a auth table | `ENABLE ROW LEVEL SECURITY` e um `CREATE POLICY` por regra e operação, em `policies.sql` |
 | `search`, colunas vetoriais | a coluna `tsvector` gerada e os índices GIN e ANN |
 | o slug | as rotas REST sob `/api/data/<slug>`, subscrições em realtime, as ferramentas MCP e o documento OpenAPI |
@@ -228,8 +228,8 @@ banco de dados. Ele é recusado em três etapas:
    uma coluna que não seja um builder `col.*`, uma relação que não seja o
    resultado de `rel.*`, uma relação com a mesma chave de uma coluna, ou sem um `rls` utilizável. Isso
    também captura código JavaScript e type casts que os tipos não conseguem detectar.
-3. **Quando o schema é compilado.** `corabase db generate`, `corabase db push`,
-   `corabase doctor` e a inicialização do servidor compilam todas as tabelas juntas e interrompem a execução com
+3. **Quando o schema é compilado.** `cora db generate`, `cora db push`,
+   `cora doctor` e a inicialização do servidor compilam todas as tabelas juntas e interrompem a execução com
    um `SchemaDefinitionError` que lista cada problema, indicando a tabela, a
    coluna ou relação, e o que deve ser escrito em vez disso:
 

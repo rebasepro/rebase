@@ -3,7 +3,7 @@ import { Outlet } from "react-router";
 import {
     useAdminModeController,
     useComponentOverride,
-    useRebaseRegistry
+    useCorabaseRegistry
 } from "@corabase/app";
 
 import { Scaffold } from "./app/Scaffold";
@@ -14,12 +14,12 @@ import { AdminModeSyncer } from "./AdminModeSyncer";
 import { CommandPalette } from "./CommandPalette";
 import type { AppView } from "@corabase/cms-types";
 
-export interface RebaseLayoutProps {
+export interface CorabaseLayoutProps {
     /** Title shown in the drawer. */
     title?: string;
     /**
      * Top bar. Only rendered if provided — pass `<AppBar/>` for the default
-     * one — or when `<Rebase components>` overrides `"Shell.AppBar"`.
+     * one — or when `<Corabase components>` overrides `"Shell.AppBar"`.
      */
     appBar?: React.ReactNode;
     /** Custom Drawer to override the default. */
@@ -32,7 +32,7 @@ export interface RebaseLayoutProps {
     logo?: string;
     /** The logo for the dark theme, when `logo` would not read on a dark background. Falls back to `logo`. */
     logoDark?: string;
-    /** Dev views passed to AdminModeSyncer (resolved from RebaseNavigation). */
+    /** Dev views passed to AdminModeSyncer (resolved from CorabaseNavigation). */
     devViews?: AppView[];
 }
 
@@ -48,20 +48,20 @@ export interface RebaseLayoutProps {
  *
  * It takes no children: the routed view arrives through react-router's
  * `<Outlet/>`. This example used to pass `<Route>` elements, which is neither
- * what the component renders nor something `RebaseLayoutProps` accepts — a
+ * what the component renders nor something `CorabaseLayoutProps` accepts — a
  * reader following it wrote a type error whose message was about `children`,
  * not about routes.
  *
- * Hand it to `<RebaseRouteDefs layout>`, which renders the routes inside it:
+ * Hand it to `<CorabaseRouteDefs layout>`, which renders the routes inside it:
  *
  * @example
  * ```tsx
- * <RebaseRouteDefs layout={<RebaseLayout title="My Admin" appBar={<AppBar/>}/>}>
+ * <CorabaseRouteDefs layout={<CorabaseLayout title="My Admin" appBar={<AppBar/>}/>}>
  *     <Route path="/custom" element={<CustomView/>}/>
- * </RebaseRouteDefs>
+ * </CorabaseRouteDefs>
  * ```
  */
-export function RebaseLayout(props: RebaseLayoutProps) {
+export function CorabaseLayout(props: CorabaseLayoutProps) {
     const {
         title = "Corabase",
         appBar,
@@ -103,3 +103,9 @@ export function RebaseLayout(props: RebaseLayoutProps) {
         </Scaffold>
     );
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseLayoutProps` in 0.39. */
+export type { CorabaseLayoutProps as RebaseLayoutProps };
+/** @deprecated Renamed to `CorabaseLayout` in 0.39. */
+export { CorabaseLayout as RebaseLayout };

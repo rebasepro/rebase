@@ -30,7 +30,7 @@ type AnyRow = Record<string, unknown>;
 type InnerFactory = (slug: string) => SDKTableClient<AnyRow>;
 
 /**
- * `createRebaseClient({ offline })`'s handle on the sync engine, which it
+ * `createCorabaseClient({ offline })`'s handle on the sync engine, which it
  * fetches with `import()` the moment the client is created.
  *
  * The engine ({@link OfflineManager} and the local query evaluator, store and

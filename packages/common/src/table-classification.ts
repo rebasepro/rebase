@@ -82,7 +82,7 @@ export function classifyTable(
  * @param schemaName - The schema the table belongs to.
  * @returns `true` if the table is classified as `"rebase-internal"`.
  */
-export function isRebaseInternalTable(
+export function isCorabaseInternalTable(
   tableName: string,
   schemaName: string,
 ): boolean {
@@ -137,3 +137,13 @@ export async function detectJunctionTables(
 
   return junctionTables;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `isCorabaseInternalTable` in 0.39. */
+export { isCorabaseInternalTable as isRebaseInternalTable };
+
+// The pre-Corabase names of these constants (their values did not change).
+/** @deprecated Renamed to `CORABASE_INTERNAL_SCHEMAS` in 0.39. */
+export { CORABASE_INTERNAL_SCHEMAS as REBASE_INTERNAL_SCHEMAS };
+/** @deprecated Renamed to `CORABASE_INTERNAL_PREFIXES` in 0.39. */
+export { CORABASE_INTERNAL_PREFIXES as REBASE_INTERNAL_PREFIXES };

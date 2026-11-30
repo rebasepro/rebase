@@ -1,6 +1,6 @@
 import { renderHook, act } from "@testing-library/react";
-import type { AuthChangeEvent, AuthClient, RebaseSession, User } from "@corabase/types";
-import { useRebaseAuthController } from "../../src/auth/useRebaseAuthController";
+import type { AuthChangeEvent, AuthClient, CorabaseSession, User } from "@corabase/types";
+import { useCorabaseAuthController } from "../../src/auth/useCorabaseAuthController";
 import { useAuthSubscription } from "../../src/hooks/useAuthSubscription";
 import { clearSessionCaches } from "../../src/auth/session_caches";
 import { useScrollRestoration } from "../../src/components/common/useScrollRestoration";
@@ -22,7 +22,7 @@ import { fakeAuthConfig, fakeClientAuth } from "../helpers/fakes";
  * first render from it, then keeps those rows when its own read is refused, so
  * a user with no access to `salaries` was shown the previous user's salaries.
  * The display cache (relation chip titles) and the in-memory edit handoff were
- * never cleared either, and the fallback controller that `<Rebase client>`
+ * never cleared either, and the fallback controller that `<Corabase client>`
  * builds when it is given no `authController` did not clear anything at all.
  *
  * Local drafts are the one exception, and on purpose: a sign-out is also what a
@@ -30,7 +30,7 @@ import { fakeAuthConfig, fakeClientAuth } from "../helpers/fakes";
  * that user coming back. They go when somebody *else* signs in.
  */
 
-type Listener = (event: AuthChangeEvent, session: RebaseSession | null) => void;
+type Listener = (event: AuthChangeEvent, session: CorabaseSession | null) => void;
 
 function user(uid: string): User {
     return {
@@ -44,7 +44,7 @@ function user(uid: string): User {
     };
 }
 
-function session(uid: string): RebaseSession {
+function session(uid: string): CorabaseSession {
     return {
         accessToken: `access-${uid}`,
         refreshToken: `refresh-${uid}`,
@@ -56,7 +56,7 @@ function session(uid: string): RebaseSession {
 /** An SDK auth whose events the test delivers by hand. */
 function fakeAuth() {
     const listeners = new Set<Listener>();
-    let current: RebaseSession | null = null;
+    let current: CorabaseSession | null = null;
     // Both shapes the SDK's auth has: the subscription reads it as an
     // `AuthClient`, the controller as a `ClientAuth`.
     const auth: AuthClient & ClientAuth = {
@@ -79,7 +79,7 @@ function fakeAuth() {
         revokeSession: async () => ({ success: true }),
         revokeAllSessions: async () => ({ success: true })
     };
-    const emit = async (event: AuthChangeEvent, next: RebaseSession | null) => {
+    const emit = async (event: AuthChangeEvent, next: CorabaseSession | null) => {
         current = next;
         await act(async () => {
             for (const listener of [...listeners]) listener(event, next);
@@ -89,8 +89,8 @@ function fakeAuth() {
 }
 
 const controllers = {
-    "useRebaseAuthController": (auth: ReturnType<typeof fakeAuth>["auth"]) =>
-        renderHook(() => useRebaseAuthController({ client: { auth } })),
+    "useCorabaseAuthController": (auth: ReturnType<typeof fakeAuth>["auth"]) =>
+        renderHook(() => useCorabaseAuthController({ client: { auth } })),
     "useAuthSubscription (no authController given)": (auth: ReturnType<typeof fakeAuth>["auth"]) =>
         renderHook(() => useAuthSubscription(auth satisfies AuthClient))
 };

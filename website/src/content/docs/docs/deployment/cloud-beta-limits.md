@@ -11,7 +11,7 @@ description: What Corabase Cloud's private beta does not do yet — regions, sel
   `projects create --provider` and `--region` are not the exception they look
   like: they record which of the control plane's registered deploy targets a
   project belongs to, and there is one, so both default to it and neither moves a
-  project anywhere else. `corabase cloud projects create --help` says the same.
+  project anywhere else. `cora cloud projects create --help` says the same.
 - **Not self-serve.** Access is granted in batches; there is no sign-up-and-pay.
 - **No published SLA**, and no SOC 2. If you need either, say so when you request
   access rather than assuming.
@@ -28,14 +28,14 @@ description: What Corabase Cloud's private beta does not do yet — regions, sel
   host that only the checked-out file named.
 - **No public database endpoint.** A managed database is not exposed to the
   internet, so the host the console shows is your backend's address for it and
-  resolves to nothing on your machine. `corabase cloud db connect` opens a local
+  resolves to nothing on your machine. `cora cloud db connect` opens a local
   port that is that database, tunnelled through the control plane, for as long
   as you leave it running — but there is no permanent hostname a third-party
   service can connect to. To run SQL without a local Postgres client,
-  `corabase cloud db query "<sql>"` or `corabase cloud db query --file file.sql` opens the
+  `cora cloud db query "<sql>"` or `cora cloud db query --file file.sql` opens the
   same tunnel for one query, runs the text as one script (stopping at the first
   error) and prints what each statement answered (`--json` for a script). That tunnel, and the password behind
-  `corabase cloud db info --reveal`, both need the organization's owner or admin
+  `cora cloud db info --reveal`, both need the organization's owner or admin
   role: the same one Studio's SQL editor asks for, because all three end at a
   session on your production data.
 - **Deploying is running code with the production secrets.** The app's
@@ -44,7 +44,7 @@ description: What Corabase Cloud's private beta does not do yet — regions, sel
   even though only owners and admins can reveal them in the console. Invite
   as a member only someone you would trust with those values.
 - **The service key can be replaced.** The project's **Settings**
-  (or `corabase cloud service-key rotate`) issue a new `CORABASE_SERVICE_KEY`
+  (or `cora cloud service-key rotate`) issue a new `CORABASE_SERVICE_KEY`
   and restart the app onto it. The old key works until the restart has
   finished, and nothing after, so anything that copied it is refused from
   then on. Claiming a project does the same.

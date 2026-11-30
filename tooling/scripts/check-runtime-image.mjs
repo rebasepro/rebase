@@ -3,7 +3,7 @@
  * Every image a user is told to pull must have an automated publisher.
  *
  * This exists because 0.13.0 shipped with the self-host path dead. The
- * scaffolded `docker-compose.yml` presents `corabase build` + `docker compose up`
+ * scaffolded `docker-compose.yml` presents `cora build` + `docker compose up`
  * as *the* way to self-host, `.env` pins `CORABASE_VERSION` to the released
  * version, and the compose file names `rebasepro/server:${CORABASE_VERSION}`. That
  * repository did not exist on Docker Hub at any tag, so the first command in the
@@ -46,7 +46,7 @@ const DIM = "\x1b[2m";
 const NC = "\x1b[0m";
 
 /**
- * Compose files a user either receives from `corabase init` or is pointed at by
+ * Compose files a user either receives from `cora init` or is pointed at by
  * the docs. Their image references are promises made to someone who has no way
  * to know whether the artifact exists.
  */

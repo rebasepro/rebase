@@ -7,7 +7,7 @@ import { ComponentOverrideContext } from "../contexts/ComponentOverrideContext";
  *
  * The two scopes compose, innermost first:
  * 1. Default component
- * 2. Global override (`<Rebase components>`), applied to the default
+ * 2. Global override (`<Corabase components>`), applied to the default
  * 3. Collection-scoped override (`admin.components`), applied to the result
  *    of 2
  *

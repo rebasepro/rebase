@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
-import { RebaseWebSocketClient } from "../src/websocket";
+import { CorabaseWebSocketClient } from "../src/websocket";
 import { FaultServer, defaultResponder, type Frame } from "./support/fault-socket";
 
 /**
@@ -53,7 +53,7 @@ describe("a socket refused for the per-user socket ceiling", () => {
 
     it("backs off on a growing schedule and tells its views, once", async () => {
         const { server, state } = ceilingServer();
-        const client = new RebaseWebSocketClient({ websocketUrl: "ws://test/ws", WebSocket: server.WebSocket, getAuthToken: async () => "tok" });
+        const client = new CorabaseWebSocketClient({ websocketUrl: "ws://test/ws", WebSocket: server.WebSocket, getAuthToken: async () => "tok" });
         const errors: { code?: string }[] = [];
         const lost: unknown[] = [];
         client.onConnectionLost((error) => lost.push(error));

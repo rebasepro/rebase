@@ -53,8 +53,8 @@ const registry = { getCollection: (slug: string) => cmsCollections[slug] };
 
 jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => ({ codebase: true }),
-    useRebaseContext: () => appContext,
-    useRebaseClient: () => appClient,
+    useCorabaseContext: () => appContext,
+    useCorabaseClient: () => appClient,
     useApiConfig: () => apiConfig,
     useSnackbarController: () => ({ open: jest.fn() }),
     useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
@@ -78,7 +78,7 @@ jest.mock("@corabase/app", () => ({
 }));
 
 jest.mock("@corabase/client", () => ({
-    createRebaseClient: () => ({ data: dataLayer, setAuthTokenGetter: () => undefined, close: () => undefined }),
+    createCorabaseClient: () => ({ data: dataLayer, setAuthTokenGetter: () => undefined, close: () => undefined }),
     createMemoryStorage: () => ({ getItem: () => null, setItem: () => undefined, removeItem: () => undefined })
 }));
 

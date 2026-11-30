@@ -338,7 +338,7 @@ export function collectFromSource(source, rel, record, forwarded = []) {
         }
     }
 
-    // `code:` in a hand-built envelope or a `RebaseApiError` init — as a
+    // `code:` in a hand-built envelope or a `CorabaseApiError` init — as a
     // literal, or as the module constant `packages/common` writes it with.
     const codeField = new RegExp(`\\bcode:\\s*(["'](?:${CODE})["']|[A-Za-z_$][\\w$]*|\`[^\`]*\`)`, "g");
     for (const m of stripped.matchAll(codeField)) {
@@ -446,7 +446,7 @@ export function selfTest() {
         }
 
         export function rejected(stage: string) {
-            return new RebaseApiError("refused", { status: 400, code: NAMED_CONSTANT_CODE, details: { stage } });
+            return new CorabaseApiError("refused", { status: 400, code: NAMED_CONSTANT_CODE, details: { stage } });
         }
 
         const dbCode = (code: string) => new ApiError(409, \`PG_\${code}\`, "constraint");

@@ -4,7 +4,7 @@
  * Every command that needs Postgres calls {@link ensureManagedDatabase} and
  * gets a connection string back. Whether that started a process or found one
  * already running is not the caller's business, which is the point: `rebase
- * db push`, `corabase dev` and `corabase studio` in three terminals must all reach
+ * db push`, `cora dev` and `corabase studio` in three terminals must all reach
  * the same database without coordinating, because two processes opening one
  * PGlite data directory would corrupt it.
  *
@@ -74,11 +74,11 @@ const MANAGED_DATABASE = "postgres";
  * The DSN for the managed development database.
  *
  * **`sslmode=disable` is not decoration.** PGlite's socket server speaks no TLS,
- * and libpq-family clients try SSL first — so Atlas, which `corabase db push`
+ * and libpq-family clients try SSL first — so Atlas, which `cora db push`
  * shells out to, failed the whole push with
  * `pq: SSL is not enabled on the server`. Its remedy box then told the reader to
  * append `sslmode=disable` to `DATABASE_URL`, which on this path is not set at
- * all: `corabase init` leaves it commented out precisely so the managed database
+ * all: `cora init` leaves it commented out precisely so the managed database
  * is used. The advice was correct and unfollowable.
  *
  * Putting it in the URL fixes every consumer at once — Atlas, `pg`, and anything
@@ -284,7 +284,7 @@ export function outdatedDaemonNotice(
     return [
         `⚠ The development database was started by ${startedBy}, and ${connected}, so it keeps running ` +
         `with that CLI's database proxy rather than this one's (${running}).`,
-        "  Stop what uses it — `corabase dev`, `corabase console`, a database GUI — then run `corabase db stop`. " +
+        "  Stop what uses it — `cora dev`, `cora console`, a database GUI — then run `cora db stop`. " +
         "The next command starts it again, on this CLI. Data is kept."
     ];
 }
@@ -340,7 +340,7 @@ export async function findRunningDaemon(projectRoot: string): Promise<DaemonStat
  * A hidden subcommand rather than a second build entry: under `tsx` this file
  * is `src/dev-db/daemon.ts` and in a published CLI it is bundled into
  * `dist/index.js`, and in both cases the executable to re-invoke is the one
- * already running. `corabase dev` re-runs itself the same way to regenerate the
+ * already running. `cora dev` re-runs itself the same way to regenerate the
  * SDK types.
  */
 export function resolveCliEntry(): string {
@@ -367,7 +367,7 @@ export function resolveSpawn(entry: string): { execPath: string; prefixArgs: str
     if (!/\.[cm]?ts$/.test(entry)) return { execPath: process.execPath, prefixArgs: [] };
 
     // Node can load TypeScript when tsx is registered as an import hook. tsx is
-    // already a dependency of this package, because `corabase dev` runs the
+    // already a dependency of this package, because `cora dev` runs the
     // backend through it.
     return { execPath: process.execPath, prefixArgs: ["--import", "tsx"] };
 }
@@ -391,7 +391,7 @@ export interface EnsureOptions {
     entry?: string;
     /**
      * Where the notice about a daemon an older CLI started goes, when it
-     * cannot be restarted. stderr by default, so `corabase db url` keeps stdout
+     * cannot be restarted. stderr by default, so `cora db url` keeps stdout
      * to the URL. Injected for tests.
      */
     onNotice?: (message: string) => void;
@@ -483,8 +483,8 @@ export async function ensureManagedDatabase(
     fs.mkdirSync(devDbDir(projectRoot), { recursive: true });
     ensureGitignore(projectRoot);
 
-    // Exactly one process may spawn a daemon. Without this, `corabase dev` and
-    // `corabase db push` started in the same second both see no state file, both
+    // Exactly one process may spawn a daemon. Without this, `cora dev` and
+    // `cora db push` started in the same second both see no state file, both
     // spawn, and two processes open one PGlite data directory — the corruption
     // the single-daemon design exists to prevent.
     if (!acquireStartLock(projectRoot, START_TIMEOUT_MS)) {
@@ -622,10 +622,10 @@ export async function stopManagedDatabase(projectRoot: string): Promise<boolean>
 }
 
 /**
- * What `corabase db stop` says once the daemon is down: the headline, then any
+ * What `cora db stop` says once the daemon is down: the headline, then any
  * detail.
  *
- * "`corabase dev` will start it again" was not true of a `corabase dev` that is
+ * "`cora dev` will start it again" was not true of a `cora dev` that is
  * running: nothing in it watches the database, so its backend answered 503
  * until something else started one. The next command that needs it does, on
  * the port it had (`chooseManagedPort`), and the backend's pool reconnects to
@@ -634,11 +634,11 @@ export async function stopManagedDatabase(projectRoot: string): Promise<boolean>
 export function stoppedManagedDatabaseLines(projectRoot: string): string[] {
     const backend = runningBackendUrl(projectRoot);
     if (!backend) {
-        return ["✓ Development database stopped. Data is kept — the next `corabase dev`, or any command that needs it, starts it again."];
+        return ["✓ Development database stopped. Data is kept — the next `cora dev`, or any command that needs it, starts it again."];
     }
     return [
         "✓ Development database stopped. Data is kept.",
-        `  The backend at ${backend} cannot reach it until it is back. The next command that needs it — \`corabase db url\`, for one — ` +
+        `  The backend at ${backend} cannot reach it until it is back. The next command that needs it — \`cora db url\`, for one — ` +
         "starts it on the same port, and the backend reconnects."
     ];
 }
@@ -678,7 +678,7 @@ function ensureGitignore(projectRoot: string): void {
     if (fs.existsSync(target)) return;
     fs.writeFileSync(
         target,
-        "# Generated by `corabase dev` — a local Postgres data directory and its log.\n" +
+        "# Generated by `cora dev` — a local Postgres data directory and its log.\n" +
         "# Machine-specific and large; never commit it.\n*\n",
         "utf8"
     );

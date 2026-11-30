@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router";
 import { deepEqual } from "fast-equals";
 
-import { useRebaseContext } from "../../hooks";
+import { useCorabaseContext } from "../../hooks";
 import { useData } from "../../hooks/data/useData";
 import { useDataOrder } from "../../hooks/data/useDataOrder";
 import { toFindParams } from "../../hooks/data/collectionQuery";
@@ -13,7 +13,7 @@ import { getRelationIncludeParams } from "../../util/previews";
 import { copyRow, fromWireRow, toWireRow } from "../../util/wire_row";
 import { FilterValues, OrderBySpec, OrderByTuple, User, WhereFilterOp } from "@corabase/types";
 import { normalizeOrderBy, serializeOrderBy } from "@corabase/common";
-import { EntityTableController, RebaseContext, SelectedCellProps, AdminCollection, EntityReference, EntityRelation, Entity } from "@corabase/cms-types";
+import { EntityTableController, CorabaseContext, SelectedCellProps, AdminCollection, EntityReference, EntityRelation, Entity } from "@corabase/cms-types";
 import { ScrollRestorationController } from "./useScrollRestoration";
 
 export const DEFAULT_PAGE_SIZE = 50;
@@ -285,7 +285,7 @@ export function useDataTableController<M extends Record<string, any> = any, USER
     // re-subscribe on each one if used as a dependency directly.
     const sortKey = sortBy ? serializeOrderBy(sortBy) : undefined;
 
-    const context: RebaseContext<USER> = useRebaseContext();
+    const context: CorabaseContext<USER> = useCorabaseContext();
 
     const [rawData, setRawData] = useState<Entity<M>[]>(restored?.rows ?? []);
     const [sparseData, setSparseData] = useState<(Entity<M> | undefined)[] | undefined>(restored?.sparse);
@@ -362,7 +362,7 @@ export function useDataTableController<M extends Record<string, any> = any, USER
     // Without realtime the rows are one `find` per query, so nothing tells
     // the table a row went away. `lastDeleteTimestamp` is how the collection
     // view says it did (a delete, or linking existing rows), and the
-    // `<Rebase>`'s change signal says it for every other write — a record
+    // `<Corabase>`'s change signal says it for every other write — a record
     // form's save, `useRowWrites`, `useData()`, a change the driver heard of.
     // A re-read is the only way to show it. A live subscription already
     // delivers the change, so it is left alone.

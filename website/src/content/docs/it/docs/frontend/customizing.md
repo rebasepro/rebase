@@ -1,5 +1,5 @@
 ---
-sourceHash: da8961fd309e7602
+sourceHash: 862f5182b9fd6bcb
 title: Personalizzazione dell'Admin
 sidebar_label: Personalizzazione dell'Admin
 description: Come personalizzare l'admin di Corabase — componenti di base, hook e punti di inserimento, con ricette testate per singleton, impostazioni per utente, azioni di massa, viste a calendario, dashboard e schermate di login personalizzate.
@@ -41,7 +41,7 @@ apre sempre la stessa riga. Ricevendo un id, `RecordForm` modifica quel record e
 lo crea con quell'id la prima volta, eliminando la necessità di seeding preventivo.
 
 ```ts
-// backend/schema/site_settings.ts: `corabase db push` creates the table.
+// backend/schema/site_settings.ts: `cora db push` creates the table.
 import { defineTable, col } from "@corabase/server/schema";
 
 export const siteSettings = defineTable("site_settings", {
@@ -69,7 +69,7 @@ export const siteSettingsCms = customizeTable<typeof siteSettings>("site_setting
     hideIdFromForm: true,
 });
 
-// Add to <RebaseCMS views={[siteSettingsView]}>.
+// Add to <CorabaseCMS views={[siteSettingsView]}>.
 export const siteSettingsView: AppView = {
     slug: "settings/site",
     name: "Site settings",
@@ -96,14 +96,14 @@ valida unicamente ciò che mostra — vedi
 
 | Per aggiungere… | Posiziona un componente in |
 |---|---|
-| Una pagina | `<RebaseCMS views={[{ slug, name, icon, view }]}>` |
-| Una modalità di visualizzazione per una tabella | `customViews` nel relativo `customizeTable`, o `<RebaseCMS collectionViews>` e la chiave — vedi [Modalità di visualizzazione personalizzate](/docs/frontend/extending#custom-view-modes) |
+| Una pagina | `<CorabaseCMS views={[{ slug, name, icon, view }]}>` |
+| Una modalità di visualizzazione per una tabella | `customViews` nel relativo `customizeTable`, o `<CorabaseCMS collectionViews>` e la chiave — vedi [Modalità di visualizzazione personalizzate](/docs/frontend/extending#custom-view-modes) |
 | Un pulsante nella toolbar di una collection | `Actions: [Component]` in `customizeTable` |
 | Un pulsante su un record | `entityActions` in `customizeTable` — vedi [Azioni sulle entità](/docs/frontend/entity-actions) |
 | Una scheda (tab) su un record | `entityViews` in `customizeTable` — vedi [Viste sulle entità](/docs/frontend/entity-views) |
 | Come un campo viene modificato o mostrato | `Field` / `Preview` sul campo in `customizeTable` — vedi [Campi personalizzati](/docs/frontend/custom-fields) |
-| Qualcosa accanto a un elemento nativo | `<Rebase slots>` — vedi [Slot](/docs/frontend/slots) |
-| Un sostituto per un elemento nativo | `<Rebase components>` — vedi [Override dei componenti](/docs/frontend/component-overrides) |
+| Qualcosa accanto a un elemento nativo | `<Corabase slots>` — vedi [Slot](/docs/frontend/slots) |
+| Un sostituto per un elemento nativo | `<Corabase components>` — vedi [Override dei componenti](/docs/frontend/component-overrides) |
 
 ## Cosa riceve il tuo componente in ogni punto
 
@@ -122,7 +122,7 @@ valida unicamente ciò che mostra — vedi
 |---|---|---|
 | `useRows` / `useRow` | `@corabase/app` | Un elenco live di righe / una singola riga live, esattamente come trasmesse dal server. |
 | `useRowWrites` | `@corabase/app` | `create / update / remove`, tramite il server, in modo che si applichino gli hook di tabella e la sicurezza a livello di riga (RLS). |
-| `useRebaseContext` | `@corabase/app` | `context.data.orders.find / findById / create / update / delete`, per codice al di fuori dello stato di React; le stesse righe e operazioni di scrittura che eseguono gli stessi hook. |
+| `useCorabaseContext` | `@corabase/app` | `context.data.orders.find / findById / create / update / delete`, per codice al di fuori dello stato di React; le stesse righe e operazioni di scrittura che eseguono gli stessi hook. |
 | `useAuthController` | `@corabase/app` | L'utente autenticato (`user`, con uid e ruoli), metodi di login e logout. |
 | `useSnackbarController` | `@corabase/app` | `open({ type, message })` per mostrare un toast. |
 | `useSidePanel` | `@corabase/cms` | Consente di aprire qualsiasi record nel pannello laterale. |
@@ -134,7 +134,7 @@ valida unicamente ciò che mostra — vedi
 Quando un elemento nativo è simile a ciò che ti serve, copiane il sorgente dal
 repository `@corabase/cms` (o `@corabase/app`) nel tuo progetto, adatta i relativi import
 ai pacchetti, modificalo e registralo con il suo nome in
-`<Rebase components>`. Tutto ciò che un elemento importa è esportato pubblicamente, quindi la copia
+`<Corabase components>`. Tutto ciò che un elemento importa è esportato pubblicamente, quindi la copia
 compilerà senza problemi — per ogni elemento tranne tre, e l'eccezione per questi tre è intenzionale:
 
 - **`Collection.View`** è la composizione di tutte le modalità di visualizzazione — elenco, tabella,

@@ -2,7 +2,7 @@
  * `POST /admin/users` with `invite: false`: an account with no password and no
  * email, for an app that signs in by magic link, a code or a provider.
  *
- * `corabase users create` always sent a set-password invitation, which is the
+ * `cora users create` always sent a set-password invitation, which is the
  * wrong mail for a magic-link-only app.
  */
 import { describe, it, expect, beforeAll } from "@jest/globals";

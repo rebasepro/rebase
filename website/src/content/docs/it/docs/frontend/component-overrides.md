@@ -1,5 +1,5 @@
 ---
-sourceHash: d6148eea3a4e7e2c
+sourceHash: d8d58d0558d6e00b
 title: Override dei componenti (Swizzling)
 sidebar_label: Override dei componenti
 description: Esegui l'override dei componenti UI predefiniti con implementazioni personalizzate a livello di applicazione o di collection.
@@ -13,21 +13,21 @@ Corabase ti consente di eseguire l'override dei componenti UI predefiniti con le
 
 Per modificare solo l'*aspetto* dell'admin — colori, font, angoli, logo — non è necessario un override: consulta [Temi e personalizzazione del brand](/docs/frontend/theming).
 
-Gli override dei componenti possono essere applicati **globalmente** a livello di applicazione (sul provider `<Rebase>`) o **localmente** a livello di collection (all'interno delle singole definizioni di collection).
+Gli override dei componenti possono essere applicati **globalmente** a livello di applicazione (sul provider `<Corabase>`) o **localmente** a livello di collection (all'interno delle singole definizioni di collection).
 
 ---
 
 ## Override globali dei componenti
 
-Per eseguire l'override dei componenti a livello globale nell'intera applicazione, passa un oggetto `components` al provider principale `<Rebase>`.
+Per eseguire l'override dei componenti a livello globale nell'intera applicazione, passa un oggetto `components` al provider principale `<Corabase>`.
 
 ```tsx
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 import { MyAppBar } from "./components/MyAppBar";
 
 function App() {
     return (
-        <Rebase
+        <Corabase
             client={rebaseClient}
             components={{
                 // Eject Mode: Replace the default AppBar entirely
@@ -51,7 +51,7 @@ function App() {
         >
             {/* your app */}
             …
-        </Rebase>
+        </Corabase>
     );
 }
 ```
@@ -107,7 +107,7 @@ indicando cosa scrivere invece.
 
 ### Quando entrambi gli scope eseguono l'override di un componente
 
-I due scope si compongono. L'override a livello di app (`<Rebase components>`) viene applicato per primo al componente predefinito, e quello della tabella (`components` in `customizeTable`) viene applicato al risultato:
+I due scope si compongono. L'override a livello di app (`<Corabase components>`) viene applicato per primo al componente predefinito, e quello della tabella (`components` in `customizeTable`) viene applicato al risultato:
 
 | Livello App | Livello Collection | Cosa viene renderizzato all'interno di quella collection |
 |---|---|---|
@@ -124,7 +124,7 @@ In questo modo, una collection può aggiungere elementi attorno a un componente 
 
 ### Componenti con ambito applicazione (`AppComponentName`)
 
-Questi componenti possono essere sovrascritti solo a livello del provider root `<Rebase>`, poiché rappresentano la struttura a livello di shell.
+Questi componenti possono essere sovrascritti solo a livello del provider root `<Corabase>`, poiché rappresentano la struttura a livello di shell.
 
 | Chiave del componente | Descrizione |
 |---|---|

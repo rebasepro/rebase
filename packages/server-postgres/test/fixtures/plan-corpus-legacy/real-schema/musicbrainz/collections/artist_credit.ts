@@ -3,7 +3,7 @@ import { defineCollection } from "../../../legacy-model";
 import type { AnyCollectionConfig } from "../../../legacy-model";
 import artistCreditNameCollection from "./artist_credit_name";
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "name" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "artist_count" is smallint, which no `columnType` names; it is declared integer, so a push widens it (every value survives).
 

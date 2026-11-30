@@ -74,7 +74,7 @@ plays. You come back for the last line, which is always to camera.
 | close | Corabase is open source. Point it at your Postgres, and your types come with it. |
 
 **Proof.** The collection is an excerpt of the CLI template's `posts.ts`. The
-generator lines are `corabase generate-sdk`'s own. `corabase dev` regenerates the
+generator lines are `cora generate-sdk`'s own. `cora dev` regenerates the
 types on save. The error is what `tsc` printed against a generated `Database`
 (tests/e2e/baas-typecheck): *TS2551: Property 'post' does not exist on type
 'TypedDataLayer<Database>'. Did you mean 'posts'?* Server code is typed through
@@ -113,8 +113,8 @@ request".
 | skills | Twenty-three skills teach it how Corabase works, so the code it writes fits your project. |
 | close | Corabase is open source. Your agents get the same API and the same rules as everyone else. |
 
-**Proof.** `.mcp.json` as `corabase init` writes it; 44 local tools in
-packages/mcp; `corabase api-keys create --scopes data:read:articles`; the 403
+**Proof.** `.mcp.json` as `cora init` writes it; 44 local tools in
+packages/mcp; `cora api-keys create --scopes data:read:articles`; the 403
 `SCOPE_MISSING` body; *Refusing to run "delete_document": … which is not
 local.* unless `CORABASE_MCP_ALLOW_REMOTE_WRITES=true`; 23 skills in
 `@corabase/agent-skills`.
@@ -128,13 +128,13 @@ local.* unless `CORABASE_MCP_ALLOW_REMOTE_WRITES=true`; 23 skills in
 | data | Your data lives in plain Postgres tables, in a database you choose: your own server, Neon, Supabase, RDS or Cloud SQL. |
 | run | You can deploy it anywhere a container runs, with guides for AWS, Google Cloud, Azure, Fly, Railway and Hetzner. |
 | backup | Backups are standard Postgres dumps: one command takes them, and another restores them. |
-| eject | And corabase eject writes the entry point, the Dockerfile and the compose file into your repo. |
+| eject | And cora eject writes the entry point, the Dockerfile and the compose file into your repo. |
 | close | No vendor sits between you and your data. Corabase is open source, and the backend is yours. |
 
-**Proof.** MIT licence. The deploy guides in docs/deploy. `corabase build` and
-`docker compose up -d`. `corabase db backup` shells out to `pg_dump`; its line
+**Proof.** MIT licence. The deploy guides in docs/deploy. `cora build` and
+`docker compose up -d`. `cora db backup` shells out to `pg_dump`; its line
 *✓ Backup written to …* and the file name format `rebase-<db>-<stamp>.dump`
-are backup-cli.ts's and pg-tools.ts's. `corabase eject` prints the five files
+are backup-cli.ts's and pg-tools.ts's. `cora eject` prints the five files
 on screen (commands/eject.ts).
 
 ## 05 · One definition, every surface — `one-definition`
@@ -150,7 +150,7 @@ on screen (commands/eject.ts).
 
 The repeated "once" in the hook and the close is deliberate.
 
-**Proof.** `pgEnum("orders_status", …)` from `corabase schema generate`; the
+**Proof.** `pgEnum("orders_status", …)` from `cora schema generate`; the
 route `/api/data/orders`, operationId `listOrders`, and enum values in the
 spec (openapi-generator.ts); `status?: "pending" | "shipped"` from
 generate-sdk. The policy `FOR SELECT … USING (true)` comes from the rule
@@ -207,9 +207,9 @@ payload.
 | views | It gives you tables, cards, kanban boards, and views you write yourself in React. |
 | close | Corabase is open source. Add the panel, or skip it. Your API doesn't change either way. |
 
-**Proof.** `corabase init --headless` and the choice it prints (*Backend only —
+**Proof.** `cora init --headless` and the choice it prints (*Backend only —
 headless API over your database. No collections, no UI*); the headless
-`corabase.json`; the panel's `<Rebase>` tree; the panel reads through
+`corabase.json`; the panel's `<Corabase>` tree; the panel reads through
 `client.data` over `/api/data`. The panel also has admin routes, so "only the
 public API" is not claimed. The table, cards and kanban tiles are captures of
 the demo. `admin.customViews` is the real option, with `key`, `name` and
@@ -250,7 +250,7 @@ processes.
 'public'...*, *Found 6 tables.*, the role summary, *✓ Introspected 6 tables —
 generated 5 collection(s).* It runs SELECTs only. The relation excerpt is the
 shape the introspector writes, `kind: "belongsTo"` with a `localKey`. Not
-claimed: that the database is never written. `corabase db push` later adds
+claimed: that the database is never written. `cora db push` later adds
 the rebase schema and policies, so the script says only that introspection
 reads.
 

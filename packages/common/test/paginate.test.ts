@@ -1,6 +1,6 @@
 import { buildSdkData } from "../src/data/sdk-data";
 import { decodeCursor, encodeCursor } from "../src/data/cursor";
-import { paginateFind, RebasePaginationError } from "../src/data/paginate";
+import { paginateFind, CorabasePaginationError } from "../src/data/paginate";
 import {
     DataDriver,
     FetchCollectionProps,
@@ -8,7 +8,7 @@ import {
     FindResult,
     IterateParams,
     OrderByTuple,
-    RebaseSdkData,
+    CorabaseSdkData,
     SDKTableClient
 } from "@corabase/types";
 
@@ -27,12 +27,12 @@ interface Row extends Record<string, unknown> {
 }
 
 /**
- * `RebaseSdkData`'s dynamic index signature is a union of a collection accessor
+ * `CorabaseSdkData`'s dynamic index signature is a union of a collection accessor
  * and the `collection()` method that shares the namespace with it, so tsc
  * cannot narrow a bare `data.jobs` on its own. A project generates a `Database`
  * type and gets the narrowing for free; a test does it here.
  */
-function jobsOf(data: RebaseSdkData): SDKTableClient<Row> {
+function jobsOf(data: CorabaseSdkData): SDKTableClient<Row> {
     return data.jobs as SDKTableClient<Row>;
 }
 
@@ -140,7 +140,7 @@ describe("in-process accessor pagination", () => {
             for await (const _row of jobsOf(buildSdkData(driver)).iterate({ pageSize: 2, maxPages: 3 })) {
                 // drain
             }
-        })()).rejects.toThrow(RebasePaginationError);
+        })()).rejects.toThrow(CorabasePaginationError);
         expect(driver.fetchCollection).toHaveBeenCalledTimes(3);
     });
 

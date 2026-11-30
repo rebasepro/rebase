@@ -1,5 +1,5 @@
 import type { EntityStatus } from "@corabase/types";
-import type { AdminCollection, RebaseContext, EntityValues } from "@corabase/cms-types";
+import type { AdminCollection, CorabaseContext, EntityValues } from "@corabase/cms-types";
 
 /**
  * One write, inside the collection's `browserCallbacks` — the semantics
@@ -32,7 +32,7 @@ export async function writeWithSaveCallbacks<M extends Record<string, unknown>, 
     values: Partial<EntityValues<M>>;
     previousValues?: Partial<EntityValues<M>>;
     status: EntityStatus;
-    context: RebaseContext;
+    context: CorabaseContext;
     write: (values: Partial<EntityValues<M>>) => Promise<R>;
     saved: (result: R) => { id: string | number; values: EntityValues<M> };
     afterSave?: (result: R) => void;
@@ -143,7 +143,7 @@ export async function deleteWithCallbacks<M extends Record<string, unknown>>({
     path: string;
     id: string | number;
     row: Record<string, unknown>;
-    context: RebaseContext;
+    context: CorabaseContext;
     remove: () => Promise<void>;
 }): Promise<void> {
     const browserCallbacks = collection.browserCallbacks;

@@ -69,8 +69,8 @@ jest.mock("@corabase/app", () => {
     return {
         useTranslation: () => translation,
         useAnalyticsController: () => analytics,
-        useRebaseContext: () => context,
-        useRebaseRegistry: () => registry,
+        useCorabaseContext: () => context,
+        useCorabaseRegistry: () => registry,
         useAdminModeController: () => adminMode,
         useModeController: () => themeMode,
         useAuthController: () => auth,
@@ -88,7 +88,7 @@ jest.mock("@corabase/app", () => {
         useCanSimulateAccess: () => false,
         McpConnectButton: () => null,
         useCanConnectMcp: () => false,
-        RebaseLogo: () => null
+        CorabaseLogo: () => null
     };
 });
 

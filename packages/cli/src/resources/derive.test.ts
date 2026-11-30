@@ -49,7 +49,7 @@ function writeResources(body: string, project = root): void {
     fs.writeFileSync(path.join(project, "backend", "resources.ts"), body);
 }
 
-/** The options `corabase resources` derives a project with, plus what a test adds. */
+/** The options `cora resources` derives a project with, plus what a test adds. */
 function options(extra: Partial<DeriveOptions> = {}, project = root): DeriveOptions {
     return {
         projectRoot: project,

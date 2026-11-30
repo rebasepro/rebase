@@ -19,7 +19,7 @@ import {
     Tooltip,
     Typography
 } from "@corabase/ui";
-import { useRebaseContext, ErrorView, useTranslation } from "@corabase/app";
+import { useCorabaseContext, ErrorView, useTranslation } from "@corabase/app";
 import { CORABASE_INTERNAL_SCHEMAS, JUNCTION_TABLES_SQL } from "@corabase/common";
 import { readPolicyRoles } from "./policyListing";
 import { DirectRlsPoliciesPanel } from "./DirectRlsPoliciesPanel";
@@ -138,7 +138,7 @@ export const RLSEditor = ({ apiUrl = "" }: { apiUrl?: string }) => {
 };
 
 const RLSEditorInspector = ({ apiUrl: _apiUrl = "" }: { apiUrl?: string }) => {
-    const { databaseAdmin } = useRebaseContext();
+    const { databaseAdmin } = useCorabaseContext();
     const descriptors = useTableDescriptors();
     const declaredTables = descriptors.tables;
     const { t } = useTranslation();

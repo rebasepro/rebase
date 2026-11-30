@@ -5,7 +5,7 @@
  * row (another row, a version in row history, or app code holding it in a plain
  * string may still name it), so deleting with the row would break whichever of
  * those exists. What was missing is the clean-up that can see all of them —
- * `corabase storage orphans --delete`, which somebody had to remember to run.
+ * `cora storage orphans --delete`, which somebody had to remember to run.
  *
  * This is that, on a schedule. Each sweep is the same two calls the admin route
  * makes: `findOrphans` reads every row and history entry, and keeps a file

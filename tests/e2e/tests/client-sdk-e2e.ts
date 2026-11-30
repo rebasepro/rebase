@@ -23,7 +23,7 @@
  *
  * ## Shape
  *
- * A real Postgres, a real `corabase db push`, the reference backend booted as its
+ * A real Postgres, a real `cora db push`, the reference backend booted as its
  * own process on a real socket, and the SDK talking to it over the network.
  * Deliberately NOT `app.fetch()` against an in-process Hono instance: a token
  * that never crosses a socket proves nothing about headers, and realtime is a
@@ -63,14 +63,14 @@ import {
  * Loaded inside `run()` rather than at module scope: these e2e scripts are
  * transpiled to CJS, where top-level await is not available.
  */
-import type { createRebaseClient as CreateRebaseClient } from "../../../packages/client/src/index.js";
+import type { createCorabaseClient as CreateRebaseClient } from "../../../packages/client/src/index.js";
 
-let createRebaseClient: typeof CreateRebaseClient;
+let createCorabaseClient: typeof CreateRebaseClient;
 
 async function loadSdk(): Promise<void> {
-    ({ createRebaseClient } = await import(
+    ({ createCorabaseClient } = await import(
         `${rootDir}/packages/client/dist/index.es.js`
-    ) as { createRebaseClient: typeof CreateRebaseClient });
+    ) as { createCorabaseClient: typeof CreateRebaseClient });
 }
 
 const appDir = path.join(rootDir, "app");
@@ -153,7 +153,7 @@ const withCookieJar = (): typeof fetch => {
 };
 
 const newClient = () => {
-    const client = createRebaseClient({ baseUrl: base, fetch: withCookieJar(), auth: { authFlowMode: "cookie" } });
+    const client = createCorabaseClient({ baseUrl: base, fetch: withCookieJar(), auth: { authFlowMode: "cookie" } });
     clients.push(client);
     return client;
 };
@@ -176,7 +176,7 @@ async function run(): Promise<void> {
         container = await startPgContainer();
         const databaseUrl = withSslDisabled(container.connectionString);
 
-        console.log("\n📐 Step 2: corabase db push (tables, auth tables, RLS policies)");
+        console.log("\n📐 Step 2: cora db push (tables, auth tables, RLS policies)");
         await execa(process.execPath, [cliBin, "db", "push", "--yes"], {
             cwd: appDir,
             env: { ...cleanEnv,

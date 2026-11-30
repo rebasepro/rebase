@@ -7,7 +7,7 @@
  * *feature* owns and neither is a query the developer wrote. This is the plain
  * case — the btree behind a `where` clause — which had no declaration site at
  * all, so the only way to have one was to write it by hand, where the next
- * `corabase db push` planned it away.
+ * `cora db push` planned it away.
  *
  * Every form here is core Postgres, deliberately. See {@link CollectionIndex}.
  */
@@ -107,7 +107,7 @@ interface BaseCollectionIndex<Keys extends string = string> {
      * field carrying no SQL.
      *
      * An index is the only thing a Corabase config can declare that costs money
-     * forever and whose benefit is invisible from the config. `corabase doctor`
+     * forever and whose benefit is invisible from the config. `cora doctor`
      * prints this beside "0 scans in 34 days, 412 MB", which is the one moment
      * anyone is in a position to decide whether to delete it. Without it
      * nobody can decide, so nobody does, and the table accretes indexes for
@@ -167,7 +167,7 @@ export interface BrinIndex<Keys extends string = string> extends BaseCollectionI
  * extension, and hash indexes cannot be unique, composite, or ordered.
  *
  * The restriction to core Postgres is not conservatism, it is what keeps the
- * whole model on the Atlas path. `corabase db push` materialises the desired
+ * whole model on the Atlas path. `cora db push` materialises the desired
  * state in a bare scratch database to plan against, `--exclude` does not
  * suppress that replay, and `CREATE EXTENSION` cannot be put in the file — so
  * an index needing `gin_trgm_ops` or `vector_cosine_ops` is refused at build

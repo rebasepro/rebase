@@ -1,5 +1,5 @@
 ---
-sourceHash: 9174b691906ab89a
+sourceHash: 499e97eb2bc61008
 title: MCP-Server
 sidebar_label: MCP-Server
 description: Verbinden Sie Claude Code, Cursor, die Gemini-CLI oder einen beliebigen MCP-Client mit einem Corabase-Projekt – die 53 bereitgestellten Tools, die Zugangsdaten für die Authentifizierung und das Loopback-Gate, das zwischen einem Agenten und der Produktionsumgebung steht.
@@ -31,18 +31,18 @@ den ein Programmierassistent innerhalb eines Projekts startet.
 ## Einen Client verbinden
 
 Der Server läuft aus Ihrem Projekt heraus: `@corabase/mcp` ist eine devDependency,
-die jedes `corabase init`-Gerüst zusammen mit der CLI fixiert, und jeder Block
+die jedes `cora init`-Gerüst zusammen mit der CLI fixiert, und jeder Block
 unten – die gesamte Integration – startet genau diese Kopie (`pnpm exec corabase-mcp`
 oder `npx --no corabase-mcp` in einem npm-Projekt), niemals eine neuere von npm. Ein
-älteres Projekt fügt sie einmalig mit `corabase skills install --mcp` oder
+älteres Projekt fügt sie einmalig mit `cora skills install --mcp` oder
 `pnpm add -D @corabase/mcp` hinzu.
 
-`corabase init` schreibt den Block für jeden Agenten, den Sie auswählen, wenn es
-[Ihre KI-Coding-Agenten einrichtet](/docs/ai/skills#set-up-by-corabase-init), wobei
+`cora init` schreibt den Block für jeden Agenten, den Sie auswählen, wenn es
+[Ihre KI-Coding-Agenten einrichtet](/docs/ai/skills#set-up-by-cora-init), wobei
 alle anderen Server, die sich bereits in der Datei befinden, beibehalten werden.
-`corabase init --agent cursor,codex` erledigt dasselbe ohne Nachfrage.
+`cora init --agent cursor,codex` erledigt dasselbe ohne Nachfrage.
 
-**Claude Code** – `.mcp.json` im Stammverzeichnis Ihres Projekts. `corabase init`
+**Claude Code** – `.mcp.json` im Stammverzeichnis Ihres Projekts. `cora init`
 erstellt diese Datei für Sie:
 
 ```json title=".mcp.json"
@@ -188,11 +188,11 @@ Welcher Berechtigungsnachweis das ist, in der Reihenfolge der Priorität:
    CLI, die es an die Control Plane sendet.
 2. `CORABASE_SERVICE_KEY`, ausgelesen aus der `.env` des Projekts
 3. Der Service-Key, der automatisch aus `.rebase/state.json` erkannt wird, während
-   `corabase dev` läuft
+   `cora dev` läuft
 
 2 und 3 sind der Schlüssel des Entwicklungs-Backends dieser Maschine, der nur
 verwendet wird, wenn das Ziel auf Loopback liegt. Wenn `CORABASE_BASE_URL` auf ein
-anderes Ziel verweist – `corabase cloud init --claim` schreibt die Adresse des
+anderes Ziel verweist – `cora cloud init --claim` schreibt die Adresse des
 Cloud-Projekts und kein `CORABASE_API_TOKEN`, bis ein Deploy erfolgreich war –,
 sendet der Server kein Token und gibt dies einmalig auf stderr aus.
 
@@ -227,7 +227,7 @@ RLS gewährt ihm also nichts, es sei denn, eine Ihrer eigenen Policies legt etwa
 anderes fest, und seine Scopes schränken ihn weiter ein:
 
 ```bash
-corabase api-keys create -n "claude-code" \
+cora api-keys create -n "claude-code" \
   --scopes data:read:articles \
   --expires-in 30
 ```
@@ -311,7 +311,7 @@ Standard-Berechtigungsnachweis des MCP-Servers einschränkt, anstatt ihn einfach
 vorauszusetzen.
 
 Denken Sie daran, dass dies eine echte RLS-Änderung ist und keine bloße Dokumentation:
-Sie wird erst wirksam, wenn `corabase schema generate` und eine Migration die
+Sie wird erst wirksam, wenn `cora schema generate` und eine Migration die
 Policies angewendet haben. Siehe [Row-Level Security](/docs/collections/security-rules).
 
 ## Das Loopback-Gate
@@ -372,13 +372,13 @@ Schutzes (Opt-out) vor:
 
 ```text
 Error: Refusing to run "rebase_db_push": project "default" sets no DATABASE_URL, so the
-CLI would use the managed development database (PGlite, started by `corabase dev`). You
+CLI would use the managed development database (PGlite, started by `cora dev`). You
 most likely do not need this tool: the dev server applies the tables in backend/schema to
 that database at boot, additively. After changing a table, restart it with
 rebase_dev_stop and rebase_dev_start. …
 ```
 
-Im Terminal laufen `corabase db push` und `corabase db migrate` auf dieser Datenbank;
+Im Terminal laufen `cora db push` und `cora db migrate` auf dieser Datenbank;
 nur die MCP-Tools werden verweigert.
 
 Nur Loopback gilt als lokal: `localhost`, `*.localhost`, `127.0.0.0/8`, `::1`
@@ -426,7 +426,7 @@ Werkzeugen ist nur so sicher wie die Inhalte, die Sie ihn lesen lassen.
 
 Projektkonfigurationen werden in `~/.rebase/projects.json` gespeichert, und der
 Server kann mehrere gleichzeitig verwalten – nützlich, wenn Sie über lokale und
-entfernte Umgebungen hinweg arbeiten. Während `corabase dev` läuft, liest der Server
+entfernte Umgebungen hinweg arbeiten. Während `cora dev` läuft, liest der Server
 den aktiven Port und den Service-Key aus `.rebase/state.json` im Projektverzeichnis
 aus, was den lokalen Fall konfigurationsfrei macht.
 
@@ -486,21 +486,21 @@ Ihnen registrierte Projekt enthält; behandeln Sie sie entsprechend.
 
 Acht Tools bringen eine App aus diesem Verzeichnis zu einem Live-Backend auf
 [Corabase Cloud](/docs/deployment/cloud/) und halten sie am Laufen. Jedes davon startet
-`corabase cloud <command> --json` im aktiven Projektverzeichnis: exakt derselbe
+`cora cloud <command> --json` im aktiven Projektverzeichnis: exakt derselbe
 Befehl, den auch ein Mensch ausführt, sodass es keine abweichende zweite
 Implementierung gibt.
 
 | Tool | Führt aus | Ändert das Projekt |
 |---|---|---|
-| `rebase_cloud_provision` | `corabase cloud init --claim` | Erstellt eines, ohne Account |
-| `rebase_cloud_status` | `corabase cloud status` | Nein |
-| `rebase_cloud_deploy` | `corabase cloud deploy` | Ja |
-| `rebase_cloud_logs` | `corabase cloud logs [--runtime]` | Nein |
-| `rebase_cloud_env_list` | `corabase cloud env list` | Nein |
-| `rebase_cloud_env_set` | `corabase cloud env set KEY --stdin` | Ja, ab dem nächsten Deploy |
-| `rebase_cloud_deployments_list` | `corabase cloud deployments list` | Nein |
-| `rebase_cloud_rollback` | `corabase cloud rollback --yes` | Ja |
-| `rebase_cloud_projects_list` | `corabase cloud projects list --all-orgs` | Nein |
+| `rebase_cloud_provision` | `cora cloud init --claim` | Erstellt eines, ohne Account |
+| `rebase_cloud_status` | `cora cloud status` | Nein |
+| `rebase_cloud_deploy` | `cora cloud deploy` | Ja |
+| `rebase_cloud_logs` | `cora cloud logs [--runtime]` | Nein |
+| `rebase_cloud_env_list` | `cora cloud env list` | Nein |
+| `rebase_cloud_env_set` | `cora cloud env set KEY --stdin` | Ja, ab dem nächsten Deploy |
+| `rebase_cloud_deployments_list` | `cora cloud deployments list` | Nein |
+| `rebase_cloud_rollback` | `cora cloud rollback --yes` | Ja |
+| `rebase_cloud_projects_list` | `cora cloud projects list --all-orgs` | Nein |
 
 Der typische Ablauf eines Agenten sieht so aus: `rebase_cloud_provision`, dann
 dem Benutzer die Claim-URL übergeben; `rebase_cloud_status`, um das Projekt zu
@@ -517,16 +517,16 @@ dem das Sitzungsverzeichnis nicht verknüpft ist, wird verweigert, bevor überha
 ein Prozess gestartet wird.
 
 **Wessen Berechtigung.** Was auch immer die CLI in diesem Verzeichnis auflöst:
-`CORABASE_TOKEN`, wenn es gesetzt ist, dann das Token, das `corabase cloud init --claim`
+`CORABASE_TOKEN`, wenn es gesetzt ist, dann das Token, das `cora cloud init --claim`
 für ein nicht beanspruchtes Projekt gespeichert hat, und schließlich die
-`corabase cloud login`-Sitzung. Im Verzeichnis eines solchen nicht beanspruchten
+`cora cloud login`-Sitzung. Im Verzeichnis eines solchen nicht beanspruchten
 Projekts wird ein `CORABASE_TOKEN`, das über keinen Scope für das Projekt verfügt,
 zugunsten des projekteigenen Tokens zurückgestellt. Die Control Plane prüft jeden
-Aufruf genauso wie die der CLI: Mit einem über `corabase cloud tokens create --can logs`
+Aufruf genauso wie die der CLI: Mit einem über `cora cloud tokens create --can logs`
 erstellten Token kann ein Assistent Logs lesen, und die Control Plane verweigert
 dessen Deploys, Variablenänderungen und Rollbacks. Fehlende oder abgewiesene
 Berechtigungsnachweise werden als Fehler zurückgemeldet, der angibt, was der
-Benutzer tun muss (`corabase cloud login` oder das Beanspruchen des Projekts).
+Benutzer tun muss (`cora cloud login` oder das Beanspruchen des Projekts).
 
 **Warum das Loopback-Gate nicht greift.** Das Gate prüft die `baseUrl` der App und
 die `DATABASE_URL` der CLI; diese Tools nutzen keines von beiden. Nach
@@ -553,7 +553,7 @@ listet `rebase_cloud_projects_list` diese auf und `rebase_project_use_cloud` (mi
 ID, Slug oder Name) richtet die Daten- und Admin-Tools darauf aus: `query_table`,
 `get_row`, `list_users`, `list_roles`, `cron_list_jobs`, `storage_list_objects`.
 Diese Aufrufe laufen über den Studio-Proxy der Konsole unter Verwendung des
-CLI-eigenen Berechtigungsnachweises (`corabase cloud access-token`, pro Aufruf gelesen
+CLI-eigenen Berechtigungsnachweises (`cora cloud access-token`, pro Aufruf gelesen
 und niemals gespeichert); die Control Plane prüft die Zugriffsberechtigung des
 Benutzers und hängt den Service-Key des Projekts serverseitig an, sodass kein
 Schlüssel auf die Maschine gelangt. Ein Projekt mit deaktiviertem Studio wird
@@ -623,7 +623,7 @@ existiert. `findBackendDir` sucht unter dem aktiven Projektverzeichnis nach
 `backend/` und dann nach `app/backend/` und liest `src/schema.generated.ts` aus
 dem Verzeichnis, das es findet – somit funktionieren sowohl das Standard-Gerüst-Layout
 als auch dieses Monorepo; ein anders strukturiertes Projekt oder ein Projekt,
-in dem `corabase schema generate` noch nicht ausgeführt wurde, bekommt die Ressource
+in dem `cora schema generate` noch nicht ausgeführt wurde, bekommt die Ressource
 schlicht nicht angeboten.
 
 ## Skills

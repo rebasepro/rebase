@@ -369,7 +369,7 @@ meta: { total: 0, limit: 20, offset: 0, hasMore: false } });
         it("throws error if listen is not available on collection", () => {
             const { listen: _listen, ...col } = createMockCollection();
             const qb = new QueryBuilder(col);
-            expect(() => qb.listen(jest.fn())).toThrow("Listen is only available when RebaseClient is configured with a websocketUrl.");
+            expect(() => qb.listen(jest.fn())).toThrow("Listen is only available when CorabaseClient is configured with a websocketUrl.");
         });
 
         it("calls listen on collection with built params", () => {

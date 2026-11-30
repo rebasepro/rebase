@@ -9,8 +9,8 @@
  *    inherited stdio, and repeating execa's "Command failed with exit code 1:
  *    …" adds a worse copy with the whole argv appended;
  *  - the child never started → ENOENT on tsx, EACCES on the script, ENOMEM on a
- *    full disk. **Nobody printed anything.** `corabase schema generate` against a
- *    half-installed tsx exited 1 in silence, and `corabase doctor` — the command
+ *    full disk. **Nobody printed anything.** `cora schema generate` against a
+ *    half-installed tsx exited 1 in silence, and `cora doctor` — the command
  *    whose entire job is to say what is wrong — did the same.
  *
  * The tsx symlink surviving a cleaned pnpm store is the ordinary way to reach
@@ -85,14 +85,14 @@ afterEach(() => {
 });
 
 describe("a spawn that never starts is reported", () => {
-    it("corabase schema generate prints the ENOENT", async () => {
+    it("cora schema generate prints the ENOENT", async () => {
         await expect(schemaCommand("generate", argv("schema", "generate")))
             .rejects.toThrow("process.exit(1)");
 
         expect(errors.join("\n")).toContain("spawn /nonexistent/.bin/tsx ENOENT");
     });
 
-    it("corabase doctor prints the ENOENT", async () => {
+    it("cora doctor prints the ENOENT", async () => {
         await expect(doctorCommand(argv("doctor")))
             .rejects.toThrow("process.exit(1)");
 

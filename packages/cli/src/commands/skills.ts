@@ -15,8 +15,8 @@ const require = createRequire(import.meta.url);
 /**
  * Supported agent environments and their target directories.
  *
- * Every agent `corabase init` writes a pointer file for has an entry here. That
- * was not true: `corabase init` writes `CLAUDE.md`, `AGENTS.md`, `.cursorrules`,
+ * Every agent `cora init` writes a pointer file for has an entry here. That
+ * was not true: `cora init` writes `CLAUDE.md`, `AGENTS.md`, `.cursorrules`,
  * `.windsurfrules` and `.github/copilot-instructions.md`, and the installer
  * covered four of the five — so a Codex or Copilot user was told, by a file in
  * their own repository, to run an installer that had nothing to offer them.
@@ -35,7 +35,7 @@ const require = createRequire(import.meta.url);
  *
  * `homeMarkers` are the directories under `~` that say the assistant is
  * installed on this machine. They answer a different question from
- * `detectDir`: a fresh scaffold has no `.claude/skills` of its own, so `corabase init`
+ * `detectDir`: a fresh scaffold has no `.claude/skills` of its own, so `cora init`
  * asks the machine which assistants the developer has and pre-selects those.
  *
  * `mcp` is where the assistant reads a *project-level* MCP server list, and in
@@ -67,7 +67,7 @@ export const AGENTS = {
     claude: {
         label: "Claude Code",
         // Not `.claude`: every scaffold ships `.claude/settings.json` and the
-        // `corabase verify` hook, so the directory says nothing about who uses
+        // `cora verify` hook, so the directory says nothing about who uses
         // Claude Code. `.claude/skills` is there only once someone installed
         // Claude skills into the project.
         detectDir: ".claude/skills",
@@ -162,12 +162,12 @@ export const AGENTS = {
     copilot: {
         label: "GitHub Copilot",
         // Deliberately undetectable. `.github/` is the one directory in this
-        // table that is not evidence of an assistant: `corabase init` writes
+        // table that is not evidence of an assistant: `cora init` writes
         // `.github/copilot-instructions.md` into every scaffold, and half the
         // repositories on the internet have a `.github/` for workflows and
-        // issue templates. Listing it made bare `corabase skills install` resolve
+        // issue templates. Listing it made bare `cora skills install` resolve
         // to `[copilot]` in every project — so a Claude Code user who ran the
-        // command `corabase init` printed got a success message and nothing in
+        // command `cora init` printed got a success message and nothing in
         // `.claude/skills`. Copilot is `--agent copilot`.
         detectDir: null,
         // Same reasoning on the machine: Copilot lives inside VS Code or a
@@ -280,7 +280,7 @@ export function loadSkills(skillsDir: string): LoadedSkill[] {
 /**
  * The skills this CLI ships, from its own `@corabase/agent-skills`.
  *
- * Throws rather than exiting, so `corabase init` can report a missing bundle as a
+ * Throws rather than exiting, so `cora init` can report a missing bundle as a
  * warning and still finish the scaffold.
  */
 export function loadBundledSkills(): LoadedSkill[] {
@@ -397,7 +397,7 @@ export function detectAgents(projectDir: string): AgentKey[] {
  * per target directory that holds an install manifest ({@link SKILLS_MANIFEST}).
  *
  * Stricter than {@link detectAgents} on purpose. That answers "which
- * assistants does this project use?" for someone who just ran `corabase skills
+ * assistants does this project use?" for someone who just ran `cora skills
  * install`; this answers "whose skills would an upgrade leave behind?" for a
  * command that refreshes them unasked, so only a directory an install wrote
  * counts. A `.cursor/` holding the developer's own settings is not a reason to
@@ -428,7 +428,7 @@ export interface InstalledAgent {
 /**
  * Which assistants are installed on this machine, from their home directories.
  *
- * The question `corabase init` needs answered, and one `detectAgents` cannot: a
+ * The question `cora init` needs answered, and one `detectAgents` cannot: a
  * project that does not exist yet has no `.claude/` in it. What the machine has
  * is only a default — the developer confirms it — so a false positive costs an
  * unticked box, not 21 files nobody asked for.
@@ -671,7 +671,7 @@ export const SKILLS_SUBCOMMANDS = ["install"] as const;
 
 export async function skillsCommand(subcommand: string | undefined, rawArgs: string[]) {
     // `--help` cannot reach `skillsInstall`. `cli.ts` only rewrites the
-    // subcommand to `"--help"` when none was named, so `corabase skills install
+    // subcommand to `"--help"` when none was named, so `cora skills install
     // --help` used to run the install: it detected the agents and overwrote
     // `.claude/skills/*/SKILL.md`, `.cursor/rules/*.mdc` and the rest. A flag
     // that prints text must not write files.
@@ -686,8 +686,8 @@ export async function skillsCommand(subcommand: string | undefined, rawArgs: str
             break;
         case "--help":
         case undefined:
-            // `corabase skills --hooks`: the Claude Code guardrail on its own,
-            // for a project scaffolded before `corabase init` shipped it.
+            // `cora skills --hooks`: the Claude Code guardrail on its own,
+            // for a project scaffolded before `cora init` shipped it.
             if (subcommand === undefined && rawArgs.includes("--hooks")) {
                 await skillsHooks(rawArgs);
                 break;
@@ -699,7 +699,7 @@ export async function skillsCommand(subcommand: string | undefined, rawArgs: str
     }
 }
 
-/** `corabase skills --hooks [--force]`: install the guardrail hook and nothing else. */
+/** `cora skills --hooks [--force]`: install the guardrail hook and nothing else. */
 async function skillsHooks(rawArgs: string[]): Promise<void> {
     const { flags } = parseCommandArgs({
         spec: { "--hooks": Boolean, "--force": Boolean },
@@ -732,7 +732,7 @@ async function installHooksAndReport(projectDir: string, force: boolean): Promis
             console.log(chalk.yellow(`  ! ${shown(file)} is not plain JSON, so it was left alone — register ${AGENT_HOOK_SCRIPT} as a PostToolUse hook (matcher "Edit|MultiEdit|Write") by hand.`));
         }
     }
-    console.log(chalk.gray("  Claude Code now runs `corabase verify --quiet` after each edit under backend/schema/ or frontend/src/cms/."));
+    console.log(chalk.gray("  Claude Code now runs `cora verify --quiet` after each edit under backend/schema/ or frontend/src/cms/."));
 }
 
 /**
@@ -744,10 +744,10 @@ export function parseAgentFlags(rawArgs: string[]): AgentKey[] | null {
     return parseSkillsInstallLine(rawArgs).agents;
 }
 
-/** `corabase skills install`'s whole line: the agents it names, `--mcp`, `--hooks` and `--force`. */
+/** `cora skills install`'s whole line: the agents it names, `--mcp`, `--hooks` and `--force`. */
 export function parseSkillsInstallLine(rawArgs: string[]): { agents: AgentKey[] | null; mcp: boolean; hooks: boolean; force: boolean } {
     // Strict, and before anything is written. This used to scan `rawArgs` for
-    // `--agent` and ignore every other token, so `corabase skills install
+    // `--agent` and ignore every other token, so `cora skills install
     // --frobnicate --agent claude` exited 0 after writing 21 files — the CLI's
     // other families reject an unknown flag, and an installer is the last place
     // to guess what the person meant.
@@ -770,7 +770,7 @@ export function parseSkillsInstallLine(rawArgs: string[]): { agents: AgentKey[] 
 /**
  * The agents a list of `--agent` values names, or null when it names none.
  *
- * Shared by `corabase skills install` and `corabase init`, so both accept the same
+ * Shared by `cora skills install` and `cora init`, so both accept the same
  * spellings. Throws a UsageError on a name that is not an agent.
  */
 export function resolveAgentNames(values: readonly string[]): AgentKey[] | null {
@@ -828,19 +828,19 @@ async function skillsInstall(rawArgs: string[] = []) {
         // A scaffolded project ships `.cursorrules`, `CLAUDE.md`, `AGENTS.md`
         // and `.github/copilot-instructions.md`, but none of the *directories*
         // detectAgents looks for, so a fresh project always lands here — which
-        // is correct: those files say what `corabase init` writes, not what the
+        // is correct: those files say what `cora init` writes, not what the
         // developer uses. On a non-TTY that used to abort with a raw
         // ExitPromptError.
         if (!process.stdin.isTTY) {
             console.error(chalk.red("Cannot prompt: this is a non-interactive terminal (no TTY)."));
-            console.error(chalk.yellow(`  Name the agents explicitly, e.g. corabase skills install --agent ${Object.keys(AGENTS)[0]}`));
-            console.error(chalk.yellow("  Or install for every supported agent:  corabase skills install --agent all"));
+            console.error(chalk.yellow(`  Name the agents explicitly, e.g. cora skills install --agent ${Object.keys(AGENTS)[0]}`));
+            console.error(chalk.yellow("  Or install for every supported agent:  cora skills install --agent all"));
             console.error(chalk.gray(`  Available: ${Object.keys(AGENTS).join(", ")}`));
             process.exit(1);
         }
 
         // The project says nothing, but the machine may: pre-tick the agents
-        // whose home directory exists, as `corabase init` does.
+        // whose home directory exists, as `cora init` does.
         const installed = detectInstalledAgents();
         const choices = installed.map(({ key, label, found }) => ({
             name: label,
@@ -890,10 +890,10 @@ async function skillsInstall(rawArgs: string[] = []) {
     }
     if (anyKept) {
         console.log(chalk.yellow("  Edited files were left as they are. To replace them with the bundle's copy:"));
-        console.log(`    ${chalk.cyan("corabase skills install --force")}`);
+        console.log(`    ${chalk.cyan("cora skills install --force")}`);
     }
 
-    // The MCP server, as `corabase init --agent` registers it. Imported here
+    // The MCP server, as `cora init --agent` registers it. Imported here
     // rather than at the top: agent-setup imports this module.
     const {
         MCP_SERVER_NAME, ensureMcpDependency, mcpDependencyNote, mcpServerRegistered, writeMcpConfig, cliPackageRoot
@@ -939,15 +939,15 @@ async function skillsInstall(rawArgs: string[] = []) {
     console.log(chalk.gray("  Skills are project-local. Commit them to share with your team."));
     // The skills ship inside the CLI's own pinned `@corabase/agent-skills`,
     // so a re-run reinstalls that version; newer ones come with a newer CLI,
-    // and `corabase upgrade` refreshes them once it has installed one.
-    console.log(chalk.gray("  Re-run this command to restore them. `corabase upgrade` moves the project to a newer release and refreshes them."));
+    // and `cora upgrade` refreshes them once it has installed one.
+    console.log(chalk.gray("  Re-run this command to restore them. `cora upgrade` moves the project to a newer release and refreshes them."));
     if (!withMcp) {
         // Only the agents whose config does not have the server yet: on a
         // project `init --agent` set up, a refresh says nothing about it.
         const missing = agents.filter(agentKey => mcpServerRegistered(agentKey, projectDir) === false);
         if (missing.length > 0) {
-            console.log(chalk.gray("  To register the Corabase MCP server for them too, as `corabase init --agent` does:"));
-            console.log(`    ${chalk.cyan(`corabase skills install --agent ${missing.join(",")} --mcp`)}`);
+            console.log(chalk.gray("  To register the Corabase MCP server for them too, as `cora init --agent` does:"));
+            console.log(`    ${chalk.cyan(`cora skills install --agent ${missing.join(",")} --mcp`)}`);
         }
     }
     console.log("");
@@ -955,10 +955,10 @@ async function skillsInstall(rawArgs: string[] = []) {
 
 function printSkillsHelp() {
     console.log(`
-${chalk.bold("corabase skills")} — Manage AI agent skills
+${chalk.bold("cora skills")} — Manage AI agent skills
 
 ${chalk.green.bold("Usage")}
-  corabase skills ${chalk.blue("<subcommand>")}
+  cora skills ${chalk.blue("<subcommand>")}
 
 ${chalk.green.bold("Subcommands")}
   ${chalk.blue.bold("install")}    Install Corabase agent skills for your AI coding assistant
@@ -968,12 +968,12 @@ ${chalk.green.bold("Options")}
   ${chalk.blue("--force")}       Replace installed skill files you edited, and remove edited files of
                 skills the bundle no longer ships. Without it, edits are kept.
   ${chalk.blue("--mcp")}         Also register the Corabase MCP server in each agent's project config
-                (.mcp.json, .cursor/mcp.json, …), as ${chalk.cyan("corabase init --agent")} does.
+                (.mcp.json, .cursor/mcp.json, …), as ${chalk.cyan("cora init --agent")} does.
                 Servers already in the file are kept.
   ${chalk.blue("--hooks")}       Also install the Claude Code guardrail: a PostToolUse hook in
-                .claude/settings.json that runs ${chalk.cyan("corabase verify --quiet")} after each edit
+                .claude/settings.json that runs ${chalk.cyan("cora verify --quiet")} after each edit
                 under backend/schema/ or frontend/src/cms/ and hands any problem back.
-                ${chalk.cyan("corabase skills --hooks")} installs the hook alone.
+                ${chalk.cyan("cora skills --hooks")} installs the hook alone.
   ${chalk.blue("--agent, -a")}   Agent(s) to install for, skipping detection and the prompt.
                 Repeat the flag or pass a comma-separated list, or ${chalk.bold("all")}.
                 Required without a TTY: detection looks for an agent's own
@@ -983,12 +983,12 @@ ${chalk.green.bold("Options")}
                 Available: ${Object.keys(AGENTS).join(", ")}, all
 
 ${chalk.green.bold("Examples")}
-  ${chalk.cyan("corabase skills install")}
-  ${chalk.cyan("corabase skills install --agent claude")}
-  ${chalk.cyan("corabase skills install --agent claude,cursor")}
-  ${chalk.cyan("corabase skills install --agent cursor --mcp")}   ${chalk.gray("# skills + the MCP server")}
-  ${chalk.cyan("corabase skills install --agent all")}   ${chalk.gray("# scripted / CI")}
-  ${chalk.cyan("corabase skills --hooks")}   ${chalk.gray("# the Claude Code guardrail hook only")}
+  ${chalk.cyan("cora skills install")}
+  ${chalk.cyan("cora skills install --agent claude")}
+  ${chalk.cyan("cora skills install --agent claude,cursor")}
+  ${chalk.cyan("cora skills install --agent cursor --mcp")}   ${chalk.gray("# skills + the MCP server")}
+  ${chalk.cyan("cora skills install --agent all")}   ${chalk.gray("# scripted / CI")}
+  ${chalk.cyan("cora skills --hooks")}   ${chalk.gray("# the Claude Code guardrail hook only")}
 `);
 }
 
@@ -999,7 +999,7 @@ export function reportRootPointers(result: RootPointerResult): void {
         console.log(`  ${chalk.green("✓")} Corabase rules in ${chalk.gray(shown(file))}, outside the project, for an assistant started at the repository root ${chalk.gray("(CORABASE_ROOT_RULES=0 skips this)")}`);
     }
     for (const { file, reason } of result.untouched) {
-        console.warn(`  ${chalk.yellow("!")} Left ${chalk.gray(shown(file))} as it is: ${reason}. Fix or remove them and run ${chalk.cyan("corabase skills install")} again.`);
+        console.warn(`  ${chalk.yellow("!")} Left ${chalk.gray(shown(file))} as it is: ${reason}. Fix or remove them and run ${chalk.cyan("cora skills install")} again.`);
     }
     if (result.refused !== null) {
         console.log(chalk.gray(`  No Corabase rules at the repository root: ${result.refused}.`));

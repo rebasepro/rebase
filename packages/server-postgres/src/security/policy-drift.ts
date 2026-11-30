@@ -431,7 +431,7 @@ export async function checkPolicyDrift(
                 policy: p,
                 reason: `${clause} is \`${RLS_UID_SQL} IS NOT NULL\`, which is true for anonymous ` +
                     `visitors too — this grants access to signed-out requests. It predates the ` +
-                    `\`policy.authenticated()\` fix; re-run \`corabase db push\` to tighten it.`
+                    `\`policy.authenticated()\` fix; re-run \`cora db push\` to tighten it.`
             });
         }
     }
@@ -566,7 +566,7 @@ export function partitionOrphans(drift: PolicyDrift, compiledTables: readonly Co
  * `policies.sql`, which drops the companion of every policy it rewrites, but
  * runs no cleanup — so the companion of a rule removed or renamed since would
  * stay, admitting every admin to every row, on a deployment whose boot never
- * provisions. `corabase db migrate` runs this after it applies.
+ * provisions. `cora db migrate` runs this after it applies.
  */
 export async function dropStaleAdminRequestCompanions(
     client: Queryable,
@@ -598,12 +598,12 @@ export function formatPolicyDrift(drift: PolicyDrift): string {
             lines.push(`    • ${t.schema}.${t.table}${t.forced ? "" : " (and FORCE is off)"}`);
         }
         lines.push("    Every row is readable and writable by any request that reaches the table.");
-        lines.push(`    Fix: ALTER TABLE "<schema>"."<table>" ENABLE ROW LEVEL SECURITY; or re-run \`corabase db push\`.`);
+        lines.push(`    Fix: ALTER TABLE "<schema>"."<table>" ENABLE ROW LEVEL SECURITY; or re-run \`cora db push\`.`);
     }
     if (drift.missing.length > 0) {
         lines.push("  Missing — described by your tables, absent from the database:");
         for (const p of drift.missing) lines.push(`    • ${p.schema}.${p.table} → "${p.name}" (${p.command} TO ${p.roles.join(", ")})`);
-        lines.push("    Run `corabase db push` to apply them.");
+        lines.push("    Run `cora db push` to apply them.");
     }
     if (drift.orphaned.length > 0) {
         // Two different things share this list, and they want opposite
@@ -617,7 +617,7 @@ export function formatPolicyDrift(drift: PolicyDrift): string {
         lines.push("  Orphaned — in the database, described by no table:");
         for (const p of drift.orphaned) lines.push(`    • ${p.schema}.${p.table} → "${p.name}" (${p.command} TO ${p.roles.join(", ")})`);
         if (superseded.length > 0) {
-            lines.push(`    ${superseded.map((p) => `"${p.name}"`).join(", ")}: left behind by an earlier push, when its rule changed. The next \`corabase db push\` drops it.`);
+            lines.push(`    ${superseded.map((p) => `"${p.name}"`).join(", ")}: left behind by an earlier push, when its rule changed. The next \`cora db push\` drops it.`);
         }
         if (unowned.length > 0) {
             lines.push(`    ${unowned.map((p) => `"${p.name}"`).join(", ")}: written by hand or by another tool, and still in force.`);

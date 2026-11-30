@@ -54,7 +54,7 @@ export interface LoadedCronJobs {
  * @example
  * ```ts
  * const crons = await loadCrons(path.resolve("crons"));
- * const backend = await createRebaseBackend({ database, crons, provision: true });
+ * const backend = await createCorabaseBackend({ database, crons, provision: true });
  * ```
  */
 export async function loadCrons(directory: string, options: LoadDirectoryOptions = {}): Promise<CronsRecord> {
@@ -64,7 +64,7 @@ export async function loadCrons(directory: string, options: LoadDirectoryOptions
 }
 
 /**
- * Record each cron in the project's resource graph — what `corabase resources`
+ * Record each cron in the project's resource graph — what `cora resources`
  * lists and a host reads to know a schedule exists, without running it.
  *
  * Keyed by the same id the scheduler, the routes and the Studio use, and built

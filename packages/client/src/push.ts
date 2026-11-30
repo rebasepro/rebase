@@ -1,5 +1,5 @@
 import type { Transport } from "./transport";
-import { RebaseClientError } from "@corabase/types";
+import { CorabaseClientError } from "@corabase/types";
 
 /** Where the subscription is made: a service worker registration. */
 export interface PushRegistrationOptions {
@@ -72,11 +72,11 @@ function supported(): boolean {
 export function createPushClient(transport: Transport, pushPath = "/push"): PushClient {
     const registrationOf = async (options?: PushRegistrationOptions): Promise<ServiceWorkerRegistration> => {
         if (!supported()) {
-            throw new RebaseClientError("This browser does not support push notifications.", { code: "PUSH_UNSUPPORTED" });
+            throw new CorabaseClientError("This browser does not support push notifications.", { code: "PUSH_UNSUPPORTED" });
         }
         const registration = options?.registration ?? await navigator.serviceWorker.getRegistration();
         if (!registration) {
-            throw new RebaseClientError(
+            throw new CorabaseClientError(
                 "Push needs a service worker: register one first, e.g. navigator.serviceWorker.register(\"/sw.js\").",
                 { code: "PUSH_NO_SERVICE_WORKER" }
             );
@@ -97,7 +97,7 @@ export function createPushClient(transport: Transport, pushPath = "/push"): Push
             const registration = await registrationOf(options);
             const permission = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
             if (permission !== "granted") {
-                throw new RebaseClientError("Notifications are blocked for this site.", { code: "PUSH_PERMISSION_DENIED" });
+                throw new CorabaseClientError("Notifications are blocked for this site.", { code: "PUSH_PERMISSION_DENIED" });
             }
             const { key } = await transport.request<{ key: string }>(`${pushPath}/key`, { method: "GET" });
             const applicationServerKey = keyBytes(key);

@@ -6,7 +6,7 @@ import { setRefreshCookie, clearRefreshCookie, getCookieSettings } from "../src/
 import type { HonoEnv } from "../src/api/types";
 import { configureJwt } from "../src/auth/jwt";
 import { resolveAuthOptions } from "../src/boot/options";
-import type { RebaseBootEnv } from "../src/boot/env";
+import type { CorabaseBootEnv } from "../src/boot/env";
 import { logger } from "../src/utils/logger";
 
 /**
@@ -98,8 +98,8 @@ describe("refresh cookie Secure flag", () => {
  * "set `cookieAuth.secure: false`" was advice it could not take.
  */
 describe("AUTH_COOKIE_SECURE", () => {
-    const env = (overrides: Partial<RebaseBootEnv>): RebaseBootEnv =>
-        ({ NODE_ENV: "development", APP_NAME: "Corabase", ...overrides }) as RebaseBootEnv;
+    const env = (overrides: Partial<CorabaseBootEnv>): CorabaseBootEnv =>
+        ({ NODE_ENV: "development", APP_NAME: "Corabase", ...overrides }) as CorabaseBootEnv;
 
     // Captured for every case, not only the two that assert on it: the warning
     // is the point of the setting, so a test that turned it off would print it.

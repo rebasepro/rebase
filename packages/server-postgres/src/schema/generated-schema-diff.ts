@@ -199,7 +199,7 @@ export function diffGeneratedSchemaAgainstCatalogue(options: {
         // `NOT NULL DEFAULT` that `ensureAuthTablesExist` applies.
         //
         // Comparing them anyway reported seven differences on a project nobody
-        // had touched yet, and prescribed `corabase schema generate` — which
+        // had touched yet, and prescribed `cora schema generate` — which
         // regenerates the file from the same table and cannot change any
         // of them. A warning that survives its own remedy teaches the reader to
         // ignore the next one, so these are not differences. A *type* mismatch
@@ -265,7 +265,7 @@ export function diffGeneratedSchemaAgainstCatalogue(options: {
  * The same two calls boot makes before it warns, with the arguments it makes
  * them with: the catalogue read the way the registry reads it
  * ({@link readCatalogueSchema}), then {@link diffGeneratedSchemaAgainstCatalogue}
- * over its metadata. `corabase doctor` asks through here, because the boot
+ * over its metadata. `cora doctor` asks through here, because the boot
  * warning sends the reader to the doctor for "the full report" — and while the
  * doctor compared on its own terms, it answered "In sync" over a NOT NULL and a
  * left-behind column that boot had just warned about.
@@ -311,14 +311,14 @@ export function describeSchemaDifference(difference: SchemaDifference): string {
 }
 
 /**
- * The `corabase schema reconcile` line for a difference it can apply: a column
+ * The `cora schema reconcile` line for a difference it can apply: a column
  * the database requires and the table made nullable, or one the table no
  * longer declares. Undefined for the rest.
  */
 export function reconcileFix(difference: SchemaDifference): string | undefined {
-    if (difference.kind === "nullability" && difference.live === "NOT NULL") return "corabase schema reconcile";
+    if (difference.kind === "nullability" && difference.live === "NOT NULL") return "cora schema reconcile";
     if (difference.kind === "extra-column" && difference.slug) {
-        return `corabase schema reconcile --drop ${difference.slug}.${difference.column}`;
+        return `cora schema reconcile --drop ${difference.slug}.${difference.column}`;
     }
     return undefined;
 }
@@ -330,11 +330,11 @@ export function reconcileFix(difference: SchemaDifference): string | undefined {
  * a log aggregator as often as a terminal, and a single multi-line message
  * cannot be filtered down to the one table somebody is looking at.
  *
- * The fix it names is `corabase db push`. `corabase dev` rewrites
+ * The fix it names is `cora db push`. `cora dev` rewrites
  * schema.generated.ts from the tables on every change, and boot applies
  * only additive changes, so what is still different at boot is the database
  * behind the file: a rename, a dropped column, a narrowed type, a NOT NULL.
- * `corabase schema generate` rewrites the file and leaves the database as it is,
+ * `cora schema generate` rewrites the file and leaves the database as it is,
  * so it is named only for tables that changed since the file was written.
  */
 export function warnOnGeneratedSchemaDrift(differences: SchemaDifference[]): void {
@@ -343,11 +343,11 @@ export function warnOnGeneratedSchemaDrift(differences: SchemaDifference[]): voi
     logger.warn(
         `schema.generated.ts and the database disagree (${differences.length} difference` +
         `${differences.length === 1 ? "" : "s"}). Boot applies only additive changes; these are the ones it ` +
-        "left for you. Run `corabase db push` to apply them (it shows the plan and asks before anything " +
-        "destructive), or `corabase db generate` for a migration. A NOT NULL to relax or a column to drop " +
-        "can also be applied through the running backend, Corabase Cloud included: `corabase schema reconcile`. " +
-        "If backend/schema changed since schema.generated.ts was written, run `corabase schema generate` first.",
-        { component: "schema", differences: differences.length, fix: "corabase db push" }
+        "left for you. Run `cora db push` to apply them (it shows the plan and asks before anything " +
+        "destructive), or `cora db generate` for a migration. A NOT NULL to relax or a column to drop " +
+        "can also be applied through the running backend, Corabase Cloud included: `cora schema reconcile`. " +
+        "If backend/schema changed since schema.generated.ts was written, run `cora schema generate` first.",
+        { component: "schema", differences: differences.length, fix: "cora db push" }
     );
 
     for (const difference of differences) {
@@ -362,7 +362,7 @@ export function warnOnGeneratedSchemaDrift(differences: SchemaDifference[]): voi
                 generated: difference.generated,
                 live: difference.live
             },
-            fix: reconcileFix(difference) ?? "corabase db push"
+            fix: reconcileFix(difference) ?? "cora db push"
         });
     }
 }

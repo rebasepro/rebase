@@ -1,9 +1,9 @@
 /**
- * `corabase schema introspect` reads the project's database, the one every other
+ * `cora schema introspect` reads the project's database, the one every other
  * database command resolves.
  *
  * It passed the driver `.env` and nothing else, so on the managed database or
- * after `corabase dev --docker` — the scaffold leaves `DATABASE_URL` commented out
+ * after `cora dev --docker` — the scaffold leaves `DATABASE_URL` commented out
  * on purpose — it answered `✗ DATABASE_URL is not set. Make sure your .env file
  * is configured.`, contradicting the scaffold. And `--docker` and
  * `--database-url` passed the unknown-flag guard and were ignored, so they read
@@ -80,7 +80,7 @@ afterEach(() => {
 const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
 
 describe("schema introspect", () => {
-    it("reads the Postgres in Docker the last `corabase dev --docker` ran on", async () => {
+    it("reads the Postgres in Docker the last `cora dev --docker` ran on", async () => {
         recordLastDevDatabase(project.root, "docker");
 
         await schemaCommand("introspect", argv("schema", "introspect", "-o", "config/introspected"));
@@ -123,7 +123,7 @@ describe("schema introspect", () => {
  *
  * `--data-inference` and `--no-data-inference` decide whether rows are read at
  * all — the one choice a script has to make, since without a terminal the
- * prompt is skipped — and neither `corabase schema --help` nor `rebase schema
+ * prompt is skipped — and neither `cora schema --help` nor `rebase schema
  * introspect --help` named them. The flags come from the driver's own spec, so
  * the next one added there fails here until a help page says it.
  */
@@ -153,8 +153,8 @@ describe("schema introspect --help", () => {
         const page = await helpOf("schema", "introspect", "--help");
         const index = await helpOf("schema", "--help");
         for (const flag of flags) {
-            expect(page, `corabase schema introspect --help does not mention ${flag}`).toContain(flag);
-            expect(index, `corabase schema --help does not mention ${flag}`).toContain(flag);
+            expect(page, `cora schema introspect --help does not mention ${flag}`).toContain(flag);
+            expect(index, `cora schema --help does not mention ${flag}`).toContain(flag);
         }
     });
 });

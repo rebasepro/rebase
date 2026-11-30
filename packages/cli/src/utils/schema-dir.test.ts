@@ -2,10 +2,10 @@
  * One answer to "where are this project's tables", for every command.
  *
  * `corabase.json` may move the tables directory (`apps.<backend>.tables`). Under
- * the old layout the runtime, `corabase build` and `corabase generate view`
+ * the old layout the runtime, `cora build` and `cora generate view`
  * honoured the moved config package while `verify`, `doctor`, `generate-sdk`,
  * `console` and dev's regeneration read the conventional directory regardless
- * — so `corabase verify` passed over no tables at all. Every one of them asks
+ * — so `cora verify` passed over no tables at all. Every one of them asks
  * `resolveSchemaDir` now.
  */
 import fs from "fs";
@@ -88,12 +88,12 @@ describe("schemaDirArgs: the driver is told where they are", () => {
 
     it("reaches doctor's driver line", () => {
         manifest({ tables: "db/tables" });
-        expect(doctorDriverArgs(["node", "corabase", "doctor"], root, root))
+        expect(doctorDriverArgs(["node", "cora", "doctor"], root, root))
             .toEqual(["doctor", "--schema-dir", path.join(root, "db", "tables")]);
     });
 });
 
-describe("corabase verify in a project that moved its tables", () => {
+describe("cora verify in a project that moved its tables", () => {
     it("reads the declared directory by default instead of passing over none", async () => {
         manifest({ tables: "db/tables" });
         writeTableModules(path.join(root, "db", "tables"), [defineTable("notes", {
@@ -105,7 +105,7 @@ describe("corabase verify in a project that moved its tables", () => {
         const cwd = process.cwd();
         process.chdir(root);
         try {
-            await verifyCommand(["node", "corabase", "verify", "--json"]);
+            await verifyCommand(["node", "cora", "verify", "--json"]);
         } finally {
             process.chdir(cwd);
             process.exitCode = undefined;

@@ -575,7 +575,7 @@ there once. Do not re-implement any of them inline on a page.
   headline, on the ground, weight 600, one colour. When the hero changes, run it
   again. Before 2026-09-02 the card said "Ship Faster with Postgres Superpowers",
   a line the site had never said, in bold with the retired split line.
-- **Meta titles are `<Page> — Corabase Postgres BaaS`**, em dash: a new name alone says nothing about what the product is, in search or in model answers, so the suffix carries the category (2026-11-24; the reason then was that "Rebase" lost to git rebase, and the name became Corabase on 2026-11-30). `Layout.astro`'s default
+- **Meta titles are `<Page> — Corabase Postgres BaaS`**, em dash: a new name alone says nothing about what the product is, in search or in model answers, so the suffix carries the category (2026-11-24; the reason then was that "Corabase" lost to git rebase, and the name became Corabase on 2026-11-30). `Layout.astro`'s default
   title, description and the Organization JSON-LD read `index.meta.*`; a page
   that sets no meta gets the home page's, never a stale string of its own.
 - **Only the GitHub org is a real social handle.** `@corabase` on X is an

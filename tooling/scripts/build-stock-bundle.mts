@@ -7,7 +7,7 @@
  *     pnpm build:stock-bundle --no-vendor          # no npm, for an offline build
  *     pnpm build:stock-bundle --write-contract     # after changing its shape on purpose
  *
- * It is the project at `infra/stock-bundle`, built with the real `corabase build`,
+ * It is the project at `infra/stock-bundle`, built with the real `cora build`,
  * so it is a bundle in every sense the control plane and the runtime check:
  *
  *  - **No `backend/schema`.** The runtime introspects the project's database
@@ -23,7 +23,7 @@
  *    about every key no rule covers, so the rules the console shows would not
  *    be the whole answer; this script refuses to build one in.
  *
- * Two things `corabase build` cannot do here, done after it:
+ * Two things `cora build` cannot do here, done after it:
  *
  *  1. **Pin the driver.** Inside this repository every `@corabase/*` is
  *     `workspace:*`, which the CLI rightly leaves out of `deps.declared` (it
@@ -37,7 +37,7 @@
  *
  * Output, in `--out`:
  *
- *  - `stock-bundle.tar.gz` — the archive, packed exactly as `corabase cloud
+ *  - `stock-bundle.tar.gz` — the archive, packed exactly as `cora cloud
  *    deploy` packs one (so `node_modules` travels when it was vendored).
  *  - `stock-bundle.json` — `{ version, sha256, bytes, manifest }`. The control
  *    plane reads this rather than unpacking the archive: the manifest is what
@@ -141,10 +141,10 @@ run("pnpm", ["--filter", "rebase-stock-bundle-admin", "run", "build"], repoRoot,
 // and vendoring is done below once the driver is declared.
 fs.rmSync(bundleDir, { recursive: true,
 force: true });
-run("pnpm", ["exec", "corabase", "build", "backend", "--skip-static-build", "--no-vendor", "--output", "dist-bundle"], projectRoot);
+run("pnpm", ["exec", "cora", "build", "backend", "--skip-static-build", "--no-vendor", "--output", "dist-bundle"], projectRoot);
 
 // ── 3. Pin the driver and mark it stock ──────────────────────────────────────
-type Manifest = import("@corabase/types").RebaseBundleManifest;
+type Manifest = import("@corabase/types").CorabaseBundleManifest;
 const manifestPath = path.join(bundleDir, "manifest.json");
 const manifest = readJson<Manifest>(manifestPath);
 manifest.deps.declared = { ...manifest.deps.declared,

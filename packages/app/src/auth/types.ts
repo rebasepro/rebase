@@ -1,4 +1,4 @@
-import { User, AuthTokens, DeviceSession, RebaseSession, AuthChangeEvent } from "@corabase/types";
+import { User, AuthTokens, DeviceSession, CorabaseSession, AuthChangeEvent } from "@corabase/types";
 import { AuthController } from "@corabase/cms-types";
 import type { AuthConfigResponse } from "./api";
 
@@ -12,7 +12,7 @@ export type { User, AuthTokens, DeviceSession };
  * Auth controller that extends the base AuthController
  * with additional methods for email/password and Google login
  */
-export type RebaseAuthController = AuthController & {
+export type CorabaseAuthController = AuthController & {
     /** Login with Google — accepts an ID token, access token, or authorization code payload */
     googleLogin: (payload: { idToken: string } | { accessToken: string } | { code: string; redirectUri: string }) => Promise<void>;
     /** Generic OAuth login — works with any provider. Posts payload to /auth/{providerId}. */
@@ -91,13 +91,13 @@ export type RebaseAuthController = AuthController & {
  * `@corabase/client` while remaining fully type-safe.
  */
 export interface ClientAuth {
-    getSession(): RebaseSession | null;
-    onAuthStateChange(callback: (event: AuthChangeEvent, session: RebaseSession | null) => void): () => void;
+    getSession(): CorabaseSession | null;
+    onAuthStateChange(callback: (event: AuthChangeEvent, session: CorabaseSession | null) => void): () => void;
     isInitialized(): Promise<void>;
     getAuthConfig(): Promise<AuthConfigResponse>;
     signInWithEmail(email: string, password: string): Promise<unknown>;
     signOut(): Promise<void>;
-    refreshSession(): Promise<RebaseSession>;
+    refreshSession(): Promise<CorabaseSession>;
     signUp(email: string, password: string, displayName?: string): Promise<unknown>;
     signInWithGoogle(payload: { idToken: string } | { accessToken: string } | { code: string; redirectUri: string }): Promise<unknown>;
     signInWithOAuth(providerId: string, payload: Record<string, unknown>): Promise<unknown>;
@@ -133,9 +133,9 @@ export interface ClientAuth {
 }
 
 /**
- * Props for useRebaseAuthController hook
+ * Props for useCorabaseAuthController hook
  */
-export interface RebaseAuthControllerProps {
+export interface CorabaseAuthControllerProps {
     /** The Corabase Client instance */
     client?: {
         baseUrl?: string;
@@ -169,3 +169,9 @@ export interface AuthResponse {
 export interface RefreshResponse {
     tokens: AuthTokens;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseAuthController` in 0.39. */
+export type { CorabaseAuthController as RebaseAuthController };
+/** @deprecated Renamed to `CorabaseAuthControllerProps` in 0.39. */
+export type { CorabaseAuthControllerProps as RebaseAuthControllerProps };

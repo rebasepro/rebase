@@ -1,6 +1,6 @@
 
 import { useEffect, useRef } from "react";
-import type { RebasePlugin, RebaseContext } from "@corabase/cms-types";
+import type { CorabasePlugin, CorabaseContext } from "@corabase/cms-types";
 
 /**
  * Render-less component that manages plugin lifecycle hooks.
@@ -16,7 +16,7 @@ import type { RebasePlugin, RebaseContext } from "@corabase/cms-types";
  * user change, and never fired.
  *
  * Mount this component inside the Corabase tree, below PluginProviderStack,
- * so that the RebaseContext is fully available.
+ * so that the CorabaseContext is fully available.
  *
  * @internal
  */
@@ -25,8 +25,8 @@ export function PluginLifecycleManager({
     context,
     authReady
 }: {
-    plugins: RebasePlugin[];
-    context: RebaseContext;
+    plugins: CorabasePlugin[];
+    context: CorabaseContext;
     /** Signed in, or sign-in skipped: what `onMount` waits for. */
     authReady: boolean;
 }) {

@@ -11,7 +11,7 @@
  * So nothing here is faked. One real Postgres container; two independent
  * `RealtimeService`s, each with its own `PostgresChannelBus` holding its own
  * `LISTEN` connection; two real HTTP servers on two ports running the real
- * WebSocket handler; and real `RebaseWebSocketClient`s connected to *different*
+ * WebSocket handler; and real `CorabaseWebSocketClient`s connected to *different*
  * servers. A frame that crosses between them crossed `pg_notify`.
  *
  * Requires Docker.
@@ -29,7 +29,7 @@ import { FixtureTableRegistry } from "../helpers/tables";
 import { RealtimeService } from "../../src/services/realtimeService.js";
 import { PostgresChannelBus, PG_NOTIFY_MAX_PAYLOAD_BYTES } from "../../src/services/channel-bus/PostgresChannelBus.js";
 import { createPostgresWebSocket } from "../../src/websocket.js";
-import { RebaseWebSocketClient, RebaseRealtimeChannel, type BroadcastEvent } from "@corabase/client";
+import { CorabaseWebSocketClient, CorabaseRealtimeChannel, type BroadcastEvent } from "@corabase/client";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 
 /** Retained, so oversized messages have somewhere to travel by reference. */
@@ -69,7 +69,7 @@ describe("Channel bus (E2E, two backend instances)", () => {
     /** A third connection, used only to inspect state the way an operator would. */
     let inspect: pg.Pool;
 
-    let openClients: RebaseWebSocketClient[] = [];
+    let openClients: CorabaseWebSocketClient[] = [];
 
     async function startInstance(connectionString: string): Promise<Instance> {
         const pool = new pg.Pool({ connectionString });
@@ -93,8 +93,8 @@ describe("Channel bus (E2E, two backend instances)", () => {
         return { pool, realtime, server, port: address.port };
     }
 
-    function connect(instance: Instance): RebaseWebSocketClient {
-        const client = new RebaseWebSocketClient({
+    function connect(instance: Instance): CorabaseWebSocketClient {
+        const client = new CorabaseWebSocketClient({
             websocketUrl: `ws://localhost:${instance.port}`,
             WebSocket: NodeWebSocket
         });
@@ -103,7 +103,7 @@ describe("Channel bus (E2E, two backend instances)", () => {
     }
 
     /** `history()` only answers after the join it followed, so this proves the join landed. */
-    async function joined(channel: RebaseRealtimeChannel): Promise<void> {
+    async function joined(channel: CorabaseRealtimeChannel): Promise<void> {
         await channel.join();
         await channel.history({ sinceSeq: channel.sequence });
     }
@@ -156,8 +156,8 @@ describe("Channel bus (E2E, two backend instances)", () => {
     // =========================================================================
 
     it("delivers a broadcast to a client connected to the other instance", async () => {
-        const alice = new RebaseRealtimeChannel(EPHEMERAL, connect(one));
-        const bob = new RebaseRealtimeChannel(EPHEMERAL, connect(two));
+        const alice = new CorabaseRealtimeChannel(EPHEMERAL, connect(one));
+        const bob = new CorabaseRealtimeChannel(EPHEMERAL, connect(two));
 
         const received: BroadcastEvent[] = [];
         bob.onBroadcast(e => received.push(e));
@@ -172,8 +172,8 @@ describe("Channel bus (E2E, two backend instances)", () => {
     });
 
     it("does not deliver a channel's traffic to clients in a different channel", async () => {
-        const alice = new RebaseRealtimeChannel(EPHEMERAL, connect(one));
-        const bob = new RebaseRealtimeChannel("cursors:other", connect(two));
+        const alice = new CorabaseRealtimeChannel(EPHEMERAL, connect(one));
+        const bob = new CorabaseRealtimeChannel("cursors:other", connect(two));
 
         const received: BroadcastEvent[] = [];
         bob.onBroadcast(e => received.push(e));
@@ -192,8 +192,8 @@ describe("Channel bus (E2E, two backend instances)", () => {
     // =========================================================================
 
     it("carries a message far larger than the NOTIFY limit across instances, in order", async () => {
-        const alice = new RebaseRealtimeChannel(RETAINED, connect(one), { history: true });
-        const bob = new RebaseRealtimeChannel(RETAINED, connect(two), { history: true });
+        const alice = new CorabaseRealtimeChannel(RETAINED, connect(one), { history: true });
+        const bob = new CorabaseRealtimeChannel(RETAINED, connect(two), { history: true });
 
         const received: BroadcastEvent[] = [];
         bob.onBroadcast(e => received.push(e));
@@ -219,9 +219,9 @@ describe("Channel bus (E2E, two backend instances)", () => {
         // The message used to reach the phone next to the screen and never the
         // one across the bus; the screen got an error frame it had no reason
         // to read, and the far phone simply stopped hearing states.
-        const alice = new RebaseRealtimeChannel(EPHEMERAL, connect(one));
-        const bobSameInstance = new RebaseRealtimeChannel(EPHEMERAL, connect(one));
-        const bobOtherInstance = new RebaseRealtimeChannel(EPHEMERAL, connect(two));
+        const alice = new CorabaseRealtimeChannel(EPHEMERAL, connect(one));
+        const bobSameInstance = new CorabaseRealtimeChannel(EPHEMERAL, connect(one));
+        const bobOtherInstance = new CorabaseRealtimeChannel(EPHEMERAL, connect(two));
 
         const near: BroadcastEvent[] = [];
         const far: BroadcastEvent[] = [];
@@ -249,8 +249,8 @@ describe("Channel bus (E2E, two backend instances)", () => {
     // =========================================================================
 
     it("answers presence_state with the roster of both instances", async () => {
-        const alice = new RebaseRealtimeChannel(RETAINED, connect(one));
-        const bob = new RebaseRealtimeChannel(RETAINED, connect(two));
+        const alice = new CorabaseRealtimeChannel(RETAINED, connect(one));
+        const bob = new CorabaseRealtimeChannel(RETAINED, connect(two));
 
         await alice.track({ name: "Alice" });
         await bob.track({ name: "Bob" });
@@ -267,7 +267,7 @@ describe("Channel bus (E2E, two backend instances)", () => {
 
         // A third client asking cold: it has seen no diffs, so whatever it knows
         // came from the shared roster rather than from being in the room.
-        const carol = new RebaseRealtimeChannel(RETAINED, connect(one));
+        const carol = new CorabaseRealtimeChannel(RETAINED, connect(one));
         let roster: Record<string, unknown> = {};
         carol.onPresence(state => { roster = state; });
 
@@ -281,12 +281,12 @@ describe("Channel bus (E2E, two backend instances)", () => {
     });
 
     it("pushes a join on one instance to clients on the other", async () => {
-        const bob = new RebaseRealtimeChannel(RETAINED, connect(two));
+        const bob = new CorabaseRealtimeChannel(RETAINED, connect(two));
         let roster: Record<string, unknown> = {};
         bob.onPresence(state => { roster = state; });
         await joined(bob);
 
-        const alice = new RebaseRealtimeChannel(RETAINED, connect(one));
+        const alice = new CorabaseRealtimeChannel(RETAINED, connect(one));
         await alice.track({ name: "Alice" });
 
         await waitFor(() => Object.values(roster).some(s => (s as { name?: string }).name === "Alice"),
@@ -296,13 +296,13 @@ describe("Channel bus (E2E, two backend instances)", () => {
     it("removes a departed client from the shared roster and tells the other instance", async () => {
         // Bob is in the room first, so what he learns about Alice arrives as a
         // live diff across the bus rather than in his initial roster.
-        const bob = new RebaseRealtimeChannel(RETAINED, connect(two));
+        const bob = new CorabaseRealtimeChannel(RETAINED, connect(two));
         let roster: Record<string, unknown> = {};
         bob.onPresence(state => { roster = state; });
         await joined(bob);
 
         const aliceClient = connect(one);
-        const alice = new RebaseRealtimeChannel(RETAINED, aliceClient);
+        const alice = new CorabaseRealtimeChannel(RETAINED, aliceClient);
         await alice.track({ name: "Alice" });
         await waitFor(() => Object.keys(roster).length === 1, "Bob saw Alice arrive");
 
@@ -314,7 +314,7 @@ describe("Channel bus (E2E, two backend instances)", () => {
     });
 
     it("records presence in the shared table rather than only in process memory", async () => {
-        const alice = new RebaseRealtimeChannel(RETAINED, connect(one));
+        const alice = new CorabaseRealtimeChannel(RETAINED, connect(one));
         await alice.track({ name: "Alice", cursor: 7 });
 
         await waitFor(async () => {
@@ -336,7 +336,7 @@ describe("Channel bus (E2E, two backend instances)", () => {
     // =========================================================================
 
     it("reaps presence rows left behind by an instance that stopped heartbeating", async () => {
-        const bob = new RebaseRealtimeChannel(RETAINED, connect(two));
+        const bob = new CorabaseRealtimeChannel(RETAINED, connect(two));
         let roster: Record<string, unknown> = {};
         bob.onPresence(state => { roster = state; });
         await joined(bob);

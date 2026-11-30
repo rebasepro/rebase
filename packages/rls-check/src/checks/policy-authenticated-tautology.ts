@@ -3,7 +3,7 @@ import type { Check, DbPolicy, DbSnapshot, Finding } from "../types";
 import {
     callerIdCall,
     finding,
-    isRebaseManagedPolicy,
+    isCorabaseManagedPolicy,
     listAnd,
     managedPolicyFix,
     policyReachedBy,
@@ -110,7 +110,7 @@ export const policyAuthenticatedTautology: Check = {
                         "user with an account\" is anybody who fills in a form. This is the shape that " +
                         "makes a `users` table — every address on the platform — readable by its own " +
                         "members.",
-                    fix: isRebaseManagedPolicy(snapshot, policy)
+                    fix: isCorabaseManagedPolicy(snapshot, policy)
                         ? managedPolicyFix(
                             policy,
                             "scope the rule to the row rather than to the existence of a session — " +
@@ -171,7 +171,7 @@ function roleOnlyFinding(
             "Any user with an account reaches every row this policy covers, including rows belonging " +
             "to other users and other tenants. Where registration is open, \"any user with an account\" " +
             "is anybody who fills in a form.",
-        fix: isRebaseManagedPolicy(snapshot, policy)
+        fix: isCorabaseManagedPolicy(snapshot, policy)
             ? managedPolicyFix(
                 policy,
                 "scope the rule to the row rather than to the caller's role — an `ownerField`, or a " +

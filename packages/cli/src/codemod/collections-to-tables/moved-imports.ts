@@ -1,6 +1,6 @@
 /**
  * Rewriting a project's imports of names that moved, were renamed or were
- * removed in 0.31 — the third pass of `corabase migrate sdk-calls`, run on the
+ * removed in 0.31 — the third pass of `cora migrate sdk-calls`, run on the
  * text the SDK-call passes wrote.
  *
  * The table is {@link MOVED_SYMBOLS} (generated from the headless guard's JSON:

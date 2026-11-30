@@ -171,7 +171,7 @@ export function checkAgentBundle(root) {
  * does not exist. `npx skills add`, `gemini extensions install`, `claude plugin
  * marketplace add` and a `git clone` all resolved to a 404, and the two plugin
  * manifests advertised the same address as their `homepage` and `repository`.
- * The one path that worked, `corabase skills install`, was Option 1 and the only
+ * The one path that worked, `cora skills install`, was Option 1 and the only
  * one that needs no repository at all.
  *
  * Checking that a URL *resolves* would need the network, which a gate must not.

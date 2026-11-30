@@ -22,7 +22,7 @@ There are two kinds:
 ### Using a key
 
 Send it as a bearer token, like an access token. `$API_URL` is your backend's
-address: whatever `corabase dev` printed, or your deployment's URL.
+address: whatever `cora dev` printed, or your deployment's URL.
 
 ```bash
 curl "$API_URL/api/data/orders" \
@@ -40,7 +40,7 @@ A service key needs a name and at least one scope.
 
 ```bash
 # CLI: talks to the backend with the service key from .env
-corabase api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders
+cora api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders
 
 # REST: needs keys:write
 curl -X POST "$API_URL/api/admin/api-keys" \
@@ -144,7 +144,7 @@ that is every data-plane and admin-plane scope. Add `--roles admin` and
 row-level security no longer limits which rows it reads, changes or deletes:
 
 ```bash
-corabase api-keys create -n "CI" --full-access --roles admin --expires-in 90
+cora api-keys create -n "CI" --full-access --roles admin --expires-in 90
 ```
 
 That is the right shape for CI, migrations and trusted first-party tooling. It is
@@ -299,7 +299,7 @@ An agent wants the *narrowest* key that does its job. Start scoped, and give it
 an expiry:
 
 ```bash
-corabase api-keys create -n "My Agent" --scopes data:read:articles --expires-in 30
+cora api-keys create -n "My Agent" --scopes data:read:articles --expires-in 30
 ```
 
 Leave out `data:delete` when the agent may edit but should not remove.
@@ -339,12 +339,12 @@ Every route returns keys masked: `key_prefix`, never the hash. Each key reports
 its `kind` (`service` or `personal`), its `scopes`, its `roles` and, for a
 personal key, its `owner_uid`.
 
-The CLI covers service keys: `corabase api-keys list`, `get`, `create`, `revoke`,
+The CLI covers service keys: `cora api-keys list`, `get`, `create`, `revoke`,
 and `scopes`, which lists every scope the backend knows. See the
-[CLI reference](/docs/cli/#corabase-api-keys). It authenticates with
-`CORABASE_SERVICE_KEY` from `.env`, and sends it only to the server `corabase dev`
+[CLI reference](/docs/cli/#cora-api-keys). It authenticates with
+`CORABASE_SERVICE_KEY` from `.env`, and sends it only to the server `cora dev`
 is running for this project, so with that server stopped it sends nothing. For
-a server run another way, such as `corabase start` or a container, set
+a server run another way, such as `cora start` or a container, set
 `CORABASE_BASE_URL` to its address
 ([the CLI's own environment](/docs/getting-started/configuration/#the-clis-own-environment)).
 

@@ -3,7 +3,7 @@ import type { Check, DbSnapshot, Finding } from "../types";
 import {
     finding,
     isPublicRole,
-    isRebaseManagedPolicy,
+    isCorabaseManagedPolicy,
     managedPolicyFix,
     policiesFor,
     qi,
@@ -78,7 +78,7 @@ export const policyRoleUnreachable: Check = {
                         `identical to an empty table, which is why this usually goes unnoticed for a long ` +
                         `time. The owner (${rel.owner}) still sees everything` +
                         `${rel.rlsForced ? " unless FORCE ROW LEVEL SECURITY changes that" : ", since FORCE ROW LEVEL SECURITY is not set"}.`,
-                    fix: policies.every((p) => isRebaseManagedPolicy(snapshot, p))
+                    fix: policies.every((p) => isCorabaseManagedPolicy(snapshot, p))
                         ? managedPolicyFix(
                             policies[0],
                             `name the role your requests actually arrive as in the rules' \`roles\` — ` +

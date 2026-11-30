@@ -1,5 +1,5 @@
 ---
-sourceHash: 6baf5c4ddc0bbdc5
+sourceHash: 63fa21f00db082b7
 title: Introduction
 sidebar_label: Introduction
 description: Corabase est le backend open source pour Postgres, doté d'un panneau d'administration pour votre équipe, conçu avec React et TypeScript. Définissez votre schéma en TypeScript, et Corabase génère une interface CRUD complète, une API REST, l'authentification, le stockage et la synchronisation en temps réel — propulsé par PostgreSQL.
@@ -72,9 +72,9 @@ pnpm install
 pnpm run dev
 ```
 
-C'est tout ce qu'il faut pour la première exécution. Il n'y a aucune base de données à installer ni aucune étape de schéma : si aucun `DATABASE_URL` n'est configuré, `corabase dev` démarre un PostgreSQL géré (PGlite) dans le répertoire du projet, génère le schéma à partir de vos tables et crée les tables au démarrage.
+C'est tout ce qu'il faut pour la première exécution. Il n'y a aucune base de données à installer ni aucune étape de schéma : si aucun `DATABASE_URL` n'est configuré, `cora dev` démarre un PostgreSQL géré (PGlite) dans le répertoire du projet, génère le schéma à partir de vos tables et crée les tables au démarrage.
 
-**Consultez les URL dans la sortie de commande.** `corabase dev` choisit un port libre par projet plutôt que des ports fixes, ils diffèrent donc selon les projets et les machines. Le premier compte que vous enregistrez devient l'administrateur — sur votre machine. Un déploiement en production définit plutôt son administrateur via `CORABASE_ADMIN_EMAIL` et `CORABASE_ADMIN_PASSWORD` (voir [Configuration](/docs/getting-started/configuration/)).
+**Consultez les URL dans la sortie de commande.** `cora dev` choisit un port libre par projet plutôt que des ports fixes, ils diffèrent donc selon les projets et les machines. Le premier compte que vous enregistrez devient l'administrateur — sur votre machine. Un déploiement en production définit plutôt son administrateur via `CORABASE_ADMIN_EMAIL` et `CORABASE_ADMIN_PASSWORD` (voir [Configuration](/docs/getting-started/configuration/)).
 
 Pour utiliser votre propre base Postgres à la place, décommentez `DATABASE_URL` dans le fichier `.env` et relancez `pnpm run dev`.
 

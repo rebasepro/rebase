@@ -2,7 +2,7 @@
  * The driver CLI's last frame: what a developer is told when a command throws.
  *
  * Every case here was silent before — `runPluginCommand(...).catch(() =>
- * process.exit(1))` discarded the error, so `corabase db branch create` on a
+ * process.exit(1))` discarded the error, so `cora db branch create` on a
  * database with open connections printed a header and exited 1 with an empty
  * stderr. These assert that the message survives to stderr, and that the two
  * shapes worth suppressing still are.

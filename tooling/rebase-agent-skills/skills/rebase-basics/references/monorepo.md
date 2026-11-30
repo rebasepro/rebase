@@ -43,18 +43,18 @@ A BaaS install is `server` + a driver + `client`, with no React in the tree.
 |---------|---------|-------------|
 | `@corabase/server` | Hono server coordinator, API generation, auth middleware, storage, email, cron, custom functions. `@corabase/server/schema` is the table-authoring subpath (`defineTable`, `col`, `rel`, `json`), which loads no server code; `@corabase/server/functions` is what route handlers import | Backend entry point — every Corabase backend imports this |
 | `@corabase/server-postgres` | PostgreSQL bootstrapper and Drizzle ORM data driver | Backend setup when using PostgreSQL |
-| `@corabase/app` | The frontend runtime: hooks, providers, context, the auth controller (`useRebaseAuthController`) and `LoginView` | Frontend — React integration, hooks, providers, auth flows |
-| `@corabase/types` | Shared TypeScript type definitions (`TableDef`, `TableDescriptor`, `SecurityRule`, `policy`, `RebaseClient`, etc.) | Type imports across all packages |
+| `@corabase/app` | The frontend runtime: hooks, providers, context, the auth controller (`useCorabaseAuthController`) and `LoginView` | Frontend — React integration, hooks, providers, auth flows |
+| `@corabase/types` | Shared TypeScript type definitions (`TableDef`, `TableDescriptor`, `SecurityRule`, `policy`, `CorabaseClient`, etc.) | Type imports across all packages |
 | `@corabase/ui` | Standalone component library (Tailwind CSS v4 + Radix) | Building custom views in Studio or standalone UI |
-| `@corabase/cms` | The CMS: `RebaseCMS`, `customizeTable`, collection views, entity forms — derived from the tables the backend serves at `GET /api/schema/tables` | The admin panel. Needs no per-table code |
+| `@corabase/cms` | The CMS: `CorabaseCMS`, `customizeTable`, collection views, entity forms — derived from the tables the backend serves at `GET /api/schema/tables` | The admin panel. Needs no per-table code |
 | `@corabase/studio` | The BaaS console: SQL editor, schema visualizer, RLS editor, storage browser, logs, API explorer, API keys, backups, cron | Database tooling. Ships on BaaS with no CMS — `@corabase/cms` is an optional peer |
 | `@corabase/client` | Client SDK for consuming the Corabase API | Any client-side or script-side data operations |
-| `@corabase/firebase` | Firestore in the CMS: `defineFirestoreCollection`, `useFirestoreDataSource`, Firebase auth | Showing Firestore collections next to the tables (`<RebaseCMS externalCollections>`) |
+| `@corabase/firebase` | Firestore in the CMS: `defineFirestoreCollection`, `useFirestoreDataSource`, Firebase auth | Showing Firestore collections next to the tables (`<CorabaseCMS externalCollections>`) |
 | `@corabase/common` | Shared utilities, the schema compiler (`compileTables`), `composeTableHooks` | Shared helpers |
 | `@corabase/forms` | Form engine | Building dynamic forms from a table's fields |
 | `@corabase/mcp` | AI agent MCP tools | The MCP server that agents use |
-| `@corabase/codegen` | Typed SDK generation from the table descriptors | Used by `corabase generate-sdk` command |
-| `@corabase/inference` | Infer admin-panel field types from sample data | Used by the CMS data import (`corabase schema introspect` is the driver's own) |
+| `@corabase/codegen` | Typed SDK generation from the table descriptors | Used by `cora generate-sdk` command |
+| `@corabase/inference` | Infer admin-panel field types from sample data | Used by the CMS data import (`cora schema introspect` is the driver's own) |
 | `@corabase/plugin-ai` | AI-powered data autofill | Studio plugin for auto-completing fields |
 | `@corabase/plugin-insights` | Figures for KPI tiles and charts | `useInsightData` — loads a figure once per signed-in user; the tiles and charts that draw it are `KpiTile`, `TimeSeriesChart` and `BarChart` in `@corabase/ui` |
 | `@corabase/cli` | CLI tool | The `corabase` CLI binary |

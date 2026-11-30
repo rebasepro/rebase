@@ -1,11 +1,11 @@
 # The `rebase` singleton
 
-Once `initializeRebaseBackend()` has completed — and inside every request, cron
+Once `initializeCorabaseBackend()` has completed — and inside every request, cron
 run and job a backend serves — a server-side singleton is available. Which
 backend it is depends on where it is read (0.25+): inside a request, cron run or
 job, the backend serving it; anywhere else, the **process default**, which
-`initializeRebaseBackend` sets to its backend and `setDefaultBackend(backend)`
-sets to one built with `createRebaseBackend` (which sets nothing itself):
+`initializeCorabaseBackend` sets to its backend and `setDefaultBackend(backend)`
+sets to one built with `createCorabaseBackend` (which sets nothing itself):
 
 ```typescript
 import { rebase } from "@corabase/server";
@@ -17,8 +17,8 @@ import { rebase } from "@corabase/server";
 
 The singleton is a JavaScript `Proxy` object. Any property access on `rebase.*` is intercepted:
 - Inside a request, cron run or job a backend serves, the access is forwarded to that backend's in-process client — the object it exposes as `backend.rebase`. `ctx.rebase` in a function or cron is the same object. Two backends in one process each see themselves (0.25+).
-- Anywhere else it is forwarded to the process default's client (`setDefaultBackend`, or `initializeRebaseBackend`).
-- If there is neither, a descriptive error is thrown: `"rebase.<prop>: server not initialized yet"`. A script that built a backend with `createRebaseBackend` either calls `setDefaultBackend(backend)` or uses `backend.rebase` directly.
+- Anywhere else it is forwarded to the process default's client (`setDefaultBackend`, or `initializeCorabaseBackend`).
+- If there is neither, a descriptive error is thrown: `"rebase.<prop>: server not initialized yet"`. A script that built a backend with `createCorabaseBackend` either calls `setDefaultBackend(backend)` or uses `backend.rebase` directly.
 - The proxy is **read-only** — attempting to assign `rebase.anything = value` throws.
 
 The singleton has **two planes**, and they do not work the same way:
@@ -38,14 +38,14 @@ The singleton has **two planes**, and they do not work the same way:
 
 ### What It Exposes
 
-The `rebase` singleton implements `RebaseServerClient` — `RebaseClient` narrowed
+The `rebase` singleton implements `CorabaseServerClient` — `CorabaseClient` narrowed
 to the guarantees that always hold on a server, and with `data` **gone** so the
 privileged plane has exactly one name. It is not there at runtime either:
 `rebase.data` is `undefined`, in TypeScript and in plain JavaScript alike.
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `rebase.dataAsAdmin` | `RebaseData` | Admin-level data access — scoped as `{ uid: "service", roles: ["admin"] }`, so RLS is **evaluated against that identity, not bypassed**. Use `rebase.dataAsAdmin.<slug>.find()`, `.findById(id)`, `.create()`, `.update()`, `.delete()` |
+| `rebase.dataAsAdmin` | `CorabaseData` | Admin-level data access — scoped as `{ uid: "service", roles: ["admin"] }`, so RLS is **evaluated against that identity, not bypassed**. Use `rebase.dataAsAdmin.<slug>.find()`, `.findById(id)`, `.create()`, `.update()`, `.delete()` |
 | `rebase.auth` | `AuthClient` | Authentication operations |
 | `rebase.storage` | `StorageSource \| undefined` | File storage operations (the default source) |
 | `rebase.bucket(source)` | `StorageSource` | The storage source a bucket handle (or key) names. **Always present** — with no storage configured it refuses with a message naming what to set |
@@ -81,16 +81,16 @@ if (rebase.sql) {
 ### Testing
 
 ```typescript no-verify
-import { _setRebaseMock, _resetRebaseMock } from "@corabase/server";
+import { _setCorabaseMock, _resetCorabaseMock } from "@corabase/server";
 
 // Only works when NODE_ENV=test
 beforeEach(() => {
-    _setRebaseMock({
+    _setCorabaseMock({
         dataAsAdmin: mockDataLayer,   // the server singleton has no `data` key
         email: mockEmailService,
     });
 });
-afterEach(() => _resetRebaseMock());
+afterEach(() => _resetCorabaseMock());
 ```
 
-> **IMPORTANT FOR AGENTS:** `_setRebaseMock()` and `_resetRebaseMock()` throw if `NODE_ENV !== "test"`. This prevents accidental use in production.
+> **IMPORTANT FOR AGENTS:** `_setCorabaseMock()` and `_resetCorabaseMock()` throw if `NODE_ENV !== "test"`. This prevents accidental use in production.

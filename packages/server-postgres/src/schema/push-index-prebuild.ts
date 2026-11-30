@@ -1,5 +1,5 @@
 /**
- * The foreign-key indexes `corabase db push` builds before Atlas plans.
+ * The foreign-key indexes `cora db push` builds before Atlas plans.
  *
  * Corabase derives a btree for every `belongsTo` key and every junction's target
  * column (15b00afcd). On a table that already exists — every table of a

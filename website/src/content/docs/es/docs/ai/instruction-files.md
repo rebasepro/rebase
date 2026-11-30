@@ -1,5 +1,5 @@
 ---
-sourceHash: 9309e8792e9b33b3
+sourceHash: bb668989a9134ef3
 title: Archivos de instrucciones para IA
 sidebar_label: Archivos de instrucciones para IA
 description: "Cada proyecto creado con Corabase incluye ai-instructions.md junto con archivos de referencia para Claude, Cursor, Windsurf, Copilot y AGENTS.md que contienen las cinco reglas que los asistentes rompen con mayor frecuencia: una única fuente de verdad, múltiples nombres de archivo."
@@ -11,7 +11,7 @@ Copilot lee `.github/copilot-instructions.md` y la convención entre proveedores
 es `AGENTS.md`. Mantener las mismas directrices en cinco archivos es la forma en que cuatro de ellos
 terminan desactualizados.
 
-`corabase init` genera los cinco, como **punteros a un único archivo que realmente
+`cora init` genera los cinco, como **punteros a un único archivo que realmente
 editas**:
 
 ```text
@@ -30,7 +30,7 @@ Cada archivo de referencia nombra al archivo real, indica dónde residen las ski
 ```markdown title="CLAUDE.md"
 # Corabase AI Rules
 Please refer to and follow the instructions defined in [ai-instructions.md](./ai-instructions.md).
-The Corabase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Corabase MCP server: `corabase skills install --agent claude --mcp`.
+The Corabase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Corabase MCP server: `cora skills install --agent claude --mcp`.
 
 ## Before you write any code
 
@@ -48,13 +48,13 @@ Los demás difieren únicamente en el directorio de skills del agente y en su va
 `--agent cursor`, `--agent windsurf`, `--agent codex`, `--agent copilot` — y en
 la ruta relativa, que es `../ai-instructions.md` en
 `.github/copilot-instructions.md` y `ai-instructions.md` en `AGENTS.md`. La
-tercera línea es condicional porque `corabase init --agent` ya puede haber
+tercera línea es condicional porque `cora init --agent` ya puede haber
 instalado las skills antes de que el asistente la lea.
 
-Esto ocurre en cada `corabase init`, para cada preset incluyendo `--headless`.
+Esto ocurre en cada `cora init`, para cada preset incluyendo `--headless`.
 No hay ningún flag ni solicitud de confirmación.
 
-`corabase init` también escribe `.mcp.json`, que apunta a Claude Code, Cursor y
+`cora init` también escribe `.mcp.json`, que apunta a Claude Code, Cursor y
 cualquier otro cliente MCP al [servidor MCP de Corabase](/docs/ai/mcp) —la propia copia
 del proyecto, una devDependency fijada con la CLI (`npx --no corabase-mcp` en un
 proyecto npm):
@@ -107,7 +107,7 @@ repositorios que ni siquiera son proyectos de Corabase.
 ## Con qué comienza `ai-instructions.md`
 
 El archivo generado en el scaffold es deliberadamente breve: remite a
-[`corabase skills install`](/docs/ai/skills) para mayor profundidad y luego establece las reglas que los
+[`cora skills install`](/docs/ai/skills) para mayor profundidad y luego establece las reglas que los
 asistentes infringen con suficiente frecuencia como para que valga la pena repetirlas al inicio de cada
 sesión:
 
@@ -156,11 +156,11 @@ sitio público o aplicación estática que el proyecto sirva.
 
 `ai-instructions.md` es tu archivo. Nada lo regenera ni lo sobrescribe, a diferencia de
 las [skills instaladas](/docs/ai/skills), que se reemplazan en cada
-`corabase skills install`. Las convenciones específicas del proyecto pertenecen aquí.
+`cora skills install`. Las convenciones específicas del proyecto pertenecen aquí.
 
 Una excepción, aplicable a un archivo que nadie ha modificado: el archivo `ai-instructions.md`
 de un proyecto headless indica que la base de datos es el esquema y que no existe
-`backend/schema/`, y `corabase schema introspect` escribe exactamente ese
+`backend/schema/`, y `cora schema introspect` escribe exactamente ese
 directorio. Cuando el archivo sigue siendo byte por byte el que generó el scaffold,
 la introspección lo reemplaza con las reglas de esquema como código exclusivas de backend; una vez que
 lo hayas editado, se deja tal cual y el comando indica cuáles de sus reglas ya no

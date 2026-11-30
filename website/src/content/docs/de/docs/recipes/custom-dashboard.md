@@ -1,5 +1,5 @@
 ---
-sourceHash: f43516e59b6d88f3
+sourceHash: 4bccc274a0711d60
 title: "Rezept: Benutzerdefiniertes Dashboard"
 sidebar_label: Benutzerdefiniertes Dashboard
 description: "Erstellen Sie eine Dashboard-Seite mit KPI-Kacheln und Diagrammen – Zahlen in SQL berechnet, dargestellt mit den Bausteinen von @corabase/ui."
@@ -68,17 +68,17 @@ Komponente, die denselben Schlüssel liest, teilt sich das Ergebnis. Die Baustei
 Lade-, Fehler- und Leerzustände:
 
 ```tsx
-import { useRebaseClient } from "@corabase/app";
-import type { createRebaseClient } from "@corabase/client";
+import { useCorabaseClient } from "@corabase/app";
+import type { createCorabaseClient } from "@corabase/client";
 import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@corabase/ui";
 import { useInsightData } from "@corabase/plugin-insights";
 
-type RebaseClient = ReturnType<typeof createRebaseClient>;
+type CorabaseClient = ReturnType<typeof createCorabaseClient>;
 type Summary = { orders: number; previousOrders: number; revenue: number };
 type Day = { day: string; revenue: number };
 
 function DashboardView() {
-    const client = useRebaseClient<RebaseClient>();
+    const client = useCorabaseClient<CorabaseClient>();
     const read = <T,>(path: string) => () => {
         if (!client) throw new Error("No Corabase client");
         return client.functions.invoke<T>("dashboard", undefined, { method: "GET", path });
@@ -120,7 +120,7 @@ function DashboardView() {
 ```
 
 Dieselben Komponenten können anstelle einer eigenen Seite auch über der Liste einer
-Collection oder oben auf der Startseite über `<Rebase slots>` platziert werden –
+Collection oder oben auf der Startseite über `<Corabase slots>` platziert werden –
 `collection.widgets`, `home.children.start`.
 
 ## Als Custom View registrieren

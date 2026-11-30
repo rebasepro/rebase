@@ -1,7 +1,7 @@
 
 import type { EntityCustomView, AdminCollection } from "@corabase/cms-types";
 import { SDKTableClient, User } from "@corabase/types";
-import { RebaseContext, Entity } from "@corabase/cms-types";
+import { CorabaseContext, Entity } from "@corabase/cms-types";
 import { useEffect, useState, useMemo } from "react";
 import { getNavigationEntriesFromPath } from "@corabase/app";
 import { useAdminContext } from "./useAdminContext";
@@ -50,12 +50,12 @@ interface ResolvedNavigationEntityCustom<M extends Record<string, unknown>> {
 /**
  * What {@link resolveNavigationFrom} reads from the context it is handed: the
  * navigation and the registry, and `data` to read an entity by its id. A
- * `RebaseContext` is one.
+ * `CorabaseContext` is one.
  *
  * @group Hooks and utilities
  */
 export type NavigationResolutionContext<USER extends User = User> =
-    Pick<RebaseContext<USER>, "navigationStateController" | "collectionRegistryController"> & {
+    Pick<CorabaseContext<USER>, "navigationStateController" | "collectionRegistryController"> & {
         data: { table(slug: string): Pick<SDKTableClient, "findById"> };
     };
 

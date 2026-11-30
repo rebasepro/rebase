@@ -13,11 +13,11 @@ shows it.
 
 ```tsx
 // frontend/src/App.tsx: nothing about posts, users or tags here.
-<Rebase client={rebaseClient} authController={authController}>
-    <RebaseAuth/>
-    <RebaseCMS/>
-    <RebaseShell title="Acme"/>
-</Rebase>
+<Corabase client={rebaseClient} authController={authController}>
+    <CorabaseAuth/>
+    <CorabaseCMS/>
+    <CorabaseShell title="Acme"/>
+</Corabase>
 ```
 
 Everything below is derived from the table's descriptor: its columns with their
@@ -34,7 +34,7 @@ the tables the backend serves, and the presentation lives in
 
 ## Where the tables come from
 
-`<RebaseCMS>` calls `client.schema.tables()`, which reads
+`<CorabaseCMS>` calls `client.schema.tables()`, which reads
 `GET /api/schema/tables`. The answer is the list of table descriptors, redacted
 for the caller: a table they may not read is absent, and so is a column their
 roles may not read (see [Field access](/docs/collections/field-access/)). Hook
@@ -190,7 +190,7 @@ write that should not have happened.
 
 Tables appear in the navigation in the order the backend serves them, the order
 they are exported from `backend/schema/index.ts`. Each opens in the table view.
-`customizeTable` sets `group`, `icon`, `defaultViewMode` and the rest; `<RebaseCMS
+`customizeTable` sets `group`, `icon`, `defaultViewMode` and the rest; `<CorabaseCMS
 navigationGroupMappings>` arranges groups across tables.
 
 ## Loading and errors
@@ -213,9 +213,9 @@ warning in development. See
 Nothing caps the number of tables. The panel needs every collection to draw the
 navigation, so the descriptors are fetched after sign-in, and what opening a
 collection needs (the table, the record views, the form) loads only then. A
-large schema slows `corabase db push` more than the panel: at 400 or more tables a
+large schema slows `cora db push` more than the panel: at 400 or more tables a
 push takes tens of seconds; see
-[how long a push takes](/docs/cli/schema#corabase-db-push).
+[how long a push takes](/docs/cli/schema#cora-db-push).
 
 ## Next steps
 

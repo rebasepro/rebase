@@ -1,5 +1,5 @@
 ---
-sourceHash: 9baf3133fe9b430b
+sourceHash: 106129a5a147351b
 slug: fr/docs/rls-check
 title: rls-check
 description: Auditez la sécurité au niveau des lignes (RLS) sur n'importe quelle base PostgreSQL — Supabase, Neon, RDS ou votre propre serveur. En lecture seule, sans inscription, sans Corabase requis.
@@ -149,9 +149,9 @@ fournir le résultat au panneau d'administration :
 
 ```ts
 import { scan } from "@corabase/rls-check";
-import type { RebaseBackendConfig } from "@corabase/server";
+import type { CorabaseBackendConfig } from "@corabase/server";
 
-const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
+const rlsAudit: CorabaseBackendConfig["rlsAudit"] = {
     enabled: true,
     scan,
     intervalMs: 24 * 60 * 60 * 1000,  // la valeur par défaut
@@ -159,9 +159,9 @@ const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
 };
 ```
 
-Passez cela en tant que `rlsAudit` dans l'objet transmis à `initializeRebaseBackend`.
+Passez cela en tant que `rlsAudit` dans l'objet transmis à `initializeCorabaseBackend`.
 
-Sur l'environnement d'exécution — `corabase dev`, `corabase start` et l'image serveur officielle —
+Sur l'environnement d'exécution — `cora dev`, `cora start` et l'image serveur officielle —
 il n'y a pas d'objet de ce type à fournir ; définissez plutôt `CORABASE_RLS_AUDIT=true`,
 avec l'intervalle et le seuil par défaut. L'analyseur doit toujours provenir de votre
 projet : ajoutez `@corabase/rls-check` à ses dépendances pour que le bundle l'embarque.
@@ -243,7 +243,7 @@ Lorsque vous voyez un correctif l'indiquant :
 2. modifiez son paramètre `rls` — consultez la documentation [sécurité au niveau des lignes](/docs/collections/security-rules) ;
 3. si la table indique `rls: "inherit"`, elle hérite de `defaultRls` depuis
    `backend/schema/index.ts`, et c'est ce fichier qu'il faut éditer ;
-4. redéployez — le démarrage réapplique les politiques — ou exécutez `corabase db push`.
+4. redéployez — le démarrage réapplique les politiques — ou exécutez `cora db push`.
 
 Une politique rédigée à la main dans une migration n'est pas concernée par ce mécanisme, et sa solution
 reste l'instruction SQL à exécuter.

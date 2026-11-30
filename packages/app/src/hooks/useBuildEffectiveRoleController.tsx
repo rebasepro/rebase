@@ -11,7 +11,7 @@ import { useEffectiveRoleState } from "../core/effective_role_state";
  *
  * @deprecated To see what a role, a user or an API key can read and do, use
  * "Simulate access" (`useRlsSimulation`, `client.simulate()`), which asks the
- * server. `<Rebase>` builds its own effective role controller when none is
+ * server. `<Corabase>` builds its own effective role controller when none is
  * passed, so there is no need to build one.
  */
 export function useBuildEffectiveRoleController(): EffectiveRoleController {
@@ -19,7 +19,7 @@ export function useBuildEffectiveRoleController(): EffectiveRoleController {
         "useBuildEffectiveRoleController",
         "`useBuildEffectiveRoleController` is deprecated. It only changes which Studio views are listed and " +
         "tests no permission. To see what a role, user or API key can read, use Simulate access " +
-        "(`useRlsSimulation`, `client.simulate()`). `<Rebase>` builds its own controller when none is passed."
+        "(`useRlsSimulation`, `client.simulate()`). `<Corabase>` builds its own controller when none is passed."
     );
     return useEffectiveRoleState();
 }

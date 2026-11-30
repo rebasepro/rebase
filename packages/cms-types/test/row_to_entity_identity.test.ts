@@ -5,7 +5,7 @@
  */
 import { collectionEntityDataOptions } from "../src/data/collection_view_model";
 import { DataDriver } from "@corabase/types";
-import { type CollectionConfig, buildRebaseData } from "@corabase/cms-types";
+import { type CollectionConfig, buildCorabaseData } from "@corabase/cms-types";
 import { inertDriver } from "./helpers/inert-driver";
 
 const rows: Record<string, Record<string, unknown>[]> = {
@@ -48,7 +48,7 @@ const makeDriver = (): DataDriver => inertDriver({
 });
 
 const dataWith = (resolve?: (slug: string) => CollectionConfig | undefined) =>
-    buildRebaseData(makeDriver(), resolve ? collectionEntityDataOptions(resolve) : undefined);
+    buildCorabaseData(makeDriver(), resolve ? collectionEntityDataOptions(resolve) : undefined);
 
 describe("rowToEntity — the address is derived, not carried", () => {
 
@@ -106,11 +106,11 @@ role: "admin" });
     });
 
     it("resolves late, so a registry registered after the data layer still works", async () => {
-        // <Rebase> builds the data layer above <RebaseCMS>, which owns the
+        // <Corabase> builds the data layer above <CorabaseCMS>, which owns the
         // collections — so the resolver is registered after the fact. A miss
         // must not be memoized, or the collection stays address-less forever.
         let registry: Record<string, CollectionConfig> = {};
-        const data = buildRebaseData(makeDriver(), collectionEntityDataOptions(slug => registry[slug]));
+        const data = buildCorabaseData(makeDriver(), collectionEntityDataOptions(slug => registry[slug]));
 
         const before = await data.table("products").find();
         expect(before.data[0].id).toBe(42); // no keys yet: falls back to row.id

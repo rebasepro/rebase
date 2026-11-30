@@ -1,7 +1,7 @@
 /**
  * What the generator writes when the database does not have tidy names.
  *
- * `corabase init` points at a Postgres database somebody else made and writes
+ * `cora init` points at a Postgres database somebody else made and writes
  * TypeScript from what it finds. Every table name, column name, enum value and
  * comment in those files comes straight out of that database — Postgres
  * identifiers are only constrained by quoting, comments are free text, and enum
@@ -128,7 +128,7 @@ describe("generated tables compile for identifiers Postgres allows", () => {
 
     it("does not let a database name add a declaration to the file", () => {
         // The threat is a schema the developer did not author — an imported
-        // dump, a tenant's database, anything `corabase init` was pointed at.
+        // dump, a tenant's database, anything `cora init` was pointed at.
         const payload = "x\"; })(); export const OWNED = globalThis.process?.env; const y = \"";
         const g = generate({
             tables: [{ name: "t", columns: [uuidKey("t"), column("t", payload), column("t", "state", { data_type: "USER-DEFINED", udt_name: "s" })] }],

@@ -12,10 +12,10 @@ Every slot in the table below is rendered. If you register a component for one a
 
 ## Usage
 
-### Via `<Rebase>` prop
+### Via `<Corabase>` prop
 
 ```tsx no-verify
-<Rebase
+<Corabase
     client={client}
     slots={[
         {
@@ -34,7 +34,7 @@ Every slot in the table below is rendered. If you register a component for one a
 ### Via plugin
 
 ```typescript
-const myPlugin: RebasePlugin = {
+const myPlugin: CorabasePlugin = {
     key: "my-plugin",
     slots: [
         {

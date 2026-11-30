@@ -33,12 +33,12 @@ that a resource declaration replaced and boot refuses it by name, with the
 :::
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 import { createPostgresAdapter } from "@corabase/server-postgres";
 import path from "node:path";
 import { env } from "./env";
 
-const instance = await initializeRebaseBackend({
+const instance = await initializeCorabaseBackend({
     app,
     server,
     schemaDir: path.resolve(__dirname, "../schema"),
@@ -56,7 +56,7 @@ const instance = await initializeRebaseBackend({
 
 That one call is
 a shortcut over public steps: `installUnhandledRejectionHandler` keeps a stray
-rejection from ending the process, `createRebaseBackend` builds the backend,
+rejection from ending the process, `createCorabaseBackend` builds the backend,
 `setDefaultBackend` makes it the one the module-level API answers for, and
 `mount`, `attachRealtime` and `start` serve it. To mount only some route
 groups, put them at other paths, leave the timers to another process, or run
@@ -71,7 +71,7 @@ published runtime boots the project, and each option arrives as an environment
 variable in `.env`, an export from `backend/storage.ts` or `backend/hooks.ts`,
 or a directory the bundle declares in `corabase.json`.
 
-Both paths reach the same `RebaseBackendConfig`. This is the whole map.
+Both paths reach the same `CorabaseBackendConfig`. This is the whole map.
 
 | Option | Managed runtime |
 |---|---|
@@ -107,7 +107,7 @@ Both paths reach the same `RebaseBackendConfig`. This is the whole map.
 ### Options with no managed route
 
 These have no environment variable and no module export. They are reachable
-only from a hand-written `initializeRebaseBackend` call — `corabase eject`, or a
+only from a hand-written `initializeCorabaseBackend` call — `cora eject`, or a
 [custom server](/docs/backend/custom-server/):
 
 `rateLimit` · `jobs` · `csrf` · `cronPersistence` ·
@@ -144,7 +144,7 @@ After initialization, these routes are mounted:
 
 ## The Initialization Lifecycle
 
-When you invoke `initializeRebaseBackend()`, the framework triggers a sequential, 5-stage boot sequence:
+When you invoke `initializeCorabaseBackend()`, the framework triggers a sequential, 5-stage boot sequence:
 
 ```
 [Start Boot]
@@ -173,7 +173,7 @@ When you invoke `initializeRebaseBackend()`, the framework triggers a sequential
 ## What happens when boot fails
 
 **Boot fails loudly.** If the database is unreachable, the credentials are
-wrong, or the schema cannot be compiled or applied, `initializeRebaseBackend`
+wrong, or the schema cannot be compiled or applied, `initializeCorabaseBackend`
 throws, nothing is served, and the process exits `1`. There is no degraded mode
 and no partial server: a container that cannot reach its database restarts, and
 the error that killed it is the last thing in its logs.
@@ -217,7 +217,7 @@ no `/livez` until you add one.
 The `rpc` option below.
 
 ```typescript
-interface RebaseBackendConfig {
+interface CorabaseBackendConfig {
     // HTTP framework
     app: Hono;               // Hono application instance
     server: Server;           // Node.js HTTP server (for WebSocket attachment)
@@ -233,7 +233,7 @@ interface RebaseBackendConfig {
     database?: DatabaseAdapter;
 
     // Authentication configuration or custom adapter
-    auth?: RebaseAuthConfig | AuthAdapter;
+    auth?: CorabaseAuthConfig | AuthAdapter;
 
     // File storage
     storage?: BackendStorageConfig | Record<string, BackendStorageConfig>;
@@ -281,7 +281,7 @@ observe:
 | `cronPersistence` | `true` | Whether run logs reach `rebase.cron_logs`. `false` keeps the jobs running and the history in memory only, which the Studio panel then loses on restart. |
 | `schemaEditor` | on outside production, when `schemaDir` is set | Forces the schema-editor routes on or off. The editor rewrites the `backend/schema` *source files*, so it needs a directory to write to — and a built bundle has none, which is why a deployment never has it. |
 
-The rest of `RebaseBackendConfig` is either documented on its own page (`auth`,
+The rest of `CorabaseBackendConfig` is either documented on its own page (`auth`,
 `storage`, `jobs`, `hooks`, `liveSchema`, `rlsAudit`, `schemaTables`) or marked `@internal`:
 `bootstrappers`, `provisioningDriverResult`, `provisionSchema`, `corsHandled`,
 `functionsSelection`, `functionsUpstream` and `runtimeVersion` are filled in by
@@ -290,12 +290,12 @@ disagree with the runtime about what this process is.
 
 ## The Backend Instance
 
-`initializeRebaseBackend` returns the backend it built, already mounted and
-started. Its type is `RebaseBackendInstance`, which is `RebaseBackend`, the
-type `createRebaseBackend` returns:
+`initializeCorabaseBackend` returns the backend it built, already mounted and
+started. Its type is `CorabaseBackendInstance`, which is `CorabaseBackend`, the
+type `createCorabaseBackend` returns:
 
 ```typescript
-const instance = await initializeRebaseBackend(config);
+const instance = await initializeCorabaseBackend(config);
 
 // Internal service access
 instance.driver              // Default data driver
@@ -318,7 +318,7 @@ as Hono sub-apps, `services`, its own JWT keys, access model, API-key store and
 rate limiters, and `verifyCredential(token)`; see
 [Custom Server Integration](/docs/backend/custom-server/).
 
-> **Note:** While the `instance` exposes these internal services, application code (such as custom functions and cron jobs) should use the `rebase` singleton from `@corabase/server` to interact with the backend API. Inside a request, cron run or job, `rebase` is the backend serving it; elsewhere it is the process default, which `initializeRebaseBackend` sets to its backend.
+> **Note:** While the `instance` exposes these internal services, application code (such as custom functions and cron jobs) should use the `rebase` singleton from `@corabase/server` to interact with the backend API. Inside a request, cron run or job, `rebase` is the backend serving it; elsewhere it is the process default, which `initializeCorabaseBackend` sets to its backend.
 
 ## REST API
 
@@ -383,7 +383,7 @@ Every failure — from any route, in any subsystem — comes back in one envelop
 The HTTP status is on the response, not in the body. Branch on `code`, not on
 `message` — messages are written for humans and are free to change.
 
-The typed SDK turns every one of these into a `RebaseApiError` carrying
+The typed SDK turns every one of these into a `CorabaseApiError` carrying
 `status`, `code` and `details` — including the failures that never reached a
 server at all. A refused connection, a DNS failure, CORS or an abort arrives as
 `status: 0`, `code: "NETWORK_ERROR"`, with the runtime's own error on `cause`,
@@ -404,7 +404,7 @@ async function setPrice(id: string, price: number) {
     try {
         return await client.data.products.update(id, { price });
     } catch (e) {
-        if (e instanceof RebaseApiError && e.code === "NOT_FOUND") return null;
+        if (e instanceof CorabaseApiError && e.code === "NOT_FOUND") return null;
         throw e;
     }
 }

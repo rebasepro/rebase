@@ -1,5 +1,5 @@
 ---
-sourceHash: b372b5ecc6bc3e1c
+sourceHash: b83d2e7f80cdf8e5
 title: Consultar relaciones
 sidebar_label: Relaciones
 description: "Incluye entidades relacionadas en una consulta y lee una tabla secundaria a través de su principal con los accesores de relaciones del SDK."
@@ -213,7 +213,7 @@ tipo generado lo refleja tipando esa clave como ambas cosas.
 
 ### Includes tipados
 
-`corabase generate-sdk` escribe el grafo de relaciones en tu tipo `Database`, junto con
+`cora generate-sdk` escribe el grafo de relaciones en tu tipo `Database`, junto con
 dos helpers construidos sobre él:
 
 ```typescript no-verify

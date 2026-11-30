@@ -1,6 +1,6 @@
 ---
 name: rebase-cloud
-description: Guide for deploying and operating a project on Corabase Cloud — creating a project, attaching a managed or bring-your-own database, environment variables, extensions, domains, logs and rollbacks — and for connecting Claude to every Corabase project, Cloud or self-hosted, through the Corabase connector (`corabase cloud connect`). Use this when the user wants to ship to Corabase Cloud, is debugging a cloud deployment, or wants Claude connected to their projects. For self-hosting, Docker or Kubernetes, use rebase-deployment instead.
+description: Guide for deploying and operating a project on Corabase Cloud — creating a project, attaching a managed or bring-your-own database, environment variables, extensions, domains, logs and rollbacks — and for connecting Claude to every Corabase project, Cloud or self-hosted, through the Corabase connector (`cora cloud connect`). Use this when the user wants to ship to Corabase Cloud, is debugging a cloud deployment, or wants Claude connected to their projects. For self-hosting, Docker or Kubernetes, use rebase-deployment instead.
 ---
 
 # Corabase Cloud
@@ -10,13 +10,13 @@ It runs your project as one container per app on Kubernetes, serves it at
 `https://<subdomain>.rebase.website`, and gives it a managed PostgreSQL database.
 
 <!-- docs-verify: ignore -->
-Everything here is driven by `corabase cloud <command>`. There is no bare
+Everything here is driven by `cora cloud <command>`. There is no bare
 `corabase deploy` or `corabase login` — every cloud command lives under the `cloud`
 namespace, and a mistyped one exits 1.
 
-> **⛔ AGENT RULE — read this first.** Never run `corabase cloud deploy`,
-> `corabase cloud projects create`, `corabase cloud projects delete`, `corabase cloud projects transfer`,
-> `corabase cloud rollback`, `corabase cloud stop` or any other command that changes
+> **⛔ AGENT RULE — read this first.** Never run `cora cloud deploy`,
+> `cora cloud projects create`, `cora cloud projects delete`, `cora cloud projects transfer`,
+> `cora cloud rollback`, `cora cloud stop` or any other command that changes
 > the hosted platform unless the user asked for it **in the current
 > conversation**. Everything in this skill is safe to *read*
 > (`status`, `logs`, `deployments`, `env list`, `debug`); the rest is the user's
@@ -27,10 +27,10 @@ namespace, and a mistyped one exits 1.
 ## The first deploy, in order
 
 ```bash
-corabase cloud login
-corabase cloud billing setup     # once per organization
-corabase cloud projects create --name "My App" --subdomain my-app --link --yes   # creates billable resources: it asks first, --yes answers
-corabase cloud deploy
+cora cloud login
+cora cloud billing setup     # once per organization
+cora cloud projects create --name "My App" --subdomain my-app --link --yes   # creates billable resources: it asks first, --yes answers
+cora cloud deploy
 ```
 
 `billing setup` attaches a card to the organization, once. Without one the
@@ -44,15 +44,15 @@ on this platform — see the next section.
 Already have a project, or created one in the console?
 
 ```bash
-corabase cloud link --project my-app     # link this directory
-corabase cloud status                    # what is this project waiting for?
+cora cloud link --project my-app     # link this directory
+cora cloud status                    # what is this project waiting for?
 ```
 
 ### If you passed `--db none`, or the project predates this behaviour
 
 ```bash
-corabase cloud db create --type managed
-corabase cloud deploy
+cora cloud db create --type managed
+cora cloud deploy
 ```
 
 ### What the deployed URL actually serves
@@ -68,10 +68,10 @@ the app that holds it a hostname of its own:
 
 | Project type | What the root URL shows | Where the admin is |
 |---|---|---|
-| Default scaffold (`corabase init`) | The admin panel itself (login) | `/` — the frontend **is** the admin |
+| Default scaffold (`cora init`) | The admin panel itself (login) | `/` — the frontend **is** the admin |
 | Custom product frontend | Your product app | Wherever you mount it — commonly `/admin` |
 | Admin as its own app with `"path": "https://admin.example.com"` | Your product app | `https://admin.example.com/`, once its DNS verifies — see [Multi-app projects](#multi-app-projects) |
-| Backend-only (`corabase init --headless`) | Nothing (API only) | Not deployed |
+| Backend-only (`cora init --headless`) | Nothing (API only) | Not deployed |
 
 The `cms` field of the app in `corabase.json` is what the console's *Open CMS*
 link points at; on an app with a hostname it is a path on that hostname.
@@ -96,20 +96,20 @@ This is the failure this skill exists to prevent. Read it before acting on any
 
 A project created without a database is written `status: "provisioning"` and
 sits there **forever**. Nothing is provisioning. The platform is waiting for
-`corabase cloud db create`, and the word "provisioning" says the opposite.
+`cora cloud db create`, and the word "provisioning" says the opposite.
 
 `status` answers this directly. Use these two fields and nothing else to decide
 whether to wait:
 
 ```bash
-corabase cloud status --json
+cora cloud status --json
 ```
 
 ```json
 {
   "status": "provisioning",
   "blockedOn": "no_database",
-  "nextAction": "corabase cloud db create --type managed"
+  "nextAction": "cora cloud db create --type managed"
 }
 ```
 
@@ -117,9 +117,9 @@ corabase cloud status --json
 |---|---|---|
 | `null` | The platform is genuinely working | **This is the only value you may poll on.** |
 | `no_database` | No database attached | Run the `nextAction` — this state never resolves itself |
-| `never_deployed` | Database attached, nothing shipped | `corabase cloud deploy` |
-| `last_deploy_failed` | The last deploy failed — in its build, or booting after it | The `nextAction`: `corabase cloud logs` (the build log), or `corabase cloud logs --runtime` when it died booting; fix, deploy again |
-| `database_unreachable` | Attached but not answering | `corabase cloud db test` |
+| `never_deployed` | Database attached, nothing shipped | `cora cloud deploy` |
+| `last_deploy_failed` | The last deploy failed — in its build, or booting after it | The `nextAction`: `cora cloud logs` (the build log), or `cora cloud logs --runtime` when it died booting; fix, deploy again |
+| `database_unreachable` | Attached but not answering | `cora cloud db test` |
 
 > **IMPORTANT FOR AGENTS:** Never poll `status` while `blockedOn` is non-null.
 > The value cannot change on its own, so there is no timeout short enough to be
@@ -136,25 +136,25 @@ retired). Three consequences follow, and each one changes what you should do.
 
 ### 1. It does not exist until the first deploy
 
-`corabase cloud db create` writes a record. The Postgres cluster, the namespace
+`cora cloud db create` writes a record. The Postgres cluster, the namespace
 and the credentials are created when the project first deploys.
 
 So this is **expected, not a fault**:
 
 ```
-$ corabase cloud db test
+$ cora cloud db test
 ✗ Failed to test database: secrets "postgres-app" not found
 ```
 
 Do not debug it. Do not retry it. Deploy first; `db test` answers afterwards.
-`corabase cloud db create --wait` knows this and returns immediately for a managed
+`cora cloud db create --wait` knows this and returns immediately for a managed
 database rather than polling something that cannot appear yet.
 
 ### 2. Extensions restart this project's own database
 
 ```bash
-corabase cloud extensions list
-corabase cloud extensions enable vector      # `pgvector` is accepted as an alias
+cora cloud extensions list
+cora cloud extensions enable vector      # `pgvector` is accepted as an alias
 ```
 
 `extensions list` marks some with **⟳ restarts DB**. That restart is this
@@ -167,13 +167,13 @@ extension enable on the user's behalf.
 
 ```bash
 # Your own PostgreSQL, anywhere
-corabase cloud db create --type byodb --connection-string "$DATABASE_URL" --wait
+cora cloud db create --type byodb --connection-string "$DATABASE_URL" --wait
 ```
 
 `byodb` is the right answer when the database has to be somewhere the platform
 does not run. There is no longer a pooled tier to outgrow: every managed
 database is already a CloudNativePG cluster of the project's own, sized with
-`corabase cloud compute set --db-cpu`, `--db-memory` and `--db-instances`
+`cora cloud compute set --db-cpu`, `--db-memory` and `--db-instances`
 (`--storage` is the object-storage mode, not the database volume).
 
 > **A project has exactly one database.** The platform reads its `databases`
@@ -185,8 +185,8 @@ database is already a CloudNativePG cluster of the project's own, sized with
 ### Reading a database's real location
 
 ```bash
-corabase cloud db info            # host, port, database, username
-corabase cloud db info --reveal   # …and the password (never shown by default)
+cora cloud db info            # host, port, database, username
+cora cloud db info --reveal   # …and the password (never shown by default)
 ```
 
 ---
@@ -194,11 +194,11 @@ corabase cloud db info --reveal   # …and the password (never shown by default)
 ## Environment variables
 
 ```bash
-corabase cloud env list
-corabase cloud env set STRIPE_SECRET_KEY=sk_live_… --secret
-corabase cloud env unset OLD_KEY
-corabase cloud env pull            # write them into a local .env
-corabase cloud deploy              # variables apply at the NEXT deploy
+cora cloud env list
+cora cloud env set STRIPE_SECRET_KEY=sk_live_… --secret
+cora cloud env unset OLD_KEY
+cora cloud env pull            # write them into a local .env
+cora cloud deploy              # variables apply at the NEXT deploy
 ```
 
 Values are encrypted at rest and decrypted at deploy time. A change is
@@ -208,7 +208,7 @@ Values are encrypted at rest and decrypted at deploy time. A change is
 
 <!-- docs-verify: ignore -->
 ```
-$ corabase cloud env set VITE_GOOGLE_CLIENT_ID=1234.apps.googleusercontent.com
+$ cora cloud env set VITE_GOOGLE_CLIENT_ID=1234.apps.googleusercontent.com
 ✗ VITE_GOOGLE_CLIENT_ID is read by your bundler at BUILD time, and project
   variables are applied at rollout — after the image is built. Setting it here
   would not reach the bundle.
@@ -223,7 +223,7 @@ the container and `undefined` in the bundle — nothing fails, the deploy
 succeeds, and the app breaks in the browser several steps away from the cause.
 
 A managed deploy builds the frontend on your machine, so put them where that
-build reads them — the shell that runs `corabase cloud deploy`, or an env file
+build reads them — the shell that runs `cora cloud deploy`, or an env file
 Vite loads (the scaffold's `vite.config.ts` sets `envDir` to the project root):
 
 ```bash
@@ -234,7 +234,7 @@ VITE_GOOGLE_CLIENT_ID=1234.apps.googleusercontent.com
 `VITE_API_URL` is the exception: the deploy builds every static app with it
 taken from the shell, blank (same origin) when unset, so a value in an env file
 never wins. Same origin is right for an app the backend serves; to point at
-another origin, run `VITE_API_URL=https://… corabase cloud deploy`.
+another origin, run `VITE_API_URL=https://… cora cloud deploy`.
 
 `--force` exists for the rare app that genuinely reads such a name at run time.
 Do not reach for it to make an error go away.
@@ -251,7 +251,7 @@ them with `code: env_var_key_reserved`:
 `TRUSTED_PROXY_HOPS`, `CORABASE_RATE_LIMIT_STORE`, `CORABASE_CRON_SCHEDULER`,
 `CORABASE_JOB_WORKERS`, `CORABASE_MCP_ENABLED`, …). The refusal lists every reserved
 name. `CORABASE_SERVICE_KEY` cannot be set, but an owner or admin can read it with
-`corabase cloud env reveal CORABASE_SERVICE_KEY`.
+`cora cloud env reveal CORABASE_SERVICE_KEY`.
 
 Names that merely look similar (`MY_DATABASE_URL`, `JWT_SECRET_KEY`, `PORTAL`)
 are yours to set.
@@ -261,11 +261,11 @@ are yours to set.
 ## Deploying
 
 ```bash
-corabase cloud deploy                          # the repository's backend
-corabase cloud deploy web                       # a named app
-corabase cloud deploy --message "add search"    # label the release
-corabase cloud deploy --timeout 600             # bound the wait, in seconds
-corabase cloud deploy --no-follow               # return once the build is triggered
+cora cloud deploy                          # the repository's backend
+cora cloud deploy web                       # a named app
+cora cloud deploy --message "add search"    # label the release
+cora cloud deploy --timeout 600             # bound the wait, in seconds
+cora cloud deploy --no-follow               # return once the build is triggered
 ```
 
 `deploy` **follows the build to a terminal state and exits non-zero if it
@@ -327,17 +327,17 @@ One container can serve several apps at different paths. Declare them in
 
 `path` is a **build-time** input, not only a serving one. An app mounted at
 `/admin` must be *built* for `/admin`, or `index.html` loads and every asset
-404s — a blank page with nothing in the logs. `corabase build` passes the value as
+404s — a blank page with nothing in the logs. `cora build` passes the value as
 `CORABASE_APP_BASE`:
 
 ```ts no-verify
 // admin/vite.config.ts
-import { rebaseBackendGuard } from "@corabase/app/vitePlugin";
+import { corabaseBackendGuard } from "@corabase/app/vitePlugin";
 
 export default defineConfig({
     base: process.env.CORABASE_APP_BASE ?? "/",
-    // Required beside a backend/: `corabase build` refuses a frontend without it.
-    plugins: [react(), rebaseBackendGuard()]
+    // Required beside a backend/: `cora build` refuses a frontend without it.
+    plugins: [react(), corabaseBackendGuard()]
 });
 ```
 
@@ -396,9 +396,9 @@ What stays the same:
   single SPA (`"cms": "/admin"` on `web`) stays at `/admin` on every hostname.
   To give it a hostname, it has to be an app of its own, with its own build.
 
-What `corabase cloud deploy` does with the hostname:
+What `cora cloud deploy` does with the hostname:
 
-1. Registers it on the project — the same row `corabase cloud domains add`
+1. Registers it on the project — the same row `cora cloud domains add`
    writes. A hostname another project holds, or one under the platform's own
    domain, fails the deploy before rollout.
 2. If its DNS is already published, verifies it; it is live when the deploy
@@ -408,12 +408,12 @@ What `corabase cloud deploy` does with the hostname:
    run afterwards:
 
 ```bash
-corabase cloud domains verify admin.example.com
+cora cloud domains verify admin.example.com
 ```
 
 Until it verifies, `admin` is reachable nowhere: the one hostname it answers on
 does not reach the project yet. Removing the app from `corabase.json` does not
-remove the hostname — `corabase cloud domains remove` does.
+remove the hostname — `cora cloud domains remove` does.
 
 > **IMPORTANT FOR AGENTS:** A deploy of a `corabase.json` with a URL `path`
 > registers a custom domain on the project, which is a change to the hosted
@@ -444,9 +444,9 @@ runtime or proxy in front:
   auth, scopes, rate limit, timeout); `/blog/*` matches `/blog` and everything
   under it and hands the function the rest of the path. The most specific
   route wins, and a route wins over a file of the same path in the build.
-- Routes are served by the backend the app is folded into: `corabase build`
+- Routes are served by the backend the app is folded into: `cora build`
   fails on a route naming a function the backend lacks, and
-  `corabase cloud deploy` refuses a static app with routes deployed on its own.
+  `cora cloud deploy` refuses a static app with routes deployed on its own.
 - `frameAncestors` adds origins to the app's `frame-ancestors` (default
   `'self'`), so a CMS on another hostname can preview the site in an iframe.
   Each entry is exactly one origin (`https://host[:port]`, or `http://` for
@@ -477,7 +477,7 @@ runtime or proxy in front:
   paths are never redirected.
 - `corabase.json` is refused when a redirect could never match, when two match
   the same requests, or when one loops onto its own `from`.
-- `corabase dev` serves them too for a static app with no build step.
+- `cora dev` serves them too for a static app with no build step.
 
 Do not write a custom function or a proxy to redirect a path.
 
@@ -488,20 +488,20 @@ Do not write a custom function or a proxy to redirect a path.
 Work outward, cheapest first:
 
 ```bash
-corabase cloud status                  # blockedOn / nextAction first, always
-corabase cloud logs                    # the last build log
-corabase cloud logs --runtime          # the running container's log
-corabase cloud deployments list        # history: status, duration, trigger
-corabase cloud debug                   # read-only diagnosis of a misbehaving deploy
-corabase cloud metrics                 # live CPU / memory / disk, restarts, crash reasons
+cora cloud status                  # blockedOn / nextAction first, always
+cora cloud logs                    # the last build log
+cora cloud logs --runtime          # the running container's log
+cora cloud deployments list        # history: status, duration, trigger
+cora cloud debug                   # read-only diagnosis of a misbehaving deploy
+cora cloud metrics                 # live CPU / memory / disk, restarts, crash reasons
 ```
 
 Recovering:
 
 ```bash
-corabase cloud rollback                # back to the last successful deploy
-corabase cloud cancel --yes            # stop an in-flight build
-corabase cloud restart --yes           # restart the running instances
+cora cloud rollback                # back to the last successful deploy
+cora cloud cancel --yes            # stop an in-flight build
+cora cloud restart --yes           # restart the running instances
 ```
 
 ### Telling a platform failure from a project failure
@@ -516,7 +516,7 @@ CLI now says so:
 
 <!-- docs-verify: ignore -->
 ```
-$ corabase cloud deploy
+$ cora cloud deploy
 ✗ Deploy failed: the platform's own cluster credentials were refused by Kubernetes.
   cronjobs.batch is forbidden: User "system:serviceaccount:rebase-control-plane:control-plane"
   cannot create resource "cronjobs" in API group "batch" in the namespace "tenant-my-app"
@@ -535,13 +535,13 @@ Add `--debug` to any failing command to get the untouched error body (on stderr,
 so it never corrupts `--json` output):
 
 ```bash
-corabase cloud deploy --debug
+cora cloud deploy --debug
 ```
 
 For a platform admin, one command answers the whole question:
 
 ```bash
-corabase cloud clusters verify <cluster-id> --baseline
+cora cloud clusters verify <cluster-id> --baseline
 ```
 
 It reports `permissions.allowed` and `permissions.denied`, which is what names a
@@ -552,13 +552,13 @@ missing RBAC grant directly. It exits non-zero when the verdict is `unusable`.
 ## Domains
 
 ```bash
-corabase cloud domains list
-corabase cloud domains add app.example.com     # prints the DNS records to create
-corabase cloud domains verify app.example.com  # once DNS has propagated
-corabase cloud domains remove app.example.com
-corabase cloud domains primary example.com          # the canonical one links are built from
-corabase cloud domains redirect www.example.com     # answer it with a 308 to the primary
-corabase cloud domains redirect www.example.com --off
+cora cloud domains list
+cora cloud domains add app.example.com     # prints the DNS records to create
+cora cloud domains verify app.example.com  # once DNS has propagated
+cora cloud domains remove app.example.com
+cora cloud domains primary example.com          # the canonical one links are built from
+cora cloud domains redirect www.example.com     # answer it with a 308 to the primary
+cora cloud domains redirect www.example.com --off
 ```
 
 TLS is issued automatically once verification passes.
@@ -586,32 +586,32 @@ There are no plan tiers. A project is priced by the resources it reserves, and
 each one is a dial:
 
 ```bash
-corabase cloud compute                       # what this project reserves, and €/month
-corabase cloud compute set --cpu 500m --memory 1Gi
-corabase cloud compute set --db-instances 2 --db-memory 4Gi
-corabase cloud compute set --autoscale-max 5 --autoscale-cpu-target 70
+cora cloud compute                       # what this project reserves, and €/month
+cora cloud compute set --cpu 500m --memory 1Gi
+cora cloud compute set --db-instances 2 --db-memory 4Gi
+cora cloud compute set --autoscale-max 5 --autoscale-cpu-target 70
 ```
 
 `compute` itemises the monthly quote line by line. Empty means the platform
 default.
 
-`corabase cloud resources` is a different question: what the platform holds for
+`cora cloud resources` is a different question: what the platform holds for
 the project against what its code declares — each database and bucket, whether
 the last deploy still declares it, whether the platform made it. A deploy never
 removes a provisioned database when its declaration goes; it keeps, binds and
-bills it until `corabase cloud resources prune database <key>` (asks; `--yes`
+bills it until `cora cloud resources prune database <key>` (asks; `--yes`
 off a terminal). Do not prune unasked.
 
 ---
 
 ## Output is JSON whenever stdout is not a terminal
 
-Every `corabase cloud` command switches to machine-readable output when stdout is
+Every `cora cloud` command switches to machine-readable output when stdout is
 piped or redirected, when `--json` is passed, or when `CORABASE_JSON=1` is set.
 **An agent running these through a shell always gets JSON**, never the
 human-formatted output.
 
-The one exception is `corabase cloud deploy`, which prints its summary even when
+The one exception is `cora cloud deploy`, which prints its summary even when
 piped, because the person you are working for needs its URLs and its live/not-live
 line. Pass `--json` to get one object instead (`apps`, `hosts`, `live`,
 `liveChecks`, `durationMs`, `deploymentId`).
@@ -620,7 +620,7 @@ The contract is **one JSON value on stdout and nothing else**. Narration,
 warnings and errors go to stderr, so `stdout | jq` is always safe.
 
 ```bash
-corabase cloud status --json | jq -r '.blockedOn // "ready"'
+cora cloud status --json | jq -r '.blockedOn // "ready"'
 ```
 
 Failures are JSON too, and carry a stable `code`:
@@ -632,7 +632,7 @@ Failures are JSON too, and carry a stable `code`:
 To see the human output from a non-interactive shell, wrap the call:
 
 ```bash
-script -q /dev/null corabase cloud status
+script -q /dev/null cora cloud status
 ```
 
 ---
@@ -643,10 +643,10 @@ script -q /dev/null corabase cloud status
 per group:
 
 ```bash
-corabase cloud --help
-corabase cloud projects create --help
-corabase cloud deploy --help
-corabase cloud db create --help
+cora cloud --help
+cora cloud projects create --help
+cora cloud deploy --help
+cora cloud db create --help
 ```
 
 Piped, `--help` returns a structured description of the command — usage,
@@ -662,12 +662,12 @@ one project (or, for `billing`, `audit` and `notifications`, one organization). 
 `CORABASE_TOKEN`:
 
 ```bash
-corabase cloud tokens create --project shop --can deploy,logs --expires-in 90
+cora cloud tokens create --project shop --can deploy,logs --expires-in 90
 # → export CORABASE_TOKEN=rk_live_…   (printed once)
 ```
 
-- With `CORABASE_TOKEN` set, every `corabase cloud` command authenticates with it and
-  never reads or writes the stored `cloud login` session. `corabase cloud whoami`
+- With `CORABASE_TOKEN` set, every `cora cloud` command authenticates with it and
+  never reads or writes the stored `cloud login` session. `cora cloud whoami`
   then shows what the token may do and on which project.
 - `--can` takes `deploy`, `logs`, `env`, `database`, `backups`. Each becomes
   scopes narrowed to that project (`project:deploy:<id>`, …) plus the data and
@@ -691,7 +691,7 @@ One hosted MCP connector reaches all of the user's projects: `https://app.coraba
 2. For each **self-hosted** server, once:
 
    ```bash
-   corabase cloud connect https://their-app.com
+   cora cloud connect https://their-app.com
    ```
 
    It adds the server to the account and prints `CORABASE_PLATFORM_TOKEN_KEY` and
@@ -703,52 +703,52 @@ Then Claude names any of them by name or host. On a self-hosted instance the
 connector reads and changes data, reads the schema and runs cron jobs; deploys,
 env vars and logs are Cloud-only and it says so. The server needs Corabase 0.28.1
 or later at a public https address; adding one needs the organization's owner or
-admin role. `corabase cloud connect --list` shows them, `--remove <url>` takes one
+admin role. `cora cloud connect --list` shows them, `--remove <url>` takes one
 out.
 
 ## Command reference
 
 | Command | What it does |
 |---|---|
-| `corabase cloud login` / `logout` / `whoami` | Session |
-| `corabase cloud tokens list` / `create --can …` / `revoke <id>` | Tokens for CI and agents (`CORABASE_TOKEN`) |
-| `corabase cloud use` | Select the active organization |
-| `corabase cloud link` / `unlink` / `open` | Link this directory to a project |
-| `corabase cloud connect <url>` / `--list` / `--remove <url>` | Add a self-hosted server to the Corabase connector in Claude |
-| `corabase cloud init --claim` | A live backend with no account, and a link to claim it within 72 hours |
-| `corabase cloud claim` | That link again, and how long is left |
-| `corabase cloud projects list` / `create` / `info` / `delete` | Projects |
-| `corabase cloud db list` / `create` / `info` / `connect` / `test` | Databases (`connect` tunnels a local port to it; owner or admin) |
-| `corabase cloud db query [sql] [--file <path>]` | Run SQL on the managed database with no local `psql`; a file runs as one script and stops at the first error. Owner or admin. `COPY … FROM STDIN` is refused |
-| `corabase cloud db backup list` / `create` / `restore` / `status` / `download` | Backups |
-| `corabase cloud db pitr status` / `restore` / `cutover` / `discard` | Point-in-time recovery |
-| `corabase cloud deploy` / `logs` / `deployments list` | Ship and observe |
-| `corabase cloud deploy --git [<branch>]` | Build on the control plane from the connected repository (on the managed runtime it needs `--eject`) |
-| `corabase cloud deploy-hooks` / `create` / `revoke <id>` | Secret URLs a git host or CI calls to deploy; `create` prints the URL once |
-| `corabase cloud alerts` / `ack <id>` / `snooze <id> --hours <1-168>` | The project's incidents |
-| `corabase cloud previews` / `previews delete <name>` | Builds served at their own address by `deploy --preview` |
-| `corabase cloud rollback` / `cancel` | Recover |
-| `corabase cloud start` / `stop` / `restart` / `status` / `metrics` / `debug` | Operate; `metrics --runtime` is requests, errors and latency per surface, `--history` over time |
-| `corabase cloud sleep` / `sleep on [--after 15m\|30m\|1h\|4h]` / `off` / `wake` | Sleep when idle. Asleep, the project holds no CPU or memory, scheduled jobs and background work do not run, and the next request wakes it (up to about a minute) |
-| `corabase cloud cron` | The deployed app's cron jobs and their runs. Read-only |
-| `corabase cloud env list` / `set` / `unset` / `reset` / `reveal` / `pull` | Configuration |
-| `corabase cloud domains list` / `add` / `verify` / `remove` / `primary <domain>` / `redirect <domain> [--off]` | Custom domains; `primary` makes a verified one canonical, `redirect` answers another with a 308 to it |
-| `corabase cloud extensions list` / `enable` / `disable` | Postgres extensions |
-| `corabase cloud settings show` / `set` | Name, branch, repo, subdomain, `--studio on\|off` (Studio access, which `--project` commands and `cloud guests` go through) |
-| `corabase cloud compute` / `compute set` | What it reserves, and what it costs |
-| `corabase cloud resources` / `resources prune database <key>` | What the platform holds against what the code declares |
-| `corabase cloud storage` / `storage create <bucket>` / `delete <bucket>` / `keys [create\|rotate\|revoke]` / `usage` / `limit [GB]` / `cors <bucket>` / `import` / `attach` | Corabase Storage (S3-compatible buckets and keys; a key's secret is printed once), and your own bucket with `attach` |
-| `corabase cloud notifications` / `add <url>` / `test <id>` / `remove <id>` | Deploy, backup, billing and usage events to Slack, Discord or any URL |
-| `corabase cloud orgs list` / `create` / `rename` / `delete` / `members` | Organizations |
-| `corabase cloud access` / `invite <email> --role admin\|developer\|viewer` / `role` / `remove` / `invites` | Who reaches one project, and whether the role comes from the organization or the project |
-| `corabase cloud billing` / `billing setup` / `billing checkout` / `billing email <address>` | Card on file, and where invoices go |
-| `corabase cloud usage` / `usage org` | Requests used this month against the allowance, and the overage so far |
-| `corabase cloud activity` | The organization's audit log, newest first |
-| `corabase cloud app-key` / `app-key rotate` | The app key `init --claim` wrote; owners and admins |
-| `corabase cloud service-key` / `service-key rotate` | `CORABASE_SERVICE_KEY`; owners and admins |
-| `corabase cloud clusters` / `clusters add` / `clusters verify` | Platform admin |
+| `cora cloud login` / `logout` / `whoami` | Session |
+| `cora cloud tokens list` / `create --can …` / `revoke <id>` | Tokens for CI and agents (`CORABASE_TOKEN`) |
+| `cora cloud use` | Select the active organization |
+| `cora cloud link` / `unlink` / `open` | Link this directory to a project |
+| `cora cloud connect <url>` / `--list` / `--remove <url>` | Add a self-hosted server to the Corabase connector in Claude |
+| `cora cloud init --claim` | A live backend with no account, and a link to claim it within 72 hours |
+| `cora cloud claim` | That link again, and how long is left |
+| `cora cloud projects list` / `create` / `info` / `delete` | Projects |
+| `cora cloud db list` / `create` / `info` / `connect` / `test` | Databases (`connect` tunnels a local port to it; owner or admin) |
+| `cora cloud db query [sql] [--file <path>]` | Run SQL on the managed database with no local `psql`; a file runs as one script and stops at the first error. Owner or admin. `COPY … FROM STDIN` is refused |
+| `cora cloud db backup list` / `create` / `restore` / `status` / `download` | Backups |
+| `cora cloud db pitr status` / `restore` / `cutover` / `discard` | Point-in-time recovery |
+| `cora cloud deploy` / `logs` / `deployments list` | Ship and observe |
+| `cora cloud deploy --git [<branch>]` | Build on the control plane from the connected repository (on the managed runtime it needs `--eject`) |
+| `cora cloud deploy-hooks` / `create` / `revoke <id>` | Secret URLs a git host or CI calls to deploy; `create` prints the URL once |
+| `cora cloud alerts` / `ack <id>` / `snooze <id> --hours <1-168>` | The project's incidents |
+| `cora cloud previews` / `previews delete <name>` | Builds served at their own address by `deploy --preview` |
+| `cora cloud rollback` / `cancel` | Recover |
+| `cora cloud start` / `stop` / `restart` / `status` / `metrics` / `debug` | Operate; `metrics --runtime` is requests, errors and latency per surface, `--history` over time |
+| `cora cloud sleep` / `sleep on [--after 15m\|30m\|1h\|4h]` / `off` / `wake` | Sleep when idle. Asleep, the project holds no CPU or memory, scheduled jobs and background work do not run, and the next request wakes it (up to about a minute) |
+| `cora cloud cron` | The deployed app's cron jobs and their runs. Read-only |
+| `cora cloud env list` / `set` / `unset` / `reset` / `reveal` / `pull` | Configuration |
+| `cora cloud domains list` / `add` / `verify` / `remove` / `primary <domain>` / `redirect <domain> [--off]` | Custom domains; `primary` makes a verified one canonical, `redirect` answers another with a 308 to it |
+| `cora cloud extensions list` / `enable` / `disable` | Postgres extensions |
+| `cora cloud settings show` / `set` | Name, branch, repo, subdomain, `--studio on\|off` (Studio access, which `--project` commands and `cloud guests` go through) |
+| `cora cloud compute` / `compute set` | What it reserves, and what it costs |
+| `cora cloud resources` / `resources prune database <key>` | What the platform holds against what the code declares |
+| `cora cloud storage` / `storage create <bucket>` / `delete <bucket>` / `keys [create\|rotate\|revoke]` / `usage` / `limit [GB]` / `cors <bucket>` / `import` / `attach` | Corabase Storage (S3-compatible buckets and keys; a key's secret is printed once), and your own bucket with `attach` |
+| `cora cloud notifications` / `add <url>` / `test <id>` / `remove <id>` | Deploy, backup, billing and usage events to Slack, Discord or any URL |
+| `cora cloud orgs list` / `create` / `rename` / `delete` / `members` | Organizations |
+| `cora cloud access` / `invite <email> --role admin\|developer\|viewer` / `role` / `remove` / `invites` | Who reaches one project, and whether the role comes from the organization or the project |
+| `cora cloud billing` / `billing setup` / `billing checkout` / `billing email <address>` | Card on file, and where invoices go |
+| `cora cloud usage` / `usage org` | Requests used this month against the allowance, and the overage so far |
+| `cora cloud activity` | The organization's audit log, newest first |
+| `cora cloud app-key` / `app-key rotate` | The app key `init --claim` wrote; owners and admins |
+| `cora cloud service-key` / `service-key rotate` | `CORABASE_SERVICE_KEY`; owners and admins |
+| `cora cloud clusters` / `clusters add` / `clusters verify` | Platform admin |
 
-`corabase cloud webhooks` is retired: it exits 1 with `command_retired`. For a POST
+`cora cloud webhooks` is retired: it exits 1 with `command_retired`. For a POST
 when rows of your own tables change, use a `WebhookDispatcher` in app code.
 
 Global flags on every one of them: `--project, -p <slug>`, `--json`,
@@ -762,8 +762,8 @@ script. A command whose control-plane route is not deployed answers
 `not_served` instead of a bare 404.
 
 The app's own data, users, cron, logs, functions and files are not under
-`corabase cloud`: `corabase data`, `corabase users`, `corabase cron`, `corabase logs`,
-`corabase functions`, `corabase storage` and `corabase api` take `--project <slug>`
+`cora cloud`: `cora data`, `cora users`, `cora cron`, `cora logs`,
+`cora functions`, `cora storage` and `cora api` take `--project <slug>`
 and go through the console's Studio proxy (see the **`rebase-basics`** skill:
 `../rebase-basics/references/cli-commands.md`).
 
@@ -808,7 +808,7 @@ need none.
   Render, and the `serveSPA()` / health-check / graceful-shutdown details that
   apply to every deployment target including this one.
 - **rebase-basics** — project layout, `corabase.json`, the CLI in general.
-- **rebase-backend-postgres** — schema, migrations, `corabase db push`.
+- **rebase-backend-postgres** — schema, migrations, `cora db push`.
 
 ## References
 

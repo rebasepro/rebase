@@ -5,7 +5,7 @@ import { StudioHomePage } from "../src/components/StudioHomePage";
 import "@testing-library/jest-dom";
 
 /**
- * The views RebaseStudio actually registers, in the shape the registry exposes.
+ * The views CorabaseStudio actually registers, in the shape the registry exposes.
  * The home page derives its cards from these — notably, there is no "/users" or
  * "/roles" view, so no card may advertise one.
  */
@@ -29,11 +29,11 @@ jest.mock("@corabase/app", () => ({
         i18n: { language: "en" }
     }),
     useNavigationGroupLabel: () => (group: string) => group,
-    useRebaseContext: () => ({
+    useCorabaseContext: () => ({
         baseUrl: "http://localhost:3001",
         collections: []
     }),
-    useRebaseRegistry: () => mockRegistry,
+    useCorabaseRegistry: () => mockRegistry,
     // The address the panel talks to — never the 3001 of the docs' examples.
     useApiConfig: () => ({ apiUrl: "http://localhost:3755", apiPath: "/api" }),
     // The overview's schema card reads through the admin client.
@@ -123,17 +123,17 @@ describe("StudioHomePage Component", () => {
         expect(container.textContent).toContain("tables: tablesDictionary,");
     });
 
-    it("says the SDK comes from `corabase dev`, without npx, and queries through typed accessors", () => {
-        // It told a scaffold to run `npx corabase generate-sdk` (scaffolds are
-        // pnpm, and `corabase dev` already writes the SDK), imported a path no
+    it("says the SDK comes from `cora dev`, without npx, and queries through typed accessors", () => {
+        // It told a scaffold to run `npx cora generate-sdk` (scaffolds are
+        // pnpm, and `cora dev` already writes the SDK), imported a path no
         // scaffold has, and queried `rebase.data.collection('posts')`, which
         // the client no longer has and a blank project has no table for.
         const { container } = render(<StudioHomePage />);
         const text = container.textContent ?? "";
 
-        expect(text).toContain("corabase dev");
+        expect(text).toContain("cora dev");
         expect(text).toContain("generated/sdk");
-        expect(text).toContain("corabase generate-sdk");
+        expect(text).toContain("cora generate-sdk");
         expect(text).not.toContain("npx");
         expect(text).not.toContain(".collection(");
         expect(text).toContain("rebase.data.users.find();");

@@ -1,12 +1,12 @@
 /**
- * `corabase doctor` reads the database the way the planner built it.
+ * `cora doctor` reads the database the way the planner built it.
  *
  * Two places it did not, each found against a real database:
  *
  *  - **Long enum names.** An enum type is named `<table>_<column>` and Postgres
  *    keeps 63 bytes of it. The planner truncates the same way; the doctor looked
  *    up the full name, so every enum on a long column was "missing" and its
- *    remedy — `corabase db push` — could never clear it. It also matched a type of
+ *    remedy — `cora db push` — could never clear it. It also matched a type of
  *    the same name in any schema.
  *  - **Primary keys.** `id` sat in a skip list, so a collection whose key type
  *    or key column disagreed with the table read "In sync". So did a table
@@ -123,7 +123,7 @@ describe("the doctor against the database the planner built", () => {
         expect(issues.some(i => i.category === "missing_enum" && i.column === "kind")).toBe(true);
     });
 
-    it("does not send a removed enum label back to `corabase db push`, which cannot remove it", async () => {
+    it("does not send a removed enum label back to `cora db push`, which cannot remove it", async () => {
         const tags = (labels: string[]): LegacyCollectionConfig => ({
             slug: "tags",
             table: "tags",
@@ -135,7 +135,7 @@ describe("the doctor against the database the planner built", () => {
         });
         await ensureTables(mockDb!, compileSet([tags(["a", "b"])]));
         const issue = (await issuesOf([tags(["a"])])).find(i => i.category === "enum_value_mismatch");
-        expect(issue?.fix).not.toMatch(/^Run `corabase db push`/);
+        expect(issue?.fix).not.toMatch(/^Run `cora db push`/);
         expect(issue?.fix).toContain("DROP TYPE");
     });
 

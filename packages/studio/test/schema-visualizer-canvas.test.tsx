@@ -27,7 +27,7 @@ jest.mock("@corabase/app", () => ({
         i18n: { language: "en" }
     }),
     useTableDescriptors: () => tables,
-    useRebaseContext: () => ({}),
+    useCorabaseContext: () => ({}),
     IconForView: () => null
 }));
 

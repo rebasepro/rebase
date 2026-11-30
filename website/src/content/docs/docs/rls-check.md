@@ -149,9 +149,9 @@ serve the result to the admin panel:
 
 ```ts
 import { scan } from "@corabase/rls-check";
-import type { RebaseBackendConfig } from "@corabase/server";
+import type { CorabaseBackendConfig } from "@corabase/server";
 
-const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
+const rlsAudit: CorabaseBackendConfig["rlsAudit"] = {
     enabled: true,
     scan,
     intervalMs: 24 * 60 * 60 * 1000,  // the default
@@ -159,9 +159,9 @@ const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
 };
 ```
 
-Pass that as `rlsAudit` in the object you hand `initializeRebaseBackend`.
+Pass that as `rlsAudit` in the object you hand `initializeCorabaseBackend`.
 
-On the runtime — `corabase dev`, `corabase start` and the published server image —
+On the runtime — `cora dev`, `cora start` and the published server image —
 there is no such object to hand over, so set `CORABASE_RLS_AUDIT=true` instead,
 with the default interval and threshold. The scanner still has to come from your
 project: add `@corabase/rls-check` to its dependencies so the bundle carries it.
@@ -244,7 +244,7 @@ When you see a fix that says so:
 2. change its `rls` — see [row-level security](/docs/collections/security-rules);
 3. if the table says `rls: "inherit"`, it takes `defaultRls` from
    `backend/schema/index.ts`, and that is the file to edit;
-4. redeploy — boot re-applies the policies — or run `corabase db push`.
+4. redeploy — boot re-applies the policies — or run `cora db push`.
 
 A policy you wrote by hand, in a migration, is not touched by any of this, and its fix is
 still the SQL to run.

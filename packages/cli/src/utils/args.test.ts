@@ -5,8 +5,8 @@
  * The parser these replace ran `arg` permissively and read `_[0]`/`_[1]` out of
  * `rawArgs.slice(4)`, which meant two ordinary lines set a password to a flag:
  *
- *   corabase auth reset-password bob@example.com --debug   → password "--debug"
- *   corabase auth reset-password bob@example.com -p 'S3c!' → password "-p"
+ *   cora auth reset-password bob@example.com --debug   → password "--debug"
+ *   cora auth reset-password bob@example.com -p 'S3c!' → password "-p"
  *
  * Both are things the product tells you to type — `--debug` is what
  * `bin/rebase.js` prints after every failure, `-p` was advertised in this
@@ -59,13 +59,13 @@ describe("parseCommandArgs", () => {
      */
     it("names the declared flag a typo is closest to, in the sentence db backup says", () => {
         expect(() => parse("auth", "reset-password", "--emial", "bob@example.com"))
-            .toThrow("`corabase auth reset-password` has no option --emial — did you mean --email? Nothing was run. See `corabase auth reset-password --help`.");
+            .toThrow("`cora auth reset-password` has no option --emial — did you mean --email? Nothing was run. See `cora auth reset-password --help`.");
         // `--debug` and `--help` are declared on every command, so they are
         // offered too.
         expect(() => parse("auth", "reset-password", "--hepl")).toThrow(/did you mean --help\?/);
         // Nothing close: no guess, and what it does take.
         expect(() => parse("auth", "reset-password", "--frobnicate"))
-            .toThrow("`corabase auth reset-password` has no option --frobnicate — it takes --email, --password. Nothing was run. See `corabase auth reset-password --help`.");
+            .toThrow("`cora auth reset-password` has no option --frobnicate — it takes --email, --password. Nothing was run. See `cora auth reset-password --help`.");
         // An abbreviation of exactly one flag is offered too.
         expect(() => parse("auth", "reset-password", "--pass")).toThrow(/did you mean --password\?/);
         // A value given inline is not part of the flag's name.
@@ -74,7 +74,7 @@ describe("parseCommandArgs", () => {
 
     it("names the command's help in the error, so the flag can be looked up", () => {
         expect(() => parse("auth", "reset-password", "--wat"))
-            .toThrow(/corabase auth reset-password --help/);
+            .toThrow(/cora auth reset-password --help/);
     });
 
     it("consumes --debug rather than passing it on as a value", () => {
@@ -116,7 +116,7 @@ describe("parseCommandArgs", () => {
 /**
  * One argument holding a flag and its value, a quoting mistake:
  *
- *     corabase db pull "--fro postgres://rebase_app:secretpw123@127.0.0.1:5998/prod" --yes
+ *     cora db pull "--fro postgres://rebase_app:secretpw123@127.0.0.1:5998/prod" --yes
  *
  * was refused with `has no option unknown or unexpected option: --fro
  * postgres://rebase_app:secretpw123@…`: arg's own sentence inside ours, and
@@ -137,9 +137,9 @@ describe("an argument holding a flag and its value", () => {
 
     it("is named as that, masked, with the flag it was probably meant to be", () => {
         expect(refusal("--fro postgres://rebase_app:secretpw123@127.0.0.1:5998/prod", "--yes")).toBe(
-            "`corabase db pull` has no option \"--fro postgres://rebase_app:***@127.0.0.1:5998/prod\": " +
+            "`cora db pull` has no option \"--fro postgres://rebase_app:***@127.0.0.1:5998/prod\": " +
             "that is a flag and a value in one argument, quoted together. " +
-            "Write them as two arguments, --from <value>, or as --from=<value>. Nothing was run. See `corabase db pull --help`."
+            "Write them as two arguments, --from <value>, or as --from=<value>. Nothing was run. See `cora db pull --help`."
         );
     });
 
@@ -151,7 +151,7 @@ describe("an argument holding a flag and its value", () => {
 
     it("never repeats a password given inline", () => {
         expect(refusal("--fro=postgres://app:hunter2@db/prod")).toBe(
-            "`corabase db pull` has no option --fro — did you mean --from? Nothing was run. See `corabase db pull --help`."
+            "`cora db pull` has no option --fro — did you mean --from? Nothing was run. See `cora db pull --help`."
         );
     });
 
@@ -162,7 +162,7 @@ describe("an argument holding a flag and its value", () => {
 
 /**
  * `arg` drops the value of a flag that takes none and turns it on, so
- * `corabase db pull --anonymize=false` anonymized and `--yes=false` answered
+ * `cora db pull --anonymize=false` anonymized and `--yes=false` answered
  * yes. A switch's value is now read: `=true` and `=1` turn it on, as `=true`
  * always did, `=false` and `=0` leave it off, and anything else is refused.
  */
@@ -186,8 +186,8 @@ describe("a switch given a value", () => {
     it.each(["--yes=maybe", "--anonymize=no", "--anonymize=", "--tag=x"])("refuses %s, naming the values a switch takes", (typed) => {
         const flag = typed.slice(0, typed.indexOf("="));
         expect(() => pull(typed)).toThrow(
-            `\`corabase db pull\` cannot read ${typed}: ${flag} is a switch, and after its = it takes true or 1 to turn it on, ` +
-            "false or 0 to turn it off. Nothing was run. See `corabase db pull --help`."
+            `\`cora db pull\` cannot read ${typed}: ${flag} is a switch, and after its = it takes true or 1 to turn it on, ` +
+            "false or 0 to turn it off. Nothing was run. See `cora db pull --help`."
         );
     });
 
@@ -268,9 +268,9 @@ describe("UsageError", () => {
         };
 
         for (const err of [
-            refuse(["node", "corabase", "status", "--jsn"]),
-            refuse(["node", "corabase", "status", "--", "-x"]),
-            refuse(["node", "corabase", "status", "extra"], 0)
+            refuse(["node", "cora", "status", "--jsn"]),
+            refuse(["node", "cora", "status", "--", "-x"]),
+            refuse(["node", "cora", "status", "extra"], 0)
         ]) {
             expect(err.isUsageError).toBe(true);
             expect(err.name).toBe("UsageError");

@@ -7,10 +7,10 @@ import path from "node:path";
 import type { BackendBootstrapper, InitializedDriver } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
+import { initializeCorabaseBackend, type CorabaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
-import { createRebaseBackend, type RebaseBackend } from "../src/backend/create-backend";
+import { createCorabaseBackend, type CorabaseBackend } from "../src/backend/create-backend";
 import { generateAccessToken } from "../src/auth/jwt";
 import { tablesFrom } from "./helpers/tables";
 
@@ -84,9 +84,9 @@ const bootstrapper: BackendBootstrapper = {
     }
 };
 
-async function buildBackendInstance(over: Partial<RebaseBackendConfig>): Promise<{ app: Hono<HonoEnv>; backend: Awaited<ReturnType<typeof initializeRebaseBackend>> }> {
+async function buildBackendInstance(over: Partial<CorabaseBackendConfig>): Promise<{ app: Hono<HonoEnv>; backend: Awaited<ReturnType<typeof initializeCorabaseBackend>> }> {
     const app = new Hono<HonoEnv>();
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app,
         server: createServer(),
         ...tablesFrom([collection("jobs")]),
@@ -97,7 +97,7 @@ async function buildBackendInstance(over: Partial<RebaseBackendConfig>): Promise
     return { app, backend };
 }
 
-async function buildBackend(over: Partial<RebaseBackendConfig>): Promise<Hono<HonoEnv>> {
+async function buildBackend(over: Partial<CorabaseBackendConfig>): Promise<Hono<HonoEnv>> {
     return (await buildBackendInstance(over)).app;
 }
 
@@ -118,7 +118,7 @@ function listen(app: Hono<HonoEnv>): Promise<{ url: string; server: ReturnType<t
 
 let upstream: Awaited<ReturnType<typeof listen>>;
 let apiServer: Awaited<ReturnType<typeof listen>>;
-let apiBackend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+let apiBackend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
 /** Call the api process over a real socket, so the proxy has an address to see. */
 const callApi = (pathname: string, init?: RequestInit) => fetch(`${apiServer.url}${pathname}`, init);
 
@@ -312,15 +312,15 @@ describe("the worker role forwarding its own function calls", () => {
         auth: false, data: false, storage: false, admin: false,
         functions: false, cron: false, meta: false, realtime: false
     };
-    const backends: RebaseBackend[] = [];
+    const backends: CorabaseBackend[] = [];
 
     afterAll(async () => {
         for (const backend of backends) await backend.shutdown(0);
     });
 
     /** A worker, as `bootFromBundle` builds one for `CORABASE_ROLE=worker`, with the deployment's service key. */
-    async function worker(functionsUpstream?: string): Promise<RebaseBackend> {
-        const backend = await createRebaseBackend({
+    async function worker(functionsUpstream?: string): Promise<CorabaseBackend> {
+        const backend = await createCorabaseBackend({
             ...tablesFrom([collection("jobs")]),
             bootstrappers: [bootstrapper],
             auth: { jwtSecret: JWT_SECRET, serviceKey: SERVICE_KEY },

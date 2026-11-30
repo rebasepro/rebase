@@ -14,7 +14,7 @@
  * this test runs the edit.
  *
  * Three ways the table comes to exist, each with its own row written:
- *  - boot's additive ensure on an empty database (`corabase dev`, a managed deploy);
+ *  - boot's additive ensure on an empty database (`cora dev`, a managed deploy);
  *  - boot's ensure on a table an older Corabase created with the no-default
  *    implicit key, which must gain the default rather than stay unwritable
  *    (that table's key is the implicit one, so it is declared here, not read
@@ -34,7 +34,7 @@ import { PgTable } from "drizzle-orm/pg-core";
 import { Hono } from "hono";
 import * as schemaBuilders from "@corabase/types";
 import { compileSchema } from "@corabase/common";
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { renderDrizzleSchema } from "../src/schema/plan/render-drizzle";
@@ -151,7 +151,7 @@ function doors(db: PGlite, products: schemaBuilders.CompiledTable) {
     });
     app.route("/api/data", new RestApiGenerator({ descriptors: [products].map(table => table.descriptor) }, driver).generateRoutes());
 
-    const client = createRebaseClient({
+    const client = createCorabaseClient({
         baseUrl: "http://quickstart.test",
         token: "quickstart-test-token",
         fetch: ((input: RequestInfo | URL, init?: RequestInit) =>

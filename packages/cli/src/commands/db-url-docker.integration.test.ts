@@ -1,20 +1,20 @@
 /**
- * `corabase db url` and `corabase console -e` after `corabase dev --docker`, with the
+ * `cora db url` and `cora console -e` after `cora dev --docker`, with the
  * container stopped.
  *
  * `db url` prints the connection string "and nothing else, so it pipes" — and
  * that held only while the container was up. Stopped (any reboot, any Docker
  * restart), `db url` starts it first, and the start-up lines went to stdout:
  *
- *     $ corabase db url 2>/dev/null
+ *     $ cora db url 2>/dev/null
  *       Database not running — starting it…
  *       ✓ Database ready on port 5508
  *     postgresql://rebase_app:…@127.0.0.1:5508/rebase?…
  *
- * so `psql "$(corabase db url)"` failed on `missing "=" after "Database"`, and
- * `DATABASE_URL="$(corabase db url)"` held three lines — the line `corabase start`
+ * so `psql "$(cora db url)"` failed on `missing "=" after "Database"`, and
+ * `DATABASE_URL="$(cora db url)"` held three lines — the line `cora start`
  * prints, and the restore-then-pull route `db restore` prints, both use it.
- * `corabase console -e … | jq` broke the same way, through the same step. The
+ * `cora console -e … | jq` broke the same way, through the same step. The
  * second run worked, because the container was up by then, which made it look
  * flaky.
  *
@@ -84,7 +84,7 @@ beforeAll(async () => {
         `      - "${port}:5432"`,
         ""
     ].join("\n"));
-    // What `corabase dev --docker` leaves behind: the remembered choice.
+    // What `cora dev --docker` leaves behind: the remembered choice.
     fs.mkdirSync(path.join(state.root, ".rebase"));
     fs.writeFileSync(path.join(state.root, ".rebase", "dev-database.json"), JSON.stringify({ kind: "docker" }));
 
@@ -135,8 +135,8 @@ describe("with the remembered container stopped", () => {
         await compose("stop", "db");
     }, 60_000);
 
-    it("corabase db url starts it and prints the URL, and only the URL, on stdout", async () => {
-        const { stdout, stderr } = await captured(() => dbCommand("url", ["node", "corabase", "db", "url"]));
+    it("cora db url starts it and prints the URL, and only the URL, on stdout", async () => {
+        const { stdout, stderr } = await captured(() => dbCommand("url", ["node", "cora", "db", "url"]));
 
         await expectStartedOnStderr(stderr);
         expect(stdout).toHaveLength(1);
@@ -145,10 +145,10 @@ describe("with the remembered container stopped", () => {
 
     // The driver refuses `--dry-rn`, and used to be asked only after the
     // container had been started for it.
-    it("corabase db push with a misspelt flag refuses it and leaves the container stopped", async () => {
+    it("cora db push with a misspelt flag refuses it and leaves the container stopped", async () => {
         const { stdout, stderr } = await captured(async () => {
-            await expect(dbCommand("push", ["node", "corabase", "db", "push", "--dry-rn"]))
-                .rejects.toThrow("`corabase db push` has no option --dry-rn — did you mean --dry-run? Nothing was run.");
+            await expect(dbCommand("push", ["node", "cora", "db", "push", "--dry-rn"]))
+                .rejects.toThrow("`cora db push` has no option --dry-rn — did you mean --dry-run? Nothing was run.");
         });
 
         expect([...stdout, ...stderr].join("\n")).not.toContain("starting it");
@@ -156,9 +156,9 @@ describe("with the remembered container stopped", () => {
         expect(running.trim()).toBe("");
     }, 120_000);
 
-    it("corabase console -e starts it and leaves stdout to the result", async () => {
+    it("cora console -e starts it and leaves stdout to the result", async () => {
         const { stdout, stderr } = await captured(() =>
-            consoleCommand(["node", "corabase", "console", "-e", "rebase.sql('select 1')"]));
+            consoleCommand(["node", "cora", "console", "-e", "rebase.sql('select 1')"]));
 
         await expectStartedOnStderr(stderr);
         expect(stdout).toEqual([JSON.stringify({ count: 1 })]);

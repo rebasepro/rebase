@@ -153,7 +153,7 @@ The behaviour above is verified end-to-end against Postgres by the `"scopes cont
 
 So the triggering write and everything its hooks wrote commit together or not at all:
 
-- A throw from `afterSave` or `afterDelete` rolls the triggering write back, along with every `context.data` write the hooks made. The caller is answered **400 `CALLBACK_REJECTED`** with `details.stage` naming the hook — or with the error's own status when it carries one: a `RebaseApiError` you threw, a unique violation's 409.
+- A throw from `afterSave` or `afterDelete` rolls the triggering write back, along with every `context.data` write the hooks made. The caller is answered **400 `CALLBACK_REJECTED`** with `details.stage` naming the hook — or with the error's own status when it carries one: a `CorabaseApiError` you threw, a unique violation's 409.
 - Realtime subscribers hear about the row only after the commit, so a write that rolled back is never announced.
 - A hook holds the transaction open while it runs, so a slow one is a lock held and a pooled connection tied up — `beforeSave` and `beforeDelete` as much as the `after` hooks. See [A hook holds a connection](#a-hook-holds-a-connection).
 - A `context.data` write runs the target table's hooks too, so an `afterSave` that updates its own row runs itself again. Writes nested more than 16 deep are refused with **500 `CALLBACK_RECURSION`**, naming the hook and the table, and the whole write rolls back. Make such a write conditional, as the example below does.

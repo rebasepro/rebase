@@ -117,7 +117,7 @@ export interface DatabaseOptions extends DeclareOptions {
      * How row-level security runs on this database — the request role and
      * everything around it. Every default is what Corabase did before the option
      * existed. Declared here rather than only on the driver because the policy
-     * settings shape the SQL `corabase db generate` writes, and the CLI reads
+     * settings shape the SQL `cora db generate` writes, and the CLI reads
      * this declaration as the server does. The `CORABASE_RLS_*` variables win.
      *
      * ```ts
@@ -186,7 +186,7 @@ export function database(
  * The extensions the project's databases gave Corabase leave to install.
  *
  * A flat union rather than a per-database answer, because the surfaces that ask
- * — `corabase db push` and the boot schema-ensure — drive one connection and
+ * — `cora db push` and the boot schema-ensure — drive one connection and
  * generate one `schema.sql` for every collection regardless of `dataSource`.
  * Splitting the permission by data source would be a distinction the rest of
  * that pipeline does not make, and a false precision is worse than none.
@@ -215,7 +215,7 @@ export function declaredDatabaseRls(key: string = DEFAULT_DATA_SOURCE_KEY): Data
 
 /**
  * The policy settings every compile path must agree on — the boot's policy
- * ensure, `corabase db generate`, the drift check — read from the one place all
+ * ensure, `cora db generate`, the drift check — read from the one place all
  * of them can see: the database declaration, with `CORABASE_RLS_POLICY_TARGET` /
  * `CORABASE_RLS_ADMIN_POLICIES` / `CORABASE_RLS_DEFAULT_POLICIES` over it. Defaults
  * are what Corabase compiled before these existed, except `adminPolicies`, whose
@@ -407,7 +407,7 @@ registerResourceKind({
 // Nothing. A topic on the `jobs` engine is rows in the project's own database
 // and binds from no variable of its own. The literal above says
 // `CORABASE_TOPIC_URL` — a name nothing in either repository read, which
-// `corabase status` then printed as a variable somebody could set — and it has to
+// `cora status` then printed as a variable somebody could set — and it has to
 // keep saying it, because a driver ≤ 0.17.3 compares that object and throws.
 // The gate in `resource-env-bases.test.ts` covers every registered kind through
 // the amended view, so a phantom name fails a build rather than reaching a
@@ -926,7 +926,7 @@ function orphanSweepOf(option: unknown): { orphanSweep?: OrphanSweepOptions } {
  * import "../config/resources";                 // registers them
  * import { declaredDataSources, declaredStorageSources } from "@corabase/types";
  *
- * <Rebase dataSources={declaredDataSources()} storageSources={declaredStorageSources()} />
+ * <Corabase dataSources={declaredDataSources()} storageSources={declaredStorageSources()} />
  * ```
  *
  * The import is what registers them, so a bundler that drops an unused module

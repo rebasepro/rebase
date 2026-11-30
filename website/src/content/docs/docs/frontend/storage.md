@@ -39,12 +39,12 @@ image: {
 
 ### Frontend Direct Sources
 
-For **direct** storage backends (e.g., Firebase Storage where the browser uploads straight to the cloud), register them via the `storageSources` prop on `<Rebase>`:
+For **direct** storage backends (e.g., Firebase Storage where the browser uploads straight to the cloud), register them via the `storageSources` prop on `<Corabase>`:
 
 ```tsx
-import type { RebaseStorageSource } from "@corabase/app";
+import type { CorabaseStorageSource } from "@corabase/app";
 
-<Rebase
+<Corabase
     client={rebaseClient}
     storageSources={[
         { key: "firebase", engine: "firebase", transport: "direct", source: firebaseStorageSource }
@@ -52,7 +52,7 @@ import type { RebaseStorageSource } from "@corabase/app";
 >
     {/* your app */}
     …
-</Rebase>
+</Corabase>
 ```
 
 | Property | Type | Description |

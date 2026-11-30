@@ -163,13 +163,13 @@ Today, Corabase supports schema-level state machines (e.g., `status: "draft" | "
 ## Pillar 2: Packaging the Corabase Coding-Agent Harness (`@corabase/cli` & Agent Skills)
 
 ### Context & Goal
-Corabase's own monorepo has a battle-tested Claude Code harness (`.claude/hooks/pre-tool-use.sh`, `.claude/hooks/post-tool-use.sh`, `rls-drift.sh`, `migration-order.sh`) and a benchmark suite (`tooling/scripts/harness/`). However, when a user runs `pnpm dlx @corabase/cli init my-app` or `corabase skills`, they only receive static markdown files (`AGENTS.md`, `CLAUDE.md`, and skills).
+Corabase's own monorepo has a battle-tested Claude Code harness (`.claude/hooks/pre-tool-use.sh`, `.claude/hooks/post-tool-use.sh`, `rls-drift.sh`, `migration-order.sh`) and a benchmark suite (`tooling/scripts/harness/`). However, when a user runs `pnpm dlx @corabase/cli init my-app` or `cora skills`, they only receive static markdown files (`AGENTS.md`, `CLAUDE.md`, and skills).
 
 We must ship **executable guardrails** into every scaffolded Corabase project so that when a developer tells Claude Code or Cursor *"build me a multi-tenant B2B app"*, the agent is automatically prevented from bypassing `defineCollection`, forgetting RLS policies, or drifting schema from migrations.
 
 ---
 
-### Task 2.1: Ship `.claude/hooks` and `corabase verify` in `@corabase/cli`
+### Task 2.1: Ship `.claude/hooks` and `cora verify` in `@corabase/cli`
 
 #### Files to Modify
 - `packages/cli/src/commands/init.ts`
@@ -179,20 +179,20 @@ We must ship **executable guardrails** into every scaffolded Corabase project so
 - `packages/cli/templates/` (scaffold templates)
 
 #### Specification
-1. **New Command `corabase verify` (`packages/cli/src/commands/verify.ts`)**:
+1. **New Command `cora verify` (`packages/cli/src/commands/verify.ts`)**:
    Create a fast, single-command project verifier designed for both CI and agent `PostToolUse` / pre-commit hooks:
    - Step 1: Validates all `config/collections/*.ts` using `findCollectionConfigProblems` with `unknownKeys: "error"`.
    - Step 2: Checks for **RLS coverage**: flags any collection whose `securityRules` array is empty or missing (unless explicitly marked `publicRead` / opted out) or where a role has `select: true` with no row filter on a table containing `user_id`, `owner_id`, `organization_id`, or `tenant_id`.
    - Step 3: Checks **schema-to-migration freshness** (verifies whether `config/collections/*.ts` has ungenerated or unapplied schema changes compared to the latest migration snapshot).
    - Step 4: If `DATABASE_URL` is reachable and `--live` is passed, runs the 15 `@corabase/rls-check` catalogue checks against the live database.
    - Supports `--json` for structured agent feedback so coding agents can self-repair on failure.
-2. **Scaffold `.claude/settings.json` and `.claude/hooks/` on `corabase init` and `corabase skills --hooks`**:
-   - When scaffolding a project or running `corabase skills`, install a lightweight `.claude/settings.json` and `.claude/hooks/post-edit-collection.sh` that runs `npx corabase verify --quiet` whenever a file under `config/collections/` is modified by Claude Code.
+2. **Scaffold `.claude/settings.json` and `.claude/hooks/` on `cora init` and `cora skills --hooks`**:
+   - When scaffolding a project or running `cora skills`, install a lightweight `.claude/settings.json` and `.claude/hooks/post-edit-collection.sh` that runs `npx cora verify --quiet` whenever a file under `config/collections/` is modified by Claude Code.
    - Ensure the hook exits with a clear, actionable diagnostic message if the agent wrote an invalid property option, placed a UI widget outside `admin: { ... }`, or omitted `securityRules`.
 
 #### Verification
 - Run `pnpm check:templates && pnpm check:template-pins`.
-- Add CLI tests in `packages/cli/test/` verifying `corabase verify` catches:
+- Add CLI tests in `packages/cli/test/` verifying `cora verify` catches:
   - A collection with a top-level `widget` key instead of `admin.widget`.
   - A collection with a `tenant_id` property and no `securityRules`.
 
@@ -273,7 +273,7 @@ Instead, Corabase should make it effortless for a coding agent to drop a **100-l
 
 ---
 
-### Task 4.1: `corabase generate view` CLI Command & `rebase-custom-views` Agent Skill
+### Task 4.1: `cora generate view` CLI Command & `rebase-custom-views` Agent Skill
 
 #### Files to Modify
 - `packages/cli/src/commands/generate-view.ts` (new)
@@ -282,7 +282,7 @@ Instead, Corabase should make it effortless for a coding agent to drop a **100-l
 - `packages/cms-types/src/types.ts`
 
 #### Specification
-1. **CLI Generator (`corabase generate view <slug>`)**:
+1. **CLI Generator (`cora generate view <slug>`)**:
    - Scaffolds a typed custom view file in `frontend/src/views/<Slug>View.tsx` (or `config/views/<slug>.tsx` depending on project layout) pre-wired with:
      - `@corabase/ui` imports (`Card`, `Button`, `Badge`, `DataTable`, `Tabs`, `Sheet`).
      - `@corabase/cms` hooks (`useDataSource`, `useAuthController`, `useSnackbarController`).
@@ -323,7 +323,7 @@ By allowing an agent to provision an ephemeral Corabase Cloud tenant via CLI/MCP
        - `expiresAt` (ISO timestamp)
    - `POST /api/cloud/claim/:claimToken` (authenticated by user session in browser):
      - Binds the ephemeral project to the user's Corabase Cloud account, clears `expires_at`, and transitions the tenant to permanent status.
-2. **CLI & MCP Integration (`corabase cloud init --claim`)**:
+2. **CLI & MCP Integration (`cora cloud init --claim`)**:
    - Running `pnpm dlx @corabase/cli cloud init --claim` calls the endpoint, writes `CORABASE_BASE_URL` and `CORABASE_API_TOKEN` into `.env`, pushes the local collections, and prints the live Admin Panel URL + the 72-hour Claim URL for the user.
 
 #### Verification

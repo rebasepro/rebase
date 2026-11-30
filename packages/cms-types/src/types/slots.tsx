@@ -3,7 +3,7 @@ import React from "react";
 import type { CollectionActionsProps, SelectionController, TableController } from "../collections";
 import type { PluginFormActionProps, PluginGenericProps, PluginHomePageActionsProps, PluginHomePageAdditionalCardsProps } from "./plugins";
 import type { Property } from "./properties";
-import type { RebaseContext } from "../rebase_context";
+import type { CorabaseContext } from "../rebase_context";
 import type { AdminCollection } from "@corabase/cms-types";
 
 /**
@@ -169,7 +169,7 @@ export type AnySlotContribution = { [K in SlotName]: SlotContribution<K> }[SlotN
 export interface NavigationSlotProps {
     drawerOpen: boolean;
     drawerHovered: boolean;
-    context: RebaseContext;
+    context: CorabaseContext;
 }
 
 /**
@@ -286,7 +286,7 @@ export interface EntityRowActionsProps {
     path?: string;
     collection?: AdminCollection;
     selectionController?: SelectionController;
-    context: RebaseContext;
+    context: CorabaseContext;
 }
 
 /**
@@ -310,7 +310,7 @@ export interface EntityFieldSlotProps {
     /** The record's id; absent while it is new. */
     id?: string | number;
     collection?: AdminCollection;
-    context: RebaseContext;
+    context: CorabaseContext;
 }
 
 /**
@@ -323,7 +323,7 @@ export interface EntityFieldSlotProps {
  * @group Plugins
  */
 export interface GlobalSearchProps {
-    context: RebaseContext;
+    context: CorabaseContext;
 }
 
 /**
@@ -336,7 +336,7 @@ export interface GlobalSearchProps {
  * @group Plugins
  */
 export interface ShellToolbarProps {
-    context: RebaseContext;
+    context: CorabaseContext;
 }
 
 /**
@@ -359,5 +359,5 @@ export interface CollectionWidgetsSlotProps {
 export interface HomeCardWidgetSlotProps {
     slug: string;
     collection: AdminCollection;
-    context: RebaseContext;
+    context: CorabaseContext;
 }

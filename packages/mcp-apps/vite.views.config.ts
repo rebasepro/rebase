@@ -12,7 +12,7 @@ import { mcpViewInlineIntoHtml, mcpViewWithoutLazyExtras } from "../app/src/mcp_
  * in a sandboxed iframe whose CSP allows no network, so every chunk is
  * inlined (and what the admin loads lazily but a view does without is left
  * out), with the same helpers a project's own view is built with
- * (`rebaseMcpViewPlugin` in `@corabase/app/vitePlugin`). The second stage
+ * (`corabaseMcpViewPlugin` in `@corabase/app/vitePlugin`). The second stage
  * (`vite.config.ts`) inlines the page into `dist/index.js`.
  */
 const PACKAGES = path.resolve(import.meta.dirname, "..");

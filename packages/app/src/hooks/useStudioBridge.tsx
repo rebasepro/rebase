@@ -220,7 +220,7 @@ export const StudioBridgeContext = createContext<StudioBridge>(NOOP_BRIDGE);
  *     navigationState: useNavigationStateController(),
  *     breadcrumbs: useBreadcrumbsController(),
  * }}>
- *     <RebaseStudio ... />
+ *     <CorabaseStudio ... />
  * </StudioBridgeProvider>
  * ```
  */
@@ -326,7 +326,7 @@ export const StudioBridgeRegistryContext = createContext<StudioBridgeRegistry | 
  *     <CollectionRegistryProvider>   // auto-registers
  *     <SidePanelProvider>           // auto-registers
  *     <UrlProvider>                  // auto-registers
- *         <RebaseStudio />           // consumes bridge
+ *         <CorabaseStudio />           // consumes bridge
  *     </UrlProvider>
  *     </SidePanelProvider>
  *     </CollectionRegistryProvider>

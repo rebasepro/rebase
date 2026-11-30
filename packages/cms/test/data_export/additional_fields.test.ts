@@ -1,6 +1,6 @@
 import { describe, expect, test } from "@jest/globals";
 import type { CollectionConfig, Entity } from "@corabase/cms-types";
-import { RebaseContext } from "@corabase/cms-types";
+import { CorabaseContext } from "@corabase/cms-types";
 import { resolveAdditionalExportValues } from "../../src/data_export/export/additional_fields";
 import { getEntityCSVExportableData } from "../../src/data_export/export/export";
 
@@ -13,7 +13,7 @@ import { getEntityCSVExportableData } from "../../src/data_export/export/export"
  */
 describe("resolveAdditionalExportValues", () => {
 
-    const context = {} as RebaseContext;
+    const context = {} as CorabaseContext;
     const people: CollectionConfig = {
         slug: "people",
         name: "People",

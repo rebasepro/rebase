@@ -1,7 +1,7 @@
 /**
- * A fresh `corabase init --git` project stays clean through its first `corabase dev`.
+ * A fresh `cora init --git` project stays clean through its first `cora dev`.
  *
- * `corabase dev` regenerates `backend/src/schema.generated.ts` from the
+ * `cora dev` regenerates `backend/src/schema.generated.ts` from the
  * tables on every start, and the Studio's schema editor refuses to commit
  * over a dirty copy of it (`SCHEMA_EDIT_DIRTY_TREE`). The scaffold used to ship
  * that file as a stub, commit it, and let the first `dev` rewrite it — so every
@@ -31,12 +31,12 @@ import { execFileSync } from "child_process";
 import { compileLoadedSchema, loadBackendSchema } from "@corabase/server";
 import { generateSchema } from "@corabase/server-postgres";
 import { sortTablesBySlug } from "@corabase/common";
-import { createRebaseApp, shippedSchemaPath, type TemplatePreset } from "./init";
+import { createCorabaseApp, shippedSchemaPath, type TemplatePreset } from "./init";
 
 const PRESETS: TemplatePreset[] = ["blog", "ecommerce", "blank"];
 
 /**
- * What `corabase schema generate` writes for a schema directory.
+ * What `cora schema generate` writes for a schema directory.
  *
  * The calls `writeDrizzleSchema` (server-postgres `schema/generate-files.ts`,
  * through `loadTables`) makes, in the same order: the loader server boot uses,
@@ -72,7 +72,7 @@ afterEach(() => {
 describe.each(PRESETS)("the %s preset", (preset) => {
     it("ships the schema the generator writes, and init --git commits it clean", async () => {
         const project = path.join(tmp, `${preset}-app`);
-        await createRebaseApp(["node", "corabase", "init", project, "--yes", "--git", "--template", preset]);
+        await createCorabaseApp(["node", "cora", "init", project, "--yes", "--git", "--template", preset]);
 
         const schemaFile = path.join(project, "backend", "src", "schema.generated.ts");
         const generated = await generatedSchemaFor(path.join(project, "backend", "schema"));
@@ -92,7 +92,7 @@ describe.each(PRESETS)("the %s preset", (preset) => {
                 "CORABASE_WRITE_FIXTURE=1 vitest run src/commands/init-generated-schema.test.ts (in packages/cli)."
         ).toBe(generated);
 
-        // What `corabase dev` does before it starts anything. The tree it leaves
+        // What `cora dev` does before it starts anything. The tree it leaves
         // is the one the Studio's commit is judged against.
         fs.writeFileSync(schemaFile, generated, "utf-8");
         expect(git(project, ["status", "--porcelain"])).toBe("");

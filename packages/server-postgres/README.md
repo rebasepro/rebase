@@ -22,7 +22,7 @@ and the install still exits 0, so the only sign is
 `ERR_PNPM_IGNORED_BUILDS: @ariga/atlas` several screens up, followed by
 `Failed to create bin … ENOENT`. Nothing then fails until the first schema push.
 
-A project scaffolded by `corabase init` already carries the entry. Adding this
+A project scaffolded by `cora init` already carries the entry. Adding this
 package to an existing project needs it:
 
 ```yaml
@@ -36,7 +36,7 @@ allowBuilds:
 { "allowScripts": { "@ariga/atlas": true } }
 ```
 
-`corabase doctor` reports the state of that binary, and tells the three apart:
+`cora doctor` reports the state of that binary, and tells the three apart:
 not installed, installed with its script blocked, and on disk with only the
 `node_modules/.bin` link missing.
 
@@ -48,11 +48,11 @@ Implements the Corabase `DatabaseAdapter` / `BackendBootstrapper` interfaces for
 
 | Export | Description |
 |--------|-------------|
-| `createPostgresAdapter(config)` | Creates a `DatabaseAdapter` for use with `initializeRebaseBackend({ database: ... })`. Recommended API. |
+| `createPostgresAdapter(config)` | Creates a `DatabaseAdapter` for use with `initializeCorabaseBackend({ database: ... })`. Recommended API. |
 | `createPostgresBootstrapper(config)` | Lower-level `BackendBootstrapper` factory. Used internally by the adapter. |
 | `openPostgresDriver(pgConfig, init)` | Opens the data driver on `init.tables` (`compileSchema`) from explicit settings, reading no environment variable; `provision: false` opens it with no DDL. What the adapter runs at boot. New in 0.25. |
 | `postgresDriverConfigFromEnv(config, env?)` | Reads `DATABASE_READ_URL`, `DATABASE_DIRECT_URL` and the `REALTIME_*` variables into a driver config, as the server's boot does. New in 0.25. |
-| `openRebase({ databaseUrl, tables, hooks })` | A project's data from a script, a test or a REPL: `dataAsAdmin`, `sql`, `withAuth(user)` and `close()`. No server, no DDL, no environment reads. `corabase console` is built on it. `tables` is the project's tables compiled with `compileSchema` from `@corabase/common`; `hooks` the global hooks `backend/hooks.ts` exports. New in 0.25. |
+| `openCorabase({ databaseUrl, tables, hooks })` | A project's data from a script, a test or a REPL: `dataAsAdmin`, `sql`, `withAuth(user)` and `close()`. No server, no DDL, no environment reads. `cora console` is built on it. `tables` is the project's tables compiled with `compileSchema` from `@corabase/common`; `hooks` the global hooks `backend/hooks.ts` exports. New in 0.25. |
 | `createPostgresDatabaseConnection(url, schema?, poolConfig?)` | Creates a production-grade pooled Drizzle connection. Returns `{ db, pool, connectionString }`. |
 | `createDirectDatabaseConnection(url, schema?, poolConfig?)` | Non-pooled connection for LISTEN/NOTIFY and advisory locks (bypasses PgBouncer). |
 | `createReadReplicaConnection(url, schema?, poolConfig?)` | Read-only connection for routing reads to replicas. |
@@ -61,7 +61,7 @@ Implements the Corabase `DatabaseAdapter` / `BackendBootstrapper` interfaces for
 | `DatabasePoolManager` | Per-branch/per-tenant dynamic pool management (used with `ADMIN_CONNECTION_STRING`). |
 | `PostgresTableRegistry` | Served table → Drizzle table registry with enum and relation tracking. |
 | `BranchService` | Database branching (one database per branch, copied from a template). |
-| `generateSchema(tables, options?)` | Generates the Drizzle schema code (`schema.generated.ts`) from the compiled tables; `corabase schema generate` runs it over `backend/schema`. |
+| `generateSchema(tables, options?)` | Generates the Drizzle schema code (`schema.generated.ts`) from the compiled tables; `cora schema generate` runs it over `backend/schema`. |
 | `createAuthSchema(schemaName?)` | Drizzle tables for the auth system, in schema `rebase` by default: `users` (with `roles` as a `text[]` column), `refresh_tokens`, `password_reset_tokens`, `user_identities`, `mfa_factors`, `mfa_challenges`, `recovery_codes`, `magic_link_tokens`, `app_config`. |
 
 ## Quick Start
@@ -69,8 +69,8 @@ Implements the Corabase `DatabaseAdapter` / `BackendBootstrapper` interfaces for
 ```typescript
 import { createPostgresDatabaseConnection } from "@corabase/server-postgres";
 import { createPostgresAdapter } from "@corabase/server-postgres";
-import { initializeRebaseBackend } from "@corabase/server";
-// Written by `corabase schema generate`.
+import { initializeCorabaseBackend } from "@corabase/server";
+// Written by `cora schema generate`.
 import { enums, relations, tables } from "./schema.generated";
 
 const connectionString = process.env.DATABASE_URL;
@@ -86,7 +86,7 @@ const database = createPostgresAdapter({
   schema: { tables, enums, relations },
 });
 
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
   app,
   server,
   database,
@@ -105,11 +105,11 @@ process.on("SIGTERM", async () => {
 
 ```typescript
 import { compileSchema } from "@corabase/common";
-import { openRebase } from "@corabase/server-postgres";
+import { openCorabase } from "@corabase/server-postgres";
 import { posts, users, defaultRls } from "../schema";
 
 const tables = compileSchema([users, posts], { defaultRls });
-const rebase = await openRebase({ databaseUrl: process.env.DATABASE_URL!, tables });
+const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
 const { data } = await rebase.dataAsAdmin.posts.find({ limit: 10 });
 const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });   // what Ada's RLS lets her see
 await rebase.close();

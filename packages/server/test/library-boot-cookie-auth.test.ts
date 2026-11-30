@@ -4,24 +4,24 @@
  *
  * A browser client defaults to cookie mode: it keeps nothing in storage and
  * restores on load from the HttpOnly cookie the server set. The runtime always
- * sets `cookieAuth`, but `initializeRebaseBackend` left it off unless the app
+ * sets `cookieAuth`, but `initializeCorabaseBackend` left it off unless the app
  * passed it. Such a server answered the refresh token in the body, the client
  * dropped it, and every reload of a hand-wired backend's app showed the login
  * screen. The Corabase console was one.
  *
- * Booted for real through `initializeRebaseBackend`; the real
- * `createRebaseClient` talks to it through a `fetch` that keeps a cookie jar the
+ * Booted for real through `initializeCorabaseBackend`; the real
+ * `createCorabaseClient` talks to it through a `fetch` that keeps a cookie jar the
  * way a browser does. A reload is a second client on the same jar.
  */
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
 import { createServer } from "node:http";
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 import { AUTH_FLOW_HEADER } from "@corabase/types";
 import type { BackendBootstrapper, InitializedDriver } from "@corabase/types";
 import type { HonoEnv } from "../src/api/types";
 import type { AuthHooks } from "../src/auth/auth-hooks";
-import type { RebaseAuthConfig } from "../src/backend/options";
+import type { CorabaseAuthConfig } from "../src/backend/options";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 import { MemoryAuthStore } from "./helpers/memory-auth-store";
 
@@ -34,7 +34,7 @@ debug: jest.fn(),
 child: jest.fn().mockReturnThis() }
 }));
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import { tablesFrom } from "./helpers/tables";
 
 const ORIGIN = "https://app.example.com";
@@ -53,7 +53,7 @@ afterEach(() => {
     for (const client of clients.splice(0)) client.close();
 });
 
-async function boot(auth: Partial<RebaseAuthConfig> = {}): Promise<Hono<HonoEnv>> {
+async function boot(auth: Partial<CorabaseAuthConfig> = {}): Promise<Hono<HonoEnv>> {
     const store = new MemoryAuthStore();
     await store.repo().createUser({ email: EMAIL,
 passwordHash: `hashed:${PASSWORD}`,
@@ -75,7 +75,7 @@ authRepository: store.repo() };
         }
     };
     const app = new Hono<HonoEnv>();
-    await initializeRebaseBackend({
+    await initializeCorabaseBackend({
         app,
         // Never listened on: the backend only attaches its websocket to it.
         server: createServer(),
@@ -118,7 +118,7 @@ browserFetch };
  * browser's default flow mode is named rather than inferred.
  */
 function pageLoad(browserFetch: typeof fetch) {
-    const client = createRebaseClient({
+    const client = createCorabaseClient({
         baseUrl: ORIGIN,
         realtime: false,
         fetch: browserFetch,
@@ -137,7 +137,7 @@ const login = (app: Hono<HonoEnv>, headers: Record<string, string> = {}) => app.
 password: PASSWORD })
 });
 
-describe("a backend booted with initializeRebaseBackend and no cookieAuth", () => {
+describe("a backend booted with initializeCorabaseBackend and no cookieAuth", () => {
     it("keeps a browser client signed in across a reload", async () => {
         const app = await boot();
         const { jar, browserFetch } = browserFetchFor(app);

@@ -47,7 +47,7 @@ const BIG_HEAP = { NODE_OPTIONS: "--max_old_space_size=4096" };
 const GATES = [
     {
         run: "check:templates",
-        why: `Every scaffold \`corabase init\` writes, compiled once per preset as it lays
+        why: `Every scaffold \`cora init\` writes, compiled once per preset as it lays
 them out (backend/schema tables, resources, storage, functions; frontend
 App.tsx and every customizeTable checked against its table), and the
 invariants a new project starts with: every table states its rls, the
@@ -61,16 +61,16 @@ last gate.`
         run: "check:resource-graphs",
         why: `\`rebase.resources.json\` is generated from \`backend/resources.ts\` and
 committed, because a host reads it to decide what to provision before it
-runs anything. \`corabase build\` rewrites it — but a \`runtime: "custom"\`
-project never runs \`corabase build\`, it builds its own image. So for exactly
+runs anything. \`cora build\` rewrites it — but a \`runtime: "custom"\`
+project never runs \`cora build\`, it builds its own image. So for exactly
 the projects where that file is the ONLY record of what they need, nothing
-kept it fresh: \`corabase resources --check\` existed and nothing ran it, here
+kept it fresh: \`cora resources --check\` existed and nothing ran it, here
 or anywhere.`
     },
     {
         run: "check:eject",
         env: BIG_HEAP,
-        why: `\`corabase eject\` is the one command that hands a user server code to run,
+        why: `\`cora eject\` is the one command that hands a user server code to run,
 and it was in NO job here and no end-to-end test: \`packages/cli/templates/\`
 sits outside the CLI's tsconfig \`rootDir\`, so the entrypoint, Dockerfile
 and compose file it writes had never been compiled, built or booted by

@@ -19,7 +19,7 @@ import type { SQLAdmin } from "@corabase/types";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import { createDbInsightsRoutes } from "../../../server/src/baas/index.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 
@@ -47,7 +47,7 @@ interface Session {
 describe("Database view insights over real PostgreSQL (E2E)", () => {
     let container: PgContainer;
     let conn: ReturnType<typeof createPostgresDatabaseConnection>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     const app = new Hono<HonoEnv>();
     const originalNodeEnv = process.env.NODE_ENV;
     let headers: Record<string, string>;
@@ -66,7 +66,7 @@ describe("Database view insights over real PostgreSQL (E2E)", () => {
         process.env.NODE_ENV = "test";
         container = await startPgContainer({ args: ["-c", "shared_preload_libraries=pg_stat_statements"] });
         conn = createPostgresDatabaseConnection(container.connectionString, undefined, { max: 4 });
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app,
             server: createServer(),
             database: createPostgresAdapter({
@@ -88,7 +88,7 @@ describe("Database view insights over real PostgreSQL (E2E)", () => {
 
     afterAll(async () => {
         await backend?.shutdown(2_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         process.env.NODE_ENV = originalNodeEnv;
         await conn?.pool.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);

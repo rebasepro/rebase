@@ -5,7 +5,7 @@
  *
  *  - the indexed distance defaults to the one `vectorSearch` measures with, so
  *    the default index is actually used by the default query;
- *  - `corabase db push` and the boot-time ensure name the same index, because
+ *  - `cora db push` and the boot-time ensure name the same index, because
  *    `contracts/derived-names.txt` records one name per identifier and a
  *    database in the field carries whichever one created it;
  *  - a column too wide for pgvector is skipped rather than thrown, and says so.

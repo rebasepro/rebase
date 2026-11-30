@@ -1,8 +1,8 @@
 /**
  * The managed database's state file, and the rules for trusting it.
  *
- * The daemon outlives the command that started it — `corabase db push` in one
- * terminal and `corabase dev` in another have to reach the *same* PGlite, because
+ * The daemon outlives the command that started it — `cora db push` in one
+ * terminal and `cora dev` in another have to reach the *same* PGlite, because
  * two processes opening one data directory would corrupt it. So the daemon
  * records where it is, and every command reads that record.
  *
@@ -28,7 +28,7 @@ export const STATE_FILE_NAME = "pglite.json";
 /**
  * Held by whoever is currently starting a daemon.
  *
- * Without it, `corabase dev` and `corabase db push` started in the same second both
+ * Without it, `cora dev` and `cora db push` started in the same second both
  * see no state file, both spawn, and two processes open one PGlite data
  * directory — the exact corruption the single-daemon design exists to prevent.
  * Observed as `ENOTEMPTY` during cleanup, which is the harmless way for it to
@@ -72,7 +72,7 @@ export interface DaemonState {
      * One PGlite instance each — PGlite is one database per instance, so
      * `database("analytics")` is a second data directory and a second port,
      * not a `CREATE DATABASE`. Started on demand when a command asks for the
-     * key over the identity socket, and recorded here so `corabase status` and
+     * key over the identity socket, and recorded here so `cora status` and
      * a reset can see them. The default database is the fields above.
      */
     databases?: Record<string, { port: number; dataDir: string }>;
@@ -80,8 +80,8 @@ export interface DaemonState {
      * The version of the CLI that started this daemon.
      *
      * The daemon outlives the command that started it, and the database proxy
-     * runs inside it — so after `corabase upgrade` the old proxy, and its bugs,
-     * kept serving until `corabase db stop` or thirty idle minutes. A daemon
+     * runs inside it — so after `cora upgrade` the old proxy, and its bugs,
+     * kept serving until `cora db stop` or thirty idle minutes. A daemon
      * started before this was recorded has none; see `daemonOutdated`.
      */
     cliVersion?: string;
@@ -286,7 +286,7 @@ export function portAccepting(port: number, timeoutMs = 1000): Promise<boolean> 
 /**
  * Ask a port for a free one, then hand back the number.
  *
- * Deliberately not the probe `corabase init` uses: that one has a documented
+ * Deliberately not the probe `cora init` uses: that one has a documented
  * failure where a port is free to probe and unusable to publish. This binds on
  * loopback only, which is also where the daemon listens, so a port that binds
  * here binds there.
@@ -320,7 +320,7 @@ const MANAGED_PORT_SPAN = 1000;
  *
  * Below every ephemeral range (Linux hands out 32768 and up, macOS 49152 and
  * up), so an outgoing connection's source port never sits on it, and clear of
- * the ports `corabase dev` derives for the backend (3001–3999), the admin panel
+ * the ports `cora dev` derives for the backend (3001–3999), the admin panel
  * (5173–5372) and the compose database (5433–5632).
  */
 export function derivedManagedPort(projectRoot: string, key: string = DEFAULT_RESOURCE_KEY): number {
@@ -382,7 +382,7 @@ export function portBindable(port: number): Promise<boolean> {
  *
  * Stable on purpose. A backend holds the URL it was started with, and a pool
  * reconnects to the same address on its own — so a database that comes back on
- * the port it had is one a running `corabase dev` recovers from without a
+ * the port it had is one a running `cora dev` recovers from without a
  * restart. It used to be whatever the operating system handed out, and a `rebase
  * db stop` followed by any command that starts it again left the backend
  * dialling a port nothing listened on, answering 503 until dev was restarted.

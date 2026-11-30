@@ -2,7 +2,7 @@
  * `CORABASE_RLS_AUDIT` on a bundle boot.
  *
  * The documented switch for the scheduled RLS audit on the runtime image,
- * `corabase start` and `corabase dev`. It fed only the *ownership* half — which
+ * `cora start` and `cora dev`. It fed only the *ownership* half — which
  * process runs the scan — while the scan itself needs `rlsAudit.enabled` and a
  * scanner, which a bundle boot had no way to pass. So setting it did nothing,
  * and the admin route kept answering "off".

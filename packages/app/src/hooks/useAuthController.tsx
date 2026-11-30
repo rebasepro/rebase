@@ -14,6 +14,6 @@ import { AuthControllerContext } from "../contexts/AuthControllerContext";
  */
 export const useAuthController = <USER extends User = User, AuthControllerType extends AuthController<USER> = AuthController<USER>>(): AuthControllerType => {
     const authController = useContext(AuthControllerContext);
-    if (!authController) throw new Error("useAuthController must be used inside <Rebase>");
+    if (!authController) throw new Error("useAuthController must be used inside <Corabase>");
     return authController as AuthControllerType;
 };

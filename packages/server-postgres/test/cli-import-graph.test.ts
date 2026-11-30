@@ -4,7 +4,7 @@
  * `src/cli.ts` imported `logger` from `@corabase/server` for one debug line.
  * That import is the whole server bundle (1.2 MB, plus hono, drizzle and zod),
  * and every driver command paid for it before parsing its argv: `db push`,
- * `schema generate`, `doctor`, and the two driver runs in every `corabase dev`
+ * `schema generate`, `doctor`, and the two driver runs in every `cora dev`
  * start. Under tsx, which is how the CLI always runs the driver, that was
  * ~0.4 s per invocation.
  *

@@ -13,7 +13,7 @@ services:
     name: rebase
     runtime: node
     plan: starter
-    # `corabase build` emits dist-bundle/; `corabase start` boots the runtime on it.
+    # `cora build` emits dist-bundle/; `cora start` boots the runtime on it.
     buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
     startCommand: pnpm start
     # Liveness, not readiness: /health answers before the first database

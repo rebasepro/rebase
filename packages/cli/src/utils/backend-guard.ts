@@ -1,17 +1,17 @@
 /**
- * Whether a project's frontend builds with `rebaseBackendGuard()`, read from
+ * Whether a project's frontend builds with `corabaseBackendGuard()`, read from
  * its Vite config without running it.
  *
  * A frontend imports the backend's tables as types only; a value import of
  * `backend/` ships the table's hooks, and every server module and secret they
- * reach, to every visitor. `rebaseBackendGuard()` (from
+ * reach, to every visitor. `corabaseBackendGuard()` (from
  * `@corabase/app/vitePlugin`) is what refuses that, in the project's own Vite
- * build and dev server. The CLI does not drive Vite itself — `corabase build`
- * runs the app's declared build command, `corabase dev` its dev script — so it
+ * build and dev server. The CLI does not drive Vite itself — `cora build`
+ * runs the app's declared build command, `cora dev` its dev script — so it
  * cannot add the plugin to a build; it can refuse to run one without it. This
- * module is that check, shared by `corabase build` (refuses), the frontend fold
- * of `corabase build` / `corabase cloud deploy` (refuses), `corabase dev` (warns)
- * and `corabase verify` (`cms-backend-guard-missing`).
+ * module is that check, shared by `cora build` (refuses), the frontend fold
+ * of `cora build` / `cora cloud deploy` (refuses), `cora dev` (warns)
+ * and `cora verify` (`cms-backend-guard-missing`).
  *
  * **Quiet when it cannot tell.** A config that imports a local module (a
  * shared preset may add the guard) or that does not parse is `unknown`, never
@@ -27,7 +27,17 @@ type TsMorph = typeof import("ts-morph");
 
 /** The module the guard is exported from, and its name. */
 export const BACKEND_GUARD_MODULE = "@corabase/app/vitePlugin";
-export const BACKEND_GUARD_EXPORT = "rebaseBackendGuard";
+export const BACKEND_GUARD_EXPORT = "corabaseBackendGuard";
+
+/**
+ * Every spelling of the guard a project may carry: the pre-0.39 package scope
+ * and export name still resolve (`@rebasepro/*` is linked onto `@corabase/*`,
+ * `rebaseBackendGuard` is a deprecated alias), and `cora upgrade` rewrites the
+ * import path but leaves the name, so an upgraded project imports
+ * `rebaseBackendGuard` from `@corabase/app/vitePlugin`.
+ */
+const GUARD_MODULES = new Set([BACKEND_GUARD_MODULE, "@rebasepro/app/vitePlugin"]);
+const GUARD_EXPORTS = new Set([BACKEND_GUARD_EXPORT, "rebaseBackendGuard"]);
 
 /** The Vite config file names Vite itself looks for, in its order. */
 const VITE_CONFIGS = ["vite.config.js", "vite.config.mjs", "vite.config.ts", "vite.config.cjs", "vite.config.mts", "vite.config.cts"];
@@ -75,7 +85,7 @@ function frontendDirectories(projectRoot: string): string[] {
 /**
  * Read one Vite config's text: does it call the guard?
  *
- * Guarded: `rebaseBackendGuard` is imported (by name, aliased or not, or as a
+ * Guarded: `corabaseBackendGuard` is imported (by name, aliased or not, or as a
  * member of a namespace import) from `@corabase/app/vitePlugin` and called.
  * Unknown: it is not, but the config imports a local module, which may add
  * it. Missing: neither.
@@ -92,12 +102,12 @@ export function readViteConfigGuard(tsm: TsMorph, file: string, text: string): {
         const from = statement.moduleSpecifier.text;
         if (from.startsWith(".") || from.startsWith("/")) localImport ??= from;
         const clause = statement.importClause;
-        if (from !== BACKEND_GUARD_MODULE || !clause || clause.isTypeOnly) continue;
+        if (!GUARD_MODULES.has(from) || !clause || clause.isTypeOnly) continue;
         const bindings = clause.namedBindings;
         if (bindings && ts.isNamespaceImport(bindings)) namespaces.add(bindings.name.text);
         if (bindings && ts.isNamedImports(bindings)) {
             for (const element of bindings.elements) {
-                if ((element.propertyName ?? element.name).text === BACKEND_GUARD_EXPORT && !element.isTypeOnly) names.add(element.name.text);
+                if (GUARD_EXPORTS.has((element.propertyName ?? element.name).text) && !element.isTypeOnly) names.add(element.name.text);
             }
         }
     }
@@ -106,7 +116,7 @@ export function readViteConfigGuard(tsm: TsMorph, file: string, text: string): {
         if (ts.isCallExpression(node)) {
             const callee = node.expression;
             if ((ts.isIdentifier(callee) && names.has(callee.text)) ||
-                (ts.isPropertyAccessExpression(callee) && callee.name.text === BACKEND_GUARD_EXPORT &&
+                (ts.isPropertyAccessExpression(callee) && GUARD_EXPORTS.has(callee.name.text) &&
                     ts.isIdentifier(callee.expression) && namespaces.has(callee.expression.text))) {
                 called = true;
             }
@@ -148,7 +158,7 @@ export async function backendGuardStates(projectRoot: string): Promise<BackendGu
     });
 }
 
-/** What a frontend without the guard is told, by `corabase build`, `corabase dev` and `corabase verify`. */
+/** What a frontend without the guard is told, by `cora build`, `cora dev` and `cora verify`. */
 export function backendGuardMissingMessage(state: BackendGuardState): string {
     return `${state.viteConfig} does not use ${BACKEND_GUARD_EXPORT}(): nothing stops a value import of backend/ ` +
         "from shipping its tables' server hooks — and every module and secret they reach — to every visitor of the site.";
@@ -160,7 +170,7 @@ export const BACKEND_GUARD_FIX =
 
 /**
  * Throw when a frontend of the project builds without the guard. For
- * `corabase build` and the frontend fold; `unknown` passes.
+ * `cora build` and the frontend fold; `unknown` passes.
  */
 export async function assertBackendGuarded(projectRoot: string): Promise<void> {
     const missing = (await backendGuardStates(projectRoot)).filter(state => state.state === "missing");

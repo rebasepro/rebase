@@ -8,7 +8,7 @@
  *
  *   - `BackendHooks`, `UserHooks`, `DataHooks` and `BackendHookContext`, with a
  *     `hooks.data` config block, documented across two skills. None of the four
- *     types exists, and `RebaseBackendConfig` has no `hooks` key at all, so the
+ *     types exists, and `CorabaseBackendConfig` has no `hooks` key at all, so the
  *     config an agent wrote from it type-errored — or, in plain JavaScript, was
  *     silently ignored;
  *   - `EntityOverrides` as a collection option, for a key no config type has;
@@ -76,6 +76,9 @@ function declaredNames(root) {
         for (const m of src.matchAll(/\b(?:interface|type|class|enum|function|const)\s+([A-Za-z_$][\w$]*)/g)) {
             names.add(m[1]);
         }
+        // A name exported under an alias is declared too: `export { CorabaseX as
+        // RebaseX }` is how the pre-Corabase names stay writable.
+        for (const m of src.matchAll(/\bas\s+([A-Za-z_$][\w$]*)/g)) names.add(m[1]);
         // Imported names count as declared: a type this repo re-exports from a
         // dependency is still a name a reader can write.
         for (const m of src.matchAll(/\bimport\s+(?:type\s+)?\{([^}]*)\}/g)) {

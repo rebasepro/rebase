@@ -56,9 +56,9 @@ describe("unmatched realtime error frames", () => {
     });
 
     const connect = async () => {
-        const { RebaseWebSocketClient } = await import("./websocket");
+        const { CorabaseWebSocketClient } = await import("./websocket");
         const { FakeWS, deliver } = fakeSocket();
-        const client = new RebaseWebSocketClient({
+        const client = new CorabaseWebSocketClient({
             websocketUrl: "ws://localhost:3000",
             WebSocket: FakeWS
         });
@@ -68,9 +68,9 @@ describe("unmatched realtime error frames", () => {
     };
 
     it("tells every listener of a refused subscription, even past one whose handler throws", async () => {
-        const { RebaseWebSocketClient } = await import("./websocket");
+        const { CorabaseWebSocketClient } = await import("./websocket");
         const { FakeWS, deliver, sent } = fakeSocket();
-        const client = new RebaseWebSocketClient({ websocketUrl: "ws://localhost:3000", WebSocket: FakeWS });
+        const client = new CorabaseWebSocketClient({ websocketUrl: "ws://localhost:3000", WebSocket: FakeWS });
         client.ensureConnected();
         await jest.advanceTimersByTimeAsync(1);
         const errorSpy = jest.spyOn(console, "error").mockImplementation(() => undefined);
@@ -157,9 +157,9 @@ describe("the socket routes a named error to its channel", () => {
     });
 
     const connect = async () => {
-        const { RebaseWebSocketClient } = await import("./websocket");
+        const { CorabaseWebSocketClient } = await import("./websocket");
         const { FakeWS, deliver } = fakeSocket();
-        const client = new RebaseWebSocketClient({
+        const client = new CorabaseWebSocketClient({
             websocketUrl: "ws://localhost:3000",
             WebSocket: FakeWS
         });
@@ -205,7 +205,7 @@ describe("the socket routes a named error to its channel", () => {
 
 /**
  * The channel end of the same path, against the transport seam rather than a
- * socket — `ChannelTransport` is the interface `RebaseRealtimeChannel` is
+ * socket — `ChannelTransport` is the interface `CorabaseRealtimeChannel` is
  * written against.
  */
 describe("channel.onError", () => {
@@ -217,7 +217,7 @@ describe("channel.onError", () => {
     afterEach(() => warn.mockRestore());
 
     const openChannel = async (name: string) => {
-        const { RebaseRealtimeChannel } = await import("./realtime-channel");
+        const { CorabaseRealtimeChannel } = await import("./realtime-channel");
         let deliver: (message: ChannelMessage) => void = () => {};
         const transport = {
             sendMessage: jest.fn(async () => undefined),
@@ -227,7 +227,7 @@ describe("channel.onError", () => {
             },
             onReconnect: () => () => {}
         };
-        const channel = new RebaseRealtimeChannel(name, transport, {});
+        const channel = new CorabaseRealtimeChannel(name, transport, {});
         await channel.join();
         return { channel, deliver: (m: ChannelMessage) => deliver(m) };
     };

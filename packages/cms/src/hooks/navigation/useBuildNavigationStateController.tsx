@@ -1,8 +1,8 @@
 
-import type { AppView, NavigationResult, RebasePlugin, NavigationStateController, UrlController, NavigationGroupMapping, AdminCollection } from "@corabase/cms-types";
+import type { AppView, NavigationResult, CorabasePlugin, NavigationStateController, UrlController, NavigationGroupMapping, AdminCollection } from "@corabase/cms-types";
 import { useCallback, useMemo, useRef } from "react";
 
-import { RebaseSdkData, User } from "@corabase/types";
+import { CorabaseSdkData, User } from "@corabase/types";
 import { AuthController, CollectionRegistryController, CollectionRegistry } from "@corabase/cms-types";
 import type { CollectionConfigsBuilder, AppViewsBuilder, EffectiveRoleController } from "@corabase/cms-types";
 
@@ -15,8 +15,8 @@ export type BuildNavigationStateProps<EC extends AdminCollection, USER extends U
     collections?: EC[] | CollectionConfigsBuilder<EC>;
     views?: AppView[] | AppViewsBuilder;
     adminViews?: AppView[] | AppViewsBuilder;
-    data: RebaseSdkData;
-    plugins?: RebasePlugin[];
+    data: CorabaseSdkData;
+    plugins?: CorabasePlugin[];
     navigationGroupMappings?: NavigationGroupMapping[];
     disabled?: boolean;
     /**

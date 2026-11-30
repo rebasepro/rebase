@@ -17,7 +17,7 @@ overrides and custom views. This one is the server.
 The rule the ladder encodes: **each rung costs you something the one below it
 kept.** A declaration is portable, upgradeable and understood by the schema
 planner, the generated SDK and the admin panel. By the time you reach
-`corabase eject` you own the boot sequence, and platform runtime upgrades no
+`cora eject` you own the boot sequence, and platform runtime upgrades no
 longer reach your project. So climb only as far as you have to.
 
 ## The ladder
@@ -28,8 +28,8 @@ longer reach your project. So climb only as far as you have to.
 | 2 | **Table hook** — `beforeQuery`, `afterRead`, `beforeSave`, `afterSave`, `beforeDelete`, `afterDelete` | Every read and write of one table, on every transport, inside the request's own transaction | Requests that touch no table; the response envelope; anything asynchronous to the write | Runs on the hot path, holding the transaction open |
 | 3 | **Custom function** — a Hono app in `functions/` | Its own URL, with auth resolved, the driver scoped to the caller and `rebase` in hand | The built-in `/api/data` routes. It sits *beside* them, not in front | One more surface to authorize; no SDK method is generated for it |
 | 4 | **Your own routes and middleware** on the Hono app | Anything HTTP, including paths that run *before* Corabase's routers | The driver and the caller's identity, unless you guard the route yourself | Outside every Corabase router: no auth middleware has run |
-| 5 | **Your own server** — build the backend with `createRebaseBackend` and mount the route groups you want, or embed the driver alone in Express, Fastify or plain `http` | Each route group, at the path you choose, and which process starts the timers; at the bottom, the data adapter and realtime alone | With the driver alone: everything else, from auth routes and storage to cron and the admin API | You call each step `initializeRebaseBackend` made for you |
-| 6 | **`corabase eject`** | The entrypoint and the `Dockerfile`, in your repository | — | **Platform runtime upgrades stop reaching this project.** CORS, auth wiring, storage and shutdown become yours |
+| 5 | **Your own server** — build the backend with `createCorabaseBackend` and mount the route groups you want, or embed the driver alone in Express, Fastify or plain `http` | Each route group, at the path you choose, and which process starts the timers; at the bottom, the data adapter and realtime alone | With the driver alone: everything else, from auth routes and storage to cron and the admin API | You call each step `initializeCorabaseBackend` made for you |
+| 6 | **`cora eject`** | The entrypoint and the `Dockerfile`, in your repository | — | **Platform runtime upgrades stop reaching this project.** CORS, auth wiring, storage and shutdown become yours |
 
 :::tip[Two rungs are commonly skipped for no reason]
 `beforeQuery` (rung 2) narrows a read *before it is compiled*, which is the
@@ -43,7 +43,7 @@ new enough that older answers on the internet do not mention them.
 Most of what a backend needs is a declaration on the table, because a
 declaration is the only rung the rest of the system can read. The schema planner
 turns it into DDL, the code generator turns it into SDK methods, the admin panel
-renders it, and `corabase doctor` compares it to the live database.
+renders it, and `cora doctor` compares it to the live database.
 
 | I want to… | Declare | Reference |
 |---|---|---|
@@ -64,7 +64,7 @@ A declaration is data. If the answer depends on who is asking, go to rung 2.
 ## 2. Table hooks
 
 **Scope:** one table, or every table when exported as `hooks` from
-`backend/hooks.ts` (`initializeRebaseBackend({ hooks })` when ejected).
+`backend/hooks.ts` (`initializeCorabaseBackend({ hooks })` when ejected).
 
 Hooks fire on **every** data path — REST, the SDK, WebSocket subscriptions
 and server-side writes through `rebase.dataAsAdmin` — and each runs inside the
@@ -183,7 +183,7 @@ method; callers reach it with `client.functions.invoke(...)` or plain `fetch`.
 
 **Scope:** the Hono app, before Corabase touches it.
 
-`initializeRebaseBackend` takes the app you pass it, so anything you register on
+`initializeCorabaseBackend` takes the app you pass it, so anything you register on
 that app *before* calling it runs before every Corabase router — see
 [Route Registration Order](/docs/backend/custom-functions#route-registration-order)
 for the shape. A route group you mount yourself from `backend.routes` (rung 5)
@@ -212,14 +212,14 @@ a thing a Corabase router did.
 
 **Scope:** the process.
 
-`initializeRebaseBackend` is a shortcut over a few public calls, and this rung
-is calling them yourself. `createRebaseBackend` builds the backend and mounts,
+`initializeCorabaseBackend` is a shortcut over a few public calls, and this rung
+is calling them yourself. `createCorabaseBackend` builds the backend and mounts,
 starts and listens to nothing. `backend.routes` holds each route group as a
 Hono sub-app you can mount alone, at any path. `mount`, `attachRealtime` and
 `start` do the rest, if you want them:
 
 ```typescript
-const backend = await createRebaseBackend({ database: adapter, auth, schemaDir, provision: true });
+const backend = await createCorabaseBackend({ database: adapter, auth, schemaDir, provision: true });
 
 app.route("/v2/data", backend.routes.data());   // only the parts you want,
 app.route("/v2/auth", backend.routes.auth());   // at the paths you want
@@ -240,7 +240,7 @@ Corabase server out entirely.
 
 → [Custom Server Integration](/docs/backend/custom-server)
 
-**What it cannot reach:** with `createRebaseBackend`, nothing is out of reach;
+**What it cannot reach:** with `createCorabaseBackend`, nothing is out of reach;
 you take on the order of the calls. With the driver alone, everything the
 server wires up is yours to build: the auth routes and token refresh, storage,
 the job queue, cron, the admin API the Studio talks to, the MCP server, the
@@ -250,7 +250,7 @@ Reach for it when you have an existing server that must stay the entrypoint, or
 when only part of the backend belongs in this process. If what you actually
 want is one custom route, that is rung 3 or 4, at a fraction of the surface.
 
-## 6. `corabase eject`
+## 6. `cora eject`
 
 **Scope:** the repository.
 
@@ -259,11 +259,11 @@ backend over, so the repository builds its own image instead of running the
 published runtime.
 
 ```bash
-corabase eject --dry-run   # lists what would change, changes nothing
-corabase eject
+cora eject --dry-run   # lists what would change, changes nothing
+cora eject
 ```
 
-→ [`corabase eject`](/docs/cli#corabase-eject)
+→ [`cora eject`](/docs/cli#cora-eject)
 
 **What it costs:** **platform runtime upgrades no longer reach the project.**
 CORS, auth wiring, storage and shutdown become yours to configure and yours to

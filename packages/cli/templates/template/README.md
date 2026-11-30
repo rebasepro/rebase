@@ -4,7 +4,7 @@ A [Corabase](https://corabase.dev) project with a PostgreSQL backend.
 
 ## Quick Start
 
-`corabase init` already generated a `.env` for you with a real `JWT_SECRET`, a
+`cora init` already generated a `.env` for you with a real `JWT_SECRET`, a
 database password, and a free local database port. **Don't run
 `cp .env.example .env`** — that would overwrite those generated values.
 `.env.example` is a reference for the variables you can set, not a starting
@@ -16,7 +16,7 @@ point for this project.
 - [pnpm](https://pnpm.io) or [npm](https://www.npmjs.com) (v7+)
 
 That is the whole list. There is no database to install: with no `DATABASE_URL`
-set, `corabase dev` starts a managed PostgreSQL (PGlite) inside this project, and
+set, `cora dev` starts a managed PostgreSQL (PGlite) inside this project, and
 the runtime creates your tables at boot.
 
 ### Run it
@@ -33,11 +33,11 @@ pnpm install   # or: npm install
 pnpm dev   # or: npm run dev
 ```
 
-That is the whole first run. `corabase dev` generates the Drizzle schema and the
+That is the whole first run. `cora dev` generates the Drizzle schema and the
 SDK types from `backend/schema`, starts the database, creates every table
 declared there, and serves the API and the admin panel.
 
-`corabase dev` prints the two URLs it actually bound. The first account you
+`cora dev` prints the two URLs it actually bound. The first account you
 register becomes the admin. `CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD` in
 `.env` are ignored here and read by the production boot below, where that window
 is shut — see [Self-hosting](#self-hosting).
@@ -45,8 +45,8 @@ is shut — see [Self-hosting](#self-hosting).
 Ports are **derived from this project's path**, not fixed at 3001/5173, so
 several Corabase projects can run at once without colliding. That is why the URL
 in your terminal is the one to trust — and why the `PORT` and `VITE_API_URL` in
-`.env` are ignored by `corabase dev` (they apply to `corabase start`, which runs the
-built bundle). Pin a port with `corabase dev --port 3001` if you need a stable one.
+`.env` are ignored by `cora dev` (they apply to `cora start`, which runs the
+built bundle). Pin a port with `cora dev --port 3001` if you need a stable one.
 
 ### Variant: your own PostgreSQL
 
@@ -96,13 +96,13 @@ Each workspace typechecks on its own, with its own `tsconfig.json`:
 `cd backend && npx tsc --noEmit`, and the same in `frontend/`.
 `tsc --noEmit` at the root checks `scripts/`.
 
-There is no Dockerfile, and that is deliberate: `corabase build` produces a
+There is no Dockerfile, and that is deliberate: `cora build` produces a
 **bundle** — your compiled tables, functions, crons and admin assets — and
 the published `rebasepro/server` image boots it. The artifact you self-host is
 the artifact Corabase Cloud runs, so moving between them changes nothing in this
 repository.
 
-If you would rather run your own server process, `corabase eject` writes the
+If you would rather run your own server process, `cora eject` writes the
 entrypoint, a Dockerfile and a compose file that builds them.
 
 ### Custom Functions
@@ -174,7 +174,7 @@ export const tagsCms = customizeTable<typeof tags>("tags", {
 });
 ```
 
-and list it in `frontend/src/App.tsx`: `<RebaseCMS tableCustomizations={[tagsCms]} />`.
+and list it in `frontend/src/App.tsx`: `<CorabaseCMS tableCustomizations={[tagsCms]} />`.
 
 ## Environment Configuration
 
@@ -211,7 +211,7 @@ docker compose down -v
 
 For a later change that boot leaves alone (a renamed column, a narrowed
 type, a removed field), push it to the compose database with
-`pnpm corabase db push --docker` (or `npx corabase db push --docker`): `--docker`
+`pnpm cora db push --docker` (or `npx cora db push --docker`): `--docker`
 points the command at that database, so `.env` needs no edit.
 
 One container now serves the API at `/api` and the admin at `/` — same origin,
@@ -235,14 +235,14 @@ untouched.
 
 ## Corabase Cloud
 
-`corabase cloud deploy` deploys this project to the Corabase Cloud project this
+`cora cloud deploy` deploys this project to the Corabase Cloud project this
 directory is linked to. For that project's database, with nothing installed
 but the CLI (an organization owner or admin only):
 
 ```bash
-corabase cloud db query "select count(*) from posts"   # one statement, its result printed
-corabase cloud db query --file backend/sql/extras.sql  # a file of functions, triggers or DO blocks, as one script
-corabase cloud db connect                              # a local port for psql or a GUI, while it runs
+cora cloud db query "select count(*) from posts"   # one statement, its result printed
+cora cloud db query --file backend/sql/extras.sql  # a file of functions, triggers or DO blocks, as one script
+cora cloud db connect                              # a local port for psql or a GUI, while it runs
 ```
 
 ### File storage
@@ -252,24 +252,24 @@ A new Cloud project has no bucket, so uploads are refused with
 container's disk, which every deploy replaces. Pick one, then deploy again:
 
 ```bash
-corabase cloud storage create            # a bucket Corabase runs for you (the console's Storage page does the same)
-corabase cloud storage attach --bucket <name> --access-key-id <id> --secret-access-key <secret> [--endpoint <url>]
+cora cloud storage create            # a bucket Corabase runs for you (the console's Storage page does the same)
+cora cloud storage attach --bucket <name> --access-key-id <id> --secret-access-key <secret> [--endpoint <url>]
                                        # your own S3-compatible bucket: AWS, R2, B2, MinIO…
-corabase cloud deploy                    # the tenant picks the bucket up on its next deploy
+cora cloud deploy                    # the tenant picks the bucket up on its next deploy
 ```
 
-`corabase cloud storage` lists what the project has.
+`cora cloud storage` lists what the project has.
 
 ### Cloning this project
 
 The link to the cloud project is `.rebase/cloud.json`, and `.rebase/` is not
 committed: it also holds this machine's development database. A fresh clone is
-not linked, so every `corabase cloud` command answers "this directory is not
+not linked, so every `cora cloud` command answers "this directory is not
 linked" until you run, once:
 
 ```bash
-corabase cloud login
-corabase cloud link --project <slug>   # `corabase cloud projects list` names the slugs
+cora cloud login
+cora cloud link --project <slug>   # `cora cloud projects list` names the slugs
 ```
 
 ## Documentation

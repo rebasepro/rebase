@@ -38,7 +38,7 @@ export const main = database();
  * plain `S3_BUCKET` / `GCS_BUCKET`; a named one appends its key, so
  * `bucket("media")` reads `S3_BUCKET__MEDIA`. In development an unbound bucket
  * is a local directory until you bind it; in production it is off, and
- * `corabase status` tells you which variable it is waiting on.
+ * `cora status` tells you which variable it is waiting on.
  *
  * export const files = bucket({ engine: "s3" });
  * export const media = bucket("media", { engine: "s3" });
@@ -92,6 +92,6 @@ export const main = database();
  * thumbnails.handler(async ({ key }) => { … });
  *
  * Crons and functions are files: `backend/crons/<name>.ts` and
- * `backend/functions/<name>.ts`. They appear in `corabase resources` under the
+ * `backend/functions/<name>.ts`. They appear in `cora resources` under the
  * name of the file.
  */

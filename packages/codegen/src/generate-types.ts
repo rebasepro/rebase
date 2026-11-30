@@ -431,7 +431,7 @@ function includedRelationType(relation: RelationDescriptor, run: Run): string {
  * `IncludeOptionsFor`, `IncludeFor` and `RowWith`.
  *
  * Deterministic: tables are emitted in slug order whatever order they arrive
- * in, so `corabase doctor` can regenerate in memory and diff against the file.
+ * in, so `cora doctor` can regenerate in memory and diff against the file.
  *
  * @throws {CodegenError} when two slugs produce one accessor, or a slug has
  *   nothing an accessor can be built from.
@@ -440,7 +440,7 @@ function includedRelationType(relation: RelationDescriptor, run: Run): string {
  */
 export function generateTypedefs(input: readonly TableDescriptor[]): string {
     // Sorted here rather than only in `generate-sdk`: the output is
-    // order-dependent and `corabase doctor` regenerates it in memory to diff
+    // order-dependent and `cora doctor` regenerates it in memory to diff
     // against the file on disk. While only the writer sorted, a project whose
     // file order differed from its slug order was reported permanently stale.
     const tables = sortCollectionsBySlug(input);

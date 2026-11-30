@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { createRebaseClient } from "./index";
+import { createCorabaseClient } from "./index";
 
 /**
  * `close()` has one job: leave nothing behind that can keep a process alive.
@@ -55,7 +55,7 @@ headers: { "content-type": "application/json" } }
 
         // `realtime: false` so the socket cannot account for a pending handle:
         // the only thing this test may observe is the refresh timer.
-        const client = createRebaseClient({ baseUrl: "http://localhost:9999",
+        const client = createCorabaseClient({ baseUrl: "http://localhost:9999",
 realtime: false });
 
         await client.auth.signInWithEmail("user@example.test", "password");
@@ -68,7 +68,7 @@ realtime: false });
     it("is safe on a client that never signed in, and safe to call twice", () => {
         jest.useFakeTimers();
 
-        const client = createRebaseClient({ baseUrl: "http://localhost:9999",
+        const client = createCorabaseClient({ baseUrl: "http://localhost:9999",
 realtime: false });
 
         expect(() => {

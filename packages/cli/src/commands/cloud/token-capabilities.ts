@@ -3,9 +3,9 @@
  *
  * A token is a personal API key on the control plane: it acts as the account
  * that created it, and holds only the scopes it was given. Nobody should have
- * to know that `corabase cloud deploy` reads the `deployments` collection, uploads
+ * to know that `cora cloud deploy` reads the `deployments` collection, uploads
  * through the `deploy` function and needs `project:deploy` on one project — so
- * `corabase cloud tokens create --can deploy` and the console's token screen both
+ * `cora cloud tokens create --can deploy` and the console's token screen both
  * ask for a capability, and this module turns capabilities into scopes.
  *
  * One map, read by the CLI and by the console. Each capability covers exactly
@@ -14,18 +14,18 @@
  * against a stand-in control plane that refuses everything a token does not
  * hold:
  *
- * - `deploy`   — `corabase cloud deploy` (bundle and source paths, uploads, the
- *                build follow, `--preview`), `corabase cloud deployments` and
- *                `corabase cloud previews`.
- * - `logs`     — `corabase cloud logs` (build, `--follow`, `--runtime`,
+ * - `deploy`   — `cora cloud deploy` (bundle and source paths, uploads, the
+ *                build follow, `--preview`), `cora cloud deployments` and
+ *                `cora cloud previews`.
+ * - `logs`     — `cora cloud logs` (build, `--follow`, `--runtime`,
  *                `--preview`),
- *                `corabase cloud metrics`, `corabase cloud usage` and
- *                `corabase cloud cron` — whose `runtime-token` call is how a
+ *                `cora cloud metrics`, `cora cloud usage` and
+ *                `cora cloud cron` — whose `runtime-token` call is how a
  *                token reads the app's own cron history.
- * - `env`      — `corabase cloud env list|set|unset|reveal|pull`, and the
+ * - `env`      — `cora cloud env list|set|unset|reveal|pull`, and the
  *                same with `--preview` (and `env reset --preview`).
- * - `database` — `corabase cloud db list|info|connect`.
- * - `backups`  — `corabase cloud db backup list|create|status|download` and
+ * - `database` — `cora cloud db list|info|connect`.
+ * - `backups`  — `cora cloud db backup list|create|status|download` and
  *                `db pitr status`. Restoring takes `project:restore`, which no
  *                capability grants: putting old data over a live database is
  *                for a signed-in person.
@@ -33,9 +33,9 @@
  * Three more capabilities act on one ORGANIZATION rather than a project, and a
  * token holds one only when it is asked for ({@link ORG_CAPABILITIES}):
  *
- * - `billing`       — `corabase cloud billing`, `billing invoices|upcoming`.
- * - `audit`         — `corabase cloud activity`.
- * - `notifications` — `corabase cloud notifications` on the organization's
+ * - `billing`       — `cora cloud billing`, `billing invoices|upcoming`.
+ * - `audit`         — `cora cloud activity`.
+ * - `notifications` — `cora cloud notifications` on the organization's
  *                     projects (adding and removing one still takes the
  *                     owner or admin role).
  *
@@ -96,7 +96,7 @@ export const TOKEN_CAPABILITIES: Record<TokenCapability, { label: string; scopes
             "functions:invoke:runtime-token",
             // `logs --preview <name>` finds the preview through `previews`.
             "functions:invoke:previews",
-            // `corabase cloud usage`: the route asks `project:read` per project.
+            // `cora cloud usage`: the route asks `project:read` per project.
             "functions:invoke:usage"
         ]
     },
@@ -163,7 +163,7 @@ export function scopesForCapabilities(projectId: string, capabilities: readonly 
  * Read a token's scopes back as capabilities: the projects its project scopes
  * name, and, for each, the capabilities it holds every scope of.
  *
- * For showing a token — `corabase cloud tokens list`, `corabase cloud whoami` — so
+ * For showing a token — `cora cloud tokens list`, `cora cloud whoami` — so
  * a list of fifteen scope strings reads as "deploy, logs on <project>".
  */
 export function capabilitiesInScopes(scopes: readonly string[]): Array<{ projectId: string; capabilities: TokenCapability[] }> {
@@ -184,7 +184,7 @@ export function capabilitiesInScopes(scopes: readonly string[]): Array<{ project
  * Whether a token's scopes reach one project: a project scope narrowed to it,
  * or an unnarrowed one, which reaches every project.
  *
- * What decides, in a directory `corabase cloud init --claim` linked, whether
+ * What decides, in a directory `cora cloud init --claim` linked, whether
  * `CORABASE_TOKEN` or the token stored for that project acts on it: a
  * `CORABASE_TOKEN` made for other projects would be refused on this one.
  */
@@ -210,7 +210,7 @@ export const ORG_CAPABILITIES: Record<OrgCapability, { label: string; scopes: (o
         scopes: (organizationId) => [
             `org:billing:${organizationId}`,
             "functions:invoke:stripe-billing",
-            // `corabase cloud billing` shows the billing account row.
+            // `cora cloud billing` shows the billing account row.
             "data:read:billing-accounts"
         ]
     },

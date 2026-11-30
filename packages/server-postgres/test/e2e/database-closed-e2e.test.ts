@@ -2,7 +2,7 @@
  * E2E: a database closed to new connections is answered as one that is down,
  * and the log says which database it is and what opens it.
  *
- * `corabase db branch create --force` closes its source (`ALLOW_CONNECTIONS
+ * `cora db branch create --force` closes its source (`ALLOW_CONNECTIONS
  * false`) for the copy, and one killed part-way leaves it closed. A running app
  * on it then met SQLSTATE 55000 on every new connection, `database "x" is not
  * currently accepting connections`, and answered signed-in requests `503
@@ -27,7 +27,7 @@ import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeRebaseBackend, logger, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, logger, _resetCorabaseMock } from "../../../server/src/index.js";
 import { generateAccessToken } from "../../../server/src/auth/jwt.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import type { AuthRepository } from "../../../server/src/auth/interfaces.js";
@@ -49,7 +49,7 @@ describe("the database is closed to new connections (E2E)", () => {
     let container: PgContainer;
     let admin: pg.Client;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     const app = new Hono<HonoEnv>();
     const server = createServer();
     const sockets: NodeWebSocket[] = [];
@@ -106,7 +106,7 @@ describe("the database is closed to new connections (E2E)", () => {
         const url = new URL(container.connectionString);
         url.pathname = "/app";
         connection = createPostgresDatabaseConnection(url.toString());
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app,
             server,
             ...tablesFrom([notesCollection]),
@@ -135,7 +135,7 @@ describe("the database is closed to new connections (E2E)", () => {
         for (const ws of sockets) ws.terminate();
         await admin?.query("ALTER DATABASE app ALLOW_CONNECTIONS true").catch(() => {});
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         process.env.NODE_ENV = originalNodeEnv;
         await connection?.pool.end().catch(() => {});
         await admin?.end().catch(() => {});
@@ -151,7 +151,7 @@ describe("the database is closed to new connections (E2E)", () => {
     it("says which database is closed, and what opens it", () => {
         const line = logged.find(message => message.includes('Database "app" is closed to new connections'));
         expect(line, logged.join("\n")).toBeDefined();
-        expect(line).toContain("corabase db branch list");
+        expect(line).toContain("cora db branch list");
         expect(line).toContain('ALTER DATABASE "app" ALLOW_CONNECTIONS true');
         expect(logged.join("\n")).not.toMatch(/ROLE_LOOKUP_FAILED|Could not judge an access token; refusing it$/m);
     });

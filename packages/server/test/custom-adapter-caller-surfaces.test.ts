@@ -10,7 +10,7 @@ import {
     type TableDescriptor
 } from "@corabase/types";
 import type { HonoEnv } from "../src/api/types";
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import { createCustomAuthAdapter } from "../src/auth/custom-auth-adapter";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 import { createApiKeyRoutes, createPersonalKeyRoutes } from "../src/auth/api-keys/api-key-routes";
@@ -72,7 +72,7 @@ const bootstrapper: BackendBootstrapper = {
 
 async function boot(): Promise<Hono<HonoEnv>> {
     const app = new Hono<HonoEnv>();
-    await initializeRebaseBackend({
+    await initializeCorabaseBackend({
         app,
         server: createServer(),
         tables: [openNotes, staffOnly, secrets],

@@ -1,13 +1,13 @@
 /**
- * Adopting a database keeps its row-level security: `corabase schema introspect`
+ * Adopting a database keeps its row-level security: `cora schema introspect`
  * carries each policy into the table's `rls`, and the
- * `corabase db push` after it leaves every policy as it was.
+ * `cora db push` after it leaves every policy as it was.
  *
  * Introspection read the tables and none of their policies. The generated
  * collections then described no rules, so the database's own policies became
  * "orphans" the collections did not describe:
  *
- * - `corabase doctor --policies` failed on them as "left behind by an earlier
+ * - `cora doctor --policies` failed on them as "left behind by an earlier
  *   push", which a hand-written `customers_owner` never was;
  * - every `db push` warned "Drop them by hand if they are stale" about the
  *   policies that were the table's whole access model;

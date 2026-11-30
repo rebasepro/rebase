@@ -309,7 +309,7 @@ describe("createCronStore", () => {
 
         it("runs it again for a later call, so tables dropped meanwhile come back, and says ready once", async () => {
             // Only a setup in flight is shared. A database reset under a
-            // running server (`corabase db reset`, an e2e suite dropping the
+            // running server (`cora db reset`, an e2e suite dropping the
             // schema) leaves the tables gone, and a process that remembered
             // "set up" would never bring them back.
             const info = jest.spyOn(logger, "info").mockImplementation(() => { /* silence */ });

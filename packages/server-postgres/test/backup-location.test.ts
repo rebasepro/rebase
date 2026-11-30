@@ -1,10 +1,10 @@
 /**
  * `db backup`, `db backups list` and `db restore` agree on where a backup is.
  *
- * The driver runs in the project's `backend/`. `corabase db backup --out ./backups`
+ * The driver runs in the project's `backend/`. `cora db backup --out ./backups`
  * wrote to `<root>/backups`, because the CLI resolves an explicit path itself,
- * while `corabase db backups list` with no `--out` looked in
- * `<root>/backend/backups`, and so did `corabase db backup` with no `--out`. The
+ * while `cora db backups list` with no `--out` looked in
+ * `<root>/backend/backups`, and so did `cora db backup` with no `--out`. The
  * documented sequence (`backup --out ./backups`, then `backups list`) listed
  * nothing. Every path the user types, and the default, now resolve against the
  * directory `rebase` was run from, which the CLI passes as
@@ -58,7 +58,7 @@ describe("invocationDir", () => {
     });
 });
 
-describe("corabase db backups list", () => {
+describe("cora db backups list", () => {
     let tmp: string;
     let root: string;
     let backend: string;
@@ -113,6 +113,6 @@ describe("corabase db backups list", () => {
         const out = lines.join("\n");
         expect(out).toContain(`No backups found at ${path.join(root, "backups")}`);
         expect(out).toContain("1 backup(s) are in");
-        expect(out).toContain("corabase db backups list --out backend/backups");
+        expect(out).toContain("cora db backups list --out backend/backups");
     });
 });

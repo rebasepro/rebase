@@ -1,5 +1,5 @@
 ---
-sourceHash: b372b5ecc6bc3e1c
+sourceHash: b83d2e7f80cdf8e5
 title: Relationen abfragen
 sidebar_label: Relationen
 description: "Verknüpfte Entitäten in eine Abfrage einbeziehen und eine untergeordnete Tabelle über deren übergeordnete Tabelle mit den Relations-Accessoren des SDKs lesen."
@@ -181,7 +181,7 @@ Der einzige Fall, in dem die drei zusammenfallen, ist eine Relation, die identis
 
 ### Typisierte Includes
 
-`corabase generate-sdk` schreibt den Relationsgraphen in Ihren `Database`-Typ sowie zwei darauf aufbauende Hilfstypen:
+`cora generate-sdk` schreibt den Relationsgraphen in Ihren `Database`-Typ sowie zwei darauf aufbauende Hilfstypen:
 
 ```typescript no-verify
 import type { IncludeFor, RowWith } from "./database.types";

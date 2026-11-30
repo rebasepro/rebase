@@ -1,5 +1,5 @@
 /**
- * CLI command: corabase storage <action>
+ * CLI command: cora storage <action>
  *
  * Whole-store maintenance through the running backend's `/api/admin/storage`,
  * authenticated with the service key from `.env`.
@@ -10,7 +10,7 @@
  */
 import chalk from "chalk";
 import readline from "node:readline/promises";
-import { RebaseApiError } from "@corabase/client";
+import { CorabaseApiError } from "@corabase/client";
 import { PROJECT_TARGET_FLAGS } from "../utils/project-target";
 import { projectTarget, startProjectCommand } from "../utils/project-command";
 import { confirmDestructive } from "./cloud/context";
@@ -21,7 +21,7 @@ import { describeFailure } from "./api-keys";
 /** Everything the switch below dispatches, for the did-you-mean. */
 export const STORAGE_SUBCOMMANDS = ["orphans", "move", "ls", "cp", "rm", "url", "stat"] as const;
 
-/** The flags `corabase storage orphans` takes. */
+/** The flags `cora storage orphans` takes. */
 export const ORPHANS_FLAGS = {
     ...PROJECT_TARGET_FLAGS,
     "--source": String,
@@ -29,7 +29,7 @@ export const ORPHANS_FLAGS = {
     "--delete": Boolean
 } as const;
 
-/** The flags `corabase storage move` takes. */
+/** The flags `cora storage move` takes. */
 export const MOVE_FLAGS = {
     ...PROJECT_TARGET_FLAGS,
     "--from": String,
@@ -101,7 +101,7 @@ interface Backend {
  * The project's backend, holding the service key — the `admin` role, every
  * scope — or whatever credential the target flags name, resolved the way
  * every project command resolves it (`utils/project-target.ts`): the local
- * `corabase dev`, `--url`, `CORABASE_BASE_URL`, or `--project` for Corabase Cloud.
+ * `cora dev`, `--url`, `CORABASE_BASE_URL`, or `--project` for Corabase Cloud.
  */
 async function connect(flags: Readonly<Record<string, unknown>>, command: string): Promise<Backend> {
     const target = await projectTarget(flags, { command });
@@ -112,14 +112,14 @@ async function connect(flags: Readonly<Record<string, unknown>>, command: string
             try {
                 response = await target.request(`/api/admin/storage${path}`, { method, ...(body === undefined ? {} : { json: body }) });
             } catch (error: unknown) {
-                throw new RebaseApiError(error instanceof Error ? error.message : String(error), { status: 0, code: "NETWORK_ERROR" });
+                throw new CorabaseApiError(error instanceof Error ? error.message : String(error), { status: 0, code: "NETWORK_ERROR" });
             }
             const answer: unknown = await response.json().catch(() => undefined);
             if (!response.ok) {
                 const error = answer && typeof answer === "object" && "error" in answer && answer.error && typeof answer.error === "object"
                     ? answer.error as { message?: unknown; code?: unknown; details?: unknown }
                     : undefined;
-                throw new RebaseApiError(
+                throw new CorabaseApiError(
                     typeof error?.message === "string" ? error.message : `The server answered ${response.status}.`,
                     { status: response.status, code: typeof error?.code === "string" ? error.code : undefined, details: error?.details }
                 );
@@ -133,7 +133,7 @@ function fail(action: string, error: unknown, baseUrl: string): never {
     for (const line of describeFailure(action, error, baseUrl)) {
         console.error(line.startsWith("✗") ? chalk.red(line) : chalk.gray(line));
     }
-    if (error instanceof RebaseApiError && error.status === 404 && error.code !== "UNKNOWN_STORAGE_SOURCE") {
+    if (error instanceof CorabaseApiError && error.status === 404 && error.code !== "UNKNOWN_STORAGE_SOURCE") {
         console.error(chalk.gray("  This backend has no storage maintenance routes: they arrived in 0.25, and need storage configured."));
     }
     process.exit(1);
@@ -193,7 +193,7 @@ async function confirm(question: string): Promise<boolean> {
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 /** Whether an error is a backend without the route asked for, as opposed to a source it does not serve. */
-const isMissingRoute = (error: unknown) => error instanceof RebaseApiError && error.status === 404
+const isMissingRoute = (error: unknown) => error instanceof CorabaseApiError && error.status === 404
     && error.code !== "UNKNOWN_STORAGE_SOURCE" && error.code !== "STORAGE_SCAN_NOT_FOUND";
 
 /** One line of a running scan's progress, rewritten in place on a terminal. */
@@ -487,7 +487,7 @@ async function listLeftBehind(
         try {
             page = await backend.request("POST", "/move/verify", { ...request, ...(cursor ? { cursor } : {}), limit: 500 });
         } catch (error: unknown) {
-            if (error instanceof RebaseApiError && error.status === 404 && error.code !== "UNKNOWN_STORAGE_SOURCE") return undefined;
+            if (error instanceof CorabaseApiError && error.status === 404 && error.code !== "UNKNOWN_STORAGE_SOURCE") return undefined;
             fail("Failed to list the source again after the move", error, backend.baseUrl);
         }
         checked += page.checked;
@@ -539,10 +539,10 @@ export async function storageCommand(subcommand: string | undefined, rawArgs: st
 
 function printStorageHelp(): void {
     console.log(`
-${chalk.bold("corabase storage")} — Stored files, through the running backend
+${chalk.bold("cora storage")} — Stored files, through the running backend
 
 ${chalk.green.bold("Usage")}
-  corabase storage ${chalk.blue("<command>")} [options]
+  cora storage ${chalk.blue("<command>")} [options]
 
 ${chalk.green.bold("Commands")}
   ${chalk.blue.bold("ls")} ${chalk.gray("[:prefix]")}       List stored files and folders
@@ -577,9 +577,9 @@ ${chalk.green.bold("move Options")}
 ${chalk.green.bold("Target options")}  ${chalk.gray("(every command)")}
   ${chalk.blue("--project <slug>")}  A Corabase Cloud project, through the console's Studio proxy
   ${chalk.blue("--cloud")}           The Corabase Cloud project this directory is linked to
-  ${chalk.blue("--url <server>")}    A server at this address ${chalk.gray("(else CORABASE_BASE_URL, then \`corabase dev\`)")}
+  ${chalk.blue("--url <server>")}    A server at this address ${chalk.gray("(else CORABASE_BASE_URL, then \`cora dev\`)")}
   ${chalk.blue("--token <bearer>")}  Send this bearer instead of the service key
-  ${chalk.blue("--session")}         Send the session \`corabase auth login\` stored
+  ${chalk.blue("--session")}         Send the session \`cora auth login\` stored
   ${chalk.blue("--anon")}            Send no credential
 
 ${chalk.green.bold("Notes")}

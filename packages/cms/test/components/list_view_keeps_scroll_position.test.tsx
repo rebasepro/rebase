@@ -3,7 +3,7 @@
  *
  * Coming back from a record opened full screen lands where the list was left.
  *
- * `#full` replaces the collection view (`RebaseRoute`), so Back mounts a new
+ * `#full` replaces the collection view (`CorabaseRoute`), so Back mounts a new
  * one. `useDataTableController` keeps the offset and the rows it was over and
  * offers them as `initialScroll` / `onScroll`; the table and card views took
  * them, the list view never did, and every return started at the top.
@@ -51,7 +51,7 @@ jest.mock("@corabase/app", () => {
         useTranslation: () => ({ t: (key: string) => key }),
         useData: () => ({ table: () => ({ count: async () => rows.length, find: async () => ({ data: [] }) }) }),
         useAuthController: () => ({ user: { uid: "u1" } }),
-        useRebaseContext: () => ({ authController: { user: { uid: "u1" } } }),
+        useCorabaseContext: () => ({ authController: { user: { uid: "u1" } } }),
         useUserConfigurationPersistence: () => undefined,
         useAnalyticsController: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], components: {}, resolvedSlots: [] }),

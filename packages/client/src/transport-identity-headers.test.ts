@@ -10,7 +10,7 @@ import { createTransport } from "./transport";
  * the server echoed it back on two routes, and no client ever put it on a
  * request — a documented signal with a receiver and no sender. The same gap
  * cost the control plane the ability to refuse an old CLI by name, because
- * nothing in a `corabase cloud` request said which CLI it was.
+ * nothing in a `cora cloud` request said which CLI it was.
  *
  * Both are advisory. Neither can ever displace `Authorization`, which is the
  * one thing a caller-supplied default header set must not be able to do — so

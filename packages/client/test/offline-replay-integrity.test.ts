@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "@jest/globals";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import type { PendingMutation } from "../src/offline-store";
 import { fakeServer, manager, networkError, restoreNavigator, setNavigatorOnLine } from "./support/offline-fake-server";
 
@@ -18,7 +18,7 @@ describe("a replayed create answered 409 (H1)", () => {
         return { server, errors, offline, posts };
     }
 
-    const conflict = () => new RebaseApiError("duplicate key value violates unique constraint \"posts_email_key\"", { status: 409, code: "CONFLICT" });
+    const conflict = () => new CorabaseApiError("duplicate key value violates unique constraint \"posts_email_key\"", { status: 409, code: "CONFLICT" });
 
     it("a conflict that is not this write's own first attempt is reported, not dropped as synced", async () => {
         const { server, errors, offline, posts } = queuedCreate();
@@ -33,7 +33,7 @@ describe("a replayed create answered 409 (H1)", () => {
 
         expect(result).toEqual({ flushed: 0, remaining: 0 });
         expect(errors).toHaveLength(1);
-        expect((errors[0].error as RebaseApiError).status).toBe(409);
+        expect((errors[0].error as CorabaseApiError).status).toBe(409);
         expect(offline.api.status().lastError).toContain("duplicate key");
         expect(await offline.api.pending()).toEqual([]);
         expect(server.rows.size).toBe(0);
@@ -168,7 +168,7 @@ describe("a request in flight across a change of user (H3)", () => {
  * reported with the same error as the write that was actually refused.
  */
 describe("a coalesced edit the server refuses over one field (RTO-18)", () => {
-    const unknownField = () => new RebaseApiError("'posts' has no field 'legacy'.", { status: 400, code: "VALIDATION_UNKNOWN_FIELDS" });
+    const unknownField = () => new CorabaseApiError("'posts' has no field 'legacy'.", { status: 400, code: "VALIDATION_UNKNOWN_FIELDS" });
 
     it("keeps the user's other edits, and reports only the refused one", async () => {
         const server = fakeServer();
@@ -192,7 +192,7 @@ describe("a coalesced edit the server refuses over one field (RTO-18)", () => {
         expect(await posts.findById("1")).toMatchObject({ title: "new title", legacy: "l" });
         expect(errors).toHaveLength(1);
         expect(errors[0].mutation.data).toEqual({ legacy: "x" });
-        expect((errors[0].error as RebaseApiError).code).toBe("VALIDATION_UNKNOWN_FIELDS");
+        expect((errors[0].error as CorabaseApiError).code).toBe("VALIDATION_UNKNOWN_FIELDS");
     });
 
     it("a write discarded because an earlier one was refused says so", async () => {
@@ -210,11 +210,11 @@ describe("a coalesced edit the server refuses over one field (RTO-18)", () => {
 
         setNavigatorOnLine(true);
         server.setReject((op, id) => op === "update" && id === "1"
-            ? new RebaseApiError("Forbidden by policy", { status: 403, code: "FORBIDDEN" })
+            ? new CorabaseApiError("Forbidden by policy", { status: 403, code: "FORBIDDEN" })
             : undefined);
         await offline.sync();
 
-        expect(errors.map(({ error }) => (error as RebaseApiError).code)).toEqual(["FORBIDDEN", "DEPENDENCY_REJECTED"]);
+        expect(errors.map(({ error }) => (error as CorabaseApiError).code)).toEqual(["FORBIDDEN", "DEPENDENCY_REJECTED"]);
         expect(errors[1].error.message).toContain("Forbidden by policy");
         expect(server.rows.get("2")).toMatchObject({ title: "fine" });
     });

@@ -35,7 +35,7 @@ import type { TablePatch } from "@corabase/types";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import { TableSourceEditor } from "../../../server/src/api/table-source-editor.js";
 import { generateAccessToken } from "../../../server/src/auth/jwt.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
@@ -114,7 +114,7 @@ describe("a live schema apply is served by the Postgres driver without a restart
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
     let root: string;
     let schemaDir: string;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>> | undefined;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>> | undefined;
     const app = new Hono<HonoEnv>();
     const server = createServer();
     const sockets: NodeWebSocket[] = [];
@@ -197,7 +197,7 @@ describe("a live schema apply is served by the Postgres driver without a restart
         commitAll("init");
 
         connection = createPostgresDatabaseConnection(container.connectionString);
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app,
             server,
             schemaDir,
@@ -225,7 +225,7 @@ describe("a live schema apply is served by the Postgres driver without a restart
         for (const ws of sockets) ws.terminate();
         await backend?.shutdown(1_000).catch(() => {});
         process.env.NODE_ENV = originalNodeEnv;
-        _resetRebaseMock();
+        _resetCorabaseMock();
         await connection?.pool.end().catch(() => {});
         await admin?.end().catch(() => {});
         if (root) fs.rmSync(root, { recursive: true, force: true });

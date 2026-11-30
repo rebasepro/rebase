@@ -1,9 +1,9 @@
 /**
  * E2E: the server ending a backend's idle connections is one WARN line.
  *
- * `corabase db branch create --force` closes the database it copies with
+ * `cora db branch create --force` closes the database it copies with
  * `pg_terminate_backend`, and each idle pool connection heard it as an error:
- * fifteen forced creates beside a running `corabase dev` printed 220
+ * fifteen forced creates beside a running `cora dev` printed 220
  * `❌ [ERROR] [pg-pool] Unexpected pool error` lines. Here a real backend's
  * main and direct pools hold idle connections, they are terminated the way
  * `BranchService` terminates them, and what the pools logged is counted. The

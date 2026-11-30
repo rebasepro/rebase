@@ -26,7 +26,7 @@
  * **Bare versions are checked inside code fences and uncommented code only.** A
  * fence is something a reader copies; a stale version in one is a broken
  * instruction. Prose and comments are where the honest history lives —
- * "`corabase doctor --policies` catches this, from 0.10.0 on", "a panel used
+ * "`cora doctor --policies` catches this, from 0.10.0 on", "a panel used
  * before 0.17.0 holds the old value", "that capability landed after 0.16.0" —
  * and those sentences are frozen facts about past releases, not pins. Flagging
  * them would mean an allowlist that grows on every release, so they are left
@@ -139,12 +139,12 @@ const ANCHORS = [
         what: "rls-check banner"
     },
     {
-        // `corabase init`'s own line, quoted by the /cli page's terminal run:
+        // `cora init`'s own line, quoted by the /cli page's terminal run:
         // "Pinning 11 @corabase package(s) to 0.23.0...". It is the version a
         // new project gets today, so it moves with the release.
         id: "init-pin-line",
         re: /@corabase package\(s\) to (\d+\.\d+\.\d+)/g,
-        what: "`corabase init` pin line"
+        what: "`cora init` pin line"
     },
     {
         // A tag of this repository: the Terraform module's

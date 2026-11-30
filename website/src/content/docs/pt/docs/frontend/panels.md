@@ -1,30 +1,30 @@
 ---
-sourceHash: 09903b2d132b9a13
+sourceHash: e363f64e1f694e32
 title: Painéis em uma página própria
 sidebar_label: Painéis em suas próprias páginas
 description: "Exiba uma tabela, o formulário de um registro, um registro ou um valor em uma página própria: CollectionPanel, RecordForm, RecordDetail, FieldValue e CollectionsProvider, sem nenhuma estrutura de admin em torno deles."
 ---
 
 Você não precisa de todo o admin para exibir uma tabela. O `<CollectionPanel>` recebe
-uma tabela pelo seu slug e funciona em qualquer lugar sob o `<Rebase>` e um
-roteador do React Router, sem `<RebaseCMS>`, `<RebaseNavigation>` ou `<RebaseShell>`:
+uma tabela pelo seu slug e funciona em qualquer lugar sob o `<Corabase>` e um
+roteador do React Router, sem `<CorabaseCMS>`, `<CorabaseNavigation>` ou `<CorabaseShell>`:
 
 ```tsx
-import { Rebase, useRebaseAuthController } from "@corabase/app";
+import { Corabase, useCorabaseAuthController } from "@corabase/app";
 import { CollectionPanel } from "@corabase/cms";
 // Plus BrowserRouter, or any other router, from "react-router".
 
 export function App() {
-    const authController = useRebaseAuthController({ client });
+    const authController = useCorabaseAuthController({ client });
 
     return (
-        <Rebase client={client} authController={authController}>
+        <Corabase client={client} authController={authController}>
             <BrowserRouter>
                 <MyPageLayout>
                     <CollectionPanel collection="posts"/>
                 </MyPageLayout>
             </BrowserRouter>
-        </Rebase>
+        </Corabase>
     );
 }
 ```
@@ -35,7 +35,7 @@ lateral, e `useUrlController().routesMounted` é `false` para os seus próprios
 componentes ali. Qualquer roteador funciona: um `<BrowserRouter>` simples, um
 `<MemoryRouter>` ou um roteador de dados (data router). Um roteador ainda é obrigatório. Um data router
 também permite que um registro com alterações não salvas impeça a navegação dentro do app; sob os
-outros, apenas o aviso de saída de página do navegador o protege. Envolva o painel em `<RebaseAuthGate>` se a página
+outros, apenas o aviso de saída de página do navegador o protege. Envolva o painel em `<CorabaseAuthGate>` se a página
 deve exibir o login do Corabase primeiro.
 
 ## O que um painel exibe
@@ -133,7 +133,7 @@ determinado local, passe `fields`.
 
 O `<RecordForm>` faz o mesmo para o formulário de um registro (chamava-se `EntityFormPanel`
 antes da versão 0.29; esse nome ainda funciona e emite um aviso uma vez). Ele carrega o registro
-por `id`, salva-o por meio da camada de dados do `<Rebase>` como o próprio
+por `id`, salva-o por meio da camada de dados do `<Corabase>` como o próprio
 formulário do admin faz e chama `onSaved` após cada salvamento com o registro salvo da forma como o
 servidor envia a linha, `row`, e seu `id`. Omita o `id` para criar um
 registro. O `onClose` é chamado quando o formulário solicita o fechamento, por exemplo, após
@@ -149,7 +149,7 @@ seu registro ser excluído:
 
 Assim como o `CollectionPanel`, o formulário e o `RecordDetail` recebem uma tabela pelo seu slug
 (`path="posts"` também funciona). Cada tabela que o servidor disponibiliza é conhecida por eles,
-sob o `<RebaseCMS>`, sob um `CollectionsProvider`, ou sem escopo superior, caso
+sob o `<CorabaseCMS>`, sob um `CollectionsProvider`, ou sem escopo superior, caso
 em que o painel traz o seu próprio. Uma coleção externa é passada
 como valor. Uma nomeada por um caminho que nada serve informará que o registro não foi encontrado.
 
@@ -214,7 +214,7 @@ O `<FieldValue>` renderiza um valor da mesma maneira, dentro do seu próprio JSX
 valor conforme o servidor o envia. Um belongsTo chega como sua chave estrangeira
 (`order.customerId`), portanto `field="customer" value={order.customerId}` renderiza o título
 do registro relacionado; nomear a própria chave estrangeira, `field="customerId"`,
-faz o mesmo. Ele precisa que a tabela seja conhecida acima dele, por `<RebaseCMS>` ou por um
+faz o mesmo. Ele precisa que a tabela seja conhecida acima dele, por `<CorabaseCMS>` ou por um
 `CollectionsProvider`. Uma coleção ou campo desconhecido lança um erro
 identificando-o.
 
@@ -239,7 +239,7 @@ function OrderList() {
 Os três painéis trazem seu próprio `CollectionsProvider` quando nenhum está acima deles. Essa
 é a etapa subjacente, e você mesmo pode montá-lo para compartilhar um escopo entre
 vários painéis ou para usar as partes de nível mais baixo (`CollectionViewBinding`,
-`useSidePanel`) abaixo dele. Ele aceita as mesmas entradas que o `<RebaseCMS>`:
+`useSidePanel`) abaixo dele. Ele aceita as mesmas entradas que o `<CorabaseCMS>`:
 
 ```tsx
 import { CollectionPanel, CollectionsProvider } from "@corabase/cms";

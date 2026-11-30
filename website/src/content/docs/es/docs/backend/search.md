@@ -1,5 +1,5 @@
 ---
-sourceHash: 4981acc02d1ff501
+sourceHash: b20db15d42dc2e04
 title: Búsqueda
 sidebar_label: Búsqueda
 description: Cómo se comporta .search() por defecto y cómo una tabla se habilita para la búsqueda de texto completo con clasificación sobre las columnas especificadas — incluyendo contenido JSONB y arrays.
@@ -34,7 +34,7 @@ tres límites que ninguna configuración interna puede solucionar:
   puede estar en la página siete.
 - **No puede utilizar un índice.** Un `%` al inicio anula un árbol B (B-tree), por lo que cada búsqueda es
   un escaneo secuencial. Está bien para mil filas; un abismo para un millón.
-  `corabase doctor` nombra las tablas donde esto ha comenzado a importar: sin
+  `cora doctor` nombra las tablas donde esto ha comenzado a importar: sin
   bloque `search` y más de unas 10.000 filas.
 
 El término coincide **literalmente**: `%` y `_` son metacaracteres de LIKE y
@@ -98,7 +98,7 @@ intento de escribir en ella directamente, por lo que el índice no puede desincr
 nunca es devuelta por la API.
 
 Se generan en `.rebase/sql/search.sql`, junto a `schema.sql` y
-`policies.sql`, y `corabase db push` los aplica por ti — nada adicional que
+`policies.sql`, y `cora db push` los aplica por ti — nada adicional que
 ejecutar. Tienen su propio archivo porque una columna `tsvector` generada necesita que
 exista primero una función auxiliar `IMMUTABLE` (`unaccent` es solo `STABLE`, y
 aplanar un documento `jsonb` necesita una función que retorne conjuntos), y Atlas — el
@@ -106,10 +106,10 @@ motor detrás de `db push` — no puede gestionar funciones en su plan gratuito.
 
 Una consecuencia que vale la pena conocer si despliegas mediante migraciones en lugar de push:
 añadir un bloque `search` por sí solo no produce ninguna migración, porque el esquema que
-Atlas compara no ha cambiado. `corabase db generate` lo indica cuando esto ocurre.
-El bloque todavía se aplica mediante `corabase db push` y por la verificación del esquema en
+Atlas compara no ha cambiado. `cora db generate` lo indica cuando esto ocurre.
+El bloque todavía se aplica mediante `cora db push` y por la verificación del esquema en
 el momento del arranque; para incluirlo explícitamente en una migración, añade `.rebase/sql/search.sql`,
-que `corabase db generate` acaba de escribir, al final de una de ellas.
+que `cora db generate` acaba de escribir, al final de una de ellas.
 
 ### Modificar el bloque más adelante
 

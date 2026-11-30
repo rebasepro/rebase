@@ -165,7 +165,7 @@ describe("checkPolicyDrift", () => {
 
         expect(drift.missing.length).toBeGreaterThan(0);
         expect(formatPolicyDrift(drift)).toContain("Missing");
-        expect(formatPolicyDrift(drift)).toContain("corabase db push");
+        expect(formatPolicyDrift(drift)).toContain("cora db push");
     });
 
     it("flags a stale policy left by an earlier push as orphaned", async () => {

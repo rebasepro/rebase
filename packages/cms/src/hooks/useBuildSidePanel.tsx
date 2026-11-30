@@ -14,7 +14,7 @@ import { JSON_TAB_VALUE, HISTORY_TAB_VALUE } from "../util/view_constants";
 import React, { Suspense } from "react";
 import { CircularProgressCenter } from "@corabase/ui";
 // Lazy: this hook runs on every page (the side-panel provider is mounted by
-// RebaseNavigation), and the panel's form stack is not needed until one opens.
+// CorabaseNavigation), and the panel's form stack is not needed until one opens.
 import { LazySidePanelBinding as SidePanelBinding } from "../components/lazy_record_views";
 
 /**

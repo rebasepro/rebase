@@ -110,7 +110,7 @@ describe("the author of a schema commit", () => {
 });
 
 /**
- * Where `createRebaseBackend` reads the account from: the auth in use. The
+ * Where `createCorabaseBackend` reads the account from: the auth in use. The
  * built-in adapter answers through its user management, as a custom adapter
  * with user management does; one with only `resolveUser` answers through that.
  */

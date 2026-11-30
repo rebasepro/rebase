@@ -1,5 +1,5 @@
 ---
-sourceHash: 97d169851914ab71
+sourceHash: a53b6609d6c01c53
 title: Sincronizzazione offline e local-first
 sidebar_label: Offline
 description: "Abilita il motore di sincronizzazione local-first dell'SDK tipizzato di Corabase: un database locale di righe, scritture offline istantanee con rollback e live query reattive."
@@ -18,7 +18,7 @@ Da questo derivano tre conseguenze:
 È disattivato per impostazione predefinita. Si attiva con una sola opzione:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: "https://api.example.com",
     offline: true
 });
@@ -149,7 +149,7 @@ La riesecuzione (replay) avviene automaticamente: quando il browser genera l'eve
 Una scrittura in coda può essere rifiutata: validazione, row-level security, una riga eliminata da qualcun altro. Questi casi non si risolvono mai da soli, quindi il motore ripristina le righe locali a come erano prima della scrittura, scarta le modifiche in coda costruite su di essa e ti avvisa:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         onSyncError: (error, mutation) => {
@@ -161,7 +161,7 @@ const client = createRebaseClient({
 
 Una riga eliminata da qualcun altro è l'unico caso che non viene sottoposto a rollback. Una `delete` in coda su di essa ha ottenuto lo scopo previsto, quindi viene considerata sincronizzata e non viene segnalata. Una modifica in coda su di essa viene segnalata e la riga viene rimossa dal database locale anziché ripristinata, poiché il server non la possiede più.
 
-La propagazione a cascata è mirata: un'`update` viene scartata insieme alla scrittura che ha modificato, perché fallirebbe nello stesso modo. Una successiva `create` o `delete` per la stessa riga è indipendente e viene conservata. Il rifiuto di una `create` di una riga creata offline comporta anche l'eliminazione di ogni scrittura in coda, in qualsiasi tabella, i cui valori facciano riferimento all'ID temporaneo della riga. Una scrittura scartata non è mai stata inviata. Viene segnalata con un `RebaseApiError` il cui `code` è `DEPENDENCY_REJECTED` e la cui `cause` è il rifiuto che ne ha determinato l'annullamento, così da poterla distinguere dalla scrittura effettivamente rifiutata dal server.
+La propagazione a cascata è mirata: un'`update` viene scartata insieme alla scrittura che ha modificato, perché fallirebbe nello stesso modo. Una successiva `create` o `delete` per la stessa riga è indipendente e viene conservata. Il rifiuto di una `create` di una riga creata offline comporta anche l'eliminazione di ogni scrittura in coda, in qualsiasi tabella, i cui valori facciano riferimento all'ID temporaneo della riga. Una scrittura scartata non è mai stata inviata. Viene segnalata con un `CorabaseApiError` il cui `code` è `DEPENDENCY_REJECTED` e la cui `cause` è il rifiuto che ne ha determinato l'annullamento, così da poterla distinguere dalla scrittura effettivamente rifiutata dal server.
 
 Le modifiche consecutive a una stessa riga mentre si è offline vengono unite in una singola scrittura accodata, evitando che la compilazione progressiva di un modulo faccia crescere la coda a dismisura. Una scrittura che la coda ha già iniziato a inviare non viene unita: una modifica effettuata dopo un tentativo di riesecuzione la cui risposta è andata persa viene accodata come un aggiornamento a sé stante, e l'eliminazione di una riga creata offline viene inviata anziché annullata rispetto alla sua creazione, poiché il server potrebbe già contenere la riga. Se il server rifiuta la scrittura unita a causa dei suoi contenuti (un 400, 403 o 422 — ad esempio, un campo rimosso da una modifica allo schema mentre l'utente era offline), il motore la risuddivide nelle singole modifiche e le riesegue una per una. Solo la modifica rifiutata dal server viene annullata e segnalata; le altre vengono mantenute.
 
@@ -170,7 +170,7 @@ Le modifiche consecutive a una stessa riga mentre si è offline vengono unite in
 Per impostazione predefinita, una modifica accodata offline sovrascrive ciò che il server contiene per i campi modificati, anche se qualcun altro li ha modificati nel frattempo. Per gestire diversamente questo scenario, passa `onConflict`. Un'`update` in coda viene quindi rieseguita con `If-Match`, la versione della riga rispetto alla quale è stata effettuata la modifica; se la riga è cambiata nel frattempo, il server la rifiuta con un errore 412 e `onConflict` decide l'azione:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         onConflict: async (error, mutation) =>
@@ -232,7 +232,7 @@ In modalità cookie non viene memorizzato alcun dato sulla sessione sul disposit
 `keepLastUser: true` cambia questo comportamento. Il client ricorda l'ultimo utente che ha effettuato l'accesso sul dispositivo (solo il suo ID) e un ricaricamento offline apre invece il database locale di quell'utente. Le scritture effettuate in tale stato vengono accodate a suo nome, ma nessuna viene rieseguita finché la sessione non è confermata: quando la connessione viene ripristinata, il client aggiorna la sessione e anche un nuovo accesso la conferma. Se il server rifiuta la sessione, o se qualcun altro effettua l'accesso, il dispositivo cambia utente e le scritture in coda rimangono associate al rispettivo autore finché questi non effettua nuovamente l'accesso. Nel frattempo `status().unverifiedUser` è `true`, e questo vale anche online: fino alla risposta del refresh, le scritture vengono accodate anziché essere inviate senza credenziali, e le letture ricevono risposta dalle righe locali dell'utente. Ciò che il server restituisce a una richiesta priva di sessione è quanto un chiamante non autenticato può visualizzare, pertanto non viene conservato.
 
 ```typescript
-createRebaseClient({
+createCorabaseClient({
     baseUrl: API_URL,
     auth: { authFlowMode: "cookie" },
     offline: { keepLastUser: true }
@@ -246,7 +246,7 @@ createRebaseClient({
 `maxCachedRowsPerTable` e `maxCachedQueriesPerTable` erano precedentemente `…PerCollection`.
 
 ```typescript
-createRebaseClient({
+createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         store: myCustomStore,                 // default: IndexedDB in the browser, memory elsewhere
@@ -300,9 +300,9 @@ Il client non è una replica del tuo database e non pretende di esserlo:
 
 ```tsx
 import React from "react";
-import type { CreateRebaseClientResult } from "@corabase/client";
+import type { CreateCorabaseClientResult } from "@corabase/client";
 
-export function SyncIndicator({ client }: { client: CreateRebaseClientResult }) {
+export function SyncIndicator({ client }: { client: CreateCorabaseClientResult }) {
     const offline = client.offline!;
     const [status, setStatus] = React.useState(offline.status());
     React.useEffect(() => offline.onStatusChange(setStatus), [offline]);

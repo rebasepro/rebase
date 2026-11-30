@@ -1,5 +1,5 @@
 /**
- * End-to-end for the headless scaffold: `corabase init --headless`.
+ * End-to-end for the headless scaffold: `cora init --headless`.
  *
  * Scaffolds a headless project the way a user would, installs it from real
  * tarballs, points it at a database whose tables it has never been told about,
@@ -197,10 +197,10 @@ async function run() {
 
         // ── 5. Boot ──────────────────────────────────────────────────────
         console.log("\n🚀 Step 5: Booting the API...");
-        // Stop if something else owns the port: `corabase dev` would fall back to
+        // Stop if something else owns the port: `cora dev` would fall back to
         // another one and every assertion below would hit the wrong server.
         await assertPortFree(backendPort);
-        // `corabase dev` otherwise derives a per-project port, so pin one.
+        // `cora dev` otherwise derives a per-project port, so pin one.
         // The project's own CLI, not the monorepo's: booting through the latter
         // loads a second copy of @corabase/server, and module-level state like
         // the JWT config then lands in whichever copy called `configureJwt`.
@@ -285,9 +285,9 @@ async function run() {
         console.log("\n📦 Step 7: Using the SDK against the derived API...");
         const sdkScript = path.join(projectPath, "sdk-check.ts");
         fs.writeFileSync(sdkScript, `
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const rebase = createRebaseClient({ baseUrl: "${base}", token: "${serviceKey}" });
+const rebase = createCorabaseClient({ baseUrl: "${base}", token: "${serviceKey}" });
 
 // No collections option, no config, no generated types — just a table name.
 const posts = await rebase.data.table("posts").find({ limit: 5 });

@@ -5,7 +5,7 @@ import gpxFilesCollection from "./gpx_files";
 
 // Introspected as an owned-child: belongs to gpx_files (its only NOT NULL foreign key) and nothing else references it.
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "timestamp" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 
 const gpsPointsCollection = defineCollection({

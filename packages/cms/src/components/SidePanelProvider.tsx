@@ -17,7 +17,7 @@ import { useAuthController, useBridgeRegistration, NavigationBlockerProvider } f
  *
  * After the admin extraction refactor, `useBuildSidePanel` lives
  * in the admin package while the context it feeds into lives in core.
- * This provider bridges the two: place it inside the `<Rebase>` tree and
+ * This provider bridges the two: place it inside the `<Corabase>` tree and
  * above any component that calls `useSidePanel()`.
  *
  * Also auto-registers the side entity controller and breadcrumbs into the
@@ -26,15 +26,15 @@ import { useAuthController, useBridgeRegistration, NavigationBlockerProvider } f
  *
  * @example
  * ```tsx
- * <Rebase ...>
+ * <Corabase ...>
  *   {({ loading }) => (
  *     <SidePanelProvider>
- *       <RebaseRoutes>
+ *       <CorabaseRoutes>
  *         ...
- *       </RebaseRoutes>
+ *       </CorabaseRoutes>
  *     </SidePanelProvider>
  *   )}
- * </Rebase>
+ * </Corabase>
  * ```
  *
  * @group Components

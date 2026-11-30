@@ -34,7 +34,7 @@ Your Corabase Cloud projects are there already. That is the whole setup for them
 Run this once for each server you host yourself:
 
 ```bash
-corabase cloud connect https://admin.example.com
+cora cloud connect https://admin.example.com
 ```
 
 It adds the instance to your Corabase account and prints two variables. Set them
@@ -62,11 +62,11 @@ cron jobs. Deploys, environment variables and logs stay on your own server.
 - **Calls go through Corabase Cloud.** Claude talks to the connector, and the
   connector to your server. A server you never connect keeps its own
   [remote MCP endpoint](/docs/ai/remote-mcp/), with nothing in between.
-- **To disconnect one**, run `corabase cloud connect --remove https://admin.example.com`,
+- **To disconnect one**, run `cora cloud connect --remove https://admin.example.com`,
   or remove the two variables from the server.
 
 Adding an instance needs the organization's owner or admin role, like reaching
-a project's data does. `corabase cloud connect --list` shows the ones you added.
+a project's data does. `cora cloud connect --list` shows the ones you added.
 
 ## What Claude can do with it
 
@@ -96,14 +96,14 @@ The other four change production, and each one asks first:
 | `env` | Sets or removes environment variables; a change applies at the next deploy |
 | `cron` | Runs a cron job now, or switches one on or off |
 
-Deploying code from your machine stays with the CLI (`corabase cloud deploy`) and
+Deploying code from your machine stays with the CLI (`cora cloud deploy`) and
 the [local MCP server](/docs/ai/mcp/), which also covers local development,
 schema generation and database branches.
 
 ## Skills
 
 The connector also serves the 24 [Corabase agent skills](/docs/ai/skills/),
-the same ones `corabase skills install` copies into a project. Claude loads one
+the same ones `cora skills install` copies into a project. Claude loads one
 when the task calls for it: how to define a table, write a hook, set up auth,
 deploy. Nothing needs installing. Claude Code lists them as
 `<connector>:rebase-tables` and so on, under the name you gave the connector.

@@ -1,5 +1,5 @@
 ---
-sourceHash: fab77274970e9375
+sourceHash: dccdab21acd86789
 title: Backups e restauração
 sidebar_label: Backups
 description: Crie, agende, liste e restaure backups de banco de dados com pg_dump — o que um backup contém, o arquivo de roles que o acompanha e a única coisa que ele não cobre, seus arquivos enviados.
@@ -24,28 +24,28 @@ separadamente, com um agendamento próprio.
 
 ```bash
 # Back up to a local directory (custom format, compressed)
-corabase db backup --out ./backups
+cora db backup --out ./backups
 
 # Back up straight to private object storage
-corabase db backup --out s3://my-private-bucket/backups
+cora db backup --out s3://my-private-bucket/backups
 
 # List what you have
-corabase db backups list
+cora db backups list
 
 # Restore into a FRESH database (does not touch the live one)
-corabase db restore ./backups/rebase-app-20260714T030000Z.dump \
+cora db restore ./backups/rebase-app-20260714T030000Z.dump \
   --create-db --target-db app_restored
 ```
 
-O banco de dados é aquele que todos os outros [comandos `corabase db`](/docs/cli/database/)
+O banco de dados é aquele que todos os outros [comandos `cora db`](/docs/cli/database/)
 resolvem, na mesma ordem: `--database-url`, `DATABASE_URL` no shell, a
 [branch](/docs/backend/branching/) para a qual o checkout está apontado, `DATABASE_URL`
-no `.env`, Postgres no Docker (`--docker`, ou o último `corabase dev --docker`),
+no `.env`, Postgres no Docker (`--docker`, ou o último `cora dev --docker`),
 e então o banco de dados de desenvolvimento gerenciado, que o `restore` recusa.
 
-Um `--out` relativo, o padrão `./backups` e o caminho de dump fornecido para `corabase db restore`
+Um `--out` relativo, o padrão `./backups` e o caminho de dump fornecido para `cora db restore`
 são todos resolvidos em relação ao diretório de onde você executa o `rebase`, normalmente a raiz do projeto,
-para que `corabase db backup` e `corabase db backups list` se encontrem no mesmo lugar. Um
+para que `cora db backup` e `cora db backups list` se encontrem no mesmo lugar. Um
 `BACKUP_DESTINATION` relativo é resolvido em relação ao diretório do backend, de onde o
 servidor também o lê. Todos os três comandos recusam qualquer opção não suportada
 antes de executar qualquer ação, indicando aquela que você provavelmente pretendia usar. A senha é repassada
@@ -54,7 +54,7 @@ linha de comando, para que nenhuma mensagem de erro ou lista de processos a exib
 
 ## O que é um backup
 
-O `corabase db backup` executa o `pg_dump` no formato customizado (`-Fc`), que é compactado
+O `cora db backup` executa o `pg_dump` no formato customizado (`-Fc`), que é compactado
 e pode ser restaurado seletivamente. Os arquivos são nomeados como
 `rebase-<db>-<YYYYMMDD>T<HHMMSS>Z.dump`; o timestamp UTC no nome é o que
 a retenção e a listagem usam para ordenação.
@@ -84,7 +84,7 @@ em nível de linha do dump mencionam uma delas — `rebase_user`. Restaurado em 
 o primeiro `GRANT` para essa role falha e a restauração é interrompida.
 
 Mantenha os dois arquivos juntos. A CLI faz o upload e os restaura como um par, um
-backup agendado expurga ambos juntos, e o `corabase db restore` procura pelo `.globals.sql` no mesmo
+backup agendado expurga ambos juntos, e o `cora db restore` procura pelo `.globals.sql` no mesmo
 diretório ou prefixo do `.dump`. As roles são recriadas **sem senhas**;
 defina-as novamente após uma restauração em um novo cluster. O `PG_DUMPALL_PATH` aponta para um
 binário `pg_dumpall` específico.
@@ -98,7 +98,7 @@ chamam. Um dump sem ele não contém usuários e não pode ser restaurado de for
 dados vazio: as tabelas que ele contém possuem políticas que chamam funções
 que ele não possui.
 
-Portanto, o `corabase db backup` recusa um `--exclude-schema` que corresponda a `rebase`, de acordo
+Portanto, o `cora db backup` recusa um `--exclude-schema` que corresponda a `rebase`, de acordo
 com as próprias regras de padrão do pg_dump (incluindo `reb*` e `*`), antes de executar qualquer coisa.
 Essas regras passam a sintaxe de expressão regular adiante fora de aspas duplas, então
 `[r]ebase` e `audit|rebase` também são recusados, e o servidor é consultado sobre
@@ -171,7 +171,7 @@ instale você mesmo as ferramentas de cliente (consulte a próxima seção).
 ## Compatibilidade de versões
 
 O `pg_dump` e o `pg_restore` devem ser da **mesma versão major que o servidor ou
-mais recente**. O `corabase db backup` e o `corabase db restore` verificam a versão major do cliente
+mais recente**. O `cora db backup` e o `cora db restore` verificam a versão major do cliente
 em relação ao `server_version_num` do servidor ativo antes de fazer o dump ou restaurar, e
 interrompem a operação indicando a solução caso sejam incompatíveis ou caso
 o binário esteja ausente:
@@ -210,7 +210,7 @@ apenas as linhas que as políticas da role que faz o dump permitem. Há duas sa�
    ALTER ROLE my_backup_role BYPASSRLS;
    ```
 
-2. **`corabase db backup --enable-row-security`.** O Corabase define `app.uid` e
+2. **`cora db backup --enable-row-security`.** O Corabase define `app.uid` e
    `app.user_roles` para que a política gerada `admin_full_access` permita o
    dump, e exibe um aviso informando a troca feita: uma tabela cujas
    políticas não incluam nenhuma regra de admin sairá incompleta, e nada alertará sobre isso.
@@ -218,7 +218,7 @@ apenas as linhas que as políticas da role que faz o dump permitem. Há duas sa�
 ## Restauração
 
 ```bash
-corabase db restore <backup> [--target-db <name>] [--create-db] [--clean] [--yes]
+cora db restore <backup> [--target-db <name>] [--create-db] [--clean] [--yes]
 ```
 
 O `restore` executa o `pg_restore` e é destrutivo, por isso nunca é automático:
@@ -238,11 +238,11 @@ schema que o backup cria (por exemplo, `rebase`) e cada tabela que o backup
 cria em um schema que ele não recria por inteiro (`public`), com `CASCADE`, e em seguida restaura o
 dump na mesma transação. Antes de pedir confirmação, ela lista o que será removido que o
 backup não contém, como `rebase.atlas_schema_revisions` de
-`corabase db migrate`, uma função, tipo ou sequência em um schema substituído, ou uma
+`cora db migrate`, uma função, tipo ou sequência em um schema substituído, ou uma
 view ou chave estrangeira em outro local que faça referência a uma das tabelas do backup. Uma restauração que falhe em qualquer ponto sofre rollback, e é informado que
 o banco de dados mantém o estado que tinha antes. Ela executa o dump por meio do `psql`, que
 vem acompanhado do `pg_restore` (`PSQL_PATH` aponta para outro), e aguarda no máximo
-15 segundos por um lock, que uma instância em execução do `corabase dev` pode estar segurando.
+15 segundos por um lock, que uma instância em execução do `cora dev` pode estar segurando.
 O `--continue-on-error` ainda executa o próprio `--clean` do pg_restore.
 
 Antes de restaurar, ela recria as roles do cluster a partir do `.globals.sql` do backup
@@ -265,7 +265,7 @@ roles podem estar faltando.
 O procedimento seguro é restaurar ao lado do banco de dados ativo, verificá-lo e só
 então migrar o aplicativo:
 
-1. `corabase db restore <backup> --create-db --target-db app_restored`
+1. `cora db restore <backup> --create-db --target-db app_restored`
 2. Aponte um processo temporário (ou `psql`) para `app_restored` e verifique a contagem de linhas,
    um login e as tabelas com as quais você mais se importa.
 3. Redirecione `DATABASE_URL` para ele, ou renomeie os bancos de dados, durante uma breve

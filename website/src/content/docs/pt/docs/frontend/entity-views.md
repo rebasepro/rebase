@@ -1,5 +1,5 @@
 ---
-sourceHash: 9d67afbb6588ec49
+sourceHash: 2fce6bc1bba7a564
 title: Visualizações de Entidade
 sidebar_label: Visualizações de Entidade
 description: Adicione abas e visualizações personalizadas às páginas de detalhes da entidade para pré-visualizações, métricas, dados relacionados ou interfaces personalizadas.
@@ -25,13 +25,13 @@ import { ArticlePreview } from "../../../../../components/ArticlePreview";
 export const productsCms = customizeTable<typeof products>("products", {
     entityViews: [
         { key: "preview", name: "Preview", Builder: ArticlePreview, position: "start" },
-        "related",   // registered once on <RebaseCMS entityViews>
+        "related",   // registered once on <CorabaseCMS entityViews>
     ],
 });
 ```
 
 Uma entrada é uma visualização, ou a `key` de uma registrada uma única vez em
-`<RebaseCMS entityViews>` (ou `<Rebase entityViews>`), para abas compartilhadas por
+`<CorabaseCMS entityViews>` (ou `<Corabase entityViews>`), para abas compartilhadas por
 várias tabelas. Uma visualização registrada é exibida apenas nas tabelas que especificam sua chave.
 `position: "start"` coloca a aba antes da do formulário; caso contrário, ela é posicionada depois.
 

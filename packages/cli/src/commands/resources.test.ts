@@ -1,5 +1,5 @@
 /**
- * `corabase resources --check` is a CI gate, so it has to fail on drift in every
+ * `cora resources --check` is a CI gate, so it has to fail on drift in every
  * output mode.
  *
  * With `--json` it did not: the JSON branch printed the graph and returned
@@ -87,7 +87,7 @@ const graphFile = () => path.join(root, "rebase.resources.json");
 
 /** Run the command and return its exit code, however it exited. */
 async function run(...flags: string[]): Promise<number> {
-    const line = ["node", "corabase", "resources", ...flags];
+    const line = ["node", "cora", "resources", ...flags];
     process.argv = line;
     process.exitCode = 0;
     try {
@@ -101,7 +101,7 @@ async function run(...flags: string[]): Promise<number> {
 
 const json = (): Record<string, any> => JSON.parse(stdout.join("\n"));
 
-describe("corabase resources --check", () => {
+describe("cora resources --check", () => {
     it.each([[[]], [["--json"]]])("fails when the graph file is missing (%j)", async (extra) => {
         declareBucket();
 
@@ -109,7 +109,7 @@ describe("corabase resources --check", () => {
 
         if (extra.includes("--json")) {
             expect(json().error.code).toBe("resource_graph_missing");
-            expect(json().error.hint).toContain("corabase resources --write");
+            expect(json().error.hint).toContain("cora resources --write");
         } else {
             expect(stderr.join("\n")).toContain("is missing");
         }
@@ -146,7 +146,7 @@ describe("corabase resources --check", () => {
     });
 });
 
-describe("corabase resources --write --json", () => {
+describe("cora resources --write --json", () => {
     it("writes the file and says so", async () => {
         const expected = declareBucket();
 

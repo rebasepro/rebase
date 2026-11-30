@@ -1,5 +1,5 @@
 /**
- * `corabase cloud projects transfer <slug> --to-org <id|slug>`: moving a project
+ * `cora cloud projects transfer <slug> --to-org <id|slug>`: moving a project
  * into another organization through the control plane's `project-transfer`
  * function.
  *
@@ -99,7 +99,7 @@ err: err.join(""),
 exited };
 }
 
-describe("corabase cloud projects transfer", () => {
+describe("cora cloud projects transfer", () => {
     it("POSTs the destination's id to the project's path and reports both organizations", async () => {
         const { out, exited } = await run(argv("triptelier", "--to-org", TO, "--yes", "--json"));
         expect(exited).toBe(false);

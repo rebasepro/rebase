@@ -1,8 +1,8 @@
 /**
  * Adopting a database is a round trip, and the round trip must be a no-op.
  *
- * The documented path for an existing database is `corabase schema introspect`,
- * then `corabase db push`. Nothing ever ran the two together, and they read a
+ * The documented path for an existing database is `cora schema introspect`,
+ * then `cora db push`. Nothing ever ran the two together, and they read a
  * column two different ways: introspection wrote `type: "number"` for an
  * `integer` and the planner reads that as `NUMERIC`; `validation.max` for a
  * `varchar(40)` and the planner makes it `TEXT`; a `time` as a timestamp

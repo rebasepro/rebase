@@ -7,20 +7,20 @@ import type { AnalyticsEvent } from "@corabase/cms-types";
 // Global gtag function injected by the GA4 script in index.html, on demo.corabase.dev only
 declare function gtag(...args: unknown[]): void;
 
-import { useRebaseAuthController } from "@corabase/app";
-import { Rebase, RebaseAuth } from "@corabase/app";
+import { useCorabaseAuthController } from "@corabase/app";
+import { Corabase, CorabaseAuth } from "@corabase/app";
 // The design reference renders every component in the kit. It is a hidden
 // dev route, so it must not sit in the eager set the login screen waits on —
 // the bundle budget refuses that. Lazy: the chunk downloads on first visit.
 const UIReferenceView = React.lazy(() =>
     import("@corabase/app/debug").then((m) => ({ default: m.UIReferenceView }))
 );
-import { RebaseCMS, RebaseShell } from "@corabase/cms";
-import type { RebasePlugin } from "@corabase/cms-types";
+import { CorabaseCMS, CorabaseShell } from "@corabase/cms";
+import type { CorabasePlugin } from "@corabase/cms-types";
 import { useDataEnhancementPlugin } from "@corabase/plugin-ai";
 import { insightSlots } from "./InsightSlots";
-import { RebaseStudio } from "@corabase/studio";
-import { createRebaseClient } from "@corabase/client";
+import { CorabaseStudio } from "@corabase/studio";
+import { createCorabaseClient } from "@corabase/client";
 import { tableCustomizations } from "./cms";
 // The admin panel's shared layout for each table (labels, columns, views).
 import uiConfig from "./cms/ui-config.json";
@@ -35,7 +35,7 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 // One client for the page, created when this module loads. Inside a component,
 // even in a `useMemo`, `<React.StrictMode>` builds a second one in development,
 // and both restore the session and open their own connections.
-const rebaseClient = createRebaseClient({
+const rebaseClient = createCorabaseClient({
     baseUrl: API_URL,
     // Local-first: reads populate an IndexedDB row database and fall back
     // to it when the network is gone, and writes made offline apply
@@ -52,7 +52,7 @@ export function App() {
         }
     }, []);
 
-    const authController = useRebaseAuthController({
+    const authController = useCorabaseAuthController({
         client: rebaseClient,
         googleClientId: GOOGLE_CLIENT_ID
     });
@@ -64,7 +64,7 @@ export function App() {
         getAuthToken: authController.getAuthToken
     }), [authController.getAuthToken]);
 
-    const plugins: RebasePlugin[] = React.useMemo(
+    const plugins: CorabasePlugin[] = React.useMemo(
         () => [dataEnhancementPlugin],
         [dataEnhancementPlugin]
     );
@@ -103,17 +103,17 @@ export function App() {
     ], []);
 
     return (
-        <Rebase
+        <Corabase
             client={rebaseClient}
             authController={authController}
             plugins={plugins}
             slots={insightSlots}
             onAnalyticsEvent={onAnalyticsEvent}
         >
-            <RebaseAuth loginView={<DemoLoginView authController={authController} googleClientId={GOOGLE_CLIENT_ID}/>}/>
+            <CorabaseAuth loginView={<DemoLoginView authController={authController} googleClientId={GOOGLE_CLIENT_ID}/>}/>
             {/* Every table the backend serves is in the panel on its own;
                 these are only what this demo changes about how they look. */}
-            <RebaseCMS
+            <CorabaseCMS
                 tableCustomizations={tableCustomizations}
                 uiConfig={uiConfig}
                 collectionEditor={collectionEditor}
@@ -121,8 +121,8 @@ export function App() {
                 collectionViews={collectionViews}
                 views={customViews}
             />
-            <RebaseStudio/>
-            <RebaseShell title="Corabase"/>
-        </Rebase>
+            <CorabaseStudio/>
+            <CorabaseShell title="Corabase"/>
+        </Corabase>
     );
 }

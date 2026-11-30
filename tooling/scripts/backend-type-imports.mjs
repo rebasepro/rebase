@@ -8,7 +8,7 @@
  * the table into the browser bundle — and with it whatever the table pulls in:
  * its hooks, the helpers they call, the server modules those import.
  *
- * **What enforces the rule is the build**, not this file: `rebaseBackendGuard()`
+ * **What enforces the rule is the build**, not this file: `corabaseBackendGuard()`
  * from `@corabase/app/vitePlugin` refuses, in every project's own Vite build
  * and dev server, any module that RESOLVES under `backend/` — whatever the
  * spelling. This is the pre-check that runs without a build: in this repo's CI
@@ -507,7 +507,7 @@ export function findValueImportsOfBackend({ files, backendDir, read, exists }) {
 
 /**
  * Forms this pre-check cannot judge, and why: the build guard
- * (`rebaseBackendGuard`) is what refuses them. Printed by the gates beside a
+ * (`corabaseBackendGuard`) is what refuses them. Printed by the gates beside a
  * clean result, so nobody reads a green pre-check as the whole answer.
  */
 export const BUILD_GUARD_ONLY = [

@@ -9,7 +9,7 @@
  * stopped working.
  *
  * The CLI already worked around it for scaffolded projects by writing a stable
- * `JWT_SECRET` into `.env` at `corabase init` — the comment there says exactly
+ * `JWT_SECRET` into `.env` at `cora init` — the comment there says exactly
  * why. That leaves anyone who did not scaffold, and anyone running from a
  * container with no `.env`, with the logout-on-restart behaviour.
  *

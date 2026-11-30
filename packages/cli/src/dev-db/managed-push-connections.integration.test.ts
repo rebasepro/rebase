@@ -1,6 +1,6 @@
 /**
- * `corabase db push` and `corabase db migrate` on the managed database while
- * `corabase dev` runs.
+ * `cora db push` and `cora db migrate` on the managed database while
+ * `cora dev` runs.
  *
  * The first push after `dev` started failed with a bare `Error: EOF` and
  * `✗ atlas schema apply … --dry-run failed`; the next ones passed. The managed
@@ -80,7 +80,7 @@ describe("db push against the managed database while a dev server holds connecti
         await proxy.start();
         url = managedUrl(listenPort);
 
-        // A running `corabase dev`: its pool's connection and a LISTEN one.
+        // A running `cora dev`: its pool's connection and a LISTEN one.
         for (let i = 0; i < 2; i++) {
             const client = new pg.Client({ connectionString: url });
             await client.connect();
@@ -150,12 +150,12 @@ describe("db push against the managed database while a dev server holds connecti
         const version = newestVersion();
         expect(version).not.toBe("");
         // What it ends on says so before `db migrate` has to.
-        expect(generated.all).toContain(`corabase db migrate --baseline ${version}`);
+        expect(generated.all).toContain(`cora db migrate --baseline ${version}`);
 
         const failed = await driver("db", "migrate");
         expect(failed.all).not.toContain("EOF");
         expect(failed.all).toContain("already exists");
-        expect(failed.all).toContain(`corabase db migrate --baseline ${version}`);
+        expect(failed.all).toContain(`cora db migrate --baseline ${version}`);
         expect(failed.exitCode).toBe(1);
         // It stops before Atlas runs, so no revisions table exists anywhere yet.
         expect(failed.all).toContain("Nothing was run.");
@@ -209,7 +209,7 @@ describe("db push against the managed database while a dev server holds connecti
         expect(before).not.toContain(version);
 
         const failed = await driver("db", "migrate");
-        expect(failed.all).toContain(`corabase db migrate --baseline ${version}`);
+        expect(failed.all).toContain(`cora db migrate --baseline ${version}`);
         expect(failed.exitCode).toBe(1);
 
         const baselined = await driver("db", "migrate", "--baseline", version);

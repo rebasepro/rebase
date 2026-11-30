@@ -1,5 +1,5 @@
 ---
-sourceHash: 5c04a29c1fd369f5
+sourceHash: 6c9d15a9315baeb5
 title: L'API context.data
 sidebar_label: API context.data
 description: Leggi e scrivi su altre tabelle dall'interno di un hook di tabella con context.data — i suoi metodi, i privilegi con cui viene eseguito, la semantica delle transazioni e la connessione trattenuta da un hook.
@@ -154,7 +154,7 @@ Il comportamento sopra descritto è verificato end-to-end su Postgres dal caso `
 
 Di conseguenza, la scrittura scatenante e tutto ciò che i suoi hook hanno scritto eseguono il commit insieme o non lo eseguono affatto:
 
-- Un errore generato da `afterSave` o `afterDelete` annulla la scrittura scatenante tramite rollback, insieme a ogni scrittura effettuata con `context.data` dagli hook. Il chiamante riceve come risposta **400 `CALLBACK_REJECTED`** con `details.stage` che indica l'hook — oppure con lo stato proprio dell'errore quando ne include uno: un `RebaseApiError` generato da te, il 409 di una violazione di unicità.
+- Un errore generato da `afterSave` o `afterDelete` annulla la scrittura scatenante tramite rollback, insieme a ogni scrittura effettuata con `context.data` dagli hook. Il chiamante riceve come risposta **400 `CALLBACK_REJECTED`** con `details.stage` che indica l'hook — oppure con lo stato proprio dell'errore quando ne include uno: un `CorabaseApiError` generato da te, il 409 di una violazione di unicità.
 - I sottoscrittori realtime ricevono notifica della riga solo dopo il commit, quindi una scrittura per cui è stato eseguito il rollback non viene mai notificata.
 - Un hook mantiene la transazione aperta durante la propria esecuzione, quindi un hook lento comporta un lock trattenuto e una connessione del pool occupata — tanto per `beforeSave` e `beforeDelete` quanto per gli hook `after`. Consulta [Un hook trattiene una connessione](#un-hook-trattiene-una-connessione).
 - Una scrittura tramite `context.data` esegue anche gli hook della tabella di destinazione, quindi un `afterSave` che aggiorna la propria stessa riga eseguirà nuovamente se stesso. Le scritture nidificate per più di 16 livelli vengono rifiutate con **500 `CALLBACK_RECURSION`**, indicando l'hook e la tabella, e l'intera scrittura viene annullata con un rollback. Rendi tale scrittura condizionale, come mostrato nell'esempio seguente.

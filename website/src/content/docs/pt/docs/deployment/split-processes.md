@@ -1,5 +1,5 @@
 ---
-sourceHash: bbce1ff6465cdcba
+sourceHash: 944ae0ce274fc975
 title: Divisão em vários processos
 sidebar_label: Dividir Processos
 description: Execute um bundle como vários processos cooperantes — uma API, uma camada de funções, um worker — a partir da mesma imagem de runtime publicada, para que uma função customizada pesada deixe de competir com a API de dados.
@@ -160,7 +160,7 @@ schema não foi projetada para funcionar assim.
 
 Em um
 [servidor customizado](/docs/backend/custom-server/), a mesma decisão é a
-opção `provision` de `createRebaseBackend`: `true` no processo proprietário do
+opção `provision` de `createCorabaseBackend`: `true` no processo proprietário do
 schema e `{ tables: false, realtime: false }` em todos os outros, o que
 ainda mantém as tabelas do próprio framework. `CORABASE_MIGRATE_ON_BOOT=none` desativa o
 schema de tabelas lá também. O trabalho em segundo plano é decidido da mesma forma:
@@ -273,7 +273,7 @@ split: true
 functions:
   enabled: true
   image:
-    tag: "0.38.1"     # this unit only; the rest stay on the release-wide tag
+    tag: "0.39.0"     # this unit only; the rest stay on the release-wide tag
 ```
 
 Geralmente, vale a pena fixar apenas a tag: o repositório é herdado, portanto trata-se de

@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, afterEach } from "@jest/globals";
-import { RebaseWebSocketClient } from "../src/websocket";
+import { CorabaseWebSocketClient } from "../src/websocket";
 import { deliverFrame, heldRows, seedCollectionSubscription, SEEDED_SUBSCRIPTION_ID } from "./support/ws-internals";
 
 /**
@@ -28,7 +28,7 @@ const DEBUG_FLAG = "__REBASE_DEBUG_REALTIME__";
 
 /** A client holding `cached` under one collection subscription. */
 function holding(cached: Record<string, unknown>[]) {
-    const client = new RebaseWebSocketClient({ websocketUrl: "ws://localhost:1234" });
+    const client = new CorabaseWebSocketClient({ websocketUrl: "ws://localhost:1234" });
     seedCollectionSubscription(client, {
         backendSubscriptionId: SEEDED_SUBSCRIPTION_ID,
         callbacks: new Map([["cb", { onUpdate: () => undefined }]]),

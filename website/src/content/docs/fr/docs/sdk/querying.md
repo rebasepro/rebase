@@ -1,5 +1,5 @@
 ---
-sourceHash: b654a43e57373140
+sourceHash: 915ce2b46e824816
 title: Interroger les données
 sidebar_label: Interroger les données
 description: Opérations CRUD, query builder fluide, opérateurs de filtrage, tri, sélection de colonnes et agrégats avec le SDK typé Corabase.
@@ -18,7 +18,7 @@ client.data.users           // → slug "users"
 client.data.table<Record<string, unknown>>("blog_posts")
 ```
 
-> **Mode strict (SDK généré) :** Lorsque vous transmettez le `tablesDictionary` généré à `createRebaseClient` en tant que `tables`, le proxy de données valide les accès aux propriétés au moment de l'accès. Une faute de frappe comme `client.data.prodcuts` lève immédiatement l'erreur `UNKNOWN_TABLE` avec une suggestion de correspondance la plus proche au lieu de produire une erreur 404 déroutante plus tard. Utilisez `client.data.table<Record<string, unknown>>("slug")` pour contourner la validation pour les slugs dynamiques ou déterminés au moment de l'exécution.
+> **Mode strict (SDK généré) :** Lorsque vous transmettez le `tablesDictionary` généré à `createCorabaseClient` en tant que `tables`, le proxy de données valide les accès aux propriétés au moment de l'accès. Une faute de frappe comme `client.data.prodcuts` lève immédiatement l'erreur `UNKNOWN_TABLE` avec une suggestion de correspondance la plus proche au lieu de produire une erreur 404 déroutante plus tard. Utilisez `client.data.table<Record<string, unknown>>("slug")` pour contourner la validation pour les slugs dynamiques ou déterminés au moment de l'exécution.
 
 ## Opérations CRUD
 
@@ -52,13 +52,13 @@ product.name;    // Row, not Row | undefined
 ```
 
 ```typescript
-import { RebaseApiError } from "@corabase/client";
+import { CorabaseApiError } from "@corabase/client";
 
 async function loadProduct(id: string) {
     try {
         return await client.data.products.get(id);
     } catch (e) {
-        if (e instanceof RebaseApiError && e.code === "NOT_FOUND") return null;
+        if (e instanceof CorabaseApiError && e.code === "NOT_FOUND") return null;
         throw e;
     }
 }

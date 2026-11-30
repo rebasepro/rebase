@@ -21,7 +21,7 @@ This plugin adds AI-powered capabilities to the Corabase admin panel:
 - **Form autofill** — An "Autofill" action in the entity form footer that proposes values from the collection schema, whatever is already in the record, and an optional instruction.
 - **Editor autocomplete** — A streaming inline continuation for the rich text editor.
 
-It registers as a standard `RebasePlugin`, injecting UI slots and providers automatically.
+It registers as a standard `CorabasePlugin`, injecting UI slots and providers automatically.
 
 ### Autofill proposes; it does not edit
 
@@ -68,7 +68,7 @@ keep a collection from being asked about at all.
 
 | Export | Type | Description |
 |---|---|---|
-| `useDataEnhancementPlugin` | Hook | Creates the plugin. Returns a `RebasePlugin` to pass to your app's `plugins` array |
+| `useDataEnhancementPlugin` | Hook | Creates the plugin. Returns a `CorabasePlugin` to pass to your app's `plugins` array |
 | `DataEnhancementPluginProps` | Type | Configuration options for the plugin |
 | `useEditorAIController` | Hook | Returns an `EditorAIController` with a streaming `autocomplete` method for rich text editors |
 
@@ -89,7 +89,7 @@ const dataEnhancementPlugin = useDataEnhancementPlugin({
 });
 
 // Pass to your Corabase app:
-// <Rebase plugins={[dataEnhancementPlugin]} ... />
+// <Corabase plugins={[dataEnhancementPlugin]} ... />
 ```
 
 ### Self-hosting the service
@@ -150,5 +150,5 @@ token.
 
 - `@corabase/cms` — The admin panel this plugin extends
 - `@corabase/app` — Core framework providing the plugin system
-- `@corabase/cms-types` — `RebasePlugin` and the rest of the admin types
+- `@corabase/cms-types` — `CorabasePlugin` and the rest of the admin types
 - `@corabase/types` — Shared types

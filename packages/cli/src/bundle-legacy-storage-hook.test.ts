@@ -1,5 +1,5 @@
 /**
- * `corabase build` says so when `config/index.ts` still exports `storageAuthorize`.
+ * `cora build` says so when `config/index.ts` still exports `storageAuthorize`.
  *
  * 0.30 read the hook from the config package's index; 0.31 reads it from
  * `backend/storage.ts` (`entry.storage`) and nothing else. A project that kept

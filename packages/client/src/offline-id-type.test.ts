@@ -1,4 +1,4 @@
-import { createRebaseClient, RebaseApiError } from "./index";
+import { createCorabaseClient, CorabaseApiError } from "./index";
 import { MemoryOfflineStore } from "./offline-store";
 import { nextOfflineNumericId } from "./offline";
 
@@ -23,7 +23,7 @@ describe("the id an offline write mints", () => {
         const network = { online: true };
         const fetchStub: typeof fetch = async (input, init) => {
             if (!network.online) {
-                throw new RebaseApiError("Could not reach the server: fetch failed", {
+                throw new CorabaseApiError("Could not reach the server: fetch failed", {
                     status: 0, code: "NETWORK_ERROR"
                 });
             }
@@ -38,7 +38,7 @@ describe("the id an offline write mints", () => {
             return json(JSON.parse(String(init?.body)));
         };
 
-        const client = createRebaseClient({
+        const client = createCorabaseClient({
             baseUrl: "http://localhost:9999",
             realtime: false,
             fetch: fetchStub,

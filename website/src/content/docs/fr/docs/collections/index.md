@@ -1,5 +1,5 @@
 ---
-sourceHash: fe2836072e9ab96c
+sourceHash: d146a5ff8c9512d1
 title: Tables dans le CMS
 sidebar_label: Tables dans le CMS
 description: "Comment le CMS affiche chaque table Postgres sans aucune configuration frontend : libellés, widget associé à chaque type de colonne, champs obligatoires et en lecture seule, relations, emplacements d'affichage et contrôles Créer, Modifier et Supprimer respectant la sécurité au niveau des lignes de la table."
@@ -9,11 +9,11 @@ Si vous utilisez le CMS, vous n'avez pas besoin de lui décrire vos tables. Lors
 
 ```tsx
 // frontend/src/App.tsx: nothing about posts, users or tags here.
-<Rebase client={rebaseClient} authController={authController}>
-    <RebaseAuth/>
-    <RebaseCMS/>
-    <RebaseShell title="Acme"/>
-</Rebase>
+<Corabase client={rebaseClient} authController={authController}>
+    <CorabaseAuth/>
+    <CorabaseCMS/>
+    <CorabaseShell title="Acme"/>
+</Corabase>
 ```
 
 Tout ce qui suit est dérivé du descripteur de la table : ses colonnes avec leurs types Postgres, leur acceptation des valeurs nulles (nullability), leurs valeurs par défaut, leurs règles de validation et de stockage, ses relations et sa posture de sécurité au niveau des lignes (row-level security). Pour modifier l'un de ces éléments, ajoutez un fichier [`customizeTable`](/docs/frontend/customize-table/) ; il n'indique que ce qui diffère.
@@ -24,7 +24,7 @@ Le panneau lisait auparavant `config/collections` via un plugin Vite. Il lit dé
 
 ## D'où viennent les tables
 
-`<RebaseCMS>` appelle `client.schema.tables()`, qui lit `GET /api/schema/tables`. La réponse est la liste des descripteurs de tables, expurgée pour l'appelant : une table qu'il ne peut pas lire est absente, tout comme une colonne que ses rôles ne peuvent pas lire (voir [Accès aux champs](/docs/collections/field-access/)). Le code des hooks ne quitte jamais le serveur ; le descripteur indique uniquement quels hooks existent.
+`<CorabaseCMS>` appelle `client.schema.tables()`, qui lit `GET /api/schema/tables`. La réponse est la liste des descripteurs de tables, expurgée pour l'appelant : une table qu'il ne peut pas lire est absente, tout comme une colonne que ses rôles ne peuvent pas lire (voir [Accès aux champs](/docs/collections/field-access/)). Le code des hooks ne quitte jamais le serveur ; le descripteur indique uniquement quels hooks existent.
 
 - Le panneau fait la demande dès qu'un utilisateur est connecté, et la renouvelle lorsque l'utilisateur connecté ou ses rôles changent. Aucune table n'est envoyée à un visiteur déconnecté.
 - Le serveur associe un `ETag` à la réponse. Le client conserve la dernière réponse et renvoie l'étiquette, de sorte qu'un schéma inchangé ne coûte qu'un `304`.
@@ -132,7 +132,7 @@ Cela détermine uniquement ce qui est affiché. Chaque écriture est à nouveau 
 
 ## Ordre et valeurs par défaut
 
-Les tables apparaissent dans la navigation dans l'ordre où le backend les transmet, c'est-à-dire l'ordre dans lequel elles sont exportées depuis `backend/schema/index.ts`. Chacune s'ouvre dans la vue tabulaire. `customizeTable` permet de configurer `group`, `icon`, `defaultViewMode` et le reste ; `<RebaseCMS navigationGroupMappings>` organise les groupes à travers les tables.
+Les tables apparaissent dans la navigation dans l'ordre où le backend les transmet, c'est-à-dire l'ordre dans lequel elles sont exportées depuis `backend/schema/index.ts`. Chacune s'ouvre dans la vue tabulaire. `customizeTable` permet de configurer `group`, `icon`, `defaultViewMode` et le reste ; `<CorabaseCMS navigationGroupMappings>` organise les groupes à travers les tables.
 
 ## Chargement et erreurs
 
@@ -144,7 +144,7 @@ Les personnalisations qui désignent une table non fournie à l'appelant sont ig
 
 ## Grand nombre de tables
 
-Rien ne limite le nombre de tables. Le panneau a besoin de chaque collection pour construire la navigation, les descripteurs sont donc récupérés après la connexion, et ce dont l'ouverture d'une collection a besoin (la table, les vues d'enregistrements, le formulaire) n'est chargé qu'à ce moment-là. Un schéma volumineux ralentit davantage `corabase db push` que le panneau : avec 400 tables ou plus, un push prend plusieurs dizaines de secondes ; voir [combien de temps prend un push](/docs/cli/schema#corabase-db-push).
+Rien ne limite le nombre de tables. Le panneau a besoin de chaque collection pour construire la navigation, les descripteurs sont donc récupérés après la connexion, et ce dont l'ouverture d'une collection a besoin (la table, les vues d'enregistrements, le formulaire) n'est chargé qu'à ce moment-là. Un schéma volumineux ralentit davantage `cora db push` que le panneau : avec 400 tables ou plus, un push prend plusieurs dizaines de secondes ; voir [combien de temps prend un push](/docs/cli/schema#cora-db-push).
 
 ## Prochaines étapes
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 0994e2a8b81abb00
+sourceHash: 5ab339ab0633f2e0
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: Corabase Cloud ist dasselbe Corabase, für Sie betrieben. Was es ist, wie ein Projekt verknüpft und bereitgestellt wird und was die Private Beta noch nicht enthält.
@@ -32,7 +32,7 @@ wenn Sie einen anfordern ([Dateispeicher](#dateispeicher)). Jede Ressource wird 
 was sie reserviert, nicht pro Benutzerplatz.
 
 **An Ihrem Projekt ändert sich nichts, um dort zu laufen.** Dasselbe Repository
-kann mit `docker compose` selbst gehostet werden, und die Ausstiegsmöglichkeit ist real: `corabase build`
+kann mit `docker compose` selbst gehostet werden, und die Ausstiegsmöglichkeit ist real: `cora build`
 erzeugt ein Bundle, das überall dort startet, wo das Runtime-Image ausgeführt werden kann.
 
 ## Ein Projekt verknüpfen
@@ -40,16 +40,16 @@ erzeugt ein Bundle, das überall dort startet, wo das Runtime-Image ausgeführt 
 Aus einem Projektverzeichnis:
 
 ```bash
-corabase cloud login
-corabase cloud billing setup
-corabase cloud projects create --name "My app" --subdomain my-app --link
+cora cloud login
+cora cloud billing setup
+cora cloud projects create --name "My app" --subdomain my-app --link
 ```
 
 `login` öffnet die Konsole in Ihrem Browser und gibt einen kurzen Code aus. Überprüfen Sie, ob
 die Konsole denselben Code anzeigt, und bestätigen Sie die Anmeldung dort: Das Terminal
 übernimmt die Sitzung und speichert sie in `~/.rebase/credentials.json`. Wenn Sie
 noch nicht in der Konsole angemeldet sind, melden Sie sich dort zuerst mit der von Ihnen genutzten Methode an,
-einschließlich Google und GitHub. Über SSH gibt `corabase cloud login --no-browser` den Link aus,
+einschließlich Google und GitHub. Über SSH gibt `cora cloud login --no-browser` den Link aus,
 den Sie auf Ihrem eigenen Rechner öffnen können.
 
 `projects create` akzeptiert keine Positionsargumente. Der Name und die Subdomain sind
@@ -70,16 +70,16 @@ bevor Ihre E-Mail-Adresse und Ihr Passwort dorthin gesendet werden. Ohne Termina
 `--json` bricht der Befehl mit `unknown_control_plane` ab; übergeben Sie `--url <host>` (oder setzen Sie
 `CORABASE_CLOUD_URL`), um sich dort gezielt anzumelden.
 
-Um sich ohne Browser anzumelden, übergeben Sie Ihre E-Mail-Adresse: `corabase cloud login --email
+Um sich ohne Browser anzumelden, übergeben Sie Ihre E-Mail-Adresse: `cora cloud login --email
 me@example.com` fragt nach Ihrem Passwort. **Haben Sie sich mit Google, GitHub oder
 LinkedIn registriert?** Ihr Konto hat kein Passwort, verwenden Sie stattdessen einen Code:
 
 ```bash
-corabase cloud login --code --email me@example.com
+cora cloud login --code --email me@example.com
 ```
 
 Die Control Plane sendet Ihnen per E-Mail einen 6-stelligen Code, der zehn Minuten lang gültig ist, und Sie geben
-ihn an der Eingabeaufforderung ein. Mit `--email` und ohne Passwort fragt `corabase cloud login`,
+ihn an der Eingabeaufforderung ein. Mit `--email` und ohne Passwort fragt `cora cloud login`,
 ob Sie Ihr Passwort oder einen Code verwenden möchten. Codes erfordern, dass die Control Plane E-Mails
 senden kann; wenn dies nicht möglich ist, meldet `--code` dies und bricht mit `otp_unavailable` ab.
 
@@ -98,7 +98,7 @@ und dies erst nach Abschluss des Bundle-Uploads herauszufinden, wäre der schlec
 
 Danach listet die Seite **Billing** in der Konsole die Rechnungen der Organisation auf,
 jeweils mit der von Stripe gehosteten Seite und dem PDF, und zeigt eine Vorschau auf die nächste Rechnung für jedes
-Projekt. `corabase cloud billing invoices` und `corabase cloud billing upcoming`
+Projekt. `cora cloud billing invoices` und `cora cloud billing upcoming`
 geben dasselbe aus. Beide richten sich an die Eigentümer und Administratoren der Organisation. Sofern die
 Plattform dies anbietet, öffnet **Manage billing** das Stripe-Kundenportal für die
 Kreditkarte, die Rechnungsdaten und vergangene Rechnungen.
@@ -114,8 +114,8 @@ sowie für alle Projekte gleichzeitig auf der Seite **Billing**: Anfragen im Ver
 enthaltenen Freikontingent (der Balken färbt sich bei 80 % gelb), 5xx-Fehler, der bisherige Mehrverbrauch
 und die Hochrechnung für den Monat bei aktuellem Tempo. Der Mehrverbrauch wird von
 demselben Code berechnet, der ihn an Stripe meldet, entspricht also dem Rechnungsbetrag; er
-erscheint auf der Rechnung des Folgemonats. `corabase cloud usage` gibt dasselbe aus,
-und `corabase cloud usage org` für die gesamte Organisation. Jedes Mitglied kann dies einsehen.
+erscheint auf der Rechnung des Folgemonats. `cora cloud usage` gibt dasselbe aus,
+und `cora cloud usage org` für die gesamte Organisation. Jedes Mitglied kann dies einsehen.
 Die Zahlen weisen darauf hin, was noch nicht sichtbar ist: Objektspeicher wird gemessen, aber
 noch nicht in Rechnung gestellt ([Corabase Storage](/docs/deployment/rebase-storage/) nennt die
 Preise); solange ein Projekt zwei oder mehr App-Pods ausführt,
@@ -128,14 +128,14 @@ gehörte das Projekt der Plattform.
 Ein bestehendes Projekt lässt sich verknüpfen, ohne ein neues zu erstellen:
 
 ```bash
-corabase cloud projects list
-corabase cloud link --project my-app
+cora cloud projects list
+cora cloud link --project my-app
 ```
 
 ## Deployen
 
 ```bash
-corabase cloud deploy
+cora cloud deploy
 ```
 
 Ein einziger Befehl, und kein Flag, das man sich merken müsste. Die `corabase.json` eines Scaffolds deklariert
@@ -155,7 +155,7 @@ dort live ist:
     backend  backend  https://songbuzz.rebase.website/api  live
 
   ✓ Live: the new version answers on every address above.
-  Something wrong? `corabase cloud rollback` puts the previous deployment back.
+  Something wrong? `cora cloud rollback` puts the previous deployment back.
 ```
 
 „Live“ bedeutet, dass die Adresse nach dem Build geantwortet hat: Das `/health` eines Backends
@@ -164,11 +164,11 @@ Plattform sie bereitstellt). Die Prüfung wartet bis zu `--live-timeout` Sekunde
 60; `0` überspringt sie. Wenn eine App nicht rechtzeitig antwortet, wird das Deployment dennoch mit Exit-Code
 Null beendet, da das Deployment erfolgreich war, und die letzte Zeile gibt an, welche App nicht
 geantwortet hat und warum. Ein fehlgeschlagenes Deployment endet stattdessen in einer einzigen Zeile, die die App und die
-Ursache nennt, wobei `corabase cloud logs` das vollständige Build-Protokoll bereitstellt.
+Ursache nennt, wobei `cora cloud logs` das vollständige Build-Protokoll bereitstellt.
 
 Skripte übergeben `--json` für ein einzelnes Objekt mit denselben Informationen – `apps`, `hosts`,
 `live`, `liveChecks`, `durationMs` und die Deployment-ID. Anders als der Rest von
-`corabase cloud` schaltet `deploy` bei einer Pipe nicht automatisch auf JSON um.
+`cora cloud` schaltet `deploy` bei einer Pipe nicht automatisch auf JSON um.
 
 Was diese Laufzeitumgebung erlaubt – Pakete und native Module, Speicher und Instanzen,
 Timeouts und Body-Größen, das Dateisystem, Secrets, Storage und ausgehender
@@ -179,8 +179,8 @@ Um ein Artefakt bereitzustellen, das bereits zuvor gebaut wurde – etwa in eine
 baut und zweimal deployt –, verweisen Sie auf das Verzeichnis, anstatt neu zu bauen:
 
 ```bash
-corabase build
-corabase cloud deploy --bundle-dir dist-bundle
+cora build
+cora cloud deploy --bundle-dir dist-bundle
 ```
 
 Das Verlassen der verwalteten Laufzeitumgebung erfordert ein eigenes Flag, `--eject`, und wird durch nichts
@@ -218,9 +218,9 @@ unter `node_modules` wird gelesen, und ebenso kein vorgebautes `--bundle-dir`.
 Den Status beobachten:
 
 ```bash
-corabase cloud logs               # das Build-Protokoll
-corabase cloud logs --runtime -f  # Live-Ausgabe der laufenden App bis Strg-C
-corabase cloud status             # Status des Projekts laut Plattform
+cora cloud logs               # das Build-Protokoll
+cora cloud logs --runtime -f  # Live-Ausgabe der laufenden App bis Strg-C
+cora cloud status             # Status des Projekts laut Plattform
 ```
 
 `status` gibt `blockedOn` und `nextAction` aus. Wenn `blockedOn` den Wert `null` hat,
@@ -231,7 +231,7 @@ Einer davon ist `email_not_configured`: Die App hat die Anmeldung per Magic Link
 aktiviert (`AUTH_MAGIC_LINK`, `AUTH_EMAIL_OTP`), verfügt jedoch über keinen E-Mail-Dienst. Das
 Deployment ist somit zwar live, aber niemand kann sich anmelden. Corabase Cloud versendet keine
 E-Mails für Ihre App: Setzen Sie `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` und
-`SMTP_FROM` mit `corabase cloud env set` und deployen Sie anschließend. `status` liest dies aus dem
+`SMTP_FROM` mit `cora cloud env set` und deployen Sie anschließend. `status` liest dies aus dem
 app-eigenen `GET /api/auth/config` (im Feld `unavailable`), und `deploy` gibt dies
 ebenfalls im Rahmen seiner Live-Prüfung an.
 
@@ -249,17 +249,17 @@ Richten Sie eine von zwei Varianten ein und deployen Sie erneut, damit die App s
 
 ```bash
 # Ein Bucket, den Corabase für Sie betreibt. Die Storage-Seite der Konsole macht dasselbe.
-corabase cloud storage create
+cora cloud storage create
 
 # Oder Ihr eigener S3-kompatibler Bucket: AWS S3, Cloudflare R2, Backblaze B2, MinIO…
-corabase cloud storage attach --bucket <name> \
+cora cloud storage attach --bucket <name> \
   --access-key-id <id> --secret-access-key <secret> \
   --endpoint <url>        # für AWS weglassen; --force-path-style für MinIO hinzufügen
 
-corabase cloud deploy
+cora cloud deploy
 ```
 
-`corabase cloud storage` listet die Buckets des Projekts auf; jedes deklarierte `bucket("media")`
+`cora cloud storage` listet die Buckets des Projekts auf; jedes deklarierte `bucket("media")`
 erhält einen eigenen ([Mehrere Datenbanken und Buckets](/docs/backend/multiple-sources/#on-corabase-cloud)).
 Bei eigenen Buckets binden Sie jeden
 mit `--source <key>` an; wird der Speicher direkt im Code konfiguriert, ist beides nicht erforderlich.
@@ -267,7 +267,7 @@ mit `--source <key>` an; wird der Speicher direkt im Code konfiguriert, ist beid
 ## Eine Änderung als Vorschau testen (Preview)
 
 ```bash
-corabase cloud deploy --preview
+cora cloud deploy --preview
 ```
 
 Dies baut und lädt exakt das hoch, was auch `deploy` verarbeiten würde, stellt es jedoch unter einer
@@ -279,16 +279,16 @@ Um dieselbe Adresse über mehrere Deployments hinweg beizubehalten, benennen Sie
 Deployen unter demselben Namen aktualisiert sie:
 
 ```bash
-corabase cloud deploy --preview-name new-checkout
+cora cloud deploy --preview-name new-checkout
 ```
 
 Womit eine Preview kommuniziert, hängt davon ab, was Sie bereitgestellt haben:
 
-- **`corabase cloud deploy --preview`** erstellt eine Vorschau des Backends inklusive der darin integrierten
+- **`cora cloud deploy --preview`** erstellt eine Vorschau des Backends inklusive der darin integrierten
   statischen Apps, genau wie in der Produktion. Es erhält ein eigenes Backend auf
   einer **eigenen, leeren Datenbank**, niemals auf der Produktionsdatenbank. Ein Start gegen
   die Produktionsdatenbank würde das Schema und die Zugriffsregeln der Preview auf diese anwenden.
-- **`corabase cloud deploy web --preview`** würde eine einzelne statische App isoliert
+- **`cora cloud deploy web --preview`** würde eine einzelne statische App isoliert
   in der Vorschau anzeigen, deren Seiten das **Produktions-Backend** aufrufen. Dies erfordert eine Control Plane,
   die statische Websites eigenständig ausliefern kann, was Corabase Cloud derzeit noch nicht unterstützt: Es
   bricht mit `PREVIEW_STATIC_UNSERVED` ab und veröffentlicht nichts. Erstellen Sie stattdessen eine Vorschau des
@@ -300,13 +300,13 @@ dieser Schritte das Produktionsprojekt verändern würde. `--source` und `--ejec
 mit `--preview` kombiniert werden. Beide bauen ein Container-Image für die Produktion.
 
 ```bash
-corabase cloud previews                      # Name, Adresse, App, Backend, Ablaufdatum
-corabase cloud logs --preview new-checkout   # Build-Protokoll; -f folgt einem noch laufenden Build
-corabase cloud logs --runtime --preview new-checkout -f  # Ausgabe des Backends
-corabase cloud previews delete new-checkout  # stoppt die Bereitstellung und löscht die Datenbank
+cora cloud previews                      # Name, Adresse, App, Backend, Ablaufdatum
+cora cloud logs --preview new-checkout   # Build-Protokoll; -f folgt einem noch laufenden Build
+cora cloud logs --runtime --preview new-checkout -f  # Ausgabe des Backends
+cora cloud previews delete new-checkout  # stoppt die Bereitstellung und löscht die Datenbank
 ```
 
-`corabase cloud logs` ohne `--preview` bezieht sich immer auf die Produktion.
+`cora cloud logs` ohne `--preview` bezieht sich immer auf die Produktion.
 
 Die Seite **Deployments** der Konsole listet dieselben Previews auf und erlaubt es, diese zu öffnen, deren
 Build-Protokoll einzusehen oder sie zu löschen. Das Erstellen bleibt ein CLI-Schritt.
@@ -321,7 +321,7 @@ melden, dass die Adresse noch nicht antwortet.
 Eine Backend-Preview wird wie eine App-Einheit in der Standardgröße abgerechnet (100m CPU
 und 384 MiB Arbeitsspeicher, zum Tarif Ihrer App für deren Region und Kapazität),
 anteilig für die Dauer ihrer Existenz, und sie erscheint im monatlichen
-Kostenvoranschlag des Projekts in der Konsole. `corabase cloud deploy --preview` gibt dieselbe Schätzung
+Kostenvoranschlag des Projekts in der Konsole. `cora cloud deploy --preview` gibt dieselbe Schätzung
 dafür pro Monat aus (`cost` unter `--json`). Das Starten erfordert eine hinterlegte Kreditkarte, genau wie ein
 Produktions-Deployment. Ein erstes Deployment, das
 fehlschlägt, bevor etwas ausgeführt wird, wird entfernt und nicht berechnet. Ein Projekt darf
@@ -337,7 +337,7 @@ Die Datenbank einer Backend-Preview ist eine zweite Datenbank auf dem Postgres-S
 eigene Daten, aber dieselbe Instanz und dieselbe Festplatte. Sie ist auf 10
 Verbindungen limitiert, damit Previews nicht die Ressourcen der Produktion aufbrauchen, sowie auf 2 GB: Eine
 Preview, deren Datenbank diese Größe überschreitet, wird pausiert. Ihr Backend stoppt, ihre Adresse antwortet
-nicht mehr, `corabase cloud previews` und die Konsole zeigen sie mit der entsprechenden Ursache als `paused` an,
+nicht mehr, `cora cloud previews` und die Konsole zeigen sie mit der entsprechenden Ursache als `paused` an,
 und die Eigentümer und Administratoren des Projekts werden benachrichtigt (`preview.paused`). Ihre
 Daten bleiben bis zum Ablauf erhalten. Deployen Sie sie erneut, um sie zu starten (sie wird erneut pausiert,
 solange die Datenbank zu groß ist), oder löschen Sie sie. Eine pausierte Preview wird weiterhin
@@ -350,8 +350,8 @@ Previews werden schrittweise eingeführt. Eine Control Plane, die diese noch nic
 ## Rollback durchführen
 
 ```bash
-corabase cloud deployments
-corabase cloud rollback
+cora cloud deployments
+cora cloud rollback
 ```
 
 Ein Rollback verweist das Projekt wieder auf den Stand, den ein vorheriges erfolgreiches Deployment
@@ -363,13 +363,13 @@ funktionieren:
 
 | Art des Deployments | Was wiederhergestellt wird |
 |---|---|
-| `corabase cloud deploy` (ein Source-Build) | Das Image, das dieser Build veröffentlicht hat |
-| `corabase cloud deploy --bundle` (die Plattform-Runtime) | Das Bundle, das dieses Deployment ausgeliefert hat, auf der Runtime-Version, die das Projekt aktuell ausführt |
+| `cora cloud deploy` (ein Source-Build) | Das Image, das dieser Build veröffentlicht hat |
+| `cora cloud deploy --bundle` (die Plattform-Runtime) | Das Bundle, das dieses Deployment ausgeliefert hat, auf der Runtime-Version, die das Projekt aktuell ausführt |
 
-Statische Apps, die in das Backend-Bundle integriert sind (ein einfaches `corabase cloud deploy` auf einem
+Statische Apps, die in das Backend-Bundle integriert sind (ein einfaches `cora cloud deploy` auf einem
 Projekt mit Backend), sind Teil dieses Bundles und werden daher gemeinsam mit ihm zurückgesetzt.
 
-Eine isoliert bereitgestellte statische App (`corabase cloud deploy <app>`) kann derzeit noch nicht
+Eine isoliert bereitgestellte statische App (`cora cloud deploy <app>`) kann derzeit noch nicht
 zurückgesetzt werden. Ihr Deployment zeichnet zwar auf, welche App veröffentlicht wurde, aber kein Bundle, sodass der
 Control Plane die Grundlage für die Wiederherstellung fehlt. Die Lösung besteht darin, die letzte funktionierende
 Version erneut zu deployen, beispielsweise aus dem Git-Commit vor der fehlerhaften Version. Nach einem solchen
@@ -377,7 +377,7 @@ Deployment weist `deploy` auf diesen Umstand hin, anstatt auf `rollback` zu verw
 ohne ID verweigert die Ausführung, anstatt das aktuell aktive Backend erneut bereitzustellen.
 
 Ein Rollback erfordert daher ein Deployment, das eines von beiden aufgezeichnet hat, was ein
-Projekt voraussetzt, das mindestens zweimal erfolgreich deployt wurde. `corabase cloud deployments`
+Projekt voraussetzt, das mindestens zweimal erfolgreich deployt wurde. `cora cloud deployments`
 markiert diejenigen, die infrage kommen, und `--json` meldet pro Zeile `rollbackable` zusammen
 mit dem `image` oder `bundle`, das wiederhergestellt werden würde.
 
@@ -387,18 +387,18 @@ wird nichts gemutmaßt – Mutmaßungen würden bedeuten, das zuletzt Gebaute od
 auszuliefern und vorzugeben, dieses Release wiederherzustellen – deployen Sie stattdessen
 die gewünschte Version direkt.
 
-Jedes erfolgreiche Deployment nennt am Ende die Option zum Zurücksetzen (`corabase cloud rollback`),
+Jedes erfolgreiche Deployment nennt am Ende die Option zum Zurücksetzen (`cora cloud rollback`),
 sodass dieser Befehl direkt zur Hand ist, sobald ein fehlerhaftes Release bemerkt wird.
 
 Ein Rollback hängt ein neues Deployment an, anstatt die Historie zurückzuspulen, und wartet darauf,
 dass die wiederhergestellte Version Anfragen bedient, bevor der Erfolg gemeldet wird. Verfolgen Sie dies mit
-`corabase cloud logs -f`.
+`cora cloud logs -f`.
 
 ## Datenbank auf einen Zeitpunkt wiederherstellen (PITR)
 
 Eine verwaltete Datenbank kann auf jede beliebige Minute innerhalb ihres Wiederherstellungsfensters
 wiederhergestellt werden, entweder über **Database → Backups** in der Konsole oder über die CLI:
-`corabase cloud db pitr status | restore --target <ISO> | cutover | discard`.
+`cora cloud db pitr status | restore --target <ISO> | cutover | discard`.
 Dies geschieht in zwei Schritten. Zuerst wird eine wiederhergestellte Kopie neben der Produktivdatenbank bereitgestellt;
 Ihre App läuft auf der Produktivdatenbank weiter, und der Speicherplatz der Kopie wird abgerechnet, bis
 Sie umschalten (Cutover) oder sie verwerfen.
@@ -443,7 +443,7 @@ verifizierter E-Mail-Adresse verfügen, entweder als Administrator oder als Mitg
 nachträglich zum Eigentümer ernennen. Sie erhalten sofort Zugriff, es wird keine E-Mail versendet. Corabase Cloud
 versendet derzeit noch keine Einladungen; bitten Sie Teammitglieder ohne Konto daher, sich zuerst zu registrieren
 und ihre Adresse zu bestätigen. Über das Terminal:
-[`corabase cloud orgs members invite <email>`](/docs/cli/cloud/#organizations), was
+[`cora cloud orgs members invite <email>`](/docs/cli/cloud/#organizations), was
 darauf hinweist, falls für die Adresse kein Konto existiert.
 
 ## Cloud-Zugriff und die Benutzer Ihrer App
@@ -455,7 +455,7 @@ Es sind zwei voneinander getrennte Personenkreise beteiligt, ähnlich wie bei Fi
   deren Mitglieder sind `developer`. Ein Projekt kann einer Person über eine E-Mail-Einladung auch eine
   eigene Rolle zuweisen (`admin`, `developer` oder `viewer`), ohne
   sie zum Mitglied der Organisation zu machen. Es gilt jeweils die höhere Berechtigung.
-  [`corabase cloud access`](/docs/cli/cloud/#project-access) verwaltet dies.
+  [`cora cloud access`](/docs/cli/cloud/#project-access) verwaltet dies.
 - **Die Benutzer Ihrer App** befinden sich in der eigenen Datenbank der App, mit deren eigenem Registrierungsprozess
   und Rollen. Cloud listet oder bearbeitet diese niemals.
 
@@ -471,20 +471,20 @@ Konto wird niemals gelöscht.
 
 ## Nachvollziehen, wer was getan hat
 
-Die Seite **Activity** der Konsole und `corabase cloud activity` zeigen den
+Die Seite **Activity** der Konsole und `cora cloud activity` zeigen den
 Eigentümern und Administratoren der Organisation, wer bereitgestellt, eine Umgebungsvariable gesetzt oder aufgedeckt hat
 (nach Name, niemals nach Wert), eine Domain geändert, ein Backup wiederhergestellt,
 ein Projekt skaliert, gestoppt oder gelöscht, die Rolle eines Mitglieds geändert oder ein
 Token erstellt hat – und wann dies geschah. Die **Settings** eines Projekts verlinken auf dessen eigene Einträge; ein Eintrag
 zu einem gelöschten Projekt bleibt erhalten. Ein Skript kann dies mit einem Token auslesen, das mit
 `--can audit` für die Organisation erstellt wurde. Einträge werden ein Jahr lang aufbewahrt. Die Filter sind dokumentiert unter
-[`corabase cloud`](/docs/cli/cloud/#organizations).
+[`cora cloud`](/docs/cli/cloud/#organizations).
 
 ## CI und Agents
 
 Ein CI-Job oder ein Agent sollte nicht Ihr Passwort verwenden. Weisen Sie ihm ein Token zu, das auf
 wenige Aktionen für ein einzelnes Projekt beschränkt ist, erstellt über ein angemeldetes Terminal mit
-`corabase cloud tokens create --project shop --can deploy,logs`, und setzen Sie es als
+`cora cloud tokens create --project shop --can deploy,logs`, und setzen Sie es als
 `CORABASE_TOKEN`. Die Abrechnung, das Aktivitätsprotokoll und die Benachrichtigungseinstellungen
 einer Organisation sind eigene Berechtigungen (`--can billing`, `audit`,
 `notifications`), die ein Token nur auf explizite Anforderung erhält. Die Berechtigungen, ein
@@ -493,7 +493,7 @@ GitHub Actions-Workflow und Details dazu, was an eine angemeldete Person gebunde
 
 ## Ein Backend ohne Konto
 
-`corabase cloud init --claim` stellt einer App ein Live-Backend bereit, noch bevor sich jemand
+`cora cloud init --claim` stellt einer App ein Live-Backend bereit, noch bevor sich jemand
 registriert hat, und gibt eine Claim-URL aus, über die die Person das Projekt übernehmen kann; ein Projekt, das innerhalb
 von 72 Stunden niemand übernimmt, wird gelöscht. Was das Token des nicht übernommenen Projekts darf, das
 `CORABASE_API_TOKEN`, das es schreibt, und was sich durch die Übernahme ändert, ist beschrieben unter
@@ -502,13 +502,13 @@ von 72 Stunden niemand übernimmt, wird gelöscht. Was das Token des nicht über
 ## Compute-Ressourcen und deren Kosten
 
 Die Abrechnung eines Projekts basiert auf den reservierten Ressourcen, nicht auf Tarifstufen. `compute` gibt
-jeden Schieberegler und den detaillierten Kostenvoranschlag der Control Plane dafür aus. (`corabase cloud
+jeden Schieberegler und den detaillierten Kostenvoranschlag der Control Plane dafür aus. (`cora cloud
 resources` ist etwas anderes: die Datenbanken und Buckets, die der Code deklariert,
 und ob diese jeweils bereitgestellt sind – siehe die [CLI-Referenz](/docs/cli/cloud/)).
 
 ```bash
-corabase cloud compute
-corabase cloud compute set --cpu 500m --memory 2Gi
+cora cloud compute
+cora cloud compute set --cpu 500m --memory 2Gi
 ```
 
 | Parameter | Einheit und Bedeutung |
@@ -526,18 +526,18 @@ folgt dem Standard der Plattform und ändert sich mit diesem.
 
 In Belgien (europe-west1) reserviert der Standard 100m CPU und 384Mi und kann kurzzeitig
 auf 2 CPU und 2 GiB ansteigen (Burst); in Falkenstein und Helsinki kann der Speicher auf das 1,4-Fache des
-Requests und die CPU auf das 10-Fache steigen (maximal 1,7 vCPU). `corabase cloud compute` zeigt die
+Requests und die CPU auf das 10-Fache steigen (maximal 1,7 vCPU). `cora cloud compute` zeigt die
 Werte Ihres Projekts an.
 
 Die CLI führt bewusst keine Validierung durch – die Grenzwerte hängen vom Cluster ab, auf dem
 ein Projekt läuft, und unterscheiden sich je nach Anbieter. Die Control Plane lehnt Werte ab,
-die sie nicht bedienen kann, und nennt das entsprechende Feld. Führen Sie `corabase cloud compute` aus,
+die sie nicht bedienen kann, und nennt das entsprechende Feld. Führen Sie `cora cloud compute` aus,
 um den Betrag in €/Monat vorher und nachher zu sehen; eine Änderung wird sofort wirksam, anteilig ab heute berechnet.
 Eine Datenbankänderung wird sofort angewendet; abgerechnet wird die bisherige Größe, bis die neue aktiv ist.
 Eine neue CPU- oder Arbeitsspeicher-Konfiguration für die Datenbank oder eine Reduzierung der Instanzen startet die Datenbank neu
 (ca. 30 Sekunden bis 3 Minuten; Verbindungen werden getrennt und neu aufgebaut): `compute set`
 weist darauf hin und fragt nach Bestätigung; außerhalb eines Terminals dient `--yes` als Zustimmung. Schlägt dieser
-Neustart fehl, unternimmt `corabase cloud compute apply` einen erneuten Versuch.
+Neustart fehl, unternimmt `cora cloud compute apply` einen erneuten Versuch.
 
 ## Die weiteren Befehle
 
@@ -556,7 +556,7 @@ Neustart fehl, unternimmt `corabase cloud compute apply` einen erneuten Versuch.
 | `start`, `stop`, `restart` | Pausieren eines Projekts und Wiederinbetriebnahme. Ein gestopptes Projekt behält sein Abonnement und zahlt nur den Speicherplatz oder das monatliche Minimum, wenn der Speicherplatz weniger kostet; die Zeile **Billing** in der Konsole gibt die Kosten an |
 | `status`, `metrics`, `debug` | Was das Projekt tut und warum es eventuell nicht läuft |
 | `alerts` | Offene Vorfälle des Projekts sowie deren Bestätigung oder Stummschaltung. |
-| `cron` | Die Cron-Jobs der deployten App und deren protokollierte Ausführungen, ausgelesen mit Ihrem `corabase cloud`-Login. Schreibgeschützt |
+| `cron` | Die Cron-Jobs der deployten App und deren protokollierte Ausführungen, ausgelesen mit Ihrem `cora cloud`-Login. Schreibgeschützt |
 | `env` | Umgebungsvariablen. `list` gibt niemals Werte aus; `--secret` ist nur schreibend |
 | `app-key` | Der Schlüssel, den `init --claim` als `CORABASE_API_TOKEN` in `.env` geschrieben hat und der bei der Übernahme übergeben wurde; `rotate` ersetzt ihn und widerruft den alten. Für Eigentümer und Admins |
 | `service-key` | `CORABASE_SERVICE_KEY`, Administratorzugriff auf die eigene API der App: wann er zuletzt rotiert wurde; `rotate` weist der App einen neuen zu. Für Eigentümer und Admins |

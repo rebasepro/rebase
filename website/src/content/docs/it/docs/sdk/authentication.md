@@ -1,5 +1,5 @@
 ---
-sourceHash: 11f9d4124025d349
+sourceHash: fed7325f9252c2fd
 title: Autenticazione
 sidebar_label: Autenticazione
 description: Autenticazione lato client con Corabase SDK — accesso con email/password, provider OAuth, gestione delle sessioni e listener dello stato di autenticazione.
@@ -170,7 +170,7 @@ await client.auth.linkAnonymous("user@example.com", "correct-horse-battery");
 | `NOT_ANONYMOUS` (400) | La sessione corrente appartiene a un account normale |
 | `EMAIL_EXISTS` (409) | L'indirizzo ha già un account associato — effettua l'accesso con quello |
 
-Un ospite che non torna più rimane memorizzato come riga. Un amministratore può ripulire questi record con `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` e `client.admin.deleteGuests({ lastSeenBefore })`, oppure su Corabase Cloud con [`corabase cloud guests`](/docs/cli/cloud/#guests). Questi metodi agiscono esclusivamente sugli ospiti, e `deleteGuests` funziona a lotti: ripetilo finché `remaining` non è 0, impostando `offset` sul numero di record saltati finora.
+Un ospite che non torna più rimane memorizzato come riga. Un amministratore può ripulire questi record con `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` e `client.admin.deleteGuests({ lastSeenBefore })`, oppure su Corabase Cloud con [`cora cloud guests`](/docs/cli/cloud/#guests). Questi metodi agiscono esclusivamente sugli ospiti, e `deleteGuests` funziona a lotti: ripetilo finché `remaining` non è 0, impostando `offset` sul numero di record saltati finora.
 
 ## Collegamento di un provider a un account esistente
 
@@ -262,7 +262,7 @@ Una richiesta non parte mai con un token che il client sa essere scaduto: le ric
 ## Dove risiede la sessione: `authFlowMode`
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     auth: { authFlowMode: "cookie" }
 });
@@ -273,7 +273,7 @@ const client = createRebaseClient({
 | `"cookie"` | Un cookie **HttpOnly** impostato dal backend. Gli script in esecuzione sulla pagina non possono leggerlo, il che lo rende protetto da XSS | In un browser |
 | `"json"` | Restituito nel corpo della risposta, conservato in `storage` (`localStorage` per impostazione predefinita) | Fuori dal browser (Node, worker, React Native) e in un browser quando passi un tuo `storage` |
 
-La modalità cookie richiede `auth.cookieAuth` sul backend: il runtime di Corabase (e quindi Corabase Cloud) la attiva sempre, e dalla versione 0.30 lo fa anche `initializeRebaseBackend` a meno che non sia impostato `cookieAuth: false`. La modalità json funziona con entrambi: le sue richieste di autenticazione includono `x-rebase-auth-flow: json`, a cui si risponde con il refresh token nel body. Un backend precedente alla versione 0.29 non ne fornisce alcuno a un client json, provocando la terminazione della sessione dopo circa un'ora, e il client registra nei log quale modalità utilizzare (a meno che non sia stato passato uno `storage`).
+La modalità cookie richiede `auth.cookieAuth` sul backend: il runtime di Corabase (e quindi Corabase Cloud) la attiva sempre, e dalla versione 0.30 lo fa anche `initializeCorabaseBackend` a meno che non sia impostato `cookieAuth: false`. La modalità json funziona con entrambi: le sue richieste di autenticazione includono `x-rebase-auth-flow: json`, a cui si risponde con il refresh token nel body. Un backend precedente alla versione 0.29 non ne fornisce alcuno a un client json, provocando la terminazione della sessione dopo circa un'ora, e il client registra nei log quale modalità utilizzare (a meno che non sia stato passato uno `storage`).
 
 Passare uno `storage` personalizzato mantiene un client browser in modalità json, utile per un secondo client che gestisce un proprio accesso separato dal cookie della pagina, come un ospite accanto all'account autenticato. Il suo refresh token risiede in tale storage, dove gli script della pagina possono leggerlo; si consiglia quindi di mantenere l'account principale della pagina in modalità cookie.
 
@@ -321,7 +321,7 @@ function useCurrentUser() {
 }
 ```
 
-`useRebaseAuthController` in `@corabase/app` esegue già questa operazione, quindi un'app creata sul template generato la include nativamente. Le richieste di dati non devono attendere: una richiesta eseguita durante il ripristino viene inviata una volta che questo si è stabilizzato — come utente ripristinato o in modo anonimo — evitando che un primo render legga un elenco pubblico al posto dei dati riservati dell'utente.
+`useCorabaseAuthController` in `@corabase/app` esegue già questa operazione, quindi un'app creata sul template generato la include nativamente. Le richieste di dati non devono attendere: una richiesta eseguita durante il ripristino viene inviata una volta che questo si è stabilizzato — come utente ripristinato o in modo anonimo — evitando che un primo render legga un elenco pubblico al posto dei dati riservati dell'utente.
 
 Un ripristino che comporta un aggiornamento (un token memorizzato scaduto o la modalità cookie) viene notificato a `onAuthStateChange` come `TOKEN_REFRESHED`; un token memorizzato ancora valido viene adottato in modo trasparente. Di conseguenza, un listener non può segnalare quando il ripristino è terminato: un avvio che non emette eventi è indistinguibile da uno ancora in corso. Attendi `isInitialized()` per accertarlo e usa il listener per i cambiamenti successivi.
 
@@ -472,10 +472,10 @@ const config = await client.auth.getAuthConfig();
 Per impostazione predefinita, le sessioni sono memorizzate in `localStorage`. Puoi personalizzare questo comportamento con l'opzione `auth`:
 
 ```typescript
-import { createRebaseClient, createCookieStorage } from "@corabase/client";
+import { createCorabaseClient, createCookieStorage } from "@corabase/client";
 
 // Use cookies instead of localStorage
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: import.meta.env.VITE_API_URL,
     auth: {
         storage: createCookieStorage({

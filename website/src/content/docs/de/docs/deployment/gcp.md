@@ -1,5 +1,5 @@
 ---
-sourceHash: cfafe6db7f3b9545
+sourceHash: 70b1c4dc69025fa3
 title: Corabase auf der Google Cloud Platform bereitstellen
 description: Stellen Sie Ihre Corabase-Instanz sicher auf der GCP mit Cloud SQL und Cloud Run bereit, mit Fokus auf EU-Rechenzentrumsregionen.
 sidebar_label: Google Cloud
@@ -9,7 +9,7 @@ Die Google Cloud Platform (GCP) bietet eine nahtlose Developer Experience für c
 
 Um strenge europäische Datenschutzvorgaben einzuhalten, betreiben Sie alles vollständig in einer EU-Region wie **europe-west3 (Frankfurt)**, **europe-west9 (Paris)** oder **europe-west1 (Belgien)**.
 
-Nichts auf dieser Seite bezüglich Ihres Projekts ist GCP-spezifisch. Ein Corabase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `corabase build` erzeugt – und dasselbe Bundle läuft unter Docker Compose auf einem Laptop, in der Corabase Cloud, unter dem [Helm-Chart](/docs/deployment/kubernetes) und hier.
+Nichts auf dieser Seite bezüglich Ihres Projekts ist GCP-spezifisch. Ein Corabase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `cora build` erzeugt – und dasselbe Bundle läuft unter Docker Compose auf einem Laptop, in der Corabase Cloud, unter dem [Helm-Chart](/docs/deployment/kubernetes) und hier.
 
 ## 1. Cloud SQL (PostgreSQL) bereitstellen
 
@@ -25,16 +25,16 @@ Wenn Ihre Tabellen eine `col.vector()`-Spalte deklarieren, aktivieren Sie die Ex
 
 ## 2. Bundle erstellen und in ein Image einbetten
 
-Es gibt **kein Anwendungs-Image, das aus Ihrem Quellcode gebaut werden muss**. `corabase build` erzeugt ein `dist-bundle`-Verzeichnis mit Ihren kompilierten Tabellen, Funktionen, Crons und – falls Ihr Projekt eine statische App deklariert – Ihrem erstellten Frontend. Das veröffentlichte Runtime-Image führt es aus:
+Es gibt **kein Anwendungs-Image, das aus Ihrem Quellcode gebaut werden muss**. `cora build` erzeugt ein `dist-bundle`-Verzeichnis mit Ihren kompilierten Tabellen, Funktionen, Crons und – falls Ihr Projekt eine statische App deklariert – Ihrem erstellten Frontend. Das veröffentlichte Runtime-Image führt es aus:
 
 ```bash
-corabase build
+cora build
 ```
 
 Cloud Run bezieht Images aus einer Registry, betten Sie das Bundle also in ein abgeleitetes Image ein. Drei Zeilen, und es legt exakt fest, was ausgeführt wird:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
@@ -83,12 +83,12 @@ Was `ensure` niemals tut, ist das Ändern von etwas, das bereits existiert: Es �
 Eine Sache erfordert daher nach wie vor das CLI, ausgeführt aus einem Checkout oder einem CI-Job:
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Jede Änderung, die nicht rein additiv ist – eine umbenannte Spalte, ein eingeschränkter Typ, ein entferntes Feld.
 
-Verbinden Sie sich von Ihrem Rechner aus über den [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/postgres/sql-proxy) und lassen Sie `DATABASE_URL` auf `localhost` zeigen. Das Runtime-Image wird ohne das CLI ausgeliefert, daher wird dies niemals innerhalb des Cloud Run-Containers ausgeführt. Für versionierte Migrationen committen Sie stattdessen Migrationsdateien mit `corabase db generate` und führen `corabase db migrate` als Release-Schritt aus.
+Verbinden Sie sich von Ihrem Rechner aus über den [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/postgres/sql-proxy) und lassen Sie `DATABASE_URL` auf `localhost` zeigen. Das Runtime-Image wird ohne das CLI ausgeliefert, daher wird dies niemals innerhalb des Cloud Run-Containers ausgeführt. Für versionierte Migrationen committen Sie stattdessen Migrationsdateien mit `cora db generate` und führen `cora db migrate` als Release-Schritt aus.
 
 ## Dateispeicher
 

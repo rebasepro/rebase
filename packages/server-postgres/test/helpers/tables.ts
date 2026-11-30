@@ -37,7 +37,7 @@ import type { RuntimeTable } from "../../src/model/runtime-table";
  * deletes this file.
  */
 
-/** What to spread into `createRebaseBackend` options: `tables`, and `defaultRls` when there is one. */
+/** What to spread into `createCorabaseBackend` options: `tables`, and `defaultRls` when there is one. */
 export interface LiftedTables {
     tables: (AnyTableDef | AnyViewDef)[];
     defaultRls?: DefaultRls;
@@ -47,7 +47,7 @@ export interface LiftedTables {
  * Lift legacy fixture collections into the backend's `tables` option.
  *
  * ```ts
- * await createRebaseBackend({ ...tablesFrom([posts, authors]), provision: false, … });
+ * await createCorabaseBackend({ ...tablesFrom([posts, authors]), provision: false, … });
  * ```
  */
 export function tablesFrom(
@@ -69,7 +69,7 @@ export interface FixtureTables {
 
 /**
  * Lift legacy fixture collections and compile them: the `tables` a driver (or
- * `openRebase`) takes.
+ * `openCorabase`) takes.
  *
  * A collection the lift refuses throws with the lift's reason; rewrite that
  * fixture as `defineTable`.

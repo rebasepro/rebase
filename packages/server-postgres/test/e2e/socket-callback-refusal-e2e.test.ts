@@ -2,7 +2,7 @@
  * E2E: the socket answers a collection-callback veto the way REST does.
  *
  * Every refusal a callback expresses — a throw from any of the four hooks, or
- * `beforeDelete` returning `false` — reaches the socket as a `RebaseApiError`
+ * `beforeDelete` returning `false` — reaches the socket as a `CorabaseApiError`
  * with `code: "CALLBACK_REJECTED"` (see `toCallbackError` / `callbackRefusal`).
  * REST answers it as 400 (or 403) with that code, the author's message and
  * `details.stage`. The socket's catch block recognised only the server's own

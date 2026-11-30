@@ -2,7 +2,7 @@ import { createBrowserRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
 import { removeInitialAndTrailingSlashes } from "@corabase/app";
 
-export function RebaseRouter({
+export function CorabaseRouter({
     children,
     basePath
 }: {
@@ -16,3 +16,7 @@ export function RebaseRouter({
         }
     ])}/>;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseRouter` in 0.39. */
+export { CorabaseRouter as RebaseRouter };

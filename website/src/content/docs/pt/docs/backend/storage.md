@@ -1,5 +1,5 @@
 ---
-sourceHash: 3eefdbce71d8a75d
+sourceHash: 25bf0b739168bc80
 title: Configuração de Storage
 sidebar_label: Configuração de Storage
 description: Configure backends de sistema de arquivos local, compatíveis com S3 ou GCS/Firebase Storage para uploads de arquivos, imagens e mídia.
@@ -18,17 +18,17 @@ O Corabase oferece suporte a três backends de storage:
 :::note[Onde isso fica]
 **Runtime gerenciado** — as variáveis `STORAGE_*` no `.env` (`STORAGE_TYPE`, `S3_BUCKET` / `GCS_BUCKET`, `STORAGE_PATH`, `STORAGE_PUBLIC_READ`, … — adicione o sufixo `__<KEY>` a qualquer uma delas para uma fonte nomeada), além de uma declaração `bucket("<key>")` em `backend/resources.ts` para cada bucket além do padrão, e `export const storageAuthorize` de `backend/storage.ts`. Regras por objeto também podem ser definidas como dados em `STORAGE_POLICIES` — "public", "authenticated", "owner" (o segmento `:uid` da chave é o chamador) e roles — consulte [Autorização de storage](/docs/backend/storage-authorization/#as-data-storage_policies).
 
-**Ejetado** — o bloco `storage` em `initializeRebaseBackend({ … })`. `storagePolicies` e `storageTriggers` são exclusivos para projetos ejetados.
+**Ejetado** — o bloco `storage` em `initializeCorabaseBackend({ … })`. `storagePolicies` e `storageTriggers` são exclusivos para projetos ejetados.
 
 O mapeamento completo está na [Visão Geral do Backend](/docs/backend/#where-each-option-lives).
 :::
 
-O storage é configurado no bloco `storage` de `initializeRebaseBackend`:
+O storage é configurado no bloco `storage` de `initializeCorabaseBackend`:
 
 ### Storage Local
 
 ```typescript no-verify
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     // ...
     storage: {
         type: "local",
@@ -42,7 +42,7 @@ O storage local mantém os metadados de cada objeto ao lado dele, como `<key>.me
 ### Storage S3
 
 ```typescript no-verify
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     // ...
     storage: {
         type: "s3",
@@ -59,7 +59,7 @@ const backend = await initializeRebaseBackend({
 ### GCS / Firebase Storage
 
 ```typescript no-verify
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     // ...
     storage: {
         type: "gcs",
@@ -250,7 +250,7 @@ tanto o `storageAuthorize` quanto as políticas declarativas — são escritas e
 *origem*, e uma renderização servida sob seu próprio caminho responderia a uma pergunta
 que ninguém fez.
 
-`_rebase/maintenance/` é reservado da mesma forma. O comando `corabase storage orphans` mantém
+`_rebase/maintenance/` é reservado da mesma forma. O comando `cora storage orphans` mantém
 o registro de cada varredura lá, na fonte que varreu, para que o processo que
 executa a varredura e o processo que responde pelo seu status leiam o mesmo registro. Um
 chamador que pudesse gravar um registro poderia escolher o que uma exclusão posterior remove; portanto,
@@ -304,7 +304,7 @@ protocolo, o que ele responde e como se comporta entre diferentes instâncias.
 | Variável | Descrição |
 |----------|-----------|
 | `STORAGE_TYPE` | `"local"`, `"s3"` ou `"gcs"` |
-| `STORAGE_PATH` | Diretório de storage local (padrão: `<project>/uploads`, tanto em `corabase dev` quanto em um servidor gerado por `corabase eject`). Um caminho relativo é lido a partir do diretório em que o servidor executa, que após `corabase eject` é `backend/`. Um bucket local nomeado mantém seus arquivos ao lado, em `<STORAGE_PATH>__<key>`, a menos que `STORAGE_PATH__<KEY>` especifique o seu próprio |
+| `STORAGE_PATH` | Diretório de storage local (padrão: `<project>/uploads`, tanto em `cora dev` quanto em um servidor gerado por `cora eject`). Um caminho relativo é lido a partir do diretório em que o servidor executa, que após `cora eject` é `backend/`. Um bucket local nomeado mantém seus arquivos ao lado, em `<STORAGE_PATH>__<key>`, a menos que `STORAGE_PATH__<KEY>` especifique o seu próprio |
 | `S3_BUCKET` | Nome do bucket S3 |
 | `S3_REGION` | Região AWS (padrão: `"auto"`) |
 | `S3_ACCESS_KEY_ID` | Chave de acesso AWS |
@@ -334,7 +334,7 @@ export const uploads = bucket({ engine: "s3" });    // the default one
 export const media = bucket("media", { engine: "s3", label: "Media" });
 ```
 
-Em seguida, execute `corabase resources --write`, que regenera `rebase.resources.json`
+Em seguida, execute `cora resources --write`, que regenera `rebase.resources.json`
 para que um host possa ler sua topologia sem precisar executar um build. Consulte
 [Múltiplas Fontes](/docs/backend/multiple-sources) para bancos de dados, buckets e
 tópicos juntos.
@@ -408,7 +408,7 @@ export const media = bucket("media", { orphanSweep: true }); // a week, daily at
 
 Cada varredura declarada é um cron job, `storage-orphan-sweep-<bucket>`
 (`storage-orphan-sweep-default` para o bucket padrão). Ela executa a verificação por trás de
-`corabase storage orphans --delete`. Essa verificação lê todas as linhas de todas as
+`cora storage orphans --delete`. Essa verificação lê todas as linhas de todas as
 tabelas e todas as entradas do histórico, preservando:
 
 - arquivos que ainda são referenciados por qualquer registro;
@@ -424,12 +424,12 @@ com um aviso.
 
 ## Fontes de Storage no Frontend
 
-O frontend obtém as fontes do servidor a partir de `GET /api/storage/sources`, portanto uma fonte `server` não precisa de entrada explícita. Passe `storageSources` para o provider `<Rebase>` para uma fonte `direct`, que faz o upload direto para o provedor, ou para definir manualmente um label ou transport:
+O frontend obtém as fontes do servidor a partir de `GET /api/storage/sources`, portanto uma fonte `server` não precisa de entrada explícita. Passe `storageSources` para o provider `<Corabase>` para uma fonte `direct`, que faz o upload direto para o provedor, ou para definir manualmente um label ou transport:
 
 ```tsx
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 
-<Rebase
+<Corabase
     apiUrl="https://api.example.com"
     storageSources={[
         // `engine` names the provider, `transport` says who talks to it:
@@ -440,7 +440,7 @@ import { Rebase } from "@corabase/app";
     ]}
 >
     {() => <MyApp />}
-</Rebase>
+</Corabase>
 ```
 
 A `key` de uma fonte `server` deve corresponder a uma chave de backend registrada no mapa `storage` do servidor. O contexto React `StorageSourcesContext` resolve a fonte ativa para cada campo de upload.

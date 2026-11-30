@@ -15,10 +15,14 @@ import { Route, Routes, useLocation } from "react-router";
  * Views with `nestedRoutes: true` get a wildcard route (slug/*) as well.
  * Explicitly declared `children` routes take priority.
  */
-export function RebaseRoutes({ children }: { children?: React.ReactNode }) {
+export function CorabaseRoutes({ children }: { children?: React.ReactNode }) {
     const location = useLocation();
     const state = location.state as Record<string, unknown> | null;
     const baseLocation = state?.base_location ?? location;
 
     return <Routes location={baseLocation}>{children}</Routes>;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseRoutes` in 0.39. */
+export { CorabaseRoutes as RebaseRoutes };

@@ -1,6 +1,6 @@
 /**
  * A platform upgrade that rebuilt the live app on a newer `@corabase` than
- * this checkout, said by `corabase cloud status` before the next deploy is
+ * this checkout, said by `cora cloud status` before the next deploy is
  * refused for it — and the custom domains `status` lists, with whether HTTPS
  * works on each.
  *
@@ -84,7 +84,7 @@ async function statusJson(): Promise<Record<string, unknown>> {
         return true;
     }) as typeof process.stdout.write);
     try {
-        await statusCommand(["node", "corabase", "cloud", "status"]);
+        await statusCommand(["node", "cora", "cloud", "status"]);
     } finally {
         write.mockRestore();
     }
@@ -93,7 +93,7 @@ async function statusJson(): Promise<Record<string, unknown>> {
 
 describe("frameworkDrift", () => {
     it("is the live rebuild and the command, when the checkout is older", () => {
-        expect(frameworkDrift("0.34.2", "0.33.2")).toEqual({ live: "0.34.2", local: "0.33.2", nextAction: "corabase upgrade --to 0.34.2" });
+        expect(frameworkDrift("0.34.2", "0.33.2")).toEqual({ live: "0.34.2", local: "0.33.2", nextAction: "cora upgrade --to 0.34.2" });
         expect(frameworkDrift("0.34.0", "0.34.0-canary.3")).toMatchObject({ live: "0.34.0" });
     });
 
@@ -105,10 +105,10 @@ describe("frameworkDrift", () => {
     });
 
     it("says what will be refused and how past it", () => {
-        const said = driftSentence({ live: "0.34.2", local: "0.33.2", nextAction: "corabase upgrade --to 0.34.2" });
+        const said = driftSentence({ live: "0.34.2", local: "0.33.2", nextAction: "cora upgrade --to 0.34.2" });
         expect(said.message).toContain("@corabase 0.34.2");
         expect(said.message).toContain("0.33.2");
-        expect(said.hint).toContain("`corabase upgrade --to 0.34.2`");
+        expect(said.hint).toContain("`cora upgrade --to 0.34.2`");
     });
 
     it("reads the field off a project row in either spelling", () => {
@@ -151,14 +151,14 @@ describe("the local version", () => {
     });
 });
 
-describe("corabase cloud status", () => {
+describe("cora cloud status", () => {
     it("says the platform rebuilt the app past this checkout, and what to run", async () => {
         project.platformRebuiltVersion = "0.34.2";
         vi.mocked(context.readLink).mockReturnValue({ url: "https://cp.example", projectId: PROJECT_ID, slug: "shop" });
 
         const out = await statusJson();
 
-        expect(out.frameworkDrift).toEqual({ live: "0.34.2", local: "0.33.2", nextAction: "corabase upgrade --to 0.34.2" });
+        expect(out.frameworkDrift).toEqual({ live: "0.34.2", local: "0.33.2", nextAction: "cora upgrade --to 0.34.2" });
         expect(out.runtime).toMatchObject({ platformRebuiltVersion: "0.34.2" });
     });
 

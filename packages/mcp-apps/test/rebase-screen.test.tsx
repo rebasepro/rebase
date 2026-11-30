@@ -27,8 +27,8 @@ import { MCP_APP_MODULES, col, defineTable } from "@corabase/types";
 import { compileTables } from "@corabase/common";
 import * as UI from "@corabase/ui";
 import { McpAppBridge, startMcpView, type ToolResult } from "@corabase/cms/mcp-view";
-import { Rebase } from "@corabase/app";
-import { RebaseCMS, RebaseShell, customizeTable } from "@corabase/cms";
+import { Corabase } from "@corabase/app";
+import { CorabaseCMS, CorabaseShell, customizeTable } from "@corabase/cms";
 import { createRoot } from "react-dom/client";
 import { SHOW_APP_CODE_GUIDE } from "../../server/src/mcp/show-app-guide";
 import { startGenericView } from "../views/app/main";
@@ -164,7 +164,7 @@ function buttonNamed(label: string, within: ParentNode = document): HTMLButtonEl
 
 /**
  * The project's own view: its app, mounted inside the view as
- * `rebaseMcpViewPlugin`'s entry mounts `App`, rendering `<RebaseCMS>` with
+ * `corabaseMcpViewPlugin`'s entry mounts `App`, rendering `<CorabaseCMS>` with
  * the project's `tableCustomizations` over the descriptors the result carries.
  */
 function openProjectView(result: ToolResult, answer: (name: string, args: Record<string, unknown>) => ToolResult) {
@@ -185,10 +185,10 @@ function openProjectView(result: ToolResult, answer: (name: string, args: Record
         startMcpView({
             bridge,
             mountApp: () => createRoot(document.getElementById("root") ?? container).render(
-                <Rebase>
-                    <RebaseCMS tableCustomizations={tableCustomizations}/>
-                    <RebaseShell/>
-                </Rebase>
+                <Corabase>
+                    <CorabaseCMS tableCustomizations={tableCustomizations}/>
+                    <CorabaseShell/>
+                </Corabase>
             )
         });
     });

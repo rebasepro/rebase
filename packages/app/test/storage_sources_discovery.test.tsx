@@ -2,7 +2,7 @@
  * Backend storage-source discovery, and specifically what it is allowed to say
  * after the provider is gone.
  *
- * `<Rebase>` asks the backend for its storage sources on mount. A failure there
+ * `<Corabase>` asks the backend for its storage sources on mount. A failure there
  * is routine — a 401 before login is the normal first answer — so it is reported
  * at `debug` and the effect retries when auth changes. What makes it worth a
  * test is the timing: the request outlives the provider by however long the
@@ -17,7 +17,7 @@
  */
 import React from "react";
 import { render } from "@testing-library/react";
-import { Rebase } from "../src/core/Rebase";
+import { Corabase } from "../src/core/Corabase";
 import type { StorageSourceDefinition } from "@corabase/types";
 import { fakeAuthController, fakeClient, fakeStorageSource, fakeUser } from "./helpers/fakes";
 
@@ -44,7 +44,7 @@ function pendingDiscovery() {
 /** Let the rejection's `.catch` handler run. */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-describe("<Rebase> storage-source discovery", () => {
+describe("<Corabase> storage-source discovery", () => {
 
     let debugSpy: jest.SpyInstance;
 
@@ -59,9 +59,9 @@ describe("<Rebase> storage-source discovery", () => {
     it("reports a failed discovery while the provider is mounted", async () => {
         const { client, fail } = pendingDiscovery();
         render(
-            <Rebase authController={mockAuthController} client={client} storageSource={storageSource}>
+            <Corabase authController={mockAuthController} client={client} storageSource={storageSource}>
                 {null}
-            </Rebase>
+            </Corabase>
         );
 
         fail(new Error("fetch failed"));
@@ -76,9 +76,9 @@ describe("<Rebase> storage-source discovery", () => {
     it("says nothing once the provider that asked is unmounted", async () => {
         const { client, fail } = pendingDiscovery();
         const { unmount } = render(
-            <Rebase authController={mockAuthController} client={client} storageSource={storageSource}>
+            <Corabase authController={mockAuthController} client={client} storageSource={storageSource}>
                 {null}
-            </Rebase>
+            </Corabase>
         );
 
         // The provider goes away first; the network answers afterwards, which is

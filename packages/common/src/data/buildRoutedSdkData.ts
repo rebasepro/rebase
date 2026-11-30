@@ -1,16 +1,16 @@
-import { RebaseSdkData, SDKTableClient } from "@corabase/types";
+import { CorabaseSdkData, SDKTableClient } from "@corabase/types";
 import { toSnakeCase } from "@corabase/utils";
 
 /**
  * What can be routed: anything with the SDK's `.table(slug)` accessor — a
- * whole {@link RebaseSdkData}, or just its `table` method.
+ * whole {@link CorabaseSdkData}, or just its `table` method.
  */
 export type RoutableSdkData = { table(slug: string): SDKTableClient };
 
 /**
  * Parameters for {@link buildRoutedSdkData}.
  */
-export interface RoutedSdkDataParams<T extends RoutableSdkData = RebaseSdkData> {
+export interface RoutedSdkDataParams<T extends RoutableSdkData = CorabaseSdkData> {
     /**
      * The default data source: every table that does not resolve to an entry
      * in `sources`.
@@ -48,7 +48,7 @@ export interface RoutedSdkDataParams<T extends RoutableSdkData = RebaseSdkData> 
  *     resolveKey: (slug) => resolveDataSource(registry.getTable(slug), defs).key
  * });
  */
-export function buildRoutedSdkData<T extends RoutableSdkData = RebaseSdkData>({
+export function buildRoutedSdkData<T extends RoutableSdkData = CorabaseSdkData>({
     defaultData,
     sources,
     resolveKey,

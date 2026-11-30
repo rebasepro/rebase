@@ -1,5 +1,5 @@
 ---
-sourceHash: dcbadd16bea65254
+sourceHash: 152e57f0c3091517
 title: Autenticazione e accesso
 sidebar_label: Autenticazione e accesso
 description: Configura l'auth controller, la vista di login e la simulazione dei ruoli nel tuo frontend React Corabase.
@@ -9,21 +9,21 @@ description: Configura l'auth controller, la vista di login e la simulazione dei
 
 Corabase fornisce componenti e hook React pronti all'uso per l'autenticazione:
 
-- **`useRebaseAuthController`** — Gestisce lo stato di autenticazione, i token e la persistenza della sessione
+- **`useCorabaseAuthController`** — Gestisce lo stato di autenticazione, i token e la persistenza della sessione
 - **`LoginView`** — Modulo predefinito di login/registrazione con supporto OAuth
 - **Simulazione dei ruoli** — Testa diversi ruoli senza effettuare il logout
 
 ## Auth Controller
 
-L'hook `useRebaseAuthController` è il fulcro dell'autenticazione lato frontend. Gestisce l'utente corrente, i token e la sessione:
+L'hook `useCorabaseAuthController` è il fulcro dell'autenticazione lato frontend. Gestisce l'utente corrente, i token e la sessione:
 
 ```typescript
-import { useRebaseAuthController } from "@corabase/app";
-import { createRebaseClient } from "@corabase/client";
+import { useCorabaseAuthController } from "@corabase/app";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: API_URL, websocketUrl: WS_URL });
+const client = createCorabaseClient({ baseUrl: API_URL, websocketUrl: WS_URL });
 
-const authController = useRebaseAuthController({
+const authController = useCorabaseAuthController({
     client,
     googleClientId: GOOGLE_CLIENT_ID  // Optional — enables Google OAuth
 });
@@ -35,12 +35,12 @@ authController.signOut()      // Log out
 authController.getAuthToken() // Get current JWT for API calls
 ```
 
-Passa `authController` a `<Rebase authController>`. `<RebaseShell>` (o `<RebaseAuthGate>` in un layout manuale) lo legge da lì e protegge l'intero pannello di amministrazione richiedendo l'autenticazione.
+Passa `authController` a `<Corabase authController>`. `<CorabaseShell>` (o `<CorabaseAuthGate>` in un layout manuale) lo legge da lì e protegge l'intero pannello di amministrazione richiedendo l'autenticazione.
 
 ## Il tuo provider di autenticazione
 
 Se la tua app gestisce l'accesso degli utenti con il proprio provider (Clerk, Firebase Auth, una
-sessione proprietaria), fornisci al client passato a `<Rebase client>` un getter per il token.
+sessione proprietaria), fornisci al client passato a `<Corabase client>` un getter per il token.
 Sia le richieste HTTP del pannello sia il relativo socket in tempo reale invieranno ciò che restituisce,
 facendo sì che le viste live vengano eseguite come lo stesso utente:
 
@@ -103,11 +103,11 @@ Per verificare cosa può leggere un ruolo, un utente o una chiave di servizio, u
 **Simulate access**. È disattivato per impostazione predefinita; attivalo dove monti l'app:
 
 ```tsx
-<Rebase client={rebaseClient} authController={authController} simulateAccess>
-    <RebaseAuth/>
-    <RebaseCMS/>
-    <RebaseShell title="Admin"/>
-</Rebase>
+<Corabase client={rebaseClient} authController={authController} simulateAccess>
+    <CorabaseAuth/>
+    <CorabaseCMS/>
+    <CorabaseShell title="Admin"/>
+</Corabase>
 ```
 
 È quindi il badge a pillola sopra il tuo avatar nel drawer del pannello di amministrazione (nella
@@ -148,7 +148,7 @@ Il client derivato è tipizzato dallo stesso `Database` di quello da cui provien
 Il selettore del ruolo effettivo non è uno strumento di test per l'RLS: modifica soltanto le viste di Studio
 elencate nella navigazione, non invia nulla al server e non valuta alcuna
 policy. `useBuildEffectiveRoleController`, che ne creava uno, è deprecato e
-genera un singolo avviso quando viene chiamato: `<Rebase>` crea il proprio controller quando non ne viene
+genera un singolo avviso quando viene chiamato: `<Corabase>` crea il proprio controller quando non ne viene
 passato alcuno, e Simulate access è la modalità indicata per verificare le autorizzazioni di un ruolo.
 
 ## Prossimi passi

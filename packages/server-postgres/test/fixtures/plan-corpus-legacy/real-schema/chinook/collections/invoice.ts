@@ -4,7 +4,7 @@ import type { AnyCollectionConfig } from "../../../legacy-model";
 import customerCollection from "./customer";
 import invoiceLineCollection from "./invoice_line";
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "invoice_date" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 
 const invoiceCollection = defineCollection({

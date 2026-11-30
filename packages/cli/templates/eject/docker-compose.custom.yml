@@ -1,11 +1,11 @@
 # ─── Self-hosting an ejected project ─────────────────────────────────
 #
-# `corabase eject` wrote this. It builds the image described by ./Dockerfile and
+# `cora eject` wrote this. It builds the image described by ./Dockerfile and
 # runs YOUR backend/src/index.ts, rather than mounting a bundle into the
 # published Corabase runtime.
 #
 #   docker compose -f docker-compose.custom.yml up -d db
-#   corabase db push                                    # once
+#   cora db push                                    # once
 #   docker compose -f docker-compose.custom.yml up --build
 #
 # What you gave up by ejecting: the platform no longer upgrades the server
@@ -14,7 +14,7 @@
 # process, and you can put anything you like in it.
 #
 # `docker-compose.yml` is still here and still runs the managed shape. Nothing
-# stops you going back — set `runtime: "managed"` in corabase.json, `corabase build`,
+# stops you going back — set `runtime: "managed"` in corabase.json, `cora build`,
 # and use that file instead.
 # ─────────────────────────────────────────────────────────────────────
 

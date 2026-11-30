@@ -77,7 +77,7 @@ to hand credentials to third-party software, which is a product decision rather
 than a topology one. `CORABASE_MCP_ENABLED` is therefore the single line to grep
 for when asking whether a deployment serves agents.
 
-A backend built in code (`initializeRebaseBackend`, `createRebaseBackend`)
+A backend built in code (`initializeCorabaseBackend`, `createCorabaseBackend`)
 reads the same variable. Its own `surfaces: { mcp }` option, when set, wins over
 it. Through 0.28.1 only the containerized boot read the variable, so a backend
 built in code that followed this page answered `/mcp` with a bare 404.
@@ -195,7 +195,7 @@ each row-returning tool's description say so.
 ## An app's own tools
 
 A backend can serve its own tools on `/mcp` in place of the data tools:
-`initializeRebaseBackend({ mcp: { tools, scopes, instructions } })`. The OAuth
+`initializeCorabaseBackend({ mcp: { tools, scopes, instructions } })`. The OAuth
 server, the consent screen, the token checks and everything below stay the
 same; the scope vocabulary (`McpScopeVocabulary`) is what discovery
 advertises, what authorize keeps from a request, and how the consent screen

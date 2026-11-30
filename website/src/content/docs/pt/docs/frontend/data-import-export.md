@@ -1,5 +1,5 @@
 ---
-sourceHash: 67702547ad8f976d
+sourceHash: 9df14417c08f2f57
 title: Importação e Exportação de Dados
 sidebar_label: Importação e Exportação de Dados
 description: Importe dados de arquivos CSV, JSON e Excel para suas coleções e exporte dados de coleções para CSV ou JSON com campos computados opcionais.
@@ -145,7 +145,7 @@ Cada entrada de `additionalFields` possui:
 | `key` | `string` | Nome da coluna na exportação |
 | `builder` | `({ row, id, context }) => string \| Promise<string>` | Função que computa o valor |
 
-A função `builder` recebe cada registro exportado como `row`, no formato enviado pelo servidor (datas como strings ISO, um belongsTo como sua coluna de chave estrangeira), o `id` do registro ao lado (sua chave primária como string, ou as partes de uma chave composta unidas por `:::`), e o `RebaseContext` (que inclui o usuário autenticado), permitindo computar valores com base tanto nos dados quanto nas permissões.
+A função `builder` recebe cada registro exportado como `row`, no formato enviado pelo servidor (datas como strings ISO, um belongsTo como sua coluna de chave estrangeira), o `id` do registro ao lado (sua chave primária como string, ou as partes de uma chave composta unidas por `:::`), e o `CorabaseContext` (que inclui o usuário autenticado), permitindo computar valores com base tanto nos dados quanto nas permissões.
 
 ## Próximos Passos
 

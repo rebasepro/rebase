@@ -4,7 +4,7 @@ import os from "os";
 import path from "path";
 
 /**
- * `corabase telemetry`.
+ * `cora telemetry`.
  *
  * The command exists to make the subsystem checkable, so the assertions are
  * about what it *shows*: that `show` refuses to invent a payload when nothing
@@ -40,14 +40,14 @@ force: true });
     process.exitCode = undefined;
 });
 
-/** argv as the dispatcher passes it: ["node", "corabase", "telemetry", <sub>]. */
+/** argv as the dispatcher passes it: ["node", "cora", "telemetry", <sub>]. */
 async function run(sub?: string) {
     const { telemetryCommand } = await import("./telemetry");
-    await telemetryCommand(["node", "corabase", "telemetry", ...(sub ? [sub] : [])]);
+    await telemetryCommand(["node", "cora", "telemetry", ...(sub ? [sub] : [])]);
     return out.join("\n");
 }
 
-describe("corabase telemetry", () => {
+describe("cora telemetry", () => {
 
     it("defaults to status", async () => {
         expect(await run()).toMatch(/Status:/);
@@ -95,7 +95,7 @@ describe("corabase telemetry", () => {
 
     it("names the unknown subcommand and fails", async () => {
         // It used to print the status/help page and set exit 1 — which made a
-        // typo indistinguishable from `corabase telemetry --help` apart from an
+        // typo indistinguishable from `cora telemetry --help` apart from an
         // exit code nobody reads at a prompt.
         const exit = vi.spyOn(process, "exit").mockImplementation(code => {
             throw new Error(`process.exit(${code})`);
@@ -107,7 +107,7 @@ describe("corabase telemetry", () => {
 
         await expect(run("frobnicate")).rejects.toThrow("process.exit(1)");
         expect(errors.join("\n")).toMatch(/Unknown telemetry command "frobnicate"/);
-        expect(errors.join("\n")).toMatch(/corabase telemetry --help/);
+        expect(errors.join("\n")).toMatch(/cora telemetry --help/);
         expect(exit).toHaveBeenCalledWith(1);
     });
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: fed3b383148859df
+sourceHash: 281f3aa9a222b30c
 title: Jobs em Segundo Plano
 sidebar_label: Jobs em Segundo Plano
 description: Uma fila de jobs durável, baseada em Postgres — trabalho que sobrevive a reinicializações, com novas tentativas com backoff e falhas mantidas em vez de descartadas.
@@ -22,15 +22,15 @@ Use-o para trabalhos que não podem ser perdidos e que não devem acontecer dent
 ## Habilitação
 
 :::note[Onde isso vai]
-**Runtime gerenciado** — em nenhum lugar. `jobs` aceita *funções* de handler, as quais nenhuma variável de ambiente e nenhum export de `backend/storage.ts` ou `backend/hooks.ts` pode carregar, de modo que um projeto estruturado inicialmente (scaffolded) não pode habilitar a fila. Execute `corabase eject` (ou crie um [servidor customizado](/docs/backend/custom-server/)) para acessá-la. `CORABASE_JOB_WORKERS` no `.env` apenas decide se os workers de uma fila já habilitada são executados *neste* processo.
+**Runtime gerenciado** — em nenhum lugar. `jobs` aceita *funções* de handler, as quais nenhuma variável de ambiente e nenhum export de `backend/storage.ts` ou `backend/hooks.ts` pode carregar, de modo que um projeto estruturado inicialmente (scaffolded) não pode habilitar a fila. Execute `cora eject` (ou crie um [servidor customizado](/docs/backend/custom-server/)) para acessá-la. `CORABASE_JOB_WORKERS` no `.env` apenas decide se os workers de uma fila já habilitada são executados *neste* processo.
 
-**Ejetado** — o bloco `jobs` em `initializeRebaseBackend({ … })`, como mostrado abaixo.
+**Ejetado** — o bloco `jobs` em `initializeCorabaseBackend({ … })`, como mostrado abaixo.
 
 O mapeamento completo está em [Visão Geral do Backend](/docs/backend/#where-each-option-lives).
 :::
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     jobs: {
         enabled: true,
         tasks: {
@@ -51,7 +51,7 @@ O `LISTEN` precisa de uma conexão própria, encontrada da mesma forma que o rea
 ## Enfileiramento
 
 ```typescript no-verify
-const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true, tasks } });
+const { jobQueue } = await initializeCorabaseBackend({ jobs: { enabled: true, tasks } });
 
 await jobQueue?.enqueue("send-welcome", { email: "ada@example.com" });
 ```
@@ -128,7 +128,7 @@ Uma instância reivindica apenas as tasks para as quais possui um handler. Duran
 
 ## Varreduras de órfãos no storage
 
-`corabase storage orphans` roda nesta fila quando ela está ativada: cada varredura e cada exclusão resultante de uma varredura é um job `storage.orphans`, com uma tentativa. O backend registra o handler por conta própria em cada processo com storage configurado, e somente os processos cujos workers de jobs estão ativados o executam. Uma varredura é limitada por `timeoutMs` como qualquer job, portanto, uma fonte grande demais para ser varrida em 15 minutos precisa de um `timeoutMs` maior, ou 0. Sem a fila, o servidor executa a varredura dentro do seu próprio processo. Consulte [a CLI](/docs/cli/#corabase-storage).
+`cora storage orphans` roda nesta fila quando ela está ativada: cada varredura e cada exclusão resultante de uma varredura é um job `storage.orphans`, com uma tentativa. O backend registra o handler por conta própria em cada processo com storage configurado, e somente os processos cujos workers de jobs estão ativados o executam. Uma varredura é limitada por `timeoutMs` como qualquer job, portanto, uma fonte grande demais para ser varrida em 15 minutos precisa de um `timeoutMs` maior, ou 0. Sem a fila, o servidor executa a varredura dentro do seu próprio processo. Consulte [a CLI](/docs/cli/#cora-storage).
 
 ## Webhooks duráveis
 
@@ -137,7 +137,7 @@ O [`WebhookDispatcher`](/docs/recipes/webhooks) enfileira suas entregas na memó
 ```typescript no-verify
 import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@corabase/server";
 
-const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true } });
+const { jobQueue } = await initializeCorabaseBackend({ jobs: { enabled: true } });
 
 const dispatcher = new WebhookDispatcher({ jobQueue });
 dispatcher.setWebhooks(myWebhooks);

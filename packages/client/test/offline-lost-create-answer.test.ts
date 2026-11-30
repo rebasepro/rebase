@@ -11,14 +11,14 @@
  * `replayBatchSize` run had the same hole for every member.
  */
 import { afterEach, describe, expect, it } from "@jest/globals";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import { OfflineManager } from "../src/offline";
 import { MemoryOfflineStore, type PendingMutation } from "../src/offline-store";
 import { restoreNavigator, setNavigatorOnLine } from "./support/offline-fake-server";
 import { fakeTableClient } from "./support/fake-table";
 
 type Row = Record<string, unknown>;
-const networkError = () => new RebaseApiError("fetch failed", { status: 0, code: "NETWORK_ERROR" });
+const networkError = () => new CorabaseApiError("fetch failed", { status: 0, code: "NETWORK_ERROR" });
 
 /** A server whose next write commits and then loses its answer, when `loseNext` is set. */
 function fakeServer() {
@@ -26,7 +26,7 @@ function fakeServer() {
     const rows = new Map<string, Row>();
     const calls: { op: string; ids: unknown[] }[] = [];
     const insert = (data: Row) => {
-        if (rows.has(String(data.id))) throw new RebaseApiError("duplicate key", { status: 409, code: "CONFLICT" });
+        if (rows.has(String(data.id))) throw new CorabaseApiError("duplicate key", { status: 409, code: "CONFLICT" });
         return { ...data };
     };
     const lose = () => {
@@ -65,7 +65,7 @@ function fakeServer() {
             calls.push({ op: "update", ids: [id] });
             if (!state.online) throw networkError();
             const existing = rows.get(String(id));
-            if (!existing) throw new RebaseApiError("Not found", { status: 404, code: "NOT_FOUND" });
+            if (!existing) throw new CorabaseApiError("Not found", { status: 404, code: "NOT_FOUND" });
             const row = { ...existing, ...data, id };
             rows.set(String(id), row);
             return row;
@@ -73,7 +73,7 @@ function fakeServer() {
         async delete(id: string | number) {
             calls.push({ op: "delete", ids: [id] });
             if (!state.online) throw networkError();
-            if (!rows.delete(String(id))) throw new RebaseApiError("Not found", { status: 404, code: "NOT_FOUND" });
+            if (!rows.delete(String(id))) throw new CorabaseApiError("Not found", { status: 404, code: "NOT_FOUND" });
         },
         listen() {
             return () => undefined;

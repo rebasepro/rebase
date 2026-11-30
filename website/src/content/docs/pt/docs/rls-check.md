@@ -1,5 +1,5 @@
 ---
-sourceHash: 9baf3133fe9b430b
+sourceHash: 106129a5a147351b
 slug: pt/docs/rls-check
 title: rls-check
 description: Audite a segurança em nível de linha (RLS) em qualquer banco de dados PostgreSQL — Supabase, Neon, RDS ou seu próprio servidor. Somente leitura, sem necessidade de cadastro ou do Corabase.
@@ -150,9 +150,9 @@ fornecer o resultado para o painel de administração:
 
 ```ts
 import { scan } from "@corabase/rls-check";
-import type { RebaseBackendConfig } from "@corabase/server";
+import type { CorabaseBackendConfig } from "@corabase/server";
 
-const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
+const rlsAudit: CorabaseBackendConfig["rlsAudit"] = {
     enabled: true,
     scan,
     intervalMs: 24 * 60 * 60 * 1000,  // o padrão
@@ -160,9 +160,9 @@ const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
 };
 ```
 
-Passe isso como `rlsAudit` no objeto fornecido para `initializeRebaseBackend`.
+Passe isso como `rlsAudit` no objeto fornecido para `initializeCorabaseBackend`.
 
-No runtime — `corabase dev`, `corabase start` e a imagem de servidor publicada —
+No runtime — `cora dev`, `cora start` e a imagem de servidor publicada —
 não há tal objeto para passar; portanto, defina `CORABASE_RLS_AUDIT=true`,
 com o intervalo e limite padrões. O scanner ainda precisa vir do seu
 projeto: adicione `@corabase/rls-check` às dependências dele para que o bundle o inclua.
@@ -244,7 +244,7 @@ Quando você vir uma correção com essa instrução:
 2. altere seu `rls` — consulte [segurança em nível de linha](/docs/collections/security-rules);
 3. se a tabela contiver `rls: "inherit"`, ela herda de `defaultRls` em
    `backend/schema/index.ts`, e esse é o arquivo que deve ser editado;
-4. faça o redeploy — a inicialização reaplica as policies — ou execute `corabase db push`.
+4. faça o redeploy — a inicialização reaplica as policies — ou execute `cora db push`.
 
 Uma policy escrita manualmente por você, em uma migration, não é afetada por nada disso, e sua correção
 continua sendo a instrução SQL a ser executada.

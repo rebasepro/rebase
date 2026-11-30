@@ -1,5 +1,5 @@
 ---
-sourceHash: ce7eaec093069d4b
+sourceHash: 4c853421f48123c8
 title: Vistas
 sidebar_label: Vistas
 description: "Sirve una vista SQL o una vista materializada de solo lectura con defineView: vistas security_invoker gobernadas por las tablas que leen, vistas materializadas restringidas por roles, actualizadas bajo demanda, creadas mediante db push."
@@ -28,7 +28,7 @@ tabla — `find`, `findById`, `count`, [`aggregate`](/docs/sdk/aggregates-and-se
 `listen`, las rutas REST, MCP y el CMS — y nunca se escribe en ella: cada
 escritura es un `405 TABLE_READ_ONLY`. Escribe en las tablas que lee la vista.
 
-`corabase db push` crea la vista después de las tablas, `corabase db generate`
+`cora db push` crea la vista después de las tablas, `cora db generate`
 la añade a la migración, y un arranque administrado la crea en su paso de esquema.
 Una vista cuya consulta no ha cambiado se deja intacta; una cuya consulta haya cambiado se
 elimina y se crea de nuevo, junto con cualquiera de tus vistas que la lean.

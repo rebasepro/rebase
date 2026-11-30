@@ -1,5 +1,5 @@
 /**
- * Tests for `corabase init` — the project scaffolding command.
+ * Tests for `cora init` — the project scaffolding command.
  *
  * These verify that init produces a correct, buildable project structure
  * with all placeholders replaced and secrets generated.
@@ -13,7 +13,7 @@ import inquirer from "inquirer";
 import net from "net";
 import ts from "typescript";
 import { stripVTControlCharacters } from "util";
-import { chooseComposeDbPort, composeDbPortStart, configureEnvFile, buildInitQuestions, validateProjectName, formatCdTarget, printInitHelp, resolveRuntimeImageTag, isPortAvailable, TEMPLATE_PLACEHOLDER_FILES, INIT_FLAGS, scaffoldDirectoryConflicts, scaffoldConflictMessage, initGitRepository, SCAFFOLD_TOLERATED_ENTRIES, agentNextSteps, shippedSchemaPath, createRebaseApp } from "./init.js";
+import { chooseComposeDbPort, composeDbPortStart, configureEnvFile, buildInitQuestions, validateProjectName, formatCdTarget, printInitHelp, resolveRuntimeImageTag, isPortAvailable, TEMPLATE_PLACEHOLDER_FILES, INIT_FLAGS, scaffoldDirectoryConflicts, scaffoldConflictMessage, initGitRepository, SCAFFOLD_TOLERATED_ENTRIES, agentNextSteps, shippedSchemaPath, createCorabaseApp } from "./init.js";
 import { getPMCommands } from "../utils/package-manager.js";
 import { execFileSync } from "child_process";
 import { SCAFFOLD_DEFAULT_PORT } from "./dev.js";
@@ -61,7 +61,7 @@ async function simulateInit(projectName: string): Promise<string> {
     // Replace placeholders, using the PRODUCTION list rather than a copy of it.
     // This harness used to keep its own, which was missing `pnpm-workspace.yaml`
     // and `docker-compose.yml` — so every test built on it substituted a
-    // different set of files than `corabase init` does, and could not observe a
+    // different set of files than `cora init` does, and could not observe a
     // file missing from the real list no matter what it asserted.
     for (const file of TEMPLATE_PLACEHOLDER_FILES) {
         const fullPath = path.join(targetDir, file);
@@ -158,7 +158,7 @@ describe("template structure", () => {
         // It used to. ~190 lines configuring CORS, auth, cookies, storage and
         // history that the managed runtime does not read — the most
         // important-looking file in a new project, and editing it did nothing.
-        // It lives behind `corabase eject` now, which also writes the Dockerfile
+        // It lives behind `cora eject` now, which also writes the Dockerfile
         // and flips the manifest, so having it means it actually runs.
         expect(fs.existsSync(path.join(TEMPLATE_DIR, "backend", "src", "index.ts"))).toBe(false);
 
@@ -190,7 +190,7 @@ path: "/" });
     });
 
     it("scaffolds NO Dockerfiles, because a managed project builds no image", () => {
-        // `corabase build` produces a bundle and the published runtime boots it —
+        // `cora build` produces a bundle and the published runtime boots it —
         // the artifact you self-host is the artifact Corabase Cloud runs. The
         // template used to ship a backend image whose CMD ran an entrypoint the
         // managed runtime never loads, and a second nginx image for the SPA the
@@ -199,7 +199,7 @@ path: "/" });
         expect(fs.existsSync(path.join(TEMPLATE_DIR, "frontend", "Dockerfile"))).toBe(false);
         expect(fs.existsSync(path.join(TEMPLATE_DIR, "frontend", "nginx.conf"))).toBe(false);
 
-        // They live behind `corabase eject`, with the compose file that runs them.
+        // They live behind `cora eject`, with the compose file that runs them.
         const payload = path.resolve(__dirname, "..", "..", "templates", "eject");
         expect(fs.existsSync(path.join(payload, "Dockerfile"))).toBe(true);
         expect(fs.existsSync(path.join(payload, "docker-compose.custom.yml"))).toBe(true);
@@ -308,7 +308,7 @@ const SCHEMA_DIR = path.join(TEMPLATE_DIR, "backend", "schema");
 const CMS_DIR = path.join(TEMPLATE_DIR, "frontend", "src", "cms");
 const PRESETS_DIR = path.join(findCliRoot(), "templates", "presets");
 
-/** A real `corabase init --yes --template <preset>` into the test's directory. */
+/** A real `cora init --yes --template <preset>` into the test's directory. */
 async function scaffoldPreset(preset: "blog" | "ecommerce" | "blank", name = `${preset}-app`): Promise<string> {
     const target = path.join(tmpDir, name);
     const previous = process.env.CORABASE_E2E;
@@ -318,7 +318,7 @@ async function scaffoldPreset(preset: "blog" | "ecommerce" | "blank", name = `${
     const log = console.log;
     console.log = () => {};
     try {
-        await createRebaseApp(["node", "corabase", "init", target, "--yes", "--template", preset]);
+        await createCorabaseApp(["node", "cora", "init", target, "--yes", "--template", preset]);
     } finally {
         console.log = log;
         if (previous === undefined) delete process.env.CORABASE_E2E;
@@ -389,9 +389,9 @@ describe("template tables", () => {
         }
     });
 
-    it("App.tsx hands RebaseCMS the customizations, and there is no collections plugin", () => {
+    it("App.tsx hands CorabaseCMS the customizations, and there is no collections plugin", () => {
         const app = fs.readFileSync(path.join(TEMPLATE_DIR, "frontend", "src", "App.tsx"), "utf-8");
-        expect(app).toContain("<RebaseCMS tableCustomizations={[postsCms, authorsCms, tagsCms, usersCms]} uiConfig={uiConfig} />");
+        expect(app).toContain("<CorabaseCMS tableCustomizations={[postsCms, authorsCms, tagsCms, usersCms]} uiConfig={uiConfig} />");
         // What the collection editor saves in development is shipped with the frontend.
         expect(app).toContain("import uiConfig from \"./cms/ui-config.json\";");
         expect(JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "frontend", "src", "cms", "ui-config.json"), "utf-8"))).toEqual({ tables: {} });
@@ -470,12 +470,12 @@ describe("template presets", () => {
 describe("template package.json contracts", () => {
     it("root package.json has all expected scripts", () => {
         const pkg = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "package.json"), "utf-8"));
-        expect(pkg.scripts.dev).toBe("corabase dev");
+        expect(pkg.scripts.dev).toBe("cora dev");
         // No --schema-dir: backend/schema is the default, and a path here
         // would be resolved from the root, where these scripts run.
-        expect(pkg.scripts["db:push"]).toBe("corabase db push");
-        expect(pkg.scripts["db:generate"]).toBe("corabase db generate");
-        expect(pkg.scripts["schema:generate"]).toBe("corabase schema generate");
+        expect(pkg.scripts["db:push"]).toBe("cora db push");
+        expect(pkg.scripts["db:generate"]).toBe("cora db generate");
+        expect(pkg.scripts["schema:generate"]).toBe("cora schema generate");
     });
 
     it("root package.json is marked as private", () => {
@@ -523,7 +523,7 @@ describe("template package.json contracts", () => {
     });
 
     it("the .gitignore ignores the generated SDK", () => {
-        // `corabase generate-sdk` writes ./generated/sdk from backend/schema.
+        // `cora generate-sdk` writes ./generated/sdk from backend/schema.
         // A committed copy is a stale copy the moment a table changes.
         const ignore = fs.readFileSync(path.join(TEMPLATE_DIR, "gitignore"), "utf-8");
         expect(ignore).toMatch(/^generated\/$/m);
@@ -544,7 +544,7 @@ describe("template package.json contracts", () => {
     });
 
     it("the .env.example PORT is the one dev.ts treats as unchosen", () => {
-        // `corabase dev` derives a per-project port and warns when .env names a
+        // `cora dev` derives a per-project port and warns when .env names a
         // different one. Every scaffold ships this line unread, so without a
         // shared constant the warning fired on every first run — and with one,
         // this is what stops the two drifting apart.
@@ -561,7 +561,7 @@ describe("template package.json contracts", () => {
 
         const example = fs.readFileSync(path.join(TEMPLATE_DIR, "scripts", "example.ts"), "utf-8");
         const header = example.slice(0, example.indexOf("*/"));
-        expect(header).toMatch(/`corabase init` (already )?wrote/);
+        expect(header).toMatch(/`cora init` (already )?wrote/);
         expect(header).not.toMatch(/^\s*\*\s*Generate a service key:/m);
     });
 
@@ -633,27 +633,27 @@ describe("dual PM compatibility", () => {
             }
         });
 
-        it("dev script uses 'corabase dev'", () => {
+        it("dev script uses 'cora dev'", () => {
             const pkg = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "package.json"), "utf-8"));
-            expect(pkg.scripts.dev).toBe("corabase dev");
+            expect(pkg.scripts.dev).toBe("cora dev");
         });
 
-        it("build script uses 'corabase build'", () => {
+        it("build script uses 'cora build'", () => {
             const pkg = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "package.json"), "utf-8"));
-            expect(pkg.scripts.build).toBe("corabase build");
+            expect(pkg.scripts.build).toBe("cora build");
         });
 
-        it("start script uses 'corabase start'", () => {
+        it("start script uses 'cora start'", () => {
             const pkg = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "package.json"), "utf-8"));
-            expect(pkg.scripts.start).toBe("corabase start");
+            expect(pkg.scripts.start).toBe("cora start");
         });
 
-        // `deploy` deploys. It used to be `corabase build && corabase start` —
+        // `deploy` deploys. It used to be `cora build && cora start` —
         // build, then run in the foreground, locally — which is not what anyone
         // typing the word means.
         it("deploy script deploys", () => {
             const pkg = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "package.json"), "utf-8"));
-            expect(pkg.scripts.deploy).toBe("corabase cloud deploy");
+            expect(pkg.scripts.deploy).toBe("cora cloud deploy");
         });
     });
 
@@ -726,7 +726,7 @@ describe("dual PM compatibility", () => {
     describe("docker-compose is PM-agnostic", () => {
         it("does not reference pnpm or npm directly", () => {
             const compose = fs.readFileSync(path.join(TEMPLATE_DIR, "docker-compose.yml"), "utf-8");
-            // Should use "corabase dev" not "pnpm dev" or "npm run dev"
+            // Should use "cora dev" not "pnpm dev" or "npm run dev"
             expect(compose).not.toMatch(/\bpnpm\b/);
             expect(compose).not.toMatch(/\bnpm\b/);
         });
@@ -755,7 +755,7 @@ describe(".env.example", () => {
         // must be filled in, that they ship empty, and how to produce a value.
         const envContent = fs.readFileSync(path.join(TEMPLATE_DIR, ".env.example"), "utf-8");
 
-        // DATABASE_URL is deliberately NOT among them: `corabase init` writes it
+        // DATABASE_URL is deliberately NOT among them: `cora init` writes it
         // commented out, and that is what puts a new project on the managed
         // database. Calling it "required" next to a line the scaffold comments
         // out is the file contradicting itself on its own first section.
@@ -872,7 +872,7 @@ describe(".env.example", () => {
          * `docker-compose.yml` declares `CORS_ORIGINS: ${CORS_ORIGINS:?…}` on
          * the `api` service, and Compose interpolates the WHOLE file before it
          * selects services. Left commented out, `docker compose up -d db` —
-         * step 1 of the "Next steps" printed at the end of `corabase init` —
+         * step 1 of the "Next steps" printed at the end of `cora init` —
          * failed on a variable the `db` service does not use, and so did
          * `docker compose config`. A brand-new project could not run its own
          * first instruction.
@@ -902,7 +902,7 @@ describe(".env.example", () => {
          * bundle is built locally — so `.env` being gitignored saves nobody. A
          * stock scaffold deployed to Cloud served HTML that passed every
          * server-side health check while every XHR from the live site went to
-         * the developer's laptop. `corabase cloud env set VITE_API_URL=…` refuses
+         * the developer's laptop. `cora cloud env set VITE_API_URL=…` refuses
          * build-time variables, so there was no recovery from the platform side.
          *
          * Empty is the correct value, not a missing one: the client falls back
@@ -933,7 +933,7 @@ describe(".env.example", () => {
     });
 
     it("leaves DATABASE_URL commented out, so a fresh project needs no database", async () => {
-        // The whole point of the managed development database: `corabase dev` is
+        // The whole point of the managed development database: `cora dev` is
         // the only command a new project needs. An active DATABASE_URL here
         // would send it at a Postgres that nobody has started.
         const targetDir = await simulateInit("env-managed-default-app");
@@ -976,12 +976,12 @@ describe(".env.example", () => {
          *   extra key/value separator "=" in URI query parameter: "options"
          * So `?options=-c%20search_path=public` — what this file used to write —
          * is unusable by every libpq caller: `pg_dump`/`pg_restore` behind
-         * `corabase db backup|restore`, and a plain `psql "$DATABASE_URL"` copied
+         * `cora db backup|restore`, and a plain `psql "$DATABASE_URL"` copied
          * out of the generated .env. Not a version quirk: 15 through 18 all
          * refuse it.
          *
          * It shipped because node-postgres parses URLs itself and accepts the
-         * literal form, so `corabase dev` and `corabase db push` were fine and
+         * literal form, so `cora dev` and `cora db push` were fine and
          * nothing else exercised the URL. `pinSearchPath` — the --database-url
          * branch, covered below — has always encoded it; only this branch did
          * not, and no test compared them.
@@ -1164,7 +1164,7 @@ describe(".env.example", () => {
 
     /**
      * A Postgres on this machine — Homebrew, Postgres.app, a container — has no
-     * TLS, and Atlas, which `corabase db push`, `db generate` and `db migrate` run,
+     * TLS, and Atlas, which `cora db push`, `db generate` and `db migrate` run,
      * requires it unless the URL says otherwise. headless.md's own command wrote
      * `postgres://u2:u2pass@127.0.0.1:55432/shop?options=…`, the app connected,
      * and the first push died on "pq: SSL is not enabled on the server". The URL
@@ -1209,7 +1209,7 @@ describe(".env.example", () => {
     it("configureEnvFile writes a password with `$` in it exactly as given", async () => {
         // The URL was a `String.replace` replacement string, where `$$`, `$&`,
         // `` $` `` and `$'` are patterns: `pa$$w0rd` reached .env as `pa$w0rd`,
-        // so the first `corabase dev` failed authentication, and `$'` spliced
+        // so the first `cora dev` failed authentication, and `$'` spliced
         // the rest of the file into the URL.
         const { pinSearchPath } = await import("@corabase/server-postgres");
         for (const [name, customDbUrl] of [
@@ -1548,10 +1548,10 @@ runtime: "managed" });
     });
 
     /**
-     * `corabase db push`, `db generate` and `db migrate` run the driver with
+     * `cora db push`, `db generate` and `db migrate` run the driver with
      * `cwd: backend/` and need the `atlas` binary from that workspace's
-     * `node_modules/.bin`. The overlay ships `"db:migrate": "corabase db migrate"`,
-     * and `init --headless --introspect` ends on "You can now run `corabase db
+     * `node_modules/.bin`. The overlay ships `"db:migrate": "cora db migrate"`,
+     * and `init --headless --introspect` ends on "You can now run `cora db
      * generate`", yet its backend did not install Atlas: both failed on "The
      * atlas binary is missing", and the printed fix failed at the project root.
      */
@@ -1563,9 +1563,9 @@ runtime: "managed" });
         const backend = JSON.parse(fs.readFileSync(path.join(root, "backend", "package.json"), "utf8"));
         const shipped = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "backend", "package.json"), "utf8"));
 
-        const atlasScripts = Object.values<string>(pkg.scripts ?? {}).filter(script => /\bcorabase db (push|generate|migrate)\b/.test(script));
+        const atlasScripts = Object.values<string>(pkg.scripts ?? {}).filter(script => /\bcora db (push|generate|migrate)\b/.test(script));
         expect(atlasScripts.length).toBeGreaterThan(0);
-        // The same range the CMS backend ships, so `corabase upgrade` and the
+        // The same range the CMS backend ships, so `cora upgrade` and the
         // template gates see one Atlas, not two.
         expect(backend.optionalDependencies?.["@ariga/atlas"]).toBe(shipped.optionalDependencies["@ariga/atlas"]);
         expect(pkg.pnpm?.onlyBuiltDependencies).toContain("@ariga/atlas");
@@ -1895,7 +1895,7 @@ describe("the template's install-script allowlists", () => {
 });
 
 /**
- * `corabase init .` in a freshly cloned repository.
+ * `cora init .` in a freshly cloned repository.
  *
  * `git clone` of an empty GitHub repository — or `git init` — leaves a
  * directory whose only entry is `.git`, and the help's own example is `rebase
@@ -1953,7 +1953,7 @@ describe("scaffolding into an existing directory", () => {
         expect(text).toContain("README.md");
         expect(text).toContain("src/");
         // Both remedies: somewhere else, or clear the way and rerun.
-        expect(text).toMatch(/corabase init <new-directory>/);
+        expect(text).toMatch(/cora init <new-directory>/);
         expect(text).toMatch(/run .*again/i);
     });
 
@@ -2004,7 +2004,7 @@ describe("the template's account of what db push is for", () => {
 /**
  * The closing agent step works for whoever reads it.
  *
- * `corabase init --yes` — the agent and CI path — ended with a bare `rebase
+ * `cora init --yes` — the agent and CI path — ended with a bare `rebase
  * skills install`, which prompts, and so refuses without a TTY ("Cannot
  * prompt … Name the agents"). The reader that most needed the step was handed
  * the one form that cannot run for them.
@@ -2024,12 +2024,12 @@ describe("agentNextSteps", () => {
 
     it("refreshes exactly the agents it set up, Copilot included", () => {
         const text = commands(agentNextSteps(["claude", "copilot"], false, pm)).join("\n");
-        expect(text).toContain("corabase skills install --agent claude,copilot");
-        expect(text).toContain("pnpm exec corabase skills install --agent claude,copilot");
+        expect(text).toContain("cora skills install --agent claude,copilot");
+        expect(text).toContain("pnpm exec cora skills install --agent claude,copilot");
     });
 
     it("lets a person at a terminal choose, and offers the MCP server too", () => {
         const text = commands(agentNextSteps([], true, pm)).join("\n");
-        expect(text).toContain("corabase skills install --mcp");
+        expect(text).toContain("cora skills install --mcp");
     });
 });

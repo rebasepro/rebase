@@ -1,5 +1,5 @@
 ---
-sourceHash: bd3b9864394684b1
+sourceHash: f238ec5e0177d07f
 title: Redirect e clean URL
 sidebar_label: Redirect & Clean URL
 description: "Un'app statica in corabase.json può rispondere alle richieste con dei redirect (matching dei :param in stile Vercel, condizioni su host, host negato e query) e servire x.html su /x con cleanUrls."
@@ -88,7 +88,7 @@ percorso e query:
 un file segnaposto al suo interno, come un `index.html`, poiché git non tiene traccia delle
 directory vuote. Nessuna richiesta la raggiungerà. Su Corabase Cloud il deploy registra
 `example.com` come l'hostname di qualsiasi app e stampa il record A richiesto dall'apex
-del dominio. A differenza di [`corabase cloud domains redirect`](/docs/cli/cloud/), che
+del dominio. A differenza di [`cora cloud domains redirect`](/docs/cli/cloud/), che
 invia un dominio al dominio primario del progetto, un redirect può inviarlo
 ovunque, e un dominio su cui è servita un'app non viene mai reindirizzato al primario.
 
@@ -153,12 +153,12 @@ funzione, che può rispondere con qualsiasi redirect decida.
 ## Dove si applicano
 
 Entrambi sono serviti dal runtime, a partire dal bundle generato, ovunque venga eseguito:
-`corabase start`, un server self-hosted, e su Corabase Cloud ogni app statica che
-`corabase cloud deploy` include nel bundle del backend. Sotto `corabase dev`, un'app
+`cora start`, un server self-hosted, e su Corabase Cloud ogni app statica che
+`cora cloud deploy` include nel bundle del backend. Sotto `cora dev`, un'app
 senza fase di build viene servita dal backend di sviluppo con entrambi. Un'app con una
 build viene eseguita sul server di sviluppo di Vite, che non applica nessuno dei due; provali a
-fronte di una build con `corabase start`. Un'app statica distribuita singolarmente su Corabase Cloud
-(`corabase cloud deploy <app>`) viene servita dall'hosting statico, che non li applica
+fronte di una build con `cora start`. Un'app statica distribuita singolarmente su Corabase Cloud
+(`cora cloud deploy <app>`) viene servita dall'hosting statico, che non li applica
 ancora, quindi tale deploy viene rifiutato; distribuisci il backend, che include l'app
 al suo interno.
 

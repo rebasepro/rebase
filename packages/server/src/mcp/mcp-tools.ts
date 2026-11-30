@@ -670,7 +670,7 @@ async function readPage(
 /**
  * The `ui://` resource show_table, show_record and show_app open: the admin
  * panel's views, built by `@corabase/mcp-apps` (or from the project's own
- * frontend, by `rebaseMcpViewPlugin`).
+ * frontend, by `corabaseMcpViewPlugin`).
  *
  * The base address. `/mcp` lists and advertises the view at this address
  * plus its document's version (`versionedMcpAppUri`), and reads it at any

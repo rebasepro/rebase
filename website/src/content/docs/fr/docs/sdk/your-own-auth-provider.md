@@ -1,5 +1,5 @@
 ---
-sourceHash: a4bac6fd9cd60be7
+sourceHash: fa2d5e549e0919ea
 title: Votre propre fournisseur d'authentification
 sidebar_label: Votre propre fournisseur d'authentification
 description: "Authentifier le SDK Corabase avec votre propre fournisseur — Clerk, Firebase Auth ou une session existante — via un getter de token, sur HTTP et le socket temps réel."
@@ -8,9 +8,9 @@ description: "Authentifier le SDK Corabase avec votre propre fournisseur — Cle
 Lorsque les utilisateurs se connectent avec votre propre fournisseur (Clerk, Firebase Auth ou une session déjà existante dans votre application), `client.auth` n'intervient pas. Fournissez plutôt au client un getter pour le token du fournisseur. Il est sollicité chaque fois qu'un token est nécessaire : pour chaque requête HTTP et chaque fois que le socket temps réel s'authentifie.
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });
+const client = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));
 
@@ -28,4 +28,4 @@ client.data.posts.listen({}, (response) => render(response.data));
 - L'option `token` est lue chaque fois qu'un token est nécessaire, jusqu'à ce que `setToken()` ou une connexion la remplace ; elle peut donc être déclarée sous la forme d'un getter (`get token() { return currentToken; }`).
 - `setOnUnauthorized` prend en charge les erreurs 401 sur HTTP ainsi que les erreurs d'authentification sur le socket, et remplace le rafraîchissement de session propre au client.
 
-Le backend doit vérifier le token du fournisseur : voir [Adaptateurs d'authentification personnalisés](/docs/backend/auth-adapters). Dans le panneau d'administration, configurez le getter sur le client que vous transmettez à `<Rebase client>` ([Votre propre fournisseur d'authentification](/docs/frontend/authentication#your-own-auth-provider)).
+Le backend doit vérifier le token du fournisseur : voir [Adaptateurs d'authentification personnalisés](/docs/backend/auth-adapters). Dans le panneau d'administration, configurez le getter sur le client que vous transmettez à `<Corabase client>` ([Votre propre fournisseur d'authentification](/docs/frontend/authentication#your-own-auth-provider)).

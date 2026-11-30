@@ -12,7 +12,7 @@ import { compileSet } from "./helpers/plan-tables";
  * on granting: a `USING (true)` narrowed to an owner check kept admitting
  * everyone, forever, while the deploy logged success.
  *
- * `corabase db push` reconciles orphans, and cannot reach a managed tenant's
+ * `cora db push` reconciles orphans, and cannot reach a managed tenant's
  * in-cluster database — which is the reason this boot-time applier exists at
  * all. So the reconciliation has to happen here too.
  */

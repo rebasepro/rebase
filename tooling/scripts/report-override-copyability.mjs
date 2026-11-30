@@ -7,7 +7,7 @@
  * — a relative import of something `@corabase/cms` or `@corabase/app` does not
  * export has nowhere to point once the file lives in a user's project.
  *
- * For every name in `<Rebase components>` this finds the built-in component
+ * For every name in `<Corabase components>` this finds the built-in component
  * (the second argument of its `useComponentOverride("<name>", Default)` call),
  * reads that component's file, and lists each relative import that is not a
  * public export of `@corabase/cms` or `@corabase/app`. Zero means a copy of

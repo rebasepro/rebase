@@ -289,7 +289,7 @@ describe("the recorded request roles", () => {
             const holds = await roleHoldsTableGrants(run(pg), ["public"]);
             expect(holds).toBe(true);
             expect(() => assertRecordedRequestRoles(["acme_user"], undefined, holds))
-                .toThrow(/corabase db request-role migrate --to acme_user/);
+                .toThrow(/cora db request-role migrate --to acme_user/);
             expect(() => assertRecordedRequestRoles(["b", "a"], ["a", "b"], true)).not.toThrow();
         } finally {
             await pg.close();
@@ -310,7 +310,7 @@ describe("another login on the role", () => {
     });
 });
 
-describe("corabase db request-role migrate", () => {
+describe("cora db request-role migrate", () => {
     it("gives the new role every grant and policy the old one held here, records it, and leaves the old one", async () => {
         const pg = await appDatabase();
         try {
@@ -796,7 +796,7 @@ describe("the server-or-admin policies (rls.adminPolicies)", () => {
     });
 });
 
-describe("corabase doctor --database", () => {
+describe("cora doctor --database", () => {
     it("names what a shared database needs, with the setting that fits Corabase to it", async () => {
         const pg = await appDatabase();
         try {

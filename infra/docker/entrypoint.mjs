@@ -173,7 +173,7 @@ if (ZERO_CODE_MODE) {
 } else if (!FETCH_MODE && !fs.existsSync(path.join(BUNDLE, "manifest.json"))) {
     fail(
         `No bundle found at ${BUNDLE}.`,
-        "Mount one built with `corabase build` (`docker run -v ./dist-bundle:/bundle …`), " +
+        "Mount one built with `cora build` (`docker run -v ./dist-bundle:/bundle …`), " +
         "set CORABASE_BUNDLE_URL to fetch one at boot, or unset CORABASE_BUNDLE to run in zero-code BaaS mode."
     );
 }
@@ -330,7 +330,7 @@ if (!FETCH_MODE && !ZERO_CODE_MODE && fs.existsSync(bundlePackageJson) && (!fs.e
 // different version was never actually running that version — it just got a
 // second, dead one alongside it.
 //
-// NONE AT ALL: and this is the common case, not the exotic one. `corabase build`
+// NONE AT ALL: and this is the common case, not the exotic one. `cora build`
 // does not declare `@corabase/server` in the bundle's package.json — correctly,
 // since declaring it is what produces the duplicate above — so a bundle whose
 // dependencies do not happen to drag it in transitively has no copy anywhere
@@ -465,7 +465,7 @@ for (const [providedName, pkg] of (FETCH_MODE || ZERO_CODE_MODE) ? [] : RUNTIME_
 // happily `DROP COLUMN`, and a container restart must never be able to destroy a
 // production column as a side effect of rescheduling.
 //
-// So destructive schema changes stay where they can be reviewed: `corabase db
+// So destructive schema changes stay where they can be reviewed: `cora db
 // push` from a checkout or CI, with the destructive-change gate and a backup in
 // reach. `none` opts out of even the additive step for collections; the auth
 // tables are still kept current. `CORABASE_PROVISION=false`, which the runtime
@@ -477,7 +477,7 @@ if (!["none", "ensure"].includes(migrateMode)) {
         fail(
             "CORABASE_MIGRATE_ON_BOOT=push is not supported by the runtime image.",
             "The default, `ensure`, already creates missing tables, columns and enum types " +
-            "additively. For a change that DROPS or rewrites something, run `corabase db push` from " +
+            "additively. For a change that DROPS or rewrites something, run `cora db push` from " +
             "a checkout or CI — it dry-runs the change, refuses destructive ones without " +
             "confirmation, and can take a backup first. Set CORABASE_MIGRATE_ON_BOOT=ensure to boot."
         );

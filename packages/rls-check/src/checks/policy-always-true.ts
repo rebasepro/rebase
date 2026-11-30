@@ -8,7 +8,7 @@ import {
     finding,
     hasSchemaUsage,
     isPublicRole,
-    isRebaseManagedPolicy,
+    isCorabaseManagedPolicy,
     listAnd,
     managedPolicyFix,
     policiesFor,
@@ -114,7 +114,7 @@ export const policyAlwaysTrue: Check = {
                                   : `. Which rows it can reach is still scoped by USING.`)
                             : `If this table is reachable over an API as ${listAnd(exposed)}, a caller can ` +
                               `${verb} every row${rowsPhrase(rel)} — the policy applies no scoping whatsoever.`,
-                    fix: isRebaseManagedPolicy(snapshot, policy)
+                    fix: isCorabaseManagedPolicy(snapshot, policy)
                         ? managedPolicyFix(
                             policy,
                             `replace the rule that grants unconditional ${policy.command === "SELECT" ? "reads" : "access"} ` +
@@ -180,7 +180,7 @@ function latentFinding(
             `None today: Postgres answers "permission denied" before the policy is consulted. ` +
             `A \`${grant}\` to ${listAnd(named)} — in a later migration, or by a platform default — makes ` +
             `this a critical exposure at once, with no change to the policy.`,
-        fix: isRebaseManagedPolicy(snapshot, policy)
+        fix: isCorabaseManagedPolicy(snapshot, policy)
             ? managedPolicyFix(
                 policy,
                 `replace the rule that grants unconditional ${policy.command === "SELECT" ? "reads" : "access"} ` +

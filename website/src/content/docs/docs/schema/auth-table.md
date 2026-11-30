@@ -81,7 +81,7 @@ Sign-in still works; declare the users table yourself, under another slug, to
 manage users as a collection.
 
 To add columns, roles or hooks, declare it: start from the scaffold's
-`backend/schema/users.ts`, or run `corabase schema introspect --users` against a
+`backend/schema/users.ts`, or run `cora schema introspect --users` against a
 database that already has `rebase.users`. Both match the table auth creates (a
 `text` key and every auth column), so `db push` changes nothing in it, and a
 migration from `db generate` creates it with `IF NOT EXISTS`. Then add your own

@@ -9,7 +9,7 @@ import type {
     GeneratedDatabase,
     LogicalCondition,
     OrderByTuple,
-    RebaseCallContext,
+    CorabaseCallContext,
     User
 } from "@corabase/types";
 
@@ -39,7 +39,7 @@ export interface LegacyAfterReadProps<M extends Record<string, unknown> = Record
     collection: LegacyCollectionConfig<M>;
     path: string;
     row: Record<string, unknown>;
-    context: RebaseCallContext<USER, GeneratedDatabase>;
+    context: CorabaseCallContext<USER, GeneratedDatabase>;
 }
 
 /**
@@ -89,7 +89,7 @@ export interface LegacyBeforeQueryProps<M extends Record<string, unknown> = Reco
     path: string;
     operation: LegacyReadOperation;
     query: LegacyReadQuery<M>;
-    context: RebaseCallContext<USER, GeneratedDatabase>;
+    context: CorabaseCallContext<USER, GeneratedDatabase>;
 }
 
 /**
@@ -120,7 +120,7 @@ export interface LegacyAfterSaveProps<M extends Record<string, unknown> = Record
     values: Partial<M>;
     previousValues?: Partial<M>;
     status: EntityStatus;
-    context: RebaseCallContext<USER, GeneratedDatabase>;
+    context: CorabaseCallContext<USER, GeneratedDatabase>;
 }
 
 /**
@@ -133,7 +133,7 @@ export interface LegacyBeforeDeleteProps<M extends Record<string, unknown> = Rec
     path: string;
     id: string | number;
     row: Record<string, unknown>;
-    context: RebaseCallContext<USER, GeneratedDatabase>;
+    context: CorabaseCallContext<USER, GeneratedDatabase>;
 }
 
 /**
@@ -146,5 +146,5 @@ export interface LegacyAfterDeleteProps<M extends Record<string, unknown> = Reco
     path: string;
     id: string | number;
     row: Record<string, unknown>;
-    context: RebaseCallContext<USER, GeneratedDatabase>;
+    context: CorabaseCallContext<USER, GeneratedDatabase>;
 }

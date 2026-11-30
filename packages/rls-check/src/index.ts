@@ -43,7 +43,7 @@ export { renderAgentReport, findingKey, AGENT_FORMAT_VERSION } from "./report-ag
 export type { AgentFinding, AgentReport, AgentRenderOptions } from "./report-agent";
 
 export { remediationFor } from "./remediation";
-export type { Remediation, RemediationApply, Placeholder, AlternativeFix, RebaseEquivalent } from "./remediation";
+export type { Remediation, RemediationApply, Placeholder, AlternativeFix, CorabaseEquivalent, RebaseEquivalent } from "./remediation";
 
 export { renderHtml, escapeHtml } from "./report-html";
 export type { HtmlRenderOptions } from "./report-html";

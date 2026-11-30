@@ -1,6 +1,6 @@
 /**
- * `/admin/storage` — the routes behind `corabase storage orphans` and
- * `corabase storage move`. Admin-only; the caller mounts them behind the admin
+ * `/admin/storage` — the routes behind `cora storage orphans` and
+ * `cora storage move`. Admin-only; the caller mounts them behind the admin
  * gate (`database:read` to read, `database:write` for every other method).
  *
  *   POST   /orphans/scans?storageId=&olderThanHours=   start a scan, in the background
@@ -65,7 +65,7 @@ function deprecatedScan(c: Context<HonoEnv>, what: string): void {
         `${what} /api/admin/storage/orphans without ?scan= scans inside the request, which an ingress ` +
         "times out on a big project. Start a scan with POST /api/admin/storage/orphans/scans, ask " +
         "GET /api/admin/storage/orphans/scans/:id, and delete with DELETE /api/admin/storage/orphans?scan=:id. " +
-        "`corabase storage orphans` does this; the in-request form will be removed in a later release."
+        "`cora storage orphans` does this; the in-request form will be removed in a later release."
     );
 }
 
@@ -213,7 +213,7 @@ export function createStorageMaintenanceRoutes(config: StorageMaintenanceRoutesC
     });
 
     // The source listed again after a move, by a walk of its own: every file
-    // the move did not move. Reads only; `corabase storage move` asks it once
+    // the move did not move. Reads only; `cora storage move` asks it once
     // the move's own pages are done.
     router.post("/move/verify", async (c) => {
         const { fromId, toId, from, to, prefix, cursor, limit, deleteSource } = await moveRequest(c);

@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { createTableClient } from "./table";
-import { buildQueryBody, buildQueryString, createTransport, RebaseApiError, type FindParams } from "./transport";
+import { buildQueryBody, buildQueryString, createTransport, CorabaseApiError, type FindParams } from "./transport";
 
 /**
  * Which verb a `find()` goes out as.
@@ -118,7 +118,7 @@ describe("find() over HTTP", () => {
         const { posts, sent } = client(() => unknown);
         const vector = { vectorSearch: { property: "embedding", vector: [1] } };
 
-        await expect(posts.find(vector)).rejects.toBeInstanceOf(RebaseApiError);
+        await expect(posts.find(vector)).rejects.toBeInstanceOf(CorabaseApiError);
         await expect(posts.find(vector)).rejects.toMatchObject({ status: 404 });
 
         // Both reads tried the POST first: one unknown collection is not a server without the route.

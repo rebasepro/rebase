@@ -4,7 +4,7 @@
  * PostgreSQL has no `ALTER TYPE … DROP VALUE`, and Atlas plans nothing for a
  * removed label — `db push` reported success while the database kept the old
  * label, so writes of it (by SQL, or an older client) went on succeeding, and
- * `corabase doctor` sent the developer back to the same push. Boot behaves the
+ * `cora doctor` sent the developer back to the same push. Boot behaves the
  * same way by design: it adds labels and never removes one. So this is not a
  * refusal — the push stays what boot would do — but the push says it, with the
  * real way to retire a label.
@@ -54,8 +54,8 @@ export function formatKeptEnumLabelsNotice(kept: KeptEnumLabels[]): string {
         "     PostgreSQL has no ALTER TYPE … DROP VALUE, so a push (like boot) adds labels",
         "     and never removes one: the database still accepts these values. To retire one,",
         "     move its rows to another value with an UPDATE, then rewrite the type in a",
-        "     migration (corabase db generate <name>: CREATE TYPE …, ALTER TABLE … TYPE … USING,",
-        "     DROP TYPE) and apply it with corabase db migrate.",
+        "     migration (cora db generate <name>: CREATE TYPE …, ALTER TABLE … TYPE … USING,",
+        "     DROP TYPE) and apply it with cora db migrate.",
         ""
     ].join("\n");
 }

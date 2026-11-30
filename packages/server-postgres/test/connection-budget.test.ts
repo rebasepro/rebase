@@ -240,7 +240,7 @@ describe("the demand pools record as they are created", () => {
         await main.end();
     });
 
-    it("marks a pool that read no ceiling (openRebase passes no environment) as fixed", async () => {
+    it("marks a pool that read no ceiling (openCorabase passes no environment) as fixed", async () => {
         process.env.CORABASE_DB_POOL_MAX = "5";
         const { pool: main } = createPostgresDatabaseConnection(URL_, undefined, undefined, {});
         expect(currentConnectionDemand()[0]?.max).toBe(20);

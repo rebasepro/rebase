@@ -85,7 +85,7 @@ describe("installRootErrorHandler", () => {
  * `/api` came back `404 Not Found` as `text/plain`, while `backend/errors.md`
  * opens by promising one envelope with a stable `code` for every failure and
  * `troubleshooting.md` says it again. Through the SDK it arrived as
- * `RebaseApiError { code: undefined }`, so no documented branch could match it.
+ * `CorabaseApiError { code: undefined }`, so no documented branch could match it.
  */
 describe("an unmatched route answers the envelope", () => {
     const app = () => {
@@ -95,7 +95,7 @@ describe("an unmatched route answers the envelope", () => {
         a.use("/api/*", requestId());
         a.get("/api/data/posts", (c) => c.json({ data: [] }));
         // Registered *after* the envelope middleware, exactly as `boot.ts`
-        // registers `/api/health` after `initializeRebaseBackend` returns. A
+        // registers `/api/health` after `initializeCorabaseBackend` returns. A
         // catch-all route here would have swallowed it.
         a.get("/api/health", (c) => c.json({ status: "ok" }));
         return a;

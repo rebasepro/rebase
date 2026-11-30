@@ -1,6 +1,6 @@
 /**
  * Adopting a database keeps the rules it enforces that a collection cannot
- * declare: `corabase schema introspect`, then `corabase db push`, leaves every
+ * declare: `cora schema introspect`, then `cora db push`, leaves every
  * CHECK and EXCLUDE constraint, trigger and function as it was.
  *
  * The collection model has no way to declare a CHECK or an EXCLUDE

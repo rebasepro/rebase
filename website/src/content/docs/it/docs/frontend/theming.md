@@ -1,5 +1,5 @@
 ---
-sourceHash: f182166d79c0536a
+sourceHash: edad21393be617db
 title: Theming e branding
 sidebar_label: Theming e branding
 description: Applica il tuo brand al pannello di amministrazione — colori, font, angoli, superfici, modalità chiara e scura, logo e schermata di accesso — sovrascrivendo una manciata di token CSS, senza dover riscrivere i componenti.
@@ -11,7 +11,7 @@ Ogni elemento dell'amministrazione — il drawer, le tabelle, i form, le finestr
 
 La personalizzazione del brand si articola quindi su due livelli, e raramente avrai bisogno del secondo:
 
-1. **Token.** Colore del brand, font, raggio degli angoli e superfici sono variabili CSS che puoi sovrascrivere in `frontend/src/index.css`. Logo e nome sono prop di `<RebaseShell>`. Questo copre ciò che la maggior parte dei progetti intende con "farlo sembrare nostro".
+1. **Token.** Colore del brand, font, raggio degli angoli e superfici sono variabili CSS che puoi sovrascrivere in `frontend/src/index.css`. Logo e nome sono prop di `<CorabaseShell>`. Questo copre ciò che la maggior parte dei progetti intende con "farlo sembrare nostro".
 2. **Componenti.** Quando una parte deve *comportarsi o essere disposta* in modo diverso — la tua barra dell'app personalizzata, la tua schermata di accesso — sostituiscila con un [component override](/docs/frontend/component-overrides).
 
 ## Colore del brand
@@ -52,17 +52,17 @@ Tutto ciò che fa riferimento a "primary" cambierà di conseguenza: pulsanti pie
 
 ### Da tre valori: la prop `theme`
 
-In alternativa, `<Rebase>` può ricavare il colore del brand, la scala dei neutri, le superfici e le linee sottili (hairline) da un massimo di tre valori, senza alcun foglio di stile:
+In alternativa, `<Corabase>` può ricavare il colore del brand, la scala dei neutri, le superfici e le linee sottili (hairline) da un massimo di tre valori, senza alcun foglio di stile:
 
 ```tsx
-<Rebase
+<Corabase
     client={client}
     authController={authController}
     theme={{ accent: "#16a34a", background: "#f7f7f5", contrast: "normal" }}
 >
-    <RebaseAuth/>
-    <RebaseShell title="My App"/>
-</Rebase>
+    <CorabaseAuth/>
+    <CorabaseShell title="My App"/>
+</Corabase>
 ```
 
 | Chiave | Cosa imposta |
@@ -71,7 +71,7 @@ In alternativa, `<Rebase>` può ricavare il colore del brand, la scala dei neutr
 | `background` | Un colore di base la cui tonalità e luminosità tingono la scala dei neutri e le superfici. Facoltativo. |
 | `contrast` | `"normal"` (il valore predefinito) o `"high"`, per linee sottili e gradini di testo più marcati. |
 
-Ogni valore viene calcolato in OKLCH e mantenuto entro lo spazio sRGB, e `--color-on-primary` viene scelto in modo da essere leggibile sull'accento. Il risultato è un elemento `<style data-rebase-theme>` con i token chiari e scuri, aggiunto all'head del documento finché `<Rebase>` è montato. `deriveRebaseTheme` e `buildThemeStyleSheet` di `@corabase/ui` forniscono gli stessi token e lo stesso foglio di stile al di fuori di `<Rebase>`.
+Ogni valore viene calcolato in OKLCH e mantenuto entro lo spazio sRGB, e `--color-on-primary` viene scelto in modo da essere leggibile sull'accento. Il risultato è un elemento `<style data-rebase-theme>` con i token chiari e scuri, aggiunto all'head del documento finché `<Corabase>` è montato. `deriveCorabaseTheme` e `buildThemeStyleSheet` di `@corabase/ui` forniscono gli stessi token e lo stesso foglio di stile al di fuori di `<Corabase>`.
 
 ## Font
 
@@ -149,7 +149,7 @@ Mantieni l'ordine: in ciascun tema, frame, sheet e card dovrebbero distanziarsi 
 
 Per impostazione predefinita, l'amministrazione segue il sistema operativo, mostra un selettore di tema e memorizza la scelta dell'utente.
 
-Per distribuire un tema singolo, gestisci la modalità autonomamente. Passa a `<Rebase>` un `modeController` il cui metodo `setMode` ignora il selettore, e applica la classe corrispondente a `<html>` — con un controller personalizzato, Corabase non modificherà le classi della pagina:
+Per distribuire un tema singolo, gestisci la modalità autonomamente. Passa a `<Corabase>` un `modeController` il cui metodo `setMode` ignora il selettore, e applica la classe corrispondente a `<html>` — con un controller personalizzato, Corabase non modificherà le classi della pagina:
 
 ```tsx
 import type { ModeController } from "@corabase/app";
@@ -160,18 +160,18 @@ const darkOnly: ModeController = {
     setMode: () => {}
 };
 
-// <Rebase client={rebaseClient} authController={authController} modeController={darkOnly}>
+// <Corabase client={rebaseClient} authController={authController} modeController={darkOnly}>
 ```
 
 ## Logo e nome
 
-`<RebaseShell>` accetta il nome e il logo visualizzati nel drawer. Lo stesso logo appare nella schermata di accesso predefinita. Posiziona i file in `frontend/public/`:
+`<CorabaseShell>` accetta il nome e il logo visualizzati nel drawer. Lo stesso logo appare nella schermata di accesso predefinita. Posiziona i file in `frontend/public/`:
 
 ```tsx
-import { RebaseShell } from "@corabase/cms";
+import { CorabaseShell } from "@corabase/cms";
 
 export function Shell() {
-    return <RebaseShell title="Acme Ops" logo="/logo.svg" logoDark="/logo-dark.svg"/>;
+    return <CorabaseShell title="Acme Ops" logo="/logo.svg" logoDark="/logo-dark.svg"/>;
 }
 ```
 
@@ -188,12 +188,12 @@ Il titolo e l'icona della scheda del browser provengono da `frontend/index.html`
 
 La schermata di accesso predefinita eredita il colore del brand, i font, le superfici e il `logo` della shell senza richiedere codice aggiuntivo.
 
-Per modificarne i testi o aggiungere contenuti personalizzati, passa a `<RebaseAuth>` una `LoginView` configurata. Nel file generato `App.tsx`, `authController` è già nello scope:
+Per modificarne i testi o aggiungere contenuti personalizzati, passa a `<CorabaseAuth>` una `LoginView` configurata. Nel file generato `App.tsx`, `authController` è già nello scope:
 
 ```tsx
-import { LoginView, RebaseAuth } from "@corabase/app";
+import { LoginView, CorabaseAuth } from "@corabase/app";
 
-<RebaseAuth loginView={
+<CorabaseAuth loginView={
     <LoginView
         authController={authController}
         logo="/logo.svg"

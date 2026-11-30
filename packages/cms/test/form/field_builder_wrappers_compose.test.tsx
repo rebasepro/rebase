@@ -14,15 +14,15 @@
 import React from "react";
 import { describe, expect, test, jest } from "@jest/globals";
 import { render } from "@testing-library/react";
-import type { FieldProps, PluginFieldBuilderParams, RebasePlugin, Property } from "@corabase/cms-types";
+import type { FieldProps, PluginFieldBuilderParams, CorabasePlugin, Property } from "@corabase/cms-types";
 
 const TheField = () => <input data-testid="the-field"/>;
 
-const mockCustomization: { plugins: RebasePlugin[] } = { plugins: [] };
+const mockCustomization: { plugins: CorabasePlugin[] } = { plugins: [] };
 
 jest.mock("@corabase/app", () => ({
     useSlot: () => [],
-    useRebaseContext: () => ({}),
+    useCorabaseContext: () => ({}),
     useAuthController: () => ({ user: undefined }),
     useCustomizationController: () => ({ propertyConfigs: {}, plugins: mockCustomization.plugins }),
     useTranslation: () => ({ t: (key: string) => key }),
@@ -50,7 +50,7 @@ import { PropertyFieldBinding } from "../../src/form/PropertyFieldBinding";
 import { fakeCollection, fakeFormContext } from "../helpers/fakes";
 
 /** A plugin whose `wrap` puts a labelled box around whatever field it is handed. */
-function wrappingPlugin(key: string, received: string[]): RebasePlugin {
+function wrappingPlugin(key: string, received: string[]): CorabasePlugin {
     return {
         key,
         fieldBuilder: {
@@ -91,11 +91,11 @@ describe("field wrappers from several plugins", () => {
 
     test("a plugin that declines leaves the others' wrappers in place", () => {
         const received: string[] = [];
-        const declining: RebasePlugin = {
+        const declining: CorabasePlugin = {
             key: "declines",
             fieldBuilder: { wrap: () => null }
         };
-        const disabled: RebasePlugin = {
+        const disabled: CorabasePlugin = {
             key: "disabled",
             fieldBuilder: { wrap: () => () => <span data-testid="never"/>, enabled: () => false }
         };

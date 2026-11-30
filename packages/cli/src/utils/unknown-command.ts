@@ -4,11 +4,11 @@
  * Six families each did it differently, and the differences were not stylistic:
  *
  *   rebase statsu       "Unknown command: statsu" + the whole top-level help
- *   corabase auth foo     "Unknown auth command: foo" + the whole auth help
- *   corabase apps foo     "Unknown subcommand: foo"   — which command's?
- *   corabase skills foo   "Unknown skills subcommand: foo" + the whole help
- *   corabase telemetry x  the help, silently, with exit code 1 and no error line
- *   corabase cloud debug x both a JSON error *and* the human one, in JSON mode
+ *   cora auth foo     "Unknown auth command: foo" + the whole auth help
+ *   cora apps foo     "Unknown subcommand: foo"   — which command's?
+ *   cora skills foo   "Unknown skills subcommand: foo" + the whole help
+ *   cora telemetry x  the help, silently, with exit code 1 and no error line
+ *   cora cloud debug x both a JSON error *and* the human one, in JSON mode
  *
  * Dumping a screen of help after an error is the wrong shape: the one line that
  * says what happened scrolls off the top, and in a CI log it is buried in
@@ -61,7 +61,7 @@ function editDistance(a: string, b: string): number {
  * family like `db` — where `push` and `pull` are one edit apart — a loose
  * threshold would confidently propose the destructive neighbour of what they
  * typed. So: one edit for a short word, two for a long one, and a prefix match
- * always counts (`corabase cloud dep` for `deploy`).
+ * always counts (`cora cloud dep` for `deploy`).
  */
 export function suggestCommand(typed: string, known: readonly string[]): string | undefined {
     const word = typed.toLowerCase();
@@ -90,7 +90,7 @@ export function suggestCommand(typed: string, known: readonly string[]): string 
 /**
  * The family command a word names exactly, as `<family> <command>`, or nothing.
  *
- * `corabase deploy` is `corabase cloud deploy`: the word is a whole command one
+ * `corabase deploy` is `cora cloud deploy`: the word is a whole command one
  * level down. Exact only — a near miss there is a guess about both the family
  * and the command.
  */
@@ -108,12 +108,12 @@ function familyCommand(typed: string, families: Readonly<Record<string, readonly
  * (the cloud family, whose `fail()` writes a machine-readable envelope) use the
  * same words as the ones that print.
  *
- * `family` is empty for the top level: `corabase --help`, not `rebase  --help`.
+ * `family` is empty for the top level: `cora --help`, not `rebase  --help`.
  * `families` are the command families below this level, by name, whose
  * commands a word may be one of.
  *
  * The typed word is repeated with any connection-string password masked: a URL
- * pasted where the command goes (`corabase db "postgres://u:pw@h/db"`) is a
+ * pasted where the command goes (`cora db "postgres://u:pw@h/db"`) is a
  * word like any other here, and this line lands in terminals and CI logs.
  */
 export function unknownCommandMessage(
@@ -124,7 +124,7 @@ export function unknownCommandMessage(
 ): string {
     const what = family ? `${family} command` : "command";
     const suggestion = typed ? suggestCommand(typed, known) ?? familyCommand(typed, families) : undefined;
-    const help = family ? `corabase ${family} --help` : "corabase --help";
+    const help = family ? `cora ${family} --help` : "cora --help";
     const shown = redactConnectionPasswords(typed ?? "");
 
     return suggestion

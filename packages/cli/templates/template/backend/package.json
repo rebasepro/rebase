@@ -4,7 +4,7 @@
     "description": "Corabase backend with PostgreSQL",
     "type": "module",
     "scripts": {
-        "build": "corabase schema generate && tsc && corabase normalize-imports dist"
+        "build": "cora schema generate && tsc && cora normalize-imports dist"
     },
     "dependencies": {
         "@corabase/server": "workspace:*",

@@ -1,5 +1,5 @@
 // @ts-nocheck — a frozen legacy input of the plan-golden corpus: see plan-corpus-legacy/legacy-model.ts.
-import type { RebaseContext } from "../legacy-model";
+import type { CorabaseContext } from "../legacy-model";
 
 /**
  * Helpers for the sample entity actions declared across `collections/*`.
@@ -21,7 +21,7 @@ import type { RebaseContext } from "../legacy-model";
  * runs the collection's browser callbacks and refreshes its views.
  */
 export async function updateRecord(
-    context: RebaseContext | undefined,
+    context: CorabaseContext | undefined,
     path: string | undefined,
     id: string | number | undefined,
     values: Record<string, unknown>,
@@ -33,7 +33,7 @@ export async function updateRecord(
 }
 
 /** Copies `text` to the clipboard and says so. */
-export async function copyToClipboard(context: RebaseContext | undefined, text: string, message: string): Promise<void> {
+export async function copyToClipboard(context: CorabaseContext | undefined, text: string, message: string): Promise<void> {
     await navigator.clipboard.writeText(text);
     context?.snackbarController?.open({ type: "info", message });
 }

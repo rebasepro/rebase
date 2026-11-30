@@ -121,7 +121,7 @@ describe("bootFromBundle collapses duplicated runtime packages", () => {
 
         await expect(bootFromBundle({ bundleDir: dir })).rejects.toThrow();
 
-        // Untouched: a local `corabase start` against a project's own dist-bundle
+        // Untouched: a local `cora start` against a project's own dist-bundle
         // has one copy of everything and nothing to rewrite.
         expect(fs.lstatSync(duplicate).isSymbolicLink()).toBe(false);
     });

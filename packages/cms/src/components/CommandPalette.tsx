@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import {
     useAdminModeController,
     useModeController,
-    useRebaseRegistry
+    useCorabaseRegistry
 } from "@corabase/app";
 import { useNavigationStateController } from "../hooks/navigation/contexts/NavigationStateContext";
 import {
@@ -58,7 +58,7 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
     const navigation = useNavigationStateController();
     const adminMode = useAdminModeController();
     const themeMode = useModeController();
-    const registry = useRebaseRegistry();
+    const registry = useCorabaseRegistry();
 
     const close = useCallback(() => {
         setOpen(false);

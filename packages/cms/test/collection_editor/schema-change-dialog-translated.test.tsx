@@ -13,7 +13,7 @@
 import React from "react";
 import { describe, expect, it } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 
 import { SchemaChangeDialog } from "../../src/collection_editor/SchemaChangeDialog";
 import type { LiveSchemaPlan, LiveSchemaResult } from "../../src/collection_editor/liveSchemaClient";
@@ -52,7 +52,7 @@ const failedReceipt: LiveSchemaResult = {
 
 function renderInSpanish(props: Partial<React.ComponentProps<typeof SchemaChangeDialog>>) {
     return render(
-        <RebaseI18nProvider locale="es">
+        <CorabaseI18nProvider locale="es">
             <SchemaChangeDialog
                 open
                 collectionId="posts"
@@ -61,7 +61,7 @@ function renderInSpanish(props: Partial<React.ComponentProps<typeof SchemaChange
                 onClose={() => undefined}
                 {...props}
             />
-        </RebaseI18nProvider>
+        </CorabaseI18nProvider>
     );
 }
 

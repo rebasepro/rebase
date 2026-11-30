@@ -244,7 +244,7 @@ const VALID_OPERATOR_LIST = ALL_WHERE_FILTER_OPS.join(", ");
  *
  * `deserializeFilter` is the *shared* codec: the REST ingress
  * (`packages/server/src/api/rest/query-parser.ts`), the browser SDK and the
- * admin panel (`buildRebaseData.ts`) all decode through it. Two constraints
+ * admin panel (`buildCorabaseData.ts`) all decode through it. Two constraints
  * follow.
  *
  * - It cannot throw the server's `ApiError`. `@corabase/common` does not

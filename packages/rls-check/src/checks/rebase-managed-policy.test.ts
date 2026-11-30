@@ -14,7 +14,7 @@ import { policy, reachable, snapshot, table } from "../../test/fixtures/snapshot
 import { anonymousWriteAllowed } from "./anonymous-write-allowed";
 import { policyAlwaysTrue } from "./policy-always-true";
 import { policyAuthenticatedTautology } from "./policy-authenticated-tautology";
-import { isRebaseManagedPolicy } from "./util";
+import { isCorabaseManagedPolicy } from "./util";
 
 /** A Corabase deployment: `rebase_user` is the role requests arrive as, and holds the tables. */
 const rebaseDb = (policies: ReturnType<typeof policy>[], relations = [table("public", "posts")]) =>
@@ -27,17 +27,17 @@ const rebaseDb = (policies: ReturnType<typeof policy>[], relations = [table("pub
         })
     );
 
-describe("isRebaseManagedPolicy", () => {
+describe("isCorabaseManagedPolicy", () => {
     it("recognises a generated <table>_<op>_<hash> name", () => {
         const snap = rebaseDb([policy("public", "posts", "posts_select_841c287", { using: "true" })]);
-        expect(isRebaseManagedPolicy(snap, snap.policies[0])).toBe(true);
+        expect(isCorabaseManagedPolicy(snap, snap.policies[0])).toBe(true);
     });
 
     it("recognises an indexed multi-operation name", () => {
         const snap = rebaseDb([
             policy("public", "posts", "posts_insert_3561e70_0", { command: "INSERT", withCheck: "true" })
         ]);
-        expect(isRebaseManagedPolicy(snap, snap.policies[0])).toBe(true);
+        expect(isCorabaseManagedPolicy(snap, snap.policies[0])).toBe(true);
     });
 
     it("recognises a hand-named policy by its call to a rebase helper", () => {
@@ -47,17 +47,17 @@ describe("isRebaseManagedPolicy", () => {
                 using: "((rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ','::text) && ARRAY['admin'::text]))"
             })
         ]);
-        expect(isRebaseManagedPolicy(snap, snap.policies[0])).toBe(true);
+        expect(isCorabaseManagedPolicy(snap, snap.policies[0])).toBe(true);
     });
 
     it("does not claim a policy whose name belongs to another table", () => {
         const snap = rebaseDb([policy("public", "posts", "orders_select_841c287", { using: "true" })]);
-        expect(isRebaseManagedPolicy(snap, snap.policies[0])).toBe(false);
+        expect(isCorabaseManagedPolicy(snap, snap.policies[0])).toBe(false);
     });
 
     it("does not claim a hand-written policy on a Corabase database", () => {
         const snap = rebaseDb([policy("public", "posts", "posts_are_public", { using: "true" })]);
-        expect(isRebaseManagedPolicy(snap, snap.policies[0])).toBe(false);
+        expect(isCorabaseManagedPolicy(snap, snap.policies[0])).toBe(false);
     });
 
     it("does not claim a lookalike name on a database Corabase did not create", () => {
@@ -66,7 +66,7 @@ describe("isRebaseManagedPolicy", () => {
             policies: [policy("public", "posts", "posts_select_841c287", { using: "true" })]
         });
         expect(snap.platform).toBe("unknown");
-        expect(isRebaseManagedPolicy(snap, snap.policies[0])).toBe(false);
+        expect(isCorabaseManagedPolicy(snap, snap.policies[0])).toBe(false);
     });
 });
 

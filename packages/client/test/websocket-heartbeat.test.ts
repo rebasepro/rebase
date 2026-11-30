@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
-import { RebaseWebSocketClient } from "../src/websocket";
+import { CorabaseWebSocketClient } from "../src/websocket";
 import { FaultServer, FaultSocket } from "./support/fault-socket";
 
 /**
@@ -17,10 +17,10 @@ import { FaultServer, FaultSocket } from "./support/fault-socket";
  * sends no `hello` is never judged on heartbeats.
  */
 
-let clients: RebaseWebSocketClient[] = [];
+let clients: CorabaseWebSocketClient[] = [];
 
-function connect(server: FaultServer): RebaseWebSocketClient {
-    const client = new RebaseWebSocketClient({ websocketUrl: "ws://test/ws", WebSocket: server.WebSocket });
+function connect(server: FaultServer): CorabaseWebSocketClient {
+    const client = new CorabaseWebSocketClient({ websocketUrl: "ws://test/ws", WebSocket: server.WebSocket });
     client.ensureConnected();
     clients.push(client);
     return client;

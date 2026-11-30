@@ -6,7 +6,7 @@ import { lazyChunk } from "@corabase/ui";
  * Together they are the heaviest part of the admin — the table, the entity
  * form with every field binding, the side panel, import/export — and neither
  * the login screen nor the home page shows any of them. The shell used to
- * import them statically (from `RebaseRoute` and the side-panel builder), so
+ * import them statically (from `CorabaseRoute` and the side-panel builder), so
  * all of it was modulepreloaded before the login form could paint.
  *
  * `prefetchRecordViews` starts the downloads once someone is signed in, when

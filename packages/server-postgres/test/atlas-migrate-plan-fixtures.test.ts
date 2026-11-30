@@ -1,5 +1,5 @@
 /**
- * `corabase db migrate --refuse-destructive`, read against what Atlas prints.
+ * `cora db migrate --refuse-destructive`, read against what Atlas prints.
  *
  * Every file under `fixtures/atlas-migrate-dry-run/` is the verbatim stdout of
  * `atlas migrate apply --dry-run` (the pinned binary, v1.2.3) against a real

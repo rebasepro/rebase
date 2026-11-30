@@ -1,10 +1,10 @@
 /**
- * `corabase db request-role migrate` and `corabase db provision --print`: the
+ * `cora db request-role migrate` and `cora db provision --print`: the
  * commands that move a database to another request role, and show the SQL
  * that sets one up, for a database Corabase does not own outright.
  *
  * The line parsers and the renderers are pure and load nothing heavy, because
- * `db-command-line.ts` judges every `corabase db …` line with them before the
+ * `db-command-line.ts` judges every `cora db …` line with them before the
  * CLI starts a database. The commands themselves import the security modules
  * and the connection only when they run.
  */
@@ -26,10 +26,10 @@ import type { RawSqlRunner } from "./security/rls-enforcement";
  */
 export const REQUEST_ROLE_SCHEMAS = ["public", "rebase"] as const;
 
-/** The actions `corabase db request-role` answers. */
+/** The actions `cora db request-role` answers. */
 export const REQUEST_ROLE_ACTIONS = ["migrate"] as const;
 
-/** The flags of `corabase db request-role migrate`. Named `…FLAGS` so the docs verifier reads them. */
+/** The flags of `cora db request-role migrate`. Named `…FLAGS` so the docs verifier reads them. */
 export const REQUEST_ROLE_FLAGS = {
     "--to": String,
     "--dry-run": Boolean,
@@ -37,7 +37,7 @@ export const REQUEST_ROLE_FLAGS = {
     "-y": "--yes"
 } satisfies arg.Spec;
 
-/** The flags of `corabase db provision`. */
+/** The flags of `cora db provision`. */
 export const PROVISION_FLAGS = {
     "--print": Boolean
 } satisfies arg.Spec;
@@ -69,7 +69,7 @@ export function parseRoleList(value: string, flag: string): string[] {
 }
 
 /**
- * Parse a `corabase db request-role <action> …` line — `["db", "request-role",
+ * Parse a `cora db request-role <action> …` line — `["db", "request-role",
  * "migrate", …]`. Throws, with nothing run, on a missing or unknown action, an
  * undeclared flag, a stray word or a missing or unusable `--to`.
  */
@@ -77,13 +77,13 @@ export function parseRequestRoleLine(rawArgs: readonly string[]): RequestRoleLin
     const action = rawArgs[2];
     if (action === undefined || action.startsWith("-")) {
         throw new Error(
-            "`corabase db request-role` needs an action: `corabase db request-role migrate --to <role[,role]>`. Nothing was run."
+            "`cora db request-role` needs an action: `cora db request-role migrate --to <role[,role]>`. Nothing was run."
         );
     }
     if (!REQUEST_ROLE_ACTIONS.some((known) => known === action)) {
         const near = closestWord(action, REQUEST_ROLE_ACTIONS);
         throw new Error(
-            `\`corabase db request-role\` has no action "${redactConnectionPasswords(action)}"` +
+            `\`cora db request-role\` has no action "${redactConnectionPasswords(action)}"` +
             (near ? ` — did you mean ${near}?` : `. It takes: ${REQUEST_ROLE_ACTIONS.join(", ")}.`) +
             " Nothing was run."
         );
@@ -91,14 +91,14 @@ export function parseRequestRoleLine(rawArgs: readonly string[]): RequestRoleLin
     const args = parseCommandFlags(REQUEST_ROLE_FLAGS, [...rawArgs.slice(3)], "db request-role migrate");
     if (args._.length > 0) {
         throw new Error(
-            `\`corabase db request-role migrate\` takes no argument "${redactConnectionPasswords(args._[0])}". ` +
+            `\`cora db request-role migrate\` takes no argument "${redactConnectionPasswords(args._[0])}". ` +
             "Name the new role(s) with --to. Nothing was run."
         );
     }
     const to = args["--to"];
     if (to === undefined) {
         throw new Error(
-            "`corabase db request-role migrate` needs --to <role[,role]>: the role(s) requests should run as from now on. Nothing was run."
+            "`cora db request-role migrate` needs --to <role[,role]>: the role(s) requests should run as from now on. Nothing was run."
         );
     }
     return {
@@ -110,7 +110,7 @@ export function parseRequestRoleLine(rawArgs: readonly string[]): RequestRoleLin
 }
 
 /**
- * Parse a `corabase db provision …` line. `--print` is required: the command
+ * Parse a `cora db provision …` line. `--print` is required: the command
  * shows the SQL and runs none of it — a server boot, `db push` and
  * `db migrate` are what provision.
  */
@@ -118,13 +118,13 @@ export function parseProvisionLine(rawArgs: readonly string[]): { print: true } 
     const args = parseCommandFlags(PROVISION_FLAGS, [...rawArgs.slice(2)], "db provision");
     if (args._.length > 0) {
         throw new Error(
-            `\`corabase db provision\` takes no argument "${redactConnectionPasswords(args._[0])}". Nothing was run.`
+            `\`cora db provision\` takes no argument "${redactConnectionPasswords(args._[0])}". Nothing was run.`
         );
     }
     if (args["--print"] !== true) {
         throw new Error(
-            "`corabase db provision` prints the SQL and runs none of it: pass --print. A server boot, " +
-            "`corabase db push` and `corabase db migrate` provision the request role themselves. Nothing was run."
+            "`cora db provision` prints the SQL and runs none of it: pass --print. A server boot, " +
+            "`cora db push` and `cora db migrate` provision the request role themselves. Nothing was run."
         );
     }
     return { print: true };
@@ -207,7 +207,7 @@ export function renderProvisionScript(
     const parts: string[] = [
         "-- Request role setup for this database, as a database administrator would run it.",
         `-- Connection role: "${connectionRole}". Request role(s): ${quoted(settings.roles)}. grants: ${settings.grants}. provisionRole: ${settings.provisionRole}.`,
-        "-- Printed by `corabase db provision --print`; nothing was run. Every statement is safe to re-run."
+        "-- Printed by `cora db provision --print`; nothing was run. Every statement is safe to re-run."
     ];
     if (settings.grants === "managed") {
         parts.push("-- grants: managed — no schema-wide grants here; once the connection can switch, a boot grants each table Corabase serves.");
@@ -229,7 +229,7 @@ function databaseUrlOrExit(): string {
     return databaseUrl;
 }
 
-/** `corabase db provision --print`. */
+/** `cora db provision --print`. */
 export async function provisionCommand(rawArgs: string[]): Promise<void> {
     parseProvisionLine(rawArgs);
     const databaseUrl = databaseUrlOrExit();
@@ -273,7 +273,7 @@ async function confirmMigration(yes: boolean): Promise<boolean> {
     return confirmed;
 }
 
-/** `corabase db request-role migrate --to <role[,role]> [--dry-run] [--yes]`. */
+/** `cora db request-role migrate --to <role[,role]> [--dry-run] [--yes]`. */
 export async function requestRoleCommand(rawArgs: string[]): Promise<void> {
     const line = parseRequestRoleLine(rawArgs);
     const databaseUrl = databaseUrlOrExit();
@@ -282,7 +282,7 @@ export async function requestRoleCommand(rawArgs: string[]): Promise<void> {
     const { migrateRequestRoles, planRequestRoleMigration } = await import("./security/request-role-migration");
 
     out("");
-    out(chalk.bold("  corabase db request-role migrate"));
+    out(chalk.bold("  cora db request-role migrate"));
     out("");
 
     await withAppClient(databaseUrl, async (client) => {

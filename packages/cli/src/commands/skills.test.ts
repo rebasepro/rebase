@@ -1,5 +1,5 @@
 /**
- * `corabase skills install` — what actually reaches the target project.
+ * `cora skills install` — what actually reaches the target project.
  *
  * The regression this pins is quiet by construction: the installer used to read
  * exactly `<skill>/SKILL.md` and nothing else, so every `references/` file the
@@ -305,7 +305,7 @@ describe("renderSkillIndex", () => {
 /**
  * Detection guesses, and a wrong guess installs 21 files and reports success.
  *
- * `.github/` was Copilot's `detectDir`, and `corabase init` writes
+ * `.github/` was Copilot's `detectDir`, and `cora init` writes
  * `.github/copilot-instructions.md` into every scaffold — so bare `rebase
  * skills install` resolved to `[copilot]` in every project, and a Claude Code
  * user got a green tick and nothing in `.claude/skills`. The rule is that a
@@ -314,7 +314,7 @@ describe("renderSkillIndex", () => {
 describe("detectAgents against a fresh scaffold", () => {
     const TEMPLATE = path.resolve(HERE, "../../templates/template");
 
-    it("finds nothing in the scaffold corabase init writes", () => {
+    it("finds nothing in the scaffold cora init writes", () => {
         expect(fs.existsSync(TEMPLATE)).toBe(true);
         expect(detectAgents(TEMPLATE)).toEqual([]);
     });

@@ -6,7 +6,7 @@
  * catches a key or a modifier that does not exist. It does not catch what only
  * the schema compiler knows: a table with no primary key, an `rls` the
  * compiler refuses, a relation whose bound column has the wrong type, two
- * modifiers that contradict each other, a feature `corabase db generate` cannot
+ * modifiers that contradict each other, a feature `cora db generate` cannot
  * plan yet. Each of those typechecks, reads perfectly and stops `db generate`,
  * `db push` and boot with a `SchemaDefinitionError`. That is the failure this
  * module exists to make visible — the reader copies the example, the backend

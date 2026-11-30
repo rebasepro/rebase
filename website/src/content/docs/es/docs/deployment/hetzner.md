@@ -1,5 +1,5 @@
 ---
-sourceHash: 9e8f9be94b3e611f
+sourceHash: 9f8e287f4edf66bb
 title: Despliegue de Corabase en Hetzner Cloud
 description: Despliega un proyecto de Corabase en un único servidor de Hetzner Cloud con su propio archivo Docker Compose y Caddy para HTTPS, o aprovisiónalo con Terraform, para alojamiento basado en la UE.
 sidebar_label: Hetzner Cloud
@@ -7,16 +7,16 @@ sidebar_label: Hetzner Cloud
 
 Hetzner Cloud ofrece una relación rendimiento-precio excepcionalmente buena y es una opción sólida para proyectos que necesitan soberanía de datos europea, con centros de datos en Núremberg, Falkenstein y Helsinki.
 
-Nada aquí es específico de Hetzner con respecto a tu proyecto. Un despliegue de Corabase se compone de dos piezas separables: la imagen de runtime publicada y el **bundle** que produce `corabase build`, y el mismo bundle se ejecuta bajo Docker Compose en un portátil, en Corabase Cloud, bajo el [Helm chart](/docs/deployment/kubernetes) y en una máquina de Hetzner. Moverse entre ellos es un cambio de infraestructura, no de aplicación.
+Nada aquí es específico de Hetzner con respecto a tu proyecto. Un despliegue de Corabase se compone de dos piezas separables: la imagen de runtime publicada y el **bundle** que produce `cora build`, y el mismo bundle se ejecuta bajo Docker Compose en un portátil, en Corabase Cloud, bajo el [Helm chart](/docs/deployment/kubernetes) y en una máquina de Hetzner. Moverse entre ellos es un cambio de infraestructura, no de aplicación.
 
 Dos formas de lograrlo:
 
-- **[Un servidor, desde tu proyecto](#un-servidor-desde-tu-proyecto):** el `docker-compose.yml` generado por `corabase init`, en un servidor que creas manualmente. Las subidas de archivos permanecen en el disco del servidor.
+- **[Un servidor, desde tu proyecto](#un-servidor-desde-tu-proyecto):** el `docker-compose.yml` generado por `cora init`, en un servidor que creas manualmente. Las subidas de archivos permanecen en el disco del servidor.
 - **[Terraform](#terraform):** un módulo que aprovisiona el servidor, el firewall, la IP, TLS y un volumen que sobrevive al host.
 
 ## Un servidor, desde tu proyecto
 
-Un proyecto creado con `corabase init` ya incluye el despliegue: un `docker-compose.yml` que ejecuta Postgres y el runtime publicado con tu bundle montado, sirve el panel de administración en `/` y la API en `/api` desde un único contenedor, y guarda las subidas en un volumen. Esta sección coloca ese archivo en un servidor y sitúa Caddy delante para HTTPS.
+Un proyecto creado con `cora init` ya incluye el despliegue: un `docker-compose.yml` que ejecuta Postgres y el runtime publicado con tu bundle montado, sirve el panel de administración en `/` y la API en `/api` desde un único contenedor, y guarda las subidas en un volumen. Esta sección coloca ese archivo en un servidor y sitúa Caddy delante para HTTPS.
 
 ### 1. Crear el servidor
 
@@ -42,15 +42,15 @@ mkdir -p /opt/my-app
 Desde tu proyecto, en tu máquina:
 
 ```bash
-corabase build
+cora build
 rsync -a docker-compose.yml .env dist-bundle root@<server-ip>:/opt/my-app/
 ```
 
-`corabase build` compila tus tablas, funciones y crons en `dist-bundle/`, junto con sus dependencias y el panel de administración compilado. No hay ninguna imagen de aplicación que compilar: el servidor ejecuta la imagen de runtime publicada con ese directorio montado en él.
+`cora build` compila tus tablas, funciones y crons en `dist-bundle/`, junto con sus dependencias y el panel de administración compilado. No hay ninguna imagen de aplicación que compilar: el servidor ejecuta la imagen de runtime publicada con ese directorio montado en él.
 
 ### 4. Adaptar la configuración para producción
 
-En el servidor, edita `/opt/my-app/.env`. `corabase init` lo rellenó para tu portátil. Modifica estas líneas:
+En el servidor, edita `/opt/my-app/.env`. `cora init` lo rellenó para tu portátil. Modifica estas líneas:
 
 ```env
 CORS_ORIGINS=https://app.example.com
@@ -106,14 +106,14 @@ Caddy obtiene un certificado de Let's Encrypt para el dominio y lo renueva autom
 Vuelve a compilar, copia el bundle y reinicia el runtime:
 
 ```bash
-corabase build
+cora build
 rsync -a --delete dist-bundle/ root@<server-ip>:/opt/my-app/dist-bundle/
 ssh root@<server-ip> 'cd /opt/my-app && docker compose restart api'
 ```
 
 Copiar un directorio a una máquina manualmente está bien para un solo servidor. Más allá de eso, utiliza una de las alternativas que no lo requieran:
 
-- **Empaquétalo en una imagen.** `FROM rebasepro/server:0.38.1`, luego `COPY --chown=node:node dist-bundle /bundle`, y despliega cambiando una etiqueta.
+- **Empaquétalo en una imagen.** `FROM rebasepro/server:0.39.0`, luego `COPY --chown=node:node dist-bundle /bundle`, y despliega cambiando una etiqueta.
 - **Sírvelo a través de HTTP.** Configura `CORABASE_BUNDLE_URL` y el runtime descargará y descomprimirá el bundle en cada inicio. El módulo de Terraform más abajo hace esto, y el Helm chart utiliza el mismo mecanismo.
 
 ## Terraform
@@ -124,7 +124,7 @@ El módulo no está en el Terraform Registry. Úsalo directamente desde el repos
 
 ```hcl
 module "rebase" {
-  source = "git::https://github.com/rebasepro/rebase.git//infra/terraform-hcloud-rebase?ref=v0.38.1"
+  source = "git::https://github.com/rebasepro/rebase.git//infra/terraform-hcloud-rebase?ref=v0.39.0"
 
   domain          = "api.example.com"
   cors_origins    = ["https://app.example.com"]
@@ -132,7 +132,7 @@ module "rebase" {
   admin_email     = "you@example.com"
 
   bundle_url      = "https://storage.example.com/bundles/app-1.4.0.tar.gz"
-  runtime_version = "0.38.1" # required with bundle_url: `latest` is refused at plan
+  runtime_version = "0.39.0" # required with bundle_url: `latest` is refused at plan
 
   s3_bucket            = "example-uploads"
   s3_access_key_id     = var.s3_access_key_id
@@ -171,11 +171,11 @@ Con `CORABASE_MIGRATE_ON_BOOT` en su valor por defecto `ensure`, el runtime apro
 
 Lo que el arranque deliberadamente nunca hace es algo destructivo: no altera el tipo de una columna, no elimina columnas ni edita una etiqueta de enum existente. El reinicio de un contenedor no debe ser capaz de modificar un esquema como efecto secundario.
 
-Por lo tanto, hay una cosa que todavía requiere [`corabase db push`](/docs/architecture/schema-as-code): cualquier cambio que no sea puramente aditivo (una columna renombrada, un tipo restringido, un campo eliminado). Ejecútalo desde tu copia local del código, a través de un túnel SSH hacia el puerto loopback:
+Por lo tanto, hay una cosa que todavía requiere [`cora db push`](/docs/architecture/schema-as-code): cualquier cambio que no sea puramente aditivo (una columna renombrada, un tipo restringido, un campo eliminado). Ejecútalo desde tu copia local del código, a través de un túnel SSH hacia el puerto loopback:
 
 ```bash
 ssh -N -L 5490:127.0.0.1:5490 root@<server-ip>
-pnpm exec corabase db push --dry-run \
+pnpm exec cora db push --dry-run \
   --database-url 'postgresql://rebase_app:<DATABASE_PASSWORD>@localhost:5490/rebase?sslmode=disable'
 ```
 
@@ -196,9 +196,9 @@ Tu bundle permanece intacto.
 La excepción es la versión principal (major version) de Postgres: Postgres se niega a iniciar con un directorio de datos escrito por una versión principal anterior, por lo que esa actualización se realiza mediante volcado y restauración (dump y restore), nunca in situ.
 
 ```bash
-corabase db backup --out ./backups
+cora db backup --out ./backups
 # recreate the volume on the new major
-corabase db restore ./backups/<file>.dump
+cora db restore ./backups/<file>.dump
 ```
 
 ## Próximos pasos

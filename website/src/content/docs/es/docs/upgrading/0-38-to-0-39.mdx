@@ -1,0 +1,55 @@
+---
+sourceHash: 372d92af00fa9f1b
+slug: es/docs/upgrading/0-38-to-0-39
+title: Actualización de 0.38 a 0.39
+sidebar_label: 0.38 → 0.39
+description: Los cambios disruptivos que 0.39 introduce para una app en 0.38 — Rebase ahora es Corabase, así que los paquetes son @corabase/* y el comando es cora, y las políticas de administración de la tabla de usuarios se escriben TO public.
+---
+
+# Actualización de 0.38 → 0.39
+
+Estas son las entradas de `### Breaking` que 0.39 incluye para una aplicación en 0.38.
+
+---
+
+## 142. Los paquetes son `@corabase/*` y el comando es `cora`
+
+**A quién afecta:** a todos los proyectos. Rebase ahora es Corabase, y 0.39 es la primera versión publicada con los nuevos nombres.
+
+**Qué cambió:** los paquetes del framework son `@corabase/*` (`@corabase/server`, `@corabase/client`, `@corabase/cms`, …), el comando es `cora`, el manifiesto es `corabase.json` y las variables de entorno son `CORABASE_*`. Los paquetes `@rebasepro/*` quedan obsoletos y su última versión es la 0.38.x, por lo que un proyecto que los conserve se queda en 0.38.
+
+No hace falta cambiar nada más de inmediato. Los nombres antiguos siguen funcionando:
+
+- `corabase` y `rebase` ejecutan la misma CLI que `cora`;
+- se lee `rebase.json` cuando no existe `corabase.json`, y su clave `"rebase"` cuando no hay clave `"corabase"`;
+- se lee una variable `REBASE_*` cuando su equivalente `CORABASE_*` no está definida;
+- cada export `Rebase*` (`createRebaseClient`, `initializeRebaseBackend`, `<Rebase>`, `RebaseCMS`, …) es un alias obsoleto de su nombre `Corabase*`;
+- el runtime gestionado enlaza `@rebasepro/*` con `@corabase/*`, de modo que un bundle compilado antes del cambio de nombre sigue arrancando.
+
+El esquema `rebase`, los roles `rebase_user` y `rebase_admin`, las cabeceras `X-Rebase-*` y el singleton `rebase` conservan sus nombres.
+
+**El síntoma que verías:** `pnpm update` deja todas las dependencias `@rebasepro/*` en 0.38, y al pedir `@rebasepro/server@0.39.0` se responde que esa versión no existe.
+
+**Qué hacer:** en el proyecto, ejecuta
+
+```bash
+pnpm dlx @corabase/cli upgrade
+```
+
+Mueve cada dependencia `@rebasepro/*` a `@corabase/*` en la nueva versión, reescribe los imports y las rutas de tsconfig que nombran el scope antiguo, e instala. Después ejecuta `cora dev`. Renombra `rebase.json`, las variables `REBASE_*` y los nombres `Rebase*` de tu propio código cuando te convenga; tu editor marca los exports antiguos como obsoletos.
+
+Consulta [`cora upgrade`](/docs/cli/#cora-upgrade) para ver sus opciones.
+
+---
+
+## 143. Las políticas de administración de la tabla de usuarios se escriben `TO public`
+
+**A quién afecta:** a un proyecto con la autenticación integrada cuya base de datos fue aprovisionada por 0.38 o una versión anterior.
+
+**Qué cambió:** las políticas de servidor-o-administrador de la tabla de usuarios se escriben `TO public`. Hasta la 0.38 se escribían `TO rebase_admin`, como cuatro políticas llamadas `users_default_admin_read_ar_…`, `…_write_insert_ar_…`, `…_write_update_ar_…` y `…_write_delete_ar_…`. La autenticación lee y escribe la tabla de usuarios con el rol propio de la conexión, así que un despliegue que sirviera a través de un rol distinto de `rebase_admin` veía rechazado cada registro con `DB_PERMISSION_DENIED`. Todas las demás tablas conservan sus políticas `TO rebase_admin`.
+
+**El síntoma que verías:** ninguno en la aplicación. Los cuatro nombres antiguos desaparecen de la base de datos y las políticas de la tabla de usuarios se vuelven a escribir, una sola vez.
+
+**Qué hacer:** nada a mano. El siguiente arranque que aprovisione, o `cora db push`, elimina las cuatro políticas antiguas por su nombre (`DROP POLICY IF EXISTS`) y escribe las nuevas. Con `CORABASE_PROVISION=false`, ejecuta `cora db push` una vez contra la base de datos después de actualizar.
+
+Consulta [Seguridad a nivel de fila](/docs/collections/security-rules/) para ver cómo se escriben las políticas.

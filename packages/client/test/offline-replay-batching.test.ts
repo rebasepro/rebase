@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "@jest/globals";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import type { TableClient } from "../src/table";
 import { OfflineManager } from "../src/offline";
 import { MemoryOfflineStore, type PendingMutation } from "../src/offline-store";
@@ -15,7 +15,7 @@ import { fakeTableClient } from "./support/fake-table";
 
 type Row = Record<string, unknown>;
 
-const networkError = () => new RebaseApiError("fetch failed", { status: 0, code: "NETWORK_ERROR" });
+const networkError = () => new CorabaseApiError("fetch failed", { status: 0, code: "NETWORK_ERROR" });
 
 function fakeServer() {
     const state = {
@@ -32,9 +32,9 @@ function fakeServer() {
     };
     const insert = (slug: string, data: Row) => {
         if (state.refuseTitle !== undefined && data.title === state.refuseTitle) {
-            throw new RebaseApiError("title refused", { status: 400, code: "VALIDATION_ERROR" });
+            throw new CorabaseApiError("title refused", { status: 400, code: "VALIDATION_ERROR" });
         }
-        if (table(slug).has(String(data.id))) throw new RebaseApiError("duplicate key", { status: 409, code: "CONFLICT" });
+        if (table(slug).has(String(data.id))) throw new CorabaseApiError("duplicate key", { status: 409, code: "CONFLICT" });
         const row = { ...data };
         return row;
     };
@@ -249,7 +249,7 @@ describe("offline.replayBatchSize", () => {
     it("a busy server defers the run to the one-at-a-time replay and its retry budget", async () => {
         const { server, offline, posts } = setup(10);
         await createOffline(posts, server, ["a", "b"]);
-        server.state.refuseBulk = new RebaseApiError("busy", { status: 503, code: "SERVICE_UNAVAILABLE" });
+        server.state.refuseBulk = new CorabaseApiError("busy", { status: 503, code: "SERVICE_UNAVAILABLE" });
 
         expect(await offline.sync()).toEqual({ flushed: 2, remaining: 0 });
         expect(server.calls.map((c) => c.op)).toEqual(["createMany", "create", "create"]);

@@ -9,7 +9,7 @@
  * Corabase came to make twelve tables with `CREATE TABLE` in a function: every
  * rule against it was in `cloud/`, and the agent never went there.
  *
- * So `corabase init` and `corabase skills install` write a marked block into the
+ * So `cora init` and `cora skills install` write a marked block into the
  * repository root's `CLAUDE.md` and `AGENTS.md`: where the project is, and the
  * scaffold's "Before you write any code" rules, read from the template so there
  * is one copy to keep true. A file that is not there is created; one that is
@@ -66,7 +66,7 @@ export function rootPointerBlock(relativeDir: string, rules: string): string {
     const dir = relativeDir.split(path.sep).join("/");
     return [
         ROOT_POINTER_START,
-        "<!-- Written by `corabase init` and `corabase skills install`: edits between these markers are overwritten. -->",
+        "<!-- Written by `cora init` and `cora skills install`: edits between these markers are overwritten. -->",
         "## Corabase project",
         "",
         `\`${dir}/\` is a Corabase project. Before you change anything in it, read \`${dir}/ai-instructions.md\`; the rules below hold even before you do. Their paths are relative to \`${dir}/\`.`,

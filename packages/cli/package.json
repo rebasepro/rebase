@@ -1,6 +1,6 @@
 {
   "name": "@corabase/cli",
-  "version": "0.38.1",
+  "version": "0.39.0",
   "description": "CLI for Corabase, the open-source Postgres BaaS — scaffold, run, migrate and deploy a Postgres backend",
   "keywords": [
     "corabase",
@@ -33,6 +33,7 @@
   "types": "./dist/index.d.ts",
   "type": "module",
   "bin": {
+    "cora": "bin/rebase.js",
     "corabase": "bin/rebase.js",
     "rebase": "bin/rebase.js"
   },

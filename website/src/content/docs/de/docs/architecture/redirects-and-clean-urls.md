@@ -1,5 +1,5 @@
 ---
-sourceHash: bd3b9864394684b1
+sourceHash: f238ec5e0177d07f
 title: Weiterleitungen und Clean URLs
 sidebar_label: Weiterleitungen & Clean URLs
 description: "Eine statische App in corabase.json kann Anfragen mit Weiterleitungen beantworten (Vercel-ähnliches :param-Matching, Host-, negierte Host- und Query-Bedingungen) und mit cleanUrls x.html unter /x bereitstellen."
@@ -87,7 +87,7 @@ wobei Pfad und Query beibehalten werden:
 Behalten Sie darin eine Platzhalterdatei, wie etwa eine `index.html`, da Git keine leeren
 Verzeichnisse speichert. Keine Anfrage erreicht diese. Auf Corabase Cloud registriert das Deployment
 `example.com` wie den Hostnamen jeder App und gibt den A-Record aus, den der
-Apex der Domain benötigt. Anders als [`corabase cloud domains redirect`](/docs/cli/cloud/), das
+Apex der Domain benötigt. Anders als [`cora cloud domains redirect`](/docs/cli/cloud/), das
 eine Domain an die primäre Domain des Projekts weiterleitet, kann eine Weiterleitung sie
 überallhin senden, und eine Domain, unter der eine App bereitgestellt wird, wird niemals an die primäre weitergeleitet.
 
@@ -152,12 +152,12 @@ Funktion, die mit einer beliebigen Weiterleitung antworten kann.
 ## Wo sie gelten
 
 Beide werden von der Runtime aus dem erstellten Bundle bereitgestellt, wo immer sie ausgeführt wird:
-`corabase start`, ein selbst gehosteter Server, und auf Corabase Cloud jede statische App, die
-`corabase cloud deploy` in das Bundle des Backends einbindet. Unter `corabase dev` wird eine
+`cora start`, ein selbst gehosteter Server, und auf Corabase Cloud jede statische App, die
+`cora cloud deploy` in das Bundle des Backends einbindet. Unter `cora dev` wird eine
 App ohne Build-Schritt vom Dev-Backend mit beidem bedient. Eine App mit einem
 Build läuft auf dem Dev-Server von Vite, der keines von beiden anwendet; testen Sie diese mit
-`corabase start` gegen einen Build. Eine statische App, die eigenständig auf Corabase Cloud bereitgestellt wird
-(`corabase cloud deploy <app>`), wird über statisches Hosting bereitgestellt, das diese noch nicht
+`cora start` gegen einen Build. Eine statische App, die eigenständig auf Corabase Cloud bereitgestellt wird
+(`cora cloud deploy <app>`), wird über statisches Hosting bereitgestellt, das diese noch nicht
 anwendet, weshalb dieses Deployment abgelehnt wird; stellen Sie das Backend bereit, welches die App einbindet.
 
 ## Verwandte Themen

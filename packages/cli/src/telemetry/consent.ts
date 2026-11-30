@@ -10,7 +10,7 @@ import { setConsent, suppressionReason } from "./index";
  *
  * ## Why the prompt comes *after* the work
  *
- * The first `corabase init` on a machine is the event most worth having, and it
+ * The first `cora init` on a machine is the event most worth having, and it
  * is the one where no consent exists yet. Asking before scaffolding puts a
  * privacy negotiation in front of someone who has not yet seen the tool do
  * anything — the worst possible moment, and a reliable way to get a reflexive
@@ -35,7 +35,7 @@ export interface PromptOptions {
     /**
      * Ask again even though this machine already declined.
      *
-     * Set by `corabase init`, and only there. Scaffolding a project is a
+     * Set by `cora init`, and only there. Scaffolding a project is a
      * deliberate, occasional act with a natural pause in it — not something
      * anyone does in a loop — so asking each time is an offer rather than
      * nagging, and it reaches the person whose first answer was a reflex before
@@ -79,7 +79,7 @@ export function renderPreview(event: TelemetryEventName, properties: Record<stri
 /**
  * Ask, record the answer, and report it.
  *
- * Never throws and never blocks a non-interactive run: `corabase init --yes` in
+ * Never throws and never blocks a non-interactive run: `cora init --yes` in
  * CI must behave exactly as it does today, which means not asking and not
  * sending.
  */
@@ -99,8 +99,8 @@ export async function promptForConsent(options: PromptOptions = {}): Promise<boo
         console.log(chalk.gray("  package manager you used. Never project names, paths, schemas, URLs or"));
         console.log(chalk.gray("  error messages."));
         console.log("");
-        console.log(chalk.gray(`  Print the exact payload with ${chalk.cyan("corabase telemetry show")}; change your mind`));
-        console.log(chalk.gray(`  any time with ${chalk.cyan("corabase telemetry disable")}.`));
+        console.log(chalk.gray(`  Print the exact payload with ${chalk.cyan("cora telemetry show")}; change your mind`));
+        console.log(chalk.gray(`  any time with ${chalk.cyan("cora telemetry disable")}.`));
         if (askedBefore) {
             console.log("");
             console.log(chalk.gray("  You declined before; that stands unless you change it here."));
@@ -114,7 +114,7 @@ export async function promptForConsent(options: PromptOptions = {}): Promise<boo
                 message: "Share anonymous usage data?",
                 // Defaults to yes. The question is still asked, with the
                 // payload described above it, and nothing is sent before an
-                // answer; `n` is one keystroke, and `corabase telemetry disable`
+                // answer; `n` is one keystroke, and `cora telemetry disable`
                 // is the same answer later. DO_NOT_TRACK, CI and a project's
                 // `"telemetry": false` still suppress the prompt entirely.
                 default: true
@@ -144,7 +144,7 @@ export async function promptForConsent(options: PromptOptions = {}): Promise<boo
     }
 }
 
-/** Human-readable current state, for `corabase telemetry status`. */
+/** Human-readable current state, for `cora telemetry status`. */
 export function describeState(env: NodeJS.ProcessEnv = process.env): string {
     const reason = suppressionReason(env);
     const config = readConfig();

@@ -18,7 +18,7 @@
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 import { AUTH_FLOW_HEADER } from "@corabase/types";
 import type { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
@@ -229,7 +229,7 @@ async function loadPage(app: Hono<HonoEnv>, jar: Map<string, string>) {
         return res;
     }) as typeof fetch;
 
-    const client = createRebaseClient({
+    const client = createCorabaseClient({
         baseUrl: ORIGIN,
         realtime: false,
         auth: { authFlowMode: "cookie" },

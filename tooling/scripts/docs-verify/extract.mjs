@@ -134,7 +134,7 @@ export const AGENT_INSTRUCTION_GLOBS = [
  * held to the CLI and their TypeScript was held to nothing. The first run of
  * the name, prose-type and snippet stages against them, at 0.21.0, reported 27
  * findings in ten of the twenty-one — names renamed or deleted months earlier:
- * `<Rebase collections dataSource>` for a component that takes neither,
+ * `<Corabase collections dataSource>` for a component that takes neither,
  * `buildSnapshotPropertiesFromData`, `RebaseUser`, `CollectionConfig`.
  *
  * `*` rather than `**` on purpose: `packages/cli/templates/` holds the READMEs

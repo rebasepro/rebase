@@ -1,12 +1,12 @@
 import React from "react";
 import { act, render } from "@testing-library/react";
 import type { AnalyticsController } from "@corabase/cms-types";
-import { Rebase } from "../src/core/Rebase";
+import { Corabase } from "../src/core/Corabase";
 import { useAnalyticsController } from "../src/hooks/useAnalyticsController";
 import { fakeAuthController, fakeClient, fakeStorageSource, fakeUser } from "./helpers/fakes";
 
 /**
- * `<Rebase onAnalyticsEvent>` was memoised with no dependencies, so the admin
+ * `<Corabase onAnalyticsEvent>` was memoised with no dependencies, so the admin
  * called the handler from the first render forever. An inline handler gated on
  * consent — the ordinary way to write one — kept the consent it was created
  * with: it went on sending after the visitor opted out, or never sent after
@@ -32,16 +32,16 @@ function renderWithHandler(handler: ((event: string) => void) | undefined) {
         return null;
     }
     const tree = (onAnalyticsEvent: typeof handler) => (
-        <Rebase authController={authController} client={client} storageSource={storageSource}
+        <Corabase authController={authController} client={client} storageSource={storageSource}
             onAnalyticsEvent={onAnalyticsEvent}>
             <Probe/>
-        </Rebase>
+        </Corabase>
     );
     const view = render(tree(handler));
     return { seen, rerender: (next: typeof handler) => view.rerender(tree(next)) };
 }
 
-describe("<Rebase onAnalyticsEvent>", () => {
+describe("<Corabase onAnalyticsEvent>", () => {
     it("reaches the handler of the latest render", async () => {
         const first = jest.fn();
         const second = jest.fn();

@@ -1,5 +1,5 @@
 ---
-sourceHash: 92419e44c3899e83
+sourceHash: 19f20bf855b90c98
 title: Estendendo o Corabase
 sidebar_label: Estendendo o Corabase
 description: Um guia de decisão para escolher o mecanismo de extensão correto — plugins, slots, substituições de componentes, visualizações de entidades, ações e muito mais.
@@ -16,7 +16,7 @@ Cada mecanismo abaixo é a mesma coisa por baixo dos panos: um componente React 
 :::
 
 Tudo aqui se refere ao **painel administrativo**. Para o servidor — restringir uma leitura,
-adicionar uma rota, incorporar o driver em seu próprio processo, `corabase eject` — consulte
+adicionar uma rota, incorporar o driver em seu próprio processo, `cora eject` — consulte
 [O Corabase não faz X](/docs/backend/extending), que é o mesmo tipo de tabela
 para o backend.
 
@@ -57,7 +57,7 @@ cor hardcoded fica invisível em um dos dois temas. Consulte
 
 **Escopo:** app.
 
-Um plugin agrupa coleções injetadas ou modificadas, visualizações, contribuições de slots, wrappers de campos, providers, hooks e callbacks de ciclo de vida em uma única unidade instalável. Substituições de componentes, visualizações de entidades, ações de entidades e `propertyConfigs` não são campos de plugins: eles vão no `<Rebase>` ou no `customizeTable` de uma tabela.
+Um plugin agrupa coleções injetadas ou modificadas, visualizações, contribuições de slots, wrappers de campos, providers, hooks e callbacks de ciclo de vida em uma única unidade instalável. Substituições de componentes, visualizações de entidades, ações de entidades e `propertyConfigs` não são campos de plugins: eles vão no `<Corabase>` ou no `customizeTable` de uma tabela.
 
 → [Referência de Plugins](/docs/plugins)
 
@@ -100,7 +100,7 @@ Dois modos: **Eject** (substituição total) ou **Wrap** (incrementar o original
 - `EntityPreview`
 - `Entity.MissingReference`
 
-**Precedência:** Os `components` de uma tabela se aplicam sobre os padrões a nível de app para o mesmo nome de componente: uma substituição de coleção substitui ambos, e uma substituição com `wrap: true` na coleção envolve a de nível de app. Nomes de componentes exclusivos do app (`Shell.*`, `HomePage`, `Auth.*`) só podem ser substituídos no nível de `<Rebase>`.
+**Precedência:** Os `components` de uma tabela se aplicam sobre os padrões a nível de app para o mesmo nome de componente: uma substituição de coleção substitui ambos, e uma substituição com `wrap: true` na coleção envolve a de nível de app. Nomes de componentes exclusivos do app (`Shell.*`, `HomePage`, `Auth.*`) só podem ser substituídos no nível de `<Corabase>`.
 
 → [Substituições de Componentes](/docs/frontend/component-overrides)
 
@@ -108,7 +108,7 @@ Dois modos: **Eject** (substituição total) ou **Wrap** (incrementar o original
 
 **Escopo:** entidade (adiciona abas).
 
-Visualizações personalizadas que aparecem como abas na página de detalhes da entidade. Definidas por tabela em `customizeTable`, ou registradas uma vez em `<Rebase entityViews>` (ou `<RebaseCMS entityViews>`) e referenciadas por `key` nas `entityViews` de uma tabela.
+Visualizações personalizadas que aparecem como abas na página de detalhes da entidade. Definidas por tabela em `customizeTable`, ou registradas uma vez em `<Corabase entityViews>` (ou `<CorabaseCMS entityViews>`) e referenciadas por `key` nas `entityViews` de uma tabela.
 
 → [Visualizações de Entidade](/docs/frontend/entity-views)
 
@@ -116,7 +116,7 @@ Visualizações personalizadas que aparecem como abas na página de detalhes da 
 
 **Escopo:** entidade.
 
-Botões de ação personalizados em entidades individuais (publicar, arquivar, clonar, etc.). Definidos por tabela em `customizeTable`, ou registrados uma vez em `<Rebase entityActions>` (ou `<RebaseCMS entityActions>`) e referenciados por `key` nas `entityActions` de uma tabela.
+Botões de ação personalizados em entidades individuais (publicar, arquivar, clonar, etc.). Definidos por tabela em `customizeTable`, ou registrados uma vez em `<Corabase entityActions>` (ou `<CorabaseCMS entityActions>`) e referenciados por `key` nas `entityActions` de uma tabela.
 
 → [Ações de Entidade](/docs/frontend/entity-actions)
 
@@ -155,7 +155,7 @@ export const tasksCms = customizeTable<typeof tasks>("tasks", {
 Ou registre o componente uma vez e referencie-o por chave:
 
 ```tsx
-<RebaseCMS
+<CorabaseCMS
     tableCustomizations={tableCustomizations}
     collectionViews={[{ key: "map", name: "Map", icon: "Map", Builder: MapView }]}
 />
@@ -245,7 +245,7 @@ Colunas computadas exibidas na tabela da coleção. Elas não correspondem a col
 
 **Escopo:** tipo de propriedade.
 
-Tipos de campo reutilizáveis, registrados uma vez em `<Rebase propertyConfigs>` e referenciados pela `propertyConfig` de um campo.
+Tipos de campo reutilizáveis, registrados uma vez em `<Corabase propertyConfigs>` e referenciados pela `propertyConfig` de um campo.
 
 → [Campos Personalizados](/docs/frontend/custom-fields)
 
@@ -260,7 +260,7 @@ painel exibe, esta não é a página certa. O servidor possui sua própria hiera
 | Ocultar/redigir um valor na saída | hook `afterRead` | [Hooks de tabela](/docs/collections/callbacks) |
 | Adicionar um endpoint próprio | função personalizada | [Funções Personalizadas](/docs/backend/custom-functions) |
 | Fazer a busca encontrar substrings *e* ignorar acentos | `search.mode: "hybrid"` | [Busca](/docs/backend/search) |
-| Controlar o processo do servidor | servidor personalizado, depois `corabase eject` | [Estendendo o servidor](/docs/backend/extending) |
+| Controlar o processo do servidor | servidor personalizado, depois `cora eject` | [Estendendo o servidor](/docs/backend/extending) |
 
 → [O Corabase não faz X](/docs/backend/extending)
 

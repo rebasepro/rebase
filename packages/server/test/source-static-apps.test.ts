@@ -1,9 +1,9 @@
 /**
- * `corabase dev` serves a static app with no build step from its sources.
+ * `cora dev` serves a static app with no build step from its sources.
  *
  * A no-build site declared in `corabase.json` (`root` and `output` the same
- * directory, no `build`) was served by `corabase build && corabase start` and by
- * nothing under `corabase dev`: `/app.html` answered 404.
+ * directory, no `build`) was served by `cora build && cora start` and by
+ * nothing under `cora dev`: `/app.html` answered 404.
  */
 import { describe, it, expect, afterEach } from "@jest/globals";
 import fs from "fs";

@@ -30,7 +30,7 @@ export const main = async () => {
     const outputPathArg = process.argv.find(arg => arg.startsWith("--output="));
     const outputPath = outputPathArg ? outputPathArg.split("=")[1] : undefined;
 
-    // One database's tables (`corabase db push --database <key>`), which the
+    // One database's tables (`cora db push --database <key>`), which the
     // driver passes here because this process does not inherit its scope.
     const databaseArg = process.argv.find(arg => arg.startsWith("--database="));
     const database = databaseArg ? databaseArg.slice("--database=".length) : undefined;

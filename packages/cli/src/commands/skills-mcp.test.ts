@@ -1,5 +1,5 @@
 /**
- * `corabase skills install --mcp` sets an existing project up the way `rebase
+ * `cora skills install --mcp` sets an existing project up the way `rebase
  * init --agent` sets up a new one: the skills, and the Corabase MCP server in the
  * agent's own config.
  *
@@ -40,9 +40,9 @@ afterEach(() => {
 // eslint-disable-next-line no-control-regex
 const output = () => printed.join("\n").replace(/\u001b\[[0-9;]*m/g, "");
 
-describe("corabase skills install --mcp", () => {
+describe("cora skills install --mcp", () => {
     it("registers the MCP server beside the skills", async () => {
-        await skillsCommand("install", ["node", "corabase", "skills", "install", "--agent", "cursor", "--mcp"]);
+        await skillsCommand("install", ["node", "cora", "skills", "install", "--agent", "cursor", "--mcp"]);
 
         expect(fs.existsSync(path.join(scratch, ".cursor", "rules", "rebase.mdc"))).toBe(true);
         const config = JSON.parse(fs.readFileSync(path.join(scratch, ".cursor", "mcp.json"), "utf8"));
@@ -52,8 +52,8 @@ describe("corabase skills install --mcp", () => {
 
     it("keeps the servers already in the file, and says the Corabase one is already there on a rerun", async () => {
         fs.writeFileSync(path.join(scratch, ".mcp.json"), JSON.stringify({ mcpServers: { other: { command: "x" } } }));
-        await skillsCommand("install", ["node", "corabase", "skills", "install", "--agent", "claude", "--mcp"]);
-        await skillsCommand("install", ["node", "corabase", "skills", "install", "--agent", "claude", "--mcp"]);
+        await skillsCommand("install", ["node", "cora", "skills", "install", "--agent", "claude", "--mcp"]);
+        await skillsCommand("install", ["node", "cora", "skills", "install", "--agent", "claude", "--mcp"]);
 
         const config = JSON.parse(fs.readFileSync(path.join(scratch, ".mcp.json"), "utf8"));
         expect(Object.keys(config.mcpServers).sort()).toEqual(["corabase", "other"]);
@@ -61,18 +61,18 @@ describe("corabase skills install --mcp", () => {
     });
 
     it("without --mcp writes no MCP config, and says how to add it", async () => {
-        await skillsCommand("install", ["node", "corabase", "skills", "install", "--agent", "cursor"]);
+        await skillsCommand("install", ["node", "cora", "skills", "install", "--agent", "cursor"]);
 
         expect(fs.existsSync(path.join(scratch, ".cursor", "mcp.json"))).toBe(false);
-        expect(output()).toContain("corabase skills install --agent cursor --mcp");
+        expect(output()).toContain("cora skills install --agent cursor --mcp");
     });
 
     // Every config format the server can be written in — JSON `mcpServers`,
     // VS Code's `servers`, Codex's TOML — is read back the same way.
     it.each(AGENT_KEYS.filter(key => AGENTS[key].mcp))("says nothing about --mcp once %s has the server", async agent => {
-        await skillsCommand("install", ["node", "corabase", "skills", "install", "--agent", agent, "--mcp"]);
+        await skillsCommand("install", ["node", "cora", "skills", "install", "--agent", agent, "--mcp"]);
         printed = [];
-        await skillsCommand("install", ["node", "corabase", "skills", "install", "--agent", agent]);
+        await skillsCommand("install", ["node", "cora", "skills", "install", "--agent", agent]);
         expect(output()).not.toContain("--mcp");
     });
 });

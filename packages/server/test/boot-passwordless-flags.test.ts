@@ -17,15 +17,15 @@ import { describe, it, expect } from "@jest/globals";
 import { Hono } from "hono";
 
 import { resolveAuthOptions } from "../src/boot/options";
-import type { RebaseBootEnv } from "../src/boot/env";
+import type { CorabaseBootEnv } from "../src/boot/env";
 import { createAuthRoutes, type AuthModuleConfig } from "../src/auth/routes";
 import type { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
 import { mockAuthRepository } from "./helpers/server-a-fakes";
 import { OPTIONAL_AUTH_METHODS, withoutMethods } from "./helpers/server-a-g2-auth";
 
-const env = (overrides: Partial<RebaseBootEnv>): RebaseBootEnv =>
-    ({ NODE_ENV: "development", APP_NAME: "Corabase", ...overrides }) as RebaseBootEnv;
+const env = (overrides: Partial<CorabaseBootEnv>): CorabaseBootEnv =>
+    ({ NODE_ENV: "development", APP_NAME: "Corabase", ...overrides }) as CorabaseBootEnv;
 
 describe("resolveAuthOptions — passwordless flags", () => {
     it("leaves both off when the environment says nothing", () => {

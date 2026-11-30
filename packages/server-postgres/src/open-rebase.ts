@@ -1,5 +1,5 @@
 /**
- * `openRebase` — a project's data from a script, a REPL or a test, with no
+ * `openCorabase` — a project's data from a script, a REPL or a test, with no
  * server around it.
  *
  * The same vocabulary a function gets from the server (`dataAsAdmin`, `sql`),
@@ -16,8 +16,8 @@ import {
     resourceKeyOf,
     type CallerSqlOptions,
     type CompiledTable,
-    type RebaseSdkData,
-    type RebaseServerClient,
+    type CorabaseSdkData,
+    type CorabaseServerClient,
     type RegisteredDatabase,
     type TableDescriptor,
     type TableHooks,
@@ -33,7 +33,7 @@ import { HistoryService } from "./history/HistoryService";
 import { historyUnavailableReason, readHistoryTableState } from "./history/ensure-history-table";
 
 /** Who a request runs as: what row-level security policies read. */
-export interface RebaseIdentity {
+export interface CorabaseIdentity {
     uid: string;
     roles?: string[];
     /** A guest — an anonymous sign-in — rather than an account. */
@@ -42,9 +42,9 @@ export interface RebaseIdentity {
     claims?: Record<string, unknown>;
 }
 
-export interface OpenRebaseOptions {
+export interface OpenCorabaseOptions {
     /**
-     * The database to open. `openRebase` creates the pool and `close()` ends
+     * The database to open. `openCorabase` creates the pool and `close()` ends
      * it. One of this and `connection`.
      */
     databaseUrl?: string;
@@ -76,14 +76,14 @@ export interface OpenRebaseOptions {
 
 /**
  * An open project. `dataAsAdmin` and `sql` are the accessors of the same name
- * a server-side function gets (`RebaseServerClient`).
+ * a server-side function gets (`CorabaseServerClient`).
  *
  * Typed by `DB`, which defaults to the `Database` the project registered
- * (`corabase generate-sdk --register`, see `Register` in `@corabase/types`) —
+ * (`cora generate-sdk --register`, see `Register` in `@corabase/types`) —
  * the type a function's `rebase.dataAsAdmin` has — and is untyped when it
  * registered none.
  */
-export interface OpenedRebase<DB = RegisteredDatabase> extends Pick<RebaseServerClient<DB>, "dataAsAdmin" | "sql" | "sqlAsAdmin"> {
+export interface OpenedCorabase<DB = RegisteredDatabase> extends Pick<CorabaseServerClient<DB>, "dataAsAdmin" | "sql" | "sqlAsAdmin"> {
     /**
      * The data as `user` sees it: every read and write runs as them, filtered
      * by the collections' row-level security policies — the scoping an HTTP
@@ -93,13 +93,13 @@ export interface OpenedRebase<DB = RegisteredDatabase> extends Pick<RebaseServer
      * `DataDriver.sql`. Unlike the owner-level {@link sql} beside it, it sees
      * only their rows: the query text is yours, their values go in `params`.
      */
-    withAuth(user: RebaseIdentity): Promise<{
-        data: RebaseSdkData<DB>;
+    withAuth(user: CorabaseIdentity): Promise<{
+        data: CorabaseSdkData<DB>;
         sql(query: string, options?: CallerSqlOptions): Promise<Record<string, unknown>[]>;
     }>;
     /** The descriptors of the tables this serves: the declared ones, or the ones the database described. */
     readonly tables: TableDescriptor[];
-    /** End the pool `openRebase` created. Safe to call twice; a `connection` you passed stays open. */
+    /** End the pool `openCorabase` created. Safe to call twice; a `connection` you passed stays open. */
     close(): Promise<void>;
 }
 
@@ -108,10 +108,10 @@ export interface OpenedRebase<DB = RegisteredDatabase> extends Pick<RebaseServer
  * it reads and writes what a function's `rebase.dataAsAdmin` does: admin, and
  * still evaluated by policies.
  */
-const SERVICE_IDENTITY: RebaseIdentity = { uid: "service", roles: ["admin"] };
+const SERVICE_IDENTITY: CorabaseIdentity = { uid: "service", roles: ["admin"] };
 
 /** The `User` the driver's `withAuth` takes, for an identity with no account details. */
-function userFor(identity: RebaseIdentity): User {
+function userFor(identity: CorabaseIdentity): User {
     return {
         uid: identity.uid,
         roles: identity.roles ?? [],
@@ -128,7 +128,7 @@ function userFor(identity: RebaseIdentity): User {
  * Open a project's database the way its server would serve it, from code.
  *
  * ```ts
- * const rebase = await openRebase({ databaseUrl, tables });
+ * const rebase = await openCorabase({ databaseUrl, tables });
  * const posts = await rebase.dataAsAdmin.posts.find({ limit: 10 });
  * const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
  * const hers = await ada.data.posts.find();
@@ -145,14 +145,14 @@ function userFor(identity: RebaseIdentity): User {
  * database no server has booted on, it fails rather than run unfiltered.
  *
  * Its accessors are typed from the `Database` the project registered, as a
- * function's are; `openRebase<Database>(…)` names one for this call instead.
+ * function's are; `openCorabase<Database>(…)` names one for this call instead.
  */
-export async function openRebase<DB = RegisteredDatabase>(options: OpenRebaseOptions): Promise<OpenedRebase<DB>> {
+export async function openCorabase<DB = RegisteredDatabase>(options: OpenCorabaseOptions): Promise<OpenedCorabase<DB>> {
     if (!options.databaseUrl && !options.connection) {
-        throw new Error("openRebase needs a `databaseUrl` or a `connection`.");
+        throw new Error("openCorabase needs a `databaseUrl` or a `connection`.");
     }
     if (options.databaseUrl && options.connection) {
-        throw new Error("openRebase takes a `databaseUrl` or a `connection`, not both.");
+        throw new Error("openCorabase takes a `databaseUrl` or a `connection`, not both.");
     }
 
     // The pool size is what was asked for: `{}` keeps the environment's
@@ -193,7 +193,7 @@ export async function openRebase<DB = RegisteredDatabase>(options: OpenRebaseOpt
             realtime: false,
             schemaProvisioning: {
                 attempted: false,
-                reason: "openRebase never changes the schema — apply it with `corabase db push`, or by booting the server."
+                reason: "openCorabase never changes the schema — apply it with `cora db push`, or by booting the server."
             }
         });
     } catch (error) {
@@ -234,7 +234,7 @@ export async function openRebase<DB = RegisteredDatabase>(options: OpenRebaseOpt
         }
     }
     const resolveAccessor = createAccessorSlugResolver(() => registry.tables());
-    const scopedTo = async (identity: RebaseIdentity) => {
+    const scopedTo = async (identity: CorabaseIdentity) => {
         const scoped = await driver.withAuth(userFor(identity));
         return { scoped, data: buildSdkData<DB>(scoped, { resolveAccessor }) };
     };
@@ -263,8 +263,8 @@ export async function openRebase<DB = RegisteredDatabase>(options: OpenRebaseOpt
                 const asked = resourceKeyOf(sqlOptions.database);
                 if (asked !== ownKey) {
                     throw new Error(
-                        `openRebase opened the "${ownKey}" data source only, so it cannot run SQL on "${asked}". ` +
-                        `Open that one with its own openRebase({ databaseUrl, dataSourceKey: "${asked}" }).`
+                        `openCorabase opened the "${ownKey}" data source only, so it cannot run SQL on "${asked}". ` +
+                        `Open that one with its own openCorabase({ databaseUrl, dataSourceKey: "${asked}" }).`
                     );
                 }
             }
@@ -286,3 +286,13 @@ export async function openRebase<DB = RegisteredDatabase>(options: OpenRebaseOpt
         }
     };
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseIdentity` in 0.39. */
+export type { CorabaseIdentity as RebaseIdentity };
+/** @deprecated Renamed to `OpenCorabaseOptions` in 0.39. */
+export type { OpenCorabaseOptions as OpenRebaseOptions };
+/** @deprecated Renamed to `OpenedCorabase` in 0.39. */
+export type { OpenedCorabase as OpenedRebase };
+/** @deprecated Renamed to `openCorabase` in 0.39. */
+export { openCorabase as openRebase };

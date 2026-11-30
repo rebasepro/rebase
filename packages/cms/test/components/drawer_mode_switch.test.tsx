@@ -29,7 +29,7 @@ const navigationState = {
     topLevelNavigation: {
         navigationEntries: [
             { id: "posts", url: "/c/posts", name: "Posts", type: "collection", group: "Content", collection: { slug: "posts", name: "Posts" } },
-            // A Studio tool's route, as `RebaseStudio` registers it.
+            // A Studio tool's route, as `CorabaseStudio` registers it.
             { id: "sql", slug: "sql", url: "/sql", name: "SQL Console", type: "view", group: "Database" }
         ],
         groups: ["Content", "Database"]
@@ -46,8 +46,8 @@ jest.mock("@corabase/app", () => {
     return {
         useTranslation: () => translation,
         useAnalyticsController: () => ({}),
-        useRebaseContext: () => ({}),
-        useRebaseRegistry: () => registry,
+        useCorabaseContext: () => ({}),
+        useCorabaseRegistry: () => registry,
         useAdminModeController: () => adminMode,
         useModeController: () => themeMode,
         useAuthController: () => auth,
@@ -64,7 +64,7 @@ jest.mock("@corabase/app", () => {
         useCanSimulateAccess: () => false,
         McpConnectButton: () => null,
         useCanConnectMcp: () => false,
-        RebaseLogo: () => null
+        CorabaseLogo: () => null
     };
 });
 

@@ -14,14 +14,14 @@
  * Both halves had tests, and both passed: the client's asserted what it sent,
  * the server's (`cookie-auth-session-doors`) drove `/refresh` the way a reload
  * does, with no body. Neither drove the in-tab refresh across the wire. Here
- * the real `createRebaseClient` talks to the real auth routes through a
+ * the real `createCorabaseClient` talks to the real auth routes through a
  * `fetch` that keeps a cookie jar the way a browser does, and the access
  * token is pushed past its expiry before the client is asked to carry on.
  */
 
 import { afterEach, beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 import type { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
 import { createAuthRoutes } from "../src/auth/routes";
@@ -108,7 +108,7 @@ async function createBrowser() {
         return res;
     }) as typeof fetch;
 
-    const client = createRebaseClient({
+    const client = createCorabaseClient({
         baseUrl: ORIGIN,
         realtime: false,
         auth: { authFlowMode: "cookie" },

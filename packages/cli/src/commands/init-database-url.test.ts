@@ -1,10 +1,10 @@
 /**
- * `corabase init` takes only a PostgreSQL connection string as the database.
+ * `cora init` takes only a PostgreSQL connection string as the database.
  *
  * Typing `n` at the connection-string prompt (answering the yes/no question
  * the reader thought it was) wrote `DATABASE_URL=n` and then offered to
  * introspect it, and `--database-url notaurl --yes` wrote `DATABASE_URL=notaurl`.
- * Both failed only at the first `corabase dev`, on "DATABASE_URL must be a valid
+ * Both failed only at the first `cora dev`, on "DATABASE_URL must be a valid
  * URL", in a project that had already been scaffolded around it.
  *
  * And a directory that already holds files was refused only after every
@@ -15,7 +15,7 @@ import os from "os";
 import path from "path";
 import inquirer from "inquirer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildInitQuestions, createRebaseApp, databaseUrlProblem, resolveInteractiveDatabase } from "./init";
+import { buildInitQuestions, createCorabaseApp, databaseUrlProblem, resolveInteractiveDatabase } from "./init";
 
 class Exit extends Error {
     constructor(readonly code: number | undefined) {
@@ -68,7 +68,7 @@ describe("the connection-string prompt", () => {
     });
 });
 
-describe("corabase init", () => {
+describe("cora init", () => {
     let tmp: string;
     let cwd: string;
     let err: string[];
@@ -95,7 +95,7 @@ describe("corabase init", () => {
     });
 
     it("refuses --database-url that is not a connection string, and scaffolds nothing", async () => {
-        await expect(createRebaseApp(["node", "corabase", "init", "app", "--yes", "--database-url", "notaurl"]))
+        await expect(createCorabaseApp(["node", "cora", "init", "app", "--yes", "--database-url", "notaurl"]))
             .rejects.toThrow("process.exit(1)");
 
         expect(plain(err.join("\n"))).toMatch(/--database-url is not a PostgreSQL connection string/);
@@ -103,7 +103,7 @@ describe("corabase init", () => {
     });
 
     it("still scaffolds with a real one", async () => {
-        await createRebaseApp(["node", "corabase", "init", "app", "--yes", "--database-url", "postgresql://u:p@localhost:5432/app"]);
+        await createCorabaseApp(["node", "cora", "init", "app", "--yes", "--database-url", "postgresql://u:p@localhost:5432/app"]);
 
         expect(fs.readFileSync(path.join(tmp, "app", ".env"), "utf8")).toMatch(/^DATABASE_URL=postgresql:\/\/u:p@localhost:5432\/app/m);
     }, 60_000);
@@ -117,7 +117,7 @@ describe("corabase init", () => {
             throw new Error("asked a question about a directory it was going to refuse");
         });
         try {
-            await expect(createRebaseApp(["node", "corabase", "init", "taken"])).rejects.toThrow("process.exit(1)");
+            await expect(createCorabaseApp(["node", "cora", "init", "taken"])).rejects.toThrow("process.exit(1)");
         } finally {
             if (tty) Object.defineProperty(process.stdin, "isTTY", tty);
             else Reflect.deleteProperty(process.stdin, "isTTY");

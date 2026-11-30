@@ -2,7 +2,7 @@
 import React from "react";
 
 import { Link, useNavigate } from "react-router";
-import { RebaseLogo, LanguageToggle, McpConnectButton, RlsSimulatorBar } from "@corabase/app";
+import { CorabaseLogo, LanguageToggle, McpConnectButton, RlsSimulatorBar } from "@corabase/app";
 import { ErrorBoundary, iconSize } from "@corabase/ui";
 import {
     Avatar,
@@ -18,7 +18,7 @@ import {
     SunMoonIcon,
     Typography
 } from "@corabase/ui";
-import { useAuthController, useLargeLayout, useModeController, useAdminModeController, useTranslation, useRebaseContext, useSlot } from "@corabase/app";
+import { useAuthController, useLargeLayout, useModeController, useAdminModeController, useTranslation, useCorabaseContext, useSlot } from "@corabase/app";
 import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
 import { User } from "@corabase/types";
 import { useApp } from "./app/useApp";
@@ -130,7 +130,7 @@ export const DefaultAppBar = function DefaultAppBar({
     // they are told apart by *where* they render rather than by their props: a
     // cross-collection search belongs beside the breadcrumbs, where a search
     // box goes, and a toolbar action belongs with the other actions at the end.
-    const rebaseContext = useRebaseContext();
+    const rebaseContext = useCorabaseContext();
     const slotProps = React.useMemo(() => ({ context: rebaseContext }), [rebaseContext]);
     const globalSearch = useSlot("global.search", slotProps);
     const shellToolbar = useSlot("shell.toolbar", slotProps);
@@ -186,7 +186,7 @@ export const DefaultAppBar = function DefaultAppBar({
                                     alt="Logo"
                                     className="w-[32px] h-[32px] object-contain hidden dark:block"/>}
                             </>
-                            : <RebaseLogo width={"32px"} height={"32px"}/>)}
+                            : <CorabaseLogo width={"32px"} height={"32px"}/>)}
 
                         {typeof title === "string"
                             ? <Typography variant="subtitle1"

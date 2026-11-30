@@ -1,5 +1,5 @@
 ---
-sourceHash: abe658ed75ee94ac
+sourceHash: caca12d0e72dcd16
 title: "Rezept: Redaktionelles Publizieren"
 sidebar_label: Redaktionelles Publizieren
 description: "Betreiben Sie einen Blog oder Newsroom auf Corabase: Autoren und Redakteure, Review-Prozesse, geplante Veröffentlichungen, Entwürfe von Live-Beiträgen, Vorschauen, Übersetzungen, eine Medienbibliothek, Inhaltsblöcke, Feeds, redaktionelle Notizen und ein WordPress-Import."
@@ -32,7 +32,7 @@ Scaffold-Projekt ausgegangen sind, fügen Sie `writer` zu den Rollenoptionen in 
 Jede Tabelle ist eine Datei in `backend/schema/`, die aus ihrer `index.ts` exportiert wird; wie
 das Admin-Panel sie darstellt – das Board, die Buttons, die Vorschauen – ist ein
 `customizeTable` in `frontend/src/cms/`, das an
-`<RebaseCMS tableCustomizations>` übergeben wird.
+`<CorabaseCMS tableCustomizations>` übergeben wird.
 
 ## Medien
 

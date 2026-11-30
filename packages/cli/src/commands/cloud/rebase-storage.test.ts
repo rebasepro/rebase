@@ -1,5 +1,5 @@
 /**
- * `corabase cloud storage` for Corabase Storage, run through the real dispatcher
+ * `cora cloud storage` for Corabase Storage, run through the real dispatcher
  * against a fake control plane: what each action sends to `rebase-storage`,
  * what it prints, and what it refuses before sending anything.
  */
@@ -165,10 +165,10 @@ afterEach(() => {
     fs.rmSync(home, { recursive: true, force: true });
 });
 
-/** Run `corabase cloud storage <words>` against the fake control plane; never throws on exit. */
+/** Run `cora cloud storage <words>` against the fake control plane; never throws on exit. */
 async function storage(...words: string[]): Promise<void> {
     try {
-        await cloudCommand("storage", ["node", "corabase", "cloud", "storage", ...words, "--project", "shop", "--url", CP]);
+        await cloudCommand("storage", ["node", "cora", "cloud", "storage", ...words, "--project", "shop", "--url", CP]);
     } catch (error) {
         if (!(error instanceof Error && error.message.startsWith("exit "))) throw error;
     }
@@ -182,7 +182,7 @@ describe("storage create <bucket>", () => {
         await storage("create", "new-bucket");
         expect(sent[0]).toMatchObject({ method: "POST", path: "/buckets", body: { name: "new-bucket" } });
         expect(out()).toContain("https://s3.rebase.example");
-        expect(out()).toContain("corabase cloud storage keys create --bucket new-bucket");
+        expect(out()).toContain("cora cloud storage keys create --bucket new-bucket");
         expect(out()).not.toMatch(/deprecated/i);
     });
 
@@ -219,7 +219,7 @@ describe("storage create with no name (deprecated)", () => {
         expect(out()).toContain("tenant-1");
         const warnings = stderr.filter(line => /Deprecated/.test(line));
         expect(warnings).toHaveLength(1);
-        expect(warnings[0]).toContain("corabase cloud storage create <bucket>");
+        expect(warnings[0]).toContain("cora cloud storage create <bucket>");
     });
 });
 
@@ -432,7 +432,7 @@ describe("storage import", () => {
             }
         });
         expect(out()).not.toContain(SECRET);
-        expect(jsonOut()).toMatchObject({ importId: "imp_1", status: "queued", follow: "corabase cloud storage import --status imp_1 --wait" });
+        expect(jsonOut()).toMatchObject({ importId: "imp_1", status: "queued", follow: "cora cloud storage import --status imp_1 --wait" });
     });
 
     it("--from-app-storage and --from-import send no source and no secret: the platform holds the key", async () => {
@@ -489,14 +489,14 @@ describe("storage import", () => {
 describe("--help", () => {
     it("prints the three-word page for `storage keys create --help`", async () => {
         await storage("keys", "create", "--help");
-        expect(out()).toContain("corabase cloud storage keys create");
+        expect(out()).toContain("cora cloud storage keys create");
         expect(out()).toContain("--read-only");
         expect(sent).toEqual([]);
     });
 
     it("falls back to the action's page when the third word is an argument", async () => {
         await storage("create", "my-bucket", "--help");
-        expect(out()).toContain("corabase cloud storage create");
+        expect(out()).toContain("cora cloud storage create");
         expect(sent).toEqual([]);
     });
 });

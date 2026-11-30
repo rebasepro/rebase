@@ -1,5 +1,5 @@
 /**
- * `corabase db push` leaves a hand-written index alone whatever its name holds,
+ * `cora db push` leaves a hand-written index alone whatever its name holds,
  * and a table no declared table backs too.
  *
  * Every `--exclude` used to pass the name to Atlas as it stood, and Atlas reads

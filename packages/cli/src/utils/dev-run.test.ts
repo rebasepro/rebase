@@ -1,9 +1,9 @@
 /**
- * The record a running `corabase dev` keeps of itself (`.rebase/dev.json`), and
+ * The record a running `cora dev` keeps of itself (`.rebase/dev.json`), and
  * the two questions it answers for the commands beside it: where its backend
  * is, and whether it is on the database a `db push` just planned against.
  *
- * From a migration report: a `corabase db push --dry-run` run beside `rebase
+ * From a migration report: a `cora db push --dry-run` run beside `rebase
  * dev` said "No changes" for columns that were not there a minute earlier —
  * correct, because dev had applied them on save, and read as a planner bug
  * until the dev server was found.
@@ -25,7 +25,7 @@ import {
     runningDevOnDatabase
 } from "./dev-run";
 
-/** Far above any real pid_max: a `corabase dev` that was killed leaves its file behind. */
+/** Far above any real pid_max: a `cora dev` that was killed leaves its file behind. */
 const GONE = 2 ** 30;
 
 let root: string;
@@ -75,7 +75,7 @@ describe("preparedDatabaseUrl", () => {
     });
 });
 
-describe("the record of a running `corabase dev`", () => {
+describe("the record of a running `cora dev`", () => {
     it("names this process, its database without credentials, and its backend once it has bound", () => {
         recordDevRun(root, "postgresql://rebase:pw@127.0.0.1:54329/postgres");
         expect(readRunningDev(root)).toMatchObject({ pid: process.pid, database: "localhost:54329/postgres", backendUrl: null });
@@ -104,21 +104,21 @@ describe("the record of a running `corabase dev`", () => {
 });
 
 describe("runningDevOnDatabase", () => {
-    it("finds the `corabase dev` on the database a push planned against, however it was spelled", () => {
+    it("finds the `cora dev` on the database a push planned against, however it was spelled", () => {
         recordDevRun(root, "postgresql://rebase:pw@127.0.0.1:54329/postgres");
         recordDevBackendUrl(root, "http://localhost:3082");
 
         const dev = runningDevOnDatabase(root, "postgresql://other:creds@localhost:54329/postgres");
 
-        if (!dev) throw new Error("the running `corabase dev` was not found");
+        if (!dev) throw new Error("the running `cora dev` was not found");
         expect(dev.pid).toBe(process.pid);
         const note = devServerAppliesSchemaNote(dev);
-        expect(note).toContain("`corabase dev` is running on this database at http://localhost:3082");
+        expect(note).toContain("`cora dev` is running on this database at http://localhost:3082");
         expect(note).toContain("applies new tables and columns as you save");
         expect(note).toContain("not listed here");
     });
 
-    it("says nothing about a `corabase dev` on another database, or one that has stopped", () => {
+    it("says nothing about a `cora dev` on another database, or one that has stopped", () => {
         recordDevRun(root, "postgresql://localhost:54329/postgres");
         expect(runningDevOnDatabase(root, "postgresql://localhost:5432/staging")).toBeNull();
         expect(runningDevOnDatabase(root, null)).toBeNull();

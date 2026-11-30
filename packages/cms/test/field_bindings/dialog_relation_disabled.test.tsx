@@ -35,7 +35,7 @@ jest.mock("../../src/hooks/navigation/contexts/CollectionRegistryContext", () =>
     })
 }));
 
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import type { AdminCollection, ArrayProperty, CollectionConfig, Property, ReferenceProperty, RelationProperty, EntityReference } from "@corabase/cms-types";
 import type { FieldProps } from "../../src/types/fields";
 import { fakeFieldProps, fakeFormContext } from "../helpers/fakes";
@@ -79,7 +79,7 @@ const reference: ReferenceProperty = { type: "reference", path: "authors" };
 const references: ArrayProperty = { type: "array", name: "Authors", of: { type: "reference", path: "authors" } };
 
 function renderField(element: React.ReactElement) {
-    return render(<RebaseI18nProvider locale={"en"}>{element}</RebaseI18nProvider>);
+    return render(<CorabaseI18nProvider locale={"en"}>{element}</CorabaseI18nProvider>);
 }
 
 describe("dialog-picked relation and reference fields", () => {

@@ -1,5 +1,5 @@
 ---
-sourceHash: b339d15e257aad86
+sourceHash: af55bf9dfa8a9156
 title: "Receita: Importando do WordPress"
 sidebar_label: Importando do WordPress
 description: "Mova posts do WordPress para o Corabase com um script que lê a REST API do WordPress e faz upsert de cada post por slug, para que ele possa ser executado novamente com segurança."
@@ -9,11 +9,11 @@ description: "Mova posts do WordPress para o Corabase com um script que lê a RE
 
 Isso importa para a tabela `posts` da [Receita de publicação editorial](/docs/recipes/editorial-publishing/); altere os nomes das colunas para os da sua própria tabela.
 
-Um [script](/docs/backend/scripts/) lê a REST API do WordPress e faz o upsert de cada post pelo seu slug, de modo que executá-lo novamente atualiza em vez de duplicar. Ele abre o projeto com as `tables` compiladas que a página de [Scripts](/docs/backend/scripts/#openrebase) cria em `backend/scripts/tables.ts`:
+Um [script](/docs/backend/scripts/) lê a REST API do WordPress e faz o upsert de cada post pelo seu slug, de modo que executá-lo novamente atualiza em vez de duplicar. Ele abre o projeto com as `tables` compiladas que a página de [Scripts](/docs/backend/scripts/#opencorabase) cria em `backend/scripts/tables.ts`:
 
 ```typescript
 // backend/scripts/import-wordpress.ts
-import { openRebase } from "@corabase/server-postgres";
+import { openCorabase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
 type WpPost = {
@@ -28,7 +28,7 @@ type WpPost = {
 const WP = "https://blog.example.com/wp-json/wp/v2/posts";
 const STATUS: Record<string, string> = { publish: "published", future: "scheduled", draft: "draft", pending: "review" };
 
-const rebase = await openRebase({ databaseUrl: process.env.DATABASE_URL!, tables });
+const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
 const posts = rebase.dataAsAdmin.table<Record<string, unknown>>("posts");
 
 for (let page = 1; ; page++) {
@@ -55,7 +55,7 @@ await rebase.close();
 ```
 
 Execute-o a partir de `backend/` com
-`DATABASE_URL="$(pnpm exec corabase db url)" WP_APP_PASSWORD=… pnpm exec tsx scripts/import-wordpress.ts`.
+`DATABASE_URL="$(pnpm exec cora db url)" WP_APP_PASSWORD=… pnpm exec tsx scripts/import-wordpress.ts`.
 `WP_APP_PASSWORD` é o base64 de `user:application-password`, que o WordPress
 precisa para retornar rascunhos. Imagens podem seguir o mesmo processo: baixe cada uma, faça upload
 com o [storage](/docs/sdk/storage/) do SDK e crie sua linha em `media`.

@@ -3,7 +3,7 @@
  *
  * The table builders, the policy expression builder and the authoring types,
  * re-exported from `@corabase/types`, and nothing else: importing this entry
- * evaluates no server module. A schema file must load in `corabase db generate`
+ * evaluates no server module. A schema file must load in `cora db generate`
  * without booting a server, and a frontend must be able to
  * `import type { posts } from "../backend/schema"` with no server runtime in
  * its bundle. `test/schema-subpath-graph.test.ts` holds that line.

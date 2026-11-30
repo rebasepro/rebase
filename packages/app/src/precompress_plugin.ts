@@ -17,7 +17,7 @@ const gzip = promisify(zlib.gzip);
  * compresses on the fly, and only ever with gzip: `CompressionStream` has no
  * brotli.
  *
- * `corabase build` writes the same siblings when it folds a frontend into a
+ * `cora build` writes the same siblings when it folds a frontend into a
  * bundle (`precompressStaticAssets` in the CLI). This is for a frontend built
  * by `vite build` alone and served by `serveSPA` — the Corabase Cloud console,
  * the example app — by the same rule, `isPrecompressibleAsset`: hashed, a
@@ -29,10 +29,10 @@ const gzip = promisify(zlib.gzip);
  *
  * @example
  * ```ts
- * plugins: [react(), rebasePrecompress()]
+ * plugins: [react(), corabasePrecompress()]
  * ```
  */
-export function rebasePrecompress(): Plugin {
+export function corabasePrecompress(): Plugin {
     return {
         name: "rebase:precompress",
         apply: "build",
@@ -63,3 +63,7 @@ export function rebasePrecompress(): Plugin {
         }
     };
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `corabasePrecompress` in 0.39. */
+export { corabasePrecompress as rebasePrecompress };

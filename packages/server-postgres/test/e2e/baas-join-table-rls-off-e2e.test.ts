@@ -33,7 +33,7 @@ import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
 import { openPostgresDriver } from "../../src/PostgresBootstrapper.js";
-import { initializeRebaseBackend, _resetRebaseMock, logger } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock, logger } from "../../../server/src/index.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import { generateAccessToken } from "../../../server/src/auth/jwt.js";
 import type { AuthRepository } from "../../../server/src/auth/interfaces.js";
@@ -47,7 +47,7 @@ describe("a BaaS join table with RLS off (E2E)", () => {
     let container: PgContainer;
     let admin: pg.Client;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     const app = new Hono<HonoEnv>();
     const server = createServer();
     const sockets: NodeWebSocket[] = [];
@@ -166,7 +166,7 @@ payload }));
 
         connection = createPostgresDatabaseConnection(container.connectionString);
         const warn = vi.spyOn(logger, "warn").mockImplementation((message: string) => { warned.push(message); });
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app,
             server,
             enableSwagger: true,
@@ -192,7 +192,7 @@ emailVerified: true });
     afterAll(async () => {
         for (const ws of sockets) ws.terminate();
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         process.env.NODE_ENV = originalNodeEnv;
         await connection?.pool.end().catch(() => {});
         await admin?.end().catch(() => {});

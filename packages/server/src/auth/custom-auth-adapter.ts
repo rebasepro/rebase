@@ -40,7 +40,7 @@ import type {
  * incoming requests.
  *
  * @param options - Configuration options. Only `verifyRequest` is required.
- * @returns A fully-formed `AuthAdapter` ready for `initializeRebaseBackend()`.
+ * @returns A fully-formed `AuthAdapter` ready for `initializeCorabaseBackend()`.
  */
 export function createCustomAuthAdapter(options: CustomAuthAdapterOptions): AuthAdapter {
     const defaultCapabilities: AuthAdapterCapabilities = {

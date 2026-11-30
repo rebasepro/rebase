@@ -603,7 +603,7 @@ export interface GeneratedTable {
     schemaModule: string;
     /** `frontend/src/cms/<table>.tsx`, when a presentation heuristic fired and the project has a frontend. */
     customization?: string;
-    /** What `corabase db push` would not reproduce exactly, each also at the top of the module. */
+    /** What `cora db push` would not reproduce exactly, each also at the top of the module. */
     notes: string[];
     /** Decisions the module states that the reader may want to undo (`index: false`, …), each also at its top. */
     remarks: string[];
@@ -751,8 +751,8 @@ function customizationOf(
 function rlsOffComment(table: TableRow | undefined): string[] {
     if (table?.rls_enabled !== false) return [];
     return [
-        "⚠ Row-level security is off on this table, so every request reaches every row. The first `corabase dev`",
-        "(or `corabase db push`) switches it on: then the server and admins reach its rows, and anyone else what `rls` grants."
+        "⚠ Row-level security is off on this table, so every request reaches every row. The first `cora dev`",
+        "(or `cora db push`) switches it on: then the server and admins reach its rows, and anyone else what `rls` grants."
     ];
 }
 
@@ -761,7 +761,7 @@ const commentLines = (lines: readonly string[]): string =>
     lines.map(line => `// ${line.replace(/\s*[\r\n]+\s*/g, " ")}`.trimEnd()).join("\n");
 
 /**
- * The source `corabase schema introspect` writes for a database: one
+ * The source `cora schema introspect` writes for a database: one
  * `backend/schema/<table>.ts` per table through the one table printer
  * (`printTableModule`), and a `frontend/src/cms/<table>.tsx` beside a table
  * whose structure suggested how the panel should show it.
@@ -852,7 +852,7 @@ export function generateSchemaModules(input: SchemaGenerationInput): SchemaGener
             ...(classification && classification.role !== "entity"
                 ? [`Introspected as ${/^[aeiou]/.test(classification.role) ? "an" : "a"} ${classification.role}: ${classification.reason}.`]
                 : []),
-            ...(notes.length > 0 ? ["⚠ Not reproduced exactly by `corabase db push` — read before pushing:", ...notes.map(note => `  - ${note}`)] : []),
+            ...(notes.length > 0 ? ["⚠ Not reproduced exactly by `cora db push` — read before pushing:", ...notes.map(note => `  - ${note}`)] : []),
             ...(remarks.length > 0 ? ["Introspection notes:", ...remarks.map(remark => `  - ${remark}`)] : []),
             ...rlsOffComment(row)
         ];
@@ -896,25 +896,25 @@ export function mergeIndexModule(existing: string, tables: readonly { identifier
 }
 
 /**
- * What `corabase db push` does to tables whose row-level security is off, for
+ * What `cora db push` does to tables whose row-level security is off, for
  * the introspection to say once — or `undefined` when there are none.
  */
 export function describeRlsOffTables(tableNames: readonly string[]): string | undefined {
     if (tableNames.length === 0) return undefined;
     return `${tableNames.length} table(s) have row-level security off, so every request reaches every row: ` +
         `${[...tableNames].sort().join(", ")}.\n` +
-        "The first `corabase dev` switches it on (so does `corabase db push`): from then on the server and admins reach " +
+        "The first `cora dev` switches it on (so does `cora db push`): from then on the server and admins reach " +
         "their rows, and anyone else what each table's `rls` grants.";
 }
 
 /**
- * The admin's `App.tsx` with these customizations passed to `<RebaseCMS>`, or
+ * The admin's `App.tsx` with these customizations passed to `<CorabaseCMS>`, or
  * `undefined` when it already passes them all or has no
  * `tableCustomizations={[…]}` literal to add them to (then the caller says what
  * to add by hand).
  *
  * Introspection wrote `frontend/src/cms/<table>.tsx` and told the reader to pass
- * them to `<RebaseCMS tableCustomizations={[…]} />` themselves, so a project
+ * them to `<CorabaseCMS tableCustomizations={[…]} />` themselves, so a project
  * scaffolded with `init --introspect` showed every table uncustomized.
  */
 export function wireCustomizationsIntoApp(

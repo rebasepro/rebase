@@ -5,7 +5,7 @@
  * One "Simulate access" control per screen.
  *
  * The app bar and the drawer each rendered the pill. On a large layout the
- * drawer is always there (a rail or open), so `<RebaseShell appBar={<AppBar/>}>`
+ * drawer is always there (a rail or open), so `<CorabaseShell appBar={<AppBar/>}>`
  * showed the pill in the top bar and again above the avatar. The drawer's
  * control is the one kept there; the app bar carries it where no drawer is
  * on screen: no drawer at all, or a small layout, where the drawer is a sheet.
@@ -18,13 +18,13 @@ const mockLayout = { hasDrawer: true, largeLayout: true };
 
 jest.mock("@corabase/app", () => ({
     useSlot: () => [],
-    useRebaseContext: () => ({}),
+    useCorabaseContext: () => ({}),
     useAuthController: () => ({ user: { uid: "u1", displayName: "Ada" }, signOut: async () => undefined }),
     useLargeLayout: () => mockLayout.largeLayout,
     useModeController: () => ({ mode: "light", setMode: () => undefined }),
     useAdminModeController: () => ({ mode: "cms" }),
     useTranslation: () => ({ t: (k: string) => k }),
-    RebaseLogo: () => <svg/>,
+    CorabaseLogo: () => <svg/>,
     LanguageToggle: () => <span/>,
     RlsSimulatorBar: () => <span data-testid={"simulate-access"}/>,
     McpConnectButton: () => null,

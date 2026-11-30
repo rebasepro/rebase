@@ -29,7 +29,7 @@ import {
     apiBaseOf,
     populateFetchCache,
     useAuthController,
-    useRebaseClient,
+    useCorabaseClient,
     useSnackbarController,
     useTranslation
 } from "@corabase/app";

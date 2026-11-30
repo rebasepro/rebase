@@ -23,7 +23,7 @@ jest.mock("@corabase/app", () => ({
         t: (key: string) => en[key as keyof typeof en] ?? key,
         i18n: { language: "en" }
     }),
-    useRebaseClient: () => ({ backups: { list, download } }),
+    useCorabaseClient: () => ({ backups: { list, download } }),
     useSnackbarController: () => ({ open: jest.fn() })
 }));
 
@@ -59,7 +59,7 @@ describe("Backups panel and the roles sidecar", () => {
 
     it("downloads the sidecar's own key", async () => {
         // Saved under the key's own name, `rebase-app-…globals.sql` beside its
-        // dump: the name `corabase db restore` looks for. The SDK's `download()`
+        // dump: the name `cora db restore` looks for. The SDK's `download()`
         // names the file (client/test/backups.test.ts).
         list.mockResolvedValue({ backups: [PAIRED], destinationKind: "local", configured: true });
         render(<BackupsView/>);

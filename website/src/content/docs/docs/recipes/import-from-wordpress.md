@@ -12,12 +12,12 @@ column names to your own table's.
 
 A [script](/docs/backend/scripts/) reads the WordPress REST API and upserts each
 post by its slug, so running it again updates rather than duplicates. It opens
-the project with the compiled `tables` the [Scripts](/docs/backend/scripts/#openrebase)
+the project with the compiled `tables` the [Scripts](/docs/backend/scripts/#opencorabase)
 page builds in `backend/scripts/tables.ts`:
 
 ```typescript
 // backend/scripts/import-wordpress.ts
-import { openRebase } from "@corabase/server-postgres";
+import { openCorabase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
 type WpPost = {
@@ -32,7 +32,7 @@ type WpPost = {
 const WP = "https://blog.example.com/wp-json/wp/v2/posts";
 const STATUS: Record<string, string> = { publish: "published", future: "scheduled", draft: "draft", pending: "review" };
 
-const rebase = await openRebase({ databaseUrl: process.env.DATABASE_URL!, tables });
+const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
 const posts = rebase.dataAsAdmin.table<Record<string, unknown>>("posts");
 
 for (let page = 1; ; page++) {
@@ -59,7 +59,7 @@ await rebase.close();
 ```
 
 Run it from `backend/` with
-`DATABASE_URL="$(pnpm exec corabase db url)" WP_APP_PASSWORD=… pnpm exec tsx scripts/import-wordpress.ts`.
+`DATABASE_URL="$(pnpm exec cora db url)" WP_APP_PASSWORD=… pnpm exec tsx scripts/import-wordpress.ts`.
 `WP_APP_PASSWORD` is the base64 of `user:application-password`, which WordPress
 needs to return drafts. Images can follow the same way: download each one, upload
 it with the SDK's [storage](/docs/sdk/storage/) and create its `media` row.

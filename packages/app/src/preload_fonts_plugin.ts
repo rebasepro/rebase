@@ -22,7 +22,7 @@ const DEFAULT_FONTS = [/^inter-latin-wght-normal-[\w-]+\.woff2$/];
  *
  * @param fonts emitted file names to preload, matched against the base name
  */
-export function rebasePreloadFonts(fonts: RegExp[] = DEFAULT_FONTS): Plugin {
+export function corabasePreloadFonts(fonts: RegExp[] = DEFAULT_FONTS): Plugin {
     let base = "/";
     return {
         name: "rebase:preload-fonts",
@@ -51,3 +51,7 @@ crossorigin: "" },
         }
     };
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `corabasePreloadFonts` in 0.39. */
+export { corabasePreloadFonts as rebasePreloadFonts };

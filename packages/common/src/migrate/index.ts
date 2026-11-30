@@ -3,7 +3,7 @@
  * to tables.
  *
  * - `legacy-model`: the pre-0.31 authoring types, frozen at 0.30 — the input
- *   format of `corabase migrate collections-to-tables` (every name `Legacy…`).
+ *   format of `cora migrate collections-to-tables` (every name `Legacy…`).
  * - the lift: `collectionsToTableDefs` / `collectionToTableDef`, a legacy
  *   collection rewritten as the table definition it is, with a structured note
  *   for every field it does not carry; and the rule-spelling translation.

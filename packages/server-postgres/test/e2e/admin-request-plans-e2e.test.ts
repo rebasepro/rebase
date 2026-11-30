@@ -28,8 +28,8 @@ import { Hono } from "hono";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
-import { createPostgresAdapter, createPostgresDatabaseConnection, openRebase, type OpenedRebase } from "../../src/index.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { createPostgresAdapter, createPostgresDatabaseConnection, openCorabase, type OpenedCorabase } from "../../src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import { authContextStatement } from "../../src/security/rls-enforcement.js";
 import { resolveRlsSettings } from "../../src/security/rls-settings.js";
@@ -89,11 +89,11 @@ const usesTagIndex = (nodes: PlanNode[]) => nodes.some(n => n["Node Type"] === "
 describe("admin requests plan as the owner's (E2E)", () => {
     let container: PgContainer;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let rebase: OpenedRebase;
-    const backends: Array<Awaited<ReturnType<typeof initializeRebaseBackend>>> = [];
+    let rebase: OpenedCorabase;
+    const backends: Array<Awaited<ReturnType<typeof initializeCorabaseBackend>>> = [];
 
     async function boot(): Promise<void> {
-        const backend = await initializeRebaseBackend({
+        const backend = await initializeCorabaseBackend({
             app: new Hono<HonoEnv>(),
             server: createServer(),
             ...tablesFrom([songs, drafts]),
@@ -143,7 +143,7 @@ describe("admin requests plan as the owner's (E2E)", () => {
         container = await startPgContainer();
         connection = createPostgresDatabaseConnection(container.connectionString);
         await boot();
-        rebase = await openRebase({ databaseUrl: container.connectionString, tables: tablesFromCollections([songs, drafts]).tables });
+        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([songs, drafts]).tables });
         await rebase.sql(`INSERT INTO public.songs (owner_id, tags)
             SELECT 'u' || (g % 37), ARRAY['t' || (g % 500), 'x' || (g % 7)] FROM generate_series(1, 30000) g`);
         await rebase.sql(`INSERT INTO public.drafts (owner_id, hidden, tags)
@@ -155,7 +155,7 @@ describe("admin requests plan as the owner's (E2E)", () => {
     afterAll(async () => {
         await rebase?.close();
         for (const backend of backends) await backend.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         await connection?.pool.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);

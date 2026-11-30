@@ -395,7 +395,7 @@ function hasGeneratedPolicyName(policy: DbPolicy): boolean {
  * of databases Corabase did not create, and a hash-suffixed policy name on one of
  * those is a coincidence, not a contract.
  */
-export function isRebaseManagedPolicy(snapshot: DbSnapshot, policy: DbPolicy): boolean {
+export function isCorabaseManagedPolicy(snapshot: DbSnapshot, policy: DbPolicy): boolean {
     if (snapshot.platform !== "rebase") return false;
     if (CORABASE_HELPER_CALL.test(policy.using ?? "")) return true;
     if (CORABASE_HELPER_CALL.test(policy.withCheck ?? "")) return true;
@@ -426,7 +426,11 @@ export function managedPolicyFix(policy: DbPolicy, intent: string): string {
         `  3. a table that says \`rls: "inherit"\` takes \`defaultRls\` from\n` +
         `     backend/schema/index.ts — a stock scaffold's unfiltered read rule lives\n` +
         `     there, not on the table;\n` +
-        `  4. redeploy (boot re-applies the policies), or run \`corabase db push\`.\n` +
+        `  4. redeploy (boot re-applies the policies), or run \`cora db push\`.\n` +
         `${RLS_DOCS}`
     );
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `isCorabaseManagedPolicy` in 0.39. */
+export { isCorabaseManagedPolicy as isRebaseManagedPolicy };

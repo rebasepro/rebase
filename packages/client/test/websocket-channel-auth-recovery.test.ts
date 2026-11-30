@@ -1,6 +1,6 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
-import { RebaseWebSocketClient } from "../src/websocket";
-import { RebaseRealtimeChannel, rejoinsAfter } from "../src/realtime-channel";
+import { CorabaseWebSocketClient } from "../src/websocket";
+import { CorabaseRealtimeChannel, rejoinsAfter } from "../src/realtime-channel";
 import { FaultServer, defaultResponder, type Frame } from "./support/fault-socket";
 
 /**
@@ -40,8 +40,8 @@ describe("signing in again for channels", () => {
             if (frame.type === "AUTHENTICATE" && refusals > 0) { refusals--; reply(s, frame, busy(frame)); return []; }
             return defaultResponder(frame, s);
         });
-        const client = new RebaseWebSocketClient({ websocketUrl: "ws://test/ws", WebSocket: server.WebSocket, getAuthToken: async () => "tok" });
-        const channel = new RebaseRealtimeChannel("room", client);
+        const client = new CorabaseWebSocketClient({ websocketUrl: "ws://test/ws", WebSocket: server.WebSocket, getAuthToken: async () => "tok" });
+        const channel = new CorabaseRealtimeChannel("room", client);
         const joining = channel.join();
         await jest.advanceTimersByTimeAsync(10_000);
         await joining;
@@ -59,8 +59,8 @@ describe("signing in again for channels", () => {
             if (frame.type === "AUTHENTICATE" && refusals > 0) { refusals--; reply(s, frame, busy(frame)); return []; }
             return defaultResponder(frame, s);
         });
-        const client = new RebaseWebSocketClient({ websocketUrl: "ws://test/ws", WebSocket: server.WebSocket, getAuthToken: async () => "tok" });
-        const channel = new RebaseRealtimeChannel("room", client);
+        const client = new CorabaseWebSocketClient({ websocketUrl: "ws://test/ws", WebSocket: server.WebSocket, getAuthToken: async () => "tok" });
+        const channel = new CorabaseRealtimeChannel("room", client);
         const joining = channel.join();
         await jest.advanceTimersByTimeAsync(60_000);
         await joining;
@@ -81,8 +81,8 @@ describe("signing in again for channels", () => {
             }
             return defaultResponder(frame, s);
         });
-        const client = new RebaseWebSocketClient({ websocketUrl: "ws://test/ws", WebSocket: server.WebSocket, getAuthToken: async () => token });
-        const channel = new RebaseRealtimeChannel("room", client);
+        const client = new CorabaseWebSocketClient({ websocketUrl: "ws://test/ws", WebSocket: server.WebSocket, getAuthToken: async () => token });
+        const channel = new CorabaseRealtimeChannel("room", client);
         const errors: string[] = [];
         channel.onError((error) => errors.push(String((error as { code?: string }).code)));
         const joining = channel.join();
@@ -116,8 +116,8 @@ describe("re-joining a refused channel", () => {
             }
             return defaultResponder(frame, s);
         });
-        const client = new RebaseWebSocketClient({ websocketUrl: "ws://test/ws", WebSocket: server.WebSocket });
-        const channel = new RebaseRealtimeChannel("room", client);
+        const client = new CorabaseWebSocketClient({ websocketUrl: "ws://test/ws", WebSocket: server.WebSocket });
+        const channel = new CorabaseRealtimeChannel("room", client);
         channel.onError(() => undefined);
         const joining = channel.join();
         await jest.advanceTimersByTimeAsync(500);

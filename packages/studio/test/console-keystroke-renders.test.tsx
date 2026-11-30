@@ -118,8 +118,8 @@ const appClient = { admin: { listUsersPaginated: async () => ({ users: [], total
 jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => ({ codebase: true }),
     useTranslation: () => translation,
-    useRebaseContext: () => rebaseContext,
-    useRebaseClient: () => appClient,
+    useCorabaseContext: () => rebaseContext,
+    useCorabaseClient: () => appClient,
     useApiConfig: () => apiConfig,
     useApiBase: () => "http://api.test/api",
     useStudioCollectionRegistry: () => registry,
@@ -135,7 +135,7 @@ jest.mock("@corabase/app", () => ({
 }));
 
 jest.mock("@corabase/client", () => ({
-    createRebaseClient: () => ({ data: dataLayer, setAuthTokenGetter: () => undefined, close: () => undefined }),
+    createCorabaseClient: () => ({ data: dataLayer, setAuthTokenGetter: () => undefined, close: () => undefined }),
     createMemoryStorage: () => ({ getItem: () => null, setItem: () => undefined, removeItem: () => undefined })
 }));
 

@@ -14,7 +14,7 @@
 import { Hono } from "hono";
 import type { BackendBootstrapper, DataDriver } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import type { ScopeIdentity } from "../src/auth/rls-scope";
 import { fakeBootstrapper, fakeDataDriver, idleServer } from "./helpers/server-b-fakes";
@@ -80,7 +80,7 @@ async function boot(options: {
     else process.env.CORABASE_PUBLIC_URL = options.publicUrl;
 
     try {
-        await initializeRebaseBackend({
+        await initializeCorabaseBackend({
             app,
             server: idleServer(),
             ...tablesFrom(options.collections ?? [COLLECTION]),
@@ -308,8 +308,8 @@ describe("when it does mount", () => {
     });
 });
 
-describe("a server `corabase dev` started names its own loopback address", () => {
-    // `corabase dev` switches the surface on (`CORABASE_MCP_ENABLED`) and states
+describe("a server `cora dev` started names its own loopback address", () => {
+    // `cora dev` switches the surface on (`CORABASE_MCP_ENABLED`) and states
     // `CORABASE_DEV_PORT_EXPLICIT` on every backend it spawns. With no
     // CORABASE_PUBLIC_URL, the server's own address is the public URL: never the
     // request's Host header, which would make the audience caller-supplied.

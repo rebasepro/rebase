@@ -5,7 +5,7 @@ import path from "node:path";
 import type { DataDriver, SqlCursor } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import { generateAccessToken } from "../src/auth/jwt";
 import { ApiError } from "../src/api/errors";
 import type { HonoEnv } from "../src/api/types";
@@ -107,7 +107,7 @@ async function boot(options: { withCursor?: boolean } = {}): Promise<Hono<HonoEn
         }
     });
     const app = new Hono<HonoEnv>();
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app,
         server: idleServer(),
         ...tablesFrom([JOBS]),

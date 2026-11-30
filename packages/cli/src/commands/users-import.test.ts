@@ -1,5 +1,5 @@
 /**
- * `corabase users import <file>`: accounts from another system, keeping their
+ * `cora users import <file>`: accounts from another system, keeping their
  * ids, through `POST /api/admin/users/import`.
  *
  * The file is a `psql \copy` CSV or a JSON array; the CLI reads what a CSV
@@ -14,7 +14,7 @@ import { MAX_USERS_PER_IMPORT } from "@corabase/types";
 
 import { importHashAlgorithmOf, importUserOf, usersCommand } from "./users";
 
-const argv = (...words: string[]) => ["node", "corabase", ...words];
+const argv = (...words: string[]) => ["node", "cora", ...words];
 
 describe("an import file's row, as the route takes it", () => {
     it("reads psql's CSV: snake_case headers, t/f, a Postgres array, a timestamptz, empty cells", () => {
@@ -42,7 +42,7 @@ describe("an import file's row, as the route takes it", () => {
     });
 });
 
-describe("corabase users import", () => {
+describe("cora users import", () => {
     const saved = process.cwd();
     let root: string;
     let stdout: string[];

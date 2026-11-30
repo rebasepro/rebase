@@ -1,9 +1,9 @@
 /**
  * Which database branch this checkout is working on.
  *
- * `corabase db branch create` made a full copy of the database in about a second
+ * `cora db branch create` made a full copy of the database in about a second
  * and then stopped one step short of being a feature: there was no `switch`, no
- * `--branch` on `corabase dev`, and nothing wrote the branch anywhere a command
+ * `--branch` on `cora dev`, and nothing wrote the branch anywhere a command
  * would read it. The only way to *use* a branch was to hand-edit
  * `DATABASE_URL`, and the documentation claimed otherwise — "the CLI updates
  * your local development configuration" — which it did not; the `.env` was
@@ -52,7 +52,7 @@ export interface ActiveBranch {
  * The prefix `BranchService` puts on every branch database.
  *
  * Duplicated from the driver rather than imported because the CLI must answer
- * "which database" without loading a database driver — `corabase dev` reads this
+ * "which database" without loading a database driver — `cora dev` reads this
  * before it knows which plugin the project uses. It is covered by a test that
  * fails if the driver's prefix moves.
  */

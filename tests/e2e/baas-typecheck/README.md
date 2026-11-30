@@ -32,7 +32,7 @@ cannot see through a type alias, and the fixture cannot see an unused import.
 
 ## What it covers
 
-- `src/server.ts` — a BaaS backend: `initializeRebaseBackend` + Postgres adapter.
+- `src/server.ts` — a BaaS backend: `initializeCorabaseBackend` + Postgres adapter.
 - `src/table.ts` — a `backend/schema` table (`defineTable`) with columns,
   validation, a relation, every RLS rule flavour and hooks, typed against
   `@corabase/types`. This is the proof that the *schema* half of a project is

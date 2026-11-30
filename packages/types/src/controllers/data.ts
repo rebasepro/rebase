@@ -341,7 +341,7 @@ export const MAX_INCLUDE_DEPTH = 3;
  * `limit`/`offset` and `page` describe the same window two ways, so send one.
  * `page` is `offset = (page - 1) * (limit ?? DEFAULT_LIST_LIMIT)`. A read with
  * **both** is refused with `PAGE_WITH_OFFSET` — a 400 from the server, and a
- * `RebaseClientError` with that code from a client before any request — rather
+ * `CorabaseClientError` with that code from a client before any request — rather
  * than quietly applying one of them. `after` is refused beside either
  * (`CURSOR_WITH_OFFSET`).
  *
@@ -1031,7 +1031,7 @@ export interface SDKQueryBuilderInterface<M extends Record<string, unknown> = Re
  * SDK table client — returns flat rows, no Entity wrapper.
  *
  * This is the public API surface for app developers using
- * `createRebaseClient()`.
+ * `createCorabaseClient()`.
  *
  * Type parameters:
  * - `M` — the **Row** shape returned by reads (`find`, `findById`, `listen`).
@@ -1555,7 +1555,7 @@ export interface SDKTableClient<
      * Same split as Prisma's `findUnique` / `findUniqueOrThrow`: two contracts,
      * both wanted, named so the choice is visible at the call site.
      *
-     * @throws {RebaseApiError} `NOT_FOUND` (status 404) when no such row exists,
+     * @throws {CorabaseApiError} `NOT_FOUND` (status 404) when no such row exists,
      *   or is visible to the caller — row-level security makes a row the caller
      *   may not read indistinguishable from one that is not there, deliberately.
      */
@@ -1620,7 +1620,7 @@ export interface SDKTableClient<
      * @param data The fields to update (the table's `Update` shape).
      * @param options Per-request write options — notably `idempotencyKey`.
      * @returns The updated row.
-     * @throws {RebaseApiError} with status 404 when the record does not exist.
+     * @throws {CorabaseApiError} with status 404 when the record does not exist.
      *
      * `create`, `createMany`, `updateMany`, `delete` and `deleteMany` all took
      * {@link WriteOptions}; this one did not, so the single-row update was the
@@ -1764,7 +1764,7 @@ export interface SDKTableClient<
 
     /**
      * Delete a record by ID.
-     * @throws {RebaseApiError} with status 404 when the record does not exist.
+     * @throws {CorabaseApiError} with status 404 when the record does not exist.
      *
      * Takes {@link WriteOptions} like every other write. It did not, so the one
      * mutation that cannot be made safe by repeating it — a delete replayed
@@ -1806,7 +1806,7 @@ export interface SDKTableClient<
      *
      * Always present. A client that cannot subscribe — one built with
      * `realtime: false`, or on a driver with no `listenCollection` — installs a
-     * stub that throws a `RebaseClientError` naming the configuration that
+     * stub that throws a `CorabaseClientError` naming the configuration that
      * would make it work. It used to be optional, which made every call site
      * either write `listen!(…)` or a null check the type system could not tell
      * apart from a real capability question; the answer to *that* question is
@@ -2023,7 +2023,7 @@ type TypedSlugTable<DB> = {
  * compile for any of them. Do not restore the arm; use `table(slug)` if a
  * caller genuinely needs the by-slug function.
  */
-export type RebaseSdkData<DB = unknown> = (
+export type CorabaseSdkData<DB = unknown> = (
     // Typed first, so a literal slug the `Database` declares picks this
     // overload; any other string falls through to the untyped one below.
     unknown extends DB ? unknown : TypedSlugTable<DB>
@@ -2065,3 +2065,7 @@ export type RebaseSdkData<DB = unknown> = (
         }
         : { [K in keyof DB]: SDKTableClient<RowOf<DB[K]>, InsertOf<DB[K]>, UpdateOf<DB[K]>, IncludeOf<DB[K], DB>> }
 );
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseSdkData` in 0.39. */
+export type { CorabaseSdkData as RebaseSdkData };

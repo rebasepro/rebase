@@ -45,7 +45,7 @@ jest.mock("@corabase/app", () => {
     });
 });
 
-import { AuthControllerContext, RebaseI18nProvider } from "@corabase/app";
+import { AuthControllerContext, CorabaseI18nProvider } from "@corabase/app";
 import { EditViewBinding } from "../../src/components/EditViewBinding";
 import { UrlContext } from "../../src/hooks/navigation/contexts/UrlContext";
 import { fakeAuthController, fakeUser } from "../helpers/fakes";
@@ -66,7 +66,7 @@ const urlController = {
 
 function renderRecord(entityId: string | undefined, locale = "en", copy = false) {
     return render(
-        <RebaseI18nProvider locale={locale}>
+        <CorabaseI18nProvider locale={locale}>
             <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
             <MemoryRouter>
                 <UrlContext.Provider value={urlController}>
@@ -81,7 +81,7 @@ function renderRecord(entityId: string | undefined, locale = "en", copy = false)
                 </UrlContext.Provider>
             </MemoryRouter>
             </AuthControllerContext.Provider>
-        </RebaseI18nProvider>
+        </CorabaseI18nProvider>
     );
 }
 
@@ -129,7 +129,7 @@ describe("a record that is not there", () => {
         // throws — and reaching the throw is the assertion. With the bug the
         // branch answered first, the render succeeded, and the screen said the
         // record was missing.
-        expect(() => renderRecord(undefined, "en", true)).toThrow(/must be used inside <Rebase>/);
+        expect(() => renderRecord(undefined, "en", true)).toThrow(/must be used inside <Corabase>/);
 
         expect(screen.queryByText("Entity not found")).toBeNull();
         expect(logged.join(" ")).not.toContain("not found in collection");

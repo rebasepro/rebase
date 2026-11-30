@@ -14,7 +14,7 @@ import { errorHandler } from "../src/api/errors";
 import { createAuthRoutes, type AuthModuleConfig, type RefreshTokenReusePolicy } from "../src/auth/routes";
 import { configureJwt } from "../src/auth/jwt";
 import { resolveAuthOptions } from "../src/boot/options";
-import type { RebaseBootEnv } from "../src/boot/env";
+import type { CorabaseBootEnv } from "../src/boot/env";
 import { MemoryAuthStore } from "./helpers/memory-auth-store";
 
 jest.mock("../src/utils/logger", () => ({
@@ -70,7 +70,7 @@ describe("auth.refreshTokenReuse", () => {
     });
 
     it("is read from AUTH_REFRESH_TOKEN_REUSE", () => {
-        const auth = resolveAuthOptions({ NODE_ENV: "development", APP_NAME: "Corabase", AUTH_REFRESH_TOKEN_REUSE: "revoke-session" } as RebaseBootEnv);
+        const auth = resolveAuthOptions({ NODE_ENV: "development", APP_NAME: "Corabase", AUTH_REFRESH_TOKEN_REUSE: "revoke-session" } as CorabaseBootEnv);
         expect(auth.refreshTokenReuse).toBe("revoke-session");
     });
 });

@@ -1,5 +1,5 @@
 /**
- * `corabase db push --prune-policies`: drop the policies on the project's own
+ * `cora db push --prune-policies`: drop the policies on the project's own
  * tables that no table declares.
  *
  * The push replaces the policies a table declares and drops the ones an

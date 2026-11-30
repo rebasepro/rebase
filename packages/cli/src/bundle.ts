@@ -26,11 +26,11 @@ import {
     computeSchemaVersion,
     type ResourceGraph,
     type NativeDependency,
-    type RebaseBundleManifest,
-    type RebaseBundleFunction,
-    type RebaseBackendAppConfig,
-    type RebaseStaticRedirect,
-    type RebaseStaticRoute
+    type CorabaseBundleManifest,
+    type CorabaseBundleFunction,
+    type CorabaseBackendAppConfig,
+    type CorabaseStaticRedirect,
+    type CorabaseStaticRoute
 } from "@corabase/types";
 import { compareMountOrder, resolveBackendPaths } from "./manifest";
 import { cmsDirectories } from "./utils/cms-directories";
@@ -53,7 +53,7 @@ export const DEFAULT_BUNDLE_DIR = "dist-bundle";
 export interface BuildBundleOptions {
     projectRoot: string;
     appName: string;
-    app: RebaseBackendAppConfig;
+    app: CorabaseBackendAppConfig;
     /** Output directory, absolute or relative to the project root. */
     outDir?: string;
     /** Runtime range from the manifest, recorded for compatibility checks. */
@@ -98,7 +98,7 @@ export interface BuildBundleOptions {
 
 export interface BuildBundleResult {
     outDir: string;
-    manifest: RebaseBundleManifest;
+    manifest: CorabaseBundleManifest;
     /** How many tables (and views) the bundle declares. */
     tableCount: number;
     /**
@@ -684,7 +684,7 @@ const NPMRC_ENV_REFERENCE = /^\$\{[A-Za-z_][A-Za-z0-9_]*\}$/;
  * registry or under a private scope could not install. This hands npm the
  * project's own `.npmrc`. Credentials stay out of the bundle: every credential
  * must be a `${VAR}` reference, which npm expands from the pod's environment —
- * `corabase cloud env set NPM_TOKEN=… --secret`. A literal token would be
+ * `cora cloud env set NPM_TOKEN=… --secret`. A literal token would be
  * uploaded with the code and stored beside every deployment, so it fails the
  * build instead.
  */
@@ -705,7 +705,7 @@ export function bundledNpmrc(projectRoot: string): string | null {
                 throw new Error(
                     `${relative}:${index + 1} sets ${key} to a literal value. The bundle would carry it to `
                     + "the platform with your code. Write it as a reference instead — "
-                    + `${key}=\${NPM_TOKEN} — and set the value with \`corabase cloud env set NPM_TOKEN=… --secret\`.`
+                    + `${key}=\${NPM_TOKEN} — and set the value with \`cora cloud env set NPM_TOKEN=… --secret\`.`
                 );
             }
         });
@@ -762,9 +762,9 @@ function localPackageNames(projectRoot: string): Set<string> {
  * Throws when a declared range is not something the registry can resolve, or
  * when two manifests declare a name at ranges nothing satisfies. The
  * alternative is a bundle that builds green and fails at the deploy's install
- * step, minutes later and on a machine the developer cannot see. `corabase build`
+ * step, minutes later and on a machine the developer cannot see. `cora build`
  * reports both in its own words first; this is the backstop for every other
- * caller, `corabase cloud deploy` included.
+ * caller, `cora cloud deploy` included.
  */
 export function collectDeclaredDependencies(projectRoot: string): Record<string, string> {
     const declared: Record<string, string> = {};
@@ -1064,7 +1064,7 @@ conflicting: detectDeclaredDepConflicts(projectRoot) };
  * regular expression cannot tell a specifier from a specifier somebody wrote
  * about. The stock template ships one: `backend/resources.ts` documents
  * `import { media } from "../resources";` inside a docblock, tsc preserves the
- * comment, and every `corabase build` of an untouched scaffold printed
+ * comment, and every `cora build` of an untouched scaffold printed
  * `⚠ 1 import(s) could not be resolved`. A warning that is wrong on the default
  * project teaches people to ignore the warning that predicts a boot failure.
  *
@@ -1125,7 +1125,7 @@ export function commentSpans(source: string): Array<[number, number]> {
  * only when the target file actually exists on disk.
  *
  * `write: false` computes the same answer and leaves every file as it was —
- * `corabase normalize-imports --check`, which reports and must not repair.
+ * `cora normalize-imports --check`, which reports and must not repair.
  */
 export function normalizeEsmSpecifiers(
     outDir: string,
@@ -1175,7 +1175,7 @@ export function normalizeEsmSpecifiers(
 
                 // Node refuses a JSON module that does not say it is one
                 // (ERR_IMPORT_ATTRIBUTE_MISSING), while tsx and every bundler
-                // accept it, so this form runs under `corabase dev` and dies on
+                // accept it, so this form runs under `cora dev` and dies on
                 // the runtime. Static or dynamic, the attribute goes where the
                 // form puts it.
                 const after = original.slice(offset + match.length);
@@ -1219,7 +1219,7 @@ unresolved };
  * Remove a previous build so stale output cannot masquerade as current.
  *
  * The containment check matters because this is a recursive force-delete of a
- * path that came from a command-line flag: `corabase build --out ../..` would
+ * path that came from a command-line flag: `cora build --out ../..` would
  * otherwise erase the parent of the project. The manifest's own paths are
  * checked the same way; a flag deserves no less.
  */
@@ -1288,7 +1288,7 @@ stdio: "pipe" }
         const detail = err instanceof Error ? err.message : String(err);
         throw new Error(
             `Schema generation failed, so the bundle was not written.\n${detail}\n` +
-            "Run `corabase schema generate` to see the full output, or pass --skip-schema " +
+            "Run `cora schema generate` to see the full output, or pass --skip-schema " +
             "if the committed schema is deliberately hand-maintained."
         );
     }
@@ -1326,7 +1326,7 @@ export function findIgnoredConfigStorageAuthorize(projectRoot: string): string |
 /**
  * A hand-written server entrypoint that a bundle does not use.
  *
- * `corabase dev` runs `backend/src/index.ts` whenever a project has one, so for
+ * `cora dev` runs `backend/src/index.ts` whenever a project has one, so for
  * the whole of local development that file *is* the server and every route
  * written in it works. A bundle has no entrypoint of its own: the runtime boots
  * the bundle and mounts what the manifest points at — the tables, the backend
@@ -1337,7 +1337,7 @@ export function findIgnoredConfigStorageAuthorize(projectRoot: string): string |
  * deployed green, and answered 404 on every one of them, with the file still
  * sitting in the repository looking exactly like the server.
  *
- * A project that means to own its server process runs `corabase eject`, which
+ * A project that means to own its server process runs `cora eject`, which
  * writes an entrypoint, a Dockerfile and a compose file together and flips the
  * backend to `runtime: "custom"`. The warning names that route rather than
  * implying the file is a mistake — but eject writes *its* entrypoint, so the
@@ -1364,7 +1364,7 @@ export const BUNDLED_UI_CONFIG = "ui-config.json";
 /**
  * Copy the frontend's `src/cms/ui-config.json` into the bundle, for
  * `entry.uiConfig`: the reviewed presentation the frontend ships as
- * `<RebaseCMS uiConfig>`, which a deployed server cannot read from the
+ * `<CorabaseCMS uiConfig>`, which a deployed server cannot read from the
  * project's tree. Looked for in each `cmsDirectories` (the static apps'
  * `src/cms`, and `frontend/src/cms`); the first found is carried. Nothing
  * when there is none. A file that is not a JSON object is refused: the
@@ -1391,7 +1391,7 @@ export function bundleUiConfig(projectRoot: string, outDir: string): { source: s
 
 /**
  * Copy the project's `backend/sql/*.sql` — beside the tables directory, where
- * `corabase db push` reads it — into the bundle at the same relative path, for
+ * `cora db push` reads it — into the bundle at the same relative path, for
  * `entry.sql`: the runtime applies these at boot, after auth and before the
  * policies, as a push does. Drafts (`_`-prefixed) are left out, because
  * nothing applies them. Returns the entry and each file's hash, in the order
@@ -1421,15 +1421,15 @@ export interface ComposeManifestInput {
     builtAgainst: string;
     schemaVersion: string;
     appName: string;
-    entry: RebaseBundleManifest["entry"];
+    entry: CorabaseBundleManifest["entry"];
     /** The slugs of the tables the bundle declares. */
     tableSlugs: string[];
-    functions: RebaseBundleFunction[];
+    functions: CorabaseBundleFunction[];
     nativeModules: NativeDependency[];
     declaresStorageAuthorize: boolean;
     resources: ResourceGraph | undefined;
     declaredDeps: Record<string, string>;
-    build: RebaseBundleManifest["build"];
+    build: CorabaseBundleManifest["build"];
     /** `backend/sql`'s files and hashes, when the bundle carries any. */
     sqlFiles?: { name: string; hash: string }[];
 }
@@ -1445,7 +1445,7 @@ export interface ComposeManifestInput {
  * and the control plane went on reading the old field for two weeks — every
  * declared bucket arriving as nothing, with both suites green.
  */
-export function composeBundleManifest(input: ComposeManifestInput): RebaseBundleManifest {
+export function composeBundleManifest(input: ComposeManifestInput): CorabaseBundleManifest {
     return {
         bundleFormat: BUNDLE_FORMAT_VERSION,
         runtime: {
@@ -1503,7 +1503,7 @@ export async function buildBundle(options: BuildBundleOptions): Promise<BuildBun
        half of the project was compiled against something the runtime will
        never install. There is no correct bundle to produce. Here rather than
        in a command, because every command that builds a bundle has to refuse
-       it: `corabase cloud deploy` builds its own, and shipped what `rebase
+       it: `cora cloud deploy` builds its own, and shipped what `rebase
        build` refused. */
     const conflicts = detectDeclaredDepConflicts(projectRoot);
     if (conflicts.length > 0) throw new Error(describeDepConflicts(conflicts));
@@ -1600,7 +1600,7 @@ export async function buildBundle(options: BuildBundleOptions): Promise<BuildBun
         say(options, chalk.yellow(`  ⚠ ${unusedEntry} is not the bundle's entry point — it is not compiled or shipped.`));
         say(options, chalk.dim(`      The runtime boots the bundle itself and mounts ${compiled}.`));
         say(options, chalk.dim(`      Routes defined there will not exist once deployed: move them to ${paths.functions}/,`));
-        say(options, chalk.dim("      or run `corabase eject`, which writes an entrypoint of its own and owns"));
+        say(options, chalk.dim("      or run `cora eject`, which writes an entrypoint of its own and owns"));
         say(options, chalk.dim("      the image — it does not adopt this file, and will not replace it"));
         say(options, chalk.dim("      without --force."));
     }
@@ -1714,7 +1714,7 @@ stdio: toolStdio(options.quietStdout) });
         path.join(projectRoot, paths.functions),
         projectRoot
     );
-    const bundledFunctions: RebaseBundleFunction[] = functionReports.map(report => {
+    const bundledFunctions: CorabaseBundleFunction[] = functionReports.map(report => {
         const requires = [...new Set(
             report.issues
                 .filter(issue => issue.kind === "node-builtin" || issue.kind === "node-only-package")
@@ -2135,11 +2135,11 @@ export function foldStaticIntoBundle(options: {
     /** Where this app mounts the Corabase CMS, if it does. */
     cms?: string;
     /** Paths a custom function answers instead of the build. */
-    routes?: RebaseStaticRoute[];
+    routes?: CorabaseStaticRoute[];
     /** Origins besides its own that may frame it. */
     frameAncestors?: string[];
     /** Requests it answers with a redirect before its files. */
-    redirects?: RebaseStaticRedirect[];
+    redirects?: CorabaseStaticRedirect[];
     /** Serve `x.html` at `/x`. */
     cleanUrls?: boolean;
 }): { fileCount: number; dir: string } {
@@ -2176,7 +2176,7 @@ force: true });
 
     // Record it, because the runtime finds the assets through the manifest —
     // not by guessing a directory name.
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as RebaseBundleManifest;
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as CorabaseBundleManifest;
     // The bundle leaves `functions` out when it has none.
     refuseRoutesToMissingFunctions(appName, routes, manifest.functions ?? []);
     const existing = (manifest.entry?.static ?? []).filter(entry => entry.dir !== dir);
@@ -2213,8 +2213,8 @@ dir };
  */
 function refuseRoutesToMissingFunctions(
     appName: string,
-    routes: readonly RebaseStaticRoute[] | undefined,
-    functions: readonly RebaseBundleFunction[]
+    routes: readonly CorabaseStaticRoute[] | undefined,
+    functions: readonly CorabaseBundleFunction[]
 ): void {
     if (!routes?.length) return;
     const served = new Set(functions.map(fn => fn.name));
@@ -2248,14 +2248,14 @@ export function buildStaticBundle(options: {
      * bundle states what the app declares; a static runtime, which has no
      * functions, refuses to boot it.
      */
-    routes?: RebaseStaticRoute[];
+    routes?: CorabaseStaticRoute[];
     /** Origins besides its own that may frame it. */
     frameAncestors?: string[];
     /** Requests it answers with a redirect before its files. */
-    redirects?: RebaseStaticRedirect[];
+    redirects?: CorabaseStaticRedirect[];
     /** Serve `x.html` at `/x`. */
     cleanUrls?: boolean;
-}): { outDir: string; manifest: RebaseBundleManifest; fileCount: number } {
+}): { outDir: string; manifest: CorabaseBundleManifest; fileCount: number } {
     const { projectRoot, appName, assetsDir, outDir, runtimeRange } = options;
     const basePath = options.path ?? "/";
 
@@ -2275,7 +2275,7 @@ export function buildStaticBundle(options: {
     count(staticOut);
     precompressStaticAssets(staticOut);
 
-    const manifest: RebaseBundleManifest = {
+    const manifest: CorabaseBundleManifest = {
         bundleFormat: BUNDLE_FORMAT_VERSION,
         runtime: {
             range: runtimeRange,

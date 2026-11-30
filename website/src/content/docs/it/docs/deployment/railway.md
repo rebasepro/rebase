@@ -1,5 +1,5 @@
 ---
-sourceHash: 2f9aab0ed215bd1a
+sourceHash: 23424f686e04306d
 title: Eseguire il deploy di Corabase su Railway
 description: Esegui il deploy di Corabase su Railway a partire dall'immagine runtime pubblicata e dal bundle del tuo progetto. Mantieni la conformità europea.
 sidebar_label: Railway
@@ -7,7 +7,7 @@ sidebar_label: Railway
 
 Railway è un PaaS moderno che elimina le complessità del DevOps e supporta le regioni di deploy europee (Amsterdam), consentendoti di mantenere la conformità con l'hosting regionale.
 
-Nulla in questa pagina riguarda il tuo progetto in modo specifico per Railway. Un deploy di Corabase è composto da due parti separabili: l'immagine runtime pubblicata e il **bundle** prodotto da `corabase build` — e lo stesso bundle viene eseguito con Docker Compose su un laptop, su Corabase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) e qui.
+Nulla in questa pagina riguarda il tuo progetto in modo specifico per Railway. Un deploy di Corabase è composto da due parti separabili: l'immagine runtime pubblicata e il **bundle** prodotto da `cora build` — e lo stesso bundle viene eseguito con Docker Compose su un laptop, su Corabase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) e qui.
 
 ## 1. Creare un progetto e una regione UE
 
@@ -25,20 +25,20 @@ Se le tue tabelle dichiarano una colonna `col.vector()`, abilita l'estensione un
 
 ## 3. Creare il bundle e integrarlo in un'immagine
 
-Non c'è **alcuna immagine dell'applicazione da compilare dal tuo codice sorgente**. `corabase build` produce una directory `dist-bundle` con le tabelle compilate, funzioni, cron job e — se il tuo progetto dichiara un'app statica — il frontend compilato. L'immagine runtime pubblicata lo esegue:
+Non c'è **alcuna immagine dell'applicazione da compilare dal tuo codice sorgente**. `cora build` produce una directory `dist-bundle` con le tabelle compilate, funzioni, cron job e — se il tuo progetto dichiara un'app statica — il frontend compilato. L'immagine runtime pubblicata lo esegue:
 
 ```bash
-corabase build
+cora build
 ```
 
 Effettua il commit di un `Dockerfile` di tre righe nella root del repository, in modo che il passaggio di build di Railway sia una semplice copia anziché una compilazione:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
-Compila il bundle nella CI ed effettua il commit o caricalo come parte della release, oppure esegui `corabase build` prima di effettuare il push. In entrambi i casi, l'immagine creata da Railway non contiene alcuna toolchain né codice sorgente: aggiornare Corabase in futuro consisterà solo nel modificare quella riga `FROM`, lasciando intatto il bundle.
+Compila il bundle nella CI ed effettua il commit o caricalo come parte della release, oppure esegui `cora build` prima di effettuare il push. In entrambi i casi, l'immagine creata da Railway non contiene alcuna toolchain né codice sorgente: aggiornare Corabase in futuro consisterà solo nel modificare quella riga `FROM`, lasciando intatto il bundle.
 
 Quindi: **New → GitHub Repo**, seleziona il tuo repository e lascia che Railway rilevi il Dockerfile nella root.
 
@@ -76,12 +76,12 @@ Ciò che `ensure` non fa mai è modificare qualcosa che esiste già: non altera 
 Un aspetto richiede quindi ancora l'uso della CLI, eseguita da un checkout locale o da un job CI:
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Qualsiasi modifica che non sia puramente additiva: una colonna rinominata, un tipo ristretto, un campo rimosso.
 
-Punta `DATABASE_URL` alla stringa di connessione **pubblica** del tuo servizio Postgres (widget Postgres → **Connect**); l'URL interno di riferimento è raggiungibile solo dall'interno di Railway. L'immagine runtime viene fornita senza la CLI, quindi questo comando non viene mai eseguito all'interno del container. Per le migrazioni con controllo di versione, effettua il commit dei file di migrazione con `corabase db generate` ed esegui invece `corabase db migrate` come passaggio di release.
+Punta `DATABASE_URL` alla stringa di connessione **pubblica** del tuo servizio Postgres (widget Postgres → **Connect**); l'URL interno di riferimento è raggiungibile solo dall'interno di Railway. L'immagine runtime viene fornita senza la CLI, quindi questo comando non viene mai eseguito all'interno del container. Per le migrazioni con controllo di versione, effettua il commit dei file di migrazione con `cora db generate` ed esegui invece `cora db migrate` come passaggio di release.
 
 ## Storage dei file
 

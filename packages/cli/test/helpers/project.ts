@@ -1,5 +1,5 @@
 /**
- * A Corabase project on disk, in the layout `corabase init` writes, from a compact
+ * A Corabase project on disk, in the layout `cora init` writes, from a compact
  * description — the one fixture every CLI test that needs a project builds.
  *
  *     const root = scaffoldProject({
@@ -23,7 +23,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { printIndexModule, printTableModule, tableIdentifier } from "@corabase/common";
-import type { AnyTableDef, AnyViewDef, DefaultRls, RebaseProjectManifest } from "@corabase/types";
+import type { AnyTableDef, AnyViewDef, DefaultRls, CorabaseProjectManifest } from "@corabase/types";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 
@@ -65,7 +65,7 @@ export interface ProjectSpec {
      * `corabase.json`. A backend app named `backend` (with `tables` when
      * {@link tablesDir} is set) when omitted; `false` writes none.
      */
-    manifest?: RebaseProjectManifest | false;
+    manifest?: CorabaseProjectManifest | false;
     /**
      * `backend/package.json`'s dependencies. The Postgres driver when omitted,
      * so `getActiveBackendPlugin` finds one; `false` writes no backend package.
@@ -113,7 +113,7 @@ export function scaffoldProject(spec: ProjectSpec = {}): string {
     fs.mkdirSync(root, { recursive: true });
 
     if (spec.manifest !== false) {
-        const manifest: RebaseProjectManifest = spec.manifest ?? {
+        const manifest: CorabaseProjectManifest = spec.manifest ?? {
             corabase: "^1",
             apps: {
                 backend: {

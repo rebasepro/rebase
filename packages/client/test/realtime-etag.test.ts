@@ -1,6 +1,6 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
 import { etagOf } from "@corabase/common";
-import { RebaseWebSocketClient } from "../src/websocket";
+import { CorabaseWebSocketClient } from "../src/websocket";
 import { createTableClient } from "../src/table";
 import type { Transport } from "../src/transport";
 import { defaultResponder, FaultServer, type Responder } from "./support/fault-socket";
@@ -18,10 +18,10 @@ import { fakeTransport } from "./support/fake-transport";
  * which read as rows with no version.
  */
 
-let clients: RebaseWebSocketClient[] = [];
+let clients: CorabaseWebSocketClient[] = [];
 
-function connect(server: FaultServer): RebaseWebSocketClient {
-    const client = new RebaseWebSocketClient({ websocketUrl: "ws://test", WebSocket: server.WebSocket });
+function connect(server: FaultServer): CorabaseWebSocketClient {
+    const client = new CorabaseWebSocketClient({ websocketUrl: "ws://test", WebSocket: server.WebSocket });
     client.ensureConnected();
     clients.push(client);
     return client;

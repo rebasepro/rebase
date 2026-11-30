@@ -76,7 +76,7 @@ export type EntityFormBindingProps<M extends Record<string, unknown>> = Omit<Ent
  * - Analytics events
  * - Navigation via side entity controller
  *
- * Use this component inside the admin (`<RebaseShell>`).
+ * Use this component inside the admin (`<CorabaseShell>`).
  * For headless usage outside the admin, use `EntityForm` directly.
  *
  * @group Components

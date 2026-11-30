@@ -1,5 +1,5 @@
 /**
- * `corabase doctor` names the tables whose search reads the whole table.
+ * `cora doctor` names the tables whose search reads the whole table.
  *
  * With no `search` block a search is `ILIKE '%term%'` over every text column,
  * which no index can serve: 326 ms per search on 100k rows, and growing with

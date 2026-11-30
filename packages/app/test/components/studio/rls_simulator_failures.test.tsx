@@ -25,8 +25,8 @@ jest.mock("../../../src/hooks/useTranslation", () => ({
 }));
 
 const listUsersPaginated = jest.fn<(options: unknown) => Promise<{ users: unknown[] }>>();
-jest.mock("../../../src/hooks/useRebaseClient", () => ({
-    useRebaseClient: () => ({ admin: { listUsersPaginated } })
+jest.mock("../../../src/hooks/useCorabaseClient", () => ({
+    useCorabaseClient: () => ({ admin: { listUsersPaginated } })
 }));
 
 import { RlsSimulationBannerPanel, RlsSimulatorBarPanel } from "../../../src/components/studio/RlsSimulatorPanel";

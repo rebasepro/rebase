@@ -1,5 +1,5 @@
 ---
-sourceHash: b5f2a8496fefc903
+sourceHash: bac0fe46735b1676
 title: Fonctions SQL en tant que RPC
 sidebar_label: Fonctions SQL (RPC)
 description: "Exposer une fonction Postgres sur POST /api/rpc/<name> avec defineRpc : déclarée par fonction, arguments validés, exécutée en tant qu'appelant sous la sécurité au niveau des lignes, celles publiques limitées en débit."
@@ -173,14 +173,14 @@ Tous les codes RPC sont répertoriés dans [Erreurs](/docs/backend/errors/#sql-f
 ## Sur le runtime géré et Corabase Cloud
 
 Rien à configurer : les déclarations font partie de `backend/schema`, que
-`corabase build` intègre dans le bundle, et le runtime les lit au même endroit où il lit
+`cora build` intègre dans le bundle, et le runtime les lit au même endroit où il lit
 les tables. La fonction elle-même doit exister dans la base de données utilisée par le déploiement.
 
 Un backend éjecté qui transmet `schemaDir` les lit depuis le même index ; un backend
 qui transmet ses tables sous forme de valeurs transmet ses RPC de la même manière :
 
 ```typescript
-await initializeRebaseBackend({ app, server, tables, rpc: [getPublicProposal, myTrips], /* … */ });
+await initializeCorabaseBackend({ app, server, tables, rpc: [getPublicProposal, myTrips], /* … */ });
 ```
 
 Les RPC font partie de la surface de données : un processus qui ne dessert pas `/api/data`

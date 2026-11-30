@@ -4,7 +4,7 @@ import { AuthenticatedPostgresBackendDriver, PostgresBackendDriver } from "../sr
 import { RealtimeService } from "../src/services/realtimeService";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";
-import { isSQLAdmin, type RebaseServerClient, type User } from "@corabase/types";
+import { isSQLAdmin, type CorabaseServerClient, type User } from "@corabase/types";
 import { type LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { recordingDb, type RecordedQuery } from "./helpers/spg-b-recording-db";
 import { tableMetadata, testUser } from "./helpers/spg-b-fixtures";
@@ -703,10 +703,10 @@ table_name: "users" }])
 
     describe("storageSource in hooks", () => {
         const mockStorage = { key: "mockStorage" };
-        // A `RebaseServerClient` needs auth, email, sql, buckets and an admin
+        // A `CorabaseServerClient` needs auth, email, sql, buckets and an admin
         // SDK; these tests read `client.storage` alone, and server-postgres has
         // no builder for a whole client, so this is the one stand-in.
-        const storageOnlyClient = { storage: mockStorage } as unknown as RebaseServerClient;
+        const storageOnlyClient = { storage: mockStorage } as unknown as CorabaseServerClient;
 
         beforeEach(() => {
             delegate.client = storageOnlyClient;

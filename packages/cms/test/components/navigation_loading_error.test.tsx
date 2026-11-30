@@ -46,7 +46,7 @@ jest.mock("@corabase/app", () => {
         useNavigationBlocker: () => undefined,
         useCustomizationController: () => customization,
         useAdminModeController: () => adminMode,
-        useRebaseRegistry: () => registry,
+        useCorabaseRegistry: () => registry,
         useRestoreScroll: () => scroll,
         useCollapsedGroups: () => collapsed,
         useSlot: () => noSlots,
@@ -83,7 +83,7 @@ jest.mock("../../src/hooks/useAdminContext", () => ({
     useAdminContext: () => ({ navigationStateController: mockNavigationState.current })
 }));
 
-import { RebaseRoute } from "../../src/routes/RebaseRoute";
+import { CorabaseRoute } from "../../src/routes/CorabaseRoute";
 import { ContentHomePage } from "../../src/components/HomePage/ContentHomePage";
 import { NavigationStateContext } from "../../src/hooks/navigation/contexts/NavigationStateContext";
 
@@ -106,7 +106,7 @@ describe("a navigation that failed to load", () => {
             render(
                 <NavigationStateContext.Provider value={navigation}>
                     <MemoryRouter initialEntries={["/c/products"]}>
-                        <RebaseRoute/>
+                        <CorabaseRoute/>
                     </MemoryRouter>
                 </NavigationStateContext.Provider>
             );

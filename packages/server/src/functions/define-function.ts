@@ -1,5 +1,5 @@
 import { Hono, type MiddlewareHandler } from "hono";
-import type { RebaseServerClient, RegisteredDatabase } from "@corabase/types";
+import type { CorabaseServerClient, RegisteredDatabase } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import { rebase } from "../singleton";
 import { isHonoLike } from "./hono-like";
@@ -13,7 +13,7 @@ import { isHonoLike } from "./hono-like";
  * on the Hono context via {@link HonoEnv} — read them with `c.get("user")`
  * / `c.var.driver` inside a handler.
  */
-export interface RebaseFunctionContext<DB = RegisteredDatabase> {
+export interface CorabaseFunctionContext<DB = RegisteredDatabase> {
     /**
      * The server-side Corabase client (`dataAsAdmin`, `auth`, `storage`,
      * `email`, `sql`) of the backend serving the request — the same object
@@ -44,7 +44,7 @@ export interface RebaseFunctionContext<DB = RegisteredDatabase> {
      * Typed from the `Database` the project registered on `Register`, or from
      * the type argument of `defineFunction<Database>(…)`; untyped otherwise.
      */
-    rebase: RebaseServerClient<DB>;
+    rebase: CorabaseServerClient<DB>;
 }
 
 /**
@@ -55,10 +55,10 @@ export interface RebaseFunctionContext<DB = RegisteredDatabase> {
  * `rebase` gives. Each collection accessor on `dataAsAdmin` is resolved by
  * name at call time, so a generated `Database` adds compile-time checks and
  * changes nothing the object does — the same reason the browser client's
- * `createRebaseClient<Database>()` is one implementation for every `Database`.
+ * `createCorabaseClient<Database>()` is one implementation for every `Database`.
  */
-function typedSingleton<DB>(): RebaseServerClient<DB> {
-    return rebase as RebaseServerClient<unknown> as RebaseServerClient<DB>;
+function typedSingleton<DB>(): CorabaseServerClient<DB> {
+    return rebase as CorabaseServerClient<unknown> as CorabaseServerClient<DB>;
 }
 
 /**
@@ -103,7 +103,7 @@ function declaredTimeoutMs(options: DefineFunctionOptions): number | undefined {
  * Hono app; the loader mounts it at `/<filename>`. `defineFunction` is the
  * typed opt-in for that contract: it hands you a pre-typed `Hono<HonoEnv>`
  * app (so `c.var.user` / `c.var.driver` are typed) plus a
- * {@link RebaseFunctionContext}, and returns exactly the Hono app the loader
+ * {@link CorabaseFunctionContext}, and returns exactly the Hono app the loader
  * already accepts — so it is fully interchangeable with a plain
  * `export default new Hono()`.
  *
@@ -141,7 +141,7 @@ function declaredTimeoutMs(options: DefineFunctionOptions): number | undefined {
  * @returns The Hono app to default-export from the function file.
  */
 export function defineFunction<DB = RegisteredDatabase>(
-    definition: (app: Hono<HonoEnv>, ctx: RebaseFunctionContext<DB>) => void | Hono<HonoEnv>,
+    definition: (app: Hono<HonoEnv>, ctx: CorabaseFunctionContext<DB>) => void | Hono<HonoEnv>,
     options: DefineFunctionOptions = {}
 ): Hono<HonoEnv> {
     const timeoutMs = declaredTimeoutMs(options);
@@ -168,3 +168,7 @@ export function defineFunction<DB = RegisteredDatabase>(
     declared.route("/", returned as Hono<HonoEnv>);
     return declared;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseFunctionContext` in 0.39. */
+export type { CorabaseFunctionContext as RebaseFunctionContext };

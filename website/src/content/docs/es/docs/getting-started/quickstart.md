@@ -1,5 +1,5 @@
 ---
-sourceHash: 305c3e754157cde6
+sourceHash: f3a055c6685b0ebb
 title: Inicio rápido
 sidebar_label: Inicio rápido
 description: Crea un nuevo proyecto de Corabase y ponlo en marcha localmente en menos de 2 minutos.
@@ -26,7 +26,7 @@ Esto genera la estructura de un proyecto con dos paquetes. Si términos como *ta
 - **pnpm** (recomendado) o npm
 - **En Windows**, lee primero [Windows](/docs/getting-started/windows/): una herramienta, Atlas, necesita su propio binario para Windows
 
-Sin bases de datos que instalar ni Docker. `corabase dev` ejecuta un PostgreSQL administrado para el proyecto, con sus datos bajo `.rebase/`. Consulta [Variante: usar tu propio PostgreSQL](#variante-usar-tu-propio-postgresql) si prefieres proporcionar uno: una instalación local, Neon, Supabase o el contenedor incluido en este proyecto.
+Sin bases de datos que instalar ni Docker. `cora dev` ejecuta un PostgreSQL administrado para el proyecto, con sus datos bajo `.rebase/`. Consulta [Variante: usar tu propio PostgreSQL](#variante-usar-tu-propio-postgresql) si prefieres proporcionar uno: una instalación local, Neon, Supabase o el contenedor incluido en este proyecto.
 
 ## Tu entorno ya está configurado
 
@@ -45,7 +45,7 @@ pnpm run dev
 ```
 
 Eso es todo para la primera ejecución. No hay ninguna base de datos que instalar ni pasos para el esquema:
-sin una variable `DATABASE_URL` configurada, `corabase dev` inicia un **PostgreSQL administrado (PGlite)**
+sin una variable `DATABASE_URL` configurada, `cora dev` inicia un **PostgreSQL administrado (PGlite)**
 en el directorio del proyecto, genera el esquema de Drizzle a partir de tus tablas y
 crea las tablas al arrancar, incluidas las tablas de ejemplo `posts`, `authors` y `tags`.
 
@@ -56,10 +56,10 @@ Inicia ambas partes juntas:
 - **Hot reload** para ambos
 
 Ambos puertos se **derivan de la ruta de este proyecto** en lugar de ser fijos, por lo que varios
-proyectos de Corabase pueden ejecutarse en paralelo. `corabase dev` imprime las dos URLs que vinculó —
+proyectos de Corabase pueden ejecutarse en paralelo. `cora dev` imprime las dos URLs que vinculó —
 **usa esas**, no `localhost:3001` / `localhost:5173`. (`PORT` y `VITE_API_URL`
-en `.env` configuran `corabase start`, que ejecuta el bundle compilado, y aquí se ignoran).
-Fija un puerto con `corabase dev --port 3001`.
+en `.env` configuran `cora start`, que ejecuta el bundle compilado, y aquí se ignoran).
+Fija un puerto con `cora dev --port 3001`.
 
 ### Flags útiles
 
@@ -69,7 +69,7 @@ Fija un puerto con `corabase dev --port 3001`.
 | `--headless` | `init` | Un backend sin `backend/schema/` y sin interfaz de usuario, que sirve las tablas de tu propia base de datos — consulta [Backend only](/docs/getting-started/headless/) |
 | `--template <name>` | `init` | Comenzar desde una plantilla distinta a la predeterminada |
 | `--install` / `--no-install` | `init` | Ejecutar el gestor de paquetes automáticamente, o no hacerlo |
-| `--docker` | `dev` | Usar PostgreSQL en un contenedor en lugar del administrado. Los demás comandos lo seguirán hasta que `corabase dev` se ejecute sin él. Una variable `DATABASE_URL` tiene prioridad: en ese caso no inicia nada y muestra un aviso |
+| `--docker` | `dev` | Usar PostgreSQL en un contenedor en lugar del administrado. Los demás comandos lo seguirán hasta que `cora dev` se ejecute sin él. Una variable `DATABASE_URL` tiene prioridad: en ese caso no inicia nada y muestra un aviso |
 | `--no-db` | `dev` | No iniciar ninguna base de datos, ni el contenedor ni la administrada. Debes configurar `DATABASE_URL` tú mismo |
 
 ## Variante: usar tu propio PostgreSQL
@@ -114,20 +114,20 @@ docker compose up -d db
 Si te estás conectando a una base de datos existente con tablas previas, puedes inspeccionarla para generar un archivo `defineTable` para cada una:
 
 ```bash
-pnpm corabase schema introspect
+pnpm cora schema introspect
 ```
 
-Esto lee cada tabla, columna, clave foránea y política de seguridad a nivel de fila y escribe `backend/schema/<table>.ts` y el archivo `index.ts` que las exporta, para que no tengas que escribirlas a mano. Consulta [`schema introspect`](/docs/cli/schema/#corabase-schema-introspect).
+Esto lee cada tabla, columna, clave foránea y política de seguridad a nivel de fila y escribe `backend/schema/<table>.ts` y el archivo `index.ts` que las exporta, para que no tengas que escribirlas a mano. Consulta [`schema introspect`](/docs/cli/schema/#cora-schema-introspect).
 
 ## Primer inicio de sesión
 
-Cuando abras la URL del frontend que imprimió `corabase dev`, verás la pantalla de inicio de sesión. El **primer usuario** que se registre se convierte automáticamente en administrador; este es el flujo de inicialización (bootstrap).
+Cuando abras la URL del frontend que imprimió `cora dev`, verás la pantalla de inicio de sesión. El **primer usuario** que se registre se convierte automáticamente en administrador; este es el flujo de inicialización (bootstrap).
 
 1. La pantalla se abre en **Welcome!**, el formulario para esa primera cuenta
 2. Introduce tu correo electrónico y contraseña, luego haz clic en **Create account**
 3. Ya estás dentro, con acceso total de administrador
 
-`corabase init` también escribió `CORABASE_ADMIN_EMAIL` y un `CORABASE_ADMIN_PASSWORD` generado en `.env`. Esas no son tus credenciales aquí: `corabase dev` las ignora y lo advierte al arrancar. Pertenecen a un arranque en producción (`docker compose up`, o cualquier entorno con `NODE_ENV=production`), donde esta ventana de inicialización está cerrada porque el servidor responde en un nombre de host antes de que hayas escrito nada. Consulta [Your first admin](/docs/getting-started/deployment#your-first-admin).
+`cora init` también escribió `CORABASE_ADMIN_EMAIL` y un `CORABASE_ADMIN_PASSWORD` generado en `.env`. Esas no son tus credenciales aquí: `cora dev` las ignora y lo advierte al arrancar. Pertenecen a un arranque en producción (`docker compose up`, o cualquier entorno con `NODE_ENV=production`), donde esta ventana de inicialización está cerrada porque el servidor responde en un nombre de host antes de que hayas escrito nada. Consulta [Your first admin](/docs/getting-started/deployment#your-first-admin).
 
 ## Define tu primera tabla
 
@@ -161,7 +161,7 @@ export { products } from "./products";
 
 ## Crear la tabla
 
-Guarda el archivo. Ese es todo el paso: `corabase dev` regenera
+Guarda el archivo. Ese es todo el paso: `cora dev` regenera
 `backend/src/schema.generated.ts` y los tipos del SDK en `generated/sdk/` a partir de tus
 tablas, reinicia el backend y el arranque crea la nueva tabla y sus políticas de
 seguridad a nivel de fila — y **Products** aparece en la navegación del panel de administración,
@@ -172,7 +172,7 @@ columna estará allí.
 
 Para cambiar cómo se ve la tabla en el panel —un editor multilínea para
 `description`, un icono, un grupo—, añade un archivo en `frontend/src/cms/` y pásalo
-a `<RebaseCMS tableCustomizations>` en `App.tsx`:
+a `<CorabaseCMS tableCustomizations>` en `App.tsx`:
 
 ```tsx title="frontend/src/cms/products.tsx"
 import { customizeTable } from "@corabase/cms";
@@ -188,7 +188,7 @@ export const productsCms = customizeTable<typeof products>("products", {
 
 Consulta [Personalizar una tabla](/docs/frontend/customize-table/).
 
-`corabase db push` es para los cambios que el arranque intencionalmente deja sin modificar: una columna
+`cora db push` es para los cambios que el arranque intencionalmente deja sin modificar: una columna
 renombrada, un tipo restringido, un campo eliminado:
 
 ```bash
@@ -202,11 +202,11 @@ base de datos administrada como en la tuya propia.
 
 | Comando | Descripción |
 |---------|-------------|
-| `corabase schema generate` | Genera el esquema de Drizzle a partir de tus tablas. No se necesita base de datos: `corabase dev` lo ejecuta por ti |
-| `corabase schema introspect` | Escribe archivos `defineTable` a partir de una base de datos existente |
-| `corabase db push` | Envía los cambios de esquema directamente a la base de datos, incluida la administrada |
-| `corabase db generate` | Genera archivos de migración SQL |
-| `corabase db migrate` | Ejecuta las migraciones pendientes |
+| `cora schema generate` | Genera el esquema de Drizzle a partir de tus tablas. No se necesita base de datos: `cora dev` lo ejecuta por ti |
+| `cora schema introspect` | Escribe archivos `defineTable` a partir de una base de datos existente |
+| `cora db push` | Envía los cambios de esquema directamente a la base de datos, incluida la administrada |
+| `cora db generate` | Genera archivos de migración SQL |
+| `cora db migrate` | Ejecuta las migraciones pendientes |
 
 Los tres comandos `db`
 funcionan en la base de datos administrada.

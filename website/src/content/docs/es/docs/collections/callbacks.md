@@ -1,5 +1,5 @@
 ---
-sourceHash: 9c0b366426e0036e
+sourceHash: c026489ac99a9cdf
 title: Hooks de tabla
 sidebar_label: Hooks de tabla
 description: "Ejecute código del lado del servidor en cada paso del ciclo de vida de una tabla con hooks: restrinja lecturas, enmascare campos, valide y complete escrituras, reaccione a guardados y eliminaciones, y transforme columnas individuales."
@@ -114,11 +114,11 @@ Lance una excepción para **rechazar la escritura**. Nada llega a la base de dat
              "details": { "stage": "beforeSave", "path": "products" } } }
 ```
 
-Para elegir el estado y el código — un 409 para un conflicto, un 422 para algo bien formado pero inaceptable —, lance un `RebaseApiError`:
+Para elegir el estado y el código — un 409 para un conflicto, un 422 para algo bien formado pero inaceptable —, lance un `CorabaseApiError`:
 
 ```ts
 import { defineTable, col } from "@corabase/server/schema";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 
 export const products = defineTable("products", {
     columns: {
@@ -131,7 +131,7 @@ export const products = defineTable("products", {
         beforeSave: async ({ values, context }) => {
             if (values.slug) {
                 const taken = await context.data.products.count({ where: { slug: ["==", values.slug] } });
-                if (taken > 0) throw new RebaseApiError("That slug is taken", { status: 409, code: "SLUG_TAKEN" });
+                if (taken > 0) throw new CorabaseApiError("That slug is taken", { status: 409, code: "SLUG_TAKEN" });
             }
             return values;
         },
@@ -139,7 +139,7 @@ export const products = defineTable("products", {
 });
 ```
 
-Importe `RebaseApiError` desde `@corabase/types`: los archivos de esquema no cargan código del servidor, y es la misma clase que lanza el SDK tipado.
+Importe `CorabaseApiError` desde `@corabase/types`: los archivos de esquema no cargan código del servidor, y es la misma clase que lanza el SDK tipado.
 
 ## `afterSave` y `afterSaveError`
 

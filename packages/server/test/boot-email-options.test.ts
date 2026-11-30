@@ -1,9 +1,9 @@
 import { resolveEmailOptions } from "../src/boot/options";
 import { resolveEmailBranding } from "../src/email/templates";
-import type { RebaseBootEnv } from "../src/boot/env";
+import type { CorabaseBootEnv } from "../src/boot/env";
 
-function env(overrides: Partial<RebaseBootEnv>): RebaseBootEnv {
-    return { NODE_ENV: "development", APP_NAME: "Corabase", ...overrides } as RebaseBootEnv;
+function env(overrides: Partial<CorabaseBootEnv>): CorabaseBootEnv {
+    return { NODE_ENV: "development", APP_NAME: "Corabase", ...overrides } as CorabaseBootEnv;
 }
 
 /**

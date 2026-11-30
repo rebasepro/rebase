@@ -74,10 +74,10 @@ describe("reportBootFailure", () => {
     it("prints a BundleError's hint after its message", () => {
         const { lines, log } = capture();
 
-        reportBootFailure(new BundleError("No bundle here", "Run `corabase build` first."), log);
+        reportBootFailure(new BundleError("No bundle here", "Run `cora build` first."), log);
 
         expect(lines.filter(l => l.level === "error").map(l => l.message))
-            .toEqual(["No bundle here", "Run `corabase build` first."]);
+            .toEqual(["No bundle here", "Run `cora build` first."]);
     });
 
     it("still names the cause chain for a bug", () => {

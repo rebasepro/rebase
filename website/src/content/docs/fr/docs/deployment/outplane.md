@@ -1,13 +1,13 @@
 ---
-sourceHash: db3ac9b4b254f102
+sourceHash: 3bacc8fe7a8b868f
 title: Déployer Corabase sur Out Plane
-description: Déployez un projet corabase init sur Out Plane — une application créée à partir de votre dépôt, le PostgreSQL managé d'Out Plane et le téléversement de fichiers dans un bucket Out Plane.
+description: Déployez un projet cora init sur Out Plane — une application créée à partir de votre dépôt, le PostgreSQL managé d'Out Plane et le téléversement de fichiers dans un bucket Out Plane.
 sidebar_label: Out Plane
 ---
 
 [Out Plane](https://outplane.com) compile et exécute des applications à partir d'un dépôt GitHub, avec un PostgreSQL managé et des buckets compatibles S3 au sein de la même console, en Allemagne. Un backend Corabase se compose d'un conteneur et d'une base Postgres, il correspond donc à trois ressources Out Plane : une **application**, une **base de données** et un **bucket**.
 
-Cette page vous guide depuis un projet fraîchement créé avec `corabase init` jusqu'à une URL en production, sur une seule instance.
+Cette page vous guide depuis un projet fraîchement créé avec `cora init` jusqu'à une URL en production, sur une seule instance.
 
 **Rédigé pour Corabase 0.32.0.** La version est figée dans le Dockerfile à l'étape 3 ; la mettre à jour plus tard revient simplement à modifier cette unique ligne.
 
@@ -45,7 +45,7 @@ Depuis le panneau **Connection** de la base de données, copiez la chaîne de co
 postgresql://<user>:<password>@<host>:5432/<database>?sslmode=no-verify
 ```
 
-**Utilisez `no-verify`, pas `require`.** Les deux chiffrent la connexion. Pour `psql`, `require` signifie également « ne pas vérifier le certificat auprès d'une autorité publique », mais le pilote Postgres utilisé par Corabase l'interprète comme « vérifier-le », et un certificat de base de données non signé publiquement échoue alors dès la première connexion avec l'erreur `self-signed certificate`. `no-verify` est la syntaxe propre au pilote correspondant à ce que `require` signifie partout ailleurs. Le guide Node.js d'Out Plane désactive lui-même cette vérification pour la même raison. La même URL fonctionne pour `corabase db push` depuis votre machine : la CLI la transmet au moteur de schéma Atlas avec `sslmode=require`.
+**Utilisez `no-verify`, pas `require`.** Les deux chiffrent la connexion. Pour `psql`, `require` signifie également « ne pas vérifier le certificat auprès d'une autorité publique », mais le pilote Postgres utilisé par Corabase l'interprète comme « vérifier-le », et un certificat de base de données non signé publiquement échoue alors dès la première connexion avec l'erreur `self-signed certificate`. `no-verify` est la syntaxe propre au pilote correspondant à ce que `require` signifie partout ailleurs. Le guide Node.js d'Out Plane désactive lui-même cette vérification pour la même raison. La même URL fonctionne pour `cora db push` depuis votre machine : la CLI la transmet au moteur de schéma Atlas avec `sslmode=require`.
 
 ### Le rôle vers lequel Corabase bascule
 
@@ -82,7 +82,7 @@ COPY . .
 RUN npx -y pnpm@11 install --frozen-lockfile && npx -y pnpm@11 run build
 
 # The published runtime, with nothing added but the bundle
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY --from=build --chown=node:node /app/dist-bundle /bundle
 ```
 
@@ -169,17 +169,17 @@ L'autorisation de lire, écrire et lister les fichiers est déterminée par `sto
 
 `ensure` ne modifie jamais ce qui existe déjà. Il ne change pas le type d'une colonne, ne supprime rien et n'édite pas les valeurs d'un enum existant, car un déploiement ne doit pas restructurer un schéma par effet secondaire.
 
-Toute modification qui n'est pas purement additive — une colonne renommée, un type restreint, un champ supprimé — nécessite `corabase db push`, exécuté depuis une copie de travail locale :
+Toute modification qui n'est pas purement additive — une colonne renommée, un type restreint, un champ supprimé — nécessite `cora db push`, exécuté depuis une copie de travail locale :
 
 ```bash
-pnpm exec corabase db push --dry-run --database-url '<your DATABASE_URL>'
+pnpm exec cora db push --dry-run --database-url '<your DATABASE_URL>'
 ```
 
 Examinez le SQL affiché lors de l'exécution à blanc (*dry run*), puis exécutez la commande à nouveau sans `--dry-run`. Une modification qui supprime des données nécessite également `--allow-destructive`.
 
 `db push` prépare chaque modification dans une copie temporaire du schéma, au sein d'une base de données nommée d'après la vôtre avec le suffixe `_dev_diff`. Créez-la une fois dans l'onglet **Access** de la base de données, avec le même rôle propriétaire que votre base de données.
 
-Pour les migrations versionnées, commitez les fichiers de migration avec `corabase db generate` et exécutez `pnpm exec corabase db migrate --database-url '<your DATABASE_URL>'` depuis une copie locale avant de pousser. Out Plane ne propose pas d'étape de *release* s'exécutant avant un déploiement.
+Pour les migrations versionnées, commitez les fichiers de migration avec `cora db generate` et exécutez `pnpm exec cora db migrate --database-url '<your DATABASE_URL>'` depuis une copie locale avant de pousser. Out Plane ne propose pas d'étape de *release* s'exécutant avant un déploiement.
 
 ## Étapes suivantes
 

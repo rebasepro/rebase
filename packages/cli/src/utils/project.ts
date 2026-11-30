@@ -266,7 +266,7 @@ export function resolveTsx(projectRoot: string): string | null {
  * relay — pnpm's `.bin/tsx` shell shim, then tsx's CLI in one Node, which
  * spawns a second Node with this same loader to run the script — so spawning
  * through it costs a shell and a Node start (~50–100 ms) on every hop, and
- * `corabase dev` pays a hop on every start and every collection save.
+ * `cora dev` pays a hop on every start and every collection save.
  *
  * Resolved the way Node resolves the package, from the project first — the
  * backend, where a scaffold declares tsx, then the root and everything above it
@@ -402,7 +402,7 @@ export interface JsonFailureIssue {
  * human sentence it never sees. That contract used to hold for exactly one
  * failure of each command — the one that goes through `requireProjectRoot` —
  * while every other exit of the *same* command wrote human text to stderr and
- * left stdout empty. So `corabase status --json` was parseable outside a project
+ * left stdout empty. So `cora status --json` was parseable outside a project
  * and unparseable inside a broken one, which is the case a caller actually has
  * to handle.
  *
@@ -441,7 +441,7 @@ export function requireProjectRoot(): string {
     const root = findProjectRoot();
     if (!root) {
         if (wantsJsonOutput()) {
-            // `corabase status --json` outside a project wrote four grey lines to
+            // `cora status --json` outside a project wrote four grey lines to
             // stderr and nothing at all to stdout, so the agent or CI step that
             // asked for JSON got an empty parse and no reason.
             failAsJson(
@@ -454,13 +454,13 @@ export function requireProjectRoot(): string {
         // Name what is actually looked for, in the order `findProjectRoot`
         // looks for it. The old wording ("backend/, frontend/, and config/")
         // described neither the manifest — which is the primary marker and the
-        // only one `corabase init` writes — nor a `--headless` project, which has
+        // only one `cora init` writes — nor a `--headless` project, which has
         // no frontend at all and would read this as "you are in the wrong
         // place" while standing in the right one.
         console.error(chalk.red("✗ Could not find a Corabase project root."));
         console.error(chalk.gray(`  Looked in this directory and every parent for a ${MANIFEST_FILENAME},`));
         console.error(chalk.gray("  a package.json with a \"backend\" workspace, or a package.json next to a backend/."));
-        console.error(chalk.gray("  Run this from inside a project, or create one with `corabase init`."));
+        console.error(chalk.gray("  Run this from inside a project, or create one with `cora init`."));
         process.exit(1);
     }
     return root;

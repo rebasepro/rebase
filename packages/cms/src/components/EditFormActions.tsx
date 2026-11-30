@@ -3,7 +3,7 @@
 import type { FormContext } from "../types/fields";
 import type { EntityAction, EntityActionClickProps, SidePanelController, AdminCollection } from "@corabase/cms-types";
 import React, { useMemo } from "react";
-import { RebaseContext, Entity } from "@corabase/cms-types";
+import { CorabaseContext, Entity } from "@corabase/cms-types";
 import type { EntityFormActionsProps } from "../types/components/EntityFormActionsProps";
 import { copyEntityAction, deleteEntityAction, unlinkEntityAction } from "./common/default_entity_actions";
 import { entityActionName, mergeEntityActions, resolveEntityActionState } from "../util/entity_actions";
@@ -108,7 +108,7 @@ type ActionsViewProps<M extends Record<string, unknown>> = {
     entity: Entity<M> | undefined,
     formActions: EntityAction[],
     collection: AdminCollection,
-    context: RebaseContext,
+    context: CorabaseContext,
     sidePanelController: SidePanelController,
     disabled: boolean,
     status: "new" | "existing" | "copy",

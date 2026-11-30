@@ -109,7 +109,7 @@ email: "updated@corabase.dev" }),
 };
 
 vi.mock("@corabase/client", () => ({
-    createRebaseClient: () => mockClient
+    createCorabaseClient: () => mockClient
 }));
 
 describe("MCP Server", () => {
@@ -1536,7 +1536,7 @@ describe("untrusted-data marking", () => {
 
 describe("the two project layouts", () => {
     /**
-     * `corabase init` puts `backend/` at the project root; this monorepo nests
+     * `cora init` puts `backend/` at the project root; this monorepo nests
      * everything under `app/`. Three helpers already tried both. Three other
      * places assumed the monorepo's shape, and for every scaffolded project the
      * consequence was not a bad answer but no answer: `rebase://schema` was
@@ -1668,7 +1668,7 @@ describe("the environment block outranks the persisted registry", () => {
     });
 
     it("does not send the local service key to a remote CORABASE_BASE_URL", async () => {
-        // `corabase cloud init --claim` (or rebase_cloud_provision with
+        // `cora cloud init --claim` (or rebase_cloud_provision with
         // deploy: false) writes CORABASE_BASE_URL for the cloud tenant and mints
         // no CORABASE_API_TOKEN. The .env's CORABASE_SERVICE_KEY is this machine's
         // dev backend's admin secret; the tenant does not take it, and runs
@@ -2103,8 +2103,8 @@ describe("showing a schema change before making it", () => {
         });
         expect(result.isError).toBe(true);
         expect(result.content[0].text).toContain("not yours to approve");
-        expect(result.content[0].text).toContain("corabase db push --allow-destructive");
-        expect(result.content[0].text).toContain("corabase db backup");
+        expect(result.content[0].text).toContain("cora db push --allow-destructive");
+        expect(result.content[0].text).toContain("cora db backup");
     });
 
     it("says nothing about --allow-destructive when the push succeeded", async () => {
@@ -2125,7 +2125,7 @@ describe("error ergonomics", () => {
     it("turns `fetch failed` into the URL it tried and the tool that fixes it", () => {
         const explained = explainToolError(new Error("fetch failed"), "http://localhost:3001");
         expect(explained).toContain("http://localhost:3001");
-        expect(explained).toContain("corabase dev");
+        expect(explained).toContain("cora dev");
         expect(explained).toContain("rebase_dev_start");
         expect(explained).toContain("rebase_project_current");
     });
@@ -2366,7 +2366,7 @@ describe("managedDatabaseRefusal", () => {
         // database; the refusal is this server's own gate, and must say so.
         const text = managedDatabaseRefusal("rebase_db_push", "my-app");
         expect(text).not.toMatch(/need a real Postgres/i);
-        expect(text).toContain("corabase db push");
+        expect(text).toContain("cora db push");
         expect(text).toContain("works on the managed database");
     });
 
@@ -2417,7 +2417,7 @@ describe("rebase_cloud_provision", () => {
         expect(ALL_TOOLS.map((t) => t.name)).toContain("rebase_cloud_provision");
     });
 
-    it("runs `corabase cloud init --claim --json` and returns the claim URL", async () => {
+    it("runs `cora cloud init --claim --json` and returns the claim URL", async () => {
         cliPrints(JSON.stringify(RESULT, null, 2));
         const result = await call({ name: "Todo app" });
 
@@ -2470,8 +2470,8 @@ describe("rebase_cloud_provision", () => {
         expect(result.isError).toBe(true);
         const text = result.content[0].text;
         // The way forward is the server's own text, before the fenced refusal.
-        expect(text.indexOf("corabase cloud login")).toBeGreaterThanOrEqual(0);
-        expect(text.indexOf("corabase cloud login")).toBeLessThan(text.indexOf("UNTRUSTED_DATA"));
+        expect(text.indexOf("cora cloud login")).toBeGreaterThanOrEqual(0);
+        expect(text.indexOf("cora cloud login")).toBeLessThan(text.indexOf("UNTRUSTED_DATA"));
         expect(text).toContain("not enabled on this control plane");
     });
 

@@ -1,9 +1,9 @@
 /**
- * Email service types — portable interface shared by RebaseClient and server.
+ * Email service types — portable interface shared by CorabaseClient and server.
  *
  * The concrete SMTP implementation lives in `@corabase/server/email`.
  * This file provides only the consumer-facing contract so that it can be
- * referenced from `RebaseClient` without dragging in nodemailer.
+ * referenced from `CorabaseClient` without dragging in nodemailer.
  */
 
 /**

@@ -1,5 +1,5 @@
 /**
- * CLI command: corabase schema show [table]
+ * CLI command: cora schema show [table]
  *
  * The tables, and one table's columns, relations and row-level security —
  * from `backend/schema` as this checkout declares them, or with `--remote`
@@ -8,7 +8,7 @@
  * you*: a credential without `schema:read` sees no policies, and a table you
  * cannot read is not listed.
  *
- * What an agent reads before `corabase data query`, so it uses the real column
+ * What an agent reads before `cora data query`, so it uses the real column
  * names rather than guessing them.
  */
 import path from "path";

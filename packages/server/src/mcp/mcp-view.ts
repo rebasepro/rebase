@@ -94,7 +94,7 @@ export interface McpViewGrant {
  * the tables in the payload only. The view folds them over the projected
  * tables and the project's code customizations exactly as the admin panel
  * does (`composeCollections` in `@corabase/cms`): `file` as
- * `<RebaseCMS uiConfig>`, then `workspace`, then `user`.
+ * `<CorabaseCMS uiConfig>`, then `workspace`, then `user`.
  *
  * Presentation, not permission: a column a preference marks read-only is
  * shown read-only, and the write tools still decide what may be written.

@@ -5,7 +5,7 @@
  * `afterRead` runs over rows that have already been fetched, so until this
  * existed an application developer who needed the read itself narrowed — a
  * tenant scope, a visibility window, a per-role row filter — had two options:
- * patch this driver, or `corabase eject`.
+ * patch this driver, or `cora eject`.
  *
  * Two properties are load-bearing, and both belong to the *shape* of the thing
  * rather than to how carefully each call site was written.
@@ -53,7 +53,7 @@ import type {
     QueryNarrowing,
     ReadOperation,
     ReadQuery,
-    RebaseCallContext,
+    CorabaseCallContext,
     TableDescriptor,
     TableHooks
 } from "@corabase/types";
@@ -74,7 +74,7 @@ import {
  * services that read through them — and because building a context costs an
  * object that a collection with no hooks should never pay for.
  */
-export type ReadCallContextProvider = () => RebaseCallContext;
+export type ReadCallContextProvider = () => CorabaseCallContext;
 
 /** The `beforeQuery` hooks of one table, in the order they run, and the table they run for. */
 interface ResolvedBeforeQuery {

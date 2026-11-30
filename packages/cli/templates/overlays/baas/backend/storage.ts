@@ -50,7 +50,7 @@ import type { StorageAuthorize } from "@corabase/types";
  * If your bucket really is a public read-only CDN, `storagePublicRead: true` says so
  * instead. If every signed-in caller is genuinely trusted with every file,
  * `storageInsecureAllowAnyAuthenticated: true` says *that* — it is named to be read
- * twice. Both are set on `initializeRebaseBackend` in `index.ts`.
+ * twice. Both are set on `initializeCorabaseBackend` in `index.ts`.
  */
 export const storageAuthorize: StorageAuthorize = ({ key, user, operation }) => {
     // The `public/` prefix is the framework's convention for world-readable objects.

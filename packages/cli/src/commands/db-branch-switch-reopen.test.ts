@@ -1,5 +1,5 @@
 /**
- * `corabase db branch switch <name>` opens a database a killed forced create
+ * `cora db branch switch <name>` opens a database a killed forced create
  * left closed, before it connects — as every `branch` action the driver runs
  * does.
  *

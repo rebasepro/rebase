@@ -1,5 +1,5 @@
 /**
- * The throwaway database `corabase db push` hands Atlas on the managed database.
+ * The throwaway database `cora db push` hands Atlas on the managed database.
  *
  * Atlas refuses a dev database that is not empty, and fails on a replay the
  * dev database cannot run. Both are checked against a real instance.

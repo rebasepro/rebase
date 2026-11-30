@@ -1,7 +1,7 @@
 import React from "react";
 
 import { User } from "@corabase/types";
-import { RebasePlugin, CollectionConfig } from "@corabase/cms-types";
+import { CorabasePlugin, CollectionConfig } from "@corabase/cms-types";
 import { DataEnhancementControllerProvider } from "./components/DataEnhancementControllerProvider";
 import { FormEnhanceAction } from "./components/FormEnhanceAction";
 
@@ -40,7 +40,7 @@ export interface DataEnhancementPluginProps {
  * This is likely the only hook you will need to use.
  * @param props
  */
-export function useDataEnhancementPlugin(props?: DataEnhancementPluginProps): RebasePlugin {
+export function useDataEnhancementPlugin(props?: DataEnhancementPluginProps): CorabasePlugin {
 
     const getConfigForPath = props?.getConfigForPath;
     const endpoint = props?.endpoint;

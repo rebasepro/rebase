@@ -1,5 +1,5 @@
 /**
- * The pieces of `rebaseMcpViewPlugin`'s second build: the view's document, its
+ * The pieces of `corabaseMcpViewPlugin`'s second build: the view's document, its
  * utilities, its entry and the plugins it builds with. Exported for the
  * plugin and for `@corabase/mcp-apps`' generic view, which builds the same
  * way; not part of `@corabase/app/vitePlugin`, which re-exports none of it.
@@ -164,8 +164,8 @@ export function mcpViewWithoutLazyExtras(): Plugin {
  * The view is one chunk, and rolldown refuses `output.manualChunks` beside
  * `codeSplitting: false` — "cannot be used when codeSplitting is set to false".
  * The second build reads the app's own config file, and every scaffold's sets
- * `manualChunks: rebaseManualChunks`, so without this the app built and then
- * its view failed the whole `corabase build`. A merge cannot remove a key, so
+ * `manualChunks: corabaseManualChunks`, so without this the app built and then
+ * its view failed the whole `cora build`. A merge cannot remove a key, so
  * the `config` hook deletes it from the merged config instead.
  */
 export function mcpViewOneChunk(): Plugin {

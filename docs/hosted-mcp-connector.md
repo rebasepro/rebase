@@ -336,7 +336,7 @@ implementation beside the OAuth store.
 
 - **The view** (`ui://rebase/app.html`) is served by the connector, from the
   same `@corabase/mcp-apps` build the server already inlines: the admin
-  panel's own components (`<Rebase>`, `CollectionPanel`, `RecordForm`)
+  panel's own components (`<Corabase>`, `CollectionPanel`, `RecordForm`)
   over a data driver that calls tools. `resources/list` and `resources/read`
   answer from the control plane. The tenant is never asked for
   HTML. The address the tools advertise and `resources/list` names carries
@@ -412,7 +412,7 @@ and shows as "via the Corabase connector" in the console. The tenant logs
 `[Auth] Platform token accepted` with the token's `jti`.
 
 The organization's activity log (what the console's Activity page and
-`corabase cloud activity` read) records the connector's actions as the person,
+`cora cloud activity` read) records the connector's actions as the person,
 labelled "<email> via the Corabase connector". Deploys, rollbacks and env
 changes are recorded by the control plane's own routes, which see that the
 in-process request was the connector's: the mark is the `Request` object in a
@@ -425,7 +425,7 @@ the saas branch `feat/hosted-mcp-connector-audit`, stacked on it.
 
 Two things are left out on purpose:
 
-- `runtime-token` (what `corabase cloud cron` uses) issues `cron:read` only. The
+- `runtime-token` (what `cora cloud cron` uses) issues `cron:read` only. The
   connector signs its own tokens after its own gates, and nothing in the CLI
   would use more; issuing `data:*` there would hand a `--can logs` token a way
   into project data that no command needs.
@@ -440,7 +440,7 @@ Two things are left out on purpose:
 
 1. `McpToolDefinition` gains `annotations` and `title`. `tools/list` sends them,
    and the per-app tools get accurate annotations too.
-2. `initializeRebaseBackend({ mcp: { tools, instructions, scopes } })`: an app
+2. `initializeCorabaseBackend({ mcp: { tools, instructions, scopes } })`: an app
    supplies its own tool set and OAuth scope vocabulary (with consent-screen
    descriptions) in place of the default data tools.
 3. The confirmation protocol: `confirmation.ts`, the `mcp_confirmations` table,

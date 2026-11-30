@@ -1,5 +1,5 @@
 /**
- * `corabase db pull` when the local database stops answering part-way.
+ * `cora db pull` when the local database stops answering part-way.
  *
  * A pull from a LATIN1 database into the managed one ended like this: the
  * restore failed on every statement, and `restoreCopy` returned that failure.
@@ -101,7 +101,7 @@ const EVERY_STATEMENT_FAILED: RestoreOutcome = {
     }, "pglite")
 };
 
-describe("corabase db pull, when the local database stops answering", () => {
+describe("cora db pull, when the local database stops answering", () => {
     let printed: string[];
     let server: UnansweringPostgres | null = null;
 
@@ -125,7 +125,7 @@ describe("corabase db pull, when the local database stops answering", () => {
         fs.rmSync(state.root, { recursive: true, force: true });
     });
 
-    const pull = (...extra: string[]) => dbCommand("pull", ["node", "corabase", "db", "pull", "--from", "postgresql://u:pw@prod.example.com/app", "--yes", ...extra
+    const pull = (...extra: string[]) => dbCommand("pull", ["node", "cora", "db", "pull", "--from", "postgresql://u:pw@prod.example.com/app", "--yes", ...extra
     ]);
 
     it("prints the failed restore and exits 1 when the database never answers a connection", async () => {
@@ -161,6 +161,6 @@ describe("corabase db pull, when the local database stops answering", () => {
         const output = printed.join("\n");
         expect(state.anonymized).toBe(0);
         expect(output).toContain("The copy could not be anonymized");
-        expect(output).toContain("corabase db reset --yes");
+        expect(output).toContain("cora db reset --yes");
     }, 5_000);
 });

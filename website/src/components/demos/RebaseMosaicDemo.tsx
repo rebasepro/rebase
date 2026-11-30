@@ -647,12 +647,12 @@ export default function RebaseMosaicDemo() {
 
                         {/* Code syntax */}
                         <pre className="text-neutral-400">
-              <span className="text-purple-400">import</span> &#123; createRebaseClient &#125; <span
+              <span className="text-purple-400">import</span> &#123; createCorabaseClient &#125; <span
                             className="text-purple-400">from</span> <span
                             className="text-green-400">"@corabase/client"</span>;{"\n"}
                             {"\n"}
                             <span className="text-purple-400">const</span> client = <span
-                            className="text-blue-400">createRebaseClient</span>(&#123;{"\n"}
+                            className="text-blue-400">createCorabaseClient</span>(&#123;{"\n"}
                             {"  "}baseUrl: <span className="text-blue-300">import.meta.env.VITE_API_URL</span>{"\n"}
                             &#125;);{"\n"}
                             {"\n"}

@@ -1,5 +1,5 @@
 /**
- * What `<RebaseCMS>` registers: the served tables, customized, and the
+ * What `<CorabaseCMS>` registers: the served tables, customized, and the
  * external collections beside them. A slug names one collection only.
  */
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";

@@ -99,14 +99,14 @@ scan that never ran.`
             },
             {
                 pkg: "@corabase/cli", script: "test:e2e", args: ["--retry=0"],
-                why: `\`corabase init\` → install → schema generate → db push → dev → auth reset →
+                why: `\`cora init\` → install → schema generate → db push → dev → auth reset →
 db generate → db migrate from scratch → branches, against a real Postgres. It
 failed on main from 2026-09-28 (generated SQL moved to .rebase/sql) and nobody
 saw it: the step that ran it bailed on an earlier package's flake.`
             },
             {
                 pkg: "@corabase/cli", script: "test:integration", args: ["--retry=0"],
-                why: `\`corabase dev\`'s zero-setup database: the PGlite daemon, RLS really enforced on
+                why: `\`cora dev\`'s zero-setup database: the PGlite daemon, RLS really enforced on
 it, daemon adoption (two processes on one data directory would corrupt it),
 LISTEN through the notification proxy, and two-database provisioning. Its
 config said "CI runs both"; until this lane, nothing ran it.`
@@ -182,7 +182,7 @@ non-default ports and fetches from OUTSIDE the container — the SPA, a 401 on a
 unauthenticated read, the collections served to a service key, a seeded admin
 who can sign in — then restarts the api, because provisioning runs on every boot
 and the second one is where a non-idempotent step surfaces. Then again with the
-compose file \`corabase init\` generates, whose environment contract is a different
+compose file \`cora init\` generates, whose environment contract is a different
 one answered by a different writer — and there a file uploaded to the default
 bucket and to a named local one is read back after the container is recreated,
 which only a volume holding both directories survives.`
@@ -202,7 +202,7 @@ The fixtures are frozen, recorded once and never regenerated; see tests/fixtures
                 args: ["--min-tables", "8", "--min-policies", "40", "--strict-baseline"],
                 env: (pg) => ({ RLS_CHECK_DATABASE_URL: pg.url("rebase_acceptance", "?sslmode=disable") }),
                 why: `The scan, pointed at a database this lane generated: \`verify:selfhost\` runs
-\`corabase db push\` over the reference app's collections into rebase_acceptance,
+\`cora db push\` over the reference app's collections into rebase_acceptance,
 so it holds the same artefact a user gets. Findings the collections declare on
 purpose live in tooling/scripts/rls-baseline.json, per table, with a reason.
 The floors are what stop it being vacuous: it runs even when the push above
@@ -233,7 +233,7 @@ entry nothing matches any more, so it cannot later accept a regression.`
                     CORABASE_CRON_SCHEDULER: "false"
                 }),
                 steps: [
-                    { cwd: "app", command: ["pnpm", "exec", "corabase", "db", "push", "--yes"] },
+                    { cwd: "app", command: ["pnpm", "exec", "cora", "db", "push", "--yes"] },
                     { cwd: "app/backend", command: ["pnpm", "exec", "tsx", "src/seed.ts"] },
                     // A test that passes only on a retry fails the run. Retried
                     // away, a 1-in-15 failure reaches the log about once in 3,375

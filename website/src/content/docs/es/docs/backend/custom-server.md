@@ -1,13 +1,13 @@
 ---
-sourceHash: d91c96585fedc748
+sourceHash: 855420f16eb01066
 title: Integración de servidor personalizado
 sidebar_label: Servidor personalizado
-description: Construya el backend de Corabase a partir de piezas públicas en su propio servidor — createRebaseBackend, sus grupos de rutas, mount, attachRealtime y start — o embeba el controlador de Postgres en Express.
+description: Construya el backend de Corabase a partir de piezas públicas en su propio servidor — createCorabaseBackend, sus grupos de rutas, mount, attachRealtime y start — o embeba el controlador de Postgres en Express.
 ---
 
 # Integración de servidor personalizado
 
-`initializeRebaseBackend` es un atajo. Construye todo el backend, lo monta
+`initializeCorabaseBackend` es un atajo. Construye todo el backend, lo monta
 en su aplicación Hono bajo `/api`, conecta el socket de tiempo real a su servidor
 HTTP e inicia el trabajo en segundo plano, todo en una sola llamada. Cuando eso es
 lo que busca, utilícelo.
@@ -26,7 +26,7 @@ Corabase proporciona una utilidad centralizada `loadEnv()` en `@corabase/server`
 import dotenv from "dotenv";
 import { loadEnv } from "@corabase/server";
 
-// `corabase dev` and `corabase start` name the project's .env in DOTENV_CONFIG_PATH.
+// `cora dev` and `cora start` name the project's .env in DOTENV_CONFIG_PATH.
 // Unset, dotenv reads `.env` in the working directory.
 dotenv.config({ path: process.env.DOTENV_CONFIG_PATH, quiet: true });
 
@@ -71,15 +71,15 @@ que utiliza `@corabase/server`, por lo que se instala una sola copia: mantenga a
 
 Consulte `.env.example` en la aplicación generada para ver la lista completa de variables compatibles.
 
-## Un paso por debajo de `initializeRebaseBackend`
+## Un paso por debajo de `initializeCorabaseBackend`
 
-`initializeRebaseBackend` consiste en estas llamadas y nada más:
+`initializeCorabaseBackend` consiste en estas llamadas y nada más:
 
 ```typescript
-import { createRebaseBackend, installUnhandledRejectionHandler, setDefaultBackend } from "@corabase/server";
+import { createCorabaseBackend, installUnhandledRejectionHandler, setDefaultBackend } from "@corabase/server";
 
 installUnhandledRejectionHandler();
-const backend = await createRebaseBackend({
+const backend = await createCorabaseBackend({
     ...options,
     // `false` or `{ tables: false, realtime: false }` in the cases
     // the `provision` section below lists.
@@ -93,9 +93,9 @@ backend.start();
 
 El método `shutdown()` que devuelve también cierra el servidor que se le proporcionó. Aquí está
 lo mismo escrito como el archivo `backend/src/index.ts` de un proyecto, listo para ser modificado.
-`corabase dev` ejecuta ese archivo cuando el proyecto tiene uno, en lugar del arranque
+`cora dev` ejecuta ese archivo cuando el proyecto tiene uno, en lugar del arranque
 propio del runtime. Al pegarlo en un proyecto generado por el scaffold, sirve lo que servía el runtime:
-la API en el puerto que `corabase dev` eligió, el inicio de sesión y registro con la
+la API en el puerto que `cora dev` eligió, el inicio de sesión y registro con la
 tabla de autenticación del proyecto, las tablas que exporta `backend/schema/index.ts`, los
 hooks globales en `backend/hooks.ts`, las funciones en `backend/functions/`, los cron jobs
 en `backend/crons/`, los buckets declarados en `backend/resources.ts` y el CORS
@@ -113,7 +113,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { getRequestListener } from "@hono/node-server";
 import {
     CORS_EXPOSED_HEADERS,
-    createRebaseBackend,
+    createCorabaseBackend,
     installShutdownHandlers,
     installUnhandledRejectionHandler,
     isLocalhostOrigin,
@@ -133,7 +133,7 @@ import "../resources";
 import { storageAuthorize } from "../storage";
 import { hooks } from "../hooks";
 
-// dotenv never overrides a variable already set, so what `corabase dev` sets wins.
+// dotenv never overrides a variable already set, so what `cora dev` sets wins.
 dotenv.config({ path: process.env.DOTENV_CONFIG_PATH, quiet: true });
 const env = loadEnv();
 
@@ -157,7 +157,7 @@ app.use("/*", secureHeaders());
 const server = createServer({ maxHeaderSize: 64 * 1024 }, getRequestListener(app.fetch));
 const { db, pool, connectionString } = createPostgresDatabaseConnection(env.DATABASE_URL);
 
-const backend = await createRebaseBackend({
+const backend = await createCorabaseBackend({
     schemaDir: path.join(root, "backend/schema"),
     hooks,
     functionsDir: path.join(root, "backend/functions"),
@@ -188,7 +188,7 @@ for (const healthPath of ["/health", "/api/health"]) {
     });
 }
 
-// `corabase dev` reads this line to know the backend is up.
+// `cora dev` reads this line to know the backend is up.
 server.listen(env.PORT, () => logger.info(`Server running at http://localhost:${env.PORT}`));
 installShutdownHandlers(
     { shutdown: (timeoutMs) => backend.shutdown(timeoutMs, { server }) },
@@ -199,21 +199,21 @@ installShutdownHandlers(
 Las rutas son las del scaffold; omita la importación y la opción de `hooks` cuando el
 proyecto no tenga un `backend/hooks.ts`. Los usuarios se almacenan en la tabla que
 `backend/schema` declara con `defineAuthTable`, por lo que `auth` no especifica ninguna tabla.
-El archivo se basa en lo que `corabase dev` establece: el
+El archivo se basa en lo que `cora dev` establece: el
 puerto que eligió en `PORT`, la base de datos gestionada en `DATABASE_URL` y el
 archivo `.env` del proyecto en `DOTENV_CONFIG_PATH`. `loadEnv()` valida lo que este
 contiene y genera `JWT_SECRET` en desarrollo cuando no está definido. Si escucha en
 otro puerto, el panel de administración no podrá comunicarse con el servidor; si omite `loadEnv()` y,
 sin `JWT_SECRET`, el inicio de sesión estará deshabilitado.
-`corabase dev` también espera la línea `Server running at http://localhost:<port>`
+`cora dev` también espera la línea `Server running at http://localhost:<port>`
 antes de reportar que el backend está listo. Las opciones de `auth` son las del scaffold; el
 runtime también lee los proveedores de OAuth, el correo electrónico y las demás variables `AUTH_*`,
 así que pase las que utilice, como se describe en [Autenticación](/docs/backend/authentication/).
 El archivo tampoco sirve el panel de administración compilado en producción: el
-punto de entrada generado por [`corabase eject`](/docs/cli/) sí lo hace, con `serveSPA`, y abre
+punto de entrada generado por [`cora eject`](/docs/cli/) sí lo hace, con `serveSPA`, y abre
 una conexión por cada base de datos declarada en `backend/resources.ts`.
 
-`createRebaseBackend` acepta las mismas opciones que `initializeRebaseBackend`,
+`createCorabaseBackend` acepta las mismas opciones que `initializeCorabaseBackend`,
 sin `app`, `server` ni `basePath`, y con `provision` obligatorio.
 Construye todo: abre la base de datos, configura la autenticación y el almacenamiento, carga las
 funciones y los cron jobs, y construye cada grupo de rutas y el cliente
@@ -239,19 +239,19 @@ de `upgrade` del servidor, por lo que su aplicación puede ejecutar su propio se
 
 ### Qué puede modificar la creación de un backend: `provision`
 
-Crear un backend puede ejecutar DDL, por lo que `createRebaseBackend` le pide que decida:
+Crear un backend puede ejecutar DDL, por lo que `createCorabaseBackend` le pide que decida:
 
 | `provision` | Crea | Destinado a |
 |---|---|---|
-| `true` | Todo lo que sirve el backend: las tablas declaradas y sus políticas RLS, la captura de cambios para tiempo real, el rol con el que se ejecutan las solicitudes y las tablas propias del framework (claves de API, ejecuciones de cron, trabajos, métricas). | un despliegue de proceso único; lo que pasa `initializeRebaseBackend` |
-| `false` | Nada, ni en el arranque ni después: las tablas que otros backends crean en el primer uso (claves de idempotencia, reclamaciones de cron) tampoco se crean. El esquema ya debe estar ahí, aplicado mediante `corabase db push`, una migración u otro proceso. Si faltan tablas de autenticación, se rechaza en el arranque; si falta una tabla opcional, su función se desactiva y se indica en el log. | un script, una prueba, un REPL, un proceso de solo lectura, una base de datos que solo su proceso de cambios puede modificar |
+| `true` | Todo lo que sirve el backend: las tablas declaradas y sus políticas RLS, la captura de cambios para tiempo real, el rol con el que se ejecutan las solicitudes y las tablas propias del framework (claves de API, ejecuciones de cron, trabajos, métricas). | un despliegue de proceso único; lo que pasa `initializeCorabaseBackend` |
+| `false` | Nada, ni en el arranque ni después: las tablas que otros backends crean en el primer uso (claves de idempotencia, reclamaciones de cron) tampoco se crean. El esquema ya debe estar ahí, aplicado mediante `cora db push`, una migración u otro proceso. Si faltan tablas de autenticación, se rechaza en el arranque; si falta una tabla opcional, su función se desactiva y se indica en el log. | un script, una prueba, un REPL, un proceso de solo lectura, una base de datos que solo su proceso de cambios puede modificar |
 | `{ tables: false, realtime: false }` | Las tablas del framework y el rol, pero no el esquema de las tablas declaradas ni la captura de cambios. | un proceso que no es propietario del esquema en un despliegue dividido |
 
 Es una opción en lugar de un paso posterior de forma deliberada. El controlador lee las
 tablas a medida que se abre y vincula la captura de cambios a las que existen en ese momento.
 Un `provision()` invocado después se ejecutaría luego de que el controlador ya hubiera
 determinado qué existe. `CORABASE_MIGRATE_ON_BOOT=none` sigue desactivando el esquema de
-tablas para cualquier backend en el proceso. `initializeRebaseBackend` pasa
+tablas para cualquier backend en el proceso. `initializeCorabaseBackend` pasa
 `false` cuando `CORABASE_PROVISION=false`.
 
 ## Montar únicamente los grupos que desee
@@ -261,10 +261,10 @@ montar por separado, en cualquier ruta:
 
 ```typescript
 import { Hono } from "hono";
-import { createRebaseBackend, type HonoEnv } from "@corabase/server";
+import { createCorabaseBackend, type HonoEnv } from "@corabase/server";
 
 const app = new Hono<HonoEnv>();
-const backend = await createRebaseBackend({ database: adapter, auth, tables, defaultRls, functions, provision: true });
+const backend = await createCorabaseBackend({ database: adapter, auth, tables, defaultRls, functions, provision: true });
 
 app.route("/v2/data", backend.routes.data());      // the data API, at a path of your own
 app.route("/hooks", backend.routes.functions());   // getUser(c) and getDriver(c) work inside
@@ -322,7 +322,7 @@ Un backend que haya construido se puede utilizar sin montar nada.
 responde a una `Request` tal como lo haría `mount()` en `/api`:
 
 ```typescript
-const backend = await createRebaseBackend({ database: adapter, schemaDir, provision: false });
+const backend = await createCorabaseBackend({ database: adapter, schemaDir, provision: false });
 
 const { data } = await backend.rebase.dataAsAdmin.posts.find({ limit: 5 });
 const res = await backend.fetch(new Request("http://local/api/meta/schema-version"));
@@ -335,19 +335,19 @@ Las llamadas del plano de control en ese cliente (`rebase.auth`, `rebase.admin`,
 en proceso. Funcionan sin importar dónde, o si acaso, montó los grupos, y
 los middlewares que haya añadido a su propia aplicación no se ejecutan sobre ellas.
 
-Para un script que solo necesita los datos, [`openRebase`](/docs/backend/scripts/)
+Para un script que solo necesita los datos, [`openCorabase`](/docs/backend/scripts/)
 abre la base de datos sin necesidad de construir un backend en absoluto.
 
 ## Varios backends en un mismo proceso
 
-`createRebaseBackend` no escribe variables globales en el proceso. Cada backend mantiene su propio
+`createCorabaseBackend` no escribe variables globales en el proceso. Cada backend mantiene su propio
 estado en `backend.services`, de modo que dos de ellos en un mismo proceso se mantienen independientes: cada uno
 firma y verifica sesiones con sus propias claves, evalúa alcances según sus propios roles,
 comprueba claves de API en su propio almacén y contabiliza los límites de velocidad en su propio registro.
 
 ```typescript
-const a = await createRebaseBackend({ database: adapterA, auth: { jwtSecret: SECRET_A }, tables, provision: true });
-const b = await createRebaseBackend({ database: adapterB, auth: { jwtSecret: SECRET_B }, tables, provision: true });
+const a = await createCorabaseBackend({ database: adapterA, auth: { jwtSecret: SECRET_A }, tables, provision: true });
+const b = await createCorabaseBackend({ database: adapterB, auth: { jwtSecret: SECRET_B }, tables, provision: true });
 
 app.route("/a/data", a.routes.data());
 app.route("/b/data", b.routes.data());   // a session from `a` is a 401 here
@@ -378,7 +378,7 @@ un backend, `rebase`, ya sea importado desde `@corabase/server` o recibido como
 `ctx.rebase`, es ese backend, al igual que el `publish` de tópicos y el `enqueue` de colas.
 En cualquier otro lugar (ámbito de módulo, un script, una prueba) responden por el **valor
 predeterminado del proceso**, que establece `setDefaultBackend(backend)`, y que
-`initializeRebaseBackend` define para su propio backend. Lo mismo ocurre con el resto de la
+`initializeCorabaseBackend` define para su propio backend. Lo mismo ocurre con el resto de la
 API a nivel de módulo: `verifyAccessToken` y los demás helpers de JWT,
 `getAccessModel`, `verifyCredential` y `extractUserFromToken`.
 
@@ -415,21 +415,21 @@ Un nombre que no sea un alcance, o uno integrado mal escrito como `data:raed`, l
 
 ## Apagado
 
-A partir de `initializeRebaseBackend`, entregue el backend al helper integrado en
+A partir de `initializeCorabaseBackend`, entregue el backend al helper integrado en
 lugar de escribir un manejador de señales manual. Este drena el tráfico HTTP, detiene el programador de cron,
 desconecta el tiempo real, cierra el pool SMTP una vez que ya nada pueda enviar mensajes, protege contra
 señales repetidas y fuerza el cierre si el apagado se bloquea:
 
 ```typescript
-import { initializeRebaseBackend, installShutdownHandlers } from "@corabase/server";
+import { initializeCorabaseBackend, installShutdownHandlers } from "@corabase/server";
 
-const backend = await initializeRebaseBackend({ app, server, database: adapter, tables });
+const backend = await initializeCorabaseBackend({ app, server, database: adapter, tables });
 installShutdownHandlers(backend, { onCleanup: () => pool.end() });
 ```
 
 **No** lo combine con su propio `server.close()`: el método `shutdown()` de ese backend
 ya cierra el servidor que se le proporcionó, y un segundo cierre provocará un
-bloqueo mutuo (deadlock). Un backend creado con `createRebaseBackend` cierra un servidor solo cuando se lo
+bloqueo mutuo (deadlock). Un backend creado con `createCorabaseBackend` cierra un servidor solo cuando se lo
 pasa explícitamente, `backend.shutdown(timeoutMs, { server })`, como en el ejemplo al
 inicio de esta página.
 

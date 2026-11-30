@@ -25,7 +25,7 @@ always match the version you have installed.
 | [Master-detail](master-detail.tsx) | `SplitView`: a `CollectionPanel` (`fields`, `onRowClick`, `highlightedIds`) beside the picked row's `RecordForm` (`fields`); in a narrow container the form covers the list. |
 | [Calendar view](calendar-view.tsx) | A new view mode for a collection: rows on a month grid. |
 | [Orders dashboard](orders-dashboard.tsx) | A total (`useRowCount`) and a count per status (`useAggregate`), drawn with `KpiTile` and `BarChart`; the total opens the collection (`KpiTile` `href` + `onClick`) and each bar opens it filtered to that status. |
-| [Custom login screen](custom-login.tsx) | Replacing a built-in screen through `<Rebase components>`. |
+| [Custom login screen](custom-login.tsx) | Replacing a built-in screen through `<Corabase components>`. |
 
 ## Which part for which job
 
@@ -45,7 +45,7 @@ always match the version you have installed.
 
 ## Building blocks
 
-Components you render anywhere under `<Rebase>` and a router.
+Components you render anywhere under `<Corabase>` and a router.
 
 | Name | Package | What it is |
 |---|---|---|
@@ -62,7 +62,7 @@ Components you render anywhere under `<Rebase>` and a router.
 | `ChartCard` | `@corabase/ui` | A chart's card: `title`, `icon`, `headline`, `action`. |
 | `BarChart` | `@corabase/ui` | Categories by size: `bars` (`{ key, label, value }[]`), `onBarClick` makes each bar a button. `loading` / `error` / no bars draw in its place. |
 | `TimeSeriesChart` | `@corabase/ui` | Values over time: `series` (`{ id, label, points: { at, value }[] }[]`), `at` a `Date` or an ISO string. |
-| `RebaseAuthGate` | `@corabase/cms` | Shows the login screen until someone is signed in, then its children. |
+| `CorabaseAuthGate` | `@corabase/cms` | Shows the login screen until someone is signed in, then its children. |
 | `LoginView` | `@corabase/app` | The built-in login screen, to frame or reuse. |
 | `Button` | `@corabase/ui` | And `Card`, `Typography`, `TextField`, `Select`, `Chip`, `Container`, … — the UI kit the admin is drawn with. Use it so your pages look like the rest. |
 
@@ -75,7 +75,7 @@ Components you render anywhere under `<Rebase>` and a router.
 | `useRowCount` | `@corabase/app` | `useRowCount("orders", where)` → `{ count, loading, error }`, counted by the data source. |
 | `useAggregate` | `@corabase/app` | `useAggregate("orders", { select: [{ fn: "count" }], groupBy: ["status"], orderBy: ["count", "desc"] })` → `{ result, loading, error }`: one row per group, each aggregate under its alias (`count`, `sum_total`). Computed by the data source; `error` says so where it cannot. |
 | `useRowWrites` | `@corabase/app` | `{ create, update, remove, saving, error }`: `update("orders", id, { status: "shipped" })`. Each write is the record form's save: the collection's `browserCallbacks` run, then the server's callbacks and rules, and every view of the collection reads it again. |
-| `useRebaseContext` | `@corabase/app` | The context: `context.data.table("orders").find / findById / create / update / delete`, outside React state. Rows as the hooks return them; a write runs the collection's `browserCallbacks` and refreshes its views, as `useRowWrites` does. |
+| `useCorabaseContext` | `@corabase/app` | The context: `context.data.table("orders").find / findById / create / update / delete`, outside React state. Rows as the hooks return them; a write runs the collection's `browserCallbacks` and refreshes its views, as `useRowWrites` does. |
 | `usePermissions` | `@corabase/app` | `canCreate(collection, path)`, `canEdit(collection, path, row)`, `canDelete(collection, path, row)`: what the signed-in user may do, by the collection's rules. |
 | `useAuthController` | `@corabase/app` | The signed-in `user` (uid, roles), and sign-in / sign-out. |
 | `useSnackbarController` | `@corabase/app` | `open({ type, message })` for a toast. |
@@ -89,14 +89,14 @@ Components you render anywhere under `<Rebase>` and a router.
 
 | To add… | Put a component in | Recipe |
 |---|---|---|
-| A page | `<RebaseCMS views={[{ slug, name, icon, view }]}>` | site settings, dashboard, master-detail |
+| A page | `<CorabaseCMS views={[{ slug, name, icon, view }]}>` | site settings, dashboard, master-detail |
 | A view mode for a collection | `collectionViews={[{ key, name, Builder }]}` + `admin.customViews: ["key"]` | calendar view |
 | A button in a collection's toolbar | `admin.Actions: [Component]` | bulk set status |
 | A button on a record, and on every row and card | `admin.entityActions: [{ key, name, icon, onClick, collapsed: false }]`, or for one panel `collectionOverrides.entityActions` | approval queue |
 | A tab on a record | `admin.entityViews: [{ key, name, Builder }]` | |
 | How one field is edited or shown | `admin.Field` / `admin.Preview` on the property | |
-| Something beside a built-in part | `<Rebase slots={[{ slot, Component }]}>` (`home.cards`, `form.after`, `collection.toolbar`, …) | |
-| A replacement for a built-in part | `<Rebase components={{ "Auth.LoginView": { Component } }}>` — or `wrap: true` to keep the original inside yours | custom login |
+| Something beside a built-in part | `<Corabase slots={[{ slot, Component }]}>` (`home.cards`, `form.after`, `collection.toolbar`, …) | |
+| A replacement for a built-in part | `<Corabase components={{ "Auth.LoginView": { Component } }}>` — or `wrap: true` to keep the original inside yours | custom login |
 
 ## What each place hands your component
 

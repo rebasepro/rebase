@@ -1,5 +1,5 @@
 /**
- * `initializeRebaseBackend` keeps the metrics sampler's stop and its shutdown
+ * `initializeCorabaseBackend` keeps the metrics sampler's stop and its shutdown
  * calls it.
  *
  * The unit half is in `metrics-history-lifecycle.test.ts`; this is the wiring,
@@ -9,7 +9,7 @@
 import { createServer } from "http";
 import { Hono } from "hono";
 import type { BackendBootstrapper } from "@corabase/types";
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, fakeDataDriver } from "./helpers/server-b-fakes";
 import { tablesFrom } from "./helpers/tables";
@@ -32,7 +32,7 @@ function bootstrapper(): BackendBootstrapper {
 }
 
 it("stops the metrics sampler on backend.shutdown()", async () => {
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app: new Hono<HonoEnv>(),
         server: createServer(),
         cronPersistence: false,

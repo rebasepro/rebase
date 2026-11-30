@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import type { AuthChangeEvent } from "@corabase/types";
-import { createMemoryStorage, createRebaseClient, type AuthStorage } from "../src/index";
+import { createMemoryStorage, createCorabaseClient, type AuthStorage } from "../src/index";
 
 /**
  * A cookie-mode session across page loads.
@@ -104,7 +104,7 @@ function createBrowser() {
         browser,
         /** A page load: a new client, in this browser. */
         load() {
-            const client = createRebaseClient({
+            const client = createCorabaseClient({
                 baseUrl: "http://api.test",
                 realtime: false,
                 fetch: fetchFn,

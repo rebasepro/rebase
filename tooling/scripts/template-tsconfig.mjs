@@ -1,5 +1,5 @@
 /**
- * Reading the tsconfigs `corabase init` ships, for `check-templates.mjs`.
+ * Reading the tsconfigs `cora init` ships, for `check-templates.mjs`.
  *
  * Its own module so the reading can be tested without running the template
  * gate, which materializes and compiles every preset.

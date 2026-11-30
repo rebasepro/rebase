@@ -34,7 +34,7 @@ jest.mock("@corabase/app", () => {
     const translation = { t: (key: string) => key };
     const wrapped = new Map<unknown, unknown>();
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useAuthController: () => auth,
         useAnalyticsController: () => analytics,
         useCustomizationController: () => customization,

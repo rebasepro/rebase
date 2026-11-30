@@ -55,7 +55,7 @@ describe("concurrent subscriptions on a cold socket", () => {
         // settled. The rest awaited forever, and the `subscribe_collection`
         // frames behind them were never sent: the board's columns reported
         // "Subscription timed out" thirty seconds later.
-        const { RebaseWebSocketClient } = await import("./websocket");
+        const { CorabaseWebSocketClient } = await import("./websocket");
         const { FakeWS, sent } = fakeSocket();
 
         // The socket authenticates itself on open, which would settle auth
@@ -75,7 +75,7 @@ describe("concurrent subscriptions on a cold socket", () => {
             return "token";
         };
 
-        const client = new RebaseWebSocketClient({
+        const client = new CorabaseWebSocketClient({
             websocketUrl: "ws://localhost:1234",
             WebSocket: FakeWS,
             getAuthToken

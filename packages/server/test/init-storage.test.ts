@@ -34,7 +34,7 @@ const FORCE_SPELLINGS: [value: string | undefined, forced: boolean][] = [
     [" TRUE ", true]
 ];
 
-/** The default bucket, as `corabase status` sees a project that declared none. */
+/** The default bucket, as `cora status` sees a project that declared none. */
 const DEFAULT_BUCKET: ResourceDeclaration = {
     kind: "bucket",
     key: DEFAULT_RESOURCE_KEY,
@@ -57,7 +57,7 @@ describe("FORCE_LOCAL_STORAGE", () => {
         else process.env.FORCE_LOCAL_STORAGE = originalForce;
     });
 
-    it.each(FORCE_SPELLINGS)("=%p forces local storage in production: %p — and corabase status agrees", async (value, forced) => {
+    it.each(FORCE_SPELLINGS)("=%p forces local storage in production: %p — and cora status agrees", async (value, forced) => {
         if (value === undefined) delete process.env.FORCE_LOCAL_STORAGE;
         else process.env.FORCE_LOCAL_STORAGE = value;
 
@@ -65,7 +65,7 @@ describe("FORCE_LOCAL_STORAGE", () => {
         const { storageController } = await initializeStorage({ type: "local", basePath: tempDir }, true);
         expect(storageController?.getType()).toBe(forced ? "local" : undefined);
 
-        // `corabase status`: does it promise the same thing? Two readers of one
+        // `cora status`: does it promise the same thing? Two readers of one
         // decision, held to one row, so neither can be fixed without the other.
         const verdict = resourceResolver("bucket")!.resolve(
             DEFAULT_BUCKET,

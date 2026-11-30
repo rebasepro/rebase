@@ -1,5 +1,5 @@
 ---
-sourceHash: 86ee7e0b4cc4cba1
+sourceHash: 0858126b58fb6873
 title: Despliegue
 sidebar_label: Visión general
 description: Dónde se puede ejecutar un proyecto de Corabase — Corabase Cloud, tu propio servidor, Kubernetes o una plataforma de contenedores administrada — y qué guía abrir para cada caso.
@@ -8,7 +8,7 @@ description: Dónde se puede ejecutar un proyecto de Corabase — Corabase Cloud
 ## Qué despliegas
 
 Un despliegue de Corabase consta de dos piezas separables: la **imagen de runtime publicada**
-(`rebasepro/server`) y el **bundle** que `corabase build` genera a partir de tu
+(`rebasepro/server`) y el **bundle** que `cora build` genera a partir de tu
 proyecto. No es necesario compilar ninguna imagen de aplicación, y actualizar Corabase es simplemente
 cambiar una etiqueta en lugar de recompilar. El mismo bundle se ejecuta en una laptop con Docker
 Compose, en Corabase Cloud y en cada una de las plataformas que figuran a continuación.
@@ -21,7 +21,7 @@ administrador antes del primer inicio.
 ## Ejecútalo por mí
 
 - **[Corabase Cloud](/docs/deployment/cloud/)** — el mismo Corabase, operado para
-  ti: `corabase cloud deploy` desde tu proyecto, una base de datos por proyecto, copias de seguridad
+  ti: `cora cloud deploy` desde tu proyecto, una base de datos por proyecto, copias de seguridad
   y TLS incluidos.
 - **[Runtime de backend administrado](/docs/deployment/managed-runtime/)** — lo que un
   backend con `runtime: "managed"` puede hacer allí: paquetes, memoria, tiempos de espera,

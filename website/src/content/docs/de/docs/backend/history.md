@@ -1,5 +1,5 @@
 ---
-sourceHash: 2906a4b999af6674
+sourceHash: 395b259dcf098704
 title: Entity-Historie
 sidebar_label: Entity-Historie
 description: Verfolgen Sie jede Änderung an Ihren Entitäten mit einem vollständigen Audit-Trail – wer was wann geändert hat, sowie die vollständige Vorher-/Nachher-Entität.
@@ -14,7 +14,7 @@ Die Entitätshistorie zeichnet bei jedem Erstellen, Aktualisieren und Löschen e
 :::note[Wo dies hingehört]
 **Managed Runtime** – standardmäßig aktiviert. `CORABASE_HISTORY=false` in `.env` deaktiviert sie.
 
-**Ejected** – `history: true` in `initializeRebaseBackend({ … })`. Die unten gezeigte Objektform – `{ retention }` – ist nur im Ejected-Modus verfügbar; die Umgebungsvariable ist ein Boolean.
+**Ejected** – `history: true` in `initializeCorabaseBackend({ … })`. Die unten gezeigte Objektform – `{ retention }` – ist nur im Ejected-Modus verfügbar; die Umgebungsvariable ist ein Boolean.
 
 Die vollständige Übersicht finden Sie in der [Backend-Übersicht](/docs/backend/#where-each-option-lives).
 :::
@@ -23,13 +23,13 @@ Die vollständige Übersicht finden Sie in der [Backend-Übersicht](/docs/backen
 
 :::note[Wo dies hingehört]
 **Managed Runtime:** `CORABASE_HISTORY` (standardmäßig `true`; auf `false` setzen, um sie zu deaktivieren). Retention-Einstellungen haben keine Entsprechung als Umgebungsvariable – führen Sie Eject aus, um sie zu ändern.
-**Ejected:** `initializeRebaseBackend({ history })` in `backend/src/index.ts`.
+**Ejected:** `initializeCorabaseBackend({ history })` in `backend/src/index.ts`.
 :::
 
-Aktivieren Sie die Historie in `initializeRebaseBackend`:
+Aktivieren Sie die Historie in `initializeCorabaseBackend`:
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     // ...
     history: true
 });
@@ -162,7 +162,7 @@ Jede Entität behält außerdem höchstens ihre **200** neuesten Einträge. Dies
 
 Nach jeder vom Server aufgezeichneten Änderung wird die geänderte Entität bereinigt: Ihre Einträge, die älter als der Aufbewahrungszeitraum sind, werden entfernt, danach alles jenseits der neuesten 200. Dies läuft asynchron ab und blockiert den Schreibvorgang nicht.
 
-Ein Schreibvorgang über [`openRebase` oder `corabase console`](/docs/backend/scripts/) zeichnet seinen Historieeintrag auf, bereinigt jedoch nichts, da ein Skript die für Ihren Server konfigurierte Retention nicht kennen kann. Der Server bereinigt diese Entität beim nächsten Schreibvorgang auf sie sowie beim stündlichen Bereinigungslauf unten.
+Ein Schreibvorgang über [`openCorabase` oder `cora console`](/docs/backend/scripts/) zeichnet seinen Historieeintrag auf, bereinigt jedoch nichts, da ein Skript die für Ihren Server konfigurierte Retention nicht kennen kann. Der Server bereinigt diese Entität beim nächsten Schreibvorgang auf sie sowie beim stündlichen Bereinigungslauf unten.
 
 Einmal pro Stunde löscht das Backend außerdem für jede Entität alle Einträge, die älter als der Aufbewahrungszeitraum sind. Zuvor wurde die Historie einer Entität, die nie wieder beschrieben wurde – darunter jede gelöschte Entität –, überhaupt nicht bereinigt. Der Bereinigungslauf:
 

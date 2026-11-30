@@ -1,5 +1,5 @@
 ---
-sourceHash: 11f9d4124025d349
+sourceHash: fed7325f9252c2fd
 title: Autenticación
 sidebar_label: Autenticación
 description: Autenticación en el lado del cliente con el SDK de Corabase — inicio de sesión con correo/contraseña, proveedores OAuth, gestión de sesiones y escuchadores de estado de autenticación.
@@ -171,7 +171,7 @@ await client.auth.linkAnonymous("user@example.com", "correct-horse-battery");
 | `NOT_ANONYMOUS` (400) | La sesión actual pertenece a una cuenta ordinaria |
 | `EMAIL_EXISTS` (409) | La dirección ya tiene una cuenta — inicia sesión en esa en su lugar |
 
-Un invitado que nunca regresa permanece como una fila. Un administrador los elimina con `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` y `client.admin.deleteGuests({ lastSeenBefore })`, o en Corabase Cloud con [`corabase cloud guests`](/docs/cli/cloud/#guests). Estos métodos solo afectan a los invitados, y `deleteGuests` funciona en lotes: repítelo mientras `remaining` no sea 0, con `offset` configurado según cuántos se han omitido hasta el momento.
+Un invitado que nunca regresa permanece como una fila. Un administrador los elimina con `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` y `client.admin.deleteGuests({ lastSeenBefore })`, o en Corabase Cloud con [`cora cloud guests`](/docs/cli/cloud/#guests). Estos métodos solo afectan a los invitados, y `deleteGuests` funciona en lotes: repítelo mientras `remaining` no sea 0, con `offset` configurado según cuántos se han omitido hasta el momento.
 
 ## Vincular un proveedor a una cuenta existente
 
@@ -263,7 +263,7 @@ Una solicitud nunca se envía con un token que el cliente sabe que ha caducado: 
 ## Dónde reside la sesión: `authFlowMode`
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     auth: { authFlowMode: "cookie" }
 });
@@ -274,7 +274,7 @@ const client = createRebaseClient({
 | `"cookie"` | Una cookie **HttpOnly** que establece el backend. Los scripts que se ejecutan en tu página no pueden leerla, lo que la hace segura frente a XSS | En un navegador |
 | `"json"` | Se devuelve en el cuerpo de la respuesta, se guarda en `storage` (`localStorage` de forma predeterminada) | Fuera del navegador (Node, workers, React Native), y en un navegador cuando pasas tu propio `storage` |
 
-El modo cookie necesita `auth.cookieAuth` en el backend: el entorno de ejecución de Corabase (y por ende Corabase Cloud) siempre lo habilita, y a partir de la versión 0.30 también lo hace `initializeRebaseBackend` a menos que configure `cookieAuth: false`. El modo json funciona con ambos: sus solicitudes de autenticación llevan `x-rebase-auth-flow: json`, respondiendo con el token de actualización en el cuerpo. Un backend anterior a la versión 0.29 no entrega ninguno a un cliente json, por lo que su sesión termina tras aproximadamente una hora, y el cliente registra en los logs qué modo usar (a menos que haya pasado `storage`).
+El modo cookie necesita `auth.cookieAuth` en el backend: el entorno de ejecución de Corabase (y por ende Corabase Cloud) siempre lo habilita, y a partir de la versión 0.30 también lo hace `initializeCorabaseBackend` a menos que configure `cookieAuth: false`. El modo json funciona con ambos: sus solicitudes de autenticación llevan `x-rebase-auth-flow: json`, respondiendo con el token de actualización en el cuerpo. Un backend anterior a la versión 0.29 no entrega ninguno a un cliente json, por lo que su sesión termina tras aproximadamente una hora, y el cliente registra en los logs qué modo usar (a menos que haya pasado `storage`).
 
 Pasar tu propio `storage` mantiene un cliente de navegador en modo json, útil para un segundo cliente que mantiene su propio inicio de sesión aparte de la cookie de la página, como un invitado junto a la cuenta que ha iniciado sesión. Su token de actualización reside en ese almacenamiento, donde los scripts de la página pueden leerlo, por lo que se recomienda mantener la cuenta principal de la página en modo cookie.
 
@@ -322,7 +322,7 @@ function useCurrentUser() {
 }
 ```
 
-`useRebaseAuthController` en `@corabase/app` ya hace esto, por lo que una aplicación construida sobre la plantilla generada lo obtiene de forma automática. Las solicitudes de datos no necesitan esperar: una realizada a mitad de la restauración se envía una vez que esta finaliza — como el usuario restaurado o de forma anónima —, por lo que un primer render nunca leerá un listado público en lugar del propio del usuario.
+`useCorabaseAuthController` en `@corabase/app` ya hace esto, por lo que una aplicación construida sobre la plantilla generada lo obtiene de forma automática. Las solicitudes de datos no necesitan esperar: una realizada a mitad de la restauración se envía una vez que esta finaliza — como el usuario restaurado o de forma anónima —, por lo que un primer render nunca leerá un listado público en lugar del propio del usuario.
 
 Una restauración que renueva un token (un token almacenado expirado o el modo cookie) llega a `onAuthStateChange` como `TOKEN_REFRESHED`; un token almacenado que todavía es válido se adopta de forma silenciosa. Por lo tanto, un escuchador no puede indicarte si la restauración finalizó: un inicio que no emite nada es indistinguible de uno que aún está en curso. Espera a `isInitialized()` para responder a esa duda y usa el escuchador para cambios posteriores.
 
@@ -483,10 +483,10 @@ const config = await client.auth.getAuthConfig();
 De forma predeterminada, las sesiones se almacenan en `localStorage`. Puedes personalizar esto con la opción `auth`:
 
 ```typescript
-import { createRebaseClient, createCookieStorage } from "@corabase/client";
+import { createCorabaseClient, createCookieStorage } from "@corabase/client";
 
 // Use cookies instead of localStorage
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: import.meta.env.VITE_API_URL,
     auth: {
         storage: createCookieStorage({

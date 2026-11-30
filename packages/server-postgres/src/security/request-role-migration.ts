@@ -2,7 +2,7 @@ import { ensureAppRole, recordRequestRoles, type RawSqlRunner } from "./rls-enfo
 
 /**
  * Move a database from one set of request roles to another — what
- * `corabase db request-role migrate --to …` runs.
+ * `cora db request-role migrate --to …` runs.
  *
  * A role belongs to the cluster, so renaming one (`ALTER ROLE … RENAME`) moves
  * every database's grants at once, including another project's that shares

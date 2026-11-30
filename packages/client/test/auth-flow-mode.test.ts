@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { createMemoryStorage, resolveAuthFlowMode } from "../src/auth";
-import { createRebaseClient } from "../src/index";
+import { createCorabaseClient } from "../src/index";
 import { AUTH_FLOW_HEADER } from "@corabase/types";
 
 /**
@@ -92,8 +92,8 @@ afterEach(() => {
     setDocument(false);
 });
 
-function client(fetchFn: typeof fetch, auth: Parameters<typeof createRebaseClient>[0]["auth"] = {}) {
-    const c = createRebaseClient({ baseUrl: "http://api.test", realtime: false, fetch: fetchFn, auth: { autoRefresh: false, ...auth } });
+function client(fetchFn: typeof fetch, auth: Parameters<typeof createCorabaseClient>[0]["auth"] = {}) {
+    const c = createCorabaseClient({ baseUrl: "http://api.test", realtime: false, fetch: fetchFn, auth: { autoRefresh: false, ...auth } });
     clients.push(c);
     return c;
 }

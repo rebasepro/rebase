@@ -4,13 +4,13 @@ import {
     buildQueryBody,
     buildQueryString,
     FindParams,
-    RebaseApiError,
+    CorabaseApiError,
     Transport,
     type ResponseMeta,
     type SoftDeletedRows,
     writeFilterBody
 } from "./transport";
-import type { RebaseWebSocketClient } from "./websocket";
+import type { CorabaseWebSocketClient } from "./websocket";
 import {
     FindAllParams,
     FindResult,
@@ -41,7 +41,7 @@ import {
     type RelationAggregateSort,
     type RestoreOptions,
     type TrashClient,
-    RebaseClientError
+    CorabaseClientError
 } from "@corabase/types";
 import { collectAllPages, etagOf, normalizeOrderBy, paginateFind, resolveFindWindow, withETag } from "@corabase/common";
 
@@ -55,7 +55,7 @@ import { SDKQueryBuilder } from "./sdk_query_builder";
  * `undefined is not a function`.
  */
 const NO_SOCKET =
-    "Listen is only available when RebaseClient is configured with a websocketUrl, "
+    "Listen is only available when CorabaseClient is configured with a websocketUrl, "
     + "and not when it was created with realtime: false.";
 
 /**
@@ -65,12 +65,12 @@ const NO_SOCKET =
  * a frame is JSON, where `undefined` becomes `null` or vanishes, and either
  * reading matches rows the caller never named.
  */
-function undefinedFilterRefusal(params: Pick<FindParams, "where" | "logical" | "include"> | undefined): RebaseClientError | undefined {
+function undefinedFilterRefusal(params: Pick<FindParams, "where" | "logical" | "include"> | undefined): CorabaseClientError | undefined {
     if (!params) return undefined;
     try {
         assertFilterValuesDefined(params);
     } catch (error) {
-        if (error instanceof RebaseClientError) return error;
+        if (error instanceof CorabaseClientError) return error;
         throw error;
     }
     return undefined;
@@ -89,11 +89,11 @@ function undefinedFilterRefusal(params: Pick<FindParams, "where" | "logical" | "
  * cursor for one, so it was dropped, and page one streamed to a caller who had
  * asked for page two.
  */
-function listenRefusal(params: FindParams | undefined): RebaseClientError | undefined {
+function listenRefusal(params: FindParams | undefined): CorabaseClientError | undefined {
     const filterRefusal = undefinedFilterRefusal(params);
     if (filterRefusal) return filterRefusal;
     if (params?.after) {
-        return new RebaseClientError(
+        return new CorabaseClientError(
             "listen() cannot continue from a cursor: a subscription re-runs its query on every write, and "
             + "`after` names a place in one run of it. Use `offset` or `page` for a live window, or "
             + "`find({ after })` to read the page once.",
@@ -110,7 +110,7 @@ function listenRefusal(params: FindParams | undefined): RebaseClientError | unde
 export type TableTransport = Pick<Transport, "request" | "baseUrl" | "apiPath">;
 
 /** The part of the realtime client a table client listens through. */
-export type TableRealtime = Pick<RebaseWebSocketClient, "listenCollection" | "listenOne">;
+export type TableRealtime = Pick<CorabaseWebSocketClient, "listenCollection" | "listenOne">;
 
 /**
  * Counts currently in flight, **per client**, keyed by the exact request they
@@ -212,8 +212,8 @@ function sendsQueryBody(
  * used to resolve as an empty page, or the row `{}`, or throw a bare
  * `TypeError` — none of which `switch (e.code)` could tell from a real answer.
  */
-function unexpectedResponse(slug: string, method: string, status: number, expected: string): RebaseApiError {
-    return new RebaseApiError(
+function unexpectedResponse(slug: string, method: string, status: number, expected: string): CorabaseApiError {
+    return new CorabaseApiError(
         `${method} on "${slug}" got ${status === 204 ? "a 204 with no body" : `a ${status} without ${expected}`} from the server. ` +
         "This usually means something other than the Corabase API answered — a proxy, or a route outside the API — so check the API URL configuration.",
         { status, code: "UNEXPECTED_RESPONSE" }
@@ -221,12 +221,12 @@ function unexpectedResponse(slug: string, method: string, status: number, expect
 }
 
 /**
- * A bulk call given something other than an array. A `RebaseClientError` with
+ * A bulk call given something other than an array. A `CorabaseClientError` with
  * the code the server uses for the same mistake in a request body, so one
  * `case "INVALID_BULK_BODY"` covers both.
  */
-export function invalidBulkBody(message: string): RebaseClientError {
-    return new RebaseClientError(message, { code: "INVALID_BULK_BODY" });
+export function invalidBulkBody(message: string): CorabaseClientError {
+    return new CorabaseClientError(message, { code: "INVALID_BULK_BODY" });
 }
 
 async function readWithParams<T>(
@@ -246,7 +246,7 @@ async function readWithParams<T>(
             body: JSON.stringify(buildQueryBody(params, deleted))
         });
     } catch (error) {
-        if (!(error instanceof RebaseApiError) || (error.status !== 404 && error.status !== 405)) throw error;
+        if (!(error instanceof CorabaseApiError) || (error.status !== 404 && error.status !== 405)) throw error;
         // A server without the route, or a table it does not
         // have: the GET tells the two apart. A 404 from it as well
         // is the table's, and says nothing about the route.
@@ -255,7 +255,7 @@ async function readWithParams<T>(
             serversWithoutRoute.add(transport);
             return answer;
         } catch (getError) {
-            if (!(getError instanceof RebaseApiError && getError.status === 404)) {
+            if (!(getError instanceof CorabaseApiError && getError.status === 404)) {
                 serversWithoutRoute.add(transport);
             }
             throw getError;
@@ -264,7 +264,7 @@ async function readWithParams<T>(
 }
 
 function isCountReadAsFilter(error: unknown): boolean {
-    if (!(error instanceof RebaseApiError) || error.status !== 400 || error.code !== "UNKNOWN_FILTER_FIELD") {
+    if (!(error instanceof CorabaseApiError) || error.status !== 400 || error.code !== "UNKNOWN_FILTER_FIELD") {
         return false;
     }
     const details = error.details;
@@ -359,7 +359,7 @@ const DEFAULT_SOFT_DELETE_FIELD = "deletedAt";
  * {@link SDKTableClient} contract — flat rows (no Entity wrapper), plus
  * fluent query-builder methods (`.where()`, `.orderBy()`, …).
  *
- * This is what `createRebaseClient().data.<table>` returns. It is not a
+ * This is what `createCorabaseClient().data.<table>` returns. It is not a
  * separate API from {@link SDKTableClient}; it only widens it with
  * `count()` and the reactive `observe()` pair. Program against
  * {@link SDKTableClient} when you want a transport-agnostic type.
@@ -450,7 +450,7 @@ function isDotSegment(segment: string): boolean {
  */
 function tablePathSegment(slug: string): string {
     if (slug.replace(/[\t\n\r]/g, "").split(/[/\\]/).some(isDotSegment)) {
-        throw new RebaseClientError(
+        throw new CorabaseClientError(
             `Invalid table path ${JSON.stringify(slug)}: a \`.\` or \`..\` segment would leave /data.`,
             { code: "INVALID_TABLE_PATH", details: { path: slug } }
         );
@@ -466,7 +466,7 @@ function tablePathSegment(slug: string): string {
 function rowIdSegment(id: string | number): string {
     const segment = encodeURIComponent(String(id));
     if (isDotSegment(segment)) {
-        throw new RebaseClientError(
+        throw new CorabaseClientError(
             `Invalid row id ${JSON.stringify(String(id))}: it would address the table, not a row.`,
             { code: "INVALID_ID", details: { id } }
         );
@@ -632,7 +632,7 @@ export function createTableClient<M extends Record<string, unknown> = Record<str
                 if (Object.keys(raw).length === 0) throw unexpectedResponse(slug, "findById()", meta.status ?? 200, "a row");
                 return withETag(raw as M, meta.etag);
             } catch (err) {
-                if (err instanceof RebaseApiError && err.status === 404) {
+                if (err instanceof CorabaseApiError && err.status === 404) {
                     return undefined;
                 }
                 throw err;
@@ -645,7 +645,7 @@ export function createTableClient<M extends Record<string, unknown> = Record<str
                 // 404 rather than a bespoke code: it is the same outcome the
                 // transport would have surfaced, and row-level security makes
                 // "no such row" and "not yours" the same answer on purpose.
-                throw new RebaseApiError(
+                throw new CorabaseApiError(
                     `No record with id ${JSON.stringify(String(id))} in "${slug}".`,
                     { status: 404, code: "NOT_FOUND" }
                 );

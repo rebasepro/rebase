@@ -1,5 +1,5 @@
 /**
- * What `corabase schema introspect` writes for one table, column by column.
+ * What `cora schema introspect` writes for one table, column by column.
  *
  * Built inputs, so each case states exactly the catalogue it reads; the real
  * schemas are `introspect-real-generation.test.ts`. Every generated module is

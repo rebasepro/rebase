@@ -1,16 +1,16 @@
-import { createRebaseClient } from "./index";
-import { RebaseApiError, RebaseClientError } from "@corabase/types";
+import { createCorabaseClient } from "./index";
+import { CorabaseApiError, CorabaseClientError } from "@corabase/types";
 
 /**
  * Every client-side failure carries a code.
  *
- * `RebaseClientError`'s constructor took a message and nothing else, so an
+ * `CorabaseClientError`'s constructor took a message and nothing else, so an
  * undefined filter value, an unknown accessor, `listen()` on a client built
  * with `realtime: false`, a function name with a `/` and `refreshSession()`
  * while signed out all arrived with `code === undefined` — and the `switch
  * (e.code)` the errors documentation shows fell to `default: throw e` for every
  * one of them. `OFFLINE` was the only client-side code that worked, because
- * that one path minted a `RebaseApiError` instead.
+ * that one path minted a `CorabaseApiError` instead.
  */
 describe("a client-side error", () => {
     beforeEach(() => { jest.spyOn(console, "warn").mockImplementation(() => undefined); });
@@ -19,20 +19,20 @@ describe("a client-side error", () => {
         status: 200, headers: { "Content-Type": "application/json" }
     });
 
-    const client = (options: Record<string, unknown> = {}) => createRebaseClient({
+    const client = (options: Record<string, unknown> = {}) => createCorabaseClient({
         baseUrl: "http://localhost:9999",
         realtime: false,
         fetch: fetchStub,
         ...options
     });
 
-    /** Run `fn`, and hand back the `RebaseClientError` it threw. */
-    async function refusal(fn: () => unknown): Promise<RebaseClientError> {
+    /** Run `fn`, and hand back the `CorabaseClientError` it threw. */
+    async function refusal(fn: () => unknown): Promise<CorabaseClientError> {
         try {
             await fn();
         } catch (error) {
-            expect(error).toBeInstanceOf(RebaseClientError);
-            return error as RebaseClientError;
+            expect(error).toBeInstanceOf(CorabaseClientError);
+            return error as CorabaseClientError;
         }
         throw new Error("expected a refusal");
     }
@@ -87,13 +87,13 @@ describe("a client-side error", () => {
         expect(error.code).toBe("INVALID_FUNCTION_PATH");
     });
 
-    it("is catchable as a RebaseApiError, with no status", async () => {
-        // The documented single `catch`: `RebaseClientError extends
-        // RebaseApiError`, and the absent `status` is what says it never
+    it("is catchable as a CorabaseApiError, with no status", async () => {
+        // The documented single `catch`: `CorabaseClientError extends
+        // CorabaseApiError`, and the absent `status` is what says it never
         // reached the wire.
         const error = await refusal(() => client().functions.invoke("a/b"));
 
-        expect(error).toBeInstanceOf(RebaseApiError);
+        expect(error).toBeInstanceOf(CorabaseApiError);
         expect(error.status).toBeUndefined();
         expect(error.code).toBeTruthy();
     });

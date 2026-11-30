@@ -4,7 +4,7 @@ import type { EmailService } from "@corabase/types";
 /**
  * What `rebase.email` is when nothing configured mail.
  *
- * `RebaseServerClient` declares `email: EmailService` — not optional — and until
+ * `CorabaseServerClient` declares `email: EmailService` — not optional — and until
  * now the property was simply absent whenever the backend booted without
  * `auth.email`. So a cron job or a custom function written against the type
  * compiled, deployed, and died on `Cannot read properties of undefined (reading
@@ -22,7 +22,7 @@ import type { EmailService } from "@corabase/types";
 export function createUnconfiguredEmailService(): EmailService {
     const explain = () =>
         "Email service not configured. Set SMTP_HOST (with SMTP_PORT, SMTP_USER, SMTP_PASS " +
-        "as your provider requires), or pass `auth.email` to initializeRebaseBackend. " +
+        "as your provider requires), or pass `auth.email` to initializeCorabaseBackend. " +
         "Outside production, an absolute FRONTEND_URL alone gets you the development sink, " +
         "which captures mail and prints its links.";
 

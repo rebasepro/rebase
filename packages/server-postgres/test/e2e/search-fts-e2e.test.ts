@@ -57,7 +57,7 @@ describe("opt-in full-text search, end to end", () => {
         client = new pg.Client({ connectionString: container.connectionString });
         await client.connect();
 
-        // Exactly what `corabase db push` would write — no hand-edits.
+        // Exactly what `cora db push` would write — no hand-edits.
         const ddl = await generatePostgresDdl(compileSet([talents as LegacyCollectionConfig]), { includePolicies: false });
         await client.query(ddl);
 

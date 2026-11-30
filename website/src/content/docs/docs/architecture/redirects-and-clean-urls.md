@@ -92,7 +92,7 @@ query kept:
 one placeholder file in it, such as an `index.html`, since git keeps no empty
 directory. No request reaches it. On Corabase Cloud the deploy registers
 `example.com` like any app's hostname, and prints the A record the domain's
-apex needs. Unlike [`corabase cloud domains redirect`](/docs/cli/cloud/), which
+apex needs. Unlike [`cora cloud domains redirect`](/docs/cli/cloud/), which
 sends a domain to the project's primary domain, a redirect can send it
 anywhere, and a domain an app is served on is never redirected to the primary.
 
@@ -158,12 +158,12 @@ function, which can answer with any redirect it decides on.
 ## Where they apply
 
 Both are served by the runtime, from the built bundle, wherever it runs:
-`corabase start`, a self-hosted server, and on Corabase Cloud every static app
-`corabase cloud deploy` folds into the backend's bundle. Under `corabase dev`, an
+`cora start`, a self-hosted server, and on Corabase Cloud every static app
+`cora cloud deploy` folds into the backend's bundle. Under `cora dev`, an
 app with no build step is served by the dev backend with both. An app with a
 build runs on Vite's dev server, which applies neither; try them against a
-build with `corabase start`. A static app deployed to Corabase Cloud on its own
-(`corabase cloud deploy <app>`) is served by static hosting, which does not apply
+build with `cora start`. A static app deployed to Corabase Cloud on its own
+(`cora cloud deploy <app>`) is served by static hosting, which does not apply
 them yet, so that deploy is refused; deploy the backend, which folds the app
 in.
 

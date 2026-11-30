@@ -230,7 +230,7 @@ describe("the environment every static app is built with", () => {
          * The scaffold's `.env` carries `NODE_ENV=development` for the dev
          * backend, and Vite's `loadEnv` promotes a NODE_ENV found in an env file
          * into the build unless the environment already sets one. So `rebase
-         * build` and `corabase cloud deploy` shipped a *development* bundle —
+         * build` and `cora cloud deploy` shipped a *development* bundle —
          * `import.meta.env.DEV === true`, development React, dev-only branches
          * live — from commands whose whole purpose is to produce something
          * deployable. Vite consults the env file only when process.env has none,
@@ -285,7 +285,7 @@ describe("the environment every static app is built with", () => {
 });
 
 /**
- * `corabase cloud deploy` in JSON mode — which is every piped run, so every CI
+ * `cora cloud deploy` in JSON mode — which is every piped run, so every CI
  * job and agent — owes stdout exactly one JSON value. The static builds it runs
  * inherited stdout, so a stock scaffold's deploy printed `vite v6 building…`
  * ahead of the result and `JSON.parse(stdout)` failed.
@@ -392,7 +392,7 @@ describe("an app declared at a URL", () => {
     });
 
     it("puts the hostname in a standalone static bundle too", async () => {
-        // `corabase cloud deploy admin` ships the app on its own, through
+        // `cora cloud deploy admin` ships the app on its own, through
         // `buildAssetApp` — the path most likely to be the one a hostname
         // app actually deploys through.
         root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-static-host-")));

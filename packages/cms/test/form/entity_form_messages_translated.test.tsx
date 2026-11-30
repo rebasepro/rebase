@@ -21,7 +21,7 @@ Element.prototype.scrollIntoView = () => undefined;
 
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
         useAuthController: () => ({ user: { uid: "u1" } }),
         useSnackbarController: () => ({ open: () => undefined })
@@ -34,7 +34,7 @@ jest.mock("@corabase/app", () => {
     });
 });
 
-import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@corabase/app";
+import { AuthControllerContext, CustomizationControllerContext, CorabaseI18nProvider } from "@corabase/app";
 import { EntityForm } from "../../src/form/EntityForm";
 import { rowOf, saving } from "../helpers/form_rows";
 import { fakeAuthController, fakeCustomization, fakeUser } from "../helpers/fakes";
@@ -47,7 +47,7 @@ const collection: AdminCollection = {
 };
 
 function Form({ entityId, status, onReady }: { entityId?: string; status: "new" | "existing"; onReady?: (c: FormContext<Post>) => void }) {
-    return <RebaseI18nProvider locale="es">
+    return <CorabaseI18nProvider locale="es">
         <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
             <CustomizationControllerContext.Provider
                 value={fakeCustomization()}>
@@ -63,7 +63,7 @@ function Form({ entityId, status, onReady }: { entityId?: string; status: "new" 
                     onSubmit={saving(jest.fn(async (values: Post) => ({ id: "1", path: "posts", values })))}/>
             </CustomizationControllerContext.Provider>
         </AuthControllerContext.Provider>
-    </RebaseI18nProvider>;
+    </CorabaseI18nProvider>;
 }
 
 describe("the record form's notices, in Spanish", () => {

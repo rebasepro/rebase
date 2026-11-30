@@ -1,5 +1,5 @@
 ---
-sourceHash: e832bb0a13b1658a
+sourceHash: 26efc7ee9a78e17b
 title: Corabase auf InstaPods bereitstellen
 description: Bringen Sie ein frisches rebase init-Projekt auf eine Live-HTTPS-URL auf einem InstaPods-Pod – Node, PostgreSQL und Datei-Uploads auf derselben Maschine, ohne Docker.
 sidebar_label: InstaPods
@@ -7,7 +7,7 @@ sidebar_label: InstaPods
 
 [InstaPods](https://instapods.com) führt Ihre App in einem persistenten Container aus – einem *Pod* – mit Node.js, einem optionalen PostgreSQL-Dienst auf `localhost`, automatischem HTTPS und Bereitstellungen aus einem GitHub-Repository. Ein Corabase-Backend besteht aus einem Node-Prozess und einer Postgres-Datenbank, sodass das Ganze auf einen einzigen Pod passt: die API, Authentifizierung, Echtzeitfunktionen, Cron-Jobs, das Admin-Panel und Dateispeicher.
 
-Diese Seite führt Sie von einem frisch mit `corabase init` erstellten Projekt zu einer Live-URL. Alles läuft auf dem Pod selbst; es gibt kein Docker-Image und nichts weiter bereitzustellen.
+Diese Seite führt Sie von einem frisch mit `cora init` erstellten Projekt zu einer Live-URL. Alles läuft auf dem Pod selbst; es gibt kein Docker-Image und nichts weiter bereitzustellen.
 
 **Datei-Uploads können auf der Festplatte des Pods selbst starten.** Das Dateisystem eines Pods übersteht Neustarts und erneute Deployments, sodass lokaler Speicher dort sicher ist und Sie später ohne Codeänderungen zu einem S3-kompatiblen Bucket wechseln können. Siehe [Dateispeicher](#dateispeicher).
 
@@ -90,7 +90,7 @@ Wofür die weniger offensichtlichen Zeilen da sind:
 - **`CORABASE_ADMIN_EMAIL` und `CORABASE_ADMIN_PASSWORD`.** In der Produktionsumgebung wird das erste registrierte Konto nicht automatisch zum Administrator ernannt, daher definieren diese Variablen das erste Administratorkonto. Die Runtime erstellt das Konto einmalig, solange die Benutzertabelle leer ist. Melden Sie sich damit an und ändern Sie das Passwort. Siehe [Ihr erster Administrator](/docs/getting-started/deployment/#your-first-admin).
 - **Die drei Speicher-Zeilen.** Erläutert unter [Dateispeicher](#dateispeicher).
 
-`instapods env set` schreibt `/home/instapod/app/.env`, was die Datei ist, die von `corabase start` gelesen wird. InstaPods setzt `PORT` selbst, und die Runtime bindet sich daran.
+`instapods env set` schreibt `/home/instapod/app/.env`, was die Datei ist, die von `cora start` gelesen wird. InstaPods setzt `PORT` selbst, und die Runtime bindet sich daran.
 
 ## 5. Repository verbinden
 
@@ -101,12 +101,12 @@ Verbinden Sie im Reiter **Git** des Pods das Repository und den Branch und legen
 | Install | `npx -y pnpm@11 install --frozen-lockfile --prod=false` |
 | Build | `npx -y pnpm@11 run build` |
 | Release | *(leer lassen)* |
-| Start | `env NODE_ENV=production node_modules/.bin/corabase start` |
+| Start | `env NODE_ENV=production node_modules/.bin/cora start` |
 
 Warum die einzelnen Befehle so aufgebaut sind:
 
 - **Install** führt pnpm über `npx` aus, da das Projekt eine `pnpm-lock.yaml` mitliefert und auf dem Pod pnpm möglicherweise nicht vorinstalliert ist. `--prod=false` behält die Dev-Dependencies bei – die Corabase-CLI und TypeScript, die für den Build benötigt werden –, selbst wenn `NODE_ENV` während der Installation bereits auf `production` steht.
-- **Build** führt `corabase build` aus. Es kompiliert Ihre Tabellen, Funktionen und Cron-Jobs nach `dist-bundle/` und baut das Admin-Panel in dasselbe Bundle. Die Speichernutzung erreicht in der Spitze etwa 1 GB RAM.
+- **Build** führt `cora build` aus. Es kompiliert Ihre Tabellen, Funktionen und Cron-Jobs nach `dist-bundle/` und baut das Admin-Panel in dasselbe Bundle. Die Speichernutzung erreicht in der Spitze etwa 1 GB RAM.
 - **Start** führt das kompilierte Bundle aus. `NODE_ENV=production` wird direkt im Befehl gesetzt, damit die Runtime niemals im Entwicklungsmodus startet – in dem jeder beliebige erste Benutzer zum Administrator werden würde.
 
 Führen Sie das Deployment durch. Jeder spätere Push in diesen Branch löst ein erneutes Deployment aus.
@@ -148,7 +148,7 @@ Bereits auf dem Pod vorhandene Dateien werden nicht automatisch verschoben: Kopi
 
 `ensure` ändert niemals etwas, das bereits existiert. Es ändert weder einen Spaltentyp, noch löscht es etwas oder bearbeitet die Werte eines bestehenden Enums, da ein Deployment ein Schema nicht als Nebeneffekt umstrukturieren darf.
 
-Jede Änderung, die nicht rein additiv ist – eine umbenannte Spalte, ein eingeschränkter Typ, ein entferntes Feld –, erfordert `corabase db push`, ausgeführt von Ihrem lokalen Rechner aus.
+Jede Änderung, die nicht rein additiv ist – eine umbenannte Spalte, ein eingeschränkter Typ, ein entferntes Feld –, erfordert `cora db push`, ausgeführt von Ihrem lokalen Rechner aus.
 
 `db push` plant jede Änderung in einer temporären Kopie des Schemas in einer Datenbank, die nach Ihrer benannt ist und auf `_dev_diff` endet; der Benutzer `instapod` hat jedoch keine Berechtigung, Datenbanken zu erstellen. Erstellen Sie diese einmalig als Superuser:
 
@@ -162,12 +162,12 @@ Das Postgres des Pods lauscht nur auf `localhost`; greifen Sie daher über einen
 
 ```bash
 ssh -N -L 5433:localhost:5432 instapod@<pod-host> -p <ssh-port>
-pnpm exec corabase db push --dry-run --database-url 'postgresql://instapod:<password>@localhost:5433/instapod'
+pnpm exec cora db push --dry-run --database-url 'postgresql://instapod:<password>@localhost:5433/instapod'
 ```
 
 Prüfen Sie das SQL, das beim Probelauf ausgegeben wird, und führen Sie den Befehl anschließend ohne `--dry-run` erneut aus. Eine Änderung, die Daten löscht, erfordert zusätzlich `--allow-destructive`.
 
-Für versionierte Migrationen committen Sie Migrationsdateien mit `corabase db generate` und tragen `node_modules/.bin/corabase db migrate` in das Feld **Release** ein, welches InstaPods bei jedem Deployment ausführt.
+Für versionierte Migrationen committen Sie Migrationsdateien mit `cora db generate` und tragen `node_modules/.bin/cora db migrate` in das Feld **Release** ein, welches InstaPods bei jedem Deployment ausführt.
 
 Wenn Ihre Tabellen eine `col.vector()`-Spalte deklarieren, benötigt das Postgres des Pods die pgvector-Erweiterung: auf dem Pod installiert und anschließend vom Superuser mit `sudo -u postgres psql -d instapod -c "CREATE EXTENSION vector;"` erstellt. Das Scaffold deklariert keine solche Spalte.
 

@@ -83,7 +83,7 @@ describe("provisionSqlFiles", () => {
     });
 });
 
-describe("corabase dev's source bundle", () => {
+describe("cora dev's source bundle", () => {
     it("points at backend/sql beside the tables, when it is there", () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-source-sql-"));
         expect(createSourceBundle({ projectRoot: root }).sqlDir).toBeUndefined();

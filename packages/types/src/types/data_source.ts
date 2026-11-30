@@ -141,7 +141,7 @@ export const DEFAULT_DATA_SOURCE_KEY = "(default)";
 /**
  * How the *frontend* reaches a data source.
  *
- * - `"server"` — through the Corabase backend (the `RebaseClient`). The backend
+ * - `"server"` — through the Corabase backend (the `CorabaseClient`). The backend
  *   holds the actual database adapter and routes by data-source key. This is
  *   the default and covers Postgres, the only server engine.
  * - `"direct"` — straight from the client to the external backend via its own

@@ -11,7 +11,7 @@ import { describe, it, expect, beforeEach, afterEach } from "@jest/globals";
  * name, and its Delete deleted the root file, said the nested one was deleted,
  * and left it where it was.
  *
- * Both halves are real here — `createRebaseClient` handed a `fetch` that is
+ * Both halves are real here — `createCorabaseClient` handed a `fetch` that is
  * the storage router over a local controller — because each passed on its
  * own: the client sent what its author believed the route wanted, and the
  * route did what its author believed clients send.
@@ -20,7 +20,7 @@ import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
 import { Hono } from "hono";
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 import { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
 import { LocalStorageController } from "../src/storage/LocalStorageController";
@@ -30,7 +30,7 @@ import { configureJwt, generateAccessToken } from "../src/auth/jwt";
 describe("a key under a folder named `default`, through the SDK", () => {
     let tempDir: string;
     let controller: LocalStorageController;
-    let client: ReturnType<typeof createRebaseClient>;
+    let client: ReturnType<typeof createCorabaseClient>;
 
     const store = (key: string, body: string) => controller.putObject({
         file: new File([Buffer.from(body)], path.posix.basename(key), { type: "text/plain" }),
@@ -54,7 +54,7 @@ describe("a key under a folder named `default`, through the SDK", () => {
         app.onError(errorHandler);
         app.route("/api/storage", createStorageRoutes({ controller }));
 
-        client = createRebaseClient({
+        client = createCorabaseClient({
             baseUrl: "http://rebase.test",
             realtime: false,
             token: await generateAccessToken("ops-1", ["admin"]),

@@ -573,7 +573,7 @@ export interface TableRegistryInterface {
     getTable(slug: string): { readonly descriptor: TableDescriptor } | undefined;
 
     /**
-     * Take the global table hooks declared on `initializeRebaseBackend({ hooks })`.
+     * Take the global table hooks declared on `initializeCorabaseBackend({ hooks })`.
      * Optional so a registry for a driver that runs no hooks still
      * type-checks; a project declaring global hooks over a registry without
      * it is refused at boot.
@@ -1529,14 +1529,14 @@ export interface RealtimeSocketOptions {
 /**
  * A `BackendBootstrapper` encapsulates all driver-specific initialization logic.
  *
- * Instead of hard-coding Postgres setup into `initializeRebaseBackend()`,
+ * Instead of hard-coding Postgres setup into `initializeCorabaseBackend()`,
  * each database backend provides its own bootstrapper that knows how to:
  * - Create the DataDriver from a config object
  * - Optionally initialize auth tables
  * - Optionally create a realtime service
  * - Mount driver-specific API routes
  *
- * The main `initializeRebaseBackend()` becomes a **coordinator** that iterates
+ * The main `initializeCorabaseBackend()` becomes a **coordinator** that iterates
  * registered bootstrappers, calls their hooks, and wires the results together.
  *
  * @group Backend
@@ -1550,7 +1550,7 @@ export interface RealtimeSocketOptions {
  *   initializeRealtime: async (config) => new MySQLChangeStreamRealtime(config.connection),
  * };
  *
- * initializeRebaseBackend({
+ * initializeCorabaseBackend({
  *   ...config,
  *   bootstrappers: [postgresBootstrapper, mysqlBootstrapper]
  * });
@@ -1705,7 +1705,7 @@ export interface BackendBootstrapper {
 
     /**
      * Apply the project's own SQL — `backend/sql/*.sql`, the functions,
-     * triggers and CHECKs a table declaration cannot say — as `corabase db push`
+     * triggers and CHECKs a table declaration cannot say — as `cora db push`
      * does: in file-name order, each new or changed file once, in its own
      * transaction, recorded by hash. This is how a deploy applies them.
      *

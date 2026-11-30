@@ -2,9 +2,9 @@
  * The driver is told where `rebase` was run.
  *
  * It runs in `backend/`, so the paths it resolves itself were relative to the
- * wrong directory: `corabase db backup` with no `--out` wrote to
- * `<root>/backend/backups` and `corabase db backups list` looked there, while
- * `corabase db backup --out ./backups`, whose path this CLI resolves, wrote to
+ * wrong directory: `cora db backup` with no `--out` wrote to
+ * `<root>/backend/backups` and `cora db backups list` looked there, while
+ * `cora db backup --out ./backups`, whose path this CLI resolves, wrote to
  * `<root>/backups`. `CORABASE_INVOCATION_CWD` is what the driver resolves against
  * (`INVOCATION_CWD_ENV` in `@corabase/server-postgres`).
  */

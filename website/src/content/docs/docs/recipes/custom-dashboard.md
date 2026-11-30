@@ -67,17 +67,17 @@ component reading the same key shares the result. The blocks draw their own
 loading, error and empty states:
 
 ```tsx
-import { useRebaseClient } from "@corabase/app";
-import type { createRebaseClient } from "@corabase/client";
+import { useCorabaseClient } from "@corabase/app";
+import type { createCorabaseClient } from "@corabase/client";
 import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@corabase/ui";
 import { useInsightData } from "@corabase/plugin-insights";
 
-type RebaseClient = ReturnType<typeof createRebaseClient>;
+type CorabaseClient = ReturnType<typeof createCorabaseClient>;
 type Summary = { orders: number; previousOrders: number; revenue: number };
 type Day = { day: string; revenue: number };
 
 function DashboardView() {
-    const client = useRebaseClient<RebaseClient>();
+    const client = useCorabaseClient<CorabaseClient>();
     const read = <T,>(path: string) => () => {
         if (!client) throw new Error("No Corabase client");
         return client.functions.invoke<T>("dashboard", undefined, { method: "GET", path });
@@ -119,7 +119,7 @@ function DashboardView() {
 ```
 
 The same components go above a collection's list or at the top of the home
-page through `<Rebase slots>` — `collection.widgets`, `home.children.start` —
+page through `<Corabase slots>` — `collection.widgets`, `home.children.start` —
 instead of a page of their own.
 
 ## Register as a Custom View

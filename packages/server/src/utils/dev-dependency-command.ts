@@ -4,7 +4,7 @@
  *
  * A scaffolded project is a workspace whose backend is the member `backend`,
  * and the backend runs there. A bare `pnpm add -D <pkg>` typed at the root —
- * where a reader is, reading `corabase dev`'s output or the admin panel —
+ * where a reader is, reading `cora dev`'s output or the admin panel —
  * refuses with `ERR_PNPM_ADDING_TO_ROOT`, so the command names the member.
  *
  * The same rules as the driver's `describeDevAddCommand`

@@ -73,7 +73,7 @@ import {
     type DatabaseAdmin,
     type SQLAdmin
 } from "@corabase/types";
-import { isRebaseInternalTable } from "@corabase/common";
+import { isCorabaseInternalTable } from "@corabase/common";
 import { ApiError } from "@corabase/server";
 
 /** Rows shown per table when the caller does not say. */
@@ -428,7 +428,7 @@ async function readCatalog(sql: SQLAdmin, database: string, schemas: string[] | 
         const table = text(row, "table_name");
         // Corabase's own plumbing — sessions, history, the branch registry —
         // changes on every request and is nothing a branch is reviewed for.
-        if (isRebaseInternalTable(table, schema)) continue;
+        if (isCorabaseInternalTable(table, schema)) continue;
         catalog.set(tableKey(schema, table), {
             schema,
             table,
@@ -1047,7 +1047,7 @@ async function computeDiff(admin: DatabaseAdmin | undefined, branchName: string,
         entry.samples = (await firstRows(sql, database, facts, sampleLimit)).map(({ key: rowKey, row }) =>
             after ? { change, key: rowKey, after: redacted(row) } : { change, key: rowKey, before: redacted(row) });
         entry.blocked = after
-            ? { code: "TABLE_ADDED", message: "The table is new on the branch. Create it on the target with your migrations (corabase db push), then merge its rows." }
+            ? { code: "TABLE_ADDED", message: "The table is new on the branch. Create it on the target with your migrations (cora db push), then merge its rows." }
             : { code: "TABLE_DROPPED", message: "The branch dropped the table. A merge never drops one; drop it with your migrations." };
         data.push(entry);
     }
@@ -1159,7 +1159,7 @@ async function computeDiff(admin: DatabaseAdmin | undefined, branchName: string,
             entry.blocked = {
                 code: "COLUMNS_DIFFER",
                 message: "The table's columns differ between the branch and the target, so its rows are compared on the columns they " +
-                    "share and cannot be merged. Add the missing columns to the target with your migrations (corabase db push) and merge " +
+                    "share and cannot be merged. Add the missing columns to the target with your migrations (cora db push) and merge " +
                     "again. A migration that rewrites the table — a column type change does — makes every row read as written since " +
                     "and blocks the table for good: merge before such a change, or make the branch again after it."
             };

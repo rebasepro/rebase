@@ -10,7 +10,7 @@ import { loadBootEnv } from "../src/boot/env";
  * what the process reads. It had drifted twice over: it did not mention
  * CORABASE_SERVICE_KEY, it did not mention the admin seed — the one thing a
  * production deployment cannot recover from omitting — and its
- * CORABASE_MIGRATE_ON_BOOT line said collection tables need `corabase db push`,
+ * CORABASE_MIGRATE_ON_BOOT line said collection tables need `cora db push`,
  * which stopped being true when `ensure` started provisioning them at boot.
  *
  * Read from the source rather than spawned: the bin imports the built
@@ -56,7 +56,7 @@ describe("rebase-server --help", () => {
         // tables and applies their policies with everything else, so naming it
         // here told an operator their many-to-many tables were unprotected
         // until a push nobody needed to run.
-        expect(migrate).toMatch(/never alters, drops or narrows: those go through\s+'corabase db push'/);
+        expect(migrate).toMatch(/never alters, drops or narrows: those go through\s+'cora db push'/);
         expect(migrate).not.toMatch(/junction/i);
     });
 

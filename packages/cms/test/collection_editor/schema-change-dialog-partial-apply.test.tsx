@@ -8,7 +8,7 @@
 import React from "react";
 import { describe, expect, it } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 
 import { SchemaChangeDialog } from "../../src/collection_editor/SchemaChangeDialog";
 import type { LiveSchemaResult } from "../../src/collection_editor/liveSchemaClient";
@@ -29,7 +29,7 @@ const failed = (appliedStatements: number | undefined): LiveSchemaResult => ({
 });
 
 const receipt = (result: LiveSchemaResult) => render(
-    <RebaseI18nProvider locale="en">
+    <CorabaseI18nProvider locale="en">
         <SchemaChangeDialog
             open
             collectionId="posts"
@@ -38,7 +38,7 @@ const receipt = (result: LiveSchemaResult) => render(
             onConfirm={() => undefined}
             onClose={() => undefined}
         />
-    </RebaseI18nProvider>
+    </CorabaseI18nProvider>
 );
 
 describe("the receipt of a change whose DDL failed", () => {
@@ -62,7 +62,7 @@ describe("the receipt of a change whose DDL failed", () => {
 
 describe("a plan that commits a change and runs nothing", () => {
     it("does not say there is no change to make when a security rule changes", () => {
-        render(<RebaseI18nProvider locale="en"><SchemaChangeDialog
+        render(<CorabaseI18nProvider locale="en"><SchemaChangeDialog
             open
             collectionId="posts"
             plan={{
@@ -77,7 +77,7 @@ describe("a plan that commits a change and runs nothing", () => {
             applying={false}
             onConfirm={() => undefined}
             onClose={() => undefined}
-        /></RebaseI18nProvider>);
+        /></CorabaseI18nProvider>);
         expect(screen.queryByText(/there is no schema change to make/)).toBeNull();
         expect(screen.getByText(/when it takes effect/)).toBeTruthy();
     });

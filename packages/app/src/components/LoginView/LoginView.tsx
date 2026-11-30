@@ -25,7 +25,7 @@ import {
 import { User } from "@corabase/types";
 import { AuthControllerExtended, MfaFactorSummary } from "@corabase/cms-types";
 import { ErrorView } from "../ErrorView";
-import { RebaseLogo } from "../RebaseLogo";
+import { CorabaseLogo } from "../CorabaseLogo";
 import { LanguageToggle } from "../LanguageToggle";
 import { useModeController, useTranslation } from "../../hooks";
 import { consumeOAuthCallback, startOAuthRedirect } from "./oauth-redirect-flow";
@@ -480,7 +480,7 @@ export function LoginView({
             </>
             : <img src={logo} style={logoStyle} alt={"Logo"}/>;
     } else {
-        logoComponent = <RebaseLogo/>;
+        logoComponent = <CorabaseLogo/>;
     }
 
     // The controller's own record of the last rejected sign-in — see

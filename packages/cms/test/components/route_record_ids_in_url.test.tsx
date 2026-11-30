@@ -99,7 +99,7 @@ jest.mock("../../src/hooks/navigation/contexts/NavigationStateContext", () => ({
     useNavigationStateController: () => ({ navigationLoadingError: undefined, refreshNavigation: () => undefined })
 }));
 
-import { RebaseRoute } from "../../src/routes/RebaseRoute";
+import { CorabaseRoute } from "../../src/routes/CorabaseRoute";
 
 function LocationProbe() {
     const location = useLocation();
@@ -108,7 +108,7 @@ function LocationProbe() {
 
 function renderAt(url: string) {
     render(<MemoryRouter initialEntries={[url]}>
-        <RebaseRoute/>
+        <CorabaseRoute/>
         <LocationProbe/>
     </MemoryRouter>);
 }

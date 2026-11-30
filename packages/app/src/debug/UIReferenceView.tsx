@@ -84,7 +84,7 @@ import {
     Typography,
     UserIcon
 } from "@corabase/ui";
-import { RebaseLogo } from "../components/RebaseLogo";
+import { CorabaseLogo } from "../components/CorabaseLogo";
 import { CrmDashboardDemo } from "./crm-dashboard/CrmDashboardDemo";
 import { CollectionTableDemo, CardViewDemo, KanbanBoardDemo } from "./collection-views";
 import { SectionBlock } from "./ui-reference/SectionBlock";
@@ -165,7 +165,7 @@ export function UIReferenceView() {
                 {/* DrawerLogo */}
                 <div className="flex flex-row items-center shrink-0 pt-4 pb-2 px-2">
                     <div className="shrink-0 flex items-center justify-center w-[56px] h-[40px]">
-                        <RebaseLogo width="28px" height="28px"/>
+                        <CorabaseLogo width="28px" height="28px"/>
                     </div>
                     <Typography variant="subtitle1" noWrap className="truncate">UI Ref</Typography>
                 </div>
@@ -403,7 +403,7 @@ export function UIReferenceView() {
                             <div className={cls("flex flex-col h-72 relative w-[72px] border rounded-lg overflow-hidden bg-surface-card", defaultBorderMixin)}>
                                 <div className="flex flex-row items-center shrink-0 pt-4 pb-2 px-2">
                                     <div className="shrink-0 flex items-center justify-center w-[56px] h-[40px]">
-                                        <RebaseLogo width="28px" height="28px"/>
+                                        <CorabaseLogo width="28px" height="28px"/>
                                     </div>
                                 </div>
                                 <div className="mt-3 flex-grow overflow-hidden">
@@ -436,7 +436,7 @@ export function UIReferenceView() {
                                 {/* DrawerLogo */}
                                 <div className="flex flex-row items-center shrink-0 pt-4 pb-2 px-2">
                                     <div className="shrink-0 flex items-center justify-center w-[56px] h-[40px]">
-                                        <RebaseLogo width="28px" height="28px"/>
+                                        <CorabaseLogo width="28px" height="28px"/>
                                     </div>
                                     <div className="flex flex-row items-center overflow-hidden transition-all duration-200 ease-in-out opacity-100 w-full ml-1">
                                         <Typography variant="subtitle1" noWrap className="truncate">Corabase</Typography>

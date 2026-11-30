@@ -1,4 +1,4 @@
-// Stands in for what `corabase build` emits. Hand-written so the fixture has no
+// Stands in for what `cora build` emits. Hand-written so the fixture has no
 // build step, and small on purpose — the split-roles e2e only needs the data
 // surface to be genuinely servable, not to exercise the generator.
 import { pgTable, text, uuid } from 'drizzle-orm/pg-core';

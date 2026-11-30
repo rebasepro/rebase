@@ -1,5 +1,5 @@
 ---
-sourceHash: 009bff56e8a0888d
+sourceHash: b01f59bbc8c498c9
 title: Hooks Globais de Backend
 sidebar_label: Hooks Globais
 description: "Aplique hooks de ciclo de vida transversais a todas as tabelas no nível do servidor: exporte hooks de backend/hooks.ts, no mesmo formato TableHooks que os hooks da própria tabela usam."
@@ -34,7 +34,7 @@ hooks globais precisam de tabelas declaradas: um backend que faz introspecção 
 :::note[Onde isso fica]
 **Runtime gerenciado** — `export const hooks = { … }` a partir de `backend/hooks.ts`. O runtime lê essa exportação na inicialização; nada mais precisa ser alterado. Qualquer outra exportação do arquivo é reportada na inicialização e ignorada.
 
-**Ejetado (Ejected)** — a chave `hooks` em `initializeRebaseBackend({ … })`.
+**Ejetado (Ejected)** — a chave `hooks` em `initializeCorabaseBackend({ … })`.
 
 O mapeamento completo está na [Visão Geral do Backend](/docs/backend/#where-each-option-lives).
 :::
@@ -99,7 +99,7 @@ Cada hook recebe um único objeto props. Campos comuns:
 | `status` | `"new" \| "existing" \| "copy"` | `beforeSave`, `afterSave`, `afterSaveError` |
 | `error` | `unknown` | `afterSaveError` |
 | `operation`, `query` | tipo de leitura, a query do chamador | `beforeQuery` |
-| `context` | `RebaseCallContext` | Todos os hooks |
+| `context` | `CorabaseCallContext` | Todos os hooks |
 
 `context.user` contém o usuário autenticado (`uid`, `roles`, etc.). Uma requisição sem token, quando a API permite a entrada, carrega a identidade anônima `{ uid: "anonymous", roles: ["anon"] }` em vez de `undefined`.
 
@@ -152,7 +152,7 @@ silenciosa, portanto, não é uma opção.
 existe camada de "disparar e esquecer" (fire and forget): a linha e tudo o que seus hooks
 fizeram são confirmados (commit) juntos ou não são de forma alguma.
 
-- **`beforeSave`, `beforeDelete`** — se o hook lançar um erro (throw), a operação é rejeitada com um HTTP 400 contendo sua mensagem e o código `CALLBACK_REJECTED`, e a gravação no banco de dados nunca acontece. Lance um `RebaseApiError` de `@corabase/types` para definir o status você mesmo — consulte [Hooks de tabela](/docs/collections/callbacks#beforesave). Um `beforeDelete` que *retorna* `false` é a mesma recusa sem mensagem, respondendo **403** com esse código.
+- **`beforeSave`, `beforeDelete`** — se o hook lançar um erro (throw), a operação é rejeitada com um HTTP 400 contendo sua mensagem e o código `CALLBACK_REJECTED`, e a gravação no banco de dados nunca acontece. Lance um `CorabaseApiError` de `@corabase/types` para definir o status você mesmo — consulte [Hooks de tabela](/docs/collections/callbacks#beforesave). Um `beforeDelete` que *retorna* `false` é a mesma recusa sem mensagem, respondendo **403** com esse código.
 - **`afterRead`** — a linha retornada (ou transformada) é o que o chamador recebe, e apenas o chamador: em uma gravação ela molda a resposta, enquanto `afterSave`, `beforeDelete`, `afterDelete` e o histórico recebem a linha como armazenada — um valor mascarado nunca é gravado ou revertido na coluna. Sua transação é `READ ONLY` — consulte [abaixo](#afterread-não-pode-gravar).
 - **`afterSave`, `afterDelete`** — executam *antes* do commit, aguardados com await. Um erro lançado aqui reverte (rollback) a linha e responde com o mesmo **400 `CALLBACK_REJECTED`**, com `details.stage` indicando o nome do hook. Eles mantêm a transação aberta enquanto são executados, portanto, um hook lento significa um bloqueio (lock) mantido.
 - **`afterSaveError`** — executa quando o salvamento falha, na saída. Em uma requisição, ele executa após o rollback da transação de gravação com falha, com um `context` onde cada chamada é uma transação própria, de modo que um job enfileirado por ele para relatar a falha é mantido. Um erro lançado por ele é registrado em log; o chamador recebe o próprio erro do salvamento.

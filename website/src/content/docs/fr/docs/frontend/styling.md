@@ -1,5 +1,5 @@
 ---
-sourceHash: 0d4f04d2570b2044
+sourceHash: 0ae44f6bc70326d1
 title: Styliser l'UI personnalisée
 sidebar_label: Styliser l'UI personnalisée
 description: Créez des vues personnalisées, des pages d'accueil et des actions à partir des mêmes composants et jetons de thème que le reste de l'administration, afin qu'elles s'intègrent naturellement et respectent le thème.
@@ -82,7 +82,7 @@ L'UI personnalisée nécessite le CSS du thème et la configuration de Tailwind 
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 
-`corabase init` génère cela automatiquement pour vous. Si votre vue personnalisée s'affiche sans style, c'est la première chose à vérifier.
+`cora init` génère cela automatiquement pour vous. Si votre vue personnalisée s'affiche sans style, c'est la première chose à vérifier.
 
 ## Checklist
 

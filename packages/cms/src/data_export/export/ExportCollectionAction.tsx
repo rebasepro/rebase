@@ -9,7 +9,7 @@ import {
 } from "@corabase/app";
 import { useAdminContext } from "../../hooks";
 import { User } from "@corabase/types";
-import { ExportConfig, RebaseContext, AdminCollection, SelectionQuery, getDefaultValuesFor, Entity } from "@corabase/cms-types";
+import { ExportConfig, CorabaseContext, AdminCollection, SelectionQuery, getDefaultValuesFor, Entity } from "@corabase/cms-types";
 import {
     Alert,
     BooleanSwitchWithLabel,
@@ -106,7 +106,7 @@ export function ExportCollectionAction<M extends Record<string, unknown>, USER e
         collection,
         exportFields: exportConfig?.additionalFields,
         additionalFields: collection.additionalFields,
-        context: context as RebaseContext
+        context: context as CorabaseContext
     }), [collection, exportConfig?.additionalFields, context]);
 
     const doDownload = useCallback(async (collection: AdminCollection<M>,

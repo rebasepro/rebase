@@ -18,10 +18,10 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 `@corabase/app` is the shared runtime layer that powers the Corabase CMS. It provides:
 
-- **App bootstrapping** — `Rebase`, `RebaseRouter`, `RebaseRoutes`, `PluginProviderStack`
+- **App bootstrapping** — `Corabase`, `CorabaseRouter`, `CorabaseRoutes`, `PluginProviderStack`
 - **React contexts** — auth, data driver, storage, snackbar, dialogs, mode, admin mode, role, analytics, customization
-- **Hooks** — rows (`useRows`, `useRow`, `useRowCount`, `useAggregate`, `useRowWrites`, and `context.data` from `useRebaseContext`), auth (`useAuthController`), storage, permissions, i18n, and more
-- **UI components** — `LoginView`, `RebaseAuth`, `ConfirmationDialog`, `ErrorView`, `UserSettingsView`, etc.
+- **Hooks** — rows (`useRows`, `useRow`, `useRowCount`, `useAggregate`, `useRowWrites`, and `context.data` from `useCorabaseContext`), auth (`useAuthController`), storage, permissions, i18n, and more
+- **UI components** — `LoginView`, `CorabaseAuth`, `ConfirmationDialog`, `ErrorView`, `UserSettingsView`, etc.
 - **Utilities** — icon system, entity draft cache, storage upload controller, enums, constants
 - **i18n** — built-in locales (de, en, es, fr, hi, it, pt) via `react-i18next`
 - **Studio Bridge** — shared context for optional CMS↔Studio integration
@@ -34,9 +34,9 @@ This package is **framework-agnostic** in the sense that it doesn't depend on an
 
 | Export | Description |
 |---|---|
-| `Rebase` | Root component — takes a `client` (plus `authController`, `plugins`, …) and renders its children: `<RebaseCMS>`, `<RebaseStudio>`, `<RebaseShell>` |
-| `RebaseRouter` | Router wrapper for react-router integration |
-| `RebaseRoutes` | Route definitions |
+| `Corabase` | Root component — takes a `client` (plus `authController`, `plugins`, …) and renders its children: `<CorabaseCMS>`, `<CorabaseStudio>`, `<CorabaseShell>` |
+| `CorabaseRouter` | Router wrapper for react-router integration |
+| `CorabaseRoutes` | Route definitions |
 | `PluginProviderStack` | Wraps children with plugin-provided context providers |
 
 ### Hooks — Data
@@ -47,7 +47,7 @@ This package is **framework-agnostic** in the sense that it doesn't depend on an
 | `useRow` | One row by id |
 | `useRowCount` / `useAggregate` | A count, or an aggregate, computed by the data source |
 | `useRowWrites` | `create` / `update` / `remove`, running the collection's `admin.browserCallbacks` |
-| `useRebaseContext` | The context; its `data` reads and writes the same rows outside React state |
+| `useCorabaseContext` | The context; its `data` reads and writes the same rows outside React state |
 
 ### Hooks — Auth & Permissions
 
@@ -63,17 +63,17 @@ This package is **framework-agnostic** in the sense that it doesn't depend on an
 
 | Export | Description |
 |---|---|
-| `useRebaseContext` | Access the top-level Corabase context |
+| `useCorabaseContext` | Access the top-level Corabase context |
 | `useDialogsController` | Programmatic dialog management |
 | `useSnackbarController` | Show snackbar notifications |
-| `useModeController` / `useBuildModeController` | Light/dark mode: `mode` and `setMode("light" \| "dark" \| "system")`. To let your app own the theme, pass its own controller as `<Rebase modeController>`; `useBuildModeController({ enabled: false })` builds one that touches nothing outside React |
+| `useModeController` / `useBuildModeController` | Light/dark mode: `mode` and `setMode("light" \| "dark" \| "system")`. To let your app own the theme, pass its own controller as `<Corabase modeController>`; `useBuildModeController({ enabled: false })` builds one that touches nothing outside React |
 | `useStorageSource` | Storage source from context |
-| `useRebaseClient` | Access the `RebaseClient` instance |
+| `useCorabaseClient` | Access the `CorabaseClient` instance |
 | `useLargeLayout` | Responsive layout breakpoint hook |
 | `useClipboard` | Copy-to-clipboard |
 | `useUnsavedChangesDialog` | Prompt user about unsaved changes |
 | `useCustomizationController` | UI customization overrides |
-| `useRebaseRegistry` | Access the collection/plugin registry |
+| `useCorabaseRegistry` | Access the collection/plugin registry |
 | `useTranslation` | i18n translation hook |
 | `useAnalyticsController` | Analytics event tracking |
 
@@ -90,7 +90,7 @@ This package is **framework-agnostic** in the sense that it doesn't depend on an
 | Export | Description |
 |---|---|
 | `LoginView` | Pre-built login/register form UI |
-| `RebaseAuth` | Auth gate component — handles login flow rendering |
+| `CorabaseAuth` | Auth gate component — handles login flow rendering |
 | `ErrorView` | Error display component |
 | `ConfirmationDialog` | Configurable confirmation dialog |
 | `UnsavedChangesDialog` | "Discard changes?" dialog |
@@ -98,7 +98,7 @@ This package is **framework-agnostic** in the sense that it doesn't depend on an
 | `UserSettingsView` | User profile settings page |
 | `UserSelectPopover` / `UserDisplay` | User avatar/name display |
 | `LanguageToggle` | i18n language switcher |
-| `RebaseLogo` | Corabase branding logo |
+| `CorabaseLogo` | Corabase branding logo |
 
 ### Contexts
 
@@ -112,7 +112,7 @@ This package is **framework-agnostic** in the sense that it doesn't depend on an
 | `DataDriverContext` | Data driver context |
 | `StorageSourceContext` | Storage source context |
 | `DialogsProvider` | Dialog management context |
-| `RebaseClientInstanceContext` | Client instance context |
+| `CorabaseClientInstanceContext` | Client instance context |
 | `CustomizationControllerContext` | UI customization context |
 | `AnalyticsContext` | Analytics context |
 
@@ -131,7 +131,7 @@ This package is **framework-agnostic** in the sense that it doesn't depend on an
 
 | Export | Description |
 |---|---|
-| `RebaseI18nProvider` | i18n context provider |
+| `CorabaseI18nProvider` | i18n context provider |
 | `en` locale | English translations |
 | `es` locale | Spanish translations |
 
@@ -140,26 +140,26 @@ This package is **framework-agnostic** in the sense that it doesn't depend on an
 Available as a separate entry point:
 
 ```ts
-import { rebaseManualChunks, rebaseMcpViewPlugin } from "@corabase/app/vitePlugin";
+import { corabaseManualChunks, corabaseMcpViewPlugin } from "@corabase/app/vitePlugin";
 ```
 
-`rebaseManualChunks` is the admin's `manualChunks` split; `rebaseMcpViewPlugin`
+`corabaseManualChunks` is the admin's `manualChunks` split; `corabaseMcpViewPlugin`
 builds the project's own MCP App view (`rebase-view.html`) beside the admin.
 
 ## Quick Start
 
 ```tsx
-import { Rebase, RebaseAuth, useRows } from "@corabase/app";
-import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { Corabase, CorabaseAuth, useRows } from "@corabase/app";
+import { CorabaseCMS, CorabaseShell } from "@corabase/cms";
 
 function App() {
     return (
-        <Rebase client={client} authController={authController}>
-            <RebaseAuth />
+        <Corabase client={client} authController={authController}>
+            <CorabaseAuth />
             {/* Every table the backend serves; ./cms changes how some look. */}
-            <RebaseCMS tableCustomizations={tableCustomizations} />
-            <RebaseShell title="Corabase" />
-        </Rebase>
+            <CorabaseCMS tableCustomizations={tableCustomizations} />
+            <CorabaseShell title="Corabase" />
+        </Corabase>
     );
 }
 

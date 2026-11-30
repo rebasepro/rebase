@@ -1,5 +1,5 @@
 /**
- * `corabase cloud domains` — the hostnames a project is served on.
+ * `cora cloud domains` — the hostnames a project is served on.
  *
  *   domains list               Every host, its status, and the DNS records it needs
  *   domains add <domain>       Register a host (starts, does not finish, setup)
@@ -230,7 +230,7 @@ function pickDomain(set: DomainSet, named: string | undefined, action: string): 
                 `This project has no domain ${named}.`,
                 set.domains.length
                     ? `Its domains: ${set.domains.map(d => d.host).join(", ")}.`
-                    : "It has no custom domains. Add one with `corabase cloud domains add <domain>`.",
+                    : "It has no custom domains. Add one with `cora cloud domains add <domain>`.",
                 "not_found"
             );
         }
@@ -238,14 +238,14 @@ function pickDomain(set: DomainSet, named: string | undefined, action: string): 
     }
     if (set.domains.length === 1) return set.domains[0];
     if (set.domains.length === 0) {
-        fail("This project has no custom domains.", "Add one with `corabase cloud domains add <domain>`.", "not_found");
+        fail("This project has no custom domains.", "Add one with `cora cloud domains add <domain>`.", "not_found");
     }
     // `verify` with no host means the one waiting to be verified, when only one is.
     const pending = set.domains.filter(d => d.status !== "verified");
     if (action === "verify" && pending.length === 1) return pending[0];
     fail(
         `This project has ${set.domains.length} domains; name the one to ${action}.`,
-        `Run \`corabase cloud domains ${action} <domain>\` with one of: ${set.domains.map(d => d.host).join(", ")}.`,
+        `Run \`cora cloud domains ${action} <domain>\` with one of: ${set.domains.map(d => d.host).join(", ")}.`,
         "usage"
     );
 }
@@ -307,7 +307,7 @@ export async function domainsCommand(action: string | undefined, rawArgs: string
             printDomainsHelp();
             break;
         default:
-            fail(`Unknown domains command: ${action}`, "Run `corabase cloud domains --help`.", "unknown_command");
+            fail(`Unknown domains command: ${action}`, "Run `cora cloud domains --help`.", "unknown_command");
     }
 }
 
@@ -329,7 +329,7 @@ maxPositionals: 0 });
                 console.log(chalk.bold(`  🌐 Custom domains — project ${projectRef}`));
                 console.log("");
                 if (!set.domains.length) {
-                    console.log(chalk.gray("  No custom domains. Add one with `corabase cloud domains add <domain>`."));
+                    console.log(chalk.gray("  No custom domains. Add one with `cora cloud domains add <domain>`."));
                     console.log("");
                     return;
                 }
@@ -420,7 +420,7 @@ function findHost(set: DomainSet, host: string): DomainEntry | undefined {
  * The domain an action was given, or undefined.
  *
  * Exported so its tests drive the real parser. Under the old operand filter
- * `corabase cloud domains add -p acme` registered a domain called "acme" — the
+ * `cora cloud domains add -p acme` registered a domain called "acme" — the
  * project slug, read out of `--project`'s own value — and a registered domain
  * is a project-record write, not a no-op.
  */
@@ -436,7 +436,7 @@ export function resolveDomainArg(rawArgs: string[], action = "add"): string | un
 
 async function addDomain(rawArgs: string[]): Promise<void> {
     const domain = resolveDomainArg(rawArgs);
-    if (!domain) fail("Usage: corabase cloud domains add <domain>", undefined, "usage");
+    if (!domain) fail("Usage: cora cloud domains add <domain>", undefined, "usage");
     const { client } = await requireClient(rawArgs);
     const projectId = await requireProject(rawArgs, client);
 
@@ -463,7 +463,7 @@ async function addDomain(rawArgs: string[]): Promise<void> {
                 // the Ingress carries the rows alone.
                 warn(
                     `${legacy.host} is held outside this project's host list, and stops being served once another host is verified.`,
-                    `Keep it by adding it too: \`corabase cloud domains add ${legacy.host}\`, then \`corabase cloud domains verify ${legacy.host}\`.`
+                    `Keep it by adding it too: \`cora cloud domains add ${legacy.host}\`, then \`cora cloud domains verify ${legacy.host}\`.`
                 );
             }
             try {
@@ -480,7 +480,7 @@ async function addDomain(rawArgs: string[]): Promise<void> {
     } catch (e) {
         reportError(e, "Failed to register domain");
     }
-    if (!added) fail(`The control plane did not return ${domain}, so whether it was registered is unknown.`, "Run `corabase cloud domains list`.");
+    if (!added) fail(`The control plane did not return ${domain}, so whether it was registered is unknown.`, "Run `cora cloud domains list`.");
     const registered = added;
     const certificate = registered.status === "verified"
         ? (await certificatesOf([registered])).get(registered.host)
@@ -497,7 +497,7 @@ async function addDomain(rawArgs: string[]): Promise<void> {
                 return;
             }
             printRecords(registered.instructions);
-            console.log(chalk.gray(`  Publish the records above, then run \`corabase cloud domains verify ${registered.host}\`.`));
+            console.log(chalk.gray(`  Publish the records above, then run \`cora cloud domains verify ${registered.host}\`.`));
             console.log("");
         },
         { success: true,
@@ -595,7 +595,7 @@ function verifyOutcome(
  */
 async function primaryDomain(rawArgs: string[]): Promise<void> {
     const named = resolveDomainArg(rawArgs, "primary");
-    if (!named) fail("Usage: corabase cloud domains primary <domain>", "Name one of the project's verified domains.", "usage");
+    if (!named) fail("Usage: cora cloud domains primary <domain>", "Name one of the project's verified domains.", "usage");
     const { client } = await requireClient(rawArgs);
     const projectId = await requireProject(rawArgs, client);
     const projectRef = displayProjectRef(rawArgs);
@@ -609,7 +609,7 @@ async function primaryDomain(rawArgs: string[]): Promise<void> {
     if (set.model === "column") {
         fail(
             "This control plane serves one custom domain per project, so there is no primary to choose.",
-            "`corabase cloud domains list` shows the one it serves.",
+            "`cora cloud domains list` shows the one it serves.",
             "not_served"
         );
     }
@@ -617,7 +617,7 @@ async function primaryDomain(rawArgs: string[]): Promise<void> {
     if (target.id === null) {
         fail(
             `${target.host} is held outside this project's host list, so it cannot be made primary.`,
-            `Add it to the list first: \`corabase cloud domains add ${target.host}\`, then \`corabase cloud domains verify ${target.host}\`.`,
+            `Add it to the list first: \`cora cloud domains add ${target.host}\`, then \`cora cloud domains verify ${target.host}\`.`,
             "usage"
         );
     }
@@ -626,7 +626,7 @@ async function primaryDomain(rawArgs: string[]): Promise<void> {
     if (target.status !== "verified") {
         fail(
             `${target.host} is not verified yet, so it cannot be the primary host.`,
-            `Verify it first: \`corabase cloud domains verify ${target.host}\`.`,
+            `Verify it first: \`cora cloud domains verify ${target.host}\`.`,
             "domain_not_verified"
         );
     }
@@ -669,8 +669,8 @@ async function redirectDomain(rawArgs: string[]): Promise<void> {
     const on = flags["--off"] !== true;
     if (!named) {
         fail(
-            "Usage: corabase cloud domains redirect <domain> [--off]",
-            "Name the host to send to the primary, e.g. `corabase cloud domains redirect www.example.com`.",
+            "Usage: cora cloud domains redirect <domain> [--off]",
+            "Name the host to send to the primary, e.g. `cora cloud domains redirect www.example.com`.",
             "usage"
         );
     }
@@ -687,7 +687,7 @@ async function redirectDomain(rawArgs: string[]): Promise<void> {
     if (set.model === "column") {
         fail(
             "This control plane serves one custom domain per project, so there is no other host to redirect.",
-            "`corabase cloud domains list` shows the one it serves.",
+            "`cora cloud domains list` shows the one it serves.",
             "not_served"
         );
     }
@@ -695,7 +695,7 @@ async function redirectDomain(rawArgs: string[]): Promise<void> {
     if (target.id === null) {
         fail(
             `${target.host} is held outside this project's host list, so it cannot redirect.`,
-            `Add it to the list first: \`corabase cloud domains add ${target.host}\`, then \`corabase cloud domains verify ${target.host}\`.`,
+            `Add it to the list first: \`cora cloud domains add ${target.host}\`, then \`cora cloud domains verify ${target.host}\`.`,
             "usage"
         );
     }
@@ -704,7 +704,7 @@ async function redirectDomain(rawArgs: string[]): Promise<void> {
         fail(
             `${target.host} is the primary host: the other hosts redirect to it.`,
             other
-                ? `Make another host primary first: \`corabase cloud domains primary ${other.host}\`.`
+                ? `Make another host primary first: \`cora cloud domains primary ${other.host}\`.`
                 : "Add and verify the host it should redirect to, and make that one primary.",
             "domain_is_primary"
         );

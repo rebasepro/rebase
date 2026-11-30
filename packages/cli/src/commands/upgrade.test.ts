@@ -1,5 +1,5 @@
 /**
- * `corabase upgrade`, end to end, with the registry and the installer stood in.
+ * `cora upgrade`, end to end, with the registry and the installer stood in.
  *
  * The control plane runs this command when it rebuilds a project on a newer
  * release and reads its `--json`, so the document's shape is a contract, and
@@ -90,7 +90,7 @@ function io(overrides: Partial<UpgradeIo> = {}): FakeIo {
 
 /** Run the command with `line` as the whole of `process.argv`, the way `cli.ts` does. */
 async function run(line: string[], fake: UpgradeIo): Promise<number> {
-    const full = ["node", "corabase", "upgrade", ...line];
+    const full = ["node", "cora", "upgrade", ...line];
     process.argv = full;
     try {
         await upgradeCommand(full, fake);
@@ -101,7 +101,7 @@ async function run(line: string[], fake: UpgradeIo): Promise<number> {
     }
 }
 
-describe("corabase upgrade --json", () => {
+describe("cora upgrade --json", () => {
     it("prints one document with every change, relative to the project root", async () => {
         project();
         const fake = io();
@@ -228,7 +228,7 @@ describe("corabase upgrade --json", () => {
     it("names the command that undoes it when the install fails", async () => {
         // A typo in `--to` (0.99.0 for 0.29.0) rewrites every pin and then
         // fails to install. The remedy used to be "revert the edits with git",
-        // in a project `corabase init --yes` never made a repository — while
+        // in a project `cora init --yes` never made a repository — while
         // the real undo, moving the pins back, is a command this one knows.
         project();
         const fake = io({ install: vi.fn(async () => { throw new Error("ERR_PNPM_NO_MATCHING_VERSION"); }) });
@@ -236,7 +236,7 @@ describe("corabase upgrade --json", () => {
         expect(await run(["--to", "0.99.0", "--json"], fake)).toBe(1);
 
         const doc = JSON.parse(stdout.join("\n"));
-        expect(doc.error.hint).toContain("corabase upgrade --to 0.19.1");
+        expect(doc.error.hint).toContain("cora upgrade --to 0.19.1");
     });
 
     it("does not install when nothing changed", async () => {
@@ -252,7 +252,7 @@ describe("corabase upgrade --json", () => {
     });
 });
 
-describe("corabase upgrade, for a person", () => {
+describe("cora upgrade, for a person", () => {
     it("groups the changes by file and names the next step", async () => {
         project();
         const fake = io();
@@ -265,7 +265,7 @@ describe("corabase upgrade, for a person", () => {
         expect(text).toMatch(/@corabase\/server\s+\^0\.19\.1 → \^0\.21\.0/);
         expect(text).toContain("local override — wins over every pin, the upgrade will not reach these packages");
         expect(text).toContain("--drop-local-overrides");
-        expect(text).toContain("corabase build");
+        expect(text).toContain("cora build");
         expect(fake.install).toHaveBeenCalledWith(["pnpm", ["install"]], root, false);
     });
 
@@ -277,9 +277,9 @@ describe("corabase upgrade, for a person", () => {
 
         // eslint-disable-next-line no-control-regex
         const text = stdout.join("\n").replace(/\x1b\[[0-9;]*m/g, "");
-        expect(text).toContain("Run `corabase migrate collections-to-tables`, then `corabase build`, then `corabase cloud deploy`.");
+        expect(text).toContain("Run `cora migrate collections-to-tables`, then `cora build`, then `cora cloud deploy`.");
         expect(text).toContain("tables are still in config/collections");
-        expect(text).not.toContain("Run `corabase build`, then");
+        expect(text).not.toContain("Run `cora build`, then");
     });
 
     it("says nothing about config/collections on a project that has backend/schema, or for a target before 0.31", async () => {
@@ -327,14 +327,14 @@ describe("corabase upgrade, for a person", () => {
     it("rejects an unknown flag before touching anything", async () => {
         project();
         const before = read("package.json");
-        await expect(upgradeCommand(["node", "corabase", "upgrade", "--frobnicate"], io())).rejects.toThrow(/has no option --frobnicate/);
+        await expect(upgradeCommand(["node", "cora", "upgrade", "--frobnicate"], io())).rejects.toThrow(/has no option --frobnicate/);
         expect(read("package.json")).toBe(before);
     });
 
     it("answers --help without needing a project", async () => {
         process.chdir(root);
         const fake = io();
-        await upgradeCommand(["node", "corabase", "upgrade", "--help"], fake);
+        await upgradeCommand(["node", "cora", "upgrade", "--help"], fake);
         const text = stdout.join("\n");
         for (const flag of ["--to", "--allow-downgrade", "--drop-local-overrides", "--no-install", "--dry-run", "--json"]) {
             expect(text).toContain(flag);
@@ -363,12 +363,12 @@ function registry(tags: Record<string, string>): Mock<UpgradeIo["npmView"]> {
 }
 
 /**
- * `corabase upgrade` with no flags, on a project a canary CLI scaffolded, moved
+ * `cora upgrade` with no flags, on a project a canary CLI scaffolded, moved
  * all sixteen pins to `latest` — 0.24.0, older than the 0.24.1 canary the
  * project was on — labelled the lines `(older)`, and installed. A command
  * called upgrade went backwards without stopping.
  */
-describe("corabase upgrade on a prerelease", () => {
+describe("cora upgrade on a prerelease", () => {
     it("stays on the project's channel by default", async () => {
         canaryProject();
         const fake = io({ npmView: registry({ latest: "0.24.0", canary: "0.24.1-canary.g8c5a265" }) });
@@ -402,7 +402,7 @@ describe("corabase upgrade on a prerelease", () => {
         expect(doc.error.code).toBe("downgrade_refused");
         expect(doc.error.message).toContain("0.24.0");
         expect(doc.error.message).toContain("0.24.1-canary.gcb918fc");
-        expect(doc.error.hint).toContain("corabase upgrade --to canary");
+        expect(doc.error.hint).toContain("cora upgrade --to canary");
         expect(doc.error.hint).toContain("--allow-downgrade");
         expect(read("package.json")).toBe(before);
         expect(fake.install).not.toHaveBeenCalled();
@@ -453,7 +453,7 @@ describe("corabase upgrade on a prerelease", () => {
         const last = lines[lines.length - 1].trim();
         expect(last).not.toContain("Run it without --dry-run to apply");
         expect(last).toContain("Dry run — nothing was written");
-        expect(last).toContain("corabase upgrade --to canary");
+        expect(last).toContain("cora upgrade --to canary");
         expect(last).toContain("--allow-downgrade");
     });
 
@@ -517,7 +517,7 @@ describe("corabase upgrade on a prerelease", () => {
  * after an upgrade the daemon the older CLI started kept serving with the old
  * proxy, and nothing said so.
  */
-describe("corabase upgrade with the development database running", () => {
+describe("cora upgrade with the development database running", () => {
     const servers: net.Server[] = [];
 
     afterEach(async () => {
@@ -550,7 +550,7 @@ describe("corabase upgrade with the development database running", () => {
         const text = stdout.join("\n");
         expect(text).toContain("development database is still running");
         expect(text).toContain("Corabase CLI 0.19.1");
-        expect(text).toContain("corabase db stop");
+        expect(text).toContain("cora db stop");
     });
 
     it("says it of a daemon from before daemons were stamped", async () => {
@@ -569,7 +569,7 @@ describe("corabase upgrade with the development database running", () => {
         expect(await run(["--to", "0.21.0", "--no-install", "--json"], io())).toBe(0);
 
         expect(JSON.parse(stdout.join("\n"))).toMatchObject({ target: "0.21.0" });
-        expect(stderr.join("\n")).toContain("corabase db stop");
+        expect(stderr.join("\n")).toContain("cora db stop");
     });
 
     it("says nothing when no daemon is running, or when it is already on the target", async () => {
@@ -598,8 +598,8 @@ describe("npmFailure", () => {
     });
 });
 
-describe("corabase upgrade refreshes the project's agent skills", () => {
-    /** Skills installed for one agent directory, as `corabase skills install` leaves them. */
+describe("cora upgrade refreshes the project's agent skills", () => {
+    /** Skills installed for one agent directory, as `cora skills install` leaves them. */
     function skillsFor(targetDir: string): void {
         write(`${targetDir}/.rebase-skills.json`, JSON.stringify({ version: 1, files: {} }) + "\n");
     }
@@ -672,7 +672,7 @@ describe("corabase upgrade refreshes the project's agent skills", () => {
         expect(await run(["--to", "0.21.0", "--no-install"], fake)).toBe(0);
 
         expect(fake.runProjectCli).not.toHaveBeenCalled();
-        expect(stdout.join("\n")).toContain("after installing, run `corabase skills install`");
+        expect(stdout.join("\n")).toContain("after installing, run `cora skills install`");
     });
 
     it("touches nothing on a dry run", async () => {
@@ -707,6 +707,6 @@ describe("corabase upgrade refreshes the project's agent skills", () => {
         expect(await run(["--to", "0.21.0"], fake)).toBe(0);
 
         expect(read("package.json")).toContain("0.21.0");
-        expect(stdout.join("\n")).toContain("were not refreshed. Run `corabase skills install`");
+        expect(stdout.join("\n")).toContain("were not refreshed. Run `cora skills install`");
     });
 });

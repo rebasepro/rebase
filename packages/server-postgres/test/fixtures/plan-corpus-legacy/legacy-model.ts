@@ -6,7 +6,7 @@
  * `config/collections` project as it stood when the plan goldens were recorded
  * (`app/config` and `packages/cli/templates/template/config` at 7081747fad,
  * each CLI preset laid out the way `applyPreset` left it), the collections
- * `corabase schema introspect` generated from `test/fixtures/real-schemas/*.json`
+ * `cora schema introspect` generated from `test/fixtures/real-schemas/*.json`
  * at that commit, and the Schema-as-Code docs sample. The live projects have
  * since moved to the table model; these copies are the legacy model's last
  * residence, so the goldens keep an input that cannot move under them.
@@ -40,7 +40,7 @@ import type {
     LegacyWithAdminCollectionConfig,
     LegacyWithAdminPostgresCollectionConfig
 } from "@corabase/common/migrate";
-import type { RebaseCallContext, SecurityRule as KernelSecurityRule } from "@corabase/types";
+import type { CorabaseCallContext, SecurityRule as KernelSecurityRule } from "@corabase/types";
 
 /** A Postgres collection as the inputs wrote it: `admin` blocks included (cms-types was installed). */
 export type PostgresCollectionConfig = LegacyWithAdminPostgresCollectionConfig;
@@ -49,16 +49,20 @@ export type AnyCollectionConfig = LegacyAnyCollectionConfig;
 export type SecurityRule = KernelSecurityRule;
 export type EnumValueConfig = LegacyEnumValueConfig;
 /** The context a 0.30 collection callback received. */
-export type EntityCallbackContext = RebaseCallContext;
+export type EntityCallbackContext = CorabaseCallContext;
 /**
  * The admin panel's context, as `app/actions.ts` (a frontend helper the demo
  * app's collections imported, not a collection) received it. The migration
  * never reads it; it is opaque here.
  */
-export type RebaseContext = Record<string, unknown>;
+export type CorabaseContext = Record<string, unknown>;
 
 /** `defineCollection` as it behaved for these inputs: it returned its argument, typed as its engine's collection. */
 export function defineCollection<C extends LegacyWithAdminCollectionConfig>(collection: C): DefinedLegacyCollection<C>;
 export function defineCollection(collection: LegacyWithAdminCollectionConfig): LegacyWithAdminCollectionConfig {
     return collection;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseContext` in 0.39. */
+export type { CorabaseContext as RebaseContext };

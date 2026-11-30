@@ -497,7 +497,7 @@ jobs:
       #
       # `inputs.version` is free text defaulting to "patch", correlated with
       # nothing. A release that removed an export from @corabase/server therefore
-      # shipped as 0.13.1, and `^0.13.0` — the range `corabase init` scaffolds —
+      # shipped as 0.13.1, and `^0.13.0` — the range `cora init` scaffolds —
       # means >=0.13.0 <0.14.0, so it auto-installed for every consumer on their
       # next `pnpm install`. This asks the committed contract baselines what the
       # release actually did and refuses a breaking one that is not at least a

@@ -29,17 +29,17 @@ inside a project.
 ## Connecting a client
 
 The server runs from your project: `@corabase/mcp` is a devDependency every
-`corabase init` scaffold pins with the CLI, and each block below — the whole
+`cora init` scaffold pins with the CLI, and each block below — the whole
 integration — starts that copy (`pnpm exec corabase-mcp`, or `npx --no corabase-mcp`
 in an npm project), never a newer one from npm. An older project adds it once,
-with `corabase skills install --mcp` or `pnpm add -D @corabase/mcp`.
+with `cora skills install --mcp` or `pnpm add -D @corabase/mcp`.
 
-`corabase init` writes the block for each agent you pick when it
-[sets up your AI coding agents](/docs/ai/skills#set-up-by-corabase-init), keeping
-any other servers already in the file. `corabase init --agent cursor,codex` does
+`cora init` writes the block for each agent you pick when it
+[sets up your AI coding agents](/docs/ai/skills#set-up-by-cora-init), keeping
+any other servers already in the file. `cora init --agent cursor,codex` does
 the same without asking.
 
-**Claude Code** — `.mcp.json` at your project root. `corabase init` writes this
+**Claude Code** — `.mcp.json` at your project root. `cora init` writes this
 file for you:
 
 ```json title=".mcp.json"
@@ -178,11 +178,11 @@ Which credential that is, in priority order:
    server says so once on stderr when it is the only one set). The cloud tools
    still pass it to the CLI they spawn, which sends it to the control plane.
 2. `CORABASE_SERVICE_KEY` read out of the project's `.env`
-3. The service key auto-discovered from `.rebase/state.json` while `corabase dev`
+3. The service key auto-discovered from `.rebase/state.json` while `cora dev`
    is running
 
 2 and 3 are this machine's dev backend's key, used only when the target is on
-loopback. When `CORABASE_BASE_URL` points elsewhere — `corabase cloud init --claim`
+loopback. When `CORABASE_BASE_URL` points elsewhere — `cora cloud init --claim`
 writes the cloud project's address, and no `CORABASE_API_TOKEN` until a deploy
 succeeds — the server sends no token and says so once on stderr.
 
@@ -215,7 +215,7 @@ injected admin policies do **not** name — so RLS grants it nothing unless one 
 your own policies says otherwise, and its scopes narrow it further:
 
 ```bash
-corabase api-keys create -n "claude-code" \
+cora api-keys create -n "claude-code" \
   --scopes data:read:articles \
   --expires-in 30
 ```
@@ -294,7 +294,7 @@ rows and writes are rejected by Postgres. This is the one control that constrain
 the MCP server's default credential rather than assuming it away.
 
 Remember that this is a real RLS change, not a documentation one: it takes effect
-only once `corabase schema generate` and a migration have applied the policies. See
+only once `cora schema generate` and a migration have applied the policies. See
 [Row-level security](/docs/collections/security-rules).
 
 ## The loopback gate
@@ -350,14 +350,14 @@ the opt-out:
 
 ```text
 Error: Refusing to run "rebase_db_push": project "default" sets no DATABASE_URL, so the
-CLI would use the managed development database (PGlite, started by `corabase dev`). You
+CLI would use the managed development database (PGlite, started by `cora dev`). You
 most likely do not need this tool: the dev server applies the tables in backend/schema to
 that database at boot, additively. After changing a table, restart it with
 rebase_dev_stop and rebase_dev_start. …
 ```
 
 From a terminal,
-`corabase db push` and `corabase db migrate` do run on that database; only the MCP
+`cora db push` and `cora db migrate` do run on that database; only the MCP
 tools are refused.
 
 Only loopback counts as local: `localhost`, `*.localhost`, `127.0.0.0/8`, `::1`
@@ -404,7 +404,7 @@ as the content you let it read.
 
 Project configurations are stored in `~/.rebase/projects.json`, and the server
 can hold several at once — useful when you work across local and remote
-environments. While `corabase dev` is running, the server reads the active port and
+environments. While `cora dev` is running, the server reads the active port and
 service key from `.rebase/state.json` in the project directory, which is what
 makes the local case zero-config.
 
@@ -450,20 +450,20 @@ it accordingly.
 
 Eight tools take an app from this directory to a live backend on
 [Corabase Cloud](/docs/deployment/cloud/) and keep it running. Each one spawns
-`corabase cloud <command> --json` in the active project directory: the same
+`cora cloud <command> --json` in the active project directory: the same
 command a person runs, so there is no second implementation to drift from it.
 
 | Tool | Runs | Changes the project |
 |---|---|---|
-| `rebase_cloud_provision` | `corabase cloud init --claim` | Creates one, with no account |
-| `rebase_cloud_status` | `corabase cloud status` | No |
-| `rebase_cloud_deploy` | `corabase cloud deploy` | Yes |
-| `rebase_cloud_logs` | `corabase cloud logs [--runtime]` | No |
-| `rebase_cloud_env_list` | `corabase cloud env list` | No |
-| `rebase_cloud_env_set` | `corabase cloud env set KEY --stdin` | Yes, from the next deploy |
-| `rebase_cloud_deployments_list` | `corabase cloud deployments list` | No |
-| `rebase_cloud_rollback` | `corabase cloud rollback --yes` | Yes |
-| `rebase_cloud_projects_list` | `corabase cloud projects list --all-orgs` | No |
+| `rebase_cloud_provision` | `cora cloud init --claim` | Creates one, with no account |
+| `rebase_cloud_status` | `cora cloud status` | No |
+| `rebase_cloud_deploy` | `cora cloud deploy` | Yes |
+| `rebase_cloud_logs` | `cora cloud logs [--runtime]` | No |
+| `rebase_cloud_env_list` | `cora cloud env list` | No |
+| `rebase_cloud_env_set` | `cora cloud env set KEY --stdin` | Yes, from the next deploy |
+| `rebase_cloud_deployments_list` | `cora cloud deployments list` | No |
+| `rebase_cloud_rollback` | `cora cloud rollback --yes` | Yes |
+| `rebase_cloud_projects_list` | `cora cloud projects list --all-orgs` | No |
 
 The usual agent journey is: `rebase_cloud_provision`, then give the user the
 claim URL; `rebase_cloud_status` to see the project (while it is unclaimed,
@@ -478,14 +478,14 @@ the active project. A call that names a project the session's directory is not
 linked to is refused before anything is spawned.
 
 **Whose authority.** Whatever the CLI resolves in that directory: `CORABASE_TOKEN`
-when it is set, then the token `corabase cloud init --claim` stored for an
-unclaimed project, then the `corabase cloud login` session. In that unclaimed
+when it is set, then the token `cora cloud init --claim` stored for an
+unclaimed project, then the `cora cloud login` session. In that unclaimed
 project's directory, a `CORABASE_TOKEN` that holds no scope on the project is set
 aside for the project's own token. The control plane
 checks each call as it checks the CLI's, so with a token made by
-`corabase cloud tokens create --can logs` an assistant can read logs, and the
+`cora cloud tokens create --can logs` an assistant can read logs, and the
 control plane refuses its deploys, variables and rollbacks. No credential, or a refused one, comes back as an error that says what the
-user has to do (`corabase cloud login`, or claiming the project).
+user has to do (`cora cloud login`, or claiming the project).
 
 **Why the loopback gate does not apply.** The gate checks the app's `baseUrl` and
 the CLI's `DATABASE_URL`; these tools use neither. After `rebase_cloud_provision`,
@@ -508,7 +508,7 @@ account belongs to, linked here or not — `rebase_cloud_projects_list` lists th
 and `rebase_project_use_cloud` (with an id, slug or name) points the data and
 admin tools at it: `query_table`, `get_row`, `list_users`, `list_roles`,
 `cron_list_jobs`, `storage_list_objects`. Those calls go through the console's
-Studio proxy, bearing the CLI's own credential (`corabase cloud access-token`, read
+Studio proxy, bearing the CLI's own credential (`cora cloud access-token`, read
 per call and never stored); the control plane checks the person's access and
 attaches the project's service key on its side, so no key reaches the machine.
 A project with Studio switched off is refused, and the switch says so. It is a
@@ -570,7 +570,7 @@ under the active project directory or its `app/`.
 `findBackendDir` looks for `backend/` and then `app/backend/` under the active
 project directory, and reads `src/schema.generated.ts` from whichever it finds —
 so both the scaffolded layout and this monorepo's work, and a project laid out a
-third way, or one that has not run `corabase schema generate` yet, simply will not
+third way, or one that has not run `cora schema generate` yet, simply will not
 see the resource offered.
 
 ## Skills

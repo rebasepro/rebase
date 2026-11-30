@@ -8,7 +8,7 @@
  * (`rawArgs.includes("--anonymize")`), so a misspelt privacy flag was dropped
  * on the floor and the copy went ahead without it:
  *
- *     corabase db pull --from "$PROD" --yes --anonymiz
+ *     cora db pull --from "$PROD" --yes --anonymiz
  *         Data  copied as-is, including any personal data
  *     ✓ Local database now holds a copy of …
  *
@@ -119,7 +119,7 @@ class Exit extends Error {
 }
 
 const PROD = "postgresql://app:hunter2@prod.example.com/app";
-const argv = (...words: string[]) => ["node", "corabase", "db", ...words];
+const argv = (...words: string[]) => ["node", "cora", "db", ...words];
 
 let printed: string[];
 
@@ -150,14 +150,14 @@ function expectNothingRan(): void {
     expect(printed.join("\n")).not.toContain("This will replace your local database");
 }
 
-describe("corabase db pull refuses a flag it does not take", () => {
+describe("cora db pull refuses a flag it does not take", () => {
     it.each([
         ["--anonymise"],
         ["--anonymiz"],
         ["--anon"]
     ])("%s is refused, naming --anonymize, and copies nothing", async (typo) => {
         await expect(dbCommand("pull", argv("pull", "--from", PROD, "--yes", typo)))
-            .rejects.toThrow(`\`corabase db pull\` has no option ${typo} — did you mean --anonymize? Nothing was run.`);
+            .rejects.toThrow(`\`cora db pull\` has no option ${typo} — did you mean --anonymize? Nothing was run.`);
 
         expectNothingRan();
     });
@@ -229,7 +229,7 @@ describe("corabase db pull refuses a flag it does not take", () => {
         const out = printed.join("\n");
         expect(out).toContain("does not take --database-url");
         expect(out).not.toContain("s3cret");
-        expect(out).toContain("corabase db pull --from \"postgresql://rebase_app:***@127.0.0.1:5508/u3?sslmode=disable&application_name=x\"");
+        expect(out).toContain("cora db pull --from \"postgresql://rebase_app:***@127.0.0.1:5508/u3?sslmode=disable&application_name=x\"");
         expect(out).toContain("with the password in place of ***");
         expectNothingRan();
     });
@@ -256,7 +256,7 @@ describe("corabase db pull refuses a flag it does not take", () => {
  * From (unparseable connection string)" and "Dumping…" before pg_dump refused
  * it. Whether a value is a connection string is known from the string.
  */
-describe("corabase db pull --from something that is not a connection string", () => {
+describe("cora db pull --from something that is not a connection string", () => {
     it.each([
         ["garbage", "it is neither a postgres:// URL nor libpq keyword=value pairs"],
         ["mysql://app:hunter2@db/prod", "it is a mysql:// URL, and a pull copies from PostgreSQL (postgres:// or postgresql://)"],
@@ -281,7 +281,7 @@ describe("corabase db pull --from something that is not a connection string", ()
     });
 });
 
-describe("corabase db url, stop and reset refuse a flag they do not take", () => {
+describe("cora db url, stop and reset refuse a flag they do not take", () => {
     it("db url refuses before a remembered container is started", async () => {
         await expect(dbCommand("url", argv("url", "--dokcer"))).rejects.toThrow("has no option --dokcer — did you mean --docker?");
 
@@ -290,7 +290,7 @@ describe("corabase db url, stop and reset refuse a flag they do not take", () =>
     });
 
     it("db stop takes no options", async () => {
-        await expect(dbCommand("stop", argv("stop", "--force"))).rejects.toThrow("`corabase db stop` has no option --force — it takes no options.");
+        await expect(dbCommand("stop", argv("stop", "--force"))).rejects.toThrow("`cora db stop` has no option --force — it takes no options.");
 
         expect(state.stopped).toBe(0);
     });

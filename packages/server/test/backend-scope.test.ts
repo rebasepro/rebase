@@ -15,12 +15,12 @@ import {
     resetDeclaredSubscriptions,
     topic,
     type QueueRuntime,
-    type RebaseServerClient,
+    type CorabaseServerClient,
     type TopicRuntime
 } from "@corabase/types";
 import { rebase } from "../src/index";
 import { runInBackendScope, setDefaultBackendScope, type BackendScope } from "../src/backend/scope";
-import { _resetRebaseMock } from "../src/singleton";
+import { _resetCorabaseMock } from "../src/singleton";
 
 /** A backend as the scope sees one: a client that says its name, and runtimes that record what reached them. */
 function fakeBackend(name: string): BackendScope & { published: unknown[]; enqueued: unknown[] } {
@@ -28,16 +28,16 @@ function fakeBackend(name: string): BackendScope & { published: unknown[]; enque
     const enqueued: unknown[] = [];
     const topics: TopicRuntime = { publish: async (t, event) => { published.push({ t, event }); } };
     const queues: QueueRuntime = { enqueue: async (q, payload) => { enqueued.push({ q, payload }); return { id: `${name}-job` }; } };
-    // A `RebaseServerClient` is assembled only by a booted backend (its
+    // A `CorabaseServerClient` is assembled only by a booted backend (its
     // `dataAsAdmin` is an index-signature accessor no literal satisfies), and
     // the scope merely forwards it: a client that answers its name is all this reads.
-    const client = { name } as unknown as RebaseServerClient;
+    const client = { name } as unknown as CorabaseServerClient;
     return { rebase: client, topics, queues, published, enqueued };
 }
 
 afterEach(() => {
     setDefaultBackendScope(undefined);
-    _resetRebaseMock();
+    _resetCorabaseMock();
     resetDeclaredResources();
     resetDeclaredSubscriptions();
     resetDeclaredQueueConsumers();

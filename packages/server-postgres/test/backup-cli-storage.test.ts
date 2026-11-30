@@ -1,5 +1,5 @@
 /**
- * `corabase db backup`/`restore`/`backups list` read a bucket the way the
+ * `cora db backup`/`restore`/`backups list` read a bucket the way the
  * Backups panel does.
  *
  * The CLI had its own copy of `backupStorageFromEnv` (from `@corabase/server`),

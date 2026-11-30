@@ -1,6 +1,6 @@
 ---
 title: Deploying Corabase on Hostman
-description: Deploy a corabase init project on Hostman — App Platform with Managed PostgreSQL and S3 storage, or one cloud server with your project's own Compose file.
+description: Deploy a cora init project on Hostman — App Platform with Managed PostgreSQL and S3 storage, or one cloud server with your project's own Compose file.
 sidebar_label: Hostman
 ---
 
@@ -9,7 +9,7 @@ sidebar_label: Hostman
 - **App Platform with Managed PostgreSQL.** Hostman builds and runs your app from a GitHub repository and operates the database. Its containers start clean on every deploy, so **file uploads need an S3-compatible bucket from day one**.
 - **One cloud server.** Postgres and the runtime on a VPS, under the `docker-compose.yml` your project already has. **Uploads can stay on the server's disk.**
 
-Nothing on this page is Hostman-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `corabase build` produces — and the same bundle runs on a laptop, on Corabase Cloud and here.
+Nothing on this page is Hostman-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `cora build` produces — and the same bundle runs on a laptop, on Corabase Cloud and here.
 
 ## App Platform
 
@@ -63,7 +63,7 @@ COPY . .
 RUN npx -y pnpm@11 install --frozen-lockfile && npx -y pnpm@11 run build
 
 # The published runtime, with nothing added but the bundle
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY --from=build --chown=node:node /app/dist-bundle /bundle
 ```
 
@@ -130,10 +130,10 @@ On a server, uploads stay on its disk: the Compose file keeps them on a named vo
 
 `ensure` never changes something that already exists. It does not alter a column type, drop anything, or edit an existing enum's labels, because a deploy must not reshape a schema as a side effect.
 
-Any change that is not purely additive — a renamed column, a narrowed type, a removed field — needs `corabase db push`, run from a checkout:
+Any change that is not purely additive — a renamed column, a narrowed type, a removed field — needs `cora db push`, run from a checkout:
 
 ```bash
-pnpm exec corabase db push --dry-run --database-url '<connection string>'
+pnpm exec cora db push --dry-run --database-url '<connection string>'
 ```
 
 Read the SQL the dry run prints, then run it again without `--dry-run`. Two things to arrange on Managed PostgreSQL first:
@@ -141,7 +141,7 @@ Read the SQL the dry run prints, then run it again without `--dry-run`. Two thin
 - **Reachability.** A database on a private network is not reachable from your laptop. Enable public access for the duration, or run the command from a server in the same network.
 - **The scratch database.** `db push` plans every change in a throwaway copy of the schema, in a database named after yours with `_dev_diff` on the end. Give `gen_user` the **CREATEDB** privilege, or create `default_db_dev_diff` once from the panel. Neither is possible on the smallest configuration.
 
-For versioned migrations, commit migration files with `corabase db generate` and run `corabase db migrate` as a release step instead.
+For versioned migrations, commit migration files with `cora db generate` and run `cora db migrate` as a release step instead.
 
 ## Next steps
 

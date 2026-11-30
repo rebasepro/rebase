@@ -39,9 +39,9 @@ The `@corabase/client` SDK provides high-level methods with automatic authentica
 ### Subscribing to a Table — `listen()`
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: "http://localhost:3001",
     websocketUrl: "ws://localhost:3001",
     token: myAuthToken,
@@ -200,7 +200,7 @@ listen(
 ): () => void
 ```
 
-> **IMPORTANT FOR AGENTS:** `.listen()` (on the query builder and on the table client) needs a socket. Realtime is on by default and `websocketUrl` defaults to one derived from `baseUrl`, so this only bites a client created with `realtime: false`, or one whose `baseUrl` is relative outside a browser. There, calling `.listen()` throws a `RebaseClientError` with code `REALTIME_DISABLED`: `"Listen is only available when RebaseClient is configured with a websocketUrl, and not when it was created with realtime: false."`
+> **IMPORTANT FOR AGENTS:** `.listen()` (on the query builder and on the table client) needs a socket. Realtime is on by default and `websocketUrl` defaults to one derived from `baseUrl`, so this only bites a client created with `realtime: false`, or one whose `baseUrl` is relative outside a browser. There, calling `.listen()` throws a `CorabaseClientError` with code `REALTIME_DISABLED`: `"Listen is only available when CorabaseClient is configured with a websocketUrl, and not when it was created with realtime: false."`
 
 ## Update Delivery: Instant Patch + Correctness Refetch
 
@@ -740,7 +740,7 @@ The window is a fixed window — the counter resets after 60 seconds of the wind
 
 ## Auto-Reconnect Behavior
 
-The client SDK (`RebaseWebSocketClient`) automatically reconnects when the connection drops:
+The client SDK (`CorabaseWebSocketClient`) automatically reconnects when the connection drops:
 
 | Setting | Value |
 |---------|-------|
@@ -764,7 +764,7 @@ The client SDK (`RebaseWebSocketClient`) automatically reconnects when the conne
 ### Connection Lifecycle Events
 
 ```typescript
-// The RebaseWebSocketClient. `undefined` on a client built without realtime,
+// The CorabaseWebSocketClient. `undefined` on a client built without realtime,
 // so narrow it once rather than at every call.
 const ws = client.ws;
 if (ws) {
@@ -817,19 +817,19 @@ A session that was **refused**, not merely expired, is not refreshed and retried
 
 ## Client Configuration
 
-### `RebaseWebSocketConfig`
+### `CorabaseWebSocketConfig`
 
-This is the config of the low-level `RebaseWebSocketClient`, which
-`createRebaseClient()` constructs for you. `websocketUrl` (derived from
+This is the config of the low-level `CorabaseWebSocketClient`, which
+`createCorabaseClient()` constructs for you. `websocketUrl` (derived from
 `baseUrl` when omitted), `onUnauthorized`, `impersonate` and `debug` are also
-`createRebaseClient()` options; `getAuthToken` is wired to the client's own
+`createCorabaseClient()` options; `getAuthToken` is wired to the client's own
 token resolution.
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
 | `websocketUrl` | `string` | Yes | WebSocket server URL (e.g., `"ws://localhost:3001"`) |
 | `getAuthToken` | `() => Promise<string \| null>` | No | Async function that returns the current JWT token; a falsy answer leaves the socket anonymous |
-| `WebSocket` | `typeof WebSocket` | No | Custom WebSocket constructor. **Only reachable when you construct `RebaseWebSocketClient` yourself** — `createRebaseClient()` does not forward it. |
+| `WebSocket` | `typeof WebSocket` | No | Custom WebSocket constructor. **Only reachable when you construct `CorabaseWebSocketClient` yourself** — `createCorabaseClient()` does not forward it. |
 | `onUnauthorized` | `() => Promise<boolean>` | No | Called on auth failure; return `true` if token was refreshed |
 | `impersonate` | `string` | No | Sign in as this user id rather than the token's own; sent with every `AUTHENTICATE` |
 | `debug` | `boolean` | No | Log the connection's progress with `console.debug` |
@@ -838,22 +838,22 @@ token resolution.
 
 The client resolves its constructor from `globalThis.WebSocket`. Node 22+ ships
 one, so nothing is needed there. On older Node, set the global **before**
-creating the client — `createRebaseClient()` takes no `WebSocket` option:
+creating the client — `createCorabaseClient()` takes no `WebSocket` option:
 
 ```typescript
 import WS from "ws";
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-// Node < 22 only. Must run before createRebaseClient().
+// Node < 22 only. Must run before createCorabaseClient().
 globalThis.WebSocket ??= WS as unknown as typeof globalThis.WebSocket;
 
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: "http://localhost:3001",
     websocketUrl: "ws://localhost:3001",
 });
 ```
 
-> **IMPORTANT FOR AGENTS:** Do NOT pass `WebSocket` to `createRebaseClient()` —
+> **IMPORTANT FOR AGENTS:** Do NOT pass `WebSocket` to `createCorabaseClient()` —
 > it is not an option and is silently ignored. If no constructor resolves, the
 > client logs a warning and realtime subscriptions do NOT work. The warning is
 > emitted on first *use*, not on construction, so a client that never subscribes
@@ -866,7 +866,7 @@ Creating a client opens **no** WebSocket. The socket is dialled on the first ope
 This matters for apps with meaningful signed-out traffic — marketing pages, docs, public read-only views, anonymous-first tools. Previously `realtime` was effectively all-or-nothing per client: enabling it to reach `channel()` dialled a socket on every page load, including the anonymous ones with no token to authenticate with. Realtime is a per-feature capability, so the socket is now per-use.
 
 ```typescript
-const client = createRebaseClient({ baseUrl });   // no socket
+const client = createCorabaseClient({ baseUrl });   // no socket
 const channel = client.realtime.channel("doc:1"); // still no socket
 await channel.join();                             // socket opens here
 ```
@@ -889,7 +889,7 @@ opens the socket at `baseUrl` while HTTP goes to `${baseUrl}/api`. The server
 derives the path from the base path it is mounted under, minus a trailing
 `/api`: `/api` → `/`, `/x/api` → `/x`.
 Override it with `backend.attachRealtime(server, { path })` on a backend built
-with `createRebaseBackend`, or the Postgres adapter's `realtime.path`; point the
+with `createCorabaseBackend`, or the Postgres adapter's `realtime.path`; point the
 client's `websocketUrl` at the same path.
 
 An upgrade to any other path is left to the host's own `upgrade` listeners — so
@@ -962,10 +962,10 @@ This ensures that a subscription to `"posts"` receives updates even when a relat
 
 ### SDK Error Types
 
-The client throws `RebaseApiError` (exported from `@corabase/client`) for WebSocket errors — the same class HTTP failures use:
+The client throws `CorabaseApiError` (exported from `@corabase/client`) for WebSocket errors — the same class HTTP failures use:
 
 ```typescript
-class RebaseApiError extends Error {
+class CorabaseApiError extends Error {
     readonly status?: number;   // HTTP status; undefined for socket errors
     readonly code?: string;     // Error code (e.g., "UNAUTHORIZED", "RATE_LIMITED")
     readonly details?: unknown; // Structured payload from the server, when present
@@ -975,14 +975,14 @@ class RebaseApiError extends Error {
 ### Subscription Error Callbacks
 
 ```typescript
-import { RebaseApiError } from "@corabase/client";
+import { CorabaseApiError } from "@corabase/client";
 
 const unsubscribe = client.data.products.listen(
     undefined,
     (response) => { /* success */ },
     (error) => {
-        // error is an Error or RebaseApiError instance
-        if (error instanceof RebaseApiError) {
+        // error is an Error or CorabaseApiError instance
+        if (error instanceof CorabaseApiError) {
             console.error("Code:", error.code);
         }
         console.error("Message:", error.message);
@@ -994,7 +994,7 @@ const unsubscribe = client.data.products.listen(
 
 To prevent client requests from hanging indefinitely, all pending WebSocket operations that expect a server response (such as `FETCH_COLLECTION`, `FETCH_ONE`, `SAVE`, `DELETE`, `COUNT`, and `CHECK_UNIQUE_FIELD`) have a default timeout of 30 seconds (`requestTimeoutMs = 30000`).
 
-The deadline runs from the call, so a request that waited in the queue for a socket does not get a fresh 30s once it is written. If the server does not respond within this window, the client automatically deletes the pending request record and rejects the request's promise with a `RebaseApiError`:
+The deadline runs from the call, so a request that waited in the queue for a socket does not get a fresh 30s once it is written. If the server does not respond within this window, the client automatically deletes the pending request record and rejects the request's promise with a `CorabaseApiError`:
 - Code: `REQUEST_TIMEOUT`
 - Message: `"The server did not answer the realtime request in time. It may or may not have been applied."` when it was written, or `"The realtime request timed out before it could be sent. It was not applied."` when it never reached a socket
 

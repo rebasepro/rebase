@@ -20,7 +20,7 @@ import { resolveDefaultSelectedView } from "@corabase/app";
  * This is the component in charge of rendering the side dialog used
  * for editing entities. Use the {@link useSidePanel} to open
  * and control the dialogs.
- * This component needs a parent {@link Rebase}
+ * This component needs a parent {@link Corabase}
  * {@link useSidePanel}
  * @group Components
  */

@@ -51,7 +51,7 @@ account's verified `factors`. Pass that token to `challenge` and
 `verifyChallenge` to get the session:
 
 ```typescript
-import { RebaseApiError } from "@corabase/client";
+import { CorabaseApiError } from "@corabase/client";
 
 type MfaRequired = {
     mfaToken: string;
@@ -61,7 +61,7 @@ type MfaRequired = {
 try {
     await client.auth.signInWithEmail(email, password);
 } catch (e) {
-    if (!(e instanceof RebaseApiError) || e.code !== "MFA_REQUIRED") throw e;
+    if (!(e instanceof CorabaseApiError) || e.code !== "MFA_REQUIRED") throw e;
     const { mfaToken, factors } = e.details as MfaRequired;
 
     const { challengeId } = await client.auth.mfa.challenge(factors[0].id, { mfaToken });

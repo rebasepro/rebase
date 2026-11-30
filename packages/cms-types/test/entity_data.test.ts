@@ -1,7 +1,7 @@
-import { buildRebaseData, wrapAsEntityData } from "../src/data/entity_data";
+import { buildCorabaseData, wrapAsEntityData } from "../src/data/entity_data";
 import { buildSdkData, createAccessorSlugResolver } from "@corabase/common";
-import { DataDriver, FindParams, RebaseClientError, RebaseSdkData } from "@corabase/types";
-import { TableAccessor, Entity, RebaseData } from "@corabase/cms-types";
+import { DataDriver, FindParams, CorabaseClientError, CorabaseSdkData } from "@corabase/types";
+import { TableAccessor, Entity, CorabaseData } from "@corabase/cms-types";
 import { sdkClient } from "./helpers/inert-driver";
 
 /**
@@ -12,12 +12,12 @@ import { sdkClient } from "./helpers/inert-driver";
 const encodedWhere = (where: unknown): FindParams["where"] => where as FindParams["where"];
 
 /**
- * `RebaseData`'s dynamic index signature is a union of a collection accessor
+ * `CorabaseData`'s dynamic index signature is a union of a collection accessor
  * and the `collection()` method that shares the namespace with it, so tsc
  * cannot narrow a bare `data.products` on its own. A project generates a
  * `Database` type and gets the narrowing for free; a test does it here.
  */
-function at(data: RebaseData, slug: string): TableAccessor {
+function at(data: CorabaseData, slug: string): TableAccessor {
     return data[slug] as TableAccessor;
 }
 
@@ -38,10 +38,10 @@ function createMockDriver(overrides: Partial<DataDriver> = {}): DataDriver {
     };
 }
 
-describe("buildRebaseData", () => {
+describe("buildCorabaseData", () => {
     it("creates a proxy that returns TableAccessor for any slug", () => {
         const driver = createMockDriver();
-        const data = buildRebaseData(driver);
+        const data = buildCorabaseData(driver);
 
         expect(data.products).toBeDefined();
         expect(data.users).toBeDefined();
@@ -54,7 +54,7 @@ describe("buildRebaseData", () => {
 
     it("caches accessor instances", () => {
         const driver = createMockDriver();
-        const data = buildRebaseData(driver);
+        const data = buildCorabaseData(driver);
 
         const ref1 = data.products;
         const ref2 = data.products;
@@ -63,7 +63,7 @@ describe("buildRebaseData", () => {
 
     it("provides a collection() method", () => {
         const driver = createMockDriver();
-        const data = buildRebaseData(driver);
+        const data = buildCorabaseData(driver);
 
         const accessor = data.table("products");
         expect(accessor).toBe(data.products);
@@ -71,21 +71,21 @@ describe("buildRebaseData", () => {
 
     it("ignores Symbol properties", () => {
         const driver = createMockDriver();
-        const data = buildRebaseData(driver);
+        const data = buildCorabaseData(driver);
 
         expect(Reflect.get(data, Symbol.toPrimitive)).toBeUndefined();
     });
 
     it("ignores 'then' property (Promise interop)", () => {
         const driver = createMockDriver();
-        const data = buildRebaseData(driver);
+        const data = buildCorabaseData(driver);
 
         expect(data.then).toBeUndefined();
     });
 
     it("converts camelCase properties to snake_case slugs", () => {
         const driver = createMockDriver();
-        const data = buildRebaseData(driver);
+        const data = buildCorabaseData(driver);
 
         const companyMembers = at(data, "companyMembers");
         const manualCollection = data.table("company_members");
@@ -112,7 +112,7 @@ name: "Camera" }
             const driver = createMockDriver({
                 fetchCollection: jest.fn().mockResolvedValue(mockRows)
             });
-            const data = buildRebaseData(driver);
+            const data = buildCorabaseData(driver);
 
             const result = await at(data, "products").find({ limit: 10 });
 
@@ -133,7 +133,7 @@ name: "Camera" } }
             const driver = createMockDriver({
                 fetchCollection: jest.fn().mockResolvedValue([])
             });
-            const data = buildRebaseData(driver);
+            const data = buildCorabaseData(driver);
 
             // Legacy PostgREST-encoded strings: the accessor converts them, but
             // `FindParams["where"]` only admits `[op, value]` tuples, so the
@@ -156,7 +156,7 @@ name: "Camera" } }
             const driver = createMockDriver({
                 fetchCollection: jest.fn().mockResolvedValue([])
             });
-            const data = buildRebaseData(driver);
+            const data = buildCorabaseData(driver);
 
             await at(data, "products").find({
                 // Deliberately invalid: as above, a legacy encoded string `where` cannot be typed.
@@ -176,7 +176,7 @@ name: "Camera" } }
             const driver = createMockDriver({
                 fetchCollection: jest.fn().mockResolvedValue([])
             });
-            const data = buildRebaseData(driver);
+            const data = buildCorabaseData(driver);
 
             await at(data, "products").find({ orderBy: ["created_at", "desc"] });
 
@@ -203,7 +203,7 @@ name: "Camera" } }
                 // total vs offset+fetched. 100 > 0+20 → hasMore=true.
                 count: jest.fn().mockResolvedValue(100)
             });
-            const data = buildRebaseData(driver);
+            const data = buildCorabaseData(driver);
 
             const result = await at(data, "products").find({ limit: 20 });
             expect(result.meta.hasMore).toBe(true);
@@ -226,7 +226,7 @@ name: "Camera" } }
 
         it("does not count with `count: \"none\"`, and takes `hasMore` from one row past the page", async () => {
             const driver = createMockDriver({ fetchCollection: jest.fn().mockResolvedValue(rows(21)) });
-            const result = await at(buildRebaseData(driver), "products").find({ limit: 20, offset: 40, count: "none" });
+            const result = await at(buildCorabaseData(driver), "products").find({ limit: 20, offset: 40, count: "none" });
 
             expect(driver.count).not.toHaveBeenCalled();
             expect((driver.fetchCollection as jest.Mock).mock.calls[0][0]).toMatchObject({ limit: 21, offset: 40 });
@@ -243,7 +243,7 @@ name: "Camera" } }
             const readTogether = jest.fn((work: (d: DataDriver) => Promise<unknown>) => work(inner));
             const outer = createMockDriver({ readTogether: readTogether as DataDriver["readTogether"] });
 
-            const result = await at(buildRebaseData(outer), "products").find({ limit: 20 });
+            const result = await at(buildCorabaseData(outer), "products").find({ limit: 20 });
 
             expect(readTogether).toHaveBeenCalledTimes(1);
             expect(inner.fetchCollection).toHaveBeenCalledTimes(1);
@@ -263,7 +263,7 @@ name: "Camera" };
             const driver = createMockDriver({
                 fetchOne: jest.fn().mockResolvedValue(row)
             });
-            const data = buildRebaseData(driver);
+            const data = buildCorabaseData(driver);
 
             const result = await at(data, "products").findById("abc");
             expect(result).toEqual({ id: "abc",
@@ -279,7 +279,7 @@ id: "abc" });
     describe("TableAccessor.create", () => {
         it("delegates to driver.save with status new", async () => {
             const driver = createMockDriver();
-            const data = buildRebaseData(driver);
+            const data = buildCorabaseData(driver);
 
             await at(data, "products").create({ name: "Camera",
 price: 299 });
@@ -296,7 +296,7 @@ price: 299 },
 
         it("passes optional id", async () => {
             const driver = createMockDriver();
-            const data = buildRebaseData(driver);
+            const data = buildCorabaseData(driver);
 
             await at(data, "products").create({ name: "Camera" }, "custom-id");
 
@@ -313,7 +313,7 @@ price: 299 },
     describe("TableAccessor.update", () => {
         it("delegates to driver.save with status existing", async () => {
             const driver = createMockDriver();
-            const data = buildRebaseData(driver);
+            const data = buildCorabaseData(driver);
 
             await at(data, "products").update("prod-1", { price: 399 });
 
@@ -332,7 +332,7 @@ price: 299 },
     describe("TableAccessor.delete", () => {
         it("delegates to driver.delete", async () => {
             const driver = createMockDriver();
-            const data = buildRebaseData(driver);
+            const data = buildCorabaseData(driver);
 
             await at(data, "products").delete("prod-1");
 
@@ -349,7 +349,7 @@ path: "products" })
     describe("TableAccessor.count", () => {
         it("delegates to driver.count when available", async () => {
             const driver = createMockDriver();
-            const data = buildRebaseData(driver);
+            const data = buildCorabaseData(driver);
 
             expect(at(data, "products").count).toBeDefined();
             const result = await at(data, "products").count!();
@@ -358,7 +358,7 @@ path: "products" })
 
         it("is undefined when driver has no count", () => {
             const driver = createMockDriver({ count: undefined });
-            const data = buildRebaseData(driver);
+            const data = buildCorabaseData(driver);
             expect(at(data, "products").count).toBeUndefined();
         });
     });
@@ -389,7 +389,7 @@ path: "products" })
 
         it("hands every driver call the stored path", async () => {
             const driver = createListeningDriver();
-            const accessor = buildRebaseData(driver, { resolveDataPath }).table("fs_diagnosis");
+            const accessor = buildCorabaseData(driver, { resolveDataPath }).table("fs_diagnosis");
 
             await accessor.find();
             await accessor.findById("abc");
@@ -426,7 +426,7 @@ path: "products" })
                 updateWhere: jest.fn().mockResolvedValue([])
             });
             const storedValuesOf = () => <V extends Record<string, unknown>>(values: V): V => ({ ...values, stored: true });
-            const accessor = buildRebaseData(driver, { storedValuesOf }).table("items");
+            const accessor = buildCorabaseData(driver, { storedValuesOf }).table("items");
 
             await accessor.update("abc", { name: "one" });
             await accessor.updateMany!([{ id: "abc", data: { name: "two" } }]);
@@ -439,7 +439,7 @@ path: "products" })
 
         it("translates a subcollection path as a whole", async () => {
             const driver = createListeningDriver();
-            await buildRebaseData(driver, { resolveDataPath }).table("fs_diagnosis/abc/locales").find();
+            await buildCorabaseData(driver, { resolveDataPath }).table("fs_diagnosis/abc/locales").find();
 
             expect(driver.fetchCollection).toHaveBeenCalledWith(expect.objectContaining({ path: "diagnosis/abc/locales" }));
         });
@@ -449,7 +449,7 @@ path: "products" })
             // deletes it by `entity.path`; the stored path would name the
             // Postgres collection called `diagnosis` instead.
             const driver = createListeningDriver();
-            const accessor = buildRebaseData(driver, { resolveDataPath }).table("fs_diagnosis");
+            const accessor = buildCorabaseData(driver, { resolveDataPath }).table("fs_diagnosis");
 
             const { data } = await accessor.find();
             expect(data[0].path).toBe("fs_diagnosis");
@@ -459,7 +459,7 @@ path: "products" })
         it("asks on every call, so a resolver registered after the accessor was built still applies", async () => {
             const driver = createListeningDriver();
             const options: { resolveDataPath?: (path: string) => string | undefined } = {};
-            const accessor = buildRebaseData(driver, options).table("fs_diagnosis");
+            const accessor = buildCorabaseData(driver, options).table("fs_diagnosis");
 
             await accessor.find();
             options.resolveDataPath = resolveDataPath;
@@ -471,7 +471,7 @@ path: "products" })
 
         it("hands over the slug where there is nothing to translate", async () => {
             const driver = createListeningDriver();
-            await buildRebaseData(driver, { resolveDataPath }).table("exercises").find();
+            await buildCorabaseData(driver, { resolveDataPath }).table("exercises").find();
 
             expect(driver.fetchCollection).toHaveBeenCalledWith(expect.objectContaining({ path: "exercises" }));
         });
@@ -481,7 +481,7 @@ path: "products" })
     describe("TableAccessor Fluent Queries", () => {
         it("supports fluent query building and translates to find calls", async () => {
             const driver = createMockDriver();
-            const data = buildRebaseData(driver);
+            const data = buildCorabaseData(driver);
 
             await at(data, "products")
                 .where("price", ">", 100)
@@ -553,7 +553,7 @@ describe("wrapAsEntityData", () => {
 });
 
 /**
- * A bulk call given something other than an array is a `RebaseClientError`
+ * A bulk call given something other than an array is a `CorabaseClientError`
  * with the server's code for the same mistake, as on the HTTP client — not a
  * bare `TypeError` that `switch (e.code)` cannot see.
  */
@@ -564,13 +564,13 @@ describe("buildSdkData bulk arguments", () => {
             deleteMany: jest.fn()
         } as Partial<DataDriver>)).table("posts");
         const call = posts[method] as (arg: unknown) => Promise<unknown>;
-        await expect(call.call(posts, "nope")).rejects.toBeInstanceOf(RebaseClientError);
+        await expect(call.call(posts, "nope")).rejects.toBeInstanceOf(CorabaseClientError);
         await expect(call.call(posts, "nope")).rejects.toMatchObject({ code: "INVALID_BULK_BODY" });
     });
 });
 
 describe("the admin's accessor over a driver and over the SDK", () => {
-    it("buildRebaseData reads `my-notes` for `data.myNotes`", async () => {
+    it("buildCorabaseData reads `my-notes` for `data.myNotes`", async () => {
         const paths: string[] = [];
         const driver: DataDriver = {
             fetchCollection: jest.fn().mockImplementation(async ({ path }: { path: string }) => {
@@ -583,7 +583,7 @@ describe("the admin's accessor over a driver and over the SDK", () => {
             checkUniqueField: jest.fn()
         };
         const resolveAccessor = createAccessorSlugResolver(() => [{ slug: "my-notes" }]);
-        await buildRebaseData(driver, { resolveAccessor }).myNotes.find();
+        await buildCorabaseData(driver, { resolveAccessor }).myNotes.find();
         expect(paths).toEqual(["my-notes"]);
     });
 

@@ -5,7 +5,7 @@ import {
     buildThemeStyleSheet,
     Chip,
     contrastRatio,
-    deriveRebaseTheme,
+    deriveCorabaseTheme,
     InspectorRow,
     Menu,
     MenuItem,
@@ -31,15 +31,15 @@ describe("craft invariants — 3-variable OKLCH theme engine", () => {
 
     it("guarantees WCAG AA contrast (>= 4.5:1) for --color-on-primary across diverse brand accents", () => {
         for (const accent of accents) {
-            const derived = deriveRebaseTheme({ accent });
+            const derived = deriveCorabaseTheme({ accent });
             const ratio = contrastRatio(derived.common["--color-primary"], derived.common["--color-on-primary"]);
             expect(ratio).toBeGreaterThanOrEqual(4.5);
         }
     });
 
     it("derives valid light/dark ladders and strengthens hairlines under contrast='high'", () => {
-        const normal = deriveRebaseTheme({ accent: "#10B981", background: "#f7f5f0", contrast: "normal" });
-        const high = deriveRebaseTheme({ accent: "#10B981", background: "#f7f5f0", contrast: "high" });
+        const normal = deriveCorabaseTheme({ accent: "#10B981", background: "#f7f5f0", contrast: "normal" });
+        const high = deriveCorabaseTheme({ accent: "#10B981", background: "#f7f5f0", contrast: "high" });
 
         expect(normal.light["--hairline"]).not.toEqual(high.light["--hairline"]);
         expect(normal.dark["--hairline"]).not.toEqual(high.dark["--hairline"]);

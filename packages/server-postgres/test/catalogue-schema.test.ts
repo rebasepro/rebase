@@ -437,8 +437,8 @@ describe("a write against the catalogue, with a stale schema.generated.ts", () =
             expect(message).toContain("'footnote'");
             // The remedy is to apply the schema, not to regenerate a file the
             // runtime no longer reads.
-            expect(message).toContain("corabase db push");
-            expect(message).not.toContain("corabase schema generate");
+            expect(message).toContain("cora db push");
+            expect(message).not.toContain("cora schema generate");
         }
     });
 });

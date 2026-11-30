@@ -65,7 +65,7 @@ export type TableIndexPredicate<Keys extends string = string> =
  * An index a table declares.
  *
  * `columns` names what is indexed, in order. `reason` says which query it is
- * for: `corabase doctor` prints it beside the index's usage, the one moment
+ * for: `cora doctor` prints it beside the index's usage, the one moment
  * anyone can decide to delete one.
  *
  * @group Schema

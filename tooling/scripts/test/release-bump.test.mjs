@@ -190,7 +190,7 @@ test("a missing artifact at the previous tag stops the release", () => {
     // as "· unguarded" followed by "✓ Nothing breaking" — a blind axis and a
     // clean one, indistinguishable. For 0.17.0 `server.api.txt` had moved
     // `api-surface/` → `contracts/`, so that axis compared nothing while the
-    // release removed two members of `RebaseBackendConfig`.
+    // release removed two members of `CorabaseBackendConfig`.
     assert.equal(code, 1);
     for (const file of [SURFACE, DERIVED_NAMES, MANIFEST]) {
         assert.match(messages.join("\n"), new RegExp(`${file.replace(/[.\/]/g, "\\$&")}.*unguarded`));

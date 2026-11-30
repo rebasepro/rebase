@@ -1,7 +1,7 @@
 /**
  * The admin's view model of the rows the data layer serves.
  *
- * `@corabase/common`'s data layer (`buildRebaseData`, `wrapAsEntityData`)
+ * `@corabase/common`'s data layer (`buildCorabaseData`, `wrapAsEntityData`)
  * serves rows as the wire has them; the panel registers the conversions its
  * collections need through `EntityDataOptions` — built here from a collection
  * resolver by {@link collectionEntityDataOptions}.
@@ -350,7 +350,7 @@ function toWireFilterValue(value: unknown): unknown {
 
 /**
  * A row as the server sends it, in the admin's view model of its collection:
- * the `values` `buildRebaseData` and `wrapAsEntityData` give an `Entity` of
+ * the `values` `buildCorabaseData` and `wrapAsEntityData` give an `Entity` of
  * that collection — a date as a `Date`, a relation as an `EntityRelation`,
  * also under its property's key where the row carries only the foreign key —
  * and a `reference` property's id as an `EntityReference`. A collection the

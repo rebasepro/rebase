@@ -15,7 +15,7 @@
  *   guard refuses back in the kernel, keyed by destination package, with no
  *   `from`.
  *
- * `corabase migrate sdk-calls` rewrites a project's imports from that table, but
+ * `cora migrate sdk-calls` rewrites a project's imports from that table, but
  * the CLI is published and cannot read `tooling/` at run time, so this script
  * writes it as a checked-in module:
  * `packages/cli/src/codemod/collections-to-tables/moved-symbols.generated.ts`.

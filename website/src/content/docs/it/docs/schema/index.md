@@ -1,5 +1,5 @@
 ---
-sourceHash: 77da137d04b2b261
+sourceHash: 399e8fd0da6aa1c0
 title: Tabelle
 sidebar_label: Tabelle
 description: "Dichiara tabelle Postgres in backend/schema con defineTable: colonne, relazioni e una postura di sicurezza a livello di riga obbligatoria. Ogni tabella diventa SQL, policy, route REST, realtime e MCP, e tipi per l'SDK."
@@ -114,7 +114,7 @@ in base a una tabella, senza includere codice backend nel bundle del browser.
 
 | Dalla dichiarazione | Corabase genera |
 |---|---|
-| `columns`, `relations`, `indexes` | il comando `CREATE TABLE`, le foreign key, le tabelle di giunzione e gli indici, scritti in `schema.sql` da `corabase db push` e `corabase db generate` |
+| `columns`, `relations`, `indexes` | il comando `CREATE TABLE`, le foreign key, le tabelle di giunzione e gli indici, scritti in `schema.sql` da `cora db push` e `cora db generate` |
 | `rls`, `tenant`, the auth table | `ENABLE ROW LEVEL SECURITY` e un `CREATE POLICY` per ogni regola e operazione, in `policies.sql` |
 | `search`, vector columns | la colonna generata `tsvector` e gli indici GIN e ANN |
 | the slug | le route REST sotto `/api/data/<slug>`, le sottoscrizioni realtime, gli strumenti MCP e il documento OpenAPI |
@@ -228,8 +228,8 @@ database. Viene rifiutato in tre momenti:
    una colonna che non è un builder `col.*`, una relazione che non è il risultato di un
    `rel.*`, una relazione con la stessa chiave di una colonna o l'assenza di una `rls` utilizzabile. Questo
    intercetta anche codice JavaScript e cast che il controllo dei tipi non può rilevare.
-3. **Alla compilazione dello schema.** `corabase db generate`, `corabase db push`,
-   `corabase doctor` e l'avvio del server compilano tutte le tabelle insieme e si interrompono con
+3. **Alla compilazione dello schema.** `cora db generate`, `cora db push`,
+   `cora doctor` e l'avvio del server compilano tutte le tabelle insieme e si interrompono con
    un errore `SchemaDefinitionError` che elenca ogni problema, indicando la tabella, la
    colonna o la relazione interessata e cosa scrivere in alternativa:
 

@@ -1,11 +1,11 @@
 /**
  * A backend boot that lost its database part-way, which booting again fixes.
  *
- * `corabase db branch create --force` closes the database it copies: it ends
+ * `cora db branch create --force` closes the database it copies: it ends
  * every connection to it and refuses new ones until the copy is done. A
  * backend booting at that moment failed with `Failed to start the Corabase
  * runtime … terminating connection due to administrator command (57P01)`, and
- * `corabase dev` then said "Fix the error above; the watcher restarts it on the
+ * `cora dev` then said "Fix the error above; the watcher restarts it on the
  * next change", about an error nobody could fix and that the next boot would
  * not have. The same holds for a database that is restarting.
  *

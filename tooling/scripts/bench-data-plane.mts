@@ -71,7 +71,7 @@ pg.Client.prototype.query = function countedQuery(this: unknown, ...rest: unknow
     return (originalQuery as (...a: unknown[]) => unknown).apply(this, rest);
 } as typeof pg.Client.prototype.query;
 
-const { createPostgresBootstrapper, createPostgresDatabaseConnection, openRebase } =
+const { createPostgresBootstrapper, createPostgresDatabaseConnection, openCorabase } =
     await import("../../packages/server-postgres/src/index.ts");
 const { logger, compileSchemaDefs } = await import("../../packages/server/src/index.ts");
 const { collectionsToTableDefs } = await import("../../packages/common/src/migrate/index.ts");
@@ -220,7 +220,7 @@ if (DELAY_MS > 0) {
     port = listen;
 }
 
-const rb = await openRebase({ databaseUrl: urlFor(benchUrl, DB_NAME, port), collections, tables, pool: { max: 4 } });
+const rb = await openCorabase({ databaseUrl: urlFor(benchUrl, DB_NAME, port), collections, tables, pool: { max: 4 } });
 type Sql = (q: string, o?: { params?: unknown[] }) => Promise<Record<string, unknown>[]>;
 const sql = rb.sql as unknown as Sql;
 // The accessors are typed from a registered Database this script has none of.

@@ -119,6 +119,7 @@ export default defineConfig({
                             collapsed: true,
                             items: [
                                 { label: "Which hop", slug: "docs/upgrading" },
+                                { label: "0.38 → 0.39", slug: "docs/upgrading/0-38-to-0-39" },
                                 { label: "0.30 → 0.31", slug: "docs/upgrading/0-30-to-0-31" },
                                 { label: "0.31 moved imports", slug: "docs/upgrading/0-30-to-0-31-imports" },
                                 { label: "0.31 hand edits", slug: "docs/upgrading/0-30-to-0-31-by-hand" },
@@ -339,7 +340,7 @@ export default defineConfig({
                         { label: "CLI Commands", slug: "docs/cli" },
                         { label: "A running app", slug: "docs/cli/project" },
                         { label: "Database Commands", slug: "docs/cli/database" },
-                        { label: "corabase cloud", slug: "docs/cli/cloud" },
+                        { label: "cora cloud", slug: "docs/cli/cloud" },
                         { label: "Schema Generation", slug: "docs/cli/schema" },
                         { label: "rls-check (RLS audit)", slug: "docs/rls-check" }
                     ]

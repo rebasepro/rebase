@@ -1,5 +1,5 @@
 ---
-sourceHash: 97d169851914ab71
+sourceHash: a53b6609d6c01c53
 title: Offline- & Local-First-Synchronisation
 sidebar_label: Offline
 description: Aktivieren Sie die Local-First-Sync-Engine des typisierten Corabase SDKs – eine lokale Zeilen-Datenbank, sofortige Offline-Schreibvorgänge mit Rollback und reaktive Live-Queries.
@@ -18,7 +18,7 @@ Daraus folgt dreierlei:
 Standardmäßig ist dies deaktiviert. Aktivieren Sie es mit einer einzigen Option:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: "https://api.example.com",
     offline: true
 });
@@ -149,7 +149,7 @@ Das erneute Abspielen geschieht automatisch: wenn der Browser das `online`-Ereig
 Ein eingereihter Schreibvorgang kann abgelehnt werden – Validierung, Row-Level Security, eine von jemand anderem gelöschte Zeile. Solche Fälle lösen sich nie von selbst, daher setzt die Engine die lokalen Zeilen auf den Stand vor dem Schreibvorgang zurück, verwirft die darauf aufbauenden eingereihten Bearbeitungen und benachrichtigt Sie:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         onSyncError: (error, mutation) => {
@@ -161,7 +161,7 @@ const client = createRebaseClient({
 
 Eine von jemand anderem gelöschte Zeile ist der einzige Fall, der nicht zurückgesetzt wird. Ein eingereihtes `delete` darauf hat seinen Zweck erfüllt, gilt daher als synchronisiert und wird nicht gemeldet. Eine eingereihte Bearbeitung darauf wird gemeldet, und die Zeile wird aus der lokalen Datenbank entfernt, anstatt wiederhergestellt zu werden, da der Server sie nicht mehr besitzt.
 
-Die Kaskade ist eng begrenzt: Ein `update` wird zusammen mit dem Schreibvorgang verworfen, den es bearbeitet hat, da es nur auf dieselbe Weise fehlschlagen kann. Ein späteres `create` oder `delete` für dieselbe Zeile steht für sich allein und bleibt erhalten. Ein abgelehntes `create` einer offline erstellten Zeile zieht außerdem jeden eingereihten Schreibvorgang in beliebigen Tabellen mit sich, dessen Werte auf die temporäre ID der Zeile verweisen. Ein verworfener Schreibvorgang wurde nie gesendet. Er wird mit einem `RebaseApiError` gemeldet, dessen `code` `DEPENDENCY_REJECTED` ist und dessen `cause` die Ablehnung ist, die ihn zum Scheitern brachte, sodass Sie ihn von dem Schreibvorgang unterscheiden können, den der Server tatsächlich abgelehnt hat.
+Die Kaskade ist eng begrenzt: Ein `update` wird zusammen mit dem Schreibvorgang verworfen, den es bearbeitet hat, da es nur auf dieselbe Weise fehlschlagen kann. Ein späteres `create` oder `delete` für dieselbe Zeile steht für sich allein und bleibt erhalten. Ein abgelehntes `create` einer offline erstellten Zeile zieht außerdem jeden eingereihten Schreibvorgang in beliebigen Tabellen mit sich, dessen Werte auf die temporäre ID der Zeile verweisen. Ein verworfener Schreibvorgang wurde nie gesendet. Er wird mit einem `CorabaseApiError` gemeldet, dessen `code` `DEPENDENCY_REJECTED` ist und dessen `cause` die Ablehnung ist, die ihn zum Scheitern brachte, sodass Sie ihn von dem Schreibvorgang unterscheiden können, den der Server tatsächlich abgelehnt hat.
 
 Aufeinanderfolgende Bearbeitungen an einer Zeile im Offline-Modus werden zu einem einzigen eingereihten Schreibvorgang zusammengeführt, sodass ein Formular, in das getippt wird, die Warteschlange nicht anwachsen lässt. Ein Schreibvorgang, dessen Senden die Warteschlange bereits begonnen hat, wird nicht zusammengeführt: Eine Bearbeitung nach einem Replay-Versuch, dessen Antwort verloren ging, wird als eigenes Update eingereiht, und das Löschen einer offline erstellten Zeile wird gesendet, anstatt gegen deren Erstellung aufgehoben zu werden, da der Server die Zeile möglicherweise bereits enthält. Wenn der Server den zusammengeführten Schreibvorgang aufgrund seines Inhalts ablehnt (ein 400, 403 oder 422 – etwa ein Feld, das durch eine Schemaänderung entfernt wurde, während der Benutzer offline war), teilt die Engine ihn wieder in die separaten Bearbeitungen auf und spielt jede einzeln erneut ab. Nur die Bearbeitung, die der Server ablehnt, wird zurückgesetzt und gemeldet; die anderen bleiben erhalten.
 
@@ -170,7 +170,7 @@ Aufeinanderfolgende Bearbeitungen an einer Zeile im Offline-Modus werden zu eine
 Standardmäßig überschreibt eine offline eingereihte Bearbeitung den Stand des Servers für die geänderten Felder, selbst wenn jemand anderes sie in der Zwischenzeit geändert hat. Um stattdessen darüber informiert zu werden, übergeben Sie `onConflict`. Ein eingereihtes `update` wird dann mit `If-Match` und der Version der Zeile, auf deren Basis die Änderung erfolgte, erneut abgespielt. Wenn sich die Zeile seitdem geändert hat, lehnt der Server sie mit dem Statuscode 412 ab, und `onConflict` entscheidet:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         onConflict: async (error, mutation) =>
@@ -232,7 +232,7 @@ Im Cookie-Modus wird nichts über die Sitzung auf dem Gerät gespeichert, sodass
 `keepLastUser: true` ändert dies. Der Client merkt sich den letzten Benutzer, der sich auf dem Gerät angemeldet hat (nur dessen ID), und ein Offline-Neuladen öffnet stattdessen die lokale Datenbank dieses Benutzers. Schreibvorgänge, die dann getätigt werden, werden diesem Benutzer zugeordnet, aber keiner wird erneut abgespielt, bevor die Sitzung bestätigt ist: Sobald die Verbindung wiederhergestellt ist, aktualisiert der Client die Sitzung, und auch eine Anmeldung bestätigt sie. Lehnt der Server die Sitzung ab oder meldet sich jemand anderes an, wechselt das Gerät den Benutzer, und die eingereihten Schreibvorgänge verbleiben bei ihrem Autor, bis sich dieser erneut anmeldet. In der Zwischenzeit ist `status().unverifiedUser` auf `true` gesetzt, und das gilt auch online: Bis die Antwort auf den Refresh vorliegt, werden Schreibvorgänge eingereiht, anstatt ohne Anmeldedaten gesendet zu werden, und Lesezugriffe werden aus den lokalen Zeilen des Benutzers beantwortet. Was der Server auf eine Anfrage ohne Sitzung antwortet, entspricht dem, was ein abgemeldeter Aufrufer sehen darf, und wird daher nicht behalten.
 
 ```typescript
-createRebaseClient({
+createCorabaseClient({
     baseUrl: API_URL,
     auth: { authFlowMode: "cookie" },
     offline: { keepLastUser: true }
@@ -246,7 +246,7 @@ Standardmäßig ist dies deaktiviert, da es auf einem gemeinsam genutzten Gerät
 `maxCachedRowsPerTable` und `maxCachedQueriesPerTable` hießen zuvor `…PerCollection`.
 
 ```typescript
-createRebaseClient({
+createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         store: myCustomStore,                 // default: IndexedDB in the browser, memory elsewhere
@@ -300,9 +300,9 @@ Der Client ist kein vollständiges Replikat Ihrer Datenbank und gibt dies auch n
 
 ```tsx
 import React from "react";
-import type { CreateRebaseClientResult } from "@corabase/client";
+import type { CreateCorabaseClientResult } from "@corabase/client";
 
-export function SyncIndicator({ client }: { client: CreateRebaseClientResult }) {
+export function SyncIndicator({ client }: { client: CreateCorabaseClientResult }) {
     const offline = client.offline!;
     const [status, setStatus] = React.useState(offline.status());
     React.useEffect(() => offline.onStatusChange(setStatus), [offline]);

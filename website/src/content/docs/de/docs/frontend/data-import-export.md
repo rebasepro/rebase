@@ -1,5 +1,5 @@
 ---
-sourceHash: 67702547ad8f976d
+sourceHash: 9df14417c08f2f57
 title: Datenimport & -export
 sidebar_label: Datenimport & -export
 description: Importieren Sie Daten aus CSV-, JSON- und Excel-Dateien in Ihre Collections und exportieren Sie Collection-Daten nach CSV oder JSON mit optionalen berechneten Feldern.
@@ -145,7 +145,7 @@ Jeder Eintrag in `additionalFields` besitzt:
 | `key` | `string` | Spaltenname im Export |
 | `builder` | `({ row, id, context }) => string \| Promise<string>` | Funktion, die den Wert berechnet |
 
-Die `builder`-Funktion empfängt jeden exportierten Datensatz als `row` in der Struktur, die der Server sendet (Datumsangaben als ISO-Strings, ein belongsTo als dessen Fremdschlüsselspalte), die `id` des Datensatzes daneben (dessen Primärschlüssel als String, die Teile eines zusammengesetzten Schlüssels mit `:::` verknüpft) sowie den `RebaseContext` (der den authentifizierten Benutzer enthält), sodass Sie Werte basierend auf Daten und Berechtigungen berechnen können.
+Die `builder`-Funktion empfängt jeden exportierten Datensatz als `row` in der Struktur, die der Server sendet (Datumsangaben als ISO-Strings, ein belongsTo als dessen Fremdschlüsselspalte), die `id` des Datensatzes daneben (dessen Primärschlüssel als String, die Teile eines zusammengesetzten Schlüssels mit `:::` verknüpft) sowie den `CorabaseContext` (der den authentifizierten Benutzer enthält), sodass Sie Werte basierend auf Daten und Berechtigungen berechnen können.
 
 ## Nächste Schritte
 

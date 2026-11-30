@@ -106,7 +106,7 @@ describe.each(["stop", "reset"] as const)("db %s on a project on Postgres in Doc
     });
 });
 
-// "Data is kept — `corabase dev` will start it again", under a running dev that
+// "Data is kept — `cora dev` will start it again", under a running dev that
 // does not: what it says now comes from `stoppedManagedDatabaseLines`.
 describe("db stop once the managed database has stopped", () => {
     it("prints what stoppedManagedDatabaseLines says, headline first", async () => {

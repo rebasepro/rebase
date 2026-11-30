@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import { createTableClient } from "./table";
 import type { Transport } from "./transport";
-import { RebaseClientError } from "@corabase/types";
+import { CorabaseClientError } from "@corabase/types";
 import { createMockTransport as createSharedMockTransport, type RequestAnswer } from "../test/support/fake-transport";
 import { mockRealtime } from "../test/support/fake-realtime";
 
@@ -166,9 +166,9 @@ hasMore: false }
         });
 
         it("should return undefined for 404", async () => {
-            const { RebaseApiError } = await import("./transport");
+            const { CorabaseApiError } = await import("./transport");
             mockRequest.mockRejectedValue(
-                new RebaseApiError("Not Found", { status: 404 })
+                new CorabaseApiError("Not Found", { status: 404 })
             );
 
             const client = createTableClient(transport, "posts");
@@ -200,10 +200,10 @@ hasMore: false }
             expect((result as Record<string, unknown>).title).toBe("Updated");
         });
 
-        it("should throw RebaseApiError for 404", async () => {
-            const { RebaseApiError } = await import("./transport");
+        it("should throw CorabaseApiError for 404", async () => {
+            const { CorabaseApiError } = await import("./transport");
             mockRequest.mockRejectedValue(
-                new RebaseApiError("Not Found", { status: 404 })
+                new CorabaseApiError("Not Found", { status: 404 })
             );
 
             const client = createTableClient(transport, "posts");
@@ -214,10 +214,10 @@ hasMore: false }
     });
 
     describe("delete()", () => {
-        it("should throw RebaseApiError for 404", async () => {
-            const { RebaseApiError } = await import("./transport");
+        it("should throw CorabaseApiError for 404", async () => {
+            const { CorabaseApiError } = await import("./transport");
             mockRequest.mockRejectedValue(
-                new RebaseApiError("Not Found", { status: 404 })
+                new CorabaseApiError("Not Found", { status: 404 })
             );
 
             const client = createTableClient(transport, "posts");
@@ -225,9 +225,9 @@ hasMore: false }
         });
 
         it("should propagate non-404 errors", async () => {
-            const { RebaseApiError } = await import("./transport");
+            const { CorabaseApiError } = await import("./transport");
             mockRequest.mockRejectedValue(
-                new RebaseApiError("Internal Server Error", { status: 500 })
+                new CorabaseApiError("Internal Server Error", { status: 500 })
             );
 
             const client = createTableClient(transport, "posts");
@@ -307,8 +307,8 @@ deliver: () => listeners.collection?.(rows) };
 
             expect(ws.listenCollection).not.toHaveBeenCalled();
             expect(onError).toHaveBeenCalledTimes(1);
-            const error = onError.mock.calls[0][0] as RebaseClientError;
-            expect(error).toBeInstanceOf(RebaseClientError);
+            const error = onError.mock.calls[0][0] as CorabaseClientError;
+            expect(error).toBeInstanceOf(CorabaseClientError);
             expect(error.code).toBe("INVALID_FILTER");
             expect((error.details as { field?: string }).field).toBe("owner_id");
         });
@@ -322,7 +322,7 @@ deliver: () => listeners.collection?.(rows) };
             await flush();
 
             expect(ws.listenCollection).not.toHaveBeenCalled();
-            expect((onError.mock.calls[0][0] as RebaseClientError).code).toBe("INVALID_FILTER");
+            expect((onError.mock.calls[0][0] as CorabaseClientError).code).toBe("INVALID_FILTER");
         });
 
         it("refuses a cursor, which a subscription cannot continue from", async () => {
@@ -335,7 +335,7 @@ deliver: () => listeners.collection?.(rows) };
 
             expect(ws.listenCollection).not.toHaveBeenCalled();
             expect(onError).toHaveBeenCalledTimes(1);
-            expect((onError.mock.calls[0][0] as RebaseClientError).code).toBe("CURSOR_NOT_LIVE");
+            expect((onError.mock.calls[0][0] as CorabaseClientError).code).toBe("CURSOR_NOT_LIVE");
         });
 
         it("says nothing to a listener that already left", async () => {
@@ -360,7 +360,7 @@ deliver: () => listeners.collection?.(rows) };
             expect(ws.listenCollection).not.toHaveBeenCalled();
             expect(mockRequest).not.toHaveBeenCalled();
             expect(onError).toHaveBeenCalledTimes(1);
-            expect((onError.mock.calls[0][0] as RebaseClientError).code).toBe("INVALID_FILTER");
+            expect((onError.mock.calls[0][0] as CorabaseClientError).code).toBe("INVALID_FILTER");
         });
 
         it("observe() without the live half still pages by cursor", async () => {

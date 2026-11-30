@@ -25,14 +25,14 @@ Custom functions let you add arbitrary HTTP endpoints to your Corabase backend. 
 
 ## Setup
 
-**Nothing to enable in a scaffolded project.** `corabase dev`, `corabase build` and the runtime discover `backend/functions/` on their own — the scaffold ships `backend/functions/hello.ts` — and the backend app's `functions` key in `corabase.json` moves the directory if you need to. There is no `backend/src/index.ts` to edit.
+**Nothing to enable in a scaffolded project.** `cora dev`, `cora build` and the runtime discover `backend/functions/` on their own — the scaffold ships `backend/functions/hello.ts` — and the backend app's `functions` key in `corabase.json` moves the directory if you need to. There is no `backend/src/index.ts` to edit.
 
 Only an **ejected** project, or a server you wire yourself, hands the functions
 to the backend — as values, or as a directory:
 
 ```typescript
 import path from "node:path";
-import { initializeRebaseBackend, loadFunctions } from "@corabase/server";
+import { initializeCorabaseBackend, loadFunctions } from "@corabase/server";
 import { createPostgresAdapter, createPostgresDatabaseConnection } from "@corabase/server-postgres";
 import sendInvoice from "../functions/send-invoice";
 
@@ -40,7 +40,7 @@ const { db, connectionString } = createPostgresDatabaseConnection(process.env.DA
 const database = createPostgresAdapter({ connection: db, connectionString });
 
 // Values (new in 0.25): the key is the URL segment — /api/functions/send-invoice.
-await initializeRebaseBackend({ app, server, database, functions: { "send-invoice": sendInvoice } });
+await initializeCorabaseBackend({ app, server, database, functions: { "send-invoice": sendInvoice } });
 
 // Or every file in a directory, read into that same { name: app } shape:
 //     functions: await loadFunctions(path.resolve("backend/functions"))
@@ -58,17 +58,17 @@ they still work, warn once per process, and `loadFunctions` replaces both.
 
 ### Mounting the functions router yourself (0.25+)
 
-With `createRebaseBackend`, the functions router is a route group you mount
+With `createCorabaseBackend`, the functions router is a route group you mount
 where you want it. It carries its own auth context, so `getUser(c)`,
 `getDriver(c)` and the `require*` guards work inside it at any path:
 
 ```typescript
-import { createRebaseBackend, loadFunctions, type HonoEnv } from "@corabase/server";
+import { createCorabaseBackend, loadFunctions, type HonoEnv } from "@corabase/server";
 import { createPostgresAdapter, createPostgresDatabaseConnection } from "@corabase/server-postgres";
 import { Hono } from "hono";
 
 const { db, connectionString } = createPostgresDatabaseConnection(process.env.DATABASE_URL!);
-const backend = await createRebaseBackend({
+const backend = await createCorabaseBackend({
     database: createPostgresAdapter({ connection: db, connectionString }),
     auth: { jwtSecret: process.env.JWT_SECRET! },
     functions: await loadFunctions("backend/functions"),
@@ -287,7 +287,7 @@ export default defineFunction((app) => {
 - `rebase.sql()` is the other door: owner connection, **no** policies. Server
   work that needs every row only — crons, sweeps, migrations.
 
-From a script, `openRebase(...).withAuth(user)` returns `{ data, sql }` with
+From a script, `openCorabase(...).withAuth(user)` returns `{ data, sql }` with
 the same `sql`.
 
 ## Configuration — never at module scope
@@ -316,7 +316,7 @@ export default defineFunction((app) => {
 ```
 
 `getEnv(c)` returns the whole bag; `env(c, "NAME")` one value (trimmed, blank =
-unset). `corabase doctor` reports module-scope reads.
+unset). `cora doctor` reports module-scope reads.
 
 ## Work that outlives the response
 
@@ -458,7 +458,7 @@ The `user` object set by the auth middleware uses reserved values for system ide
 The `@corabase/client` SDK provides a `functions` namespace that handles:
 - **Automatic routing** — appends `/api/functions/{name}` to the client's configured `baseUrl`
 - **Automatic authentication** — injects the current session's JWT into the `Authorization: Bearer` header
-- **Standardized errors** — throws `RebaseApiError` on non-2xx responses, matching the behavior of collection methods
+- **Standardized errors** — throws `CorabaseApiError` on non-2xx responses, matching the behavior of collection methods
 - **401 retry** — automatically attempts token refresh on unauthorized responses
 
 ### Basic Usage
@@ -509,12 +509,12 @@ const result = await client.functions.invoke<ExtractResult>('extract-job', { url
 Errors follow the same pattern as collection methods:
 
 ```typescript
-import { RebaseApiError } from '@corabase/client';
+import { CorabaseApiError } from '@corabase/client';
 
 try {
     const result = await client.functions.invoke('process-payment', { orderId });
 } catch (err) {
-    if (err instanceof RebaseApiError) {
+    if (err instanceof CorabaseApiError) {
         console.error(`Status ${err.status}: ${err.message}`);
         // err.code and err.details are also available
     }
@@ -655,8 +655,8 @@ instead of `waitUntil`; relying on a handler continuing after its request timed
 out.
 
 `runtimeKey()` / `isNodeRuntime()` let a function degrade rather than fail.
-`corabase build` records a per-function verdict in the bundle manifest and
-`corabase doctor` reports it without building.
+`cora build` records a per-function verdict in the bundle manifest and
+`cora doctor` reports it without building.
 
 ## References
 

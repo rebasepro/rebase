@@ -12,7 +12,7 @@ import {
     paperMixin
 } from "@corabase/ui";
 import { getFormFieldKeys, resolveFormLayout } from "@corabase/app";
-import { useAuthController, useCustomizationController, useRebaseContext } from "@corabase/app";
+import { useAuthController, useCustomizationController, useCorabaseContext } from "@corabase/app";
 import { getValueInPath } from "@corabase/utils";
 
 import { FieldBlock, LABEL_ICON_SIZE, spanClass } from "../form/components/FieldBlock";
@@ -224,7 +224,7 @@ export function EntityViewBinding<M extends Record<string, unknown>>(
     // See the same line in `EntityForm`: the context an `additionalFields`
     // Builder is documented to receive, in place of a `FormContext` asserted
     // into its shape.
-    const rebaseContext = useRebaseContext();
+    const rebaseContext = useCorabaseContext();
 
     const renderField = useCallback((field: ResolvedFormField): React.ReactNode => {
 

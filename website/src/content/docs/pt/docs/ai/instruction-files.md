@@ -1,5 +1,5 @@
 ---
-sourceHash: 9309e8792e9b33b3
+sourceHash: bb668989a9134ef3
 title: Arquivos de Instruções de IA
 sidebar_label: Arquivos de Instruções de IA
 description: Todo projeto Corabase estruturado inclui o ai-instructions.md mais arquivos de ponteiro para Claude, Cursor, Windsurf, Copilot e AGENTS.md que contêm as cinco regras que os assistentes mais quebram — uma única fonte da verdade, muitos nomes de arquivo.
@@ -11,7 +11,7 @@ o Copilot lê `.github/copilot-instructions.md`, e a convenção entre diferente
 é `AGENTS.md`. Manter as mesmas orientações em cinco arquivos é a maneira perfeita de quatro deles
 ficarem desatualizados.
 
-`corabase init` grava todos os cinco — como **ponteiros para um único arquivo que você realmente
+`cora init` grava todos os cinco — como **ponteiros para um único arquivo que você realmente
 edita**:
 
 ```text
@@ -30,7 +30,7 @@ Cada arquivo de ponteiro indica o arquivo real, informa onde as skills residem e
 ```markdown title="CLAUDE.md"
 # Corabase AI Rules
 Please refer to and follow the instructions defined in [ai-instructions.md](./ai-instructions.md).
-The Corabase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Corabase MCP server: `corabase skills install --agent claude --mcp`.
+The Corabase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Corabase MCP server: `cora skills install --agent claude --mcp`.
 
 ## Before you write any code
 
@@ -48,13 +48,13 @@ Os outros diferem apenas no diretório de skills do agente e no valor de seu `--
 `--agent cursor`, `--agent windsurf`, `--agent codex`, `--agent copilot` — e no
 caminho relativo, que é `../ai-instructions.md` em
 `.github/copilot-instructions.md` e `ai-instructions.md` em `AGENTS.md`. A
-terceira linha é condicional porque `corabase init --agent` já pode ter
+terceira linha é condicional porque `cora init --agent` já pode ter
 instalado as skills antes mesmo de o assistente lê-lo.
 
-Isso acontece em todo `corabase init`, para todos os presets, incluindo `--headless`.
+Isso acontece em todo `cora init`, para todos os presets, incluindo `--headless`.
 Não há flag nem prompt.
 
-`corabase init` também cria o `.mcp.json`, que aponta o Claude Code, o Cursor e
+`cora init` também cria o `.mcp.json`, que aponta o Claude Code, o Cursor e
 qualquer outro cliente MCP para o [servidor MCP do Corabase](/docs/ai/mcp) — a cópia
 do próprio projeto, uma devDependency fixada com a CLI (`npx --no corabase-mcp` em um projeto npm):
 
@@ -105,7 +105,7 @@ repositórios que nem sequer são projetos Corabase.
 ## O que o `ai-instructions.md` contém inicialmente
 
 O arquivo gerado na estrutura inicial é deliberadamente curto — ele aponta para
-[`corabase skills install`](/docs/ai/skills) para mais detalhes e, em seguida, declara as regras que
+[`cora skills install`](/docs/ai/skills) para mais detalhes e, em seguida, declara as regras que
 os assistentes erram com frequência suficiente para valer a pena repeti-las no início de cada
 sessão:
 
@@ -154,11 +154,11 @@ site público ou aplicação estática que o projeto serve.
 
 `ai-instructions.md` é o seu arquivo. Nada o regenera ou sobrescreve — ao contrário das
 [skills instaladas](/docs/ai/skills), que são substituídas a cada
-`corabase skills install`. As convenções específicas do projeto devem ficar aqui.
+`cora skills install`. As convenções específicas do projeto devem ficar aqui.
 
 Uma exceção, para um arquivo que ninguém tocou: o `ai-instructions.md` de um projeto
 headless diz que o banco de dados é o schema e que não há
-`backend/schema/`, e o comando `corabase schema introspect` cria exatamente esse
+`backend/schema/`, e o comando `cora schema introspect` cria exatamente esse
 diretório. Quando o arquivo ainda for byte a byte aquele que a estrutura inicial criou,
 a introspecção o substitui pelas regras de schema-as-code exclusivas do backend; assim que você
 o editar, ele é mantido como está e o comando informa quais de suas regras deixaram

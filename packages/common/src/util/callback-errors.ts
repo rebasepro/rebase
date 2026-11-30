@@ -1,4 +1,4 @@
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 
 /**
  * The code a write carries when a collection callback rejected it and did not
@@ -46,7 +46,7 @@ export const CALLBACK_REJECTED = "CALLBACK_REJECTED";
  *
  * ### What passes through untouched
  *
- * Anything that already carries a status: `RebaseApiError` from
+ * Anything that already carries a status: `CorabaseApiError` from
  * `@corabase/types` (the browser-safe class a `config/collections/*.ts` file
  * can import — the collection file is bundled into the admin SPA, so it may not
  * import the server package), and the server's own `ApiError`, recognised
@@ -70,7 +70,7 @@ export function toCallbackError(error: unknown, stage: string, path: string): un
         ? error.message
         : typeof error === "string" ? error : `${stage} rejected the write`;
 
-    return new RebaseApiError(message, {
+    return new CorabaseApiError(message, {
         status: 400,
         code: CALLBACK_REJECTED,
         details: { stage, path },
@@ -96,8 +96,8 @@ export function toCallbackError(error: unknown, stage: string, path: string): un
  * @param stage The callback name, for `details.stage`.
  * @param path  The collection path, for `details.path`.
  */
-export function callbackRefusal(stage: string, path: string): RebaseApiError {
-    return new RebaseApiError(`${stage} refused the operation`, {
+export function callbackRefusal(stage: string, path: string): CorabaseApiError {
+    return new CorabaseApiError(`${stage} refused the operation`, {
         status: 403,
         code: CALLBACK_REJECTED,
         details: { stage, path }

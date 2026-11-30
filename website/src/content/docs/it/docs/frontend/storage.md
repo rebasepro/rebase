@@ -1,5 +1,5 @@
 ---
-sourceHash: e00ce5d63a28ead5
+sourceHash: ee5e79a5fdc2889d
 title: Storage e caricamento file
 sidebar_label: Storage e caricamento file
 description: Aggiungi campi per il caricamento file alle tue collezioni, gestisci i file a livello programmatico e instrada i caricamenti verso diversi backend di storage.
@@ -37,12 +37,12 @@ image: {
 
 ### Sorgenti dirette frontend
 
-Per i backend di storage **diretti** (ad es. Firebase Storage, dove il browser carica direttamente sul cloud), registrali tramite la prop `storageSources` su `<Rebase>`:
+Per i backend di storage **diretti** (ad es. Firebase Storage, dove il browser carica direttamente sul cloud), registrali tramite la prop `storageSources` su `<Corabase>`:
 
 ```tsx
-import type { RebaseStorageSource } from "@corabase/app";
+import type { CorabaseStorageSource } from "@corabase/app";
 
-<Rebase
+<Corabase
     client={rebaseClient}
     storageSources={[
         { key: "firebase", engine: "firebase", transport: "direct", source: firebaseStorageSource }
@@ -50,7 +50,7 @@ import type { RebaseStorageSource } from "@corabase/app";
 >
     {/* your app */}
     …
-</Rebase>
+</Corabase>
 ```
 
 | Proprietà | Tipo | Descrizione |

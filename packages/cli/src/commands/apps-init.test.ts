@@ -1,5 +1,5 @@
 /**
- * `corabase apps init` writes down what this project already resolves to.
+ * `cora apps init` writes down what this project already resolves to.
  *
  * Run with `--force` on a fresh scaffold it used to write a different manifest
  * from the one the scaffold ships: the `admin` app renamed `web`, its
@@ -8,7 +8,7 @@
  * name is its identity on a deployed project — and the CMS address is a fact
  * no inference can observe, so a re-inference that drops it loses it for good.
  *
- * It also accepted `corabase apps init <name>` and ignored the name, so a reader
+ * It also accepted `cora apps init <name>` and ignored the name, so a reader
  * who believed it registered one app got a whole inferred manifest instead.
  */
 import fs from "fs";
@@ -16,7 +16,7 @@ import os from "os";
 import path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { appsCommand } from "./apps";
-import { createRebaseApp } from "./init";
+import { createCorabaseApp } from "./init";
 
 class Exit extends Error {
     constructor(readonly code: number | undefined) {
@@ -57,17 +57,17 @@ const plain = (text: string): string => text.replace(/\u001b\[[0-9;]*m/g, "");
 
 async function scaffold(name: string, flags: string[]): Promise<string> {
     process.chdir(tmp);
-    await createRebaseApp(["node", "corabase", "init", name, "--yes", ...flags]);
+    await createCorabaseApp(["node", "cora", "init", name, "--yes", ...flags]);
     return path.join(tmp, name);
 }
 
 async function reinfer(project: string): Promise<string> {
     process.chdir(project);
-    await appsCommand("init", ["node", "corabase", "apps", "init", "--force"]);
+    await appsCommand("init", ["node", "cora", "apps", "init", "--force"]);
     return fs.readFileSync(path.join(project, "corabase.json"), "utf8");
 }
 
-describe("corabase apps init --force on a fresh scaffold", () => {
+describe("cora apps init --force on a fresh scaffold", () => {
     it("writes back the corabase.json the scaffold ships, byte for byte", async () => {
         const project = await scaffold("cms-app", ["--template", "blank"]);
         const shipped = fs.readFileSync(path.join(project, "corabase.json"), "utf8");
@@ -140,13 +140,13 @@ describe("corabase apps init --force on a fresh scaffold", () => {
     }, 60_000);
 });
 
-describe("corabase apps init <name>", () => {
+describe("cora apps init <name>", () => {
     it("refuses a name rather than ignoring it", async () => {
         fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "app", private: true, workspaces: ["backend"] }));
         fs.mkdirSync(path.join(tmp, "backend"));
         process.chdir(tmp);
 
-        await expect(appsCommand("init", ["node", "corabase", "apps", "init", "admin"]))
+        await expect(appsCommand("init", ["node", "cora", "apps", "init", "admin"]))
             .rejects.toThrow("process.exit(1)");
 
         expect(plain(err.join("\n"))).toMatch(/takes no app name/);

@@ -50,7 +50,7 @@ export interface FirestoreDataSourceOptions {
 }
 
 /**
- * The `<Rebase dataSources>` entry {@link useFirestoreDataSource} returns: a
+ * The `<Corabase dataSources>` entry {@link useFirestoreDataSource} returns: a
  * direct Firestore source and its driver.
  * @group Firebase
  */
@@ -61,7 +61,7 @@ export type FirestoreDataSource = DataSourceDefinition & {
 };
 
 /**
- * A Firestore data source for `<Rebase dataSources={[…]}>`: the browser reads
+ * A Firestore data source for `<Corabase dataSources={[…]}>`: the browser reads
  * and writes the collections whose `dataSource` is `key` straight from
  * Firestore, beside the Postgres tables the Corabase client serves.
  *
@@ -73,7 +73,7 @@ export type FirestoreDataSource = DataSourceDefinition & {
  * @example
  * ```tsx
  * const firestoreSource = useFirestoreDataSource({ key: "firestore", firebaseApp });
- * return <Rebase client={rebaseClient} dataSources={[firestoreSource]}>…</Rebase>;
+ * return <Corabase client={rebaseClient} dataSources={[firestoreSource]}>…</Corabase>;
  * ```
  * @group Firebase
  */

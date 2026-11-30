@@ -24,7 +24,7 @@ import { afterAll, describe, expect, it } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { CORABASE_USER_ROLE } from "@corabase/common";
 import type { AuthClient, BackendBootstrapper, InitializedDriver } from "@corabase/types";
-import { createRebaseBackend, defineCron, defineFunction, type RebaseBackend } from "@corabase/server";
+import { createCorabaseBackend, defineCron, defineFunction, type CorabaseBackend } from "@corabase/server";
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";
@@ -69,12 +69,12 @@ const WORKER = { auth: false, data: false, storage: false, admin: false, functio
 /** What `CORABASE_ROLE=functions` turns off. */
 const FUNCTIONS = { auth: false, data: false, storage: false, admin: false, cron: false, meta: false, realtime: false };
 
-const built: Array<{ backend: RebaseBackend; db: PGlite }> = [];
+const built: Array<{ backend: CorabaseBackend; db: PGlite }> = [];
 
-async function make(surfaces?: typeof WORKER | typeof FUNCTIONS): Promise<RebaseBackend> {
+async function make(surfaces?: typeof WORKER | typeof FUNCTIONS): Promise<CorabaseBackend> {
     const db = new PGlite();
     await db.exec(`CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN`);
-    const backend = await createRebaseBackend({
+    const backend = await createCorabaseBackend({
         ...tablesFrom([{ name: "x", slug: "x", table: "x", properties: { id: { name: "ID", type: "string", isId: "uuid" } } }]),
         bootstrappers: [bootstrapper(db)],
         auth: { jwtSecret: "in-process-client-trimmed-role-secret-0123456789" },

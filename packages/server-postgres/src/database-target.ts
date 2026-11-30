@@ -1,5 +1,5 @@
 /**
- * Which of the project's databases a `corabase db push | generate | migrate`
+ * Which of the project's databases a `cora db push | generate | migrate`
  * acts on.
  *
  * A project may declare several Postgres databases (`database("analytics")` in
@@ -52,7 +52,7 @@ export interface DatabaseTarget {
      * would hand each the other's `CREATE TABLE`s.
      */
     migrationsDir: string;
-    /** What a printed `corabase db …` command needs to reach this database again: `""`, or ` --database analytics`. */
+    /** What a printed `cora db …` command needs to reach this database again: `""`, or ` --database analytics`. */
     commandSuffix: string;
 }
 

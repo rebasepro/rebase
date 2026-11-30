@@ -1,5 +1,5 @@
 ---
-sourceHash: d3fa6322381e8bb3
+sourceHash: e0bc4dcd3c45357e
 title: "API de Cron Jobs"
 sidebar_label: "API de Cron Jobs"
 description: "Liste, dispare, pause e retome cron jobs pela REST API, ou com o `client.cron` do SDK tipado."
@@ -12,7 +12,7 @@ Ler requer o escopo `cron:read`. Disparar, pausar e retomar requerem
 uma chave de API criada com eles, que é o que um agendador externo deve carregar:
 
 ```bash
-corabase api-keys create -n "Scheduler" --scopes cron:read,cron:write
+cora api-keys create -n "Scheduler" --scopes cron:read,cron:write
 ```
 
 Consulte [Papéis e escopos](/docs/backend/roles-and-scopes/).
@@ -27,7 +27,7 @@ Consulte [Papéis e escopos](/docs/backend/roles-and-scopes/).
 
 ### Exemplo: Listar Todos os Jobs
 
-`$TOKEN` é um token de acesso de uma conta que tem `cron:read`: faça login e use o `accessToken` retornado na resposta do login. Uma chave de API que tenha o escopo funciona da mesma forma. `$API_URL` é a URL exibida pelo `corabase dev` — a porta é derivada do caminho do projeto, logo não há uma porta fixa.
+`$TOKEN` é um token de acesso de uma conta que tem `cron:read`: faça login e use o `accessToken` retornado na resposta do login. Uma chave de API que tenha o escopo funciona da mesma forma. `$API_URL` é a URL exibida pelo `cora dev` — a porta é derivada do caminho do projeto, logo não há uma porta fixa.
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" "$API_URL/api/admin/cron"
@@ -122,9 +122,9 @@ quando uma não consegue, está em
 O SDK tipado do Corabase disponibiliza o namespace `cron` para todas as operações:
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });
+const client = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 
 // List all jobs, and the ones that did not register
 const { jobs, rejected } = await client.cron.listJobs();

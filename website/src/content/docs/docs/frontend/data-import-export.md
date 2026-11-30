@@ -148,7 +148,7 @@ Each `additionalFields` entry has:
 | `key` | `string` | Column name in the export |
 | `builder` | `({ row, id, context }) => string \| Promise<string>` | Function that computes the value |
 
-The `builder` function receives each exported record as `row`, the shape the server sends (dates as ISO strings, a belongsTo as its foreign-key column), the record's `id` beside it (its primary key as a string, a composite key's parts joined by `:::`), and the `RebaseContext` (which includes the authenticated user), so you can compute values based on both data and permissions.
+The `builder` function receives each exported record as `row`, the shape the server sends (dates as ISO strings, a belongsTo as its foreign-key column), the record's `id` beside it (its primary key as a string, a composite key's parts joined by `:::`), and the `CorabaseContext` (which includes the authenticated user), so you can compute values based on both data and permissions.
 
 ## Next Steps
 

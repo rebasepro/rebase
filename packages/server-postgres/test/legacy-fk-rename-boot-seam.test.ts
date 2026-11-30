@@ -125,7 +125,7 @@ describe("a database left behind by the FK singularization rename", () => {
 
         it("names the command that fixes it", () => {
             const [defect] = findRelationDefects(registry());
-            expect(defect.fix).toContain("corabase db push");
+            expect(defect.fix).toContain("cora db push");
         });
 
         it("never advises writing the migrated-away column into the collection", () => {
@@ -151,7 +151,7 @@ describe("a database left behind by the FK singularization rename", () => {
             // relation must not serve empty results. What it must not do is
             // describe a database it never read.
             expect(message).not.toMatch(new RegExp(`\`targetKey: "${CURRENT}"\` is not a column`));
-            expect(message).toMatch(/corabase db push/);
+            expect(message).toMatch(/cora db push/);
         });
     });
 });

@@ -1,10 +1,10 @@
 /**
  * The project commands' own decisions, without a server: how a line becomes a
- * request (`corabase api`, `data`), how a file becomes rows (`data import`), how
+ * request (`cora api`, `data`), how a file becomes rows (`data import`), how
  * the stored side of `storage cp` is told from the local one, and where a
  * request goes and with what credential (`utils/project-target.ts`).
  *
- * The end-to-end half — the same commands against a running `corabase dev` —
+ * The end-to-end half — the same commands against a running `cora dev` —
  * is `test/e2e/project-commands.test.ts`.
  */
 import fs from "fs";
@@ -20,9 +20,9 @@ import { tableView } from "./schema-show";
 import { tokenExpiry } from "./auth-session";
 import { resolveProjectTarget, sessionTokensOf, saveSession, storedSession, forgetSession, TargetError } from "../utils/project-target";
 
-const argv = (...words: string[]) => ["node", "corabase", ...words];
+const argv = (...words: string[]) => ["node", "cora", ...words];
 
-describe("corabase api", () => {
+describe("cora api", () => {
     it("puts a relative path under /api, and sends one starting with / as written", () => {
         expect(resolveApiPath("data/posts")).toBe("/api/data/posts");
         expect(resolveApiPath("/health")).toBe("/health");
@@ -66,7 +66,7 @@ describe("corabase api", () => {
     });
 });
 
-describe("corabase data", () => {
+describe("cora data", () => {
     it("passes --where through in the API's own syntax; a bare value is equality", () => {
         expect(whereParams(["status=eq.published", "price=gte.10", "author=ada"]))
             .toEqual({ status: ["eq.published"], price: ["gte.10"], author: ["ada"] });
@@ -96,7 +96,7 @@ describe("corabase data", () => {
     });
 });
 
-describe("corabase storage cp's two sides", () => {
+describe("cora storage cp's two sides", () => {
     it("reads :key and source:key as stored objects, and a path as local", () => {
         expect(remoteObjectOf(":avatars/me.png")).toEqual({ source: "", key: "avatars/me.png" });
         expect(remoteObjectOf("media:avatars/me.png")).toEqual({ source: "media", key: "avatars/me.png" });
@@ -105,7 +105,7 @@ describe("corabase storage cp's two sides", () => {
     });
 });
 
-describe("corabase users guests --older-than", () => {
+describe("cora users guests --older-than", () => {
     it("reads hours, days and weeks", () => {
         const now = new Date("2026-11-15T12:00:00Z");
         expect(olderThan("12h", now).toISOString()).toBe("2026-11-15T00:00:00.000Z");
@@ -115,7 +115,7 @@ describe("corabase users guests --older-than", () => {
     });
 });
 
-describe("corabase schema show", () => {
+describe("cora schema show", () => {
     it("reads a descriptor into columns, relations and the RLS posture", () => {
         const view = tableView({
             slug: "posts",
@@ -176,7 +176,7 @@ describe("where a project command's request goes", () => {
         vi.unstubAllGlobals();
     });
 
-    it("refuses to guess: no CORABASE_BASE_URL and no running `corabase dev` sends nothing", async () => {
+    it("refuses to guess: no CORABASE_BASE_URL and no running `cora dev` sends nothing", async () => {
         fs.writeFileSync(path.join(root, ".env"), "CORABASE_SERVICE_KEY=svc\nPORT=3001\n");
         await expect(resolveProjectTarget({}, { command: "data query" })).rejects.toMatchObject({ code: "no_target" });
     });
@@ -213,7 +213,7 @@ describe("where a project command's request goes", () => {
     });
 });
 
-describe("corabase data delete", () => {
+describe("cora data delete", () => {
     const saved = process.cwd();
     let root: string;
     let exits: number[];

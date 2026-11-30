@@ -1,12 +1,12 @@
 /**
- * `corabase apps add admin` leaves a headless project as `corabase init` with the
+ * `cora apps add admin` leaves a headless project as `cora init` with the
  * admin would have.
  *
  * Adding the admin to a headless project meant scaffolding a second project
  * and copying its `frontend/`, the workspace entries, the `admin` app in
  * `corabase.json` and the backend build script across by hand. These run the
  * command against real scaffolds and against a minimal ported project, and
- * compare what it writes with what `corabase init` writes.
+ * compare what it writes with what `cora init` writes.
  */
 import fs from "fs";
 import os from "os";
@@ -14,7 +14,7 @@ import path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { appsCommand } from "./apps";
 import { addPnpmWorkspacePackage } from "./apps-add";
-import { createRebaseApp, templatesPath } from "./init";
+import { createCorabaseApp, templatesPath } from "./init";
 
 class Exit extends Error {
     constructor(readonly code: number | undefined) {
@@ -56,23 +56,23 @@ afterEach(() => {
 // eslint-disable-next-line no-control-regex
 const plain = (text: string): string => text.replace(/\u001b\[[0-9;]*m/g, "");
 
-/** `corabase init <name> --yes …` inside `parent`, which is created. */
+/** `cora init <name> --yes …` inside `parent`, which is created. */
 async function scaffold(parent: string, name: string, flags: string[]): Promise<string> {
     const dir = path.join(tmp, parent);
     fs.mkdirSync(dir, { recursive: true });
     // A lockfile, so every scaffold and every `apps add` picks the same package manager.
     fs.writeFileSync(path.join(dir, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
     process.chdir(dir);
-    await createRebaseApp(["node", "corabase", "init", name, "--yes", ...flags]);
+    await createCorabaseApp(["node", "cora", "init", name, "--yes", ...flags]);
     const project = path.join(dir, name);
     fs.writeFileSync(path.join(project, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
     return project;
 }
 
-/** Run `corabase apps add …` in `project`. */
+/** Run `cora apps add …` in `project`. */
 async function add(project: string, args: string[]): Promise<void> {
     process.chdir(project);
-    const line = ["node", "corabase", "apps", "add", ...args];
+    const line = ["node", "cora", "apps", "add", ...args];
     process.argv = line;
     await appsCommand("add", line);
 }
@@ -85,7 +85,7 @@ async function refused(project: string, args: string[]): Promise<number | undefi
         if (error instanceof Exit) return error.code;
         throw error;
     }
-    throw new Error("corabase apps add did not refuse");
+    throw new Error("cora apps add did not refuse");
 }
 
 /** Every file under `dir`, by relative path, with its content. */
@@ -118,13 +118,13 @@ function portedProject(name: string, options: {
         private: true,
         type: "module",
         workspaces: ["backend"],
-        scripts: { dev: "corabase dev", build: "corabase build" },
+        scripts: { dev: "cora dev", build: "cora build" },
         devDependencies: { "@corabase/cli": options.version ?? "0.30.1" }
     }, null, 2) + "\n");
     fs.writeFileSync(path.join(project, "backend", "package.json"), JSON.stringify({
         name: "trip-backend",
         type: "module",
-        scripts: { build: "tsc && corabase normalize-imports dist" },
+        scripts: { build: "tsc && cora normalize-imports dist" },
         dependencies: {
             "@corabase/server": options.version ?? "0.30.1",
             "@corabase/types": options.version ?? "0.30.1"
@@ -151,8 +151,8 @@ const SITE_AT_ROOT = {
     }
 };
 
-describe("corabase apps add admin on a scaffold", () => {
-    it("gives a headless scaffold the frontend, workspace and app corabase init writes", async () => {
+describe("cora apps add admin on a scaffold", () => {
+    it("gives a headless scaffold the frontend, workspace and app cora init writes", async () => {
         const full = await scaffold("full", "my-app", ["--template", "blank"]);
         const headless = await scaffold("headless", "my-app", ["--headless"]);
         const scriptsBefore = readJson(path.join(headless, "package.json")).scripts;
@@ -187,7 +187,7 @@ describe("corabase apps add admin on a scaffold", () => {
         expect(printed).toMatch(/pnpm install\n\s+pnpm run dev/);
     }, 60_000);
 
-    it("writes back exactly what corabase init wrote, when init's admin is taken out", async () => {
+    it("writes back exactly what cora init wrote, when init's admin is taken out", async () => {
         const project = await scaffold("roundtrip", "my-app", ["--template", "blank"]);
         const frontend = tree(path.join(project, "frontend"));
         const files = ["corabase.json", "package.json", "pnpm-workspace.yaml", "backend/package.json"];
@@ -234,7 +234,7 @@ describe("corabase apps add admin on a scaffold", () => {
     }, 60_000);
 });
 
-describe("corabase apps add admin on a ported project", () => {
+describe("cora apps add admin on a ported project", () => {
     it("puts the admin at /admin beside a static site at /, pinned to the project's release", async () => {
         const project = portedProject("site", { manifest: SITE_AT_ROOT, files: { "site/index.html": "<h1>trip</h1>\n" } });
 
@@ -256,7 +256,7 @@ describe("corabase apps add admin on a ported project", () => {
         const rebaseDeps = Object.entries<string>(frontend.dependencies).filter(([name]) => name.startsWith("@corabase/"));
         expect(rebaseDeps.length).toBeGreaterThan(3);
         for (const [name, spec] of rebaseDeps) expect(spec, name).toBe("0.30.1");
-        expect(fs.readFileSync(path.join(project, "frontend", "vite.config.ts"), "utf8")).toContain("rebaseBackendGuard()");
+        expect(fs.readFileSync(path.join(project, "frontend", "vite.config.ts"), "utf8")).toContain("corabaseBackendGuard()");
         expect(fs.readFileSync(path.join(project, "frontend", "index.html"), "utf8")).toContain("<title>trip</title>");
 
         expect(readJson(path.join(project, "package.json")).workspaces).toEqual(["frontend", "backend"]);
@@ -335,7 +335,7 @@ describe("corabase apps add admin on a ported project", () => {
     }, 60_000);
 });
 
-describe("corabase apps add refuses, and changes nothing", () => {
+describe("cora apps add refuses, and changes nothing", () => {
     async function expectRefusal(project: string, args: string[], message: RegExp): Promise<void> {
         const before = tree(project);
         expect(await refused(project, args)).toBe(1);
@@ -373,7 +373,7 @@ describe("corabase apps add refuses, and changes nothing", () => {
         const project = portedProject("kind", { manifest: SITE_AT_ROOT });
         await expectRefusal(project, ["site"], /cannot add "site"\. It adds: admin/);
         err = [];
-        await expectRefusal(project, [], /Which app\? Usage: corabase apps add admin/);
+        await expectRefusal(project, [], /Which app\? Usage: cora apps add admin/);
     });
 
     it("with an envelope under --json", async () => {

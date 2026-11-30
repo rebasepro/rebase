@@ -493,7 +493,7 @@ describe("storage upload body limit ordering", () => {
     // each order, which demonstrates how Hono composes middleware but never
     // touches init.ts — the file where the bug was and where it could return.
     // Both spellings stayed green forever. So the app under test is now the real
-    // one, booted through `initializeRebaseBackend`, and the limit is the one
+    // one, booted through `initializeCorabaseBackend`, and the limit is the one
     // init.ts derives from `storage.maxFileSize`.
     const originalNodeEnv = process.env.NODE_ENV;
     const originalForce = process.env.FORCE_LOCAL_STORAGE;
@@ -516,9 +516,9 @@ describe("storage upload body limit ordering", () => {
 
     async function bootWithUploadLimit(maxFileSize: number) {
         process.env.NODE_ENV = "development";
-        const { initializeRebaseBackend } = await import("../src/init");
+        const { initializeCorabaseBackend } = await import("../src/init");
         const app = new Hono<HonoEnv>();
-        await initializeRebaseBackend({
+        await initializeCorabaseBackend({
             app,
             // Never listened on: the backend only attaches its websocket to it.
             server: createServer(),

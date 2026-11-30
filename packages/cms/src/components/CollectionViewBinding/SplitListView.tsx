@@ -131,7 +131,7 @@ const MIN_LIST_WIDTH = 240;
  *
  * State management:
  * - The selected entity is driven by the URL path (e.g. /c/authors/14).
- *   `selectedEntityId` comes from props via RebaseRoute, NOT from internal state.
+ *   `selectedEntityId` comes from props via CorabaseRoute, NOT from internal state.
  * - Clicking a entity navigates to /c/authors/{id} via the standard onEntityClick handler.
  * - Closing the detail navigates back to /c/authors.
  */

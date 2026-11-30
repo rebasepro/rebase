@@ -45,7 +45,7 @@ import {
     resourceId,
     type ColumnStorage,
     type JsonShape,
-    type RebaseBackendAppConfig,
+    type CorabaseBackendAppConfig,
     type ResourceDeclaration,
     type ResourceGraph,
     type TableDescriptor
@@ -192,7 +192,7 @@ export interface DeriveOptions {
 }
 
 /** The derive options for a backend app, from its manifest entry. */
-export function deriveOptionsFor(projectRoot: string, app: RebaseBackendAppConfig): DeriveOptions {
+export function deriveOptionsFor(projectRoot: string, app: CorabaseBackendAppConfig): DeriveOptions {
     const paths = resolveBackendPaths(app, projectRoot);
     return {
         projectRoot,
@@ -263,7 +263,7 @@ function tableEdges(table: TableDescriptor, declared: Set<string>): Array<[strin
  */
 function cronLoadIssue(problem: string): string {
     return `${summariseCronProblem(problem)}\n` +
-        "    `corabase resources` evaluates each cron file to read its schedule, and it is a build " +
+        "    `cora resources` evaluates each cron file to read its schedule, and it is a build " +
         "step: no .env, no secrets. Move work that needs the deployment's environment inside the " +
         "handler — `const { x } = await import(\"…\")` — so the module scope imports nothing that " +
         "reads configuration.";
@@ -410,7 +410,7 @@ export async function deriveResourceGraph(options: DeriveOptions): Promise<{ gra
     // stack, so `cronLoadIssue` adds one.
     if (cronsDir && fs.existsSync(cronsDir)) {
         // The runtime's loader logs each job as it loads, to stdout, as JSON
-        // — which is also where `corabase resources --json` writes the graph.
+        // — which is also where `cora resources --json` writes the graph.
         // Its problems come back as a list, so the log adds nothing here.
         const previousLevel = process.env.LOG_LEVEL;
         process.env.LOG_LEVEL = "error";
@@ -560,7 +560,7 @@ export function serializeResourceGraph(graph: ResourceGraph): string {
         ...(r.usedBy && r.usedBy.length > 0 ? { usedBy: r.usedBy } : {})
     }));
     return JSON.stringify({
-        $generated: `Generated from backend/resources.ts and backend/schema by \`corabase resources\`. Edit the declarations, not this file.`,
+        $generated: `Generated from backend/resources.ts and backend/schema by \`cora resources\`. Edit the declarations, not this file.`,
         version: graph.version,
         resources
     }, null, 4) + "\n";
@@ -619,7 +619,7 @@ export function parseResourceGraph(contents: string): ResourceGraph {
  * so both are listed. The default is displaced only by declaring it — or, for a
  * bucket, by marking exactly one server-side bucket `default: true`, which then
  * serves the uploads that name no `storageSource`. This used to drop the
- * default once a bucket was declared, and `corabase status` and `rebase
+ * default once a bucket was declared, and `cora status` and `rebase
  * resources` stopped listing a source the server was still serving.
  */
 export function withImplicitDefaults(graph: ResourceGraph): {
@@ -670,9 +670,9 @@ export function withImplicitDefaults(graph: ResourceGraph): {
 /**
  * The resources a project *has*, which is what a person is asking about.
  *
- * One projection, because two of them disagreed. `corabase status` built its
+ * One projection, because two of them disagreed. `cora status` built its
  * rows from {@link withImplicitDefaults} and listed `buckets ✓ (default) local
- * · implicit`; `corabase resources` and `corabase resources --json` built theirs
+ * · implicit`; `cora resources` and `cora resources --json` built theirs
  * from the raw graph and listed only the database and the function. Two
  * commands whose whole job is to answer "what does this project need", on the
  * same stock scaffold, giving different answers.

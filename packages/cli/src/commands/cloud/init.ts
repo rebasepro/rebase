@@ -1,5 +1,5 @@
 /**
- * `corabase cloud init --claim` — a live backend for this project, with no
+ * `cora cloud init --claim` — a live backend for this project, with no
  * account, and a link that hands it to a person.
  *
  * The command an agent runs when it has built an app and needs somewhere to
@@ -18,13 +18,13 @@
  *   writes data through the app's row-level security, holds nothing of the
  *   admin plane, and expires with the claim window unless the project is
  *   claimed: a claim hands it over and it stops expiring; see {@link requestAppKey}.
- *   With `--no-deploy`, or a deploy that failed, the next `corabase cloud deploy`
+ *   With `--no-deploy`, or a deploy that failed, the next `cora cloud deploy`
  *   that succeeds asks for it instead; see {@link mintMissingAppKey}.
- * - `.rebase/cloud.json`: the link, so every `corabase cloud` command in this
+ * - `.rebase/cloud.json`: the link, so every `cora cloud` command in this
  *   directory acts on the project.
  * - `~/.rebase/credentials.json`: the project's token and claim link. Not the
  *   repository: see `EphemeralGrant` in `context.ts` for why neither may go in
- *   `.env` or the link file. `corabase cloud` commands in a directory linked to
+ *   `.env` or the link file. `cora cloud` commands in a directory linked to
  *   the project pick the token up from there by themselves.
  *
  * @module
@@ -58,7 +58,7 @@ import { findProjectRoot } from "../../utils/project";
 import { cmsMountOf, loadManifest } from "../../manifest";
 import { cliUserAgent } from "../../utils/version";
 
-/** What `corabase cloud init` parses, beside the global flags. Exported so its help page cannot drift. */
+/** What `cora cloud init` parses, beside the global flags. Exported so its help page cannot drift. */
 export const INIT_FLAGS = {
     "--claim": Boolean,
     "--name": String,
@@ -129,20 +129,20 @@ export async function requestEphemeralProject(url: string, name: string | undefi
         if (res.status === 429) {
             fail(
                 refusal?.message ?? "Too many projects were provisioned from this address recently.",
-                "Claim one of them, wait, or create a project with an account: `corabase cloud login`, then `corabase cloud projects create --link`.",
+                "Claim one of them, wait, or create a project with an account: `cora cloud login`, then `cora cloud projects create --link`.",
                 "rate_limited"
             );
         }
         if (res.status === 404) {
             fail(
                 `${url} does not provision projects without an account.`,
-                "Sign in with `corabase cloud login` and run `corabase cloud projects create --link`.",
+                "Sign in with `cora cloud login` and run `cora cloud projects create --link`.",
                 "not_supported"
             );
         }
         fail(
             refusal?.message ?? `The control plane refused the provision (${res.status}).`,
-            "Sign in with `corabase cloud login` and run `corabase cloud projects create --link` instead.",
+            "Sign in with `cora cloud login` and run `cora cloud projects create --link` instead.",
             refusal?.code ?? "provision_refused"
         );
     }
@@ -283,7 +283,7 @@ export function appKeyPayload(outcome: AppKeyOutcome): Record<string, unknown> {
 }
 
 /**
- * After `corabase cloud deploy` succeeded: the app's key, when this directory is
+ * After `cora cloud deploy` succeeded: the app's key, when this directory is
  * linked to an unclaimed project and its `.env` has none yet.
  *
  * `init` asks for the key right after its own deploy, so a project provisioned
@@ -331,7 +331,7 @@ export function reportMintedAppKey(outcome: AppKeyOutcome | undefined): void {
     if (!outcome.ok) {
         warn(
             `${API_TOKEN_ENV} was not written: ${outcome.message}`,
-            "The deploy succeeded without it. The next `corabase cloud deploy` asks again, until the project is claimed."
+            "The deploy succeeded without it. The next `cora cloud deploy` asks again, until the project is claimed."
         );
         return;
     }
@@ -358,7 +358,7 @@ export function adminPanelUrl(projectRoot: string | null, projectUrl: string): s
     }
 }
 
-/** How a deploy went, as `corabase cloud deploy --json` reported it. */
+/** How a deploy went, as `cora cloud deploy --json` reported it. */
 export interface DeployOutcome {
     ok: boolean;
     /** The deploy's own JSON result or error, when it printed one. */
@@ -382,7 +382,7 @@ export function bundleDeployEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 }
 
 /**
- * Push the local tables: `corabase cloud deploy --bundle`, as a child.
+ * Push the local tables: `cora cloud deploy --bundle`, as a child.
  *
  * A child rather than a call, so this command still prints exactly one
  * result — a JSON caller gets the deploy's outcome folded into it — and still
@@ -437,9 +437,9 @@ export async function cloudInitCommand(rawArgs: string[], deps: InitDeps = DEFAU
 
     if (!flags["--claim"]) {
         fail(
-            "`corabase cloud init` provisions a project with no account, and needs --claim to say so.",
-            "`corabase cloud init --claim` gives this directory a live backend and a link to claim it within 72 hours. "
-                + "With an account: `corabase cloud login`, then `corabase cloud projects create --link`.",
+            "`cora cloud init` provisions a project with no account, and needs --claim to say so.",
+            "`cora cloud init --claim` gives this directory a live backend and a link to claim it within 72 hours. "
+                + "With an account: `cora cloud login`, then `cora cloud projects create --link`.",
             "usage"
         );
     }
@@ -453,8 +453,8 @@ export async function cloudInitCommand(rawArgs: string[], deps: InitDeps = DEFAU
             `This directory is already linked to project ${existing.slug ?? existing.projectId}.`,
             grant
                 ? `It is unclaimed: open ${grant.claimUrl} and sign in to keep it (it is deleted ${new Date(grant.expiresAt).toLocaleString()} otherwise). `
-                    + "Deploy to it with `corabase cloud deploy`."
-                : "Run `corabase cloud unlink` first to provision a new one here.",
+                    + "Deploy to it with `cora cloud deploy`."
+                : "Run `cora cloud unlink` first to provision a new one here.",
             "already_linked"
         );
     }
@@ -479,15 +479,15 @@ export async function cloudInitCommand(rawArgs: string[], deps: InitDeps = DEFAU
     let deployed: DeployOutcome | undefined;
     if (!flags["--no-deploy"]) {
         if (!projectRoot) {
-            warn("No corabase.json here, so there is nothing to deploy yet.", "Run `corabase cloud deploy` from the project once it has one.");
+            warn("No corabase.json here, so there is nothing to deploy yet.", "Run `cora cloud deploy` from the project once it has one.");
         } else {
-            note("Pushing the local tables (corabase cloud deploy --bundle)…");
+            note("Pushing the local tables (cora cloud deploy --bundle)…");
             noteBlank();
             deployed = await deps.deploy(root, isJsonMode());
             if (!deployed.ok) {
                 warn(
                     "The deploy did not finish. The project and its claim link are kept.",
-                    "Fix what the deploy reported and run `corabase cloud deploy` again."
+                    "Fix what the deploy reported and run `cora cloud deploy` again."
                 );
             }
         }
@@ -504,7 +504,7 @@ export async function cloudInitCommand(rawArgs: string[], deps: InitDeps = DEFAU
             ok: false,
             code: "env_has_key",
             message: `.env already sets ${API_TOKEN_ENV}, which may be a key someone made by hand, so it was kept. `
-                + "Remove it and run `corabase cloud deploy` to get the project's app key."
+                + "Remove it and run `cora cloud deploy` to get the project's app key."
         };
         warn(`${API_TOKEN_ENV} was not written: ${appKey.message}`);
     } else if (deployed?.ok) {
@@ -514,7 +514,7 @@ export async function cloudInitCommand(rawArgs: string[], deps: InitDeps = DEFAU
         } else {
             warn(
                 `${API_TOKEN_ENV} was not written: ${appKey.message}`,
-                "The project is live without it. The next `corabase cloud deploy` here asks again, until the project is claimed."
+                "The project is live without it. The next `cora cloud deploy` here asks again, until the project is claimed."
             );
         }
     }
@@ -536,8 +536,8 @@ export async function cloudInitCommand(rawArgs: string[], deps: InitDeps = DEFAU
             console.log("");
             const written = appKey?.ok ? `${BASE_URL_ENV} and ${API_TOKEN_ENV} are` : `${BASE_URL_ENV} is`;
             console.log(chalk.gray(`  ${written} set in .env. Open the claim URL, sign in, and the project is yours;`));
-            console.log(chalk.gray("  until then `corabase cloud` commands here use the project's own token."));
-            console.log(chalk.gray(`  Local commands that read ${BASE_URL_ENV} (\`corabase api-keys\`, \`corabase storage\`, \`corabase auth reset-password\`)`));
+            console.log(chalk.gray("  until then `cora cloud` commands here use the project's own token."));
+            console.log(chalk.gray(`  Local commands that read ${BASE_URL_ENV} (\`cora api-keys\`, \`cora storage\`, \`cora auth reset-password\`)`));
             console.log(chalk.gray("  now go to this project too, and say so; set it in the shell to reach a local backend instead."));
             if (appKey?.ok) {
                 console.log(chalk.gray(`  ${API_TOKEN_ENV} reads and writes data as the app's rules allow.`));

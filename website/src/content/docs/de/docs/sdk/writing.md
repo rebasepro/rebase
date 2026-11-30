@@ -1,5 +1,5 @@
 ---
-sourceHash: 02e4b5ef1046a661
+sourceHash: 06d39578ab94d20d
 title: Daten schreiben
 sidebar_label: Daten schreiben
 description: create, upsert, update und delete mit dem SDK — Feldoperationen, bedingte Schreibvorgänge, Idempotenzschlüssel, Batch-Schreibvorgänge und tabellenübergreifendes Schreiben in einer einzigen Transaktion.
@@ -173,7 +173,7 @@ import { etagOf } from "@corabase/client";
 
 const post = await client.data.posts.get(1);
 await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(post) });
-// → RebaseApiError, status 412, if somebody edited it in between
+// → CorabaseApiError, status 412, if somebody edited it in between
 ```
 
 Ohne dies gilt bei Read-Modify-Write das Last-Writer-Wins-Prinzip für alles, was Sie nicht

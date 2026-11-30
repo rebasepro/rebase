@@ -96,7 +96,7 @@ const EXTRA_ENTRY_POINTS = [
         mustHaveMembers: ["col", "rel"]
     },
     // The migration from the legacy collection model: the frozen 0.30 model
-    // and the lift. `corabase migrate collections-to-tables` runs it against a
+    // and the lift. `cora migrate collections-to-tables` runs it against a
     // project's own files, so a lift or a legacy type removed here breaks
     // the migration path of every project still on collections.
     {
@@ -164,7 +164,7 @@ function syntacticMemberNames(decl) {
  * story for `interface X { a: string }` and no story at all for the two shapes
  * this package exports most of its surface through:
  *
- *     export declare const rebase: RebaseServerClient;
+ *     export declare const rebase: CorabaseServerClient;
  *     interface AuthRepository extends UserRepository, RoleRepository { }
  *
  * The first is a `TypeReferenceNode` — no `.members` — and it is the singleton

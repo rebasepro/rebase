@@ -340,7 +340,7 @@ describe.each(snapshots)("upgrading a project left by $name", (snapshot) => {
             }
 
             expect(message).toMatch(/schema\.generated\.ts/);
-            expect(message).toMatch(/corabase schema generate/);
+            expect(message).toMatch(/cora schema generate/);
         });
 
         it("never advises pinning a column the database no longer has", async () => {

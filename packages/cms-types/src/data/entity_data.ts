@@ -1,13 +1,13 @@
 import { FindParams, LogicalCondition, SDKTableClient, type AggregateParams, type RefreshOptions, type ComputedSortField, type ByIdReadOptions, type SearchMatch, WhereFilterOp, WhereValueFor, isUnsupported, DataDriver } from "@corabase/types";
-import { TableAccessor, FindResponse, RebaseData } from "../types/table_accessor";
+import { TableAccessor, FindResponse, CorabaseData } from "../types/table_accessor";
 import { Entity, EntityValues } from "../types/entities";
 import { toSnakeCase } from "@corabase/utils";
 import { buildCompositeId, createDriverTableRows, etagOf, type DriverRowPage, type DriverTableRows, type PrimaryKeyInfo } from "@corabase/common";
 import { QueryBuilder } from "./query_builder";
 
 /**
- * What the admin's accessor (`RebaseData`) is told about a table it builds
- * `Entity` view models for — see {@link buildRebaseData} (over a driver) and
+ * What the admin's accessor (`CorabaseData`) is told about a table it builds
+ * `Entity` view models for — see {@link buildCorabaseData} (over a driver) and
  * {@link wrapAsEntityData} (over an SDK client).
  */
 export interface EntityDataOptions {
@@ -38,7 +38,7 @@ export interface EntityDataOptions {
      * their way to an SDK client of wire rows ({@link wrapAsEntityData}
      * only): the admin turns its view model (`EntityRelation`, `Vector`,
      * `GeoPoint`, `Date`) into the values the REST API documents here. A
-     * driver data source ({@link buildRebaseData}) is handed the view model
+     * driver data source ({@link buildCorabaseData}) is handed the view model
      * as it is — Firestore stores those classes natively. Absent: sent as
      * handed.
      */
@@ -264,14 +264,14 @@ function entityAccessorOverRows<M extends Record<string, unknown> = Record<strin
 }
 
 /**
- * Build a `RebaseData` object from a `DataDriver` using JavaScript Proxy.
+ * Build a `CorabaseData` object from a `DataDriver` using JavaScript Proxy.
  *
  * This is the key bridge: any property access like `data.products` returns
  * a `TableAccessor` backed by the underlying DataDriver, without
  * needing per-collection code generation.
  *
  * @example
- * const data = buildRebaseData(driver);
+ * const data = buildCorabaseData(driver);
  * await data.products.create({ name: "Camera", price: 299 });
  * const { data: items } = await data.products.find({ where: { status: ["==", "published"] } });
  */
@@ -334,7 +334,7 @@ function createSentFilterConverter(options?: EntityDataOptions) {
     };
 }
 
-export function buildRebaseData(driver: DataDriver, options?: EntityDataOptions): RebaseData {
+export function buildCorabaseData(driver: DataDriver, options?: EntityDataOptions): CorabaseData {
     const cache = new Map<string, TableAccessor>();
     const primaryKeysFor = createPrimaryKeyResolver(options);
     const viewModelFor = createViewModelConverter(options);
@@ -357,7 +357,7 @@ export function buildRebaseData(driver: DataDriver, options?: EntityDataOptions)
 
     const target = {
         table: getAccessor
-    } as RebaseData;
+    } as CorabaseData;
 
     return new Proxy(target, {
         get(_target, prop: string | symbol) {
@@ -518,25 +518,25 @@ function toEntityAccessor<M extends Record<string, unknown>>(
 }
 
 /**
- * Wrap a flat {@link RebaseSdkData} into a Entity-shaped {@link RebaseData}.
+ * Wrap a flat {@link CorabaseSdkData} into a Entity-shaped {@link CorabaseData}.
  *
  * This is the **admin boundary**: the SDK client (`client.data`) returns flat
  * rows, but the admin renders the `Entity` view-model (`entity.values.*`).
- * `core/Rebase.tsx` wraps `client.data` through this before handing it to the
- * admin `RebaseDataContext` — without it the admin renders rows with only their
+ * `core/Corabase.tsx` wraps `client.data` through this before handing it to the
+ * admin `CorabaseDataContext` — without it the admin renders rows with only their
  * `id`.
  */
 /**
  * Only the by-slug accessor is asked for, so only that is required.
  *
- * Taking a whole `RebaseSdkData` meant taking `RebaseSdkData<unknown>`, whose
- * dynamic branch is an index signature — and no `RebaseSdkData<DB>` satisfies
+ * Taking a whole `CorabaseSdkData` meant taking `CorabaseSdkData<unknown>`, whose
+ * dynamic branch is an index signature — and no `CorabaseSdkData<DB>` satisfies
  * it, because its own `collection` method is not a `SDKTableClient`. So a
  * caller holding a *typed* client could not pass it to a function that reads
  * one method off it, and that method is identical on every instantiation.
- * It is asked for untyped, as it is read: every `RebaseSdkData` has one.
+ * It is asked for untyped, as it is read: every `CorabaseSdkData` has one.
  */
-export function wrapAsEntityData(sdkData: { table(slug: string): SDKTableClient }, options?: EntityDataOptions): RebaseData {
+export function wrapAsEntityData(sdkData: { table(slug: string): SDKTableClient }, options?: EntityDataOptions): CorabaseData {
     const cache = new Map<string, TableAccessor>();
     const primaryKeysFor = createPrimaryKeyResolver(options);
     const viewModelFor = createViewModelConverter(options);
@@ -553,7 +553,7 @@ export function wrapAsEntityData(sdkData: { table(slug: string): SDKTableClient 
         return accessor;
     }
 
-    const target = { table: getAccessor } as RebaseData;
+    const target = { table: getAccessor } as CorabaseData;
 
     return new Proxy(target, {
         get(_target, prop: string | symbol) {
@@ -564,3 +564,7 @@ export function wrapAsEntityData(sdkData: { table(slug: string): SDKTableClient 
         }
     });
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `buildCorabaseData` in 0.39. */
+export { buildCorabaseData as buildRebaseData };

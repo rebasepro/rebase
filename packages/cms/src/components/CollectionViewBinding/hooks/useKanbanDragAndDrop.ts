@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { setIn } from "@corabase/forms";
-import { RebaseContext, AnalyticsController, AdminCollection, RebaseData, Entity } from "@corabase/cms-types";
+import { CorabaseContext, AnalyticsController, AdminCollection, CorabaseData, Entity } from "@corabase/cms-types";
 import { saveEntityWithCallbacks, SaveEntityWithCallbacksProps, useSnackbarController, useTranslation } from "@corabase/app";
 import { BoardItem } from "@corabase/ui";
 import { BoardDataController } from "../useBoardDataController";
@@ -47,8 +47,8 @@ export interface UseKanbanDragAndDropParams<M extends Record<string, unknown>> {
     fullPath: string;
     columnProperty: string;
     orderProperty?: string;
-    dataClient: RebaseData;
-    context: RebaseContext;
+    dataClient: CorabaseData;
+    context: CorabaseContext;
     boardDataController: BoardDataController<M>;
     analyticsController: AnalyticsController;
     /**

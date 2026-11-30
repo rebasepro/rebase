@@ -17,7 +17,7 @@ jest.mock("@corabase/app", () => ({
     useData: () => ({ table: () => ({ listen,
 find,
 count }) }),
-    useRebaseContext: () => ({}),
+    useCorabaseContext: () => ({}),
     useDataChangeVersion: () => 0,
     getRelationIncludeParams: () => undefined,
     CollectionWindow: jest.requireActual<typeof import("../../../app/src/hooks/data/collectionWindow")>(

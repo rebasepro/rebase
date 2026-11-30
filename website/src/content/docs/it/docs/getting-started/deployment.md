@@ -1,5 +1,5 @@
 ---
-sourceHash: 97540f6129807d49
+sourceHash: 7febd0099ae65dfb
 title: Deployment
 sidebar_label: Deployment
 description: Distribuisci il tuo progetto Corabase in produzione utilizzando Docker, piattaforme cloud o configurazioni manuali.
@@ -16,7 +16,7 @@ Non esiste un servizio di amministrazione separato: il pannello di amministrazio
 
 | Tipo di progetto | L'URL root mostra | Il pannello admin si trova su |
 |------------------|-------------------|-------------------------------|
-| Scaffold predefinito (`corabase init`) | Il pannello di amministrazione | `/` — il frontend **è** l'admin |
+| Scaffold predefinito (`cora init`) | Il pannello di amministrazione | `/` — il frontend **è** l'admin |
 | Frontend del prodotto personalizzato | La tua app | Ovunque lo monti, comunemente `/admin` — vedi [Modificare l'URL di base](#modificare-lurl-di-base) |
 | Admin come app con un proprio hostname | La tua app | `https://admin.example.com/`, servito dallo stesso server — vedi [Modificare l'URL di base](#modificare-lurl-di-base) |
 | Progetto solo backend | Nulla (solo API) | Non distribuito |
@@ -27,16 +27,16 @@ Un nuovo deployment di **produzione** non offre una schermata di bootstrap e la 
 
 ## Docker Compose (Consigliato)
 
-Il progetto generato include già un file `docker-compose.yml` funzionante — **questo file è quello da utilizzare per un progetto basato su scaffold**, così com'è anziché scritto a mano o copiato da altrove. `corabase init` ha configurato i relativi segreti, il suo primo account amministratore e la versione bloccata del runtime, e viene avviato dal gate di accettazione del framework stesso a ogni push. Esegue **due** container: Postgres e il runtime di Corabase pubblicato con il bundle compilato montato al suo interno. Non c'è alcuna immagine dell'applicazione da compilare.
+Il progetto generato include già un file `docker-compose.yml` funzionante — **questo file è quello da utilizzare per un progetto basato su scaffold**, così com'è anziché scritto a mano o copiato da altrove. `cora init` ha configurato i relativi segreti, il suo primo account amministratore e la versione bloccata del runtime, e viene avviato dal gate di accettazione del framework stesso a ogni push. Esegue **due** container: Postgres e il runtime di Corabase pubblicato con il bundle compilato montato al suo interno. Non c'è alcuna immagine dell'applicazione da compilare.
 
 [Self-Hosting](/docs/deployment/self-hosting) illustra lo stesso deployment senza uno scaffold alle spalle, utilizzando [`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml) dal repository di Corabase — e le due cose che questo file tralascia deliberatamente: un connection pooler e l'esecuzione di funzioni e job worker come processi indipendenti.
 
 ```bash
-corabase build          # produces ./dist-bundle
+cora build          # produces ./dist-bundle
 docker compose up -d
 ```
 
-Esegui prima `corabase build`, sempre: il servizio `api` monta `./dist-bundle`, e senza di esso il container si avvia puntando a una directory vuota.
+Esegui prima `cora build`, sempre: il servizio `api` monta `./dist-bundle`, e senza di esso il container si avvia puntando a una directory vuota.
 
 La struttura del file generato:
 
@@ -71,7 +71,7 @@ services:
       CORABASE_ADMIN_PASSWORD: ${CORABASE_ADMIN_PASSWORD:?set CORABASE_ADMIN_PASSWORD in .env}
       DISABLE_SELF_REGISTRATION: ${DISABLE_SELF_REGISTRATION:-true}
     volumes:
-      # Your built project, from `corabase build`. Read-only: the build vendors
+      # Your built project, from `cora build`. Read-only: the build vendors
       # the bundle's dependencies by default, so nothing has to write here.
       - ./dist-bundle:/bundle:ro
 
@@ -81,9 +81,9 @@ volumes:
 
 Vedi [Il tuo primo amministratore](#il-tuo-primo-amministratore) più in basso per le tre righe relative a `CORABASE_ADMIN_*` / `DISABLE_SELF_REGISTRATION`.
 
-Il bundle è montato in sola lettura. `corabase build` installa le dipendenze dichiarate del progetto all'interno di `dist-bundle`, a meno che non venga passato `--no-vendor`, nel qual caso il runtime le installerà a ogni avvio e il punto di montaggio dovrà essere scrivibile — rimuovi `:ro`. Vedi [Self-hosting](/docs/deployment/self-hosting/#dependencies).
+Il bundle è montato in sola lettura. `cora build` installa le dipendenze dichiarate del progetto all'interno di `dist-bundle`, a meno che non venga passato `--no-vendor`, nel qual caso il runtime le installerà a ogni avvio e il punto di montaggio dovrà essere scrivibile — rimuovi `:ro`. Vedi [Self-hosting](/docs/deployment/self-hosting/#dependencies).
 
-`corabase init` scrive tutte queste variabili nel file `.env` per te, inclusa una password di amministratore generata automaticamente. Ognuna è dichiarata con `${VAR:?…}`, quindi una variabile mancante arresta lo stack con un messaggio che ne indica il nome anziché avviare un sistema configurato a metà — inoltre, Compose effettua l'interpolazione dell'intero file prima di selezionare i servizi, pertanto una variabile mancante bloccherà anche `docker compose up -d db`.
+`cora init` scrive tutte queste variabili nel file `.env` per te, inclusa una password di amministratore generata automaticamente. Ognuna è dichiarata con `${VAR:?…}`, quindi una variabile mancante arresta lo stack con un messaggio che ne indica il nome anziché avviare un sistema configurato a metà — inoltre, Compose effettua l'interpolazione dell'intero file prima di selezionare i servizi, pertanto una variabile mancante bloccherà anche `docker compose up -d db`.
 
 Sostituisci l'email dell'amministratore con la tua, effettua l'accesso e modifica la password. Vedi [Il tuo primo amministratore](#il-tuo-primo-amministratore).
 
@@ -113,7 +113,7 @@ Tuttavia, è del tutto errato su un host con un nome pubblico. Gli artefatti dis
 
 Per questo motivo, con `NODE_ENV=production` quella finestra viene chiusa. Una tabella degli utenti vuota rifiuta la registrazione di bootstrap con `SETUP_REQUIRED`, un account creato tramite registrazione aperta rimane un account ordinario, `GET /api/auth/config` non restituisce mai `needsSetup` e `POST /api/admin/bootstrap` rifiuta la richiesta.
 
-`corabase dev` legge lo stesso `.env` ignorando deliberatamente entrambe le variabili, e lo segnala all'avvio: in locale la prima registrazione rimane la via d'accesso. I valori impostati da `corabase init` sono destinati all'avvio in produzione. Il seeding su entrambi i lati consumerebbe la finestra prima che lo sviluppatore abbia persino aperto l'app, il che è esattamente ciò che faceva produrre al primo passaggio della guida rapida un account privo di ruoli.
+`cora dev` legge lo stesso `.env` ignorando deliberatamente entrambe le variabili, e lo segnala all'avvio: in locale la prima registrazione rimane la via d'accesso. I valori impostati da `cora init` sono destinati all'avvio in produzione. Il seeding su entrambi i lati consumerebbe la finestra prima che lo sviluppatore abbia persino aperto l'app, il che è esattamente ciò che faceva produrre al primo passaggio della guida rapida un account privo di ruoli.
 
 Rimangono due metodi di accesso, nessuno dei quali comporta una race condition:
 
@@ -156,7 +156,7 @@ Prima di distribuire in produzione, assicurati di verificare quanto segue:
 
 Il runtime gestito di Corabase Cloud esegue il tuo bundle all'interno di un'immagine condivisa. Non dispone di un compilatore né di alcun modo per caricare un **modulo nativo** — ossia qualsiasi componente che distribuisca un binario `.node` precompilato. Il più comune in assoluto è `sharp`, che è anche la dipendenza più scontata per qualsiasi servizio che elabori immagini.
 
-`corabase cloud deploy` rifiuta questo scenario prima del caricamento anziché dopo:
+`cora cloud deploy` rifiuta questo scenario prima del caricamento anziché dopo:
 
 ```
 This bundle depends on native modules (sharp), which the managed runtime cannot run
@@ -178,7 +178,7 @@ In produzione, il backend può servire il frontend come una SPA statica:
 import { serveSPA } from "@corabase/server";
 import path from "path";
 
-// After initializeRebaseBackend()
+// After initializeCorabaseBackend()
 serveSPA(app, { frontendPath: path.resolve(process.cwd(), "../frontend/dist") });
 ```
 
@@ -230,7 +230,7 @@ Se desideri che l'amministrazione venga eseguita su un sotto-percorso (es. `/adm
 
 Per assegnare all'admin un proprio hostname anziché un sotto-percorso, imposta `path` come URL completo — `"path": "https://admin.example.com"` — e lascia `cms` su `"/"`. In questo modo l'admin risponderà solo su quell'hostname e non sull'indirizzo del progetto, risultando quindi irraggiungibile finché il DNS dell'hostname non viene verificato. Anche l'API rimane su `/api` su quell'hostname. Vedi [Un'app con un proprio hostname](/docs/architecture/apps-and-repositories/#an-app-on-its-own-hostname) per i dettagli su come vengono associate le richieste e su come il deploy di Corabase Cloud gestisce l'hostname.
 
-`corabase build` passa `path` a Vite come `base` (tramite `CORABASE_APP_BASE`), Vite lo restituisce come `import.meta.env.BASE_URL`, e il file `main.tsx` dello scaffold lo fornisce già al router — in questo modo gli asset, le route e il server concordano senza dover specificare il prefisso tre volte:
+`cora build` passa `path` a Vite come `base` (tramite `CORABASE_APP_BASE`), Vite lo restituisce come `import.meta.env.BASE_URL`, e il file `main.tsx` dello scaffold lo fornisce già al router — in questo modo gli asset, le route e il server concordano senza dover specificare il prefisso tre volte:
 
 ```tsx title="frontend/src/main.tsx"
 // At "/" this is "".
@@ -251,7 +251,7 @@ L'admin può anche essere eseguito con un semplice `<BrowserRouter>`. In questo 
 **Backend** — se sposti anche l'API, aggiorna il suo percorso di base:
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     // ...
     basePath: "/admin/api"
 });
@@ -261,10 +261,10 @@ await initializeRebaseBackend({
 L'approccio basato su `basename` descritto sopra è quello consigliato: react-router rimuove il prefisso dalla location, permettendo all'admin di funzionare senza modifiche. Se invece incorpori l'admin all'interno di una **route con prefisso di percorso** di un'app più ampia (es. `<Route path="/admin/*">`) senza specificare `basename`, il percorso corrente mantiene il prefisso `/admin`. Informa il CMS di questo comportamento affinché la risoluzione URL⇄tabella tenga conto del prefisso — altrimenti le viste rimarranno bloccate su uno spinner senza caricare i dati:
 
 ```tsx
-<RebaseCMS tableCustomizations={tableCustomizations} basePath="/admin" />
+<CorabaseCMS tableCustomizations={tableCustomizations} basePath="/admin" />
 ```
 
-Imposta **o** il `basename` del router **oppure** il `basePath` di `RebaseCMS` — non entrambi, altrimenti il prefisso verrà applicato due volte.
+Imposta **o** il `basename` del router **oppure** il `basePath` di `CorabaseCMS` — non entrambi, altrimenti il prefisso verrà applicato due volte.
 :::
 
 ### App del prodotto + Admin in un unico deployment

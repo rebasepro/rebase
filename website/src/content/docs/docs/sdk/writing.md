@@ -173,7 +173,7 @@ import { etagOf } from "@corabase/client";
 
 const post = await client.data.posts.get(1);
 await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(post) });
-// → RebaseApiError, status 412, if somebody edited it in between
+// → CorabaseApiError, status 412, if somebody edited it in between
 ```
 
 Without it, read-modify-write is last-writer-wins over everything you did not

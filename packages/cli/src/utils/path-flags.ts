@@ -110,7 +110,7 @@ export function missingSchemaDir(
 
 /**
  * The commands that took the removed `--collections` flag, keyed as the
- * command is named in messages (`corabase <command>`). Their `-c` was the
+ * command is named in messages (`cora <command>`). Their `-c` was the
  * flag's short form; elsewhere `-c` never existed, so only these name it as
  * removed.
  */
@@ -147,7 +147,7 @@ export function removedCollectionsFlag(args: readonly string[], command: string)
         word === "--collections" || word.startsWith("--collections=") || (shortForm && word === "-c"));
     if (used === undefined) return null;
     const flag = used === "-c" ? "-c" : "--collections";
-    return `\`corabase ${command}\`: ${flag} was removed. Tables are read from backend/schema (or the backend's ` +
+    return `\`cora ${command}\`: ${flag} was removed. Tables are read from backend/schema (or the backend's ` +
         `"tables" in corabase.json) by default, and \`${SCHEMA_DIR_FLAG} <dir>\` names another directory. ` +
         `Nothing was run. A project still on config/collections: ${LEGACY_LAYOUT_REMEDY}.`;
 }

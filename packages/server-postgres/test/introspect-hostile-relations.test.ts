@@ -13,7 +13,7 @@
  *
  * "The catalogue is trusted" holds for your own database and is exactly the
  * assumption this tool cannot make: being pointed at a database somebody else
- * built is the whole purpose of `corabase init --introspect`.
+ * built is the whole purpose of `cora init --introspect`.
  */
 import { isUsableFileName, quoteIdentifier, quoteRelation } from "../src/schema/introspect-db-queries";
 

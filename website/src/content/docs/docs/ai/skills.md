@@ -1,16 +1,16 @@
 ---
 title: Agent Skills
 sidebar_label: Agent Skills
-description: corabase skills install writes 24 Corabase reference skills into your repo, in the layout your AI assistant expects — Cursor, Claude Code, Windsurf, Gemini CLI and Antigravity.
+description: cora skills install writes 24 Corabase reference skills into your repo, in the layout your AI assistant expects — Cursor, Claude Code, Windsurf, Gemini CLI and Antigravity.
 ---
 
 An AI assistant that has read Corabase's documentation writes better Corabase code
-than one guessing from the shape of the API. `corabase skills install` copies 24
+than one guessing from the shape of the API. `cora skills install` copies 24
 Markdown skill files into your repository, in whatever layout your assistant
 expects:
 
 ```bash
-corabase skills install
+cora skills install
 ```
 
 The skills are **reference material, not tools**. They tell an assistant how
@@ -30,9 +30,9 @@ the release the project runs.
 Your own app can serve skills to the people who use it, too: see
 [the remote MCP endpoint](/docs/ai/remote-mcp/#skills).
 
-## Set up by `corabase init`
+## Set up by `cora init`
 
-A new project does not need the command. `corabase init` asks
+A new project does not need the command. `cora init` asks
 whether to set up your AI coding agents, then lists the ones it finds on the
 machine:
 
@@ -54,19 +54,19 @@ and registers the [MCP server](/docs/ai/mcp) in that agent's project config, all
 before the project's first commit. In CI, or with `--yes`, name them:
 
 ```bash
-corabase init my-app --yes --agent claude,cursor
+cora init my-app --yes --agent claude,cursor
 ```
 
 ## An existing project
 
-`corabase init` refuses a directory that already holds a project, so a project
+`cora init` refuses a directory that already holds a project, so a project
 made before agent setup existed — or one whose author declined the prompt —
-gets the same setup from `corabase skills install --mcp`: the skills, and the
+gets the same setup from `cora skills install --mcp`: the skills, and the
 [MCP server](/docs/ai/mcp) registered in each agent's project config. Servers
 already in the file are kept, and a rerun leaves the Corabase entry as it is.
 
 ```bash
-corabase skills install --agent cursor --mcp
+cora skills install --agent cursor --mcp
 ```
 
 Without `--mcp` the command writes only the skills, and names the agents whose
@@ -77,12 +77,12 @@ config does not have the server yet.
 The command takes `--agent` (or `-a`), repeatable and comma-separated:
 
 ```bash
-corabase skills install --agent claude
-corabase skills install --agent claude,cursor
-corabase skills install --agent all
+cora skills install --agent claude
+cora skills install --agent claude,cursor
+cora skills install --agent all
 ```
 
-Seven targets are supported — one for every pointer file `corabase init` writes:
+Seven targets are supported — one for every pointer file `cora init` writes:
 
 | `--agent` | Assistant | Written to |
 |---|---|---|
@@ -115,12 +115,12 @@ looking for `.cursor/`, `.claude/skills/`, `.windsurf/`, `.agents/`, `.codex/` a
 on the machine already ticked.
 
 **GitHub Copilot is never detected.** Its directory would be `.github/`, and
-`.github/` is not evidence anyone uses Copilot: `corabase init` writes
+`.github/` is not evidence anyone uses Copilot: `cora init` writes
 `.github/copilot-instructions.md` into every scaffold, and most repositories have
 a `.github/` for workflows. Install it with `--agent copilot`.
 
 :::note[A freshly scaffolded project always prompts]
-`corabase init` writes `CLAUDE.md`, `.cursorrules` and friends, but none of the
+`cora init` writes `CLAUDE.md`, `.cursorrules` and friends, but none of the
 *directories* detection looks for. So the first run in a new project falls
 through to the prompt — and in CI, where there is no TTY, it exits with an error
 instead. Pass `--agent` explicitly in any non-interactive context.
@@ -138,9 +138,9 @@ including contributors who never ran the command.
 
 ## Updating the skills
 
-**`corabase upgrade` updates them.** The skills ship inside `@corabase/cli`, so
-after it installs the new release, [`corabase upgrade`](/docs/cli/#corabase-upgrade)
-runs the new CLI's `corabase skills install` for every assistant whose skills
+**`cora upgrade` updates them.** The skills ship inside `@corabase/cli`, so
+after it installs the new release, [`cora upgrade`](/docs/cli/#cora-upgrade)
+runs the new CLI's `cora skills install` for every assistant whose skills
 directory an install wrote, keeping files you edited. A project already on the
 release is refreshed too. A refresh that fails never fails the upgrade. Under
 `--json` the document's `skills` says what happened: `{ agents, refreshed }`, with
@@ -149,10 +149,10 @@ a `reason` when it did not (`dry_run`, `not_installed` after `--no-install`,
 `failed`), or `null` with no skills installed.
 
 If you moved the pins some other way (a dependency bot, a hand edit), run
-`corabase upgrade` anyway, or the install yourself:
+`cora upgrade` anyway, or the install yourself:
 
 ```bash
-corabase skills install
+cora skills install
 ```
 
 With no `--agent` it refreshes the assistants whose directories the project
@@ -196,7 +196,7 @@ directory — useful for a separate frontend repo that talks to a Corabase backe
 | `rebase-entity-history` | Entity versioning, change tracking, audit logs, reverting |
 | `rebase-admin` | Navigating the admin panel, side drawers, URLs, embedding collection panels |
 | `rebase-customize-admin` | Customizing the admin with React components — singletons, settings pages, bulk actions, view modes, custom fields, replacing built-in parts |
-| `rebase-custom-views` | Custom screens inside the admin — `corabase generate view`, top-level views, record tabs, field widgets |
+| `rebase-custom-views` | Custom screens inside the admin — `cora generate view`, top-level views, record tabs, field widgets |
 | `rebase-dashboards` | KPIs, charts and dashboards — numbers computed in SQL, drawn with `@corabase/ui`, placed in slots or a page |
 | `rebase-ui-components` | The `@corabase/ui` component library |
 | `rebase-design-language` | The UI design language: tokens, color, typography, spacing, anti-patterns |

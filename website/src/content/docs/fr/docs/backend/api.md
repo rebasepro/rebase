@@ -1,5 +1,5 @@
 ---
-sourceHash: 95c05dec9e2e0f38
+sourceHash: 6e8a4d297e43d8ea
 title: API REST
 sidebar_label: API REST
 description: Points de terminaison d'API REST générés automatiquement pour chaque table, avec filtrage, tri, pagination et inclusion des relations.
@@ -252,7 +252,7 @@ Chaque échec, provenant de n'importe quelle route, est renvoyé dans une même 
 
 Une fonctionnalité absente parce que ce déploiement ne l'a pas activée renvoie une erreur 501 avec un code et une raison, et non une 404 — une 404 inexpliquée sur une route que l'interface utilisateur vient d'appeler ressemble à un déploiement défectueux.
 
-Les routes ajoutent leurs propres codes plus spécifiques en plus de ceux-ci (`EMAIL_EXISTS`, `TOKEN_EXPIRED`, `UNKNOWN_FILTER_OPERATOR`, …), considérez donc la liste des codes comme ouverte. Le SDK typé les transforme tous en une seule erreur `RebaseApiError` comportant `status`, `code` et `details` — voir [Gestion des erreurs](/docs/backend#error-handling).
+Les routes ajoutent leurs propres codes plus spécifiques en plus de ceux-ci (`EMAIL_EXISTS`, `TOKEN_EXPIRED`, `UNKNOWN_FILTER_OPERATOR`, …), considérez donc la liste des codes comme ouverte. Le SDK typé les transforme tous en une seule erreur `CorabaseApiError` comportant `status`, `code` et `details` — voir [Gestion des erreurs](/docs/backend#error-handling).
 
 ## Recherche de texte
 
@@ -354,7 +354,7 @@ Chaque hook est attendu (awaited), et une exception levée par l'un d'eux annule
 | `GET` | `/api/docs` | par défaut, les appelants auxquels `GET /api/schema/tables` décrit les tables (401 anonyme sauf si `schemaTables.public`) ; aucun lorsque `enableSwagger` est `true` ; la barrière admin lorsqu'il est `false` | La spécification JSON OpenAPI 3.0 — par défaut uniquement les tables, colonnes et relations que le point de terminaison de schéma décrit à cet appelant. `404 DOCS_UNAVAILABLE` lorsqu'aucune authentification n'est configurée |
 | `GET` | `/api/swagger` | aucun | Swagger UI. Servi uniquement lorsque `enableSwagger` est `true` (`CORABASE_ENABLE_SWAGGER=true`), et jamais en production |
 | `GET` | `/api/meta/schema-version` | aucun | Le hash du schéma à partir duquel ce backend a été compilé, ainsi que la version du runtime — délibérément non authentifié, et ne contenant rien qui décrive le schéma |
-| `GET` | `/api/meta/contract` | `schema:read` : un administrateur, la clé de service ou une clé d'API la détenant | La version du schéma, le runtime et chaque table telle qu'un administrateur la voit, pour `corabase generate-sdk --from`. Sécurité par défaut (fail-closed) : `404` lorsqu'aucune authentification n'est configurée |
+| `GET` | `/api/meta/contract` | `schema:read` : un administrateur, la clé de service ou une clé d'API la détenant | La version du schéma, le runtime et chaque table telle qu'un administrateur la voit, pour `cora generate-sdk --from`. Sécurité par défaut (fail-closed) : `404` lorsqu'aucune authentification n'est configurée |
 | `GET` | `/metrics` | `CORABASE_METRICS_TOKEN` lorsqu'il est défini | Métriques Prometheus, lorsque `CORABASE_METRICS=true` |
 
 ## OpenAPI / Swagger
@@ -376,7 +376,7 @@ GET /api/meta/contract
 ```
 
 ```json
-{ "schemaVersion": "v2:…", "runtime": { "version": "0.38.1", "contract": 2 }, "tables": [ … ] }
+{ "schemaVersion": "v2:…", "runtime": { "version": "0.39.0", "contract": 2 }, "tables": [ … ] }
 ```
 
 Il nécessite la portée **`schema:read`**, détenue par un administrateur, et sur un déploiement où aucune authentification n'est configurée, il n'est pas du tout servi (404 `CONTRACT_UNAVAILABLE`) plutôt que d'exposer le schéma à n'importe qui. Les versions de schéma commencent par `v2:` depuis la version 0.31 : elles sont calculées à partir des tables compilées, de sorte que la version de chaque projet a changé une fois. Son homologue renvoie une chaîne de version qui représente le schéma sans le décrire, et est délibérément accessible sans identifiant — ce qu'interroge un job de CI :

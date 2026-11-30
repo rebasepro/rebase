@@ -142,7 +142,7 @@ const Deploy: React.FC = () => {
                     <TerminalBar title="zsh · ~/songbuzz" badge="PREVIEW DEPLOY" badgeColor={ACCENT} />
                     <div style={{ padding: tall ? "20px 22px" : "24px 28px" }}>
                         <Prompt
-                            command={tall ? "corabase cloud deploy \\\n  --preview-name new-quiz" : "corabase cloud deploy --preview-name new-quiz"}
+                            command={tall ? "cora cloud deploy \\\n  --preview-name new-quiz" : "cora cloud deploy --preview-name new-quiz"}
                             at={2}
                             size={tall ? 22 : 26}
                             rate={0.34}
@@ -867,7 +867,7 @@ export const SAFE_PREVIEWS: FilmSpec = checkFilm({
     accent: ACCENT,
     backdrop: "neat",
     palette: "dawn",
-    endCommand: "corabase cloud deploy --preview",
+    endCommand: "cora cloud deploy --preview",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },
     close: { line: "close", plus: -2 },

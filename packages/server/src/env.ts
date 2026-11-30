@@ -146,7 +146,7 @@ function isLocalhostOrLoopback(value: string): boolean {
 /**
  * The full set of environment variables recognized by a Corabase backend.
  */
-export const rebaseEnvSchema = z.object({
+export const corabaseEnvSchema = z.object({
     NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
     PORT: numericEnvVar("PORT", 3001),
     DATABASE_URL: z.string().url("DATABASE_URL must be a valid URL"),
@@ -163,7 +163,7 @@ export const rebaseEnvSchema = z.object({
      */
     JWT_PRIVATE_KEY: z.string().optional(),
     /**
-     * Names {@link rebaseEnvSchema.JWT_PRIVATE_KEY} in the token header and in
+     * Names {@link corabaseEnvSchema.JWT_PRIVATE_KEY} in the token header and in
      * the JWKS. Rotation depends on the old and new keys being
      * distinguishable, so change this whenever the key changes.
      */
@@ -231,7 +231,7 @@ export const rebaseEnvSchema = z.object({
 });
 
 /** Inferred type of the validated environment. */
-export type RebaseEnv = z.infer<typeof rebaseEnvSchema>;
+export type CorabaseEnv = z.infer<typeof corabaseEnvSchema>;
 
 /**
  * Will the secrets this boot is using survive a restart?
@@ -239,7 +239,7 @@ export type RebaseEnv = z.infer<typeof rebaseEnvSchema>;
  * The distinction the ephemeral-secrets warning never made. A secret read back
  * out of `.rebase-dev-secrets.json` is the *same* one the previous run used —
  * the entire point of the cache — so "existing tokens will be invalidated on
- * restart" was false on every `corabase dev` after the first, which is nearly all
+ * restart" was false on every `cora dev` after the first, which is nearly all
  * of them. A warning that is usually wrong is one people learn to scroll past,
  * and it sat directly above the ones that are not.
  *
@@ -371,8 +371,8 @@ export class EnvValidationError extends Error {
  * // env.STRIPE_SECRET_KEY → string        (validated, required)
  * ```
  */
-export function loadEnv(): RebaseEnv;
-export function loadEnv<E extends z.ZodObject<z.ZodRawShape>>(options: { extend: E }): RebaseEnv & z.infer<E>;
+export function loadEnv(): CorabaseEnv;
+export function loadEnv<E extends z.ZodObject<z.ZodRawShape>>(options: { extend: E }): CorabaseEnv & z.infer<E>;
 export function loadEnv(options?: { extend?: z.ZodObject<z.ZodRawShape> }): Record<string, unknown> {
     // Auto-generate dev secrets before validation so the Zod schema sees valid values.
     const isProduction = process.env.NODE_ENV === "production";
@@ -428,7 +428,7 @@ export function loadEnv(options?: { extend?: z.ZodObject<z.ZodRawShape> }): Reco
     // Validate the base schema and any extension SEPARATELY, then merge the
     // results.
     //
-    // `rebaseEnvSchema.merge(extend)` was the obvious spelling, and it is the
+    // `corabaseEnvSchema.merge(extend)` was the obvious spelling, and it is the
     // one that broke production. `.merge()` reaches into the other schema's
     // internals, so it holds only when both schemas were built by the *same*
     // copy of zod. This package inlines the zod it builds against, so an app
@@ -444,7 +444,7 @@ export function loadEnv(options?: { extend?: z.ZodObject<z.ZodRawShape> }): Reco
     //
     // Parsing each schema with its own `.parse()` needs no shared identity, so
     // two copies — or two versions — are simply fine now.
-    const baseResult = rebaseEnvSchema.safeParse(process.env);
+    const baseResult = corabaseEnvSchema.safeParse(process.env);
     const extendResult = options?.extend ? options.extend.safeParse(process.env) : undefined;
 
     const parseIssues = [
@@ -458,12 +458,12 @@ export function loadEnv(options?: { extend?: z.ZodObject<z.ZodRawShape> }): Reco
     // environment parses to — so a boot that is wrong in three ways says all
     // three at once, rather than one per restart.
     const env = {
-        ...bestEffortData(rebaseEnvSchema, baseResult),
+        ...bestEffortData(corabaseEnvSchema, baseResult),
         ...(options?.extend && extendResult ? bestEffortData(options.extend, extendResult) : {})
-    } as RebaseEnv & Record<string, unknown>;
+    } as CorabaseEnv & Record<string, unknown>;
 
     const refinements = z.custom<Record<string, unknown>>().superRefine((data, ctx) => {
-        const d = data as RebaseEnv & Record<string, unknown>;
+        const d = data as CorabaseEnv & Record<string, unknown>;
         if (d.NODE_ENV === "production" && !d.CORS_ORIGINS && !d.FRONTEND_URL) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
@@ -519,3 +519,9 @@ export function loadEnv(options?: { extend?: z.ZodObject<z.ZodRawShape> }): Reco
 
     return env as Record<string, unknown>;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `corabaseEnvSchema` in 0.39. */
+export { corabaseEnvSchema as rebaseEnvSchema };
+/** @deprecated Renamed to `CorabaseEnv` in 0.39. */
+export type { CorabaseEnv as RebaseEnv };

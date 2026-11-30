@@ -1,4 +1,4 @@
-import { ClientStorageSource, ClientUploadFileProps, UploadFileResult, DownloadConfig, StorageListResult, DownloadMetadata, PUBLIC_STORAGE_PREFIX, RebaseApiError, RebaseClientError, isPublicStoragePath, storageObjectPath } from "@corabase/types";
+import { ClientStorageSource, ClientUploadFileProps, UploadFileResult, DownloadConfig, StorageListResult, DownloadMetadata, PUBLIC_STORAGE_PREFIX, CorabaseApiError, CorabaseClientError, isPublicStoragePath, storageObjectPath } from "@corabase/types";
 import {
     DOWNLOAD_URL_CONCURRENCY,
     RESUMABLE_UPLOAD_THRESHOLD,
@@ -47,7 +47,7 @@ export function encodeStorageKey(key: string): string {
     // would be a `DELETE` of that route instead, as whoever this client is.
     // The server refuses such a key anyway, with this code.
     if (segments.includes("..")) {
-        throw new RebaseClientError(
+        throw new CorabaseClientError(
             `Storage key ${JSON.stringify(key)} contains a '..' path segment. Keys must name an object directly.`,
             { code: "INVALID_STORAGE_KEY", details: { key } }
         );
@@ -104,7 +104,7 @@ export function createStorage(transport: Transport, storageId?: string): ClientS
             const answers = new Map<string, DownloadMetadata | Error>();
             for (const [filePath, entry] of Object.entries(result.data ?? {})) {
                 answers.set(filePath, "error" in entry
-                    ? new RebaseApiError(entry.error.message, { status: entry.error.status, code: entry.error.code })
+                    ? new CorabaseApiError(entry.error.message, { status: entry.error.status, code: entry.error.code })
                     : entry);
             }
             return answers;
@@ -115,7 +115,7 @@ export function createStorage(transport: Transport, storageId?: string): ClientS
     /**
      * Base for URLs the *browser* will fetch on its own (file downloads,
      * previews). API requests keep going to `baseUrl`; see
-     * {@link RebaseClientConfig.storageUrlOrigin} for why these can differ.
+     * {@link CorabaseClientConfig.storageUrlOrigin} for why these can differ.
      */
     const fileUrlBase = (): string =>
         `${transport.storageUrlOrigin ?? transport.baseUrl}${transport.apiPath}`;
@@ -144,7 +144,7 @@ export function createStorage(transport: Transport, storageId?: string): ClientS
         } catch (error: unknown) {
             // An HTTP answer is the protocol's to read; a dropped connection
             // (status 0) is thrown, and the upload asks where it got to.
-            if (error instanceof RebaseApiError && typeof error.status === "number" && error.status > 0) {
+            if (error instanceof CorabaseApiError && typeof error.status === "number" && error.status > 0) {
                 return { status: error.status, header: () => null, error };
             }
             throw error;
@@ -324,10 +324,10 @@ export function createStorage(transport: Transport, storageId?: string): ClientS
         });
 
         if (response.status === 404) return null;
-        // A RebaseApiError with the status, as every other failure here is;
+        // A CorabaseApiError with the status, as every other failure here is;
         // a plain Error dropped the status, so a 403 and a 500 read the same.
         if (!response.ok) {
-            throw new RebaseApiError(`Failed to get file ${key}: the server answered ${response.status}.`, {
+            throw new CorabaseApiError(`Failed to get file ${key}: the server answered ${response.status}.`, {
                 status: response.status,
                 code: defaultCodeForStatus(response.status)
             });

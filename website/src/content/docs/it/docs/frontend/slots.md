@@ -1,5 +1,5 @@
 ---
-sourceHash: 06edb406bf5d8d8a
+sourceHash: bd27af0cfd668bfd
 title: Slot
 sidebar_label: Slot
 description: Riferimento per tutti gli slot dei punti di estensione UI disponibili in Corabase — posizioni con nome in cui è possibile inserire componenti personalizzati.
@@ -13,10 +13,10 @@ Tutti gli slot presenti nella tabella seguente vengono renderizzati. Se registri
 
 ## Utilizzo
 
-### Tramite la prop `<Rebase>`
+### Tramite la prop `<Corabase>`
 
 ```tsx no-verify
-<Rebase
+<Corabase
     client={client}
     slots={[
         {
@@ -35,7 +35,7 @@ Tutti gli slot presenti nella tabella seguente vengono renderizzati. Se registri
 ### Tramite plugin
 
 ```typescript
-const myPlugin: RebasePlugin = {
+const myPlugin: CorabasePlugin = {
     key: "my-plugin",
     slots: [
         {

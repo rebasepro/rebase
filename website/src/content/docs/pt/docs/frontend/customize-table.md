@@ -1,5 +1,5 @@
 ---
-sourceHash: 98e4a8dfad9c7277
+sourceHash: c941bd9dc46ee05f
 title: customizeTable
 sidebar_label: customizeTable
 description: "customizeTable define como a coleção de uma tabela difere do que o CMS deriva: rótulos, ícone, visualizações, kanban, slots de exibição, layout de formulário, ações e opções por campo com componentes React importados por valor. Cada opção, com seu tipo e efeito."
@@ -62,8 +62,8 @@ export const postsCms = customizeTable<typeof posts>("posts", {
 });
 ```
 
-Passe o resultado para `<RebaseCMS tableCustomizations={[postsCms]}/>`; consulte
-[a visão geral do frontend](/docs/frontend/#rebasecms-props).
+Passe o resultado para `<CorabaseCMS tableCustomizations={[postsCms]}/>`; consulte
+[a visão geral do frontend](/docs/frontend/#corabasecms-props).
 
 :::note[Vindo de coleções?]
 Estas são as opções de apresentação do antigo bloco `admin`, no nível superior
@@ -82,7 +82,7 @@ frontend/src/cms/
 ```
 
 Os nomes são uma convenção. O que importa é que os resultados cheguem a
-`<RebaseCMS tableCustomizations>`. Uma tabela sem um arquivo é exibida como derivada.
+`<CorabaseCMS tableCustomizations>`. Uma tabela sem um arquivo é exibida como derivada.
 
 O frontend importa apenas o **tipo** da tabela: `import type { posts }`. Uma importação
 de tipo é removida quando o bundle é construído, portanto hooks e código de servidor em
@@ -134,7 +134,7 @@ customizeTable("posts"): unknown options:
 ```
 
 O resultado é congelado (frozen). Passar duas customizações para o mesmo slug para
-`<RebaseCMS>` gera um erro: qual delas prevaleceria dependeria da ordem de importação.
+`<CorabaseCMS>` gera um erro: qual delas prevaleceria dependeria da ordem de importação.
 
 O que o servidor entrega pode diferir do que você usou como base ao escrever. Uma coluna pode ser
 ocultada deste chamador (consulte [acesso a campos](/docs/collections/field-access/)),
@@ -173,7 +173,7 @@ Todas as chaves são opcionais. Uma chave omitida mantém o que o painel derivou
 | `defaultViewMode` | `ViewMode` | A visualização na qual o visitante chega: `"list"`, `"table"`, `"cards"`, `"kanban"` ou a chave de uma visualização personalizada. Caso contrário, `"list"`. |
 | `enabledViews` | `ViewMode[]` | As visualizações oferecidas no seletor. |
 | `kanban` | `{ columnField, orderField? }` | O quadro: a coluna pela qual agrupa e a coluna de texto na qual armazena as chaves de ordenação. Consulte [Modos de visualização](/docs/frontend/view-modes/#kanban). |
-| `customViews` | `(string \| TableCustomView)[]` | Mais formas de renderizar as linhas: `{ key, name, Builder }`, ou a chave de uma registrada em `<RebaseCMS collectionViews>`. |
+| `customViews` | `(string \| TableCustomView)[]` | Mais formas de renderizar as linhas: `{ key, name, Builder }`, ou a chave de uma registrada em `<CorabaseCMS collectionViews>`. |
 | `defaultSize` | `"xs" \| "s" \| "m" \| "l" \| "xl"` | A altura padrão da linha. |
 
 `kanban` recebe duas chaves:
@@ -265,7 +265,7 @@ Cada seção aceita:
 
 | Opção | Tipo | Efeito |
 |---|---|---|
-| `entityActions` | `(string \| TableEntityAction)[]` | Ações em um registro. Um objeto ou a chave de um registrado em `<RebaseCMS entityActions>`. Consulte [Ações de entidade](/docs/frontend/entity-actions/). |
+| `entityActions` | `(string \| TableEntityAction)[]` | Ações em um registro. Um objeto ou a chave de um registrado em `<CorabaseCMS entityActions>`. Consulte [Ações de entidade](/docs/frontend/entity-actions/). |
 | `disableDefaultActions` | `("edit" \| "copy" \| "delete")[]` | Ações nativas que esta tabela não oferece. |
 | `resetPasswordAction` | `false \| TableEntityAction` | Apenas na tabela de autenticação (`defineAuthTable`): `false` remove a ação nativa de redefinição de senha, uma ação a substitui (oferecida independentemente do que o adaptador de autenticação suportar: o backend é seu). Ignorado, com aviso, em qualquer outra tabela. |
 | `entityViews` | `(string \| TableEntityView)[]` | Abas extras em um registro. Consulte [Visualizações de entidade](/docs/frontend/entity-views/). |
@@ -299,7 +299,7 @@ ela modifica.
 | `span` | `1 \| 2 \| 3 \| 4` | Quantas das quatro colunas do grid do formulário o campo ocupa. |
 | `customProps` | `unknown` | Passado intacto para seu `Field` e `Preview`. |
 | `filterOperators` | `WhereFilterOp[]` | Restringe os operadores de filtro oferecidos. `[]` desativa a filtragem para ele. |
-| `propertyConfig` | `string` | A chave de um tipo de campo registrado em `<Rebase propertyConfigs>`. |
+| `propertyConfig` | `string` | A chave de um tipo de campo registrado em `<Corabase propertyConfigs>`. |
 | `conditions` | `PropertyConditions` | Regras em JSON-logic que ocultam, desabilitam ou tornam o campo obrigatório a partir dos valores do registro. Apenas formulário. Consulte [condições](/docs/collections/validation-and-conditions/#conditional-fields). |
 | `dynamicProps` | `(props) => options \| undefined` | Retorna as opções de campo aplicáveis no momento, a partir do registro sendo editado. Apenas formulário. |
 | `metadata` | `Record<string, unknown>` | Seus próprios dados. |
@@ -453,29 +453,29 @@ a anterior:
 Um `App.tsx` gerado por scaffold já conecta esse arquivo:
 
 ```tsx
-import { RebaseCMS } from "@corabase/cms";
+import { CorabaseCMS } from "@corabase/cms";
 import { tableCustomizations } from "./cms";
 import uiConfig from "./cms/ui-config.json";
 
-export const Admin = () => <RebaseCMS tableCustomizations={tableCustomizations} uiConfig={uiConfig} />;
+export const Admin = () => <CorabaseCMS tableCustomizations={tableCustomizations} uiConfig={uiConfig} />;
 ```
 
 Preferências contêm apenas apresentação: rótulos, ícone, modos de visualização, ordem de colunas,
 colunas ocultas, rótulos e cores de enum, kanban e padrões de consulta. Uma definição
 de schema nunca vai para lá; essas residem em `backend/schema`.
 
-O comando `corabase build` inclui `frontend/src/cms/ui-config.json` no bundle
+O comando `cora build` inclui `frontend/src/cms/ui-config.json` no bundle
 (`entry.uiConfig`), de modo que um backend implantado também o conhece: `GET /api/admin/ui-config`
 o disponibiliza como `shipped` ao lado das camadas de workspace e de usuário, e as visualizações MCP
 e `describe_table` mesclam as mesmas três camadas — o arquivo, o workspace e a
 do próprio chamador (nenhuma no caso de uma chave de API) — para que um agente veja os rótulos, ordem,
 colunas ocultas e rótulos de enum que uma pessoa vê no painel.
 
-O comando `corabase verify` lê cada chamada `customizeTable` em `frontend/src/cms` em relação
+O comando `cora verify` lê cada chamada `customizeTable` em `frontend/src/cms` em relação
 às tabelas, sem executá-la: ele detecta uma customização para uma tabela ou
 campo que não existe, uma coluna obrigatória que o formulário oculta, uma tabela
-customizada duas vezes, um `ui-config.json` não passado para `<RebaseCMS>`, e uma configuração
-do Vite sem `rebaseBackendGuard()`. Consulte [`corabase verify`](/docs/cli/#corabase-verify).
+customizada duas vezes, um `ui-config.json` não passado para `<CorabaseCMS>`, e uma configuração
+do Vite sem `corabaseBackendGuard()`. Consulte [`cora verify`](/docs/cli/#cora-verify).
 
 ## Próximos passos
 

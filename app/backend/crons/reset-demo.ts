@@ -23,7 +23,7 @@ export default defineCron({
     async handler({ log }) {
         // Imported here, not at module scope. A cron file is read twice: once
         // by the scheduler, which has the deployment's environment, and once by
-        // `corabase resources`, which is a build step and has none. The seeder
+        // `cora resources`, which is a build step and has none. The seeder
         // reaches `env.ts`, which validates `DATABASE_URL` at import — so a
         // top-level import made the graph underivable on any machine without a
         // `.env`, CI included. It also kept the whole seeder and its Postgres

@@ -6,7 +6,7 @@ description: Serve MCP from a deployed backend at /mcp, so the people who use yo
 
 :::tip[Connecting Claude to your own projects?]
 That is the [Corabase connector](/docs/ai/rebase-connector/): one connector for
-all of them, and a self-hosted server joins it with `corabase cloud connect`. This
+all of them, and a self-hosted server joins it with `cora cloud connect`. This
 page is for the people who **use** your app.
 :::
 
@@ -41,7 +41,7 @@ alias, so a client connected under either URL keeps working, and a token minted
 under any of them is accepted. A Host that is not listed is answered as
 `CORABASE_PUBLIC_URL`. An entry that is not an origin is skipped with a warning.
 
-`corabase dev` is the one exception: it switches `/mcp` on for the server it
+`cora dev` is the one exception: it switches `/mcp` on for the server it
 starts, and that server names its own address, `http://localhost:<port>`, as
 the public URL, so there is nothing to configure. A `CORABASE_MCP_ENABLED` line
 in the shell or in `.env` still decides, `false` included. The dev banner
@@ -50,13 +50,13 @@ prints the endpoint on an `MCP:` line once it has mounted.
 ## Connecting a client
 
 ```bash
-corabase mcp connect            # pick the clients to connect, from a list
-corabase mcp connect --client claude-code,cursor
-corabase mcp connect --print    # the URL, the command and the install links; changes nothing
-corabase mcp url                # the URL alone
+cora mcp connect            # pick the clients to connect, from a list
+cora mcp connect --client claude-code,cursor
+cora mcp connect --print    # the URL, the command and the install links; changes nothing
+cora mcp url                # the URL alone
 ```
 
-`corabase mcp connect` asks the server where `/mcp` is, by reading the document it
+`cora mcp connect` asks the server where `/mcp` is, by reading the document it
 publishes at `/.well-known/oauth-protected-resource/mcp`, so the URL is right
 behind a proxy, under `CORABASE_PUBLIC_URL`, and on a dev port that moved. Then it
 connects each client you pick:
@@ -76,7 +76,7 @@ With no terminal, or under `--json`, and no `--client`, the command prints what
 `--print` does and connects nothing.
 
 The server it asks is the project's own: `CORABASE_BASE_URL`, else the running
-`corabase dev`. `--cloud` asks the Corabase Cloud project the directory is linked
+`cora dev`. `--cloud` asks the Corabase Cloud project the directory is linked
 to, and `--url <server>` any backend. A server with `/mcp` off answers nothing
 there, and the command says how to switch it on.
 
@@ -260,7 +260,7 @@ in the backend config:
 
 ```ts
 // skills/order-intake/SKILL.md, skills/order-intake/references/fields.md, …
-createRebaseBackend({
+createCorabaseBackend({
     ...options, // the rest of your backend config
     mcp: { skills: "./skills" }
 });

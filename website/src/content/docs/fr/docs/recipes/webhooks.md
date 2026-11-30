@@ -1,5 +1,5 @@
 ---
-sourceHash: 61bd878fdf011a27
+sourceHash: 56c8f728c98b7443
 title: "Recette : Intégration de webhooks"
 sidebar_label: Webhooks
 description: Utilisez les hooks de table pour envoyer des webhooks à des services externes lorsque les données changent, sans maintenir la transaction d'écriture ouverte.
@@ -20,18 +20,18 @@ Par conséquent : ne faites jamais de `await` sur une requête HTTP sortante dan
 
 `WebhookDispatcher` est exporté depuis `@corabase/server`. `enqueueEntityChange` retourne immédiatement — le POST a lieu une fois l'écriture validée (commit), jamais pour une écriture annulée (rollback) — et le dispatcher valide la destination, signe le payload, applique un délai limite à chaque tentative et réessaie en cas d'échec.
 
-Fournissez-lui la file d'attente de tâches (job queue) du backend et chaque distribution devient une ligne dans `rebase.jobs` : elle survit à un déploiement ou à un crash, elle est réessayée avec un backoff par le worker de l'instance qui la prend en charge, et un récepteur hors service pendant une journée coûte des lignes, pas de la mémoire. Activez la file d'attente avec `jobs: { enabled: true }` dans `initializeRebaseBackend`, et connectez le dispatcher une fois celui-ci retourné :
+Fournissez-lui la file d'attente de tâches (job queue) du backend et chaque distribution devient une ligne dans `rebase.jobs` : elle survit à un déploiement ou à un crash, elle est réessayée avec un backoff par le worker de l'instance qui la prend en charge, et un récepteur hors service pendant une journée coûte des lignes, pas de la mémoire. Activez la file d'attente avec `jobs: { enabled: true }` dans `initializeCorabaseBackend`, et connectez le dispatcher une fois celui-ci retourné :
 
 ```typescript
 import {
     WebhookDispatcher,
     WEBHOOK_DELIVERY_TASK,
     type QueuedWebhookDelivery,
-    type RebaseBackendInstance
+    type CorabaseBackendInstance
 } from "@corabase/server";
 
-// Call once, with what `initializeRebaseBackend({ …, jobs: { enabled: true } })` returned.
-export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
+// Call once, with what `initializeCorabaseBackend({ …, jobs: { enabled: true } })` returned.
+export function sendOrderWebhooks(backend: CorabaseBackendInstance): void {
     const dispatcher = new WebhookDispatcher({
         // Each delivery is a job: kept across deploys, retried by the queue.
         jobQueue: backend.jobQueue,
@@ -81,10 +81,10 @@ Seul l'identifiant du webhook est stocké sur la tâche, ainsi son secret de sig
 Omettez `jobQueue` — ou exécutez votre code là où le backend n'a pas de file d'attente de jobs — et les distributions sont mises en file d'attente en mémoire, dans le processus à l'origine de la modification. C'est plus simple, et cela suffit pour une notification que vous pouvez vous permettre de perdre :
 
 ```typescript
-import { WebhookDispatcher, type RebaseBackendInstance } from "@corabase/server";
+import { WebhookDispatcher, type CorabaseBackendInstance } from "@corabase/server";
 
-// Server-only, like the version above: call it with what `initializeRebaseBackend` returned.
-export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
+// Server-only, like the version above: call it with what `initializeCorabaseBackend` returned.
+export function sendOrderWebhooks(backend: CorabaseBackendInstance): void {
     const dispatcher = new WebhookDispatcher({
         onDelivery: (result) => {
             if (!result.success) {
@@ -114,7 +114,7 @@ export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
 }
 ```
 
-Gardez le dispatcher en dehors du fichier de table lui-même. `backend/schema` est chargé par chaque commande qui lit le schéma — `corabase db push`, `generate-sdk`, `doctor` — et un dispatcher instancié au début du fichier le serait par chacune d'entre elles. Rattachez-le là où le backend est initialisé, comme illustré ci-dessus.
+Gardez le dispatcher en dehors du fichier de table lui-même. `backend/schema` est chargé par chaque commande qui lit le schéma — `cora db push`, `generate-sdk`, `doctor` — et un dispatcher instancié au début du fichier le serait par chacune d'entre elles. Rattachez-le là où le backend est initialisé, comme illustré ci-dessus.
 
 Un crash ou un déploiement entre le commit et la distribution abandonne l'événement. Chaque webhook dispose de sa propre file d'attente, de sorte qu'un récepteur hors service ne retarde que ses propres distributions, jamais celles d'un autre webhook. La file d'attente de chaque webhook contient au maximum 10 000 distributions en attente ; lorsqu'elle est pleine, toute nouvelle distribution est refusée et signalée à `onDelivery` avec `success: false`, `statusCode: 0`, `attemptNumber: 0` et `responseBody: "queue full"`, et les logs du serveur l'indiquent une fois. Appelez `await dispatcher.flush(10_000)` lors de l'arrêt : il attend ce qui est en file d'attente et résout `false` si le temps imparti s'épuise en premier, car un récepteur hors service peut retenir chacune de ses distributions pendant un maximum d'environ 36 secondes de nouvelles tentatives.
 

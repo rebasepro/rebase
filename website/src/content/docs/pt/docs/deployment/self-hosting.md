@@ -1,5 +1,5 @@
 ---
-sourceHash: ec01956d64532ef5
+sourceHash: ca26ddbbd82e2354
 title: Auto-hospedagem
 sidebar_label: Auto-hospedagem
 description: Execute o Corabase em qualquer lugar com a imagem oficial de runtime e o bundle do seu projeto — Docker Compose, Fly, Railway ou uma VPS comum.
@@ -17,14 +17,14 @@ entender por que ele é dividido dessa forma.
 
 ## Docker Compose
 
-**Se o seu projeto veio do `corabase init`, use o seu próprio `docker-compose.yml`.**
+**Se o seu projeto veio do `cora init`, use o seu próprio `docker-compose.yml`.**
 Ele está no seu repositório, o `init` preencheu seus segredos, sua primeira conta de administrador
 e sua versão fixada do runtime, e é o arquivo que
 [Implantação](/docs/getting-started/deployment/#docker-compose-recommended)
 descreve:
 
 ```bash
-corabase build
+cora build
 docker compose up -d
 ```
 
@@ -40,11 +40,11 @@ realmente funciona.
 Os dois concordam em todas as variáveis de ambiente, exceto a senha do banco de dados, e
 isso acontece porque cada um foi escrito para o seu próprio criador: este lê
 `POSTGRES_PASSWORD`, que o `quickstart.sh` gera; o gerado lê
-`DATABASE_PASSWORD`, que o `corabase init` também embute na `DATABASE_URL` gravada
+`DATABASE_PASSWORD`, que o `cora init` também embute na `DATABASE_URL` gravada
 no seu `.env`.
 
 ```bash
-corabase build                    # produces ./dist-bundle
+cora build                    # produces ./dist-bundle
 ./infra/docker/quickstart.sh    # writes infra/docker/.env if absent, then brings it up
 ```
 
@@ -109,7 +109,7 @@ arquivo no host.
 
 ## Dependências
 
-O `corabase build` **instala as dependências do seu projeto dentro do bundle** por
+O `cora build` **instala as dependências do seu projeto dentro do bundle** por
 padrão, de modo que o `dist-bundle` já vem com um `node_modules` e um `package-lock.json`
 ao lado do seu `package.json`. Um bundle com dependências embutidas (vendored) inicia em cerca de cinco segundos.
 
@@ -122,7 +122,7 @@ próxima reinicialização:
       - ./dist-bundle:/bundle:ro
 ```
 
-`corabase build --no-vendor` desativa isso e produz um bundle que instala suas
+`cora build --no-vendor` desativa isso e produz um bundle que instala suas
 dependências na primeira inicialização, o que leva de 40 a 60 segundos por inicialização e
 requer que a montagem tenha permissão de escrita.
 
@@ -130,7 +130,7 @@ Para uma implantação real, prefira embutir ambos em uma imagem, o que também 
 o que é executado:
 
 ```dockerfile
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
@@ -147,12 +147,12 @@ não altera o tipo de uma coluna, não exclui uma tabela ou coluna e não
 edita os rótulos de um enum existente — porque a reinicialização de um contêiner não deve ser capaz de
 remodelar um schema como efeito colateral de um deploy.
 
-Portanto, ainda vale a pena executar `corabase db push` para o que a inicialização não altera —
+Portanto, ainda vale a pena executar `cora db push` para o que a inicialização não altera —
 qualquer modificação que não seja puramente aditiva: uma coluna renomeada, um tipo mais restrito,
 um campo removido.
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Execute-o a partir de um checkout local ou de um job de CI, apontado para o banco de dados da implantação. Ele
@@ -197,7 +197,7 @@ apenas lê o que já existe:
   desativada, nenhuma das políticas declaradas presente ou uma política restritiva
   declarada ausente: essa tabela não é servida (uma política permissiva ausente
   ainda é servida, com um aviso na inicialização indicando-a). Uma requisição para ela responde com `503 TABLE_WITHHELD`, e o log de inicialização
-  indica o SQL que a protege (ou `corabase db push`). As outras tabelas são
+  indica o SQL que a protege (ou `cora db push`). As outras tabelas são
   servidas e a inicialização continua. Uma tabela de junção muitos-para-muitos é verificada da mesma
   forma: se o banco de dados não a proteger, as tabelas cujas relações a utilizam são retidas, e `TABLE_WITHHELD` nomeia a junção. Uma tabela cuja relação `via`
   passe por uma tabela retida também é retida, e a mensagem indica a
@@ -246,8 +246,8 @@ Faça isso novamente a cada atualização do Corabase, antes da rotação dos pr
 nova versão pode adicionar uma tabela ou coluna, e um processo sem permissão para criá-la
 informará sua ausência em vez de gerá-la.
 
-Um servidor que você mesmo compilar segue a mesma regra: `initializeRebaseBackend` lê
-`CORABASE_PROVISION`, e `createRebaseBackend` aceita
+Um servidor que você mesmo compilar segue a mesma regra: `initializeCorabaseBackend` lê
+`CORABASE_PROVISION`, e `createCorabaseBackend` aceita
 [`provision: false`](/docs/backend/custom-server#what-creating-a-backend-may-change-provision).
 
 ## Armazenamento de arquivos
@@ -293,7 +293,7 @@ pois o bucket padrão listaria, serviria e excluiria seus arquivos.
 A imagem cria
 `/storage` para o usuário sem privilégios `node` com o qual ela é executada, e é por isso que o volume
 vai para lá. Um volume montado onde a imagem não possui um diretório pertencerá ao root,
-e todo upload falhará com `EACCES`. O arquivo compose gerado pelo `corabase init`
+e todo upload falhará com `EACCES`. O arquivo compose gerado pelo `cora init`
 o monta dessa maneira.
 
 ### O armazenamento precisa de um modelo de controle de acesso
@@ -336,7 +336,7 @@ contêineres funciona. Duas coisas que você deve configurar corretamente em qua
 
 ```toml
 [build]
-  dockerfile = "Dockerfile"   # FROM rebasepro/server:0.38.1 + COPY dist-bundle /bundle
+  dockerfile = "Dockerfile"   # FROM rebasepro/server:0.39.0 + COPY dist-bundle /bundle
 
 [http_service]
   internal_port = 8080
@@ -517,7 +517,7 @@ Um único comando adiciona este servidor ao [Corabase connector](/docs/ai/rebase
 o conector MCP unificado que acessa todos os seus projetos a partir do Claude:
 
 ```bash
-corabase cloud connect https://your-app.com
+cora cloud connect https://your-app.com
 ```
 
 Defina as duas variáveis exibidas neste servidor e reinicie-o. O servidor deve
@@ -535,7 +535,7 @@ processos cooperativos. Consulte [Processos divididos](/docs/deployment/split-pr
 ## Atualização
 
 ```yaml
-image: rebasepro/server:0.38.1
+image: rebasepro/server:0.39.0
 ```
 
 Reinicie. Seu bundle permanece inalterado. Dentro de uma mesma versão major do contrato de runtime, um bundle que

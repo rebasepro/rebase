@@ -7,7 +7,7 @@
  * the feature did nothing (see `c44a9e9a0` — fields sent flat instead of inside
  * the `payload` envelope). So nothing here is faked. There is a real Postgres
  * container, a real HTTP server running the real `createPostgresWebSocket`
- * handler, and two independent `RebaseWebSocketClient`s talking over real
+ * handler, and two independent `CorabaseWebSocketClient`s talking over real
  * sockets — the same class an application uses.
  *
  * Nothing is reached for through a test-only hatch either: the drop is a real
@@ -33,7 +33,7 @@ import { FixtureTableRegistry } from "../helpers/tables";
 import { RealtimeService } from "../../src/services/realtimeService.js";
 import { ChannelHistoryStore } from "../../src/services/channel-history.js";
 import { createPostgresWebSocket } from "../../src/websocket.js";
-import { RebaseWebSocketClient, RebaseRealtimeChannel, type BroadcastEvent } from "@corabase/client";
+import { CorabaseWebSocketClient, CorabaseRealtimeChannel, type BroadcastEvent } from "@corabase/client";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 
 /** A retained channel and an ephemeral one, to prove the opt-in actually gates. */
@@ -65,10 +65,10 @@ describe("Channel history (E2E, two real clients)", () => {
     let port: number;
 
     /** Every client a test opened, released between tests. */
-    let openClients: RebaseWebSocketClient[] = [];
+    let openClients: CorabaseWebSocketClient[] = [];
 
-    function connect(): RebaseWebSocketClient {
-        const client = new RebaseWebSocketClient({
+    function connect(): CorabaseWebSocketClient {
+        const client = new CorabaseWebSocketClient({
             websocketUrl: `ws://localhost:${port}`,
             WebSocket: NodeWebSocket
         });
@@ -83,7 +83,7 @@ describe("Channel history (E2E, two real clients)", () => {
      * socket are processed in order, so a reply to a request sent *after* the
      * join proves the join landed. No server internals are consulted.
      */
-    async function joined(channel: RebaseRealtimeChannel): Promise<void> {
+    async function joined(channel: CorabaseRealtimeChannel): Promise<void> {
         await channel.join();
         await channel.history({ sinceSeq: channel.sequence });
     }
@@ -102,7 +102,7 @@ describe("Channel history (E2E, two real clients)", () => {
      * substitute — it deliberately suppresses the reconnect path, which is the
      * code under test.
      */
-    function dropSocket(client: RebaseWebSocketClient): void {
+    function dropSocket(client: CorabaseWebSocketClient): void {
         // The client's private socket, by name: dropping it is the network failure under test.
         const socket = client["ws"];
         if (!socket) throw new Error("Client has no socket to drop");
@@ -175,8 +175,8 @@ describe("Channel history (E2E, two real clients)", () => {
         const clientA = connect();
         const clientB = connect();
 
-        const channelA = new RebaseRealtimeChannel(RETAINED, clientA, { history: true });
-        const channelB = new RebaseRealtimeChannel(RETAINED, clientB, { history: true });
+        const channelA = new CorabaseRealtimeChannel(RETAINED, clientA, { history: true });
+        const channelB = new CorabaseRealtimeChannel(RETAINED, clientB, { history: true });
 
         const receivedByB: BroadcastEvent[] = [];
         channelB.onBroadcast(e => receivedByB.push(e));
@@ -231,14 +231,14 @@ describe("Channel history (E2E, two real clients)", () => {
     it("replays for a client that was never present", async () => {
         // What a page reload looks like: no prior membership, `sinceSeq` of 0.
         const author = connect();
-        const authorChannel = new RebaseRealtimeChannel(RETAINED, author, { history: true });
+        const authorChannel = new CorabaseRealtimeChannel(RETAINED, author, { history: true });
         await joined(authorChannel);
         await authorChannel.broadcast("op", { n: "a" });
         await authorChannel.broadcast("op", { n: "b" });
         await waitFor(() => storedCount(RETAINED).then(n => n === 2), "both ops durable");
 
         const latecomer = connect();
-        const latecomerChannel = new RebaseRealtimeChannel(RETAINED, latecomer, { history: true });
+        const latecomerChannel = new CorabaseRealtimeChannel(RETAINED, latecomer, { history: true });
         const seen: BroadcastEvent[] = [];
         latecomerChannel.onBroadcast(e => seen.push(e));
         await latecomerChannel.join();
@@ -253,8 +253,8 @@ describe("Channel history (E2E, two real clients)", () => {
         const clientA = connect();
         const clientB = connect();
 
-        const channelA = new RebaseRealtimeChannel(EPHEMERAL, clientA, { history: true });
-        const channelB = new RebaseRealtimeChannel(EPHEMERAL, clientB, { history: true });
+        const channelA = new CorabaseRealtimeChannel(EPHEMERAL, clientA, { history: true });
+        const channelB = new CorabaseRealtimeChannel(EPHEMERAL, clientB, { history: true });
 
         const received: BroadcastEvent[] = [];
         channelB.onBroadcast(e => received.push(e));
@@ -283,8 +283,8 @@ describe("Channel history (E2E, two real clients)", () => {
         // If sequence allocation raced, this is where duplicates or gaps appear.
         const clientA = connect();
         const clientB = connect();
-        const channelA = new RebaseRealtimeChannel(RETAINED, clientA, { history: true });
-        const channelB = new RebaseRealtimeChannel(RETAINED, clientB, { history: true });
+        const channelA = new CorabaseRealtimeChannel(RETAINED, clientA, { history: true });
+        const channelB = new CorabaseRealtimeChannel(RETAINED, clientB, { history: true });
         await joined(channelA);
         await joined(channelB);
 
@@ -310,7 +310,7 @@ describe("Channel history (E2E, two real clients)", () => {
         // per channel — this is the same object and the same SQL the service
         // calls, against the same database.
         const client = connect();
-        const channel = new RebaseRealtimeChannel(RETAINED, client, { history: true });
+        const channel = new CorabaseRealtimeChannel(RETAINED, client, { history: true });
         await joined(channel);
 
         const total = RETENTION_LIMIT + 10;

@@ -19,7 +19,7 @@ import type { DataCollectionTableController, OnCellValueChangeParams } from "@co
 
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useAuthController: () => ({ user: null }),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, locale: undefined }),
         useData: () => ({ table: () => ({}) }),

@@ -20,7 +20,7 @@ import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { defineFunction, getUserProfile, initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { defineFunction, getUserProfile, initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import { generateAccessToken } from "../../../server/src/auth/jwt.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import type { AuthRepository } from "../../../server/src/auth/interfaces.js";
@@ -39,7 +39,7 @@ const notes: LegacyCollectionConfig = {
 describe("getUserProfile against the Postgres auth store (E2E)", () => {
     let container: PgContainer;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     let repo: AuthRepository;
     const app = new Hono<HonoEnv>();
     const originalNodeEnv = process.env.NODE_ENV;
@@ -57,7 +57,7 @@ describe("getUserProfile against the Postgres auth store (E2E)", () => {
         const me = defineFunction((fn) => {
             fn.get("/", async (c) => c.json({ profile: (await getUserProfile(c)) ?? null }));
         });
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app,
             server: createServer(),
             ...tablesFrom([notes]),
@@ -73,7 +73,7 @@ describe("getUserProfile against the Postgres auth store (E2E)", () => {
 
     afterAll(async () => {
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         process.env.NODE_ENV = originalNodeEnv;
         await connection?.pool.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);

@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
-import { RebaseWebSocketClient } from "../src/websocket";
+import { CorabaseWebSocketClient } from "../src/websocket";
 
 /**
  * Regression tests for subscriptions that never load.
@@ -46,12 +46,12 @@ class MockWebSocket {
     close() { this.readyState = MockWebSocket.CLOSED; if (this.onclose) this.onclose(); }
 }
 
-let createdClients: RebaseWebSocketClient[] = [];
+let createdClients: CorabaseWebSocketClient[] = [];
 
 /** See the note on the same helper in websocket.test.ts: the constructor no
  *  longer dials, so a test that wants a socket asks for one. */
-function createClient(opts?: Partial<ConstructorParameters<typeof RebaseWebSocketClient>[0]>) {
-    const client = new RebaseWebSocketClient({
+function createClient(opts?: Partial<ConstructorParameters<typeof CorabaseWebSocketClient>[0]>) {
+    const client = new CorabaseWebSocketClient({
         websocketUrl: "ws://localhost:1234",
         WebSocket: MockWebSocket,
         ...opts

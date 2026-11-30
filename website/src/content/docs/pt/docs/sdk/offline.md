@@ -1,5 +1,5 @@
 ---
-sourceHash: 97d169851914ab71
+sourceHash: a53b6609d6c01c53
 title: Sincronização Offline e Local-First
 sidebar_label: Offline
 description: Ative o motor de sincronização local-first do SDK tipado do Corabase — um banco de dados local de linhas, gravações offline instantâneas com reversão e consultas reativas em tempo real.
@@ -18,7 +18,7 @@ Três coisas decorrem disso:
 O recurso vem desativado por padrão. Ative-o com uma única opção:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: "https://api.example.com",
     offline: true
 });
@@ -149,7 +149,7 @@ A reprodução ocorre automaticamente: quando o navegador dispara o evento `onli
 Uma gravação enfileirada pode ser rejeitada — validação, segurança a nível de linha (RLS), uma linha que outra pessoa excluiu. Esses problemas nunca se resolvem sozinhos, então o motor reverte as linhas locais para o que eram antes da gravação, descarta as edições enfileiradas que foram construídas sobre ela e notifica você:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         onSyncError: (error, mutation) => {
@@ -161,7 +161,7 @@ const client = createRebaseClient({
 
 Uma linha excluída por outra pessoa é o único caso que não é revertido. Uma exclusão (`delete`) enfileirada para ela cumpriu seu objetivo, portanto conta como sincronizada e não é reportada. Uma edição enfileirada para ela é reportada, e a linha é removida do banco de dados local em vez de ser restaurada, porque o servidor não a possui mais.
 
-O efeito cascata é restrito: um `update` é descartado junto com a gravação que ele editou, pois só poderia falhar da mesma maneira. Um `create` ou `delete` posterior para a mesma linha mantém-se de forma independente e é preservado. Um `create` recusado de uma linha criada offline também descarta qualquer gravação enfileirada, em qualquer tabela, cujos valores façam referência ao ID temporário daquela linha. Uma gravação descartada nunca foi enviada. Ela é reportada com um `RebaseApiError` cujo `code` é `DEPENDENCY_REJECTED` e cujo `cause` é a recusa que a inviabilizou, permitindo distingui-la da gravação que o servidor de fato recusou.
+O efeito cascata é restrito: um `update` é descartado junto com a gravação que ele editou, pois só poderia falhar da mesma maneira. Um `create` ou `delete` posterior para a mesma linha mantém-se de forma independente e é preservado. Um `create` recusado de uma linha criada offline também descarta qualquer gravação enfileirada, em qualquer tabela, cujos valores façam referência ao ID temporário daquela linha. Uma gravação descartada nunca foi enviada. Ela é reportada com um `CorabaseApiError` cujo `code` é `DEPENDENCY_REJECTED` e cujo `cause` é a recusa que a inviabilizou, permitindo distingui-la da gravação que o servidor de fato recusou.
 
 Edições consecutivas na mesma linha enquanto offline são mescladas em uma única gravação enfileirada, evitando que um formulário sendo preenchido aumente a fila desnecessariamente. Uma gravação cujo envio pela fila já começou não recebe novas mesclagens: uma edição feita após uma tentativa de reprodução cuja resposta foi perdida é enfileirada como um update próprio, e a exclusão de uma linha criada offline é enviada em vez de ser cancelada contra a sua criação, visto que o servidor já pode possuir a linha. Se o servidor recusar a gravação mesclada devido ao seu conteúdo (um erro 400, 403 ou 422 — por exemplo, um campo removido por uma alteração de esquema enquanto o usuário estava offline), o motor desfaz a mesclagem separando-a nas edições individuais e reproduz cada uma delas. Apenas a edição recusada pelo servidor é revertida e reportada; as outras são mantidas.
 
@@ -170,7 +170,7 @@ Edições consecutivas na mesma linha enquanto offline são mescladas em uma ún
 Por padrão, uma edição enfileirada offline sobrescreve o que o servidor possui para os campos que ela altera, mesmo que outra pessoa os tenha alterado nesse meio-tempo. Para ser notificado em vez disso, passe `onConflict`. Um `update` enfileirado é então reproduzido com `If-Match`, informando a versão da linha contra a qual a alteração foi feita; quando a linha tiver mudado desde então, o servidor a recusará com 412 e `onConflict` decidirá:
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         onConflict: async (error, mutation) =>
@@ -232,7 +232,7 @@ No modo de cookie, nada referente à sessão é armazenado no dispositivo, de mo
 `keepLastUser: true` altera esse comportamento. O cliente memoriza o último usuário autenticado no dispositivo (apenas seu ID), e uma recarga offline abre o banco de dados local daquele usuário. As gravações feitas então entram na fila como sendo dele, mas nenhuma é reproduzida até que a sessão seja confirmada: quando a conexão voltar, o cliente atualiza a sessão, e um login também a confirma. Se o servidor recusar a sessão, ou se outra pessoa se autenticar, o dispositivo alterna de usuário e as gravações enfileiradas permanecem com seu autor original até que ele faça login novamente. Enquanto isso, `status().unverifiedUser` é `true`, o que também é válido online: até que a atualização responda, as gravações são enfileiradas em vez de saírem sem credenciais, e as leituras são respondidas a partir das linhas locais do usuário. O que o servidor retorna a uma requisição sem sessão é o que um chamador desconectado tem permissão de ver, portanto isso não é retido.
 
 ```typescript
-createRebaseClient({
+createCorabaseClient({
     baseUrl: API_URL,
     auth: { authFlowMode: "cookie" },
     offline: { keepLastUser: true }
@@ -246,7 +246,7 @@ Vem desativado por padrão porque, em um dispositivo compartilhado, permite que 
 `maxCachedRowsPerTable` e `maxCachedQueriesPerTable` chamavam-se anteriormente `…PerCollection`.
 
 ```typescript
-createRebaseClient({
+createCorabaseClient({
     baseUrl: API_URL,
     offline: {
         store: myCustomStore,                 // padrão: IndexedDB no navegador, memória nos demais
@@ -300,9 +300,9 @@ O cliente não é uma réplica integral do seu banco de dados, nem finge ser:
 
 ```tsx
 import React from "react";
-import type { CreateRebaseClientResult } from "@corabase/client";
+import type { CreateCorabaseClientResult } from "@corabase/client";
 
-export function SyncIndicator({ client }: { client: CreateRebaseClientResult }) {
+export function SyncIndicator({ client }: { client: CreateCorabaseClientResult }) {
     const offline = client.offline!;
     const [status, setStatus] = React.useState(offline.status());
     React.useEffect(() => offline.onStatusChange(setStatus), [offline]);

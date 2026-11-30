@@ -1,5 +1,5 @@
 ---
-sourceHash: 20c19b4bca3e08b8
+sourceHash: 73ece67f7e3f1295
 title: Corabase ne fait pas X
 sidebar_label: Étendre le serveur
 description: L'échelle d'extension côté serveur — déclaration, hook de table, fonction personnalisée, vos propres routes, votre propre serveur, eject — avec ce que chacun peut et ne peut pas atteindre.
@@ -18,7 +18,7 @@ de composants et les vues personnalisées. Celle-ci concerne le serveur.
 La règle codifiée par l'échelle : **chaque barreau vous coûte quelque chose que le précédent
 conservait.** Une déclaration est portable, évolutive et comprise par le planificateur
 de schéma, le SDK généré et le panneau d'administration. Lorsque vous atteignez
-`corabase eject`, vous êtes propriétaire de la séquence de démarrage, et les mises à niveau du runtime de la plateforme
+`cora eject`, vous êtes propriétaire de la séquence de démarrage, et les mises à niveau du runtime de la plateforme
 n'atteignent plus votre projet. Grimpez donc uniquement jusqu'au niveau strictement nécessaire.
 
 ## L'échelle
@@ -29,8 +29,8 @@ n'atteignent plus votre projet. Grimpez donc uniquement jusqu'au niveau strictem
 | 2 | **Hook de table** — `beforeQuery`, `afterRead`, `beforeSave`, `afterSave`, `beforeDelete`, `afterDelete` | Chaque lecture et écriture d'une table, sur chaque transport, au sein de la transaction propre à la requête | Les requêtes qui ne touchent à aucune table ; l'enveloppe de réponse ; tout ce qui est asynchrone à l'écriture | S'exécute sur le chemin critique (hot path), maintenant la transaction ouverte |
 | 3 | **Fonction personnalisée** — une application Hono dans `functions/` | Sa propre URL, avec l'authentification résolue, le driver limité à la portée de l'appelant et `rebase` sous la main | Les routes `/api/data` intégrées. Elle se place *à côté* d'elles, pas devant | Une surface d'autorisation supplémentaire ; aucune méthode SDK n'est générée pour elle |
 | 4 | **Vos propres routes et middlewares** sur l'application Hono | Tout ce qui concerne HTTP, y compris les chemins s'exécutant *avant* les routeurs de Corabase | Le driver et l'identité de l'appelant, sauf si vous protégez la route vous-même | En dehors de tout routeur Corabase : aucun middleware d'authentification n'a été exécuté |
-| 5 | **Votre propre serveur** — construisez le backend avec `createRebaseBackend` et montez les groupes de routes souhaités, ou intégrez le driver seul dans Express, Fastify ou du `http` pur | Chaque groupe de routes, au chemin de votre choix, et le choix du processus qui démarre les timers ; tout en bas, l'adaptateur de données et le temps réel seuls | Avec le driver seul : tout le reste, des routes d'authentification et du stockage jusqu'au cron et l'API d'administration | Vous appelez chaque étape que `initializeRebaseBackend` réalisait pour vous |
-| 6 | **`corabase eject`** | Le point d'entrée et le `Dockerfile`, dans votre dépôt | — | **Les mises à niveau du runtime de la plateforme ne s'appliquent plus à ce projet.** Le CORS, la configuration de l'authentification, le stockage et l'arrêt vous incombent |
+| 5 | **Votre propre serveur** — construisez le backend avec `createCorabaseBackend` et montez les groupes de routes souhaités, ou intégrez le driver seul dans Express, Fastify ou du `http` pur | Chaque groupe de routes, au chemin de votre choix, et le choix du processus qui démarre les timers ; tout en bas, l'adaptateur de données et le temps réel seuls | Avec le driver seul : tout le reste, des routes d'authentification et du stockage jusqu'au cron et l'API d'administration | Vous appelez chaque étape que `initializeCorabaseBackend` réalisait pour vous |
+| 6 | **`cora eject`** | Le point d'entrée et le `Dockerfile`, dans votre dépôt | — | **Les mises à niveau du runtime de la plateforme ne s'appliquent plus à ce projet.** Le CORS, la configuration de l'authentification, le stockage et l'arrêt vous incombent |
 
 :::tip[Deux barreaux sont souvent sautés sans raison]
 `beforeQuery` (barreau 2) restreint une lecture *avant qu'elle ne soit compilée*, ce qui est
@@ -44,7 +44,7 @@ suffisamment récentes pour que les réponses plus anciennes sur Internet ne les
 La plupart des besoins d'un backend correspondent à une déclaration sur la table, car
 la déclaration est le seul barreau que le reste du système peut interpréter. Le planificateur de schéma
 la transforme en DDL, le générateur de code la convertit en méthodes SDK, le panneau d'administration
-l'affiche, et `corabase doctor` la compare à la base de données active.
+l'affiche, et `cora doctor` la compare à la base de données active.
 
 | Je veux… | Déclarer | Référence |
 |---|---|---|
@@ -65,7 +65,7 @@ Une déclaration est une donnée. Si la réponse dépend de l'auteur de la deman
 ## 2. Hooks de table
 
 **Portée :** une table, ou toutes les tables lorsqu'ils sont exportés sous le nom `hooks` depuis
-`backend/hooks.ts` (`initializeRebaseBackend({ hooks })` après éjection).
+`backend/hooks.ts` (`initializeCorabaseBackend({ hooks })` après éjection).
 
 Les hooks se déclenchent sur **tous** les chemins de données — REST, le SDK, les souscriptions
 WebSocket et les écritures côté serveur via `rebase.dataAsAdmin` — et chacun s'exécute à l'intérieur
@@ -184,7 +184,7 @@ générée pour elle ; les appelants l'invoquent avec `client.functions.invoke(.
 
 **Portée :** l'application Hono, avant que Corabase n'intervienne.
 
-`initializeRebaseBackend` prend l'application que vous lui transmettez, donc tout ce que vous enregistrez sur
+`initializeCorabaseBackend` prend l'application que vous lui transmettez, donc tout ce que vous enregistrez sur
 cette application *avant* cet appel s'exécute avant chaque routeur Corabase — consultez
 [Ordre d'enregistrement des routes](/docs/backend/custom-functions#route-registration-order)
 pour en voir la structure. Un groupe de routes que vous montez vous-même depuis `backend.routes` (barreau 5)
@@ -213,14 +213,14 @@ le fruit d'un traitement effectué par ce routeur.
 
 **Portée :** le processus.
 
-`initializeRebaseBackend` est un raccourci regroupant plusieurs appels publics, et ce barreau
-consiste à les appeler vous-même. `createRebaseBackend` initialise le backend sans rien monter,
+`initializeCorabaseBackend` est un raccourci regroupant plusieurs appels publics, et ce barreau
+consiste à les appeler vous-même. `createCorabaseBackend` initialise le backend sans rien monter,
 démarrer ou écouter. `backend.routes` met à disposition chaque groupe de routes sous la forme d'une
 sous-application Hono que vous pouvez monter individuellement, sur n'importe quel chemin. `mount`, `attachRealtime` et
 `start` se chargent du reste, si vous le souhaitez :
 
 ```typescript
-const backend = await createRebaseBackend({ database: adapter, auth, schemaDir, provision: true });
+const backend = await createCorabaseBackend({ database: adapter, auth, schemaDir, provision: true });
 
 app.route("/v2/data", backend.routes.data());   // only the parts you want,
 app.route("/v2/auth", backend.routes.auth());   // at the paths you want
@@ -241,7 +241,7 @@ totalement du serveur Corabase.
 
 → [Intégration d'un serveur personnalisé](/docs/backend/custom-server)
 
-**Ce qu'il ne peut pas atteindre :** avec `createRebaseBackend`, rien n'est inaccessible ;
+**Ce qu'il ne peut pas atteindre :** avec `createCorabaseBackend`, rien n'est inaccessible ;
 vous assumez simplement l'ordre des appels. Avec le driver seul, tout ce que le
 serveur configure doit être conçu par vos soins : les routes d'authentification et le rafraîchissement des jetons, le stockage,
 la file de jobs, le cron, l'API d'administration utilisée par le Studio, le serveur MCP,
@@ -251,7 +251,7 @@ Adoptez cette approche lorsque vous avez un serveur existant qui doit rester le 
 lorsqu'une partie seulement du backend doit tourner dans ce processus. Si votre besoin réel
 se résume à une route personnalisée, cela relève du barreau 3 ou 4, avec une surface de code bien moindre.
 
-## 6. `corabase eject`
+## 6. `cora eject`
 
 **Portée :** le dépôt.
 
@@ -260,11 +260,11 @@ backend, de sorte que le dépôt compile sa propre image au lieu d'utiliser le
 runtime publié.
 
 ```bash
-corabase eject --dry-run   # lists what would change, changes nothing
-corabase eject
+cora eject --dry-run   # lists what would change, changes nothing
+cora eject
 ```
 
-→ [`corabase eject`](/docs/cli#corabase-eject)
+→ [`cora eject`](/docs/cli#cora-eject)
 
 **Ce que cela coûte :** **les mises à niveau du runtime de la plateforme ne s'appliquent plus au projet.**
 Le CORS, la configuration de l'authentification, le stockage et l'arrêt deviennent sous votre entière responsabilité.

@@ -34,7 +34,7 @@ describe("isScaffoldedLocalDatabase", () => {
             delete process.env.NODE_ENV;
         });
 
-        it("recognises the connection string `corabase init` writes", () => {
+        it("recognises the connection string `cora init` writes", () => {
             expect(isScaffoldedLocalDatabase(SCAFFOLD)).toBe(true);
         });
 

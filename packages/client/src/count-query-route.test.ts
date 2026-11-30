@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { createTableClient } from "./table";
-import { buildQueryBody, buildQueryString, createTransport, RebaseApiError, type FindParams } from "./transport";
+import { buildQueryBody, buildQueryString, createTransport, CorabaseApiError, type FindParams } from "./transport";
 
 /**
  * Which verb a `count()` goes out as — the rule `find()` follows.
@@ -106,7 +106,7 @@ describe("count() over HTTP", () => {
         const unknown = { status: 404, body: { error: { code: "NOT_FOUND", message: "Unknown table 'posts'." } } };
         const { posts, sent } = client(() => unknown);
 
-        await expect(posts.count(vector)).rejects.toBeInstanceOf(RebaseApiError);
+        await expect(posts.count(vector)).rejects.toBeInstanceOf(CorabaseApiError);
         await expect(posts.count(vector)).rejects.toMatchObject({ status: 404 });
         expect(sent.map(s => s.method)).toEqual(["POST", "GET", "POST", "GET"]);
     });

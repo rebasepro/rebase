@@ -26,7 +26,7 @@ Object.assign(global, { ResizeObserver: ResizeObserverStub });
 
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
         useAuthController: () => ({ user: { uid: "u1" } }),
         useSnackbarController: () => ({ open: () => undefined })
@@ -39,7 +39,7 @@ jest.mock("@corabase/app", () => {
     });
 });
 
-import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@corabase/app";
+import { AuthControllerContext, CustomizationControllerContext, CorabaseI18nProvider } from "@corabase/app";
 import { EntityForm } from "../../src/form/EntityForm";
 import { FieldBlock } from "../../src/form/components/FieldBlock";
 import { labelsInsideControl } from "../../src/form/label_placement";
@@ -140,7 +140,7 @@ describe("the record form", () => {
 
     function renderForm() {
         const values: Product = { name: "Moka pot", status: "draft", tags: ["new"] };
-        render(<RebaseI18nProvider locale="en">
+        render(<CorabaseI18nProvider locale="en">
             <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
                 <CustomizationControllerContext.Provider
                     value={fakeCustomization()}>
@@ -154,7 +154,7 @@ describe("the record form", () => {
                         computedInitialValues={values}/>
                 </CustomizationControllerContext.Provider>
             </AuthControllerContext.Provider>
-        </RebaseI18nProvider>);
+        </CorabaseI18nProvider>);
     }
 
     /** A field's block, by the attribute that names it in every form. */

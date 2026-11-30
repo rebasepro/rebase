@@ -14,7 +14,7 @@ import { cellValidationProperties } from "../../../../form/resolve_cell_property
 import { useWindowSize } from "./useWindowSize";
 import { getPropertyInPath } from "../../../../util/property_utils";
 import { PropertyFieldBinding, zodToFormErrors } from "../../../../form";
-import { useAuthController, useCustomizationController, useData, useRebaseContext } from "@corabase/app";
+import { useAuthController, useCustomizationController, useData, useCorabaseContext } from "@corabase/app";
 import type { OnCellValueChangeParams } from "@corabase/app";
 import { isDisabled, isReadOnly } from "@corabase/app";
 import type { AdminCollection, Properties, Property } from "@corabase/cms-types";
@@ -105,7 +105,7 @@ export function PopupFormFieldInternal<M extends Record<string, unknown>>({
 }) {
     const { t } = useTranslation();
 
-    const rebaseContext = useRebaseContext();
+    const rebaseContext = useCorabaseContext();
     const authController = useAuthController();
     const customizationController = useCustomizationController();
 

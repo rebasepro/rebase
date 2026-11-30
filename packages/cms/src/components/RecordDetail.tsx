@@ -64,19 +64,19 @@ export type RecordDetailOptions<M extends Record<string, unknown> = Record<strin
  * or that the signed-in user may not read, is left out, exactly as the form
  * leaves it out.
  *
- * Needs `<Rebase>` and a React Router router above it (any router, any path).
+ * Needs `<Corabase>` and a React Router router above it (any router, any path).
  * Where no CMS navigation is mounted above, it brings its own
- * {@link CollectionsProvider}, so `<RebaseCMS>`, `<RebaseNavigation>` and
- * `<RebaseShell>` are not needed.
+ * {@link CollectionsProvider}, so `<CorabaseCMS>`, `<CorabaseNavigation>` and
+ * `<CorabaseShell>` are not needed.
  *
  * @example
  * ```tsx
- * <Rebase client={client} authController={authController}>
+ * <Corabase client={client} authController={authController}>
  *     <BrowserRouter>
  *         <RecordDetail collection={ordersCollection} id="123"
  *             fields={["customer", "status", "total"]}/>
  *     </BrowserRouter>
- * </Rebase>
+ * </Corabase>
  * ```
  *
  * @group Components

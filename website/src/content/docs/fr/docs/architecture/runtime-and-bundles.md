@@ -1,5 +1,5 @@
 ---
-sourceHash: 36e17d8331ca956b
+sourceHash: 95940abbffd5c261
 title: Runtime et bundles
 sidebar_label: Runtime & Bundles
 description: Comment un projet Corabase se divise en un bundle de projet et un runtime versionné, et pourquoi cette séparation est ce qui rend possibles les mises à niveau, les applications multi-dépôts et l'hébergement infogéré.
@@ -35,7 +35,7 @@ inaccessible à une personne exécutant `docker compose up`.
 ## Construire un bundle
 
 ```bash
-corabase build
+cora build
 ```
 
 Cela régénère le schéma de base de données à partir de vos tables, vérifie les types
@@ -58,7 +58,7 @@ d'accepter de démarrer :
 ```jsonc
 {
   "bundleFormat": 3,
-  "runtime": { "range": "^1", "builtAgainst": "0.38.1", "contract": 2 },
+  "runtime": { "range": "^1", "builtAgainst": "0.39.0", "contract": 2 },
   "schemaVersion": "v2:3f0c9a1e7d2b5c48",
   "kind": "backend",
   "entry": {
@@ -91,11 +91,11 @@ ou non de `entry.tables`.
 ## Exécuter un bundle
 
 ```bash
-corabase start                       # locally
+cora start                       # locally
 docker run -v ./dist-bundle:/bundle rebasepro/server   # anywhere
 ```
 
-`corabase start` charge le bundle in-process, de sorte que les signaux et les
+`cora start` charge le bundle in-process, de sorte que les signaux et les
 traces de la pile d'exécution (stack traces) vous parviennent directement. En
 local, il lie vos dépendances déjà installées au bundle pour éviter une seconde
 installation ; un déploiement installe quant à lui le propre `package.json`
@@ -114,7 +114,7 @@ est refusé** par un runtime 0.31. Ces bundles contiennent `config/collections` 
 objets `defineCollection` — et un runtime qui ne lit que `backend/schema` n'a rien pour
 les lire ; en démarrer un introspecterait la base de données au lieu de servir les tables
 déclarées. Le refus indique la solution : exécutez
-[`corabase migrate collections-to-tables`](/docs/cli/schema/#corabase-migrate) sur le
+[`cora migrate collections-to-tables`](/docs/cli/schema/#cora-migrate) sur le
 code source du projet, puis recompilez le bundle.
 
 **`runtime.contract`** est l'interface entre un bundle et le moteur ; 0.31
@@ -128,19 +128,19 @@ C'est pourquoi la mise à niveau de Corabase dans un déploiement auto-hébergé
 à un simple changement de tag :
 
 ```yaml
-image: rebasepro/server:0.38.1   # a newer tag — your bundle is untouched
+image: rebasepro/server:0.39.0   # a newer tag — your bundle is untouched
 ```
 
 ## Le développement utilise le même chemin
 
-`corabase dev` démarre le même runtime sur votre code source TypeScript au lieu d'un
+`cora dev` démarre le même runtime sur votre code source TypeScript au lieu d'un
 bundle compilé. Le rechargement à chaud fonctionne toujours, et le développement
 reflète fidèlement la production car tous deux empruntent un unique chemin de démarrage
 au lieu de deux implémentations qui dérivent.
 
 Un projet qui a besoin d'un comportement que le runtime standard ne fournit pas
 peut toujours écrire son propre `backend/src/index.ts` et importer le serveur sous
-forme de bibliothèque. `corabase dev` le détecte et l'exécute. Consultez
+forme de bibliothèque. `cora dev` le détecte et l'exécute. Consultez
 [Serveur personnalisé](/docs/backend/custom-server/) — vous perdez le runtime standard,
 pas l'ensemble de l'API.
 

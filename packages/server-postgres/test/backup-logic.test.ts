@@ -90,10 +90,10 @@ describe("discardPartialDumpWith (failed-run cleanup)", () => {
     /*
      * pg_dump creates its `--file=` target before it finishes connecting, so a
      * failure leaves a 0-byte file behind. Nothing removed it, and it was not
-     * inert: `corabase db backups list` showed it as an ordinary backup, and
+     * inert: `cora db backups list` showed it as an ordinary backup, and
      * `selectBackupsToPrune` ranks by timestamp alone — so the corpse held one
      * of the protected `keepMinimum` slots while a real backup aged out under
-     * it. Found by running `corabase db backup` against a scaffold whose
+     * it. Found by running `cora db backup` against a scaffold whose
      * generated DATABASE_URL libpq refused to parse.
      */
     it("removes an artifact that exists", () => {

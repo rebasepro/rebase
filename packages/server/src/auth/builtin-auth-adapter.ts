@@ -3,7 +3,7 @@
  *
  * Wraps Corabase's existing built-in JWT auth system (routes, middleware, user/role
  * management) into the `AuthAdapter` interface. This is the default adapter used
- * when the user passes a plain `RebaseAuthConfig` object.
+ * when the user passes a plain `CorabaseAuthConfig` object.
  *
  * This is NOT a rewrite — it delegates to the existing `createAuthRoutes()`,
  * `createResetPasswordRoute()`, and `verifyAccessToken()` functions. The goal is to
@@ -51,7 +51,7 @@ import { warnIfDatabaseClosed } from "../api/closed-database";
 /**
  * Configuration for the built-in Corabase auth adapter.
  *
- * This mirrors the existing `RebaseAuthConfig` — users pass this and
+ * This mirrors the existing `CorabaseAuthConfig` — users pass this and
  * server auto-wraps it in a `RebaseBuiltinAuthAdapter`.
  */
 export interface BuiltinAuthAdapterConfig {
@@ -134,8 +134,8 @@ export interface BuiltinAuthAdapterConfig {
  * Create the built-in Corabase auth adapter.
  *
  * This wraps the existing auth infrastructure (JWT, OAuth, user/role management)
- * into the `AuthAdapter` interface. It's used internally by `initializeRebaseBackend()`
- * when the user passes a plain `RebaseAuthConfig` object.
+ * into the `AuthAdapter` interface. It's used internally by `initializeCorabaseBackend()`
+ * when the user passes a plain `CorabaseAuthConfig` object.
  */
 export function createBuiltinAuthAdapter(config: BuiltinAuthAdapterConfig): AuthAdapter {
     const {
@@ -170,7 +170,7 @@ export function createBuiltinAuthAdapter(config: BuiltinAuthAdapterConfig): Auth
     // Said at boot, once: a deployment with magic-link sign-in switched on and
     // no email service is live and reachable, and nobody can sign in to it.
     // `GET /auth/config` carries the same fact as `unavailable`, which is what
-    // `corabase cloud status` reads.
+    // `cora cloud status` reads.
     if ((enableMagicLink || enableEmailOtp) && !emailService?.isConfigured()) {
         logger.warn(
             `[Auth] ${[enableMagicLink && "AUTH_MAGIC_LINK", enableEmailOtp && "AUTH_EMAIL_OTP"].filter(Boolean).join(" and ")} ` +

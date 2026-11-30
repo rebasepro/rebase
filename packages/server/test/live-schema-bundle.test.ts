@@ -7,7 +7,7 @@ import path from "node:path";
 import type { BackendBootstrapper, CompiledTable, InitializedDriver } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
+import { initializeCorabaseBackend, type CorabaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 import { generateAccessToken } from "../src/auth/jwt";
@@ -115,9 +115,9 @@ afterEach(() => {
 const BOOTS_A_BACKEND = 30_000;
 
 /** Booted the way `boot.ts` boots a bundle. */
-async function bootBundle(config: Partial<RebaseBackendConfig> = {}): Promise<Hono<HonoEnv>> {
+async function bootBundle(config: Partial<CorabaseBackendConfig> = {}): Promise<Hono<HonoEnv>> {
     const app = new Hono<HonoEnv>();
-    await initializeRebaseBackend({
+    await initializeCorabaseBackend({
         app,
         server: createServer(),
         ...tablesFrom(SERVED.map(collection)),

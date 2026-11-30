@@ -3,7 +3,7 @@
  * home page, and above the orders list, where a bar opens the list filtered
  * to what it counts.
  *
- * Every figure reads through the app's client (`useRebaseClient`,
+ * Every figure reads through the app's client (`useCorabaseClient`,
  * `useRowCount`, `useAggregate`); a widget rendered outside it says "No
  * Corabase client" in place of its number, which is the regression this guards
  * along with the numbers themselves.

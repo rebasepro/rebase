@@ -1,5 +1,5 @@
 ---
-sourceHash: 4981acc02d1ff501
+sourceHash: b20db15d42dc2e04
 title: Busca
 sidebar_label: Busca
 description: Como o .search() se comporta por padrão e como uma tabela adota a busca de texto completo ranqueada sobre as colunas que você especificar — incluindo conteúdo JSONB e de arrays.
@@ -34,7 +34,7 @@ três limitações que nenhuma configuração interna consegue resolver:
   correspondência pode estar na página sete.
 - **Não pode usar um índice.** Um `%` no início anula uma árvore B (B-tree), de modo que toda busca
   se torna uma varredura sequencial (sequential scan). Aceitável com mil linhas; um abismo com um milhão.
-  O `corabase doctor` aponta as tabelas onde isso começou a ser um problema: nenhum
+  O `cora doctor` aponta as tabelas onde isso começou a ser um problema: nenhum
   bloco `search` e mais de cerca de 10.000 linhas.
 
 A correspondência do termo é feita de forma **literal**: `%` e `_` são metacaracteres do LIKE e
@@ -98,7 +98,7 @@ tentativa de escrevê-la diretamente, garantindo que o índice não fique desali
 nunca é retornada pela API.
 
 Eles são gerados em `.rebase/sql/search.sql`, junto de `schema.sql` e
-`policies.sql`, e o `corabase db push` os aplica para você — nada a mais para
+`policies.sql`, e o `cora db push` os aplica para você — nada a mais para
 executar. Eles recebem um arquivo próprio porque uma coluna `tsvector` gerada precisa que uma
 função auxiliar `IMMUTABLE` exista previamente (`unaccent` é apenas `STABLE`, e
 achatar um documento `jsonb` requer uma função que retorna conjuntos de dados), e o Atlas — o
@@ -106,10 +106,10 @@ motor por trás do `db push` — não gerencia funções em seu plano gratuito.
 
 Uma consequência importante caso você faça deploy por migração em vez de push:
 adicionar um bloco `search` isoladamente não gera nenhuma migração, pois o esquema
-que o Atlas compara não mudou. O `corabase db generate` avisa quando isso acontece.
-O bloco ainda é aplicado pelo `corabase db push` e pela verificação do esquema na inicialização;
+que o Atlas compara não mudou. O `cora db generate` avisa quando isso acontece.
+O bloco ainda é aplicado pelo `cora db push` e pela verificação do esquema na inicialização;
 para incluí-lo explicitamente em uma migração, anexe o `.rebase/sql/search.sql`,
-que o `corabase db generate` acabou de gravar, a ela.
+que o `cora db generate` acabou de gravar, a ela.
 
 ### Alterando o bloco posteriormente
 

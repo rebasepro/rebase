@@ -179,7 +179,7 @@ export const PLAN_REFUSALS: PlanRefusal[] = [
 
 // ── Sets read from disk ──────────────────────────────────────────────────────
 
-/** The presets `corabase init` offered (`TemplatePreset`), each frozen laid out the way `applyPreset` left it. */
+/** The presets `cora init` offered (`TemplatePreset`), each frozen laid out the way `applyPreset` left it. */
 export const CLI_TEMPLATE_PRESETS = ["blog", "ecommerce", "blank"] as const;
 
 /** A module of a collection directory: not the index, a test, a declaration file or a dotfile. */
@@ -225,7 +225,7 @@ async function readCollectionDirectory(dir: string): Promise<LegacyCollectionCon
 
 /**
  * Every database captured under `test/fixtures/real-schemas`. Each set is the
- * collections `corabase schema introspect` generated from the capture (junctions
+ * collections `cora schema introspect` generated from the capture (junctions
  * folded, unround-trippable composite keys and unusable file names skipped,
  * the `@corabase/cms-types` builder, no data inference), frozen.
  */

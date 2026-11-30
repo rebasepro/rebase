@@ -1,5 +1,5 @@
 /**
- * `corabase cloud billing invoices` and `corabase cloud billing upcoming`: what the
+ * `cora cloud billing invoices` and `cora cloud billing upcoming`: what the
  * selected organization has been invoiced, and what it will be invoiced next.
  *
  * Both read Stripe through the control plane (`GET /stripe-billing/invoices/:org`

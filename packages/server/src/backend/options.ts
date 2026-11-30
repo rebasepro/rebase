@@ -1,9 +1,9 @@
 /**
  * What a Corabase backend is built from.
  *
- * `createRebaseBackend(options)` takes {@link RebaseBackendOptions} and returns
+ * `createCorabaseBackend(options)` takes {@link CorabaseBackendOptions} and returns
  * a backend that has mounted nothing and started nothing; the convenience
- * `initializeRebaseBackend(config)` takes the same options plus the HTTP pieces
+ * `initializeCorabaseBackend(config)` takes the same options plus the HTTP pieces
  * it mounts onto (`app`, `server`, `basePath`). The shapes live here, apart from
  * both functions, so neither has to import the other to name them.
  *
@@ -66,7 +66,7 @@ export interface LiveSchemaConfig extends SchemaEditPolicy {
     repository?: RemoteRepositoryConfig;
 }
 
-export interface RebaseAuthConfig {
+export interface CorabaseAuthConfig {
     jwtSecret?: string;
     /**
      * Asymmetric keys for signing access tokens, newest first. Additive —
@@ -255,7 +255,7 @@ export interface RebaseAuthConfig {
     emailOtp?: boolean;
     /**
      * Device sign-in, for a terminal or anything else without a browser of its
-     * own — what `corabase cloud login` uses against Corabase Cloud. Off unless set.
+     * own — what `cora cloud login` uses against Corabase Cloud. Off unless set.
      *
      * The device calls `POST /auth/device` and shows the person a short code
      * and a link to `verificationUrl`; the person opens it in a browser where
@@ -333,7 +333,7 @@ export interface RebaseAuthConfig {
     magicLinkCreatesUsers?: boolean;
 }
 
-/** @see RebaseBackendOptions.baas */
+/** @see CorabaseBackendOptions.baas */
 export interface BaasOptions {
     /**
      * What to do with introspected tables that have row-level security
@@ -422,7 +422,7 @@ export interface ProvisionOptions {
     realtime?: boolean;
 }
 
-export interface RebaseBackendOptions {
+export interface CorabaseBackendOptions {
     /**
      * The tables and views this backend serves: `defineTable`,
      * `defineAuthTable` and `defineView` results. Wins over {@link schemaDir}
@@ -490,7 +490,7 @@ export interface RebaseBackendOptions {
      *   rows, a second process of a split deployment, or a database only a
      *   change process may change wants. Missing auth tables refuse at boot;
      *   a missing optional table turns its feature off and is named in the log.
-     *   `initializeRebaseBackend` and the runtime image pass it for
+     *   `initializeCorabaseBackend` and the runtime image pass it for
      *   `CORABASE_PROVISION=false`.
      * - `{ tables: false, realtime: false }` — the framework's tables and
      *   the role, but not the declared tables' schema or change capture: a process
@@ -534,7 +534,7 @@ export interface RebaseBackendOptions {
     /**
      * The project's own SQL — `backend/sql`, the functions, triggers and
      * CHECKs a table declaration cannot say — applied by a provisioning boot
-     * after auth and before the policies, as `corabase db push` applies it: each
+     * after auth and before the policies, as `cora db push` applies it: each
      * new or changed file once, in name order, recorded by hash. A bundle boot
      * passes the directory the bundle carries; an application may pass its
      * own, or name it on the adapter (`createPostgresAdapter({ sqlDir })`).
@@ -548,7 +548,7 @@ export interface RebaseBackendOptions {
      * project's tree: a built bundle carries it (`entry.uiConfig`). Read as
      * the workspace baseline by the server-side consumers of UI preferences:
      * `GET /api/admin/ui-config` (`shipped`) and the MCP views, which fold it
-     * as the panel folds `<RebaseCMS uiConfig>`. Where the schema editor may
+     * as the panel folds `<CorabaseCMS uiConfig>`. Where the schema editor may
      * write the project's source, the project's own file is read instead.
      */
     uiConfigFile?: string;
@@ -621,13 +621,13 @@ export interface RebaseBackendOptions {
      * Authentication configuration.
      *
      * Accepts **either**:
-     * - `RebaseAuthConfig` — built-in configuration
+     * - `CorabaseAuthConfig` — built-in configuration
      * - `AuthAdapter` — pluggable adapter for external auth (Clerk, Auth0, etc.)
      *
      * When a plain config object is provided, the built-in adapter is created
      * automatically from the bootstrapper's `initializeAuth()` result.
      */
-    auth?: RebaseAuthConfig | AuthAdapter;
+    auth?: CorabaseAuthConfig | AuthAdapter;
 
     /**
      * Storage configuration. Accepts:
@@ -1114,3 +1114,9 @@ export interface RebaseBackendOptions {
      */
     rlsAudit?: RlsAuditConfig;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseAuthConfig` in 0.39. */
+export type { CorabaseAuthConfig as RebaseAuthConfig };
+/** @deprecated Renamed to `CorabaseBackendOptions` in 0.39. */
+export type { CorabaseBackendOptions as RebaseBackendOptions };

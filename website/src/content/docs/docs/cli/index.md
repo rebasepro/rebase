@@ -18,16 +18,16 @@ Or run any command without installing it: `pnpm dlx @corabase/cli <command>`.
 
 ## Machine-readable output
 
-`--json` is the switch, and outside the `cloud` family it is the only one: `corabase status`, `corabase resources`, `corabase apps list`, `corabase upgrade` and `corabase verify` then put one JSON value on stdout — the result, or a `{"error": {"message", "code", "hint", "issues"}}` envelope with a non-zero exit — on **every** exit of the command, so a caller can parse stdout unconditionally. Without it they write human text and failures go to stderr. `corabase cloud` uses the same envelope and is the one exception to the switch: it also turns JSON on by itself when stdout is not a TTY, or when `CORABASE_JSON=1` is set. So `corabase cloud status | cat` is JSON while `corabase status | cat` is not — in a script, pass `--json` explicitly rather than relying on either rule.
+`--json` is the switch, and outside the `cloud` family it is the only one: `cora status`, `cora resources`, `cora apps list`, `cora upgrade` and `cora verify` then put one JSON value on stdout — the result, or a `{"error": {"message", "code", "hint", "issues"}}` envelope with a non-zero exit — on **every** exit of the command, so a caller can parse stdout unconditionally. Without it they write human text and failures go to stderr. `cora cloud` uses the same envelope and is the one exception to the switch: it also turns JSON on by itself when stdout is not a TTY, or when `CORABASE_JSON=1` is set. So `cora cloud status | cat` is JSON while `cora status | cat` is not — in a script, pass `--json` explicitly rather than relying on either rule.
 
 ## Commands
 
-### `corabase init`
+### `cora init`
 
 Initialize a new Corabase project:
 
 ```bash
-corabase init [directory]
+cora init [directory]
 ```
 
 Sets up a `backend/` (the tables in `backend/schema/`) and a `frontend/` (the admin panel, with its table customizations in `frontend/src/cms/`); `--headless` scaffolds the `backend/` alone, with no `backend/schema/`. [Project structure](/docs/getting-started/project-structure/) shows both trees.
@@ -46,42 +46,42 @@ Sets up a `backend/` (the tables in `backend/schema/`) and a `frontend/` (the ad
 | `--setup-key <key>` | The one-time key authenticating that link |
 | `-a, --agent <name>` | Set up AI coding agents: the [skills](/docs/ai/skills) and the [MCP server](/docs/ai/mcp). Repeatable or comma-separated — `claude`, `cursor`, `windsurf`, `gemini`, `codex`, `kiro`, `copilot` or `all`. Without it, `init` asks and pre-ticks the agents installed on the machine; under `--yes`, none |
 
-### `corabase dev`
+### `cora dev`
 
 Start the development server:
 
 ```bash
-corabase dev
+cora dev
 ```
 
-Starts both frontend and backend with hot reloading, and regenerates the Drizzle schema and the SDK types (`generated/sdk/`) on start and on every save under `backend/schema/`. The backend it starts also serves the [remote MCP endpoint](/docs/ai/remote-mcp/) at `/mcp` with nothing to configure, unless a `CORABASE_MCP_ENABLED` line in the shell or in `.env` decides otherwise; the banner's `MCP:` line prints its URL, and [`corabase mcp connect`](/docs/cli/project/#corabase-mcp) connects an AI client to it.
+Starts both frontend and backend with hot reloading, and regenerates the Drizzle schema and the SDK types (`generated/sdk/`) on start and on every save under `backend/schema/`. The backend it starts also serves the [remote MCP endpoint](/docs/ai/remote-mcp/) at `/mcp` with nothing to configure, unless a `CORABASE_MCP_ENABLED` line in the shell or in `.env` decides otherwise; the banner's `MCP:` line prints its URL, and [`cora mcp connect`](/docs/cli/project/#cora-mcp) connects an AI client to it.
 
 Both ports are derived from the project's path so several Corabase projects can run
-side by side. Use the URLs `corabase dev` prints. Pin one with `corabase dev --port 3001`.
+side by side. Use the URLs `cora dev` prints. Pin one with `cora dev --port 3001`.
 
 A static app in `corabase.json` with no build step (no `build`, and `output` is
 its `root`, such as a plain HTML site) is served by the backend from that
-directory, at its `path`, as `corabase start` serves it from the bundle, and
+directory, at its `path`, as `cora start` serves it from the bundle, and
 `FRONTEND_URL` is set to it (on the backend's port) so emailed links land there.
 Its [`redirects` and `cleanUrls`](/docs/architecture/redirects-and-clean-urls/) are served too, and an app that declares redirects needs no `index.html`.
 An app with a build runs in Vite on its own port, and `FRONTEND_URL` is Vite's.
 
 An edit to `.env` restarts the backend, which reads the file again, as the admin panel does. What
-`corabase dev` sets itself is kept until you restart it: `PORT`, and
+`cora dev` sets itself is kept until you restart it: `PORT`, and
 `DATABASE_URL` when it is on the managed database or on Docker.
 
 With
-`--database-url`, `corabase dev` first checks that something answers at that host
+`--database-url`, `cora dev` first checks that something answers at that host
 and port. If nothing does, it says so, naming the flag, and exits `1` with
 nothing started; it also leaves the database `.env` names alone, never starting
 its compose container.
 
-### `corabase build`
+### `cora build`
 
 Build the project into a deployable bundle in `dist-bundle/`:
 
 ```bash
-corabase build
+cora build
 ```
 
 The bundle is the artifact you deploy — the runtime image loads it, so there is no
@@ -96,7 +96,7 @@ application image to build yourself. Useful flags:
 | `--no-static` | Do not fold the frontend into the backend bundle (each static app still gets its own bundle) |
 | `--skip-static-build` | Fold the frontend as already built, without running its build command |
 
-A frontend — every static app of `corabase.json` with a Vite config — whose config does not use `rebaseBackendGuard()` (from
+A frontend — every static app of `corabase.json` with a Vite config — whose config does not use `corabaseBackendGuard()` (from
 `@corabase/app/vitePlugin`) is refused: it is what keeps server code out of the
 browser bundle, and it keeps Vite from inlining a backend file as a `data:` URL
 (it fails the build, naming itself, when another plugin replaces its
@@ -117,10 +117,10 @@ JavaScript). Your frontend's own build output is left as it was; only the copy
 in the bundle changes. On the example app this adds under a second to the build
 and about 2.4 MB to the bundle.
 
-### `corabase upgrade`
+### `cora upgrade`
 
 Move every `@corabase/*` package the project pins to one release, then
-install with the package manager its lockfile names. `corabase upgrade` takes the
+install with the package manager its lockfile names. `cora upgrade` takes the
 latest; `--to 0.21.0` an exact version, with no registry lookup; `--to canary` a
 dist-tag. Each pin in `dependencies`, `devDependencies` and
 `optionalDependencies`, in every `package.json` under the project, keeps its `^`
@@ -139,41 +139,41 @@ real run would refuse shows what would move and exits 0, and under `--json` its
 document carries the refusal as `wouldRefuse` (`{ code, message, hint }`).
 Once installed, it also refreshes the project's [agent skills](/docs/ai/skills/#updating-the-skills) from the new CLI (`skills` in the `--json` document). Other commands end with a line on stderr when a newer release is out; [`CORABASE_NO_UPDATE_CHECK=1`](/docs/getting-started/configuration/) hides it.
 
-### `corabase start`
+### `cora start`
 
 Run the built bundle the way a deployment runs it:
 
 ```bash
-corabase start
+cora start
 ```
 
-Reads `PORT` and the rest of `.env`, unlike `corabase dev`, in the `NODE_ENV` they
+Reads `PORT` and the rest of `.env`, unlike `cora dev`, in the `NODE_ENV` they
 set. A scaffolded `.env` says `development`, so the first account to register
-still becomes the admin, and `corabase start` says so at the top; set `NODE_ENV=production`
-for a production server. `corabase start --bundle ./dist-bundle` runs a bundle elsewhere.
+still becomes the admin, and `cora start` says so at the top; set `NODE_ENV=production`
+for a production server. `cora start --bundle ./dist-bundle` runs a bundle elsewhere.
 
-`corabase start` starts no database, and the scaffold's `.env` has no
-`DATABASE_URL`, so a local run on the database `corabase dev` uses is
-`DATABASE_URL="$(corabase db url)" corabase start`.
+`cora start` starts no database, and the scaffold's `.env` has no
+`DATABASE_URL`, so a local run on the database `cora dev` uses is
+`DATABASE_URL="$(cora db url)" cora start`.
 Without one, it prints that line before booting.
 
-### `corabase apps list`
+### `cora apps list`
 
 Show the apps this repository declares:
 
 ```bash
-corabase apps list
+cora apps list
 ```
 
 A repository can declare more than one deployable app — a backend and a marketing
-site, say. This is how you see what `corabase build` and deployment will act on.
+site, say. This is how you see what `cora build` and deployment will act on.
 
-### `corabase eject`
+### `cora eject`
 
 Take ownership of the server process and its image:
 
 ```bash
-corabase eject
+cora eject
 ```
 
 Writes the backend entrypoint and a `Dockerfile` into the project and flips its
@@ -181,80 +181,80 @@ backend over, so the repository builds its own image instead of running the
 published runtime. From then on **platform runtime upgrades no longer reach it**,
 and CORS, auth wiring, storage and shutdown become yours to configure.
 
-Preview it with `corabase eject --dry-run`, which lists what would change and
+Preview it with `cora eject --dry-run`, which lists what would change and
 changes nothing. `--force` replaces an existing `backend/src/index.ts` or
 `env.ts`, keeping the current file as `<name>.bak`.
 
 The ejected server
 keeps local uploads in the project's `uploads/`, run from source or compiled, as
-`corabase dev` does. It runs in `backend/`, so a relative `STORAGE_PATH` there is
+`cora dev` does. It runs in `backend/`, so a relative `STORAGE_PATH` there is
 read from `backend/`.
 
-### `corabase schema generate` / `corabase schema stale`
+### `cora schema generate` / `cora schema stale`
 
 ```bash
-corabase schema generate       # backend/schema → backend/src/schema.generated.ts
-corabase schema stale          # name what differs from the tables, exit 1 if anything does
-corabase schema stale --fix    # regenerate the file instead
+cora schema generate       # backend/schema → backend/src/schema.generated.ts
+cora schema stale          # name what differs from the tables, exit 1 if anything does
+cora schema stale --fix    # regenerate the file instead
 ```
 
 Every command that reads the schema takes `--schema-dir <dir>` for a project
-that keeps it elsewhere; `--collections` was removed. `corabase dev` keeps the
+that keeps it elsewhere; `--collections` was removed. `cora dev` keeps the
 file current, so `stale` is the check for a build or CI. See
 [Schema Generation](/docs/cli/schema/).
 
-### `corabase db`
+### `cora db`
 
 ```bash
-corabase db push                 # apply the tables to the database (development)
-corabase db generate             # write a SQL migration file
-corabase db migrate              # apply the pending migrations
-corabase db url                  # print the connection string this project uses
-corabase db pull --from <url>    # copy another database into the local one
-corabase db backup               # pg_dump; db backups list and db restore beside it
-corabase db branch create <name> # a copy to work on; switch, list and prune it too
-corabase db stop                 # stop the managed development database
-corabase db reset                # delete it and start over
-corabase db request-role migrate --to <role> # move requests to another Postgres role
-corabase db provision --print    # the SQL that sets up the request role, for a DBA
+cora db push                 # apply the tables to the database (development)
+cora db generate             # write a SQL migration file
+cora db migrate              # apply the pending migrations
+cora db url                  # print the connection string this project uses
+cora db pull --from <url>    # copy another database into the local one
+cora db backup               # pg_dump; db backups list and db restore beside it
+cora db branch create <name> # a copy to work on; switch, list and prune it too
+cora db stop                 # stop the managed development database
+cora db reset                # delete it and start over
+cora db request-role migrate --to <role> # move requests to another Postgres role
+cora db provision --print    # the SQL that sets up the request role, for a DBA
 ```
 
 Each is on [Database Commands](/docs/cli/database/), with the order in which a
 command picks its database; `push`, `generate` and `migrate` are covered in
 depth on [Schema Generation](/docs/cli/schema/).
 
-### `corabase console`
+### `cora console`
 
 A Node REPL with the project's data open, or one snippet run with `-e`:
 
 ```bash
-corabase console
-corabase console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
+cora console
+cora console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
 ```
 
 `rebase` (`dataAsAdmin`, `sql`, `withAuth(user)`) and `tables` (the
 project's tables, loaded from `backend/schema`) are in scope, and top-level
-`await` works. The database is resolved as `corabase db push`
+`await` works. The database is resolved as `cora db push`
 resolves it, and opening it changes nothing in it. With `-e`, the awaited result
 is printed as JSON on stdout and a throw exits `1`. Flags: `--eval`/`-e`,
 `--schema-dir`, `--database-url`, `--docker`. See
 [Scripts and the Console](/docs/backend/scripts/).
 
-### `corabase migrate`
+### `cora migrate`
 
 One-way moves from a layout this release no longer reads:
-`corabase migrate collections-to-tables` (`config/collections` → `backend/schema`
-and `frontend/src/cms`) and `corabase migrate sdk-calls` (`data.collection("x")`
+`cora migrate collections-to-tables` (`config/collections` → `backend/schema`
+and `frontend/src/cms`) and `cora migrate sdk-calls` (`data.collection("x")`
 → `data.table("x")` in your own code). Their flags, what they write and the
 "Review before deploying" section are on
-[Schema Generation](/docs/cli/schema/#corabase-migrate).
+[Schema Generation](/docs/cli/schema/#cora-migrate).
 
-### `corabase apps init` / `corabase apps config`
+### `cora apps init` / `cora apps config`
 
 ```bash
-corabase apps list             # the apps this project declares
-corabase apps init             # write a corabase.json inferred from this project
-corabase apps config <app>     # the client configuration for one app
+cora apps list             # the apps this project declares
+cora apps init             # write a corabase.json inferred from this project
+cora apps config <app>     # the client configuration for one app
 ```
 
 `apps init` takes no name: it infers every app from the project and writes the
@@ -270,25 +270,25 @@ app's build command uses the project's package manager.
 
 For a
 checkout not linked to a Cloud project, `apps config` says it is not linked,
-whether or not `corabase dev` is running, and gives the backend's URL as
-`corabase dev` serves it.
+whether or not `cora dev` is running, and gives the backend's URL as
+`cora dev` serves it.
 
-### `corabase apps add admin`
+### `cora apps add admin`
 
 ```bash
-corabase apps add admin                  # at /, or at /admin when another app is at /
-corabase apps add admin --path /console  # anywhere else, or an https URL of its own
+cora apps add admin                  # at /, or at /admin when another app is at /
+cora apps add admin --path /console  # anywhere else, or an https URL of its own
 ```
 
-Adds the admin panel to a headless or ported project, as `corabase init` would have written it. What it writes, which version it pins and when it refuses: [Adding an admin panel later](/docs/getting-started/headless/#adding-an-admin-panel-later).
+Adds the admin panel to a headless or ported project, as `cora init` would have written it. What it writes, which version it pins and when it refuses: [Adding an admin panel later](/docs/getting-started/headless/#adding-an-admin-panel-later).
 
-### `corabase status`
+### `cora status`
 
 Everything this project declares, and whether the environment actually binds it:
 
 ```bash
-corabase status               # every resource, and the variables it reads
-corabase status --json        # machine-readable
+cora status               # every resource, and the variables it reads
+cora status --json        # machine-readable
 ```
 
 ```
@@ -318,26 +318,26 @@ which refuses the boot rather than degrading.
 
 A
 `rebase.resources.json` that no longer matches the declarations gets a `○` line.
-One that has not been written yet does not: `corabase build` writes it on every
+One that has not been written yet does not: `cora build` writes it on every
 build, so a project that has never been built, such as a fresh scaffold, has
 nothing to fix.
 
-### `corabase resources`
+### `cora resources`
 
 What this project declares it needs — the databases, buckets, topics and
 queues `backend/resources.ts` asks for, and the crons and functions its files define:
 
 ```bash
-corabase resources            # list them
-corabase resources --write    # regenerate rebase.resources.json
-corabase resources --check    # fail if the committed graph is stale
-corabase resources --json     # machine-readable
+cora resources            # list them
+cora resources --write    # regenerate rebase.resources.json
+cora resources --check    # fail if the committed graph is stale
+cora resources --json     # machine-readable
 ```
 
-`corabase resources --check` is the flag a CI job uses to fail on a
+`cora resources --check` is the flag a CI job uses to fail on a
 `rebase.resources.json` that no longer matches `backend/resources.ts`.
 `--json` combines
-with it: on drift, `corabase resources --check --json` exits 1 with an error
+with it: on drift, `cora resources --check --json` exits 1 with an error
 envelope (`resource_graph_missing` or `resource_graph_stale`), and on success
 the graph carries `check.status`. `--write --json` writes the file and reports
 `written.changed`.
@@ -360,14 +360,14 @@ listed. Only declaring the default itself, or marking one bucket
 
 To see what the platform holds for a project against what its code declares,
 and to remove a provisioned database the code no longer names, see
-[`corabase cloud resources`](/docs/cli/cloud#resources).
+[`cora cloud resources`](/docs/cli/cloud#resources).
 
-`corabase cloud` — every command for Corabase Cloud: auth, project link, deploys, config, databases, resources, compute and more — has [its own page](/docs/cli/cloud).
+`cora cloud` — every command for Corabase Cloud: auth, project link, deploys, config, databases, resources, compute and more — has [its own page](/docs/cli/cloud).
 
-### `corabase generate-sdk`
+### `cora generate-sdk`
 
 ```bash
-corabase generate-sdk
+cora generate-sdk
 ```
 
 Writes a typed client for the tables `backend/schema/index.ts` exports to
@@ -376,12 +376,12 @@ reads a running backend's contract instead. `--register` also types
 server-side data: it writes the types and the `Register` declaration to
 `backend/generated/` and remembers it in `corabase.json` (`registerDatabase`).
 See [Typed server-side data](/docs/backend/typed-server-data) and
-[Schema Generation](/docs/cli/schema/#corabase-generate-sdk).
+[Schema Generation](/docs/cli/schema/#cora-generate-sdk).
 
-### `corabase doctor`
+### `cora doctor`
 
 ```bash
-corabase doctor
+cora doctor
 ```
 
 The command to run when something is wrong and you do not yet know what. It
@@ -401,7 +401,7 @@ from working at all happens before a table can be compared:
 | Connection strings | An unencoded `=` in a URL parameter, which PostgreSQL's own tools refuse to parse — so backups and `psql` break while the app keeps working. |
 | Custom functions | What each function needs from its host, and which of them would not run on an edge runtime. |
 
-**Against the database** — the project's own, resolved the way `corabase db url`
+**Against the database** — the project's own, resolved the way `cora db url`
 resolves it, so on a fresh scaffold it is the managed database, which `doctor`
 starts:
 
@@ -410,7 +410,7 @@ starts:
 | Tables → generated schema | Whether `schema.generated.ts` is stale. |
 | Tables → database | Missing tables, columns, enums, foreign keys and junctions. |
 | Required extensions | A `col.vector()` column needs pgvector, which Corabase installs only where a project declared it. |
-| Schema stamp | Whether this database was provisioned from these tables. A hash, so it can say the two disagree and never which is ahead. A `v1:` stamp from a runtime before 0.31 is reported once, with the restamp: `corabase db push`. |
+| Schema stamp | Whether this database was provisioned from these tables. A hash, so it can say the two disagree and never which is ahead. A `v1:` stamp from a runtime before 0.31 is reported once, with the restamp: `cora db push`. |
 | Tables → SDK types | Whether the generated typed SDK is stale. |
 | RLS policies | Whether the database's policies match the `rls` you declared, and whether any policy names a role this server cannot use. |
 
@@ -421,11 +421,11 @@ Exits non-zero when a check finds an error, or when a phase could not run
 because the database it was given refuses connections. A phase skipped because
 no database could be resolved is not a failure.
 
-`corabase doctor --policies` runs only the RLS checks — no schema diff, no SDK
+`cora doctor --policies` runs only the RLS checks — no schema diff, no SDK
 types — and fails closed, which makes it the form to use as a CI gate against a
 deployed database.
 
-`corabase doctor --database`
+`cora doctor --database`
 runs only the database preflight: whether the role signed-in requests run as
 exists, is restricted and can be switched to, which other logins can switch
 into it, whether every role may connect, and which tables, grants and policies
@@ -435,13 +435,13 @@ both. It reads the catalogue and changes nothing, and exits 1 when a finding is
 a failure. It works on a headless project too. See
 [Running on an existing or shared database](/docs/deployment/existing-database/).
 
-### `corabase verify`
+### `cora verify`
 
 ```bash
-corabase verify
-corabase verify --json
-corabase verify --live
-corabase verify --live --database-url postgresql://…
+cora verify
+cora verify --json
+cora verify --live
+cora verify --live --database-url postgresql://…
 ```
 
 Whether the tables are safe to ship, in one fast command for CI and for an
@@ -452,7 +452,7 @@ AI agent's hooks. Offline by default, and it never changes anything.
 | Table definitions (`schema`) | `backend/schema` does not load or does not compile, through the loader the backend boots from: a relation to a table the index does not export, `rls: "inherit"` with no `defaultRls`, a table with no primary key — one finding per problem. A table with no `rls` is one of them. |
 | RLS coverage (`rls`) | A table with a `user_id`, `owner_id`, `organization_id` or `tenant_id` column whose rules — its own, or the `defaultRls` it inherits — let a role read every row regardless of it. A warning. `rls-policy-recursion`: a rule that reads its own table in a subquery, or two tables whose rules read each other, which Postgres refuses to expand, so every statement it guards fails with `42P17 infinite recursion detected in policy`; the finding names the table it reads and the fix, moving the read into a `SECURITY DEFINER` function. An error, or a warning when the loop is not certain. |
 | Migration freshness (`migrations`) | A table or column the tables declare that no file in `backend/drizzle/migrations` creates, or one they dropped that a migration still creates. Skipped for a project with no migrations yet. |
-| CMS customizations (`cms`) | A `customizeTable(...)` in `frontend/src/cms` (or the `src/cms` of a static app in `corabase.json`) that does not match the tables, read statically — the modules are not run. `cms-unknown-table`: the slug names no table, so the panel ignores it (the closest slug is suggested). `cms-unknown-field`: a key under `fields` is neither a column nor a relation (a column's SQL name is answered with its key). `cms-hidden-required`: a field kept off the form (`hiddenInForm`, `readOnly`, `disabled`) whose column is `NOT NULL` with no default and nothing the server fills, so creating a record from the panel always fails; a warning when a `beforeSave` hook or transform may fill it, and silenced by `filledByServer`. `cms-duplicate-customization`: one slug customized twice. `cms-not-static` (a warning): a call whose slug, options or `fields` are not literals or a same-file `const`, so nothing in it was checked. `cms-ui-config-not-mounted` (a warning): `frontend/src/cms/ui-config.json` exists but `<RebaseCMS>` is not given it as `uiConfig`. `cms-backend-guard-missing`: the frontend's Vite config does not use `rebaseBackendGuard()`, so `corabase build` would refuse it. A headless project has no `frontend/src/cms` and skips the step. |
+| CMS customizations (`cms`) | A `customizeTable(...)` in `frontend/src/cms` (or the `src/cms` of a static app in `corabase.json`) that does not match the tables, read statically — the modules are not run. `cms-unknown-table`: the slug names no table, so the panel ignores it (the closest slug is suggested). `cms-unknown-field`: a key under `fields` is neither a column nor a relation (a column's SQL name is answered with its key). `cms-hidden-required`: a field kept off the form (`hiddenInForm`, `readOnly`, `disabled`) whose column is `NOT NULL` with no default and nothing the server fills, so creating a record from the panel always fails; a warning when a `beforeSave` hook or transform may fill it, and silenced by `filledByServer`. `cms-duplicate-customization`: one slug customized twice. `cms-not-static` (a warning): a call whose slug, options or `fields` are not literals or a same-file `const`, so nothing in it was checked. `cms-ui-config-not-mounted` (a warning): `frontend/src/cms/ui-config.json` exists but `<CorabaseCMS>` is not given it as `uiConfig`. `cms-backend-guard-missing`: the frontend's Vite config does not use `corabaseBackendGuard()`, so `cora build` would refuse it. A headless project has no `frontend/src/cms` and skips the step. |
 | Live RLS audit (`live`) | With `--live`: the [`rls-check`](/docs/rls-check) catalogue against the project's database, and whether every migration has been applied. The database is resolved as the `db` commands resolve it — `--database-url`, `DATABASE_URL`, `--docker`, otherwise the managed development database. A database that is not configured or does not answer is an error, not a skip: the audit was asked for. A `USING (true)` read policy compiled from an `access: "public"` rule is a warning while the API requires a token (`AUTH_REQUIRE`, on by default) — every signed-in user reads every row — and an error with `AUTH_REQUIRE=false`, where the rows are anonymous. |
 
 `--json` prints one object, `{ ok, schemaDir, steps, findings, summary }`:
@@ -464,51 +464,51 @@ repair what it broke. `summary` counts `errors` and `warnings`. `--quiet` prints
 an error; warnings do not fail.
 
 A scaffolded project runs it for Claude Code after every edit under `backend/schema/`: see
-[`corabase skills install`](#corabase-skills-install).
+[`cora skills install`](#cora-skills-install).
 
 ### Commands for a running app
 
-`corabase api`, `corabase data`, `corabase users`, `corabase cron`, `corabase logs`, `corabase functions`, `corabase rls simulate`, `corabase auth login` and `corabase storage ls|cp|rm|url|stat` act on a running app through its API: the local `corabase dev`, a server you name with `--url`, or a Corabase Cloud project with `--project`. See [A running app](/docs/cli/project/).
+`cora api`, `cora data`, `cora users`, `cora cron`, `cora logs`, `cora functions`, `cora rls simulate`, `cora auth login` and `cora storage ls|cp|rm|url|stat` act on a running app through its API: the local `cora dev`, a server you name with `--url`, or a Corabase Cloud project with `--project`. See [A running app](/docs/cli/project/).
 
-### `corabase auth`
+### `cora auth`
 
 Authentication management commands:
 
 ```bash
-corabase auth reset-password --email admin@example.com --password NewPassword123!
+cora auth reset-password --email admin@example.com --password NewPassword123!
 ```
 
-### `corabase api-keys`
+### `cora api-keys`
 
 Manage the project's service API keys — the credential an agent, script or
 another service uses, as opposed to an end user's session:
 
 ```bash
-corabase api-keys list
-corabase api-keys get abc123-def456
-corabase api-keys create --name "Blog CI" --scopes data:read:posts,data:write:posts --expires-in 90
-corabase api-keys create --name "Ops" --full-access --roles admin --expires-at 2027-01-31
-corabase api-keys revoke abc123-def456
+cora api-keys list
+cora api-keys get abc123-def456
+cora api-keys create --name "Blog CI" --scopes data:read:posts,data:write:posts --expires-in 90
+cora api-keys create --name "Ops" --full-access --roles admin --expires-at 2027-01-31
+cora api-keys revoke abc123-def456
 ```
 
 `--scopes` names what the key may do, comma-separated or repeated; `--full-access`
 gives it every scope the service key holds except `keys:*`. `--roles` adds RLS
 roles beside `service`, `--expires-in` takes days and `--expires-at` an ISO date.
-`corabase api-keys scopes` lists every scope the backend knows. A key is shown once.
+`cora api-keys scopes` lists every scope the backend knows. A key is shown once.
 The key's scopes and the row-level security of the identity it acts as both apply.
 See [API keys](/docs/backend/api-keys/).
 
-### `corabase storage`
+### `cora storage`
 
 Whole-store
 maintenance of stored files, through the running backend with
 `CORABASE_SERVICE_KEY` from `.env`:
 
 ```bash
-corabase storage orphans                         # files no row names
-corabase storage orphans --source media --delete # and delete them, after asking
-corabase storage move --from "(default)" --to media --prefix avatars
-corabase storage move --from "(default)" --to media --prefix avatars --delete-source
+cora storage orphans                         # files no row names
+cora storage orphans --source media --delete # and delete them, after asking
+cora storage move --from "(default)" --to media --prefix avatars
+cora storage move --from "(default)" --to media --prefix avatars --delete-source
 ```
 
 `orphans` reads every row of every table as stored (soft-deleted rows
@@ -553,28 +553,28 @@ running the same move again picks it up. `--json` prints them as `notMoved`. Rea
 report needs `database:read`. Starting a scan, deleting and moving need
 `database:write`, which the service key holds.
 
-### `corabase skills install`
+### `cora skills install`
 
 Install the Corabase reference skills for your AI coding assistants — every `--agent` above:
 
 ```bash
-corabase skills install
-corabase skills install --agent claude,cursor
-corabase skills install --agent all
-corabase skills --hooks
+cora skills install
+cora skills install --agent claude,cursor
+cora skills install --agent all
+cora skills --hooks
 ```
 
 See [Agent Skills](/docs/ai/skills) for the full list and where files are written.
 
-`--hooks` installs the Claude Code guardrail `corabase init` ships with every
+`--hooks` installs the Claude Code guardrail `cora init` ships with every
 project: `.claude/hooks/post-edit-collection.sh`, registered as a `PostToolUse`
-hook in `.claude/settings.json`, which runs `corabase verify --quiet` after each edit
+hook in `.claude/settings.json`, which runs `cora verify --quiet` after each edit
 under `backend/schema/` or `frontend/src/cms/` and hands any problem back to the agent. Existing
-settings and hooks are kept. `corabase skills --hooks` installs the hook alone.
+settings and hooks are kept. `cora skills --hooks` installs the hook alone.
 
-### `corabase telemetry`
+### `cora telemetry`
 
-Anonymous usage sharing, off until you say yes. An interactive `corabase init`
+Anonymous usage sharing, off until you say yes. An interactive `cora init`
 asks at the end, and the prompt defaults to no, so nothing is shared unless you
 answer yes. The answer is per machine (`~/.rebase/telemetry.json`): after a yes
 `init` never asks again, and after a no the next `init` asks again. Each
@@ -582,10 +582,10 @@ checkout gets a random project id, kept in its gitignored
 `.rebase/telemetry-project.json`.
 
 ```bash
-corabase telemetry status
-corabase telemetry show
-corabase telemetry enable
-corabase telemetry disable
+cora telemetry status
+cora telemetry show
+cora telemetry enable
+cora telemetry disable
 ```
 
 `status` prints the current setting, `show` prints exactly what would be sent —

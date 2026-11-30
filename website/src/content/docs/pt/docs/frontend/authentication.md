@@ -1,5 +1,5 @@
 ---
-sourceHash: dcbadd16bea65254
+sourceHash: 152e57f0c3091517
 title: Autenticação & Login
 sidebar_label: Autenticação & Login
 description: Configure o controlador de autenticação, a tela de login e a simulação de papéis no seu frontend React do Corabase.
@@ -9,21 +9,21 @@ description: Configure o controlador de autenticação, a tela de login e a simu
 
 O Corabase fornece componentes e hooks React prontos para uso para autenticação:
 
-- **`useRebaseAuthController`** — Gerencia o estado de autenticação, tokens e persistência de sessão
+- **`useCorabaseAuthController`** — Gerencia o estado de autenticação, tokens e persistência de sessão
 - **`LoginView`** — Formulário pré-construído de login/cadastro com suporte a OAuth
 - **Simulação de papéis** — Teste diferentes papéis (roles) sem sair da conta
 
 ## Auth Controller
 
-O hook `useRebaseAuthController` é o núcleo da autenticação no frontend. Ele gerencia o usuário atual, tokens e sessão:
+O hook `useCorabaseAuthController` é o núcleo da autenticação no frontend. Ele gerencia o usuário atual, tokens e sessão:
 
 ```typescript
-import { useRebaseAuthController } from "@corabase/app";
-import { createRebaseClient } from "@corabase/client";
+import { useCorabaseAuthController } from "@corabase/app";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: API_URL, websocketUrl: WS_URL });
+const client = createCorabaseClient({ baseUrl: API_URL, websocketUrl: WS_URL });
 
-const authController = useRebaseAuthController({
+const authController = useCorabaseAuthController({
     client,
     googleClientId: GOOGLE_CLIENT_ID  // Optional — enables Google OAuth
 });
@@ -35,11 +35,11 @@ authController.signOut()      // Log out
 authController.getAuthToken() // Get current JWT for API calls
 ```
 
-Passe o `authController` para `<Rebase authController>`. O `<RebaseShell>` (ou `<RebaseAuthGate>` em um layout manual) o lê a partir dali e restringe todo o painel de administração através da autenticação.
+Passe o `authController` para `<Corabase authController>`. O `<CorabaseShell>` (ou `<CorabaseAuthGate>` em um layout manual) o lê a partir dali e restringe todo o painel de administração através da autenticação.
 
 ## Seu Próprio Provedor de Autenticação
 
-Se o seu aplicativo autenticar usuários com seu próprio provedor (Clerk, Firebase Auth, uma sessão própria), forneça ao cliente passado para `<Rebase client>` uma função para obtenção de token (token getter). Tanto as requisições HTTP do painel quanto seu socket em tempo real enviam o que ela retorna, fazendo com que as visualizações em tempo real sejam executadas como o mesmo usuário:
+Se o seu aplicativo autenticar usuários com seu próprio provedor (Clerk, Firebase Auth, uma sessão própria), forneça ao cliente passado para `<Corabase client>` uma função para obtenção de token (token getter). Tanto as requisições HTTP do painel quanto seu socket em tempo real enviam o que ela retorna, fazendo com que as visualizações em tempo real sejam executadas como o mesmo usuário:
 
 ```typescript
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));
@@ -90,11 +90,11 @@ Um papel nessa lista é um nome com o qual suas [regras de segurança](/docs/col
 Para verificar o que um papel, um usuário ou uma chave de serviço pode ler, um administrador usa **Simular acesso** (Simulate access). Ele vem desativado por padrão; ative-o onde você monta a aplicação:
 
 ```tsx
-<Rebase client={rebaseClient} authController={authController} simulateAccess>
-    <RebaseAuth/>
-    <RebaseCMS/>
-    <RebaseShell title="Admin"/>
-</Rebase>
+<Corabase client={rebaseClient} authController={authController} simulateAccess>
+    <CorabaseAuth/>
+    <CorabaseCMS/>
+    <CorabaseShell title="Admin"/>
+</Corabase>
 ```
 
 Ele é então o botão em formato de pílula acima do seu avatar no menu lateral (drawer) do painel de administração (na barra do aplicativo em telas menores, ou quando o shell não possui menu lateral). Escolha um papel (com um ID de usuário opcional, que não precisa ser uma conta real), um usuário ou uma chave de serviço ativa.
@@ -114,7 +114,7 @@ asCustomer.close();
 
 O cliente derivado é tipado pelo mesmo `Database` daquele de onde se originou e é um cliente próprio: execute `close()` nele quando terminar.
 
-A alternância de papel efetivo (effective-role switch) não é um testador de RLS: ela apenas altera quais visualizações do Studio aparecem nas listas de navegação, não envia nada ao servidor e não avalia nenhuma política. O `useBuildEffectiveRoleController`, que criava um, está obsoleto e emite um aviso ao ser chamado: o `<Rebase>` cria seu próprio controlador quando nenhum é passado, e a opção Simular acesso é o meio correto para testar o que um papel pode fazer.
+A alternância de papel efetivo (effective-role switch) não é um testador de RLS: ela apenas altera quais visualizações do Studio aparecem nas listas de navegação, não envia nada ao servidor e não avalia nenhuma política. O `useBuildEffectiveRoleController`, que criava um, está obsoleto e emite um aviso ao ser chamado: o `<Corabase>` cria seu próprio controlador quando nenhum é passado, e a opção Simular acesso é o meio correto para testar o que um papel pode fazer.
 
 ## Próximos Passos
 

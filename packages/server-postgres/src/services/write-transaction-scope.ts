@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { sql } from "drizzle-orm";
 import { ApiError, logger, type AmbientTransaction } from "@corabase/server";
-import type { RebaseCallContext } from "@corabase/types";
+import type { CorabaseCallContext } from "@corabase/types";
 import type { DrizzleClient } from "../interfaces";
 import { extractPgError } from "../utils/pg-error-utils";
 
@@ -32,10 +32,10 @@ export class WriteTransactionScope implements AmbientTransaction {
     private readonly commitHooks: Array<() => void> = [];
     /** The first tracked statement that failed, whether or not its caller caught it. */
     private failure?: unknown;
-    private readonly settledHooks: Array<(context: RebaseCallContext) => Promise<void>> = [];
+    private readonly settledHooks: Array<(context: CorabaseCallContext) => Promise<void>> = [];
     /** Whether application code (a hook) has run on this transaction. See {@link noteApplicationCode}. */
     private applicationCodeRan = false;
-    private settledContext?: RebaseCallContext;
+    private settledContext?: CorabaseCallContext;
 
     /** The transaction handle, for statements in this package that are already written against drizzle. */
     tx?: DrizzleClient;
@@ -160,7 +160,7 @@ export class WriteTransactionScope implements AmbientTransaction {
      * own. The write's transaction is gone by the time the hook runs, so a
      * context bound to it would be bound to a connection back in the pool.
      */
-    setSettledContext(context: RebaseCallContext): void {
+    setSettledContext(context: CorabaseCallContext): void {
         this.settledContext = context;
     }
 
@@ -171,7 +171,7 @@ export class WriteTransactionScope implements AmbientTransaction {
      * `false` when this scope has no context to hand it; the caller runs it
      * itself then.
      */
-    afterSettled(fn: (context: RebaseCallContext) => Promise<void>): boolean {
+    afterSettled(fn: (context: CorabaseCallContext) => Promise<void>): boolean {
         if (!this.settledContext) return false;
         this.settledHooks.push(fn);
         return true;

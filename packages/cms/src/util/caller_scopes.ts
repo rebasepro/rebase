@@ -12,7 +12,7 @@ export function callerHoldsScope(authController: unknown, scope: string): boolea
 }
 
 /**
- * Does the controller report the caller's scopes at all? `useRebaseAuthController`
+ * Does the controller report the caller's scopes at all? `useCorabaseAuthController`
  * does (`undefined` until they are known). A controller without the field,
  * such as `useAuthSubscription` or a hand-written one, cannot say, and a gate
  * built on it has to fall back to asking the backend.

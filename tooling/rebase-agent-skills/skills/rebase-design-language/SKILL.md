@@ -36,7 +36,7 @@ Its header says the markup and classes are copied from the source files they nam
 import type { AppView } from "@corabase/cms-types";
 import { UIReferenceView } from "@corabase/app/debug";
 
-// <RebaseCMS tableCustomizations={tableCustomizations} views={[uiReference]} />
+// <CorabaseCMS tableCustomizations={tableCustomizations} views={[uiReference]} />
 export const uiReference: AppView = {
     slug: "debug/ui",
     name: "UI reference",
@@ -45,7 +45,7 @@ export const uiReference: AppView = {
 };
 ```
 
-Then open `/debug/ui` on the frontend URL `corabase dev` prints. Use it to check spacing and dark mode before you call a view done. It is a development aid, a quarter of a megabyte of demo UI: drop it before shipping, or load it with `React.lazy` as the Corabase app does.
+Then open `/debug/ui` on the frontend URL `cora dev` prints. Use it to check spacing and dark mode before you call a view done. It is a development aid, a quarter of a megabyte of demo UI: drop it before shipping, or load it with `React.lazy` as the Corabase app does.
 
 ### What to read for what you're building
 

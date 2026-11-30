@@ -12,7 +12,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { BrowserRouter } from "react-router";
 import type { DataDriver } from "@corabase/types";
 import type { AdminCollection } from "@corabase/cms-types";
-import { Rebase } from "@corabase/app";
+import { Corabase } from "@corabase/app";
 import { CollectionsProvider, RecordDetail } from "@corabase/cms";
 import { clearFetchCache } from "../../../app/src/hooks/data/useFetch";
 import { fakeStorageSource } from "../helpers/fakes";
@@ -81,12 +81,12 @@ function authAs(roles: string[]) {
 
 function Page({ children, roles = ["editor"] }: { children: React.ReactNode, roles?: string[] }) {
     return (
-        <Rebase authController={authAs(roles)} storageSource={fakeStorageSource()}
+        <Corabase authController={authAs(roles)} storageSource={fakeStorageSource()}
             dataSources={[{ key: "(default)", engine: "postgres", driver }]}>
             <BrowserRouter>
                 <main>{children}</main>
             </BrowserRouter>
-        </Rebase>
+        </Corabase>
     );
 }
 

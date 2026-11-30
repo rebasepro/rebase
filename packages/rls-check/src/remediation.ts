@@ -45,7 +45,7 @@ import {
     exposedGrantees,
     foreignKeysOf,
     isPublicRole,
-    isRebaseManagedPolicy,
+    isCorabaseManagedPolicy,
     OWNER_COLUMNS,
     policiesFor,
     qi,
@@ -74,7 +74,7 @@ import type { DbPolicy, DbRelation, DbSnapshot, Finding, PolicyCommand } from ".
  * - `rebase-config`: the object is compiled by Corabase from a table's `rls`
  *   (a `defineTable` in `backend/schema/`) and re-made on every boot, so SQL
  *   would be undone. Edit
- *   the rule ({@link RebaseEquivalent.snippet}) and run `corabase db push`.
+ *   the rule ({@link CorabaseEquivalent.snippet}) and run `cora db push`.
  * - `manual`: no statement can be written without a decision only a person
  *   can make. {@link Remediation.summary} says what to decide.
  */
@@ -95,7 +95,7 @@ export interface AlternativeFix {
 }
 
 /** The same fix, said the Corabase way. */
-export interface RebaseEquivalent {
+export interface CorabaseEquivalent {
     /** False when a table's `rls` cannot express this fix; `note` says why. */
     applicable: boolean;
     /** The `rls` array, as TypeScript source. Null when not applicable. */
@@ -115,7 +115,7 @@ export interface Remediation {
     alternatives: AlternativeFix[];
     /** What applying the fix changes besides clearing the finding. */
     caveats: string[];
-    rebase: RebaseEquivalent;
+    rebase: CorabaseEquivalent;
 }
 
 // ---------------------------------------------------------------------------
@@ -165,7 +165,7 @@ function tableSnippet(schema: string, table: string, rules: RuleSpec[]): string 
     ].join("\n");
 }
 
-function rebaseRules(schema: string, table: string, rules: RuleSpec[], note: string): RebaseEquivalent {
+function rebaseRules(schema: string, table: string, rules: RuleSpec[], note: string): CorabaseEquivalent {
     return {
         applicable: true,
         rls: rulesSource(rules),
@@ -174,7 +174,7 @@ function rebaseRules(schema: string, table: string, rules: RuleSpec[], note: str
     };
 }
 
-function noRebaseRule(note: string): RebaseEquivalent {
+function noRebaseRule(note: string): CorabaseEquivalent {
     return { applicable: false, rls: null, snippet: null, note };
 }
 
@@ -198,7 +198,7 @@ function rawRule(
     withCheck: string | null
 ): RuleSpec {
     return {
-        ...(isRebaseManagedPolicy(snapshot, policy) ? {} : { name: policy.name }),
+        ...(isCorabaseManagedPolicy(snapshot, policy) ? {} : { name: policy.name }),
         operation: OPERATION[policy.command],
         ...(policy.permissive ? {} : { mode: "restrictive" as const }),
         ...(using !== null ? { using } : {}),
@@ -208,7 +208,7 @@ function rawRule(
 
 function ownerRule(snapshot: DbSnapshot, policy: DbPolicy | undefined, operation: RuleOperation, ownerField: string): RuleSpec {
     return {
-        ...(policy && !isRebaseManagedPolicy(snapshot, policy) ? { name: policy.name } : {}),
+        ...(policy && !isCorabaseManagedPolicy(snapshot, policy) ? { name: policy.name } : {}),
         operation,
         ...(policy && !policy.permissive ? { mode: "restrictive" as const } : {}),
         ownerField
@@ -217,7 +217,7 @@ function ownerRule(snapshot: DbSnapshot, policy: DbPolicy | undefined, operation
 
 const OWNER_FIELD_NOTE =
     "Corabase enables row-level security on every table it declares and compiles each rule into a policy " +
-    "at boot and on `corabase db push`; `ownerField` compiles to `<column>::text = rebase.uid()`, so a row is " +
+    "at boot and on `cora db push`; `ownerField` compiles to `<column>::text = rebase.uid()`, so a row is " +
     "visible and writable only to the user whose id it holds.";
 
 const RAW_RULE_NOTE =
@@ -344,7 +344,7 @@ function managedCaveat(policy: DbPolicy): string {
     return (
         `Policy "${policy.name}" is compiled by Corabase from a table's \`rls\` and dropped and ` +
         "re-created on every boot, so an ALTER POLICY would be undone at the next restart. Change the rule, " +
-        "then redeploy or run `corabase db push`. A table that says `rls: \"inherit\"` takes `defaultRls` " +
+        "then redeploy or run `cora db push`. A table that says `rls: \"inherit\"` takes `defaultRls` " +
         "from backend/schema/index.ts — a stock scaffold's unfiltered read rule lives there."
     );
 }
@@ -395,7 +395,7 @@ function scopePolicyToOwner(
     const rule = ownerRule(snapshot, policy, OPERATION[policy.command], scope.ownerField);
     const rebase = rebaseRules(policy.schema, policy.table, [rule], OWNER_FIELD_NOTE);
 
-    if (isRebaseManagedPolicy(snapshot, policy)) {
+    if (isCorabaseManagedPolicy(snapshot, policy)) {
         return {
             summary: words.managedSummary,
             apply: "rebase-config",
@@ -956,7 +956,7 @@ function unqualifiedColumnInSubquery(snapshot: DbSnapshot, finding: Finding): Re
         };
     }
 
-    if (isRebaseManagedPolicy(snapshot, policy)) {
+    if (isCorabaseManagedPolicy(snapshot, policy)) {
         return {
             summary: `Qualify \`${column}\` in the rule that compiles to ${where(finding)}, so it names the row being checked.`,
             apply: "rebase-config",
@@ -999,7 +999,7 @@ function currentSettingThrows(snapshot: DbSnapshot, finding: Finding): Remediati
         fixed["WITH CHECK"] ?? policy.withCheck
     )], rawRuleNote(snapshot, policy.using, policy.withCheck));
 
-    if (isRebaseManagedPolicy(snapshot, policy)) {
+    if (isCorabaseManagedPolicy(snapshot, policy)) {
         return {
             summary: `Pass missing_ok (a second argument, true) to current_setting in the rule that compiles to ${where(finding)}.`,
             apply: "rebase-config",
@@ -1043,7 +1043,7 @@ function policyRoleUnreachable(snapshot: DbSnapshot, finding: Finding): Remediat
         "A rule without `pgRoles` applies TO PUBLIC — every connection — and Corabase's API decides who is signed " +
         `in; \`pgRoles\` is what pointed these policies at ${named.join(", ")}. ${RAW_RULE_NOTE}`);
 
-    if (policies.every((p) => isRebaseManagedPolicy(snapshot, p))) {
+    if (policies.every((p) => isCorabaseManagedPolicy(snapshot, p))) {
         return {
             summary:
                 `Remove \`pgRoles\` from the rules that compile to the policies on ${schema}.${table}, or set it ` +
@@ -1104,3 +1104,7 @@ export function remediationFor(snapshot: DbSnapshot, finding: Finding): Remediat
     const build = REMEDIATIONS[finding.id];
     return build ? build(snapshot, finding) : unresolved(finding);
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseEquivalent` in 0.39. */
+export type { CorabaseEquivalent as RebaseEquivalent };

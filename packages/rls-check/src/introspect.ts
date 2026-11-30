@@ -479,7 +479,7 @@ export interface Reader {
  * development database serves every client on ONE shared PGlite session, and
  * a session-level `default_transaction_read_only = on` left there made the
  * running dev backend, `db push` and sign-up fail every write with "cannot
- * execute … in a read-only transaction" until `corabase db stop`. A pooler in
+ * execute … in a read-only transaction" until `cora db stop`. A pooler in
  * transaction mode hands a session to the next client the same way.
  */
 function beginReadOnly(client: Client, timeoutMs: number): () => Promise<void> {

@@ -6,7 +6,7 @@ import * as path from "path";
 import type { BackendBootstrapper, DataDriver } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, fakeDataDriver, idleServer } from "./helpers/server-b-fakes";
 import { STORAGE_ORPHANS_TASK } from "../src/storage/orphan-scans";
@@ -49,7 +49,7 @@ function bootstrapperFor(calls: { sql: string; params: unknown[] }[]): BackendBo
     });
 }
 
-type Backend = Awaited<ReturnType<typeof initializeRebaseBackend>>;
+type Backend = Awaited<ReturnType<typeof initializeCorabaseBackend>>;
 
 describe("the storage.orphans job handler", () => {
     let root: string;
@@ -67,7 +67,7 @@ describe("the storage.orphans job handler", () => {
     /** The tasks a worker of this backend claims, read off its claim statement. */
     async function claimedTasks(options: { admin: boolean }): Promise<unknown[]> {
         const calls: { sql: string; params: unknown[] }[] = [];
-        const backend = await initializeRebaseBackend({
+        const backend = await initializeCorabaseBackend({
             app: new Hono<HonoEnv>(),
             server: idleServer(),
             ...tablesFrom([collection("posts")]),

@@ -5,10 +5,10 @@
  * the reason the last good backup is deleted. It then deleted the corrupt file
  * only for object-storage destinations, where it was a temp file. On a local
  * destination the file *is* the backup: it stayed in the backup directory
- * under a valid-looking name, `corabase db backups list` showed it, and
+ * under a valid-looking name, `cora db backups list` showed it, and
  * retention — which ranks by timestamp and never opens a file — counted it
  * among the `keepMinimum` newest while pruning a real backup beneath it.
- * `corabase db backup` already discarded it; the scheduled door did not.
+ * `cora db backup` already discarded it; the scheduled door did not.
  */
 import fs from "fs";
 import os from "os";

@@ -1,5 +1,5 @@
 /**
- * `corabase migrate collections-to-tables [dir]`: the command a project on the
+ * `cora migrate collections-to-tables [dir]`: the command a project on the
  * `config/collections` layout runs to move to `backend/schema` (+
  * `frontend/src/cms`). The runtime and every CLI command refuse the old layout
  * with this command in the message (`LEGACY_LAYOUT_REMEDY`).
@@ -20,10 +20,10 @@ import type { ManualStep, MigrationReport, Note } from "./types";
 /** The help page. */
 export function printCollectionsToTablesHelp(): void {
     console.log(`
-${chalk.bold("corabase migrate collections-to-tables")} — move a project from config/collections to backend/schema
+${chalk.bold("cora migrate collections-to-tables")} — move a project from config/collections to backend/schema
 
 ${chalk.bold("Usage")}
-  corabase migrate collections-to-tables [dir] [options]
+  cora migrate collections-to-tables [dir] [options]
 
   ${chalk.gray("dir")}   The project root (where corabase.json and config/ are). Default: the current directory.
 
@@ -48,7 +48,7 @@ ${chalk.bold("Options")}
   --json      One JSON document on stdout: files, refusals, notes, manual steps, the SQL check
   --force     Run on a dirty git tree, and replace output files that hold something else
               (an earlier run's output you edited). Without it, both are refused and nothing is written.
-  --skip-sdk-calls  Leave the project's own code as it is; run corabase migrate sdk-calls later
+  --skip-sdk-calls  Leave the project's own code as it is; run cora migrate sdk-calls later
   --accept-rule-changes  With --check: the rules listed under "Review before deploying" were reviewed.
               Without it, --check exits 1 while any rule changes meaning.
 
@@ -71,8 +71,8 @@ ${chalk.bold("Safety")}
   ${chalk.bold("Review before deploying")} — printed last — lists every security rule whose policy now grants
   something different (e.g. a bare access: "authenticated", which granted nothing before and
   admits every signed-in caller now). And against the project's database, after migrating:
-    corabase db push --dry-run     expect "No changes: the database already matches these tables."
-    corabase doctor --policies     expect no policy drift
+    cora db push --dry-run     expect "No changes: the database already matches these tables."
+    cora doctor --policies     expect no policy drift
   Any policy difference either lists is a change in who can access what.
 `);
 }
@@ -84,7 +84,7 @@ function printReport(report: MigrationReport): void {
     const refused = report.collections.filter(outcome => outcome.kind === "refused");
     const firestoreByHand = firestore.filter(outcome => outcome.frontendFile === undefined).length;
     console.log("");
-    console.log(chalk.bold(`corabase migrate collections-to-tables — ${report.projectRoot}`));
+    console.log(chalk.bold(`cora migrate collections-to-tables — ${report.projectRoot}`));
     console.log("");
     if (report.collections.length > 0) {
         console.log(`  ${report.collections.length} collection(s): ${tables.length} table(s), ${firestore.length} Firestore${firestoreByHand > 0 ? ` (${firestoreByHand} to write by hand, see the steps)` : ""}, ${refused.length} refused; ${customized.length} customization file(s)`);
@@ -165,8 +165,8 @@ function printReport(report: MigrationReport): void {
         console.log("");
         console.log("  The SQL check proves the files were converted faithfully, not what the rules mean. Before deploying,");
         console.log("  against the project's database:");
-        console.log(chalk.cyan("    corabase db push --dry-run") + chalk.gray("   expect \"No changes: the database already matches these tables.\""));
-        console.log(chalk.cyan("    corabase doctor --policies") + chalk.gray("   expect no policy drift"));
+        console.log(chalk.cyan("    cora db push --dry-run") + chalk.gray("   expect \"No changes: the database already matches these tables.\""));
+        console.log(chalk.cyan("    cora doctor --policies") + chalk.gray("   expect no policy drift"));
         console.log("  Any policy difference either lists is a change in who can access what.");
     }
     printRuleChanges(report);
@@ -303,15 +303,15 @@ function printSdkSection(sdk: SdkRewriteReport): void {
     }
 }
 
-/** The help page of `corabase migrate sdk-calls`. */
+/** The help page of `cora migrate sdk-calls`. */
 export function printSdkCallsHelp(): void {
     console.log(`
-${chalk.bold("corabase migrate sdk-calls")} — rewrite a project's own code for the SDK rename
+${chalk.bold("cora migrate sdk-calls")} — rewrite a project's own code for the SDK rename
 
 ${chalk.bold("Usage")}
-  corabase migrate sdk-calls [dir] [--dry-run] [--json] [--force]
+  cora migrate sdk-calls [dir] [--dry-run] [--json] [--force]
 
-  Part of ${chalk.cyan("corabase migrate collections-to-tables")}; run it alone on a project already migrated.
+  Part of ${chalk.cyan("cora migrate collections-to-tables")}; run it alone on a project already migrated.
   data.collection("x") → data.table("x") on the SDK data surface, createRebaseClient options,
   generated type names, batch operations, error codes, offline options, typed accessors,
   setCollectionCallbacks → setTableHooks (hook props adapted), storageAuthorize data, and the
@@ -321,7 +321,7 @@ ${chalk.bold("Usage")}
   .dataAsAdmin, or in .data with a literal table name, is rewritten and listed for review — as are
   test doubles a data/dataAsAdmin slot holds ({ dataAsAdmin: { collection: … } }) and, in test
   files, source-text assertions (collection("x") in a string or regex).
-  Generated SDK files are not rewritten: run corabase generate-sdk.
+  Generated SDK files are not rewritten: run cora generate-sdk.
 
   Imports of names 0.31 moved to another package (the admin-panel helpers and types that left
   @corabase/types and @corabase/common for @corabase/cms-types, the migration lift now in
@@ -350,7 +350,7 @@ ${chalk.bold("Manual steps")}
 }
 
 /**
- * Run \`corabase migrate sdk-calls\`.
+ * Run \`cora migrate sdk-calls\`.
  *
  * @param dir the project directory, as typed
  * @param aliases specifiers mapped to files, for the type checker (in-repo runs)
@@ -372,7 +372,7 @@ export async function runSdkCalls(flags: { dryRun?: boolean; json?: boolean; for
     if (flags.json) {
         console.log(JSON.stringify({ status: flags.dryRun ? "planned" : files.size > 0 ? "rewritten" : "nothing-to-do", ...report }, null, 2));
     } else {
-        console.log(chalk.bold(`\ncorabase migrate sdk-calls — ${root}`));
+        console.log(chalk.bold(`\ncora migrate sdk-calls — ${root}`));
         printSdkSection(report);
         const steps = groupSteps(report.manualSteps);
         if (steps.length > 0) console.log(chalk.bold(`\n  Manual steps (${steps.length}):`));

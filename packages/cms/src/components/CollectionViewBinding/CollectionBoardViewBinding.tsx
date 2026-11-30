@@ -31,7 +31,7 @@ import {
     useAuthController,
     useCustomizationController,
     useData,
-    useRebaseContext,
+    useCorabaseContext,
     useTranslation,
     useSlot
 } from "@corabase/app";
@@ -85,7 +85,7 @@ export function CollectionBoardViewBinding<M extends Record<string, unknown> = R
     renderActions
 }: CollectionBoardViewBindingProps<M>) {
     const customizationController = useCustomizationController();
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
     const dataClient = useData();
     const sidePanelController = useSidePanel();
     const analyticsController = useAnalyticsController();

@@ -1,5 +1,5 @@
 ---
-sourceHash: 97540f6129807d49
+sourceHash: 7febd0099ae65dfb
 title: Déploiement
 sidebar_label: Déploiement
 description: Déployez votre projet Corabase en production à l'aide de Docker, de plateformes cloud ou d'installations manuelles.
@@ -16,7 +16,7 @@ Il n'y a pas de service d'administration séparé : le panneau d'administration 
 
 | Type de projet | L'URL racine affiche | Le panneau d'administration se trouve sur |
 |----------------|----------------------|-------------------------------------------|
-| Structure par défaut (`corabase init`) | Le panneau d'administration | `/` — le frontend **est** l'administration |
+| Structure par défaut (`cora init`) | Le panneau d'administration | `/` — le frontend **est** l'administration |
 | Frontend de produit personnalisé | Votre application | Là où vous le montez, généralement `/admin` — voir [Modifier l'URL de base](#modifier-lurl-de-base) |
 | Administration en tant qu'application sur son propre nom d'hôte | Votre application | `https://admin.example.com/`, servi par le même serveur — voir [Modifier l'URL de base](#modifier-lurl-de-base) |
 | Projet backend uniquement | Rien (API seulement) | Non déployé |
@@ -29,7 +29,7 @@ Un nouveau déploiement en **production** ne propose pas d'écran d'initialisati
 
 Le projet généré inclut déjà un fichier `docker-compose.yml` fonctionnel — **ce
 fichier est celui à utiliser pour un projet échafaudé**, tel quel plutôt que
-rédigé à la main ou copié depuis ailleurs. `corabase init` a renseigné ses secrets, son
+rédigé à la main ou copié depuis ailleurs. `cora init` a renseigné ses secrets, son
 premier compte administrateur et sa version de runtime verrouillée, et il est démarré par
 la porte de validation du framework lui-même à chaque push. Il exécute **deux** conteneurs,
 Postgres et le runtime Corabase publié avec votre bundle compilé monté
@@ -42,11 +42,11 @@ issu du dépôt Corabase — ainsi que les deux éléments que ce fichier omet d
 un pooler de connexions, et l'exécution des fonctions ainsi que du worker de jobs en tant que processus distincts.
 
 ```bash
-corabase build          # produces ./dist-bundle
+cora build          # produces ./dist-bundle
 docker compose up -d
 ```
 
-Exécutez toujours `corabase build` en premier : le service `api` monte `./dist-bundle`, et
+Exécutez toujours `cora build` en premier : le service `api` monte `./dist-bundle`, et
 sans lui, le conteneur démarre sur un répertoire vide.
 
 La structure du fichier généré :
@@ -82,7 +82,7 @@ services:
       CORABASE_ADMIN_PASSWORD: ${CORABASE_ADMIN_PASSWORD:?set CORABASE_ADMIN_PASSWORD in .env}
       DISABLE_SELF_REGISTRATION: ${DISABLE_SELF_REGISTRATION:-true}
     volumes:
-      # Your built project, from `corabase build`. Read-only: the build vendors
+      # Your built project, from `cora build`. Read-only: the build vendors
       # the bundle's dependencies by default, so nothing has to write here.
       - ./dist-bundle:/bundle:ro
 
@@ -92,12 +92,12 @@ volumes:
 
 Consultez [Votre premier administrateur](#votre-premier-administrateur) ci-dessous pour les trois lignes `CORABASE_ADMIN_*` / `DISABLE_SELF_REGISTRATION`.
 
-Le bundle est monté en lecture seule. `corabase build` installe les dépendances
+Le bundle est monté en lecture seule. `cora build` installe les dépendances
 déclarées du projet dans `dist-bundle` sauf si vous passez l'option `--no-vendor`, auquel cas le
 runtime les installe à chaque démarrage et le point de montage doit être accessible en écriture — retirez alors
 le `:ro`. Voir [Auto-hébergement](/docs/deployment/self-hosting/#dependencies).
 
-`corabase init` écrit l'ensemble de ces valeurs dans `.env` pour vous, y compris un mot de passe
+`cora init` écrit l'ensemble de ces valeurs dans `.env` pour vous, y compris un mot de passe
 administrateur généré. Chacune est déclarée avec `${VAR:?…}`, de sorte qu'une variable manquante interrompt la
 pile avec un message la désignant plutôt que de démarrer une configuration incomplète —
 et Compose interpolant l'ensemble du fichier avant de sélectionner les services, une variable manquante
@@ -159,9 +159,9 @@ refuse l'inscription d'initialisation avec l'erreur `SETUP_REQUIRED`, un compte 
 via l'inscription ouverte reste un compte ordinaire, `GET /api/auth/config` n'annonce jamais
 `needsSetup`, et `POST /api/admin/bootstrap` est refusé.
 
-`corabase dev` lit le même fichier `.env` et ignore délibérément les deux variables, en l'indiquant
+`cora dev` lit le même fichier `.env` et ignore délibérément les deux variables, en l'indiquant
 au démarrage : en local, la première inscription reste la méthode d'accès. Les valeurs
-inscrites par `corabase init` sont destinées au démarrage en production. Effectuer le seeding des deux côtés
+inscrites par `cora init` sont destinées au démarrage en production. Effectuer le seeding des deux côtés
 consommerait cette fenêtre avant même que le développeur n'ait ouvert l'application, ce qui conduisait
 la toute première étape du guide de démarrage rapide à produire un compte sans rôle.
 
@@ -218,7 +218,7 @@ aucun compilateur et n'a aucun moyen de charger un **module natif** — c'est-à
 binaire `.node` précompilé. Le cas le plus fréquent est de loin `sharp`, qui représente également la dépendance
 évidente pour tout service traitant des images.
 
-`corabase cloud deploy` refuse ce cas de figure avant même le téléversement :
+`cora cloud deploy` refuse ce cas de figure avant même le téléversement :
 
 ```
 This bundle depends on native modules (sharp), which the managed runtime cannot run
@@ -248,7 +248,7 @@ En production, le backend peut servir le frontend sous forme de SPA statique :
 import { serveSPA } from "@corabase/server";
 import path from "path";
 
-// After initializeRebaseBackend()
+// After initializeCorabaseBackend()
 serveSPA(app, { frontendPath: path.resolve(process.cwd(), "../frontend/dist") });
 ```
 
@@ -310,7 +310,7 @@ accessible sur `/api` également sur ce nom d'hôte. Voir
 pour comprendre comment les requêtes sont associées et comment le déploiement sur Corabase Cloud gère le
 nom d'hôte.
 
-`corabase build` transmet `path` à Vite sous la forme de `base` (via `CORABASE_APP_BASE`), Vite le
+`cora build` transmet `path` à Vite sous la forme de `base` (via `CORABASE_APP_BASE`), Vite le
 restitue sous `import.meta.env.BASE_URL`, et le fichier `main.tsx` de la structure de base
 le transmet déjà au routeur — ainsi, les assets, les routes et le serveur sont tous synchronisés
 sans avoir à renseigner le préfixe à trois reprises :
@@ -341,7 +341,7 @@ de l'onglet ou de la saisie d'une URL ; la navigation à l'intérieur de l'appli
 **Backend** — si vous déplacez également l'API, mettez à jour son chemin de base :
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     // ...
     basePath: "/admin/api"
 });
@@ -356,10 +356,10 @@ afin que la correspondance URL⇄table prenne en compte ce préfixe — sinon, l
 indicateur de chargement sans récupérer de données :
 
 ```tsx
-<RebaseCMS tableCustomizations={tableCustomizations} basePath="/admin" />
+<CorabaseCMS tableCustomizations={tableCustomizations} basePath="/admin" />
 ```
 
-Définissez **soit** le `basename` du routeur **soit** le `basePath` de `RebaseCMS` — mais pas les deux, sans quoi le
+Définissez **soit** le `basename` du routeur **soit** le `basePath` de `CorabaseCMS` — mais pas les deux, sans quoi le
 préfixe serait appliqué deux fois.
 :::
 

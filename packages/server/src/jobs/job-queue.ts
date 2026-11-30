@@ -353,7 +353,7 @@ export function createJobQueue(store: JobStore, options: JobQueueOptions = {}): 
             void tick();
         }, delayMs);
         // Never hold the process open. A queue with nothing to do should not be
-        // the reason `corabase dev` will not exit.
+        // the reason `cora dev` will not exit.
         timer.unref?.();
     }
 

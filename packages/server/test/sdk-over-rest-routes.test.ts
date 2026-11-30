@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { Hono } from "hono";
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 import type { BatchWriteOperation, DataDriver, SaveProps } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
@@ -21,7 +21,7 @@ import { tablesFromCollections } from "./helpers/tables";
  * to `/data/posts` and a route test asserting that a POST there is a plain
  * insert, and so every online `upsert()` of an existing row was a 409.
  *
- * Here the real `createRebaseClient` is handed a `fetch` that is the real
+ * Here the real `createCorabaseClient` is handed a `fetch` that is the real
  * `RestApiGenerator` router, over a stub driver that behaves like Postgres
  * where it matters (a plain INSERT of an existing key raises 23505).
  */
@@ -50,7 +50,7 @@ const orderItems: LegacyCollectionConfig = {
 const GROUPS = 62;
 
 interface Harness {
-    client: ReturnType<typeof createRebaseClient>;
+    client: ReturnType<typeof createCorabaseClient>;
     saves: SaveProps[];
     batches: BatchWriteOperation[][];
 }
@@ -118,7 +118,7 @@ function createHarness(
     });
     app.route("/api/data", new RestApiGenerator(tablesFromCollections(collections), driver).generateRoutes());
 
-    const client = createRebaseClient({
+    const client = createCorabaseClient({
         baseUrl: "http://rebase.test",
         realtime: false,
         token: "t",

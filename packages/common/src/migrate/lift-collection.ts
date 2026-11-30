@@ -3,7 +3,7 @@
  * rewritten as the `defineTable` / `defineAuthTable` / `defineView` it is.
  *
  * Plain object-to-object conversion — no source text. It is the semantic core
- * of `corabase migrate collections-to-tables`, which prints its result as
+ * of `cora migrate collections-to-tables`, which prints its result as
  * source, and the test fixtures written as legacy literals go through it (so
  * they double as its regression suite). It is migration tooling, not a
  * runtime path (the one runtime caller left, server-postgres's transitional

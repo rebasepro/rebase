@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { RebaseWebSocketClient } from "./websocket";
+import { CorabaseWebSocketClient } from "./websocket";
 import { or, cond } from "@corabase/common";
 import type { ListenCollectionProps } from "@corabase/types";
 
@@ -55,7 +55,7 @@ describe("collection subscription identity", () => {
         b: Omit<ListenCollectionProps, "path" | "onUpdate" | "onError">
     ) {
         const { FakeWS, sent } = fakeSocket();
-        const client = new RebaseWebSocketClient({
+        const client = new CorabaseWebSocketClient({
             websocketUrl: "ws://localhost:1234",
             WebSocket: FakeWS,
             getAuthToken: async () => "token"

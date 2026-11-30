@@ -1,5 +1,5 @@
 ---
-sourceHash: bd3b9864394684b1
+sourceHash: f238ec5e0177d07f
 title: Redirecciones y URLs limpias
 sidebar_label: Redirecciones y URLs limpias
 description: "Una aplicación estática en corabase.json puede responder solicitudes con redirecciones (coincidencia de :param al estilo Vercel, condiciones de host, host negado y consulta) y servir x.html en /x con cleanUrls."
@@ -62,7 +62,7 @@ Una aplicación cuyo único propósito es una redirección envía el dominio ra�
 "www": { "type": "static", "root": "site", "output": "site", "path": "https://www.example.com", "cleanUrls": true }
 ```
 
-`root` y `output` siguen indicando un directorio, el cual un despliegue necesita que exista: mantén un archivo marcador de posición en él, como un `index.html`, ya que git no conserva directorios vacíos. Ninguna solicitud llega a él. En Corabase Cloud, el despliegue registra `example.com` como el nombre de host de cualquier aplicación e imprime el registro A que necesita el apex del dominio. A diferencia de [`corabase cloud domains redirect`](/docs/cli/cloud/), que envía un dominio al dominio principal del proyecto, una redirección puede enviarlo a cualquier lugar, y un dominio en el que se sirve una aplicación nunca se redirige al principal.
+`root` y `output` siguen indicando un directorio, el cual un despliegue necesita que exista: mantén un archivo marcador de posición en él, como un `index.html`, ya que git no conserva directorios vacíos. Ninguna solicitud llega a él. En Corabase Cloud, el despliegue registra `example.com` como el nombre de host de cualquier aplicación e imprime el registro A que necesita el apex del dominio. A diferencia de [`cora cloud domains redirect`](/docs/cli/cloud/), que envía un dominio al dominio principal del proyecto, una redirección puede enviarlo a cualquier lugar, y un dominio en el que se sirve una aplicación nunca se redirige al principal.
 
 ## `cleanUrls`
 
@@ -114,7 +114,7 @@ Un proyecto de Vercel por dominio se convierte en una aplicación estática por 
 
 ## Dónde se aplican
 
-Ambos son servidos por el runtime, desde el bundle compilado, dondequiera que se ejecute: `corabase start`, un servidor autohospedado, y en Corabase Cloud cada aplicación estática que `corabase cloud deploy` integra en el bundle del backend. Con `corabase dev`, el backend de desarrollo sirve una aplicación sin paso de compilación con ambos. Una aplicación con compilación se ejecuta en el servidor de desarrollo de Vite, que no aplica ninguno; pruébalos con una compilación usando `corabase start`. Una aplicación estática desplegada en Corabase Cloud por sí sola (`corabase cloud deploy <app>`) es servida por alojamiento estático, que aún no los aplica, por lo que ese despliegue es rechazado; despliega el backend, que integra la aplicación.
+Ambos son servidos por el runtime, desde el bundle compilado, dondequiera que se ejecute: `cora start`, un servidor autohospedado, y en Corabase Cloud cada aplicación estática que `cora cloud deploy` integra en el bundle del backend. Con `cora dev`, el backend de desarrollo sirve una aplicación sin paso de compilación con ambos. Una aplicación con compilación se ejecuta en el servidor de desarrollo de Vite, que no aplica ninguno; pruébalos con una compilación usando `cora start`. Una aplicación estática desplegada en Corabase Cloud por sí sola (`cora cloud deploy <app>`) es servida por alojamiento estático, que aún no los aplica, por lo que ese despliegue es rechazado; despliega el backend, que integra la aplicación.
 
 ## Relacionado
 

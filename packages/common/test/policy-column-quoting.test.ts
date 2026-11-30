@@ -16,7 +16,7 @@
  * deploy logs a policy applied successfully.
  *
  * These names are not exotic. `columnName` is used verbatim and
- * `corabase schema introspect` populates it from the live database, so any
+ * `cora schema introspect` populates it from the live database, so any
  * camelCase table adopted from an existing project arrives spelled this way.
  */
 import { describe, it, expect } from "@jest/globals";

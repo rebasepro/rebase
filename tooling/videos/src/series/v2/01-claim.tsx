@@ -9,7 +9,7 @@ import { Body, checkFilm, Headline, lines, Log, Prompt, useBodyFor, useCue, Wind
  * 01 — ZERO-ACCOUNT AGENT PROVISIONING (`claim`).
  *
  * A coding agent deploys a live backend with Postgres and a public URL before
- * anyone creates an account: `corabase cloud init --claim`. Until claimed, mail
+ * anyone creates an account: `cora cloud init --claim`. Until claimed, mail
  * ports stay closed, secrets stay redacted, and the stack self-destructs after
  * 72 hours. Clicking the single-use claim link moves the project into an org,
  * revokes the agent's bootstrap token, and rotates `CORABASE_SERVICE_KEY` with
@@ -128,7 +128,7 @@ const Run: React.FC = () => {
             <Headline text={RUN_HEADLINE} at={2} accent={ACCENT} mark={["zero", "account"]} />
             <Body x={x} y={y} w={w}>
                 <Window title="zsh · ~/shop" at={0} accent={ACCENT} pad={tall ? "20px 22px" : "24px 28px"}>
-                    <Prompt command="corabase cloud init --claim" at={2} size={tall ? 23 : 27} rate={0.45} />
+                    <Prompt command="cora cloud init --claim" at={2} size={tall ? 23 : 27} rate={0.45} />
                     <div style={{ height: 10 }} />
                     <Log
                         size={logSize}
@@ -937,7 +937,7 @@ export const CLAIM: FilmSpec = checkFilm({
     accent: ACCENT,
     backdrop: "neat",
     palette: "ice",
-    endCommand: "corabase cloud init --claim",
+    endCommand: "cora cloud init --claim",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },
     close: { line: "close", plus: -2 },

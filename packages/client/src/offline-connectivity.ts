@@ -1,4 +1,4 @@
-import { RebaseApiError } from "./transport";
+import { CorabaseApiError } from "./transport";
 import { unref } from "@corabase/utils";
 
 /**
@@ -26,7 +26,7 @@ export type TimerHandle = ReturnType<typeof setTimeout> | number;
  *
  * One question, one answer: `status === 0` is how a transport spells "there
  * was no response at all", and the transport now wraps every `fetch` rejection
- * into a `RebaseApiError` carrying it. This used to also sniff for the shapes
+ * into a `CorabaseApiError` carrying it. This used to also sniff for the shapes
  * a raw `fetch` rejects with — a `TypeError` in a browser, an `AbortError`, a
  * `TimeoutError` — which is a list that has to be kept in step with three
  * runtimes and was wrong in both directions: it missed anything they add, and
@@ -34,7 +34,7 @@ export type TimerHandle = ReturnType<typeof setTimeout> | number;
  * network failure, which quietly served a cached answer in its place.
  */
 export function isNetworkError(error: unknown): boolean {
-    return error instanceof RebaseApiError && error.status === 0;
+    return error instanceof CorabaseApiError && error.status === 0;
 }
 
 /**
@@ -62,7 +62,7 @@ const IDEMPOTENCY_IN_PROGRESS = "IDEMPOTENCY_KEY_IN_PROGRESS";
  * server's own message says, and exactly what this SDK used not to do.
  */
 export function isIdempotencyInProgressError(error: unknown): boolean {
-    return error instanceof RebaseApiError
+    return error instanceof CorabaseApiError
         && error.status === 409
         && error.code === IDEMPOTENCY_IN_PROGRESS;
 }
@@ -75,7 +75,7 @@ export function isIdempotencyInProgressError(error: unknown): boolean {
  * committed, and only its response went missing.
  */
 export function isIdempotencyKeyReusedError(error: unknown): boolean {
-    return error instanceof RebaseApiError
+    return error instanceof CorabaseApiError
         && error.status === 422
         && error.code === "IDEMPOTENCY_KEY_REUSED";
 }
@@ -83,7 +83,7 @@ export function isIdempotencyKeyReusedError(error: unknown): boolean {
 /** Is this failure worth another attempt later? */
 export function isRetryableError(error: unknown): boolean {
     if (isNetworkError(error)) return true;
-    if (!(error instanceof RebaseApiError)) return false;
+    if (!(error instanceof CorabaseApiError)) return false;
     // The one 409 that resolves on its own. A key whose claim outlived the
     // request that took it — the process was killed between the write and the
     // answer — is refused until the claim's lease expires, and giving up on it
@@ -109,7 +109,7 @@ export function isRetryableError(error: unknown): boolean {
  * concluded there was nothing left to do and deleted the write from the queue.
  */
 export function isDuplicateKeyError(error: unknown): boolean {
-    if (!(error instanceof RebaseApiError)) return false;
+    if (!(error instanceof CorabaseApiError)) return false;
     if (error.code === "23505") return true;
     return error.status === 409 && !isIdempotencyInProgressError(error);
 }

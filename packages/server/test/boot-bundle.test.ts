@@ -1,7 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { BUNDLE_FORMAT_VERSION, LEGACY_LAYOUT_REMEDY, RUNTIME_CONTRACT_VERSION, type RebaseBundleEntrypoints } from "@corabase/types";
+import { BUNDLE_FORMAT_VERSION, LEGACY_LAYOUT_REMEDY, RUNTIME_CONTRACT_VERSION, type CorabaseBundleEntrypoints } from "@corabase/types";
 import { BundleError, createSourceBundle, loadBundle, loadBundleProjectExports, readBundleManifest, type LoadedBundle } from "../src/boot/bundle";
 import { warnOnUnusableBundleShape } from "../src/boot/boot";
 
@@ -42,7 +42,7 @@ function writeManifest(overrides: Record<string, unknown> = {}): void {
 }
 
 /** A loaded backend bundle in `scratch` whose manifest declares `entry`. */
-function loadedBundle(entry: RebaseBundleEntrypoints, modules: Partial<Pick<LoadedBundle, "tablesDir" | "storageModule" | "hooksModule">> = {}): LoadedBundle {
+function loadedBundle(entry: CorabaseBundleEntrypoints, modules: Partial<Pick<LoadedBundle, "tablesDir" | "storageModule" | "hooksModule">> = {}): LoadedBundle {
     return {
         dir: scratch,
         manifest: {
@@ -214,7 +214,7 @@ describe("createSourceBundle declares only what the project has", () => {
     });
 
     it("says it is source, which is what makes the schema editor writable", () => {
-        // `corabase dev` boots through here. `boot.ts` passed `schemaEditor:
+        // `cora dev` boots through here. `boot.ts` passed `schemaEditor:
         // false` unconditionally on the ground that "a bundle holds compiled
         // output" — true of the other loader, false of this one.
         expect(createSourceBundle({ projectRoot: scratch }).isSource).toBe(true);
@@ -242,7 +242,7 @@ describe("warnOnUnusableBundleShape", () => {
 /**
  * The managed runtime reads `storageAuthorize` from backend/storage and
  * `hooks` from backend/hooks. Every docs page that shows an
- * `initializeRebaseBackend` option tempts a reader to export it from one of
+ * `initializeCorabaseBackend` option tempts a reader to export it from one of
  * them — and the export was dropped in silence.
  */
 describe("project module exports", () => {

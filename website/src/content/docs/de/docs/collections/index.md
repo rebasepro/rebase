@@ -1,5 +1,5 @@
 ---
-sourceHash: fe2836072e9ab96c
+sourceHash: d146a5ff8c9512d1
 title: Tabellen im CMS
 sidebar_label: Tabellen im CMS
 description: "Wie das CMS jede Postgres-Tabelle ohne Frontend-Konfiguration anzeigt: Labels, das Widget für jeden Spaltentyp, Pflicht- und schreibgeschützte Felder, Relationen, Anzeige-Slots sowie Steuerelemente zum Erstellen, Bearbeiten und Löschen gemäß der Row-Level-Security der Tabelle."
@@ -9,11 +9,11 @@ Wenn Sie das CMS verwenden, beschreiben Sie ihm Ihre Tabellen nicht. Wenn sich j
 
 ```tsx
 // frontend/src/App.tsx: nothing about posts, users or tags here.
-<Rebase client={rebaseClient} authController={authController}>
-    <RebaseAuth/>
-    <RebaseCMS/>
-    <RebaseShell title="Acme"/>
-</Rebase>
+<Corabase client={rebaseClient} authController={authController}>
+    <CorabaseAuth/>
+    <CorabaseCMS/>
+    <CorabaseShell title="Acme"/>
+</Corabase>
 ```
 
 Alles Folgende wird aus dem Deskriptor der Tabelle abgeleitet: ihren Spalten mit ihren Postgres-Typen, Nullable-Eigenschaften, Standardwerten, Validierungs- und Speicherregeln, ihren Relationen sowie ihrer Row-Level-Security-Konfiguration. Um etwas daran zu ändern, fügen Sie eine [`customizeTable`](/docs/frontend/customize-table/)-Datei hinzu; sie gibt nur an, was abweicht.
@@ -24,7 +24,7 @@ Früher las das Panel `config/collections` über ein Vite-Plugin. Jetzt liest es
 
 ## Woher die Tabellen stammen
 
-`<RebaseCMS>` ruft `client.schema.tables()` auf, was `GET /api/schema/tables` abfragt. Die Antwort ist die Liste der Tabellendeskriptoren, bereinigt für den Aufrufer: Eine Tabelle, die er nicht lesen darf, fehlt, ebenso wie eine Spalte, die seine Rollen nicht lesen dürfen (siehe [Feldzugriff](/docs/collections/field-access/)). Hook-Code verlässt niemals den Server; der Deskriptor gibt lediglich an, welche Hooks existieren.
+`<CorabaseCMS>` ruft `client.schema.tables()` auf, was `GET /api/schema/tables` abfragt. Die Antwort ist die Liste der Tabellendeskriptoren, bereinigt für den Aufrufer: Eine Tabelle, die er nicht lesen darf, fehlt, ebenso wie eine Spalte, die seine Rollen nicht lesen dürfen (siehe [Feldzugriff](/docs/collections/field-access/)). Hook-Code verlässt niemals den Server; der Deskriptor gibt lediglich an, welche Hooks existieren.
 
 - Das Panel fragt an, sobald jemand angemeldet ist, und fragt erneut an, wenn sich der angemeldete Benutzer oder dessen Rollen ändern. Einem abgemeldeten Besucher wird keine Tabelle gesendet.
 - Der Server versieht die Antwort mit einem `ETag`. Der Client behält die letzte Antwort und sendet das Tag zurück, sodass ein unverändertes Schema lediglich einen `304` verursacht.
@@ -132,7 +132,7 @@ Dies entscheidet lediglich darüber, was dargestellt wird. Jeder Schreibvorgang 
 
 ## Reihenfolge und Standardwerte
 
-Tabellen erscheinen in der Navigation in der Reihenfolge, in der das Backend sie ausliefert – der Reihenfolge, in der sie aus `backend/schema/index.ts` exportiert werden. Jede öffnet sich in der Tabellenansicht. `customizeTable` legt `group`, `icon`, `defaultViewMode` und den Rest fest; `<RebaseCMS navigationGroupMappings>` ordnet Gruppen über Tabellen hinweg an.
+Tabellen erscheinen in der Navigation in der Reihenfolge, in der das Backend sie ausliefert – der Reihenfolge, in der sie aus `backend/schema/index.ts` exportiert werden. Jede öffnet sich in der Tabellenansicht. `customizeTable` legt `group`, `icon`, `defaultViewMode` und den Rest fest; `<CorabaseCMS navigationGroupMappings>` ordnet Gruppen über Tabellen hinweg an.
 
 ## Ladevorgang und Fehler
 
@@ -144,7 +144,7 @@ Anpassungen, die eine Tabelle benennen, die dem Aufrufer nicht bereitgestellt wi
 
 ## Viele Tabellen
 
-Die Anzahl der Tabellen ist nicht begrenzt. Das Panel benötigt jede Collection, um die Navigation darzustellen, daher werden die Deskriptoren nach der Anmeldung abgerufen; was das Öffnen einer Collection erfordert (die Tabelle, die Datensatzansichten, das Formular), lädt erst dann. Ein großes Schema verlangsamt `corabase db push` mehr als das Panel: Bei 400 oder mehr Tabellen dauert ein Push mehrere zehn Sekunden; siehe [Wie lange ein Push dauert](/docs/cli/schema#corabase-db-push).
+Die Anzahl der Tabellen ist nicht begrenzt. Das Panel benötigt jede Collection, um die Navigation darzustellen, daher werden die Deskriptoren nach der Anmeldung abgerufen; was das Öffnen einer Collection erfordert (die Tabelle, die Datensatzansichten, das Formular), lädt erst dann. Ein großes Schema verlangsamt `cora db push` mehr als das Panel: Bei 400 oder mehr Tabellen dauert ein Push mehrere zehn Sekunden; siehe [Wie lange ein Push dauert](/docs/cli/schema#cora-db-push).
 
 ## Nächste Schritte
 

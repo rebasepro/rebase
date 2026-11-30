@@ -1,5 +1,5 @@
 ---
-sourceHash: 305c3e754157cde6
+sourceHash: f3a055c6685b0ebb
 title: Schnellstart
 sidebar_label: Schnellstart
 description: Erstelle ein neues Corabase-Projekt und führe es lokal in unter 2 Minuten aus.
@@ -26,7 +26,7 @@ Dies richtet ein Projekt mit zwei Packages ein (Scaffolding). Falls Begriffe wie
 - **pnpm** (empfohlen) oder npm
 - **Unter Windows** lies zuerst [Windows](/docs/getting-started/windows/): ein Werkzeug, Atlas, braucht dort ein eigenes Windows-Binary
 
-Keine Datenbankinstallation und kein Docker erforderlich. `corabase dev` führt ein verwaltetes PostgreSQL für das Projekt aus, dessen Daten unter `.rebase/` liegen. Siehe [Variante: Eigene PostgreSQL-Datenbank verwenden](#variante-eigene-postgresql-datenbank-verwenden), wenn du lieber eine eigene bereitstellen möchtest – eine lokale Installation, Neon, Supabase oder den Container, der mit diesem Scaffold mitgeliefert wird.
+Keine Datenbankinstallation und kein Docker erforderlich. `cora dev` führt ein verwaltetes PostgreSQL für das Projekt aus, dessen Daten unter `.rebase/` liegen. Siehe [Variante: Eigene PostgreSQL-Datenbank verwenden](#variante-eigene-postgresql-datenbank-verwenden), wenn du lieber eine eigene bereitstellen möchtest – eine lokale Installation, Neon, Supabase oder den Container, der mit diesem Scaffold mitgeliefert wird.
 
 ## Deine Umgebung ist bereits konfiguriert
 
@@ -45,7 +45,7 @@ pnpm run dev
 ```
 
 Das ist bereits der gesamte erste Durchlauf. Es muss keine Datenbank installiert und kein Schema-Schritt ausgeführt werden:
-Wenn keine `DATABASE_URL` gesetzt ist, startet `corabase dev` eine **verwaltete PostgreSQL-Datenbank (PGlite)**
+Wenn keine `DATABASE_URL` gesetzt ist, startet `cora dev` eine **verwaltete PostgreSQL-Datenbank (PGlite)**
 im Projektverzeichnis, generiert das Drizzle-Schema aus deinen Tabellen und
 erstellt die Tabellen beim Booten – einschließlich der Beispieltabellen `posts`, `authors` und `tags`.
 
@@ -56,10 +56,10 @@ Es startet beide Teile zusammen:
 - **Hot Reload** für beides
 
 Beide Ports werden **aus dem Pfad dieses Projekts abgeleitet** und sind nicht fest vorgegeben, sodass mehrere
-Corabase-Projekte parallel laufen können. `corabase dev` gibt die beiden gebundenen URLs aus –
+Corabase-Projekte parallel laufen können. `cora dev` gibt die beiden gebundenen URLs aus –
 **verwende diese**, nicht `localhost:3001` / `localhost:5173`. (`PORT` und `VITE_API_URL`
-in `.env` konfigurieren `corabase start`, das das erstellte Bundle ausführt, und werden hier ignoriert.)
-Mit `corabase dev --port 3001` kannst du einen festen Port vorgeben.
+in `.env` konfigurieren `cora start`, das das erstellte Bundle ausführt, und werden hier ignoriert.)
+Mit `cora dev --port 3001` kannst du einen festen Port vorgeben.
 
 ### Wissenswerte Flags
 
@@ -69,7 +69,7 @@ Mit `corabase dev --port 3001` kannst du einen festen Port vorgeben.
 | `--headless` | `init` | Ein Backend ohne `backend/schema/` und ohne UI, das die eigenen Tabellen deiner Datenbank bereitstellt – siehe [Nur Backend](/docs/getting-started/headless/) |
 | `--template <name>` | `init` | Mit einem anderen Template als dem Standard starten |
 | `--install` / `--no-install` | `init` | Den Paketmanager automatisch ausführen oder überspringen |
-| `--docker` | `dev` | PostgreSQL in einem Container anstelle der verwalteten Instanz verwenden. Die anderen Befehle folgen diesem Verhalten, bis `corabase dev` ohne dieses Flag ausgeführt wird. Eine gesetzte `DATABASE_URL` hat Vorrang: In dem Fall wird nichts gestartet, worauf hingewiesen wird |
+| `--docker` | `dev` | PostgreSQL in einem Container anstelle der verwalteten Instanz verwenden. Die anderen Befehle folgen diesem Verhalten, bis `cora dev` ohne dieses Flag ausgeführt wird. Eine gesetzte `DATABASE_URL` hat Vorrang: In dem Fall wird nichts gestartet, worauf hingewiesen wird |
 | `--no-db` | `dev` | Überhaupt keine Datenbank starten – weder den Container noch die verwaltete Instanz. Setze `DATABASE_URL` selbst |
 
 ## Variante: Eigene PostgreSQL-Datenbank verwenden
@@ -114,20 +114,20 @@ docker compose up -d db
 Wenn du dich mit einer bestehenden Datenbank verbindest, die bereits Tabellen enthält, kannst du sie introspektieren, um für jede davon eine `defineTable`-Datei zu generieren:
 
 ```bash
-pnpm corabase schema introspect
+pnpm cora schema introspect
 ```
 
-Dies liest jede Tabelle, Spalte, jeden Fremdschlüssel und jede Row-Level-Security-Richtlinie aus und schreibt `backend/schema/<table>.ts` sowie die `index.ts`, die sie exportiert, sodass du sie nicht manuell erstellen musst. Siehe [`schema introspect`](/docs/cli/schema/#corabase-schema-introspect).
+Dies liest jede Tabelle, Spalte, jeden Fremdschlüssel und jede Row-Level-Security-Richtlinie aus und schreibt `backend/schema/<table>.ts` sowie die `index.ts`, die sie exportiert, sodass du sie nicht manuell erstellen musst. Siehe [`schema introspect`](/docs/cli/schema/#cora-schema-introspect).
 
 ## Erster Login
 
-Wenn du die Frontend-URL öffnest, die `corabase dev` ausgegeben hat, siehst du den Anmeldebildschirm. Der **erste Benutzer**, der sich registriert, wird automatisch zum Admin – dies ist der Bootstrap-Flow.
+Wenn du die Frontend-URL öffnest, die `cora dev` ausgegeben hat, siehst du den Anmeldebildschirm. Der **erste Benutzer**, der sich registriert, wird automatisch zum Admin – dies ist der Bootstrap-Flow.
 
 1. Der Bildschirm öffnet sich mit **Welcome!**, dem Formular für dieses erste Konto
 2. Gib deine E-Mail-Adresse und dein Passwort ein und klicke auf **Create account**
 3. Du bist eingeloggt – mit vollem Admin-Zugriff
 
-`corabase init` hat außerdem `CORABASE_ADMIN_EMAIL` und ein generiertes `CORABASE_ADMIN_PASSWORD` in die `.env` geschrieben. Das sind hier nicht deine Anmeldedaten: `corabase dev` ignoriert sie und weist beim Booten darauf hin. Sie gehören zu einem Produktionsstart – `docker compose up` oder allem mit `NODE_ENV=production` –, bei dem dieses Bootstrap-Zeitfenster geschlossen ist, da der Server bereits unter einem Hostnamen antwortet, bevor du etwas eingeben konntest. Siehe [Dein erster Admin](/docs/getting-started/deployment#your-first-admin).
+`cora init` hat außerdem `CORABASE_ADMIN_EMAIL` und ein generiertes `CORABASE_ADMIN_PASSWORD` in die `.env` geschrieben. Das sind hier nicht deine Anmeldedaten: `cora dev` ignoriert sie und weist beim Booten darauf hin. Sie gehören zu einem Produktionsstart – `docker compose up` oder allem mit `NODE_ENV=production` –, bei dem dieses Bootstrap-Zeitfenster geschlossen ist, da der Server bereits unter einem Hostnamen antwortet, bevor du etwas eingeben konntest. Siehe [Dein erster Admin](/docs/getting-started/deployment#your-first-admin).
 
 ## Definiere deine erste Tabelle
 
@@ -161,7 +161,7 @@ export { products } from "./products";
 
 ## Die Tabelle erstellen
 
-Speichere die Datei. Das ist bereits der gesamte Schritt: `corabase dev` generiert
+Speichere die Datei. Das ist bereits der gesamte Schritt: `cora dev` generiert
 `backend/src/schema.generated.ts` und die SDK-Typen in `generated/sdk/` aus deinen
 Tabellen neu, startet das Backend neu und beim Booten werden die neue Tabelle sowie ihre Row-Level-Security-Richtlinien
 erstellt – und **Products** erscheint in der Navigation des Admin-Panels,
@@ -172,7 +172,7 @@ Spalte ist da.
 
 Um das Erscheinungsbild der Tabelle im Panel anzupassen – ein mehrzeiliger Editor für
 `description`, ein Icon, eine Gruppe –, füge eine Datei zu `frontend/src/cms/` hinzu und übergebe sie
-an `<RebaseCMS tableCustomizations>` in `App.tsx`:
+an `<CorabaseCMS tableCustomizations>` in `App.tsx`:
 
 ```tsx title="frontend/src/cms/products.tsx"
 import { customizeTable } from "@corabase/cms";
@@ -188,7 +188,7 @@ export const productsCms = customizeTable<typeof products>("products", {
 
 Siehe [Anpassen einer Tabelle](/docs/frontend/customize-table/).
 
-`corabase db push` ist für Änderungen gedacht, die beim Booten bewusst unberührt bleiben – eine umbenannte
+`cora db push` ist für Änderungen gedacht, die beim Booten bewusst unberührt bleiben – eine umbenannte
 Spalte, ein eingeschränkter Datentyp, ein entferntes Feld:
 
 ```bash
@@ -202,11 +202,11 @@ verwalteten Datenbank genauso wie auf deiner eigenen.
 
 | Befehl | Beschreibung |
 |---------|-------------|
-| `corabase schema generate` | Drizzle-Schema aus deinen Tabellen generieren. Keine Datenbank erforderlich – `corabase dev` führt dies automatisch aus |
-| `corabase schema introspect` | `defineTable`-Dateien aus einer bestehenden Datenbank generieren |
-| `corabase db push` | Schemaänderungen direkt in die Datenbank übertragen, einschließlich der verwalteten |
-| `corabase db generate` | SQL-Migrationsdateien generieren |
-| `corabase db migrate` | Ausstehende Migrationen ausführen |
+| `cora schema generate` | Drizzle-Schema aus deinen Tabellen generieren. Keine Datenbank erforderlich – `cora dev` führt dies automatisch aus |
+| `cora schema introspect` | `defineTable`-Dateien aus einer bestehenden Datenbank generieren |
+| `cora db push` | Schemaänderungen direkt in die Datenbank übertragen, einschließlich der verwalteten |
+| `cora db generate` | SQL-Migrationsdateien generieren |
+| `cora db migrate` | Ausstehende Migrationen ausführen |
 
 Die drei `db`-Befehle
 funktionieren auch auf der verwalteten Datenbank.

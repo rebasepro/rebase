@@ -15,7 +15,7 @@ exports[`remediation per check id > 'anonymous-write-allowed' 1`] = `
     "placeholders": [],
     "rebase": {
       "applicable": true,
-      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`corabase db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. https://corabase.dev/docs/collections/security-rules",
+      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`cora db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. https://corabase.dev/docs/collections/security-rules",
       "rls": "[
     { name: "todos_insert", operation: "insert", ownerField: "user_id" }
 ]",
@@ -154,12 +154,12 @@ exports[`remediation per check id > 'policy-always-true: Corabase-managed,…' 1
     "alternatives": [],
     "apply": "rebase-config",
     "caveats": [
-      "Policy "posts_select_841c287" is compiled by Corabase from a table's \`rls\` and dropped and re-created on every boot, so an ALTER POLICY would be undone at the next restart. Change the rule, then redeploy or run \`corabase db push\`. A table that says \`rls: "inherit"\` takes \`defaultRls\` from backend/schema/index.ts — a stock scaffold's unfiltered read rule lives there.",
+      "Policy "posts_select_841c287" is compiled by Corabase from a table's \`rls\` and dropped and re-created on every boot, so an ALTER POLICY would be undone at the next restart. Change the rule, then redeploy or run \`cora db push\`. A table that says \`rls: "inherit"\` takes \`defaultRls\` from backend/schema/index.ts — a stock scaffold's unfiltered read rule lives there.",
     ],
     "placeholders": [],
     "rebase": {
       "applicable": true,
-      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`corabase db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. https://corabase.dev/docs/collections/security-rules",
+      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`cora db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. https://corabase.dev/docs/collections/security-rules",
       "rls": "[
     { operation: "select", ownerField: "author_id" }
 ]",
@@ -194,7 +194,7 @@ exports[`remediation per check id > 'policy-always-true: both clauses' 1`] = `
     "placeholders": [],
     "rebase": {
       "applicable": true,
-      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`corabase db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. https://corabase.dev/docs/collections/security-rules",
+      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`cora db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. https://corabase.dev/docs/collections/security-rules",
       "rls": "[
     { name: "todos_all", operation: "all", ownerField: "user_id" }
 ]",
@@ -230,7 +230,7 @@ exports[`remediation per check id > 'policy-anonymous-tautology' 1`] = `
     "placeholders": [],
     "rebase": {
       "applicable": true,
-      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`corabase db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. https://corabase.dev/docs/collections/security-rules",
+      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`cora db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. https://corabase.dev/docs/collections/security-rules",
       "rls": "[
     { name: "todos_read", operation: "select", ownerField: "user_id" }
 ]",
@@ -261,7 +261,7 @@ exports[`remediation per check id > 'policy-authenticated-tautology' 1`] = `
     "placeholders": [],
     "rebase": {
       "applicable": true,
-      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`corabase db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. https://corabase.dev/docs/collections/security-rules",
+      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`cora db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. https://corabase.dev/docs/collections/security-rules",
       "rls": "[
     { name: "todos_read", operation: "select", ownerField: "user_id" }
 ]",
@@ -360,7 +360,7 @@ exports[`remediation per check id > 'rls-disabled: a text owner column is …' 1
     "placeholders": [],
     "rebase": {
       "applicable": true,
-      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`corabase db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. Declare the table with defineTable in backend/schema/, or add the rule to the definition that maps it. https://corabase.dev/docs/collections/security-rules",
+      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`cora db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. Declare the table with defineTable in backend/schema/, or add the rule to the definition that maps it. https://corabase.dev/docs/collections/security-rules",
       "rls": "[
     { operation: "all", ownerField: "owner_id" }
 ]",
@@ -407,7 +407,7 @@ exports[`remediation per check id > 'rls-disabled: existing policies take …' 1
     "placeholders": [],
     "rebase": {
       "applicable": true,
-      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`corabase db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. Declare the table with defineTable in backend/schema/, or add the rule to the definition that maps it. https://corabase.dev/docs/collections/security-rules",
+      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`cora db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. Declare the table with defineTable in backend/schema/, or add the rule to the definition that maps it. https://corabase.dev/docs/collections/security-rules",
       "rls": "[
     { operation: "all", ownerField: "user_id" }
 ]",
@@ -447,7 +447,7 @@ exports[`remediation per check id > 'rls-disabled: no owner column, so a p…' 1
     ],
     "rebase": {
       "applicable": true,
-      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`corabase db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. Declare the table with defineTable in backend/schema/, or add the rule to the definition that maps it. https://corabase.dev/docs/collections/security-rules",
+      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`cora db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. Declare the table with defineTable in backend/schema/, or add the rule to the definition that maps it. https://corabase.dev/docs/collections/security-rules",
       "rls": "[
     { operation: "all", ownerField: "<owner_column>" }
 ]",
@@ -487,7 +487,7 @@ REVOKE SELECT, INSERT, UPDATE, DELETE ON "public"."todos" FROM "authenticated";"
     "placeholders": [],
     "rebase": {
       "applicable": true,
-      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`corabase db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. Declare the table with defineTable in backend/schema/, or add the rule to the definition that maps it. https://corabase.dev/docs/collections/security-rules",
+      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`cora db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. Declare the table with defineTable in backend/schema/, or add the rule to the definition that maps it. https://corabase.dev/docs/collections/security-rules",
       "rls": "[
     { operation: "all", ownerField: "user_id" }
 ]",
@@ -524,7 +524,7 @@ exports[`remediation per check id > 'rls-enabled-no-policies' 1`] = `
     "placeholders": [],
     "rebase": {
       "applicable": true,
-      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`corabase db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. https://corabase.dev/docs/collections/security-rules",
+      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`cora db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. https://corabase.dev/docs/collections/security-rules",
       "rls": "[
     { operation: "all", ownerField: "user_id" }
 ]",

@@ -42,7 +42,7 @@ This package has no React dependency — it's pure TypeScript and can be used in
 | Export | Description |
 |---|---|
 | `compileTables(defs, options?)` | Compiles `defineTable` / `defineAuthTable` / `defineView` results into `TableDescriptor[]` — the form the backend serves, the SDK generator reads and the schema version hashes. Throws one `SchemaDefinitionError` naming every problem. New in 0.31. |
-| `compileSchema(defs, options?)` | The same descriptors as `compileTables`, each with its definition and its server-only parts (hooks, column transforms, auth lifecycle): the `CompiledTable`s a driver opens on (`openRebase({ tables })`, `openPostgresDriver(config, { tables })`). New in 0.31. |
+| `compileSchema(defs, options?)` | The same descriptors as `compileTables`, each with its definition and its server-only parts (hooks, column transforms, auth lifecycle): the `CompiledTable`s a driver opens on (`openCorabase({ tables })`, `openPostgresDriver(config, { tables })`). New in 0.31. |
 | `SchemaDefinitionError` | What the compiler throws: every table and key that is wrong, with what to write instead. New in 0.31. |
 
 ### Hooks
@@ -75,7 +75,7 @@ New in 0.31, each reading a `TableDescriptor`:
 The lift from the 0.30 collection model (`collectionsToTableDefs`,
 `collectionToTableDef`, `LiftNote`, `LiftResult`, `LiftOptions`), a frozen copy
 of that model (`Legacy…` types) and `defineLegacyCollection`. What
-`corabase migrate collections-to-tables` runs; nothing on a runtime path imports
+`cora migrate collections-to-tables` runs; nothing on a runtime path imports
 it. New in 0.31.
 
 ### Utilities
@@ -126,7 +126,7 @@ const { data: filtered } = await data.products
 ## Related Packages
 
 - [`@corabase/types`](../types) — `DataDriver`, `SDKTableClient`, `FindResult`, etc.
-- [`@corabase/cms-types`](../cms-types) — the admin panel's accessor and view model: `buildRebaseData`, `QueryBuilder`, `Entity`, `TableAccessor`, `RebaseData` (moved here in 0.31)
+- [`@corabase/cms-types`](../cms-types) — the admin panel's accessor and view model: `buildCorabaseData`, `QueryBuilder`, `Entity`, `TableAccessor`, `CorabaseData` (moved here in 0.31)
 - [`@corabase/utils`](../utils) — Low-level utilities (`toSnakeCase`, etc.)
 - [`@corabase/app`](../app) — Runtime layer that consumes `@corabase/common`
 - [`@corabase/client`](../client) — the HTTP client: the same SDK surface over REST

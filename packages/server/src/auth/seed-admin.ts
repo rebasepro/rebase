@@ -29,8 +29,8 @@ import { isBootstrapWindowOpen } from "./registration-policy";
  *
  * And runs only where the window it replaces is CLOSED — production. The two are
  * one mechanism with two halves, and running both halves at once is what broke
- * the documented first run: `corabase init` writes `CORABASE_ADMIN_EMAIL` and a
- * generated password into `.env` for the compose stack, `corabase dev` reads the
+ * the documented first run: `cora init` writes `CORABASE_ADMIN_EMAIL` and a
+ * generated password into `.env` for the compose stack, `cora dev` reads the
  * same `.env`, and the account appeared before the developer opened the app. The
  * quickstart's first step — register, become the admin — then produced a
  * role-less account, because the table was no longer empty and the window had
@@ -105,7 +105,7 @@ export async function seedInitialAdmin(
     // Something was asked for. Where the bootstrap window is still open the
     // answer is no — the first registration is this deployment's way in, and
     // seeding would spend the window before anyone arrived. One line, because
-    // the variables are in the `.env` `corabase init` wrote and the operator is
+    // the variables are in the `.env` `cora init` wrote and the operator is
     // entitled to know why the account they named is not there.
     if (isBootstrapWindowOpen(env)) {
         logger.info(

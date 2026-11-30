@@ -8,7 +8,7 @@ import { fileURLToPath } from "url";
 import {
     cleanupDevPortFile,
     HonoEnv,
-    initializeRebaseBackend,
+    initializeCorabaseBackend,
     installShutdownHandlers,
     listenWithPortRetry,
     logger,
@@ -76,7 +76,7 @@ async function startServer() {
     // serves exactly what `tsc` built; `schemaDir` still tells the schema
     // editor which files an edit in Studio rewrites.
     const { defaultRls, ...servedTables } = schema;
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         tables: Object.values(servedTables),
         defaultRls,
         schemaDir: path.resolve(__dirname, "../schema"),

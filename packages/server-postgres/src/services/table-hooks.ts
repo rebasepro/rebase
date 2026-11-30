@@ -19,13 +19,13 @@
  * @module
  */
 import {
-    RebaseApiError,
+    CorabaseApiError,
     isColumnBuilder,
     type ColumnDef,
     type ColumnTransform,
     type EntityStatus,
     type JsonShape,
-    type RebaseCallContext,
+    type CorabaseCallContext,
     type TableDescriptor,
     type TableHooks,
     type TableMutationListener,
@@ -46,7 +46,7 @@ import type { RuntimeTable } from "../model/runtime-table";
 export interface TableHookSet {
     /** The table the hooks run for. */
     readonly table: RuntimeTable | undefined;
-    /** The global hooks, which run for every table (`initializeRebaseBackend({ hooks })`, `openRebase({ hooks })`). */
+    /** The global hooks, which run for every table (`initializeCorabaseBackend({ hooks })`, `openCorabase({ hooks })`). */
     readonly global: TableHooks | undefined;
     /** The table's own hooks. */
     readonly own: TableHooks | undefined;
@@ -146,7 +146,7 @@ export function declaresAnyHook(set: TableHookSet): boolean {
  */
 export function requireHookTable(set: TableHookSet, path: string): TableDescriptor {
     if (set.table) return set.table.descriptor;
-    throw new RebaseApiError(`Table not found: ${path}`, {
+    throw new CorabaseApiError(`Table not found: ${path}`, {
         status: 404,
         code: "NOT_FOUND",
         details: { path }
@@ -257,7 +257,7 @@ export async function afterReadOnRow(
     set: TableHookSet,
     row: TableRow,
     path: string,
-    context: RebaseCallContext
+    context: CorabaseCallContext
 ): Promise<TableRow> {
     if (!hasAfterRead(set)) return row;
     const table = requireHookTable(set, path);
@@ -347,7 +347,7 @@ export async function afterReadOnRows(
     set: TableHookSet,
     rows: TableRow[],
     path: string,
-    context: () => RebaseCallContext,
+    context: () => CorabaseCallContext,
     onHookRun?: () => void
 ): Promise<TableRow[]> {
     if (!rows || rows.length === 0) return rows;
@@ -405,7 +405,7 @@ export interface WriteHookCall {
     id: string | number | undefined;
     previousValues: TableRow | undefined;
     status: EntityStatus;
-    context: RebaseCallContext;
+    context: CorabaseCallContext;
 }
 
 /**
@@ -493,7 +493,7 @@ export interface DeleteHookCall {
     id: string | number;
     /** The row being deleted, as stored. */
     values: TableRow;
-    context: RebaseCallContext;
+    context: CorabaseCallContext;
 }
 
 /**

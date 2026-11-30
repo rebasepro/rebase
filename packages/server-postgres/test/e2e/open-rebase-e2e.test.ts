@@ -1,5 +1,5 @@
 /**
- * E2E: `openRebase` opens a project's data from a script — reads and writes,
+ * E2E: `openCorabase` opens a project's data from a script — reads and writes,
  * a user's view under row-level security, `close()` — and changes nothing in
  * the database by opening it. A write to a `history: true` collection is
  * audited as a server write is, or refused where it could not be.
@@ -30,7 +30,7 @@ import { collectionsToTableDefs } from "@corabase/common/migrate";
 import { logger } from "@corabase/server";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
-import { createPostgresBootstrapper, createPostgresDatabaseConnection, openRebase, type OpenedRebase } from "../../src/index.js";
+import { createPostgresBootstrapper, createPostgresDatabaseConnection, openCorabase, type OpenedCorabase } from "../../src/index.js";
 import { consoleCommand } from "../../src/cli-console.js";
 import { HistoryService } from "../../src/history/HistoryService.js";
 import { tablesFromCollections } from "../helpers/tables.js";
@@ -115,7 +115,7 @@ async function provision(url: string, collections: LegacyCollectionConfig[], opt
     }
 }
 
-/** Connections from openRebase's own pool carry this name, so they can be counted. */
+/** Connections from openCorabase's own pool carry this name, so they can be counted. */
 const APP_NAME = "open-rebase-e2e";
 
 /** Everything opening could have created: tables, roles, functions, triggers, schemas. */
@@ -145,7 +145,7 @@ function urlFor(container: PgContainer, name: string, appName?: string): string 
     return url.toString();
 }
 
-describe("openRebase (E2E)", () => {
+describe("openCorabase (E2E)", () => {
     let container: PgContainer;
     let observer: pg.Client;
     const quiet: Array<{ mockRestore(): void }> = [];
@@ -191,7 +191,7 @@ describe("openRebase (E2E)", () => {
             const before = await catalogue(client);
             expect(before.roles).not.toContain("rebase_user");
 
-            const rebase = await openRebase({ databaseUrl: urlFor(container, "untouched"), tables: tablesFromCollections([notesCollection]).tables });
+            const rebase = await openCorabase({ databaseUrl: urlFor(container, "untouched"), tables: tablesFromCollections([notesCollection]).tables });
             try {
                 expect(await rebase.sql("SELECT title FROM public.notes")).toEqual([{ title: "first" }]);
             } finally {
@@ -211,7 +211,7 @@ describe("openRebase (E2E)", () => {
             vi.stubEnv("CORABASE_DB_POOL_MAX", "1");
             try {
                 const before = await catalogue(client);
-                const rebase = await openRebase({ databaseUrl: urlFor(container, "untouched"), tables: tablesFromCollections([notesCollection]).tables });
+                const rebase = await openCorabase({ databaseUrl: urlFor(container, "untouched"), tables: tablesFromCollections([notesCollection]).tables });
                 try {
                     expect(await rebase.sql("SELECT count(*)::int AS n FROM public.notes")).toEqual([{ n: 1 }]);
                 } finally {
@@ -257,7 +257,7 @@ describe("openRebase (E2E)", () => {
         it("refuses a user's request rather than run it with no policy applied", async () => {
             // The connection is a superuser, which bypasses row-level security,
             // and the restricted role it would switch to was never created.
-            const rebase = await openRebase({ databaseUrl: urlFor(container, "untouched"), tables: tablesFromCollections([notesCollection]).tables });
+            const rebase = await openCorabase({ databaseUrl: urlFor(container, "untouched"), tables: tablesFromCollections([notesCollection]).tables });
             try {
                 const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
                 await expect(ada.data.notes.find()).rejects.toThrow();
@@ -270,7 +270,7 @@ describe("openRebase (E2E)", () => {
     });
 
     describe("on a database a server has provisioned", () => {
-        let rebase: OpenedRebase;
+        let rebase: OpenedCorabase;
         let before: Record<string, string[]>;
 
         beforeAll(async () => {
@@ -280,7 +280,7 @@ describe("openRebase (E2E)", () => {
             observer = new pg.Client({ connectionString: url });
             await observer.connect();
             before = await catalogue(observer);
-            rebase = await openRebase({ databaseUrl: urlFor(container, "app", APP_NAME), tables: tablesFromCollections([notesCollection, ledgerCollection]).tables });
+            rebase = await openCorabase({ databaseUrl: urlFor(container, "app", APP_NAME), tables: tablesFromCollections([notesCollection, ledgerCollection]).tables });
         }, 120_000);
 
         afterAll(async () => {
@@ -313,7 +313,7 @@ describe("openRebase (E2E)", () => {
             // A global `beforeSave` that stamps every write ran on every server
             // write and on no script write, while the table's own
             // `beforeSave` ran on both.
-            const withGlobal = await openRebase({
+            const withGlobal = await openCorabase({
                 databaseUrl: urlFor(container, "app", APP_NAME), tables: tablesFromCollections([notesCollection, ledgerCollection]).tables,
                 hooks: { beforeSave: ({ values }) => ({ ...values, title: `[stamped] ${String(values.title)}` }) }
             });
@@ -381,7 +381,7 @@ describe("openRebase (E2E)", () => {
         it("refuses writes where entries could not ride the write's transaction — the function is missing", async () => {
             const signature = "rebase.record_history(text, text, text, text[], jsonb, jsonb, text, smallint)";
             await observer.query(`ALTER FUNCTION ${signature} RENAME TO record_history_hidden`);
-            const unready = await openRebase({ databaseUrl: urlFor(container, "app"), tables: tablesFromCollections([notesCollection, ledgerCollection]).tables });
+            const unready = await openCorabase({ databaseUrl: urlFor(container, "app"), tables: tablesFromCollections([notesCollection, ledgerCollection]).tables });
             try {
                 await expect(unready.dataAsAdmin.ledger.create({ ownerId: "bob", amount: 1 }))
                     .rejects.toMatchObject({ code: "HISTORY_UNAVAILABLE", message: expect.stringMatching(/rebase\.record_history function/) });
@@ -417,13 +417,13 @@ describe("openRebase (E2E)", () => {
             }
         });
 
-        it("leaves the connection's posture for the server boot to announce at info; openRebase logs it at debug", async () => {
+        it("leaves the connection's posture for the server boot to announce at info; openCorabase logs it at debug", async () => {
             const info = vi.spyOn(logger, "info");
             const debug = vi.spyOn(logger, "debug");
             const posture = (spy: typeof info) => spy.mock.calls.filter(([message]) => /RLS enforcement/.test(String(message)));
             const url = urlFor(container, "app");
             try {
-                const rebase = await openRebase({ databaseUrl: url, tables: tablesFromCollections([notesCollection]).tables });
+                const rebase = await openCorabase({ databaseUrl: url, tables: tablesFromCollections([notesCollection]).tables });
                 await rebase.close();
                 expect(posture(info)).toEqual([]);
                 expect(posture(debug)).toHaveLength(1);
@@ -447,7 +447,7 @@ describe("openRebase (E2E)", () => {
             expect(await catalogue(observer)).toEqual(before);
         });
 
-        describe("corabase console --eval (the driver's half)", () => {
+        describe("cora console --eval (the driver's half)", () => {
             let schemaDir: string;
             /** A project whose one table keeps history. */
             let auditedDir: string;
@@ -463,7 +463,7 @@ describe("openRebase (E2E)", () => {
                 fs.rmSync(path.dirname(path.dirname(auditedDir)), { recursive: true, force: true });
             });
 
-            /** One `corabase console --eval`, as the driver runs it: exit code and both streams. */
+            /** One `cora console --eval`, as the driver runs it: exit code and both streams. */
             async function evalInConsole(code: string, dir = schemaDir): Promise<{ code: number; stdout: string; stderr: string }> {
                 const stdout: string[] = [];
                 const stderr: string[] = [];
@@ -604,7 +604,7 @@ describe("openRebase (E2E)", () => {
             });
 
             it("with piped input, runs each line after the one before has settled, without colours", async () => {
-                // Every line in one write, as `printf '…' | corabase console`
+                // Every line in one write, as `printf '…' | cora console`
                 // delivers them: the second reads what the first awaited.
                 const input = new PassThrough();
                 const output = new PassThrough();
@@ -653,7 +653,7 @@ describe("openRebase (E2E)", () => {
                     fs.rmSync(projectDir, { recursive: true, force: true });
                 });
 
-                /** `corabase console …` through the driver's entry point, from source, in the project directory. */
+                /** `cora console …` through the driver's entry point, from source, in the project directory. */
                 function runConsole(args: string[], options: { env?: Record<string, string>; stdin?: string } = {}): Promise<{ code: number | null; stdout: string; stderr: string }> {
                     const env: Record<string, string> = {};
                     for (const [key, value] of Object.entries(process.env)) {
@@ -721,10 +721,10 @@ describe("openRebase (E2E)", () => {
                  */
                 it("a script that opens the project prints only its own output on stdout, under LOG_LEVEL=info", async () => {
                     const result = await runScript(
-                        `import { openRebase } from ${JSON.stringify(path.join(packageRoot, "src/index.ts"))};\n` +
+                        `import { openCorabase } from ${JSON.stringify(path.join(packageRoot, "src/index.ts"))};\n` +
                         `import { tablesFromCollections } from ${JSON.stringify(path.join(packageRoot, "test/helpers/tables.ts"))};\n` +
                         `const collections = ${JSON.stringify([notesCollection])};\n` +
-                        "const rebase = await openRebase({ databaseUrl: process.env.DATABASE_URL ?? \"\", tables: tablesFromCollections(collections).tables });\n" +
+                        "const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL ?? \"\", tables: tablesFromCollections(collections).tables });\n" +
                         "const [{ n }] = await rebase.sql(\"SELECT count(*)::int AS n FROM public.notes\");\n" +
                         "console.log(JSON.stringify({ n }));\n" +
                         "await rebase.close();\n",
@@ -762,10 +762,10 @@ describe("openRebase (E2E)", () => {
                     expect(result.stdout).not.toContain("\u001b[");
                     expect(result.stdout).not.toMatch(/\[INFO\]/);
                     // The banner is the console talking about itself: stderr,
-                    // so `printf '…' | corabase console > out` holds only answers.
-                    expect(result.stdout).not.toContain("corabase console —");
+                    // so `printf '…' | cora console > out` holds only answers.
+                    expect(result.stdout).not.toContain("cora console —");
                     expect(result.stdout).not.toContain("Try:");
-                    expect(result.stderr).toContain("corabase console —");
+                    expect(result.stderr).toContain("cora console —");
                 }, 60_000);
             });
 
@@ -793,7 +793,7 @@ describe("openRebase (E2E)", () => {
     });
 
     describe("on a database provisioned without history", () => {
-        let rebase: OpenedRebase;
+        let rebase: OpenedCorabase;
         let unaudited: pg.Client;
         let before: Record<string, string[]>;
         /** Every hook that ran: a refused write must run none. */
@@ -816,7 +816,7 @@ describe("openRebase (E2E)", () => {
                     afterDelete: () => { ran.push("afterDelete"); }
                 }
             };
-            rebase = await openRebase({
+            rebase = await openCorabase({
                 databaseUrl: url,
                 tables: tablesFromCollections([hooked]).tables
             });

@@ -250,7 +250,7 @@ export const tracks = defineTable("tracks", {
 ```
 
 The target may also be a view (`defineView`): `db push`, boot and `schema
-generate` create the junction table for it, and `corabase doctor` counts that
+generate` create the junction table for it, and `cora doctor` counts that
 junction as managed. A view declares no `manyToMany` of its own.
 
 ### `_pivot`: the junction's own columns

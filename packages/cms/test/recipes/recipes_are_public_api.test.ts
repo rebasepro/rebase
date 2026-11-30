@@ -22,7 +22,7 @@ const RECIPES = path.resolve(__dirname, "../../recipes");
 const TESTS = __dirname;
 
 /**
- * What a recipe may import: the dependencies `corabase init` gives a project's
+ * What a recipe may import: the dependencies `cora init` gives a project's
  * frontend. Read from the scaffold itself, so a recipe that reaches for a
  * package the scaffold does not install (`@corabase/cms-types` was one) fails
  * here rather than in the project it was copied into.
@@ -92,7 +92,7 @@ describe("admin recipes", () => {
 /**
  * The README is the page an agent reads before customizing. Every building
  * block and hook it names is a real export of the package it says, and every
- * override name it lists is one `<Rebase components>` accepts — so a rename
+ * override name it lists is one `<Corabase components>` accepts — so a rename
  * fails here, not in someone's project.
  */
 describe("the recipes README", () => {

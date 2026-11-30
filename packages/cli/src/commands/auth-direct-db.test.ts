@@ -1,5 +1,5 @@
 /**
- * The direct-database fallback of `corabase auth reset-password`.
+ * The direct-database fallback of `cora auth reset-password`.
  *
  * Reached whenever no backend is running to take the reset through its API —
  * which on a fresh scaffold is the ordinary case. Two things were wrong with it,
@@ -7,7 +7,7 @@
  *
  *   - It never asked which database the project is on. A stock scaffold leaves
  *     `DATABASE_URL` commented out and runs on the managed database that
- *     `corabase dev` and the `db` family start and hand to their children, so the
+ *     `cora dev` and the `db` family start and hand to their children, so the
  *     script connected with libpq's defaults — localhost:5432 as the OS user —
  *     which is somebody else's Postgres or nothing at all.
  *   - The script ended in `resetPassword().catch(console.error)`, so any
@@ -108,7 +108,7 @@ describe("the direct-database reset", () => {
     });
 
     it("connects to the database the project is on, not to libpq's defaults", async () => {
-        await authCommand("reset-password", ["node", "corabase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
+        await authCommand("reset-password", ["node", "cora", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
 
         expect(prepareDatabaseEnv).toHaveBeenCalledWith(state.root, expect.anything());
         expect(state.spawned).toHaveLength(1);
@@ -116,7 +116,7 @@ describe("the direct-database reset", () => {
     });
 
     it("starts the remembered Docker database first, as every db command does", async () => {
-        await authCommand("reset-password", ["node", "corabase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
+        await authCommand("reset-password", ["node", "cora", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
 
         expect(state.ensured).toEqual([state.root]);
     });
@@ -135,7 +135,7 @@ describe("the direct-database reset", () => {
             throw new Error(`process.exit(${String(code)})`);
         });
 
-        await expect(authCommand("reset-password", ["node", "corabase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]))
+        await expect(authCommand("reset-password", ["node", "cora", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]))
             .rejects.toThrow("process.exit(1)");
 
         const said = errors.join("\n");
@@ -159,7 +159,7 @@ describe("the direct-database reset", () => {
             : new Response(JSON.stringify({ users: [{ uid: "u1", email: "admin@example.com" }] }), { status: 200 }));
         vi.stubGlobal("fetch", fetchMock);
         try {
-            await authCommand("reset-password", ["node", "corabase", "auth", "reset-password", "admin@example.com", "short"]);
+            await authCommand("reset-password", ["node", "cora", "auth", "reset-password", "admin@example.com", "short"]);
         } finally {
             vi.unstubAllGlobals();
             process.exitCode = undefined;
@@ -179,7 +179,7 @@ describe("the direct-database reset", () => {
             ? new Response(JSON.stringify(body), { status: 400, statusText: "Bad Request" })
             : new Response(JSON.stringify({ users: [{ uid: "u1", email: "admin@example.com" }] }), { status: 200 })));
         try {
-            await authCommand("reset-password", ["node", "corabase", "auth", "reset-password", "admin@example.com", "short"]);
+            await authCommand("reset-password", ["node", "cora", "auth", "reset-password", "admin@example.com", "short"]);
             expect(process.exitCode).toBe(1);
         } finally {
             vi.unstubAllGlobals();
@@ -195,7 +195,7 @@ describe("the direct-database reset", () => {
      * The API path sends the project's service key — the `admin` role, every
      * scope — to the address it finds. It took `.rebase/state.json`'s `baseUrl`
      * without asking whether the backend that wrote it was still running, and
-     * then `.rebase-dev-url`, which a killed `corabase dev` leaves behind: the key
+     * then `.rebase-dev-url`, which a killed `cora dev` leaves behind: the key
      * went to whatever had taken that port since. It asks
      * `resolveBackendAddress` now, as `api-keys` and `storage` do.
      */
@@ -209,7 +209,7 @@ describe("the direct-database reset", () => {
         const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
         vi.stubGlobal("fetch", fetchMock);
         try {
-            await authCommand("reset-password", ["node", "corabase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
+            await authCommand("reset-password", ["node", "cora", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
         } finally {
             vi.unstubAllGlobals();
         }
@@ -228,7 +228,7 @@ describe("the direct-database reset", () => {
             : new Response(JSON.stringify({ users: [{ uid: "u1", email: "admin@example.com" }] }), { status: 200 }));
         vi.stubGlobal("fetch", fetchMock);
         try {
-            await authCommand("reset-password", ["node", "corabase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
+            await authCommand("reset-password", ["node", "cora", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
         } finally {
             vi.unstubAllGlobals();
         }
@@ -333,7 +333,7 @@ describe("the direct-database reset", () => {
         expect(run.status).toBe(1);
         expect(run.stderr).toContain("\"rebase\".\"users\" does not exist in this database");
         expect(run.stderr).toContain("Nothing was changed");
-        expect(run.stderr).toContain("corabase dev");
+        expect(run.stderr).toContain("cora dev");
         expect(run.stderr).not.toMatch(/\n\s+at /);
         expect(run.statements.some(s => /^UPDATE/.test(s.text))).toBe(false);
     });

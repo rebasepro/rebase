@@ -148,7 +148,7 @@ under your own change process.
 
 `mode: ensure` creates what is missing, additively, and is the only mode the
 runtime image accepts. `push` is refused at boot: applying table schema
-changes is destructive, and `corabase db push` from a checkout or CI dry-runs the
+changes is destructive, and `cora db push` from a checkout or CI dry-runs the
 change, refuses destructive ones without confirmation, and can take a backup
 first — none of which a pod starting unattended can do.
 

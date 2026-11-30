@@ -1,7 +1,7 @@
 ---
-sourceHash: 93baf75c5b79d44b
+sourceHash: 1ef123fb96a49bfd
 title: Deploy do Corabase na Hostman
-description: Faça o deploy de um projeto corabase init na Hostman — App Platform com PostgreSQL Gerenciado e armazenamento S3, ou um servidor em nuvem com o arquivo Compose do seu próprio projeto.
+description: Faça o deploy de um projeto cora init na Hostman — App Platform com PostgreSQL Gerenciado e armazenamento S3, ou um servidor em nuvem com o arquivo Compose do seu próprio projeto.
 sidebar_label: Hostman
 ---
 
@@ -10,7 +10,7 @@ A [Hostman](https://hostman.com) oferece dois formatos adequados para um backend
 - **App Platform com PostgreSQL Gerenciado.** A Hostman compila e executa sua aplicação a partir de um repositório GitHub e gerencia o banco de dados. Seus contêineres iniciam limpos a cada deploy, portanto, **os uploads de arquivos precisam de um bucket compatível com S3 desde o primeiro dia**.
 - **Um servidor em nuvem.** Postgres e o runtime em uma VPS, sob o `docker-compose.yml` que seu projeto já possui. **Os uploads podem permanecer no disco do servidor.**
 
-Nada nesta página sobre o seu projeto é específico da Hostman. Uma implantação do Corabase consiste em duas partes separáveis — a imagem de runtime publicada e o **bundle** que o `corabase build` produz — e o mesmo bundle roda em um laptop, no Corabase Cloud e aqui.
+Nada nesta página sobre o seu projeto é específico da Hostman. Uma implantação do Corabase consiste em duas partes separáveis — a imagem de runtime publicada e o **bundle** que o `cora build` produz — e o mesmo bundle roda em um laptop, no Corabase Cloud e aqui.
 
 ## App Platform
 
@@ -64,7 +64,7 @@ COPY . .
 RUN npx -y pnpm@11 install --frozen-lockfile && npx -y pnpm@11 run build
 
 # The published runtime, with nothing added but the bundle
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY --from=build --chown=node:node /app/dist-bundle /bundle
 ```
 
@@ -131,10 +131,10 @@ Em um servidor, os uploads permanecem em seu disco: o arquivo Compose os mantém
 
 `ensure` nunca altera algo que já existe. Ele não altera o tipo de uma coluna, não remove nada nem edita os rótulos de um enum existente, porque um deploy não deve remodelar um schema como efeito colateral.
 
-Qualquer alteração que não seja puramente aditiva — uma coluna renomeada, um tipo restringido, um campo removido — requer `corabase db push`, executado a partir de um checkout:
+Qualquer alteração que não seja puramente aditiva — uma coluna renomeada, um tipo restringido, um campo removido — requer `cora db push`, executado a partir de um checkout:
 
 ```bash
-pnpm exec corabase db push --dry-run --database-url '<connection string>'
+pnpm exec cora db push --dry-run --database-url '<connection string>'
 ```
 
 Leia o SQL impresso pelo dry run e, em seguida, execute-o novamente sem `--dry-run`. Duas coisas para organizar no Managed PostgreSQL primeiro:
@@ -142,7 +142,7 @@ Leia o SQL impresso pelo dry run e, em seguida, execute-o novamente sem `--dry-r
 - **Acessibilidade.** Um banco de dados em uma rede privada não é acessível a partir do seu laptop. Habilite o acesso público durante a execução ou execute o comando a partir de um servidor na mesma rede.
 - **O banco de dados temporário (scratch database).** O `db push` planeja cada alteração em uma cópia descartável do schema, em um banco de dados com o mesmo nome do seu e com o sufixo `_dev_diff`. Conceda ao `gen_user` o privilégio **CREATEDB**, ou crie `default_db_dev_diff` uma vez pelo painel. Nenhuma das duas opções é possível na menor configuração.
 
-Para migrações versionadas, faça commit dos arquivos de migração com `corabase db generate` e execute `corabase db migrate` como uma etapa de release.
+Para migrações versionadas, faça commit dos arquivos de migração com `cora db generate` e execute `cora db migrate` como uma etapa de release.
 
 ## Próximos passos
 

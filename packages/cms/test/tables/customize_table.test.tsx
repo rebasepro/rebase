@@ -124,7 +124,7 @@ describe("customizeTable", () => {
         // Without type arguments, any slug and any field: the zero-ceremony form.
         const loose = customizeTable("anything", { fields: { whatever: { hidden: true } } });
         expect(loose.table).toBe("anything");
-        // Either way the result is what `<RebaseCMS tableCustomizations>` takes.
+        // Either way the result is what `<CorabaseCMS tableCustomizations>` takes.
         const all: TableCustomization[] = [loose, customizeTable<typeof posts>("posts", {})];
         expect(all).toHaveLength(2);
     });

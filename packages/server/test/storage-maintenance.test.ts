@@ -16,7 +16,7 @@ import type { HonoEnv } from "../src/api/types";
 import { plainTable, servedTablesFor } from "./helpers/tables";
 
 /**
- * `corabase storage orphans` and `corabase storage move`.
+ * `cora storage orphans` and `cora storage move`.
  *
  * Nothing deletes a stored file when its field is cleared or its row deleted,
  * and changing a column's storage source leaves its files behind in the old one.

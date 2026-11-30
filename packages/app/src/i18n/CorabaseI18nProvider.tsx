@@ -3,7 +3,7 @@ import i18next, { BackendModule, i18n } from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import { loadChunk, UiLabelsProvider, type UiLabelsProviderProps } from "@corabase/ui";
 import { en } from "../locales/en";
-import { RebaseTranslations } from "@corabase/cms-types";
+import { CorabaseTranslations } from "@corabase/cms-types";
 import { readStoredString, writeStoredString } from "../util/local_storage";
 import { useTranslation } from "../hooks/useTranslation";
 
@@ -22,7 +22,7 @@ const CORABASE_NS = "rebase_core";
  *
  * Keep each `import()` a literal path: that is what makes it a chunk.
  */
-const LOCALE_LOADERS: Partial<Record<string, () => Promise<RebaseTranslations>>> = {
+const LOCALE_LOADERS: Partial<Record<string, () => Promise<CorabaseTranslations>>> = {
     es: () => import("../locales/es").then(m => m.es),
     de: () => import("../locales/de").then(m => m.de),
     fr: () => import("../locales/fr").then(m => m.fr),
@@ -34,10 +34,10 @@ const LOCALE_LOADERS: Partial<Record<string, () => Promise<RebaseTranslations>>>
 /**
  * Tables already fetched, shared by every provider instance. Static strings,
  * nothing per user: keyed by language code, never invalidated (a new build is
- * a new page load). Lets a remount, or a second `<Rebase>`, resolve
+ * a new page load). Lets a remount, or a second `<Corabase>`, resolve
  * synchronously instead of awaiting the chunk again.
  */
-const loadedTables: Record<string, RebaseTranslations> = { en };
+const loadedTables: Record<string, CorabaseTranslations> = { en };
 
 export const CORABASE_LOCALE_STORAGE_KEY = "rebase_locale";
 
@@ -46,17 +46,17 @@ export const CORABASE_LOCALE_STORAGE_KEY = "rebase_locale";
  * and any the app adds through `translations` — a language Corabase does not
  * ship is a full table from the app, falling back to English key by key.
  */
-export function availableRebaseLocales(translatedLocales: readonly string[] = []): string[] {
+export function availableCorabaseLocales(translatedLocales: readonly string[] = []): string[] {
     return [...new Set(["en", ...Object.keys(LOCALE_LOADERS), ...translatedLocales])];
 }
 
-const RebaseLocalesContext = createContext<string[]>(availableRebaseLocales());
+const RebaseLocalesContext = createContext<string[]>(availableCorabaseLocales());
 
 /**
  * The languages the admin can be switched to — what the language menu lists.
- * Outside a {@link RebaseI18nProvider}, the ones Corabase ships.
+ * Outside a {@link CorabaseI18nProvider}, the ones Corabase ships.
  */
-export function useRebaseLocales(): string[] {
+export function useCorabaseLocales(): string[] {
     return useContext(RebaseLocalesContext);
 }
 
@@ -65,7 +65,7 @@ type DeepPartial<T> = T extends object
     ? { [K in keyof T]?: DeepPartial<T[K]> }
     : T;
 
-export interface RebaseI18nProviderProps {
+export interface CorabaseI18nProviderProps {
     /** BCP-47 locale tag, e.g. "en", "es", "fr". Defaults to "en". */
     locale?: string;
     /**
@@ -93,11 +93,11 @@ export interface RebaseI18nProviderProps {
  *
  * @internal
  */
-export function RebaseI18nProvider({
+export function CorabaseI18nProvider({
     locale = "en",
     translations,
     children
-}: PropsWithChildren<RebaseI18nProviderProps>) {
+}: PropsWithChildren<CorabaseI18nProviderProps>) {
     const i18nRef = useRef<i18n | null>(null);
     const [ready, setReady] = React.useState(false);
     // The language the `locale` prop is switching to, while it does. That
@@ -227,7 +227,7 @@ export function RebaseI18nProvider({
     // Keyed on the names, not the object, for the same reason as above.
     const localeNames = Object.keys(translations ?? {}).join(",");
     const locales = useMemo(
-        () => availableRebaseLocales(localeNames ? localeNames.split(",") : []),
+        () => availableCorabaseLocales(localeNames ? localeNames.split(",") : []),
         [localeNames]
     );
 
@@ -244,7 +244,7 @@ export function RebaseI18nProvider({
     );
 }
 
-type TranslationTable = DeepPartial<RebaseTranslations>;
+type TranslationTable = DeepPartial<CorabaseTranslations>;
 type TranslationLoader = () => Promise<TranslationTable>;
 type TranslationOverrides = { [locale: string]: TranslationTable | TranslationLoader };
 
@@ -338,7 +338,7 @@ function createLocaleBackend(getOverrides: () => TranslationOverrides | undefine
             const loader = LOCALE_LOADERS[language];
             // Corabase's table: in hand, to fetch, or none (a language only the
             // app has, which falls back to English key by key).
-            const table: RebaseTranslations | Record<string, never> | undefined = loadedTables[language] ?? (loader ? undefined : {});
+            const table: CorabaseTranslations | Record<string, never> | undefined = loadedTables[language] ?? (loader ? undefined : {});
             const overrides = overridesFor(getOverrides(), language);
             // Both in hand: answer synchronously, so the language switches on
             // the same pass.
@@ -406,3 +406,17 @@ function UiLabelsFromTranslations({ children }: PropsWithChildren) {
     }), [t, language]);
     return <UiLabelsProvider labels={labels}>{children}</UiLabelsProvider>;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `availableCorabaseLocales` in 0.39. */
+export { availableCorabaseLocales as availableRebaseLocales };
+/** @deprecated Renamed to `useCorabaseLocales` in 0.39. */
+export { useCorabaseLocales as useRebaseLocales };
+/** @deprecated Renamed to `CorabaseI18nProviderProps` in 0.39. */
+export type { CorabaseI18nProviderProps as RebaseI18nProviderProps };
+/** @deprecated Renamed to `CorabaseI18nProvider` in 0.39. */
+export { CorabaseI18nProvider as RebaseI18nProvider };
+
+// The pre-Corabase names of these constants (their values did not change).
+/** @deprecated Renamed to `CORABASE_LOCALE_STORAGE_KEY` in 0.39. */
+export { CORABASE_LOCALE_STORAGE_KEY as REBASE_LOCALE_STORAGE_KEY };

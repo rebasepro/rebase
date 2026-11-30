@@ -16,13 +16,13 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
-import { openRebase, type OpenedRebase } from "../../src/index.js";
+import { openCorabase, type OpenedCorabase } from "../../src/index.js";
 
 const REUSED = "SELECT $1 AS a, upper($1) AS b, coalesce($1, 'none') AS c, $1 = 'se' AS same, '$1' AS literal /* $2 */";
 
 describe("rebase.sql positional parameters (E2E)", () => {
     let container: PgContainer;
-    let rebase: OpenedRebase;
+    let rebase: OpenedCorabase;
 
     beforeAll(async () => {
         container = await startPgContainer();
@@ -30,7 +30,7 @@ describe("rebase.sql positional parameters (E2E)", () => {
         await client.connect();
         await client.query("CREATE ROLE params_reader NOLOGIN; GRANT params_reader TO CURRENT_USER");
         await client.end();
-        rebase = await openRebase({ databaseUrl: container.connectionString });
+        rebase = await openCorabase({ databaseUrl: container.connectionString });
     }, 180_000);
 
     afterAll(async () => {

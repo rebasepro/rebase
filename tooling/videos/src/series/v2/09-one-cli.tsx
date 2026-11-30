@@ -95,31 +95,31 @@ const REACH_COMMANDS: readonly ReachCommand[] = [
     {
         tag: "DATA",
         color: AMBER,
-        cmd: "corabase data query orders --format csv --cloud",
+        cmd: "cora data query orders --format csv --cloud",
         out: "id,status,total · 9412,paid,148.00",
     },
     {
         tag: "LOGS",
         color: CYAN,
-        cmd: "corabase logs -f --level error --project shop",
+        cmd: "cora logs -f --level error --project shop",
         out: "14:02:11 ERROR [api] stripe webhook timed out",
     },
     {
         tag: "CRON",
         color: VIOLET,
-        cmd: "corabase cron run nightly-digest --project shop",
+        cmd: "cora cron run nightly-digest --project shop",
         out: "✓ Ran nightly-digest in 1.4s.",
     },
     {
         tag: "STORAGE",
         color: EMERALD,
-        cmd: "corabase storage cp ./banner.webp :media/banner.webp",
+        cmd: "cora storage cp ./banner.webp :media/banner.webp",
         out: "✓ Uploaded ./banner.webp to :media/banner.webp (86016 bytes).",
     },
     {
         tag: "SQL",
         color: PRIMARY_LIGHT,
-        cmd: 'corabase cloud db query "select count(*) from orders"',
+        cmd: 'cora cloud db query "select count(*) from orders"',
         out: "SELECT 1 · count 48219",
     },
 ];
@@ -591,7 +591,7 @@ const Guard: React.FC = () => {
     const slamAt = useCue({ line: "guard", word: "stops", plus: -4 }) ?? 9999;
     const approveAt = useCue({ line: "guard", word: "approve", plus: -8 }) ?? 9999;
 
-    const cmd = "corabase data delete orders --where status=draft --json";
+    const cmd = "cora data delete orders --where status=draft --json";
     const shellIn = ramp(frame, 0, 10, ENTER);
     const typed = Math.round(ramp(frame, 2, 24, (t) => t) * cmd.length);
     const slam = ramp(frame, slamAt, 10, ENTER);
@@ -811,7 +811,7 @@ const Token: React.FC = () => {
     const ceilingAt = useCue({ line: "token", word: "overwrite", plus: -4 }) ?? 9999;
 
     const chipStarts = [deployAt, logsAt, keysAt, backupsAt];
-    const cmd = "corabase cloud tokens create --project shop --can deploy,logs --expires-in 90";
+    const cmd = "cora cloud tokens create --project shop --can deploy,logs --expires-in 90";
     const shellIn = ramp(frame, 0, 10, ENTER);
     const typed = Math.round(ramp(frame, 2, 26, (t) => t) * cmd.length);
     const exportIn = ramp(frame, 24, 10, ENTER);
@@ -983,7 +983,7 @@ const Token: React.FC = () => {
                         </span>
                     </div>
                     <span style={{ fontFamily: FONT.mono, fontSize: tall ? 14 : 15, color: CORAL, whiteSpace: "nowrap" }}>
-                        corabase cloud login
+                        cora cloud login
                     </span>
                 </div>
             </Body>

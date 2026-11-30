@@ -1,5 +1,5 @@
 ---
-sourceHash: a0d54fc3ae3c4228
+sourceHash: fcc83b38ad48a3f1
 title: CI, agents et backends revendiquables
 sidebar_label: CI et agents
 description: Déployez sur Corabase Cloud depuis une CI ou un agent avec un jeton restreint plutôt qu'un mot de passe, et laissez un agent provisionner un backend actif sans compte qu'une personne pourra revendiquer plus tard.
@@ -18,11 +18,11 @@ plutôt un jeton : une clé qui agit au nom de votre compte, restreinte à quelq
 projet précis. Créez-le depuis un terminal connecté :
 
 ```bash
-corabase cloud tokens create --project shop --can deploy,logs --expires-in 90
+cora cloud tokens create --project shop --can deploy,logs --expires-in 90
 ```
 
 Le jeton n'est affiché qu'une seule fois, sous la forme d'une ligne `export CORABASE_TOKEN=rk_live_…`. Lorsque
-`CORABASE_TOKEN` est défini, chaque commande `corabase cloud` s'authentifie avec celui-ci au lieu de
+`CORABASE_TOKEN` est défini, chaque commande `cora cloud` s'authentifie avec celui-ci au lieu de
 votre identifiant de connexion, et ne lit ni n'écrit jamais dans la session enregistrée. Dans GitHub Actions,
 stockez-le en tant que secret de dépôt et exposez-le sous ce nom :
 
@@ -44,7 +44,7 @@ jobs:
           node-version: 22.x
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec corabase cloud deploy --project shop
+      - run: pnpm exec cora cloud deploy --project shop
         env:
           CORABASE_TOKEN: ${{ secrets.CORABASE_TOKEN }}
 ```
@@ -62,10 +62,10 @@ jobs:
 Trois capacités supplémentaires agissent sur une organisation plutôt que sur un projet. Un jeton
 n'en détient une que si `--can` la nomme explicitement, sur l'organisation désignée par `--org` (ou,
 sans `--org`, l'organisation du projet, puis celle sélectionnée avec
-`corabase cloud use`). Un jeton peut détenir ces capacités sans posséder aucune capacité de projet :
+`cora cloud use`). Un jeton peut détenir ces capacités sans posséder aucune capacité de projet :
 
 ```bash
-corabase cloud tokens create --can billing --org <organization-id> --name invoices
+cora cloud tokens create --can billing --org <organization-id> --name invoices
 ```
 
 | Capacité | Ce que le jeton peut faire |
@@ -91,16 +91,16 @@ de son utilisation ; il perd donc tout ce que votre compte perd.
 
 Deux opérations restent réservées à une personne connectée :
 
-- **Gestion des jetons.** `corabase cloud tokens list`, `create` et `revoke <id>` nécessitent
-  votre session `corabase cloud login`. Un jeton ne peut pas lister, créer ou révoquer
+- **Gestion des jetons.** `cora cloud tokens list`, `create` et `revoke <id>` nécessitent
+  votre session `cora cloud login`. Un jeton ne peut pas lister, créer ou révoquer
   d'autres jetons, car un jeton capable d'émettre des jetons pourrait générer son propre successeur.
 - **Restauration.** Aucune capacité n'autorise la restauration d'une sauvegarde ni un
   `restore` et `cutover` à un point dans le temps. Écraser une base de données en production avec des données
   anciennes reste réservé à un propriétaire ou un administrateur connecté.
 
-`corabase cloud whoami`, lorsqu'un jeton est défini, indique ce qu'il peut faire et sur quel
+`cora cloud whoami`, lorsqu'un jeton est défini, indique ce qu'il peut faire et sur quel
 projet ou quelle organisation. L'écran **Access tokens** de la console propose les mêmes
-capacités, celles liées à l'organisation se trouvant sous **Organization access**. `corabase cloud tokens revoke <id> --yes` le révoque immédiatement.
+capacités, celles liées à l'organisation se trouvant sous **Organization access**. `cora cloud tokens revoke <id> --yes` le révoque immédiatement.
 
 ## Un backend sans compte
 
@@ -108,22 +108,22 @@ Un agent qui a conçu une application peut lui fournir un backend actif avant m�
 ne se soit inscrit, et transmettre à la personne pour qui il travaille un lien pour le conserver :
 
 ```bash
-corabase cloud init --claim
+cora cloud init --claim
 ```
 
 Cela provisionne un projet sur Corabase Cloud, définit `CORABASE_BASE_URL` dans `.env` avec
 son adresse en direct, associe le répertoire et déploie les tables locales avec
-`corabase cloud deploy --bundle`. La commande affiche l'URL de production, l'URL du panneau d'administration et une
+`cora cloud deploy --bundle`. La commande affiche l'URL de production, l'URL du panneau d'administration et une
 **URL de revendication**. Toute personne qui ouvre l'URL de revendication et se connecte peut déplacer le projet dans
 l'une de ses organisations. Le lien ne fonctionne qu'une seule fois. Un projet que personne ne revendique sous
-72 heures est supprimé, base de données comprise. `corabase cloud claim` affiche
+72 heures est supprimé, base de données comprise. `cora cloud claim` affiche
 de nouveau l'URL de revendication avec le temps restant, et `--open` l'ouvre directement. L'outil
 `rebase_cloud_provision` du serveur MCP exécute la même commande et renvoie les mêmes URLs ;
 ses autres outils cloud permettent ensuite de vérifier, déployer, lire les logs, définir des variables et restaurer
 le projet sans avoir besoin d'être connecté (voir [MCP server](/docs/ai/mcp#corabase-cloud)).
 
-`CORABASE_BASE_URL` dans `.env` est également l'adresse à laquelle `corabase api-keys`, `corabase storage`
-et `corabase auth reset-password` envoient la clé de service locale ; après `init
+`CORABASE_BASE_URL` dans `.env` est également l'adresse à laquelle `cora api-keys`, `cora storage`
+et `cora auth reset-password` envoient la clé de service locale ; après `init
 --claim`, ces commandes ciblent donc le projet cloud, qui n'accepte pas cette clé. Elles
 l'indiquent le cas échéant ; définissez `CORABASE_BASE_URL` dans votre shell pour cibler plutôt
 un backend local.
@@ -133,18 +133,18 @@ ce seul projet : il permet de déployer, de lire les logs et les métriques, de 
 et d'exécuter `db info`. Il ne peut rien lire de secret en retour : ni la valeur d'une variable (clé de
 service incluse), ni le mot de passe de la base de données, et il ne peut pas ouvrir
 `db connect` ni une preview. Il est conservé dans
-`~/.rebase/credentials.json`, jamais dans le dépôt, et les commandes `corabase cloud`
+`~/.rebase/credentials.json`, jamais dans le dépôt, et les commandes `cora cloud`
 exécutées dans le répertoire associé l'utilisent automatiquement. `CORABASE_TOKEN`, lorsqu'il est défini,
 reste prioritaire s'il détient un scope sur ce projet, et ces commandes avertissent de son utilisation ;
 s'il n'en détient aucun (comme un jeton de CI créé pour d'autres projets), le jeton propre au projet
 est utilisé et la première commande le signale. Une commande recevant `--project` pour
 un autre projet conserve `CORABASE_TOKEN`, et le déploiement exécuté par `init --claim` utilise
-systématiquement le jeton propre au projet. Il expire en même temps que le projet. `corabase cloud whoami` dans ce répertoire affiche le projet, ce que le
+systématiquement le jeton propre au projet. Il expire en même temps que le projet. `cora cloud whoami` dans ce répertoire affiche le projet, ce que le
 jeton peut faire, l'URL de revendication et la date d'expiration du projet. Une commande nécessitant la
 session d'un utilisateur est rejetée avec `session_required` et conserve le jeton ; il
 n'est oublié que lorsque le plan de contrôle le refuse partout, après une revendication ou
-à son expiration, et l'URL de revendication est affichée au moment de son retrait. `corabase cloud status` affiche également
-l'URL de revendication et l'expiration (`unclaimed` en format `--json`). `corabase cloud unlink`
+à son expiration, et l'URL de revendication est affichée au moment de son retrait. `cora cloud status` affiche également
+l'URL de revendication et l'expiration (`unclaimed` en format `--json`). `cora cloud unlink`
 ne supprime pas un projet non revendiqué : la commande signale que le projet continue de fonctionner
 jusqu'à son expiration et affiche l'URL de revendication, et `init --claim` dans un répertoire
 déjà associé à un projet renvoie vers son URL de revendication au lieu d'en provisionner un
@@ -159,14 +159,14 @@ et un fichier `.env` créé par la commande n'est lisible que par vous seul. Cet
 la sécurité au niveau des lignes (row-level security) de l'application, en tant qu'appelant qui n'est ni un utilisateur individuel ni un administrateur. Elle
 ne détient aucun accès au plan d'administration, et elle expire à la fin de la fenêtre de revendication, sauf si le
 projet est revendiqué avant. Avec `--no-deploy`, ou si ce premier déploiement échoue,
-aucune clé n'existe encore : le prochain `corabase cloud deploy` qui réussit dans le
+aucune clé n'existe encore : le prochain `cora cloud deploy` qui réussit dans le
 répertoire en demande une, tant que le projet n'est pas revendiqué et qu'aucun
 `CORABASE_API_TOKEN` n'est déjà défini dans `.env`. `init`, `deploy`, `status` et `whoami` affichent
 sa date d'expiration.
 
 La revendication transmet la clé : la revendication supprime son expiration, de sorte que le `.env` de
 l'application continue de fonctionner. L'agent en conservant toujours une copie, la personne qui a revendiqué
-le projet peut la remplacer. `corabase cloud app-key rotate`, ou **Rotate app key** dans
+le projet peut la remplacer. `cora cloud app-key rotate`, ou **Rotate app key** dans
 les paramètres (Settings) du projet, génère une nouvelle clé et révoque immédiatement toutes les anciennes clés d'agent.
 Elle inscrit la nouvelle clé dans un `.env` contenant déjà `CORABASE_API_TOKEN`,
 ou l'affiche une seule fois. Les propriétaires et administrateurs connectés peuvent la faire pivoter. Une clé qui n'a pas
@@ -182,7 +182,7 @@ le déploiement suivant intégrera la nouvelle clé.
 La revendication nécessite une session de navigateur connectée, et non un jeton, ainsi qu'un moyen de paiement sur
 l'organisation vers laquelle le projet est transféré. À partir de la revendication, le projet est
 facturé comme n'importe quel autre. La revendication révoque également le jeton de l'agent : connectez-vous avec
-`corabase cloud login`, ou générez un nouveau jeton avec `corabase cloud tokens create`.
+`cora cloud login`, ou générez un nouveau jeton avec `cora cloud tokens create`.
 
 Le provisionnement sans compte est limité par adresse, par réseau (un /24 IPv4)
 et globalement, et un plan de contrôle qui n'a pas activé cette option refuse la requête avec

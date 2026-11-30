@@ -5,7 +5,7 @@
  * returned an empty environment for every external database, on the reasoning
  * that the child would find the connection string in `.env` or the shell. A
  * branch URL is in neither — it is derived from the base at resolution time —
- * so `corabase db backup` on a switched checkout still reported
+ * so `cora db backup` on a switched checkout still reported
  * `Database: leadgen`. The switch was real and changed nothing.
  */
 
@@ -109,7 +109,7 @@ describe("prepareDatabaseEnv with a branch active", () => {
 /**
  * A switch on Postgres in Docker, the setup the docs send you to for branching.
  *
- * `corabase dev --docker` is remembered, so the scaffold's `.env` keeps
+ * `cora dev --docker` is remembered, so the scaffold's `.env` keeps
  * `DATABASE_URL` commented out and every command reaches the compose database.
  * The branch was derived from `.env` alone, so on exactly this project `switch`
  * said "every rebase command in this checkout now uses it" and then `db url`,
@@ -151,12 +151,12 @@ describe("a branch on Postgres in Docker", () => {
         expect(parsed.searchParams.get("sslmode")).toBe("disable");
     };
 
-    it("is what every command resolves after `corabase dev --docker`", () => {
+    it("is what every command resolves after `cora dev --docker`", () => {
         recordLastDevDatabase(root, "docker");
 
         const database = resolveProjectDatabase(root);
 
-        // Still Docker: `corabase dev --docker` starts the container for it, and
+        // Still Docker: `cora dev --docker` starts the container for it, and
         // records Docker as what the other commands follow.
         expect(database).toMatchObject({ kind: "docker", source: "last-dev" });
         onBranch(database.kind === "docker" ? database.url : null);
@@ -180,7 +180,7 @@ describe("a branch on Postgres in Docker", () => {
         onBranch(databaseUrl(resolveProjectDatabase(root, { flagDocker: true })));
     });
 
-    it("is what `corabase dev --docker` starts and serves", async () => {
+    it("is what `cora dev --docker` starts and serves", async () => {
         // `dev` resolves with its own flags and without the record.
         const options = { flagDocker: true, followLastDev: false };
 
@@ -188,7 +188,7 @@ describe("a branch on Postgres in Docker", () => {
         onBranch((await prepareDatabaseEnv(root, options)).env.DATABASE_URL);
     });
 
-    it("is what `corabase status` reads, from .env and not this shell", () => {
+    it("is what `cora status` reads, from .env and not this shell", () => {
         recordLastDevDatabase(root, "docker");
         process.env.DATABASE_URL = "postgresql://u:pw@staging:5432/app";
 

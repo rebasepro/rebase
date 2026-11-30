@@ -14,8 +14,8 @@ jest.mock("@corabase/app", () => ({
     useAuthController: () => ({ getAuthToken: async () => "test-token" }),
     useSnackbarController: () => ({ open: snackbarOpen }),
     useTranslation: () => ({ t: (k: string) => k, i18n: { language: "en" } }),
-    useRebaseContext: () => ({ authController: { user: null } }),
-    useRebaseClient: () => undefined,
+    useCorabaseContext: () => ({ authController: { user: null } }),
+    useCorabaseClient: () => undefined,
     ConfirmationDialog: () => null,
     UserSelectPopover: () => null,
     useTableDescriptors: () => ({

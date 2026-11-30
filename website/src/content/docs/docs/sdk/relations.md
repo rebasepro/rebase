@@ -212,7 +212,7 @@ generated type says so by typing that key as both.
 
 ### Typed includes
 
-`corabase generate-sdk` writes the relation graph into your `Database` type, and
+`cora generate-sdk` writes the relation graph into your `Database` type, and
 two helpers built on it:
 
 ```typescript no-verify

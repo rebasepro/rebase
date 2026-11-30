@@ -19,9 +19,9 @@ import { randomUUID } from "node:crypto";
 import { Hono, type MiddlewareHandler } from "hono";
 import type { DataDriver } from "@corabase/types";
 import type { LegacyAuthCollectionConfig, LegacyCollectionConfig } from "@corabase/common/migrate";
-import { createRebaseBackend, requireAuth, requireScope, type HonoEnv, type RebaseBackend } from "../src/index";
+import { createCorabaseBackend, requireAuth, requireScope, type HonoEnv, type CorabaseBackend } from "../src/index";
 import { defineFunction, requireScope as functionRequireScope } from "../src/functions";
-import { _resetRebaseMock } from "../src/singleton";
+import { _resetCorabaseMock } from "../src/singleton";
 import { MemoryAuthStore } from "./helpers/memory-auth-store";
 import { fakeBootstrapper, fakeDataDriver, fakeRealtimeProvider } from "./helpers/server-b-fakes";
 import { tablesFrom } from "./helpers/tables";
@@ -73,10 +73,10 @@ function driver(): DataDriver & { withAuth(): Promise<DataDriver> } {
     return { ...fakeDataDriver(), withAuth: async () => fakeDataDriver() };
 }
 
-const built: RebaseBackend[] = [];
+const built: CorabaseBackend[] = [];
 afterEach(async () => {
     while (built.length) await built.pop()!.shutdown(0);
-    _resetRebaseMock();
+    _resetCorabaseMock();
 });
 
 async function world(scopes: Record<string, { label: string }>) {
@@ -95,7 +95,7 @@ async function world(scopes: Record<string, { label: string }>) {
     const deploy = defineFunction((app) => {
         app.post("/", functionRequireScope("project:deploy"), (c) => c.json({ ok: true }));
     });
-    const backend = await createRebaseBackend({
+    const backend = await createCorabaseBackend({
         ...tablesFrom([collection("users", { enabled: true, scopes })]),
         bootstrappers: [bootstrapper],
         auth: { jwtSecret: "require-scope-undeclared-secret-0123456789" },

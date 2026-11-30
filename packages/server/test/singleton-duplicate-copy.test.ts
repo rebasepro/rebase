@@ -1,5 +1,5 @@
-import type { RebaseServerClient } from "@corabase/types";
-import { createRebaseBackend, type RebaseBackend } from "../src/backend/create-backend";
+import type { CorabaseServerClient } from "@corabase/types";
+import { createCorabaseBackend, type CorabaseBackend } from "../src/backend/create-backend";
 import { fakeBootstrapper } from "./helpers/server-b-fakes";
 import { tablesFrom } from "./helpers/tables";
 
@@ -12,7 +12,7 @@ import { tablesFrom } from "./helpers/tables";
  * `@corabase/server` lands as a transitive dependency of `@corabase/cms`
  * and `@corabase/server-postgres`. Every custom function imports
  * `defineFunction` from `@corabase/server`, so functions hold the bundle's
- * copy while `initializeRebaseBackend()` initializes the image's.
+ * copy while `initializeCorabaseBackend()` initializes the image's.
  *
  * With the instance in a module-local variable, that meant `rebase.data`,
  * `rebase.dataAsAdmin` and `rebase.storage` threw "server not initialized yet"
@@ -38,11 +38,11 @@ async function loadCopy(): Promise<SingletonModule> {
 }
 
 describe("the rebase singleton across duplicate module copies", () => {
-    const backends: RebaseBackend[] = [];
+    const backends: CorabaseBackend[] = [];
 
     /** A real server client: the one a backend built from a fake driver hands out. */
-    async function serverClient(): Promise<RebaseServerClient> {
-        const backend = await createRebaseBackend({
+    async function serverClient(): Promise<CorabaseServerClient> {
+        const backend = await createCorabaseBackend({
             bootstrappers: [fakeBootstrapper()],
             cronPersistence: false,
             provision: false
@@ -64,7 +64,7 @@ describe("the rebase singleton across duplicate module copies", () => {
         expect(bundleCopy).not.toBe(runtimeCopy);
 
         const client = await serverClient();
-        runtimeCopy._initRebase(client);
+        runtimeCopy._initCorabase(client);
 
         // The bundle's copy is the one a custom function holds. Before the fix
         // this threw "server not initialized yet".
@@ -80,7 +80,7 @@ describe("the rebase singleton across duplicate module copies", () => {
     it("publishes to the process-wide slot, not to module state", async () => {
         const copy = await loadCopy();
         const client = await serverClient();
-        copy._initRebase(client);
+        copy._initCorabase(client);
 
         expect((globalThis as Record<symbol, unknown>)[SLOT]).toBe(client);
     });

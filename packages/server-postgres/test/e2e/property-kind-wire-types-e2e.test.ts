@@ -18,7 +18,7 @@
  * emits for the same property.
  *
  * The table is deliberately named `wire_types` (snake case) and registered in
- * the drizzle schema under `wireTypes` — that is what `corabase schema generate`
+ * the drizzle schema under `wireTypes` — that is what `cora schema generate`
  * emits, and it is why the REST renderer's own numeric coercion never ran on
  * the collection the sweep found: drizzle's relational query builder is keyed by
  * the export name, so a snake-case table takes the `select` fallback, which does

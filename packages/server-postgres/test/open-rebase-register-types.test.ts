@@ -1,5 +1,5 @@
 /**
- * After `corabase generate-sdk --register`, `openRebase()` is typed by the
+ * After `cora generate-sdk --register`, `openCorabase()` is typed by the
  * registered `Database`, with no type argument — as a function's
  * `rebase.dataAsAdmin` is.
  *
@@ -9,7 +9,7 @@
  * case compiles a program of its own — this checkout's sources, through the
  * `paths` of `tsconfig.typecheck.json` — around one probe file, which is what a
  * project's script is, and reads that file's diagnostics. The explicit
- * `openRebase<Database>()` form is asserted in `open-rebase-types.type-test.ts`.
+ * `openCorabase<Database>()` form is asserted in `open-rebase-types.type-test.ts`.
  */
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -25,7 +25,7 @@ const REPO_ROOT = path.resolve(__dirname, "../../..");
  * expect-error directive: this source is a string, which no tsc program reads.)
  */
 const PROBE_BODY = `
-import { openRebase } from "@corabase/server-postgres";
+import { openCorabase } from "@corabase/server-postgres";
 
 type Database = {
     posts: {
@@ -36,7 +36,7 @@ type Database = {
 };
 
 export async function script(): Promise<string[]> {
-    const rebase = await openRebase({ databaseUrl: "postgres://localhost/app" });
+    const rebase = await openCorabase({ databaseUrl: "postgres://localhost/app" });
     await rebase.dataAsAdmin.nonsenseCollection.find({}); // refused: nonsenseCollection
     await rebase.dataAsAdmin.posts.update("1", { status: "not-an-enum-value" }); // refused: not-an-enum-value
     await rebase.dataAsAdmin.posts.update("1", { bogus: 1 }); // refused: bogus
@@ -88,7 +88,7 @@ function diagnosticsOf(source: string): string[] {
     }
 }
 
-describe("openRebase() and a registered Database", () => {
+describe("openCorabase() and a registered Database", () => {
     it("types dataAsAdmin and withAuth from the registration: a nonsense collection, value or field is an error", () => {
         const errors = diagnosticsOf(PROBE_BODY + REGISTRATION);
         // One error per refused line, naming what it refuses, and none elsewhere.

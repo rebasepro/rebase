@@ -36,7 +36,7 @@ export interface InsightData<T> {
  *
  * @example
  * ```tsx
- * const client = useRebaseClient<RebaseClient>();
+ * const client = useCorabaseClient<CorabaseClient>();
  * const { data } = useInsightData("orders/daily", () =>
  *     client.functions.invoke<DailyRow[]>("insights", undefined, { method: "GET", path: "orders/daily" }));
  * ```

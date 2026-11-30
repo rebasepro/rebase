@@ -1,5 +1,5 @@
 ---
-sourceHash: 96bfdf18271c5ecf
+sourceHash: e128fd1f081baa92
 title: Autorização de Armazenamento
 sidebar_label: Autorização de Armazenamento
 description: Decida quem pode ler, escrever, excluir ou listar cada objeto de armazenamento com storagePolicies e o hook storageAuthorize, e de quais escopos de armazenamento uma chave de API precisa.
@@ -64,7 +64,7 @@ Elas são compiladas para `storagePolicies`, portanto a correspondência, a orde
 `requireAuth` e `publicRead` são opções *globais*: elas decidem se um chamador deve estar autenticado, não o que esse chamador pode acessar. Sem um hook de autorização, **qualquer usuário autenticado pode ler qualquer chave que conseguir nomear** — a única coisa que separa os arquivos de dois tenants é a imprevisibilidade da chave, o que não é um modelo de controle de acesso. Pior ainda, eles podem executar `GET /storage/list?prefix=` primeiro, de modo que as chaves nem precisam ser adivinhadas.
 
 :::caution[O armazenamento não iniciará em produção sem um]
-As tabelas são protegidas por segurança em nível de linha (RLS); o armazenamento, não. Não há equivalente por objeto no bucket, portanto este hook *é* o modelo — e `initializeRebaseBackend` **lança um erro na inicialização** sob `NODE_ENV=production` quando o armazenamento está configurado e nenhum destes está definido:
+As tabelas são protegidas por segurança em nível de linha (RLS); o armazenamento, não. Não há equivalente por objeto no bucket, portanto este hook *é* o modelo — e `initializeCorabaseBackend` **lança um erro na inicialização** sob `NODE_ENV=production` quando o armazenamento está configurado e nenhum destes está definido:
 
 - `storageAuthorize` — um hook, por objeto. Recomendado.
 - `storagePolicies` — as regras declaradas acima.
@@ -77,7 +77,7 @@ Em desenvolvimento, ele apenas registra um aviso, de modo que um projeto pode es
 `storageAuthorize` é o equivalente no armazenamento ao `rls` de uma tabela e é executado após a autenticação em cada rota de armazenamento:
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     storage: { type: "s3", bucket: "app-files", /* ... */ },
     storageAuthorize: async ({ key, bucket, operation, user }) => {
         if (!user) return false;

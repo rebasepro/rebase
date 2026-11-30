@@ -1,4 +1,4 @@
-import { RebaseApiError } from "./transport";
+import { CorabaseApiError } from "./transport";
 
 /**
  * True when a read failed because there was neither network nor local data.
@@ -9,5 +9,5 @@ import { RebaseApiError } from "./transport";
  * anyone writes, never matched.
  */
 export function isOfflineError(error: unknown): boolean {
-    return error instanceof RebaseApiError && error.code === "OFFLINE";
+    return error instanceof CorabaseApiError && error.code === "OFFLINE";
 }

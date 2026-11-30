@@ -192,7 +192,7 @@ export default [
             // The standalone Studio SPA (`pnpm --filter @corabase/studio build:standalone`),
             // minified bundle output the runtime image serves at `/_studio`.
             "**/dist-standalone/**",
-            // `corabase build` output: the stock bundle's (check:stock-bundle) and
+            // `cora build` output: the stock bundle's (check:stock-bundle) and
             // any app's. Minified, vendored code, and in .gitignore.
             "**/dist-bundle/**",
             "**/build/**",
@@ -251,7 +251,7 @@ export default [
             // JS — enough to read as a catastrophic regression on any machine
             // that has run it, while CI, which never has, stays green.
             // The codegen's output, checked in byte-for-byte so the typed-SDK
-            // probes beside it read what `corabase generate-sdk` writes — and kept
+            // probes beside it read what `cora generate-sdk` writes — and kept
             // that way by packages/codegen/test/baas-typecheck-fixture.test.ts,
             // so it cannot be edited to satisfy a lint rule.
             "tests/e2e/baas-typecheck/src/typed-sdk/database.types.ts",

@@ -15,26 +15,26 @@ import {
 } from "@corabase/common/migrate";
 
 import {
-    createRebaseBackend,
+    createCorabaseBackend,
     defineCron,
     defineFunction,
     getDriver,
     getUser,
     realtimeSocketPath,
     type HonoEnv,
-    type RebaseBackend,
-    type RebaseBackendOptions
+    type CorabaseBackend,
+    type CorabaseBackendOptions
 } from "../src/index";
 import { CronScheduler } from "../src/cron/cron-scheduler";
 import { configureJwt, generateAccessToken } from "../src/auth/jwt";
-import { _resetRebaseMock } from "../src/singleton";
+import { _resetCorabaseMock } from "../src/singleton";
 import { rateLimit } from "../src/functions";
 import { MemoryRateLimitStore } from "../src/auth/rate-limit-store";
 import { inertRealtimeProvider } from "./helpers/server-a-g3-realtime";
 import { tablesFrom } from "./helpers/tables";
 
 /**
- * `createRebaseBackend` and the public pieces `initializeRebaseBackend` is made
+ * `createCorabaseBackend` and the public pieces `initializeCorabaseBackend` is made
  * of, used the way an application would: imported from the package entry, a
  * group mounted on a Hono app of its own, at a path of its own choosing.
  *
@@ -137,10 +137,10 @@ const whoami = defineFunction((app) => {
     });
 });
 
-const built: RebaseBackend[] = [];
+const built: CorabaseBackend[] = [];
 
-async function create(extra: Partial<RebaseBackendOptions> = {}, rec: Recorded = recorder()) {
-    const backend = await createRebaseBackend({
+async function create(extra: Partial<CorabaseBackendOptions> = {}, rec: Recorded = recorder()) {
+    const backend = await createCorabaseBackend({
         ...tablesFrom([collection("widgets")]),
         bootstrappers: [bootstrapper(rec)],
         auth: { jwtSecret: JWT_SECRET },
@@ -160,7 +160,7 @@ const bearer = async (uid: string, roles: string[] = []) => {
 
 afterEach(async () => {
     while (built.length) await built.pop()!.shutdown(0);
-    _resetRebaseMock();
+    _resetCorabaseMock();
     jest.restoreAllMocks();
 });
 
@@ -204,7 +204,7 @@ describe("one group, mounted alone, at a path of the application's choosing", ()
 
     it("data: routes each collection to its own data source under a parameterised mount", async () => {
         const rec = recorder();
-        const backend = await createRebaseBackend({
+        const backend = await createCorabaseBackend({
             ...tablesFrom([collection("widgets"), collection("events", { dataSource: "analytics" })]),
             bootstrappers: [
                 bootstrapper(rec, { id: "(default)", isDefault: true, driver: scopingDriver("main") }),
@@ -261,7 +261,7 @@ describe("a function's rateLimit counts in the backend's shared store", () => {
         const store = { hit: (key: string, windowMs: number, limit: number) => { hits.push(key); return inner.hit(key, windowMs, limit); } };
         const replicaA = await create({ functions: { invite }, rateLimit: { store } });
         const replicaB = await create({ functions: { invite }, rateLimit: { store } });
-        const post = (backend: RebaseBackend) => {
+        const post = (backend: CorabaseBackend) => {
             const app = new Hono<HonoEnv>();
             app.route("/hooks", backend.routes.functions());
             return app.request("/hooks/invite", { method: "POST" });
@@ -344,7 +344,7 @@ describe("building a backend does nothing on its own", () => {
 });
 
 describe("mount", () => {
-    it("lays every group out under the base path, as initializeRebaseBackend does", async () => {
+    it("lays every group out under the base path, as initializeCorabaseBackend does", async () => {
         const backend = await create();
         const app = new Hono<HonoEnv>();
         backend.mount(app, { basePath: "/x/api" });
@@ -477,8 +477,8 @@ describe("provision", () => {
 
     it("is a decision the caller has to make", async () => {
         // Deliberately invalid: a JavaScript caller can leave out the required `provision`, and the guard must refuse it.
-        const withoutProvision = { bootstrappers: [bootstrapper(recorder())] } as RebaseBackendOptions;
-        await expect(createRebaseBackend(withoutProvision))
+        const withoutProvision = { bootstrappers: [bootstrapper(recorder())] } as CorabaseBackendOptions;
+        await expect(createCorabaseBackend(withoutProvision))
             .rejects.toThrow(/needs `provision`/);
     });
 });

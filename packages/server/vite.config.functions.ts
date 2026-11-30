@@ -10,7 +10,7 @@ import { oneByteSource } from "../../tooling/scripts/one-byte-source";
  * `@corabase/server/schema` — the two entry points that must load without
  * the server. (`schema` is what a `backend/schema` file imports: the table
  * builders and `policy`, re-exported from `@corabase/types` and inlined
- * here, so `corabase db generate` and a frontend's type import evaluate no
+ * here, so `cora db generate` and a frontend's type import evaluate no
  * server module.)
  *
  * It is a separate config rather than a second entry in `vite.config.ts`

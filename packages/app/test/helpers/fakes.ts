@@ -10,9 +10,9 @@
 import {
     type AuthClient,
     type AuthConfigDocument,
-    type RebaseClient,
-    type RebaseSdkData,
-    type RebaseSession,
+    type CorabaseClient,
+    type CorabaseSdkData,
+    type CorabaseSession,
     type SDKTableClient,
     type StorageSource,
     type TrashClient,
@@ -23,7 +23,7 @@ import {
     type TableAccessor,
     type Entity,
     type FindResponse,
-    type RebaseData
+    type CorabaseData
 } from "@corabase/cms-types";
 import type { AuthController } from "@corabase/cms-types";
 import type { ClientAuth } from "../../src/auth/types";
@@ -38,7 +38,7 @@ function notStubbed(name: string): () => never {
  *
  * A client typed against it has a `data` of `table(slug)` alone, without
  * the untyped client's `[slug]` index signature, which no object literal can
- * satisfy. `<Rebase client>` is generic over the database, so it takes one.
+ * satisfy. `<Corabase client>` is generic over the database, so it takes one.
  */
 export type NoTables = Record<never, never>;
 
@@ -84,7 +84,7 @@ export function fakeAuthClient(overrides: Partial<AuthClient> = {}): AuthClient 
 }
 
 /** A session for `user` (by default `fakeUser()`), valid for an hour. */
-export function fakeSession(overrides: Partial<RebaseSession> = {}): RebaseSession {
+export function fakeSession(overrides: Partial<CorabaseSession> = {}): CorabaseSession {
     return {
         accessToken: "access-token",
         refreshToken: "refresh-token",
@@ -113,7 +113,7 @@ export function fakeAuthConfig(overrides: Partial<AuthConfigDocument> = {}): Aut
 }
 
 /**
- * The auth client `useRebaseAuthController` drives: initialised, signed out,
+ * The auth client `useCorabaseAuthController` drives: initialised, signed out,
  * with the config above. Every sign-in method throws unless stubbed.
  */
 export function fakeClientAuth(overrides: Partial<ClientAuth> = {}): ClientAuth {
@@ -152,11 +152,11 @@ export function fakeStorageSource(overrides: Partial<StorageSource> = {}): Stora
 }
 
 /**
- * `RebaseSdkData` over `accessorFor`, built the way the panel builds its own
+ * `CorabaseSdkData` over `accessorFor`, built the way the panel builds its own
  * (`sdkDataOf` in `rowWrites.ts`): a Proxy answers `table(slug)` and
  * every `data.<slug>`.
  */
-export function sdkDataOver(accessorFor: (slug: string) => SDKTableClient): RebaseSdkData {
+export function sdkDataOver(accessorFor: (slug: string) => SDKTableClient): CorabaseSdkData {
     const target = { table: accessorFor };
     // The one assertion: the Proxy answers every slug, which is the index
     // signature the compiler cannot see on `target`.
@@ -166,14 +166,14 @@ export function sdkDataOver(accessorFor: (slug: string) => SDKTableClient): Reba
             if (typeof prop === "symbol" || prop === "then" || prop === "toJSON" || prop === "$$typeof") return undefined;
             return accessorFor(prop);
         }
-    }) as RebaseSdkData;
+    }) as CorabaseSdkData;
 }
 
 /**
- * The entity-level `RebaseData` over `accessorFor`, built as `sdkDataOver` is:
+ * The entity-level `CorabaseData` over `accessorFor`, built as `sdkDataOver` is:
  * `table(slug)` and every `data.<slug>`.
  */
-export function rebaseDataOver(accessorFor: (slug: string) => TableAccessor): RebaseData {
+export function rebaseDataOver(accessorFor: (slug: string) => TableAccessor): CorabaseData {
     const target = { table: accessorFor };
     // The one assertion, as in `sdkDataOver`: the Proxy answers every slug.
     return new Proxy(target, {
@@ -182,14 +182,14 @@ export function rebaseDataOver(accessorFor: (slug: string) => TableAccessor): Re
             if (typeof prop === "symbol" || prop === "then" || prop === "toJSON" || prop === "$$typeof") return undefined;
             return accessorFor(prop);
         }
-    }) as RebaseData;
+    }) as CorabaseData;
 }
 
 /** A client whose `data` serves `accessorFor(slug)` for every collection. */
 export function clientOver(
     accessorFor: (slug: string) => SDKTableClient,
-    overrides: Partial<RebaseClient> = {}
-): RebaseClient {
+    overrides: Partial<CorabaseClient> = {}
+): CorabaseClient {
     return {
         data: sdkDataOver(accessorFor),
         auth: fakeAuthClient(),
@@ -198,7 +198,7 @@ export function clientOver(
 }
 
 /** A client whose collections are not read unless `overrides.data` says how. */
-export function fakeClient(overrides: Partial<RebaseClient<NoTables>> = {}): RebaseClient<NoTables> {
+export function fakeClient(overrides: Partial<CorabaseClient<NoTables>> = {}): CorabaseClient<NoTables> {
     return {
         data: {
             table: <M extends Record<string, unknown>>(slug: string) => fakeSdkTable<M>(slug),

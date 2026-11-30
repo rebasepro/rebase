@@ -1,5 +1,5 @@
 ---
-sourceHash: d3fa6322381e8bb3
+sourceHash: e0bc4dcd3c45357e
 title: "API de Cron Jobs"
 sidebar_label: "API de Cron Jobs"
 ---
@@ -12,7 +12,7 @@ declare, y una clave de API creada con ellos, que es lo que debería llevar un
 planificador externo:
 
 ```bash
-corabase api-keys create -n "Scheduler" --scopes cron:read,cron:write
+cora api-keys create -n "Scheduler" --scopes cron:read,cron:write
 ```
 
 Consulta [Roles y alcances](/docs/backend/roles-and-scopes/).
@@ -27,7 +27,7 @@ Consulta [Roles y alcances](/docs/backend/roles-and-scopes/).
 
 ### Ejemplo: Listar todas las tareas
 
-`$TOKEN` es un token de acceso de una cuenta que tiene `cron:read`: inicia sesión y usa el `accessToken` devuelto en la respuesta de inicio de sesión. Una clave de API que tenga el alcance funciona igual. `$API_URL` es lo que haya impreso `corabase dev`; el puerto se deriva de la ruta del proyecto, por lo que no es fijo.
+`$TOKEN` es un token de acceso de una cuenta que tiene `cron:read`: inicia sesión y usa el `accessToken` devuelto en la respuesta de inicio de sesión. Una clave de API que tenga el alcance funciona igual. `$API_URL` es lo que haya impreso `cora dev`; el puerto se deriva de la ruta del proyecto, por lo que no es fijo.
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" "$API_URL/api/admin/cron"
@@ -121,9 +121,9 @@ puede, está en [Cron entre instancias](/docs/backend/cron-across-instances/#pau
 El SDK tipado de Corabase expone un espacio de nombres `cron` para todas las operaciones:
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });
+const client = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 
 // List all jobs, and the ones that did not register
 const { jobs, rejected } = await client.cron.listJobs();

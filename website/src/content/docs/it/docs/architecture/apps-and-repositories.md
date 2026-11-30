@@ -1,5 +1,5 @@
 ---
-sourceHash: 804c3729abdbf846
+sourceHash: 6bffda68f77e6c79
 title: App e repository
 sidebar_label: App e repository
 description: Un progetto è un backend insieme alle app che comunicano con esso, ciascuna delle quali può risiedere nel proprio repository.
@@ -26,7 +26,7 @@ separato:
 | `runtime` | Cosa significa |
 | --- | --- |
 | `managed` | L'immagine runtime della piattaforma esegue il tuo bundle. Tu fornisci tabelle, funzioni, cron e schema. |
-| `custom` | Tu fornisci il server: il tuo Dockerfile ed entrypoint personalizzati. `corabase eject` lo configura. |
+| `custom` | Tu fornisci il server: il tuo Dockerfile ed entrypoint personalizzati. `cora eject` lo configura. |
 
 Questo è indipendente da *dove* viene eseguito. Entrambi girano su Corabase Cloud ed
 entrambi sono self-hosted — la destinazione risiede in `.rebase/cloud.json`, non nel manifest.
@@ -83,7 +83,7 @@ hostname, tutte servite dallo stesso deploy.
 
 ## Indicare dove si trova il CMS
 
-`cms` è il percorso URL in cui un'app monta `<RebaseCMS>`. È facoltativo, è
+`cms` è il percorso URL in cui un'app monta `<CorabaseCMS>`. È facoltativo, è
 l'unico campo qui che descrive cosa c'è *all'interno* di un'app anziché dove risiede
 l'app, ed esiste perché nient'altro può scoprirlo.
 
@@ -101,14 +101,14 @@ Gli strumenti che ne sono a conoscenza lo utilizzano:
   l'indirizzo nella panoramica del progetto — sull'hostname proprio dell'app quando ne ha
   uno. Senza `cms`, la console può offrire solo l'host del progetto — che raggiunge il CMS
   solo se questo si trova casualmente alla radice.
-- **`corabase dev`** stampa l'URL del CMS nel banner di avvio quando non corrisponde
+- **`cora dev`** stampa l'URL del CMS nel banner di avvio quando non corrisponde
   semplicemente alla home page del frontend.
-- **`corabase apps list`** lo mostra accanto all'app che lo serve.
+- **`cora apps list`** lo mostra accanto all'app che lo serve.
 
 Tre forme, e tutte sono ordinarie.
 
 ```jsonc
-// The whole app is the CMS — what `corabase init` scaffolds.
+// The whole app is the CMS — what `cora init` scaffolds.
 "admin": { "type": "static", "root": "frontend", "output": "frontend/dist", "path": "/", "cms": "/" }
 
 // The CMS is one route of a bigger app, sharing its session and its client.
@@ -129,7 +129,7 @@ nella console.
 `path` è un input in fase di **compilazione (build-time)** oltre che di servizio. Un'app
 montata su `/admin` deve essere *compilata* per `/admin`, altrimenti `index.html` si
 carica e ogni asset restituisce 404 — una pagina vuota senza alcun errore da nessuna
-parte. `corabase build` passa il valore come `CORABASE_APP_BASE`, che il tuo bundler legge
+parte. `cora build` passa il valore come `CORABASE_APP_BASE`, che il tuo bundler legge
 come percorso di base:
 
 ```ts
@@ -143,19 +143,19 @@ export default defineConfig({
 e si rifiuta di distribuire una build che lo ha ignorato.
 
 Un progetto esistente non ne ha bisogno. La CLI deduce lo stesso layout dalla
-struttura delle directory, e `corabase apps init` lo scrive nel file quando desideri
+struttura delle directory, e `cora apps init` lo scrive nel file quando desideri
 renderlo esplicito:
 
 ```bash
-corabase apps list      # what this repository contributes
-corabase apps init      # write an inferred corabase.json
+cora apps list      # what this repository contributes
+cora apps init      # write an inferred corabase.json
 ```
 
 L'inferenza non può conoscere due cose dichiarate dal `corabase.json` di uno scaffolding.
 Chiama l'app statica `web`, mentre lo scaffolding la chiama `admin`, e non può conoscere
 la route `cms` dell'app. Il nome non cambia: Corabase Cloud ha registrato `web` per
 ogni progetto distribuito senza un `corabase.json`.
-`corabase apps init --force` mantiene i nomi, `path`, `cms`, `routes`,
+`cora apps init --force` mantiene i nomi, `path`, `cms`, `routes`,
 `frameAncestors`, `redirects` e `cleanUrls` delle app dichiarate dal file che sostituisce,
 e contrassegna come rimossa un'app che non trova più.
 
@@ -227,11 +227,11 @@ sull'hostname dell'app, all'interno di quella parte di percorso. L'URL deve esse
 query o frammento. Un semplice `admin.example.com` viene rifiutato, indicando l'URL
 corretto che avrebbe dovuto essere utilizzato.
 
-In `corabase dev`, nulla viene instradato per hostname. Esegue l'app in `frontend/`
+In `cora dev`, nulla viene instradato per hostname. Esegue l'app in `frontend/`
 alla radice di una porta localhost, come ha sempre fatto, e per un'app con un
 hostname il banner stampa anche l'indirizzo `https://` che avrà una volta distribuita.
 
-`corabase start` è diverso, perché esegue il bundle compilato tramite lo stesso
+`cora start` è diverso, perché esegue il bundle compilato tramite lo stesso
 runtime di un deployment — routing per hostname incluso. Un'app con un hostname
 risponde solo alle richieste il cui header `Host` è quell'hostname, quindi
 `http://localhost:3001/` mostra l'app priva di hostname, e un bundle la cui unica
@@ -257,8 +257,8 @@ viene letto, poiché qualsiasi client può inviarne uno.
 
 ### On Corabase Cloud
 
-`corabase cloud deploy` registra l'hostname nel progetto — esattamente ciò che fa
-`corabase cloud domains add` — quindi non c'è alcun passaggio separato da dimenticare.
+`cora cloud deploy` registra l'hostname nel progetto — esattamente ciò che fa
+`cora cloud domains add` — quindi non c'è alcun passaggio separato da dimenticare.
 Ciò che accade dopo dipende dal DNS:
 
 - **I record esistono già.** Il deploy verifica l'hostname, che diventa attivo al
@@ -270,10 +270,10 @@ Ciò che accade dopo dipende dal DNS:
 Una volta pubblicati i record:
 
 ```bash
-corabase cloud domains verify admin.example.com
+cora cloud domains verify admin.example.com
 ```
 
-`corabase cloud domains list` stampa nuovamente i record se li perdi. Un hostname che
+`cora cloud domains list` stampa nuovamente i record se li perdi. Un hostname che
 non viene verificato entro 7 giorni dalla registrazione viene rilasciato, e il deploy
 successivo lo registrerà di nuovo. Quando la verifica va a buon fine, la piattaforma
 emette il certificato HTTPS per l'hostname; non c'è nulla da caricare. Fino ad allora
@@ -288,13 +288,13 @@ Un hostname verificato da un altro progetto fa fallire il deploy prima che venga
 distribuito qualsiasi elemento, e lo stesso vale per uno situato sotto il dominio
 stesso della piattaforma. Uno registrato da un altro progetto e mai verificato non
 è di ostacolo: il rifiuto ti fornisce un record TXT per il tuo progetto e, una volta
-creato, il deploy successivo (o `corabase cloud domains add`) acquisisce l'hostname.
+creato, il deploy successivo (o `cora cloud domains add`) acquisisce l'hostname.
 L'aggiunta di un hostname che il progetto non possiede ancora modifica i domini del
 progetto, cosa che un token di accesso creato con `--can deploy` non è autorizzato
-a fare: da CI, aggiungi l'hostname una volta con `corabase cloud domains add` dopo aver
+a fare: da CI, aggiungi l'hostname una volta con `cora cloud domains add` dopo aver
 effettuato l'accesso; a quel punto il token eseguirà il deploy come per qualsiasi
 hostname già presente nel progetto. Rimuovere l'app da `corabase.json` lascia l'hostname
-registrato sul progetto; rimuovilo con `corabase cloud domains remove admin.example.com`.
+registrato sul progetto; rimuovilo con `cora cloud domains remove admin.example.com`.
 
 ### Un hostname appartiene a un'app, non a una route
 
@@ -355,10 +355,10 @@ il resto sull'hostname è la build del sito, come in precedenza.
   wildcard non può coprire l'intera app, altrimenti la sua build rimarrebbe non servita.
 
 Le route vengono servite dal processo di backend in cui l'app è integrata, poiché è
-lì che vengono eseguite le funzioni: `corabase build` e `corabase cloud deploy` integrano
+lì che vengono eseguite le funzioni: `cora build` e `cora cloud deploy` integrano
 ogni app statica nel bundle del backend, e la build fallisce se una route fa riferimento
 a una funzione non presente nel backend. Un'app statica distribuita da sola non ha
-funzioni da chiamare, pertanto `corabase cloud deploy` ne rifiuta una contenente route,
+funzioni da chiamare, pertanto `cora cloud deploy` ne rifiuta una contenente route,
 e il runtime si rifiuta di avviare un bundle solo statico che le dichiara.
 
 Una risposta instradata che non invia alcun `Content-Security-Policy` riceve quello
@@ -366,9 +366,9 @@ dell'app, in modo che le origini specificate nel suo [`frameAncestors`](/docs/de
 possano incorporare tramite frame una pagina renderizzata dal server, così come possono
 farlo per il resto del sito.
 
-In `corabase dev` l'app viene servita dal proprio dev server, che non conosce le
+In `cora dev` l'app viene servita dal proprio dev server, che non conosce le
 route; chiama la funzione su `/api/functions/<name>` in tale ambiente, oppure
-prova le route a fronte di una build con `corabase start`.
+prova le route a fronte di una build con `cora start`.
 
 ## Redirect e clean URL
 
@@ -415,16 +415,16 @@ site/dist/
   pubblicare file differenti.
 
 I file vengono serviti dal processo di backend in cui l'app è integrata
-(`corabase start`, un deployment self-hosted o Cloud), esattamente come il resto della
+(`cora start`, un deployment self-hosted o Cloud), esattamente come il resto della
 build. Il percorso di una route non può trovarsi sotto `/.well-known`; per generare uno
 di questi documenti, scrivilo all'interno della build.
 
 ## Compilazione e deploy delle app
 
 ```bash
-corabase build              # every app in this repository
-corabase build backend      # just the bundle
-corabase build admin        # just that app's static assets
+cora build              # every app in this repository
+cora build backend      # just the bundle
+cora build admin        # just that app's static assets
 ```
 
 Il backend viene compilato per primo, poiché la build di un'app client potrebbe
@@ -433,7 +433,7 @@ utilizzare un SDK generato dalle sue tabelle.
 ## Repository multipli
 
 Il monorepo rimane l'impostazione predefinita: un unico repository con un backend e
-un pannello di amministrazione è la soluzione funzionante più semplice, e `corabase init`
+un pannello di amministrazione è la soluzione funzionante più semplice, e `cora init`
 ne crea lo scaffolding. La suddivisione è un passaggio evolutivo successivo, non un
 requisito obbligatorio.
 
@@ -456,8 +456,8 @@ cosa fornisce questo repository e un collegamento al progetto:
 ```
 
 ```bash
-corabase cloud link https://api.example.com   # a self-hosted project
-corabase cloud link                           # or pick a Corabase Cloud project
+cora cloud link https://api.example.com   # a self-hosted project
+cora cloud link                           # or pick a Corabase Cloud project
 ```
 
 Il collegamento viene scritto in `.rebase/cloud.json` e **non viene committato** —
@@ -470,8 +470,8 @@ Questo è il meccanismo che fa funzionare l'approccio multi-repo. Un repository 
 non contiene tabelle genera il proprio SDK tipizzato direttamente dal progetto:
 
 ```bash
-corabase generate-sdk --from link
-corabase generate-sdk --from https://api.example.com --token $CORABASE_SERVICE_KEY
+cora generate-sdk --from link
+cora generate-sdk --from https://api.example.com --token $CORABASE_SERVICE_KEY
 ```
 
 La CLI recupera `/api/meta/contract` e legge le sue `tables` — i descrittori
@@ -503,7 +503,7 @@ di versione non rivela nulla sullo schema che rappresenta:
 
 ```bash
 curl -s https://api.example.com/api/meta/schema-version
-# {"schemaVersion":"v1:c5d97d0f96b7f87a","runtime":{"version":"0.38.1","contract":1}}
+# {"schemaVersion":"v1:c5d97d0f96b7f87a","runtime":{"version":"0.39.0","contract":1}}
 ```
 
 Il confronto dei due in CI trasforma una discrepanza silenziosa in un controllo
@@ -514,7 +514,7 @@ una regola di sicurezza o un'icona, evitando così falsi allarmi.
 ## Configurazione del client
 
 ```bash
-corabase apps config web
+cora apps config web
 ```
 
 Stampa ciò di cui un client ha bisogno per raggiungere il progetto. Non stampa mai un
@@ -524,6 +524,6 @@ trovarsi in un output che finirà in un `.env` committato.
 
 ## Correlati
 
-- [Runtime e bundle](/docs/architecture/runtime-and-bundles/) — cosa produce `corabase build` e cosa lo avvia
+- [Runtime e bundle](/docs/architecture/runtime-and-bundles/) — cosa produce `cora build` e cosa lo avvia
 - [Processi suddivisi](/docs/deployment/split-processes/) — eseguire un bundle sotto forma di più processi
-- [Comandi della CLI](/docs/cli/) — `corabase apps` e il resto
+- [Comandi della CLI](/docs/cli/) — `cora apps` e il resto

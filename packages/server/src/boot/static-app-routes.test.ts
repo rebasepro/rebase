@@ -27,11 +27,11 @@ import {
     type BackendBootstrapper,
     type DataDriver,
     type InitializedDriver,
-    type RebaseBundleStatic
+    type CorabaseBundleStatic
 } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import { installRootErrorHandler } from "../api/root-error-handler";
-import { createRebaseBackend, type RebaseBackend } from "../backend/create-backend";
+import { createCorabaseBackend, type CorabaseBackend } from "../backend/create-backend";
 import { serveSPA } from "../serve-spa";
 import { BundleError, loadBundle, type LoadedBundle, type LoadedStaticApp } from "./bundle";
 import { bootFromBundle } from "./boot";
@@ -69,7 +69,7 @@ function writeFiles(dir: string, files: Record<string, string>): void {
 function writeBundle(
     dir: string,
     kind: "backend" | "static",
-    apps: Array<Omit<RebaseBundleStatic, "dir"> & { name: string; files: Record<string, string> }>
+    apps: Array<Omit<CorabaseBundleStatic, "dir"> & { name: string; files: Record<string, string> }>
 ): void {
     for (const app of apps) writeFiles(path.join(dir, "static", app.name), app.files);
     fs.mkdirSync(dir, { recursive: true });
@@ -122,7 +122,7 @@ describe("loading a bundle's routes and frame ancestors", () => {
         ["routes that are not a list", { routes: { path: "/sitemap.xml", function: "sitemap" } }, /not a list/]
     ])("refuses %s, by name, at load", (_label, over, message) => {
         writeBundle(scratch, "static", [
-            { name: "site", path: "/", spa: true, files: { "index.html": "SITE" }, ...(over as Partial<RebaseBundleStatic>) }
+            { name: "site", path: "/", spa: true, files: { "index.html": "SITE" }, ...(over as Partial<CorabaseBundleStatic>) }
         ]);
         expect(() => loadBundle(scratch)).toThrow(BundleError);
         expect(() => loadBundle(scratch)).toThrow(message);
@@ -277,7 +277,7 @@ function siteFunctions(): Record<string, Hono<HonoEnv>> {
 
 describe("a static app's routes, served end to end", () => {
     let bundleDir: string;
-    let backend: RebaseBackend;
+    let backend: CorabaseBackend;
     let app: Hono<HonoEnv>;
 
     beforeAll(async () => {
@@ -298,7 +298,7 @@ describe("a static app's routes, served end to end", () => {
         ]);
         const bundle: LoadedBundle = loadBundle(bundleDir);
 
-        backend = await createRebaseBackend({
+        backend = await createCorabaseBackend({
             // A backend declares at least one table when its driver cannot introspect.
             tables: [defineTable("posts", { columns: { id: col.uuid().primaryKey() }, rls: "admin-only" })],
             bootstrappers: [bootstrapper()],

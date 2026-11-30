@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { RebaseApiError, RebaseClientError } from "@corabase/types";
-import { createRebaseClient } from "../src/index";
+import { CorabaseApiError, CorabaseClientError } from "@corabase/types";
+import { createCorabaseClient } from "../src/index";
 import { createTableClient } from "../src/table";
 import { createTransport } from "../src/transport";
 import { OfflineManager } from "../src/offline";
 import { MemoryOfflineStore } from "../src/offline-store";
 
 /**
- * Every failure the client reports is a `RebaseApiError` with a `code`, so the
+ * Every failure the client reports is a `CorabaseApiError` with a `code`, so the
  * documented `switch (e.code)` handles it. Three edges did not:
  *
  * - a `find()` answered with an empty body resolved as an empty page with no
@@ -43,26 +43,26 @@ async function caught(promise: Promise<unknown>): Promise<unknown> {
 }
 
 describe("a read answered with no body", () => {
-    it("find() on a 200 with an empty body is a RebaseApiError, not an empty page", async () => {
+    it("find() on a 200 with an empty body is a CorabaseApiError, not an empty page", async () => {
         const error = await caught(client(200, "").find());
-        expect(error).toBeInstanceOf(RebaseApiError);
+        expect(error).toBeInstanceOf(CorabaseApiError);
         expect(error).toMatchObject({ status: 200, code: "UNEXPECTED_RESPONSE" });
     });
 
-    it("find() on a 204 is a RebaseApiError, not a TypeError", async () => {
+    it("find() on a 204 is a CorabaseApiError, not a TypeError", async () => {
         const error = await caught(client(204, "").find());
-        expect(error).toBeInstanceOf(RebaseApiError);
+        expect(error).toBeInstanceOf(CorabaseApiError);
         expect(error).toMatchObject({ status: 204, code: "UNEXPECTED_RESPONSE" });
     });
 
-    it("find() on a body without a data list is a RebaseApiError", async () => {
+    it("find() on a body without a data list is a CorabaseApiError", async () => {
         const error = await caught(client(200, JSON.stringify({ ok: true })).find());
         expect(error).toMatchObject({ status: 200, code: "UNEXPECTED_RESPONSE" });
     });
 
-    it("findById() on a 200 with an empty body is a RebaseApiError, not the row {}", async () => {
+    it("findById() on a 200 with an empty body is a CorabaseApiError, not the row {}", async () => {
         const error = await caught(client(200, "").findById("1"));
-        expect(error).toBeInstanceOf(RebaseApiError);
+        expect(error).toBeInstanceOf(CorabaseApiError);
         expect(error).toMatchObject({ status: 200, code: "UNEXPECTED_RESPONSE" });
     });
 
@@ -80,11 +80,11 @@ describe("a bulk call given something other than an array", () => {
 
     async function expectInvalid(promise: Promise<unknown>) {
         const error = await caught(promise);
-        expect(error).toBeInstanceOf(RebaseClientError);
+        expect(error).toBeInstanceOf(CorabaseClientError);
         expect(error).toMatchObject({ code: "INVALID_BULK_BODY" });
     }
 
-    it("is a RebaseClientError with INVALID_BULK_BODY on the HTTP client", async () => {
+    it("is a CorabaseClientError with INVALID_BULK_BODY on the HTTP client", async () => {
         const posts = client(200, "{}");
         await expectInvalid(posts.createMany(notAnArray));
         await expectInvalid(posts.updateMany(notAnArray));
@@ -92,7 +92,7 @@ describe("a bulk call given something other than an array", () => {
     });
 
     it("is the same on batch()", async () => {
-        const rebase = createRebaseClient({ baseUrl: "https://api.example.com", realtime: false, fetch: respond(200, "{}") });
+        const rebase = createCorabaseClient({ baseUrl: "https://api.example.com", realtime: false, fetch: respond(200, "{}") });
         await expectInvalid(rebase.batch(notAnArray));
     });
 

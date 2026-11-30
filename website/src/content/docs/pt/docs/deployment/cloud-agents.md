@@ -1,5 +1,5 @@
 ---
-sourceHash: a0d54fc3ae3c4228
+sourceHash: fcc83b38ad48a3f1
 title: CI, Agentes e Backends Reivindicáveis
 sidebar_label: CI e Agentes
 description: Faça deploy no Corabase Cloud a partir de CI ou de um agente com um token com escopo definido em vez de uma senha, e deixe um agente provisionar um backend ativo sem conta para que uma pessoa o reivindique mais tarde.
@@ -18,11 +18,11 @@ um token: uma chave que atua como sua conta, restrita a algumas ações em um ú
 projeto. Crie-o a partir de um terminal autenticado:
 
 ```bash
-corabase cloud tokens create --project shop --can deploy,logs --expires-in 90
+cora cloud tokens create --project shop --can deploy,logs --expires-in 90
 ```
 
 O token é exibido apenas uma vez, como uma linha `export CORABASE_TOKEN=rk_live_…`. Com a
-variável `CORABASE_TOKEN` definida, todo comando `corabase cloud` se autentica usando-a em vez
+variável `CORABASE_TOKEN` definida, todo comando `cora cloud` se autentica usando-a em vez
 do seu login, e nunca lê ou grava a sessão armazenada. No GitHub Actions,
 armazene-o como um segredo de repositório e exponha-o com esse nome:
 
@@ -44,7 +44,7 @@ jobs:
           node-version: 22.x
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec corabase cloud deploy --project shop
+      - run: pnpm exec cora cloud deploy --project shop
         env:
           CORABASE_TOKEN: ${{ secrets.CORABASE_TOKEN }}
 ```
@@ -62,10 +62,10 @@ jobs:
 Mais três capacidades atuam sobre uma organização em vez de um projeto. Um token
 só possui uma delas quando `--can` a especifica, na organização definida por `--org` (ou,
 sem `--org`, na organização do projeto e, em seguida, naquela selecionada com
-`corabase cloud use`). Um token pode conter essas capacidades sem nenhuma capacidade de projeto:
+`cora cloud use`). Um token pode conter essas capacidades sem nenhuma capacidade de projeto:
 
 ```bash
-corabase cloud tokens create --can billing --org <organization-id> --name invoices
+cora cloud tokens create --can billing --org <organization-id> --name invoices
 ```
 
 | Capacidade | O que o token pode fazer |
@@ -91,16 +91,16 @@ tudo o que a sua conta perder.
 
 Duas coisas continuam restritas a uma pessoa autenticada:
 
-- **Gerenciamento de tokens.** `corabase cloud tokens list`, `create` e `revoke <id>` exigem
-  a sua sessão do `corabase cloud login`. Um token não pode listar, criar ou revogar
+- **Gerenciamento de tokens.** `cora cloud tokens list`, `create` e `revoke <id>` exigem
+  a sua sessão do `cora cloud login`. Um token não pode listar, criar ou revogar
   tokens, pois um token capaz de gerar tokens poderia gerar seu próprio sucessor.
 - **Restauração.** Nenhuma capacidade concede a restauração de backup ou um `restore`
   e `cutover` de point-in-time. Sobrescrever um banco de dados em produção com dados antigos
   permanece uma ação exclusiva de um proprietário ou administrador autenticado.
 
-O comando `corabase cloud whoami` com um token definido mostra o que ele pode fazer e em qual
+O comando `cora cloud whoami` com um token definido mostra o que ele pode fazer e em qual
 projeto ou organização. A tela **Access tokens** do console oferece as mesmas
-capacidades, com as de organização sob **Organization access**. O comando `corabase cloud tokens revoke <id> --yes`
+capacidades, com as de organização sob **Organization access**. O comando `cora cloud tokens revoke <id> --yes`
 o revoga imediatamente.
 
 ## Um backend sem conta
@@ -109,22 +109,22 @@ Um agente que construiu uma aplicação pode fornecer a ela um backend ativo ant
 qualquer pessoa se cadastrar, entregando à pessoa para quem trabalha um link para mantê-lo:
 
 ```bash
-corabase cloud init --claim
+cora cloud init --claim
 ```
 
 Isso provisiona um projeto no Corabase Cloud, define `CORABASE_BASE_URL` no `.env` com
 seu endereço ativo, vincula o diretório e faz o deploy das tabelas locais com
-`corabase cloud deploy --bundle`. O comando exibe a URL pública, a URL do painel de administração e uma
+`cora cloud deploy --bundle`. O comando exibe a URL pública, a URL do painel de administração e uma
 **URL de reivindicação**. Qualquer pessoa que abrir a URL de reivindicação e fizer login poderá mover
 o projeto para uma de suas organizações. O link funciona apenas uma vez. Um projeto que ninguém
-reivindicar em até 72 horas é excluído, incluindo o banco de dados. `corabase cloud claim` exibe a URL
+reivindicar em até 72 horas é excluído, incluindo o banco de dados. `cora cloud claim` exibe a URL
 de reivindicação novamente junto com o tempo restante, e `--open` a abre no navegador. A ferramenta
 `rebase_cloud_provision` do servidor MCP executa o mesmo comando e retorna as mesmas URLs;
 suas outras ferramentas de nuvem podem então verificar, fazer deploy, ler logs, definir variáveis e reverter
 o projeto sem necessidade de login (consulte [Servidor MCP](/docs/ai/mcp#corabase-cloud)).
 
-`CORABASE_BASE_URL` no `.env` também é para onde `corabase api-keys`, `corabase storage`
-e `corabase auth reset-password` enviam a chave de serviço local. Portanto, após o `init
+`CORABASE_BASE_URL` no `.env` também é para onde `cora api-keys`, `cora storage`
+e `cora auth reset-password` enviam a chave de serviço local. Portanto, após o `init
 --claim`, eles apontam para o projeto na nuvem, que não aceita essa chave. Eles alertam
 quando isso acontece; defina `CORABASE_BASE_URL` no shell para acessar um backend local.
 
@@ -133,18 +133,18 @@ a esse único projeto: ele faz deploy, lê logs e métricas, define variáveis d
 e executa `db info`. Ele não lê nada secreto de volta: nem o valor de uma variável (incluindo
 a chave de serviço), nem a senha do banco de dados, e não pode abrir
 `db connect` ou um preview. Ele é armazenado em
-`~/.rebase/credentials.json`, nunca no repositório, e os comandos `corabase cloud`
+`~/.rebase/credentials.json`, nunca no repositório, e os comandos `cora cloud`
 no diretório vinculado o utilizam automaticamente. O `CORABASE_TOKEN`, quando definido,
 ainda tem precedência se possuir escopo nesse projeto, e esses comandos avisarão sobre isso;
 quando não possuir nenhum (um token de CI criado para outros projetos), o token próprio do
 projeto será usado e o primeiro comando informará isso. Um comando que receba `--project` para
 outro projeto mantém o `CORABASE_TOKEN`, e o deploy executado por `init --claim` sempre
-usa o token próprio do projeto. Ele expira junto com o projeto. O comando `corabase cloud whoami`
+usa o token próprio do projeto. Ele expira junto com o projeto. O comando `cora cloud whoami`
 nesse diretório exibe o projeto, o que o token pode fazer, a URL de reivindicação e quando o projeto expira.
 Um comando que precise da sessão de uma pessoa é recusado com `session_required` e mantém o token;
 ele só é esquecido quando o plano de controle o recusar em todos os lugares, após a reivindicação ou
-na expiração, e a URL de reivindicação é impressa ao ser descartado. `corabase cloud status` mostra
-a URL de reivindicação e a expiração também (`unclaimed` no `--json`). `corabase cloud unlink`
+na expiração, e a URL de reivindicação é impressa ao ser descartado. `cora cloud status` mostra
+a URL de reivindicação e a expiração também (`unclaimed` no `--json`). `cora cloud unlink`
 não exclui um projeto não reivindicado: ele avisa que o projeto continuará em execução
 até expirar e exibe a URL de reivindicação, e o `init --claim` em um diretório
 que já esteja vinculado a um projeto apontará para a sua URL de reivindicação em vez de provisionar
@@ -160,14 +160,14 @@ Ele lê e grava dados (`data:read`, `data:write`) através da segurança em nív
 aplicação, como um chamador que não é uma pessoa nem um administrador. Ele
 não detém nenhuma permissão do plano de administração e expira com a janela de reivindicação, a menos que
 o projeto seja reivindicado antes. Com `--no-deploy`, ou quando esse primeiro deploy falha,
-ainda não há uma chave: o próximo `corabase cloud deploy` bem-sucedido no
+ainda não há uma chave: o próximo `cora cloud deploy` bem-sucedido no
 diretório solicitará uma, desde que o projeto não tenha sido reivindicado e o `.env` ainda não defina
 um `CORABASE_API_TOKEN`. Os comandos `init`, `deploy`, `status` e `whoami` exibem a
 data em que ele expira.
 
 A reivindicação transfere a chave: ela remove a expiração, para que o `.env` da aplicação
 continue funcionando. O agente ainda mantém uma cópia; portanto, a pessoa que reivindicou o
-projeto pode substituí-la. O comando `corabase cloud app-key rotate`, ou **Rotate app key** nas
+projeto pode substituí-la. O comando `cora cloud app-key rotate`, ou **Rotate app key** nas
 Configurações do projeto, gera uma nova chave e revoga todas as chaves de agente anteriores de uma
 só vez. Ele grava a nova chave em um `.env` que já defina `CORABASE_API_TOKEN`,
 ou a exibe uma única vez. Proprietários e administradores podem rotacioná-la estando autenticados.
@@ -183,7 +183,7 @@ o deploy seguinte carregará a nova chave.
 A reivindicação exige uma sessão autenticada no navegador, não um token, além de um método de pagamento
 na organização para a qual o projeto for movido. A partir da reivindicação, o projeto é
 faturado como qualquer outro. A reivindicação também revoga o token do agente: faça login com
-`corabase cloud login` ou gere um novo token com `corabase cloud tokens create`.
+`cora cloud login` ou gere um novo token com `cora cloud tokens create`.
 
 O provisionamento sem conta é limitado por endereço, por rede (um IPv4
 /24) e no total; um plano de controle que não tenha habilitado esse recurso recusará a operação

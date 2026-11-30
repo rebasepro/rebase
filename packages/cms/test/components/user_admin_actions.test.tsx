@@ -17,7 +17,7 @@ const snackbar = { open: jest.fn() };
 jest.mock("@corabase/app", () => ({
     apiBaseOf: () => "https://api.test/api",
     useAuthController: () => ({ getAuthToken: async () => "admin-token" }),
-    useRebaseClient: () => ({}),
+    useCorabaseClient: () => ({}),
     useSnackbarController: () => snackbar,
     useTranslation: () => ({ t: (key: string) => key }),
     resolveDefaultSelectedView: () => undefined,

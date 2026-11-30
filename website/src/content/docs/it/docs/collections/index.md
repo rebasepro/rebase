@@ -1,5 +1,5 @@
 ---
-sourceHash: fe2836072e9ab96c
+sourceHash: d146a5ff8c9512d1
 title: Tabelle nel CMS
 sidebar_label: Tabelle nel CMS
 description: "Come il CMS mostra ogni tabella Postgres senza configurazione frontend: etichette, il widget assegnato a ciascun tipo di colonna, campi obbligatori e di sola lettura, relazioni, display slot e controlli Crea, Modifica ed Elimina che seguono la row-level security della tabella."
@@ -14,11 +14,11 @@ una vista a tabella, un modulo, filtri e le righe correlate del record. Una tabe
 
 ```tsx
 // frontend/src/App.tsx: nothing about posts, users or tags here.
-<Rebase client={rebaseClient} authController={authController}>
-    <RebaseAuth/>
-    <RebaseCMS/>
-    <RebaseShell title="Acme"/>
-</Rebase>
+<Corabase client={rebaseClient} authController={authController}>
+    <CorabaseAuth/>
+    <CorabaseCMS/>
+    <CorabaseShell title="Acme"/>
+</Corabase>
 ```
 
 Tutto ciò che segue è ricavato dal descrittore della tabella: le sue colonne con i
@@ -35,7 +35,7 @@ Ora legge le tabelle fornite dal backend, e la presentazione si trova in
 
 ## Da dove provengono le tabelle
 
-`<RebaseCMS>` chiama `client.schema.tables()`, che legge
+`<CorabaseCMS>` chiama `client.schema.tables()`, che legge
 `GET /api/schema/tables`. La risposta è l'elenco dei descrittori delle tabelle,
 redatto in base al chiamante: una tabella che non può leggere è assente, così come
 una colonna che i suoi ruoli non possono leggere (vedi [Accesso ai campi](/docs/collections/field-access/)).
@@ -195,7 +195,7 @@ mostrato porterà a una scrittura rifiutata, mai a una scrittura che non sarebbe
 Le tabelle compaiono nella navigazione nell'ordine in cui il backend le fornisce,
 ossia l'ordine in cui sono esportate da `backend/schema/index.ts`. Ciascuna si apre
 nella vista tabella. `customizeTable` imposta `group`, `icon`, `defaultViewMode` e
-le altre opzioni; `<RebaseCMS navigationGroupMappings>` organizza i gruppi tra le varie tabelle.
+le altre opzioni; `<CorabaseCMS navigationGroupMappings>` organizza i gruppi tra le varie tabelle.
 
 ## Caricamento ed errori
 
@@ -218,9 +218,9 @@ vengono ignorate, con un avviso in fase di sviluppo. Vedi
 Non vi è alcun limite al numero di tabelle. Il pannello ha bisogno di ogni collection
 per visualizzare la navigazione, quindi i descrittori vengono recuperati dopo l'accesso,
 e ciò che serve per aprire una collection (la tabella, le viste dei record, il modulo)
-viene caricato solo in quel momento. Uno schema di grandi dimensioni rallenta `corabase db push`
+viene caricato solo in quel momento. Uno schema di grandi dimensioni rallenta `cora db push`
 più del pannello: con 400 o più tabelle un push richiede decine di secondi; vedi
-[quanto dura un push](/docs/cli/schema#corabase-db-push).
+[quanto dura un push](/docs/cli/schema#cora-db-push).
 
 ## Passaggi successivi
 

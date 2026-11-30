@@ -1,16 +1,16 @@
 import React, { useMemo, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
-import { createRebaseClient, type CreateRebaseClientResult } from "@corabase/client";
+import { createCorabaseClient, type CreateCorabaseClientResult } from "@corabase/client";
 import {
     IconForView,
-    Rebase,
+    Corabase,
     useModeController,
     useNavigationGroupLabel,
-    useRebaseAuthController,
-    useRebaseRegistry,
+    useCorabaseAuthController,
+    useCorabaseRegistry,
     useTranslation,
-    type RebaseAuthController,
-    type RebaseStudioConfig
+    type CorabaseAuthController,
+    type CorabaseStudioConfig
 } from "@corabase/app";
 import {
     Alert,
@@ -29,22 +29,22 @@ import {
     Tooltip,
     Typography
 } from "@corabase/ui";
-import { RebaseStudio } from "./RebaseStudio";
+import { CorabaseStudio } from "./CorabaseStudio";
 import { STUDIO_GROUP_ORDER, StudioHomePage } from "./StudioHomePage";
 
-export interface RebaseStudioAppProps {
+export interface CorabaseStudioAppProps {
     /** Base URL of the Corabase API (e.g. `""` for same-origin, or `"http://localhost:3000"`). */
     apiUrl?: string;
-    /** Optional pre-created RebaseClient instance. */
-    client?: CreateRebaseClientResult<Record<string, unknown>>;
+    /** Optional pre-created CorabaseClient instance. */
+    client?: CreateCorabaseClientResult<Record<string, unknown>>;
     /** Router basename when mounted under a sub-path (e.g. `"/_studio"`). */
     basename?: string;
     /** Display name shown in the Studio header. */
     name?: string;
     /** Restrict the built-in Studio tools shown in the sidebar. */
-    tools?: RebaseStudioConfig["tools"];
+    tools?: CorabaseStudioConfig["tools"];
     /** Custom views added alongside the built-in Studio tools. */
-    devViews?: RebaseStudioConfig["devViews"];
+    devViews?: CorabaseStudioConfig["devViews"];
     /** When true, do not wrap in a `<BrowserRouter>` (caller already provides one). */
     withoutRouter?: boolean;
 }
@@ -56,7 +56,7 @@ function StudioSignInScreen({
     auth
 }: {
     name: string;
-    auth: RebaseAuthController;
+    auth: CorabaseAuthController;
 }) {
     const { t } = useTranslation();
     const [mode, setMode] = useState<"signin" | "register">(auth.needsSetup ? "register" : "signin");
@@ -160,9 +160,9 @@ function StudioStandaloneShell({
     auth
 }: {
     name: string;
-    auth: RebaseAuthController;
+    auth: CorabaseAuthController;
 }) {
-    const registry = useRebaseRegistry();
+    const registry = useCorabaseRegistry();
     const navigate = useNavigate();
     const location = useLocation();
     const modeController = useModeController();
@@ -326,7 +326,7 @@ function StudioStandaloneShell({
  * API Explorer, Logs, Branches, Backups, API Keys) with ZERO dependency on
  * `@corabase/cms`.
  */
-export function RebaseStudioApp({
+export function CorabaseStudioApp({
     apiUrl,
     client: providedClient,
     basename,
@@ -334,7 +334,7 @@ export function RebaseStudioApp({
     tools,
     devViews,
     withoutRouter = false
-}: RebaseStudioAppProps) {
+}: CorabaseStudioAppProps) {
     const resolvedBaseUrl = useMemo(() => {
         if (apiUrl !== undefined) return apiUrl;
         if (typeof window !== "undefined") return window.location.origin;
@@ -342,21 +342,21 @@ export function RebaseStudioApp({
     }, [apiUrl]);
 
     const client = useMemo(
-        () => providedClient ?? createRebaseClient({ baseUrl: resolvedBaseUrl }),
+        () => providedClient ?? createCorabaseClient({ baseUrl: resolvedBaseUrl }),
         [providedClient, resolvedBaseUrl]
     );
 
-    const authController = useRebaseAuthController({ client });
+    const authController = useCorabaseAuthController({ client });
 
     const content = (
-        <Rebase
+        <Corabase
             client={client}
             authController={authController}
             apiUrl={resolvedBaseUrl}
         >
-            <RebaseStudio tools={tools} devViews={devViews} />
+            <CorabaseStudio tools={tools} devViews={devViews} />
             <StudioStandaloneShell name={name} auth={authController} />
-        </Rebase>
+        </Corabase>
     );
 
     if (withoutRouter) return content;
@@ -367,3 +367,9 @@ export function RebaseStudioApp({
         </BrowserRouter>
     );
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseStudioAppProps` in 0.39. */
+export type { CorabaseStudioAppProps as RebaseStudioAppProps };
+/** @deprecated Renamed to `CorabaseStudioApp` in 0.39. */
+export { CorabaseStudioApp as RebaseStudioApp };

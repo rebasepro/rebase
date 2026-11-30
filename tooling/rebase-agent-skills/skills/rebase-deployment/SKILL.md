@@ -29,10 +29,10 @@ custom domains and rollbacks. Sign up at
 [app.corabase.dev](https://app.corabase.dev).
 
 ```bash
-corabase cloud login
-corabase cloud billing setup     # once per organization: a first deploy without a card is refused
-corabase cloud projects create --name "My App" --subdomain my-app --link --yes   # creates billable resources: it asks first, --yes answers
-corabase cloud deploy
+cora cloud login
+cora cloud billing setup     # once per organization: a first deploy without a card is refused
+cora cloud projects create --name "My App" --subdomain my-app --link --yes   # creates billable resources: it asks first, --yes answers
+cora cloud deploy
 ```
 
 > **📖 Use the `rebase-cloud` skill for anything hosted.** It carries the first-deploy
@@ -63,12 +63,12 @@ artifact Corabase Cloud runs.
 
 ### The whole of it
 
-`corabase init` writes `docker-compose.yml` at the project root, with two
+`cora init` writes `docker-compose.yml` at the project root, with two
 services: `pgvector/pgvector:pg18` and `rebasepro/server:${CORABASE_VERSION:-latest}`
 with `./dist-bundle` mounted at `/bundle`.
 
 ```bash
-corabase build              # produces ./dist-bundle
+cora build              # produces ./dist-bundle
 docker compose up -d db
 docker compose up         # boot creates the tables it is missing
 ```
@@ -81,7 +81,7 @@ so there is no CORS between them and no second web server.
 `CORABASE_VERSION` in `.env` chooses the runtime:
 
 ```bash
-CORABASE_VERSION=0.38.1     # unset means :latest, which is not a pin
+CORABASE_VERSION=0.39.0     # unset means :latest, which is not a pin
 ```
 
 To upgrade Corabase, change that line and restart. The bundle is untouched. Pin it
@@ -98,7 +98,7 @@ CORABASE_ADMIN_EMAIL=...     # the first admin, created once while the user tabl
 CORABASE_ADMIN_PASSWORD=...  # at least 12 characters
 ```
 
-`corabase init` generates `JWT_SECRET`, `CORABASE_SERVICE_KEY` and the admin
+`cora init` generates `JWT_SECRET`, `CORABASE_SERVICE_KEY` and the admin
 password, and writes an admin email for you to change. The two keys must be at
 least 32 characters. The compose file declares all five with `${VAR:?…}`, so a
 missing one stops the stack with a message naming it rather than starting
@@ -116,7 +116,7 @@ tables, columns and enum types at boot, including your collections', and applies
 their row-level security. It never alters, narrows or drops anything that
 already exists — a container restart must not be able to reshape a schema.
 
-`corabase db push` remains the step for the rest: any change that is not purely
+`cora db push` remains the step for the rest: any change that is not purely
 additive. (Boot applies row-level security too, junction tables included.)
 
 ### Uploads
@@ -138,7 +138,7 @@ runs as. A volume mounted anywhere else is root's, and uploads fail with
 
 ### Owning the server code instead
 
-`corabase eject` writes the entrypoint, a Dockerfile and a compose file that
+`cora eject` writes the entrypoint, a Dockerfile and a compose file that
 builds them. That is the supported way to take over the boot path — and the only
 reason to have a build recipe of your own.
 
@@ -150,7 +150,7 @@ The Corabase connector (`https://app.corabase.dev/mcp`) is one MCP connector for
 of the user's projects. A self-hosted server joins it once:
 
 ```bash
-corabase cloud connect https://their-app.com
+cora cloud connect https://their-app.com
 ```
 
 Set the two variables it prints (`CORABASE_PLATFORM_TOKEN_KEY`,
@@ -198,18 +198,18 @@ export const env = loadEnv({
 // env.STRIPE_SECRET_KEY → string             (validated, required)
 ```
 
-The `extend` schema and the base `rebaseEnvSchema` are each parsed on their own and the results merged (not with Zod's `.merge()`, so a schema built by your own copy of zod works). All base variables remain available alongside your custom ones.
+The `extend` schema and the base `corabaseEnvSchema` are each parsed on their own and the results merged (not with Zod's `.merge()`, so a schema built by your own copy of zod works). All base variables remain available alongside your custom ones.
 
 ### `loadEnv()` Function Signature
 
 ```typescript no-verify
-function loadEnv(): RebaseEnv;
-function loadEnv<E extends z.ZodObject<z.ZodRawShape>>(options: { extend: E }): RebaseEnv & z.infer<E>;
+function loadEnv(): CorabaseEnv;
+function loadEnv<E extends z.ZodObject<z.ZodRawShape>>(options: { extend: E }): CorabaseEnv & z.infer<E>;
 ```
 
 ### Complete Environment Variable Reference
 
-All variables recognized by the base `rebaseEnvSchema`:
+All variables recognized by the base `corabaseEnvSchema`:
 
 | Variable | Type | Required | Default | Description |
 |----------|------|----------|---------|-------------|
@@ -294,7 +294,7 @@ Copy the `.env.example` file as a starting point:
 cp .env.example .env
 ```
 
-The `.env.example` includes all variables with inline documentation. `corabase init` writes one at the project root and copies it to `.env`.
+The `.env.example` includes all variables with inline documentation. `cora init` writes one at the project root and copies it to `.env`.
 
 ### `.env.production` (Frontend Build)
 
@@ -308,7 +308,7 @@ VITE_API_URL=
 VITE_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
 ```
 
-> **IMPORTANT FOR AGENTS:** `VITE_API_URL=` (empty) means same-origin — the frontend assumes the API is served from the same host. This works when using `serveSPA()` or a reverse proxy. Only set a full URL when the API is on a different domain — and then in the shell that runs `corabase build` / `corabase cloud deploy`: those build every static app with `VITE_API_URL` taken from the process environment (blank when unset), which wins over any env file.
+> **IMPORTANT FOR AGENTS:** `VITE_API_URL=` (empty) means same-origin — the frontend assumes the API is served from the same host. This works when using `serveSPA()` or a reverse proxy. Only set a full URL when the API is on a different domain — and then in the shell that runs `cora build` / `cora cloud deploy`: those build every static app with `VITE_API_URL` taken from the process environment (blank when unset), which wins over any env file.
 
 ---
 
@@ -371,7 +371,7 @@ serveSPA(app, {
 
 > **`basePath` is also a build-time input.** A Vite app built with the default
 > `base: "/"` but served under `/admin` loads `index.html` and 404s every asset —
-> a blank page with no server error. `corabase build` passes `CORABASE_APP_BASE` and
+> a blank page with no server error. `cora build` passes `CORABASE_APP_BASE` and
 > asserts the emitted HTML honours it.
 
 ### Usage Example
@@ -382,7 +382,7 @@ import path from "path";
 
 const isProduction = env.NODE_ENV === "production";
 
-// ... after initializeRebaseBackend() ...
+// ... after initializeCorabaseBackend() ...
 
 if (isProduction) {
     serveSPA(app, {
@@ -393,7 +393,7 @@ if (isProduction) {
 }
 ```
 
-> **IMPORTANT FOR AGENTS:** Call `serveSPA()` **after** `initializeRebaseBackend()` and after mounting the `/health` endpoint. The SPA catch-all route (`*`) must be the last route registered to avoid intercepting API or health check requests.
+> **IMPORTANT FOR AGENTS:** Call `serveSPA()` **after** `initializeCorabaseBackend()` and after mounting the `/health` endpoint. The SPA catch-all route (`*`) must be the last route registered to avoid intercepting API or health check requests.
 
 ### Serving a product app and the admin from one frontend
 
@@ -404,12 +404,12 @@ admin bundle:
 // frontend/src/main.tsx
 const isAdmin = window.location.pathname.startsWith("/admin");
 const ProductApp = lazy(() => import("./App"));
-const AdminApp = lazy(() => import("./AdminApp")); // renders <RebaseCMS basePath="/admin" .../>
+const AdminApp = lazy(() => import("./AdminApp")); // renders <CorabaseCMS basePath="/admin" .../>
 
 // route "/admin/*" → AdminApp, everything else → ProductApp
 ```
 
-Set **either** a router `basename="/admin"` **or** `<RebaseCMS basePath="/admin">` — not both, or the prefix is applied twice.
+Set **either** a router `basename="/admin"` **or** `<CorabaseCMS basePath="/admin">` — not both, or the prefix is applied twice.
 
 ---
 
@@ -420,11 +420,11 @@ than a mounted volume. There is still nothing of yours to compile — the image 
 the published runtime with the bundle copied in, two lines at the project root:
 
 ```dockerfile
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
-`corabase build` first, then `docker build`. Baking the bundle in also pins exactly
+`cora build` first, then `docker build`. Baking the bundle in also pins exactly
 what runs, which is what a rollback needs. Everything below assumes this shape;
 where a section says "build and push", that is what it is building.
 
@@ -454,12 +454,12 @@ Internet → ALB (HTTPS) → ECS Fargate (Corabase container) → RDS PostgreSQL
 ### Key Steps
 
 1. **PostgreSQL** — Create an RDS PostgreSQL 16+ instance (or Aurora Serverless v2). Enable automated backups. Place in a private subnet.
-2. **Image** — there is nothing of yours to compile. `corabase build` produces
+2. **Image** — there is nothing of yours to compile. `cora build` produces
    `dist-bundle`; bake it into the published runtime the way
    [Self-Hosting](https://corabase.dev/docs/deployment/self-hosting) shows, tag
    that, and push it to ECR:
    ```bash
-   corabase build
+   cora build
    docker build -t <account-id>.dkr.ecr.<region>.amazonaws.com/rebase-backend:latest .
    aws ecr get-login-password --region <region> | docker login --username AWS --password-stdin <account-id>.dkr.ecr.<region>.amazonaws.com
    docker push <account-id>.dkr.ecr.<region>.amazonaws.com/rebase-backend:latest
@@ -507,7 +507,7 @@ Internet → Cloud Run (HTTPS, auto-scaling) → Cloud SQL PostgreSQL
 2. **Docker Image** — Push to Artifact Registry:
    ```bash
    # Build and tag
-   corabase build && docker build -t rebase-backend .
+   cora build && docker build -t rebase-backend .
    docker tag rebase-backend:latest <region>-docker.pkg.dev/<project-id>/rebase/backend:latest
 
    # Push
@@ -572,7 +572,7 @@ Internet → Azure Container Apps (HTTPS, auto-scaling) → Azure Database for P
    az acr login --name YourRegistryName
 
    # Build and push
-   corabase build && docker build -t yourregistryname.azurecr.io/rebase-backend:latest .
+   cora build && docker build -t yourregistryname.azurecr.io/rebase-backend:latest .
    docker push yourregistryname.azurecr.io/rebase-backend:latest
    ```
 3. **Container App** — Create a Container Apps Environment and deploy:
@@ -618,7 +618,7 @@ Internet → Scaleway Serverless Container (HTTPS) → Managed PostgreSQL
 2. **Docker Image** — Push to Scaleway Container Registry:
    ```bash
    # Build and push
-   corabase build && docker build -t rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest .
+   cora build && docker build -t rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest .
    docker push rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest
    ```
 3. **Serverless Container** — Deploy from the Scaleway Console or CLI:
@@ -680,7 +680,7 @@ Internet → Caddy (HTTPS, auto-TLS) → Corabase container (port 3001)
    curl -fsSL https://get.docker.com | sh
    ```
 3. **Clone your project** and copy your `.env` file to the server.
-4. **Use the existing `docker-compose.yml`** — the template generated by `corabase init` works out of the box. Its `api` service sets `NODE_ENV=production` itself and reads only the variables it names, so update those in `.env`:
+4. **Use the existing `docker-compose.yml`** — the template generated by `cora init` works out of the box. Its `api` service sets `NODE_ENV=production` itself and reads only the variables it names, so update those in `.env`:
    ```bash
    DATABASE_PASSWORD=<strong-random-password>
    JWT_SECRET=<your-secret-min-32-chars>
@@ -722,7 +722,7 @@ Internet → Caddy (HTTPS, auto-TLS) → Corabase container (port 3001)
    ```
 6. **Start everything** — the bundle is built, not committed:
    ```bash
-   corabase build
+   cora build
    docker compose up -d
    ```
 7. **Persistent Storage** — Attach a Hetzner Volume for the `postgres_data` and `storage` Docker volumes if you need data to survive server rebuilds.
@@ -858,7 +858,7 @@ A migration Job (`migrationJob.enabled`, on by default) runs `pre-install` and
 on the request path owns the collection schema. `ensure` is the only mode the
 Job accepts — it creates missing tables, columns and enum types additively.
 `push`, which also applies collection schema changes, is **refused at boot**:
-run `corabase db push` from a checkout or CI for those, where it dry-runs the
+run `cora db push` from a checkout or CI for those, where it dry-runs the
 change, refuses destructive ones without confirmation, and can back up first.
 
 The chart **refuses to render** configurations that would come up and quietly
@@ -873,7 +873,7 @@ apps claiming one path, `bundle.mode=image` still pointing at the stock image.
 
 ## Health Check Endpoint
 
-The runtime image serves `/health` and `/livez` itself. In server code of your own (after `corabase eject`, whose Dockerfile's `HEALTHCHECK` hits `/health`), mount it in your backend entry:
+The runtime image serves `/health` and `/livez` itself. In server code of your own (after `cora eject`, whose Dockerfile's `HEALTHCHECK` hits `/health`), mount it in your backend entry:
 
 ```typescript
 app.get("/health", async (c) => {
@@ -893,10 +893,10 @@ app.get("/health", async (c) => {
 
 ## Graceful Shutdown
 
-The `RebaseBackendInstance` exposes a `shutdown()` method for clean container termination:
+The `CorabaseBackendInstance` exposes a `shutdown()` method for clean container termination:
 
 ```typescript no-verify
-const backend = await initializeRebaseBackend({ ... });
+const backend = await initializeCorabaseBackend({ ... });
 
 const gracefulShutdown = async (signal: string) => {
     await backend.shutdown();          // Stops cron, realtime, drains HTTP (15s timeout)
@@ -912,17 +912,17 @@ process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 - Default timeout: `15000` ms
 - Stops cron scheduler (and the job workers), waiting for work in flight within the budget
 - Destroys realtime services (LISTEN clients, debounce timers)
-- Closes HTTP server and drains in-flight requests — the server `initializeRebaseBackend` was given; a backend built with `createRebaseBackend` (0.25+) closes only the server passed as `{ server }`
+- Closes HTTP server and drains in-flight requests — the server `initializeCorabaseBackend` was given; a backend built with `createCorabaseBackend` (0.25+) closes only the server passed as `{ server }`
 - Pass `0` to skip the force-exit timer (useful in tests)
 
-> **WARNING FOR AGENTS:** Do NOT call `server.close()` separately when `backend.shutdown()` closes the HTTP server — always for the backend `initializeRebaseBackend` returns. Calling `server.close()` twice will deadlock.
+> **WARNING FOR AGENTS:** Do NOT call `server.close()` separately when `backend.shutdown()` closes the HTTP server — always for the backend `initializeCorabaseBackend` returns. Calling `server.close()` twice will deadlock.
 
 ---
 
 ## ⛔ Agent Deployment Rules
 
 **Agents should NEVER deploy or run deployment commands unless explicitly asked by the user in the current conversation.** This includes:
-- `corabase cloud deploy` (any variant)
+- `cora cloud deploy` (any variant)
 - `gcloud run deploy`
 - `terraform apply` (any variant that deploys resources)
 - `docker compose up` in production
@@ -951,4 +951,4 @@ process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 - **Helm chart:** `infra/charts/rebase` (see `infra/charts/rebase/README.md`)
 - **Role resolution:** `packages/server/src/boot/role.ts`
 - **serveSPA:** `packages/server/src/serve-spa.ts`
-- **.env.example:** the project root`s own `.env.example`, written by `corabase init`
+- **.env.example:** the project root`s own `.env.example`, written by `cora init`

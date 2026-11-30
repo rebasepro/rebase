@@ -67,7 +67,7 @@ describe("functions.invoke — route construction", () => {
  * `invoke("storage-provision/<projectId>")` percent-encoded the slash into
  * `POST /api/functions/storage-provision%2F<projectId>`, which matches no route.
  * So the control plane answered a bare `404 Not Found` — no project, no reason —
- * and `corabase cloud storage create` looked like a feature that had never been
+ * and `cora cloud storage create` looked like a feature that had never been
  * built, to its users and to its author. The route had been live for six weeks.
  *
  * The encoding is not the bug; refusing to encode a `/` would break nothing but
@@ -185,7 +185,7 @@ describe("functions.invoke — a function that does not answer JSON", () => {
         const client = createFunctionsClient(transport);
 
         await expect(client.invoke("export-orders", undefined, { method: "GET", responseType: "text" }))
-            .rejects.toMatchObject({ name: "RebaseApiError", status: 403, code: "FORBIDDEN" });
+            .rejects.toMatchObject({ name: "CorabaseApiError", status: 403, code: "FORBIDDEN" });
     });
 
     it("names the content type and the option instead of blaming the API URL", async () => {

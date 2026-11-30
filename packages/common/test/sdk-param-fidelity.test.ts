@@ -1,6 +1,6 @@
 import { buildSdkData } from "../src/data/sdk-data";
 import { or, cond } from "../src/data/query_builder";
-import { DEFAULT_LIST_LIMIT, DataDriver, RebaseSdkData, SDKTableClient } from "@corabase/types";
+import { DEFAULT_LIST_LIMIT, DataDriver, CorabaseSdkData, SDKTableClient } from "@corabase/types";
 
 /**
  * The other half of the symmetry contract.
@@ -16,7 +16,7 @@ import { DEFAULT_LIST_LIMIT, DataDriver, RebaseSdkData, SDKTableClient } from "@
  * error, it widens the result set.
  */
 
-function sdk(data: RebaseSdkData, slug: string): SDKTableClient {
+function sdk(data: CorabaseSdkData, slug: string): SDKTableClient {
     return data[slug] as SDKTableClient;
 }
 

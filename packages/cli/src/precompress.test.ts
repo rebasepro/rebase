@@ -1,5 +1,5 @@
 /**
- * `corabase build` writes `.br` and `.gz` beside a static app's hashed assets.
+ * `cora build` writes `.br` and `.gz` beside a static app's hashed assets.
  *
  * Without them the runtime gzips each chunk on the fly — once per process for
  * a hashed one, so the first visitor after every deploy pays for it — and never

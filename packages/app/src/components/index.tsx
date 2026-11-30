@@ -8,7 +8,7 @@ export * from "./NotFoundPage";
 
 export * from "./ConfirmationDialog";
 export * from "./ErrorTooltip";
-export * from "./RebaseLogo";
+export * from "./CorabaseLogo";
 
 export * from "./AIIcon";
 // `UIStyleGuide`, `UIReferenceView` and `CrmDashboardDemo` used to be exported
@@ -22,7 +22,7 @@ export * from "./UserDisplay";
 
 export * from "./LoginView";
 
-export * from "./RebaseAuth";
+export * from "./CorabaseAuth";
 
 export * from "./SchemaDriftBanner";
 export * from "./ConnectionLostBanner";

@@ -1,5 +1,5 @@
 ---
-sourceHash: 226fd814f7bde824
+sourceHash: 1b81667703774b15
 title: Campos de subida de archivos
 sidebar_label: Subidas de archivos
 description: "Cómo el CMS dibuja una columna col.storage() como un campo de subida: las reglas que el servidor aplica sobre la columna, las funciones exclusivas del navegador que añade customizeTable, campos para uno y múltiples archivos, y qué sucede con los archivos almacenados."
@@ -136,8 +136,8 @@ contener la misma clave, por lo que el CMS no puede saber si un archivo está en
 Los objetos a los que ninguna fila apunta permanecen en el bucket y se facturan
 hasta que los elimines desde el explorador de almacenamiento de Studio, con
 `client.storage.deleteObject(key)` o con una regla de ciclo de vida en el bucket.
-`corabase storage orphans` lista los archivos a los que ninguna fila hace referencia
-y los elimina con `--delete`; consulta [la CLI](/docs/cli/#corabase-storage).
+`cora storage orphans` lista los archivos a los que ninguna fila hace referencia
+y los elimina con `--delete`; consulta [la CLI](/docs/cli/#cora-storage).
 
 ## Mover una columna a otro bucket
 
@@ -145,7 +145,7 @@ Un campo de archivo almacena la clave del objeto, no su bucket. Modificar el `so
 de una columna hace que cada valor existente apunte al nuevo bucket, donde esas
 claves no existen, por lo que las vistas previas de archivos más antiguos responderán
 "not found". Copia primero los objetos al nuevo bucket con las mismas claves, mediante
-`corabase storage move --from <old> --to <new> --prefix <path>` o las herramientas
+`cora storage move --from <old> --to <new> --prefix <path>` o las herramientas
 propias del proveedor, tales como `aws s3 sync` o `gcloud storage cp`, o bien conserva
 el bucket anterior para los archivos existentes.
 

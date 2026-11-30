@@ -1,5 +1,5 @@
 ---
-sourceHash: f43516e59b6d88f3
+sourceHash: 4bccc274a0711d60
 title: "Recette : Tableau de bord personnalisé"
 sidebar_label: Tableau de bord personnalisé
 description: "Créez une page de tableau de bord avec des tuiles KPI et des graphiques — chiffres calculés en SQL, affichés avec les blocs de @corabase/ui."
@@ -60,17 +60,17 @@ export default defineFunction((app, { rebase }) => {
 `useInsightData(key, load)` effectue le chargement une seule fois par clé et par utilisateur connecté, et chaque composant lisant la même clé partage le résultat. Les blocs gèrent d'eux-mêmes leurs états de chargement, d'erreur et de données vides :
 
 ```tsx
-import { useRebaseClient } from "@corabase/app";
-import type { createRebaseClient } from "@corabase/client";
+import { useCorabaseClient } from "@corabase/app";
+import type { createCorabaseClient } from "@corabase/client";
 import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@corabase/ui";
 import { useInsightData } from "@corabase/plugin-insights";
 
-type RebaseClient = ReturnType<typeof createRebaseClient>;
+type CorabaseClient = ReturnType<typeof createCorabaseClient>;
 type Summary = { orders: number; previousOrders: number; revenue: number };
 type Day = { day: string; revenue: number };
 
 function DashboardView() {
-    const client = useRebaseClient<RebaseClient>();
+    const client = useCorabaseClient<CorabaseClient>();
     const read = <T,>(path: string) => () => {
         if (!client) throw new Error("No Corabase client");
         return client.functions.invoke<T>("dashboard", undefined, { method: "GET", path });
@@ -111,7 +111,7 @@ function DashboardView() {
 }
 ```
 
-Ces mêmes composants peuvent être placés au-dessus de la liste d'une collection ou en haut de la page d'accueil via `<Rebase slots>` — `collection.widgets`, `home.children.start` — au lieu d'avoir leur propre page.
+Ces mêmes composants peuvent être placés au-dessus de la liste d'une collection ou en haut de la page d'accueil via `<Corabase slots>` — `collection.widgets`, `home.children.start` — au lieu d'avoir leur propre page.
 
 ## Enregistrer en tant que vue personnalisée
 

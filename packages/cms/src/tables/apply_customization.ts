@@ -658,7 +658,7 @@ export function applyTableCustomization(collection: TableCollection, customizati
  * import order.
  *
  * @param collections what the served tables project to
- * @param customizations the `customizeTable` results, as `<RebaseCMS tableCustomizations>` takes them
+ * @param customizations the `customizeTable` results, as `<CorabaseCMS tableCustomizations>` takes them
  *
  * @group Tables
  */

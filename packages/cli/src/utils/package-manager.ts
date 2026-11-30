@@ -21,7 +21,7 @@ import { spawnSync } from "child_process";
  * the scaffold writes one protocol for the workspace links —
  * `workspaceProtocol` below is `"workspace:*"` or `"*"`. Yarn understands
  * `workspace:*` and bun does not; the two also disagree with pnpm about where
- * `node_modules` goes, which is what `corabase dev` walks to find the backend.
+ * `node_modules` goes, which is what `cora dev` walks to find the backend.
  * Supporting them means a fourth and fifth scaffold shape, each needing its own
  * end-to-end test, and neither exists.
  *
@@ -39,7 +39,7 @@ export interface PMCommands {
     install: string[];
     /** Run a script — e.g. `pnpm run dev` / `npm run dev`. */
     run: (script: string) => string[];
-    /** Execute a local bin — e.g. `pnpm exec corabase ...` / `npx corabase ...`. */
+    /** Execute a local bin — e.g. `pnpm exec cora ...` / `npx cora ...`. */
     exec: (bin: string, args: string[]) => string[];
     /** Query the registry — e.g. `pnpm view <pkg> version` / `npm view <pkg> version`. */
     view: (pkg: string, field: string) => string[];

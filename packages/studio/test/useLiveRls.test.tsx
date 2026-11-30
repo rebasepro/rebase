@@ -31,7 +31,7 @@ const executeSql = jest.fn<(sql: string) => Promise<unknown>>();
 let hasAdmin = true;
 
 jest.mock("@corabase/app", () => ({
-    useRebaseContext: () => ({ databaseAdmin: hasAdmin ? { executeSql } : undefined })
+    useCorabaseContext: () => ({ databaseAdmin: hasAdmin ? { executeSql } : undefined })
 }));
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports

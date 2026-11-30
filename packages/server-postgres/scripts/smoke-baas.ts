@@ -19,7 +19,7 @@ import { execFileSync } from "child_process";
 import crypto from "crypto";
 import pg from "pg";
 
-import { initializeRebaseBackend, logger, type HonoEnv } from "@corabase/server";
+import { initializeCorabaseBackend, logger, type HonoEnv } from "@corabase/server";
 import { createPostgresAdapter, createPostgresDatabaseConnection } from "../src/index";
 
 const docker = (...args: string[]): string =>
@@ -174,7 +174,7 @@ async function main(): Promise<void> {
         const baseUrl = `http://localhost:${(server.address() as { port: number }).port}`;
 
         const { db } = createPostgresDatabaseConnection(connectionString);
-        await initializeRebaseBackend({
+        await initializeCorabaseBackend({
             // The whole point: no collections, no collectionsDir, no schema.
             server,
             app,

@@ -17,11 +17,11 @@ instead: a key that acts as your account, narrowed to a few actions on one
 project. Create it from a signed-in terminal:
 
 ```bash
-corabase cloud tokens create --project shop --can deploy,logs --expires-in 90
+cora cloud tokens create --project shop --can deploy,logs --expires-in 90
 ```
 
 The token is printed once, as an `export CORABASE_TOKEN=rk_live_…` line. With
-`CORABASE_TOKEN` set, every `corabase cloud` command authenticates with it instead of
+`CORABASE_TOKEN` set, every `cora cloud` command authenticates with it instead of
 your login, and never reads or writes the stored session. In GitHub Actions,
 store it as a repository secret and expose it under that name:
 
@@ -43,7 +43,7 @@ jobs:
           node-version: 22.x
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec corabase cloud deploy --project shop
+      - run: pnpm exec cora cloud deploy --project shop
         env:
           CORABASE_TOKEN: ${{ secrets.CORABASE_TOKEN }}
 ```
@@ -61,10 +61,10 @@ jobs:
 Three more capabilities act on an organization rather than a project. A token
 holds one only when `--can` names it, on the organization `--org` names (or,
 without `--org`, the project's organization, then the one selected with
-`corabase cloud use`). A token may hold them and no project capability:
+`cora cloud use`). A token may hold them and no project capability:
 
 ```bash
-corabase cloud tokens create --can billing --org <organization-id> --name invoices
+cora cloud tokens create --can billing --org <organization-id> --name invoices
 ```
 
 | Capability | What the token may do |
@@ -90,16 +90,16 @@ it is used, so it loses whatever your account loses.
 
 Two things stay with a signed-in person:
 
-- **Managing tokens.** `corabase cloud tokens list`, `create` and `revoke <id>` take
-  your `corabase cloud login` session. A token cannot list, create or revoke
+- **Managing tokens.** `cora cloud tokens list`, `create` and `revoke <id>` take
+  your `cora cloud login` session. A token cannot list, create or revoke
   tokens, because a token that could mint tokens could mint its own successor.
 - **Restoring.** No capability grants a backup restore or a point-in-time
   `restore` and `cutover`. Putting old data over a live database stays with a
   signed-in owner or admin.
 
-`corabase cloud whoami` with a token set shows what it may do, and on which
+`cora cloud whoami` with a token set shows what it may do, and on which
 project or organization. The console's **Access tokens** screen offers the same
-capabilities, the organization ones under **Organization access**. `corabase cloud tokens revoke <id> --yes` stops it at once.
+capabilities, the organization ones under **Organization access**. `cora cloud tokens revoke <id> --yes` stops it at once.
 
 ## A backend with no account
 
@@ -107,22 +107,22 @@ An agent that has built an app can give it a live backend before anyone has
 signed up, and hand the person it works for a link to keep it:
 
 ```bash
-corabase cloud init --claim
+cora cloud init --claim
 ```
 
 That provisions a project on Corabase Cloud, sets `CORABASE_BASE_URL` in `.env` to
 its live address, links the directory, and deploys the local tables with
-`corabase cloud deploy --bundle`. It prints the live URL, the admin panel URL and a
+`cora cloud deploy --bundle`. It prints the live URL, the admin panel URL and a
 **claim URL**. Whoever opens the claim URL and signs in can move the project into
 one of their organizations. The link works once. A project nobody claims within
-72 hours is deleted, database included. `corabase cloud claim` prints the claim
+72 hours is deleted, database included. `cora cloud claim` prints the claim
 URL again with the time left, and `--open` opens it. The MCP server's
 `rebase_cloud_provision` tool runs the same command and returns the same URLs;
 its other cloud tools then check, deploy, read logs, set variables and roll back
 the project without a login (see [MCP server](/docs/ai/mcp#corabase-cloud)).
 
-`CORABASE_BASE_URL` in `.env` is also where `corabase api-keys`, `corabase storage`
-and `corabase auth reset-password` send the local service key, so after `init
+`CORABASE_BASE_URL` in `.env` is also where `cora api-keys`, `cora storage`
+and `cora auth reset-password` send the local service key, so after `init
 --claim` they go to the cloud project, which does not take that key. They say so
 when they do; set `CORABASE_BASE_URL` in the shell to reach a local backend
 instead.
@@ -132,18 +132,18 @@ that one project: it deploys, reads logs and metrics, sets environment variables
 and runs `db info`. It reads nothing secret back: not a variable's value (the
 service key included), not the database password, and it cannot open
 `db connect` or a preview. It is kept in
-`~/.rebase/credentials.json`, never in the repository, and `corabase cloud`
+`~/.rebase/credentials.json`, never in the repository, and `cora cloud`
 commands in the linked directory use it on their own. `CORABASE_TOKEN`, when set,
 still wins if it holds a scope on that project, and those commands warn that it
 did; when it holds none (a CI token made for other projects), the project's own
 token is used and the first command says so. A command given `--project` for
 another project keeps `CORABASE_TOKEN`, and the deploy `init --claim` runs always
-uses the project's own token. It expires with the project. `corabase cloud whoami` in that directory shows the project, what the
+uses the project's own token. It expires with the project. `cora cloud whoami` in that directory shows the project, what the
 token may do, the claim URL and when the project expires. A command that needs a
 person's session refuses with `session_required` and keeps the token; it is
 forgotten only once the control plane refuses it everywhere, after a claim or at
-expiry, and the claim URL is printed as it goes. `corabase cloud status` shows the
-claim URL and the expiry too (`unclaimed` in `--json`). `corabase cloud unlink`
+expiry, and the claim URL is printed as it goes. `cora cloud status` shows the
+claim URL and the expiry too (`unclaimed` in `--json`). `cora cloud unlink`
 does not delete an unclaimed project: it warns that the project keeps running
 until it expires and prints the claim URL, and `init --claim` in a directory
 that is already linked to one points at its claim URL instead of provisioning a
@@ -158,14 +158,14 @@ and a `.env` the command creates is readable by you alone. It reads and writes d
 app's row-level security, as a caller who is neither a person nor an admin. It
 holds nothing of the admin plane, and it expires with the claim window unless the
 project is claimed first. With `--no-deploy`, or when that first deploy fails,
-there is no key yet: the next `corabase cloud deploy` that succeeds in the
+there is no key yet: the next `cora cloud deploy` that succeeds in the
 directory asks for one, as long as the project is unclaimed and `.env` sets no
 `CORABASE_API_TOKEN` already. `init`, `deploy`, `status` and `whoami` print the
 date it expires.
 
 Claiming hands the key over: the claim removes its expiry, so the app's `.env`
 keeps working. The agent still holds a copy, so the person who claimed the
-project can replace it. `corabase cloud app-key rotate`, or **Rotate app key** in
+project can replace it. `cora cloud app-key rotate`, or **Rotate app key** in
 the project's Settings, mints a new key and revokes every earlier agent key at
 once. It writes the new key into a `.env` that already sets `CORABASE_API_TOKEN`,
 or shows it once. Owners and admins rotate it, signed in. A key that could not
@@ -181,7 +181,7 @@ the next deploy carries the new key.
 Claiming takes a signed-in browser session, not a token, and a payment method on
 the organization the project moves into. From the claim onwards the project is
 billed like any other. Claiming also revokes the agent's token: sign in with
-`corabase cloud login`, or mint a new token with `corabase cloud tokens create`.
+`cora cloud login`, or mint a new token with `cora cloud tokens create`.
 
 Provisioning without an account is bounded per address, per network (an IPv4
 /24) and in total, and a control plane that has not switched it on refuses with

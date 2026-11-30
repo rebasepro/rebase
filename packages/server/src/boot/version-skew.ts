@@ -193,7 +193,7 @@ export function schemaRecoveryGuidance(options: { staleDriver?: boolean } = {}):
     const lines = [
         "  To apply this project's schema:",
         "    • Managed cloud: the runtime applies tables and RLS at boot (unless",
-        "      CORABASE_MIGRATE_ON_BOOT=none). `corabase db push` cannot reach a tenant's",
+        "      CORABASE_MIGRATE_ON_BOOT=none). `cora db push` cannot reach a tenant's",
         "      in-cluster database — redeploy instead."
     ];
     if (options.staleDriver) {
@@ -203,7 +203,7 @@ export function schemaRecoveryGuidance(options: { staleDriver?: boolean } = {}):
             "      and redeploy — a newer platform image alone will NOT update it."
         );
     }
-    lines.push("    • Self-host: run `corabase db push` (dev) or `corabase db migrate` (prod).");
+    lines.push("    • Self-host: run `cora db push` (dev) or `cora db migrate` (prod).");
     return lines.join("\n");
 }
 

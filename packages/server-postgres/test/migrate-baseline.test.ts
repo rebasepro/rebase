@@ -1,5 +1,5 @@
 /**
- * `corabase db migrate --baseline <version>` keeps its promise whatever history
+ * `cora db migrate --baseline <version>` keeps its promise whatever history
  * the database already has, and says what it did.
  *
  * Atlas's `migrate apply --baseline` records the version only on a database

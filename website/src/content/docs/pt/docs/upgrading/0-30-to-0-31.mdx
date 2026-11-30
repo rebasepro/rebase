@@ -1,5 +1,5 @@
 ---
-sourceHash: 9846d07baa0b03da
+sourceHash: a0e558e8d553cfb8
 slug: pt/docs/upgrading/0-30-to-0-31
 title: Atualizando de 0.30 para 0.31
 sidebar_label: 0.30 → 0.31
@@ -95,7 +95,7 @@ Ele também realiza automaticamente o que antes exigia trabalho manual:
 - **Importações de `config/` por meio de um alias de caminho** (uma entrada em `paths` no tsconfig, um `resolve.alias` no Vite) são reescritas ou listadas como importações relativas, e um `storageAuthorize` reexportado por `config/index.ts` é transferido para `backend/storage.ts`.
 - **Uma relação renomeada para `<key>Relation`** mantém seu rótulo, coluna de listagem e título: a customização passa a referenciar a nova chave. Código que a inclua não acompanha a alteração automaticamente ([o que alterar](/docs/upgrading/0-30-to-0-31-by-hand/#a-belongsto-key-is-a-column-and-a-relation-can-be-renamed)).
 
-O que não puder ser migrado com exatidão é recusado informando o arquivo e a linha, e nada é escrito: uma coleção construída chamando uma função, um spread ou accessor que não possa ser analisado, um banco de dados diferente de Postgres ou Firestore, ou um arquivo de saída existente com outro conteúdo (mova-o para outro local ou use `--force`). Uma árvore git com alterações não commitadas ou um projeto fora do git também são recusados, garantindo que a migração gere um único diff revisável. `--json` exibe o relatório completo para uso por scripts ou agentes. Consulte [`corabase migrate`](/docs/cli/schema/#corabase-migrate) e [Tables](/docs/schema/).
+O que não puder ser migrado com exatidão é recusado informando o arquivo e a linha, e nada é escrito: uma coleção construída chamando uma função, um spread ou accessor que não possa ser analisado, um banco de dados diferente de Postgres ou Firestore, ou um arquivo de saída existente com outro conteúdo (mova-o para outro local ou use `--force`). Uma árvore git com alterações não commitadas ou um projeto fora do git também são recusados, garantindo que a migração gere um único diff revisável. `--json` exibe o relatório completo para uso por scripts ou agentes. Consulte [`corabase migrate`](/docs/cli/schema/#cora-migrate) e [Tables](/docs/schema/).
 
 As tabelas geradas declaram suas colunas da mesma forma que o `pg-core` do Drizzle — `col.varchar({ length: 160 })`, `col.timestamp({ withTimezone: true })`, `col.text().array()`, `pgEnum(...)`, `` .default(sql`…`) ``, `.generatedByDefaultAsIdentity()` — portanto, sua saída não requer alterações adicionais; consulte [Columns](/docs/schema/columns/). Uma tabela escrita manualmente com base em uma versão de pré-lançamento do 0.31 com as sintaxes antigas (`col.timestamptz()`, `col.varchar(160)`, `col.array(col.text())`, `col.enum(values, { name })`, `.defaultSql()`, `.identity()`, `.column("…")`) não compilará mais: o script `tooling/scripts/drizzle-sweep.mts` no repositório Corabase faz essa conversão, reescrevendo apenas o encadeamento de métodos dos builders e, com a flag `--verify`, comprova que todas as tabelas convertidas compilam para o mesmo descritor (`npx tsx drizzle-sweep.mts --verify backend/schema`).
 
@@ -152,7 +152,7 @@ Hooks associados a um objeto de coleção passado no local da chamada não são 
 +const rebase = await openRebase({ databaseUrl, tables: compileSchema([products, orders]), hooks });
 ```
 
-Consulte [Scripts](/docs/backend/scripts/#openrebase). Consulte [Backend overview](/docs/backend/) e [Global hooks](/docs/backend/hooks/).
+Consulte [Scripts](/docs/backend/scripts/#opencorabase). Consulte [Backend overview](/docs/backend/) e [Global hooks](/docs/backend/hooks/).
 
 ## 111. O painel de administração renderiza as tabelas que o servidor disponibiliza
 

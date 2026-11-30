@@ -33,7 +33,7 @@ export default defineConfig(() => ({
             // One file per source module (`preserveModules` below). The three
             // entries keep the names package.json's `exports` gives them
             // (`index.js`, `editor.js`, `collection_editor_ui.js`); every other
-            // module lands at its own path (`components/RebaseCMS.js`).
+            // module lands at its own path (`components/CorabaseCMS.js`).
             fileName: (format, entryName) => `${entryName}.js`
         },
         target: "ESNEXT",

@@ -180,8 +180,8 @@ sweep log and the changelog as usual.
     large-file behaviour, CSV injection, partial-failure reporting. **done 2026-08-08**.
 51. **References & relation pickers** — `ReferenceWidget.tsx`, `RelationSelector.tsx`,
     `ReferenceTable`, `UserSelector.tsx`. Permission-aware listing, pagination, write shape. **done 2026-08-08**.
-52. **Admin routing, layout & navigation** — `RebaseCMS.tsx`, `RebaseRouteDefs.tsx`,
-    `RebaseAuthGate.tsx`, `SideDialogs.tsx`, `RebaseNavigation.tsx`. Deep links, back/forward,
+52. **Admin routing, layout & navigation** — `CorabaseCMS.tsx`, `CorabaseRouteDefs.tsx`,
+    `CorabaseAuthGate.tsx`, `SideDialogs.tsx`, `CorabaseNavigation.tsx`. Deep links, back/forward,
     side-panel stacking, auth-gate flicker. **partial**
 53. **App core & plugin lifecycle** — `packages/app/src/core/*`, `PluginLifecycleManager.tsx`.
     Declared extension points that nothing reads (bug class 21), mount/unmount ordering. **partial**
@@ -198,15 +198,15 @@ sweep log and the changelog as usual.
 
 ## H. CLI & developer experience
 
-58. **`corabase init`** — `commands/init.ts` + tests. Port probing (the loopback-postgres
+58. **`cora init`** — `commands/init.ts` + tests. Port probing (the loopback-postgres
     misroute), template correctness, refusal guards, re-run on an existing project. **partial**
-59. **`corabase dev` / `start`** — two processes, port reporting, reload, crash surfacing. **partial**
-60. **`corabase build` / bundle / fold-static** — `bundle.ts`, `fold-static.ts`, `manifest.ts`.
+59. **`cora dev` / `start`** — two processes, port reporting, reload, crash surfacing. **partial**
+60. **`cora build` / bundle / fold-static** — `bundle.ts`, `fold-static.ts`, `manifest.ts`.
     Bundle contract vs. runtime expectations, declared deps, reproducibility. **partial**
-61. **`corabase db` / `schema`** — push/pull safety, destructive gate, dry-run honesty. **partial**
-62. **`corabase cloud`** — `commands/cloud/`. JSON-mode off-TTY, error messages, auth,
+61. **`cora db` / `schema`** — push/pull safety, destructive gate, dry-run honesty. **partial**
+62. **`cora cloud`** — `commands/cloud/`. JSON-mode off-TTY, error messages, auth,
     idempotency of deploy. **partial**
-63. **`corabase eject`** — does the ejected project actually build and run? **done 2026-08-08**.
+63. **`cora eject`** — does the ejected project actually build and run? **done 2026-08-08**.
 64. **CLI auth, api-keys, apps, telemetry, skills commands** — smaller surfaces, never
     swept together: consent, storage of credentials, what telemetry sends. **done 2026-08-08**.
 65. **Scaffolded templates** — `tooling/scripts/check-templates.mjs`, `test-cli-init-*-project`.

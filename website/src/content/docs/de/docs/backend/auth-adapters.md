@@ -1,5 +1,5 @@
 ---
-sourceHash: b3229884aa7d0bd4
+sourceHash: 106d0d2f8bce2551
 title: Benutzerdefinierte Auth-Adapter
 sidebar_label: Benutzerdefinierte Auth-Adapter
 description: Ersetzen Sie die integrierte Authentifizierung von Corabase durch Clerk, Firebase Auth oder Ihren eigenen Identity-Provider, indem Sie den AuthAdapter-Vertrag implementieren.
@@ -110,7 +110,7 @@ Für Standardszenarien (wie die Validierung von JWTs eines Drittanbieterdienstes
 Um ein Corabase-Backend mit **Clerk** zu verbinden, können Sie Clerk-JWT-Tokens mithilfe des JSON Web Key Set (JWKS) von Clerk verifizieren:
 
 ```typescript no-verify
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 import { createCustomAuthAdapter } from "@corabase/server";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
@@ -155,7 +155,7 @@ const clerkAuthAdapter = createCustomAuthAdapter({
     }
 });
 
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     auth: clerkAuthAdapter,
     // ...
 });
@@ -166,7 +166,7 @@ const backend = await initializeRebaseBackend({
 So überprüfen Sie Firebase-Auth-Tokens mithilfe der öffentlichen Zertifikate von Firebase:
 
 ```typescript no-verify
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 import { createCustomAuthAdapter } from "@corabase/server";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
@@ -205,7 +205,7 @@ const firebaseAuthAdapter = createCustomAuthAdapter({
     }
 });
 
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     auth: firebaseAuthAdapter,
     // ...
 });
@@ -219,7 +219,7 @@ Der Adapter verifiziert das Token des Anbieters; der Client muss es senden. Übe
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));
 ```
 
-Bei Firebase Auth lautet der Getter `() => auth.currentUser?.getIdToken() ?? Promise.resolve(null)`. Der Client ruft ihn bei jeder HTTP-Anfrage und jedes Mal ab, wenn sich der Realtime-Socket authentifiziert, sodass Live-Queries unter demselben Benutzer wie REST-Aufrufe ausgeführt werden. Im Admin-Panel legen Sie dies auf dem Client fest, den Sie an `<Rebase client>` übergeben. Siehe [Ihr eigener Auth-Provider](/docs/sdk/your-own-auth-provider/).
+Bei Firebase Auth lautet der Getter `() => auth.currentUser?.getIdToken() ?? Promise.resolve(null)`. Der Client ruft ihn bei jeder HTTP-Anfrage und jedes Mal ab, wenn sich der Realtime-Socket authentifiziert, sodass Live-Queries unter demselben Benutzer wie REST-Aufrufe ausgeführt werden. Im Admin-Panel legen Sie dies auf dem Client fest, den Sie an `<Corabase client>` übergeben. Siehe [Ihr eigener Auth-Provider](/docs/sdk/your-own-auth-provider/).
 
 ---
 

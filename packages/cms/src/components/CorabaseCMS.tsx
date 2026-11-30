@@ -1,13 +1,13 @@
 import React, { useLayoutEffect } from "react";
-import { useRebaseEmbedHost, useRebaseRegistryDispatch } from "@corabase/app";
-import type { RebaseCMSConfig } from "@corabase/cms-types";
+import { useCorabaseEmbedHost, useCorabaseRegistryDispatch } from "@corabase/app";
+import type { CorabaseCMSConfig } from "@corabase/cms-types";
 
 /**
  * The admin panel's content: every table the backend serves the signed-in
  * user, with no configuration at all, plus what you add.
  *
- * Renders nothing — it registers its configuration with `<Rebase>`, and
- * `<RebaseShell>` draws the panel from it.
+ * Renders nothing — it registers its configuration with `<Corabase>`, and
+ * `<CorabaseShell>` draws the panel from it.
  *
  * - `tableCustomizations` — `customizeTable(...)` results: labels, icons, view
  *   modes, field components and actions for the served tables.
@@ -22,14 +22,14 @@ import type { RebaseCMSConfig } from "@corabase/cms-types";
  *
  * @example
  * ```tsx
- * <Rebase client={rebaseClient} dataSources={[firestoreSource]} authController={authController}>
- *     <RebaseAuth/>
- *     <RebaseCMS tableCustomizations={[postsCms]} externalCollections={[firestoreEvents]}/>
- *     <RebaseShell title="Acme Ops"/>
- * </Rebase>
+ * <Corabase client={rebaseClient} dataSources={[firestoreSource]} authController={authController}>
+ *     <CorabaseAuth/>
+ *     <CorabaseCMS tableCustomizations={[postsCms]} externalCollections={[firestoreEvents]}/>
+ *     <CorabaseShell title="Acme Ops"/>
+ * </Corabase>
  * ```
  */
-export function RebaseCMS({
+export function CorabaseCMS({
     tableCustomizations,
     uiConfig,
     externalCollections,
@@ -42,13 +42,13 @@ export function RebaseCMS({
     collectionEditor: collectionEditorProp,
     navigationGroupMappings,
     basePath
-}: RebaseCMSConfig) {
-    const dispatch = useRebaseRegistryDispatch();
+}: CorabaseCMSConfig) {
+    const dispatch = useCorabaseRegistryDispatch();
 
     // In an embedding (an MCP App view, `embed_host.ts`) the schema editor,
     // which writes the project's files, is not offered. The collections are
     // narrowed there by the navigation, which composes them.
-    const collectionEditor = useRebaseEmbedHost() ? undefined : collectionEditorProp;
+    const collectionEditor = useCorabaseEmbedHost() ? undefined : collectionEditorProp;
 
     useLayoutEffect(() => {
         dispatch.registerAdmin({
@@ -70,3 +70,7 @@ export function RebaseCMS({
 
     return null;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseCMS` in 0.39. */
+export { CorabaseCMS as RebaseCMS };

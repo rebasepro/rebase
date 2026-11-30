@@ -33,13 +33,13 @@ cp .env.example .env    # the compose credentials, ready to use
 pnpm dev
 ```
 
-`pnpm dev` is `corabase dev`. It starts the backend and the frontend together, and
+`pnpm dev` is `cora dev`. It starts the backend and the frontend together, and
 applies the tables to the development database at boot, additively.
 
 **It picks a free port per project rather than fixed ones**, and prints the
 admin-panel and API URLs it settled on — read them from its output, they differ
 between checkouts. The `PORT` and `VITE_API_URL` in `.env` apply to
-`corabase start` (the production server), not to `corabase dev`.
+`cora start` (the production server), not to `cora dev`.
 
 ## The scripts
 
@@ -47,7 +47,7 @@ Run from this directory.
 
 | Command | What it does |
 |---|---|
-| `pnpm dev` | Backend and frontend, watching (`corabase dev`) |
+| `pnpm dev` | Backend and frontend, watching (`cora dev`) |
 | `pnpm build` | Builds `frontend` and `backend` |
 | `pnpm start` | The production server, which also serves the built frontend |
 | `pnpm run schema:generate` | Regenerate `backend/src/schema.generated.ts` from `backend/schema` |

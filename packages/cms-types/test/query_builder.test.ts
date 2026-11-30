@@ -347,7 +347,7 @@ values: {} }]);
             const qb = new QueryBuilder(collection);
 
             expect(() => qb.listen(() => {})).toThrow(
-                "Listen is only available when RebaseClient is configured with a websocketUrl."
+                "Listen is only available when CorabaseClient is configured with a websocketUrl."
             );
         });
 

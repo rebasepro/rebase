@@ -84,7 +84,9 @@ const rebase { admin, apiKeys, apiPath, auth, backups, baseUrl, bucket, call, cr
 const rel { belongsTo, hasMany, hasOne, manyToMany, via }
 const requireAdmin
 const requireAuth
+function _resetCorabaseMock
 function _resetRebaseMock
+function _setCorabaseMock
 function _setRebaseMock
 function accessModelFromAuthTable
 function activeDevEmailSink
@@ -127,6 +129,7 @@ function createBitbucketProvider
 function createBuiltinAuthAdapter
 function createCallContext
 function createContractRoutes
+function createCorabaseBackend
 function createCronRoutes
 function createCronStore
 function createCustomAuthAdapter
@@ -215,6 +218,7 @@ function html
 function httpMethodToOperation
 function identityResolved
 function implicitDeclaration
+function initializeCorabaseBackend
 function initializeDataSource
 function initializeDataSources
 function initializeRebaseBackend
@@ -373,6 +377,13 @@ interface ColumnTransform { afterRead, beforeSave }
 interface CompiledSchema { descriptors, tables }
 interface ConditionBuilder { buildFilterConditions, buildSearchConditions, combineConditionsWithAnd, combineConditionsWithOr }
 interface ContractRoutesConfig { runtimeVersion, schemaTables }
+interface CorabaseApiError { code, details, statusCode }
+interface CorabaseAuthConfig { accessExpiresIn, activeKid, allowAnonymous, allowRegistration, allowUserLookup, allowedRedirectUris, apple, bitbucket, captcha, cookieAuth, defaultRole, deviceLogin, disableSelfRegistration, discord, email, emailOtp, facebook, github, gitlab, google, hooks, jwtSecret, linkedin, magicLink, magicLinkCreatesUsers, microsoft, providers, refreshExpiresIn, refreshTokenReuse, refreshTokenReuseIntervalSeconds, requireAuth, requireEmailVerification, serviceKey, signingKeys, slack, spotify, twitter }
+interface CorabaseBackend { attachRealtime, auth, cronScheduler, driver, driverRegistry, fetch, getTableDescriptor, getTableDescriptors, healthCheck, history, jobQueue, metricsHistory, mount, realtimeService, realtimeServices, rebase, reloadSchema, routes, services, setTableHooks, shutdown, start, storageController, storageRegistry, verifyCredential }
+interface CorabaseBackendConfig { app, auth, baas, basePath, bootstrappers, compression, corsHandled, cronPersistence, crons, cronsDir, csrf, database, defaultRls, enableSwagger, functions, functionsDir, functionsSelection, functionsTimeoutMs, functionsUpstream, history, hooks, jobs, liveSchema, logging, maxBodySize, mcp, ownership, provisionSchema, provisioningDriverResult, push, rateLimit, requireFilesLoaded, rlsAudit, rpc, runtimeVersion, schemaDir, schemaEditor, schemaTables, schemaVersion, server, sqlDir, storage, storageAuthorize, storageDownloadTokenTtl, storageInsecureAllowAnyAuthenticated, storagePolicies, storagePublicRead, storageRenditionCache, storageTriggers, surfaces, tables, uiConfigFile }
+interface CorabaseBackendOptions { auth, baas, bootstrappers, compression, corsHandled, cronPersistence, crons, cronsDir, csrf, database, defaultRls, enableSwagger, functions, functionsDir, functionsSelection, functionsTimeoutMs, functionsUpstream, history, hooks, jobs, liveSchema, logging, maxBodySize, mcp, ownership, provision, provisioningDriverResult, push, rateLimit, requireFilesLoaded, rlsAudit, rpc, runtimeVersion, schemaDir, schemaEditor, schemaTables, schemaVersion, sqlDir, storage, storageAuthorize, storageDownloadTokenTtl, storageInsecureAllowAnyAuthenticated, storagePolicies, storagePublicRead, storageRenditionCache, storageTriggers, surfaces, tables, uiConfigFile }
+interface CorabaseFunctionContext { rebase }
+interface CorabaseRoutes { admin, auth, cron, data, functions, meta, push, rpc, schema, storage }
 interface CountOptions { databaseId, filter, logical, searchString }
 interface CreateApiKeyRequest { expires_at, name, rate_limit, roles, scopes }
 interface CreatePersonalKeyRequest { expires_at, name, scopes }
@@ -554,6 +565,9 @@ type BackgroundWork
 type BackupDestination
 type ColumnsShape
 type ConditionBuilderStatic { buildFilterConditions, buildSearchConditions, combineConditionsWithAnd, combineConditionsWithOr }
+type CorabaseBackendInstance
+type CorabaseBootEnv
+type CorabaseEnv
 type CorsOriginResolver
 type CronRunLease
 type CronsRecord
@@ -624,6 +638,8 @@ type WelcomeEmailTemplateFunction
 
 ## @corabase/types
 class ColumnBuilder { $data, $default, $defaultFn, $flags, $kind, $onUpdate, $onUpdateFn, $type, access, array, brand, dbDefault, def, default, defaultNow, defaultRandom, describe, generatedAlwaysAs, generatedAlwaysAsIdentity, generatedByDefaultAsIdentity, multiple, notNull, onCreateNow, onCreateUser, onUpdateNow, onUpdateUser, oneOf, primaryKey, private, readOnly, references, serverDefault, transform, unique, userId, validate }
+class CorabaseApiError { code, details, requestId, retryAfterSeconds, status }
+class CorabaseClientError { code, details, requestId, retryAfterSeconds, status }
 class JsonField { $data, $kind, $required, brand, default, describe, onCreateNow, onCreateUser, onUpdateNow, onUpdateUser, oneOf, required, shape, transform, userId, validate }
 class ListLimitError { code, details, maxLimit, requestId, retryAfterSeconds, status }
 class RebaseApiError { code, details, requestId, retryAfterSeconds, status }
@@ -690,6 +706,9 @@ const POLICY_EXPRESSION_KINDS
 const POSTGRES_CAPABILITIES { filterOperators, filterableRelationKinds, key, label, relationAggregateSorts, supportsColumnTypes, supportsRLS, supportsRealtime, supportsReferences, supportsRelationFieldFilters, supportsRelations, supportsSQLAdmin, supportsSchemaAdmin, supportsSubcollections, supportsVectors }
 const PRECOMPRESS_MIN_BYTES
 const PUBLIC_STORAGE_PREFIX
+const REBASE_ADMIN_REQUEST_ROLE
+const REBASE_ADMIN_ROLE
+const REBASE_SCHEMA
 const RECOMMENDED_STORAGE_RULES
 const RELATION_BRAND
 const RELEVANCE_SORT_FIELD
@@ -988,6 +1007,23 @@ interface CompiledTable { auth, def, descriptor, hooks, transforms }
 interface CompiledTransform { column, path, transform }
 interface ConditionBuilder { buildFilterConditions, buildSearchConditions, combineConditionsWithAnd, combineConditionsWithOr }
 interface ConditionalAccessSecurityRule { access, check, condition, mode, name, operation, operations, ownerField, pgRoles, roles, using, withCheck }
+interface CorabaseBackendAppConfig { context, crons, dockerfile, functions, port, registerDatabase, runtime, schema, tables, type }
+interface CorabaseBundleEntrypoints { crons, functions, hooks, resources, schema, sql, static, storage, tables, uiConfig }
+interface CorabaseBundleFunction { file, name, portable, requires }
+interface CorabaseBundleManifest { app, build, bundleFormat, deps, entry, functions, hooks, kind, resources, runtime, schemaVersion, sqlFiles, stock, storage, tables }
+interface CorabaseBundleStatic { cleanUrls, cms, dir, frameAncestors, host, name, path, redirects, routes, spa }
+interface CorabaseClient { admin, apiKeys, apiPath, auth, backups, baseUrl, bucket, call, createStorageSource, cron, data, dataAsAdmin, email, fetchStorageSources, functions, personalKeys, resolveToken, rpc, schema, setAuthTokenGetter, setOnUnauthorized, setToken, simulate, sql, storage, storageRegistry, ws }
+interface CorabaseErrorInit { cause, code, details, requestId, retryAfterSeconds, status }
+interface CorabaseProjectContract { runtime, schemaVersion, tables }
+interface CorabaseProjectLink { apiUrl, org, project }
+interface CorabaseProjectManifest { $schema, apps, corabase, rebase, telemetry }
+interface CorabaseServerClient { admin, apiKeys, apiPath, auth, backups, baseUrl, bucket, call, createStorageSource, cron, dataAsAdmin, email, fetchStorageSources, functions, personalKeys, push, resolveToken, rpc, schema, setAuthTokenGetter, setOnUnauthorized, setToken, simulate, sql, sqlAsAdmin, storage, storageRegistry, ws }
+interface CorabaseSession { accessToken, expiresAt, refreshToken, user }
+interface CorabaseStaticAppConfig { build, cleanUrls, cms, frameAncestors, output, path, redirects, root, routes, spa, type }
+interface CorabaseStaticRedirect { from, host, notHost, query, status, to }
+interface CorabaseStaticRoute { function, path }
+interface CorabaseStorageSourceConfig { engine, label, transport }
+interface CorabaseWebSocket { authenticate, disconnect, on, onStateChange, setAuthTokenGetter, state }
 interface CountOptions { databaseId, filter, logical, searchString }
 interface CreateApiKeyRequest { expires_at, name, rate_limit, roles, scopes }
 interface CreatePersonalKeyRequest { expires_at, name, scopes }
@@ -1329,6 +1365,13 @@ type ColumnType
 type ColumnsShape
 type ComputedSortField
 type ConditionBuilderStatic { buildFilterConditions, buildSearchConditions, combineConditionsWithAnd, combineConditionsWithOr }
+type CorabaseAppConfig
+type CorabaseAppType
+type CorabaseCallContext { client, credential, data, driver, storageSource, user }
+type CorabaseCallbackClient
+type CorabaseErrorCode
+type CorabaseSdkData
+type CorabaseStaticRedirectStatus
 type CronJobRunState
 type CronLogLevel
 type CursorSpec
@@ -1476,6 +1519,11 @@ type WirePrimaryKeys
 type WireRelation
 
 ## @corabase/client
+class CorabaseApiError { code, details, requestId, retryAfterSeconds, status }
+class CorabaseClientError { code, details, requestId, retryAfterSeconds, status }
+class CorabasePaginationError { code }
+class CorabaseRealtimeChannel { broadcast, enableHistory, history, join, leave, name, onBroadcast, onBroadcast, onError, onPresence, sequence, track, untrack }
+class CorabaseWebSocketClient { authenticate, checkUniqueField, count, createBranch, delete, deleteBranch, disconnect, ensureConnected, executeSql, fetchApplicationRoles, fetchAvailableDatabases, fetchAvailableRoles, fetchCollection, fetchCurrentDatabase, fetchOne, fetchTableMetadata, fetchUnmappedTables, getAuthToken, hasServerOptIn, hasSocket, listBranches, listenCollection, listenOne, on, onChannelMessage, onConnectionLost, onReconnect, onStateChange, onUnauthorized, reauthenticate, runSqlScript, save, sendMessage, setAffinity, setAuthTokenGetter, socketClientId, state }
 class MemoryOfflineStore { clear, deleteCache, dequeue, enqueue, getCache, listCache, listCacheEntries, listQueue, setCache, setCacheMany }
 class RebaseApiError { code, details, requestId, retryAfterSeconds, status }
 class RebaseClientError { code, details, requestId, retryAfterSeconds, status }
@@ -1488,6 +1536,7 @@ const STORAGE_REFERENCE_SCHEME
 function and { conditions, type }
 function cond { column, operator, value }
 function createCookieStorage
+function createCorabaseClient
 function createMemoryStorage
 function createRebaseClient
 function etagOf
@@ -1526,10 +1575,13 @@ interface ChannelTransport { hasServerOptIn, onChannelMessage, onConnectionLost,
 interface ClientStorageSource { deleteObject, getObject, getObjectStream, getSignedUrl, listObjects, putObject, putObjectStream, statObject }
 interface ClientUploadFileProps { bucket, context, file, key, metadata, public }
 interface CookieStorageOptions { domain, maxAge, path, sameSite, secure }
+interface CorabaseClientConfig { anonymous, apiPath, baseUrl, fetch, headers, impersonate, onUnauthorized, realtime, schemaVersion, storageUrlOrigin, token, websocketUrl }
+interface CorabaseSession { accessToken, expiresAt, refreshToken, user }
 interface CreateAdminOptions { adminPath }
 interface CreateApiKeyRequest { expires_at, name, rate_limit, roles, scopes }
 interface CreateApiKeysOptions { apiKeysPath }
 interface CreateAuthOptions { authFlowMode, authPath, autoRefresh, persistSession, storage }
+interface CreateCorabaseClientOptions { admin, anonymous, apiKeys, apiPath, auth, baseUrl, cron, debug, fetch, headers, impersonate, offline, onUnauthorized, personalKeys, realtime, schemaVersion, storageSources, storageUrlOrigin, tables, token, websocketUrl }
 interface CreateCronOptions { cronPath }
 interface CreatePersonalKeyRequest { expires_at, name, scopes }
 interface CreatePersonalKeysOptions { personalKeysPath, scopesPath }
@@ -1590,6 +1642,8 @@ type AuthChangeEvent
 type AuthConfig
 type BatchOperation
 type ConflictResolution
+type CorabaseErrorCode
+type CreateCorabaseClientResult
 type CreateRebaseClientResult
 type CursorSpec
 type DeviceLoginPoll
@@ -1621,6 +1675,7 @@ type WhereFor
 type WhereValueFor
 
 ## @corabase/common
+class CorabasePaginationError { code }
 class CursorError { code }
 class CursorMismatchError { code }
 class IncludeSpecError { code }
@@ -1656,6 +1711,10 @@ const MCP_CLIENT_KEYS
 const MCP_METADATA_PATH
 const MCP_REMOTE_ONLY_CLIENTS
 const PAGE_WITH_OFFSET_MESSAGE
+const REBASE_INTERNAL_PREFIXES
+const REBASE_INTERNAL_SCHEMAS
+const REBASE_INTERNAL_TABLES
+const REBASE_USER_ROLE
 const REQUEST_ROLE_CANDIDATES_SQL
 const RESERVED_QUERY_KEYS
 const RESUMABLE_UPLOAD_THRESHOLD
@@ -1753,6 +1812,7 @@ function includePaths
 function isAddressableId
 function isByteaType
 function isColumnFieldOperation
+function isCorabaseInternalTable
 function isDateOnlyType
 function isEnumType
 function isGeopointColumn
@@ -2092,6 +2152,7 @@ function runtimeKey
 function waitUntil
 interface ApiResponse { data, error, meta }
 interface CheckRateLimitOptions { key, limit, name, windowMs }
+interface CorabaseFunctionContext { rebase }
 interface DefineFunctionOptions { timeoutMs }
 interface FunctionRateLimit { limit, name, windowMs }
 interface FunctionUser { email, roles, uid }

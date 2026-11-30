@@ -435,7 +435,7 @@ schedule: "30 2 * * 1" })]);
             // Asserted on what reaches stdout, not on a spy over `logger.info`:
             // the redaction happens inside the logger, so a spy would only
             // ever show its input. Production mode, because the JSON envelope
-            // is what `corabase cloud debug logs` reads off the pod.
+            // is what `cora cloud debug logs` reads off the pod.
             const originalEnv = {
                 NODE_ENV: process.env.NODE_ENV,
                 LOG_LEVEL: process.env.LOG_LEVEL
@@ -594,7 +594,7 @@ schedule: "30 2 * * 1" })]);
         });
 
         it("clears the complaint when the job is re-registered with a valid schedule", () => {
-            // `corabase dev` re-registers on every reload. A fixed schedule must
+            // `cora dev` re-registers on every reload. A fixed schedule must
             // stop being reported, or the panel accuses you of a bug you fixed.
             scheduler.registerJobs([makeJob("nightly-report", { schedule: "0 0 3 * * *" })]);
             scheduler.registerJobs([makeJob("nightly-report", { schedule: "0 3 * * *" })]);

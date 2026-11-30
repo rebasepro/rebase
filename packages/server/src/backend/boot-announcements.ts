@@ -1,7 +1,7 @@
 /**
  * What a backend says while it is built, held until it serves.
  *
- * `createRebaseBackend` builds everything and mounts nothing, and its build
+ * `createCorabaseBackend` builds everything and mounts nothing, and its build
  * logs the boot: the connection's posture, change capture, the per-boot key,
  * which process owns the schema. Those lines are the server's to print — a
  * server mounts the backend a moment later and they are its boot log. A
@@ -44,7 +44,7 @@ import { _setLogLineHook, logLevelEnabled, type LogLevel } from "../utils/logger
 const MAX_HELD_LINES = 500;
 
 /**
- * - `building`: inside `createRebaseBackend`; info lines are held.
+ * - `building`: inside `createCorabaseBackend`; info lines are held.
  * - `built`: returned and not serving — a library. Info lines are not written.
  * - `serving`: mounted or started. Every line is written as it comes.
  */

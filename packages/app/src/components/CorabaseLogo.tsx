@@ -1,6 +1,6 @@
 import React from "react";
 
-export function RebaseLogo({
+export function CorabaseLogo({
     width,
     height,
     className,
@@ -86,3 +86,7 @@ export function RebaseLogo({
     );
 
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseLogo` in 0.39. */
+export { CorabaseLogo as RebaseLogo };

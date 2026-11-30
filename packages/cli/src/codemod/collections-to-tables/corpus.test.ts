@@ -2,7 +2,7 @@
  * The codemod on the real projects of this repository, read-only.
  *
  * Each project is copied to a temporary directory and migrated there — the
- * demo app (`app/`), every `corabase init` preset as `applyPreset` lays it out,
+ * demo app (`app/`), every `cora init` preset as `applyPreset` lays it out,
  * the cloud control plane (`saas/`, a private repository checked out beside
  * this one, skipped when absent). The projects themselves are on the table
  * model now, so each copy gets its frozen 0.30 `config/` (the plan-golden

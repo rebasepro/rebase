@@ -1,22 +1,22 @@
 import React, { useContext } from "react";
 import { act, render, waitFor } from "@testing-library/react";
 import type { DataDriver, FetchCollectionProps, ListenCollectionProps } from "@corabase/types";
-import type { AdminCollection, RebaseContext, CollectionCallbacks, RebaseData } from "@corabase/cms-types";
-import { Rebase } from "../src/core/Rebase";
+import type { AdminCollection, CorabaseContext, CollectionCallbacks, CorabaseData } from "@corabase/cms-types";
+import { Corabase } from "../src/core/Corabase";
 import { CollectionResolverRegistrationContext } from "../src/contexts/CollectionResolverContext";
 import { useData } from "../src/hooks/data/useData";
-import { useRebaseContext } from "../src/hooks/useRebaseContext";
+import { useCorabaseContext } from "../src/hooks/useCorabaseContext";
 import { useRows, type UseRowsResult } from "../src/hooks/data/useRows";
 import { useRowCount, type UseRowCountResult } from "../src/hooks/data/useRowCount";
 import { useRowWrites, type UseRowWritesResult } from "../src/hooks/data/useRowWrites";
 import { saveEntityWithCallbacks } from "../src/hooks/data/save";
 import { MAX_WRITE_DEPTH } from "../src/hooks/data/rowWrites";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import { clearFetchCache, useFetch, type FetchResult } from "../src/hooks/data/useFetch";
 import { fakeAuthController, fakeStorageSource, fakeUser } from "./helpers/fakes";
 
 /**
- * One change signal per `<Rebase>`: a write through any of its layers — the
+ * One change signal per `<Corabase>`: a write through any of its layers — the
  * admin's `useData()` (so a record form's save), or the flat `useRowWrites` —
  * and a change a driver announces refresh every row hook of that collection
  * where the data source cannot subscribe — and every record a form or a
@@ -109,8 +109,8 @@ interface Captured {
     rows?: UseRowsResult;
     count?: UseRowCountResult;
     writes?: UseRowWritesResult;
-    data?: RebaseData;
-    context?: RebaseContext;
+    data?: CorabaseData;
+    context?: CorabaseContext;
 }
 
 function Probe({ captured }: { captured: Captured }) {
@@ -118,7 +118,7 @@ function Probe({ captured }: { captured: Captured }) {
     captured.count = useRowCount("tasks");
     captured.writes = useRowWrites();
     captured.data = useData();
-    captured.context = useRebaseContext();
+    captured.context = useCorabaseContext();
     return null;
 }
 
@@ -126,16 +126,16 @@ function setup({ callbacks, extra }: { callbacks?: CollectionCallbacks; extra?: 
     const memory = memoryDriver([{ id: 1, title: "First", due: DUE }], extra);
     const captured: Captured = {};
     const view = render(
-        <Rebase authController={authController} storageSource={storageSource}
+        <Corabase authController={authController} storageSource={storageSource}
             dataSources={[{ key: "(default)", engine: "postgres", driver: memory.driver }]}>
             <RegisterTasks callbacks={callbacks}/>
             <Probe captured={captured}/>
-        </Rebase>
+        </Corabase>
     );
     return { ...memory, captured, view };
 }
 
-describe("one change signal per <Rebase>", () => {
+describe("one change signal per <Corabase>", () => {
 
     it("refreshes the row hooks after a write through the admin's useData()", async () => {
         const { captured } = setup();
@@ -156,11 +156,11 @@ describe("one change signal per <Rebase>", () => {
         memory.driver.save = (props) => new Promise((resolve, reject) => setTimeout(() => save(props).then(resolve, reject), 5));
         const captured: Captured = {};
         render(
-            <Rebase authController={authController} storageSource={storageSource}
+            <Corabase authController={authController} storageSource={storageSource}
                 dataSources={[{ key: "(default)", engine: "postgres", driver: memory.driver }]}>
                 <RegisterTasks/>
                 <Probe captured={captured}/>
-            </Rebase>
+            </Corabase>
         );
         await waitFor(() => expect(captured.rows!.rows).toHaveLength(20));
         const before = memory.reads.length;
@@ -222,11 +222,11 @@ describe("one change signal per <Rebase>", () => {
             return null;
         }
         render(
-            <Rebase authController={authController} storageSource={storageSource}
+            <Corabase authController={authController} storageSource={storageSource}
                 dataSources={[{ key: "(default)", engine: "postgres", driver: memory.driver }]}>
                 <RegisterTasks/>
                 <Record/>
-            </Rebase>
+            </Corabase>
         );
         await waitFor(() => expect(captured.record!.entity?.values.title).toBe("First"));
 
@@ -236,7 +236,7 @@ describe("one change signal per <Rebase>", () => {
         await waitFor(() => expect(captured.record!.entity?.values.title).toBe("Renamed"));
     });
 
-    it("stops listening to the driver when <Rebase> unmounts", async () => {
+    it("stops listening to the driver when <Corabase> unmounts", async () => {
         const { captured, view, subscriptions } = setup();
         await waitFor(() => expect(captured.rows!.loading).toBe(false));
         expect(subscriptions()).toBe(1);
@@ -517,7 +517,7 @@ describe("context.data in the browser", () => {
         await act(async () => {
             error = await captured.context!.data.table("tasks").update(1, { title: "Renamed" }).catch((e: unknown) => e);
         });
-        expect(error).toBeInstanceOf(RebaseApiError);
+        expect(error).toBeInstanceOf(CorabaseApiError);
         expect(error).toMatchObject({
             code: "CALLBACK_RECURSION",
             message: expect.stringContaining(`nested more than ${MAX_WRITE_DEPTH} deep`)

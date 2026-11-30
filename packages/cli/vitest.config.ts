@@ -6,7 +6,7 @@ import { defineConfig } from "vitest/config";
  * Nothing this suite runs may reach the telemetry collector.
  *
  * Several tests spawn the real `bin/rebase.js` — `bin-output.test.ts` runs
- * `corabase status extra` five times to prove stderr carries no ANSI escapes —
+ * `cora status extra` five times to prove stderr carries no ANSI escapes —
  * and a spawned CLI inherits this process's environment, consults the
  * developer's own `~/.rebase/telemetry.json`, and posts to production. On a
  * machine that has opted in, one `pnpm test` wrote five `cli.error` rows

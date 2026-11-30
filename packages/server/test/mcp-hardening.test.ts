@@ -11,7 +11,7 @@
  * there is nothing asserting that a correct request succeeds — that is the
  * other file's job — and everything asserting that something does not happen.
  */
-import { DEFAULT_LIST_LIMIT, RebaseApiError } from "@corabase/types";
+import { DEFAULT_LIST_LIMIT, CorabaseApiError } from "@corabase/types";
 import { type LegacyCollectionConfig, type LegacyPostgresProperty } from "@corabase/common/migrate";
 import { ApiError } from "../src/api/errors";
 import { parseQueryOptions } from "../src/api/rest/query-parser";
@@ -547,7 +547,7 @@ describe("tool inputs", () => {
 
     it.each([
         // A collection callback's veto: the browser-safe class a collection file throws.
-        ["a callback's RebaseApiError", new RebaseApiError("A candidate in the offer stage cannot be renamed", {
+        ["a callback's CorabaseApiError", new CorabaseApiError("A candidate in the offer stage cannot be renamed", {
             status: 400, code: "CALLBACK_REJECTED"
         })],
         ["the server's ApiError", ApiError.conflict("A candidate with this email already exists", "UNIQUE_VIOLATION")]

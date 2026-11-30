@@ -1,8 +1,8 @@
 ---
-sourceHash: f8f069fd2c363f14
+sourceHash: 2cf0681cfd34b31b
 title: Connexion d'appareil
 sidebar_label: Connexion d'appareil
-description: "Permettez à un terminal ou à un autre appareil sans navigateur de se connecter via un navigateur : un code court, un lien et une approbation par un utilisateur connecté. Le flux d'autorisation d'appareil de la RFC 8628, tel qu'utilisé par corabase cloud login."
+description: "Permettez à un terminal ou à un autre appareil sans navigateur de se connecter via un navigateur : un code court, un lien et une approbation par un utilisateur connecté. Le flux d'autorisation d'appareil de la RFC 8628, tel qu'utilisé par cora cloud login."
 ---
 
 Un terminal, une application pour téléviseur ou un script ne dispose pas de
@@ -11,7 +11,7 @@ connexion d'appareil délègue le travail à un navigateur où la personne est d
 connectée : l'appareil affiche un code court et un lien, la personne l'approuve
 à cet endroit, et l'appareil reçoit une session en réponse. Cela suit la RFC
 8628, le flux d'autorisation d'appareil OAuth 2.0 (Device Authorization Grant) ;
-c'est ainsi que `corabase cloud login` se connecte à Corabase Cloud.
+c'est ainsi que `cora cloud login` se connecte à Corabase Cloud.
 
 ```ts
 auth: {
@@ -87,5 +87,5 @@ fonctionnalité est activée.
 À suivre : les autres [options d'`auth`](/docs/backend/authentication/),
 l'[index des points de terminaison](/docs/backend/endpoints/) et les
 [codes d'erreur](/docs/backend/errors/) renvoyés par les routes d'approbation,
-ainsi que [`corabase cloud login`](/docs/cli/cloud/), qui utilise ce mode de
+ainsi que [`cora cloud login`](/docs/cli/cloud/), qui utilise ce mode de
 connexion.

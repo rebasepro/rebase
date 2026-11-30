@@ -2,7 +2,7 @@ import type { AnalyticsController } from "./controllers/analytics_controller";
 import type { AuthController } from "./controllers/auth";
 import type { UserConfigurationPersistence } from "./controllers/local_config_persistence";
 import type { DatabaseAdmin } from "@corabase/types";
-import type { RebaseCallContext, RebaseClient } from "@corabase/types";
+import type { CorabaseCallContext, CorabaseClient } from "@corabase/types";
 import type { User } from "@corabase/types";
 
 /**
@@ -10,9 +10,9 @@ import type { User } from "@corabase/types";
  * Some controllers and context included in this context can be accessed
  * directly from their respective hooks.
  * @group Hooks and utilities
- * @see useRebaseContext
+ * @see useCorabaseContext
  */
-export type RebaseContext<USER extends User = User, AuthControllerType extends AuthController<USER> = AuthController<USER>> = RebaseCallContext<USER> & {
+export type CorabaseContext<USER extends User = User, AuthControllerType extends AuthController<USER> = AuthController<USER>> = CorabaseCallContext<USER> & {
 
     /**
      * The app's Corabase client, `data` included. Wider than the callback
@@ -20,7 +20,7 @@ export type RebaseContext<USER extends User = User, AuthControllerType extends A
      * callback's client has none — a collection callback's queries go through
      * `context.data` on both sides.
      */
-    client: RebaseClient;
+    client: CorabaseClient;
 
     authController: AuthControllerType;
 
@@ -87,3 +87,7 @@ export type RebaseContext<USER extends User = User, AuthControllerType extends A
     snackbarController?: import("./controllers/snackbar").SnackbarController;
 
 };
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseContext` in 0.39. */
+export type { CorabaseContext as RebaseContext };

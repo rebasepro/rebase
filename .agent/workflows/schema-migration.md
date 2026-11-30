@@ -18,7 +18,7 @@ types are in `packages/types/src/schema/`.
 
 Applying a change is two steps:
 
-1. **Tables → Drizzle schema**: `corabase schema generate` compiles
+1. **Tables → Drizzle schema**: `cora schema generate` compiles
    `backend/schema/` and writes `backend/src/schema.generated.ts`.
 2. **Drizzle schema → database**: one of the paths in "Which one do I use?"
    below.
@@ -27,21 +27,21 @@ Applying a change is two steps:
 
 - **Boot, on its own.** The backend applies the additive part at every start,
   on any database — missing tables, columns and enum types, and the RLS
-  policies (`CORABASE_MIGRATE_ON_BOOT=ensure`, the default). Under `corabase dev`
+  policies (`CORABASE_MIGRATE_ON_BOOT=ensure`, the default). Under `cora dev`
   an added column or table needs nothing else: saving the file regenerates the
   schema and restarts the backend. Boot never drops, renames or narrows.
-- **`corabase db push`, in development.** It syncs the schema straight to the
+- **`cora db push`, in development.** It syncs the schema straight to the
   database, drops and renames included, behind its destructive-change gate.
   Use it on a database you do not migrate.
-- **`corabase db generate` + `corabase db migrate`, in production.** The change is
+- **`cora db generate` + `cora db migrate`, in production.** The change is
   a reviewed SQL file in version control, applied in order. On a deployed
-  backend, `corabase schema reconcile` handles what boot will not relax (see
+  backend, `cora schema reconcile` handles what boot will not relax (see
   "Removing a Column" below).
 - **Moving a booted database onto migrations takes one baseline.** Boot or
   `db push` already created the tables the first migration creates, so
-  `corabase db migrate` on a database with no migration history stops before
+  `cora db migrate` on a database with no migration history stops before
   running anything and prints the command to run, version filled in:
-  `corabase db migrate --baseline <version>`. It records that migration and the
+  `cora db migrate --baseline <version>`. It records that migration and the
   ones before it as applied and runs the rest. Agents: show the human that
   command; the baseline is their decision. `db push` on a database that records
   migrations says so in one line, because the next migration that makes the
@@ -50,38 +50,38 @@ Applying a change is two steps:
 Every command that reads the tables (`schema generate`, `db generate`,
 `db push`, `doctor`, `verify`, boot) compiles them first and stops with a
 `SchemaDefinitionError` listing every problem, each with the table, the column
-and what to write instead. `corabase verify` is the fast check after an edit.
+and what to write instead. `cora verify` is the fast check after an edit.
 All of them take `--schema-dir <dir>` for a schema directory other than
 `backend/schema` (or `corabase.json`'s `apps.<backend>.tables`).
 
 ```mermaid
 graph LR
-    A[backend/schema/*.ts] -->|corabase schema generate| B[schema.generated.ts]
-    B -->|corabase db push| C[(Dev Database)]
-    B -->|corabase db generate| D[./drizzle/migrations/*.sql]
-    D -->|corabase db migrate| E[(Prod Database)]
+    A[backend/schema/*.ts] -->|cora schema generate| B[schema.generated.ts]
+    B -->|cora db push| C[(Dev Database)]
+    B -->|cora db generate| D[./drizzle/migrations/*.sql]
+    D -->|cora db migrate| E[(Prod Database)]
 ```
 
 ## Quick Start (Development)
 
-For rapid development, use `corabase db push` which applies changes directly without migration files:
+For rapid development, use `cora db push` which applies changes directly without migration files:
 
 ```bash
 # 1. Edit the table in backend/schema/ (add a column, a relation, …)
 # 2. Check it compiles
 // turbo
-corabase verify
+cora verify
 # 3. Regenerate the Drizzle schema
 // turbo
-corabase schema generate
+cora schema generate
 
 # 4. Push changes directly to database (prints the SQL first with --dry-run)
 // turbo
-corabase db push
+cora db push
 ```
 
 > [!TIP]
-> Use `corabase db push` during development for fast iteration. It directly syncs your schema to the database without creating migration files.
+> Use `cora db push` during development for fast iteration. It directly syncs your schema to the database without creating migration files.
 
 ## Production Workflow (With Migrations)
 
@@ -123,14 +123,14 @@ migration.
 
 ```bash
 // turbo
-corabase schema generate
+cora schema generate
 ```
 
 ### 3. Generate SQL Migration Files
 
 ```bash
 // turbo
-corabase db generate
+cora db generate
 ```
 
 This creates timestamped `.sql` files in `./drizzle/migrations`. **Review them before applying!**
@@ -138,10 +138,10 @@ This creates timestamped `.sql` files in `./drizzle/migrations`. **Review them b
 ### 4. Apply Migrations
 
 ```bash
-corabase db migrate
+cora db migrate
 ```
 
-`corabase db migrate --refuse-destructive` dry-runs the pending files and applies
+`cora db migrate --refuse-destructive` dry-runs the pending files and applies
 nothing when one drops or narrows data. For a database boot has already set
 up, see the baseline in "Which one do I use?" above.
 
@@ -152,15 +152,15 @@ up, see the baseline in "Which one do I use?" above.
 
 | Command | Description | When to Use |
 |---------|-------------|-------------|
-| `corabase verify` | Compile the tables; report what the server would refuse; check `frontend/src/cms` against them (`cms-*`) | After every edit, CI |
-| `corabase schema generate` | `backend/schema` → Drizzle schema | Always first step |
-| `corabase schema introspect` | DB → `defineTable` files in `backend/schema` | Adopting an existing database |
-| `corabase db push` | Apply schema directly to DB | Development |
-| `corabase db generate` | Create SQL migration files | Production prep |
-| `corabase db migrate` | Run pending migrations | Production deploy |
-| `corabase db backup` | Snapshot before a risky change | Before destructive pushes |
-| `corabase doctor` | Report table ↔ database drift | Debugging, CI |
-| `corabase migrate collections-to-tables` | Move a project from `config/collections` to `backend/schema`; read its "Review before deploying" section, then `corabase db push --dry-run` and `corabase doctor --policies` must show no difference | Once, on upgrade |
+| `cora verify` | Compile the tables; report what the server would refuse; check `frontend/src/cms` against them (`cms-*`) | After every edit, CI |
+| `cora schema generate` | `backend/schema` → Drizzle schema | Always first step |
+| `cora schema introspect` | DB → `defineTable` files in `backend/schema` | Adopting an existing database |
+| `cora db push` | Apply schema directly to DB | Development |
+| `cora db generate` | Create SQL migration files | Production prep |
+| `cora db migrate` | Run pending migrations | Production deploy |
+| `cora db backup` | Snapshot before a risky change | Before destructive pushes |
+| `cora doctor` | Report table ↔ database drift | Debugging, CI |
+| `cora migrate collections-to-tables` | Move a project from `config/collections` to `backend/schema`; read its "Review before deploying" section, then `cora db push --dry-run` and `cora doctor --policies` must show no difference | Once, on upgrade |
 
 ## Common Scenarios
 
@@ -168,10 +168,10 @@ up, see the baseline in "Which one do I use?" above.
 
 ```bash
 # Development
-corabase schema generate && corabase db push
+cora schema generate && cora db push
 
 # Production
-corabase schema generate && corabase db generate && corabase db migrate
+cora schema generate && cora db generate && cora db migrate
 ```
 
 ### Removing a Column, or Making One Nullable
@@ -181,7 +181,7 @@ leaves the column `NOT NULL`, and removing a column from `columns` leaves it
 behind with its data. If that column was `NOT NULL` with no default, every
 insert then fails on a field nobody can send. Boot reports both on every start.
 
-`corabase schema reconcile` is the reviewed step for these, and it works on
+`cora schema reconcile` is the reviewed step for these, and it works on
 Corabase Cloud too, because it runs through the deployed backend rather than a
 database URL:
 
@@ -189,9 +189,9 @@ database URL:
 # 1. Deploy the table change first. Reconcile plans against what the backend runs.
 # 2. Review and apply: relaxes NOT NULL on nullable columns, and on undeclared columns that
 #    block inserts (their data stays), and lists every undeclared column.
-corabase schema reconcile
+cora schema reconcile
 # 3. Drop a column no table declares. Name each one. The plan shows how many rows hold a value.
-corabase schema reconcile --drop voice_cache.wav
+cora schema reconcile --drop voice_cache.wav
 ```
 
 It prints the plan and applies it only after you type `yes`. The server runs
@@ -200,7 +200,7 @@ between it refuses and shows the new plan. It needs `CORABASE_SERVICE_KEY` in
 `.env`. Agents: show the human the plan and let them run the `--drop`. Never
 pass `--yes` on their behalf.
 
-Locally, `corabase db push` does the same through its destructive-change gate.
+Locally, `cora db push` does the same through its destructive-change gate.
 
 ### Changing a Column Type
 
@@ -208,9 +208,9 @@ Locally, `corabase db push` does the same through its destructive-change gate.
 > Changing existing column types may cause data loss. Review the generated migration carefully!
 
 1. Change the builder (`col.integer()` → `col.bigint({ mode: "number" })`, `col.varchar({ length: 100 })` → `col.text()`, …)
-2. Run `corabase schema generate` → `corabase db generate`
+2. Run `cora schema generate` → `cora db generate`
 3. **Review the migration SQL** for any `ALTER COLUMN` or `DROP COLUMN` statements
-4. Run `corabase db migrate` only if you're satisfied with the changes
+4. Run `cora db migrate` only if you're satisfied with the changes
 
 Renaming a column's key renames the SQL column too, which `db push` plans as a
 drop and an add. To rename only the wire name, keep the SQL name as the
@@ -225,9 +225,9 @@ builder's leading argument: `col.text("old_name")`.
 2. Export it from `backend/schema/index.ts`: `export { <name> } from "./<table>";`.
    The order of the exports is the order the CMS lists the tables in until a
    customization says otherwise.
-3. Run `corabase schema generate` → `corabase db push` (dev) or `corabase db generate` → `corabase db migrate` (prod)
+3. Run `cora schema generate` → `cora db push` (dev) or `cora db generate` → `cora db migrate` (prod)
 4. Optionally, `frontend/src/cms/<table>.tsx` with `customizeTable`, added to
-   `<RebaseCMS tableCustomizations>`. Without it the table is shown as derived.
+   `<CorabaseCMS tableCustomizations>`. Without it the table is shown as derived.
 
 To remove a table, delete its file and its export.
 
@@ -289,7 +289,7 @@ it. Both are drops and adds to `db push`. Write `localKey` / `foreignKey` /
 
 ### Unmapped Tables Are Never Touched
 
-`corabase db push` applies the schema with **Atlas**, which works from a desired
+`cora db push` applies the schema with **Atlas**, which works from a desired
 state — so anything in the database and absent from that state is a candidate
 for a drop. Three layers stop that from reaching a table Corabase does not own:
 
@@ -322,7 +322,7 @@ them.
 ### Introspecting a Database
 
 To adopt an existing database, use:
-`corabase schema introspect`
+`cora schema introspect`
 
 This writes one `defineTable(...)` module per table into `backend/schema/`
 (or `--schema-dir <dir>`), and adds an export line to `index.ts` for each, from the
@@ -334,9 +334,9 @@ needs the rows.
 
 ### "DATABASE_URL is not set"
 
-A scaffolded project leaves `DATABASE_URL` unset on purpose: `corabase dev` and
-the `corabase db` commands find the managed development database (PGlite, under
-`.rebase/`) themselves, and `corabase db url` prints the one in use. Set it only
+A scaffolded project leaves `DATABASE_URL` unset on purpose: `cora dev` and
+the `cora db` commands find the managed development database (PGlite, under
+`.rebase/`) themselves, and `cora db url` prints the one in use. Set it only
 for a PostgreSQL of your own — in the project root's `.env`:
 
 ```env
@@ -348,7 +348,7 @@ DATABASE_URL=postgresql://user:password@localhost:5432/rebase
 If you see errors about migrations already existing:
 - Check the `./drizzle/migrations` folder for existing migration files
 - Clean up old migrations if needed
-- Use `corabase db push` for development to avoid migration file buildup
+- Use `cora db push` for development to avoid migration file buildup
 
 ### Tables Being Dropped Unexpectedly
 
@@ -361,5 +361,5 @@ in it:
   name with `table: "old_name"`.
 - Re-run without `--allow-destructive` / `--yes` so the gate prompts instead of
   applying.
-- Take a backup first: `corabase db backup`.
+- Take a backup first: `cora db backup`.
 

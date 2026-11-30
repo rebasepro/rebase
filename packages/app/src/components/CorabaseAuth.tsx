@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef } from "react";
-import { useRebaseRegistryDispatch } from "../hooks";
-import type { RebaseAuthViewConfig } from "@corabase/cms-types";
+import { useCorabaseRegistryDispatch } from "../hooks";
+import type { CorabaseAuthViewConfig } from "@corabase/cms-types";
 
 /**
  * Declarative component to configure authentication in Corabase.
@@ -10,8 +10,8 @@ import type { RebaseAuthViewConfig } from "@corabase/cms-types";
  * authentication is cross-cutting (admin, Studio, any app area).
  * @group Core
  */
-export function RebaseAuth({ loginView }: RebaseAuthViewConfig) {
-    const dispatch = useRebaseRegistryDispatch();
+export function CorabaseAuth({ loginView }: CorabaseAuthViewConfig) {
+    const dispatch = useCorabaseRegistryDispatch();
     const registeredRef = useRef(false);
 
     useLayoutEffect(() => {
@@ -25,3 +25,7 @@ export function RebaseAuth({ loginView }: RebaseAuthViewConfig) {
 
     return null;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseAuth` in 0.39. */
+export { CorabaseAuth as RebaseAuth };

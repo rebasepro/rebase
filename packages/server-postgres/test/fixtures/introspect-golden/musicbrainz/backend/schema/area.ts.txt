@@ -5,7 +5,7 @@ import { areaTagRaw } from "./area_tag_raw";
 import { artist } from "./artist";
 import { editor } from "./editor";
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "name" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 export const area = defineTable("area", {
     columns: {

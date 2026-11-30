@@ -28,7 +28,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { boolean, pgTable, varchar } from "drizzle-orm/pg-core";
 import { createServer, type Server } from "node:http";
 import { WebSocket as NodeWebSocket } from "ws";
-import type { RebaseSdkData } from "@corabase/types";
+import type { CorabaseSdkData } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
@@ -289,7 +289,7 @@ describe("a delete reads the row it deletes (E2E)", () => {
 
     it("records the stored row for an in-process SDK delete, which sends none", async () => {
         const scoped = await driver.withAuth(testUser("sdk-user", []));
-        const data = scoped.data as RebaseSdkData & Record<string, { delete(id: string): Promise<void> }>;
+        const data = scoped.data as CorabaseSdkData & Record<string, { delete(id: string): Promise<void> }>;
 
         await data.contracts.delete("c-sdk");
 

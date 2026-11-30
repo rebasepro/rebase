@@ -255,7 +255,7 @@ describe("tunnelListener", () => {
         await new Promise<void>((resolve) => local.once("close", () => resolve()));
 
         expect(tunnel.handshake).toEqual([]);
-        expect(errors.join("\n")).toContain("corabase cloud login");
+        expect(errors.join("\n")).toContain("cora cloud login");
 
         await new Promise<void>((resolve) => listener.close(() => resolve()));
         await tunnel.close();

@@ -100,7 +100,7 @@ export class DatabasePoolManager {
      * lands you in the parent. Every write made in the belief that it is
      * sandboxed goes to the developer's real development database.
      *
-     * The CLI already refuses `corabase db branch` on this ground, but it does it
+     * The CLI already refuses `cora db branch` on this ground, but it does it
      * by parsing argv, so Studio — which reaches `BranchService` over the
      * websocket — walked straight past it. The connection is the only thing
      * both callers share, so the answer belongs here.
@@ -142,7 +142,7 @@ export class DatabasePoolManager {
         const promises = [];
         for (const [dbName, pool] of this.pools.entries()) {
             // Debug: every CLI command that reaches a database ends here, and
-            // the reader of `corabase db branch create` did not ask about pools.
+            // the reader of `cora db branch create` did not ask about pools.
             logger.debug(`[DatabasePoolManager] Shutting down pool for ${dbName}`);
             promises.push(pool.end());
         }

@@ -7,7 +7,7 @@ import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import { generateAccessToken } from "../src/auth/jwt";
 import { ApiError } from "../src/api/errors";
 import { tablesFrom } from "./helpers/tables";
@@ -99,7 +99,7 @@ async function boot(options: { canDiff?: boolean; roles?: Record<string, { scope
         properties: { id: { name: "ID", type: "string", isId: "uuid" }, email: { name: "Email", type: "string" } }
     }] : [];
     const app = new Hono<HonoEnv>();
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app,
         server: createServer(),
         ...tablesFrom([jobs, ...users]),

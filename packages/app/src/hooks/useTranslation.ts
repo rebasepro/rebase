@@ -7,7 +7,7 @@ const CORABASE_NS = "rebase_core";
  * Internal hook for translating Corabase UI strings.
  *
  * Uses the `rebase_core` i18next namespace that is initialised by
- * `RebaseI18nProvider`. Do NOT use `react-i18next` directly in internal
+ * `CorabaseI18nProvider`. Do NOT use `react-i18next` directly in internal
  * components — always go through this hook so the namespace is consistent.
  *
  * @example
@@ -20,7 +20,7 @@ export function useTranslation() {
     const { t, i18n } = useI18nTranslation(CORABASE_NS);
 
     /**
-     * Typed translation function scoped to RebaseTranslations keys.
+     * Typed translation function scoped to CorabaseTranslations keys.
      * Also supports i18next interpolation variables, e.g.
      *   t("add_to_field", { fieldName: "Tags" })
      *   t("error_deleting", { message: err.message })

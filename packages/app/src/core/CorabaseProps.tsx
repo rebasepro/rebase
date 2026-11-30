@@ -1,17 +1,17 @@
 import React from "react";
-import type { RebaseThemeConfig } from "@corabase/ui";
-import { User, DataDriver, DataSourceDefinition, StorageSource, StorageSourceDefinition, DatabaseAdmin, RebaseClient } from "@corabase/types";
-import { Locale, AuthController, AnalyticsEvent, UserConfigurationPersistence, UrlController, NavigationStateController, RebaseContext, EntityLinkBuilder, RebasePlugin, AnySlotContribution, PropertyConfig, EntityCustomView, CollectionCustomView, EntityAction, RebaseTranslations, ComponentOverrideMap, CollectionRegistryController } from "@corabase/cms-types";
+import type { CorabaseThemeConfig } from "@corabase/ui";
+import { User, DataDriver, DataSourceDefinition, StorageSource, StorageSourceDefinition, DatabaseAdmin, CorabaseClient } from "@corabase/types";
+import { Locale, AuthController, AnalyticsEvent, UserConfigurationPersistence, UrlController, NavigationStateController, CorabaseContext, EntityLinkBuilder, CorabasePlugin, AnySlotContribution, PropertyConfig, EntityCustomView, CollectionCustomView, EntityAction, CorabaseTranslations, ComponentOverrideMap, CollectionRegistryController } from "@corabase/cms-types";
 
 /**
- * A data source registered on `<Rebase>`. Extends the shared
+ * A data source registered on `<Corabase>`. Extends the shared
  * {@link DataSourceDefinition} with the frontend {@link DataDriver} used for
  * `direct`/`custom` transports. Server-mediated sources omit `driver` — they
  * are reached through the `client`.
  *
  * @group Models
  */
-export type RebaseDataSource = DataSourceDefinition & {
+export type CorabaseDataSource = DataSourceDefinition & {
     /**
      * The client-side driver for this source. Required for `direct`/`custom`
      * transports; omit for `server` transport (handled by the `client`).
@@ -23,14 +23,14 @@ export type RebaseDataSource = DataSourceDefinition & {
 };
 
 /**
- * A storage source registered on `<Rebase>`. Extends the shared
+ * A storage source registered on `<Corabase>`. Extends the shared
  * {@link StorageSourceDefinition} with an optional frontend
  * {@link StorageSource} for `direct` transports. Server-mediated sources
  * omit `source` — they are reached through the `client`.
  *
  * @group Models
  */
-export type RebaseStorageSource = StorageSourceDefinition & {
+export type CorabaseStorageSource = StorageSourceDefinition & {
     /**
      * The client-side StorageSource for this backend. Required for `direct`
      * transport (e.g. Firebase Storage via `@firebase/storage`); omit for
@@ -54,7 +54,7 @@ import type { ModeController } from "../hooks/useModeController";
 
 
 /**
- * Props for the main {@link Rebase} component.
+ * Props for the main {@link Corabase} component.
  *
  * ## Data
  *
@@ -80,7 +80,7 @@ import type { ModeController } from "../hooks/useModeController";
  * - `authController` prop → completely disables the `client.auth`
  *   subscription (an override, not a merge). The recommended pattern is to
  *   pass both `client` and an `authController` built from that client via
- *   `useRebaseAuthController({ client })`.
+ *   `useCorabaseAuthController({ client })`.
  * - Otherwise, `client.auth` is subscribed to via `useAuthSubscription`.
  *
  * ### Storage (default source)
@@ -107,13 +107,13 @@ import type { ModeController } from "../hooks/useModeController";
  *
  * @group Models
  */
-export type RebaseProps<USER extends User, DB = unknown> = {
+export type CorabaseProps<USER extends User, DB = unknown> = {
 
     /**
-     * The root components of your application. Use RebaseCMS, RebaseStudio, and RebaseShell.
+     * The root components of your application. Use CorabaseCMS, CorabaseStudio, and CorabaseShell.
      * Alternatively, pass a render function that receives { context, loading }.
      */
-    children: React.ReactNode | ((props: { context: RebaseContext; loading: boolean }) => React.ReactNode);
+    children: React.ReactNode | ((props: { context: CorabaseContext; loading: boolean }) => React.ReactNode);
 
     /**
      * Base URL for the backend API (e.g. "http://localhost:3001").
@@ -135,7 +135,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
     locale?: Locale;
 
     /**
-     * Unified RebaseClient for data, auth, and storage.
+     * Unified CorabaseClient for data, auth, and storage.
      *
      * `client.data` is the default data source unless a {@link dataSources}
      * entry keyed `"(default)"` carries a driver.
@@ -144,13 +144,13 @@ export type RebaseProps<USER extends User, DB = unknown> = {
      *
      * `DB` is inferred from whatever is passed, and defaults to `unknown` for
      * an untyped client. It has to be a parameter rather than a fixed
-     * `RebaseClient`: `RebaseClient<unknown>` is not a supertype of
-     * `RebaseClient<Database>` — the dynamic branch of `RebaseSdkData` is an
+     * `CorabaseClient`: `CorabaseClient<unknown>` is not a supertype of
+     * `CorabaseClient<Database>` — the dynamic branch of `CorabaseSdkData` is an
      * index signature that no concrete instantiation satisfies — so pinning it
      * here rejected the client of every project that generates a `Database`
      * type, which is the whole typed-SDK path.
      */
-    client?: RebaseClient<DB>;
+    client?: CorabaseClient<DB>;
 
     /**
      * The data sources of the app. Each entry pairs a
@@ -175,7 +175,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
      * @example
      * ```tsx
      * // Postgres via the Corabase client (default) + a direct Firestore source.
-     * <Rebase
+     * <Corabase
      *     client={rebaseClient}
      *     dataSources={[
      *         { key: "analytics", engine: "firestore", driver: firestoreDriver }
@@ -184,7 +184,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
      * // Collections opt in with `{ ..., dataSource: "analytics" }`.
      * ```
      */
-    dataSources?: RebaseDataSource[];
+    dataSources?: CorabaseDataSource[];
 
     /**
      * Custom auth controller. When provided, the `client.auth` subscription
@@ -193,8 +193,8 @@ export type RebaseProps<USER extends User, DB = unknown> = {
      * The recommended pattern is to pass both `client` and an
      * `authController` built from that client:
      * ```tsx
-     * const authController = useRebaseAuthController({ client });
-     * <Rebase client={client} authController={authController} />
+     * const authController = useCorabaseAuthController({ client });
+     * <Corabase client={client} authController={authController} />
      * ```
      * This lets the `authController` own the auth lifecycle while `client`
      * still provides data and storage.
@@ -219,7 +219,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
      *
      * @example
      * ```tsx
-     * <Rebase
+     * <Corabase
      *     client={rebaseClient}
      *     storageSources={[
      *         { key: "firebase", engine: "firebase", transport: "direct", source: firebaseStorageSource }
@@ -227,7 +227,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
      * >
      * ```
      */
-    storageSources?: RebaseStorageSource[];
+    storageSources?: CorabaseStorageSource[];
 
     /**
      * Administrative database operations (SQL, schema discovery).
@@ -260,7 +260,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
     /**
      * Plugins loaded in the admin
      */
-    plugins?: RebasePlugin[];
+    plugins?: CorabasePlugin[];
 
     /**
      * Extra slots for the admin
@@ -308,7 +308,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
     /**
      * The light/dark mode, owned by the host app.
      *
-     * Without it, `<Rebase>` owns the page's theme: it puts the `dark` class on
+     * Without it, `<Corabase>` owns the page's theme: it puts the `dark` class on
      * `<html>`, follows `prefers-color-scheme`, remembers the user's pick in
      * localStorage, and takes its class away when it unmounts. Pass one when
      * your app already has a theme — Corabase then reads `mode` from it, calls
@@ -321,7 +321,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
      *     mode,
      *     setMode: (next: "light" | "dark" | "system") => setMode(next === "dark" ? "dark" : "light")
      * }), [mode]);
-     * <Rebase client={client} modeController={modeController}>…</Rebase>
+     * <Corabase client={client} modeController={modeController}>…</Corabase>
      * ```
      */
     modeController?: ModeController;
@@ -331,7 +331,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
      * `contrast`). Derives the full Graphite ramp, semantic surface ladder,
      * hairlines, and accessible `--color-on-primary` ink in OKLCH.
      */
-    theme?: RebaseThemeConfig;
+    theme?: CorabaseThemeConfig;
 
     /**
      * Override or extend any Corabase UI string, keyed by locale.
@@ -346,7 +346,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
      * ```
      */
     translations?: {
-        [locale: string]: DeepPartial<RebaseTranslations> | (() => Promise<DeepPartial<RebaseTranslations>>);
+        [locale: string]: DeepPartial<CorabaseTranslations> | (() => Promise<DeepPartial<CorabaseTranslations>>);
     };
 
     /**
@@ -358,7 +358,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
      *
      * @example
      * ```tsx
-     * <Rebase
+     * <Corabase
      *     client={client}
      *     components={{
      *         "Shell.AppBar": { Component: MyCustomAppBar },
@@ -374,3 +374,10 @@ export type RebaseProps<USER extends User, DB = unknown> = {
 
 };
 
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseDataSource` in 0.39. */
+export type { CorabaseDataSource as RebaseDataSource };
+/** @deprecated Renamed to `CorabaseStorageSource` in 0.39. */
+export type { CorabaseStorageSource as RebaseStorageSource };
+/** @deprecated Renamed to `CorabaseProps` in 0.39. */
+export type { CorabaseProps as RebaseProps };

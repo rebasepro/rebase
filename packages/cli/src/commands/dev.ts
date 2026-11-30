@@ -1,5 +1,5 @@
 /**
- * CLI command: corabase dev
+ * CLI command: cora dev
  *
  * Starts the full development environment:
  * - Backend: tsx watch with auto-reload
@@ -18,8 +18,8 @@ import chalk from "chalk";
 import {
     parseEnvBoolean,
     type AppAddress,
-    type RebaseProjectManifest,
-    type RebaseStaticAppConfig
+    type CorabaseProjectManifest,
+    type CorabaseStaticAppConfig
 } from "@corabase/types";
 import { execa, execaCommandSync, type ResultPromise } from "execa";
 import { BACKEND_GUARD_FIX, backendGuardMissingMessage, backendGuardStates } from "../utils/backend-guard";
@@ -85,7 +85,7 @@ import { recordEvent } from "../telemetry";
 /**
  * The line the watcher prints when it is about to run the entry again.
  *
- * `corabase dev` has no exit code to read: the watcher outlives the process it
+ * `cora dev` has no exit code to read: the watcher outlives the process it
  * started, so a backend that dies leaves it running and the CLI printing
  * "Press Ctrl+C to stop all servers." under the stack trace, as if everything
  * were fine.
@@ -138,7 +138,7 @@ const stripAnsi = (str: string) => str.replace(/[\u001b\u009b][[()#;?]*(?:[0-9]{
  *
  * A pipe hands over whatever has been written so far, so one line can arrive
  * in two chunks. Split chunk by chunk, "Server running at http://localhost:3001"
- * could read as two fragments that neither matched, and `corabase dev` then
+ * could read as two fragments that neither matched, and `cora dev` then
  * never announced the backend or started the admin panel. So the piece after
  * the last newline is held for the next chunk, decoded as UTF-8 across chunk
  * boundaries. A held piece is handed over at the end of the stream, or after
@@ -288,7 +288,7 @@ function devRuntimeEnv(projectRoot: string): Record<string, string> {
             result.CORABASE_DEV_APP = backend.name;
         }
     } catch {
-        // An invalid manifest is reported by `corabase build`; dev falls back to
+        // An invalid manifest is reported by `cora build`; dev falls back to
         // the conventional layout rather than refusing to start.
     }
 
@@ -305,7 +305,7 @@ function devRuntimeEnv(projectRoot: string): Record<string, string> {
  *
  * tsx restarts on a change to anything the entrypoint *imports*. Functions and
  * crons are not imported: the runtime scans their directories at boot. So
- * adding `backend/functions/new.ts` while `corabase dev` ran did nothing —
+ * adding `backend/functions/new.ts` while `cora dev` ran did nothing —
  * `GET /api/functions/new` stayed 404, and a new cron never registered — until
  * somebody restarted by hand. The schema directory is imported, but it is
  * excluded from tsx's own tracking (see {@link devWatchArgs}) and restarted
@@ -380,7 +380,7 @@ export function whenDirectoryAppears(target: string, root: string, onAppear: () 
  * The file dev writes to restart the backend, or `null` when tsx would not see it.
  *
  * Outside the project, so nothing appears in the developer's tree, and keyed by
- * the project so two `corabase dev`s never restart each other. tsx ignores every
+ * the project so two `cora dev`s never restart each other. tsx ignores every
  * path with a dot-named segment (its built-in `**\/.*\/**`), so a trigger under
  * `.rebase/` — or under a TMPDIR inside a dot directory — would never fire; in
  * that case there is no trigger and {@link devWatchArgs} leaves the
@@ -413,7 +413,7 @@ const TSX_DEFAULT_IGNORES = ["**/.*/**", "**/.*", "**/{node_modules,bower_compon
  * `import()`s the schema, so tsx tracks it as a dependency and used to
  * restart the moment a file was saved — before dev had regenerated
  * `schema.generated.ts`. That boot warned "schema.generated.ts no longer
- * describes the database … Run `corabase schema generate`", telling the reader to
+ * describes the database … Run `cora schema generate`", telling the reader to
  * run what dev was running at that moment, and the regeneration then rewrote
  * the file and restarted the backend a second time. So tsx is told to leave the
  * schema directory alone (`--exclude` wins over its dependency tracking),
@@ -479,9 +479,9 @@ export const DEV_PORT_FILENAME = ".rebase-dev-port";
  * was asked for — the server's own format (`listenWithPortRetry`).
  *
  * The requested half is what tells a later server whether the saved port is
- * meant for it, and `corabase dev` used to overwrite the server's file with the
+ * meant for it, and `cora dev` used to overwrite the server's file with the
  * bound port alone. Every server in the project then tried dev's port first:
- * `corabase start` beside dev logged `Port 3755 is in use — trying 3001`, and
+ * `cora start` beside dev logged `Port 3755 is in use — trying 3001`, and
  * after a dev that crashed, leaving the file behind, it bound 3755 rather than
  * the `PORT=3001` its environment named.
  */
@@ -492,7 +492,7 @@ export function devPortFileContents(bound: number, requested: number): string {
 /**
  * The `PORT` the scaffold's own `.env.example` ships.
  *
- * `corabase init` copies that file into `.env` verbatim, so every new project has
+ * `cora init` copies that file into `.env` verbatim, so every new project has
  * this value whether or not anyone meant it. `init.test.ts` asserts the
  * template still says this number, so the two cannot drift apart in silence.
  */
@@ -503,7 +503,7 @@ export const SCAFFOLD_DEFAULT_PORT = 3001;
  *
  * Reported because the ladder is invisible from the outside and the two middle
  * rungs look identical from where the developer stands: `PORT` in the shell
- * wins, `PORT` in `.env` does not — `corabase dev` never reads the file for it —
+ * wins, `PORT` in `.env` does not — `cora dev` never reads the file for it —
  * and a saved affinity port looks exactly like a derived one. A developer who
  * sets `PORT=3001` in `.env`, sees 3774, and has nothing to read but the number
  * concludes the setting is broken rather than out of scope.
@@ -551,7 +551,7 @@ export function resolveStartPort(
     // 2. PORT env var. `process.env` only: the CLI does not load `.env` before
     // resolving the port, so a `PORT=` line in that file never reaches here —
     // it is handed to the child, which this then overrides. Both facts are in
-    // `getting-started/configuration.md` and in `corabase dev --help`.
+    // `getting-started/configuration.md` and in `cora dev --help`.
     if (process.env.PORT) {
         const fromEnv = parsePort(process.env.PORT);
         if (fromEnv !== undefined) return { port: fromEnv, source: "PORT" };
@@ -620,7 +620,7 @@ export function databaseEndpoint(url: string | null | undefined): string | null 
 /**
  * What the start banner needs to know about a project's static apps.
  *
- * `corabase dev` runs one frontend: Vite in `frontend/`, at the root of its own
+ * `cora dev` runs one frontend: Vite in `frontend/`, at the root of its own
  * localhost port, whatever path or hostname the manifest declares for it. So an
  * app's local address and its deployed one are different things, and for an app
  * with a hostname of its own they share nothing at all — appending its address
@@ -631,10 +631,10 @@ export interface DevStaticShape {
     /**
      * The declared apps with no build step (`output` is `root`, no `build`):
      * the dev backend serves them from their directory, at their path, as
-     * `corabase start` serves them from the bundle.
+     * `cora start` serves them from the bundle.
      */
     servedByBackend?: Array<{ appName: string; path: string }>;
-    /** The declared app whose `root` is the `frontend/` that `corabase dev` runs, if one is. */
+    /** The declared app whose `root` is the `frontend/` that `cora dev` runs, if one is. */
     served?: { appName: string; address: AppAddress };
     /** Where the CMS is, when an app declares one. */
     cms?: {
@@ -642,14 +642,14 @@ export interface DevStaticShape {
         /** Always a path. */
         path: string;
         /**
-         * The same address inside the app that serves it. `corabase dev` runs an
-         * app at Vite's root (`CORABASE_APP_BASE` is set by `corabase build` only),
+         * The same address inside the app that serves it. `cora dev` runs an
+         * app at Vite's root (`CORABASE_APP_BASE` is set by `cora build` only),
          * so an admin declared at `/admin` with `cms: "/admin"` is at `/` locally.
          */
         localPath: string;
         /** The serving app's hostname, when its `path` names one. */
         host?: string;
-        /** Whether the app serving it is the one `corabase dev` runs, so it has a local address. */
+        /** Whether the app serving it is the one `cora dev` runs, so it has a local address. */
         servedLocally: boolean;
     };
 }
@@ -673,14 +673,14 @@ export function devServedSiteUrl(shape: DevStaticShape, backendPort: number): st
  * because that directory is what `startFrontend` launches and nothing else is.
  * When no declared app has that root, which app serves the CMS cannot be told,
  * and it is read as the frontend that does run — what the banner has always
- * assumed, and right for every project `corabase init` scaffolds.
+ * assumed, and right for every project `cora init` scaffolds.
  */
 export function devStaticShape(
-    manifest: RebaseProjectManifest,
+    manifest: CorabaseProjectManifest,
     projectRoot: string,
     frontendDir: string | null
 ): DevStaticShape {
-    const statics: Array<[string, RebaseStaticAppConfig]> = [];
+    const statics: Array<[string, CorabaseStaticAppConfig]> = [];
     for (const [name, app] of Object.entries(manifest.apps ?? {})) {
         if (app.type === "static") statics.push([name, app]);
     }
@@ -730,7 +730,7 @@ export function pathWithinApp(cmsPath: string, appPath: string): string {
  *
  * Every address is printed whole, once: the local one Vite answers on, and —
  * for an app with a hostname — the https URL it answers on once deployed, on a
- * line of its own beneath it. A CMS in an app `corabase dev` does not run gets its
+ * line of its own beneath it. A CMS in an app `cora dev` does not run gets its
  * deployed address and a note saying so, rather than a localhost URL that the
  * running frontend's SPA fallback would answer with the wrong app.
  */
@@ -750,7 +750,7 @@ export function appBannerLines(frontendUrl: string, api: string, shape: DevStati
     lines.push(["➜ API:   ", api]);
 
     // The CMS, when it is not simply the frontend's home page. Printed rather
-    // than assumed: a project that mounts `<RebaseCMS>` at `/admin` inside its
+    // than assumed: a project that mounts `<CorabaseCMS>` at `/admin` inside its
     // product app has an admin URL that appears nowhere — not in the build, not
     // in the running server, not here — and finding it meant reading the
     // frontend's source.
@@ -759,7 +759,7 @@ export function appBannerLines(frontendUrl: string, api: string, shape: DevStati
     const cmsDeployed = cms.host ? formatAppAddress({ host: cms.host, path: cms.path }) : undefined;
     if (!cms.servedLocally) {
         lines.push(["➜ CMS:   ", cmsDeployed ?? cms.path]);
-        lines.push(["         ", `(app "${cms.appName}" — corabase dev only starts frontend/)`]);
+        lines.push(["         ", `(app "${cms.appName}" — cora dev only starts frontend/)`]);
         return lines;
     }
     // The CMS at the root of the running app is the Admin line, deployed
@@ -824,7 +824,7 @@ export async function pinnedPortRefusal(port: number, pinned: boolean): Promise<
 }
 
 /**
- * Why `corabase dev` will not start on the database `--database-url` names, or
+ * Why `cora dev` will not start on the database `--database-url` names, or
  * null when something answers there.
  *
  * A TCP connect, not a login: whether the credentials are right is the
@@ -854,7 +854,7 @@ export async function unreachableDatabaseFlag(
 /**
  * The frontend port for this project, derived the same way the backend's is.
  *
- * `corabase dev` used to leave this entirely to Vite, which takes 5173 and, when
+ * `cora dev` used to leave this entirely to Vite, which takes 5173 and, when
  * that is busy, silently walks to 5174, 5175 and onward. The backend was then
  * started with whatever `FRONTEND_URL` the scaffold's `.env` happened to say —
  * `http://localhost:5173` — so the welcome email linked a port the app was not
@@ -879,7 +879,7 @@ export function getProjectFrontendPort(projectRoot: string): number {
 }
 
 /**
- * What `corabase dev` says as it stops, about the database it leaves behind.
+ * What `cora dev` says as it stops, about the database it leaves behind.
  *
  * Ctrl+C used to print nothing, and the managed database's daemon stayed up
  * unannounced. Staying up is the design: the database belongs to the project,
@@ -892,7 +892,7 @@ export function devExitLines(kind: PreparedDatabase["database"]["kind"] | null):
         const minutes = Math.round(MANAGED_IDLE_TIMEOUT_MS / 60_000);
         return [
             `The development database keeps running for the other commands, and stops itself after ${minutes} minutes with nothing connected.`,
-            "Stop it now with `corabase db stop`; the data is kept."
+            "Stop it now with `cora db stop`; the data is kept."
         ];
     }
     if (kind === "docker") {
@@ -902,11 +902,11 @@ export function devExitLines(kind: PreparedDatabase["database"]["kind"] | null):
 }
 
 /**
- * The flags `corabase dev` takes.
+ * The flags `cora dev` takes.
  *
  * Exported so `dev.test.ts` can assert that every short alias the help
  * advertises is declared here: the help said `--port, -p` while the spec has
- * only ever declared `-P`, so `corabase dev -p 4000` typed straight off the help
+ * only ever declared `-P`, so `cora dev -p 4000` typed straight off the help
  * page passed `4000` as a positional and started on the default port.
  */
 export const DEV_FLAGS = {
@@ -970,11 +970,11 @@ function projectHasTables(projectRoot: string): boolean {
 /**
  * Make the generated Drizzle schema match the tables before anything reads it.
  *
- * `corabase init` writes `backend/src/schema.generated.ts` from the preset's own
+ * `cora init` writes `backend/src/schema.generated.ts` from the preset's own
  * tables (`templates/generated-schemas/<preset>.ts`), so a new project
  * starts with the real schema. It is stale the moment a table changes, and
  * on the managed PGlite path — the one a new project takes, because `rebase
- * init` leaves `DATABASE_URL` commented out — no `corabase db push` runs to
+ * init` leaves `DATABASE_URL` commented out — no `cora db push` runs to
  * regenerate it. So `dev` does.
  *
  * The driver builds its tables from `information_schema`, so a stale file
@@ -1008,7 +1008,7 @@ async function ensureGeneratedSchema(projectRoot: string): Promise<SchemaGenerat
     };
     const before = read();
     try {
-        await runDriverSchemaCommand(["node", "corabase", "schema", "generate"], { quiet: true });
+        await runDriverSchemaCommand(["node", "cora", "schema", "generate"], { quiet: true });
         // Said when it changed, because the file is committed: a stale one means
         // the tables moved without it, and the diff is now the reader's.
         const after = read();
@@ -1020,7 +1020,7 @@ async function ensureGeneratedSchema(projectRoot: string): Promise<SchemaGenerat
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         console.log(`  ${chalk.yellow("⚠")} ${chalk.gray(`Could not regenerate the database schema: ${message}`)}`);
-        console.log(`  ${chalk.gray(`Run ${chalk.cyan("corabase schema generate")} to see why. Reads of the changed tables will fail until it succeeds.`)}`);
+        console.log(`  ${chalk.gray(`Run ${chalk.cyan("cora schema generate")} to see why. Reads of the changed tables will fail until it succeeds.`)}`);
         return "failed";
     }
 }
@@ -1049,14 +1049,14 @@ export function needsStaleSchemaPreflight(generation: SchemaGeneration): boolean
  *
  * This used to happen only under `--generate`, and `generated/` is gitignored,
  * so a fresh clone had no SDK types at all until someone ran
- * `corabase generate-sdk`, and every schema edit left the typed client one
+ * `cora generate-sdk`, and every schema edit left the typed client one
  * step behind. A frontend compiling against a `Database` type that no longer
  * describes the backend is the drift this whole command exists to prevent.
  *
  * A child process rather than a call into `generateSdkCommand`: that imports the
  * schema in process, and Node's module cache would hand the second
  * regeneration the tables the first one loaded. And this CLI re-run
- * directly, not `pnpm exec corabase`: the package manager's pre-run dependency
+ * directly, not `pnpm exec cora`: the package manager's pre-run dependency
  * check can start an install on every save, and its `rebase` is whichever one
  * it resolves, not necessarily the one running `dev`.
  *
@@ -1088,7 +1088,7 @@ async function regenerateSdk(projectRoot: string, backendPort: number | null): P
         const cause = output.split("\n").filter(line => line.trim() && !/^\s+at /.test(line)).slice(-6);
         console.log(`  ${chalk.yellow("⚠")} ${chalk.gray("Could not regenerate the SDK types in generated/sdk.")}`);
         if (cause.length > 0) console.log(chalk.gray(cause.map(line => `    ${line.trim()}`).join("\n")));
-        console.log(`  ${chalk.gray(`Run ${chalk.cyan("corabase generate-sdk")} to see why.`)}`);
+        console.log(`  ${chalk.gray(`Run ${chalk.cyan("cora generate-sdk")} to see why.`)}`);
         return "failed";
     }
 }
@@ -1118,7 +1118,7 @@ export function schemaChangeSummary(schema: SchemaGeneration, sdk: SchemaGenerat
         // `db push` is the remedy for what boot leaves alone, on the
         // managed database as on your own PostgreSQL.
         chalk.gray("    For what boot leaves alone — a renamed column, a narrowed type,"),
-        chalk.gray(`    a removed field — run ${chalk.cyan("corabase db push")}.`),
+        chalk.gray(`    a removed field — run ${chalk.cyan("cora db push")}.`),
         ""
     ];
 }
@@ -1130,7 +1130,7 @@ export function schemaChangeSummary(schema: SchemaGeneration, sdk: SchemaGenerat
  * and `$` under /m matches at every line end: on `VITE_API_URL=` followed by
  * `# VITE_GOOGLE_CLIENT_ID=`, the leading `\s*` ate the line break and the
  * capture returned the *next* line. The scaffold ships `VITE_API_URL=` empty,
- * so every first `corabase dev` read a comment as its value, decided it differed
+ * so every first `cora dev` read a comment as its value, decided it differed
  * from the derived URL, and warned that a variable the developer had not set
  * was being ignored.
  *
@@ -1151,10 +1151,10 @@ export function readEnvValue(envText: string, key: string): string | undefined {
 export const MCP_ENABLED_ENV = "CORABASE_MCP_ENABLED";
 
 /**
- * Whether `corabase dev` switches `/mcp` on for the backend it starts.
+ * Whether `cora dev` switches `/mcp` on for the backend it starts.
  *
  * The server keeps `/mcp` off unless someone opts in, because in production it
- * hands credentials to third-party software (`init/surfaces.ts`). `corabase dev`
+ * hands credentials to third-party software (`init/surfaces.ts`). `cora dev`
  * is someone opting in: a dev server on this machine, whose AI clients sign in
  * as the developer, is the case the "connect Claude in one step" story is for,
  * and the server names its own loopback address as the public URL there
@@ -1193,7 +1193,7 @@ export function mcpBannerLines(mcpUrl: string, lines: ReadonlyArray<readonly [st
     const width = lines.find(([label]) => label.startsWith("➜ API:"))?.[0].length ?? "➜ MCP:   ".length;
     return [
         ["➜ MCP:".padEnd(width), mcpUrl],
-        [" ".repeat(width), "connect an AI agent: corabase mcp connect"]
+        [" ".repeat(width), "connect an AI agent: cora mcp connect"]
     ];
 }
 
@@ -1214,7 +1214,7 @@ export const MCP_MOUNTED_MARKER = /MCP endpoint mounted at /;
  * it is invisible in any assertion about the push's *outcome*.
  */
 export function schemaPushArgv(databaseUrl: string | undefined): string[] {
-    const argv = ["node", "corabase", "db", "push"];
+    const argv = ["node", "cora", "db", "push"];
     if (databaseUrl) argv.push("--database-url", databaseUrl);
 
     return argv;
@@ -1223,7 +1223,7 @@ export function schemaPushArgv(databaseUrl: string | undefined): string[] {
 /**
  * Start-up's independent halves, overlapped rather than run one after another.
  *
- * `corabase dev` used to regenerate the schema and the SDK, then derive the
+ * `cora dev` used to regenerate the schema and the SDK, then derive the
  * resource graph (every table evaluated again, in this process), then
  * start the managed database and wait for it — about a second when it was not
  * already running — and only then spawn the backend. None of the three reads
@@ -1263,7 +1263,7 @@ export async function overlapDevStartup<T>(steps: {
 }
 
 /**
- * The database half of `corabase dev` starting up.
+ * The database half of `cora dev` starting up.
  *
  * Separated from `ensureDevDatabase` so that everything needing a project on
  * disk lives here and the decision logic stays testable without one.
@@ -1286,7 +1286,7 @@ async function runDatabasePreflight(options: {
     // The one DSN this preflight is about. `ensureDevDatabase` decides from it,
     // and the push has to run against the same one — re-resolving inside the
     // push saw a `.env` with DATABASE_URL commented out, chose the managed
-    // PGlite, and refused, on the first `corabase dev --docker` of every scaffold.
+    // PGlite, and refused, on the first `cora dev --docker` of every scaffold.
     const databaseUrl = options.databaseUrl ?? readEnvVar(projectRoot, "DATABASE_URL");
 
     const outcome = await ensureDevDatabase({
@@ -1295,7 +1295,7 @@ async function runDatabasePreflight(options: {
         disabled,
         hasTables,
         pushSchema: async () => {
-            // The same driver entry point `corabase db push` uses, called with the
+            // The same driver entry point `cora db push` uses, called with the
             // argv layout every command in this CLI receives — the full process
             // argument vector, which the callee slices. `--database-url` names
             // the database the preflight just started, so the push cannot
@@ -1310,7 +1310,7 @@ async function runDatabasePreflight(options: {
 }
 
 /**
- * Kill a child `corabase dev` started, with everything it started in turn.
+ * Kill a child `cora dev` started, with everything it started in turn.
  *
  * Both servers run detached, in a process group of their own, behind a shell
  * and a package manager — so the group is what has to go, not the pid.
@@ -1334,7 +1334,7 @@ function killChildTree(child: ResultPromise): void {
 }
 
 /**
- * The port the last `corabase dev` backend landed on, from `.rebase-dev-port`.
+ * The port the last `cora dev` backend landed on, from `.rebase-dev-port`.
  *
  * Read the way the server reads it (`listenWithPortRetry`): the first number,
  * whether the file is the server's `<bound> <requested>` or the CLI's bare
@@ -1429,7 +1429,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
     // generic unknown-option error that reads like a typo.
     if (switchOn(rawArgs, "--generate") || rawArgs.includes("-g")) {
         throw new UsageError(
-            "`corabase dev --generate` is gone: dev now regenerates the schema and the SDK types " +
+            "`cora dev --generate` is gone: dev now regenerates the schema and the SDK types " +
             "on every start and every schema save. Drop the flag."
         );
     }
@@ -1489,7 +1489,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
     const projectRoot = requireProjectRoot();
 
     // Fire-and-forget, and a no-op unless the developer opted in. Deliberately
-    // not awaited: `corabase dev` starting is the thing the user is waiting for,
+    // not awaited: `cora dev` starting is the thing the user is waiting for,
     // and a slow collector must never be in front of it.
     void recordEvent("cli.dev", {
         backend_only: Boolean(args["--backend-only"]),
@@ -1561,12 +1561,12 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
     /**
      * The database this run's backend gets. A project with a DATABASE_URL is
      * untouched; a project without one gets a managed Postgres, which is what
-     * makes `corabase dev` the only command a new project needs.
+     * makes `cora dev` the only command a new project needs.
      *
      * `--no-db` means start nothing, and that includes the managed database.
      * It used to gate only the preflight, so the one path that actually starts
      * a database on a scaffolded project — the managed PGlite — ran anyway:
-     * `corabase dev --no-db` wrote `.rebase/pglite/`, booted a daemon and served
+     * `cora dev --no-db` wrote `.rebase/pglite/`, booted a daemon and served
      * against it, which is the opposite of what a reader asking for no database
      * expects. The backend is left to fail on the DATABASE_URL it cannot find,
      * which is the failure the flag exists to produce.
@@ -1618,7 +1618,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
         }));
     }
 
-    // What the other commands follow — `corabase db url`, `db push`, `console` —
+    // What the other commands follow — `cora db url`, `db push`, `console` —
     // so they reach the database this server is on rather than resolve their
     // own. See `last-dev-database.ts`.
     if (prepared) {
@@ -1686,7 +1686,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
     function printSummary() {
         if (!backendUrl) return;
         // A headless project has no frontend URL to wait for, and waiting for
-        // one meant it got no banner at all: the first run of `corabase dev`
+        // one meant it got no banner at all: the first run of `cora dev`
         // ended in log lines, with the API URL, the Swagger path and the
         // database it had just created all unstated.
         if (declaresStaticApp && !frontendUrl) return;
@@ -1721,17 +1721,17 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
                     lines.push(["", ""]);
                     lines.push(["Database (managed, this project only):", ""]);
                     lines.push(["  ", managedConnectionString]);
-                    lines.push(["  ", "also: corabase db url"]);
+                    lines.push(["  ", "also: cora db url"]);
                 }
             }
 
             // Both halves of the first-admin rule, in the box the reader is
             // looking at when they go to sign in.
             //
-            // `corabase init` writes CORABASE_ADMIN_EMAIL and a generated password
+            // `cora init` writes CORABASE_ADMIN_EMAIL and a generated password
             // into `.env` — for the compose stack, which runs in production,
             // where the first-registration window is shut. Nothing said so, and
-            // `corabase dev` reads the same file, so the honest reading of that
+            // `cora dev` reads the same file, so the honest reading of that
             // `.env` was "these are my credentials" and the documented first
             // step — register, become the admin — looked broken.
             lines.push(["", ""]);
@@ -1786,7 +1786,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
             console.log("");
             for (const line of exitLines) console.log(chalk.gray(`  ${line}`));
         }
-        // Not a hard-coded 0. Ctrl+C is how `corabase dev` normally ends, so
+        // Not a hard-coded 0. Ctrl+C is how `cora dev` normally ends, so
         // exiting 0 unconditionally threw away the one thing `--backend-only`
         // has to report: whether the backend it was asked to run is up. A
         // healthy run still exits 0 — nothing sets the code in that case.
@@ -1806,12 +1806,12 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
         if (!frontendDir) return;
 
         console.log(`  ${chalk.magenta("▶")} Frontend: ${chalk.gray(frontendDir)}`);
-        // Warned, not refused: `corabase build` refuses. The dev server serves
+        // Warned, not refused: `cora build` refuses. The dev server serves
         // whatever the frontend imports, backend/ included, without the guard.
         void backendGuardStates(projectRoot).then(states => {
             for (const state of states.filter(candidate => candidate.state === "missing")) {
                 console.log(chalk.yellow(`  ⚠ ${backendGuardMissingMessage(state)}`));
-                console.log(chalk.dim(`    ${BACKEND_GUARD_FIX} \`corabase build\` refuses to build it as it is.`));
+                console.log(chalk.dim(`    ${BACKEND_GUARD_FIX} \`cora build\` refuses to build it as it is.`));
             }
         }).catch(() => undefined);
 
@@ -1951,12 +1951,12 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
         // the server may walk past a collision. Always stated, never merely
         // set: `env` starts as a copy of this process's, so leaving the key
         // alone would let an inherited value pin a port nobody asked for.
-        // The server also reads its presence as "corabase dev started me", and
-        // takes over `.rebase/state.json` from a `corabase start` beside it.
+        // The server also reads its presence as "cora dev started me", and
+        // takes over `.rebase/state.json` from a `cora start` beside it.
         env.CORABASE_DEV_PORT_EXPLICIT = String(portIsPinned);
 
         // `/mcp` on, so an AI client can connect to this dev server with one
-        // command (`corabase mcp connect`). See `devSwitchesMcpOn`.
+        // command (`cora mcp connect`). See `devSwitchesMcpOn`.
         let envFileText: string | undefined;
         try { envFileText = envFile ? fs.readFileSync(envFile, "utf-8") : undefined; } catch { envFileText = undefined; }
         if (devSwitchesMcpOn(process.env, envFileText)) env[MCP_ENABLED_ENV] = "true";
@@ -2002,7 +2002,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
                 const overridden: string[] = [];
                 // A value equal to the scaffold's own default was written by
                 // the scaffold, not chosen by anyone, so there is nothing to
-                // warn about: this fired on the very first `corabase dev` of
+                // warn about: this fired on the very first `cora dev` of
                 // every new project, about a line the developer had not read
                 // yet, for a setting that applies to a command they had not
                 // run. A warning that is always there is a warning nobody
@@ -2238,7 +2238,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
          * Whether the backend ever said "Server running at".
          *
          * The one fact this command has about whether the thing it started
-         * works. Without it, a backend that threw on boot left `corabase dev`
+         * works. Without it, a backend that threw on boot left `cora dev`
          * printing "Press Ctrl+C to stop all servers." under a stack trace, as
          * if everything were fine — and `tsx watch` keeps its own process alive
          * after the entry crashes, so nothing exits to contradict it.
@@ -2248,7 +2248,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
         /**
          * A boot that lost its database part-way is booted again, a few
          * times, instead of waiting for a file change. See utils/boot-retry.ts:
-         * a `corabase db branch create --force` that lands while the backend
+         * a `cora db branch create --force` that lands while the backend
          * boots ends its connections, and nothing in the project is wrong.
          */
         const bootRetry = new BootRetry();
@@ -2291,7 +2291,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
          * start-up, and its body began `if (backendAnnounced) return` — so a
          * backend that came up and then died on the next save was covered by
          * nothing at all. Breaking `backend/resources.ts` under a running
-         * `corabase dev` printed a stack trace, took `/health` to nothing, and
+         * `cora dev` printed a stack trace, took `/health` to nothing, and
          * left the CLI saying "Press Ctrl+C to stop all servers."
          */
         const readyTimeoutMs = Number(env.CORABASE_DEV_READY_TIMEOUT_MS ?? process.env.CORABASE_DEV_READY_TIMEOUT_MS ?? 30_000);
@@ -2525,10 +2525,10 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
 
 function printDevHelp() {
     console.log(`
-${chalk.bold("corabase dev")} — Start the development server
+${chalk.bold("cora dev")} — Start the development server
 
 ${chalk.green.bold("Usage")}
-  corabase dev [options]
+  cora dev [options]
 
 ${chalk.green.bold("Options")}
   ${chalk.blue("--backend-only, -b")}    Only start the backend server
@@ -2545,7 +2545,7 @@ ${chalk.green.bold("Which database")}
 
     1. ${chalk.blue("--database-url <url>")}    on this command line
     2. ${chalk.gray("DATABASE_URL")}            in the shell environment
-    3. the branch this checkout is switched to ${chalk.gray("(corabase db branch switch)")}
+    3. the branch this checkout is switched to ${chalk.gray("(cora db branch switch)")}
     4. ${chalk.gray("DATABASE_URL")}            in the project's .env
     5. ${chalk.blue("--docker")}                on this command line
     6. the managed development database ${chalk.gray("(PGlite, data in .rebase/)")}
@@ -2560,9 +2560,9 @@ ${chalk.green.bold("Which database")}
   string .env carries, commented out, as ${chalk.gray("DATABASE_URL")}. Any of 1–4
   outranks it, and then nothing is started and a line says ${chalk.blue("--docker")} was ignored.
 
-  The choice is remembered: after ${chalk.blue("corabase dev --docker")}, ${chalk.cyan("corabase db url")}, ${chalk.cyan("db push")},
+  The choice is remembered: after ${chalk.blue("cora dev --docker")}, ${chalk.cyan("cora db url")}, ${chalk.cyan("db push")},
   ${chalk.cyan("console")} and the rest use the Docker database too, at rule 5. The next
-  ${chalk.cyan("corabase dev")} without ${chalk.blue("--docker")} goes back to the managed database, and so do they.
+  ${chalk.cyan("cora dev")} without ${chalk.blue("--docker")} goes back to the managed database, and so do they.
 
   A database that is already running is never touched: no schema push,
   no connection. A DATABASE_URL pointing anywhere other than this machine
@@ -2576,7 +2576,7 @@ ${chalk.green.bold("Which port")}
 
     1. ${chalk.blue("--port <n>")}              on this command line
     2. ${chalk.gray("PORT")}                    in the shell environment
-    3. the port the last ${chalk.gray("corabase dev")} used ${chalk.gray("(.rebase-dev-port)")}
+    3. the port the last ${chalk.gray("cora dev")} used ${chalk.gray("(.rebase-dev-port)")}
     4. a port derived from this project's path
 
   ${chalk.gray("PORT")} in the project's .env is ${chalk.bold("not")} read here: this command resolves
@@ -2603,7 +2603,7 @@ ${chalk.green.bold("Description")}
   (generated/sdk) are regenerated from the tables.
 
   An edit to .env restarts the backend, which reads the file again. What
-  this command sets for it is kept until ${chalk.cyan("corabase dev")} restarts: ${chalk.gray("PORT")}, and
+  this command sets for it is kept until ${chalk.cyan("cora dev")} restarts: ${chalk.gray("PORT")}, and
   ${chalk.gray("DATABASE_URL")} on the managed or the Docker database.
 `);
 }

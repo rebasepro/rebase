@@ -45,7 +45,7 @@ const label = onlyDts ? "declaration" : onlySrc ? "source" : "type-level";
 /**
  * Packages that make up a BaaS install and its shared code. None of these may
  * name a UI module. `codegen` and `cli` are included because a BaaS user runs
- * them (`corabase generate-sdk`, `corabase db push`) with no React installed.
+ * them (`cora generate-sdk`, `cora db push`) with no React installed.
  *
  * `client-postgres` is deliberately absent: it is a React hook
  * (`usePostgresClientDriver`) and declares react/react-dom as peer

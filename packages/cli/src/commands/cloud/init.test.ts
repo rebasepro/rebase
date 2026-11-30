@@ -1,5 +1,5 @@
 /**
- * `corabase cloud init --claim`, against a stand-in control plane.
+ * `cora cloud init --claim`, against a stand-in control plane.
  *
  * What these hold:
  *  - one unauthenticated POST to the provision endpoint, and its refusals
@@ -11,7 +11,7 @@
  *  - the directory is linked, the collections are pushed with a bundle deploy,
  *    and the result names the live URL, the admin panel and the claim link —
  *    the claim link even when the deploy failed;
- *  - afterwards `corabase cloud` commands in the directory authenticate with the
+ *  - afterwards `cora cloud` commands in the directory authenticate with the
  *    stored token, and stop once it has expired.
  */
 import fs from "fs";
@@ -74,7 +74,7 @@ const json = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 function line(...words: string[]): string[] {
-    return ["node", "corabase", "cloud", ...words, "--url", CP];
+    return ["node", "cora", "cloud", ...words, "--url", CP];
 }
 
 function printedJson(): Record<string, unknown> {
@@ -176,7 +176,7 @@ async function init(words: string[], deploy: InitDeps["deploy"] = async () => ({
     return calls;
 }
 
-describe("corabase cloud init --claim", () => {
+describe("cora cloud init --claim", () => {
     it("provisions with one unauthenticated POST, naming the app", async () => {
         await init(["--claim", "--name", "Todo app"]);
         const provisions = sent.filter(r => r.path === "/api/functions/ephemeral/provision");
@@ -289,7 +289,7 @@ describe("corabase cloud init --claim", () => {
         expect(printedJson()).toMatchObject({ deploy: null, adminUrl: null });
     });
 
-    it("dispatches from `corabase cloud init`", async () => {
+    it("dispatches from `cora cloud init`", async () => {
         await cloudCommand(undefined, line("init", "--claim", "--no-deploy"));
         expect(printedJson()).toMatchObject({ claimUrl: PROVISIONED.claimUrl });
     });
@@ -322,7 +322,7 @@ describe("corabase cloud init --claim", () => {
 });
 
 describe("the stored token afterwards", () => {
-    it("authenticates `corabase cloud` commands in the linked directory", async () => {
+    it("authenticates `cora cloud` commands in the linked directory", async () => {
         await init(["--claim", "--no-deploy"]);
         const { client, url } = await requireClient(line("status"));
         expect(url).toBe(CP);
@@ -349,7 +349,7 @@ describe("the stored token afterwards", () => {
         respond = () => json(401, { error: { code: "UNAUTHORIZED", message: "API key has been revoked" } });
         await expect(cloudCommand("logs", line("logs"))).rejects.toThrow(Exited);
         expect(refusal()).toMatchObject({ code: "token_rejected" });
-        expect(refusal().message).toContain("corabase cloud init --claim");
+        expect(refusal().message).toContain("cora cloud init --claim");
         expect(ephemeralGrantFor(CP, PROVISIONED.projectId)).toBeUndefined();
         // The only stored copy of the claim link goes with it: it is printed first.
         expect(said.join("\n")).toContain(PROVISIONED.claimUrl);
@@ -357,7 +357,7 @@ describe("the stored token afterwards", () => {
 
     it("says to run the command again when the person who claimed it is already signed in", async () => {
         await init(["--claim", "--no-deploy"]);
-        // What `corabase cloud login` leaves for this host.
+        // What `cora cloud login` leaves for this host.
         const file = path.join(home, ".rebase", "credentials.json");
         const creds = credentials() as { contexts: Record<string, Record<string, unknown>> };
         creds.contexts[CP].auth = JSON.stringify({ accessToken: "a", refreshToken: "r", expiresAt: Date.now() + 3600_000 });
@@ -398,7 +398,7 @@ describe("the stored token afterwards", () => {
     });
 
     it("is kept when a session-only route refuses it, and the refusal says a session is needed", async () => {
-        // `corabase cloud projects create` reads `/auth/me` with whatever client it was handed.
+        // `cora cloud projects create` reads `/auth/me` with whatever client it was handed.
         await init(["--claim", "--no-deploy"]);
         sessionOnlyMe();
         said = [];
@@ -479,7 +479,7 @@ describe("reading the claim URL back", () => {
         expect(refusal().code).toBe("already_linked");
         const hint = said.join("\n");
         expect(hint).toContain(PROVISIONED.claimUrl);
-        expect(hint).not.toContain("corabase cloud unlink");
+        expect(hint).not.toContain("cora cloud unlink");
     });
 });
 
@@ -492,7 +492,7 @@ describe("when the app's key stops working", () => {
         const note = (printedJson() as { appKey: { note: string } }).appKey.note;
         expect(note).toContain("unless the project is claimed first");
         expect(note).toContain("stops expiring");
-        expect(note).toContain("corabase cloud app-key rotate");
+        expect(note).toContain("cora cloud app-key rotate");
         expect(note).not.toContain("even once the project is claimed");
     });
 

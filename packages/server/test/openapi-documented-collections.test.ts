@@ -2,7 +2,7 @@ import { describe, expect, it, afterEach } from "@jest/globals";
 import { Hono } from "hono";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, fakeDataDriver, idleServer } from "./helpers/server-b-fakes";
 import { database, resetDeclaredResources } from "@corabase/types";
@@ -49,7 +49,7 @@ async function boot(): Promise<Hono<HonoEnv>> {
     resetDeclaredResources();
     database();
     database("firestore", { engine: "firestore", transport: "direct" });
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app,
         server: idleServer(),
         ...tablesFrom([collection("jobs"), collection("orders", { dataSource: "firestore" })]),

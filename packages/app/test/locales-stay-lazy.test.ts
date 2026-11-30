@@ -2,7 +2,7 @@
  * Only English ships on the login screen; the other six translations are
  * fetched when someone picks one.
  *
- * `RebaseI18nProvider` imported all seven statically and built them into
+ * `CorabaseI18nProvider` imported all seven statically and built them into
  * i18next's resources, so every admin downloaded, parsed and deep-merged six
  * languages it never showed: ~616 kB (159 kB gzipped) of the eager bundle, and
  * ~6 ms of merging on mount, twice. English stays static because it is the
@@ -20,7 +20,7 @@ import ts from "typescript";
 const SRC = path.resolve(__dirname, "../src");
 const ENTRY = path.join(SRC, "index.ts");
 const LOCALES = path.join(SRC, "locales");
-const PROVIDER = path.join(SRC, "i18n/RebaseI18nProvider.tsx");
+const PROVIDER = path.join(SRC, "i18n/CorabaseI18nProvider.tsx");
 
 function refsOf(file: string): { staticRelative: string[]; dynamic: string[] } {
     const source = ts.createSourceFile(file, fs.readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true,

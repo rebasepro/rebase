@@ -1,5 +1,5 @@
 import { Transport } from "./transport";
-import { RebaseApiError, type BackupDownloadLink, type BackupListing } from "@corabase/types";
+import { CorabaseApiError, type BackupDownloadLink, type BackupListing } from "@corabase/types";
 
 export interface CreateBackupsOptions {
     backupsPath?: string;
@@ -69,7 +69,7 @@ export function createBackups(transport: Transport, options?: CreateBackupsOptio
         if (token) headers.Authorization = `Bearer ${token}`;
         const res = await transport.fetchFn(url, { method: "GET", headers });
         if (!res.ok || !res.body) {
-            throw new RebaseApiError(`Failed to download backup (${res.status})`, { status: res.status });
+            throw new CorabaseApiError(`Failed to download backup (${res.status})`, { status: res.status });
         }
         // `Content-Length` is CORS-safelisted; `Content-Disposition` is not,
         // so the name comes from the key, as the server's does.
@@ -104,7 +104,7 @@ export function createBackups(transport: Transport, options?: CreateBackupsOptio
         try {
             link = await downloadUrl(key);
         } catch (error: unknown) {
-            if (!(error instanceof RebaseApiError) || error.status === undefined || !NO_LINKS.has(error.status)) throw error;
+            if (!(error instanceof CorabaseApiError) || error.status === undefined || !NO_LINKS.has(error.status)) throw error;
             const { stream: body, name } = await stream(key);
             const objectUrl = URL.createObjectURL(await new Response(body).blob());
             try {

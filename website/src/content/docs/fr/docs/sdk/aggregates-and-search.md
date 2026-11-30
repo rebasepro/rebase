@@ -1,5 +1,5 @@
 ---
-sourceHash: 17c570bd03cfcf85
+sourceHash: 40624a66a6aed398
 title: Agrégats et recherche
 sidebar_label: Agrégats & recherche
 description: "Comptez, additionnez et regroupez avec le SDK, filtrez dans les colonnes JSON, et exécutez des recherches plein texte et vectorielles depuis le client."
@@ -247,9 +247,9 @@ Avec un `threshold`, le résultat ne comporte pas de `meta.total` — compter le
 
   Si vous ne spécifiez rien, Corabase n'installe rien — installez-la manuellement une fois à la place. Dans les deux cas, la colonne est créée, et Postgres la refuse avec l'erreur `type "vector" does not exist` sur une base de données qui ne dispose d'aucun des deux, en indiquant les deux solutions possibles.
 
-La colonne, son index ANN et ce `CREATE EXTENSION` sont générés dans `.rebase/sql/vector.sql`, aux côtés de `schema.sql` et `policies.sql`, et `corabase db push` les applique pour vous. Ils disposent de leur propre fichier car Atlas — le moteur derrière `db push` — calcule son diff en matérialisant `schema.sql` dans une base de données temporaire qu'il réinitialise au début de chaque exécution ; ainsi, un `VECTOR(n)` s'y trouverait résolu sur une base qui ne peut jamais disposer de pgvector.
+La colonne, son index ANN et ce `CREATE EXTENSION` sont générés dans `.rebase/sql/vector.sql`, aux côtés de `schema.sql` et `policies.sql`, et `cora db push` les applique pour vous. Ils disposent de leur propre fichier car Atlas — le moteur derrière `db push` — calcule son diff en matérialisant `schema.sql` dans une base de données temporaire qu'il réinitialise au début de chaque exécution ; ainsi, un `VECTOR(n)` s'y trouverait résolu sur une base qui ne peut jamais disposer de pgvector.
 
-`corabase db generate` ajoute ce fichier à la migration qu'il écrit, de sorte qu'une migration réexécutée sur une nouvelle base de données crée également la colonne. Une modification apportée uniquement à la propriété vectorielle ne produit aucune migration, car le schéma comparé par Atlas est inchangé — `db generate` le signale lorsque cela se produit.
+`cora db generate` ajoute ce fichier à la migration qu'il écrit, de sorte qu'une migration réexécutée sur une nouvelle base de données crée également la colonne. Une modification apportée uniquement à la propriété vectorielle ne produit aucune migration, car le schéma comparé par Atlas est inchangé — `db generate` le signale lorsque cela se produit.
 
 ### L'index
 

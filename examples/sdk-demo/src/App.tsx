@@ -9,8 +9,8 @@ function errorMessage(err: unknown, fallback: string): string {
 }
 
 // ===== Logo =====
-// The real Corabase mark — copied verbatim from the console's RebaseLogo.tsx.
-function RebaseLogo({ size = 36 }: { size?: number }) {
+// The real Corabase mark — copied verbatim from the console's CorabaseLogo.tsx.
+function CorabaseLogo({ size = 36 }: { size?: number }) {
   return (
     <svg
       width={size}
@@ -140,7 +140,7 @@ function AuthScreen({ onAuth }: { onAuth: () => void }) {
           <div className="auth-hero-orb auth-hero-orb-3"/>
           <div className="auth-hero-content">
             <div className="auth-hero-logo">
-              <RebaseLogo size={42} />
+              <CorabaseLogo size={42} />
               <span className="auth-hero-logo-text">Corabase</span>
             </div>
             <h1 className="auth-hero-title">Build faster.<br/>Ship&nbsp;smarter.</h1>
@@ -610,7 +610,7 @@ export default function App() {
       {/* Sidebar */}
       <aside className="sidebar">
         <div className="sidebar-logo">
-          <RebaseLogo size={36} />
+          <CorabaseLogo size={36} />
           <div>
             <h1>Corabase</h1>
             <span>SDK Demo</span>

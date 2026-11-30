@@ -1,8 +1,8 @@
 import React, { lazy, Suspense, useMemo } from "react";
 import { Route } from "react-router";
 import {
-    useRebaseRegistry,
-    RebaseRoutes,
+    useCorabaseRegistry,
+    CorabaseRoutes,
     UserSettingsView,
     NotFoundPage,
     useComponentOverride
@@ -11,7 +11,7 @@ import { CircularProgressCenter } from "@corabase/ui";
 
 import { ContentHomePage as DefaultHomePage } from "./HomePage/ContentHomePage";
 
-import { RebaseRoute } from "../routes/RebaseRoute";
+import { CorabaseRoute } from "../routes/CorabaseRoute";
 import { CustomViewRoute } from "../routes/CustomViewRoute";
 import { useNavigationStateController } from "../hooks/navigation/contexts/NavigationStateContext";
 import { useEffect } from "react";
@@ -31,13 +31,13 @@ url: "/settings" }]
     return <UserSettingsView/>;
 }
 
-export interface RebaseRouteDefsProps {
+export interface CorabaseRouteDefsProps {
     /** User-provided custom routes to include. */
     children?: React.ReactNode;
     /**
      * Wrap function — receives the route tree and lets you wrap it in a layout.
      * If provided, the routes are rendered inside this wrapper.
-     * If not provided, routes are rendered directly inside <RebaseRoutes>.
+     * If not provided, routes are rendered directly inside <CorabaseRoutes>.
      */
     layout?: React.ReactElement;
 }
@@ -53,15 +53,15 @@ export interface RebaseRouteDefsProps {
  *
  * @example
  * ```tsx
- * <RebaseNavigation>
- *   <RebaseRouteDefs layout={<MyCustomLayout />}>
+ * <CorabaseNavigation>
+ *   <CorabaseRouteDefs layout={<MyCustomLayout />}>
  *     <Route path="/my-custom" element={<MyView />} />
- *   </RebaseRouteDefs>
- * </RebaseNavigation>
+ *   </CorabaseRouteDefs>
+ * </CorabaseNavigation>
  * ```
  */
-export function RebaseRouteDefs({ children, layout }: RebaseRouteDefsProps) {
-    const registry = useRebaseRegistry();
+export function CorabaseRouteDefs({ children, layout }: CorabaseRouteDefsProps) {
+    const registry = useCorabaseRegistry();
     const navigationStateController = useNavigationStateController();
 
     const ResolvedHomePage = useComponentOverride("HomePage", DefaultHomePage);
@@ -81,7 +81,7 @@ export function RebaseRouteDefs({ children, layout }: RebaseRouteDefsProps) {
                 <Route path={"/s"} element={studioHomePage}/>
             )}
 
-            <Route path={"/c/*"} element={<RebaseRoute/>}/>
+            <Route path={"/c/*"} element={<CorabaseRoute/>}/>
             <Route path={"/settings"} element={<SettingsView/>}/>
 
 
@@ -114,7 +114,7 @@ export function RebaseRouteDefs({ children, layout }: RebaseRouteDefsProps) {
 
     return (
         <>
-            <RebaseRoutes>
+            <CorabaseRoutes>
                 {/* Without a layout the routes sit directly in the route list.
                     They were wrapped in a layout route whose element was this
                     same list — <Route>s rendered as components, outside any
@@ -123,7 +123,13 @@ export function RebaseRouteDefs({ children, layout }: RebaseRouteDefsProps) {
                     ? <Route element={layout}>{routeContents}</Route>
                     : routeContents
                 }
-            </RebaseRoutes>
+            </CorabaseRoutes>
         </>
     );
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseRouteDefsProps` in 0.39. */
+export type { CorabaseRouteDefsProps as RebaseRouteDefsProps };
+/** @deprecated Renamed to `CorabaseRouteDefs` in 0.39. */
+export { CorabaseRouteDefs as RebaseRouteDefs };

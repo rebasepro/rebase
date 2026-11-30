@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { createRebaseClient } from "../src/index";
+import { createCorabaseClient } from "../src/index";
 import { MemoryOfflineStore } from "../src/offline-store";
 
 /**
@@ -82,7 +82,7 @@ type Backend = ReturnType<typeof backend>;
 let open: { close: () => void }[] = [];
 
 function client(server: Backend, store: MemoryOfflineStore, keepLastUser: boolean) {
-    const c = createRebaseClient({
+    const c = createCorabaseClient({
         baseUrl: "http://api.test",
         realtime: false,
         fetch: server.fetchStub,

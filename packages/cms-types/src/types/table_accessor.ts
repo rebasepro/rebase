@@ -15,9 +15,9 @@ import type { Entity, EntityValues } from "./entities";
 
 /**
  * The admin's accessor: every table read and written as `Entity` view models
- * (`{ id, path, values }`). `buildRebaseData` builds it over a driver's rows,
+ * (`{ id, path, values }`). `buildCorabaseData` builds it over a driver's rows,
  * `wrapAsEntityData` over the SDK client; the SDK itself (`SDKTableClient`,
- * `RebaseSdkData` in `@corabase/types`) serves plain rows.
+ * `CorabaseSdkData` in `@corabase/types`) serves plain rows.
  *
  * @module
  */
@@ -248,15 +248,15 @@ export interface TableTrashAccessor<M extends Record<string, unknown> = Record<s
  * Access tables as dynamic properties: `data.products.find(...)`. Each
  * accessor returns `Entity`-wrapped records (`{ id, path, values }`) — the
  * view-model the admin renders. This is what `useData()` / the admin
- * `RebaseContext.data` are backed by.
+ * `CorabaseContext.data` are backed by.
  *
  * @internal App developers do **not** use this — they use
- * {@link RebaseSdkData} (flat rows), which is what the SDK client and backend
+ * {@link CorabaseSdkData} (flat rows), which is what the SDK client and backend
  * `context.data` expose. This Entity-shaped map backs the admin panel only.
  *
  * @group Data
  */
-export type RebaseData<DB = unknown> = {
+export type CorabaseData<DB = unknown> = {
     /**
      * Get a table accessor by slug.
      * Alternative to dynamic property access for cases where
@@ -276,7 +276,7 @@ export type RebaseData<DB = unknown> = {
              * Access any table by its slug as a property.
              *
              * The index signature is `TableAccessor` alone, for the reason
-             * spelled out on {@link RebaseSdkData}: unioning in the `table`
+             * spelled out on {@link CorabaseSdkData}: unioning in the `table`
              * method's own signature is unnecessary across an intersection, and it
              * costs `data.products.find()` — the access this `@example` documents.
              *
@@ -286,3 +286,7 @@ export type RebaseData<DB = unknown> = {
             [tableSlug: string]: TableAccessor;
         }
 );
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseData` in 0.39. */
+export type { CorabaseData as RebaseData };

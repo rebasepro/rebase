@@ -26,7 +26,7 @@ import { useNavigationStateController } from "../hooks/navigation/contexts/Navig
 import { NavigationLoadingErrorView } from "../components/NavigationLoadingErrorView";
 import { decodeUrlPath, encodeUrlPathSegment, getPathAfterRecord } from "../hooks/navigation/url_segments";
 
-export function RebaseRoute() {
+export function CorabaseRoute() {
     return <Suspense fallback={<CircularProgressCenter/>}>
         <RebaseRouteContent/>
     </Suspense>;
@@ -489,3 +489,7 @@ function UnresolvedCollectionView({ path }: { path: string }) {
             tooltip={t("collection_not_found_hint")}/>
     </CenteredView>;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseRoute` in 0.39. */
+export { CorabaseRoute as RebaseRoute };

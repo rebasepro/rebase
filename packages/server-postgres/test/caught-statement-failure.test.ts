@@ -24,7 +24,7 @@ import { describe, it, expect, beforeEach, afterEach, jest } from "@jest/globals
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { integer, pgTable, serial, varchar } from "drizzle-orm/pg-core";
-import type { DataDriver, RebaseSdkData } from "@corabase/types";
+import type { DataDriver, CorabaseSdkData } from "@corabase/types";
 import type { LegacyCollectionCallbacks, LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
@@ -41,7 +41,7 @@ const ownersTable = pgTable("owners", { id: serial("id").primaryKey(), name: var
 const docsTable = pgTable("docs", { id: serial("id").primaryKey(), title: varchar("title"), ownerId: integer("owner_id") });
 
 /** What a callback's `context.data` is: the SDK, reaching any collection by slug. */
-type Sdk = RebaseSdkData;
+type Sdk = CorabaseSdkData;
 
 /** What the callback under test does inside its `try`. Swapped per test. */
 let attempt: (data: Sdk) => Promise<unknown>;

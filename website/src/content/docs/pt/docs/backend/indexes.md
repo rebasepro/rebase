@@ -1,5 +1,5 @@
 ---
-sourceHash: 7655da33b13a2a55
+sourceHash: b628d9ed1ccdb689
 title: Índices
 sidebar_label: Índices
 description: Declare índices comuns do Postgres em uma tabela — btree, GIN e BRIN, parciais, compostos, de cobertura e únicos — e por que um índice escrito manualmente costumava desaparecer.
@@ -38,7 +38,7 @@ por trás de uma cláusula `where` — não tinha local de declaração algum.
 Portanto, a única maneira de ter um era escrevendo-o manualmente. E:
 
 :::caution[Se você possui índices escritos manualmente em uma tabela gerenciada pelo Corabase]
-O `corabase db push` é declarativo. Um índice em uma tabela gerenciada que estivesse ausente
+O `cora db push` é declarativo. Um índice em uma tabela gerenciada que estivesse ausente
 do `schema.sql` era considerado drift, e o Atlas planejava um `DROP INDEX` para ele —
 o que não está na lista de instruções destrutivas, portanto a aplicação autoaprovada o
 executava sem perguntar. Todo índice escrito manualmente em uma tabela gerenciada estava com
@@ -173,7 +173,7 @@ em que as linhas começam a chegar fora de ordem. Nenhum dos dois tem ordenaçã
 
 Não há `gist` nem `hash`: toda classe de operador gist interessante é fornecida em
 uma extensão, e índices hash não podem ser únicos, compostos ou ordenados. Essa
-restrição é o que mantém todo o modelo no caminho do Atlas — o `corabase db push`
+restrição é o que mantém todo o modelo no caminho do Atlas — o `cora db push`
 materializa o estado desejado em um banco de dados temporário limpo para realizar o planejamento, e
 o `CREATE EXTENSION` não pode estar nesse arquivo. **A busca por trigramas é
 [`search:`](/docs/backend/search); ANN é uma
@@ -237,7 +237,7 @@ para o qual você apontou o Corabase são estrangeiros até que alguém os decla
 
 Quando você declara um índice que o banco de dados já possui sob outro nome, o Corabase
 assume o controle desse índice em vez de construir uma segunda cópia. Antes de construir um
-índice declarado que está ausente, o `corabase db push`, o `corabase db migrate` e a
+índice declarado que está ausente, o `cora db push`, o `cora db migrate` e a
 inicialização procuram por um índice existente na mesma tabela que corresponda a ele em todas
 as partes. Uma correspondência é renomeada para o nome declarado com
 `ALTER INDEX … RENAME TO …`, o que altera o catálogo e não reconstrói nada.
@@ -260,8 +260,8 @@ chave é uma expressão, uma chave usa uma classe de operador ou ordenação (co
 índice dá suporte a uma restrição, o índice é `INVALID` ou já possui um nome
 do Corabase.
 
-O `corabase db generate` grava cada índice declarado na migração como
-`CREATE INDEX IF NOT EXISTS`, de modo que a instrução tenha sucesso quando o `corabase db migrate`
+O `cora db generate` grava cada índice declarado na migração como
+`CREATE INDEX IF NOT EXISTS`, de modo que a instrução tenha sucesso quando o `cora db migrate`
 acabar de renomear um índice existente para esse nome.
 
 ## Quando eles são criados
@@ -269,10 +269,10 @@ acabar de renomear um índice existente para esse nome.
 Ambos os produtores os emitem, o que importa porque nem todo deployment executa
 o `db push`:
 
-- **`corabase db push` / `corabase db generate`** os colocam em `schema.sql`, no
+- **`cora db push` / `cora db generate`** os colocam em `schema.sql`, no
   caminho comum do Atlas — para que recebam migrações, detecção de drift e rollback
   como qualquer outro objeto.
-- **`corabase schema generate`** também os grava em `schema.generated.ts`, para que
+- **`cora schema generate`** também os grava em `schema.generated.ts`, para que
   o schema do Drizzle descreva a mesma tabela que o banco de dados possui. As colunas `INCLUDE`
   de um índice de cobertura são a única exceção: o Drizzle não pode expressá-las,
   e a linha gerada traz um comentário informando isso e apontando para o
@@ -368,7 +368,7 @@ os constroem de maneira diferente:
   aviso, nunca uma falha de inicialização. Uma tabela criada por esta inicialização recebe seus índices junto
   com a tabela, antes que qualquer coisa possa escrever nela. Sob `CORABASE_PROVISION_ONLY`, as
   construções são executadas antes de o processo ser encerrado, já que nada após ele as executaria.
-- **O `corabase db push` os constrói antes de realizar o planejamento**, com o mesmo construtor e
+- **O `cora db push` os constrói antes de realizar o planejamento**, com o mesmo construtor e
   nos mesmos termos que a inicialização: `CREATE INDEX CONCURRENTLY`, um de cada vez,
   para que leituras e escritas continuem enquanto ele é executado (cerca de 0,4 s para 1M de linhas e 6 s para
   10M como uma construção comum em um SSD de laptop, `maintenance_work_mem` de 64 MB; uma

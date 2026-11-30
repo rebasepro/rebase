@@ -77,7 +77,7 @@ export type UrlController = {
     navigate: (to: string, options?: NavigateOptions) => void;
 
     /**
-     * Whether the CMS's own routes (`<RebaseShell>` / `<RebaseRouteDefs>`)
+     * Whether the CMS's own routes (`<CorabaseShell>` / `<CorabaseRouteDefs>`)
      * serve this app's URLs. `false` under a `CollectionsProvider` — a
      * collection or a record embedded in a page of the host app — where no URL
      * leads to a record: records then open in a side panel or a dialog over

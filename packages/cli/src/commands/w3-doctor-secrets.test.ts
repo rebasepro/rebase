@@ -1,5 +1,5 @@
 /**
- * `corabase doctor` names a connection string libpq cannot parse without
+ * `cora doctor` names a connection string libpq cannot parse without
  * printing the password in it.
  *
  * The report used to print the corrected string whole, so the database

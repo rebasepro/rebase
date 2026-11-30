@@ -1,9 +1,9 @@
 /**
- * `corabase db branch` beside a client that holds the source open, and from a
+ * `cora db branch` beside a client that holds the source open, and from a
  * checkout switched to a branch.
  *
  * - `create --force` disconnected the other sessions once, then copied. A
- *   client that reconnects — a running `corabase dev`'s realtime listener does —
+ *   client that reconnects — a running `cora dev`'s realtime listener does —
  *   was back before `CREATE DATABASE … TEMPLATE` counted the sessions in about
  *   three tries of twenty, and the error then said to re-run with `--force`.
  *   The source now refuses new connections for the copy, and is opened again
@@ -212,7 +212,7 @@ describe("db branch with other clients connected, and from a switched checkout",
         const pruned = await run(["db", "branch", "prune", "--older-than", "0d", "--yes"]);
         expect(pruned.code, pruned.said).toBe(0);
         expect(pruned.said).toContain("mine — this checkout is switched to it, so it is kept");
-        expect(pruned.said).toContain("corabase db branch switch --off");
+        expect(pruned.said).toContain("cora db branch switch --off");
         expect(pruned.said).toMatch(/● other — 0 days old; branch and database will be dropped/);
         const left = await databases();
         expect(left).toContain("rb_mine");
@@ -308,7 +308,7 @@ describe("db branch with other clients connected, and from a switched checkout",
             const listed = await run(["db", "branch", "list"]);
 
             expect(listed.code, listed.said).toBe(0);
-            expect(listed.said).toContain(`"${SOURCE}" was refusing every connection — an interrupted \`corabase db branch create --force\` had closed it for the copy. It is open again.`);
+            expect(listed.said).toContain(`"${SOURCE}" was refusing every connection — an interrupted \`cora db branch create --force\` had closed it for the copy. It is open again.`);
             expect(await allowsConnections(SOURCE)).toBe(true);
 
             // Said once, for a database that was closed, and never otherwise.
@@ -416,13 +416,13 @@ describe("db branch with other clients connected, and from a switched checkout",
                 const banner = diagnoseDbError(refused, urlFor(SOURCE)) ?? "";
                 expect(banner).toContain(`Database "${SOURCE}" at`);
                 expect(banner).toContain("is closed to new connections");
-                expect(banner).toContain("corabase db branch list");
+                expect(banner).toContain("cora db branch list");
                 expect(banner).toContain(`ALTER DATABASE "${SOURCE}" ALLOW_CONNECTIONS true;`);
 
                 // And the check every driver command runs first stops on it, saying the same.
                 await expect(checkDatabaseConnectivity(urlFor(SOURCE))).rejects.toThrow(Exited);
                 const said = stderr.join("\n");
-                expect(said).toContain("corabase db branch list");
+                expect(said).toContain("cora db branch list");
                 expect(said).toContain(`ALTER DATABASE "${SOURCE}" ALLOW_CONNECTIONS true;`);
             } finally {
                 await admin.query(`ALTER DATABASE "${SOURCE}" ALLOW_CONNECTIONS true`);

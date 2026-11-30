@@ -1,5 +1,5 @@
 /**
- * CLI command: corabase verify
+ * CLI command: cora verify
  *
  * One command that says whether the tables are safe to ship, fast enough to
  * run after every edit. An agent editing `backend/schema/*.ts` gets a table
@@ -7,7 +7,7 @@
  * `rls: "inherit"` with no `defaultRls`, a table with no primary key — or
  * writes rules that hand every row of a per-user table to everyone; each of
  * those used to surface late: at boot, in review, or never. The project's
- * Claude Code hook (written by `corabase init` and `corabase skills --hooks`) runs
+ * Claude Code hook (written by `cora init` and `cora skills --hooks`) runs
  * this after each edit to a schema file, and CI runs it on every push.
  *
  * Five steps, each reported on its own:
@@ -59,7 +59,7 @@ import { loadProjectSchema, type ModuleAliases, type ProjectSchema } from "../ut
 import { checkCmsCustomizations } from "./verify-cms";
 import { declaredAdditionalKeys } from "../dev-db/declared-databases";
 
-/** The flags `corabase verify` takes. */
+/** The flags `cora verify` takes. */
 export const VERIFY_FLAGS = {
     "--schema-dir": String,
     "--json": Boolean,
@@ -409,7 +409,7 @@ async function checkPolicyRecursion(verified: VerifiedSchema): Promise<VerifyFin
             check: "rls-policy-plan",
             severity: "error",
             message: `The rules do not compile to policies: ${error instanceof Error ? error.message : String(error)}`,
-            fix: "Change the rules as the message says. The boot and `corabase db push` compile the same policies, and refuse them the same way."
+            fix: "Change the rules as the message says. The boot and `cora db push` compile the same policies, and refuse them the same way."
         }];
     }
 
@@ -492,10 +492,10 @@ const REVISION_TYPE_BASELINE = 1;
  *
  * A file is applied when its version has a row, or when it is at or behind the
  * newest *baseline* row: `migrate apply --baseline V` records V alone, and
- * means "everything up to V is already here". `corabase db migrate --baseline` is
+ * means "everything up to V is already here". `cora db migrate --baseline` is
  * what the CLI prescribes for a booted database, so set membership alone
  * reported the earlier migrations of every baselined database as not applied —
- * and prescribed `corabase db migrate`, which answers "No migration files to
+ * and prescribed `cora db migrate`, which answers "No migration files to
  * execute". That run failed forever.
  */
 export function pendingMigrations(
@@ -536,13 +536,13 @@ async function checkMigrations(
         ? fs.readdirSync(migrationsDir).filter(f => f.endsWith(".sql")).sort()
         : [];
     if (files.length === 0) {
-        return skip("no migrations yet — the schema is applied with `corabase db push`; `corabase db generate` starts versioned migrations");
+        return skip("no migrations yet — the schema is applied with `cora db push`; `cora db generate` starts versioned migrations");
     }
 
     const relativeDir = path.relative(options.projectRoot, migrationsDir);
     const { findUnmigratedSchema } = await import("@corabase/server-postgres");
     const findings: VerifyFinding[] = [];
-    const fix = "Run `corabase db generate` to write the migration, then `corabase db migrate` to apply it.";
+    const fix = "Run `cora db generate` to write the migration, then `cora db migrate` to apply it.";
 
     let changes: ReturnType<typeof findUnmigratedSchema>;
     try {
@@ -556,7 +556,7 @@ async function checkMigrations(
             check: "migration-plan",
             severity: "error",
             message: `Could not derive the SQL schema from the tables: ${error instanceof Error ? error.message : String(error)}`,
-            fix: "`corabase schema generate` reports the same problem with more context."
+            fix: "`cora schema generate` reports the same problem with more context."
         }];
     }
 
@@ -601,8 +601,8 @@ async function checkAppliedMigrations(databaseUrl: string, files: string[]): Pro
                 step: "migrations",
                 check: "migration-unapplied",
                 severity: "warning",
-                message: "The database has no migration history (rebase.atlas_schema_revisions) — it was provisioned with `corabase db push`, or never migrated.",
-                fix: "`corabase db migrate --baseline <version>` adopts an existing database; `corabase db migrate` applies the migrations to a new one."
+                message: "The database has no migration history (rebase.atlas_schema_revisions) — it was provisioned with `cora db push`, or never migrated.",
+                fix: "`cora db migrate --baseline <version>` adopts an existing database; `cora db migrate` applies the migrations to a new one."
             }];
         }
         const applied = await client.query<{ version: string; type: string | number }>(
@@ -621,7 +621,7 @@ async function checkAppliedMigrations(databaseUrl: string, files: string[]): Pro
             check: "migration-unapplied",
             severity: "error",
             message: `${pending.length} migration${pending.length === 1 ? " has" : "s have"} not been applied to the database: ${pending.join(", ")}.`,
-            fix: "Run `corabase db migrate`."
+            fix: "Run `cora db migrate`."
         }];
     } catch (error) {
         return [{
@@ -822,7 +822,7 @@ export async function runVerify(options: VerifyOptions): Promise<VerifyReport> {
                     check: "live-unreachable",
                     severity: "error",
                     message: `--live was asked for, and the database could not be reached: ${unreachable}. Neither the migration check nor the RLS audit ran.`,
-                    fix: "Check the database is running and the URL is right (`corabase db url` prints the one this project resolves), or run without --live for the offline checks."
+                    fix: "Check the database is running and the URL is right (`cora db url` prints the one this project resolves), or run without --live for the offline checks."
                 });
             } else {
                 liveUrl = options.databaseUrl;
@@ -873,13 +873,13 @@ function summaryLine(report: VerifyReport): string {
 export function printReport(report: VerifyReport, quiet: boolean): void {
     if (quiet) {
         if (report.findings.length === 0) return;
-        if (!report.ok) console.log(chalk.red(`corabase verify: ${summaryLine(report)}`));
+        if (!report.ok) console.log(chalk.red(`cora verify: ${summaryLine(report)}`));
         for (const finding of report.findings) printFinding(finding);
         return;
     }
 
     console.log("");
-    console.log(`  ${chalk.bold("corabase verify")} ${chalk.gray(report.schemaDir)}`);
+    console.log(`  ${chalk.bold("cora verify")} ${chalk.gray(report.schemaDir)}`);
     console.log("");
     for (const step of report.steps) {
         const mark = step.status === "passed" ? chalk.green("✓")
@@ -900,10 +900,10 @@ export function printReport(report: VerifyReport, quiet: boolean): void {
 
 function printVerifyHelp(): void {
     console.log(`
-${chalk.bold("corabase verify")} — Check the tables are safe to ship
+${chalk.bold("cora verify")} — Check the tables are safe to ship
 
 ${chalk.green.bold("Usage")}
-  corabase verify [options]
+  cora verify [options]
 
 ${chalk.green.bold("Options")}
 ${Object.entries(VERIFY_FLAG_HELP).map(([flag, help]) => `  ${chalk.blue(flag.padEnd(20))} ${help}`).join("\n")}
@@ -918,7 +918,7 @@ ${chalk.green.bold("Steps")}
 
 Exits 1 when any step reports an error; warnings do not fail. Under --live, a
 database that is missing or does not answer is an error. Fast and offline
-without --live: for CI, and for the Claude Code hook that ${chalk.cyan("corabase skills --hooks")} installs.
+without --live: for CI, and for the Claude Code hook that ${chalk.cyan("cora skills --hooks")} installs.
 `);
 }
 
@@ -940,7 +940,7 @@ export function authRequiredFrom(
 /**
  * The database `--live` audits, resolved as every other database door resolves
  * it (`db *`, `console`, `doctor`): `--database-url`, `DATABASE_URL`, `.env`,
- * `--docker` or the last `corabase dev --docker`, and otherwise the managed
+ * `--docker` or the last `cora dev --docker`, and otherwise the managed
  * development database — started if it is not running. Reading only
  * `DATABASE_URL` meant the audit never ran on a fresh scaffold, whose database
  * is the managed one.

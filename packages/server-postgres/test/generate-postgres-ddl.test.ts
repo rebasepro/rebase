@@ -327,7 +327,7 @@ describe("generatePostgresDdl", () => {
         const result = generatePostgresPoliciesDdl(compileSet([postsCollection, tagsCollection]));
         const cleanResult = cleanDdl(result);
 
-        // `corabase db push` applies this file to existing databases — it is the
+        // `cora db push` applies this file to existing databases — it is the
         // rollout path that retrofits RLS onto junctions already in production.
         expect(cleanResult).toContain("ALTER TABLE \"public\".\"posts_to_tags\" ENABLE ROW LEVEL SECURITY;");
         expect(cleanResult).toContain("CREATE POLICY \"posts_to_tags_default_admin_read\"");

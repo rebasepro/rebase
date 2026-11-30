@@ -14,8 +14,8 @@ way:
    `@corabase/plugin-insights` loads it, and the metric blocks from
    `@corabase/ui` draw it — `KpiTile`, `KpiReadout`, `KpiGrid`, `ChartCard`,
    `TimeSeriesChart`, `BarChart`.
-3. **A place** for the component: `<Rebase slots>` or a page in
-   `<RebaseCMS views>`.
+3. **A place** for the component: `<Corabase slots>` or a page in
+   `<CorabaseCMS views>`.
 
 There is no configuration object and no chart library to choose. Read the
 installed packages for the props — they match the version in the project,
@@ -58,11 +58,11 @@ with `Number(…)` before answering.
 ## 2. Load once, draw with the blocks
 
 ```tsx
-import { useRebaseClient } from "@corabase/app";
-import type { createRebaseClient } from "@corabase/client";
+import { useCorabaseClient } from "@corabase/app";
+import type { createCorabaseClient } from "@corabase/client";
 import { useInsightData } from "@corabase/plugin-insights";
 
-type RebaseClient = ReturnType<typeof createRebaseClient>;
+type CorabaseClient = ReturnType<typeof createCorabaseClient>;
 type DailyRow = { day: string; revenue: number };
 
 /** The window the routes read: the last 30 days and the 30 before them. */
@@ -77,7 +77,7 @@ function windowQuery(): string {
 }
 
 function useDailyRevenue() {
-    const client = useRebaseClient<RebaseClient>();
+    const client = useCorabaseClient<CorabaseClient>();
     return useInsightData("orders/daily", () => {
         if (!client) throw new Error("No Corabase client");
         return client.functions.invoke<DailyRow[]>("insights", undefined, { method: "GET", path: `orders/daily?${windowQuery()}` });
@@ -119,9 +119,9 @@ so with container variants: `className="col-span-2 @4xl:col-span-3"`, never
 | Top of the home page | `{ slot: "home.children.start", Component }` | |
 | Above a collection's list | `{ slot: "collection.widgets", Component }` | Shown in list view. The component receives `collection`, `path` and `parentEntityIds`: check `collection.slug`, and return `null` when `parentEntityIds` is not empty — a figure for the whole table above one record's tab reads as that record's. |
 | On a collection's home card | `{ slot: "home.card.widget", Component }` | Receives `slug`. Use `KpiReadout`. |
-| A page of its own | `<RebaseCMS views={[{ slug, name, icon, view }]}>` | For a dashboard bigger than a row. |
+| A page of its own | `<CorabaseCMS views={[{ slug, name, icon, view }]}>` | For a dashboard bigger than a row. |
 
-Pass the slots as one module-level array, `<Rebase slots={insightSlots}>`, so
+Pass the slots as one module-level array, `<Corabase slots={insightSlots}>`, so
 its identity is stable.
 
 ## 4. Link a chart or a figure to its records

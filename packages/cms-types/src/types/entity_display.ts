@@ -38,12 +38,12 @@
  * one role.
  */
 import type { User } from "@corabase/types";
-import type { RebaseContext } from "../rebase_context";
+import type { CorabaseContext } from "../rebase_context";
 
 /**
  * What a resolver is handed.
  *
- * The whole {@link RebaseContext}, matching `AdditionalFieldDelegate.value` and
+ * The whole {@link CorabaseContext}, matching `AdditionalFieldDelegate.value` and
  * `EntityAction.onClick` — so a resolver can reach `context.data` and
  * `context.client` and read anything the panel can read, including a document in
  * a subcollection that the record itself never loads.
@@ -63,7 +63,7 @@ export type EntityDisplayResolverParams<
 > = {
     row: Record<string, unknown>;
     id: string;
-    context: RebaseContext<USER>;
+    context: CorabaseContext<USER>;
 };
 
 /**

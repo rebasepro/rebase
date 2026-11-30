@@ -1,5 +1,5 @@
 /**
- * `corabase cloud claim` — the claim link of the project `corabase cloud init
+ * `cora cloud claim` — the claim link of the project `cora cloud init
  * --claim` provisioned in this directory, and how long is left to use it.
  *
  * The link is a bearer secret the control plane keeps only a hash of, so the
@@ -27,7 +27,7 @@ import {
     fail
 } from "./context";
 
-/** What `corabase cloud claim` parses, beside the global flags. Its page pairs against this. */
+/** What `cora cloud claim` parses, beside the global flags. Its page pairs against this. */
 export const CLAIM_FLAGS = { "--open": Boolean } as const;
 
 /** "41h", "25m", "under a minute": how long is left, for a person. */
@@ -53,7 +53,7 @@ export async function claimCommand(rawArgs: string[], now: () => number = Date.n
     if (!link?.projectId || link.mode === "direct") {
         fail(
             "This directory is not linked to a Corabase Cloud project, so there is nothing to claim here.",
-            `${chalk.bold("corabase cloud init --claim")} provisions a project without an account and prints its claim link.`,
+            `${chalk.bold("cora cloud init --claim")} provisions a project without an account and prints its claim link.`,
             "no_project"
         );
     }
@@ -63,8 +63,8 @@ export async function claimCommand(rawArgs: string[], now: () => number = Date.n
     if (!stored) {
         fail(
             `Project ${project} has no claim link on this machine.`,
-            "It was claimed already, it was created by a signed-in account, or `corabase cloud init --claim` ran on another machine "
-                + `(the link is kept only where it was printed). ${chalk.bold("corabase cloud status")} shows the project.`,
+            "It was claimed already, it was created by a signed-in account, or `cora cloud init --claim` ran on another machine "
+                + `(the link is kept only where it was printed). ${chalk.bold("cora cloud status")} shows the project.`,
             "no_claim_link"
         );
     }
@@ -73,8 +73,8 @@ export async function claimCommand(rawArgs: string[], now: () => number = Date.n
     if (!(Date.parse(grant.expiresAt) > now())) {
         fail(
             `Project ${project}'s claim window ended at ${new Date(grant.expiresAt).toLocaleString()}.`,
-            "An unclaimed project is deleted when its window ends. Run `corabase cloud unlink`, then "
-                + "`corabase cloud init --claim` for a new one.",
+            "An unclaimed project is deleted when its window ends. Run `cora cloud unlink`, then "
+                + "`cora cloud init --claim` for a new one.",
             "claim_expired"
         );
     }
@@ -85,8 +85,8 @@ export async function claimCommand(rawArgs: string[], now: () => number = Date.n
     if (verdict === "refused") {
         forgetEphemeralGrant(url, link.projectId);
         fail(
-            `Project ${project} has already been claimed: the control plane no longer accepts the token \`corabase cloud init --claim\` stored for it.`,
-            `Sign in as the account that claimed it with ${chalk.bold("corabase cloud login")}; the project is in that account's organization.`,
+            `Project ${project} has already been claimed: the control plane no longer accepts the token \`cora cloud init --claim\` stored for it.`,
+            `Sign in as the account that claimed it with ${chalk.bold("cora cloud login")}; the project is in that account's organization.`,
             "already_claimed"
         );
     }

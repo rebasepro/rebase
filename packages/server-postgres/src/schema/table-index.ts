@@ -7,7 +7,7 @@
  *
  * ## Why every form here is core Postgres
  *
- * `corabase db push` runs `atlas schema apply`, which materialises the desired
+ * `cora db push` runs `atlas schema apply`, which materialises the desired
  * state in a bare scratch database to plan against. `--exclude` does not
  * suppress that replay, and `CREATE EXTENSION` cannot go in the file. So an
  * index wanting `gin_trgm_ops` or `vector_cosine_ops` would parse, plan, and
@@ -129,7 +129,7 @@ const NAME_SUFFIX_BYTES = 11;
  * database arrived with — and is excluded from the Atlas diff so the push
  * cannot drop it.
  */
-export const isRebaseIndexName = (name: string): boolean => /_(?:ix|ux)_[0-9a-f]{7}$/.test(name);
+export const isCorabaseIndexName = (name: string): boolean => /_(?:ix|ux)_[0-9a-f]{7}$/.test(name);
 
 const isOrderedMethod = (method: IndexMethod): boolean => method === "btree";
 
@@ -173,7 +173,7 @@ export const indexFingerprint = (spec: Omit<TableIndexSpec, "indexName">): strin
  */
 export const deriveIndexName = (spec: Omit<TableIndexSpec, "indexName">): string => {
     // Built suffix-first, so the two parts that carry meaning — the `_ix`/`_ux`
-    // tag that {@link isRebaseIndexName} matches on, and the fingerprint — are
+    // tag that {@link isCorabaseIndexName} matches on, and the fingerprint — are
     // never in the string being truncated. Composing the whole name and then
     // trimming it to 63 loses both, silently: an 80-byte table name yields
     // `xxxx…xxx_610bb9e` with the tag gone, so the index stops being
@@ -530,3 +530,7 @@ export const foreignKeyIndexSpec = (schema: string, table: string, column: strin
     };
     return { ...withoutName, indexName: deriveIndexName(withoutName), derived: "foreign-key" };
 };
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `isCorabaseIndexName` in 0.39. */
+export { isCorabaseIndexName as isRebaseIndexName };

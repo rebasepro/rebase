@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { agentSkillsDir, createServer, loadRebaseSkills } from "../src/index";
+import { agentSkillsDir, createServer, loadCorabaseSkills } from "../src/index";
 import { rawHandler } from "./helpers/server-handlers";
 
 // The project registry lives under the home directory; keep the suite off the real one.
@@ -31,7 +31,7 @@ describe("the Corabase agent skills over the skills extension", () => {
     });
 
     it("lists every shipped skill, each SKILL.md with its digest", async () => {
-        const catalog = await loadRebaseSkills();
+        const catalog = await loadCorabaseSkills();
         expect(catalog).toBeDefined();
         const send = rawHandler(createServer(catalog).server);
 
@@ -43,7 +43,7 @@ params: {} });
     });
 
     it("serves a skill's files byte for byte, matching the published digest", async () => {
-        const catalog = await loadRebaseSkills();
+        const catalog = await loadCorabaseSkills();
         const send = rawHandler(createServer(catalog).server);
         const uri = "skill://rebase-basics/SKILL.md";
 
@@ -68,7 +68,7 @@ params: { uri: `skill://rebase-basics/${path}` } });
     });
 
     it("keeps the Corabase resources beside the skills", async () => {
-        const catalog = await loadRebaseSkills();
+        const catalog = await loadCorabaseSkills();
         const send = rawHandler(createServer(catalog).server);
         const templates = await send({ method: "resources/templates/list",
 params: {} });
@@ -79,7 +79,7 @@ params: {} });
     it("starts without skills when they cannot be loaded, reporting on stderr only", async () => {
         const stdout = vi.spyOn(process.stdout, "write");
         const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
-        const catalog = await loadRebaseSkills(join(tmpdir(), "rebase-mcp-no-such-skills-dir"));
+        const catalog = await loadCorabaseSkills(join(tmpdir(), "rebase-mcp-no-such-skills-dir"));
         expect(catalog).toBeUndefined();
         expect(stdout).not.toHaveBeenCalled();
         expect(stderr).toHaveBeenCalledWith(expect.stringContaining("serving without agent skills"));

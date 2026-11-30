@@ -24,12 +24,12 @@ export function useSchemaDriftContext(): SchemaDriftContextValue {
 
 /**
  * Detects schema drift from an error object.
- * Checks both the error code (from `RebaseApiError`) and the message
+ * Checks both the error code (from `CorabaseApiError`) and the message
  * for schema drift indicators.
  */
 export function isSchemaDriftError(error: unknown): boolean {
     if (!error || typeof error !== "object") return false;
-    // RebaseApiError from the SDK has a `code` property
+    // CorabaseApiError from the SDK has a `code` property
     if ("code" in error && (error as { code?: string }).code === "SCHEMA_DRIFT") {
         return true;
     }

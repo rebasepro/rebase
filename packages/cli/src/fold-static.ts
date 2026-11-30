@@ -1,7 +1,7 @@
 /**
  * Folding a project's static apps into its backend bundle.
  *
- * Shared by `corabase build` and `corabase cloud deploy` deliberately. It lived in
+ * Shared by `cora build` and `cora cloud deploy` deliberately. It lived in
  * the build *command* first, and `deploy` rebuilds the bundle itself — so a
  * deploy silently produced a bundle without the frontend, packed 164 KB where
  * 39 MB was expected, and the site 404'd on the managed runtime exactly as if
@@ -23,7 +23,7 @@ import path from "path";
 import { execa } from "execa";
 import { assertBackendGuarded } from "./utils/backend-guard";
 import chalk from "chalk";
-import type { RebaseStaticRedirect, RebaseStaticRoute } from "@corabase/types";
+import type { CorabaseStaticRedirect, CorabaseStaticRoute } from "@corabase/types";
 import { foldStaticIntoBundle } from "./bundle";
 import { compareMountOrder, staticAppAddress } from "./manifest";
 import { toolStdio } from "./utils/tool-stdio";
@@ -37,9 +37,9 @@ export interface FoldableManifest {
         path?: string;
         spa?: boolean;
         cms?: string;
-        routes?: RebaseStaticRoute[];
+        routes?: CorabaseStaticRoute[];
         frameAncestors?: string[];
-        redirects?: RebaseStaticRedirect[];
+        redirects?: CorabaseStaticRedirect[];
         cleanUrls?: boolean;
     }>;
 }
@@ -54,7 +54,7 @@ export interface FoldOptions {
     /**
      * The static apps already built in this run, shared with `buildAssetApp`.
      * An app named here is not built again; an app built here is added. One
-     * `corabase build` used to run the admin's `vite build && tsc` twice — once
+     * `cora build` used to run the admin's `vite build && tsc` twice — once
      * to fold it, once for its own static bundle — with the same command, the
      * same environment and the same output directory.
      */
@@ -91,11 +91,11 @@ export interface FoldableApp {
     /** Where this app mounts the Corabase CMS, if it does. */
     cms?: string;
     /** Paths a custom function answers instead of the build. */
-    routes?: RebaseStaticRoute[];
+    routes?: CorabaseStaticRoute[];
     /** Origins besides its own that may frame it. */
     frameAncestors?: string[];
     /** Requests it answers with a redirect before its files. */
-    redirects?: RebaseStaticRedirect[];
+    redirects?: CorabaseStaticRedirect[];
     /** Serve `x.html` at `/x`. Present only when `true`. */
     cleanUrls?: boolean;
 }
@@ -211,8 +211,8 @@ export function assertBuiltForPath(
  * A built app is a production artifact by construction, so build it as one. Not
  * a formality: the scaffold's `.env` carries `NODE_ENV=development` for the dev
  * backend, and Vite's `loadEnv` promotes a `NODE_ENV` found in an env file into
- * the build unless the environment already sets one. So `corabase build` and
- * `corabase cloud deploy` shipped a *development* bundle — `import.meta.env.DEV
+ * the build unless the environment already sets one. So `cora build` and
+ * `cora cloud deploy` shipped a *development* bundle — `import.meta.env.DEV
  * === true`, development React, dev-only branches live — from commands whose
  * whole purpose is to produce something deployable. Setting it here is what
  * closes it: Vite consults the env file's NODE_ENV only when `process.env`
@@ -232,7 +232,7 @@ export function assertBuiltForPath(
  * custom domain is added.
  *
  * Vite prioritises `process.env.VITE_*` over `.env` files, so an explicit
- * `VITE_API_URL=https://api.example.com corabase cloud deploy` still wins — the
+ * `VITE_API_URL=https://api.example.com cora cloud deploy` still wins — the
  * cross-origin escape hatch stays open, it just has to be deliberate. Nothing on
  * this path loads the project `.env` into `process.env`, so a value inherited
  * here really was set by the caller.
@@ -263,7 +263,7 @@ export async function foldFrontendIntoBundle(options: FoldOptions): Promise<Fold
     if (apps.length === 0) return [];
 
     // A frontend that builds without the backend guard can ship backend code.
-    // `corabase build` refused it already; a cloud deploy rebuilds through here.
+    // `cora build` refused it already; a cloud deploy rebuilds through here.
     await assertBackendGuarded(projectRoot);
 
     const outcomes: FoldOutcome[] = [];

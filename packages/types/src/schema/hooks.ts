@@ -1,4 +1,4 @@
-import type { RebaseCallContext } from "../call_context";
+import type { CorabaseCallContext } from "../call_context";
 import type { GeneratedDatabase } from "../types/register";
 import type { User } from "../users";
 import type { EntityStatus } from "../types/entities";
@@ -24,7 +24,7 @@ export interface TableHookProps<USER extends User = User> {
      * a schema's own hooks typed from that same schema is a cycle TypeScript
      * refuses.
      */
-    context: RebaseCallContext<USER, GeneratedDatabase>;
+    context: CorabaseCallContext<USER, GeneratedDatabase>;
 }
 
 /**

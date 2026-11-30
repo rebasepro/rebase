@@ -77,14 +77,14 @@ export default defineConfig(() => ({
             /**
              * Two entries, and `cli` is not optional.
              *
-             * `corabase schema generate`, every `corabase db …` and `rebase
+             * `cora schema generate`, every `cora db …` and `rebase
              * introspect` shell into the driver's own CLI, which the parent CLI
              * locates as `<pkg>/dist/cli.js` or `<pkg>/src/cli.ts`. Only the
              * second ever existed, and it worked solely because `files` shipped
              * `src` — so removing `src` from the tarball to halve its size
              * (dff34e8688) deleted the driver's entire command surface from
              * every published copy, in silence. 0.18.0 shipped that way: a
-             * scaffolded project's first `corabase dev` could not regenerate its
+             * scaffolded project's first `cora dev` could not regenerate its
              * schema, reported "Dependencies are not installed" at a project
              * that had just installed cleanly, and answered every
              * `GET /api/data/*` with `Table not found for collection 'posts'`.

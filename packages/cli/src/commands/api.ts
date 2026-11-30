@@ -1,8 +1,8 @@
 /**
- * CLI command: corabase api [METHOD] <path>
+ * CLI command: cora api [METHOD] <path>
  *
  * Any route a Corabase app serves, with the target and credential every project
- * command resolves (`utils/project-target.ts`): the local `corabase dev`, a
+ * command resolves (`utils/project-target.ts`): the local `cora dev`, a
  * server named by `--url` or `CORABASE_BASE_URL`, or a Corabase Cloud project
  * through the console's Studio proxy. Shaped after `gh api`.
  *
@@ -30,7 +30,7 @@ import {
     startProjectCommand
 } from "../utils/project-command";
 
-/** The flags `corabase api` takes, on top of the target flags. */
+/** The flags `cora api` takes, on top of the target flags. */
 export const API_FLAGS = {
     ...PROJECT_TARGET_FLAGS,
     "--method": String,
@@ -49,7 +49,7 @@ export const API_FLAGS = {
 
 const METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
 
-/** What one `corabase api` line asks for. Exported for its tests. */
+/** What one `cora api` line asks for. Exported for its tests. */
 export interface ApiRequestPlan {
     method: string;
     path: string;
@@ -69,8 +69,8 @@ export function resolveApiPath(raw: string): string {
     const trimmed = raw.trim();
     if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) {
         throw new UsageError(
-            `\`corabase api\` takes a path, not a URL (${trimmed}). Name the server with --url and the path after it: `
-            + "corabase api --url https://example.com /api/health."
+            `\`cora api\` takes a path, not a URL (${trimmed}). Name the server with --url and the path after it: `
+            + "cora api --url https://example.com /api/health."
         );
     }
     return trimmed.startsWith("/") ? trimmed : `/api/${trimmed}`;
@@ -114,7 +114,7 @@ export function typedFieldValue(raw: string): unknown {
 /**
  * Resolve a line into the request it describes. Exported for its tests.
  *
- * The method is the first argument when it is one (`corabase api DELETE
+ * The method is the first argument when it is one (`cora api DELETE
  * data/posts/1`), `--method`, or GET — POST when the line carries a body.
  * Fields go into the query string of a GET, HEAD or DELETE and into a JSON
  * body otherwise, as with `gh api`.
@@ -126,13 +126,13 @@ export function resolveApiRequest(rawArgs: string[]): { plan: ApiRequestPlan; fl
     if (words.length === 2) {
         const first = words[0].toUpperCase();
         if (!METHODS.has(first)) {
-            throw new UsageError(`\`corabase api\` takes [METHOD] <path>; "${words[0]}" is not an HTTP method.`);
+            throw new UsageError(`\`cora api\` takes [METHOD] <path>; "${words[0]}" is not an HTTP method.`);
         }
         if (method && method !== first) throw new UsageError(`The method is given twice: ${first} and --method ${method}.`);
         method = first;
         words = words.slice(1);
     }
-    if (words.length !== 1) throw new UsageError("`corabase api` needs a path: corabase api data/posts (see `corabase api --help`).");
+    if (words.length !== 1) throw new UsageError("`cora api` needs a path: cora api data/posts (see `cora api --help`).");
     const plan = buildApiPlan({
         method,
         path: resolveApiPath(words[0]),
@@ -157,7 +157,7 @@ export interface ApiRequestParts {
 
 /**
  * Resolve the parts of a line into the request they describe. Shared by
- * `corabase api` and `corabase functions invoke`. Exported for tests.
+ * `cora api` and `cora functions invoke`. Exported for tests.
  *
  * The method is the one given, or GET — POST with `--input`. Fields go into
  * the query string of a GET, HEAD or DELETE and into a JSON body otherwise.
@@ -186,7 +186,7 @@ export function buildApiPlan(parts: ApiRequestParts): ApiRequestPlan {
     }
 
     // GET unless the line says otherwise. `gh api` switches to POST as soon as
-    // a field is added; here that would turn `corabase api data/posts -f limit=5`
+    // a field is added; here that would turn `cora api data/posts -f limit=5`
     // into creating a row. A write is named (`POST`, `-X PATCH`) or carries a
     // whole body (`--input`).
     const resolvedMethod = method ?? (input !== undefined ? "POST" : "GET");
@@ -325,11 +325,11 @@ function printApiHelp(): void {
         ],
         notes: [
             "Examples:",
-            "  corabase api data/posts -f status=eq.published -f limit=5",
-            "  corabase api POST data/posts -F title=Hello -F published=true",
-            "  corabase api /api/admin/rls-audit --project acme",
-            "  corabase api functions/hello --anon",
-            "A non-2xx answer is printed and exits 1. The everyday operations have their own commands: corabase data, users, cron, storage, functions, logs."
+            "  cora api data/posts -f status=eq.published -f limit=5",
+            "  cora api POST data/posts -F title=Hello -F published=true",
+            "  cora api /api/admin/rls-audit --project acme",
+            "  cora api functions/hello --anon",
+            "A non-2xx answer is printed and exits 1. The everyday operations have their own commands: cora data, users, cron, storage, functions, logs."
         ]
     });
 }

@@ -359,7 +359,7 @@ export interface BaseProperty<CustomProps = unknown> {
      * for the SQL column name, bypassing any snake_case conversion of
      * the property key.
      *
-     * This is automatically populated by `corabase schema introspect`
+     * This is automatically populated by `cora schema introspect`
      * to guarantee an exact match with the live database schema.
      *
      * For manually-authored collections you can omit this — the framework
@@ -445,10 +445,10 @@ export interface BaseProperty<CustomProps = unknown> {
      *
      * Give the expression, in the template form `isId` takes
      * (``databaseDefault: "sql`gen_random_uuid()`"``), and the schema planner
-     * writes it as the column's `DEFAULT`, so `corabase db push` keeps it. `true`
+     * writes it as the column's `DEFAULT`, so `cora db push` keeps it. `true`
      * declares a DEFAULT someone else wrote: the planner writes none, and
-     * `corabase db push` leaves the one the database holds as it is. "Import
-     * from table" and `corabase schema introspect` set the expression they read.
+     * `cora db push` leaves the one the database holds as it is. "Import
+     * from table" and `cora schema introspect` set the expression they read.
      */
     databaseDefault?: boolean | SqlExpression;
 
@@ -1298,7 +1298,7 @@ export type StorageConfig = {
     /**
      * Key referencing a named storage backend from the StorageRegistry.
      * Must match a `StorageSourceDefinition.key` or a key registered
-     * in `initializeRebaseBackend({ storage: { ... } })`.
+     * in `initializeCorabaseBackend({ storage: { ... } })`.
      *
      * When omitted, the default storage source is used.
      *

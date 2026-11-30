@@ -6,16 +6,16 @@
  * the bundled `dist` a published CLI ships — there is no second file for a
  * build config to forget.
  *
- * It is deliberately detached from whoever started it. `corabase db push` in one
- * terminal and `corabase dev` in another must reach the same database, because
+ * It is deliberately detached from whoever started it. `cora db push` in one
+ * terminal and `cora dev` in another must reach the same database, because
  * two processes opening one PGlite data directory would corrupt it, so the
  * daemon belongs to the *project* rather than to a command. What starts it is
- * incidental; what stops it is an explicit `corabase db stop`, an idle timeout,
+ * incidental; what stops it is an explicit `cora db stop`, an idle timeout,
  * or the machine going away.
  *
  * PGlite is imported dynamically. It is an optional dependency carrying a 25MB
  * WASM build, and the cost of that must fall only on someone who actually uses
- * the managed database — never on `corabase init`, and never on a CLI startup
+ * the managed database — never on `cora init`, and never on a CLI startup
  * that is about to print help.
  */
 
@@ -99,7 +99,7 @@ export async function loadExtensions(): Promise<Record<string, unknown>> {
                 `Could not load "${extension.module}", which supplies the ${extension.name} extension: ` +
                 `${err instanceof Error ? err.message : String(err)}\n` +
                 "It is an optional dependency of @corabase/cli — reinstall the project, " +
-                "or run `corabase dev --docker` to use a real Postgres instead."
+                "or run `cora dev --docker` to use a real Postgres instead."
             );
         }
         const bundle = module[extension.export];

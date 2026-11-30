@@ -1,5 +1,5 @@
 /**
- * `corabase cloud access …` and `corabase cloud access invites …`.
+ * `cora cloud access …` and `cora cloud access invites …`.
  *
  * Pinned: the exact request each action sends to the control plane
  * (`project-access` and `invites`, project-scoped); every change takes a login
@@ -98,7 +98,7 @@ async function run(...words: string[]): Promise<{ out: string; exited: boolean }
     return { out: chunks.join(""), exited };
 }
 
-describe("corabase cloud access", () => {
+describe("cora cloud access", () => {
     it("lists who can reach the project with GET project-access/<project>", async () => {
         const { out, exited } = await run("--json");
         expect(exited).toBe(false);
@@ -183,7 +183,7 @@ describe("corabase cloud access", () => {
     });
 });
 
-describe("corabase cloud access invites", () => {
+describe("cora cloud access invites", () => {
     it("lists the project's pending invitations with GET invites/project/<project>", async () => {
         const { out } = await run("invites", "--json");
         expect(invoke).toHaveBeenCalledWith("invites", undefined, { method: "GET", path: "project/proj-1" });

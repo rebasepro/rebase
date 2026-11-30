@@ -1,8 +1,8 @@
-import { RebaseApiError } from "../errors";
+import { CorabaseApiError } from "../errors";
 import type { EntityStatus } from "../types/entities";
 import type { FilterValues } from "../types/filter-operators";
 import type { OrderByTuple } from "../types/filter-operators";
-import type { RebaseCallContext } from "../call_context";
+import type { CorabaseCallContext } from "../call_context";
 import type { AggregateGroupTransform, IncludeSpec, LogicalCondition } from "./data";
 import type { CollectionUpdateMeta } from "../types/websockets";
 
@@ -106,7 +106,7 @@ export interface ListLimitBounds {
  *
  * @group Errors
  */
-export class ListLimitError extends RebaseApiError {
+export class ListLimitError extends CorabaseApiError {
     /** The ceiling that was exceeded — what the caller should page by instead. */
     readonly maxLimit: number;
 
@@ -531,7 +531,7 @@ export interface CallerSqlOptions {
  *
  * Implement this interface to connect a custom backend (or use a built-in
  * driver such as the Firestore one) and register it on
- * `<Rebase dataSources>`. The SDK reads a driver through `buildSdkData`
+ * `<Corabase dataSources>`. The SDK reads a driver through `buildSdkData`
  * (`@corabase/common`), and tables are routed to it by their `dataSource` key.
  *
  * For *consuming* data in application code, use `client.data` /
@@ -580,11 +580,11 @@ export interface DataDriver {
     listenOne?<M extends Record<string, unknown> = Record<string, unknown>>(props: ListenOneProps<M>): () => void;
 
     /**
-     * Let `<Rebase>` hear about changes this driver learns of that it did not
+     * Let `<Corabase>` hear about changes this driver learns of that it did not
      * write itself — rows another process wrote, or ones an agent changed
      * through the driver's own backend.
      *
-     * `<Rebase>` calls it once per driver it holds, while it is mounted, and
+     * `<Corabase>` calls it once per driver it holds, while it is mounted, and
      * calls the function it returns when it unmounts. The driver calls
      * `onExternalChange(path)` with the path of each collection that changed
      * (the path the driver stores it under, as {@link FetchCollectionProps.path}
@@ -595,7 +595,7 @@ export interface DataDriver {
      * {@link listenCollection} is left alone, so a driver that already pushes
      * the change there gains nothing from announcing it here.
      *
-     * Writes made through `<Rebase>` itself need no announcement: they are
+     * Writes made through `<Corabase>` itself need no announcement: they are
      * signalled as they succeed.
      *
      * Optional: a driver that learns of no outside changes leaves it out.
@@ -819,7 +819,7 @@ export interface DataDriver {
      * `afterRead`, no per-field read rules.
      *
      * For whole-store sweeps run by the server itself, never for a read served
-     * to anyone. `corabase storage orphans` reads it to find the files no row
+     * to anyone. `cora storage orphans` reads it to find the files no row
      * names: read through `fetchCollection` instead, a `beforeQuery` scoping
      * rows to `context.user` (there is none in a sweep) or an `afterRead` that
      * rewrites a file field hides references, and the files they name are

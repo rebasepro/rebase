@@ -1,11 +1,11 @@
 /**
- * Which database `corabase status` reports the project on.
+ * Which database `cora status` reports the project on.
  *
  * It resolved the database with the same order every command uses, and then
  * told the status view only about the managed case: on Postgres in Docker —
- * `corabase dev --docker`, remembered, with `.env`'s DATABASE_URL commented out —
+ * `cora dev --docker`, remembered, with `.env`'s DATABASE_URL commented out —
  * the default database read `○ … has no connection string — set DATABASE_URL`
- * while `corabase dev --docker` served the project from it. And a checkout
+ * while `cora dev --docker` served the project from it. And a checkout
  * switched to a branch said nothing about it.
  */
 import fs from "fs";
@@ -42,21 +42,21 @@ afterEach(() => {
     fs.rmSync(root, { recursive: true, force: true });
 });
 
-/** Writes the project's `.env` and returns it parsed, the way `corabase status` holds it. */
+/** Writes the project's `.env` and returns it parsed, the way `cora status` holds it. */
 function writeEnv(values: Record<string, string>): Record<string, string> {
     fs.writeFileSync(path.join(root, ".env"), Object.entries(values).map(([k, v]) => `${k}=${v}\n`).join(""));
     return values;
 }
 
 describe("statusDatabase", () => {
-    it("reports the compose database after `corabase dev --docker`", async () => {
+    it("reports the compose database after `cora dev --docker`", async () => {
         recordLastDevDatabase(root, "docker");
 
         const resolved = await statusDatabase(root, writeEnv({ DATABASE_PASSWORD: "s3cret" }));
 
         expect(resolved.managedDatabase).toBeUndefined();
         expect(resolved.dockerDatabase?.url).toContain("@127.0.0.1:1/rebase");
-        expect(resolved.dockerDatabase?.detail).toContain("Postgres in Docker, as the last `corabase dev --docker` did · 127.0.0.1:1/rebase");
+        expect(resolved.dockerDatabase?.detail).toContain("Postgres in Docker, as the last `cora dev --docker` did · 127.0.0.1:1/rebase");
         expect(resolved.dockerDatabase?.detail).toContain("not running");
         // No password in a line people paste into issues.
         expect(resolved.dockerDatabase?.detail).not.toContain("s3cret");

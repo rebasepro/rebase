@@ -264,7 +264,7 @@ function freezeRecord(value: unknown): void {
  * `"posts"`, still with the one type argument. Without a type argument the
  * slug is any string and the options are accepted loosely typed.
  *
- * The result is frozen; pass it to `<RebaseCMS tableCustomizations>`. Unknown
+ * The result is frozen; pass it to `<CorabaseCMS tableCustomizations>`. Unknown
  * options, legacy `admin` names and components that are not values throw here,
  * with what to write instead.
  *

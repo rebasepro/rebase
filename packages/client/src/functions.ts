@@ -1,5 +1,5 @@
 import type { Transport } from "./transport";
-import { RebaseClientError } from "@corabase/types";
+import { CorabaseClientError } from "@corabase/types";
 
 /**
  * Client interface for invoking custom backend functions.
@@ -50,7 +50,7 @@ import type { FunctionInvokeOptions } from "@corabase/types";
  * - Base URL resolution
  * - JWT injection via `Authorization: Bearer`
  * - 401 retry / `onUnauthorized` flow
- * - Consistent error throwing via `RebaseApiError`
+ * - Consistent error throwing via `CorabaseApiError`
  *
  * @internal
  */
@@ -75,11 +75,11 @@ export function createFunctionsClient(transport: Transport): FunctionsClient {
             // wrong in the worst way: `invoke("storage-provision/<id>")` became
             // `POST /api/functions/storage-provision%2F<id>`, which matches no
             // route, so a route that exists answered a bare 404. That shipped,
-            // and `corabase cloud storage create` read as an unimplemented feature
+            // and `cora cloud storage create` read as an unimplemented feature
             // — including to the person who had implemented it. The sub-path
             // belongs in `options.path`.
             if (name.includes("/")) {
-                throw new RebaseClientError(
+                throw new CorabaseClientError(
                     `Invalid function name "${name}": a function name is a single path segment. ` +
                     "Pass anything after it as `options.path` — " +
                     `invoke("${name.split("/")[0]}", payload, { path: "${name.split("/").slice(1).join("/")}" }).`,
@@ -99,7 +99,7 @@ export function createFunctionsClient(transport: Transport): FunctionsClient {
             // http(s) URL — `..\..\admin` leaves the function as surely.
             const pathPart = (options?.path ?? "").replace(/[\t\n\r]/g, "").split(/[?#]/)[0];
             if (isDotSegment(name) || pathPart.split(/[/\\]/).some(isDotSegment)) {
-                throw new RebaseClientError(
+                throw new CorabaseClientError(
                     `Invalid function route "${name}${options?.path ? ` + ${options.path}` : ""}": ` +
                     "a `.` or `..` segment would leave /functions/" + name + ".",
                     { code: "INVALID_FUNCTION_PATH", details: { name, path: options?.path } }
@@ -133,7 +133,7 @@ export function createFunctionsClient(transport: Transport): FunctionsClient {
             const responseType = options?.responseType ?? "json";
             if (responseType !== "json") {
                 if (!transport.requestRaw) {
-                    throw new RebaseClientError(
+                    throw new CorabaseClientError(
                         `responseType "${responseType}" needs a transport that can hand back the raw response.`,
                         { code: "UNSUPPORTED_OPTION", details: { responseType } }
                     );

@@ -9,7 +9,7 @@
  *
  * @example Built-in auth (default — zero config change)
  * ```ts
- * initializeRebaseBackend({
+ * initializeCorabaseBackend({
  *   auth: { jwtSecret: "...", google: { clientId: "..." } },
  *   database: createPostgresAdapter({ ... }),
  * });
@@ -19,7 +19,7 @@
  * ```ts
  * import { createCustomAuthAdapter } from "@corabase/server";
  *
- * initializeRebaseBackend({
+ * initializeCorabaseBackend({
  *   auth: createCustomAuthAdapter({
  *     verifyRequest: async (req) => { ... },
  *   }),

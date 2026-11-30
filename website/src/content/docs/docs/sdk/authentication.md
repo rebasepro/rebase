@@ -190,7 +190,7 @@ await client.auth.linkAnonymous("user@example.com", "correct-horse-battery");
 A guest that never comes back stays as a row. An administrator clears
 them with `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` and
 `client.admin.deleteGuests({ lastSeenBefore })`, or on Corabase Cloud with
-[`corabase cloud guests`](/docs/cli/cloud/#guests). These only ever touch guests,
+[`cora cloud guests`](/docs/cli/cloud/#guests). These only ever touch guests,
 and `deleteGuests` works in batches: repeat it while `remaining` is not 0, with
 `offset` set to how many it has skipped so far.
 
@@ -302,7 +302,7 @@ refuses early still gets one refresh, then one retry per request.
 ## Where the Session Lives: `authFlowMode`
 
 ```typescript
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: API_URL,
     auth: { authFlowMode: "cookie" }
 });
@@ -314,7 +314,7 @@ const client = createRebaseClient({
 | `"json"` | Returned in the response body, kept in `storage` (`localStorage` by default) | Off the browser (Node, workers, React Native), and in a browser when you pass your own `storage` |
 
 Cookie mode needs `auth.cookieAuth` on the backend: the Corabase runtime (and so
-Corabase Cloud) always turns it on, and since 0.30 so does `initializeRebaseBackend`
+Corabase Cloud) always turns it on, and since 0.30 so does `initializeCorabaseBackend`
 unless it sets `cookieAuth: false`. Json mode works against either: its auth
 requests carry `x-rebase-auth-flow: json`, answered with the refresh token in the
 body. A backend older than 0.29 hands a json client none, so its session ends
@@ -374,7 +374,7 @@ function useCurrentUser() {
 }
 ```
 
-`useRebaseAuthController` in `@corabase/app` already does this, so an app built
+`useCorabaseAuthController` in `@corabase/app` already does this, so an app built
 on the generated template gets it for free. Data requests need not wait: one made
 mid-restore is sent once it settles — as the restored user, or anonymously — so a
 first render never reads a public listing in place of the user's own.
@@ -552,10 +552,10 @@ const config = await client.auth.getAuthConfig();
 By default, sessions are stored in `localStorage`. You can customize this with the `auth` option:
 
 ```typescript
-import { createRebaseClient, createCookieStorage } from "@corabase/client";
+import { createCorabaseClient, createCookieStorage } from "@corabase/client";
 
 // Use cookies instead of localStorage
-const client = createRebaseClient({
+const client = createCorabaseClient({
     baseUrl: import.meta.env.VITE_API_URL,
     auth: {
         storage: createCookieStorage({

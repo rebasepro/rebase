@@ -20,21 +20,21 @@ This is the central orchestrator for any Corabase backend. It provides the frame
 
 | Export | Description |
 |--------|-------------|
-| `initializeRebaseBackend(config)` | The one-call boot: `createRebaseBackend`, then `mount`, `attachRealtime` and `start`. Returns the backend, already serving. |
-| `createRebaseBackend(options)` | Builds the backend (drivers, auth, storage, route groups, the in-process client) and mounts, starts and listens to nothing. `provision` (`true`, `false` or `{ collections, realtime }`) decides what it may change in the database. The tables come from `tables` + `defaultRls`, or `schemaDir`; `hooks` are the global table hooks. New in 0.25. |
-| `RebaseBackend` | What both return: `routes.auth/data/storage/functions/admin/cron/meta/schema()` (each a mountable Hono sub-app), `mount(app, { basePath })`, `attachRealtime(server, { path })`, `start()`, `shutdown()`, `fetch(request)`, `rebase`, `setTableHooks(slug, hooks)`, `getTableDescriptors()`, and the services (`driver`, `cronScheduler`, `jobQueue`, …). |
-| `rebase` | Server-side singleton — a `RebaseServerClient` (from `@corabase/types`): the client without `data`, plus `dataAsAdmin`. Available after init. Admin-scoped access to data (RLS is evaluated as the service identity, not skipped), auth, email, and storage. |
+| `initializeCorabaseBackend(config)` | The one-call boot: `createCorabaseBackend`, then `mount`, `attachRealtime` and `start`. Returns the backend, already serving. |
+| `createCorabaseBackend(options)` | Builds the backend (drivers, auth, storage, route groups, the in-process client) and mounts, starts and listens to nothing. `provision` (`true`, `false` or `{ collections, realtime }`) decides what it may change in the database. The tables come from `tables` + `defaultRls`, or `schemaDir`; `hooks` are the global table hooks. New in 0.25. |
+| `CorabaseBackend` | What both return: `routes.auth/data/storage/functions/admin/cron/meta/schema()` (each a mountable Hono sub-app), `mount(app, { basePath })`, `attachRealtime(server, { path })`, `start()`, `shutdown()`, `fetch(request)`, `rebase`, `setTableHooks(slug, hooks)`, `getTableDescriptors()`, and the services (`driver`, `cronScheduler`, `jobQueue`, …). |
+| `rebase` | Server-side singleton — a `CorabaseServerClient` (from `@corabase/types`): the client without `data`, plus `dataAsAdmin`. Available after init. Admin-scoped access to data (RLS is evaluated as the service identity, not skipped), auth, email, and storage. |
 | `loadEnv()` | Validates `process.env` against the Corabase env schema (Zod). Auto-generates dev secrets. Supports `extend` for custom vars. |
 | `serveSPA(app, config)` | Mounts SPA static-file serving + index.html fallback on a Hono app. |
-| `RebaseBackendConfig` | Config type for `initializeRebaseBackend`. |
-| `RebaseAuthConfig` | Auth config type (JWT, OAuth providers, hooks, service key). |
-| `RebaseBackendInstance` | `initializeRebaseBackend`'s return type, the same as `RebaseBackend`. |
+| `CorabaseBackendConfig` | Config type for `initializeCorabaseBackend`. |
+| `CorabaseAuthConfig` | Auth config type (JWT, OAuth providers, hooks, service key). |
+| `CorabaseBackendInstance` | `initializeCorabaseBackend`'s return type, the same as `CorabaseBackend`. |
 | `loadFunctions(dir)` / `loadCrons(dir)` | Read a directory of function or cron files into the `functions` / `crons` option values (`{ [name]: app }`, `{ [id]: definition }`). `declareCrons(crons)` records crons in the resource graph. New in 0.25; `loadFunctionsFromDirectory`, `loadFunctionsWithDiagnostics`, `loadCronJobsFromDirectory` and `loadCronJobsWithDiagnostics` are deprecated. |
 | `loadBackendSchema(dir)` | Reads a `backend/schema` directory the way boot does: the tables and views its `index.ts` exports, and its `defaultRls`. New in 0.31. |
 | `createCallContext(partial)` | Builds the `context` a table hook receives, to call one from a test. New in 0.25. |
-| `RebaseEnv` | Zod-inferred type of validated environment variables. |
+| `CorabaseEnv` | Zod-inferred type of validated environment variables. |
 | `z` | The runtime's own Zod instance. Build `loadEnv({ extend })` schemas with this one — a schema from a second copy of zod is silently ignored. |
-| `_setRebaseMock` / `_resetRebaseMock` | Test helpers to mock the `rebase` singleton (NODE_ENV=test only). |
+| `_setCorabaseMock` / `_resetCorabaseMock` | Test helpers to mock the `rebase` singleton (NODE_ENV=test only). |
 
 Also exports `HonoEnv`, the auth, email, storage, history and cron modules, custom functions, logging utilities, and the driver registry. The abstract driver interfaces (`DatabaseAdapter`, `AuthAdapter`, `DataDriver`, …) are not re-exported: import them from `@corabase/types`.
 
@@ -47,7 +47,7 @@ import { createServer } from "node:http";
 import { getRequestListener } from "@hono/node-server";
 import { Hono } from "hono";
 import path from "node:path";
-import { initializeRebaseBackend, loadEnv, serveSPA, type HonoEnv } from "@corabase/server";
+import { initializeCorabaseBackend, loadEnv, serveSPA, type HonoEnv } from "@corabase/server";
 import { createPostgresAdapter } from "@corabase/server-postgres";
 
 // 1. Load and validate environment
@@ -58,7 +58,7 @@ const app = new Hono<HonoEnv>();
 const server = createServer(getRequestListener(app.fetch));
 
 // 3. Initialize Corabase
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
   app,
   server,
   database: createPostgresAdapter({ connection: db, schema: { tables, enums, relations } }),
@@ -94,15 +94,15 @@ serveSPA(app, { frontendPath: "./frontend/dist" });
 server.listen(env.PORT);
 ```
 
-`initializeRebaseBackend` is a shortcut. One step under it, each part is a call
+`initializeCorabaseBackend` is a shortcut. One step under it, each part is a call
 you make, so you can mount only some route groups, at paths of your own, or
 leave the timers to another process (0.25+):
 
 ```typescript
-import { createRebaseBackend } from "@corabase/server";
+import { createCorabaseBackend } from "@corabase/server";
 import { createPostgresAdapter } from "@corabase/server-postgres";
 
-const backend = await createRebaseBackend({
+const backend = await createCorabaseBackend({
   database: createPostgresAdapter({ connection: db, schema: { tables, enums, relations } }),
   tables: [posts, users],   // defineTable / defineAuthTable results
   auth: { jwtSecret: env.JWT_SECRET },

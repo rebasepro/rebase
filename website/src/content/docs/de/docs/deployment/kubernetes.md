@@ -1,5 +1,5 @@
 ---
-sourceHash: a5f4b8da13b43fae
+sourceHash: c2ccd1ce09d6ace4
 title: Kubernetes
 sidebar_label: Kubernetes
 description: Bereitstellung von Corabase auf einem Kubernetes-Cluster mit dem offiziellen Helm-Chart – ein Deployment oder mehrere, ein Migrations-Job, der das Schema verwaltet, und statische Apps auf demselben Host.
@@ -96,7 +96,7 @@ Die Bereitstellung des Admins ist dann lediglich eine Erhöhung des Image-Tags a
 
 `migrationJob.enabled` (Standard) führt einen `pre-install,pre-upgrade`-Job aus, der die Bereitstellung vornimmt und sich beendet; jeder Pod startet mit `CORABASE_MIGRATE_ON_BOOT=none`. Nichts im Request-Pfad besitzt das Tabellenschema, was die sauberste Lösung für „genau ein Prozess provisioniert das Schema“ darstellt – es ist keine Regel mehr, an die man aktiv denken muss. Die Pods halten beim Booten weiterhin die Framework-eigenen Tabellen (Auth, API-Keys, Jobs, Cron) aktuell; `provision: false` unterbindet auch das, rendert keinen Job und überlässt das Schema einem [Bereitstellungslauf](/docs/deployment/self-hosting/#when-only-your-change-process-may-change-the-database) im Rahmen Ihres eigenen Change-Prozesses.
 
-`mode: ensure` erstellt additiv, was fehlt, und ist der einzige Modus, den das Runtime-Image akzeptiert. `push` wird beim Booten verweigert: Das Anwenden von Änderungen am Tabellenschema ist destruktiv, und ein `corabase db push` aus einem Checkout oder der CI simuliert die Änderung vorab (Dry-Run), verweigert destruktive Änderungen ohne Bestätigung und kann vorher ein Backup erstellen – all das kann ein unbeaufsichtigt startender Pod nicht leisten.
+`mode: ensure` erstellt additiv, was fehlt, und ist der einzige Modus, den das Runtime-Image akzeptiert. `push` wird beim Booten verweigert: Das Anwenden von Änderungen am Tabellenschema ist destruktiv, und ein `cora db push` aus einem Checkout oder der CI simuliert die Änderung vorab (Dry-Run), verweigert destruktive Änderungen ohne Bestätigung und kann vorher ein Backup erstellen – all das kann ein unbeaufsichtigt startender Pod nicht leisten.
 
 ## Was das Chart verweigert zu rendern
 

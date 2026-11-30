@@ -17,7 +17,7 @@ interface SearchConfig {
 /**
  * Options for building the Corabase Search Controller
  */
-export interface RebaseSearchControllerOptions {
+export interface CorabaseSearchControllerOptions {
     /**
      * The Firebase region where the extension is deployed.
      */
@@ -58,13 +58,13 @@ export interface RebaseSearchControllerOptions {
  *
  * @example
  * ```typescript
- * import { buildRebaseSearchController } from "@corabase/firebase";
+ * import { buildCorabaseSearchController } from "@corabase/firebase";
  *
  * // Using the extension (recommended)
- * const textSearchControllerBuilder = buildRebaseSearchController();
+ * const textSearchControllerBuilder = buildCorabaseSearchController();
  *
  * // Or with custom Typesense instance
- * const textSearchControllerBuilder = buildRebaseSearchController({
+ * const textSearchControllerBuilder = buildCorabaseSearchController({
  *   customConfig: {
  *     host: "your-typesense-instance.com",
  *     apiKey: "your-api-key"
@@ -89,8 +89,8 @@ export interface RebaseSearchControllerOptions {
  *
  * @group Firebase
  */
-export function buildRebaseSearchController(
-    options?: RebaseSearchControllerOptions
+export function buildCorabaseSearchController(
+    options?: CorabaseSearchControllerOptions
 ): FirestoreTextSearchControllerBuilder {
     const region = options?.region || "us-central1";
     const extensionInstanceId = options?.extensionInstanceId || "typesense-search";
@@ -355,3 +355,9 @@ export function buildRebaseSearchController(
 search };
     };
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseSearchControllerOptions` in 0.39. */
+export type { CorabaseSearchControllerOptions as RebaseSearchControllerOptions };
+/** @deprecated Renamed to `buildCorabaseSearchController` in 0.39. */
+export { buildCorabaseSearchController as buildRebaseSearchController };

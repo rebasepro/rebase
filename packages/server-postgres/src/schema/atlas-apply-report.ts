@@ -1,5 +1,5 @@
 /**
- * Atlas's `schema apply --auto-approve` report, as `corabase db push` shows it.
+ * Atlas's `schema apply --auto-approve` report, as `cora db push` shows it.
  *
  * Atlas prints its plan ("Planning migration statements …"), a separator, and
  * then the run ("Applying approved migration …"), echoing every statement in

@@ -2,7 +2,7 @@
  * Which organization an org-scoped command acts on, and `orgs members invite`
  * on the control plane Corabase Cloud runs today.
  *
- * Pinned: `--org`, then `corabase cloud use`, then the linked project's
+ * Pinned: `--org`, then `cora cloud use`, then the linked project's
  * organization — read off the project record, the link's own `orgId` only when
  * that cannot answer, and never from a link to another control plane or a
  * direct link — and a human-mode note saying the linked one was used. `orgs
@@ -96,7 +96,7 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-const argv = (...words: string[]) => ["node", "corabase", "cloud", "orgs", ...words];
+const argv = (...words: string[]) => ["node", "cora", "cloud", "orgs", ...words];
 const out = () => JSON.parse(stdout.join(""));
 
 describe("resolveOrgScope", () => {
@@ -153,8 +153,8 @@ describe("orgs members list with no --org and no `cloud use`", () => {
         const error = out().error;
         expect(error.code).toBe("no_org");
         expect(error.hint).toContain("--org <id>");
-        expect(error.hint).toContain("corabase cloud use");
-        expect(error.hint).toContain("corabase cloud link");
+        expect(error.hint).toContain("cora cloud use");
+        expect(error.hint).toContain("cora cloud link");
     });
 
     it("never deletes an organization it inferred from the link", async () => {

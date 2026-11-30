@@ -1,7 +1,7 @@
 /**
  * Deploying a project as a managed **bundle** rather than a source build.
  *
- * `corabase cloud deploy --bundle` builds the bundle, tars it, uploads it to the
+ * `cora cloud deploy --bundle` builds the bundle, tars it, uploads it to the
  * control plane's bundle endpoint, and triggers a deploy carrying the bundle id
  * and its generated manifest. The control plane resolves a runtime from the
  * manifest's range and runs the platform image with this bundle — the managed
@@ -15,21 +15,21 @@
 import fs from "fs";
 import path from "path";
 import { spawn, execFileSync } from "child_process";
-import type { RebaseBundleManifest } from "@corabase/types";
+import type { CorabaseBundleManifest } from "@corabase/types";
 import type { RebuildSource } from "./rebuild-source";
 import { toolStdio } from "../../utils/tool-stdio";
 
 /** Read and shallow-validate a built bundle's manifest. */
-export function readBundleManifest(bundleDir: string): RebaseBundleManifest {
+export function readBundleManifest(bundleDir: string): CorabaseBundleManifest {
     const manifestPath = path.join(bundleDir, "manifest.json");
     if (!fs.existsSync(manifestPath)) {
         throw new Error(
-            `No manifest.json in ${bundleDir}. Run \`corabase build\` first.`
+            `No manifest.json in ${bundleDir}. Run \`cora build\` first.`
         );
     }
-    let manifest: RebaseBundleManifest;
+    let manifest: CorabaseBundleManifest;
     try {
-        manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as RebaseBundleManifest;
+        manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as CorabaseBundleManifest;
     } catch (err) {
         throw new Error(`${manifestPath} is not valid JSON: ${err instanceof Error ? err.message : String(err)}`);
     }
@@ -86,7 +86,7 @@ COPYFILE_DISABLE: "1" } }
 export async function packBundleForUpload(
     bundleDir: string,
     outPath: string,
-    manifest: RebaseBundleManifest,
+    manifest: CorabaseBundleManifest,
     maxBytes: number = MAX_BUNDLE_UPLOAD_BYTES
 ): Promise<{ bytes: number; modulesLeftOut: boolean }> {
     if (manifest.deps?.vendored === true) {
@@ -170,7 +170,7 @@ function gitIn(cwd: string): (args: string[]) => string {
 export function bundleDeployBody(input: {
     projectId: string;
     bundleId: string;
-    manifest: RebaseBundleManifest;
+    manifest: CorabaseBundleManifest;
     app?: string;
     message?: string;
     /**
@@ -358,8 +358,8 @@ export function pendingHostNotices(hosts: DeployHost[]): Array<{ headline: strin
                         "Create these records with your DNS provider:",
                         ...records.map(record => `  ${record.type}  ${record.name}  →  ${record.values.join(", ")}`)
                     ]
-                    : ["See the records it needs with `corabase cloud domains list`."]),
-                `Then run \`corabase cloud domains verify ${host}\`.`
+                    : ["See the records it needs with `cora cloud domains list`."]),
+                `Then run \`cora cloud domains verify ${host}\`.`
             ]
         }));
 }

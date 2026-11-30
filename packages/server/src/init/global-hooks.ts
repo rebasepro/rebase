@@ -3,7 +3,7 @@ import type { InitializedDriver, TableHooks } from "@corabase/types";
 /**
  * Hand the backend's global table hooks to one driver.
  *
- * `initializeRebaseBackend({ hooks })` — what `backend/hooks.ts` exports — is
+ * `initializeCorabaseBackend({ hooks })` — what `backend/hooks.ts` exports — is
  * declared once, on the backend, but each driver builds a registry of its own
  * in `initializeDriver` and runs global hooks from that. So they are given to
  * each driver here, by the coordinator, rather than left for every driver to
@@ -23,7 +23,7 @@ export function handGlobalHooksTo(
     if (!registry?.setGlobalHooks) {
         throw new Error(
             `hooks: data source "${driverId}" returned no registry that accepts global hooks, so the ones ` +
-            "exported from backend/hooks.ts (`initializeRebaseBackend({ hooks })`) would not run on any of its " +
+            "exported from backend/hooks.ts (`initializeCorabaseBackend({ hooks })`) would not run on any of its " +
             "tables. Return a `tableRegistry` implementing `setGlobalHooks` from the adapter's " +
             "`initializeDriver`, or move the hooks onto each table's `hooks`."
         );

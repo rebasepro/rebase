@@ -1,5 +1,5 @@
 ---
-sourceHash: 6d7ee9afa76c76f4
+sourceHash: 20246fa957ab26e2
 title: Actions d'entité
 sidebar_label: Actions d'entité
 description: Ajoutez des boutons d'action personnalisés aux entités pour archiver, publier, exporter, cloner, et plus encore.
@@ -67,7 +67,7 @@ export const productsCms = customizeTable<typeof products>("products", {
 Avec la table comme argument de type, `row` dans `onClick`, `isEnabled` et
 `disabledReason` correspond au type de ligne de la table, donc `row?.status` est vérifié par rapport
 aux valeurs de la colonne. Une entrée peut également être une chaîne : la clé `key` d'une action
-enregistrée une seule fois sur `<RebaseCMS entityActions>` (ou `<Rebase entityActions>`),
+enregistrée une seule fois sur `<CorabaseCMS entityActions>` (ou `<Corabase entityActions>`),
 pour les actions partagées par plusieurs tables.
 
 ## `updateRecord`

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "@jest/globals";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import { type CollectionConfig, type Entity } from "@corabase/cms-types";
 import { saveImportedEntities } from "../../src/data_import/utils/save_entities";
 import { entityOf, foundRows, idsAskedFor, importAccessor, importClient } from "./import_accessor";
@@ -28,7 +28,7 @@ const products: CollectionConfig = {
 function makeClient(existing: Record<string, Record<string, unknown>>) {
     const stored = new Map(Object.entries(existing));
     const calls = { createMany: 0, updateMany: 0, find: 0 };
-    const missingRequired = (row: Record<string, unknown>, rowIndex: number) => new RebaseApiError(
+    const missingRequired = (row: Record<string, unknown>, rowIndex: number) => new CorabaseApiError(
         `Row ${rowIndex}: 'name' is required.`,
         {
             status: 400,
@@ -57,7 +57,7 @@ function makeClient(existing: Record<string, Record<string, unknown>>) {
         async updateMany(updates) {
             calls.updateMany++;
             updates.forEach(({ id }) => {
-                if (!stored.has(String(id))) throw new RebaseApiError("Not found", { status: 404 });
+                if (!stored.has(String(id))) throw new CorabaseApiError("Not found", { status: 404 });
             });
             updates.forEach(({ id, data }) => stored.set(String(id), { ...stored.get(String(id)), ...data }));
             return updates.map(({ id, data }) => entityOf(id, "products", data));

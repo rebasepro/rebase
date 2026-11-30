@@ -5,7 +5,7 @@ import usersCollection from "./users";
 import issueCommentsCollection from "./issue_comments";
 import reportsCollection from "./reports";
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "reportable_type" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "status" uses the enum type "issue_status_enum", and Corabase names a column's enum type <table>_<column>. Rename it before pushing: ALTER TYPE "issue_status_enum" RENAME TO "issues_status";
 //   - "assigned_role" uses the enum type "user_role_enum", which other columns share; Corabase gives each column its own type (<table>_<column>), so a push would plan "issues_assigned_role" and a conversion Postgres cannot cast.

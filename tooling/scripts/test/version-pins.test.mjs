@@ -137,8 +137,8 @@ test("a write that leaves the English page alone leaves every stamp alone", (t) 
     assert.deepEqual(d.stale(), []);
 });
 
-test("the /cli page's quoted `corabase init` pin line moves with the release", (t) => {
-    // A mock terminal, not a docs page: the line is what `corabase init` prints,
+test("the /cli page's quoted `cora init` pin line moves with the release", (t) => {
+    // A mock terminal, not a docs page: the line is what `cora init` prints,
     // and the version in it is the one a new project gets.
     const d = tree(t, { pin: "0.21.0" });
     const rel = "website/src/components/pages/CliContent.astro";

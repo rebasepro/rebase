@@ -1,5 +1,5 @@
 ---
-sourceHash: 4fee2a2483a13fd4
+sourceHash: ea3a09283bce8690
 title: Descripción general del Backend
 sidebar_label: Backend
 description: El backend de Corabase proporciona un servidor completo con API REST, autenticación, almacenamiento, tiempo real mediante WebSockets e historial de entidades — todo inicializado con una única llamada a función.
@@ -34,12 +34,12 @@ la línea que debe escribir en `backend/resources.ts`.
 :::
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 import { createPostgresAdapter } from "@corabase/server-postgres";
 import path from "node:path";
 import { env } from "./env";
 
-const instance = await initializeRebaseBackend({
+const instance = await initializeCorabaseBackend({
     app,
     server,
     schemaDir: path.resolve(__dirname, "../schema"),
@@ -57,7 +57,7 @@ const instance = await initializeRebaseBackend({
 
 Esa única llamada es
 un atajo sobre varios pasos públicos: `installUnhandledRejectionHandler` evita que un
-rejection no controlado finalice el proceso, `createRebaseBackend` construye el backend,
+rejection no controlado finalice el proceso, `createCorabaseBackend` construye el backend,
 `setDefaultBackend` lo establece como el predeterminado para la API a nivel de módulo, y
 `mount`, `attachRealtime` y `start` se encargan de servirlo. Si desea montar solo algunos grupos
 de rutas, colocarlos en otras rutas, delegar los temporizadores a otro proceso o ejecutar
@@ -72,7 +72,7 @@ runtime publicado inicia el proyecto, y cada opción se suministra como una vari
 de entorno en `.env`, una exportación desde `backend/storage.ts` o `backend/hooks.ts`,
 o un directorio declarado por el bundle en `corabase.json`.
 
-Ambas vías desembocan en el mismo `RebaseBackendConfig`. Este es el mapa completo:
+Ambas vías desembocan en el mismo `CorabaseBackendConfig`. Este es el mapa completo:
 
 | Opción | Runtime administrado |
 |---|---|
@@ -108,7 +108,7 @@ Ambas vías desembocan en el mismo `RebaseBackendConfig`. Este es el mapa comple
 ### Opciones sin ruta administrada
 
 Estas no disponen de variable de entorno ni de exportación de módulo. Solo se puede
-acceder a ellas mediante una llamada manual a `initializeRebaseBackend` — a través de `corabase eject` o en un
+acceder a ellas mediante una llamada manual a `initializeCorabaseBackend` — a través de `cora eject` o en un
 [servidor personalizado](/docs/backend/custom-server/):
 
 `rateLimit` · `jobs` · `csrf` · `cronPersistence` ·
@@ -145,7 +145,7 @@ Tras la inicialización, se montan las siguientes rutas:
 
 ## Ciclo de vida de inicialización
 
-Al invocar `initializeRebaseBackend()`, el framework ejecuta una secuencia de arranque de 5 etapas:
+Al invocar `initializeCorabaseBackend()`, el framework ejecuta una secuencia de arranque de 5 etapas:
 
 ```
 [Inicio de arranque]
@@ -174,7 +174,7 @@ Al invocar `initializeRebaseBackend()`, el framework ejecuta una secuencia de ar
 ## Qué ocurre cuando falla el arranque
 
 **El arranque falla ruidosamente.** Si no se puede acceder a la base de datos, las credenciales son
-incorrectas, o el schema no se puede compilar o aplicar, `initializeRebaseBackend`
+incorrectas, o el schema no se puede compilar o aplicar, `initializeCorabaseBackend`
 lanza un error, no se sirve nada y el proceso termina con código de salida `1`. No hay modo degradado
 ni servidor parcial: un contenedor que no puede conectarse a su base de datos se reinicia, y
 el error que provocó el fallo es lo último registrado en sus logs.
@@ -218,7 +218,7 @@ incluye `/livez` a menos que usted lo añada.
 La opción `rpc` a continuación.
 
 ```typescript
-interface RebaseBackendConfig {
+interface CorabaseBackendConfig {
     // HTTP framework
     app: Hono;               // Hono application instance
     server: Server;           // Node.js HTTP server (for WebSocket attachment)
@@ -234,7 +234,7 @@ interface RebaseBackendConfig {
     database?: DatabaseAdapter;
 
     // Authentication configuration or custom adapter
-    auth?: RebaseAuthConfig | AuthAdapter;
+    auth?: CorabaseAuthConfig | AuthAdapter;
 
     // File storage
     storage?: BackendStorageConfig | Record<string, BackendStorageConfig>;
@@ -282,7 +282,7 @@ modo solo podría inferirse:
 | `cronPersistence` | `true` | Determina si los registros de ejecución se guardan en `rebase.cron_logs`. Con `false`, las tareas se siguen ejecutando pero el historial reside solo en memoria, perdiéndose en el panel de Studio tras un reinicio. |
 | `schemaEditor` | activo fuera de producción cuando `schemaDir` está configurado | Fuerza la activación o desactivación de las rutas del editor de schema. El editor modifica los *archivos fuente* en `backend/schema`, por lo que necesita un directorio donde escribir — y un bundle compilado carece de él, motivo por el cual nunca está disponible en despliegues. |
 
-El resto de `RebaseBackendConfig` está documentado en su página correspondiente (`auth`,
+El resto de `CorabaseBackendConfig` está documentado en su página correspondiente (`auth`,
 `storage`, `jobs`, `hooks`, `liveSchema`, `rlsAudit`, `schemaTables`) o marcado como `@internal`:
 `bootstrappers`, `provisioningDriverResult`, `provisionSchema`, `corsHandled`,
 `functionsSelection`, `functionsUpstream` y `runtimeVersion` son asignados por
@@ -291,12 +291,12 @@ con el runtime sobre el rol del proceso.
 
 ## La instancia del Backend
 
-`initializeRebaseBackend` devuelve el backend que ha construido, ya montado y
-en funcionamiento. Su tipo es `RebaseBackendInstance`, que extiende de `RebaseBackend`, el
-mismo tipo retornado por `createRebaseBackend`:
+`initializeCorabaseBackend` devuelve el backend que ha construido, ya montado y
+en funcionamiento. Su tipo es `CorabaseBackendInstance`, que extiende de `CorabaseBackend`, el
+mismo tipo retornado por `createCorabaseBackend`:
 
 ```typescript
-const instance = await initializeRebaseBackend(config);
+const instance = await initializeCorabaseBackend(config);
 
 // Internal service access
 instance.driver              // Default data driver
@@ -319,7 +319,7 @@ de rutas como sub-aplicaciones Hono, `services`, sus propias claves JWT, modelo 
 limitadores de tasa (rate limiters), además de `verifyCredential(token)`; consulte
 [Integración de servidor personalizado](/docs/backend/custom-server/).
 
-> **Nota:** Aunque la instancia expone estos servicios internos, el código de la aplicación (como funciones personalizadas y tareas cron) debe utilizar el singleton `rebase` de `@corabase/server` para interactuar con la API del backend. Dentro de una petición, ejecución cron o tarea, `rebase` representa al backend que lo atiende; en otros contextos es el predeterminado del proceso, establecido por `initializeRebaseBackend`.
+> **Nota:** Aunque la instancia expone estos servicios internos, el código de la aplicación (como funciones personalizadas y tareas cron) debe utilizar el singleton `rebase` de `@corabase/server` para interactuar con la API del backend. Dentro de una petición, ejecución cron o tarea, `rebase` representa al backend que lo atiende; en otros contextos es el predeterminado del proceso, establecido por `initializeCorabaseBackend`.
 
 ## API REST
 
@@ -384,7 +384,7 @@ Cada fallo — procedente de cualquier ruta, en cualquier subsistema — se devu
 El código de estado HTTP se encuentra en la respuesta, no en el cuerpo. Establezca las condiciones según `code`, no según
 `message` — los mensajes están redactados para humanos y pueden modificarse en el futuro.
 
-El SDK tipado convierte cada uno de estos errores en un `RebaseApiError` que contiene
+El SDK tipado convierte cada uno de estos errores en un `CorabaseApiError` que contiene
 `status`, `code` y `details` — incluyendo aquellos fallos que ni siquiera llegaron al
 servidor. Una conexión rechazada, un fallo de DNS, problemas de CORS o una cancelación (abort) llegan con
 `status: 0`, `code: "NETWORK_ERROR"`, reportando el error nativo del runtime en `cause`,
@@ -405,7 +405,7 @@ async function setPrice(id: string, price: number) {
     try {
         return await client.data.products.update(id, { price });
     } catch (e) {
-        if (e instanceof RebaseApiError && e.code === "NOT_FOUND") return null;
+        if (e instanceof CorabaseApiError && e.code === "NOT_FOUND") return null;
         throw e;
     }
 }

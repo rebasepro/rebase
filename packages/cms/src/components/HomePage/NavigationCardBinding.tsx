@@ -6,7 +6,7 @@ import { IconButton, StarIcon, Tooltip } from "@corabase/ui";
 import { NavigationCard } from "./NavigationCard";
 import { SmallNavigationCard } from "./SmallNavigationCard";
 import React from "react";
-import { useRebaseContext, useSlot, useTranslation } from "@corabase/app";
+import { useCorabaseContext, useSlot, useTranslation } from "@corabase/app";
 import { IconForView } from "@corabase/app";
 import { useUserConfigurationPersistence } from "@corabase/app";
 
@@ -43,7 +43,7 @@ export function NavigationCardBinding({
     const collectionIcon = <IconForView collectionOrView={collection ?? view} size={"small"}/>;
 
     const navigate = useNavigate();
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
 
     const favourite = (userConfigurationPersistence?.favouritePaths ?? []).includes(slug);
 

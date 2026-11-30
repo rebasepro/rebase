@@ -8,7 +8,7 @@
  * project's functions, crons and callbacks already look like.
  */
 import { defineCron, defineFunction, rebase } from "@corabase/server";
-import type { TableHooks, RebaseSdkData, RegisteredDatabase } from "@corabase/types";
+import type { TableHooks, CorabaseSdkData, RegisteredDatabase } from "@corabase/types";
 
 import type { Database } from "./typed-sdk/database.types";
 
@@ -20,7 +20,7 @@ assertType<Equal<RegisteredDatabase, unknown>>();
 /** A callback's `context.data` is the untyped data object it always was. */
 export const callbacks: TableHooks = {
     async beforeSave({ context, values }) {
-        assertType<Equal<typeof context.data, RebaseSdkData>>();
+        assertType<Equal<typeof context.data, CorabaseSdkData>>();
         const { data: rows } = await context.data.anyCollection.find({ where: { anyColumn: ["==", 1] } });
         const open: Record<string, unknown> = rows[0];
         await context.data.table("whatever").create({ whatever: true });

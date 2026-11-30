@@ -7,7 +7,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import {
-    initializeRebaseBackend,
+    initializeCorabaseBackend,
     installShutdownHandlers,
     // {{#frontend}}
     serveSPA,
@@ -43,7 +43,7 @@ const __dirname = path.dirname(__filename);
  * The project root: the nearest directory holding `corabase.json`.
  *
  * Walked up to rather than counted, because this file runs from two depths —
- * `backend/src` under `corabase dev`, `backend/dist/src` compiled — and a fixed
+ * `backend/src` under `cora dev`, `backend/dist/src` compiled — and a fixed
  * `../..` from the compiled file is `backend/`, where local uploads then
  * landed beside the code.
  */
@@ -177,7 +177,7 @@ async function startServer() {
         [__dirname]
     );
 
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         // {{#tables}}
         // The tables `backend/schema/index.ts` exports, loaded at boot through
         // the same loader the managed runtime uses — and the directory the
@@ -214,7 +214,7 @@ async function startServer() {
             // Cookie-based auth: the refresh token is stored in an httpOnly
             // cookie (not readable by JS) instead of localStorage, so it is
             // not exposed to XSS. The frontend opts in via
-            // `authFlowMode: "cookie"` on createRebaseClient. Requires CORS
+            // `authFlowMode: "cookie"` on createCorabaseClient. Requires CORS
             // `credentials: true` (set above).
             cookieAuth: { sameSite: "Lax" },
             google: env.GOOGLE_CLIENT_ID
@@ -256,7 +256,7 @@ pass: env.SMTP_PASS! }
             process.env,
             storageSources,
             // `<project>/uploads`, from source and compiled alike — where
-            // `corabase dev` keeps them too. `STORAGE_PATH` overrides it.
+            // `cora dev` keeps them too. `STORAGE_PATH` overrides it.
             path.join(projectRoot, "uploads")
         ),
         // Storage is not under row-level security, so this hook IS its access
@@ -276,7 +276,7 @@ pass: env.SMTP_PASS! }
 
     // ─── Your own routes ──────────────────────────────────────────
     // This is a plain Hono app and everything you add to it is yours — which
-    // also means it is outside Corabase's auth. `initializeRebaseBackend` guards
+    // also means it is outside Corabase's auth. `initializeCorabaseBackend` guards
     // the routers it mounts (`/api/data`, `/api/auth`, …); it does not guard
     // this `app`. A route added here is reachable by anyone on the internet
     // until you put a guard in its middleware slot:

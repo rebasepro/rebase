@@ -1,5 +1,5 @@
 /**
- * E2E: a script that builds a backend with `createRebaseBackend` and never
+ * E2E: a script that builds a backend with `createCorabaseBackend` and never
  * mounts it prints only its own output on stdout, and warns about no route it
  * did not mount — the way the scripts page tells a script to use it.
  *
@@ -37,11 +37,11 @@ const POSTS_TABLE = "defineTable(\"posts\", { columns: { id: col.integer().prima
 /** The documented script: build, read, `fetch`, print one JSON line, shut down. */
 function scriptSource(provision: boolean): string {
     return [
-        `import { createRebaseBackend } from ${JSON.stringify(serverEntry)};`,
+        `import { createCorabaseBackend } from ${JSON.stringify(serverEntry)};`,
         `import { createPostgresAdapter, createPostgresDatabaseConnection, postgresDriverConfigFromEnv } from ${JSON.stringify(driverEntry)};`,
         `import { col, defineTable } from ${JSON.stringify(typesEntry)};`,
         "const { db, pool, connectionString } = createPostgresDatabaseConnection(process.env.DATABASE_URL ?? \"\");",
-        "const backend = await createRebaseBackend({",
+        "const backend = await createCorabaseBackend({",
         "    database: createPostgresAdapter(postgresDriverConfigFromEnv({ connection: db, connectionString })),",
         `    tables: [${POSTS_TABLE}],`,
         `    provision: ${provision}`,

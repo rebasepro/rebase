@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { useRebaseClient, useRebaseContext, type SelectableUser } from "@corabase/app";
-import { hasAdminRole, type RebaseClient } from "@corabase/types";
+import { useCorabaseClient, useCorabaseContext, type SelectableUser } from "@corabase/app";
+import { hasAdminRole, type CorabaseClient } from "@corabase/types";
 
 /** How many users one search of a "Run as" picker lists. */
 const USER_PAGE_SIZE = 50;
@@ -41,8 +41,8 @@ export interface RunAsUsers {
  * server refuses them.
  */
 export function useRunAsUsers(): RunAsUsers {
-    const signedIn = useRebaseContext().authController?.user;
-    const client = useRebaseClient<RebaseClient>();
+    const signedIn = useCorabaseContext().authController?.user;
+    const client = useCorabaseClient<CorabaseClient>();
     const adminApi = hasAdminRole(signedIn?.roles) ? client?.admin : undefined;
 
     const [search, setSearch] = useState("");

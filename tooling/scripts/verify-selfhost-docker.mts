@@ -22,7 +22,7 @@
  * breaks the boot fails here rather than after a release. Point it at a
  * published tag instead when that is what you want to test:
  *
- *     CORABASE_IMAGE=rebasepro/server:0.38.1 node --import tsx tooling/scripts/verify-selfhost-docker.mts
+ *     CORABASE_IMAGE=rebasepro/server:0.39.0 node --import tsx tooling/scripts/verify-selfhost-docker.mts
  *
  * Needs Docker, and takes minutes rather than seconds — it belongs in the `e2e`
  * job, not in the sequential `checks` job where a slow step delays every gate
@@ -150,7 +150,7 @@ if (image) {
 // ── The bundle ───────────────────────────────────────────────────────────────
 //
 // The reference app in `app/`, built through the CLI's own bundler — the same
-// call `corabase build` makes. The compose file mounts `../dist-bundle`, so it
+// call `cora build` makes. The compose file mounts `../dist-bundle`, so it
 // goes exactly where a user's would.
 console.log("\n[1m▸ Building the bundle[0m");
 // Inside `app/`, because `buildBundle` refuses to write outside the project it
@@ -419,10 +419,10 @@ const failuresBeforeScaffold = failures;
 
 // ── The scaffold's own compose ───────────────────────────────────────────────
 //
-// `corabase init` generates a docker-compose.yml of its own, and nothing had ever
+// `cora init` generates a docker-compose.yml of its own, and nothing had ever
 // booted it. It is a different file from the one above with a different
 // environment contract: its own set of `${VAR:?…}` requirements, answered by the
-// `.env` that `corabase init` writes rather than by `quickstart.sh`. Both halves
+// `.env` that `cora init` writes rather than by `quickstart.sh`. Both halves
 // have shipped broken independently — a compose file that could not interpolate
 // at all, and a `.env` missing the value it asked for — and each looks like the
 // other's fault from the terminal.
@@ -516,10 +516,10 @@ fs.writeFileSync(scaffoldOverrideFile, [
 ].join("\n"));
 
 // The buckets a scaffolded project declares in `backend/resources.ts`, compiled
-// into the bundle the way `corabase build` compiles them: the default and a named
+// into the bundle the way `cora build` compiles them: the default and a named
 // local one. `app/` declares none, and the named one is the case under test —
 // its directory sits beside the default's, so a volume holding only the
-// default's directory loses it with the container. `corabase build` names the
+// default's directory loses it with the container. `cora build` names the
 // compiled module in `entry.resources` only when the project has one, so the
 // manifest is pointed at it too.
 const manifestFile = path.join(outDir, "manifest.json");
@@ -583,7 +583,7 @@ if (scaffoldUpResult.status === 0) {
         });
         const scaffoldLoginBody = await scaffoldLogin.text();
         check(
-            "the credentials `corabase init` generated sign in",
+            "the credentials `cora init` generated sign in",
             scaffoldLogin.status === 200 && /"(access_?[Tt]oken|token)"\s*:/.test(scaffoldLoginBody),
             `${scaffoldLogin.status}`
         );

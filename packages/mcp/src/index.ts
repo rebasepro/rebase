@@ -157,7 +157,7 @@ export function getRunCommand(pm: PackageManager): { command: string; args: stri
 const CLIENT_PKG = "@corabase/client";
 async function loadClientSdk(): Promise<(opts: Record<string, unknown>) => unknown> {
     const mod = await import(/* webpackIgnore: true */ CLIENT_PKG);
-    return mod.createRebaseClient;
+    return mod.createCorabaseClient;
 }
 
 // ── Project Registry ────────────────────────────────────────────────────────
@@ -174,7 +174,7 @@ export interface ProjectConfig {
     /**
      * A Corabase Cloud project reached through the console's Studio proxy, set by
      * `rebase_project_use_cloud`. Its `baseUrl` is the proxy, and its bearer is
-     * the CLI's own credential (`corabase cloud access-token`), read when a call
+     * the CLI's own credential (`cora cloud access-token`), read when a call
      * is made and never stored: the control plane swaps in the project's
      * service key on its side, so the key never reaches this machine.
      */
@@ -329,7 +329,7 @@ const warnedBaseUrlMismatch = new Set<string>();
  * neither the token nor the URL. Overruling the URL was worse than overruling
  * the token: a project registered against staging or production had its
  * `baseUrl` replaced by `http://localhost:<devport>` for as long as
- * `corabase dev` happened to be running in that directory, and every tool then
+ * `cora dev` happened to be running in that directory, and every tool then
  * delivered that project's `rk_live_` key to the local backend. The registered
  * value is the deliberate one; the state file is a convenience.
  *
@@ -502,7 +502,7 @@ let rebaseTokenNoted = false;
  *
  * `CORABASE_TOKEN` used to stand in for it. It is the CLI's control-plane token
  * — a deploy token on the person's real projects — and the app this server
- * talks to may be a cloud tenant running agent-written code (`corabase cloud
+ * talks to may be a cloud tenant running agent-written code (`cora cloud
  * init --claim` points `CORABASE_BASE_URL` at one), so a control-plane
  * credential sent there is a credential handed to that code. It is no longer
  * sent to the app. It still reaches the CLI the cloud tools spawn, which sends
@@ -517,7 +517,7 @@ export function envAppToken(
     if (!token && env.CORABASE_TOKEN && !rebaseTokenNoted) {
         rebaseTokenNoted = true;
         note("[corabase-mcp] CORABASE_TOKEN is a Corabase Cloud control-plane token and is no longer sent to the app as its API key. "
-            + "Set CORABASE_API_TOKEN to a key the app issued (`corabase api-keys create`) to authenticate with it.");
+            + "Set CORABASE_API_TOKEN to a key the app issued (`cora api-keys create`) to authenticate with it.");
     }
     return token;
 }
@@ -593,7 +593,7 @@ function initializeRegistry(): void {
         defaultIsDerived = true;
         // The `.env`'s CORABASE_SERVICE_KEY is the admin secret of this
         // machine's dev backend. It is a credential for a loopback target only:
-        // `corabase cloud init --claim` writes a cloud CORABASE_BASE_URL and, when
+        // `cora cloud init --claim` writes a cloud CORABASE_BASE_URL and, when
         // nothing was deployed, no CORABASE_API_TOKEN, and the tenant it points
         // at runs agent-written code. A key for one backend is not sent to
         // another — the rule CORABASE_TOKEN already follows (`envAppToken`).
@@ -603,7 +603,7 @@ function initializeRegistry(): void {
             process.stderr.write(
                 `[corabase-mcp] CORABASE_BASE_URL points at ${redactUrl(ENV_BASE_URL)}, but CORABASE_API_TOKEN is not set. ` +
                 "The .env's CORABASE_SERVICE_KEY is this machine's dev backend's key and is not sent there. " +
-                "Run `corabase cloud deploy` (the first deploy of an unclaimed project writes CORABASE_API_TOKEN) or set CORABASE_API_TOKEN.\n"
+                "Run `cora cloud deploy` (the first deploy of an unclaimed project writes CORABASE_API_TOKEN) or set CORABASE_API_TOKEN.\n"
             );
         }
         registry.projects["default"] = {
@@ -699,7 +699,7 @@ initializeRegistry();
 
 // ── Corabase Client (per-project) ─────────────────────────────────────────────
 
-type RebaseClient = {
+type CorabaseClient = {
     auth: {
         getUser: () => Promise<{ uid: string; email: string | null; roles?: string[] }>;
         signInWithEmailAndPassword: (email: string, password: string) => Promise<{ user: { uid: string }; tokens: { accessToken: string } }>;
@@ -745,7 +745,7 @@ type RebaseClient = {
 };
 
 /** Client instances keyed by project name. */
-const clientCache = new Map<string, RebaseClient>();
+const clientCache = new Map<string, CorabaseClient>();
 
 /**
  * Where a project points when nobody said and no dev server is running.
@@ -782,7 +782,7 @@ const CLOUD_TOKEN_BUFFER_MS = 120_000;
 const cloudTokens = new Map<string, { accessToken: string; host: string; expiresAt: number | null }>();
 
 /**
- * The bearer the CLI would send to the control plane now: `corabase cloud
+ * The bearer the CLI would send to the control plane now: `cora cloud
  * access-token --json`, spawned like every other cloud tool, so the login,
  * `CORABASE_TOKEN` and the refresh are the CLI's alone. Kept in memory until it
  * is close to expiry, and never written to the registry.
@@ -794,7 +794,7 @@ async function cloudAccessToken(): Promise<{ accessToken: string; host: string }
         return cloudToken;
     }
     const { stdout, combined, spawnError } = await spawnRebase(["cloud", "access-token", "--json"]);
-    if (spawnError) throw new Error(`Could not run \`corabase cloud access-token\`: ${spawnError}`);
+    if (spawnError) throw new Error(`Could not run \`cora cloud access-token\`: ${spawnError}`);
     const value = parseCliJson(stdout);
     const refusal = cliRefusal(value);
     const record = typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
@@ -802,7 +802,7 @@ async function cloudAccessToken(): Promise<{ accessToken: string; host: string }
         const why = refusal ? `${refusal.code}: ${refusal.message}` : combined.trim().slice(0, 300) || "no output";
         throw new Error(
             "The rebase CLI here holds no usable Corabase Cloud credential (" + why + "). Ask the user to run " +
-            "`corabase cloud login`, or set CORABASE_TOKEN; a CLI older than `corabase cloud access-token` needs upgrading."
+            "`cora cloud login`, or set CORABASE_TOKEN; a CLI older than `cora cloud access-token` needs upgrading."
         );
     }
     const expiresAt = typeof record.expiresAt === "string" ? Date.parse(record.expiresAt) : NaN;
@@ -830,7 +830,7 @@ async function cloudBearerFor(cloud: { host: string; projectId: string }): Promi
     const { accessToken, host } = await cloudAccessToken();
     if (controlPlaneOrigin(host) !== controlPlaneOrigin(cloud.host)) {
         throw new Error(
-            `This project is on the control plane ${cloud.host}, and the corabase CLI in ${getProjectDir()} holds a ` +
+            `This project is on the control plane ${cloud.host}, and the cora CLI in ${getProjectDir()} holds a ` +
             `credential for ${host}, which is not sent there. Switch to a project whose rebase CLI targets ${cloud.host} ` +
             "and call rebase_project_use_cloud from it."
         );
@@ -838,18 +838,18 @@ async function cloudBearerFor(cloud: { host: string; projectId: string }): Promi
     return accessToken;
 }
 
-/** One row of `corabase cloud projects list --json`. */
+/** One row of `cora cloud projects list --json`. */
 interface CloudProjectRow { id: string; name: string | null; slug: string | null; host: string | null; status: string | null }
 
 /** A project of the signed-in account by id, slug or name, from every organization it belongs to. */
 async function findCloudProject(ref: string): Promise<{ match: CloudProjectRow | null; all: CloudProjectRow[] }> {
     const { stdout, combined, spawnError } = await spawnRebase(["cloud", "projects", "list", "--all-orgs", "--json"]);
-    if (spawnError) throw new Error(`Could not run \`corabase cloud projects list\`: ${spawnError}`);
+    if (spawnError) throw new Error(`Could not run \`cora cloud projects list\`: ${spawnError}`);
     const value = parseCliJson(stdout);
     const refusal = cliRefusal(value);
-    if (refusal) throw new Error(`\`corabase cloud projects list\` was refused (${refusal.code}): ${refusal.message}`);
+    if (refusal) throw new Error(`\`cora cloud projects list\` was refused (${refusal.code}): ${refusal.message}`);
     const rows = (value as { projects?: CloudProjectRow[] } | undefined)?.projects;
-    if (!Array.isArray(rows)) throw new Error(`\`corabase cloud projects list\` printed no project list: ${combined.trim().slice(0, 300)}`);
+    if (!Array.isArray(rows)) throw new Error(`\`cora cloud projects list\` printed no project list: ${combined.trim().slice(0, 300)}`);
     const wanted = ref.trim().toLowerCase();
     const match =
         rows.find((p) => p.id === ref.trim()) ??
@@ -865,7 +865,7 @@ function getProjectDir(): string {
     return project.projectDir || ENV_PROJECT_DIR;
 }
 
-async function getClient(): Promise<RebaseClient> {
+async function getClient(): Promise<CorabaseClient> {
     const active = getActiveProject();
     const project = active.cloud ? { ...active, token: await cloudBearerFor(active.cloud) } : active;
     const cacheKey = `${project.name}::${project.baseUrl}::${project.token}`;
@@ -873,11 +873,11 @@ async function getClient(): Promise<RebaseClient> {
     const cached = clientCache.get(cacheKey);
     if (cached) return cached;
 
-    const createRebaseClient = await loadClientSdk();
-    const client = createRebaseClient({
+    const createCorabaseClient = await loadClientSdk();
+    const client = createCorabaseClient({
         baseUrl: project.baseUrl,
         token: project.token || undefined
-    }) as RebaseClient;
+    }) as CorabaseClient;
 
     clientCache.set(cacheKey, client);
     return client;
@@ -950,7 +950,7 @@ export const READ_ONLY_TOOLS = new Set<string>([
  *
  * Not gated, and not because they are harmless — each one changes a
  * production project. The gate asks whether the app's `baseUrl` or the CLI's
- * `DATABASE_URL` is local, and these use neither: they spawn `corabase cloud`,
+ * `DATABASE_URL` is local, and these use neither: they spawn `cora cloud`,
  * which acts on the project `.rebase/cloud.json` links, with the credential the
  * CLI resolves (`CORABASE_TOKEN`, the token `init --claim` stored, or the
  * person's login) and the control plane's own permission checks. Gating them
@@ -1147,7 +1147,7 @@ export interface CliDatabaseTarget {
  * somewhere else. So this follows the child's chain:
  *
  *   1. A `DATABASE_URL` in the child's environment wins outright, and is then
- *      the only target. `corabase db …` and the Atlas path both fill a variable
+ *      the only target. `cora db …` and the Atlas path both fill a variable
  *      only when it is `undefined` (`packages/server-postgres/src/cli.ts`
  *      `loadEnv`), and the CLI ranks it above the branch pointer and `.env`.
  *      The child's environment is {@link childProcessEnv}, not `process.env`:
@@ -1239,7 +1239,7 @@ export function assertDestructiveTargetIsLocal(toolName: string): void {
     //
     // With no connection string anywhere, the CLI falls through to the managed
     // development database (`packages/cli/src/dev-db/resolve.ts`, rule 6) —
-    // the default of every `corabase init` scaffold — where it refuses `db push`,
+    // the default of every `cora init` scaffold — where it refuses `db push`,
     // `db migrate` and `db branch` itself. So the message says what the CLI
     // says, and never offers the opt-out: an agent told to set
     // CORABASE_MCP_ALLOW_REMOTE_WRITES in `.mcp.json` disables the gate for every
@@ -1263,10 +1263,10 @@ export function assertDestructiveTargetIsLocal(toolName: string): void {
 export function managedDatabaseRefusal(toolName: string, projectName: string): string {
     const head =
         `Refusing to run "${toolName}": project "${projectName}" sets no DATABASE_URL, so the CLI ` +
-        "would use the managed development database (PGlite, started by `corabase dev`). ";
+        "would use the managed development database (PGlite, started by `cora dev`). ";
     const realPostgres =
         "To use it anyway, the project needs a real Postgres: ask the user to point DATABASE_URL in " +
-        "the project's .env at one (or to run `corabase dev --docker`). Do not invent a DATABASE_URL.";
+        "the project's .env at one (or to run `cora dev --docker`). Do not invent a DATABASE_URL.";
     if (toolName.startsWith("rebase_db_branch_")) {
         return head + "Branches do not work there: PGlite serves exactly one database, so a branch " +
             "would be the original. " + realPostgres;
@@ -1278,7 +1278,7 @@ export function managedDatabaseRefusal(toolName: string, projectName: string): s
     return head + "You most likely do not need this tool: the dev server applies the tables in backend/schema to " +
         "that database at boot, additively. After changing a table, restart it with " +
         "rebase_dev_stop and rebase_dev_start. For a change boot leaves alone (a renamed or dropped " +
-        "column), ask the user to run `corabase db push` in their terminal, which works on the managed " +
+        "column), ask the user to run `cora db push` in their terminal, which works on the managed " +
         "database; this tool does not run it there. " + realPostgres;
 }
 
@@ -1292,7 +1292,7 @@ export function managedDatabaseRefusal(toolName: string, projectName: string): s
  * joann@x.com existed answered "not found". Every page of matches is read.
  */
 async function findUserByEmail(
-    client: RebaseClient,
+    client: CorabaseClient,
     email: string
 ): Promise<{ uid?: string; id?: string; email: string } | undefined> {
     const wanted = email.trim().toLowerCase();
@@ -1353,7 +1353,7 @@ properties: {} },
     },
     {
         name: "rebase_db_push",
-        description: "Apply the current Drizzle schema directly to the database (development shortcut, skips migration files). Refuses changes that destroy data — use rebase_schema_plan first, then ask the human to run `corabase db push --allow-destructive`.",
+        description: "Apply the current Drizzle schema directly to the database (development shortcut, skips migration files). Refuses changes that destroy data — use rebase_schema_plan first, then ask the human to run `cora db push --allow-destructive`.",
         inputSchema: { type: "object",
 properties: {} },
         cmd: ["db", "push"]
@@ -1781,7 +1781,7 @@ const CRON_TOOLS: ToolDef[] = [
 /**
  * Showing a schema change before making it.
  *
- * This was `corabase db push --dry-run`, and that was wrong twice over. `db push`
+ * This was `cora db push --dry-run`, and that was wrong twice over. `db push`
  * runs `schema generate` first, so a tool documented as "applies nothing" wrote
  * `backend/drizzle/schema.sql`, `backend/drizzle/policies.sql` and a rewritten
  * `backend/src/schema.generated.ts` into the repository on every call. And
@@ -1867,7 +1867,7 @@ const PROJECT_TOOLS: ToolDef[] = [
             "Point the data and admin tools (query_table, get_row, list_users, list_roles, cron_list_jobs, " +
             "storage_list_objects…) at a Corabase Cloud project's production backend, by its id, slug or name — any project " +
             "the signed-in account can reach, linked here or not. Calls go through the console's Studio proxy with the CLI's " +
-            "own login (`corabase cloud access-token`); the control plane checks the person's access and attaches the project's " +
+            "own login (`cora cloud access-token`); the control plane checks the person's access and attaches the project's " +
             "service key on its side, so no key is needed or shown. Reads work; tools that change data stay refused against " +
             "it unless CORABASE_MCP_ALLOW_REMOTE_WRITES is set. The cloud read tools (rebase_cloud_status, rebase_cloud_logs, " +
             "rebase_cloud_env_list, rebase_cloud_deployments_list) follow it too; a deploy, an env change and a rollback " +
@@ -1922,7 +1922,7 @@ const PROJECT_TOOLS: ToolDef[] = [
 const CLOUD_PROJECT_NAME_MAX = 200;
 
 /**
- * Corabase Cloud, reached by spawning `corabase cloud` in the active project — the
+ * Corabase Cloud, reached by spawning `cora cloud` in the active project — the
  * same command a person would run, so the tool cannot drift from it.
  */
 const CLOUD_TOOLS: ToolDef[] = [
@@ -1931,11 +1931,11 @@ const CLOUD_TOOLS: ToolDef[] = [
         description:
             "Give the active project a live backend on Corabase Cloud with no account or signup: provisions a project, " +
             "sets CORABASE_BASE_URL in .env, links the directory and deploys the local backend to it " +
-            "(`corabase cloud init --claim`), then sets CORABASE_API_TOKEN in .env: a key the deployed app accepts, " +
+            "(`cora cloud init --claim`), then sets CORABASE_API_TOKEN in .env: a key the deployed app accepts, " +
             "for reading and writing data through its row-level security, expiring with the claim window. " +
             "Returns the live URL, the admin panel URL and a claim URL. Give the claim " +
             "URL to the user: whoever opens it and signs in owns the project. Unclaimed, it is deleted after 72 hours. " +
-            "Afterwards `corabase cloud` commands in the directory act on it without a login. " +
+            "Afterwards `cora cloud` commands in the directory act on it without a login. " +
             "Creates a public project and writes .env, so it needs `confirm: true`: the first call says what it would do.",
         inputSchema: {
             type: "object",
@@ -1951,14 +1951,14 @@ const CLOUD_TOOLS: ToolDef[] = [
         name: "rebase_cloud_projects_list",
         description:
             "List every Corabase Cloud project the signed-in account can reach, across all its organizations " +
-            "(`corabase cloud projects list --all-orgs`): id, name, slug, host and status. " +
+            "(`cora cloud projects list --all-orgs`): id, name, slug, host and status. " +
             "Then rebase_project_use_cloud targets one of them.",
         inputSchema: { type: "object", properties: {}, additionalProperties: false }
     },
     {
         name: "rebase_cloud_status",
         description:
-            "Show the Corabase Cloud project this directory is linked to (`corabase cloud status`). " +
+            "Show the Corabase Cloud project this directory is linked to (`cora cloud status`). " +
             "Its URL, status, last deploy, runtime, database and storage. While the project is unclaimed, `unclaimed` carries " +
             "its claim URL and when it is deleted; `blockedOn`/`nextAction` name anything only the user can do.",
         inputSchema: { type: "object", properties: {}, additionalProperties: false }
@@ -1966,7 +1966,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_deploy",
         description:
-            "Deploy this directory to its linked Corabase Cloud project (`corabase cloud deploy`). " +
+            "Deploy this directory to its linked Corabase Cloud project (`cora cloud deploy`). " +
             "Builds, uploads and follows the deployment to a terminal state, then checks the new version answers. Production " +
             "changes, so a production deploy needs `confirm: true` (a preview does not): the first call says what it would do. " +
             "A deploy can take minutes; `wait: false` returns once it is triggered.",
@@ -1988,7 +1988,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_logs",
         description:
-            "Read the linked Corabase Cloud project's log once, the running app's or the latest build's (`corabase cloud logs`). " +
+            "Read the linked Corabase Cloud project's log once, the running app's or the latest build's (`cora cloud logs`). " +
             "`source: \"runtime\"` (the default) is what the app prints, `source: \"build\"` the latest deployment's build log. " +
             "Never follows; pass `nextSinceTime` back as `since` to read on. The result is a JSON header (pods, state, " +
             "nextSinceTime, filter), then one compact line per log line: `<time> <SEVERITY> [<pod>] [<component>] <message> key=value…`.",
@@ -2009,7 +2009,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_env_list",
         description:
-            "List the linked Corabase Cloud project's environment variables, never their values (`corabase cloud env list`). " +
+            "List the linked Corabase Cloud project's environment variables, never their values (`cora cloud env list`). " +
             "Keys, whether each is secret and set, and whether a change awaits a redeploy.",
         inputSchema: {
             type: "object",
@@ -2022,7 +2022,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_env_set",
         description:
-            "Set one environment variable on the linked Corabase Cloud project (`corabase cloud env set KEY --stdin`). " +
+            "Set one environment variable on the linked Corabase Cloud project (`cora cloud env set KEY --stdin`). " +
             "The value is written through stdin, never put on a command line, and never returned; `secret: true` makes it " +
             "write-only. It applies on the next deploy. Production's needs `confirm: true` (previews' does not): the first " +
             "call says what it would change.",
@@ -2042,7 +2042,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_deployments_list",
         description:
-            "List the linked Corabase Cloud project's recent deployments, newest first (`corabase cloud deployments list`). " +
+            "List the linked Corabase Cloud project's recent deployments, newest first (`cora cloud deployments list`). " +
             "Status, duration, trigger, and which ones rebase_cloud_rollback can return to.",
         inputSchema: {
             type: "object",
@@ -2055,7 +2055,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_rollback",
         description:
-            "Put a previous successful deployment of the linked Corabase Cloud project back into service (`corabase cloud rollback`). " +
+            "Put a previous successful deployment of the linked Corabase Cloud project back into service (`cora cloud rollback`). " +
             "Production changes, so it needs `confirm: true`: the first call says what it would do. " +
             "Without `deploymentId`, the most recent rollbackable deployment that is not the live one.",
         inputSchema: {
@@ -2069,7 +2069,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     }
 ];
 
-/** What `corabase cloud init --claim --json` prints, the fields this tool hands on. */
+/** What `cora cloud init --claim --json` prints, the fields this tool hands on. */
 export interface CloudProvisionResult {
     projectUrl: string;
     adminUrl: string | null;
@@ -2106,7 +2106,7 @@ export function cloudProvisionArgv(args: { name?: unknown; deploy?: unknown; con
     return argv;
 }
 
-/** The code of a refusal `corabase cloud init --claim --json` printed (`{ error: { code, … } }`), or null. */
+/** The code of a refusal `cora cloud init --claim --json` printed (`{ error: { code, … } }`), or null. */
 export function cloudProvisionRefusalCode(stdout: string): string | null {
     let value: unknown;
     try {
@@ -2135,14 +2135,14 @@ export function cloudProvisionRefusalNext(code: string): string | null {
         case "not_configured":
         case "not_supported":
             return "This control plane does not provision projects without an account, so nothing was created. " +
-                "Ask the user to sign in with `corabase cloud login`; then create the project with " +
-                "`corabase cloud projects create --link` and deploy it with `corabase cloud deploy`.";
+                "Ask the user to sign in with `cora cloud login`; then create the project with " +
+                "`cora cloud projects create --link` and deploy it with `cora cloud deploy`.";
         case "rate_limited":
             return "Too many projects were provisioned from this address recently, so nothing was created. " +
-                "Have the user claim an earlier one, wait, or sign in and use `corabase cloud projects create --link`.";
+                "Have the user claim an earlier one, wait, or sign in and use `cora cloud projects create --link`.";
         case "already_linked":
             return "This directory is already linked to a project, so nothing was created. " +
-                "`corabase cloud status` shows it, and its claim URL while it is unclaimed.";
+                "`cora cloud status` shows it, and its claim URL while it is unclaimed.";
         default:
             return null;
     }
@@ -2197,7 +2197,7 @@ export function parseCloudToolArgs(name: string, args: unknown, selectedProject?
 }
 
 /**
- * Run one of the cloud tools past provisioning: spawn `corabase cloud … --json`
+ * Run one of the cloud tools past provisioning: spawn `cora cloud … --json`
  * and hand back its one JSON value.
  *
  * Success is the CLI's JSON fenced as untrusted (a status, a log and a
@@ -2319,7 +2319,7 @@ export const ALL_TOOLS: ToolDef[] = [
 // ── Tool Handlers ───────────────────────────────────────────────────────────
 
 /**
- * Spawn the corabase CLI using the project's detected package manager.
+ * Spawn the cora CLI using the project's detected package manager.
  *
  * The exit code comes back with the output. It used to be folded into a string
  * — `Command exited with code 1\n\n…` — and handed over as an ordinary result,
@@ -2399,8 +2399,8 @@ function destructiveRefusalHint(toolName: string, output: string): string | null
         "Show the planned SQL above (rebase_schema_plan prints a table change's statements " +
         "without running anything), " +
         "say which statements drop data, and ask the person you are working with to run:\n\n" +
-        "    corabase db backup\n" +
-        "    corabase db push --allow-destructive\n"
+        "    cora db backup\n" +
+        "    cora db push --allow-destructive\n"
     );
 }
 
@@ -2554,7 +2554,7 @@ function untrustedJsonResult(source: string, data: unknown) {
  * `fetch failed` is what Node says when nothing is listening, and on its own it
  * is the least useful sentence in this file: it names no host, no port and no
  * next step. The agent's actual situation — nine times out of ten — is that
- * `corabase dev` is not running, and it holds the tool that starts it.
+ * `cora dev` is not running, and it holds the tool that starts it.
  *
  * The URL matters as much as the remedy. The active project is sticky and lives
  * outside the repository, so "which backend did it even try?" is a real
@@ -2570,7 +2570,7 @@ export function explainToolError(err: unknown, baseUrl?: string, toolName?: stri
     if (!networkish.test(msg)) return msg;
     const where = url ? ` while calling ${url}` : "";
     return (
-        `${msg}${where}. Nothing answered there — is \`corabase dev\` running? ` +
+        `${msg}${where}. Nothing answered there — is \`cora dev\` running? ` +
         "Start it with `rebase_dev_start`, or check `rebase_project_current`: " +
         "the active project is sticky and lives outside your repository."
     );
@@ -2602,7 +2602,7 @@ const SURFACE_BY_TOOL_PREFIX: Array<{ tool: string; message: string }> = [
             "this project declares no cron jobs, so the cron surface is not mounted — " +
             "`/api/admin/cron` does not exist on this backend. Add a job at " +
             "`backend/crons/<name>.ts`, default-exporting a `CronJobDefinition`, and restart " +
-            "`corabase dev`. (An older backend answers 404 here even when jobs exist; a current " +
+            "`cora dev`. (An older backend answers 404 here even when jobs exist; a current " +
             "one answers with an empty list.)"
     }
 ];
@@ -2731,7 +2731,7 @@ async function handleToolCall(request: CallToolRequest) {
             if (!result) {
                 const code = cloudProvisionRefusalCode(stdout);
                 const next = code ? cloudProvisionRefusalNext(code) : null;
-                const fenced = untrustedEnvelope("the `corabase cloud init --claim` command", combined.trim() || "(no output)");
+                const fenced = untrustedEnvelope("the `cora cloud init --claim` command", combined.trim() || "(no output)");
                 return {
                     ...textResult(next ? `Corabase Cloud refused the provision (${code}). ${next}\n\n${fenced}` : fenced),
                     isError: true
@@ -2742,10 +2742,10 @@ async function handleToolCall(request: CallToolRequest) {
                 ...jsonResult({
                     ...result,
                     next: (result.deployed
-                        ? "Give the claimUrl to the user. Until they claim it, `corabase cloud deploy` here redeploys."
+                        ? "Give the claimUrl to the user. Until they claim it, `cora cloud deploy` here redeploys."
                         : deployAsked
-                            ? "The project exists but is not deployed: fix what `corabase cloud deploy` reports, run it again, and give the claimUrl to the user."
-                            : "The project exists and is linked, with nothing deployed yet, as asked: run `corabase cloud deploy` when the backend is ready, and give the claimUrl to the user.")
+                            ? "The project exists but is not deployed: fix what `cora cloud deploy` reports, run it again, and give the claimUrl to the user."
+                            : "The project exists and is linked, with nothing deployed yet, as asked: run `cora cloud deploy` when the backend is ready, and give the claimUrl to the user.")
                         + (result.apiTokenInEnv
                             ? " CORABASE_BASE_URL and CORABASE_API_TOKEN are in .env; this server reads them when it starts."
                             : "")
@@ -2842,7 +2842,7 @@ async function handleToolCall(request: CallToolRequest) {
                 // which is written for a person.
                 const hint = res.status === 501
                     ? "\n\nThis backend was started without `schemaDir` or `liveSchema.repository`, " +
-                      "so it has no schema source to plan against. `corabase dev` supplies one; a " +
+                      "so it has no schema source to plan against. `cora dev` supplies one; a " +
                       "deployment running from a built bundle does not."
                     : "";
                 return untrustedTextResult(
@@ -2941,7 +2941,7 @@ async function handleToolCall(request: CallToolRequest) {
                     ...textResult(
                         `Cannot register "${projectName}": no baseUrl. Pass \`baseUrl\` ` +
                         '(for example "http://localhost:3001"), or pass a `projectDir` ' +
-                        "where `corabase dev` is running so it can be discovered from " +
+                        "where `cora dev` is running so it can be discovered from " +
                         "`.rebase/state.json`."
                     ),
                     isError: true
@@ -3210,7 +3210,7 @@ roles });
             if (!result?.jobs?.length && !refusedOrSkipped) {
                 return textResult(
                     "This project declares no cron jobs. Add one at `backend/crons/<name>.ts`, " +
-                    "default-exporting a `CronJobDefinition`, and restart `corabase dev` — the " +
+                    "default-exporting a `CronJobDefinition`, and restart `cora dev` — the " +
                     "filename becomes the job id."
                 );
             }
@@ -3450,7 +3450,7 @@ async function callTool(request: CallToolRequest) {
 /**
  * Where a project's backend lives, across the two layouts that exist.
  *
- * A `corabase init` project has `backend/` at its root. This monorepo nests
+ * A `cora init` project has `backend/` at its root. This monorepo nests
  * everything under `app/`. Three separate places already handled both by trying
  * candidates — `detectPackageManager`, `readEnvVarFromProject`,
  * `findSchemaDir` — and three others assumed the monorepo's shape and were
@@ -3484,7 +3484,7 @@ export function findDevDir(projectDir: string = getProjectDir()): string {
     return existsSync(nested) ? nested : projectDir;
 }
 
-/** Where the tables are by default, relative to the project root — as `corabase init` lays them out. */
+/** Where the tables are by default, relative to the project root — as `cora init` lays them out. */
 const DEFAULT_TABLES_DIR = "backend/schema";
 
 /**
@@ -3581,7 +3581,7 @@ function readSchemaResource(uri: string) {
         // Naming the path matters: the previous message advised running a
         // command the user had usually already run, because it was looking
         // in a directory their project does not have.
-        throw new Error(`Generated schema not found at ${schemaPath}. Run \`corabase schema generate\` first.`);
+        throw new Error(`Generated schema not found at ${schemaPath}. Run \`cora schema generate\` first.`);
     }
     return {
         contents: [{
@@ -3673,7 +3673,7 @@ export const server: Server = createServer().server;
 
 /**
  * Where `@corabase/agent-skills` keeps its skills: `<package>/skills`.
- * Resolved like the CLI's `corabase skills` does, so it works from the
+ * Resolved like the CLI's `cora skills` does, so it works from the
  * workspace symlink and from an installed package.
  */
 export function agentSkillsDir(): string {
@@ -3686,7 +3686,7 @@ export function agentSkillsDir(): string {
  * they cannot be loaded — the server then starts without the skills
  * capability. Everything it reports goes to stderr: stdout is the protocol.
  */
-export async function loadRebaseSkills(dir?: string): Promise<SkillCatalog | undefined> {
+export async function loadCorabaseSkills(dir?: string): Promise<SkillCatalog | undefined> {
     try {
         return await loadSkills(dir ?? agentSkillsDir(), {
             // The skills ship inside the installed package: the same for every
@@ -3739,7 +3739,7 @@ export function answerCliFlags(argv: string[] = process.argv.slice(2)): boolean 
 
 async function main() {
     if (answerCliFlags()) return;
-    const skills = await loadRebaseSkills();
+    const skills = await loadCorabaseSkills();
     serveStdio(() => createServer(skills), {
         onerror: (error) => process.stderr.write(`[corabase-mcp] ${error.message}\n`)
     });
@@ -3748,3 +3748,7 @@ async function main() {
 if (process.env.NODE_ENV !== "test") {
     main().catch(console.error);
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `loadCorabaseSkills` in 0.39. */
+export { loadCorabaseSkills as loadRebaseSkills };

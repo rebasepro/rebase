@@ -12,13 +12,13 @@ The Corabase SDK consists of two packages that work together to provide end-to-e
 
 The generated types are passed as a generic parameter to the client, providing full type safety across all operations.
 
-> **IMPORTANT FOR AGENTS:** Make sure the SDK types are current before writing client code. While `corabase dev` is running they are: it regenerates them on start and on every save under `backend/schema/`. Otherwise use the `rebase_generate_sdk` MCP tool or `npx @corabase/cli generate-sdk` CLI command. The generated types live at `./generated/sdk/database.types.ts` relative to the project root.
+> **IMPORTANT FOR AGENTS:** Make sure the SDK types are current before writing client code. While `cora dev` is running they are: it regenerates them on start and on every save under `backend/schema/`. Otherwise use the `rebase_generate_sdk` MCP tool or `npx @corabase/cli generate-sdk` CLI command. The generated types live at `./generated/sdk/database.types.ts` relative to the project root.
 
 ## SDK Generation
 
 ### How to Generate
 
-**Under `corabase dev`:** nothing to run. It regenerates `./generated/sdk/` on start and on every save under `backend/schema/`. Generate it yourself in CI, in a frontend repository with no `backend/schema` (`generate-sdk --from link` or `--from <url>`), or when `corabase dev` is not running.
+**Under `cora dev`:** nothing to run. It regenerates `./generated/sdk/` on start and on every save under `backend/schema/`. Generate it yourself in CI, in a frontend repository with no `backend/schema` (`generate-sdk --from link` or `--from <url>`), or when `cora dev` is not running.
 
 **Via MCP tool (preferred):**
 
@@ -97,10 +97,10 @@ and `Update`.
 ## Client Initialization
 
 ```typescript
-import { createRebaseClient } from '@corabase/client';
+import { createCorabaseClient } from '@corabase/client';
 import { tablesDictionary, type Database } from './generated/sdk/database.types';
 
-const rebase = createRebaseClient<Database>({
+const rebase = createCorabaseClient<Database>({
     baseUrl: 'http://localhost:3001',
     // Maps each accessor back to its slug. Without it, a slug that is not a
     // valid property name cannot be resolved and the request 404s.
@@ -110,7 +110,7 @@ const rebase = createRebaseClient<Database>({
 
 ### Typed SDK Return Type
 
-The `createRebaseClient<DB>()` factory returns a reconciled client type of `CreateRebaseClientResult<DB>` (which extends the base `RebaseClient` from `@corabase/types`). 
+The `createCorabaseClient<DB>()` factory returns a reconciled client type of `CreateCorabaseClientResult<DB>` (which extends the base `CorabaseClient` from `@corabase/types`). 
 
 Passing your generated `Database` type maps camelCase table names (e.g. `posts`) to their database schemas (`Row`, `Insert`, and `Update` types), providing autocomplete and type safety across the entire `data` layer.
 
@@ -133,7 +133,7 @@ Passing your generated `Database` type maps camelCase table names (e.g. `posts`)
 For server-side scripts or service-to-service calls, pass a service key as the `token`:
 
 ```typescript
-const rebase = createRebaseClient<Database>({
+const rebase = createCorabaseClient<Database>({
     baseUrl: 'https://api.myapp.com',
     tables: tablesDictionary,
     token: process.env.CORABASE_SERVICE_KEY,
@@ -371,7 +371,7 @@ Rules an agent needs before writing one:
 - `iterate()`/`findAll()` seek with the server's `meta.nextCursor` on their
   own, multi-key sorts included, and fall back to `offset` only where the server
   issues no cursor. `cursor` makes seeking a requirement: a listing with no
-  cursor throws `RebasePaginationError` with code `cursor-missing`.
+  cursor throws `CorabasePaginationError` with code `cursor-missing`.
 - `orderBy('_score')` cannot key a cursor either, for the same reason: relevance
   is computed per query rather than stored.
 - A field the table does not have is a 400, not a silently unsorted 200.
@@ -756,9 +756,9 @@ browser may revoke the permission of a site that receives pushes and shows
 nothing.
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: "https://api.example.com" });
+const client = createCorabaseClient({ baseUrl: "https://api.example.com" });
 await navigator.serviceWorker.register("/sw.js");
 
 // From a click: Safari only asks for permission inside a user gesture.
@@ -771,7 +771,7 @@ async function turnOnNotifications() {
 
 `subscribe()` needs a signed-in user; it asks for permission, subscribes with
 the server's VAPID key and registers the browser, and is safe to call again (it
-replaces a subscription made with an old key). It throws `RebaseClientError`
+replaces a subscription made with an old key). It throws `CorabaseClientError`
 with `PUSH_UNSUPPORTED`, `PUSH_PERMISSION_DENIED`, `PUSH_NO_SERVICE_WORKER` or
 `PUSH_NOT_CONFIGURED`. `client.push.unsubscribe()` and `getSubscription()`
 undo and inspect it. On iOS/iPadOS the web app must be on the Home Screen first.
@@ -781,7 +781,7 @@ undo and inspect it. On iOS/iPadOS the web app must be on the Home Screen first.
 Opt in with one option. It is **off by default**, so nothing below applies unless you enable it:
 
 ```typescript
-const rebase = createRebaseClient<Database>({
+const rebase = createCorabaseClient<Database>({
     baseUrl: API_URL,
     tables: tablesDictionary,
     offline: true,
@@ -893,7 +893,7 @@ const { items, nextPageToken } = await rebase.storage.listObjects('prefix/', {
 
 `rebase.storage` accesses the **default** storage source. For multi-backend setups (e.g. S3 + GCS/Firebase), a `col.storage({ source: "<key>" })` column routes its uploads to a bucket declared in `backend/resources.ts`.
 
-On the frontend, register direct storage sources via the `storageSources` prop on `<Rebase>`:
+On the frontend, register direct storage sources via the `storageSources` prop on `<Corabase>`:
 
 ```tsx
 import { useFirebaseStorageSource } from "@corabase/firebase";
@@ -902,14 +902,14 @@ import { useFirebaseStorageSource } from "@corabase/firebase";
 // `getStorage()` handle has none of its methods, and the first upload throws.
 const firebaseStorageSource = useFirebaseStorageSource({ firebaseApp });
 
-<Rebase
+<Corabase
     client={rebaseClient}
     storageSources={[
         { key: "firebase", engine: "firebase", transport: "direct", source: firebaseStorageSource }
     ]}
 >
     {children}
-</Rebase>
+</Corabase>
 ```
 
 The system resolves the correct source per-field via `StorageSourcesContext` (mirroring `DataSourcesContext`). Fields bound to a `direct` storage source bypass the Corabase backend and upload/download directly to the provider (e.g. Firebase Storage), while `server` sources route through the Corabase API with a `?storageId` query parameter for backend routing.
@@ -1018,11 +1018,11 @@ A common pattern for using the SDK in a React application:
 
 ```typescript
 // src/client.ts
-import { createRebaseClient } from '@corabase/client';
+import { createCorabaseClient } from '@corabase/client';
 import { tablesDictionary, type Database } from './generated/sdk/database.types';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-export const rebase = createRebaseClient<Database>({ baseUrl: API_URL, tables: tablesDictionary });
+export const rebase = createCorabaseClient<Database>({ baseUrl: API_URL, tables: tablesDictionary });
 ```
 
 ```typescript

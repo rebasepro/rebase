@@ -1,5 +1,5 @@
 ---
-sourceHash: fa889f62d31f2469
+sourceHash: f5adf96d89fbe665
 title: KI & Agenten
 sidebar_label: Übersicht
 description: Was Corabase für KI-Coding-Assistenten und autonome Agenten bereitstellt – ein MCP-Server, projektlokale Agent Skills, vorgefertigte Anweisungsdateien und das Berechtigungsmodell, das bestimmt, worauf ein Agent tatsächlich zugreifen kann.
@@ -9,7 +9,7 @@ description: Was Corabase für KI-Coding-Assistenten und autonome Agenten bereit
 Öffne in Claude **Settings → Connectors → Add custom connector**, gib
 `https://app.corabase.dev/mcp` ein und melde dich mit deinem Corabase-Konto an. Deine Corabase
 Cloud-Projekte sind sofort verfügbar; füge jeden selbst gehosteten Server einmalig mit
-`corabase cloud connect https://your-app.com` hinzu. Ein einziger Connector erreicht sie alle.
+`cora cloud connect https://your-app.com` hinzu. Ein einziger Connector erreicht sie alle.
 
 Darüber hinaus liefert Corabase fünf separate Komponenten für KI-Assistenten, die
 unterschiedliche Probleme lösen. Es lohnt sich zu wissen, nach welcher du gerade greifst:
@@ -18,8 +18,8 @@ unterschiedliche Probleme lösen. Es lohnt sich zu wissen, nach welcher du gerad
 |---|---|---|
 | [**Corabase connector**](/docs/ai/rebase-connector) | Ein gehosteter MCP-Connector unter `app.corabase.dev/mcp` für jedes deiner Projekte, in der Corabase Cloud oder selbst gehostet: Daten, Schema, Cron und bei Cloud-Deployments Umgebungsvariablen und Logs | Claude im Web, auf dem Desktop und mobil, in deinem Namen |
 | [**MCP server**](/docs/ai/mcp) | Ein stdio-Model-Context-Protocol-Server mit 53 Tools für dein Schema, Daten, Benutzer, Storage, Cron, Dev-Server und Corabase Cloud-Projekt | Ein Assistent, zur Laufzeit |
-| [**Agent skills**](/docs/ai/skills) | 24 Markdown-Skill-Dateien, die durch `corabase skills install` in dein Repository geschrieben werden | Ein Assistent, als Referenzmaterial |
-| [**Instruction files**](/docs/ai/instruction-files) | `ai-instructions.md` plus assistentenspezifische Pointer-Dateien, geschrieben von `corabase init` | Ein Assistent, als permanente Regeln |
+| [**Agent skills**](/docs/ai/skills) | 24 Markdown-Skill-Dateien, die durch `cora skills install` in dein Repository geschrieben werden | Ein Assistent, als Referenzmaterial |
+| [**Instruction files**](/docs/ai/instruction-files) | `ai-instructions.md` plus assistentenspezifische Pointer-Dateien, geschrieben von `cora init` | Ein Assistent, als permanente Regeln |
 | [**API keys**](/docs/backend/api-keys) | Maschinelle Zugangsdaten mit [Scopes](/docs/backend/roles-and-scopes), pro Tabelle und pro Operation | Alles, was die HTTP-API aufruft |
 
 Bei den ersten vier geht es darum, einem Assistenten *Wissen* und *Tools* an die Hand zu geben.
@@ -82,7 +82,7 @@ Drei Dinge, die man vor dem Entwurf wissen sollte. **Corabase speichert und durc
 Embeddings; es berechnet sie nicht** – es gibt in Corabase weder einen Embedding-Provider
 noch Modelleinstellungen oder API-Schlüssel, daher ist die Erstellung der Vektoren deine
 Aufgabe. **pgvector ist eine Voraussetzung und die Installation ist optional (Opt-in).**
-Durch `database({ extensions: ["vector"] })` in `backend/resources.ts` führen `corabase db
+Durch `database({ extensions: ["vector"] })` in `backend/resources.ts` führen `cora db
 push` und die Schema-Prüfung beim Start `CREATE EXTENSION IF NOT EXISTS vector` für
 dich aus; andernfalls erstellen sie die Spalte und überlassen die Extension dir. In jedem
 Fall benötigt der Server ein Image, das die Bibliothek enthält, sowie eine Rolle mit den
@@ -102,5 +102,5 @@ ein anderer Mechanismus und die beiden interagieren nicht miteinander.
 
 - [Corabase connector](/docs/ai/rebase-connector) — Claude, verbunden mit jedem deiner Projekte
 - [MCP Server](/docs/ai/mcp) — Claude Code, Cursor oder beliebige MCP-Clients verbinden
-- [Agent Skills](/docs/ai/skills) — `corabase skills install` und die 24 Skills
+- [Agent Skills](/docs/ai/skills) — `cora skills install` und die 24 Skills
 - [Instruction Files](/docs/ai/instruction-files) — das Muster für vorgefertigte Regeldateien

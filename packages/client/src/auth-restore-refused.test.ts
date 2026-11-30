@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "@jest/globals";
-import type { AuthChangeEvent, RebaseSession } from "@corabase/types";
+import type { AuthChangeEvent, CorabaseSession } from "@corabase/types";
 import { createMemoryStorage, type AuthStorage } from "./auth";
-import { createRebaseClient } from "./index";
+import { createCorabaseClient } from "./index";
 
 /**
  * A stored session whose refresh token the server refuses on load — signed out
@@ -24,7 +24,7 @@ function json(body: unknown, status = 200): Response {
 
 function storageHoldingExpired(): AuthStorage {
     const storage = createMemoryStorage();
-    const session: RebaseSession = {
+    const session: CorabaseSession = {
         accessToken: "a1",
         refreshToken: "R1",
         expiresAt: Date.now() - 60_000,
@@ -58,7 +58,7 @@ describe("a stored session refused on load", () => {
         "lets a request made meanwhile go out anonymous (%s)",
         async (refusal) => {
             const server = createServer(refusal);
-            const c = createRebaseClient({
+            const c = createCorabaseClient({
                 baseUrl: "http://api.test",
                 realtime: false,
                 fetch: server.fetchFn,

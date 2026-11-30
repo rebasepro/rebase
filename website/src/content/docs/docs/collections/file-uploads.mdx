@@ -133,8 +133,8 @@ a new object, and nothing removes the previous one: two rows can hold the same
 key, so the CMS cannot know a file is unused. Objects no row points at stay in
 the bucket, and are billed, until you delete them from the Studio's storage
 browser, with `client.storage.deleteObject(key)`, or with a lifecycle rule on
-the bucket. `corabase storage orphans` lists the files no row names, and deletes
-them with `--delete`; see [the CLI](/docs/cli/#corabase-storage).
+the bucket. `cora storage orphans` lists the files no row names, and deletes
+them with `--delete`; see [the CLI](/docs/cli/#cora-storage).
 
 ## Moving a column to another bucket
 
@@ -142,7 +142,7 @@ A file field stores the object's key, not its bucket. Changing a column's
 `source` points every existing value at the new bucket, where those keys do not
 exist, so previews of older files answer "not found". Copy the objects to the
 new bucket under the same keys first, with
-`corabase storage move --from <old> --to <new> --prefix <path>` or the provider's
+`cora storage move --from <old> --to <new> --prefix <path>` or the provider's
 own tooling, such as `aws s3 sync` or `gcloud storage cp`, or keep the old bucket
 for the existing files.
 

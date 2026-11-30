@@ -1,5 +1,5 @@
 ---
-sourceHash: 0d835f5191ea7699
+sourceHash: e142586f05f865ec
 title: Realtime & WebSocket
 sidebar_label: Realtime
 description: Echtzeit-Datensynchronisierung, Broadcast-Kanäle und Presence-Tracking über WebSocket.
@@ -377,10 +377,10 @@ eine Umgebungsvariable. Ejecten Sie, um sie zu konfigurieren.
 Retention ist opt-in und wird hier auf dem Server konfiguriert:
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 import { createPostgresAdapter } from "@corabase/server-postgres";
 
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     app,
     server,
     database: createPostgresAdapter({
@@ -482,7 +482,7 @@ Das typisierte SDK stellt die Verbindung automatisch wieder her, wenn die WebSoc
 
 - **Exponentielles Backoff** – Jeder Neuverbindungsversuch wartet ein Intervall ab, das bei 2 Sekunden beginnt und sich jedes Mal bis auf maximal 30 Sekunden verdoppelt. Die Verzögerung wird zufällig innerhalb dieses Intervalls gewählt (Jitter), beträgt jedoch nie weniger als eine Viertelsekunde. Dadurch bauen Clients, die durch ein Deployment gleichzeitig getrennt wurden, ihre Verbindungen zeitlich versetzt über das gesamte Intervall verteilt auf anstatt exakt im selben Moment.
 - **Kein Aufgeben bei aktiven Abonnements** – Solange ein Abonnement oder ein beigetretener Kanal existiert, versucht der Client für die gesamte Dauer des Ausfalls im 30-Sekunden-Takt weiter, die Verbindung wiederherzustellen. Ist nichts registriert, bricht er nach 5 fehlgeschlagenen Versuchen ab; das nächste Abonnement stößt den Verbindungsaufbau erneut an. Im Browser führen das `online`-Event sowie das Wieder-Sichtbarwerden des Tabs zu einem sofortigen Wiederverbindungsversuch, anstatt das Backoff abzuwarten.
-- **Ausfälle werden einmalig gemeldet** – Sobald die Verbindung für 14 Sekunden unterbrochen war (unabhängig von der Anzahl der Versuche), erhält das `onError` jedes aktiven Abonnements und jedes beigetretenen Kanals genau einen `RebaseApiError` mit dem Code `CONNECTION_LOST`. Das Abonnement bleibt **erhalten**: Der Fehler signalisiert lediglich, dass Daten aktuell nicht aktualisiert werden, nicht, dass das Abonnement beendet wurde.
+- **Ausfälle werden einmalig gemeldet** – Sobald die Verbindung für 14 Sekunden unterbrochen war (unabhängig von der Anzahl der Versuche), erhält das `onError` jedes aktiven Abonnements und jedes beigetretenen Kanals genau einen `CorabaseApiError` mit dem Code `CONNECTION_LOST`. Das Abonnement bleibt **erhalten**: Der Fehler signalisiert lediglich, dass Daten aktuell nicht aktualisiert werden, nicht, dass das Abonnement beendet wurde.
 - **Automatische erneute Abonnements** – Nach erfolgreicher Wiederverbindung werden alle aktiven Abonnements erneut beim Server registriert, und das nächste `onUpdate` jedes Abonnements liefert alle Änderungen nach, die während der Abwesenheit des Clients geschrieben wurden. Dieses Update dient als Signal für die Wiederherstellung. Kein manuelles Eingreifen erforderlich.
 - **Anfragen sind At-most-once** – Eine Anfrage, die bei unterbrochenem Socket gestellt wird, wartet bis zu 30 Sekunden ab dem Aufruf auf die Wiederherstellung und schlägt dann mit `REQUEST_TIMEOUT` fehl, ohne jemals gesendet worden zu sein. Eine Anfrage, die beim Verbindungsabbruch bereits gesendet war, schlägt mit `CONNECTION_LOST` fehl und wird **nicht** erneut gesendet: Der Server könnte sie bereits ausgeführt haben oder nicht, und nur der Aufrufer weiß, ob eine wiederholte Ausführung sicher ist.
 
@@ -546,7 +546,7 @@ Einstellung `REALTIME_CDC` und den Voraussetzungen finden Sie unter: [Datenbank-
 
 Um zu verhindern, dass Client-Anfragen unbegrenzt hängen bleiben, besitzen alle ausstehenden WebSocket-Operationen, die eine Server-Antwort erwarten (wie einmalige Tabellenabfragen `FETCH_COLLECTION`, Abfragen einzelner Entitäten `FETCH_ONE`, Erstellen/Aktualisieren `SAVE`, Löschungen `DELETE`, Zählungen `COUNT` und Eindeutigkeitsprüfungen `CHECK_UNIQUE_FIELD`), ein Standard-Timeout von 30 Sekunden.
 
-Antwortet der Server nicht innerhalb dieses 30-Sekunden-Fensters, verwirft der Client die ausstehende Anfrage automatisch und weist das Promise mit einem `RebaseApiError` und dem Fehlercode `REQUEST_TIMEOUT` ab.
+Antwortet der Server nicht innerhalb dieses 30-Sekunden-Fensters, verwirft der Client die ausstehende Anfrage automatisch und weist das Promise mit einem `CorabaseApiError` und dem Fehlercode `REQUEST_TIMEOUT` ab.
 
 Unidirektionale Nachrichten, die keine Antwort erwarten (wie `subscribe_collection`, `subscribe_one`, `unsubscribe`, `join_channel`, `leave_channel`, `broadcast`, `presence_track`, `presence_untrack`, `presence_state` und `channel_history`), resolven sofort nach dem Senden und lösen dieses Timeout nicht aus. Ein Abonnement, dessen erster Frame 30 Sekunden nach dem Absenden des Abonnements noch nicht eingetroffen ist, schlägt stattdessen mit `SUBSCRIPTION_TIMEOUT` in seinem `onError` fehl.
 

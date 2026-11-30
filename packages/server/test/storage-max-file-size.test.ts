@@ -23,7 +23,7 @@ import { LocalStorageController } from "../src/storage/LocalStorageController";
 import { DefaultStorageRegistry } from "../src/storage/storage-registry";
 import { createStorageRoutes } from "../src/storage/routes";
 import { resolveStorageBackend } from "../src/boot/sources";
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import { DEFAULT_MAX_FILE_SIZE } from "../src/storage/types";
 import { tablesFrom } from "./helpers/tables";
 
@@ -164,7 +164,7 @@ describe("the upload body limit of a booted backend", () => {
         // limit used to read `maxFileSize` from a single-source config only, so
         // with a map it was always the 50 MB default whatever the sources said.
         const app = new Hono<HonoEnv>();
-        await initializeRebaseBackend({
+        await initializeCorabaseBackend({
             app,
             server: idleServer(),
             bootstrappers: [bootstrapper],

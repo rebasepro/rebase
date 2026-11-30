@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { deepEqual } from "fast-equals";
-import { RebaseClientError } from "@corabase/types";
-import type { User, AuthChangeEvent, RebaseSession } from "@corabase/types";
+import { CorabaseClientError } from "@corabase/types";
+import type { User, AuthChangeEvent, CorabaseSession } from "@corabase/types";
 import type { AuthConfigResponse } from "./api";
-import { RebaseAuthController, RebaseAuthControllerProps } from "./types";
+import { CorabaseAuthController, CorabaseAuthControllerProps } from "./types";
 import { bindSessionCachesToUser, clearSessionCaches } from "./session_caches";
 import { isAppleCancellation } from "./apple-sign-in";
 import { platformSignInFromAddress } from "./platform-signin";
@@ -17,11 +17,11 @@ import { platformSignInFromAddress } from "./platform-signin";
  * authentication sessions across the entire application.
  *
  * @param props Configuration options
- * @returns RebaseAuthController instance
+ * @returns CorabaseAuthController instance
  */
-export function useRebaseAuthController(
-    props: RebaseAuthControllerProps = {}
-): RebaseAuthController {
+export function useCorabaseAuthController(
+    props: CorabaseAuthControllerProps = {}
+): CorabaseAuthController {
     const { client, onSignOut, defineRolesFor } = props;
     const auth = client?.auth;
 
@@ -66,7 +66,7 @@ export function useRebaseAuthController(
         // out, or overwrite the one who signed in after them.
         let latestUpdate = 0;
 
-        const updateState = async (session: RebaseSession | null) => {
+        const updateState = async (session: CorabaseSession | null) => {
             if (!isMountedRef.current) return;
             const update = ++latestUpdate;
 
@@ -119,7 +119,7 @@ export function useRebaseAuthController(
             });
         }
 
-        const syncState = async (event: AuthChangeEvent, session: RebaseSession | null) => {
+        const syncState = async (event: AuthChangeEvent, session: CorabaseSession | null) => {
             if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
                 loadAuthConfig();
             }
@@ -207,7 +207,7 @@ export function useRebaseAuthController(
         // sent a `POST /auth/refresh` the server could only refuse, an error in
         // the console for every anonymous caller.
         if (!session) {
-            throw new RebaseClientError("Not signed in: there is no session to read a token from.", { code: "NOT_SIGNED_IN" });
+            throw new CorabaseClientError("Not signed in: there is no session to read a token from.", { code: "NOT_SIGNED_IN" });
         }
 
         // A token with time left is returned as it is. So is one whose expiry
@@ -487,9 +487,9 @@ export function useRebaseAuthController(
     const googleClientId = props.googleClientId;
 
     // One object per state, not per render: the controller is the auth
-    // context's value, and `useRebaseContext()` is rebuilt — for every consumer
+    // context's value, and `useCorabaseContext()` is rebuilt — for every consumer
     // in the app — whenever it changes. Every field it carries is in the deps.
-    return useMemo<RebaseAuthController>(() => ({
+    return useMemo<CorabaseAuthController>(() => ({
         user,
         authLoading,
         initialLoading,
@@ -565,3 +565,7 @@ export function useRebaseAuthController(
         revokeAllSessions, clearError, startMfaChallenge, verifyMfaChallenge
     ]);
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `useCorabaseAuthController` in 0.39. */
+export { useCorabaseAuthController as useRebaseAuthController };

@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "@jest/globals";
 import { deleteApp, initializeApp } from "firebase/app";
 import { deleteField, doc, DocumentData, getFirestore, terminate, Timestamp, writeBatch } from "firebase/firestore";
-import { rebaseToFirestoreModel, firestoreToRebaseModel, resolveOffsetWindow } from "../src/hooks/useFirestoreDriver";
+import { corabaseToFirestoreModel, firestoreToCorabaseModel, resolveOffsetWindow } from "../src/hooks/useFirestoreDriver";
 
 /** An offline Firestore: nothing here reaches a server, and the conversions only read it for references. */
 const app = initializeApp({
@@ -13,7 +13,7 @@ const firestore = getFirestore(app);
 
 afterAll(() => terminate(firestore).then(() => deleteApp(app)));
 
-it("rebaseToFirestoreModel", () => {
+it("corabaseToFirestoreModel", () => {
     const inputValues = {
         content:
             [{
@@ -25,14 +25,14 @@ it("rebaseToFirestoreModel", () => {
         order: 2,
         title: { en: "Test pill in english" }
     };
-    const result = rebaseToFirestoreModel(inputValues, firestore);
+    const result = corabaseToFirestoreModel(inputValues, firestore);
     expect(result).toEqual(inputValues);
 });
 
 it("timestamp conversion", () => {
     const timestamp = Timestamp.now();
     const date = timestamp.toDate();
-    expect(firestoreToRebaseModel({ created_on: timestamp })
+    expect(firestoreToCorabaseModel({ created_on: timestamp })
     ).toEqual({ created_on: date });
 });
 
@@ -42,7 +42,7 @@ it("timestamp array conversion", () => {
     const date = timestamp.toDate();
 
     expect(
-        firestoreToRebaseModel({ my_array: [timestamp] })
+        firestoreToCorabaseModel({ my_array: [timestamp] })
     ).toEqual({ my_array: [date] });
 
 });
@@ -59,7 +59,7 @@ it("vector conversion", () => {
         }
     };
 
-    const result = rebaseToFirestoreModel(inputValues, firestore) as {
+    const result = corabaseToFirestoreModel(inputValues, firestore) as {
         embedding: { toArray: () => number[] }
     };
 
@@ -75,11 +75,11 @@ it("vector round trip", () => {
         }
     };
 
-    const stored = rebaseToFirestoreModel(inputValues, firestore);
+    const stored = corabaseToFirestoreModel(inputValues, firestore);
 
     // On the way back a Firestore VectorValue has to become the tagged shape
     // again, or what the panel reads is not what it wrote.
-    expect(firestoreToRebaseModel(stored)).toEqual(inputValues);
+    expect(firestoreToCorabaseModel(stored)).toEqual(inputValues);
 });
 
 it("reads past the offset", () => {
@@ -133,7 +133,7 @@ describe("undefined values", () => {
         // `deleteField()` there made it refuse the whole save: "deleteField()
         // is not currently supported inside arrays". An array element is
         // written whole, so the key is simply left out.
-        const converted = rebaseToFirestoreModel({
+        const converted = corabaseToFirestoreModel({
             title: "t",
             blocks: [{ kind: "text", caption: undefined, meta: { note: undefined, lang: "en" } }]
         }, firestore);
@@ -146,7 +146,7 @@ describe("undefined values", () => {
     });
 
     it("still deletes an undefined field of the document or of one of its maps", () => {
-        const converted = rebaseToFirestoreModel({
+        const converted = corabaseToFirestoreModel({
             subtitle: undefined,
             address: { street: undefined, city: "Madrid" }
         }, firestore);

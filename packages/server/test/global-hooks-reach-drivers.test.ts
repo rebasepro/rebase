@@ -4,12 +4,12 @@ import { col, defineTable, type DatabaseAdapter, type TableDescriptor, type Tabl
 import { jest } from "@jest/globals";
 import { createCallContext } from "@corabase/common";
 
-import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
+import { initializeCorabaseBackend, type CorabaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 
 /**
- * `initializeRebaseBackend({ hooks })` — the global table hooks
+ * `initializeCorabaseBackend({ hooks })` — the global table hooks
  * `backend/hooks.ts` exports — reaches the drivers that run them.
  *
  * Global hooks were once set on the backend's own `collectionRegistry`, and no
@@ -70,8 +70,8 @@ function adapter(options: { type?: string; registry?: HookRegistry | null; intro
     };
 }
 
-async function boot(database: DatabaseAdapter, extra: Partial<RebaseBackendConfig> = {}) {
-    return initializeRebaseBackend({
+async function boot(database: DatabaseAdapter, extra: Partial<CorabaseBackendConfig> = {}) {
+    return initializeCorabaseBackend({
         app: new Hono<HonoEnv>(),
         server: createServer(),
         tables: [leads()],

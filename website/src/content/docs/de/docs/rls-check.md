@@ -1,5 +1,5 @@
 ---
-sourceHash: 9baf3133fe9b430b
+sourceHash: 106129a5a147351b
 slug: de/docs/rls-check
 title: rls-check
 description: Überprüfen Sie Row-Level Security auf jeder PostgreSQL-Datenbank – Supabase, Neon, RDS oder Ihrem eigenen Server. Schreibgeschützt, keine Registrierung, kein Corabase erforderlich.
@@ -156,9 +156,9 @@ Backend kann diese Prüfung für Sie ausführen und das Ergebnis im Admin-Panel 
 
 ```ts
 import { scan } from "@corabase/rls-check";
-import type { RebaseBackendConfig } from "@corabase/server";
+import type { CorabaseBackendConfig } from "@corabase/server";
 
-const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
+const rlsAudit: CorabaseBackendConfig["rlsAudit"] = {
     enabled: true,
     scan,
     intervalMs: 24 * 60 * 60 * 1000,  // the default
@@ -166,9 +166,9 @@ const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
 };
 ```
 
-Übergeben Sie dies als `rlsAudit` in dem Objekt, das Sie an `initializeRebaseBackend` übergeben.
+Übergeben Sie dies als `rlsAudit` in dem Objekt, das Sie an `initializeCorabaseBackend` übergeben.
 
-Auf der Runtime – `corabase dev`, `corabase start` und dem veröffentlichten Server-Image –
+Auf der Runtime – `cora dev`, `cora start` und dem veröffentlichten Server-Image –
 gibt es kein solches Objekt zur Übergabe. Setzen Sie stattdessen `CORABASE_RLS_AUDIT=true`
 mit dem Standardintervall und -schwellenwert. Der Scanner muss dennoch aus Ihrem
 Projekt stammen: Fügen Sie `@corabase/rls-check` zu seinen Abhängigkeiten hinzu, damit
@@ -255,7 +255,7 @@ Wenn Sie einen Fix sehen, der dies angibt:
 3. Wenn die Tabelle `rls: "inherit"` angibt, übernimmt sie `defaultRls` aus
    `backend/schema/index.ts`, und dies ist die zu bearbeitende Datei;
 4. Führen Sie ein erneutes Deployment durch – beim Booten werden die Policies neu angewendet – oder
-   führen Sie `corabase db push` aus.
+   führen Sie `cora db push` aus.
 
 Eine Policy, die Sie manuell in einer Migration geschrieben haben, wird von all dem nicht berührt,
 und ihr Fix besteht weiterhin aus dem auszuführenden SQL.

@@ -10,10 +10,10 @@
 import { createDevEmailSink, extractLinks } from "../src/email/dev-sink";
 import { resolveEmailOptions } from "../src/boot/options";
 import { assertEmailLinkBases } from "../src/email/link-base";
-import type { RebaseBootEnv } from "../src/boot/env";
+import type { CorabaseBootEnv } from "../src/boot/env";
 
-const env = (overrides: Partial<RebaseBootEnv>): RebaseBootEnv =>
-    ({ NODE_ENV: "development", APP_NAME: "Corabase", ...overrides }) as RebaseBootEnv;
+const env = (overrides: Partial<CorabaseBootEnv>): CorabaseBootEnv =>
+    ({ NODE_ENV: "development", APP_NAME: "Corabase", ...overrides }) as CorabaseBootEnv;
 
 const DEV = { FRONTEND_URL: "http://localhost:5173" };
 

@@ -1,8 +1,8 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
 import { IMPERSONATE_HEADER } from "@corabase/types";
 import { createTransport } from "./transport";
-import { RebaseWebSocketClient } from "./websocket";
-import { createRebaseClient } from "./index";
+import { CorabaseWebSocketClient } from "./websocket";
+import { createCorabaseClient } from "./index";
 import { setGlobalWebSocket } from "../test/support/global-websocket";
 
 /**
@@ -61,7 +61,7 @@ describe("impersonate", () => {
 
     it("signs the socket in with it", async () => {
         const { FakeWS, sent } = fakeSocket();
-        const ws = new RebaseWebSocketClient({
+        const ws = new CorabaseWebSocketClient({
             websocketUrl: "ws://localhost:1234",
             WebSocket: FakeWS,
             getAuthToken: async () => "admin-token",
@@ -77,7 +77,7 @@ describe("impersonate", () => {
 
     it("signs a socket without it in as the token's own user", async () => {
         const { FakeWS, sent } = fakeSocket();
-        const ws = new RebaseWebSocketClient({
+        const ws = new CorabaseWebSocketClient({
             websocketUrl: "ws://localhost:1234",
             WebSocket: FakeWS,
             getAuthToken: async () => "admin-token"
@@ -90,14 +90,14 @@ describe("impersonate", () => {
         ws.disconnect(true);
     });
 
-    it("reaches both doors from createRebaseClient", async () => {
+    it("reaches both doors from createCorabaseClient", async () => {
         const { FakeWS, sent } = fakeSocket();
         const original = globalThis.WebSocket;
         setGlobalWebSocket(FakeWS);
         const fetchMock = jest.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
             new Response(JSON.stringify({ data: [] }), { status: 200, headers: { "Content-Type": "application/json" } }));
         try {
-            const client = createRebaseClient({
+            const client = createCorabaseClient({
                 baseUrl: "http://api.test",
                 websocketUrl: "ws://api.test/ws",
                 token: "admin-token",

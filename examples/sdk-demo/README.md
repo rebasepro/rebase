@@ -33,7 +33,7 @@ pnpm dev --backend-only --port 3001
 ```
 
 The demo falls back to `http://localhost:3001` when `VITE_API_URL` is unset, and
-`corabase dev` otherwise picks a deterministic per-project port in 3001–3999 — hence
+`cora dev` otherwise picks a deterministic per-project port in 3001–3999 — hence
 the explicit `--port 3001` above. To point the demo somewhere else instead, set
 `VITE_API_URL` when starting it.
 
@@ -70,6 +70,6 @@ The demo pre-fills `admin@demo.com` / `Demo-admin-123`. No seed creates that acc
 
 | File | Description |
 |------|-------------|
-| `src/client.ts` | SDK initialization with `createRebaseClient()` |
+| `src/client.ts` | SDK initialization with `createCorabaseClient()` |
 | `src/hooks.ts` | `useAuth()` and `useTable()` React hooks |
 | `src/App.tsx` | Full UI with auth, sidebar, table, CRUD dialogs |

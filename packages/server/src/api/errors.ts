@@ -26,7 +26,7 @@ function schemaDriftCause(drift: { client: string; server: string } | undefined)
         message:
             `This client was generated against schema ${drift.client}; this backend serves `
             + `${drift.server}. If the field named above was renamed or removed, regenerate the `
-            + "SDK (`corabase generate-sdk`) and rebuild.",
+            + "SDK (`cora generate-sdk`) and rebuild.",
         clientSchema: drift.client,
         serverSchema: drift.server
     };
@@ -39,39 +39,39 @@ let _schemaDriftHinted = false;
  * The schema-drift remedy, in the words that work on *this* database.
  *
  * On the managed development database boot applies additive changes, so
- * restarting `corabase dev` is the first fix there, and `corabase db push` — which
+ * restarting `cora dev` is the first fix there, and `cora db push` — which
  * plans against a throwaway database of its own — applies what boot leaves
  * alone. Elsewhere the push or the migrations are the fix, and a deployed
  * runtime applies the schema at boot, so the remedy has to know which database
  * is under this run.
  *
  * `CORABASE_DEV_DATABASE_KIND` is set by the CLI from the database it resolved,
- * the same variable `corabase schema generate`'s closing line already branches
+ * the same variable `cora schema generate`'s closing line already branches
  * on. Absent — a deployed backend, a container, anything not started by
- * `corabase dev` — the answer is the general one.
+ * `cora dev` — the answer is the general one.
  */
 export function schemaDriftRemedy(): { short: string; lines: string[] } {
     if (hostEnv().CORABASE_DEV_DATABASE_KIND === "managed") {
         return {
-            short: "Restart `corabase dev` — boot applies additive schema changes to the managed database — " +
-                "or run `corabase db push` for a change boot leaves alone.",
+            short: "Restart `cora dev` — boot applies additive schema changes to the managed database — " +
+                "or run `cora db push` for a change boot leaves alone.",
             lines: [
                 "  Quick fixes (managed development database):",
-                "    restart `corabase dev`   boot applies additive changes",
-                "    corabase db push         applies what boot leaves alone",
+                "    restart `cora dev`   boot applies additive changes",
+                "    cora db push         applies what boot leaves alone",
                 "                           (a drop or a retype; it asks first)",
-                "    corabase doctor          full 3-way drift report"
+                "    cora doctor          full 3-way drift report"
             ]
         };
     }
 
     return {
-        short: "Run `corabase db push` to sync your schema, or `corabase db migrate` to apply pending migrations.",
+        short: "Run `cora db push` to sync your schema, or `cora db migrate` to apply pending migrations.",
         lines: [
             "  Quick fixes (local dev, against DATABASE_URL):",
-            "    corabase db push        sync schema to database (dev)",
-            "    corabase db migrate     apply pending migrations (prod)",
-            "    corabase doctor         full 3-way drift report",
+            "    cora db push        sync schema to database (dev)",
+            "    cora db migrate     apply pending migrations (prod)",
+            "    cora doctor         full 3-way drift report",
             "",
             "  Managed cloud: the runtime applies schema + RLS at boot",
             "  (CORABASE_MIGRATE_ON_BOOT); redeploy rather than db push,",
@@ -570,7 +570,7 @@ export interface ErrorResponse {
  * General shape of errors that flow through the API error handler.
  * Extends Error with optional HTTP status, error code, and details.
  */
-export interface RebaseApiError extends Error {
+export interface CorabaseApiError extends Error {
     statusCode?: number;
     code?: string;
     details?: unknown;
@@ -596,8 +596,8 @@ export interface DeclaredErrorAnswer {
  * `undefined` for an error that carries none, which is a server fault and gets
  * masked.
  *
- * Two classes carry one. The server's `ApiError`, and `RebaseApiError` (or its
- * `RebaseClientError` subclass) from `@corabase/types` once it has a status.
+ * Two classes carry one. The server's `ApiError`, and `CorabaseApiError` (or its
+ * `CorabaseClientError` subclass) from `@corabase/types` once it has a status.
  * The second is the browser-safe class: a `config/collections/*.ts` file is
  * bundled into the admin SPA and cannot import this package, so it is what a
  * collection callback throws, and what a callback refusal becomes —
@@ -624,12 +624,12 @@ export function declaredErrorAnswer(error: unknown): DeclaredErrorAnswer | undef
     let status: number | undefined;
     if (error instanceof ApiError || e.name === "ApiError") {
         status = typeof e.statusCode === "number" ? e.statusCode : undefined;
-    } else if (typeof e.name === "string" && /^Rebase(Api|Client)Error$/.test(e.name)) {
+    } else if (typeof e.name === "string" && /^Corabase(Api|Client)Error$/.test(e.name)) {
         // It spells its status `status`; `statusCode` wins when both are set.
         status = typeof e.statusCode === "number" ? e.statusCode
             : typeof e.status === "number" ? e.status
                 : undefined;
-        // Without a status it has not chosen an answer — `RebaseClientError`
+        // Without a status it has not chosen an answer — `CorabaseClientError`
         // is also raised for plain logic errors — so it is not one here.
         if (status === undefined) return undefined;
     } else {
@@ -687,7 +687,7 @@ function requestWillBeLogged(c: Context<HonoEnv>): boolean {
  */
 export const errorHandler: ErrorHandler<HonoEnv> = (err, c) => {
     // Typecast custom error properties
-    const error: RebaseApiError = err;
+    const error: CorabaseApiError = err;
     const reqId = typeof c.get === "function" ? c.get("requestId") : undefined;
 
     /* A stale SDK, named on the errors it explains.
@@ -703,7 +703,7 @@ export const errorHandler: ErrorHandler<HonoEnv> = (err, c) => {
             : undefined;
 
     // An error that chose its own answer — `ApiError`, or the browser-safe
-    // `RebaseApiError` a collection callback throws. The same predicate the
+    // `CorabaseApiError` a collection callback throws. The same predicate the
     // WebSocket servers use; see `declaredErrorAnswer`.
     const answer = declaredErrorAnswer(error);
     if (answer) {
@@ -906,7 +906,7 @@ export const errorHandler: ErrorHandler<HonoEnv> = (err, c) => {
             `⚠️ [API] ${c.req.method} ${c.req.path} → ${statusCode} ${code}: ${logMessage}` +
             (reqId ? ` [${reqId}]` : "")
         );
-        // In dev mode, show a one-time hint to run `corabase doctor`
+        // In dev mode, show a one-time hint to run `cora doctor`
         if (!_schemaDriftHinted && hostEnv().NODE_ENV !== "production") {
             _schemaDriftHinted = true;
             // Drawn rather than hand-aligned: the remedy inside it now varies
@@ -919,7 +919,7 @@ export const errorHandler: ErrorHandler<HonoEnv> = (err, c) => {
                 `┌${"─".repeat(WIDTH)}┐`,
                 // One space short, deliberately: the emoji occupies two columns
                 // in a terminal and one in `String.length`.
-                `│${"  💡 TIP: Run `corabase doctor` for full schema diagnostics".padEnd(WIDTH - 1)}│`,
+                `│${"  💡 TIP: Run `cora doctor` for full schema diagnostics".padEnd(WIDTH - 1)}│`,
                 row(""),
                 ...schemaDriftRemedy().lines.map(row),
                 `└${"─".repeat(WIDTH)}┘`,
@@ -1098,4 +1098,6 @@ function codeToStatus(code?: string): number | undefined {
     return map[code];
 }
 
-
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseApiError` in 0.39. */
+export type { CorabaseApiError as RebaseApiError };

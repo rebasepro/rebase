@@ -7,10 +7,10 @@
  * re-run with, so it is the single most likely token to appear before a command
  * word, and it shifted every index by one.
  *
- * What that cost is not a bad error message. `corabase db branch switch feature`
+ * What that cost is not a bad error message. `cora db branch switch feature`
  * writes a per-checkout pointer that the CLI owns; the driver, running as a
  * child process, cannot persist it and does not try. The dispatch found
- * `switch` by position, so `corabase --debug db branch switch feature` missed the
+ * `switch` by position, so `cora --debug db branch switch feature` missed the
  * CLI's branch and handed the line to the driver — which reported success and
  * left the checkout on the main database. Every subsequent `dev`, `push` and
  * `backup` then ran against the wrong database, believing it was the branch,
@@ -34,7 +34,7 @@ export function commandWords(rawArgs: readonly string[], command: string): strin
  * The line to hand a spawned driver, starting at the command word.
  *
  * The same defect one layer down, and it does not degrade gracefully: the
- * driver reads its domain from `args[0]`, so `corabase --debug db push` spawned
+ * driver reads its domain from `args[0]`, so `cora --debug db push` spawned
  * it with `["--debug", "db", "push"]` and it answered "Unknown domain command:
  * --debug" — for a flag the CLI itself tells you to add after any failure.
  *

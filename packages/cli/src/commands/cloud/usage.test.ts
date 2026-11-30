@@ -1,5 +1,5 @@
 /**
- * `corabase cloud usage [org] [--month]`: a project's (or the org's) usage this
+ * `cora cloud usage [org] [--month]`: a project's (or the org's) usage this
  * month, read from the control plane — what the console's usage panel shows,
  * for a terminal or an agent.
  *
@@ -114,7 +114,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-describe("corabase cloud usage", () => {
+describe("cora cloud usage", () => {
     it("--json is one JSON value: the project's usage as the control plane sent it", async () => {
         const { out, exited } = await stdoutOf(() => usageCommand(argv("usage", "--json")));
         expect(exited).toBe(false);
@@ -155,7 +155,7 @@ describe("corabase cloud usage", () => {
     });
 });
 
-describe("corabase cloud usage org", () => {
+describe("cora cloud usage org", () => {
     it("--json carries every project and the org's total, read from the selected org's route", async () => {
         const { out } = await stdoutOf(() => usageCommand(argv("usage", "org", "--json")));
         expect(JSON.parse(out)).toEqual(ORG);

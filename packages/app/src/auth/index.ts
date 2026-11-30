@@ -1,18 +1,18 @@
 /**
  * Authentication controller for Corabase frontends.
  *
- * Provides the `useRebaseAuthController` hook and API utilities for
+ * Provides the `useCorabaseAuthController` hook and API utilities for
  * communicating with a Corabase backend's JWT auth endpoints.
  *
- * The generic LoginView and RebaseAuth components that render on top of this
+ * The generic LoginView and CorabaseAuth components that render on top of this
  * controller are in `../components`. Both are re-exported from the package
  * root, which is where applications should import them from.
  */
 
 // Types
 export type {
-    RebaseAuthController,
-    RebaseAuthControllerProps,
+    CorabaseAuthController, RebaseAuthController,
+    CorabaseAuthControllerProps, RebaseAuthControllerProps,
     User,
     AuthTokens,
     DeviceSession,
@@ -20,7 +20,7 @@ export type {
     RefreshResponse
 } from "./types";
 
-export { useRebaseAuthController } from "./useRebaseAuthController";
+export { useCorabaseAuthController, useRebaseAuthController } from "./useCorabaseAuthController";
 // API utilities
 export { fetchAuthConfig, clearAuthConfigCache, createAuthConfigCache } from "./api";
 export type { AuthConfigResponse, AuthConfigCache } from "./api";

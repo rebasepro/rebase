@@ -149,7 +149,7 @@ describe("beforeDelete returning false", () => {
         expect(deleteSpy).not.toHaveBeenCalled();
     });
 
-    it("keeps a thrown RebaseApiError's own status rather than forcing 403", async () => {
+    it("keeps a thrown CorabaseApiError's own status rather than forcing 403", async () => {
         const collection = articles({
             beforeDelete: () => {
                 throw Object.assign(new Error("Cannot delete a published article"), { status: 409 });

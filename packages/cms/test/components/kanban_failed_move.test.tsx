@@ -11,7 +11,7 @@
  */
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react";
-import type { AdminCollection, AnalyticsController, RebaseContext, Entity } from "@corabase/cms-types";
+import type { AdminCollection, AnalyticsController, CorabaseContext, Entity } from "@corabase/cms-types";
 import type { BoardItem } from "@corabase/ui";
 import type { BoardDataController } from "../../src/components/CollectionViewBinding/useBoardDataController";
 

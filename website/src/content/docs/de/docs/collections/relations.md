@@ -1,5 +1,5 @@
 ---
-sourceHash: 0d08622cd85d42e2
+sourceHash: 8ef7d3cb95489b4e
 title: Relationen
 sidebar_label: Relationen
 description: "Tabellen verknüpfen mit rel.belongsTo, hasOne, hasMany, manyToMany und via: gebundene oder abgeleitete Fremdschlüssel, Junction-Tabellen mit _pivot-Spalten, Löschregeln, Benennungsregeln und Multi-Hop-Joins."
@@ -202,7 +202,7 @@ export const tracks = defineTable("tracks", {
 });
 ```
 
-Das Ziel kann auch ein View (`defineView`) sein: `db push`, Systemstart und `schema generate` erstellen die Junction-Tabelle dafür, und `corabase doctor` zählt diese Junction als verwaltet. Ein View deklariert kein eigenes `manyToMany`.
+Das Ziel kann auch ein View (`defineView`) sein: `db push`, Systemstart und `schema generate` erstellen die Junction-Tabelle dafür, und `cora doctor` zählt diese Junction als verwaltet. Ein View deklariert kein eigenes `manyToMany`.
 
 ### `_pivot`: die eigenen Spalten der Junction-Tabelle
 

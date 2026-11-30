@@ -1,5 +1,5 @@
 /**
- * What `corabase cloud deploy` says when it is done: which apps it shipped, where
+ * What `cora cloud deploy` says when it is done: which apps it shipped, where
  * each one answers, whether the new version is actually being served, and — when
  * it failed — which app and why, in one line.
  *
@@ -12,7 +12,7 @@
  * all of it is testable without a control plane.
  */
 import chalk from "chalk";
-import type { RebaseBundleManifest } from "@corabase/types";
+import type { CorabaseBundleManifest } from "@corabase/types";
 import type { DeployHost } from "./bundle-deploy";
 import { isCertificateErrorCode } from "./certificate";
 
@@ -48,7 +48,7 @@ export interface DeployedApp {
  * answers there; every other app answers on the project's host.
  */
 export function bundleApps(
-    manifest: Pick<RebaseBundleManifest, "app" | "kind"> & { entry?: { static?: RebaseBundleManifest["entry"]["static"] } },
+    manifest: Pick<CorabaseBundleManifest, "app" | "kind"> & { entry?: { static?: CorabaseBundleManifest["entry"]["static"] } },
     projectHost: string | undefined
 ): DeployedApp[] {
     const apps: DeployedApp[] = [];
@@ -354,7 +354,7 @@ export function deploySummaryLines(input: DeploySummaryInput): string[] {
             : check.live
                 ? chalk.green(check.servingDeployment ? "live, serving this deployment" : "live")
                 : chalk.yellow(`not live: ${check.reason ?? "no answer"}`);
-        const url = app.url ? chalk.cyan(app.url.padEnd(urlWidth)) : chalk.gray("(address unknown — see `corabase cloud status`)");
+        const url = app.url ? chalk.cyan(app.url.padEnd(urlWidth)) : chalk.gray("(address unknown — see `cora cloud status`)");
         lines.push(`    ${app.name.padEnd(nameWidth)}  ${chalk.gray(app.type.padEnd(7))}  ${url}  ${state}`.trimEnd());
     }
     lines.push("");
@@ -417,7 +417,7 @@ message: "Live check skipped (--live-timeout 0)." };
     }
     if (live.length === 0) {
         return { live: null,
-message: "No address to check: run `corabase cloud status` to see where the project answers." };
+message: "No address to check: run `cora cloud status` to see where the project answers." };
     }
     const down = live.filter(c => !c.live);
     if (down.length === 0) {
@@ -428,7 +428,7 @@ message: "Live: the new version answers on every address above." };
     return {
         live: false,
         message: `Not confirmed live after ${formatDuration(timeoutMs)}: ${which}. `
-            + "The deployment itself succeeded — check again with `corabase cloud status`."
+            + "The deployment itself succeeded — check again with `cora cloud status`."
     };
 }
 
@@ -463,12 +463,12 @@ export function failureLine(opts: { apps: string[]; status: string; deploymentId
 /**
  * Where to read the rest of a failed deploy's story.
  *
- * A preview's build log is not production's: bare `corabase cloud logs` reads
+ * A preview's build log is not production's: bare `cora cloud logs` reads
  * the newest PRODUCTION deployment, so pointing a failed preview at it showed
  * the last good production build under the preview's deployment id.
  */
 export function failureHint(deploymentId: string, preview?: string): string {
     return preview !== undefined
-        ? `Full build log: \`corabase cloud logs --preview ${preview}\` (deployment ${deploymentId}).`
-        : `Full build log: \`corabase cloud logs\` (deployment ${deploymentId}).`;
+        ? `Full build log: \`cora cloud logs --preview ${preview}\` (deployment ${deploymentId}).`
+        : `Full build log: \`cora cloud logs\` (deployment ${deploymentId}).`;
 }

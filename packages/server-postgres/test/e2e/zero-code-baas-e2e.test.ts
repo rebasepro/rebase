@@ -2,7 +2,7 @@
  * Real-PostgreSQL E2E for zero-code BaaS:
  *  1. Single-client `executeSqlTransaction` atomicity over a real `pg.Pool`
  *  2. Multi-replica `LISTEN rebase_schema_changed` live schema reload across two
- *     independent `initializeRebaseBackend` instances sharing one Postgres DB
+ *     independent `initializeCorabaseBackend` instances sharing one Postgres DB
  *  3. Automatic per-table history recording on a dynamically created zero-code table
  *
  * Requires Docker.
@@ -16,7 +16,7 @@ import { isSQLAdmin, type TableDescriptor } from "@corabase/types";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeRebaseBackend, _resetRebaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 
 const JWT_SECRET = "zero-code-baas-real-pg-e2e-secret-at-least-32-chars!!";
@@ -34,8 +34,8 @@ describe("Zero-code BaaS over real PostgreSQL (E2E)", () => {
     let container: PgContainer;
     let connA: ReturnType<typeof createPostgresDatabaseConnection>;
     let connB: ReturnType<typeof createPostgresDatabaseConnection>;
-    let replicaA: Awaited<ReturnType<typeof initializeRebaseBackend>>;
-    let replicaB: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let replicaA: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
+    let replicaB: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     const appA = new Hono<HonoEnv>();
     const appB = new Hono<HonoEnv>();
     const originalNodeEnv = process.env.NODE_ENV;
@@ -48,7 +48,7 @@ describe("Zero-code BaaS over real PostgreSQL (E2E)", () => {
         connA = createPostgresDatabaseConnection(container.connectionString, undefined, { max: 4 });
         connB = createPostgresDatabaseConnection(container.connectionString, undefined, { max: 4 });
 
-        replicaA = await initializeRebaseBackend({
+        replicaA = await initializeCorabaseBackend({
             app: appA,
             server: createServer(),
             database: createPostgresAdapter({
@@ -62,7 +62,7 @@ describe("Zero-code BaaS over real PostgreSQL (E2E)", () => {
             }
         });
 
-        replicaB = await initializeRebaseBackend({
+        replicaB = await initializeCorabaseBackend({
             app: appB,
             server: createServer(),
             database: createPostgresAdapter({
@@ -96,7 +96,7 @@ describe("Zero-code BaaS over real PostgreSQL (E2E)", () => {
     afterAll(async () => {
         await replicaB?.shutdown(2_000).catch(() => {});
         await replicaA?.shutdown(2_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         process.env.NODE_ENV = originalNodeEnv;
         await connB?.pool.end().catch(() => {});
         await connA?.pool.end().catch(() => {});

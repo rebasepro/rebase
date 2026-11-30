@@ -12,7 +12,7 @@ import {
     ChannelMessage,
     TableMetadata,
     BranchInfo,
-    RebaseApiError,
+    CorabaseApiError,
     type RealtimeConnectionState
 } from "@corabase/types";
 import { buildCompositeId, COMPOSITE_ID_SEPARATOR, warnDeprecated, withETag, type PrimaryKeyInfo } from "@corabase/common";
@@ -50,21 +50,21 @@ errorCode };
  * The error an `ERROR` frame describes, with the server's `details` when it
  * sent them — `{ stage, path }` for a collection-callback refusal, the object
  * the REST envelope carries for the same veto. `status` stays `undefined`:
- * a frame is not an HTTP response (see `RebaseErrorInit.status`).
+ * a frame is not an HTTP response (see `CorabaseErrorInit.status`).
  */
-function frameError(message: WebSocketMessage): RebaseApiError {
+function frameError(message: WebSocketMessage): CorabaseApiError {
     const { errorMessage, errorCode } = extractMessageError(message);
     const errPayload = (message.payload as WebSocketErrorPayload | undefined)?.error;
     const details = typeof errPayload === "object" && errPayload !== null ? errPayload.details : undefined;
-    return new RebaseApiError(errorMessage, { code: errorCode, details });
+    return new CorabaseApiError(errorMessage, { code: errorCode, details });
 }
 
 /**
  * A request whose socket closed after it was written and before the server
  * answered. The server may have run it. It is not re-sent — see `onclose`.
  */
-function connectionLostError(): RebaseApiError {
-    return new RebaseApiError(
+function connectionLostError(): CorabaseApiError {
+    return new CorabaseApiError(
         "The realtime connection closed before the server answered. The request may or may not have been applied, and it was not sent again.",
         { code: "CONNECTION_LOST" }
     );
@@ -75,8 +75,8 @@ function connectionLostError(): RebaseApiError {
  * it waited in the queue for a socket the whole time, or was written and never
  * answered (a half-open connection looks exactly like that).
  */
-function requestTimeoutError(written: boolean): RebaseApiError {
-    return new RebaseApiError(
+function requestTimeoutError(written: boolean): CorabaseApiError {
+    return new CorabaseApiError(
         written
             ? "The server did not answer the realtime request in time. It may or may not have been applied."
             : "The realtime request timed out before it could be sent. It was not applied.",
@@ -89,15 +89,15 @@ function requestTimeoutError(written: boolean): RebaseApiError {
  * connection has been down for longer than a blip. The registration is kept and
  * resumes when the socket is back.
  */
-function realtimeLostError(refusal?: RebaseApiError): RebaseApiError {
+function realtimeLostError(refusal?: CorabaseApiError): CorabaseApiError {
     if (refusal) {
-        return new RebaseApiError(
+        return new CorabaseApiError(
             `The server refused this realtime connection (${refusal.code}: ${refusal.message}), so live data is not ` +
             "updating. The client keeps retrying, more slowly each time, and refreshes this subscription once it is let in.",
             { code: "CONNECTION_LOST", details: { reason: refusal.code }, cause: refusal }
         );
     }
-    return new RebaseApiError(
+    return new CorabaseApiError(
         "The realtime connection is down, so live data is not updating. The client keeps reconnecting and refreshes this subscription when the connection is back.",
         { code: "CONNECTION_LOST" }
     );
@@ -108,8 +108,8 @@ function realtimeLostError(refusal?: RebaseApiError): RebaseApiError {
  * (`REALTIME_MAX_SOCKETS_PER_USER`): it answers AUTHENTICATE with
  * `TOO_MANY_SOCKETS` and closes the socket.
  */
-function isSocketCeilingRefusal(error: unknown): error is RebaseApiError {
-    return error instanceof RebaseApiError && error.code === "TOO_MANY_SOCKETS";
+function isSocketCeilingRefusal(error: unknown): error is CorabaseApiError {
+    return error instanceof CorabaseApiError && error.code === "TOO_MANY_SOCKETS";
 }
 
 /**
@@ -125,7 +125,7 @@ function realtimeDebugOn(): boolean {
  * The `localStorage` key that turns connection logging on for one browser,
  * without a code change or a rebuild: `localStorage.setItem("rebase_debug", "1")`
  * in its console. For a page that loads the client as a plain script, where
- * `createRebaseClient({ debug: true })` means editing and redeploying the site.
+ * `createCorabaseClient({ debug: true })` means editing and redeploying the site.
  */
 const DEBUG_STORAGE_KEY = "rebase_debug";
 
@@ -159,8 +159,8 @@ function debugSwitchedOn(): boolean {
  */
 const SESSION_REFUSAL_CODES = new Set(["INVALID_TOKEN", "TOKEN_EXPIRED", "JWT_EXPIRED", "SESSION_REVOKED", "ACCOUNT_DISABLED", "SESSION_ENDED"]);
 
-function isSessionRefusal(error: unknown): error is RebaseApiError {
-    return error instanceof RebaseApiError && typeof error.code === "string" && SESSION_REFUSAL_CODES.has(error.code);
+function isSessionRefusal(error: unknown): error is CorabaseApiError {
+    return error instanceof CorabaseApiError && typeof error.code === "string" && SESSION_REFUSAL_CODES.has(error.code);
 }
 
 /** The ceiling of the reconnect backoff. */
@@ -175,7 +175,7 @@ const MIN_RECONNECT_DELAY_MS = 250;
 
 /**
  * How long the connection is down before the outage is reported: every
- * registration is told `CONNECTION_LOST` and {@link RebaseWebSocketClient.state}
+ * registration is told `CONNECTION_LOST` and {@link CorabaseWebSocketClient.state}
  * reads `disconnected`. The first three steps of the backoff, 2 + 4 + 8 s.
  *
  * Measured from the drop rather than counted in redials: with full jitter,
@@ -299,7 +299,7 @@ export interface RealtimeSocketConstructor {
     readonly OPEN: number;
 }
 
-export interface RebaseWebSocketConfig {
+export interface CorabaseWebSocketConfig {
     websocketUrl: string;
     /** The group this socket belongs to — see `RealtimeClientOptions.affinity`. */
     affinity?: string;
@@ -314,12 +314,12 @@ export interface RebaseWebSocketConfig {
     onUnauthorized?: () => Promise<boolean>;
     /**
      * Sign in as this user rather than as the token's own — the socket half of
-     * `RebaseClientConfig.impersonate`. Sent with every `AUTHENTICATE`.
+     * `CorabaseClientConfig.impersonate`. Sent with every `AUTHENTICATE`.
      */
     impersonate?: string;
     /**
      * Log the connection's progress — opened, signed in, closed, redialling —
-     * with `console.debug`. Off by default. See `CreateRebaseClientOptions.debug`.
+     * with `console.debug`. Off by default. See `CreateCorabaseClientOptions.debug`.
      */
     debug?: boolean;
 }
@@ -392,9 +392,9 @@ const CHANNEL_FRAME_TYPES = new Set([
 /**
  * Low-level realtime WebSocket client.
  *
- * @internal Not a stable app-facing API. `createRebaseClient()` constructs and
+ * @internal Not a stable app-facing API. `createCorabaseClient()` constructs and
  * manages this internally (exposed as `client.ws`, typed by the minimal
- * `RebaseWebSocket` contract in `@corabase/types`). It stays exported from the
+ * `CorabaseWebSocket` contract in `@corabase/types`). It stays exported from the
  * package root for the same reason it always was — a data-source driver may
  * instantiate it directly — but nothing in this repo does since
  * `@corabase/client-postgres` was removed; its surface may change without a
@@ -440,13 +440,13 @@ function viewCollectionName(value: unknown): string | undefined {
     return typeof value === "object" && value !== null && "name" in value && typeof value.name === "string" ? value.name : undefined;
 }
 
-export class RebaseWebSocketClient {
+export class CorabaseWebSocketClient {
     private websocketUrl: string;
     private affinity?: string;
     private ws: RealtimeSocket | null = null;
     /**
      * Where the socket's token comes from. A client built by
-     * `createRebaseClient()` resolves it through the HTTP transport, so
+     * `createCorabaseClient()` resolves it through the HTTP transport, so
      * `client.setAuthTokenGetter()` and `client.setToken()` reach both.
      */
     public getAuthToken?: () => Promise<string | null>;
@@ -588,14 +588,14 @@ export class RebaseWebSocketClient {
      * `CONNECTION_LOST` error — so a joined channel can tell its `onError`
      * handlers, as subscriptions are told through theirs.
      */
-    public onConnectionLost(handler: (error: RebaseApiError) => void): () => void {
+    public onConnectionLost(handler: (error: CorabaseApiError) => void): () => void {
         this.connectionLostHandlers.add(handler);
         return () => {
             this.connectionLostHandlers.delete(handler);
         };
     }
 
-    private connectionLostHandlers = new Set<(error: RebaseApiError) => void>();
+    private connectionLostHandlers = new Set<(error: CorabaseApiError) => void>();
 
     public on(event: "connect" | "disconnect" | "reconnect" | "error", cb: (...args: unknown[]) => void) {
         if (!this.listeners.has(event)) {
@@ -730,7 +730,7 @@ export class RebaseWebSocketClient {
         console.debug(...args);
     }
 
-    constructor(config: RebaseWebSocketConfig) {
+    constructor(config: CorabaseWebSocketConfig) {
         this.websocketUrl = config.websocketUrl;
         this.affinity = config.affinity;
         this.getAuthToken = config.getAuthToken;
@@ -740,7 +740,7 @@ export class RebaseWebSocketClient {
         this.WebSocketConstructor = config.WebSocket || (typeof WebSocket !== "undefined" ? WebSocket : undefined);
 
         // Deliberately does NOT dial here. Constructing the client is not a
-        // statement that the app wants a socket — `createRebaseClient` builds
+        // statement that the app wants a socket — `createCorabaseClient` builds
         // one whenever realtime is not explicitly disabled, so connecting here
         // opened a socket on every page load of every app that merely *might*
         // subscribe later. Anonymous-first apps paid that on every visit, to
@@ -850,7 +850,7 @@ export class RebaseWebSocketClient {
     private visibilityListener: (() => void) | null = null;
 
     /** The session this socket's server refused, and why. Cleared when a socket opens. */
-    private refusedSession: { token: string; error: RebaseApiError } | null = null;
+    private refusedSession: { token: string; error: CorabaseApiError } | null = null;
 
     /**
      * Whether `error` is the server refusing the session `token` signs in as —
@@ -877,7 +877,7 @@ export class RebaseWebSocketClient {
      * run of refusals, as a warning, and reported to every registration at
      * once as an outage — a refusal is not a blip that the next dial fixes.
      */
-    private noteSocketCeiling(error: RebaseApiError): void {
+    private noteSocketCeiling(error: CorabaseApiError): void {
         if (!this.socketCeilingWarned) {
             this.socketCeilingWarned = true;
             console.warn(
@@ -989,13 +989,13 @@ export class RebaseWebSocketClient {
      * unauthenticated socket with it.
      *
      * @deprecated Use `client.setAuthTokenGetter()` instead — on a client from
-     * `createRebaseClient()` the socket already resolves its token through it,
+     * `createCorabaseClient()` the socket already resolves its token through it,
      * together with HTTP, and setting one here splits the two. Will be removed
      * in a future release.
      */
     setAuthTokenGetter(getAuthToken: () => Promise<string | null>): void {
         warnDeprecated(
-            "RebaseWebSocketClient.setAuthTokenGetter",
+            "CorabaseWebSocketClient.setAuthTokenGetter",
             "`client.ws.setAuthTokenGetter()` is deprecated; use `client.setAuthTokenGetter()`, " +
             "which authenticates HTTP requests and the realtime socket together."
         );
@@ -1487,7 +1487,7 @@ export class RebaseWebSocketClient {
         this.outageTimer = null;
     }
 
-    private reportConnectionLost(refusal?: RebaseApiError): void {
+    private reportConnectionLost(refusal?: CorabaseApiError): void {
         if (this.outageReported) return;
         this.outageReported = true;
         this.setState("disconnected");
@@ -1980,7 +1980,7 @@ export class RebaseWebSocketClient {
     }
 
     /**
-     * Public because `RebaseRealtimeChannel` sends channel frames through it.
+     * Public because `CorabaseRealtimeChannel` sends channel frames through it.
      * Not part of the stable surface — prefer `client.realtime.channel(name)`.
      */
     public sendMessage(message: Record<string, unknown>): Promise<unknown> {
@@ -2087,12 +2087,12 @@ export class RebaseWebSocketClient {
                 if (!(isSubscriptionFrame && isNotSignedIn(error))) {
                     // A refusal keeps its code (`SESSION_REVOKED`, …), so
                     // `onError` can tell a revoked session from a broken one.
-                    if (error instanceof RebaseApiError) {
+                    if (error instanceof CorabaseApiError) {
                         reject(error);
                         return;
                     }
                     const errorMessage = error instanceof Error ? error.message : "Authentication required";
-                    reject(new RebaseApiError(errorMessage));
+                    reject(new CorabaseApiError(errorMessage));
                     return;
                 }
             }
@@ -2132,7 +2132,7 @@ export class RebaseWebSocketClient {
             if (expectsResponse) {
                 this.pendingRequests.delete(requestId);
             }
-            reject(new RebaseApiError("Failed to send message", { cause: error }));
+            reject(new CorabaseApiError("Failed to send message", { cause: error }));
         }
     }
 
@@ -2172,7 +2172,7 @@ export class RebaseWebSocketClient {
     /**
      * @deprecated Will leave the public `client.ws` type in the next minor.
      * Not part of the app-facing client: the admin UI's SQL console reaches it
-     * through `<Rebase>`, and it answers only a caller with `database:write`.
+     * through `<Corabase>`, and it answers only a caller with `database:write`.
      * App code has no supported SQL or branch path on the client; run SQL
      * server-side (`isSQLAdmin(driver.admin)`), and use `client.admin` for
      * users and roles.
@@ -2327,7 +2327,7 @@ policies: [] } as TableMetadata);
     /**
      * @deprecated Will leave the public `client.ws` type in the next minor.
      * Not part of the app-facing client: the admin UI's SQL console reaches it
-     * through `<Rebase>`, and it answers only a caller with `database:write`.
+     * through `<Corabase>`, and it answers only a caller with `database:write`.
      * App code has no supported SQL or branch path on the client; run SQL
      * server-side (`isSQLAdmin(driver.admin)`), and use `client.admin` for
      * users and roles.
@@ -2344,7 +2344,7 @@ options }
     /**
      * @deprecated Will leave the public `client.ws` type in the next minor.
      * Not part of the app-facing client: the admin UI's SQL console reaches it
-     * through `<Rebase>`, and it answers only a caller with `database:write`.
+     * through `<Corabase>`, and it answers only a caller with `database:write`.
      * App code has no supported SQL or branch path on the client; run SQL
      * server-side (`isSQLAdmin(driver.admin)`), and use `client.admin` for
      * users and roles.
@@ -2892,7 +2892,7 @@ onError });
             if (!current.subscribeInFlight) return;
             this.failCollectionSubscription(
                 subscriptionKey,
-                new RebaseApiError("Subscription timed out", { code: "SUBSCRIPTION_TIMEOUT" })
+                new CorabaseApiError("Subscription timed out", { code: "SUBSCRIPTION_TIMEOUT" })
             );
         }, this.subscriptionTimeoutMs);
     }
@@ -2907,7 +2907,7 @@ onError });
             if (!current.subscribeInFlight) return;
             this.failEntitySubscription(
                 subscriptionKey,
-                new RebaseApiError("Subscription timed out", { code: "SUBSCRIPTION_TIMEOUT" })
+                new CorabaseApiError("Subscription timed out", { code: "SUBSCRIPTION_TIMEOUT" })
             );
         }, this.subscriptionTimeoutMs);
     }
@@ -2999,3 +2999,9 @@ onError });
 function abortReason(signal: AbortSignal): unknown {
     return signal.reason ?? new DOMException("The operation was aborted.", "AbortError");
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseWebSocketConfig` in 0.39. */
+export type { CorabaseWebSocketConfig as RebaseWebSocketConfig };
+/** @deprecated Renamed to `CorabaseWebSocketClient` in 0.39. */
+export { CorabaseWebSocketClient as RebaseWebSocketClient };

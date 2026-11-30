@@ -9,10 +9,10 @@ import inquirer from "inquirer";
  *
  * `telemetry/*.test.ts` proves `recordEvent` refuses without consent. That is
  * the guarantee, but it is a guarantee about a function — it says nothing about
- * whether `corabase init` calls the prompt before the sender, or whether a `--yes`
+ * whether `cora init` calls the prompt before the sender, or whether a `--yes`
  * run reaches either.
  *
- * So this drives the real `createRebaseApp` into a temporary directory with the
+ * So this drives the real `createCorabaseApp` into a temporary directory with the
  * network mocked, and asserts on what crossed it. Not a simulation of the
  * scaffold: the actual command, doing actual work.
  *
@@ -75,12 +75,12 @@ force: true });
 
 /** A fully non-interactive scaffold: no install, no git, no cloud link. */
 async function runInit(name = "my-app") {
-    const { createRebaseApp } = await import("./init");
-    await createRebaseApp(["node", "corabase", "init", name, "--yes", "--template", "blank"]);
+    const { createCorabaseApp } = await import("./init");
+    await createCorabaseApp(["node", "cora", "init", name, "--yes", "--template", "blank"]);
     return path.join(workdir, name);
 }
 
-describe("corabase init — telemetry wiring", () => {
+describe("cora init — telemetry wiring", () => {
 
     it("sends nothing on a --yes run, and asks nothing", async () => {
         // The CI-safety property claimed in the commit message. `--yes` is what

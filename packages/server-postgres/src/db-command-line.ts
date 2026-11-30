@@ -1,10 +1,10 @@
 /**
- * Every `corabase db …` line this driver answers, judged without connecting to
+ * Every `cora db …` line this driver answers, judged without connecting to
  * anything.
  *
  * The driver refuses a flag a command does not take, but it is spawned only
  * once the CLI has a database for it, and getting one means starting one: the
- * remembered compose container, or the managed PGlite daemon. So `corabase db
+ * remembered compose container, or the managed PGlite daemon. So `cora db
  * push --dry-rn` booted the database and then said the flag did not exist.
  * The CLI runs this first, from the driver's own code, so the answer it gives
  * before starting anything and the one the driver would give after are one
@@ -58,7 +58,7 @@ const LINE_CHECKS: Record<DriverDbSubcommand, (args: string[]) => void> = {
 };
 
 /**
- * Throw what the driver would say of a `corabase db …` line it refuses on its
+ * Throw what the driver would say of a `cora db …` line it refuses on its
  * flags, before it would connect: an option the command does not take, and
  * the checks `db backup` and `db restore` make of their own line (a stray
  * word, a pattern that leaves out the rebase schema).

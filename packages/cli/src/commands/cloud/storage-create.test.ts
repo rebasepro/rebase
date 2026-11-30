@@ -1,5 +1,5 @@
 /**
- * `corabase cloud storage create`, run through the real dispatcher.
+ * `cora cloud storage create`, run through the real dispatcher.
  *
  * Managed storage reaches a tenant one of two ways: an S3 key (Garage), or a
  * GCS bucket granted to the project's workload identity, which has no key at
@@ -73,9 +73,9 @@ afterEach(() => {
 });
 
 const create = (...flags: string[]) =>
-    cloudCommand("storage", ["node", "corabase", "cloud", "storage", "create", "--project", "shop", "--url", CP, ...flags]);
+    cloudCommand("storage", ["node", "cora", "cloud", "storage", "create", "--project", "shop", "--url", CP, ...flags]);
 
-describe("corabase cloud storage create", () => {
+describe("cora cloud storage create", () => {
     it("says a workload-identity bucket has no key, rather than that one was stored", async () => {
         provisioned = {
             bucketName: "tsp-tenant-0123456789ab", region: "europe-west1",

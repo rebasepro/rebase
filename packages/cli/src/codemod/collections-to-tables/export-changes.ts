@@ -2,7 +2,7 @@
  * What changed in 0.31 beyond the kernel moves, in the spellings a project's
  * own code can hold: exports renamed or removed outside `@corabase/types` /
  * `@corabase/common`, call options, environment variables, route paths, tool
- * names. `corabase migrate sdk-calls` reads it (`moved-imports.ts`).
+ * names. `cora migrate sdk-calls` reads it (`moved-imports.ts`).
  *
  * The kernel moves are not here: they are generated from the headless guard's
  * JSON into `moved-symbols.generated.ts`, and a row there wins over a row here
@@ -79,7 +79,7 @@ export const EXPORT_CHANGES: readonly MovedSymbol[] = [
     ...removed("@corabase/types", ["ListenOneTarget"], "`ListenOneProps` from @corabase/types: `ListenOneTarget` was internal, and its fields are `ListenOneProps`'s."),
 
     // @corabase/common
-    ...removed("@corabase/common", ["IntrospectedCollection", "IntrospectedRelation", "buildCollectionFromTableMetadata"], "An introspected table is a `TableDescriptor`; `corabase schema introspect` writes `defineTable` files to backend/schema.", GUIDE.serverExports),
+    ...removed("@corabase/common", ["IntrospectedCollection", "IntrospectedRelation", "buildCollectionFromTableMetadata"], "An introspected table is a `TableDescriptor`; `cora schema introspect` writes `defineTable` files to backend/schema.", GUIDE.serverExports),
     ...removed("@corabase/common", ["buildTenantSecurityRule", "defaultPoliciesDisabled", "getJunctionConfigForRelation", "isRelationRequired", "relationDeclaringProperty", "requireCallbackCollection", "restoresSoftDeletedRow", "softDeleteFieldOf"], COLLECTION_MODEL, GUIDE.kernel),
     ...removed("@corabase/common", ["toCollectionAccessor"], "Nothing: a typed accessor is the table's name (`client.data.posts`), and a reserved one is `<name>Table`.", GUIDE.sdk),
 
@@ -107,7 +107,7 @@ export const EXPORT_CHANGES: readonly MovedSymbol[] = [
     ...removed("@corabase/app", ["resolveComponentRef", "useResolvedComponent"], COMPONENT, GUIDE.componentSlot),
 
     // Still exported, but they take something else now.
-    ...removed("@corabase/codegen", ["generateSDK", "generateTypedefs"], "Still exported, but it takes `TableDescriptor[]` now — `compileTables(...)` or what `GET /api/schema/tables` serves — instead of collections; or run `corabase generate-sdk`.", GUIDE.codegen),
+    ...removed("@corabase/codegen", ["generateSDK", "generateTypedefs"], "Still exported, but it takes `TableDescriptor[]` now — `compileTables(...)` or what `GET /api/schema/tables` serves — instead of collections; or run `cora generate-sdk`.", GUIDE.codegen),
     ...removed("@corabase/codegen", ["toCollectionAccessor"], "Nothing: a typed accessor is the table's name (`client.data.posts`), and a reserved one is `<name>Table`.", GUIDE.sdk),
     ...removed("@corabase/plugin-review", ["findReviewConfigProblems", "assertReviewConfig"], "Still exported, but it takes table descriptors now: pass `services.tables()` or `compileTables(...)`.", GUIDE.review),
     ...removed("@corabase/plugin-review/config", ["findReviewConfigProblems", "assertReviewConfig"], "Still exported, but it takes table descriptors now: pass `services.tables()` or `compileTables(...)`.", GUIDE.review)
@@ -166,5 +166,5 @@ export const CODE_SPELLINGS: readonly CodeSpelling[] = [
 /** A `package.json` script spelling of the old CLI: detected, never rewritten. */
 export const SCRIPT_SPELLINGS: readonly CodeSpelling[] = [
     { spelling: "--collections", pattern: /\brebase\b[^&|;]*\s(?:--collections\b|-c\s)/g, instead: "`--schema-dir <dir>` (only when the tables are not in backend/schema); `--collections` / `-c` are refused.", guide: GUIDE.cliFlags },
-    { spelling: "schema introspect --output", pattern: /\bschema\s+introspect\b[^&|;]*\s--output\b/g, instead: "`corabase schema introspect` writes `defineTable` files to backend/schema: drop `--output`.", guide: GUIDE.cliFlags }
+    { spelling: "schema introspect --output", pattern: /\bschema\s+introspect\b[^&|;]*\s--output\b/g, instead: "`cora schema introspect` writes `defineTable` files to backend/schema: drop `--output`.", guide: GUIDE.cliFlags }
 ];

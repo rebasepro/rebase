@@ -1,6 +1,6 @@
 ---
 name: rebase-custom-views
-description: Build a custom back-office screen inside the Corabase admin instead of a separate app — dashboards, review queues, dispatch boards, record summaries, custom field editors. Covers `corabase generate view`, top-level screens (AppView), record tabs (`entityViews` in `customizeTable`), field widgets (`fields.<key>.Field` / `Preview`), and the design tokens that make a view look native. Use it whenever a screen is not a plain table, form or board. For KPIs and charts, read `rebase-dashboards`.
+description: Build a custom back-office screen inside the Corabase admin instead of a separate app — dashboards, review queues, dispatch boards, record summaries, custom field editors. Covers `cora generate view`, top-level screens (AppView), record tabs (`entityViews` in `customizeTable`), field widgets (`fields.<key>.Field` / `Preview`), and the design tokens that make a view look native. Use it whenever a screen is not a plain table, form or board. For KPIs and charts, read `rebase-dashboards`.
 ---
 
 # Custom views in the Corabase admin
@@ -17,7 +17,7 @@ A custom view is about a hundred lines. There are three places to put one:
 
 | You want | Put a component in | It receives | It renders |
 |---|---|---|---|
-| A screen in the sidebar | `<RebaseCMS views={AppView[]}>` | nothing — read with hooks | full page at `/<slug>`, inside the shell |
+| A screen in the sidebar | `<CorabaseCMS views={AppView[]}>` | nothing — read with hooks | full page at `/<slug>`, inside the shell |
 | A tab on every record of a table | `entityViews` in the table's `customizeTable` | `EntityCustomViewParams` | a tab in the record's tab strip, in the side panel and the full-page record |
 | A different editor for one field | `fields.<key>.Field` (and `Preview`) in the table's `customizeTable` | `FieldProps` / `FieldPreviewProps` | in the form, and in table cells and cards |
 
@@ -27,13 +27,13 @@ in the `rebase-customize-admin` skill.
 ## Scaffold first
 
 ```bash
-corabase generate view orders-board
-corabase generate view audit-trail --collection orders
+cora generate view orders-board
+cora generate view audit-trail --collection orders
 ```
 
 The first writes `frontend/src/views/OrdersBoardView.tsx`, lists it in
 `frontend/src/views/index.ts` (an `AppView[]`), and on its first run wires
-`App.tsx` to pass that list as `<RebaseCMS views={views}>`. The second writes
+`App.tsx` to pass that list as `<CorabaseCMS views={views}>`. The second writes
 `frontend/src/views/AuditTrailView.tsx` and adds it, imported by value, to the
 `entityViews` of `customizeTable("orders", …)` under `frontend/src/cms/` —
 creating `frontend/src/cms/orders.tsx` (and listing it in `cms/index.ts`) when
@@ -42,7 +42,7 @@ sets the label, `--icon` a Lucide icon for the sidebar, `--dry-run` lists the
 changes without making them, `--force` replaces an existing view file.
 
 The frontend is wherever `corabase.json` mounts the CMS (the static app with a
-`cms` key), which is `frontend/` in a project from `corabase init`. A headless
+`cms` key), which is `frontend/` in a project from `cora init`. A headless
 project has no admin and the command refuses.
 
 Open the generated file and replace the body. It already imports the kit and
@@ -130,12 +130,12 @@ it is then only built when someone opens the screen.
 `App.tsx` hands the list to the admin once:
 
 ```tsx
-import { RebaseCMS } from "@corabase/cms";
+import { CorabaseCMS } from "@corabase/cms";
 import { ordersCms } from "./cms/orders";
 import uiConfig from "./cms/ui-config.json";
 import { views } from "./views";
 
-export const Admin = () => <RebaseCMS tableCustomizations={[ordersCms]} uiConfig={uiConfig} views={views}/>;
+export const Admin = () => <CorabaseCMS tableCustomizations={[ordersCms]} uiConfig={uiConfig} views={views}/>;
 ```
 
 ## A record tab (`entityViews`)
@@ -223,7 +223,7 @@ export default AuditTrailView;
 ```
 
 An entity view used by several tables can instead be registered once on
-`<RebaseCMS entityViews={[{ key, name, Builder }]}>` and named by key from each
+`<CorabaseCMS entityViews={[{ key, name, Builder }]}>` and named by key from each
 table's customization: `entityViews: ["audit-trail"]`.
 
 ## A field widget (`Field`, `Preview`)
@@ -302,7 +302,7 @@ export default function RatingPreview({ value }: FieldPreviewProps) {
   **`useRowWrites()`** (`create`, `update`, `remove`) (`@corabase/app`): live
   rows, refreshed after every write. Saves go through the server: hooks and
   row-level security apply. Outside React state (an action's `onClick`, a callback),
-  `useRebaseContext().data.table("orders")` has `find`, `findById`,
+  `useCorabaseContext().data.table("orders")` has `find`, `findById`,
   `create`, `update`, `delete` over the same rows. Do not `fetch` the REST API
   from admin code.
 - **Rows are the server's rows**: flat, `row.title`, exactly the table's
@@ -369,7 +369,7 @@ export function StatTile({ label, value }: { label: string; value: number }) {
 
 - The frontend typechecks (`tsc` in the frontend workspace) — every example
   above compiles as written.
-- `corabase dev`, then open `/<slug>` for a screen, or a record of the
+- `cora dev`, then open `/<slug>` for a screen, or a record of the
   table for a tab, signed in as a user with and without the role.
 - A view that only reads is safe; one that writes relies on the table's
   `rls`, so check it covers the write (`rebase-security`).

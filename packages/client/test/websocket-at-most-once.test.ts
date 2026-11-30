@@ -1,6 +1,6 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
-import { RebaseApiError } from "@corabase/types";
-import { RebaseWebSocketClient } from "../src/websocket";
+import { CorabaseApiError } from "@corabase/types";
+import { CorabaseWebSocketClient } from "../src/websocket";
 import { FaultServer } from "./support/fault-socket";
 
 /**
@@ -20,10 +20,10 @@ import { FaultServer } from "./support/fault-socket";
  * one has.
  */
 
-let clients: RebaseWebSocketClient[] = [];
+let clients: CorabaseWebSocketClient[] = [];
 
-function connect(server: FaultServer): RebaseWebSocketClient {
-    const client = new RebaseWebSocketClient({ websocketUrl: "ws://test", WebSocket: server.WebSocket });
+function connect(server: FaultServer): CorabaseWebSocketClient {
+    const client = new CorabaseWebSocketClient({ websocketUrl: "ws://test", WebSocket: server.WebSocket });
     client.ensureConnected();
     clients.push(client);
     return client;
@@ -34,10 +34,10 @@ function outcome<T>(promise: Promise<T>): Promise<{ ok: T } | { error: unknown }
     return promise.then(ok => ({ ok }), error => ({ error }));
 }
 
-function errorOf(result: { ok: unknown } | { error: unknown }): RebaseApiError {
+function errorOf(result: { ok: unknown } | { error: unknown }): CorabaseApiError {
     if (!("error" in result)) throw new Error(`expected a rejection, got ${JSON.stringify(result.ok)}`);
-    expect(result.error).toBeInstanceOf(RebaseApiError);
-    return result.error as RebaseApiError;
+    expect(result.error).toBeInstanceOf(CorabaseApiError);
+    return result.error as CorabaseApiError;
 }
 
 describe("socket requests are at-most-once", () => {

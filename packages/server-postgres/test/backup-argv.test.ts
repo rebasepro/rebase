@@ -1,5 +1,5 @@
 /**
- * `corabase cloud db backup list` lists backups. `corabase db backup list` created
+ * `cora cloud db backup list` lists backups. `cora db backup list` created
  * one: "list" was a positional the local `backupCommand` parsed permissively
  * and never read. One CLI, two spellings, and the wrong guess wrote a dump
  * instead of reading one — which on a large database is neither quick nor free,

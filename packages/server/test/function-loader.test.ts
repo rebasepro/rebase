@@ -46,7 +46,7 @@ describe("Function Loader & Routes", () => {
 
     describe("what the loader refuses to serve, it reports", () => {
         /**
-         * `corabase build` globs `functions/**\/*.ts` — recursive — while the
+         * `cora build` globs `functions/**\/*.ts` — recursive — while the
          * loader reads one directory level. A project that reorganises into
          * `functions/admin/users.ts` gets both files compiled, typechecked and
          * written into the bundle, and neither mounted: the entry did not match

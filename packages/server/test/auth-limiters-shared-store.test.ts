@@ -37,7 +37,7 @@ jest.mock("../src/utils/logger", () => ({
     logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn(), child: jest.fn().mockReturnThis() }
 }));
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import { tablesFrom } from "./helpers/tables";
 
 const bootstrapper: BackendBootstrapper = {
@@ -67,7 +67,7 @@ const bootstrapper: BackendBootstrapper = {
 
 async function boot(): Promise<Hono<HonoEnv>> {
     const app = new Hono<HonoEnv>();
-    await initializeRebaseBackend({
+    await initializeCorabaseBackend({
         app,
         // Never listened on: the backend only attaches its websocket to it.
         server: createServer(),

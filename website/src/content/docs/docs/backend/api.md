@@ -305,7 +305,7 @@ called reads as a broken deploy.
 
 Routes add their own more specific codes on top of these (`EMAIL_EXISTS`,
 `TOKEN_EXPIRED`, `UNKNOWN_FILTER_OPERATOR`, …), so treat the list of codes as
-open. The typed SDK turns all of them into a single `RebaseApiError` carrying
+open. The typed SDK turns all of them into a single `CorabaseApiError` carrying
 `status`, `code` and `details` — see
 [Error handling](/docs/backend#error-handling).
 
@@ -428,7 +428,7 @@ Every hook is awaited, and a throw from any of them undoes the whole write:
 | `GET` | `/api/docs` | by default, the callers `GET /api/schema/tables` describes tables to (401 anonymous unless `schemaTables.public`); none when `enableSwagger` is `true`; the admin gate when it is `false` | The OpenAPI 3.0 JSON specification — by default only the tables, columns and relations the schema endpoint describes to that caller. `404 DOCS_UNAVAILABLE` when no authentication is configured |
 | `GET` | `/api/swagger` | none | Swagger UI. Served only when `enableSwagger` is `true` (`CORABASE_ENABLE_SWAGGER=true`), and never in production |
 | `GET` | `/api/meta/schema-version` | none | The schema hash this backend was built from, and the runtime version — deliberately unauthenticated, and nothing that describes the schema |
-| `GET` | `/api/meta/contract` | `schema:read`: an admin, the service key, or an API key holding it | The schema version, the runtime and every table as an administrator sees it, for `corabase generate-sdk --from`. Fail-closed: `404` when no auth is configured |
+| `GET` | `/api/meta/contract` | `schema:read`: an admin, the service key, or an API key holding it | The schema version, the runtime and every table as an administrator sees it, for `cora generate-sdk --from`. Fail-closed: `404` when no auth is configured |
 | `GET` | `/metrics` | `CORABASE_METRICS_TOKEN` when set | Prometheus metrics, when `CORABASE_METRICS=true` |
 
 ## OpenAPI / Swagger
@@ -458,7 +458,7 @@ GET /api/meta/contract
 ```
 
 ```json
-{ "schemaVersion": "v2:…", "runtime": { "version": "0.38.1", "contract": 2 }, "tables": [ … ] }
+{ "schemaVersion": "v2:…", "runtime": { "version": "0.39.0", "contract": 2 }, "tables": [ … ] }
 ```
 
 It needs the **`schema:read`** scope, which an admin holds, and on a deployment with no authentication configured it

@@ -1,8 +1,8 @@
 import { describe, it, expect, jest, afterEach } from "@jest/globals";
 import { createAuth, createMemoryStorage, type AuthStorage } from "../src/auth";
 import { createTransport } from "../src/transport";
-import { RebaseClientError } from "../src/errors";
-import type { AuthChangeEvent, RebaseSession } from "@corabase/types";
+import { CorabaseClientError } from "../src/errors";
+import type { AuthChangeEvent, CorabaseSession } from "@corabase/types";
 
 /**
  * The session is one piece of state with several writers — a sign-in, a
@@ -35,7 +35,7 @@ function errorResponse(status: number, code: string): Response {
     return jsonResponse({ error: { message: code, code } }, status);
 }
 
-function storedSession(n: number, uid = "u1", expiresIn = HOUR): RebaseSession {
+function storedSession(n: number, uid = "u1", expiresIn = HOUR): CorabaseSession {
     return {
         accessToken: `a${n}`,
         refreshToken: `R${n}`,
@@ -44,15 +44,15 @@ function storedSession(n: number, uid = "u1", expiresIn = HOUR): RebaseSession {
     };
 }
 
-function storageHolding(session: RebaseSession): AuthStorage {
+function storageHolding(session: CorabaseSession): AuthStorage {
     const storage = createMemoryStorage();
     storage.setItem(STORAGE_KEY, JSON.stringify(session));
     return storage;
 }
 
-function stored(storage: AuthStorage): RebaseSession | null {
+function stored(storage: AuthStorage): CorabaseSession | null {
     const raw = storage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) as RebaseSession : null;
+    return raw ? JSON.parse(raw) as CorabaseSession : null;
 }
 
 /** A value that settles when the test says so. */
@@ -108,8 +108,8 @@ describe("a refresh that answers after the session it was refreshing has ended",
         // SIGNED_OUT is the last word; nothing announces a refresh after it.
         expect(events).toEqual(["SIGNED_OUT"]);
         // And the caller of the refresh is told why it has no session.
-        expect(outcome.error).toBeInstanceOf(RebaseClientError);
-        expect((outcome.error as RebaseClientError).code).toBe("NOT_SIGNED_IN");
+        expect(outcome.error).toBeInstanceOf(CorabaseClientError);
+        expect((outcome.error as CorabaseClientError).code).toBe("NOT_SIGNED_IN");
     });
 
     it("does not overwrite the session of a sign-in that happened meanwhile", async () => {

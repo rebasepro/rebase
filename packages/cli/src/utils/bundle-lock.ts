@@ -2,8 +2,8 @@
  * One build of a project's bundle at a time.
  *
  * Every build empties `dist-bundle/` and compiles into it, and nothing stopped
- * two from doing so at once: two `corabase cloud deploy`s from the same directory,
- * a deploy beside a `corabase build`. The run that starts second deletes files the
+ * two from doing so at once: two `cora cloud deploy`s from the same directory,
+ * a deploy beside a `cora build`. The run that starts second deletes files the
  * first has already emitted. The first has no way to notice, finishes, and packs
  * what is left, so a bundle ships with `songs.js` and without the `songs.json`
  * beside it, and the failure appears at boot on a machine far from the cause.

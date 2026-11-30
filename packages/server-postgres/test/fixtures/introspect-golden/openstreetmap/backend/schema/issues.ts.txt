@@ -6,7 +6,7 @@ import { reports } from "./reports";
 const issueStatusEnum = pgEnum("issue_status_enum", ["open", "ignored", "resolved"]);
 const userRoleEnum = pgEnum("user_role_enum", ["administrator", "moderator", "importer"]);
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "reportable_type" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 export const issues = defineTable("issues", {
     columns: {

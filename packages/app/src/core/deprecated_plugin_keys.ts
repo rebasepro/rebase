@@ -1,22 +1,22 @@
-import type { RebasePlugin } from "@corabase/cms-types";
+import type { CorabasePlugin } from "@corabase/cms-types";
 import { warnDeprecated } from "@corabase/common";
 
 /**
  * Warn, once per plugin and key, about plugin keys that are declared on
- * `RebasePlugin` but that nothing has ever called.
+ * `CorabasePlugin` but that nothing has ever called.
  *
  * A plugin that set one of these did nothing and said nothing about it. The
  * types mark them deprecated; this names them at runtime too, which also
  * reaches a plugin written in JavaScript.
  */
-export function warnDeprecatedPluginKeys(plugins: readonly RebasePlugin[]): void {
+export function warnDeprecatedPluginKeys(plugins: readonly CorabasePlugin[]): void {
     for (const plugin of plugins) {
         if (plugin.hooks?.modifyCollectionAsync !== undefined) {
             warnDeprecated(
                 `plugin:${plugin.key}:hooks.modifyCollectionAsync`,
                 `Plugin "${plugin.key}" sets \`hooks.modifyCollectionAsync\`, which is deprecated: ` +
                 "nothing has ever called it. Remove it: fetch what the change needs before rendering " +
-                "`<Rebase>`, then build the plugin from that data and apply it in `hooks.modifyCollection`."
+                "`<Corabase>`, then build the plugin from that data and apply it in `hooks.modifyCollection`."
             );
         }
         if (plugin.lifecycle?.onCollectionChange !== undefined) {

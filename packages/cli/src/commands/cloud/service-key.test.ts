@@ -1,5 +1,5 @@
 /**
- * `corabase cloud service-key [rotate]`: reading the service key's state and
+ * `cora cloud service-key [rotate]`: reading the service key's state and
  * rotating it. Pinned: the status read never carries the key; `rotate` asks
  * first (refused without `--yes` where it cannot ask) and calls the rotate
  * route once; `--json` is the control plane's answer; an unknown action is
@@ -85,7 +85,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-describe("corabase cloud service-key", () => {
+describe("cora cloud service-key", () => {
     it("reads the state, which never carries the key", async () => {
         const { out, exited } = await stdoutOf(() => serviceKeyCommand(argv("service-key", "--json")));
         expect(exited).toBe(false);
@@ -118,7 +118,7 @@ describe("corabase cloud service-key", () => {
     });
 });
 
-describe("corabase cloud service-key --preview", () => {
+describe("cora cloud service-key --preview", () => {
     it("prints the preview's own key, from the previews function, never production's", async () => {
         const { out, exited } = await stdoutOf(() => serviceKeyCommand(argv("service-key", "--preview", "New-Quiz", "--json")));
         expect(exited).toBe(false);
@@ -197,7 +197,7 @@ describe("corabase cloud service-key --preview", () => {
     });
 });
 
-describe("corabase cloud env reveal CORABASE_SERVICE_KEY --preview", () => {
+describe("cora cloud env reveal CORABASE_SERVICE_KEY --preview", () => {
     it("is the same call as `service-key --preview`", async () => {
         const { out, exited } = await stdoutOf(() => envCommand("reveal", argv("env", "reveal", "CORABASE_SERVICE_KEY", "--preview", "new-quiz", "--json")));
         expect(exited).toBe(false);

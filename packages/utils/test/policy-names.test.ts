@@ -33,7 +33,7 @@ describe("getPolicyNamesForRule", () => {
     });
 
     /**
-     * These are the names `corabase db push` has already written into real
+     * These are the names `cora db push` has already written into real
      * databases for the default rule set. They are pinned here because the
      * Studio matches live policies by name: if this derivation drifts, every
      * generated policy silently reappears as hand-written SQL that the UI

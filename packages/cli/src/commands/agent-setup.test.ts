@@ -145,7 +145,7 @@ describe("writeMcpConfig", () => {
     });
 
     it("is already satisfied by the .mcp.json the scaffold ships", () => {
-        // `corabase init` copies the template's `.mcp.json` before this runs. If
+        // `cora init` copies the template's `.mcp.json` before this runs. If
         // the two ever named the server differently, Claude Code would get two.
         fs.copyFileSync(path.join(TEMPLATE, ".mcp.json"), path.join(scratch, ".mcp.json"));
         expect(writeMcpConfig("claude", scratch, "pnpm")?.status).toBe("present");

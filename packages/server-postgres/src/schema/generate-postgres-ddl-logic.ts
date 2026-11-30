@@ -1,5 +1,5 @@
 /**
- * The SQL half of `corabase db generate`, as a plan and a renderer.
+ * The SQL half of `cora db generate`, as a plan and a renderer.
  *
  * There is no interpretation left in this file. `schema/plan/plan-schema.ts`
  * reads the collections into a {@link SchemaPlan} and `schema/plan/render-ddl.ts`
@@ -430,7 +430,7 @@ function policyCommandOf(operation: string): PlannedPolicy["command"] {
  * Every policy a boot writes for the tables and their junctions, as data:
  * the same policies, in the same order, as {@link planTablePolicies} renders
  * to statements. For a caller that reasons about the policies rather than
- * applying them — `corabase verify` reads them to find a policy Postgres would
+ * applying them — `cora verify` reads them to find a policy Postgres would
  * refuse to expand (42P17, "infinite recursion detected in policy").
  */
 export const planPolicyDefinitions = (
@@ -456,7 +456,7 @@ export const planPolicyDefinitions = (
  * imply, derived from the collections alone.
  *
  * The same edges `queryGeneratedColumnDependencies` reads out of `pg_depend`,
- * but available where no database is: `corabase db generate` writes a migration
+ * but available where no database is: `cora db generate` writes a migration
  * that will run somewhere else, later, against a database it cannot inspect.
  * A spec's `fields[].column` is the physical column each search field starts
  * at, which is exactly what the generated expression depends on.

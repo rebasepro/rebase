@@ -4,7 +4,7 @@ import {
     FindParams,
     FindResult,
     IterateParams,
-    RebaseClientError
+    CorabaseClientError
 } from "@corabase/types";
 import { normalizeOrderBy } from "./sort-dialect";
 
@@ -56,16 +56,16 @@ export type PaginationErrorCode =
  * truncated array that looks complete, or a loop that never returns. Check
  * {@link code} to tell them apart.
  */
-export class RebasePaginationError extends Error {
+export class CorabasePaginationError extends Error {
     readonly code: PaginationErrorCode;
 
     constructor(code: PaginationErrorCode, message: string) {
         super(message);
-        this.name = "RebasePaginationError";
+        this.name = "CorabasePaginationError";
         this.code = code;
         // Keeps `instanceof` working when this is compiled down for an older
         // target, where extending a builtin otherwise loses the prototype.
-        Object.setPrototypeOf(this, RebasePaginationError.prototype);
+        Object.setPrototypeOf(this, CorabasePaginationError.prototype);
     }
 }
 
@@ -100,7 +100,7 @@ export function resolveFindWindow(
     params?: Pick<FindParams, "limit" | "offset" | "page">
 ): { limit: number; offset: number; driverOffset: number | undefined } {
     if (params?.page != null && params.offset != null) {
-        throw new RebaseClientError(PAGE_WITH_OFFSET_MESSAGE, { code: "PAGE_WITH_OFFSET" });
+        throw new CorabaseClientError(PAGE_WITH_OFFSET_MESSAGE, { code: "PAGE_WITH_OFFSET" });
     }
     const limit = params?.limit ?? DEFAULT_LIST_LIMIT;
     const offset = params?.page != null
@@ -234,7 +234,7 @@ export async function* paginateFind<M extends Record<string, unknown> = Record<s
 
     for (;;) {
         if (pages >= pageCap) {
-            throw new RebasePaginationError(
+            throw new CorabasePaginationError(
                 "max-pages",
                 `Iterating "${label}" made ${pages} requests without the server reporting the end of ` +
                 `the table. Stopping rather than looping forever — raise \`maxPages\` if the walk ` +
@@ -273,7 +273,7 @@ export async function* paginateFind<M extends Record<string, unknown> = Record<s
         if (seekRequested) {
             const next = page.meta.nextCursor;
             if (!next) {
-                throw new RebasePaginationError(
+                throw new CorabasePaginationError(
                     "cursor-missing",
                     `Cannot seek past the last row of "${label}": the server reported another page but ` +
                     `issued no cursor for it. An ordering with no stored value to compare against — ` +
@@ -281,7 +281,7 @@ export async function* paginateFind<M extends Record<string, unknown> = Record<s
                 );
             }
             if (next === after) {
-                throw new RebasePaginationError(
+                throw new CorabasePaginationError(
                     "cursor-stalled",
                     `Iterating "${label}" is stuck: two pages in a row ended on the same cursor, so the ` +
                     `walk cannot advance. Continuing would loop forever. Page by offset instead, or ` +
@@ -321,7 +321,7 @@ export async function collectAllPages<M extends Record<string, unknown> = Record
     for await (const row of paginateFind<M>(find, rest as IterateParams<M>, label)) {
         out.push(row);
         if (out.length > cap) {
-            throw new RebasePaginationError(
+            throw new CorabasePaginationError(
                 "max-rows",
                 `findAll("${label}") matched more than ${cap} rows. Returning the first ${cap} would ` +
                 `look like the whole answer and quietly not be one, so this throws instead. Raise ` +
@@ -350,3 +350,7 @@ export function createPaginationHelpers<M extends Record<string, unknown> = Reco
         findAll: (params?: FindAllParams<M>) => collectAllPages<M>(find, params, label)
     };
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabasePaginationError` in 0.39. */
+export { CorabasePaginationError as RebasePaginationError };

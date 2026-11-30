@@ -59,7 +59,7 @@ async function fetchMcpStatus(origin: string): Promise<McpEndpointStatus> {
  *
  * It reads the protected-resource document an MCP client reads before it
  * signs in, so the URL shown is the one the server publishes: right behind a
- * proxy, under `CORABASE_PUBLIC_URL`, and on a `corabase dev` port that moved.
+ * proxy, under `CORABASE_PUBLIC_URL`, and on a `cora dev` port that moved.
  *
  * @group Hooks and utilities
  */

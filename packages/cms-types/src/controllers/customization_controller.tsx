@@ -4,7 +4,7 @@ import type { Locale } from "../types/locales";
 import type { EntityAction } from "../types/entity_actions";
 import type { EntityCustomView } from "../types/entity_views";
 import type { CollectionCustomView } from "../types/collection_views";
-import type { RebasePlugin } from "../types/plugins";
+import type { CorabasePlugin } from "../types/plugins";
 import type { PropertyConfig } from "../types/property_config";
 import type { AnySlotContribution } from "../types/slots";
 import type { ComponentOverrideMap } from "../types/component_overrides";
@@ -19,7 +19,7 @@ export type CustomizationController = {
     /**
      * Use plugins to modify the behaviour of the admin.
      */
-    plugins?: RebasePlugin[];
+    plugins?: CorabasePlugin[];
 
     /**
      * Pre-merged slots from plugins + direct slot contributions.

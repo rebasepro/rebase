@@ -3,9 +3,9 @@
  *
  * The managed database outlives the command that started it, and the database
  * proxy — the code that fixed the double ReadyForQuery and the `[pg-pool]`
- * errors — runs inside it. After `corabase upgrade` the next `corabase dev` found
+ * errors — runs inside it. After `cora upgrade` the next `cora dev` found
  * the old daemon, adopted it without a word, and kept the old proxy's bugs
- * until `corabase db stop` or thirty idle minutes; under a running dev it never
+ * until `cora db stop` or thirty idle minutes; under a running dev it never
  * idles. So the state file now says which CLI started the daemon, and a newer
  * CLI restarts an older one when nothing is connected, or says to.
  */
@@ -53,7 +53,7 @@ describe("outdatedDaemonNotice", () => {
         const text = outdatedDaemonNotice({ cliVersion: "0.25.0" }, "0.26.0", 2).join("\n");
         expect(text).toContain("0.25.0");
         expect(text).toContain("0.26.0");
-        expect(text).toContain("corabase db stop");
+        expect(text).toContain("cora db stop");
         expect(text).toContain("2 clients");
     });
 
@@ -61,7 +61,7 @@ describe("outdatedDaemonNotice", () => {
         const text = outdatedDaemonNotice({}, "0.26.0", null).join("\n");
         expect(text).toContain("an earlier Corabase CLI");
         expect(text).toContain("cannot tell");
-        expect(text).toContain("corabase db stop");
+        expect(text).toContain("cora db stop");
     });
 });
 

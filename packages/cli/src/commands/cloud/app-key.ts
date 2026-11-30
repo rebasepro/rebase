@@ -1,5 +1,5 @@
 /**
- * `corabase cloud app-key [rotate]`: the key `corabase cloud init --claim` minted
+ * `cora cloud app-key [rotate]`: the key `cora cloud init --claim` minted
  * on the project's app and wrote into `.env` as `CORABASE_API_TOKEN`, and the
  * way its owner replaces it.
  *
@@ -99,7 +99,7 @@ function printKeys(keys: CliAgentKey[], label: string): void {
         console.log(`  ${key.prefix ? `${key.prefix}…` : key.id}  ${chalk.gray(`${when}${expiry}`)}`);
     }
     console.log("");
-    console.log(chalk.gray(`  Replace it with ${chalk.bold("corabase cloud app-key rotate")}: the old key stops working at once.`));
+    console.log(chalk.gray(`  Replace it with ${chalk.bold("cora cloud app-key rotate")}: the old key stops working at once.`));
     console.log("");
 }
 

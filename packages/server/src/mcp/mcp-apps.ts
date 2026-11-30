@@ -112,7 +112,7 @@ export function mcpAppToolMeta(resourceUri: string): Record<string, unknown> {
     return { ui: { resourceUri }, "ui/resourceUri": resourceUri };
 }
 
-/** The file a project's admin build writes its own view to (`rebaseMcpViewPlugin`). */
+/** The file a project's admin build writes its own view to (`corabaseMcpViewPlugin`). */
 export const PROJECT_VIEW_FILE = "rebase-view.html";
 
 /**

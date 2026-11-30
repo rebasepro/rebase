@@ -30,7 +30,7 @@ const mockClient = {
     })
 };
 jest.mock("../../src/hooks/data/useData", () => ({ useData: () => mockClient }));
-jest.mock("../../src/hooks/useRebaseContext", () => ({ useRebaseContext: () => ({}) }));
+jest.mock("../../src/hooks/useCorabaseContext", () => ({ useCorabaseContext: () => ({}) }));
 
 import { clearFetchCache, populateFetchCache, useFetch } from "../../src/hooks/data/useFetch";
 

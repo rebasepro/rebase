@@ -17,7 +17,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { Hono } from "hono";
-import { BUNDLE_FORMAT_VERSION, RUNTIME_CONTRACT_VERSION, type RebaseBundleStatic } from "@corabase/types";
+import { BUNDLE_FORMAT_VERSION, RUNTIME_CONTRACT_VERSION, type CorabaseBundleStatic } from "@corabase/types";
 import { serveSPA, type ServeSPAConfig } from "../serve-spa";
 import { BundleError, loadBundle } from "./bundle";
 import { bootFromBundle } from "./boot";
@@ -47,7 +47,7 @@ function writeFiles(dir: string, files: Record<string, string>): void {
 /** A static bundle in `dir` whose `entry.static` is `apps`, each app's files under `static/<name>`. */
 function writeBundle(
     dir: string,
-    apps: Array<Omit<RebaseBundleStatic, "dir"> & { name: string; files: Record<string, string> }>
+    apps: Array<Omit<CorabaseBundleStatic, "dir"> & { name: string; files: Record<string, string> }>
 ): void {
     for (const app of apps) writeFiles(path.join(dir, "static", app.name), app.files);
     fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({
@@ -104,7 +104,7 @@ describe("loading a bundle's redirects and cleanUrls", () => {
         ["cleanUrls that is not a boolean", { cleanUrls: "yes" }, /cleanUrls/]
     ])("refuses %s, by name, at load", (_label, over, message) => {
         writeBundle(scratch, [
-            { name: "site", path: "/", spa: true, files: { "index.html": "SITE" }, ...(over as Partial<RebaseBundleStatic>) }
+            { name: "site", path: "/", spa: true, files: { "index.html": "SITE" }, ...(over as Partial<CorabaseBundleStatic>) }
         ]);
         expect(() => loadBundle(scratch)).toThrow(BundleError);
         expect(() => loadBundle(scratch)).toThrow(message);

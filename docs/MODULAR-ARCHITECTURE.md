@@ -40,7 +40,7 @@ builders come from `@corabase/server/schema`, an entry that loads nothing of the
 server.
 
 ```ts
-initializeRebaseBackend({
+initializeCorabaseBackend({
     app,
     server,
     schemaDir: path.resolve(__dirname, "../schema"),   // or tables: [...], defaultRls
@@ -51,7 +51,7 @@ initializeRebaseBackend({
 At boot the definitions are compiled into `TableDescriptor`s — fail closed: one
 `SchemaDefinitionError` names every problem. The descriptors are what REST,
 realtime, MCP, OpenAPI and `GET /api/schema/tables` serve, what the schema version
-hashes, and what `corabase generate-sdk` reads.
+hashes, and what `cora generate-sdk` reads.
 
 **Introspected**: no `backend/schema/index.ts`, and no `tables`. The adapter is
 asked to describe the database (`introspectTables`), and every table it may serve
@@ -123,13 +123,13 @@ Install: `@corabase/server` + a driver (`@corabase/server-postgres`) +
 The SDK needs nothing generated or declared:
 
 ```ts
-const rebase = createRebaseClient({ baseUrl, token });
+const rebase = createCorabaseClient({ baseUrl, token });
 await rebase.data.table("posts").find({ limit: 5 });   // just a table name
 await rebase.data.table("authors").create({ name: "Ada" });
 ```
 
 Typed accessors (`rebase.data.posts`) work the same way; the optional `tables`
-map only exists to pin non-obvious slugs. `corabase generate-sdk` adds types if you
+map only exists to pin non-obvious slugs. `cora generate-sdk` adds types if you
 want them, and a project that declares its tables can type data with no codegen at
 all by registering `Register.tables`.
 
@@ -146,7 +146,7 @@ backend/schema (rls) → compiled policies → policies.sql → db push / boot �
 
 `rls` is a **source for policy generation**, not a runtime check. That is why
 fixing a definition cannot fix a database that already has the old policy until
-boot or `db push` re-applies it, and why `corabase doctor --policies` exists.
+boot or `db push` re-applies it, and why `cora doctor --policies` exists.
 
 The project default lives with the tables, in `backend/schema/index.ts`:
 
@@ -158,7 +158,7 @@ export const defaultRls: DefaultRls = [
 ```
 
 Only a table that says `rls: "inherit"` takes it; `"inherit"` with no `defaultRls`
-refuses the boot. It belongs beside the tables, not on `RebaseBackendConfig`,
+refuses the boot. It belongs beside the tables, not on `CorabaseBackendConfig`,
 because `db push` generates the policies from these files and never sees the
 running server.
 
@@ -178,7 +178,7 @@ to strip server code from shared collection files — no file is shared any more
 
 ## 2. CMS mode — the panel renders the served tables
 
-Add the admin packages and mount `<RebaseCMS />`. It renders every table the
+Add the admin packages and mount `<CorabaseCMS />`. It renders every table the
 backend serves at `GET /api/schema/tables` — labels, widgets, filters and
 relation tabs derived from the descriptors — with no file per table. The panel's
 own files say how a table differs from that default:
@@ -195,7 +195,7 @@ export const postsCms = customizeTable<typeof posts>("posts", {
 });
 
 // App.tsx
-<RebaseCMS tableCustomizations={[postsCms]} externalCollections={[firestoreEvents]} />
+<CorabaseCMS tableCustomizations={[postsCms]} externalCollections={[firestoreEvents]} />
 ```
 
 Components are imported by value: these files run only in Vite/React.
@@ -256,7 +256,7 @@ Full            studio → app, client, cms-types, common, types, ui, utils
 ```
 
 `agent-skills` is the one published package outside `packages/`: it lives in
-`tooling/rebase-agent-skills/` and holds the skills `corabase skills install` copies.
+`tooling/rebase-agent-skills/` and holds the skills `cora skills install` copies.
 
 Names describe **role**, not position or framework. `server` pairs with `client`;
 `app` is the runtime that `cms`, `studio` and the plugins register into. React is a
@@ -267,8 +267,8 @@ plugins are every bit as React as `app`, so none of them carry it in the name.
 prefix filed it: it depends on `app`, `cms` and `cms-types`, so it is a UI
 integration, not a client SDK.
 
-The React auth controller (`useRebaseAuthController`) lives in `app`, beside the
-`RebaseAuth` and `LoginView` components it is used with. It was once a package of
+The React auth controller (`useCorabaseAuthController`) lives in `app`, beside the
+`CorabaseAuth` and `LoginView` components it is used with. It was once a package of
 its own, which turned out to be one hook whose only dependency was `types`. The auth
 *system* is in `client` (`client.auth`) and `server`.
 
@@ -281,11 +281,11 @@ from the framework. BaaS deployments simply never call it.
 ## Scaffolding
 
 ```bash
-corabase init my-app --headless      # backend alone, no backend/schema: tables introspected
-corabase init my-app                 # backend/ (tables in backend/schema) + frontend/ (default)
+cora init my-app --headless      # backend alone, no backend/schema: tables introspected
+cora init my-app                 # backend/ (tables in backend/schema) + frontend/ (default)
 ```
 
-Without `--headless`, `corabase init` asks. `dev`, `build`, and `start` detect a missing
+Without `--headless`, `cora init` asks. `dev`, `build`, and `start` detect a missing
 `frontend/` and run backend-only.
 
 ---
@@ -302,8 +302,8 @@ Without `--headless`, `corabase init` asks. `dev`, `build`, and `start` detect a
   React type reached through an alias, which a text scan cannot see. The two are
   complementary: the scan cannot see through an alias, the fixture cannot see an unused
   import.
-- `pnpm run check:templates` — compiles every scaffold `corabase init` writes, once per
-  preset (`blog`, `ecommerce`, `blank`) and for `--headless`, laid out as `corabase init`
+- `pnpm run check:templates` — compiles every scaffold `cora init` writes, once per
+  preset (`blog`, `ecommerce`, `blank`) and for `--headless`, laid out as `cora init`
   lays it out — tables, resources, storage, functions and every `customizeTable`
   against its table — and checks every table states its `rls` and the frontend imports
   the backend as types only. Nothing else checked them fast: the only thing that compiled a template was the CMS
@@ -334,7 +334,7 @@ Without `--headless`, `corabase init` asks. `dev`, `build`, and `start` detect a
 - A driver that cannot introspect fails at boot rather than serving
   nothing: reporting no tables means it never looked, so `init` throws and names
   it. An empty database is different — that warns and boots.
-- `corabase doctor --policies` diffs `pg_policies` against the policies your tables' `rls` generates,
+- `cora doctor --policies` diffs `pg_policies` against the policies your tables' `rls` generates,
   and exits non-zero on drift. **RLS fails silently by design**: a policy that never
   matches filters every row, and an empty table is indistinguishable from a table with
   no data. Policies live in Postgres and the definition is only their source, so a stale

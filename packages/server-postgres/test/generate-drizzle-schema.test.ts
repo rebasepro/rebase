@@ -1186,7 +1186,7 @@ roles: ["admin", "user"] }
         expect(resultUnsorted).toContain('to: ["app_role", "service_role"]');
     });
 
-    // The writer sorts by slug before generating; `corabase doctor` regenerates
+    // The writer sorts by slug before generating; `cora doctor` regenerates
     // from whatever order the loader's `readdirSync` returned and diffs the
     // result against the file. While the sort lived only in the writer, a
     // project whose filename order differed from its slug order was reported

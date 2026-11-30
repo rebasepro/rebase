@@ -1,7 +1,7 @@
 /**
  * Fetching a bundle at boot.
  *
- * A bundle arrives one of two ways: already on disk (`corabase build` wrote one,
+ * A bundle arrives one of two ways: already on disk (`cora build` wrote one,
  * or a container image carries one at `/bundle`), or over HTTP from a stable
  * URL. This is the second, and it is now the *only* mechanism for fetching one
  * — Kubernetes deployments used to run a separate init container that did the
@@ -14,7 +14,7 @@
  * written — the CLI writes `manifest.json` — so every real bundle was rejected
  * as "not a Corabase bundle". The only thing that ever produced the file it
  * wanted was its own test. So `CORABASE_BUNDLE_URL` had never worked against a
- * bundle from `corabase build`, on Cloud Run or under the Helm chart's
+ * bundle from `cora build`, on Cloud Run or under the Helm chart's
  * `bundle.mode: url`, and Kubernetes grew an init container instead.
  *
  * That init container is where the worst failure in the managed path lived. It
@@ -517,7 +517,7 @@ export function dedupeRuntimePackages(bundleRoot: string, imageModules: string |
             // ABSENT, which is the common case and not the exotic one.
             //
             // An earlier version treated this as "nothing to do" and returned.
-            // But `corabase build` correctly does NOT declare `@corabase/server`
+            // But `cora build` correctly does NOT declare `@corabase/server`
             // in a bundle's package.json — declaring it is what produces the
             // duplicate this exists to collapse — so most bundles have no copy
             // at all. Node then resolves a function's

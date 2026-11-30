@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { buildQueryString, createTransport, RebaseApiError } from "../src/transport";
+import { buildQueryString, createTransport, CorabaseApiError } from "../src/transport";
 
 /** The fetch `createTransport` is given, answering real Responses. */
 type MockFetch = jest.Mock<typeof fetch>;
@@ -80,13 +80,13 @@ views: [">", 5] } }))
 });
 
 // --------------------------------------------------------------------------
-// RebaseApiError
+// CorabaseApiError
 // --------------------------------------------------------------------------
-describe("RebaseApiError", () => {
+describe("CorabaseApiError", () => {
     it("sets name, status, code, and details", () => {
-        const err = new RebaseApiError("Validation failed", { status: 422, code: "INVALID_INPUT", details: { field: "email" } });
+        const err = new CorabaseApiError("Validation failed", { status: 422, code: "INVALID_INPUT", details: { field: "email" } });
         expect(err).toBeInstanceOf(Error);
-        expect(err.name).toBe("RebaseApiError");
+        expect(err.name).toBe("CorabaseApiError");
         expect(err.status).toBe(422);
         expect(err.message).toBe("Validation failed");
         expect(err.code).toBe("INVALID_INPUT");
@@ -94,7 +94,7 @@ describe("RebaseApiError", () => {
     });
 
     it("works without optional parameters", () => {
-        const err = new RebaseApiError("Server error", { status: 500 });
+        const err = new CorabaseApiError("Server error", { status: 500 });
         expect(err.status).toBe(500);
         expect(err.code).toBeUndefined();
         expect(err.details).toBeUndefined();
@@ -146,16 +146,16 @@ fetch: fetchMock });
         expect(fetchMock).toHaveBeenCalledWith("http://localhost/x", undefined);
     });
 
-    it("turns a transport failure from that fetchFn into a RebaseApiError", async () => {
+    it("turns a transport failure from that fetchFn into a CorabaseApiError", async () => {
         const transport = createTransport({ baseUrl: "http://localhost",
 fetch: fetchMock });
 
         fetchMock.mockRejectedValueOnce(new TypeError("fetch failed"));
 
         const error = await transport.fetchFn("http://localhost/x").catch((e: unknown) => e);
-        expect(error).toBeInstanceOf(RebaseApiError);
-        expect((error as RebaseApiError).code).toBe("NETWORK_ERROR");
-        expect((error as RebaseApiError).status).toBe(0);
+        expect(error).toBeInstanceOf(CorabaseApiError);
+        expect((error as CorabaseApiError).code).toBe("NETWORK_ERROR");
+        expect((error as CorabaseApiError).status).toBe(0);
     });
 
     /**
@@ -178,7 +178,7 @@ fetch: fetchMock });
             fetchMock.mockResolvedValueOnce(new Response(html, { status: 200 }));
 
             await expect(transport.request("/data/posts")).rejects.toMatchObject({
-                name: "RebaseApiError",
+                name: "CorabaseApiError",
                 status: 200,
                 code: "INVALID_JSON_RESPONSE"
             });
@@ -478,19 +478,19 @@ body: JSON.stringify({ name: "test" }) });
         const failingFetch = jest.fn<typeof fetch>(async () => { throw new TypeError("Failed to parse URL from /api/data/posts"); });
         const transport = createTransport({ fetch: failingFetch });
         const error = await transport.request("/data/posts").catch((e: unknown) => e);
-        expect(error).toBeInstanceOf(RebaseApiError);
+        expect(error).toBeInstanceOf(CorabaseApiError);
         expect(error).toMatchObject({ code: "BASE_URL_REQUIRED" });
         expect(String((error as Error).message)).toMatch(/baseUrl/);
     });
 
     describe("Error Handling", () => {
-        it("throws RebaseApiError on non-ok JSON responses", async () => {
+        it("throws CorabaseApiError on non-ok JSON responses", async () => {
             const transport = createTransport({ baseUrl: "http://localhost",
 fetch: fetchMock });
             fetchMock.mockResolvedValueOnce(new Response(JSON.stringify ({ error: { message: "Bad Request",
 code: "validation_failed" } }), { status: 400 }));
 
-            await expect(transport.request("/fail", { method: "GET" })).rejects.toThrow(RebaseApiError);
+            await expect(transport.request("/fail", { method: "GET" })).rejects.toThrow(CorabaseApiError);
 
             const transport2 = createTransport({ baseUrl: "http://localhost",
 fetch: fetchMock });
@@ -499,7 +499,7 @@ code: "validation_failed" } }), { status: 400 }));
             await expect(transport2.request("/fail", { method: "GET" })).rejects.toThrow("Bad Request");
         });
 
-        it("captures error code and details on RebaseApiError", async () => {
+        it("captures error code and details on CorabaseApiError", async () => {
             const transport = createTransport({ baseUrl: "http://localhost",
 fetch: fetchMock });
             fetchMock.mockResolvedValueOnce(new Response(JSON.stringify ({ error: { message: "Validation failed",
@@ -513,8 +513,8 @@ details: { field: "email" } } }), { status: 422 }));
                 // nothing (see the sibling case below for the same guard).
                 throw new Error("expected request to reject");
             } catch (e) {
-                expect(e).toBeInstanceOf(RebaseApiError);
-                const err = e as RebaseApiError;
+                expect(e).toBeInstanceOf(CorabaseApiError);
+                const err = e as CorabaseApiError;
                 expect(err.status).toBe(422);
                 expect(err.code).toBe("INVALID");
                 expect(err.details).toEqual({ field: "email" });
@@ -531,7 +531,7 @@ code: "ACCESS_DENIED" }), { status: 403, statusText: "Forbidden" }));
                 await transport.request("/fail");
                 throw new Error("expected request to reject");
             } catch (e) {
-                const err = e as RebaseApiError;
+                const err = e as CorabaseApiError;
                 // The server always emits `{ error: { message, code } }`, so a bare
                 // top-level `{ message, code }` is not parsed — we fall back to statusText.
                 expect(err.status).toBe(403);
@@ -541,7 +541,7 @@ code: "ACCESS_DENIED" }), { status: 403, statusText: "Forbidden" }));
             }
         });
 
-        it("throws RebaseApiError falling back to statusText on generic failure", async () => {
+        it("throws CorabaseApiError falling back to statusText on generic failure", async () => {
             const transport = createTransport({ baseUrl: "http://localhost",
 fetch: fetchMock });
             // A body that fails to read, as the hand-built response's throwing text() did.

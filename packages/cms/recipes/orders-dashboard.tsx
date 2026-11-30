@@ -17,7 +17,7 @@
  * Aggregates need a data source that computes them: Postgres through the
  * server does. Where one cannot, the chart says so in place of the bars.
  *
- * To use it: add `ordersDashboardView` to `<RebaseCMS views={[…]}>`. Change
+ * To use it: add `ordersDashboardView` to `<CorabaseCMS views={[…]}>`. Change
  * `COLLECTION` / `GROUP_FIELD` to your own.
  */
 import React from "react";

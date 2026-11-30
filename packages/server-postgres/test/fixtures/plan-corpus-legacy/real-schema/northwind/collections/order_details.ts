@@ -6,7 +6,7 @@ import productsCollection from "./products";
 
 // Introspected as an owned-child: belongs to orders (the leading column of a primary key made only of foreign keys) and nothing else references it.
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "quantity" is smallint, which no `columnType` names; it is declared integer, so a push widens it (every value survives).
 
 const orderDetailsCollection = defineCollection({

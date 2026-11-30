@@ -39,7 +39,7 @@ import pg from "pg";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
-import { createPostgresBootstrapper, createPostgresDatabaseConnection, openRebase, type OpenedRebase } from "../../src/index.js";
+import { createPostgresBootstrapper, createPostgresDatabaseConnection, openCorabase, type OpenedCorabase } from "../../src/index.js";
 import { tablesFromCollections } from "../helpers/tables.js";
 
 const ROWS = 20_000;
@@ -151,7 +151,7 @@ async function provision(url: string): Promise<void> {
     }
 }
 
-type Data = OpenedRebase["dataAsAdmin"];
+type Data = OpenedCorabase["dataAsAdmin"];
 
 /**
  * One budgeted call. `doc` names the row of `docs/benchmarks/data-plane.md`
@@ -178,7 +178,7 @@ const taskRows = (owner: string, n: number) => Array.from({ length: n }, (_, k) 
 
 describe("data-plane cost budget (E2E)", () => {
     let container: PgContainer;
-    let rebase: OpenedRebase;
+    let rebase: OpenedCorabase;
     let observer: pg.Client;
     let admin: Data;
     let ada: Data;
@@ -194,7 +194,7 @@ describe("data-plane cost budget (E2E)", () => {
             vi.spyOn(console, "debug").mockImplementation(() => undefined)
         );
         await provision(container.connectionString);
-        rebase = await openRebase({ databaseUrl: container.connectionString, tables: tablesFromCollections(collections).tables, pool: { max: 2 } });
+        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections(collections).tables, pool: { max: 2 } });
         observer = new pg.Client({ connectionString: container.connectionString });
         await observer.connect();
 

@@ -1,7 +1,7 @@
 import { describe, it, expect, jest } from "@jest/globals";
 import { createAuth, createMemoryStorage } from "../src/auth";
-import { createTransport, RebaseApiError } from "../src/transport";
-import type { AuthChangeEvent, RebaseSession } from "@corabase/types";
+import { createTransport, CorabaseApiError } from "../src/transport";
+import type { AuthChangeEvent, CorabaseSession } from "@corabase/types";
 
 /**
  * A sign-in by an account with a second factor does not answer with a session.
@@ -67,7 +67,7 @@ function setup(routes: Record<string, Array<() => Response>>, options?: { authFl
         autoRefresh: false,
         authFlowMode: options?.authFlowMode
     });
-    const events: Array<{ event: AuthChangeEvent; session: RebaseSession | null }> = [];
+    const events: Array<{ event: AuthChangeEvent; session: CorabaseSession | null }> = [];
     auth.onAuthStateChange((event, session) => events.push({ event, session }));
     const authorizationOf = (path: string) => calls.filter(c => c.path === path).map(c => c.authorization);
     return { auth, transport, calls, events, authorizationOf };
@@ -81,8 +81,8 @@ describe("finishing a sign-in that answered MFA_REQUIRED", () => {
         });
 
         const refusal = await auth.signInWithEmail("u1@example.test", "pw").catch((e: unknown) => e);
-        expect(refusal).toBeInstanceOf(RebaseApiError);
-        expect((refusal as RebaseApiError).code).toBe("MFA_REQUIRED");
+        expect(refusal).toBeInstanceOf(CorabaseApiError);
+        expect((refusal as CorabaseApiError).code).toBe("MFA_REQUIRED");
 
         const challenge = await auth.mfa.challenge("f1", { mfaToken: "pending-1" });
         await transport.request("/data/posts");
@@ -121,9 +121,9 @@ describe("finishing a sign-in that answered MFA_REQUIRED", () => {
             .catch((e: unknown) => e);
         await transport.request("/data/posts");
 
-        expect(refusal).toBeInstanceOf(RebaseApiError);
-        expect((refusal as RebaseApiError).code).toBe("INVALID_CODE");
-        expect((refusal as RebaseApiError).status).toBe(401);
+        expect(refusal).toBeInstanceOf(CorabaseApiError);
+        expect((refusal as CorabaseApiError).code).toBe("INVALID_CODE");
+        expect((refusal as CorabaseApiError).status).toBe(401);
         expect(auth.getSession()).toBeNull();
         expect(events).toEqual([]);
         expect(authorizationOf("/data/posts")).toEqual([undefined]);
@@ -181,14 +181,14 @@ describe("a mistyped step-up code on a held session", () => {
             "/auth/login": [() => tokenResponse("held-access")],
             "/auth/mfa/challenge/verify": [() => errorResponse(401, "INVALID_CODE")]
         });
-        // What `createRebaseClient` wires.
+        // What `createCorabaseClient` wires.
         transport.setOnUnauthorized(() => auth.handleUnauthorized());
         await auth.signInWithEmail("u1@example.test", "pw");
         events.length = 0;
 
         const refusal = await auth.mfa.verifyChallenge("ch1", "000000").catch((e: unknown) => e);
 
-        expect((refusal as RebaseApiError).code).toBe("INVALID_CODE");
+        expect((refusal as CorabaseApiError).code).toBe("INVALID_CODE");
         expect(calls.filter(c => c.path === "/auth/mfa/challenge/verify")).toHaveLength(1);
         expect(calls.filter(c => c.path === "/auth/refresh")).toHaveLength(0);
         expect(events).toEqual([]);

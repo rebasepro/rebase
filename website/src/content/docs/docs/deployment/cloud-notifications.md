@@ -17,11 +17,11 @@ webhook, or to any https URL, from **Settings → Notifications** in the console
 or with the CLI:
 
 ```bash
-corabase cloud notifications add https://hooks.slack.com/services/T000/B000/XXXX
-corabase cloud notifications add https://ops.example.com/rebase --events deploy.failed,backup.unhealthy
-corabase cloud notifications test <id>
-corabase cloud notifications            # each destination, and how its last delivery went
-corabase cloud notifications remove <id>
+cora cloud notifications add https://hooks.slack.com/services/T000/B000/XXXX
+cora cloud notifications add https://ops.example.com/rebase --events deploy.failed,backup.unhealthy
+cora cloud notifications test <id>
+cora cloud notifications            # each destination, and how its last delivery went
+cora cloud notifications remove <id>
 ```
 
 The events are `deploy.failed` (the default), `deploy.succeeded`,
@@ -61,7 +61,7 @@ Each event reaches each person or destination once, however many times it is
 reported. A deploy cancelled by a person, and a platform upgrade that
 succeeded, are not reported.
 
-`corabase cloud webhooks` is retired. It never delivered anything, and every
+`cora cloud webhooks` is retired. It never delivered anything, and every
 action now exits 1 with code `command_retired`. To get a POST when rows change
 in your app's own tables, use a `WebhookDispatcher` in your app's code (see
 [the webhook recipe](/docs/recipes/webhooks/)).

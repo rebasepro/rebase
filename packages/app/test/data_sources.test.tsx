@@ -1,11 +1,11 @@
 import React, { useContext } from "react";
 import { render } from "@testing-library/react";
-import { Rebase } from "../src/core/Rebase";
+import { Corabase } from "../src/core/Corabase";
 import { CollectionResolverRegistrationContext } from "../src/contexts/CollectionResolverContext";
 import { useDataSources } from "../src/contexts/DataSourcesContext";
 import { useData } from "../src/hooks/data/useData";
 import type { DataDriver } from "@corabase/types";
-import type { RebaseData } from "@corabase/cms-types";
+import type { CorabaseData } from "@corabase/cms-types";
 import { fakeAuthController, fakeClient, fakeStorageSource, fakeUser } from "./helpers/fakes";
 
 const storageSource = fakeStorageSource();
@@ -32,23 +32,23 @@ const mockAuthController = fakeAuthController({
 const mockClient = fakeClient();
 const clientData = mockClient.data;
 
-describe("<Rebase> data source wiring", () => {
+describe("<Corabase> data source wiring", () => {
 
     function renderWithProbe(props: Record<string, unknown>) {
-        const captured: { sources?: ReturnType<typeof useDataSources>; data?: RebaseData } = {};
+        const captured: { sources?: ReturnType<typeof useDataSources>; data?: CorabaseData } = {};
         function Probe() {
             captured.sources = useDataSources();
             captured.data = useData();
             return null;
         }
         render(
-            <Rebase
+            <Corabase
                 authController={mockAuthController}
                 client={mockClient}
                 storageSource={storageSource}
                 {...props}>
                 <Probe/>
-            </Rebase>
+            </Corabase>
         );
         return captured;
     }
@@ -56,7 +56,7 @@ describe("<Rebase> data source wiring", () => {
     // `context.data`/`useData()` wraps the flat `client.data` at the CMS boundary
     // (Entity view-model). Assert it delegates to `clientData` rather than being
     // the same reference.
-    function expectWrapsClientData(data?: RebaseData) {
+    function expectWrapsClientData(data?: CorabaseData) {
         expect(data).toBeDefined();
         expect(data).not.toBe(clientData);
         const spy = jest.spyOn(clientData, "table");
@@ -65,7 +65,7 @@ describe("<Rebase> data source wiring", () => {
         spy.mockRestore();
     }
 
-    it("builds the data-source registry and a RebaseData for direct sources", () => {
+    it("builds the data-source registry and a CorabaseData for direct sources", () => {
         const fs = mockDriver("firestore");
         const captured = renderWithProbe({
             dataSources: [
@@ -79,7 +79,7 @@ describe("<Rebase> data source wiring", () => {
             engine: "firestore",
             transport: "direct"
         });
-        // A built RebaseData is present for the direct source.
+        // A built CorabaseData is present for the direct source.
         expect(captured.sources!.sources["analytics"]).toBeDefined();
         expect(typeof captured.sources!.sources["analytics"].table).toBe("function");
     });
@@ -125,7 +125,7 @@ describe("<Rebase> data source wiring", () => {
         expectWrapsClientData(captured.data);
     });
 
-    it("does not build a RebaseData for server sources (no driver)", () => {
+    it("does not build a CorabaseData for server sources (no driver)", () => {
         const captured = renderWithProbe({
             dataSources: [{ key: "reporting", engine: "postgres", transport: "server" }]
         });
@@ -141,19 +141,19 @@ describe("<Rebase> data source wiring", () => {
 
     it("uses the sole registered source as the default when there is no client", () => {
         const def = mockDriver("firestore");
-        const captured: { data?: RebaseData; sources?: ReturnType<typeof useDataSources> } = {};
+        const captured: { data?: CorabaseData; sources?: ReturnType<typeof useDataSources> } = {};
         function Probe() {
             captured.data = useData();
             captured.sources = useDataSources();
             return null;
         }
         render(
-            <Rebase
+            <Corabase
                 authController={mockAuthController}
                 storageSource={storageSource}
                 dataSources={[{ key: "main", engine: "firestore", driver: def }]}>
                 <Probe/>
-            </Rebase>
+            </Corabase>
         );
         expect(captured.data).toBe(captured.sources!.sources["main"]);
     });
@@ -166,7 +166,7 @@ describe("<Rebase> data source wiring", () => {
         }
         expect(() =>
             render(
-                <Rebase
+                <Corabase
                     authController={mockAuthController}
                     storageSource={storageSource}
                     dataSources={[
@@ -174,7 +174,7 @@ describe("<Rebase> data source wiring", () => {
                         { key: "b", engine: "firestore", driver: mockDriver("b") }
                     ]}>
                     <Probe/>
-                </Rebase>
+                </Corabase>
             )
         ).toThrow(/none is the default/i);
         spy.mockRestore();
@@ -193,13 +193,13 @@ describe("<Rebase> data source wiring", () => {
         function Wrapper() {
             renderCount++;
             return (
-                <Rebase
+                <Corabase
                     authController={mockAuthController}
                     client={mockClient}
                     storageSource={storageSource}
                     dataSources={[{ key: "analytics", engine: "firestore", transport: "direct", driver: fs }]}>
                     <Probe/>
-                </Rebase>
+                </Corabase>
             );
         }
         const { rerender } = render(<Wrapper/>);
@@ -211,7 +211,7 @@ describe("<Rebase> data source wiring", () => {
     });
 
     it("hands a direct driver the path the layer owning the collections resolves", async () => {
-        // The collections live below <Rebase>, so the translation from the
+        // The collections live below <Corabase>, so the translation from the
         // slug a collection is addressed by to the path its driver stores it
         // under is registered from there, the same way the collection resolver is.
         const fs = mockDriver("firestore");
@@ -223,13 +223,13 @@ describe("<Rebase> data source wiring", () => {
             return null;
         }
         render(
-            <Rebase
+            <Corabase
                 authController={mockAuthController}
                 client={mockClient}
                 storageSource={storageSource}
                 dataSources={[{ key: "firestore", engine: "firestore", transport: "direct", driver: fs }]}>
                 <Probe/>
-            </Rebase>
+            </Corabase>
         );
 
         await captured.sources!.sources["firestore"].table("fs_diagnosis").find();
@@ -245,9 +245,9 @@ describe("<Rebase> data source wiring", () => {
         }
         expect(() =>
             render(
-                <Rebase authController={mockAuthController} storageSource={storageSource}>
+                <Corabase authController={mockAuthController} storageSource={storageSource}>
                     <Probe/>
-                </Rebase>
+                </Corabase>
             )
         ).toThrow(/requires either/i);
         spy.mockRestore();

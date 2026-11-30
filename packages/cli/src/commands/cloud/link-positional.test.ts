@@ -1,5 +1,5 @@
 /**
- * `corabase cloud link <slug>` links that project.
+ * `cora cloud link <slug>` links that project.
  *
  * The positional was read only as a URL: a slug was dropped, so on a terminal
  * the picker opened as though nothing had been named, and without one the
@@ -70,7 +70,7 @@ async function run(args: string[]): Promise<{ out: string; exited: boolean }> {
     return { out: chunks.join(""), exited };
 }
 
-describe("corabase cloud link <slug>", () => {
+describe("cora cloud link <slug>", () => {
     it("links the project a positional slug names, without the picker", async () => {
         const { exited } = await run(argv("triptelier"));
         expect(exited).toBe(false);

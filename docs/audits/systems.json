@@ -146,7 +146,7 @@
         "packages/client/src/auth.ts",
         "packages/app/src/auth/**",
         "packages/app/src/components/LoginView/**",
-        "packages/app/src/components/RebaseAuth.tsx",
+        "packages/app/src/components/CorabaseAuth.tsx",
         "packages/app/src/components/UserSettingsView.tsx"
       ],
       "focus": "Who someone is (authorization is the permissions system). The whole lifecycle through every door: sign up (password, each OAuth provider, magic link, guest), verify email, sign in, refresh, multiple devices, sign out here/everywhere, change password, change email, forgot password, MFA enrol/challenge/recovery, link/unlink identity, admin invite, admin disable/delete — what happens to sessions, refresh tokens, sockets, API keys and owned rows. Emails sent and their links behind a proxy or base path. Token lifetimes, rotation, reuse detection, cookie flags, clock skew, enumeration. Gaps against Supabase Auth / Firebase Auth that a user hits in week one.",

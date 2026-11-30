@@ -27,12 +27,12 @@ import {
     validateStaticRoute,
     type AppAddress,
     type ManagedCompatibility,
-    type RebaseAppConfig,
-    type RebaseBackendAppConfig,
-    type RebaseProjectManifest,
-    type RebaseStaticAppConfig,
-    type RebaseStaticRedirect,
-    type RebaseStaticRoute
+    type CorabaseAppConfig,
+    type CorabaseBackendAppConfig,
+    type CorabaseProjectManifest,
+    type CorabaseStaticAppConfig,
+    type CorabaseStaticRedirect,
+    type CorabaseStaticRoute
 } from "@corabase/types";
 import { MANIFEST_FILENAME, manifestFileIn } from "./utils/project";
 import { detectPackageManager, getPMCommands } from "./utils/package-manager";
@@ -48,7 +48,7 @@ import { detectPackageManager, getPMCommands } from "./utils/package-manager";
 export const CURRENT_RUNTIME_RANGE = "^1";
 
 /**
- * Conventional locations, matching what `corabase init` scaffolds. This one is
+ * Conventional locations, matching what `cora init` scaffolds. This one is
  * the directory whose `index.ts` exports the tables (`corabase.json` key `tables`).
  */
 export const DEFAULT_TABLES_DIR = "backend/schema";
@@ -62,7 +62,7 @@ export const DEFAULT_SCHEMA_FILE = "backend/src/schema.generated.ts";
  * export of the old config package: `resources.ts` its `database()` /
  * `bucket()` / `topic()` declarations, `storage.ts` its `storageAuthorize`,
  * `hooks.ts` its global `callbacks` (now `hooks`), and `generated/` what
- * `corabase generate-sdk --register` writes.
+ * `cora generate-sdk --register` writes.
  */
 export const RESOURCES_FILE = "backend/resources.ts";
 export const STORAGE_FILE = "backend/storage.ts";
@@ -79,7 +79,7 @@ export const TABLES_INDEX_FILES = ["index.ts", "index.mts", "index.js", "index.m
  * The config package of the layout before `backend/schema`.
  *
  * @deprecated — read only by the commands not yet moved onto the tables
- * directory (`corabase build`, `corabase resources`, `corabase status`, `rebase
+ * directory (`cora build`, `cora resources`, `cora status`, `rebase
  * eject`, dev's runtime environment), so they keep building what they built
  * until their own migration; deleted with the last of them. Nothing new reads
  * it: a `corabase.json` naming `config` is refused.
@@ -93,7 +93,7 @@ export interface ManifestValidationIssue {
 }
 
 export interface LoadedManifest {
-    manifest: RebaseProjectManifest;
+    manifest: CorabaseProjectManifest;
     /** Where it came from — a real file, or inferred from the directory layout. */
     source: "file" | "synthesized";
     /** Absolute path to `corabase.json`, when one exists. */
@@ -256,7 +256,7 @@ function checkAppAddress(
  *
  * The manifest keeps `path` as it was written, URL and all, because it is also
  * what `writeManifest` puts back: storing the split pieces instead would have
- * `corabase eject` rewrite `"https://admin.example.com"` to `"/"` and drop the
+ * `cora eject` rewrite `"https://admin.example.com"` to `"/"` and drop the
  * hostname from a file the developer never asked it to touch. Everything that
  * mounts, builds or prints an app reads it through here instead, so there is
  * one reading of the field.
@@ -367,7 +367,7 @@ function checkRoutes(
     app: AppAddress,
     fieldPath: string,
     issues: ManifestValidationIssue[]
-): RebaseStaticRoute[] | undefined {
+): CorabaseStaticRoute[] | undefined {
     if (value === undefined) return undefined;
     if (!Array.isArray(value)) {
         issues.push({
@@ -376,7 +376,7 @@ function checkRoutes(
         });
         return undefined;
     }
-    const routes: RebaseStaticRoute[] = [];
+    const routes: CorabaseStaticRoute[] = [];
     const byPath = new Map<string, number>();
     value.forEach((entry: unknown, index) => {
         const result = validateStaticRoute(entry, app.path);
@@ -451,7 +451,7 @@ function checkRedirects(
     app: AppAddress,
     fieldPath: string,
     issues: ManifestValidationIssue[]
-): RebaseStaticRedirect[] | undefined {
+): CorabaseStaticRedirect[] | undefined {
     if (value === undefined) return undefined;
     if (!Array.isArray(value)) {
         issues.push({
@@ -460,7 +460,7 @@ function checkRedirects(
         });
         return undefined;
     }
-    const redirects: RebaseStaticRedirect[] = [];
+    const redirects: CorabaseStaticRedirect[] = [];
     const byMatch = new Map<string, number>();
     value.forEach((entry: unknown, index) => {
         const result = validateStaticRedirect(entry, app);
@@ -524,11 +524,11 @@ function redirectPrefix(from: string): string {
  * the others, so that is not refused.
  */
 function checkRouteOwnership(
-    apps: Record<string, RebaseAppConfig>,
+    apps: Record<string, CorabaseAppConfig>,
     issues: ManifestValidationIssue[]
 ): void {
     const statics = Object.entries(apps)
-        .filter((entry): entry is [string, RebaseStaticAppConfig] => entry[1].type === "static")
+        .filter((entry): entry is [string, CorabaseStaticAppConfig] => entry[1].type === "static")
         .map(([name, app]) => ({ name, app, address: staticAppAddress(name, app) }));
 
     for (const { name, app, address } of statics) {
@@ -572,7 +572,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * Reject paths that escape the repository.
  *
  * A manifest is committed and reviewed, so this is not a security boundary so
- * much as a guard against `../../` typos that would otherwise have `corabase build`
+ * much as a guard against `../../` typos that would otherwise have `cora build`
  * writing outside the project.
  *
  * `mayEscape` is for `context`, and only for `context`. Every other path here
@@ -589,7 +589,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * Refusing it did not prevent the escape; it only stopped anyone declaring it.
  * `app/corabase.json` built from the monorepo root the whole time — via
  * `infra/cloudbuild.yaml`, which says `-f app/backend/Dockerfile .` — while the
- * manifest said the context was `app/` and `corabase build` printed a command
+ * manifest said the context was `app/` and `cora build` printed a command
  * that dies on its first `COPY`.
  */
 function checkRelativePath(
@@ -711,7 +711,7 @@ function validateApp(
     name: string,
     raw: unknown,
     issues: ManifestValidationIssue[]
-): RebaseAppConfig | undefined {
+): CorabaseAppConfig | undefined {
     const base = `apps.${name}`;
 
     if (!isRecord(raw)) {
@@ -778,7 +778,7 @@ message: `"${type}" is no longer an app type — ${REMOVED_APP_TYPES[type]}` });
             checkRelativePath(raw.dockerfile, `${base}.dockerfile`, issues, { required: false });
             // `dockerfile` stays project-relative even when the context is
             // above the project: it names a file in THIS repository, and moving
-            // the context should not rewrite it. `corabase build` re-expresses it
+            // the context should not rewrite it. `cora build` re-expresses it
             // against the context when it prints the command.
             checkRelativePath(raw.context, `${base}.context`, issues, { required: false, mayEscape: true });
             if (raw.port !== undefined && (typeof raw.port !== "number" || !Number.isInteger(raw.port))) {
@@ -791,13 +791,13 @@ message: "must be a boolean" });
             }
             // Constructed, not asserted. Everything above pushes an issue for a
             // field it does not like and then leaves the field alone, so
-            // double-casting `raw` to `RebaseAppConfig` handed the caller the *whole
+            // double-casting `raw` to `CorabaseAppConfig` handed the caller the *whole
             // parsed object* under a type describing only these fields — an
             // unknown key that `warnUnknownFields` merely warned about travelled
             // on as if it were part of the config, and a field that failed its
             // check above travelled on with the type saying it had passed.
             // Naming them is also what keeps this list and the interface in step:
-            // a field added to `RebaseBackendAppConfig` and not validated here
+            // a field added to `CorabaseBackendAppConfig` and not validated here
             // now fails to compile instead of silently arriving unchecked.
             return {
                 type: "backend",
@@ -859,7 +859,7 @@ message: "must be a boolean" });
  * Validate a parsed manifest, collecting every problem.
  */
 export function validateManifest(raw: unknown): {
-    manifest?: RebaseProjectManifest;
+    manifest?: CorabaseProjectManifest;
     issues: ManifestValidationIssue[];
 } {
     const issues: ManifestValidationIssue[] = [];
@@ -889,7 +889,7 @@ message: "is required and must be an object" });
         return { issues };
     }
 
-    const apps: Record<string, RebaseAppConfig> = {};
+    const apps: Record<string, CorabaseAppConfig> = {};
     let backendCount = 0;
 
     for (const [name, value] of Object.entries(raw.apps)) {
@@ -947,7 +947,7 @@ message: "name is reserved" });
     checkRouteOwnership(apps, issues);
 
     // One CMS per project. Not a taste ruling: everything downstream — the
-    // console's button, `corabase apps list`, the app row that records it — talks
+    // console's button, `cora apps list`, the app row that records it — talks
     // about "the project's CMS", and two of them would make every one of those
     // pick arbitrarily. A repository that genuinely wants a second admin surface
     // has two apps and can say so by name.
@@ -968,7 +968,7 @@ message: "name is reserved" });
     // Carried rather than dropped. This key is the only repository-wide privacy
     // control the CLI honours, and a key that does not survive a parse does not
     // survive a rewrite either: `writeManifest` builds its output from what this
-    // returned, so `corabase eject` deleted a committed `"telemetry": false` and
+    // returned, so `cora eject` deleted a committed `"telemetry": false` and
     // every developer who had ever opted in silently resumed sending events.
     //
     // Only a boolean is a value here — `true` is ignored elsewhere, loudly, but
@@ -1019,7 +1019,7 @@ function refuseStorageBlock(raw: unknown, issues: ManifestValidationIssue[]): un
         path: "storage",
         message:
             "is no longer read. Declare each bucket in backend/resources.ts — " +
-            'bucket("media", { engine: "s3" }) — then run `corabase resources --write`, ' +
+            'bucket("media", { engine: "s3" }) — then run `cora resources --write`, ' +
             "which generates rebase.resources.json. Refused rather than ignored: this " +
             "block used to be merged with the code's declarations and silently win."
     });
@@ -1036,13 +1036,13 @@ function refuseStorageBlock(raw: unknown, issues: ManifestValidationIssue[]): un
  * `functions` and `crons` restate their defaults, so they are left out.
  *
  * The static app's build command is the project's package manager, spelled the
- * way `corabase init` spells it, so a pnpm project is never built with npm.
+ * way `cora init` spells it, so a pnpm project is never built with npm.
  *
  * The static app is named `web`, where the scaffold says `admin`. The name is an
  * app's identity on a deployed project: Corabase Cloud registered `web` for every
  * project that deployed without a manifest, and its next deploy has to name the
  * same app. Nor can an inference know where an app mounts the CMS (`cms`), which
- * is a client-side route. `corabase apps init --force` therefore keeps the name,
+ * is a client-side route. `cora apps init --force` therefore keeps the name,
  * `path` and `cms` a manifest already declares for the app it infers again.
  *
  * The backend's `runtime` is inferred from whether the repository declares a
@@ -1052,15 +1052,15 @@ function refuseStorageBlock(raw: unknown, issues: ManifestValidationIssue[]): un
  * projects predating the manifest silently landed on the custom runtime and paid
  * for it.
  */
-export function synthesizeManifest(projectRoot: string): RebaseProjectManifest {
+export function synthesizeManifest(projectRoot: string): CorabaseProjectManifest {
     const exists = (relative: string): boolean => fs.existsSync(path.join(projectRoot, relative));
-    const apps: Record<string, RebaseAppConfig> = {};
+    const apps: Record<string, CorabaseAppConfig> = {};
 
     const hasBackend = exists("backend");
     const dockerfile = ["Dockerfile", "backend/Dockerfile"].find(exists);
 
     if (hasBackend) {
-        const backend: RebaseBackendAppConfig = dockerfile
+        const backend: CorabaseBackendAppConfig = dockerfile
             ? { type: "backend",
 runtime: "custom",
 dockerfile,
@@ -1075,7 +1075,7 @@ runtime: "managed" };
         if (!dockerfile && exists("backend/src/index.ts")) {
             console.warn(
                 "⚠ backend/src/index.ts exists but this project's backend is managed — it is\n" +
-                "    never loaded. Delete it, or move it aside and run `corabase eject`, which\n" +
+                "    never loaded. Delete it, or move it aside and run `cora eject`, which\n" +
                 "    writes an entrypoint of its own and owns the image. Eject does not adopt\n" +
                 "    this file: it refuses to replace it unless you pass --force."
             );
@@ -1166,7 +1166,7 @@ function readManifestObject(filePath: string): Record<string, unknown> {
  * returns), so a manifest loaded and written back had lost every app field
  * this CLI does not know: a typo it had only warned about (`"pathh"`), or a
  * field from a newer CLI or the cloud running ahead — the case
- * `warnUnknownFields` exists not to break. `corabase generate-sdk --register`
+ * `warnUnknownFields` exists not to break. `cora generate-sdk --register`
  * said "Remembered in corabase.json" and deleted them.
  *
  * Only unmodelled fields, only onto an app of the same name and type: a
@@ -1174,7 +1174,7 @@ function readManifestObject(filePath: string): Record<string, unknown> {
  * caller dropped or retyped is not this one any more.
  */
 function carryUnmodelledAppFields(
-    apps: RebaseProjectManifest["apps"],
+    apps: CorabaseProjectManifest["apps"],
     existingApps: unknown
 ): Record<string, unknown> {
     const result: Record<string, unknown> = {};
@@ -1199,8 +1199,8 @@ function carryUnmodelledAppFields(
  *
  * **Every key on disk survives.** This used to emit exactly `$schema`, `rebase`
  * and `apps`, so a rewrite deleted the rest of the file — and two commands with
- * no visible relationship to either key rewrite it: `corabase eject` and
- * `corabase apps init --force`. A repository that had committed
+ * no visible relationship to either key rewrite it: `cora eject` and
+ * `cora apps init --force`. A repository that had committed
  * `"telemetry": false` lost its opt-out, and a multi-bucket project lost its
  * whole `storage` block, in a commit whose stated change was `runtime: custom`.
  *
@@ -1210,7 +1210,7 @@ function carryUnmodelledAppFields(
  * authored, not inferred — and unknown top-level keys are copied verbatim
  * rather than listed, since a hand-listed set loses the next key too.
  */
-export function writeManifest(projectRoot: string, manifest: RebaseProjectManifest): string {
+export function writeManifest(projectRoot: string, manifest: CorabaseProjectManifest): string {
     const filePath = manifestPath(projectRoot);
     const existing = readManifestObject(filePath);
 
@@ -1241,11 +1241,11 @@ export function writeManifest(projectRoot: string, manifest: RebaseProjectManife
 
 /** Find the single backend app, if this repository declares one. */
 export function findBackendApp(
-    manifest: RebaseProjectManifest
-): { name: string; app: RebaseBackendAppConfig } | undefined {
+    manifest: CorabaseProjectManifest
+): { name: string; app: CorabaseBackendAppConfig } | undefined {
     for (const [name, app] of Object.entries(manifest.apps)) {
         if (app.type === "backend") return { name,
-app: app as RebaseBackendAppConfig };
+app: app as CorabaseBackendAppConfig };
     }
     return undefined;
 }
@@ -1255,9 +1255,9 @@ app: app as RebaseBackendAppConfig };
  *
  * The CMS is a component inside a developer's own app, so its address is a
  * client-side route: no build artifact, no running server and no control plane
- * can observe it. {@link RebaseStaticAppConfig.cms} is the only place that fact
+ * can observe it. {@link CorabaseStaticAppConfig.cms} is the only place that fact
  * is ever written down, and this is the one reader of it — so that "the
- * project's CMS" means the same thing to `corabase dev`, `corabase apps list`, the
+ * project's CMS" means the same thing to `cora dev`, `cora apps list`, the
  * bundle it builds and the console that shows it.
  *
  * Returns the *serving* app alongside the path, because a caller with a base URL
@@ -1269,12 +1269,12 @@ app: app as RebaseBackendAppConfig };
  * a caller holding a local or project base URL must not put the path on that.
  */
 export function cmsMountOf(
-    manifest: RebaseProjectManifest
-): { appName: string; app: RebaseStaticAppConfig; path: string; host?: string } | undefined {
+    manifest: CorabaseProjectManifest
+): { appName: string; app: CorabaseStaticAppConfig; path: string; host?: string } | undefined {
     for (const [name, app] of Object.entries(manifest.apps)) {
         if (app.type !== "static" || typeof app.cms !== "string") continue;
         const { host } = staticAppAddress(name, app);
-        return { appName: name, app: app as RebaseStaticAppConfig, path: app.cms, ...(host ? { host } : {}) };
+        return { appName: name, app: app as CorabaseStaticAppConfig, path: app.cms, ...(host ? { host } : {}) };
     }
     return undefined;
 }
@@ -1299,9 +1299,9 @@ export function cmsMountOf(
  *   somebody's admin panel at their marketing domain.
  */
 export function selectDeployApp(
-    manifest: RebaseProjectManifest,
+    manifest: CorabaseProjectManifest,
     requested?: string
-): { name: string; app: RebaseAppConfig } {
+): { name: string; app: CorabaseAppConfig } {
     const entries = Object.entries(manifest.apps).map(([name, app]) => ({ name,
 app }));
 
@@ -1336,13 +1336,13 @@ app: backend.app };
 
 /** Apps that produce build output, in the order they should be built. */
 export function buildableApps(
-    manifest: RebaseProjectManifest
-): { name: string; app: RebaseAppConfig }[] {
+    manifest: CorabaseProjectManifest
+): { name: string; app: CorabaseAppConfig }[] {
     // Backend first: a static app's build may consume an SDK generated from the
     // backend's tables, so building it second is the order that works.
     const entries = Object.entries(manifest.apps).map(([name, app]) => ({ name,
 app }));
-    const rank = (app: RebaseAppConfig): number => (app.type === "backend" ? 0 : 1);
+    const rank = (app: CorabaseAppConfig): number => (app.type === "backend" ? 0 : 1);
     return entries.sort((a, b) => rank(a.app) - rank(b.app));
 }
 
@@ -1354,7 +1354,7 @@ app }));
  * verdict.
  */
 export function assessManagedCompatibility(
-    manifest: RebaseProjectManifest
+    manifest: CorabaseProjectManifest
 ): ManagedCompatibility {
     const backend = findBackendApp(manifest);
 
@@ -1436,7 +1436,7 @@ export interface BackendPaths {
  * buckets and still needs `storageAuthorize`, because storage is not under
  * row-level security.
  */
-export function resolveBackendPaths(app: RebaseBackendAppConfig, projectRoot: string): BackendPaths {
+export function resolveBackendPaths(app: CorabaseBackendAppConfig, projectRoot: string): BackendPaths {
     const tables = app.tables ?? DEFAULT_TABLES_DIR;
     return {
         tables,

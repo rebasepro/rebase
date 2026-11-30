@@ -7,16 +7,16 @@ description: Guide for configuring and using the Corabase email system. Use this
 
 Corabase includes a built-in email system that powers password reset, email verification, user invitation, welcome, magic-link, sign-in code and address-change flows. It supports SMTP (via Nodemailer), custom send functions for third-party providers (AWS SES, Resend, Postmark, etc.), and fully customizable HTML/text templates.
 
-> **IMPORTANT FOR AGENTS:** Always read the `rebase-basics` skill first. In a **scaffolded project** (the managed runtime) email is configured from the environment alone: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_NAME`, `APP_NAME`, `EMAIL_LOGO_URL`, and `FRONTEND_URL` as the base of every emailed link — no code. Outside production, with no `SMTP_HOST` and an absolute `FRONTEND_URL`, mail goes to a development sink that captures it and prints its links. An **ejected** project or hand-wired server configures it through the `auth.email` property of `initializeRebaseBackend()`, as below.
+> **IMPORTANT FOR AGENTS:** Always read the `rebase-basics` skill first. In a **scaffolded project** (the managed runtime) email is configured from the environment alone: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_NAME`, `APP_NAME`, `EMAIL_LOGO_URL`, and `FRONTEND_URL` as the base of every emailed link — no code. Outside production, with no `SMTP_HOST` and an absolute `FRONTEND_URL`, mail goes to a development sink that captures it and prints its links. An **ejected** project or hand-wired server configures it through the `auth.email` property of `initializeCorabaseBackend()`, as below.
 
 ## EmailConfig Interface
 
-Email is configured via the `email` property inside `auth` in `initializeRebaseBackend()`:
+Email is configured via the `email` property inside `auth` in `initializeCorabaseBackend()`:
 
 ```typescript
-import { initializeRebaseBackend } from "@corabase/server";
+import { initializeCorabaseBackend } from "@corabase/server";
 
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     server, app,
     database: postgresAdapter,
     auth: {
@@ -205,7 +205,7 @@ Each one renders `email.logoUrl` at 48x48 above the card. It must be a **PNG or
 JPG on an absolute `http(s)` URL** — mail clients do not render SVG and block
 `data:` URIs — and anything else renders no logo rather than a broken image.
 `appName` becomes the `alt` text. Unset, the logo falls back to the Corabase mark
-only while `appName` is still the default `Rebase`; name the app anything else
+only while `appName` is still the default `Corabase`; name the app anything else
 and there is no logo until `logoUrl` is set, so a branded app never mails its
 users someone else's mark. On the managed runtime, set `EMAIL_LOGO_URL` instead.
 
@@ -516,7 +516,7 @@ export default defineCron({
 ```typescript
 import { rebase } from "@corabase/server";
 
-// `rebase.email` is ALWAYS present server-side — `RebaseServerClient` declares
+// `rebase.email` is ALWAYS present server-side — `CorabaseServerClient` declares
 // it non-optional, and when SMTP is not configured a stand-in is wired whose
 // `send()` throws a message naming what to set. So `if (!rebase.email)` is dead
 // code; the question worth asking is whether it can send.
@@ -618,7 +618,7 @@ When creating the Nodemailer transport, Corabase automatically resolves a hostna
 
 ## SMTP Connection Verification
 
-When the backend starts (`start()`, which `initializeRebaseBackend` calls for you), Corabase automatically verifies the SMTP connection when email is configured. This is a non-blocking check that logs the result:
+When the backend starts (`start()`, which `initializeCorabaseBackend` calls for you), Corabase automatically verifies the SMTP connection when email is configured. This is a non-blocking check that logs the result:
 
 - **Success:** `"SMTP connection verified successfully."` (at `debug` level)
 - **Failure:** `"Warning: SMTP connection verification failed. Email delivery may fail."`
@@ -634,7 +634,7 @@ import { Hono } from "hono";
 import type { HonoEnv } from "@corabase/server";
 import { getRequestListener } from "@hono/node-server";
 import { createServer } from "http";
-import { initializeRebaseBackend, loadEnv } from "@corabase/server";
+import { initializeCorabaseBackend, loadEnv } from "@corabase/server";
 import { createPostgresAdapter, createPostgresDatabaseConnection } from "@corabase/server-postgres";
 import { z } from "zod";
 
@@ -664,7 +664,7 @@ const postgresAdapter = createPostgresAdapter({
 });
 
 // 4. Initialize backend with email
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     server, app,
     database: postgresAdapter,
     auth: {
@@ -711,7 +711,7 @@ console.log(`Server running on port ${env.PORT}`);
 | `"Email is already verified"` | `POST /api/auth/send-verification` for a verified user | 400 |
 | `"Invalid or expired reset token"` | `POST /api/auth/reset-password` with bad/expired token | 400 |
 | `"Invalid or expired verification token"` | `GET /api/auth/verify-email` with bad token | 400 |
-| `"Email service not configured. Set SMTP_HOST (…), or pass \`auth.email\` to initializeRebaseBackend. …"` | Calling `rebase.email.send()` when nothing configured email | Error thrown |
+| `"Email service not configured. Set SMTP_HOST (…), or pass \`auth.email\` to initializeCorabaseBackend. …"` | Calling `rebase.email.send()` when nothing configured email | Error thrown |
 | `"Email service not configured. Magic link login is not available."` | `POST /api/auth/magic-link` when no email configured | 503 |
 | `"Failed to send email: {message}"` | SMTP send failure | Error thrown |
 

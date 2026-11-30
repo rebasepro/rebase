@@ -17,7 +17,7 @@
  *   `npm_command` to `exec`, and puts `~/.npm/_npx/<key>/node_modules/.bin` on
  *   PATH.
  *
- * Anything else — a global install, `pnpm exec corabase` in a project, a shell
+ * Anything else — a global install, `pnpm exec cora` in a project, a shell
  * alias — is answered with `rebase`, which is what those readers type.
  */
 import path from "path";
@@ -36,7 +36,7 @@ const NPX_BIN = /[\\/]_npx[\\/][^\\/]+[\\/]node_modules[\\/]\.bin[\\/]?$/;
  *
  * `env` and `version` are parameters for the tests; a caller passes neither.
  */
-export function invokedRebaseCommand(
+export function invokedCorabaseCommand(
     env: Readonly<Record<string, string | undefined>> = process.env,
     version: string = cliVersion()
 ): string[] {
@@ -53,5 +53,9 @@ export function invokedRebaseCommand(
     if (agent.startsWith("npm/") && env.npm_command === "exec" && binDirs.some(dir => NPX_BIN.test(dir))) {
         return ["npx", "-y", spec];
     }
-    return ["corabase"];
+    return ["cora"];
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `invokedCorabaseCommand` in 0.39. */
+export { invokedCorabaseCommand as invokedRebaseCommand };

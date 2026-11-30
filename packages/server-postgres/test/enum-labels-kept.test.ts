@@ -41,6 +41,6 @@ describe("enum labels the database keeps after a collection drops them", () => {
         const notice = formatKeptEnumLabelsNotice([{ type: "public.people_status", labels: ["old"] }]);
         expect(notice).toContain('public.people_status: "old"');
         expect(notice).toContain("UPDATE");
-        expect(notice).toContain("corabase db migrate");
+        expect(notice).toContain("cora db migrate");
     });
 });

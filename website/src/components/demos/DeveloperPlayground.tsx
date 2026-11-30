@@ -167,7 +167,7 @@ export function DeveloperPlayground() {
                                     </pre>
                                 </div>
                                 <div className="mt-6 pt-4 border-t border-hairline flex items-center justify-between">
-                                    <div className="text-[10px] text-tone-500">Add a column, save the file, and corabase dev picks it up.</div>
+                                    <div className="text-[10px] text-tone-500">Add a column, save the file, and cora dev picks it up.</div>
                                     <button
                                         onClick={runSchemaSync}
                                         disabled={schemaSyncing || schemaStatus === "synced"}
@@ -185,7 +185,7 @@ export function DeveloperPlayground() {
                             <div className="lg:col-span-6 bg-[#08090b] island-dark p-5 flex flex-col justify-between">
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between border-b border-hairline pb-2.5">
-                                        <span className="text-[10px] font-semibold text-tone-500 uppercase tracking-wider">corabase dev</span>
+                                        <span className="text-[10px] font-semibold text-tone-500 uppercase tracking-wider">cora dev</span>
                                         <span className={`text-[8px] font-semibold px-1.5 py-0.5 rounded border ${
                                             schemaStatus === "synced"
                                                 ? "bg-emerald-950/30 text-emerald-400 border-emerald-900/40"
@@ -195,7 +195,7 @@ export function DeveloperPlayground() {
                                         </span>
                                     </div>
                                     <p className="text-xs text-tone-400 leading-relaxed font-sans">
-                                        The dev server regenerates the Drizzle schema and the SDK types from the file, then creates what is missing (a new table, a new column) before it serves again. A rename or a drop is left to corabase db push.
+                                        The dev server regenerates the Drizzle schema and the SDK types from the file, then creates what is missing (a new table, a new column) before it serves again. A rename or a drop is left to cora db push.
                                     </p>
                                     <pre className="text-[11px] leading-relaxed font-mono text-tone-300 bg-surface-raised rounded border border-hairline p-3 whitespace-pre-wrap">
                                         {schemaStatus === "synced"
@@ -205,7 +205,7 @@ export function DeveloperPlayground() {
                                 </div>
                                 <div className="text-[10px] text-tone-500 font-mono bg-surface-raised px-3 py-2 rounded border border-hairline">
                                     <span>Renames and drops: </span>
-                                    <code className="text-amber-400 font-semibold">corabase db push</code>
+                                    <code className="text-amber-400 font-semibold">cora db push</code>
                                 </div>
                             </div>
                         </>

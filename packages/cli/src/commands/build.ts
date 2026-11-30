@@ -1,5 +1,5 @@
 /**
- * CLI command: corabase build [app...]
+ * CLI command: cora build [app...]
  *
  * Builds the apps a repository declares in `corabase.json`.
  *
@@ -16,7 +16,7 @@ import fs from "fs";
 import path from "path";
 import chalk from "chalk";
 import { execa } from "execa";
-import type { RebaseAppConfig, RebaseStaticAppConfig } from "@corabase/types";
+import type { CorabaseAppConfig, CorabaseStaticAppConfig } from "@corabase/types";
 import { requireProjectRoot } from "../utils/project";
 import { assertBackendGuarded } from "../utils/backend-guard";
 import { parseCommandArgs, UsageError, wantsHelp } from "../utils/args";
@@ -47,10 +47,10 @@ import { deriveOptionsFor, deriveResourceGraph, RESOURCE_GRAPH_FILENAME, writeRe
 
 function printHelp(): void {
     console.log(`
-${chalk.bold("corabase build")} — build the apps declared in corabase.json
+${chalk.bold("cora build")} — build the apps declared in corabase.json
 
 ${chalk.bold("Usage")}
-  corabase build [app...]        Build the named apps (default: all)
+  cora build [app...]        Build the named apps (default: all)
 
 ${chalk.bold("Options")}
   --output, --out <dir>        Bundle output directory (default: ${DEFAULT_BUNDLE_DIR});
@@ -69,9 +69,9 @@ ${chalk.bold("Options")}
   -h, --help                   Show this help
 
 ${chalk.bold("Examples")}
-  corabase build                 Build every app in this repository
-  corabase build backend         Build only the backend bundle
-  corabase build web             Build only the "web" static app
+  cora build                 Build every app in this repository
+  cora build backend         Build only the backend bundle
+  cora build web             Build only the "web" static app
 `.trim());
 }
 
@@ -87,7 +87,7 @@ ${chalk.bold("Examples")}
  * stored on the config, and read by nothing. For the reference project that
  * guess is wrong: `app/backend/Dockerfile` opens by copying `pnpm-lock.yaml`
  * and `pnpm-workspace.yaml`, which live at the monorepo root, so the command
- * `corabase build` handed you died on its first instruction. The deploy that
+ * `cora build` handed you died on its first instruction. The deploy that
  * actually works, `infra/cloudbuild.yaml`, has always said
  * `-f app/backend/Dockerfile .` from the root.
  *
@@ -229,7 +229,7 @@ export async function buildCommand(rawArgs: string[] = []): Promise<void> {
         throw new UsageError(
             `--output names one bundle directory, and this build produces ${bundled.length}: ` +
             `${bundled.map(t => t.name).join(", ")}. Build one app into it: ` +
-            `corabase build ${bundled[0].name} --output ${args["--output"]}`
+            `cora build ${bundled[0].name} --output ${args["--output"]}`
         );
     }
 
@@ -285,7 +285,7 @@ export async function buildCommand(rawArgs: string[] = []): Promise<void> {
                 return;
             }
             // Written alongside the bundle so the repository records what this
-            // project needs. `corabase resources --check` is what keeps it honest.
+            // project needs. `cora resources --check` is what keeps it honest.
             // Committed, so a change to it is said: the first build of a
             // scaffold otherwise left it untracked with no word on what it is.
             if (writeResourceGraphFile(projectRoot, resourceGraph).changed) {
@@ -352,7 +352,7 @@ export async function buildCommand(rawArgs: string[] = []): Promise<void> {
             if (result.manifest.hooks.native) {
                 const names = (result.manifest.hooks.nativeModules ?? []).map(m => m.name).join(", ");
                 console.log(chalk.yellow(`    ⚠ native dependencies detected: ${names}`));
-                console.log(chalk.dim("      These cannot run on the managed runtime. See `corabase doctor`."));
+                console.log(chalk.dim("      These cannot run on the managed runtime. See `cora doctor`."));
             }
 
             /* Framework pins older than this CLI.
@@ -438,13 +438,13 @@ export async function buildCommand(rawArgs: string[] = []): Promise<void> {
  * path and runs on the identical image, just serving files instead of an API.
  *
  * Throws when the build fails or produces nothing usable, so the caller answers
- * in its own way: `corabase build` with a red line, `corabase cloud deploy --json`
+ * in its own way: `cora build` with a red line, `cora cloud deploy --json`
  * with its JSON error.
  */
 export async function buildAssetApp(
     projectRoot: string,
     name: string,
-    app: RebaseAppConfig,
+    app: CorabaseAppConfig,
     runtimeRange: string,
     outOverride?: string,
     /**
@@ -453,7 +453,7 @@ export async function buildAssetApp(
      */
     options: { quietStdout?: boolean; builtApps?: Set<string> } = {}
 ): Promise<string | undefined> {
-    const asset = app as RebaseStaticAppConfig;
+    const asset = app as CorabaseStaticAppConfig;
     // The path part is what the app is built for and mounted at; the hostname,
     // when `path` names one, only travels in the bundle.
     const address = staticAppAddress(name, asset);
@@ -532,7 +532,7 @@ export async function buildAssetApp(
 }
 
 /**
- * The `corabase upgrade` line the drift warnings print.
+ * The `cora upgrade` line the drift warnings print.
  *
  * Aimed at this CLI's own version, because that is what the warning measured
  * against: "older than this CLI" is answered by moving to exactly this CLI, not
@@ -540,11 +540,11 @@ export async function buildAssetApp(
  */
 function upgradeToThisCli(): string {
     const version = cliVersion();
-    return version === "unknown" ? "corabase upgrade" : `corabase upgrade --to ${version}`;
+    return version === "unknown" ? "cora upgrade" : `cora upgrade --to ${version}`;
 }
 
 /**
- * Refuse to build a frontend whose Vite config lacks `rebaseBackendGuard()`.
+ * Refuse to build a frontend whose Vite config lacks `corabaseBackendGuard()`.
  *
  * The CLI runs each app's own build command rather than driving Vite, so it
  * cannot add the guard to the build; it refuses to run the build without it.

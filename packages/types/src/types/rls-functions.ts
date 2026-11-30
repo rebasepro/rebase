@@ -21,7 +21,7 @@
  *
  * — and the failure landed inside a catch-all that logged a warning and carried
  * on, leaving a database with auth tables, no helper functions, and policies
- * calling functions that did not exist. Under `corabase db migrate` the same
+ * calling functions that did not exist. Under `cora db migrate` the same
  * statements aborted the migration instead.
  *
  * `rebase.uid()` collides with nobody. A Supabase database keeps its `auth`
@@ -184,3 +184,11 @@ export function rewriteLegacyRlsFunctions(sql: string): string {
 export function usesLegacyRlsFunctions(sql: string): boolean {
     return /\bauth\.(uid|jwt|roles)\s*\(\s*\)/i.test(sql);
 }
+
+// The pre-Corabase names of these constants (their values did not change).
+/** @deprecated Renamed to `CORABASE_SCHEMA` in 0.39. */
+export { CORABASE_SCHEMA as REBASE_SCHEMA };
+/** @deprecated Renamed to `CORABASE_ADMIN_ROLE` in 0.39. */
+export { CORABASE_ADMIN_ROLE as REBASE_ADMIN_ROLE };
+/** @deprecated Renamed to `CORABASE_ADMIN_REQUEST_ROLE` in 0.39. */
+export { CORABASE_ADMIN_REQUEST_ROLE as REBASE_ADMIN_REQUEST_ROLE };

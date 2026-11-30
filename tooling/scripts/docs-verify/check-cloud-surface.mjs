@@ -1,5 +1,5 @@
 /**
- * The cloud page's surface table against the groups `corabase cloud` dispatches.
+ * The cloud page's surface table against the groups `cora cloud` dispatches.
  *
  * `deployment/cloud.md` ends with a table of every command group and, right
  * under it, the sentence "Every group in that table answers `--help`". That is a
@@ -27,7 +27,7 @@ const CLOUD_INDEX = "packages/cli/src/commands/cloud/index.ts";
 const ACTION_HELP_SOURCE = "packages/cli/src/commands/cloud/action-help.ts";
 const CLOUD_PAGE = "website/src/content/docs/docs/deployment/cloud.md";
 const CLI_PAGE = "website/src/content/docs/docs/cli/index.md";
-/** `corabase cloud` has its own CLI reference page, split out of `cli/index.md`. */
+/** `cora cloud` has its own CLI reference page, split out of `cli/index.md`. */
 const CLI_CLOUD_PAGE = "website/src/content/docs/docs/cli/cloud.md";
 
 /** The heading whose table is the index of the family. */
@@ -43,7 +43,7 @@ function read(root, rel) {
 }
 
 /**
- * Every word `corabase cloud` dispatches, from `CLOUD_GROUPS`.
+ * Every word `cora cloud` dispatches, from `CLOUD_GROUPS`.
  *
  * Read from the array literal rather than from the dispatch switch: the switch
  * carries aliases and `--help` routing, and `CLOUD_GROUPS` is the list the help
@@ -108,7 +108,7 @@ export function checkCloudSurface(root) {
                 file: CLOUD_PAGE,
                 line: 1,
                 message:
-                    `\`corabase cloud ${group}\` dispatches and has a --help page, but no row in ` +
+                    `\`cora cloud ${group}\` dispatches and has a --help page, but no row in ` +
                     `"${TABLE_HEADING}" — the paragraph under that table says every group is in it.`
             });
         } else if (seen > 1) {
@@ -127,7 +127,7 @@ export function checkCloudSurface(root) {
                 file: CLOUD_PAGE,
                 line: 1,
                 message:
-                    `"${TABLE_HEADING}" lists \`${word}\`, which \`corabase cloud\` does not dispatch — ` +
+                    `"${TABLE_HEADING}" lists \`${word}\`, which \`cora cloud\` does not dispatch — ` +
                     "it would exit 1 for a reader who typed it."
             });
         }
@@ -181,9 +181,9 @@ function isPlaceholder(token) {
 }
 
 /**
- * Every `corabase cloud …` line a page tells a reader to type, expanded.
+ * Every `cora cloud …` line a page tells a reader to type, expanded.
  *
- * The docs write alternatives as `corabase cloud env list | set | unset`, with
+ * The docs write alternatives as `cora cloud env list | set | unset`, with
  * spaces around the pipe — so a part after the first replaces the LAST word of
  * the first. Bracketed alternations (`[health|logs|…]`) have no spaces and are
  * left alone, because they are one token standing for a value.
@@ -192,19 +192,19 @@ function cloudInvocations(text) {
     const lines = [];
     for (const raw of text.split("\n")) {
         const withoutComment = raw.split("#")[0];
-        if (!/(^|[`\s])corabase cloud\b/.test(withoutComment)) continue;
-        const start = withoutComment.indexOf("corabase cloud");
+        if (!/(^|[`\s])cora cloud\b/.test(withoutComment)) continue;
+        const start = withoutComment.indexOf("cora cloud");
         const command = withoutComment.slice(start).replace(/`.*$/, "").trim();
         if (!command) continue;
 
         const parts = command.split(" | ").map(p => p.trim()).filter(Boolean);
-        const base = parts[0].split(/\s+/).slice(2); // drop "corabase cloud"
+        const base = parts[0].split(/\s+/).slice(2); // drop "cora cloud"
         if (!base.length) continue;
         lines.push({ raw: parts[0],
 words: base });
         for (const alternative of parts.slice(1)) {
             const words = base.slice(0, -1).concat(alternative.split(/\s+/));
-            lines.push({ raw: `corabase cloud ${words.join(" ")}`,
+            lines.push({ raw: `cora cloud ${words.join(" ")}`,
 words });
         }
     }
@@ -214,7 +214,7 @@ words });
 /**
  * The English pages that teach the cloud family, held to what it dispatches.
  *
- * `check-doc-commands.mjs` already refuses a `corabase cloud <word>` that is not a
+ * `check-doc-commands.mjs` already refuses a `cora cloud <word>` that is not a
  * subcommand, but it derives its list from every `case "x":` in the family's
  * dispatch — which unions the words of unrelated switches, so `releases`,
  * `database` and `info` all pass as groups. This is the strict form: the group
@@ -240,7 +240,7 @@ function checkDocumentedInvocations(root, groups) {
                     file,
                     line: 1,
                     message:
-                        `\`${raw}\` — \`${group}\` is not one of the groups \`corabase cloud\` dispatches, ` +
+                        `\`${raw}\` — \`${group}\` is not one of the groups \`cora cloud\` dispatches, ` +
                         "so it exits 1 for a reader who typed it."
                 });
                 continue;

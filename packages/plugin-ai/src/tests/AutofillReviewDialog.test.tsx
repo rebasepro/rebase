@@ -92,7 +92,7 @@ json: async () => ({ prompts: [] }) });
 }
 
 /**
- * `<Rebase>`'s auth context, which the provider under test reaches through
+ * `<Corabase>`'s auth context, which the provider under test reaches through
  * `useAuthController`.
  *
  * It used to be possible to leave this out: the context defaulted to

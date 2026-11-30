@@ -1,19 +1,19 @@
 import { DataDriver } from "@corabase/types";
-import { CollectionRegistry, collectionEntityDataOptions, CollectionConfig, EntityReference, buildRebaseData, buildRoutedRebaseData } from "@corabase/cms-types";
+import { CollectionRegistry, collectionEntityDataOptions, CollectionConfig, EntityReference, buildCorabaseData, buildRoutedCorabaseData } from "@corabase/cms-types";
 import { resolveDataSource, createDataSourceRegistry } from "@corabase/common";
 
 /**
  * Integration test for the data-source routing pipeline as wired by
- * `RebaseNavigation` on the frontend:
+ * `CorabaseNavigation` on the frontend:
  *
- *   buildRoutedRebaseData({
+ *   buildRoutedCorabaseData({
  *     defaultData,
  *     sources,
  *     resolveKey: (path) => resolveDataSource(registry.getCollection(path), defs).key
  *   })
  *
  * It exercises the real CollectionRegistry + resolveDataSource +
- * buildRoutedRebaseData together (no React), proving a collection is routed to
+ * buildRoutedCorabaseData together (no React), proving a collection is routed to
  * the right backend purely from its path.
  */
 function mockDriver(key: string): DataDriver {
@@ -27,7 +27,7 @@ function mockDriver(key: string): DataDriver {
     };
 }
 
-describe("data-source routing pipeline (RebaseNavigation wiring)", () => {
+describe("data-source routing pipeline (CorabaseNavigation wiring)", () => {
 
     const definitions = [
         { key: "analytics", engine: "firestore", transport: "direct" as const }
@@ -52,9 +52,9 @@ type: "string" } }
         const registry = new CollectionRegistry([products, events], dsRegistry);
         const pg = mockDriver("postgres");
         const fs = mockDriver("firestore");
-        const routed = buildRoutedRebaseData({
-            defaultData: buildRebaseData(pg),
-            sources: { analytics: buildRebaseData(fs) },
+        const routed = buildRoutedCorabaseData({
+            defaultData: buildCorabaseData(pg),
+            sources: { analytics: buildCorabaseData(fs) },
             resolveKey: (path) => {
                 const slug = path.split("/")[0];
                 return resolveDataSource(registry.get(slug), dsRegistry).key;
@@ -159,9 +159,9 @@ describe("references across data sources (hybrid Postgres + Firestore)", () => {
         (fs.fetchCollection as jest.Mock).mockResolvedValue(rows.firestore ?? []);
         (pg.save as jest.Mock).mockImplementation(async ({ values }: { values: Record<string, unknown> }) => ({ id: "1", ...values }));
         (fs.save as jest.Mock).mockImplementation(async ({ values }: { values: Record<string, unknown> }) => ({ id: "e1", ...values }));
-        const routed = buildRoutedRebaseData({
-            defaultData: buildRebaseData(pg, options),
-            sources: { firestore: buildRebaseData(fs, options) },
+        const routed = buildRoutedCorabaseData({
+            defaultData: buildCorabaseData(pg, options),
+            sources: { firestore: buildCorabaseData(fs, options) },
             resolveKey: (path) => resolveDataSource(registry.get(path.split("/")[0]), dsRegistry).key
         });
         return { routed, pg, fs, registry };

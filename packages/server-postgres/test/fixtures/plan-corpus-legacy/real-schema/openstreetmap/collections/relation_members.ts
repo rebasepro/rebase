@@ -1,7 +1,7 @@
 // @ts-nocheck — a frozen legacy input of the plan-golden corpus: see plan-corpus-legacy/legacy-model.ts.
 import { defineCollection } from "../../../legacy-model";
 
-// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `cora db push` — read before pushing:
 //   - "member_type" uses the enum type "nwr_enum", which other columns share; Corabase gives each column its own type (<table>_<column>), so a push would plan "relation_members_member_type" and a conversion Postgres cannot cast.
 //   - "member_role" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 

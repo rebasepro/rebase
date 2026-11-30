@@ -1,5 +1,5 @@
 ---
-sourceHash: 20c19b4bca3e08b8
+sourceHash: 73ece67f7e3f1295
 title: O Corabase não faz X
 sidebar_label: Estendendo o servidor
 description: A escada de extensão do lado do servidor — declaração, hook de tabela, função customizada, suas próprias rotas, seu próprio servidor, eject — com o que cada um pode e não pode alcançar.
@@ -18,7 +18,7 @@ de componentes e visualizações customizadas. Esta aqui é sobre o servidor.
 A regra que a escada define: **cada degrau custa algo que o degrau abaixo dele
 mantinha.** Uma declaração é portátil, atualizável e compreendida pelo planejador
 de schema, pelo SDK gerado e pelo painel administrativo. No momento em que você chega ao
-`corabase eject`, você se torna o responsável pela sequência de boot, e as atualizações do runtime
+`cora eject`, você se torna o responsável pela sequência de boot, e as atualizações do runtime
 da plataforma deixam de alcançar seu projeto. Portanto, suba apenas até onde for estritamente necessário.
 
 ## A escada
@@ -29,8 +29,8 @@ da plataforma deixam de alcançar seu projeto. Portanto, suba apenas até onde f
 | 2 | **Hook de tabela** — `beforeQuery`, `afterRead`, `beforeSave`, `afterSave`, `beforeDelete`, `afterDelete` | Todas as leituras e escritas de uma tabela, em todos os transportes, dentro da própria transação da requisição | Requisições que não tocam em nenhuma tabela; o envelope da resposta; qualquer coisa assíncrona à escrita | Executa no hot path, mantendo a transação aberta |
 | 3 | **Função customizada** — uma aplicação Hono em `functions/` | Sua própria URL, com autenticação resolvida, o driver com escopo definido para o chamador e o `rebase` em mãos | As rotas nativas `/api/data`. Ela fica *ao lado* delas, não na frente | Mais uma superfície para autorizar; nenhum método de SDK é gerado para ela |
 | 4 | **Suas próprias rotas e middlewares** na aplicação Hono | Qualquer coisa HTTP, incluindo caminhos que executam *antes* dos roteadores do Corabase | O driver e a identidade do chamador, a menos que você mesmo proteja a rota | Fora de qualquer roteador do Corabase: nenhum middleware de autenticação foi executado |
-| 5 | **Seu próprio servidor** — construa o backend com `createRebaseBackend` e monte os grupos de rotas que desejar, ou incorpore apenas o driver no Express, Fastify ou `http` puro | Cada grupo de rotas, no caminho que você escolher, e qual processo inicia os timers; no nível mais baixo, apenas o adaptador de dados e o realtime | Com apenas o driver: tudo o mais, desde rotas de autenticação e armazenamento até cron e a API administrativa | Você chama cada etapa que o `initializeRebaseBackend` fazia por você |
-| 6 | **`corabase eject`** | O ponto de entrada e o `Dockerfile`, no seu repositório | — | **As atualizações de runtime da plataforma deixam de chegar a este projeto.** CORS, configuração de autenticação, armazenamento e desligamento tornam-se sua responsabilidade |
+| 5 | **Seu próprio servidor** — construa o backend com `createCorabaseBackend` e monte os grupos de rotas que desejar, ou incorpore apenas o driver no Express, Fastify ou `http` puro | Cada grupo de rotas, no caminho que você escolher, e qual processo inicia os timers; no nível mais baixo, apenas o adaptador de dados e o realtime | Com apenas o driver: tudo o mais, desde rotas de autenticação e armazenamento até cron e a API administrativa | Você chama cada etapa que o `initializeCorabaseBackend` fazia por você |
+| 6 | **`cora eject`** | O ponto de entrada e o `Dockerfile`, no seu repositório | — | **As atualizações de runtime da plataforma deixam de chegar a este projeto.** CORS, configuração de autenticação, armazenamento e desligamento tornam-se sua responsabilidade |
 
 :::tip[Dois degraus são frequentemente pulados sem motivo]
 `beforeQuery` (degrau 2) restringe uma leitura *antes de ela ser compilada*, que é
@@ -44,7 +44,7 @@ recentes o suficiente para que respostas mais antigas na internet não os mencio
 A maior parte do que um backend precisa é de uma declaração na tabela, porque uma
 declaração é o único degrau que o restante do sistema consegue interpretar. O planejador de schema
 a transforma em DDL, o gerador de código a transforma em métodos do SDK, o painel administrativo
-a renderiza e o `corabase doctor` a compara com o banco de dados em produção.
+a renderiza e o `cora doctor` a compara com o banco de dados em produção.
 
 | Eu quero… | Declarar | Referência |
 |---|---|---|
@@ -65,7 +65,7 @@ Uma declaração é dado. Se a resposta depender de quem está fazendo a pergunt
 ## 2. Hooks de tabela
 
 **Escopo:** uma tabela, ou todas as tabelas quando exportados como `hooks` de
-`backend/hooks.ts` (`initializeRebaseBackend({ hooks })` quando ejetado).
+`backend/hooks.ts` (`initializeCorabaseBackend({ hooks })` quando ejetado).
 
 Os hooks são disparados em **todos** os caminhos de dados — REST, o SDK, subscrições
 WebSocket e escritas do lado do servidor via `rebase.dataAsAdmin` — e cada um executa dentro da
@@ -184,7 +184,7 @@ gerado no SDK; os chamadores a acessam com `client.functions.invoke(...)` ou com
 
 **Escopo:** a aplicação Hono, antes de o Corabase tocá-la.
 
-O `initializeRebaseBackend` recebe a aplicação que você passa para ele, de modo que qualquer coisa registrada
+O `initializeCorabaseBackend` recebe a aplicação que você passa para ele, de modo que qualquer coisa registrada
 nessa aplicação *antes* de chamá-lo executa antes de todos os roteadores do Corabase — consulte
 [Ordem de Registro de Rotas](/docs/backend/custom-functions#route-registration-order)
 para ver o formato. Um grupo de rotas que você mesmo monta a partir de `backend.routes` (degrau 5)
@@ -213,14 +213,14 @@ algo que um roteador do Corabase executou.
 
 **Escopo:** o processo.
 
-O `initializeRebaseBackend` é um atalho sobre algumas chamadas públicas, e este degrau
-consiste em chamá-las você mesmo. O `createRebaseBackend` cria o backend e não monta,
+O `initializeCorabaseBackend` é um atalho sobre algumas chamadas públicas, e este degrau
+consiste em chamá-las você mesmo. O `createCorabaseBackend` cria o backend e não monta,
 não inicia e não escuta nada. O `backend.routes` contém cada grupo de rotas como
 uma sub-aplicação Hono que você pode montar isoladamente, em qualquer caminho. `mount`, `attachRealtime` e
 `start` fazem o resto, se você desejar:
 
 ```typescript
-const backend = await createRebaseBackend({ database: adapter, auth, schemaDir, provision: true });
+const backend = await createCorabaseBackend({ database: adapter, auth, schemaDir, provision: true });
 
 app.route("/v2/data", backend.routes.data());   // only the parts you want,
 app.route("/v2/auth", backend.routes.auth());   // at the paths you want
@@ -241,7 +241,7 @@ servidor do Corabase inteiramente de fora.
 
 → [Integração de Servidor Customizado](/docs/backend/custom-server)
 
-**O que não pode alcançar:** com `createRebaseBackend`, nada está fora de alcance;
+**O que não pode alcançar:** com `createCorabaseBackend`, nada está fora de alcance;
 você assume a responsabilidade pela ordem das chamadas. Apenas com o driver, tudo o que o
 servidor configura fica por sua conta para construir: as rotas de autenticação e atualização de tokens, armazenamento,
 a fila de jobs, o cron, a API administrativa com a qual o Studio se comunica, o servidor MCP, o
@@ -251,7 +251,7 @@ Recorra a isso quando você tiver um servidor existente que precisa permanecer c
 quando apenas parte do backend pertencer a este processo. Se o que você realmente
 precisa é de uma rota customizada, isso pertence ao degrau 3 ou 4, com uma fração da superfície.
 
-## 6. `corabase eject`
+## 6. `cora eject`
 
 **Escopo:** o repositório.
 
@@ -260,11 +260,11 @@ do seu backend, de modo que o repositório passe a construir sua própria imagem
 runtime publicado.
 
 ```bash
-corabase eject --dry-run   # lists what would change, changes nothing
-corabase eject
+cora eject --dry-run   # lists what would change, changes nothing
+cora eject
 ```
 
-→ [`corabase eject`](/docs/cli#corabase-eject)
+→ [`cora eject`](/docs/cli#cora-eject)
 
 **O que custa:** **as atualizações do runtime da plataforma deixam de alcançar o projeto.**
 CORS, configuração de autenticação, armazenamento e desligamento passam a ser de sua responsabilidade para configurar

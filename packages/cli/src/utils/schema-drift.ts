@@ -1,8 +1,8 @@
 /**
  * Which edits under the tables directory can put the *SQL* schema out of date.
  *
- * `corabase dev` watches `backend/schema` and, on a change, either tells the
- * developer to run `corabase schema generate` / `corabase db push` or runs them.
+ * `cora dev` watches `backend/schema` and, on a change, either tells the
+ * developer to run `cora schema generate` / `cora db push` or runs them.
  *
  * Every source file there is a schema edit. The directory holds `defineTable`
  * and `defineView` declarations and the helpers they import, and nothing else:

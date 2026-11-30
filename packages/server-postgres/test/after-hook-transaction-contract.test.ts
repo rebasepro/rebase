@@ -3,7 +3,7 @@ import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { DataService } from "../src/services/dataService";
 import type { RealtimeService } from "../src/services/realtimeService";
 import { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { transactionalDrizzle } from "./helpers/spg-a-db";
 import { quietRealtime, registryServing, testUser } from "./helpers/spg-a-driver";
@@ -25,7 +25,7 @@ import { quietRealtime, registryServing, testUser } from "./helpers/spg-a-driver
  *
  * The docs used to promise the opposite ("run after the transaction commits",
  * "do not block the HTTP response"). `hooks.md`, `callbacks.md` and the
- * `RebaseCallContext` JSDoc now say what this file asserts.
+ * `CorabaseCallContext` JSDoc now say what this file asserts.
  */
 
 type CallbackError = {
@@ -153,11 +153,11 @@ describe("afterSave throws", () => {
         expect(realtime.notifyUpdate).not.toHaveBeenCalled();
     });
 
-    it("keeps a RebaseApiError's own status and code", async () => {
+    it("keeps a CorabaseApiError's own status and code", async () => {
         const { db } = buildDb();
         const collection = articles({
             afterSave: async () => {
-                throw new RebaseApiError("Stock moved under us", { status: 409, code: "STOCK_CONFLICT" });
+                throw new CorabaseApiError("Stock moved under us", { status: 409, code: "STOCK_CONFLICT" });
             }
         });
         const base = buildDriver(collection, db);

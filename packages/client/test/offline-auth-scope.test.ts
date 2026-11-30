@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { createRebaseClient } from "../src/index";
+import { createCorabaseClient } from "../src/index";
 import { createMemoryStorage, type AuthStorage } from "../src/auth";
 import { MemoryOfflineStore, type OfflineCacheEntry, type PendingMutation } from "../src/offline-store";
-import type { RebaseSession } from "@corabase/types";
+import type { CorabaseSession } from "@corabase/types";
 import { fakeServer, frame, manager, settle } from "./support/offline-fake-server";
 
 /**
@@ -30,7 +30,7 @@ function tokenResponse(uid: string): Response {
     });
 }
 
-function storedSession(uid: string, expiresIn: number): RebaseSession {
+function storedSession(uid: string, expiresIn: number): CorabaseSession {
     return {
         accessToken: `token-${uid}`,
         refreshToken: `refresh-${uid}`,
@@ -39,7 +39,7 @@ function storedSession(uid: string, expiresIn: number): RebaseSession {
     };
 }
 
-function storageHolding(session: RebaseSession): AuthStorage {
+function storageHolding(session: CorabaseSession): AuthStorage {
     const storage = createMemoryStorage();
     storage.setItem("rebase_auth", JSON.stringify(session));
     return storage;
@@ -128,7 +128,7 @@ function backend() {
 type Backend = ReturnType<typeof backend>;
 
 function client(server: Backend, store: MemoryOfflineStore, auth: { authFlowMode?: "cookie" | "json"; storage?: AuthStorage } = {}) {
-    return createRebaseClient({
+    return createCorabaseClient({
         baseUrl: "http://api.test",
         realtime: false,
         fetch: server.fetchStub,

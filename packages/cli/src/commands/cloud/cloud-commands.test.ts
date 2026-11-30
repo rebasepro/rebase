@@ -1,5 +1,5 @@
 /**
- * Behavioural tests for the agent-facing `corabase cloud` commands.
+ * Behavioural tests for the agent-facing `cora cloud` commands.
  *
  * The load-bearing guarantees an agent relies on are the ones asserted here:
  *   1. `--json` mode prints exactly one JSON value and nothing human.
@@ -192,7 +192,7 @@ imageUrl: "img:1" })).toBe(false);
 
     // A managed deploy publishes no image — the platform image is the
     // platform's half of the runtime — and ships a BUNDLE instead. While this
-    // rule knew only about images, `corabase cloud rollback` refused every managed
+    // rule knew only about images, `cora cloud rollback` refused every managed
     // project locally, before the server was ever asked.
     it("is true for a successful managed deploy, which has a bundle and no image", () => {
         expect(isRollbackable({ id: 1,
@@ -274,7 +274,7 @@ reservedKeys: [] }
         });
         useClient(client);
         const cap = captureStdout();
-        await envCommand("list", ["node", "corabase", "cloud", "env", "list", "--json"]);
+        await envCommand("list", ["node", "cora", "cloud", "env", "list", "--json"]);
         cap.restore();
 
         const text = cap.output().trim();
@@ -313,7 +313,7 @@ limits: {} };
         const exit = vi.spyOn(process, "exit").mockImplementation(() => {
             throw new Error("__exit__");
         });
-        await expect(envCommand("reveal", ["node", "corabase", "cloud", "env", "reveal", "STRIPE_SECRET", "--json"])).rejects.toThrow("__exit__");
+        await expect(envCommand("reveal", ["node", "cora", "cloud", "env", "reveal", "STRIPE_SECRET", "--json"])).rejects.toThrow("__exit__");
         cap.restore();
         exit.mockRestore();
 
@@ -341,7 +341,7 @@ describe("env set of a build-time variable", () => {
             throw new Error("__exit__");
         });
         await expect(
-            envCommand("set", ["node", "corabase", "cloud", "env", "set", "VITE_API_URL=https://api.example.com", "--json"])
+            envCommand("set", ["node", "cora", "cloud", "env", "set", "VITE_API_URL=https://api.example.com", "--json"])
         ).rejects.toThrow("__exit__");
         cap.restore();
         exit.mockRestore();
@@ -381,7 +381,7 @@ describe("env set --stdin", () => {
         });
         const cap = captureStdout();
         try {
-            await envCommand("set", ["node", "corabase", "cloud", "env", "set", "STRIPE_KEY", "--stdin", "--secret", "--json"]);
+            await envCommand("set", ["node", "cora", "cloud", "env", "set", "STRIPE_KEY", "--stdin", "--secret", "--json"]);
         } finally {
             cap.restore();
             read.mockRestore();
@@ -432,7 +432,7 @@ describe("env set --stdin", () => {
 describe("env --preview", () => {
     async function run(action: string, ...args: string[]) {
         const cap = captureStdout();
-        await envCommand(action, ["node", "corabase", "cloud", "env", action, ...args, "--json"]);
+        await envCommand(action, ["node", "cora", "cloud", "env", action, ...args, "--json"]);
         cap.restore();
         return JSON.parse(cap.output().trim());
     }
@@ -468,7 +468,7 @@ describe("env --preview", () => {
         const exit = vi.spyOn(process, "exit").mockImplementation(() => {
             throw new Error("__exit__");
         });
-        await expect(envCommand("reset", ["node", "corabase", "cloud", "env", "reset", "STRIPE_KEY", "--json"])).rejects.toThrow("__exit__");
+        await expect(envCommand("reset", ["node", "cora", "cloud", "env", "reset", "STRIPE_KEY", "--json"])).rejects.toThrow("__exit__");
         cap.restore();
         exit.mockRestore();
         expect(invoke).not.toHaveBeenCalled();
@@ -482,7 +482,7 @@ describe("env --preview", () => {
         ] }));
         useClient(fakeClient({ invoke }));
         const cap = captureStdout();
-        await envCommand("list", ["node", "corabase", "cloud", "env", "list", "--preview", "--json"]);
+        await envCommand("list", ["node", "cora", "cloud", "env", "list", "--preview", "--json"]);
         cap.restore();
         expect(invoke.mock.calls[0]).toEqual(["previews", undefined, { method: "GET", path: "proj_1/env" }]);
         expect(cap.output()).not.toContain("sk_test_visible");
@@ -501,7 +501,7 @@ describe("env --preview", () => {
         const exit = vi.spyOn(process, "exit").mockImplementation(() => {
             throw new Error("__exit__");
         });
-        await expect(envCommand("set", ["node", "corabase", "cloud", "env", "set", "A=b", "--preview", "--json"])).rejects.toThrow("__exit__");
+        await expect(envCommand("set", ["node", "cora", "cloud", "env", "set", "A=b", "--preview", "--json"])).rejects.toThrow("__exit__");
         cap.restore();
         exit.mockRestore();
         expect(JSON.parse(cap.output().trim()).error.code).toBe("previews_unavailable");
@@ -536,7 +536,7 @@ find: async () => ({ data: rows }) }));
             throw new Error("__exit__");
         });
         await expect(
-            rollbackCommand(["node", "corabase", "cloud", "rollback", "d3", "--yes", "--json"])
+            rollbackCommand(["node", "cora", "cloud", "rollback", "d3", "--yes", "--json"])
         ).rejects.toThrow("__exit__");
         cap.restore();
         exit.mockRestore();
@@ -557,7 +557,7 @@ find: async () => ({ data: rows }) }));
 find: async () => ({ data: rows }) }));
 
         const cap = captureStdout();
-        await rollbackCommand(["node", "corabase", "cloud", "rollback", "--yes", "--json"]);
+        await rollbackCommand(["node", "cora", "cloud", "rollback", "--yes", "--json"]);
         cap.restore();
 
         // Called deploy/rollback with the newest ROLLBACKABLE deploy (d2), not the
@@ -584,7 +584,7 @@ find: async () => ({ data: rows }) }));
             const exit = vi.spyOn(process, "exit").mockImplementation(() => {
                 throw new Error("__exit__");
             });
-            await expect(rollbackCommand(["node", "corabase", "cloud", "rollback", "--yes", "--json"])).rejects.toThrow("__exit__");
+            await expect(rollbackCommand(["node", "cora", "cloud", "rollback", "--yes", "--json"])).rejects.toThrow("__exit__");
             cap.restore();
             exit.mockRestore();
             return JSON.parse(cap.output().trim()).error;
@@ -626,7 +626,7 @@ find: async () => ({ data: rows }) }));
                 { id: "d1", status: "success", imageUrl: "img:1", createdAt: "2026-01-01T00:00:00Z" }
             ] }) }));
             const cap = captureStdout();
-            await rollbackCommand(["node", "corabase", "cloud", "rollback", "--yes", "--json"]);
+            await rollbackCommand(["node", "cora", "cloud", "rollback", "--yes", "--json"]);
             cap.restore();
             expect((invoke.mock.calls[0][1] as { deploymentId: string }).deploymentId).toBe("d1");
         });
@@ -656,7 +656,7 @@ find: async () => ({ data: rows }) }));
             useClient(clientWith({ id: "d0", status: "success", imageUrl: "img:0", projectId: "proj_1" }, invoke));
 
             const cap = captureStdout();
-            await rollbackCommand(["node", "corabase", "cloud", "rollback", "d0", "--yes", "--json"]);
+            await rollbackCommand(["node", "cora", "cloud", "rollback", "d0", "--yes", "--json"]);
             cap.restore();
 
             expect(invoke).toHaveBeenCalledTimes(1);
@@ -672,7 +672,7 @@ find: async () => ({ data: rows }) }));
                 throw new Error("__exit__");
             });
             await expect(
-                rollbackCommand(["node", "corabase", "cloud", "rollback", "d0", "--yes", "--json"])
+                rollbackCommand(["node", "cora", "cloud", "rollback", "d0", "--yes", "--json"])
             ).rejects.toThrow("__exit__");
             cap.restore();
             exit.mockRestore();
@@ -704,7 +704,7 @@ describe("db info --json", () => {
         });
         useClient(fakeClient({ invoke }));
         const cap = captureStdout();
-        await dbCommand("info", ["node", "corabase", "cloud", "db", "info", "--json"]);
+        await dbCommand("info", ["node", "cora", "cloud", "db", "info", "--json"]);
         cap.restore();
 
         const parsed = JSON.parse(cap.output().trim());
@@ -720,7 +720,7 @@ connectionString: "postgres://u:s3cr3t@h/app" };
         });
         useClient(fakeClient({ invoke }));
         const cap = captureStdout();
-        await dbCommand("info", ["node", "corabase", "cloud", "db", "info", "--reveal", "--json"]);
+        await dbCommand("info", ["node", "cora", "cloud", "db", "info", "--reveal", "--json"]);
         cap.restore();
 
         const parsed = JSON.parse(cap.output().trim());
@@ -738,11 +738,11 @@ connectionString: "postgres://u:s3cr3t@h/app" };
         setJsonModeForTest(false);
         useClient(fakeClient({ invoke: async () => infoBody }));
         const cap = captureHumanOutput();
-        await dbCommand("info", ["node", "corabase", "cloud", "db", "info"]);
+        await dbCommand("info", ["node", "cora", "cloud", "db", "info"]);
         cap.restore();
         setJsonModeForTest(true);
 
-        expect(cap.text()).toContain("corabase cloud db connect");
+        expect(cap.text()).toContain("cora cloud db connect");
         expect(cap.text()).not.toContain("kubectl");
     });
 
@@ -765,13 +765,13 @@ connectionString: "postgres://u:s3cr3t@h/app" };
             })
         );
         const cap = captureHumanOutput();
-        await dbCommand("info", ["node", "corabase", "cloud", "db", "info"]);
+        await dbCommand("info", ["node", "cora", "cloud", "db", "info"]);
         cap.restore();
         setJsonModeForTest(true);
 
         // Their cluster, their credentials — and the tunnel still works there,
         // so it is offered first rather than replaced.
-        expect(cap.text()).toContain("corabase cloud db connect");
+        expect(cap.text()).toContain("cora cloud db connect");
         expect(cap.text()).toContain("kubectl -n rebase-tenant-1 port-forward svc/postgres-rw 5432:5432");
     });
 });
@@ -816,7 +816,7 @@ describe("db backup, in the shape the control plane sends", () => {
             }
         }));
         const cap = captureAll();
-        await dbCommand("backup", ["node", "corabase", "cloud", "db", "backup", "list"]);
+        await dbCommand("backup", ["node", "cora", "cloud", "db", "backup", "list"]);
         cap.restore();
         setJsonModeForTest(true);
 
@@ -833,7 +833,7 @@ describe("db backup, in the shape the control plane sends", () => {
         setJsonModeForTest(false);
         useClient(fakeClient({ invoke: async () => ({ success: true, backup }) }));
         const cap = captureAll();
-        await dbCommand("backup", ["node", "corabase", "cloud", "db", "backup", "create"]);
+        await dbCommand("backup", ["node", "cora", "cloud", "db", "backup", "create"]);
         cap.restore();
         setJsonModeForTest(true);
 
@@ -860,7 +860,7 @@ finishedAt: "2026-01-01T00:00:10Z" }
         ];
         useClient(fakeClient({ find: async () => ({ data: rows }) }));
         const cap = captureStdout();
-        await deploymentsListCommand(["node", "corabase", "cloud", "deployments", "list", "--json"]);
+        await deploymentsListCommand(["node", "cora", "cloud", "deployments", "list", "--json"]);
         cap.restore();
 
         const parsed = JSON.parse(cap.output().trim());
@@ -929,7 +929,7 @@ describe("cloud subcommand dispatch", () => {
      * this file as `rawArgs.slice(3).filter(a => !a.startsWith("-"))` — which
      * dropped flags, while the real function did not. So the copy had the
      * behaviour the tests assert, the dispatcher did not, and every case below
-     * passed for as long as `corabase cloud --json storage create` was broken.
+     * passed for as long as `cora cloud --json storage create` was broken.
      * A local re-implementation of the thing under test can only ever confirm
      * itself.
      */
@@ -938,7 +938,7 @@ describe("cloud subcommand dispatch", () => {
             .toEqual(["storage", "create"]);
         expect(positionals(["node", "cli", "cloud", "storage", "attach", "--bucket", "b"])[1])
             .toBe("attach");
-        // Bare `corabase cloud storage` has no action, which is the list path.
+        // Bare `cora cloud storage` has no action, which is the list path.
         expect(positionals(["node", "cli", "cloud", "storage"])[1]).toBeUndefined();
         expect(positionals(["node", "cli", "cloud"])[0]).toBeUndefined();
     });
@@ -946,7 +946,7 @@ describe("cloud subcommand dispatch", () => {
     /**
      * The reported bug. `arg`'s `permissive: true` does not skip an undeclared
      * flag, it pushes it into `_` beside the positionals — so a flag written
-     * before the group took the group's place and `corabase cloud --json storage
+     * before the group took the group's place and `cora cloud --json storage
      * create` dispatched to a group named "--json".
      *
      * `--project` is the sharp case, and the reason filtering `-`-prefixed

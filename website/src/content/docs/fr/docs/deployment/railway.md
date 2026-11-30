@@ -1,5 +1,5 @@
 ---
-sourceHash: 2f9aab0ed215bd1a
+sourceHash: 23424f686e04306d
 title: Déployer Corabase sur Railway
 description: Déployez Corabase sur Railway à partir de l'image de runtime publiée et du bundle de votre projet. Maintenez la conformité UE.
 sidebar_label: Railway
@@ -7,7 +7,7 @@ sidebar_label: Railway
 
 Railway est un PaaS moderne qui simplifie le DevOps, et il prend en charge des régions de déploiement européennes (Amsterdam), ce qui vous permet de respecter la conformité d'hébergement régional.
 
-Rien sur cette page n'est spécifique à Railway concernant votre projet. Un déploiement Corabase est constitué de deux éléments distincts — l'image de runtime publiée et le **bundle** produit par `corabase build` — et ce même bundle s'exécute sous Docker Compose sur un ordinateur portable, sur Corabase Cloud, avec le [Helm chart](/docs/deployment/kubernetes) et ici.
+Rien sur cette page n'est spécifique à Railway concernant votre projet. Un déploiement Corabase est constitué de deux éléments distincts — l'image de runtime publiée et le **bundle** produit par `cora build` — et ce même bundle s'exécute sous Docker Compose sur un ordinateur portable, sur Corabase Cloud, avec le [Helm chart](/docs/deployment/kubernetes) et ici.
 
 ## 1. Créer un projet et choisir une région de l'UE
 
@@ -25,20 +25,20 @@ Si vos tables déclarent une colonne `col.vector()`, activez l'extension une foi
 
 ## 3. Construire le bundle et l'intégrer dans une image
 
-Il n'y a **aucune image applicative à construire à partir de vos sources**. `corabase build` produit un répertoire `dist-bundle` contenant vos tables compilées, fonctions, crons et — si votre projet déclare une application statique — votre frontend compilé. L'image de runtime publiée l'exécute :
+Il n'y a **aucune image applicative à construire à partir de vos sources**. `cora build` produit un répertoire `dist-bundle` contenant vos tables compilées, fonctions, crons et — si votre projet déclare une application statique — votre frontend compilé. L'image de runtime publiée l'exécute :
 
 ```bash
-corabase build
+cora build
 ```
 
 Commitez un `Dockerfile` de trois lignes à la racine du dépôt, afin que l'étape de build de Railway soit une copie plutôt qu'une compilation :
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.38.1
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
-Générez le bundle dans votre CI et commitez-le ou uploadez-le dans le cadre de votre release, ou exécutez `corabase build` avant de pousser. Dans tous les cas, l'image construite par Railway ne contient ni chaîne d'outils (toolchain) ni code source — mettre à niveau Corabase ultérieurement se résume à modifier cette ligne `FROM`, sans toucher à votre bundle.
+Générez le bundle dans votre CI et commitez-le ou uploadez-le dans le cadre de votre release, ou exécutez `cora build` avant de pousser. Dans tous les cas, l'image construite par Railway ne contient ni chaîne d'outils (toolchain) ni code source — mettre à niveau Corabase ultérieurement se résume à modifier cette ligne `FROM`, sans toucher à votre bundle.
 
 Ensuite : **New → GitHub Repo**, sélectionnez votre dépôt et laissez Railway détecter le Dockerfile à la racine.
 
@@ -76,12 +76,12 @@ Ce que `ensure` ne fait jamais, en revanche, c'est modifier un élément existan
 Une opération nécessite donc toujours la CLI, exécutée depuis une copie locale du code ou un job CI :
 
 ```bash
-corabase db push
+cora db push
 ```
 
 Tout changement qui n'est pas purement additif — une colonne renommée, un type restreint, un champ supprimé.
 
-Pointez `DATABASE_URL` vers la chaîne de connexion **publique** de votre service Postgres (widget Postgres → **Connect**) ; l'URL interne référencée n'est accessible que depuis l'intérieur de Railway. L'image de runtime étant fournie sans la CLI, celle-ci ne s'exécute jamais à l'intérieur du conteneur. Pour des migrations versionnées, commitez plutôt des fichiers de migration avec `corabase db generate` et exécutez `corabase db migrate` lors d'une étape de release.
+Pointez `DATABASE_URL` vers la chaîne de connexion **publique** de votre service Postgres (widget Postgres → **Connect**) ; l'URL interne référencée n'est accessible que depuis l'intérieur de Railway. L'image de runtime étant fournie sans la CLI, celle-ci ne s'exécute jamais à l'intérieur du conteneur. Pour des migrations versionnées, commitez plutôt des fichiers de migration avec `cora db generate` et exécutez `cora db migrate` lors d'une étape de release.
 
 ## Stockage de fichiers
 

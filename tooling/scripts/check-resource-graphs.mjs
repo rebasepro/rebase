@@ -4,12 +4,12 @@
  * `rebase.resources.json` is generated from `backend/resources.ts` (and the tables
  * that name a bucket or a database) and committed,
  * because a host reads it to decide what to provision *before* it runs
- * anything. `corabase build` rewrites it, so a project that builds is honest by
- * construction — and a `runtime: "custom"` project never runs `corabase build`.
+ * anything. `cora build` rewrites it, so a project that builds is honest by
+ * construction — and a `runtime: "custom"` project never runs `cora build`.
  * It builds its own image. So for exactly the projects where the committed file
  * is the ONLY record of what they need, nothing was keeping it fresh.
  *
- * `corabase resources --check` is the command that answers this, and until now
+ * `cora resources --check` is the command that answers this, and until now
  * nothing ran it: not CI, not a package script, not another gate. The comment
  * in `commands/build.ts` said it "is what keeps it honest".
  *
@@ -76,7 +76,7 @@ if (checked.length === 0) {
 
 if (failed > 0) {
     console.error(`\n✗ ${failed} project(s) have a stale or missing rebase.resources.json.`);
-    console.error("  Regenerate with `corabase resources --write` in that project.\n");
+    console.error("  Regenerate with `cora resources --write` in that project.\n");
     process.exit(1);
 }
 

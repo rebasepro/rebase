@@ -1,5 +1,5 @@
 /**
- * CLI command: corabase auth <action>
+ * CLI command: cora auth <action>
  *
  * Subcommands:
  *   reset-password — Reset a user's password (HTTP first, the database as a fallback)
@@ -96,7 +96,7 @@ export function selectUserForEmail(payload: unknown, email: string): ResolvedUse
 export async function authCommand(subcommand: string | undefined, rawArgs: string[]): Promise<void> {
     // `--help` is answered here and never reaches a handler. `cli.ts` only
     // rewrites the subcommand to `"--help"` when no subcommand was named, so
-    // `corabase auth reset-password --help` used to *run the reset*: `--help`
+    // `cora auth reset-password --help` used to *run the reset*: `--help`
     // became the email, the backend was contacted, `.tmp-reset-password.ts` was
     // written into the user's `backend/`, and a database UPDATE ran for a user
     // named `--help`. A flag whose whole job is to print text cannot be allowed
@@ -146,7 +146,7 @@ export async function authCommand(subcommand: string | undefined, rawArgs: strin
 }
 
 /**
- * The flags `corabase auth reset-password` takes.
+ * The flags `cora auth reset-password` takes.
  *
  * `-p` was advertised in this command's own help and never declared here, so
  * `arg` — running permissively — pushed it into the positionals and the value
@@ -167,7 +167,7 @@ export const RESET_PASSWORD_FLAGS = {
  * Both may still be absent — the caller reports a missing email — but neither
  * can be a flag. `parseCommandArgs` parses the whole line strictly, so an
  * undeclared flag is an error rather than a positional. That is what stops
- * `corabase auth reset-password bob@example.com --debug` from setting Bob's
+ * `cora auth reset-password bob@example.com --debug` from setting Bob's
  * password to `--debug`, which is the flag the CLI itself prints after every
  * failure as the thing to re-run with.
  *
@@ -189,7 +189,7 @@ export function resolveResetPasswordArgs(rawArgs: string[]): {
     // `--password`, and it keeps working — with one warning per run naming the
     // spelling that will not change.
     if (rawArgs.slice(2).includes("-p")) {
-        process.stderr.write(chalk.yellow("  ⚠ -p is deprecated in `corabase auth reset-password`: use --password (elsewhere -p means --project).\n"));
+        process.stderr.write(chalk.yellow("  ⚠ -p is deprecated in `cora auth reset-password`: use --password (elsewhere -p means --project).\n"));
     }
 
     // Both spellings are supported: `<email> [password]` and `--email/--password`.
@@ -246,8 +246,8 @@ async function resetPassword(rawArgs: string[]): Promise<void> {
     if (!email) {
         console.error(chalk.red("✗ Email is required."));
         console.log("");
-        console.log(chalk.gray("  Usage: corabase auth reset-password <email> [new-password]"));
-        console.log(chalk.gray("         corabase auth reset-password --email user@example.com --password NewPass123!"));
+        console.log(chalk.gray("  Usage: cora auth reset-password <email> [new-password]"));
+        console.log(chalk.gray("         cora auth reset-password --email user@example.com --password NewPass123!"));
         process.exit(1);
     }
 
@@ -277,7 +277,7 @@ async function resetPassword(rawArgs: string[]): Promise<void> {
     // Where the service key may go: a CORABASE_BASE_URL the developer named, or
     // this project's backend while the pid that recorded it is alive — see
     // `resolveBackendAddress`. `.rebase/state.json`'s address on its own, and
-    // `.rebase-dev-url`, outlive a killed `corabase dev`, and the port they name
+    // `.rebase-dev-url`, outlive a killed `cora dev`, and the port they name
     // may be another server's by now. With neither, the reset goes to the
     // database directly.
     const address = resolveBackendAddress(readEnvFile(projectRoot), projectRoot);
@@ -563,7 +563,7 @@ async function resetPassword() {
         const usersTable = await client.query("SELECT to_regclass($1) IS NOT NULL AS present", [users]);
         if (!usersTable.rows[0]?.present) {
             console.error("✗ " + users + " does not exist in this database, so it holds no account to reset.");
-            console.error("  Nothing was changed. \`corabase dev\` creates it the first time it boots against this database.");
+            console.error("  Nothing was changed. \`cora dev\` creates it the first time it boots against this database.");
             process.exit(1);
         }
 
@@ -630,10 +630,10 @@ resetPassword().catch((error) => {
 
 function printAuthHelp() {
     console.log(`
-${chalk.bold("corabase auth")} — Authentication: a person's session on a running app, resets, the dev mailbox
+${chalk.bold("cora auth")} — Authentication: a person's session on a running app, resets, the dev mailbox
 
 ${chalk.green.bold("Usage")}
-  corabase auth ${chalk.blue("<command>")} [options]
+  cora auth ${chalk.blue("<command>")} [options]
 
 ${chalk.green.bold("Commands")}
   ${chalk.blue.bold("reset-password")}    Reset a user's password ${chalk.gray("(the running server, else the database directly)")}
@@ -661,7 +661,7 @@ ${chalk.green.bold("emails Options")}
   ${chalk.blue("--links")}            Print only the links, one per line
   ${chalk.blue("--clear")}            Empty the mailbox
 
-${chalk.green.bold("keys Options")}  ${chalk.gray("corabase auth keys [list|create|revoke <id>]")}
+${chalk.green.bold("keys Options")}  ${chalk.gray("cora auth keys [list|create|revoke <id>]")}
   ${chalk.blue("--name <name>")}      The new key's name
   ${chalk.blue("--scopes <scopes>")}  What it may do, e.g. data:read:posts (never more than you hold)
   ${chalk.blue("--expires-in <days>")} When it stops working
@@ -669,7 +669,7 @@ ${chalk.green.bold("keys Options")}  ${chalk.gray("corabase auth keys [list|crea
 ${chalk.green.bold("Target options")}  ${chalk.gray("(login, logout, whoami, emails, keys)")}
   ${chalk.blue("--project <slug>")}   A Corabase Cloud project (login goes to the app's own address)
   ${chalk.blue("--cloud")}            The Corabase Cloud project this directory is linked to
-  ${chalk.blue("--url <server>")}     A server at this address (else CORABASE_BASE_URL, then \`corabase dev\`)
+  ${chalk.blue("--url <server>")}     A server at this address (else CORABASE_BASE_URL, then \`cora dev\`)
   ${chalk.blue("--token <bearer>")}   Send this bearer instead (whoami, emails)
   ${chalk.blue("--session")}          Send the stored session (whoami and keys do by default)
   ${chalk.blue("--anon")}             Send no credential
@@ -677,11 +677,11 @@ ${chalk.green.bold("Target options")}  ${chalk.gray("(login, logout, whoami, ema
   ${chalk.blue("--yes")}              Skip confirmation prompts
 
 ${chalk.green.bold("Examples")}
-  corabase auth reset-password user@example.com
-  corabase auth reset-password --email user@example.com --password MyNewPass!
-  corabase auth login --email ada@example.com
-  corabase auth emails --latest --links
+  cora auth reset-password user@example.com
+  cora auth reset-password --email user@example.com --password MyNewPass!
+  cora auth login --email ada@example.com
+  cora auth emails --latest --links
 
-${chalk.gray("corabase users reset-password does the same reset on any target (--url, --project); this one also works with the server stopped.")}
+${chalk.gray("cora users reset-password does the same reset on any target (--url, --project); this one also works with the server stopped.")}
 `);
 }

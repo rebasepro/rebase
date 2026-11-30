@@ -311,3 +311,9 @@ export async function revokeInternalTableAccess(
         }
     }
 }
+
+// The pre-Corabase names of these constants (their values did not change).
+/** @deprecated Renamed to `CORABASE_USER_ROLE` in 0.39. */
+export { CORABASE_USER_ROLE as REBASE_USER_ROLE };
+/** @deprecated Renamed to `CORABASE_INTERNAL_TABLES` in 0.39. */
+export { CORABASE_INTERNAL_TABLES as REBASE_INTERNAL_TABLES };

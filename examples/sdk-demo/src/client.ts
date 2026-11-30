@@ -1,4 +1,4 @@
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
 const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3001" : undefined);
 
@@ -26,7 +26,7 @@ const demoFetch: typeof fetch = (input, init) => {
   return fetch(input, init);
 };
 
-export const client = createRebaseClient({
+export const client = createCorabaseClient({
   baseUrl: API_URL,
   fetch: demoFetch,
   // Local-first: reads fall back to the local row database, and writes made

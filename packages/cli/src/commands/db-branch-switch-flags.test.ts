@@ -1,9 +1,9 @@
 /**
- * `corabase db branch switch` refuses a flag it does not take.
+ * `cora db branch switch` refuses a flag it does not take.
  *
  * `switch` is answered by the CLI, before the driver and its strict branch
  * flags are reached, so it read `--off` with `rawArgs.includes` and let
- * anything else through: `corabase db branch switch --of` reported the current
+ * anything else through: `cora db branch switch --of` reported the current
  * branch, exit 0, instead of leaving it.
  */
 import { describe, expect, it } from "vitest";
@@ -15,7 +15,7 @@ const line = (...words: string[]) => ["/usr/bin/node", "/usr/local/bin/rebase", 
 describe("assertSwitchFlags", () => {
     it("names the flag a typo was one edit from", () => {
         expect(() => assertSwitchFlags(line("--of")))
-            .toThrow("`corabase db branch switch` has no option --of — did you mean --off? Nothing was run. See `corabase db branch --help`.");
+            .toThrow("`cora db branch switch` has no option --of — did you mean --off? Nothing was run. See `cora db branch --help`.");
     });
 
     it("says what it takes when nothing is close", () => {
@@ -36,7 +36,7 @@ describe("assertSwitchFlags", () => {
         expect(() => assertSwitchFlags(line("--off=true"))).not.toThrow();
         expect(() => assertSwitchFlags(line("feature", "--docker=0"))).not.toThrow();
         expect(() => assertSwitchFlags(line("--off=maybe")))
-            .toThrow("`corabase db branch switch` cannot read --off=maybe: --off is a switch, and after its = it takes true or 1 to turn it on, false or 0 to turn it off.");
+            .toThrow("`cora db branch switch` cannot read --off=maybe: --off is a switch, and after its = it takes true or 1 to turn it on, false or 0 to turn it off.");
     });
 
     it("is a usage error, which the CLI prints as one line", () => {

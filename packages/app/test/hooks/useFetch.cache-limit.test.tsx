@@ -15,7 +15,7 @@ import type { AdminCollection, Entity } from "@corabase/cms-types";
 // A listener that never answers: what is on screen at first is the cache.
 const mockClient = { table: () => ({ listenById: () => () => undefined }) };
 jest.mock("../../src/hooks/data/useData", () => ({ useData: () => mockClient }));
-jest.mock("../../src/hooks/useRebaseContext", () => ({ useRebaseContext: () => ({}) }));
+jest.mock("../../src/hooks/useCorabaseContext", () => ({ useCorabaseContext: () => ({}) }));
 
 import { clearFetchCache, populateFetchCache, useFetch } from "../../src/hooks/data/useFetch";
 

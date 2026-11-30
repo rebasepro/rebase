@@ -1,7 +1,7 @@
 /**
  * Two backends in one process are two backends.
  *
- * Each `createRebaseBackend` owns its JWT keys, its access model, its API-key
+ * Each `createCorabaseBackend` owns its JWT keys, its access model, its API-key
  * store, its rate-limit counts and its in-process client. None of them is a
  * process global the last backend built overwrites, so a token one backend
  * minted means nothing to the other, a key created in one does not open the
@@ -9,8 +9,8 @@
  *
  * The module-level API (`configureJwt`, `verifyAccessToken`, `getAccessModel`,
  * `rebase`, …) answers for the PROCESS DEFAULT: what `configureJwt` /
- * `configureAccess` set, or the backend `initializeRebaseBackend` (or
- * `setDefaultBackend`) installed. `createRebaseBackend` leaves it alone.
+ * `configureAccess` set, or the backend `initializeCorabaseBackend` (or
+ * `setDefaultBackend`) installed. `createCorabaseBackend` leaves it alone.
  *
  * Real pieces wherever the machine allows: the server's own routes and auth,
  * the Postgres realtime socket on a real `http.Server`, and PGlite — a real
@@ -34,18 +34,18 @@ import {
     configureAccess,
     configureJwt,
     createCustomAuthAdapter,
-    createRebaseBackend,
+    createCorabaseBackend,
     defineFunction,
     getAccessModel,
-    initializeRebaseBackend,
+    initializeCorabaseBackend,
     rebase,
     verifyCredential,
     type HonoEnv,
-    type RebaseBackend
+    type CorabaseBackend
 } from "@corabase/server";
 import { generateAccessToken, generateMcpAccessToken, verifyAccessToken } from "../../server/src/auth/jwt";
 import { MemoryRateLimitStore } from "../../server/src/auth/rate-limit-store";
-import { _resetRebaseMock } from "../../server/src/singleton";
+import { _resetCorabaseMock } from "../../server/src/singleton";
 import { createPostgresWebSocket } from "../src/websocket";
 import type { RealtimeService } from "../src/services/realtimeService";
 import type { PostgresBackendDriver } from "../src/PostgresBackendDriver";
@@ -186,7 +186,7 @@ const RATE_WINDOW_MS = 15 * 60 * 1000;
 interface Instance {
     name: Name;
     db: PGlite;
-    backend: RebaseBackend;
+    backend: CorabaseBackend;
     app: Hono<HonoEnv>;
     rateLimitStore: MemoryRateLimitStore;
 }
@@ -204,7 +204,7 @@ const storageDir = mkdtempSync(path.join(tmpdir(), "rebase-instances-"));
 async function instance(name: "A" | "B", collections: LegacyCollectionConfig[], userLimit = 1000): Promise<Instance> {
     const db = await database(name);
     const rateLimitStore = new MemoryRateLimitStore(RATE_WINDOW_MS);
-    const backend = await createRebaseBackend({
+    const backend = await createCorabaseBackend({
         ...tablesFrom(collections),
         bootstrappers: [bootstrapper(name, db)],
         auth: { jwtSecret: SECRET[name] },
@@ -230,7 +230,7 @@ const bearer = (value: string) => ({ headers: { authorization: `Bearer ${value}`
 let A: Instance;
 let B: Instance;
 /** Every backend this file built, to shut down at the end. */
-const built: Array<{ backend: RebaseBackend; db: PGlite }> = [];
+const built: Array<{ backend: CorabaseBackend; db: PGlite }> = [];
 
 /** Read every process-default slot the module-level API answers from. */
 async function processDefaults() {
@@ -259,7 +259,7 @@ beforeAll(async () => {
     // The process default, as a test or a hand-wired server sets it.
     configureJwt({ secret: SECRET.DEFAULT });
     configureAccess({ model: SENTINEL_MODEL });
-    _resetRebaseMock();
+    _resetCorabaseMock();
     defaultsBefore = await processDefaults();
 
     A = await instance("A", [collection("alpha_items"), users({ ops: { scopes: ["logs:read"] } })]);
@@ -291,7 +291,7 @@ afterEach(async () => {
     }
 });
 
-describe("createRebaseBackend writes no process global", () => {
+describe("createCorabaseBackend writes no process global", () => {
     it("leaves every process-default slot exactly as it found it", () => {
         expect(defaultsAfter.jwtVerifiesDefaultToken).toBe("user-1");
         expect(defaultsAfter.jwtVerifiesA).toBeNull();
@@ -465,11 +465,11 @@ describe("a read reached over any door sees its backend as rebase", () => {
         const db = await database("M");
         const previous = process.env.CORABASE_PUBLIC_URL;
         process.env.CORABASE_PUBLIC_URL = publicUrl;
-        let backend: RebaseBackend;
+        let backend: CorabaseBackend;
         try {
             // Signed with the process default's secret, so the token below —
             // minted with the module-level helper — verifies on it.
-            backend = await createRebaseBackend({
+            backend = await createCorabaseBackend({
                 ...tablesFrom([collection("delta_items")]),
                 bootstrappers: [bootstrapper("M", db)],
                 auth: { jwtSecret: SECRET.DEFAULT },
@@ -509,9 +509,9 @@ describe("a read reached over any door sees its backend as rebase", () => {
         const previous = { url: process.env.CORABASE_PUBLIC_URL, enabled: process.env.CORABASE_MCP_ENABLED };
         process.env.CORABASE_PUBLIC_URL = publicUrl;
         process.env.CORABASE_MCP_ENABLED = "true";
-        let backend: RebaseBackend;
+        let backend: CorabaseBackend;
         try {
-            backend = await createRebaseBackend({
+            backend = await createCorabaseBackend({
                 ...tablesFrom([collection("epsilon_items")]),
                 bootstrappers: [bootstrapper("N", db)],
                 auth: { jwtSecret: SECRET.DEFAULT },
@@ -548,7 +548,7 @@ describe("two backends built from one options object", () => {
         const auth = { jwtSecret: SECRET.A };
         const dbs = [await database("E"), await database("F")];
         for (const [i, db] of dbs.entries()) {
-            const backend = await createRebaseBackend({
+            const backend = await createCorabaseBackend({
                 ...tablesFrom([collection(`items_${i}`), users({})]),
                 bootstrappers: [bootstrapper(i === 0 ? "E" : "F", db)],
                 auth,
@@ -575,11 +575,11 @@ describe("two backends built from one auth adapter", () => {
         });
     });
 
-    async function twoBackends(auth: Parameters<typeof createRebaseBackend>[0]["auth"]): Promise<RebaseBackend[]> {
-        const backends: RebaseBackend[] = [];
+    async function twoBackends(auth: Parameters<typeof createCorabaseBackend>[0]["auth"]): Promise<CorabaseBackend[]> {
+        const backends: CorabaseBackend[] = [];
         for (const name of ["G", "H"]) {
             const db = await database(name);
-            const backend = await createRebaseBackend({
+            const backend = await createCorabaseBackend({
                 ...tablesFrom([collection(`keyed_${name.toLowerCase()}`)]),
                 bootstrappers: [bootstrapper(name, db)],
                 auth,
@@ -634,10 +634,10 @@ describe("two backends built from one auth adapter", () => {
     });
 });
 
-describe("initializeRebaseBackend installs its backend as the process default", () => {
+describe("initializeCorabaseBackend installs its backend as the process default", () => {
     let db: PGlite;
     let server: Server;
-    let booted: RebaseBackend | undefined;
+    let booted: CorabaseBackend | undefined;
 
     afterEach(async () => {
         await booted?.shutdown(0);
@@ -645,14 +645,14 @@ describe("initializeRebaseBackend installs its backend as the process default", 
         await db?.close();
         configureJwt({ secret: SECRET.DEFAULT });
         configureAccess({ model: SENTINEL_MODEL });
-        _resetRebaseMock();
+        _resetCorabaseMock();
     });
 
     it("so the module-level API answers for it", async () => {
         db = await database("C");
         server = createServer();
         const app = new Hono<HonoEnv>();
-        booted = await initializeRebaseBackend({
+        booted = await initializeCorabaseBackend({
             app,
             server,
             ...tablesFrom([collection("gamma_items"), users({ auditor: { scopes: ["logs:read"] } })]),

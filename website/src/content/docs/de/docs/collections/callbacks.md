@@ -1,5 +1,5 @@
 ---
-sourceHash: 9c0b366426e0036e
+sourceHash: c026489ac99a9cdf
 title: Tabellen-Hooks
 sidebar_label: Tabellen-Hooks
 description: "Führen Sie mit Hooks serverseitigen Code bei jedem Schritt des Lebenszyklus einer Tabelle aus: Lesevorgänge einschränken, Felder maskieren, Schreibvorgänge validieren und vervollständigen, auf Speicher- und Löschvorgänge reagieren und einzelne Spalten transformieren."
@@ -114,11 +114,11 @@ Werfen Sie einen Fehler (throw), um den **Schreibvorgang abzulehnen**. Nichts ge
              "details": { "stage": "beforeSave", "path": "products" } } }
 ```
 
-Um den Status und Code selbst zu wählen – ein 409 bei einem Konflikt, ein 422 für etwas Wohlgeformtes, aber Unzulässiges –, werfen Sie einen `RebaseApiError`:
+Um den Status und Code selbst zu wählen – ein 409 bei einem Konflikt, ein 422 für etwas Wohlgeformtes, aber Unzulässiges –, werfen Sie einen `CorabaseApiError`:
 
 ```ts
 import { defineTable, col } from "@corabase/server/schema";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 
 export const products = defineTable("products", {
     columns: {
@@ -131,7 +131,7 @@ export const products = defineTable("products", {
         beforeSave: async ({ values, context }) => {
             if (values.slug) {
                 const taken = await context.data.products.count({ where: { slug: ["==", values.slug] } });
-                if (taken > 0) throw new RebaseApiError("That slug is taken", { status: 409, code: "SLUG_TAKEN" });
+                if (taken > 0) throw new CorabaseApiError("That slug is taken", { status: 409, code: "SLUG_TAKEN" });
             }
             return values;
         },
@@ -139,7 +139,7 @@ export const products = defineTable("products", {
 });
 ```
 
-Importieren Sie `RebaseApiError` aus `@corabase/types`: Schemadateien laden keinen Server-Code, und es handelt sich um dieselbe Klasse, die auch das typisierte SDK wirft.
+Importieren Sie `CorabaseApiError` aus `@corabase/types`: Schemadateien laden keinen Server-Code, und es handelt sich um dieselbe Klasse, die auch das typisierte SDK wirft.
 
 ## `afterSave` und `afterSaveError`
 

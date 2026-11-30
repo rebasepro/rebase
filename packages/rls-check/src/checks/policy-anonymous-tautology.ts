@@ -4,7 +4,7 @@ import { SEVERITIES } from "../types";
 import {
     callerIdCall,
     finding,
-    isRebaseManagedPolicy,
+    isCorabaseManagedPolicy,
     listAnd,
     managedPolicyFix,
     ownerColumnOf,
@@ -116,7 +116,7 @@ export const policyAnonymousTautology: Check = {
                             ? ` A policy in this shape reads as safe on review, which is why it survives: the ` +
                               `guard is present, spelled plausibly, and matches nothing.`
                             : ""),
-                    fix: isRebaseManagedPolicy(snapshot, policy)
+                    fix: isCorabaseManagedPolicy(snapshot, policy)
                         ? managedPolicyFix(
                             policy,
                             "scope the rule to the row's owner (an `ownerField`) rather than to the existence " +

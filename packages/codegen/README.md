@@ -21,7 +21,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 `@corabase/codegen` takes the compiled table descriptors — `TableDescriptor[]`, what `compileTables` from `@corabase/common` returns and `GET /api/schema/tables` serves — and produces TypeScript type files that provide full autocompletion when used with `@corabase/client`. It handles every Postgres column type, enums and `.oneOf()` unions, relations and junction pivots, JSON documents typed from their shapes, geopoints, vectors, and insert optionality from defaults, identities and stamps.
 
-This is typically invoked via the CLI (`pnpm corabase generate-sdk`) rather than called directly.
+This is typically invoked via the CLI (`pnpm cora generate-sdk`) rather than called directly.
 
 ## Key Exports
 
@@ -81,7 +81,7 @@ reads to another.
 
 ### Untrusted schemas
 
-`corabase generate-sdk --from <url>` generates from a remote contract, so slugs,
+`cora generate-sdk --from <url>` generates from a remote contract, so slugs,
 column names and enum values come from that server. Every one of them is emitted
 as an escaped literal — untrusted input cannot add a declaration to the generated
 file. There is a test that asserts exactly this.

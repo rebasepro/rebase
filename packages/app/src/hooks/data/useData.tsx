@@ -1,6 +1,6 @@
 import { useContext } from "react";
-import { RebaseData } from "@corabase/cms-types";
-import { RebaseDataContext } from "../../contexts/RebaseDataContext";
+import { CorabaseData } from "@corabase/cms-types";
+import { CorabaseDataContext } from "../../contexts/CorabaseDataContext";
 
 /**
  * The admin's own data layer: every collection routed to its data source,
@@ -9,8 +9,8 @@ import { RebaseDataContext } from "../../contexts/RebaseDataContext";
  *
  * @internal
  */
-export const useData = (): RebaseData => {
-    const data = useContext(RebaseDataContext);
-    if (!data) throw new Error("useData must be used inside <Rebase>");
+export const useData = (): CorabaseData => {
+    const data = useContext(CorabaseDataContext);
+    if (!data) throw new Error("useData must be used inside <Corabase>");
     return data;
 };

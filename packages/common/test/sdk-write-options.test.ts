@@ -1,5 +1,5 @@
 import { buildSdkData } from "../src/data/sdk-data";
-import { DataDriver, RebaseClientError, RebaseSdkData, SDKTableClient, WriteOptions } from "@corabase/types";
+import { DataDriver, CorabaseClientError, CorabaseSdkData, SDKTableClient, WriteOptions } from "@corabase/types";
 
 /**
  * Every `WriteOptions` field, through the in-process accessor — `context.data`
@@ -17,7 +17,7 @@ import { DataDriver, RebaseClientError, RebaseSdkData, SDKTableClient, WriteOpti
  * they are refused, by name.
  */
 
-function sdk(data: RebaseSdkData, slug: string): SDKTableClient {
+function sdk(data: CorabaseSdkData, slug: string): SDKTableClient {
     return data[slug] as SDKTableClient;
 }
 
@@ -62,7 +62,7 @@ describe("in-process writes: an option this door cannot honour is refused, not i
 
         const refusal = await write(posts, { ifMatch: "\"stale\"" }).catch((e: unknown) => e);
 
-        expect(refusal).toBeInstanceOf(RebaseClientError);
+        expect(refusal).toBeInstanceOf(CorabaseClientError);
         expect(refusal).toMatchObject({ code: "UNSUPPORTED_OPTION" });
         expect((refusal as Error).message).toMatch(/ifMatch/);
         expect(saves).toHaveLength(0);

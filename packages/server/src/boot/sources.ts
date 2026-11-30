@@ -398,7 +398,7 @@ function resolvePoolConfig(env: EnvBag, suffixes: readonly string[]): Record<str
  * what distinguishes one source from another and must never fall back — and so
  * are `STORAGE_TYPE` and `STORAGE_PATH`, which describe this source alone.
  *
- * Exported because `corabase status` has to tell a developer *which* variable a
+ * Exported because `cora status` has to tell a developer *which* variable a
  * bucket is actually waiting on, and deriving that list a second time is how it
  * would come to disagree with the resolver below. `resource-env-bases.test.ts`
  * holds it to the reader each base is passed to.
@@ -469,7 +469,7 @@ export function resolveStorageBackend(
     // when that is set. Derived from `defaultBasePath` instead, a named source
     // ignored `STORAGE_PATH` and landed in the runtime's bundle directory —
     // the container's own filesystem in the self-host compose file, and
-    // emptied by every `corabase build` — while the default sat on the volume.
+    // emptied by every `cora build` — while the default sat on the volume.
     // Beside it, one volume mounted over their parent holds every source.
     const defaultDirectory = withoutTrailingSeparator(readVar(env, "STORAGE_PATH", [""]) ?? defaultBasePath);
     const localBasePath = readVar(env, "STORAGE_PATH", suffixes)
@@ -776,7 +776,7 @@ function isSameOrInside(a: string, b: string): boolean {
  *
  * Two sources over one directory or one bucket are one namespace under two
  * names: a file uploaded to `media` is listed, served and deletable through
- * the default, and `corabase storage move` between them copies a directory onto
+ * the default, and `cora storage move` between them copies a directory onto
  * itself. Nothing fails, so nothing would tell the developer. A source aliased
  * with `default: true` is one backend with a second name, not two, and is
  * skipped.

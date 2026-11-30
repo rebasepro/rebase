@@ -35,7 +35,7 @@ describe("describeUnreadableDump", () => {
         expect(message).toMatch(/^trunc\.dump is truncated: it ends before pg_restore can read what it holds/);
         expect(message).toContain("(pg_restore: could not read from input file: end of file)");
         expect(message).toMatch(/Nothing was restored or changed\.$/);
-        expect(hint).toContain("corabase db backups list");
+        expect(hint).toContain("cora db backups list");
     });
 
     it("says an empty file is truncated too", () => {
@@ -46,7 +46,7 @@ describe("describeUnreadableDump", () => {
         const { message } = describeUnreadableDump("notes.txt", NOT_A_DUMP);
 
         expect(message).toMatch(/^notes\.txt is not a backup pg_restore can read/);
-        expect(message).toContain("takes the .dump files `corabase db backup` writes");
+        expect(message).toContain("takes the .dump files `cora db backup` writes");
         expect(message).toContain("Nothing was restored or changed.");
     });
 

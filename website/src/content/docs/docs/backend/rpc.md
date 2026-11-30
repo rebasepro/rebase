@@ -172,14 +172,14 @@ Every RPC code is listed under [Errors](/docs/backend/errors/#sql-functions-as-r
 ## On the managed runtime and Corabase Cloud
 
 Nothing to configure: the declarations are part of `backend/schema`, which
-`corabase build` puts in the bundle, and the runtime reads them where it reads
+`cora build` puts in the bundle, and the runtime reads them where it reads
 the tables. The function itself must exist in the database the deployment uses.
 
 An ejected backend that passes `schemaDir` reads them from the same index; one
 that passes its tables as values passes its RPCs the same way:
 
 ```typescript
-await initializeRebaseBackend({ app, server, tables, rpc: [getPublicProposal, myTrips], /* … */ });
+await initializeCorabaseBackend({ app, server, tables, rpc: [getPublicProposal, myTrips], /* … */ });
 ```
 
 RPCs are part of the data surface: a process that does not serve `/api/data`

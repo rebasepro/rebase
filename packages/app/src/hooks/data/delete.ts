@@ -1,6 +1,6 @@
 
 import { User } from "@corabase/types";
-import { RebaseContext, AdminCollection, Entity, RebaseData } from "@corabase/cms-types";
+import { CorabaseContext, AdminCollection, Entity, CorabaseData } from "@corabase/cms-types";
 import { deleteWithCallbacks } from "./writeCallbacks";
 import { toWireRow } from "../../util/wire_row";
 
@@ -49,8 +49,8 @@ export async function deleteEntityWithCallbacks<M extends Record<string, any>, U
     context
 }: DeleteEntityWithCallbacksProps<M> & {
     collection: AdminCollection<M>,
-    data: RebaseData,
-    context: RebaseContext<USER>
+    data: CorabaseData,
+    context: CorabaseContext<USER>
 }
 ): Promise<boolean> {
 

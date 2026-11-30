@@ -6,7 +6,7 @@ import {
   useCurrentFrame,
   useVideoConfig
 } from "remotion";
-import { RebaseLogo } from "./RebaseLogo";
+import { CorabaseLogo } from "./CorabaseLogo";
 
 /**
  * Animated badge pill with icon and label.
@@ -225,7 +225,7 @@ extrapolateRight: "clamp" }
           marginBottom: 32
         }}
       >
-        <RebaseLogo size={100}/>
+        <CorabaseLogo size={100}/>
       </div>
 
       {/* Headline */}

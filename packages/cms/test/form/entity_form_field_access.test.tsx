@@ -26,7 +26,7 @@ Object.assign(global, { ResizeObserver: ResizeObserverStub });
 
 jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
         useAuthController: () => auth,
         useSnackbarController: () => ({ open: () => undefined })
@@ -39,7 +39,7 @@ jest.mock("@corabase/app", () => {
     });
 });
 
-import { AuthControllerContext, CustomizationControllerContext, isHidden, isReadOnly, RebaseI18nProvider } from "@corabase/app";
+import { AuthControllerContext, CustomizationControllerContext, isHidden, isReadOnly, CorabaseI18nProvider } from "@corabase/app";
 import { EntityForm } from "../../src/form/EntityForm";
 import { resolveFormProperty } from "../../src/form/resolve_form_properties";
 import { rowOf, saving } from "../helpers/form_rows";
@@ -131,14 +131,14 @@ function renderForm(values: Row, formStatus: "new" | "copy" | "existing", withFi
         onSubmit={saving(onSubmit)}
         computedInitialValues={values}/>;
     render(withFields
-        ? <RebaseI18nProvider locale={"en"}>
+        ? <CorabaseI18nProvider locale={"en"}>
             <AuthControllerContext.Provider value={auth}>
                 <CustomizationControllerContext.Provider
                     value={fakeCustomization()}>
                     {form}
                 </CustomizationControllerContext.Provider>
             </AuthControllerContext.Provider>
-        </RebaseI18nProvider>
+        </CorabaseI18nProvider>
         : form);
     return { payloads, context: () => ctx! };
 }

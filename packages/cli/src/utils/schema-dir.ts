@@ -3,7 +3,7 @@
  *
  * `corabase.json`'s `apps.<backend>.tables` names the directory whose `index.ts`
  * exports the tables (default `backend/schema`). Every command that reads the
- * schema — the dev runtime and watcher, `corabase build`, `verify`, `doctor`,
+ * schema — the dev runtime and watcher, `cora build`, `verify`, `doctor`,
  * `generate-sdk`, `generate view`, `console`, and the driver's `db` / `schema`
  * commands — asks here, so a project that moves the directory moves it for all
  * of them. The previous layout had one resolver too, and still grew five

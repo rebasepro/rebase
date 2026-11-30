@@ -4,7 +4,7 @@
 import React from "react";
 import type { ComponentOverrideMap } from "@corabase/cms-types";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { RebaseAuthGate } from "@corabase/cms";
+import { CorabaseAuthGate } from "@corabase/cms";
 import { authControllerFor, InRebase, userWith } from "./recipe_harness";
 import { BrandedLoginView } from "../../recipes/custom-login";
 
@@ -17,7 +17,7 @@ describe("recipe: custom login screen", () => {
     it("replaces the built-in login screen and signs in with email and password", async () => {
         const emailPasswordLogin = jest.fn(async () => undefined);
         render(<InRebase auth={authControllerFor(null, { emailPasswordLogin })} components={components}>
-            <RebaseAuthGate><div>the admin</div></RebaseAuthGate>
+            <CorabaseAuthGate><div>the admin</div></CorabaseAuthGate>
         </InRebase>);
 
         expect(await screen.findByText("Acme back office")).toBeTruthy();
@@ -35,7 +35,7 @@ describe("recipe: custom login screen", () => {
             throw new Error("Wrong email or password");
         });
         render(<InRebase auth={authControllerFor(null, { emailPasswordLogin })} components={components}>
-            <RebaseAuthGate><div>the admin</div></RebaseAuthGate>
+            <CorabaseAuthGate><div>the admin</div></CorabaseAuthGate>
         </InRebase>);
 
         await act(async () => {
@@ -49,7 +49,7 @@ describe("recipe: custom login screen", () => {
 
     it("gives way to the admin once someone is signed in", async () => {
         render(<InRebase user={userWith("ada")} components={components}>
-            <RebaseAuthGate><div>the admin</div></RebaseAuthGate>
+            <CorabaseAuthGate><div>the admin</div></CorabaseAuthGate>
         </InRebase>);
         expect(await screen.findByText("the admin")).toBeTruthy();
         expect(screen.queryByText("Acme back office")).toBeNull();

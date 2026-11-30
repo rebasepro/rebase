@@ -44,7 +44,7 @@ export function EntitiesCount({
 
     const dataClient = useData();
     // A count is one read where the source cannot count live: it is read
-    // again on every write to the collection in this `<Rebase>`.
+    // again on every write to the collection in this `<Corabase>`.
     const changeVersion = useDataChangeVersion(path, !dataClient.table(path).listenCount);
 
     // The whole sort as one string: it keys the dedup cache and drives the

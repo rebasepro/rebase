@@ -5,13 +5,13 @@ import React from "react";
 import { describe, expect, it, afterEach } from "@jest/globals";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import type { AuthChangeEvent, RebaseClient, RebaseSession, StorageSourceDefinition } from "@corabase/types";
+import type { AuthChangeEvent, CorabaseClient, CorabaseSession, StorageSourceDefinition } from "@corabase/types";
 import { col, defineTable } from "@corabase/types";
 import { compileTables } from "@corabase/common";
-import { Rebase, useAuthController, useRebaseAuthController } from "@corabase/app";
+import { Corabase, useAuthController, useCorabaseAuthController } from "@corabase/app";
 
-import { RebaseCMS } from "../../src/components/RebaseCMS";
-import { RebaseNavigation } from "../../src/components/RebaseNavigation";
+import { CorabaseCMS } from "../../src/components/CorabaseCMS";
+import { CorabaseNavigation } from "../../src/components/CorabaseNavigation";
 import { fakeFetch, jsonResponse } from "../helpers/http";
 
 /**
@@ -84,7 +84,7 @@ function serve(backend: Backend) {
     });
 }
 
-const session: RebaseSession = {
+const session: CorabaseSession = {
     accessToken: "access",
     refreshToken: "refresh",
     expiresAt: Date.now() + 60 * 60 * 1000,
@@ -104,7 +104,7 @@ const session: RebaseSession = {
  * route the real client calls, so the request log above sees everything the
  * shell causes.
  */
-function client(): RebaseClient {
+function client(): CorabaseClient {
     const get = async <T,>(path: string): Promise<T> => {
         const res = await fetch(`${API}${path}`);
         return await res.json() as T;
@@ -117,7 +117,7 @@ function client(): RebaseClient {
         resolveToken: async () => session.accessToken,
         auth: {
             getSession: () => session,
-            onAuthStateChange: (_handler: (e: AuthChangeEvent, s: RebaseSession | null) => void) => () => undefined,
+            onAuthStateChange: (_handler: (e: AuthChangeEvent, s: CorabaseSession | null) => void) => () => undefined,
             isInitialized: async () => undefined,
             canRestoreSession: () => true,
             getUser: async () => session.user,
@@ -125,9 +125,9 @@ function client(): RebaseClient {
         },
         personalKeys: { listScopes: () => get("/auth/scopes") },
         fetchStorageSources: async () => (await get<{ data: StorageSourceDefinition[] }>("/storage/sources")).data
-    // Kept: `RebaseClient` is the whole SDK; this serves the calls the shell makes, each
+    // Kept: `CorabaseClient` is the whole SDK; this serves the calls the shell makes, each
     // through `fetch`, and leaves the rest absent so a new call fails loudly here.
-    } as unknown as RebaseClient;
+    } as unknown as CorabaseClient;
 }
 
 /**
@@ -140,15 +140,15 @@ function Settled() {
     return known ? <span data-testid="settled"/> : null;
 }
 
-function Shell({ rebaseClient }: { rebaseClient: RebaseClient }) {
-    const authController = useRebaseAuthController({ client: rebaseClient });
+function Shell({ rebaseClient }: { rebaseClient: CorabaseClient }) {
+    const authController = useCorabaseAuthController({ client: rebaseClient });
     return (
-        <Rebase client={rebaseClient} authController={authController}>
-            <RebaseCMS tables={tables} collectionEditor={true}/>
-            <RebaseNavigation>
+        <Corabase client={rebaseClient} authController={authController}>
+            <CorabaseCMS tables={tables} collectionEditor={true}/>
+            <CorabaseNavigation>
                 <Settled/>
-            </RebaseNavigation>
-        </Rebase>
+            </CorabaseNavigation>
+        </Corabase>
     );
 }
 
@@ -165,13 +165,13 @@ async function mountShell(backend: Backend) {
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
 }
 
-/** `<Rebase client>` alone: the panel builds its own controller, which reports no scopes. */
-function ShellWithItsOwnController({ rebaseClient }: { rebaseClient: RebaseClient }) {
+/** `<Corabase client>` alone: the panel builds its own controller, which reports no scopes. */
+function ShellWithItsOwnController({ rebaseClient }: { rebaseClient: CorabaseClient }) {
     return (
-        <Rebase client={rebaseClient}>
-            <RebaseCMS tables={tables} collectionEditor={true}/>
-            <RebaseNavigation>{null}</RebaseNavigation>
-        </Rebase>
+        <Corabase client={rebaseClient}>
+            <CorabaseCMS tables={tables} collectionEditor={true}/>
+            <CorabaseNavigation>{null}</CorabaseNavigation>
+        </Corabase>
     );
 }
 

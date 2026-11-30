@@ -1,5 +1,5 @@
 ---
-sourceHash: a5f4b8da13b43fae
+sourceHash: c2ccd1ce09d6ace4
 title: Kubernetes
 sidebar_label: Kubernetes
 description: Faça o deploy do Corabase em um cluster Kubernetes com o Helm chart oficial — um ou vários Deployments, um Job de migração proprietário do schema e apps estáticos no mesmo host.
@@ -152,7 +152,7 @@ sob seu próprio processo de mudanças.
 
 `mode: ensure` cria o que está faltando, de forma cumulativa, e é o único modo que a
 imagem de runtime aceita. `push` é recusado na inicialização: aplicar alterações no
-schema das tabelas é destrutivo, e o comando `corabase db push` executado a partir de um
+schema das tabelas é destrutivo, e o comando `cora db push` executado a partir de um
 checkout ou CI simula a alteração (dry-run), recusa mudanças destrutivas sem confirmação
 e pode fazer um backup antes — nada do que um pod inicializando sem supervisão consegue fazer.
 

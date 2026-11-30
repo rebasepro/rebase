@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { FindParams } from "@corabase/types";
-import type { AdminCollection, TableAccessor, Entity, FindResponse, RebaseData } from "@corabase/cms-types";
+import type { AdminCollection, TableAccessor, Entity, FindResponse, CorabaseData } from "@corabase/cms-types";
 import { resolvePrimaryKeys } from "@corabase/cms-types";
 import { useData } from "./useData";
 import { isConnectionLostError } from "../../util/realtime";
@@ -44,7 +44,7 @@ interface Slot {
  *
  * Authorization is unchanged: the read goes through the same accessor, as the
  * signed-in user, that each `listenById` did. Nothing is shared between data
- * clients — a batcher belongs to one `RebaseData`, and a sign-out replaces it.
+ * clients — a batcher belongs to one `CorabaseData`, and a sign-out replaces it.
  *
  * Kept per id: a reference counter. A slot lives while a preview shows it; the
  * batch's subscription closes when the last id it answers for is let go.
@@ -189,13 +189,13 @@ class RecordBatcher {
 /**
  * Batchers by data client, then by collection path.
  *
- * Key: the `RebaseData` instance (weakly — a client that is dropped takes its
+ * Key: the `CorabaseData` instance (weakly — a client that is dropped takes its
  * batchers with it) and the path. A batcher holds only records some preview
  * still shows; nothing outlives its last subscriber.
  */
-const BATCHERS = new WeakMap<RebaseData, Map<string, RecordBatcher>>();
+const BATCHERS = new WeakMap<CorabaseData, Map<string, RecordBatcher>>();
 
-function batcherFor(data: RebaseData, path: string, collection: AdminCollection<any>): RecordBatcher {
+function batcherFor(data: CorabaseData, path: string, collection: AdminCollection<any>): RecordBatcher {
     let byPath = BATCHERS.get(data);
     if (!byPath) {
         byPath = new Map();

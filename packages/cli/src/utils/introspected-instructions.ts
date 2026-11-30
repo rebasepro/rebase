@@ -1,5 +1,5 @@
 /**
- * The project's `ai-instructions.md`, once `corabase schema introspect` has made
+ * The project's `ai-instructions.md`, once `cora schema introspect` has made
  * the code the schema.
  *
  * A headless scaffold ships the headless rules: "There is no `backend/schema/`",
@@ -84,7 +84,7 @@ export function adoptSchemaInCodeInstructions(projectRoot: string, templatesDir:
     return HEADLESS_CLAIMS.some(claim => current.includes(claim)) ? { kind: "stale", file } : { kind: "unchanged" };
 }
 
-/** The lines `corabase schema introspect` prints for each outcome, or none. */
+/** The lines `cora schema introspect` prints for each outcome, or none. */
 export function instructionsAfterIntrospectLines(result: InstructionsAfterIntrospect, projectRoot: string): string[] {
     if (result.kind === "unchanged") return [];
     const name = path.relative(projectRoot, result.file) || INSTRUCTIONS_FILE;

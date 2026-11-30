@@ -1,5 +1,5 @@
 ---
-sourceHash: bc6c3c65f7e20b6a
+sourceHash: bf2617ba473dcee0
 title: Campi personalizzati
 sidebar_label: Campi personalizzati
 description: Crea campi modulo personalizzati per la modifica delle entità con accesso completo al contesto del modulo, ai valori dell'entità e agli hook di Corabase.
@@ -86,7 +86,7 @@ componente e il frontend importa solo il tipo della tabella da
 ## Un tipo di campo riutilizzabile
 
 Un campo utilizzato in molte tabelle può essere registrato una sola volta su
-`<Rebase propertyConfigs>`, indicizzato per nome, e indicato su ciascun campo con
+`<Corabase propertyConfigs>`, indicizzato per nome, e indicato su ciascun campo con
 `propertyConfig: "color_picker"`.
 
 ## Accesso al contesto del modulo

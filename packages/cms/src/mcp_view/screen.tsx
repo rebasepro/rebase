@@ -54,7 +54,7 @@ export interface McpScreenProps {
 /**
  * What the embedded app's shell draws (`renderCms` of the embed host): the
  * one block the tool opened — a collection, a record, or an app the model
- * wrote — inside the providers the app's own `<RebaseShell>` set up, so its
+ * wrote — inside the providers the app's own `<CorabaseShell>` set up, so its
  * collections, custom views, entity views, fields and actions are the ones
  * drawn.
  */

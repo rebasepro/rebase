@@ -38,7 +38,7 @@ jest.mock("@corabase/app", () => {
 jest.mock("../../src/hooks", () => ({ useAdminContext: () => ({}) }));
 jest.mock("../../src/components/EntityViewBinding", () => ({ EntityViewBinding: () => null }));
 
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { DeleteEntityDialog } from "../../src/components/DeleteEntityDialog";
 
 const collection: AdminCollection<Record<string, unknown>> = { slug: "products", name: "Products", properties: {} };
@@ -48,14 +48,14 @@ describe("DeleteEntityDialog — a bulk delete with failures", () => {
     it("opens one snackbar, naming how many rows failed and the first reason", async () => {
         jest.spyOn(console, "error").mockImplementation(() => undefined);
         render(
-            <RebaseI18nProvider locale="en">
+            <CorabaseI18nProvider locale="en">
                 <DeleteEntityDialog
                     target={{ type: "entities", entities: rows } as EntitySelection<Record<string, unknown>>}
                     path="products"
                     collection={collection}
                     open={true}
                     onClose={() => undefined}/>
-            </RebaseI18nProvider>
+            </CorabaseI18nProvider>
         );
         await act(async () => {
             fireEvent.click(screen.getByRole("button", { name: /ok/i }));

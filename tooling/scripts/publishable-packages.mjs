@@ -23,7 +23,7 @@
  *    package.json holds*. So the published CLI carried a hard
  *    `"@corabase/agent-skills": "0.16.0"` — a pin nobody wrote, pointing four
  *    versions back. Every skill written or edited since that date reached no
- *    user at all, and `corabase skills install` kept writing the old set.
+ *    user at all, and `cora skills install` kept writing the old set.
  *
  * The lesson is not "fix the path". It is that **a release must not enumerate
  * its own contents**: any hand-written list drifts from the workspace the moment
@@ -87,7 +87,7 @@ export function workspaceGlobs(root = ROOT) {
  * Every workspace member, private ones included.
  *
  * A glob that starts with `!` takes its matches out, as pnpm reads it — that
- * is how `app/*` leaves `corabase build`'s output (`app/dist-bundle`) alone.
+ * is how `app/*` leaves `cora build`'s output (`app/dist-bundle`) alone.
  */
 export function workspacePackages(root = ROOT) {
     const seen = new Map();

@@ -7,7 +7,7 @@
 import { Relations, sql } from "drizzle-orm";
 import { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
-import { asRebasePgTable, type RebasePgTable } from "./types";
+import { asCorabasePgTable, type CorabasePgTable } from "./types";
 import {
     type AuthAdapter,
     BackendBootstrapper,
@@ -73,7 +73,7 @@ export interface PostgresDriverConfig {
     /**
      * The project's own SQL — `backend/sql`, the functions, triggers and
      * CHECKs a table declaration cannot say — for a provisioning boot to apply
-     * as `corabase db push` does (each new or changed file once, in name order,
+     * as `cora db push` does (each new or changed file once, in name order,
      * recorded in `rebase.sql_files`). For an application that builds this
      * adapter itself; a bundle boot hands the directory the bundle carries,
      * which wins. Unset, and with no bundle, no files are applied.
@@ -219,7 +219,7 @@ export interface PostgresDriverInternals {
      *
      * Returned rather than logged by {@link openPostgresDriver}. Announcing it
      * is the server boot's business — `initializeDriver` logs it at info — and
-     * a script's `openRebase` logs it at debug, so a script's stdout holds what
+     * a script's `openCorabase` logs it at debug, so a script's stdout holds what
      * the script prints.
      */
     rlsEnforcement?: string;
@@ -236,7 +236,7 @@ export interface PostgresDriverInternals {
      * Opened without provisioning: the framework's internal tables the
      * request role can reach, which a provisioning boot would have revoked.
      * Empty when there are none or requests do not run as that role. The
-     * server's boot refuses on any; a script's `openRebase` only warns.
+     * server's boot refuses on any; a script's `openCorabase` only warns.
      */
     exposedInternalTables?: string[];
     /**
@@ -376,7 +376,7 @@ export function pooledWithoutDirectUrlError(sourceKey: string): Error {
 }
 
 /**
- * Is this the local database `corabase init` scaffolds — i.e. the one case where
+ * Is this the local database `cora init` scaffolds — i.e. the one case where
  * "you are connected as a superuser" is not news?
  *
  * The scaffold's `docker-compose.yml` used to set `POSTGRES_USER: rebase_app`,
@@ -421,9 +421,9 @@ export function isScaffoldedLocalDatabase(connectionString: string | undefined):
 /**
  * Default PostgreSQL bootstrapper.
  *
- * Use it to register Postgres with `initializeRebaseBackend()`:
+ * Use it to register Postgres with `initializeCorabaseBackend()`:
  * ```typescript
- * initializeRebaseBackend({
+ * initializeCorabaseBackend({
  *   ...config,
  *   bootstrappers: [postgresBootstrapper()]
  * });
@@ -505,7 +505,7 @@ function describeEnsureFailure(failure: { kind: string; target: string; error: s
  *
  * The banners come from `diagnoseDbError`, the same ones the CLI prints, so a
  * developer sees one diagnosis whether the database was unreachable during
- * `corabase db push` or during boot.
+ * `cora db push` or during boot.
  */
 function diagnoseConnectFailure(err: unknown, connectionString: string | undefined): Error | undefined {
     const url = connectionString ?? "";
@@ -530,7 +530,7 @@ function diagnoseConnectFailure(err: unknown, connectionString: string | undefin
         logger.error(diagnoseDbError(err, url) ?? `❌ Database "${closed}" at ${hostInfo} is closed to new connections`);
         return new Error(
             `Database "${closed}" at ${hostInfo} is closed to new connections: ${reason}${detail}. ` +
-            "Open it again with `corabase db branch list`.",
+            "Open it again with `cora db branch list`.",
             { cause: err }
         );
     }
@@ -745,7 +745,7 @@ async function serveBuiltInTablesBeside(
  * database (`provision`, default true), and what part this process takes in
  * realtime (`realtime`, or `false` for none at all).
  *
- * `openRebase` is this with `provision: false` and `realtime: false`.
+ * `openCorabase` is this with `provision: false` and `realtime: false`.
  */
 export async function openPostgresDriver(
     pgConfig: PostgresDriverConfig,
@@ -818,11 +818,11 @@ export async function openPostgresDriver(
                 `🔒 [rls] Not serving ${unprotected.length} table(s) — row-level security is disabled, so they have no ` +
                 `authorization model: ${unprotected.join(", ")}\n` +
                 introspected.skipped.map((s) => s.remediationSql.split("\n").map((line) => `      ${line}`).join("\n")).join("\n") +
-                "\n      Once RLS is on, restart `corabase dev`, or reload without restarting: POST /api/admin/schema/reload " +
+                "\n      Once RLS is on, restart `cora dev`, or reload without restarting: POST /api/admin/schema/reload " +
                 "(as an admin or with the service key), or `NOTIFY rebase_schema_changed;` on the database. Where this " +
                 "server's role could install its DDL event trigger, it reloads on its own." +
                 "\n      To serve them without RLS anyway, pass baas: { unprotectedTables: \"serve\" } to the server " +
-                "entry: an option `corabase eject` gives you, which the managed runtime does not read from backend/ or " +
+                "entry: an option `cora eject` gives you, which the managed runtime does not read from backend/ or " +
                 "the environment."
             );
             skippedUnprotected = unprotected.map((table) => ({ schema: pgSchemaName, table }));
@@ -1177,7 +1177,7 @@ export async function openPostgresDriver(
     // the driver's block by `postgresDriverConfigFromEnv`). Every default is
     // what Corabase did before.
     const rls = resolveRlsSettings({ ...declaredDatabaseRls(sourceKey), ...pgConfig.rls });
-    // The two policy settings change the SQL `corabase db generate` writes, and
+    // The two policy settings change the SQL `cora db generate` writes, and
     // the CLI sees the declaration and the environment but never the driver's
     // code. Set only there, the boot and the CLI would compile different
     // policies and correct each other forever.
@@ -1185,7 +1185,7 @@ export async function openPostgresDriver(
     if (rls.policyTarget !== policyShape.policyTarget || rls.defaultPolicies !== policyShape.defaultPolicies
         || rls.adminPolicies !== policyShape.adminPolicies) {
         throw new Error(
-            "rls.policyTarget, rls.adminPolicies and rls.defaultPolicies shape the policy SQL that `corabase db generate` " +
+            "rls.policyTarget, rls.adminPolicies and rls.defaultPolicies shape the policy SQL that `cora db generate` " +
             "writes, and the CLI cannot see the driver's code. Declare them on the database instead — " +
             `database({ rls: { policyTarget: "${rls.policyTarget}", adminPolicies: "${rls.adminPolicies}", defaultPolicies: ${rls.defaultPolicies} } }) — ` +
             "or set CORABASE_RLS_POLICY_TARGET / CORABASE_RLS_ADMIN_POLICIES / CORABASE_RLS_DEFAULT_POLICIES."
@@ -1291,7 +1291,7 @@ export async function openPostgresDriver(
                         `⚠️ RLS enforcement: connection role "${posture.role}" bypasses row-level security and the ` +
                         `restricted role ${roleList} does not exist yet — this driver was opened without ` +
                         "provisioning, so it was not created. Requests made as a user will fail until a server " +
-                        "boot (or `corabase db push`) creates it; requests as the connection itself are unaffected."
+                        "boot (or `cora db push`) creates it; requests as the connection itself are unaffected."
                     );
                 }
             } else {
@@ -1365,7 +1365,7 @@ export async function openPostgresDriver(
                         `The request role "${role}" can also be used by ${others.map((o) => `"${o}"`).join(", ")}, ` +
                         "which can connect to this database, switch into it, and pass its policies as whichever user it likes. " +
                         "Give this project a role of its own (rls.requestRole / CORABASE_RLS_REQUEST_ROLE, then " +
-                        "`corabase db request-role migrate`), revoke CONNECT on this database from PUBLIC, or set " +
+                        "`cora db request-role migrate`), revoke CONNECT on this database from PUBLIC, or set " +
                         "rls.sharedRole to \"ignore\" if the role is shared on purpose.";
                     if (rls.sharedRole === "refuse") throw new Error(`Refusing to serve: ${message}`);
                     logger.warn(`⚠️ RLS enforcement: ${message}`);
@@ -1909,9 +1909,9 @@ foundIn: (tablesByName.get(checkName) ?? []).filter(s => s !== schemaName) });
                     ...cause,
                     "",
                     "  To apply this project's schema:",
-                    "    • Managed cloud: the runtime creates tables and RLS at boot. `corabase db",
+                    "    • Managed cloud: the runtime creates tables and RLS at boot. `cora db",
                     "      push` cannot reach a tenant's in-cluster database — redeploy instead.",
-                    "    • Self-host: run `corabase db push` (dev) or `corabase db migrate` (prod)",
+                    "    • Self-host: run `cora db push` (dev) or `cora db migrate` (prod)",
                     "      against DATABASE_URL.",
                     ""
                 ].join("\n"));
@@ -2358,7 +2358,7 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
         async initializeDriver(config: unknown): Promise<InitializedDriver> {
             const init = config as DatabaseAdapterInitConfig;
             const opened = await openPostgresDriver(effectiveConfig(init.dataSourceKey), init);
-            // The boot announces the connection's posture; `openRebase` does not.
+            // The boot announces the connection's posture; `openCorabase` does not.
             if (opened.internals.rlsEnforcement) logger.info(opened.internals.rlsEnforcement);
             // A server is what serves requests as the restricted role, so it is
             // the one that must not come up while that role can read session
@@ -2455,7 +2455,7 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
             // Resolve the Drizzle table for the internal UserService/AuthRepository.
             // These are internal Postgres-specific services that need the Drizzle table reference.
             const usersTable = authDescriptor
-                ? registry.getPgTable(authDescriptor.table) as RebasePgTable | undefined
+                ? registry.getPgTable(authDescriptor.table) as CorabasePgTable | undefined
                 : undefined;
 
             // Where auth's own tables live — the schema `ensureAuthTablesExist`
@@ -2465,7 +2465,7 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
             // auth collection read "rebase" here too.
             const usersSchemaName = resolveAuthSchema(authDescriptor);
 
-            // Named field by field through `asRebasePgTable`, not asserted
+            // Named field by field through `asCorabasePgTable`, not asserted
             // wholesale. `createAuthSchema` returns ten tables and
             // `AuthSchemaTables` declares five, so the assertion also claimed
             // the other five were absent while handing them straight through —
@@ -2473,14 +2473,14 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
             // have said so.
             const schema = createAuthSchema(usersSchemaName);
             const authTables: AuthSchemaTables = {
-                users: asRebasePgTable(schema.users),
-                refreshTokens: asRebasePgTable(schema.refreshTokens),
-                passwordResetTokens: asRebasePgTable(schema.passwordResetTokens),
-                appConfig: asRebasePgTable(schema.appConfig),
-                userIdentities: asRebasePgTable(schema.userIdentities)
+                users: asCorabasePgTable(schema.users),
+                refreshTokens: asCorabasePgTable(schema.refreshTokens),
+                passwordResetTokens: asCorabasePgTable(schema.passwordResetTokens),
+                appConfig: asCorabasePgTable(schema.appConfig),
+                userIdentities: asCorabasePgTable(schema.userIdentities)
             };
             if (usersTable) {
-                authTables.users = usersTable as RebasePgTable;
+                authTables.users = usersTable as CorabasePgTable;
             }
 
             const userService = new UserService(db, authTables);

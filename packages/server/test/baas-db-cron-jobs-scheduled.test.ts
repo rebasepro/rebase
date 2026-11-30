@@ -14,9 +14,9 @@ import { createServer } from "node:http";
 import type { BackendBootstrapper, DataDriver, InitializedDriver, SQLAdmin } from "@corabase/types";
 import { type LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend } from "../src/index";
-import { _resetRebaseMock } from "../src/singleton";
-import type { RebaseBackendConfig } from "../src/init";
+import { initializeCorabaseBackend } from "../src/index";
+import { _resetCorabaseMock } from "../src/singleton";
+import type { CorabaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { tablesFrom } from "./helpers/tables";
 import { CronScheduler } from "../src/cron/cron-scheduler";
@@ -85,9 +85,9 @@ function bootstrapper(admin: SQLAdmin): BackendBootstrapper {
 
 const stops: Array<() => Promise<void>> = [];
 
-async function boot(rows: Row[], extra: Partial<RebaseBackendConfig> = {}) {
+async function boot(rows: Row[], extra: Partial<CorabaseBackendConfig> = {}) {
     const app = new Hono<HonoEnv>();
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app,
         server: createServer(),
         ...tablesFrom([collection("widgets")]),
@@ -102,7 +102,7 @@ async function boot(rows: Row[], extra: Partial<RebaseBackendConfig> = {}) {
 
 afterEach(async () => {
     while (stops.length) await stops.pop()!();
-    _resetRebaseMock();
+    _resetCorabaseMock();
     jest.restoreAllMocks();
 });
 

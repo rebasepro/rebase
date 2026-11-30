@@ -35,16 +35,16 @@ This mounts at **`/api/functions/hello`**. The filename (without extension) beco
 
 `POST`, because that is what the SDK sends by default — see [Invoke from the client](#invoke-from-the-client). A `GET` route is just as valid; the caller then has to say `{ method: "GET" }`.
 
-`corabase dev` watches the functions directory, so a file added while it is
+`cora dev` watches the functions directory, so a file added while it is
 running is mounted on the next reload — no restart. (It has to be told: the
 directory is scanned rather than imported, so the watcher cannot infer it.)
 
 ## Invoke from the client
 
 ```typescript
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
-const client = createRebaseClient({ baseUrl: "http://localhost:3000" });
+const client = createCorabaseClient({ baseUrl: "http://localhost:3000" });
 
 const { message } = await client.functions.invoke<{ message: string }>(
     "hello",                 // the filename, without extension — one path segment
@@ -53,7 +53,7 @@ const { message } = await client.functions.invoke<{ message: string }>(
 ```
 
 `invoke` builds the URL, attaches the caller's token, and throws a
-`RebaseApiError` on a non-2xx — so the function's own error shape reaches the
+`CorabaseApiError` on a non-2xx — so the function's own error shape reaches the
 caller instead of a bare `fetch` rejection.
 
 Four things it takes beyond the name:
@@ -95,7 +95,7 @@ See [Runtime portability](#runtime-portability) for the full contract.
 
 :::note[Where this goes]
 **Managed runtime:** nothing to configure — the runtime discovers `backend/functions/` on its own (`functions` in the backend app's `corabase.json` entry if you moved it). `CORABASE_FUNCTIONS_ONLY` / `CORABASE_FUNCTIONS_EXCLUDE` narrow which ones a `CORABASE_ROLE=functions` process serves; any other role refuses to boot with them set.
-**Ejected:** `initializeRebaseBackend({ functionsDir })`, or `functions` (below), in `backend/src/index.ts`.
+**Ejected:** `initializeCorabaseBackend({ functionsDir })`, or `functions` (below), in `backend/src/index.ts`.
 :::
 
 Enable custom functions by adding `functionsDir` to your backend config:
@@ -103,7 +103,7 @@ Enable custom functions by adding `functionsDir` to your backend config:
 ```typescript no-verify
 import path from "path";
 
-const instance = await initializeRebaseBackend({
+const instance = await initializeCorabaseBackend({
     // ... other config
     functionsDir: path.resolve(__dirname, "../functions"),
 });
@@ -122,12 +122,12 @@ A directory is one way to produce what the server serves: a record from URL segm
 
 ```typescript
 import path from "path";
-import { initializeRebaseBackend, loadFunctions } from "@corabase/server";
+import { initializeCorabaseBackend, loadFunctions } from "@corabase/server";
 import sendInvoice from "../functions/send-invoice";
 
-await initializeRebaseBackend({ app, server, functions: { "send-invoice": sendInvoice } }); // → /api/functions/send-invoice
+await initializeCorabaseBackend({ app, server, functions: { "send-invoice": sendInvoice } }); // → /api/functions/send-invoice
 // the same as functionsDir:
-await initializeRebaseBackend({ app, server, functions: await loadFunctions(path.resolve(__dirname, "../functions")) });
+await initializeCorabaseBackend({ app, server, functions: await loadFunctions(path.resolve(__dirname, "../functions")) });
 ```
 
 Give `functions` or `functionsDir`, not both: the boot refuses the pair. `loadFunctions(dir, { onSkip })` hands you each file it skipped, with the reason. `loadFunctionsFromDirectory` and `loadFunctionsWithDiagnostics` still work, are deprecated, and warn once. On its own, the functions group mounts at any path with `app.route("/hooks", backend.routes.functions())`, and `getUser(c)` and `getDriver(c)` work inside it; see [Custom Server Integration](/docs/backend/custom-server/#mounting-only-the-groups-you-want).
@@ -140,7 +140,7 @@ Give `functions` or `functionsDir`, not both: the boot refuses the pair. `loadFu
 | `functions/send-invoice.ts` | `/api/functions/send-invoice/*` |
 | `functions/webhooks.ts` | `/api/functions/webhooks/*` |
 
-Functions are discovered at the **top level of the directory only** — there is no recursion. `functions/admin/users.ts` is compiled by `corabase build` but never mounted; flatten the name instead (`functions/admin-users.ts`). A subdirectory is reported at boot and counted on the listing endpoint rather than ignored silently.
+Functions are discovered at the **top level of the directory only** — there is no recursion. `functions/admin/users.ts` is compiled by `cora build` but never mounted; flatten the name instead (`functions/admin-users.ts`). A subdirectory is reported at boot and counted on the listing endpoint rather than ignored silently.
 
 Files that are **skipped**:
 
@@ -391,7 +391,7 @@ The statement runs in the caller's own transaction, as the restricted `rebase_us
 - **What it shares with the SDK.** The policies, and three rules Postgres holds for both: a [materialized view](/docs/collections/views/#materialized-views) serves its rows only to its `roles`, a row of a table declaring `tenant` cannot be moved to another tenant except by a `bypassRoles` caller (`TENANT_IMMUTABLE`), and the server's own functions (`rebase.record_history`, `rebase.enqueue_job`) are refused. A column the caller may not read — `.private()`, or an `.access({ read })` they lack — is dropped from the rows, as the API drops it, when it is a plain reference to the column (`SELECT *`, `password_hash AS h`); a value *computed* from one (`md5(password_hash)`) is not recognised, so don't compute from it.
 - **What it does not share.** `beforeQuery` and `afterRead`, validation, save hooks and history live in Node and do not run.
 
-From a script, [`openRebase`](/docs/backend/embedding-postgres-driver/) gives you the same: `(await rebase.withAuth(user)).sql(…)`.
+From a script, [`openCorabase`](/docs/backend/embedding-postgres-driver/) gives you the same: `(await rebase.withAuth(user)).sql(…)`.
 
 #### `rebase.sqlAsAdmin()` — SQL as the service identity
 
@@ -412,7 +412,7 @@ export default defineFunction((app) => {
 });
 ```
 
-It is `getSql(c)` with a different identity: the restricted request role, the admin arm of your policies, read-only unless `{ write: true }`, and the same `SQL_NOT_ALLOWED` guard. Unlike the owner's `rebase.sql()`, it cannot run DDL, and of the auth store it reaches only what an admin reaches through the users collection: sessions, keys and MFA secrets are withheld from the request role, and a password hash is dropped from the rows. A lone statement costs one round trip, as `rebase.sql()` does. From a script, `openRebase()` has it too.
+It is `getSql(c)` with a different identity: the restricted request role, the admin arm of your policies, read-only unless `{ write: true }`, and the same `SQL_NOT_ALLOWED` guard. Unlike the owner's `rebase.sql()`, it cannot run DDL, and of the auth store it reaches only what an admin reaches through the users collection: sessions, keys and MFA secrets are withheld from the request role, and a password hash is dropped from the rows. A lone statement costs one round trip, as `rebase.sql()` does. From a script, `openCorabase()` has it too.
 
 ### 4. `rebase.sql()` — owner SQL, and the one Node-only accessor
 
@@ -479,7 +479,7 @@ A module-scope read is evaluated when the file is imported, before any request e
 - `requireEnv(c, "NAME")` — the same, but throws a message naming the variable
 - `lazyResource(factory)` — build an expensive client once, on first use
 
-`corabase doctor` reports module-scope `process.env` reads in your functions directory.
+`cora doctor` reports module-scope `process.env` reads in your functions directory.
 
 ## Background Work
 
@@ -487,11 +487,11 @@ Moved to its own page: [Background Work](/docs/backend/background-work/).
 
 ## Runtime portability
 
-A custom function is a Hono app, so whether it could run somewhere other than a Node process comes down to what its own file imports. `rebase.sql()`, a directly imported database client and Node built-ins tie it to Node; the rest of `rebase` and the web platform do not, and nothing fails today because of either. [Runtime portability](/docs/backend/runtime-portability/) lists what is portable, how `corabase build` and `corabase doctor` report it, and how to branch on the runtime.
+A custom function is a Hono app, so whether it could run somewhere other than a Node process comes down to what its own file imports. `rebase.sql()`, a directly imported database client and Node built-ins tie it to Node; the rest of `rebase` and the web platform do not, and nothing fails today because of either. [Runtime portability](/docs/backend/runtime-portability/) lists what is portable, how `cora build` and `cora doctor` report it, and how to branch on the runtime.
 
 ## Route Registration Order
 
-Custom functions are loaded and mounted **after** `initializeRebaseBackend()` completes the core setup. The initialization order is:
+Custom functions are loaded and mounted **after** `initializeCorabaseBackend()` completes the core setup. The initialization order is:
 
 1. **Bootstrappers** — Database connections, auth tables, realtime services
 2. **Auth routes** — `/api/auth/*`, `/api/admin/*`
@@ -501,7 +501,7 @@ Custom functions are loaded and mounted **after** `initializeRebaseBackend()` co
 6. **Cron jobs** — `/api/admin/cron/*`
 7. **WebSocket** — Realtime subscriptions
 
-This means your custom functions have access to all initialized services. Register any routes that need to run **before** Corabase on the Hono app directly, prior to calling `initializeRebaseBackend()`:
+This means your custom functions have access to all initialized services. Register any routes that need to run **before** Corabase on the Hono app directly, prior to calling `initializeCorabaseBackend()`:
 
 ```typescript no-verify
 const app = new Hono<HonoEnv>();
@@ -510,7 +510,7 @@ const app = new Hono<HonoEnv>();
 app.get("/health", (c) => c.json({ status: "ok" }));
 
 // Corabase initialization — registers all /api/* routes
-const instance = await initializeRebaseBackend({ app, /* ... */ });
+const instance = await initializeCorabaseBackend({ app, /* ... */ });
 ```
 
 :::caution

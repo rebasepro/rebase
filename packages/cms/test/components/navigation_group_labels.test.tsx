@@ -6,7 +6,7 @@ import { describe, expect, it } from "@jest/globals";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 
-import { RebaseI18nProvider } from "@corabase/app";
+import { CorabaseI18nProvider } from "@corabase/app";
 import { DrawerNavigationGroup } from "../../src/components/DrawerNavigationGroup";
 import { NavigationGroup } from "../../src/components/HomePage/NavigationGroup";
 import { NAVIGATION_DEFAULT_GROUP_NAME } from "../../src/hooks/navigation/utils";
@@ -34,7 +34,7 @@ function textOf(node: HTMLElement): string {
 
 function drawerLabel(group: string, locale: string): string {
     const { container, unmount } = render(
-        <RebaseI18nProvider locale={locale}>
+        <CorabaseI18nProvider locale={locale}>
             <MemoryRouter>
                 <DrawerNavigationGroup
                     group={group}
@@ -44,7 +44,7 @@ function drawerLabel(group: string, locale: string): string {
                     drawerOpen={true}
                 />
             </MemoryRouter>
-        </RebaseI18nProvider>
+        </CorabaseI18nProvider>
     );
     const label = textOf(container);
     unmount();
@@ -53,9 +53,9 @@ function drawerLabel(group: string, locale: string): string {
 
 function homeLabel(group: string, locale: string): string {
     const { container, unmount } = render(
-        <RebaseI18nProvider locale={locale}>
+        <CorabaseI18nProvider locale={locale}>
             <NavigationGroup group={group === NAVIGATION_DEFAULT_GROUP_NAME ? undefined : group}/>
-        </RebaseI18nProvider>
+        </CorabaseI18nProvider>
     );
     const label = textOf(container);
     unmount();

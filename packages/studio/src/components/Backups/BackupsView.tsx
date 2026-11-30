@@ -14,8 +14,8 @@ import {
     Tooltip,
     Typography
 } from "@corabase/ui";
-import { useRebaseClient, useSnackbarController, useTranslation } from "@corabase/app";
-import type { BackupInfo, BackupScheduleStatus, RebaseClient } from "@corabase/types";
+import { useCorabaseClient, useSnackbarController, useTranslation } from "@corabase/app";
+import type { BackupInfo, BackupScheduleStatus, CorabaseClient } from "@corabase/types";
 
 import { classifyLoadFailure, type LoadFailure } from "../load-failure";
 import { LoadFailureView } from "../load-failure-view";
@@ -146,7 +146,7 @@ function ScheduledBackupStatus({ schedule }: { schedule: BackupScheduleStatus })
 }
 
 export function BackupsView() {
-    const client = useRebaseClient<RebaseClient>();
+    const client = useCorabaseClient<CorabaseClient>();
     const snackbar = useSnackbarController();
     const { t } = useTranslation();
 
@@ -203,7 +203,7 @@ export function BackupsView() {
         try {
             // The browser is sent to a 60-second link and streams the file to
             // disk under its own name — the `.globals.sql` beside its dump is
-            // the name `corabase db restore` looks for. Fetched into a Blob here,
+            // the name `cora db restore` looks for. Fetched into a Blob here,
             // the whole database sat in the tab's memory.
             await c.backups.download(key);
         } catch (e: unknown) {

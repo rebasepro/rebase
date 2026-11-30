@@ -1,5 +1,5 @@
 ---
-sourceHash: 9d67afbb6588ec49
+sourceHash: 2fce6bc1bba7a564
 title: Entity Views
 sidebar_label: Entity Views
 description: Aggiungi schede e viste personalizzate alle pagine di dettaglio delle entità per anteprime, analisi, dati correlati o UI personalizzata.
@@ -25,13 +25,13 @@ import { ArticlePreview } from "../../../../../components/ArticlePreview";
 export const productsCms = customizeTable<typeof products>("products", {
     entityViews: [
         { key: "preview", name: "Preview", Builder: ArticlePreview, position: "start" },
-        "related",   // registered once on <RebaseCMS entityViews>
+        "related",   // registered once on <CorabaseCMS entityViews>
     ],
 });
 ```
 
 Una voce è una vista, o la `key` di una registrata una volta su
-`<RebaseCMS entityViews>` (o `<Rebase entityViews>`), per schede condivise da più tabelle.
+`<CorabaseCMS entityViews>` (o `<Corabase entityViews>`), per schede condivise da più tabelle.
 Una vista registrata viene mostrata solo sulle tabelle che ne specificano la chiave.
 `position: "start"` posiziona la scheda prima di quella del form; in caso contrario, viene posizionata dopo.
 

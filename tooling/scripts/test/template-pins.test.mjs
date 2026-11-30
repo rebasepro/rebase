@@ -6,7 +6,7 @@
  * `@corabase/types`, which 0.17.3 does not export. `check:templates` compiled
  * the template against the working tree, the first-run e2e rewrote the pins to
  * `link:` before installing, and the only thing that ever saw it was a user
- * running `corabase dev` in a fresh scaffold.
+ * running `cora dev` in a fresh scaffold.
  *
  * So the assertions are on the exit code for each combination of (what the
  * template imports) × (what the pinned version exports), driven through the

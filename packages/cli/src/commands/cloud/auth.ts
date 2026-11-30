@@ -1,5 +1,5 @@
 /**
- * `corabase cloud` auth subcommands: login, logout, whoami.
+ * `cora cloud` auth subcommands: login, logout, whoami.
  */
 import chalk from "chalk";
 import inquirer from "inquirer";
@@ -50,7 +50,7 @@ import { capabilitiesInScopes, orgCapabilitiesInScopes } from "./token-capabilit
 import { describeGrants } from "./tokens";
 
 /**
- * Every flag `corabase cloud login` accepts.
+ * Every flag `cora cloud login` accepts.
  *
  * Hoisted out of the `arg` call so one declaration serves the parser,
  * `action-help.ts`'s page for this command, and the test that holds the two to
@@ -75,7 +75,7 @@ export const LOGIN_FLAGS = {
  * neither is something this CLI can redact after the fact — the same reasoning
  * `rls-check` states for its connection string, which carries one too.
  *
- * CI should not need a password at all: `corabase cloud tokens create` mints a
+ * CI should not need a password at all: `cora cloud tokens create` mints a
  * token narrowed to one project, and `CORABASE_TOKEN` hands it to every cloud
  * command. Where a login is still wanted, `CORABASE_CLOUD_PASSWORD` is how a
  * secret store hands the password over without it appearing on a command line.
@@ -95,7 +95,7 @@ export function passwordOnTheCommandLine(args: { "--password"?: string }): boole
 
 export async function loginCommand(rawArgs: string[]): Promise<void> {
     // Strictly, through the family's own parser. `arg(…, { permissive: true })`
-    // dropped an undeclared flag on the floor, so `corabase cloud login --emial
+    // dropped an undeclared flag on the floor, so `cora cloud login --emial
     // me@example.com` prompted for an email as though nothing had been typed.
     const { flags: args } = parseCloudArgs({
         spec: LOGIN_FLAGS,
@@ -264,7 +264,7 @@ async function confirmLinkedControlPlane(url: string): Promise<void> {
 }
 
 export async function logoutCommand(rawArgs: string[]): Promise<void> {
-    // Only the globals, but parsed. `corabase cloud logout --frobnicate` exited 0
+    // Only the globals, but parsed. `cora cloud logout --frobnicate` exited 0
     // and signed the session out anyway — the one shape of this bug that also
     // destroys something.
     parseCloudArgs({ spec: {},
@@ -316,7 +316,7 @@ maxPositionals: 0 });
         await whoamiToken(client, url);
         return;
     }
-    // Nor is the token `corabase cloud init --claim` stored for this directory's
+    // Nor is the token `cora cloud init --claim` stored for this directory's
     // project, which `requireClient` picked over the login. Asking `/auth/me`
     // with it used to be refused, and the refusal deleted the token and the
     // only stored copy of the claim link. What it can answer is what it holds,
@@ -329,7 +329,7 @@ maxPositionals: 0 });
     try {
         const user = await client.auth.getUser();
         if (!user) {
-            fail("Session is no longer valid.", "Run `corabase cloud login` again.", "session_invalid");
+            fail("Session is no longer valid.", "Run `cora cloud login` again.", "session_invalid");
         }
         const link = readLink();
         emit(
@@ -371,7 +371,7 @@ slug: link.slug ?? null }
 }
 
 /**
- * `whoami` in a directory linked to a project `corabase cloud init --claim`
+ * `whoami` in a directory linked to a project `cora cloud init --claim`
  * provisioned: the project's own token, what it may do, the claim URL and
  * when the project expires unless someone claims it.
  */
@@ -397,7 +397,7 @@ async function whoamiGrant(
             console.log("");
             keyValues([
                 ["Host", url],
-                ["Credential", "the token `corabase cloud init --claim` stored (~/.rebase/credentials.json)"],
+                ["Credential", "the token `cora cloud init --claim` stored (~/.rebase/credentials.json)"],
                 ["Project", link ? `${link.projectName ?? ""} (${linked.projectId})`.trim() : linked.projectId],
                 ["Can", grants.length ? grants.map(g => g.capabilities.join(", ")).join("; ") : undefined],
                 ["Claim URL", chalk.bold(linked.grant.claimUrl)],
@@ -466,7 +466,7 @@ async function whoamiToken(client: CloudClient, url: string): Promise<void> {
 }
 
 /**
- * `corabase cloud access-token` — the bearer this CLI would send right now.
+ * `cora cloud access-token` — the bearer this CLI would send right now.
  *
  * For tools that reach the control plane on a person's behalf without a second
  * login: the MCP server reads a project's data through the console's Studio
@@ -475,7 +475,7 @@ async function whoamiToken(client: CloudClient, url: string): Promise<void> {
  * the same credential `requireClient` resolves — `CORABASE_TOKEN`, the token
  * `init --claim` stored for a linked project, or the login, refreshed first when
  * it is close to expiry — so the control plane checks it exactly as it checks
- * this CLI. The token is printed bare, so `$(corabase cloud access-token)` works.
+ * this CLI. The token is printed bare, so `$(cora cloud access-token)` works.
  */
 export async function accessTokenCommand(rawArgs: string[]): Promise<void> {
     parseCloudArgs({ spec: {},
@@ -488,7 +488,7 @@ maxPositionals: 0 });
     try {
         token = await freshAccessToken(client);
     } catch {
-        fail("The session could not be refreshed.", "Run `corabase cloud login` again.", "session_invalid");
+        fail("The session could not be refreshed.", "Run `cora cloud login` again.", "session_invalid");
     }
     // A session's token lapses; `CORABASE_TOKEN` and a claim token are returned as they are.
     const session = client.auth.getSession();

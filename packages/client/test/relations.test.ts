@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { createTableClient } from "../src/table";
-import { createRebaseClient as _createRebaseClient } from "../src/index";
+import { createCorabaseClient as _createRebaseClient } from "../src/index";
 import { buildQueryString, Transport } from "../src/transport";
 import { SDKQueryBuilder } from "../src/sdk_query_builder";
 import { mockRealtime } from "./support/fake-realtime";
@@ -28,7 +28,7 @@ afterEach(() => {
     testClients = [];
 });
 
-const createRebaseClient = (options: any) => {
+const createCorabaseClient = (options: any) => {
     const client = _createRebaseClient(options);
     testClients.push(client);
     return client;
@@ -780,9 +780,9 @@ name: "Z" });
 });
 
 // ==========================================================================
-// 13. E2E via createRebaseClient
+// 13. E2E via createCorabaseClient
 // ==========================================================================
-describe("E2E — createRebaseClient + include", () => {
+describe("E2E — createCorabaseClient + include", () => {
     it("full stack: data proxy → collection → transport → response", async () => {
         const fetchMock = jest.fn<typeof fetch>();
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(mockFindResponse([
@@ -794,7 +794,7 @@ tags: [{ id: 100,
 name: "a" }, { id: 101,
 name: "b" }] }
             ])), { status: 200 }));
-        const client = createRebaseClient({ baseUrl: "http://localhost:3100",
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3100",
 fetch: fetchMock,
 websocketUrl: "" });
         const r = await client.data.posts.include("author", "tags").find();
@@ -806,12 +806,12 @@ name: "Full" });
         expect(r.data[0].tags).toHaveLength(2);
     });
     it("collection caching: same slug returns same instance", () => {
-        const client = createRebaseClient({ baseUrl: "http://localhost" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost" });
         expect(client.table("posts")).toBe(client.table("posts"));
         expect(client.table("posts")).not.toBe(client.table("users"));
     });
     it("data proxy shorthand equals collection()", () => {
-        const client = createRebaseClient({ baseUrl: "http://localhost" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost" });
         expect(client.data.posts).toBe(client.data.table("posts"));
     });
 });
@@ -1117,27 +1117,27 @@ name: "X" });
 });
 
 // ==========================================================================
-// 21. createRebaseClient — data proxy edge cases
+// 21. createCorabaseClient — data proxy edge cases
 // ==========================================================================
-describe("createRebaseClient — data proxy edge cases", () => {
+describe("createCorabaseClient — data proxy edge cases", () => {
     it("accessing .then returns undefined (prevents accidental await)", () => {
-        const client = createRebaseClient({ baseUrl: "http://localhost" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost" });
         expect(Reflect.get(client.data, "then")).toBeUndefined();
     });
     it("accessing .toJSON returns undefined", () => {
-        const client = createRebaseClient({ baseUrl: "http://localhost" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost" });
         expect(Reflect.get(client.data, "toJSON")).toBeUndefined();
     });
     it("accessing .$$typeof returns undefined (React internal)", () => {
-        const client = createRebaseClient({ baseUrl: "http://localhost" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost" });
         expect(Reflect.get(client.data, "$$typeof")).toBeUndefined();
     });
     it("symbol properties return undefined", () => {
-        const client = createRebaseClient({ baseUrl: "http://localhost" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost" });
         expect(Reflect.get(client.data, Symbol.toPrimitive)).toBeUndefined();
     });
     it("top-level proxy: .then returns undefined", () => {
-        const client = createRebaseClient({ baseUrl: "http://localhost" });
+        const client = createCorabaseClient({ baseUrl: "http://localhost" });
         expect(Reflect.get(client, "then")).toBeUndefined();
     });
 });
@@ -1225,13 +1225,13 @@ labels: ["a", "b", "c"] }]));
 });
 
 // ==========================================================================
-// 24. E2E — createRebaseClient call() method
+// 24. E2E — createCorabaseClient call() method
 // ==========================================================================
-describe("createRebaseClient — call()", () => {
+describe("createCorabaseClient — call()", () => {
     it("call() sends POST to custom endpoint", async () => {
         const fetchMock = jest.fn<typeof fetch>();
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ data: { result: "ok" } }), { status: 200 }));
-        const client = createRebaseClient({ baseUrl: "http://localhost:3100",
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3100",
 fetch: fetchMock,
 websocketUrl: "" });
         const result = await client.call("my-endpoint", { foo: "bar" });
@@ -1248,7 +1248,7 @@ websocketUrl: "" });
     it("call() with leading slash", async () => {
         const fetchMock = jest.fn<typeof fetch>();
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ data: { ok: true } }), { status: 200 }));
-        const client = createRebaseClient({ baseUrl: "http://localhost:3100",
+        const client = createCorabaseClient({ baseUrl: "http://localhost:3100",
 fetch: fetchMock,
 websocketUrl: "" });
         await client.call("/my-endpoint");

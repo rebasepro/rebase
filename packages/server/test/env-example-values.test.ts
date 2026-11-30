@@ -2,7 +2,7 @@
  * Every value the scaffold's `.env` offers for a variable boot validates is one
  * boot accepts.
  *
- * `corabase init` copies `packages/cli/templates/template/.env.example` into every
+ * `cora init` copies `packages/cli/templates/template/.env.example` into every
  * new project's `.env`, comments and all, so its comments are the first — often
  * the only — reference for what a variable takes. `CORABASE_MIGRATE_ON_BOOT` was
  * documented there as `ensure` / `migrate` / `off`, while the boot schema is
@@ -18,12 +18,12 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { describe, it, expect } from "@jest/globals";
 import { z } from "zod";
-import { rebaseEnvSchema } from "../src/env";
+import { corabaseEnvSchema } from "../src/env";
 import { bootEnvExtension } from "../src/boot/env";
 
 const TEMPLATE_ENV = path.resolve(__dirname, "..", "..", "cli", "templates", "template", ".env.example");
 
-const shape: Record<string, z.ZodType> = { ...rebaseEnvSchema.shape, ...bootEnvExtension.shape };
+const shape: Record<string, z.ZodType> = { ...corabaseEnvSchema.shape, ...bootEnvExtension.shape };
 
 /** The labels of the enum under a field's optional / default / transform wrappers, if it is one. */
 function enumLabels(field: z.ZodType): string[] | undefined {

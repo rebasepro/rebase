@@ -26,9 +26,9 @@ jest.mock("@corabase/app", () => ({
     toPublicApiUrl: jest.requireActual<typeof import("../../app/src/hooks/useStudioBridge")>(
         "../../app/src/hooks/useStudioBridge"
     ).toPublicApiUrl,
-    useRebaseContext: () => ({ authController: { user: session.user } }),
+    useCorabaseContext: () => ({ authController: { user: session.user } }),
     useTranslation: () => ({ t: (key: string) => key }),
-    useRebaseClient: () => session.client,
+    useCorabaseClient: () => session.client,
     // The real picker is a popover; a row of buttons is enough to choose from.
     UserSelectPopover: ({ users, onUserSelected }: {
         users: Array<{ uid: string; email?: string | null }>;

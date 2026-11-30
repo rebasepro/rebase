@@ -427,7 +427,7 @@ export const vectorExtensionStatement = (): string =>
  *    library on the server, or the grant.
  *
  * Lives here rather than beside either caller because both need it: the boot
- * ensure raises the first through its action applier, and `corabase db push`
+ * ensure raises the first through its action applier, and `cora db push`
  * raises it out of `applyVectorDdl`. A hint on only one path is how a bare
  * `type "vector" does not exist` reaches somebody — which is the thing this
  * exists to prevent.

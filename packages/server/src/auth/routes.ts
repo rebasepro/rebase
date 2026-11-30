@@ -164,7 +164,7 @@ export interface AuthModuleConfig {
     magicLinkCreatesUsers?: boolean;
     /**
      * What a refresh token presented after its reuse window does to its
-     * session. See `RebaseAuthConfig.refreshTokenReuse`. Default `"reject"`.
+     * session. See `CorabaseAuthConfig.refreshTokenReuse`. Default `"reject"`.
      */
     refreshTokenReuse?: RefreshTokenReusePolicy;
     /**
@@ -172,7 +172,7 @@ export interface AuthModuleConfig {
      * register confirm-first: `POST /auth/register` answers the same "check
      * your inbox" whether or not the address already has an account, and
      * signs nobody in. Off by default. Needs email; the boot refuses it
-     * without. See `RebaseAuthConfig.requireEmailVerification`.
+     * without. See `CorabaseAuthConfig.requireEmailVerification`.
      */
     requireEmailVerification?: boolean;
 }

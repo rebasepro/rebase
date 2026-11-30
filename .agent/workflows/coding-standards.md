@@ -7,7 +7,7 @@ When contributing to the Corabase monorepo, you MUST adhere strictly to the foll
 
 ## 1. NEVER Use `as any` (ZERO TOLERANCE)
 - **Lazy casting is forbidden**: Do NOT use `as any` to bypass the TypeScript compiler. It defeats the entire purpose of a strongly-typed framework.
-- **Provide proper abstractions**: If an configuration object is dynamically passed (e.g., to a bootstrapper), define a rigorous interface (e.g., `RebaseAuthConfig` with an index signature `[key: string]: unknown` for extensibility) instead of leaving it as `unknown` and later casting it.
+- **Provide proper abstractions**: If an configuration object is dynamically passed (e.g., to a bootstrapper), define a rigorous interface (e.g., `CorabaseAuthConfig` with an index signature `[key: string]: unknown` for extensibility) instead of leaving it as `unknown` and later casting it.
 - **Narrow types safely**: Use type guards (`typeof`, `instanceof`, custom type predicates) rather than forcing assertions. If you must use assertions, cast to a specific, modeled interface representing reality, NEVER `any`.
 - **A structural cast is the same offence.** `driver as { executeSql?: ... }` is `as any` written so it does not look like one: it asserts a shape the compiler never checked, and it is exactly the pattern that reaches for a method the driver may not have. To run raw SQL, narrow `driver.admin` with the `isSQLAdmin` guard from `@corabase/types`:
 
@@ -24,7 +24,7 @@ When contributing to the Corabase monorepo, you MUST adhere strictly to the foll
 
 ## 2. Framework Configuration Completeness
 - Provide exhaustive typings for all core modules (`init.ts`, routing, middlewares).
-- Treat `RebaseBackendConfig` and similar orchestrating structures as first-class schemas. Avoid abstracting them too far unless strictly bounded by Generics.
+- Treat `CorabaseBackendConfig` and similar orchestrating structures as first-class schemas. Avoid abstracting them too far unless strictly bounded by Generics.
 
 ## 3. Secure by Default, Delegation by Choice
 - Corabase acts as a true Backend-as-a-Service (BaaS).
@@ -91,7 +91,7 @@ Corabase is past its public beta, so other people's code calls it. Breaking chan
 
   - The JSDoc `@deprecated` line names the replacement, so the editor strikes the old name through and says what to write.
   - At runtime it calls `warnDeprecated(key, message)` from `@corabase/common`, which prints once per process per key. Key it `<package>.<name>`; the message names the replacement.
-  - A deprecated type, prop or plugin key that has no call site of its own warns where Corabase reads it (for example, `<Rebase>` warns once per plugin that sets a deprecated hook).
+  - A deprecated type, prop or plugin key that has no call site of its own warns where Corabase reads it (for example, `<Corabase>` warns once per plugin that sets a deprecated hook).
 - **Do not change what an existing public name means.** If behaviour must change, add a new name with the new behaviour and deprecate the old one. A change that cannot take a new name goes under `### Changed` in the CHANGELOG, saying what callers will see.
 - **An alias gets a test.** One test proves the old name still works and warns exactly once.
 - **The CHANGELOG gets a `### Deprecated` entry** for every alias, naming its replacement.

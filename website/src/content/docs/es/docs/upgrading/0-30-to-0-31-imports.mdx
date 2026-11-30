@@ -1,5 +1,5 @@
 ---
-sourceHash: db208bfbffd1dbc2
+sourceHash: a9ef135d04c48bdc
 slug: es/docs/upgrading/0-30-to-0-31-imports
 title: Importaciones que cambiaron de lugar en 0.31
 sidebar_label: Importaciones movidas en 0.31
@@ -14,7 +14,7 @@ Los paquetes del kernel solo describen tablas, por lo que todo lo que describe u
 
 `corabase migrate sdk-calls` (parte de `corabase migrate collections-to-tables`) mueve cada una de las importaciones que figuran a continuación a su nuevo paquete —fusionándolas en una importación de dicho paquete que el archivo ya tenga, conservando `import type`, `type` en línea y los alias `as`— y añade el paquete a las dependencias del paquete del workspace que lo importa; ejecute `pnpm install` después. Una importación de un nombre eliminado, una importación de espacio de nombres (namespace import), un `export *`, un `import()` dinámico o un `require()` que use un nombre reubicado es un paso manual numerado.
 
-Esta lista se genera a partir de `tooling/scripts/headless-guard/moved-symbols.json`, la tabla que lee el codemod. Consulte [`corabase migrate`](/docs/cli/schema/#corabase-migrate) para conocer el comando, y [Personalizar una tabla](/docs/frontend/customize-table/) para ver dónde se utilizan los tipos del panel.
+Esta lista se genera a partir de `tooling/scripts/headless-guard/moved-symbols.json`, la tabla que lee el codemod. Consulte [`corabase migrate`](/docs/cli/schema/#cora-migrate) para conocer el comando, y [Personalizar una tabla](/docs/frontend/customize-table/) para ver dónde se utilizan los tipos del panel.
 
 {/* moved-imports:start — written by tooling/scripts/docs-verify/moved-imports-guide.mjs from moved-symbols.json; do not edit by hand */}
 

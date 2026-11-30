@@ -1,5 +1,5 @@
 ---
-sourceHash: 36e17d8331ca956b
+sourceHash: 95940abbffd5c261
 title: Runtime und Bundles
 sidebar_label: Runtime & Bundles
 description: Wie ein Corabase-Projekt in ein Projekt-Bundle und eine versionierte Runtime aufgeteilt wird und warum diese Trennung Upgrades, Multi-Repo-Apps und Managed Hosting ermöglicht.
@@ -27,7 +27,7 @@ Die Runtime, die Sie selbst hosten, ist dieselbe Runtime, die Corabase Cloud aus
 ## Ein Bundle bauen
 
 ```bash
-corabase build
+cora build
 ```
 
 Dies regeneriert das Datenbankschema aus Ihren Tabellen, führt eine Typprüfung durch, kompiliert sie, löst Import-Spezifizierer auf, sodass Node die Ausgabe direkt laden kann, und schreibt `dist-bundle/` mit folgendem Inhalt:
@@ -47,7 +47,7 @@ Es lohnt sich, das Manifest zu verstehen, denn es ist genau das, was eine Runtim
 ```jsonc
 {
   "bundleFormat": 3,
-  "runtime": { "range": "^1", "builtAgainst": "0.38.1", "contract": 2 },
+  "runtime": { "range": "^1", "builtAgainst": "0.39.0", "contract": 2 },
   "schemaVersion": "v2:3f0c9a1e7d2b5c48",
   "kind": "backend",
   "entry": {
@@ -71,31 +71,31 @@ Es lohnt sich, das Manifest zu verstehen, denn es ist genau das, was eine Runtim
 ## Ein Bundle ausführen
 
 ```bash
-corabase start                       # locally
+cora start                       # locally
 docker run -v ./dist-bundle:/bundle rebasepro/server   # anywhere
 ```
 
-`corabase start` lädt das Bundle im selben Prozess (in-process), sodass Signale und Stack-Traces Sie direkt erreichen. Lokal verlinkt es Ihre bereits installierten Abhängigkeiten in das Bundle, sodass keine zweite Installation nötig ist; ein Deployment installiert stattdessen die eigene `package.json` des Bundles.
+`cora start` lädt das Bundle im selben Prozess (in-process), sodass Signale und Stack-Traces Sie direkt erreichen. Lokal verlinkt es Ihre bereits installierten Abhängigkeiten in das Bundle, sodass keine zweite Installation nötig ist; ein Deployment installiert stattdessen die eigene `package.json` des Bundles.
 
 ## Kompatibilität
 
 Zwei Versionsnummern bestimmen, ob ein Bundle und eine Runtime zusammenarbeiten können, und es handelt sich dabei bewusst nicht um die Paketversion.
 
-**`bundleFormat`** ist das On-Disk-Layout. Eine Runtime verweigert ein neueres Format, anstatt es nur teilweise zu laden. Ein älteres Bundle auf einer neueren Runtime funktioniert weiterhin, sofern das Layout dies zulässt — das ist der Zweck dieser Trennung — mit einer Ausnahme: **Ein Bundle im Format 1 oder Format 2 wird von einer 0.31-Runtime verweigert**. Diese Bundles enthalten `config/collections` — `defineCollection`-Objekte — und eine Runtime, die nur `backend/schema` liest, hat keine Möglichkeit, diese einzulesen; das Starten eines solchen Bundles würde die Datenbank introspektieren, anstatt die deklarierten Tabellen bereitzustellen. Die Fehlermeldung benennt die Lösung: Führen Sie [`corabase migrate collections-to-tables`](/docs/cli/schema/#corabase-migrate) auf dem Quellcode des Projekts aus und bauen Sie das Bundle anschließend neu.
+**`bundleFormat`** ist das On-Disk-Layout. Eine Runtime verweigert ein neueres Format, anstatt es nur teilweise zu laden. Ein älteres Bundle auf einer neueren Runtime funktioniert weiterhin, sofern das Layout dies zulässt — das ist der Zweck dieser Trennung — mit einer Ausnahme: **Ein Bundle im Format 1 oder Format 2 wird von einer 0.31-Runtime verweigert**. Diese Bundles enthalten `config/collections` — `defineCollection`-Objekte — und eine Runtime, die nur `backend/schema` liest, hat keine Möglichkeit, diese einzulesen; das Starten eines solchen Bundles würde die Datenbank introspektieren, anstatt die deklarierten Tabellen bereitzustellen. Die Fehlermeldung benennt die Lösung: Führen Sie [`cora migrate collections-to-tables`](/docs/cli/schema/#cora-migrate) auf dem Quellcode des Projekts aus und bauen Sie das Bundle anschließend neu.
 
 **`runtime.contract`** ist die Schnittstelle zwischen einem Bundle und der Engine; mit Version 0.31 wurde diese auf `2` geändert. Innerhalb einer Major-Version des Contracts bleibt jedes Bundle, das validiert wurde, weiterhin gültig. Patches und Minor-Versionen sind Drop-in-kompatibel; eine Major-Version ist es nicht, und eine Runtime verweigert ein Bundle aus einer anderen Major-Version, anstatt zu starten und sich später fehlerhaft zu verhalten.
 
 Aus diesem Grund ist ein Upgrade von Corabase in einem selbst gehosteten Deployment lediglich eine Änderung des Tags:
 
 ```yaml
-image: rebasepro/server:0.38.1   # a newer tag — your bundle is untouched
+image: rebasepro/server:0.39.0   # a newer tag — your bundle is untouched
 ```
 
 ## Die Entwicklung nutzt denselben Pfad
 
-`corabase dev` startet dieselbe Runtime über Ihrem TypeScript-Quellcode anstelle eines kompilierten Bundles. Hot-Reload funktioniert weiterhin, und die Entwicklung spiegelt die Produktion zuverlässig wider, da beide denselben Boot-Pfad durchlaufen, anstatt zwei Implementierungen zu nutzen, die auseinanderdriften können.
+`cora dev` startet dieselbe Runtime über Ihrem TypeScript-Quellcode anstelle eines kompilierten Bundles. Hot-Reload funktioniert weiterhin, und die Entwicklung spiegelt die Produktion zuverlässig wider, da beide denselben Boot-Pfad durchlaufen, anstatt zwei Implementierungen zu nutzen, die auseinanderdriften können.
 
-Ein Projekt, das Funktionen benötigt, die die Standard-Runtime nicht bietet, kann dennoch eine eigene `backend/src/index.ts` schreiben und den Server als Bibliothek importieren. `corabase dev` erkennt dies und führt es aus. Siehe [Benutzerdefinierter Server](/docs/backend/custom-server/) — Sie verlieren dabei die Standard-Runtime, nicht jedoch die API-Oberfläche.
+Ein Projekt, das Funktionen benötigt, die die Standard-Runtime nicht bietet, kann dennoch eine eigene `backend/src/index.ts` schreiben und den Server als Bibliothek importieren. `cora dev` erkennt dies und führt es aus. Siehe [Benutzerdefinierter Server](/docs/backend/custom-server/) — Sie verlieren dabei die Standard-Runtime, nicht jedoch die API-Oberfläche.
 
 ## Was die Runtime aus der Umgebung liest
 

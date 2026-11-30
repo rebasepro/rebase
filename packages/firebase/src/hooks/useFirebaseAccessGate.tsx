@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { deepEqual as equal } from "fast-equals";
 
 import { StorageSource, User } from "@corabase/types";
-import { AuthController, RebaseData } from "@corabase/cms-types";
+import { AuthController, CorabaseData } from "@corabase/cms-types";
 
 /**
  * Client-side gate that decides whether a Firebase-authenticated user
@@ -27,7 +27,7 @@ export type FirebaseAccessGate<USER extends User = User> = (props: {
     /**
      * Unified data access API
      */
-    data: RebaseData;
+    data: CorabaseData;
 
     /**
      * Used storage implementation
@@ -54,7 +54,7 @@ export function useFirebaseAccessGate<USER extends User = User>
      disabled?: boolean,
      authController: AuthController<USER>,
      accessGate?: boolean | FirebaseAccessGate<USER>,
-     data: RebaseData;
+     data: CorabaseData;
      storageSource: StorageSource;
  }): {
     canAccessMainView: boolean,

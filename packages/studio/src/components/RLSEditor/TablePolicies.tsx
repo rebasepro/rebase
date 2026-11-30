@@ -20,7 +20,7 @@ import {
     ConfirmationDialog,
     useApiBase,
     useApiConfig,
-    useRebaseContext,
+    useCorabaseContext,
     useSnackbarController,
     useStudioCapabilities,
     useStudioSchemaEditing,
@@ -131,7 +131,7 @@ export interface TablePoliciesProps {
  * there is one place a policy is listed, edited and dropped.
  */
 export function TablePolicies({ schemaName, tableName, rlsEnabled, policies, isJunction = false, onChanged }: TablePoliciesProps) {
-    const { databaseAdmin } = useRebaseContext();
+    const { databaseAdmin } = useCorabaseContext();
     const snackbarController = useSnackbarController();
     const { t } = useTranslation();
     // The tables the server declares, with the policies it compiles for each:

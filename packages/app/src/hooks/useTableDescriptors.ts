@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { RebaseApiError } from "@corabase/types";
-import type { RebaseClient, SchemaAPI, TableDescriptor } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
+import type { CorabaseClient, SchemaAPI, TableDescriptor } from "@corabase/types";
 import { useAuthController } from "./useAuthController";
-import { useRebaseClient } from "./useRebaseClient";
+import { useCorabaseClient } from "./useCorabaseClient";
 
 /**
  * Where the tables are: being fetched, here, or not to be had.
@@ -100,8 +100,8 @@ function asError(error: unknown): Error {
  * `SCHEMA_UNAVAILABLE` error carrying the original response as `cause`; the
  * server's own refusal (no auth configured) carries none.
  */
-function unavailableReasonOf(error: RebaseApiError): TableDescriptorsUnavailableReason {
-    return error.cause instanceof RebaseApiError ? "predates-route" : "no-auth";
+function unavailableReasonOf(error: CorabaseApiError): TableDescriptorsUnavailableReason {
+    return error.cause instanceof CorabaseApiError ? "predates-route" : "no-auth";
 }
 
 /** What the hook last learned, and for which caller and reload. */
@@ -116,7 +116,7 @@ interface Settled {
 
 /**
  * The tables the backend serves the signed-in caller, from
- * `client.schema.tables()` — what `<RebaseCMS>` projects into its default
+ * `client.schema.tables()` — what `<CorabaseCMS>` projects into its default
  * collections and what every schema-aware Studio view renders from. It lives
  * here, in the runtime both register into, so Studio reads the tables with or
  * without a CMS on the page.
@@ -138,7 +138,7 @@ interface Settled {
  */
 export function useTableDescriptors(options: UseTableDescriptorsOptions = {}): TableDescriptorsState {
     const enabled = options.enabled ?? true;
-    const client = useRebaseClient<RebaseClient>();
+    const client = useCorabaseClient<CorabaseClient>();
     const schema = client?.schema;
     const authController = useAuthController();
 
@@ -153,7 +153,7 @@ export function useTableDescriptors(options: UseTableDescriptorsOptions = {}): T
     const active = enabled && schema !== undefined && typeof caller === "string";
     const identity = active ? `${caller}#${reloads}` : undefined;
 
-    // A backend that comes back — `corabase dev` restarting after a table file
+    // A backend that comes back — `cora dev` restarting after a table file
     // changed, a deploy — may serve other tables than it did, and the page
     // showed a new table only after a manual reload. The socket reconnecting
     // is the sign it came back; an unchanged schema answers the ETag with 304.
@@ -183,7 +183,7 @@ export function useTableDescriptors(options: UseTableDescriptorsOptions = {}): T
             },
             (error: unknown) => {
                 if (!current) return;
-                if (error instanceof RebaseApiError && error.code === SCHEMA_UNAVAILABLE) {
+                if (error instanceof CorabaseApiError && error.code === SCHEMA_UNAVAILABLE) {
                     setSettled({ identity, tables: NO_TABLES, status: "ready", error: undefined, unavailableReason: unavailableReasonOf(error) });
                     return;
                 }

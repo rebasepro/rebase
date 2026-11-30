@@ -15,7 +15,7 @@ database.
 | `backend/schema/index.ts` | backend | every table the backend serves, and `defaultRls` for `rls: "inherit"` |
 | `frontend/src/cms/orders.tsx` | browser | `customizeTable<typeof orders>("orders", …)` — labels, enum colours, and `referenceTo: "fs_events"` on `sourceEventId` |
 | `frontend/src/cms/events.ts` | browser | `defineFirestoreCollection({ slug: "fs_events", path: "events", … })` — its `customerId` targets the `customers` table |
-| `frontend/src/App.tsx` | browser | `<Rebase client dataSources={[firestoreSource]}>` and `<RebaseCMS tableCustomizations externalCollections>` |
+| `frontend/src/App.tsx` | browser | `<Corabase client dataSources={[firestoreSource]}>` and `<CorabaseCMS tableCustomizations externalCollections>` |
 | `frontend/src/firebase.ts` | browser | the Firebase app, from `.env` |
 
 The backend knows only `backend/schema`. It never sees Firestore, and nothing
@@ -41,10 +41,10 @@ defaults the admin derives from the table.
 pnpm install                         # once, from the repository root
 cp examples/hybrid/.env.example examples/hybrid/.env   # then fill in your Firebase project
 cd examples/hybrid
-pnpm dev                             # corabase dev: a managed Postgres, the backend and the admin
+pnpm dev                             # cora dev: a managed Postgres, the backend and the admin
 ```
 
-Without `DATABASE_URL`, `corabase dev` starts a managed development database and
+Without `DATABASE_URL`, `cora dev` starts a managed development database and
 creates the two tables from `backend/schema`. Sign in, create a customer, add a
 document under `events` in Firestore with that customer's id in `customerId`,
 and open it from **Live events (Firestore)**.

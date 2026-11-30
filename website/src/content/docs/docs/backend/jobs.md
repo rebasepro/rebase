@@ -28,18 +28,18 @@ external system.
 :::note[Where this goes]
 **Managed runtime** — nowhere. `jobs` takes handler *functions*, which no
 environment variable and no `backend/storage.ts` or `backend/hooks.ts` export can carry, so a scaffolded
-project cannot enable the queue. Run `corabase eject` (or write a
+project cannot enable the queue. Run `cora eject` (or write a
 [custom server](/docs/backend/custom-server/)) to reach it. `CORABASE_JOB_WORKERS`
 in `.env` only decides whether an already-enabled queue's workers run in *this*
 process.
 
-**Ejected** — the `jobs` block on `initializeRebaseBackend({ … })`, as below.
+**Ejected** — the `jobs` block on `initializeCorabaseBackend({ … })`, as below.
 
 The full map is in [Backend Overview](/docs/backend/#where-each-option-lives).
 :::
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     jobs: {
         enabled: true,
         tasks: {
@@ -77,7 +77,7 @@ day instead of 43,200.
 ## Enqueueing
 
 ```typescript no-verify
-const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true, tasks } });
+const { jobQueue } = await initializeCorabaseBackend({ jobs: { enabled: true, tasks } });
 
 await jobQueue?.enqueue("send-welcome", { email: "ada@example.com" });
 ```
@@ -189,13 +189,13 @@ than being dead-lettered.
 
 ## Storage orphan scans
 
-`corabase storage orphans` runs on this queue when it is on: each scan, and each
+`cora storage orphans` runs on this queue when it is on: each scan, and each
 delete from a scan, is a `storage.orphans` job, with one attempt. The backend
 registers the handler itself, in every process with storage configured, and
 only processes whose job workers are on run it. A scan is bound by
 `timeoutMs` like any job, so a source too big to scan in 15 minutes needs a
 higher `timeoutMs`, or 0. Without the queue, the server runs the scan inside
-its own process instead. See [the CLI](/docs/cli/#corabase-storage).
+its own process instead. See [the CLI](/docs/cli/#cora-storage).
 
 ## Durable webhooks
 
@@ -206,7 +206,7 @@ drops the event. Hand it the queue and each delivery becomes a row:
 ```typescript no-verify
 import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@corabase/server";
 
-const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true } });
+const { jobQueue } = await initializeCorabaseBackend({ jobs: { enabled: true } });
 
 const dispatcher = new WebhookDispatcher({ jobQueue });
 dispatcher.setWebhooks(myWebhooks);

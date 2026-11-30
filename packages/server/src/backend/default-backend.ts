@@ -8,7 +8,7 @@
  * services, for code that has no backend in hand — a function file, a script,
  * a test.
  *
- * `initializeRebaseBackend` installs its backend here. `createRebaseBackend`
+ * `initializeCorabaseBackend` installs its backend here. `createCorabaseBackend`
  * does not: a backend built by hand answers for itself
  * (`backend.services`, `backend.rebase`) and sets nothing anyone else reads,
  * so two of them in one process stay two. Make one of them the default when
@@ -16,13 +16,13 @@
  *
  * @module
  */
-import type { RebaseServerClient } from "@corabase/types";
+import type { CorabaseServerClient } from "@corabase/types";
 import { processJwtService, setDefaultJwtService } from "../auth/jwt";
 import { setDefaultAccessControl } from "../auth/access";
 import { configureCredentials } from "../auth/verify-credential";
 import { configureUserPicking } from "../auth/user-picking";
 import { setSharedRateLimitStore } from "../auth/rate-limiter";
-import { _initRebase } from "../singleton";
+import { _initCorabase } from "../singleton";
 import { setDefaultBackendScope } from "./scope";
 import type { BackendServices } from "./services";
 
@@ -33,11 +33,11 @@ import type { BackendServices } from "./services";
  *
  * @example
  * ```ts
- * const backend = await createRebaseBackend({ database, auth, collections, provision: true });
+ * const backend = await createCorabaseBackend({ database, auth, collections, provision: true });
  * setDefaultBackend(backend); // `import { rebase } from "@corabase/server"` is now this backend, everywhere
  * ```
  */
-export function setDefaultBackend(backend: { rebase: RebaseServerClient; services: BackendServices }): void {
+export function setDefaultBackend(backend: { rebase: CorabaseServerClient; services: BackendServices }): void {
     const { services } = backend;
     // A backend given no JWT secret signs with the process default already;
     // installing that as the default would point it at itself.
@@ -46,6 +46,6 @@ export function setDefaultBackend(backend: { rebase: RebaseServerClient; service
     configureCredentials({ apiKeyStore: services.apiKeyStore, authAdapter: services.authAdapter });
     configureUserPicking(services.tables);
     setSharedRateLimitStore(services.rateLimitStore);
-    _initRebase(backend.rebase);
+    _initCorabase(backend.rebase);
     setDefaultBackendScope({ rebase: backend.rebase, topics: services.topics, queues: services.queues });
 }

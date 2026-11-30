@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 /**
  * Builds the admin panel a project with no code is served at `/_studio` by
- * the zero-code BaaS runtime image and `corabase dev --zero-code`: the content
+ * the zero-code BaaS runtime image and `cora dev --zero-code`: the content
  * (`@corabase/cms`, every served table as a collection) and the Studio,
  * composed as a scaffolded frontend composes them (standalone/StandalonePanel).
  */

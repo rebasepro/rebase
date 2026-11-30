@@ -1,5 +1,5 @@
 /**
- * The RLS half of `corabase doctor`, and the exit code `--policies` gates CI on.
+ * The RLS half of `cora doctor`, and the exit code `--policies` gates CI on.
  *
  * Lives beside `doctor-cli.ts` rather than inside it because that file runs
  * `main()` on import: a gate whose failure modes cannot be unit-tested is how
@@ -26,7 +26,7 @@ import { validatePolicyPgRoles, warnOnAnonymousGrants } from "../security/rls-en
 export type PolicyCheckStatus = "ok" | "problems" | "unchecked";
 
 /**
- * The exit code for `corabase doctor --policies`.
+ * The exit code for `cora doctor --policies`.
  *
  * A gate that could not run has not passed. Only a completed, clean check
  * exits 0 — anything else, including "we never opened a connection", is a

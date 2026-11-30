@@ -1,6 +1,6 @@
 import React from "react";
 import {
-    useRebaseRegistry,
+    useCorabaseRegistry,
     useAuthController,
     useComponentOverride
 } from "@corabase/app";
@@ -20,26 +20,26 @@ import type { AuthControllerExtended } from "@corabase/cms-types";
  *
  * @example
  * ```tsx
- * <RebaseAuthGate>
+ * <CorabaseAuthGate>
  *   <MyCustomApp />
- * </RebaseAuthGate>
+ * </CorabaseAuthGate>
  * ```
  */
-export function RebaseAuthGate({
+export function CorabaseAuthGate({
     children,
     logo,
     logoDark
 }: {
     children: React.ReactNode;
-    /** The logo the built-in sign-in screen shows. `<RebaseShell logo>` passes its own. */
+    /** The logo the built-in sign-in screen shows. `<CorabaseShell logo>` passes its own. */
     logo?: string;
     /** The sign-in screen's logo in the dark theme. Falls back to `logo`. */
     logoDark?: string;
 }) {
-    const registry = useRebaseRegistry();
+    const registry = useCorabaseRegistry();
     const authController = useAuthController();
-    // `<RebaseAuth loginView>` is an element and wins; `"Auth.LoginView"` in
-    // `<Rebase components>` replaces or wraps the built-in screen.
+    // `<CorabaseAuth loginView>` is an element and wins; `"Auth.LoginView"` in
+    // `<Corabase components>` replaces or wraps the built-in screen.
     const ResolvedLoginView = useComponentOverride("Auth.LoginView", LoginView);
 
     if (authController?.initialLoading) {
@@ -68,3 +68,7 @@ export function RebaseAuthGate({
 
     return <>{children}</>;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseAuthGate` in 0.39. */
+export { CorabaseAuthGate as RebaseAuthGate };

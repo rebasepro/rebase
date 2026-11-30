@@ -2,14 +2,14 @@
  * Auth-config fetch helper for the Corabase React frontend.
  *
  * The former per-endpoint auth client (login, register, refresh, OAuth,
- * sessions, …) has been removed: `useRebaseAuthController` now delegates to
+ * sessions, …) has been removed: `useCorabaseAuthController` now delegates to
  * the headless SDK's `client.auth` (from `@corabase/client`), which is the
  * single source of truth for the auth session. The only piece that remains
  * here is the unauthenticated `/api/auth/config` probe used to detect
  * bootstrap mode and enabled providers before a session exists.
  */
 
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 import type { AuthConfigDocument } from "@corabase/types";
 import { DEFAULT_API_PATH } from "../hooks/ApiConfigContext";
 
@@ -19,14 +19,14 @@ async function handleResponse<T>(response: Response): Promise<T> {
         data = await response.json();
     } catch (parseError) {
         // Response wasn't JSON - could be network error or server issue
-        throw new RebaseApiError(
+        throw new CorabaseApiError(
             `Server returned non-JSON response (status: ${response.status})`,
             { status: response.status, code: "PARSE_ERROR" }
         );
     }
 
     if (!response.ok) {
-        throw new RebaseApiError(
+        throw new CorabaseApiError(
             (data as Record<string, Record<string, string>>).error?.message || "Request failed",
             {
                 status: response.status,
@@ -40,19 +40,19 @@ async function handleResponse<T>(response: Response): Promise<T> {
 
 /**
  * Wrapper for fetch that catches generic network failures (like server down)
- * and translates them to a {@link RebaseApiError} with code `NETWORK_ERROR`.
+ * and translates them to a {@link CorabaseApiError} with code `NETWORK_ERROR`.
  */
 async function fetchWithHandling(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
     try {
         return await fetch(input, init);
     } catch (error: unknown) {
         if (error instanceof TypeError && error.message.includes("Failed to fetch")) {
-            throw new RebaseApiError(
+            throw new CorabaseApiError(
                 "Failed to connect to the backend server. The backend might be down or failed to initialize (e.g., database connection timeout).",
                 { code: "NETWORK_ERROR", cause: error }
             );
         }
-        throw new RebaseApiError(
+        throw new CorabaseApiError(
             "Network error: " + (error instanceof Error ? error.message : String(error)),
             { code: "NETWORK_ERROR", cause: error }
         );

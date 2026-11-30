@@ -15,7 +15,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import { RebaseApiError, col, defineTable, rel } from "@corabase/types";
+import { CorabaseApiError, col, defineTable, rel } from "@corabase/types";
 import { compileSchema } from "@corabase/common";
 
 import { planSchema } from "../src/schema/plan/plan-schema";
@@ -87,7 +87,7 @@ async function outcome(work: () => Promise<unknown[] | number>): Promise<string>
         const result = await work();
         return `served ${typeof result === "number" ? result : result.length}`;
     } catch (error) {
-        if (error instanceof RebaseApiError) return String(error.code);
+        if (error instanceof CorabaseApiError) return String(error.code);
         return typeof error === "object" && error !== null && "code" in error ? String(error.code) : String(error);
     }
 }

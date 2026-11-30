@@ -1,5 +1,5 @@
 ---
-sourceHash: f48a0474415009d4
+sourceHash: ed843c0ca4dc54cb
 slug: de/docs/troubleshooting
 title: Fehlerbehebung
 description: Fehler, die das Starten oder Ausliefern eines Corabase-Backends verhindern – eine nicht erreichbare Datenbank, falsche Anmeldedaten, eine fehlende Erweiterung, RLS-Verweigerung, Schema-Drift, ein belegter Port, eine nicht ladbare Funktion – und wie die einzelnen Fehler aussehen.
@@ -7,7 +7,7 @@ description: Fehler, die das Starten oder Ausliefern eines Corabase-Backends ver
 
 Fehler, die das Starten oder Ausliefern eines Corabase-Backends verhindern, wie diese jeweils auf dem Bildschirm aussehen und was dagegen zu tun ist.
 
-Der Boot-Vorgang schlägt laut und vollständig fehl. Wenn die Datenbank nicht erreichbar ist, die Zugangsdaten falsch sind oder das Schema nicht kompiliert oder angewendet werden kann, wirft `initializeRebaseBackend` einen Fehler, es wird nichts ausgeliefert und der Prozess wird mit `1` beendet. Es gibt keinen herabgesetzten Modus (Degraded Mode): Ein Server, der hochfährt und Anmeldungen beantwortet, während jede `/api/data/*`-Route fehlschlägt, ist schwerer zu diagnostizieren als einer, der gar nicht erst startet.
+Der Boot-Vorgang schlägt laut und vollständig fehl. Wenn die Datenbank nicht erreichbar ist, die Zugangsdaten falsch sind oder das Schema nicht kompiliert oder angewendet werden kann, wirft `initializeCorabaseBackend` einen Fehler, es wird nichts ausgeliefert und der Prozess wird mit `1` beendet. Es gibt keinen herabgesetzten Modus (Degraded Mode): Ein Server, der hochfährt und Anmeldungen beantwortet, während jede `/api/data/*`-Route fehlschlägt, ist schwerer zu diagnostizieren als einer, der gar nicht erst startet.
 
 Der erste Anlaufpunkt ist daher immer der letzte Eintrag im Log vor dem Exit.
 
@@ -45,7 +45,7 @@ docker compose up -d db       # the service a Corabase scaffold ships
 brew services start postgresql@18
 ```
 
-Oder führen Sie `corabase dev` ganz ohne `DATABASE_URL` aus; dadurch wird eine verwaltete PGlite-Datenbank für Sie gestartet, die keinerlei Installation erfordert.
+Oder führen Sie `cora dev` ganz ohne `DATABASE_URL` aus; dadurch wird eine verwaltete PGlite-Datenbank für Sie gestartet, die keinerlei Installation erfordert.
 
 Wenn Host und Port im Kasten nicht den Erwartungen entsprechen, ist die `DATABASE_URL` in `.env` nicht diejenige, die der Prozess eingelesen hat – prüfen Sie, ob eine zweite `.env`-Datei existiert, eine Shell-Variable bereits exportiert wurde oder ein Container gestartet wurde, bevor Sie die Datei bearbeitet haben.
 
@@ -62,11 +62,11 @@ Wenn Host und Port im Kasten nicht den Erwartungen entsprechen, ist die `DATABAS
 
 ## `SchemaDefinitionError` — das Schema kompiliert nicht
 
-Boot, `corabase db generate`, `db push`, `generate-sdk` und `doctor` kompilieren vor allem anderen die Tabellen, die `backend/schema/index.ts` exportiert, und stoppen, sobald eine Tabelle nicht kompiliert – kein `rls`, `"inherit"` ohne `defaultRls`, eine Relation zu einer Tabelle, die der Index nicht exportiert, ein `defineTable` in einer Geschwisterdatei, die der Index auslässt –, wobei jede Tabelle, jeder Schlüssel und jedes Problem auf einmal benannt werden. Beheben Sie jedes einzelne Problem; `corabase verify` gibt dieselbe Liste aus, ohne irgendetwas zu starten.
+Boot, `cora db generate`, `db push`, `generate-sdk` und `doctor` kompilieren vor allem anderen die Tabellen, die `backend/schema/index.ts` exportiert, und stoppen, sobald eine Tabelle nicht kompiliert – kein `rls`, `"inherit"` ohne `defaultRls`, eine Relation zu einer Tabelle, die der Index nicht exportiert, ein `defineTable` in einer Geschwisterdatei, die der Index auslässt –, wobei jede Tabelle, jeder Schlüssel und jedes Problem auf einmal benannt werden. Beheben Sie jedes einzelne Problem; `cora verify` gibt dieselbe Liste aus, ohne irgendetwas zu starten.
 
 ## `config/collections` wird verweigert
 
-Ein Projekt von vor Version 0.31 verwahrt sein Datenmodell in `config/collections`, was von nichts mehr gelesen wird: Die Runtime, jeder CLI-Befehl und ein Format-2-Bundle werden mit dem Hinweis auf `corabase migrate collections-to-tables` in der Meldung abgewiesen. Führen Sie dies auf einem sauberen Git-Tree aus; der Befehl schreibt das Projekt als `backend/schema` und `frontend/src/cms` um, verifiziert, dass das generierte SQL unverändert bleibt, und gibt die noch verbleibenden Schritte aus. Siehe [Upgrade von 0.30 auf 0.31](https://corabase.dev/docs/upgrading/0-30-to-0-31/).
+Ein Projekt von vor Version 0.31 verwahrt sein Datenmodell in `config/collections`, was von nichts mehr gelesen wird: Die Runtime, jeder CLI-Befehl und ein Format-2-Bundle werden mit dem Hinweis auf `cora migrate collections-to-tables` in der Meldung abgewiesen. Führen Sie dies auf einem sauberen Git-Tree aus; der Befehl schreibt das Projekt als `backend/schema` und `frontend/src/cms` um, verifiziert, dass das generierte SQL unverändert bleibt, und gibt die noch verbleibenden Schritte aus. Siehe [Upgrade von 0.30 auf 0.31](https://corabase.dev/docs/upgrading/0-30-to-0-31/).
 
 ## `type "vector" does not exist`
 
@@ -109,13 +109,13 @@ SCHEMA_DRIFT — Schema drift: table "posts" does not exist.
 Code und Datenbank stimmen nicht überein. In der Entwicklungsumgebung:
 
 ```bash
-corabase db push        # apply the tables to the database
-corabase doctor         # the full three-way drift report
+cora db push        # apply the tables to the database
+cora doctor         # the full three-way drift report
 ```
 
 Auf einem gemanagten Cloud-Tenant kann `db push` die Datenbank nicht erreichen – die Runtime wendet das Schema stattdessen beim Booten an; führen Sie daher ein Redeploy durch, anstatt zu pushen.
 
-Wenn eine Tabelle existiert, eine Spalte jedoch nicht, ist die Ursache meist eine Tabellendatei, die bearbeitet wurde, ohne sie neu zu generieren: Führen Sie `corabase schema generate` aus und pushen Sie erneut.
+Wenn eine Tabelle existiert, eine Spalte jedoch nicht, ist die Ursache meist eine Tabellendatei, die bearbeitet wurde, ohne sie neu zu generieren: Führen Sie `cora schema generate` aus und pushen Sie erneut.
 
 ## `Error: EOF` von `db push` auf der verwalteten Datenbank
 
@@ -124,7 +124,7 @@ Error: EOF
 ✗ atlas schema apply --to file://.rebase/sql/schema.sql --dry-run failed.
 ```
 
-Die verwaltete Entwicklungsdatenbank akzeptiert nur wenige Verbindungen gleichzeitig, und ein laufendes `corabase dev` belegt einige davon. Atlas, das den Push plant, öffnet zwei weitere, wovon eine unterbrochen wurde. Es wurde nichts angewendet, daher kann der Befehl bedenkenlos erneut ausgeführt werden; der Dev-Server schließt ungenutzte Verbindungen nach 30 Sekunden. Wenn der Fehler weiterhin auftritt, stoppen Sie `corabase dev` während des Pushs.
+Die verwaltete Entwicklungsdatenbank akzeptiert nur wenige Verbindungen gleichzeitig, und ein laufendes `cora dev` belegt einige davon. Atlas, das den Push plant, öffnet zwei weitere, wovon eine unterbrochen wurde. Es wurde nichts angewendet, daher kann der Befehl bedenkenlos erneut ausgeführt werden; der Dev-Server schließt ungenutzte Verbindungen nach 30 Sekunden. Wenn der Fehler weiterhin auftritt, stoppen Sie `cora dev` während des Pushs.
 
 Der Push schließt seine eigenen Verbindungen, bevor Atlas startet, was Atlas im Normalfall genügend Spielraum lässt, und der Fehler beschreibt, was geschehen ist.
 
@@ -134,13 +134,13 @@ Der Push schließt seine eigenen Verbindungen, bevor Atlas startet, was Atlas im
 Port 3001 is in use — trying 3002.
 ```
 
-Der Dev-Server bindet den nächsten freien Port und meldet dies. Diese Meldung ist wichtig, da alles andere – die `VITE_API_URL` Ihres Frontends, ein Lesezeichen, ein `curl` – immer noch auf den alten Port verweist. Die übliche Ursache ist ein vorheriges `corabase dev`, das den Socket noch belegt.
+Der Dev-Server bindet den nächsten freien Port und meldet dies. Diese Meldung ist wichtig, da alles andere – die `VITE_API_URL` Ihres Frontends, ein Lesezeichen, ein `curl` – immer noch auf den alten Port verweist. Die übliche Ursache ist ein vorheriges `cora dev`, das den Socket noch belegt.
 
 Übergeben Sie `--port`, um einen festen Port zu erzwingen, oder stoppen Sie den anderen Prozess. In der Produktion gibt es keinen Neuversuch: Der konfigurierte Port ist der Port, und `EADDRINUSE` ist ein fataler Fehler.
 
-## Das Backend ist abgestürzt und `corabase dev` läuft weiter
+## Das Backend ist abgestürzt und `cora dev` läuft weiter
 
-Ein Backend, das beim Booten einen Fehler auslöst, stoppt den Watcher nicht – es gibt den Stacktrace aus und wartet auf eine Dateiänderung. Wenn sich das Backend nicht innerhalb von `CORABASE_DEV_READY_TIMEOUT_MS` (standardmäßig 30 Sekunden) meldet, meldet `corabase dev` Folgendes:
+Ein Backend, das beim Booten einen Fehler auslöst, stoppt den Watcher nicht – es gibt den Stacktrace aus und wartet auf eine Dateiänderung. Wenn sich das Backend nicht innerhalb von `CORABASE_DEV_READY_TIMEOUT_MS` (standardmäßig 30 Sekunden) meldet, meldet `cora dev` Folgendes:
 
 ```
   ✗ The backend has not started after 30s.

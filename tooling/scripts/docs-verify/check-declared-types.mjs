@@ -14,10 +14,10 @@
  * to check. So the fence can say anything, and it did: the 2026-10-24 sweep found
  * this the commonest drift in every slice it read, with the gate green throughout.
  * `CronJobDefinition.name` documented as required (it is optional), an invented
- * `seedDefaultRoles` on the Postgres bootstrapper options, `RebasePlugin.slots` as
+ * `seedDefaultRoles` on the Postgres bootstrapper options, `CorabasePlugin.slots` as
  * `SlotContribution[]`, `AuthenticatedUser` without `isAnonymous` and `scopes`, a
  * `CollectionCallbacks` with six hooks out of seven, `BreadcrumbEntry.count`, a
- * `plugins` field on `RebaseCMSConfig`.
+ * `plugins` field on `CorabaseCMSConfig`.
  *
  * The check: every top-level `interface X` or `type X = { … }` in a fenced block
  * whose `X` is a type a `@corabase/*` package exports is compared, member by

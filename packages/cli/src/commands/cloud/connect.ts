@@ -1,5 +1,5 @@
 /**
- * `corabase cloud connect <url>` — add a self-hosted Corabase instance to your
+ * `cora cloud connect <url>` — add a self-hosted Corabase instance to your
  * Corabase account, so the Corabase connector in Claude reaches it as it reaches
  * every Cloud project.
  *
@@ -25,7 +25,7 @@ import fs from "fs";
 import path from "path";
 import chalk from "chalk";
 import inquirer from "inquirer";
-import { RebaseApiError } from "@corabase/client";
+import { CorabaseApiError } from "@corabase/client";
 import {
     requireClient,
     parseCloudArgs,
@@ -174,7 +174,7 @@ function requireInstanceUrl(input: string): string {
     if (!origin) {
         fail(
             `"${input}" is not an address the connector can reach.`,
-            "Pass the instance's public address, e.g. `corabase cloud connect your-app.com`.",
+            "Pass the instance's public address, e.g. `cora cloud connect your-app.com`.",
             "invalid_url"
         );
     }
@@ -187,7 +187,7 @@ function requireInstanceUrl(input: string): string {
 
 /** Refuse, with what it means here, a call the control plane answered with an error. */
 function reportLinkError(e: unknown, context: string): never {
-    if (e instanceof RebaseApiError) {
+    if (e instanceof CorabaseApiError) {
         if (e.status === 404 && isMissingRoute(e.message)) {
             fail(
                 "This control plane cannot add self-hosted instances yet.",
@@ -233,7 +233,7 @@ async function linkInstance(
     try {
         return await createLink(client, body);
     } catch (e) {
-        if (!(e instanceof RebaseApiError) || e.code !== "organization_required") reportLinkError(e, "Failed to add the instance");
+        if (!(e instanceof CorabaseApiError) || e.code !== "organization_required") reportLinkError(e, "Failed to add the instance");
         const organizations = organizationsIn(e.details);
         const interactive = !isJsonMode() && process.stdin.isTTY === true;
         if (interactive && organizations.length > 0) {
@@ -253,7 +253,7 @@ async function linkInstance(
         }
         const message = "You belong to several organizations; say which one the instance belongs to.";
         const hint = `Rerun with --org <id>: ${commandLine} --org ${organizations[0]?.id ?? "<id>"}. ` +
-            "`corabase cloud use <org>` makes one the default.";
+            "`cora cloud use <org>` makes one the default.";
         if (isJsonMode()) {
             printJson({ error: { message, code: "organization_required", hint, organizations } });
             process.exit(1);
@@ -283,7 +283,7 @@ export async function checkInstance(client: CloudClient, id: string): Promise<Ch
 
 /** A check that failed on the way — the control plane briefly down — rather than with an answer. */
 function isTransient(e: unknown): boolean {
-    return e instanceof RebaseApiError && (e.status === 0 || (e.status !== undefined && e.status >= 500));
+    return e instanceof CorabaseApiError && (e.status === 0 || (e.status !== undefined && e.status >= 500));
 }
 
 /** What a failed check means, for the waiting line. */
@@ -371,7 +371,7 @@ async function connectInstance(
     const linked = await linkInstance(
         client,
         { url: origin, name, ...(organizationId ? { organizationId } : {}) },
-        `corabase cloud connect ${input}`
+        `cora cloud connect ${input}`
     );
     const instance = linked.instance;
     const shownName = instance.name || name;
@@ -422,7 +422,7 @@ async function connectInstance(
     if (wrote) success(`Set ${PLATFORM_TOKEN_KEY_ENV} and ${PLATFORM_TOKEN_AUDIENCE_ENV} in ${wrote}. Restart the server to load them.`);
 
     if (flags.noWait) {
-        note(`Once it has restarted, ${chalk.bold(`corabase cloud connect ${input}`)} checks the connection.`);
+        note(`Once it has restarted, ${chalk.bold(`cora cloud connect ${input}`)} checks the connection.`);
         noteBlank();
         return;
     }
@@ -443,7 +443,7 @@ async function connectInstance(
         fail(
             `${instance.url} did not accept the connector within ${CHECK_TIMEOUT_MS / 60_000} minutes: ` +
                 `${describeCheckFailure(result)}.`,
-            `Set the two variables on that server, restart it, then run \`corabase cloud connect ${input}\` again.`,
+            `Set the two variables on that server, restart it, then run \`cora cloud connect ${input}\` again.`,
             "not_connected"
         );
     }
@@ -476,7 +476,7 @@ async function listCommand(client: CloudClient): Promise<void> {
             console.log("");
             if (instances.length === 0) {
                 console.log(chalk.gray("  No self-hosted instances in your Corabase account."));
-                console.log(chalk.gray("  Add one with ") + chalk.bold("corabase cloud connect <url>"));
+                console.log(chalk.gray("  Add one with ") + chalk.bold("cora cloud connect <url>"));
                 console.log("");
                 return;
             }
@@ -504,7 +504,7 @@ async function removeCommand(client: CloudClient, ref: string, yes: boolean): Pr
     if (!target) {
         fail(
             `No linked instance matches "${ref}".`,
-            "`corabase cloud connect --list` names them.",
+            "`cora cloud connect --list` names them.",
             "not_found"
         );
     }
@@ -542,12 +542,12 @@ export async function connectCommand(rawArgs: string[]): Promise<void> {
     const yes = flags["--yes"] === true;
 
     if ([list, remove !== undefined, input !== undefined].filter(Boolean).length > 1) {
-        fail("Pass one of: an address, --list, or --remove <url-or-id>.", "Run `corabase cloud connect --help`.", "usage");
+        fail("Pass one of: an address, --list, or --remove <url-or-id>.", "Run `cora cloud connect --help`.", "usage");
     }
     if (!list && remove === undefined && !input) {
         fail(
-            "Name the instance to add: `corabase cloud connect <url>`.",
-            "Its public address, e.g. `corabase cloud connect your-app.com`. `--list` shows the ones already added.",
+            "Name the instance to add: `cora cloud connect <url>`.",
+            "Its public address, e.g. `cora cloud connect your-app.com`. `--list` shows the ones already added.",
             "usage"
         );
     }

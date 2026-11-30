@@ -3,8 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { resolveAuthOptions } from "../src/boot/options";
-import type { RebaseBootEnv } from "../src/boot/env";
-import type { RebaseAuthConfig } from "../src/backend/options";
+import type { CorabaseBootEnv } from "../src/boot/env";
+import type { CorabaseAuthConfig } from "../src/backend/options";
 import * as authModule from "../src/auth";
 
 /**
@@ -47,24 +47,24 @@ function shippedProviders(): string[] {
  * Apple is the exception the rule has to carry: it has no static client secret,
  * because `createAppleProvider` signs a short-lived ES256 JWT per exchange.
  */
-function envFor(provider: string): Partial<RebaseBootEnv> {
+function envFor(provider: string): Partial<CorabaseBootEnv> {
     if (provider === "apple") {
         return {
             APPLE_CLIENT_ID: "com.example.service",
             APPLE_TEAM_ID: "TEAMID1234",
             APPLE_KEY_ID: "KEYID12345",
             APPLE_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nnot-a-real-key\n-----END PRIVATE KEY-----"
-        } as Partial<RebaseBootEnv>;
+        } as Partial<CorabaseBootEnv>;
     }
     const upper = provider.toUpperCase();
     return {
         [`${upper}_CLIENT_ID`]: `${provider}-client-id`,
         [`${upper}_CLIENT_SECRET`]: `${provider}-client-secret`
-    } as Partial<RebaseBootEnv>;
+    } as Partial<CorabaseBootEnv>;
 }
 
-const env = (overrides: Partial<RebaseBootEnv>): RebaseBootEnv =>
-    ({ NODE_ENV: "development", APP_NAME: "Corabase", ...overrides }) as RebaseBootEnv;
+const env = (overrides: Partial<CorabaseBootEnv>): CorabaseBootEnv =>
+    ({ NODE_ENV: "development", APP_NAME: "Corabase", ...overrides }) as CorabaseBootEnv;
 
 describe("every shipped OAuth provider has an environment route", () => {
     const providers = shippedProviders();
@@ -133,7 +133,7 @@ describe("every shipped OAuth provider has an environment route", () => {
                 APPLE_TEAM_ID: "T",
                 APPLE_KEY_ID: "K",
                 APPLE_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nnot-a-real-key\n-----END PRIVATE KEY-----"
-            } as Partial<RebaseBootEnv>)
+            } as Partial<CorabaseBootEnv>)
         );
         expect(auth.apple?.clientId).toBeUndefined();
         expect(auth.apple?.bundleIds).toEqual(["com.example.ios", "com.example.mac"]);
@@ -153,11 +153,11 @@ describe("every shipped OAuth provider has an environment route", () => {
         }
     });
 
-    it("keeps every provider field on RebaseAuthConfig", () => {
+    it("keeps every provider field on CorabaseAuthConfig", () => {
         // A compile-time assertion: the union below fails to typecheck if a
         // provider field is renamed or removed, which is how a working env pair
         // becomes a config object nothing reads.
-        const fields: readonly (keyof RebaseAuthConfig)[] = [
+        const fields: readonly (keyof CorabaseAuthConfig)[] = [
             "apple", "bitbucket", "discord", "facebook", "github", "gitlab",
             "google", "linkedin", "microsoft", "slack", "spotify", "twitter"
         ];

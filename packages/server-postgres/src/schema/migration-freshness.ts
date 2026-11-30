@@ -1,9 +1,9 @@
 /**
  * Do the migration files still describe the declared tables?
  *
- * `corabase db generate` asks Atlas, which needs a dev database to replay the
+ * `cora db generate` asks Atlas, which needs a dev database to replay the
  * migrations into — seconds of Docker, or the managed PGlite, before it can say
- * a word. `corabase verify` runs after every edit an agent makes to a table
+ * a word. `cora verify` runs after every edit an agent makes to a table
  * file and in CI, where neither is acceptable, so this answers the narrower
  * question offline: replay the `CREATE TABLE` / `ALTER TABLE` / `DROP TABLE`
  * statements the migrations contain, and compare the tables and columns that

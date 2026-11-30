@@ -24,7 +24,7 @@ import type { TableLookup } from "./rest/served-table";
  * Produces a spec that exactly mirrors the REST API consumed by the
  * Corabase SDK client (`@corabase/client`).
  *
- * Routes are mounted at `{basePath}/data/{slug}` by `initializeRebaseBackend`.
+ * Routes are mounted at `{basePath}/data/{slug}` by `initializeCorabaseBackend`.
  */
 
 export interface OpenApiGeneratorOptions {

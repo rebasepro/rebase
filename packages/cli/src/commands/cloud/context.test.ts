@@ -1,5 +1,5 @@
 /**
- * Tests for tenant hostname rendering in the `corabase cloud` commands.
+ * Tests for tenant hostname rendering in the `cora cloud` commands.
  *
  * The CLI used to hardcode `<subdomain>.corabase.dev`, which stopped being true
  * when tenants moved to `rebase.website` — `projects create` then printed a URL
@@ -159,7 +159,7 @@ deployTargets: [] }));
  * Which language `--help` answers in.
  *
  * "stdout is not a TTY" is the right rule for a RESULT and the wrong one for a
- * help page: `corabase cloud db --help | less` is a person asking for the page.
+ * help page: `cora cloud db --help | less` is a person asking for the page.
  * There was no way to say so — `--json` could only turn the mode on, and
  * `CORABASE_JSON` was tested against the literal `"1"`, so every other value
  * including `"0"` fell through to the TTY test and set it anyway.
@@ -174,30 +174,30 @@ describe("initOutputMode", () => {
 
     it("honours CORABASE_JSON=0 against a pipe", () => {
         process.env.CORABASE_JSON = "0";
-        expect(initOutputMode(["node", "corabase", "cloud", "env", "--help"])).toBe(false);
+        expect(initOutputMode(["node", "cora", "cloud", "env", "--help"])).toBe(false);
     });
 
     it("still lets --json win over CORABASE_JSON=0", () => {
         // Most explicit wins: the flag is on the line the caller just typed.
         process.env.CORABASE_JSON = "0";
-        expect(initOutputMode(["node", "corabase", "cloud", "env", "--json"])).toBe(true);
+        expect(initOutputMode(["node", "cora", "cloud", "env", "--json"])).toBe(true);
     });
 
     it("takes CORABASE_JSON=1 on a terminal", () => {
         process.env.CORABASE_JSON = "1";
-        expect(initOutputMode(["node", "corabase", "cloud", "env"])).toBe(true);
+        expect(initOutputMode(["node", "cora", "cloud", "env"])).toBe(true);
     });
 
     it.each(["false", "no", "off", "FALSE"])("honours CORABASE_JSON=%s against a pipe, as it does 0", (value) => {
         // The same gap one spelling over: only "0" was a no, so `=false` fell
         // through to the TTY test and a piped help page came back as JSON.
         process.env.CORABASE_JSON = value;
-        expect(initOutputMode(["node", "corabase", "cloud", "env", "--help"])).toBe(false);
+        expect(initOutputMode(["node", "cora", "cloud", "env", "--help"])).toBe(false);
     });
 
     it.each(["true", "yes", "on"])("takes CORABASE_JSON=%s as it takes 1", (value) => {
         process.env.CORABASE_JSON = value;
-        expect(initOutputMode(["node", "corabase", "cloud", "env"])).toBe(true);
+        expect(initOutputMode(["node", "cora", "cloud", "env"])).toBe(true);
     });
 
     /**
@@ -207,14 +207,14 @@ describe("initOutputMode", () => {
      */
     it("stays human on a pipe for a command that asks to", () => {
         delete process.env.CORABASE_JSON;
-        expect(initOutputMode(["node", "corabase", "cloud", "deploy"], { whenPiped: "human" })).toBe(false);
+        expect(initOutputMode(["node", "cora", "cloud", "deploy"], { whenPiped: "human" })).toBe(false);
     });
 
     it("still gives that command JSON when the caller asks", () => {
         delete process.env.CORABASE_JSON;
-        expect(initOutputMode(["node", "corabase", "cloud", "deploy", "--json"], { whenPiped: "human" })).toBe(true);
+        expect(initOutputMode(["node", "cora", "cloud", "deploy", "--json"], { whenPiped: "human" })).toBe(true);
         process.env.CORABASE_JSON = "1";
-        expect(initOutputMode(["node", "corabase", "cloud", "deploy"], { whenPiped: "human" })).toBe(true);
+        expect(initOutputMode(["node", "cora", "cloud", "deploy"], { whenPiped: "human" })).toBe(true);
     });
 });
 
@@ -222,7 +222,7 @@ describe("initOutputMode", () => {
  * A piped group page carries the same content as the terminal one.
  *
  * It did not. `emitHelp` was handed a list of action WORDS, so
- * `corabase cloud env --help | cat` answered
+ * `cora cloud env --help | cat` answered
  * `{"command":"env","actions":["list","set","unset","reveal","pull"]}` — no
  * descriptions, no flags, and not the paragraph about build-time variables that
  * is the reason the page exists. This family forces JSON mode off a TTY, so that
@@ -281,7 +281,7 @@ describe("printGroupHelp", () => {
    ══════════════════════════════════════════════════════════════════ */
 
 /**
- * `corabase cloud link <url>` writes `{ mode: "direct" }` and points this checkout
+ * `cora cloud link <url>` writes `{ mode: "direct" }` and points this checkout
  * at ONE running backend — "no control plane, no login", per its own help page.
  * `resolveCloudUrl` used to hand that URL to the whole `cloud` family whatever
  * the mode, which made the customer's own server the control plane: `whoami`
@@ -289,7 +289,7 @@ describe("printGroupHelp", () => {
  * remedy POSTed the user's control-plane email and password to the tenant host.
  */
 describe("a direct link never becomes the control plane", () => {
-    /** `corabase cloud <words…>` as `process.argv`. */
+    /** `cora cloud <words…>` as `process.argv`. */
     function argv(...words: string[]): string[] {
         return ["/usr/bin/node", "/x/y/rebase.js", "cloud", ...words];
     }
@@ -371,7 +371,7 @@ mode: "direct" });
             const error = refusalOf(() => refuseDirectLink(argv("whoami")));
             expect(error.code).toBe("direct_link");
             expect(error.message).toContain("https://example.com");
-            expect(error.message).toContain("corabase cloud unlink");
+            expect(error.message).toContain("cora cloud unlink");
             expect(error.message).toContain("--project");
         } finally {
             setJsonModeForTest(false);
@@ -396,7 +396,7 @@ mode: "cloud" });
 
 describe("billingAccountIdOf", () => {
     it("reads the relation under the key REST serves it with", () => {
-        // `corabase cloud billing` answered "no billing account" for every org:
+        // `cora cloud billing` answered "no billing account" for every org:
         // REST sends `billingAccountId`, and the CLI read two other spellings.
         expect(billingAccountIdOf({ id: "org1", billingAccountId: "ba1" })).toBe("ba1");
     });

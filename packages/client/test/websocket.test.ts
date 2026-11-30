@@ -1,9 +1,9 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
-import { RebaseWebSocketClient } from "../src/websocket";
-import { RebaseRealtimeChannel } from "../src/realtime-channel";
-// The WS client now throws the unified RebaseApiError. Aliased to `ApiError`
+import { CorabaseWebSocketClient } from "../src/websocket";
+import { CorabaseRealtimeChannel } from "../src/realtime-channel";
+// The WS client now throws the unified CorabaseApiError. Aliased to `ApiError`
 // so the existing instanceof/code assertions below read unchanged.
-import { RebaseApiError as ApiError } from "@corabase/types";
+import { CorabaseApiError as ApiError } from "@corabase/types";
 import { resetDeprecationWarningsForTests } from "@corabase/common";
 
 /**
@@ -71,7 +71,7 @@ type RowsListener = (rows: Record<string, unknown>[]) => void;
 /** What a row listener is handed. */
 type RowListener = (row: Record<string, unknown> | null) => void;
 
-let createdClients: RebaseWebSocketClient[] = [];
+let createdClients: CorabaseWebSocketClient[] = [];
 
 /**
  * Construct a client and connect it.
@@ -82,8 +82,8 @@ let createdClients: RebaseWebSocketClient[] = [];
  * socket*, so they want one; `ensureConnected()` is what a subscribe or a
  * channel operation calls for them in real use.
  */
-function createClient(opts?: Partial<ConstructorParameters<typeof RebaseWebSocketClient>[0]>) {
-    const client = new RebaseWebSocketClient({
+function createClient(opts?: Partial<ConstructorParameters<typeof CorabaseWebSocketClient>[0]>) {
+    const client = new CorabaseWebSocketClient({
         websocketUrl: "ws://localhost:1234",
         WebSocket: MockWebSocket,
         ...opts
@@ -105,7 +105,7 @@ function frames(ws: MockWebSocket): Array<{ type: string; requestId?: string; pa
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
-describe("RebaseWebSocketClient", () => {
+describe("CorabaseWebSocketClient", () => {
     beforeEach(() => {
         MockWebSocket.instances = [];
         createdClients = [];
@@ -145,7 +145,7 @@ describe("RebaseWebSocketClient", () => {
         });
 
         it("does NOT connect until asked", () => {
-            new RebaseWebSocketClient({
+            new CorabaseWebSocketClient({
                 websocketUrl: "ws://localhost:1234",
                 WebSocket: MockWebSocket
             });
@@ -183,7 +183,7 @@ describe("RebaseWebSocketClient", () => {
         });
 
         it("does not create connection if WebSocket is undefined", () => {
-            const client = new RebaseWebSocketClient({
+            const client = new CorabaseWebSocketClient({
                 websocketUrl: "ws://localhost:1234",
                 WebSocket: undefined
             });
@@ -331,7 +331,7 @@ code: "AUTH_FAILED" } }
         });
 
         it("handles disconnect when no WebSocket exists", () => {
-            const client = new RebaseWebSocketClient({
+            const client = new CorabaseWebSocketClient({
                 websocketUrl: "ws://localhost",
                 WebSocket: undefined
             });
@@ -869,7 +869,7 @@ limit: 20 }, jest.fn());
         describe("subscribes that waited for a socket", () => {
             it("does not send the subscribe of a listener that left before the socket opened", () => {
                 // StrictMode: mount, unmount, mount — all before the first open.
-                const client = new RebaseWebSocketClient({ websocketUrl: "ws://localhost:1234", WebSocket: MockWebSocket });
+                const client = new CorabaseWebSocketClient({ websocketUrl: "ws://localhost:1234", WebSocket: MockWebSocket });
                 createdClients.push(client);
                 const unsubscribe = client.listenCollection({ path: "posts" }, jest.fn());
                 unsubscribe();
@@ -890,7 +890,7 @@ limit: 20 }, jest.fn());
             });
 
             it("does the same for a row listener", () => {
-                const client = new RebaseWebSocketClient({ websocketUrl: "ws://localhost:1234", WebSocket: MockWebSocket });
+                const client = new CorabaseWebSocketClient({ websocketUrl: "ws://localhost:1234", WebSocket: MockWebSocket });
                 createdClients.push(client);
                 const unsubscribe = client.listenOne({ path: "posts", id: "1" }, jest.fn());
                 unsubscribe();
@@ -1441,7 +1441,7 @@ id: "1" }, onUpdate, onError);
                 const client = createClient();
                 jest.runAllTimers();
                 client.listenCollection({ path: "posts" }, jest.fn());
-                const channel = new RebaseRealtimeChannel("room", client);
+                const channel = new CorabaseRealtimeChannel("room", client);
                 await channel.join();
                 const first = getWs();
                 const sub = frames(first).find(m => m.type === "subscribe_collection")!;
@@ -1554,7 +1554,7 @@ id: "1" }, onUpdate, onError);
             it("re-joins a joined channel on the next socket", async () => {
                 const client = createClient();
                 jest.runAllTimers();
-                const channel = new RebaseRealtimeChannel("room", client);
+                const channel = new CorabaseRealtimeChannel("room", client);
                 await channel.join();
 
                 client.disconnect();
@@ -1909,7 +1909,7 @@ settled };
     // A visitor with no account
     // -----------------------------------------------------------------------
     /**
-     * `createRebaseClient` wires a token getter that answers `""` for a
+     * `createCorabaseClient` wires a token getter that answers `""` for a
      * visitor, and the socket used to read that as a refusal: every
      * `listen()`, `listenById()` and `observe()` failed with "user not logged
      * in" before a frame was sent. A server with `requireAuth: false` serves
@@ -2011,11 +2011,11 @@ settled };
     // -----------------------------------------------------------------------
     // ApiError
     // -----------------------------------------------------------------------
-    describe("RebaseApiError (thrown by the WS client)", () => {
+    describe("CorabaseApiError (thrown by the WS client)", () => {
         it("creates error with message and code", () => {
             const err = new ApiError("test message", { code: "CODE" });
             expect(err).toBeInstanceOf(Error);
-            expect(err.name).toBe("RebaseApiError");
+            expect(err.name).toBe("CorabaseApiError");
             expect(err.message).toBe("test message");
             expect(err.code).toBe("CODE");
         });

@@ -20,7 +20,7 @@ import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
-import { createPostgresBootstrapper, createPostgresDatabaseConnection, openRebase, type OpenedRebase } from "../../src/index.js";
+import { createPostgresBootstrapper, createPostgresDatabaseConnection, openCorabase, type OpenedCorabase } from "../../src/index.js";
 import { generatePostgresDdl } from "../../src/schema/generate-postgres-ddl-logic.js";
 import { tablesFromCollections } from "../helpers/tables.js";
 import { compileSet } from "../helpers/plan-tables";
@@ -38,7 +38,7 @@ const scores: LegacyCollectionConfig = {
 
 describe("a date in a composite key (E2E)", () => {
     let container: PgContainer;
-    let rebase: OpenedRebase;
+    let rebase: OpenedCorabase;
     const quiet: Array<{ mockRestore(): void }> = [];
 
     beforeAll(async () => {
@@ -55,7 +55,7 @@ describe("a date in a composite key (E2E)", () => {
         } finally {
             await conn.pool.end();
         }
-        rebase = await openRebase({ databaseUrl: container.connectionString, tables: tablesFromCollections([scores]).tables });
+        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([scores]).tables });
     }, 180_000);
 
     afterAll(async () => {

@@ -1,5 +1,5 @@
 /**
- * `findUnmigratedSchema` — the offline half of `corabase verify`'s migration
+ * `findUnmigratedSchema` — the offline half of `cora verify`'s migration
  * step: do the migration files still build what the collections declare?
  *
  * The migrations below are written the way Atlas writes them (quoted,

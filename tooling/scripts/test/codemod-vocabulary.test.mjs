@@ -1,7 +1,7 @@
 /**
  * The collections-to-tables codemod's key table, held to the real surface.
  *
- * The codemod (`corabase migrate collections-to-tables`) routes every legacy
+ * The codemod (`cora migrate collections-to-tables`) routes every legacy
  * `admin` key and presentation field to a `customizeTable` option. It cannot
  * import the option lists — the CLI is a BaaS package and may not import
  * `@corabase/cms-types` — so it keeps its own table

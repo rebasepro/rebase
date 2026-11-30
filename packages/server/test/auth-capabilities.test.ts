@@ -100,7 +100,7 @@ describe("buildBuiltinAuthCapabilities", () => {
 
     it("says which switched-on sign-in cannot work for lack of email, and nothing when email is there", () => {
         // An app whose only sign-in is the magic link, deployed with no SMTP:
-        // live, and nobody can sign in. `corabase cloud status` reads this.
+        // live, and nobody can sign in. `cora cloud status` reads this.
         const off = buildBuiltinAuthCapabilities({ ...base, enableMagicLink: true, enableEmailOtp: true, emailConfigured: false });
         expect(off.magicLink).toBe(false);
         expect(off.unavailable).toEqual({ magicLink: "EMAIL_NOT_CONFIGURED", emailOtp: "EMAIL_NOT_CONFIGURED" });

@@ -37,7 +37,7 @@ jest.mock("@corabase/app", () => {
             mockFlattened.set(o, (mockFlattened.get(o) ?? 0) + 1);
             return actualFlattenKeys(o);
         },
-        useRebaseContext: () => ({}),
+        useCorabaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
         useAuthController: () => ({ user: { uid: "u1", roles: ["admin"] } }),
         useSnackbarController: () => ({ open: () => undefined })
@@ -85,7 +85,7 @@ jest.mock("../../src/form/resolve_form_properties", () => {
     };
 });
 
-import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@corabase/app";
+import { AuthControllerContext, CustomizationControllerContext, CorabaseI18nProvider } from "@corabase/app";
 import { EntityForm } from "../../src/form/EntityForm";
 import { rowOf, saving } from "../helpers/form_rows";
 import { fakeAuthController, fakeCustomization, fakeUser } from "../helpers/fakes";
@@ -94,7 +94,7 @@ type Row = Record<string, unknown>;
 
 function renderForm(properties: PostgresProperties, values: Row) {
     const collection: AdminCollection = { slug: "posts", name: "Posts", properties };
-    return render(<RebaseI18nProvider locale="en">
+    return render(<CorabaseI18nProvider locale="en">
         <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
             <CustomizationControllerContext.Provider
                 value={fakeCustomization()}>
@@ -108,7 +108,7 @@ function renderForm(properties: PostgresProperties, values: Row) {
                     computedInitialValues={values}/>
             </CustomizationControllerContext.Provider>
         </AuthControllerContext.Provider>
-    </RebaseI18nProvider>);
+    </CorabaseI18nProvider>);
 }
 
 function fortyFields(): { properties: PostgresProperties, values: Row } {
@@ -315,7 +315,7 @@ describe("the form controller", () => {
             return null;
         };
         const onSubmit = jest.fn(async (v: Row) => ({ id: "1", path: "posts", values: v }));
-        const form = (tick: number) => <RebaseI18nProvider locale="en">
+        const form = (tick: number) => <CorabaseI18nProvider locale="en">
             <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
                 <CustomizationControllerContext.Provider
                     value={fakeCustomization()}>
@@ -333,7 +333,7 @@ describe("the form controller", () => {
                         computedInitialValues={values}/>
                 </CustomizationControllerContext.Provider>
             </AuthControllerContext.Provider>
-        </RebaseI18nProvider>;
+        </CorabaseI18nProvider>;
         const { rerender } = render(form(0));
         await act(async () => { await new Promise(r => setTimeout(r, 0)); });
         const before = seen[seen.length - 1];
@@ -349,7 +349,7 @@ describe("the form controller", () => {
         for (let i = 0; i < 50; i++) attributes["k" + i] = "v" + i;
         const draft = { f1: "draft", attributes };
         const collection = { slug: "posts", name: "Posts", properties };
-        render(<RebaseI18nProvider locale="en">
+        render(<CorabaseI18nProvider locale="en">
             <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
                 <CustomizationControllerContext.Provider
                     value={fakeCustomization()}>
@@ -364,7 +364,7 @@ describe("the form controller", () => {
                         computedInitialValues={values}/>
                 </CustomizationControllerContext.Provider>
             </AuthControllerContext.Provider>
-        </RebaseI18nProvider>);
+        </CorabaseI18nProvider>);
         await act(async () => { await new Promise(r => setTimeout(r, 0)); });
         const atMount = mockFlattened.get(draft) ?? 0;
         expect(atMount).toBeGreaterThanOrEqual(1);

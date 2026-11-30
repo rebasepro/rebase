@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 import { logger } from "@corabase/server";
 import { runPluginCommand } from "../../src/cli.js";
-import { openRebase } from "../../src/index.js";
+import { openCorabase } from "../../src/index.js";
 import { col, defineTable } from "@corabase/types";
 import { compileSchema } from "@corabase/common";
 
@@ -102,7 +102,7 @@ describe("db commands with the database down", () => {
     }
 
     for (const args of [["db", "backup"], ["db", "branch", "list"], ["db", "branch", "info", "feature_x"]]) {
-        it(`corabase ${args.join(" ")} names the database it cannot reach, and runs nothing`, async () => {
+        it(`cora ${args.join(" ")} names the database it cannot reach, and runs nothing`, async () => {
             const { code, stderr: written } = await run(args);
             expect(code).toBe(1);
             expect(written).toContain(`Cannot connect to PostgreSQL at 127.0.0.1:${port}`);
@@ -111,7 +111,7 @@ describe("db commands with the database down", () => {
         });
     }
 
-    it("corabase schema introspect names it, says it once, and leaves no empty directory", async () => {
+    it("cora schema introspect names it, says it once, and leaves no empty directory", async () => {
         // Spawned: the introspector is a child process of the driver CLI.
         const output = path.join(workDir, "backend", "schema");
         const env = { ...process.env, DATABASE_URL: process.env.DATABASE_URL ?? "" };
@@ -129,7 +129,7 @@ describe("db commands with the database down", () => {
      * reaches the database reported the failure as a warning of its own, then
      * the next one said what was actually wrong.
      */
-    it("corabase db migrate says it once: the banner, with no RLS-helper warning above it", async () => {
+    it("cora db migrate says it once: the banner, with no RLS-helper warning above it", async () => {
         fs.mkdirSync(path.join(workDir, "drizzle", "migrations"), { recursive: true });
         fs.writeFileSync(path.join(workDir, "drizzle", "migrations", "20260101000000_init.sql"), "CREATE TABLE t (id int);\n");
         const { code, stderr: written } = await run(["db", "migrate"]);
@@ -139,7 +139,7 @@ describe("db commands with the database down", () => {
         expect(written.match(/Cannot connect to PostgreSQL/g)).toHaveLength(1);
     });
 
-    it("corabase db push says it once too", async () => {
+    it("cora db push says it once too", async () => {
         const schema = writeTasksSchema(workDir);
         const { code, stderr: written } = await run(["db", "push", "--schema-dir", schema, "--yes"]);
         expect(code).toBe(1);
@@ -149,11 +149,11 @@ describe("db commands with the database down", () => {
     }, 60_000);
 
     /**
-     * `corabase console -e` printed an empty `❌ [ERROR]` line, the banner, then
+     * `cora console -e` printed an empty `❌ [ERROR]` line, the banner, then
      * the same diagnosis again as the error: opening logged the banner and
      * threw, and the console printed what it threw.
      */
-    it("corabase console --eval names it once: no empty error line, no second copy", async () => {
+    it("cora console --eval names it once: no empty error line, no second copy", async () => {
         const schema = writeTasksSchema(workDir);
         const env = { ...process.env, DATABASE_URL: process.env.DATABASE_URL ?? "", LOG_LEVEL: "info" };
         const console = await execa(tsxBin, [path.join(pkgRoot, "src", "cli.ts"), "console", "--eval", "1", "--schema-dir", schema],
@@ -165,19 +165,19 @@ describe("db commands with the database down", () => {
         expect(console.all).not.toMatch(/\[ERROR\]\s*$/m);
     }, 60_000);
 
-    it("openRebase throws one readable error, and logs nothing, for a database it cannot reach", async () => {
+    it("openCorabase throws one readable error, and logs nothing, for a database it cannot reach", async () => {
         const error = vi.spyOn(logger, "error");
         try {
             // Declared tables, so the open fails on the connection, not on reading the catalogue.
             const tasks = defineTable("tasks", { columns: { id: col.uuid().primaryKey() }, rls: "admin-only" });
-            await expect(openRebase({ databaseUrl: process.env.DATABASE_URL ?? "", tables: compileSchema([tasks]) })).rejects.toThrow(new RegExp(`^Cannot connect to PostgreSQL at 127\\.0\\.0\\.1:${port}: connect ECONNREFUSED`));
+            await expect(openCorabase({ databaseUrl: process.env.DATABASE_URL ?? "", tables: compileSchema([tasks]) })).rejects.toThrow(new RegExp(`^Cannot connect to PostgreSQL at 127\\.0\\.0\\.1:${port}: connect ECONNREFUSED`));
             expect(error).not.toHaveBeenCalled();
         } finally {
             error.mockRestore();
         }
     });
 
-    it("corabase db restore names it too", async () => {
+    it("cora db restore names it too", async () => {
         const dump = path.join(workDir, "x.dump");
         fs.writeFileSync(dump, "not a real dump");
         const { code, stderr: written } = await run(["db", "restore", dump, "--yes"]);

@@ -1,5 +1,5 @@
 ---
-sourceHash: abe658ed75ee94ac
+sourceHash: caca12d0e72dcd16
 title: "Ricetta: Pubblicazione editoriale"
 sidebar_label: Pubblicazione editoriale
 description: "Gestisci un blog o una redazione su Corabase: autori ed editor, revisione, pubblicazione programmata, bozze di post pubblicati, anteprime, traduzioni, libreria multimediale, blocchi di contenuto, feed, note editoriali e importazione da WordPress."
@@ -32,7 +32,7 @@ dallo scaffold, aggiungi `writer` alle opzioni dei ruoli in `backend/schema/user
 Ogni tabella è un file in `backend/schema/`, esportato dal relativo `index.ts`; il
 modo in cui il pannello di amministrazione la presenta — la bacheca, i pulsanti, le anteprime — è un
 `customizeTable` in `frontend/src/cms/`, passato a
-`<RebaseCMS tableCustomizations>`.
+`<CorabaseCMS tableCustomizations>`.
 
 ## Media
 

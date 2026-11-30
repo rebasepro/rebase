@@ -1,5 +1,5 @@
 ---
-sourceHash: 0d4f04d2570b2044
+sourceHash: 0ae44f6bc70326d1
 title: Estilizando UI Personalizada
 sidebar_label: Estilizando UI Personalizada
 description: Construa visualizações, páginas iniciais e ações personalizadas a partir dos mesmos componentes e tokens de tema do restante do admin, para que pareçam nativas e sigam o tema.
@@ -82,7 +82,7 @@ A UI personalizada precisa do CSS do tema e do Tailwind apontados para os pacote
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 
-`corabase init` escreve isso para você. Se a sua visualização personalizada for renderizada sem estilos, essa é a primeira coisa a verificar.
+`cora init` escreve isso para você. Se a sua visualização personalizada for renderizada sem estilos, essa é a primeira coisa a verificar.
 
 ## Checklist
 

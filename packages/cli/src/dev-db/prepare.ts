@@ -38,8 +38,8 @@ export interface PrepareOptions {
     /** `--docker`. */
     flagDocker?: boolean;
     /**
-     * Follow the database the last `corabase dev` ran on (`last-dev-database.ts`).
-     * On by default; `corabase dev` itself turns it off, because its own flags are
+     * Follow the database the last `cora dev` ran on (`last-dev-database.ts`).
+     * On by default; `cora dev` itself turns it off, because its own flags are
      * the choice being recorded.
      */
     followLastDev?: boolean;
@@ -120,7 +120,7 @@ export function resolveActiveBranch(
  * The compose `db` service's connection string for this project, or null.
  *
  * Read here rather than in `resolve.ts` so the ordering there stays pure, and
- * exported for the commands that feed the resolver themselves (`corabase status`,
+ * exported for the commands that feed the resolver themselves (`cora status`,
  * `db branch switch`). The preflight that starts the container takes the URL
  * from {@link resolveProjectDatabase}, so it starts one only when the order
  * picks Docker.
@@ -142,9 +142,9 @@ export function resolveComposeUrl(projectRoot: string, envFile: Record<string, s
  * a driver child alike — and neither should pay for a daemon to learn it. The
  * driver cannot work it out for itself: on the managed path `DATABASE_URL` is a
  * perfectly ordinary connection string to a Postgres on loopback, so a child
- * handed only that has no way to know that `corabase db generate` will be refused.
+ * handed only that has no way to know that `cora db generate` will be refused.
  *
- * Null when there is no project here, which is legal — `corabase db --help` is
+ * Null when there is no project here, which is legal — `cora db --help` is
  * answered outside one — and when anything at all goes wrong reading the
  * project, because help text must not fail to print over an unreadable `.env`.
  */
@@ -162,7 +162,7 @@ export function devDatabaseKind(projectRoot?: string | null): DevDatabase["kind"
 /**
  * The database this command resolves to in this project, decided without
  * starting anything: the ordering in `resolve.ts`, fed from the project's
- * `.env`, its branch pointer, its compose file and the last `corabase dev`.
+ * `.env`, its branch pointer, its compose file and the last `cora dev`.
  *
  * The one place those four are read for a resolution, so a command that asks
  * "which database" and a command that then connects to it cannot disagree.
@@ -203,13 +203,13 @@ export interface ProjectDatabase {
  * {@link resolveProjectDatabase}, and which branch the answer is.
  *
  * The switch applies to whichever base the order picks, not to `.env` alone. A
- * project on Postgres in Docker — `corabase dev --docker`, remembered, with the
+ * project on Postgres in Docker — `cora dev --docker`, remembered, with the
  * scaffold's `DATABASE_URL` left commented out, which is the setup the docs
  * point to for branching — resolved its branch to nothing, and every command
  * went on using the main database while `switch` said they had moved. So the
  * branch is applied over the compose URL whenever the order picks Docker, by a
  * typed `--docker` or the remembered one, and the answer stays Docker: that is
- * what has the container started and what `corabase dev` records.
+ * what has the container started and what `cora dev` records.
  *
  * What outranks a switch still does. `--database-url` and a `DATABASE_URL` in
  * the shell name a database outright, and the managed database cannot hold a
@@ -217,7 +217,7 @@ export interface ProjectDatabase {
  * can say so instead of quietly using main.
  *
  * `env` is the shell environment to judge against, `process.env` by default;
- * `corabase status` passes `{}`, because it asks what *this project* is on.
+ * `cora status` passes `{}`, because it asks what *this project* is on.
  */
 export function resolveProjectDatabaseAndBranch(
     projectRoot: string,
@@ -294,13 +294,13 @@ export async function prepareDatabaseEnv(
     // A branch on Docker is still Docker to the resolver, so its own line does
     // not name the branch; this does, because that is the database in use.
     const description = database.kind === "docker" && branch
-        ? `branch "${branch.name}" (corabase db branch switch) on ${describeDevDatabase(database)}`
+        ? `branch "${branch.name}" (cora db branch switch) on ${describeDevDatabase(database)}`
         : describeDevDatabase(database);
     // Where a branch lives, for the server: the registry is kept in the
     // database the branch was taken from, and a branch URL does not say which.
     const parentEnv: Record<string, string> = branch?.parent ? { [BRANCH_PARENT_DATABASE_ENV]: branch.parent } : {};
 
-    // Said even on a quiet command: `corabase db url --docker` is quiet, and its
+    // Said even on a quiet command: `cora db url --docker` is quiet, and its
     // progress goes to stderr, which is where a flag it did not follow belongs.
     const outranked = outrankedDockerFlagNotice(database, options.flagDocker);
     if (outranked) options.onProgress?.(outranked);
@@ -309,7 +309,7 @@ export async function prepareDatabaseEnv(
         options.onProgress?.(
             `Branch "${ignoredBranch}" is switched to, but this uses the managed database, which has no branches, `
             + "so the main database is used. `--docker` (or DATABASE_URL in .env) reaches the branch; "
-            + "`corabase db branch switch --off` clears the switch."
+            + "`cora db branch switch --off` clears the switch."
         );
     }
 
@@ -319,8 +319,8 @@ export async function prepareDatabaseEnv(
         // inherits, or `.env` via DOTENV_CONFIG_PATH — but a branch URL is
         // derived here and exists nowhere else, and `--database-url` lives only
         // in this process's argv. Without this the pointer resolves correctly
-        // and then changes nothing: `corabase db backup` on a switched checkout
-        // still reported `Database: leadgen`, and `corabase dev --database-url …`
+        // and then changes nothing: `cora db backup` on a switched checkout
+        // still reported `Database: leadgen`, and `cora dev --database-url …`
         // announced the database and then died on `DATABASE_URL: is required`.
         //
         // Safe to set: `dotenv` does not overwrite a variable that is already
@@ -344,11 +344,11 @@ export async function prepareDatabaseEnv(
         }
         // Said every time it decides, because nothing on this command line
         // asked for Docker: the reader should not have to remember that an
-        // earlier `corabase dev` did.
+        // earlier `cora dev` did.
         if (database.source === "last-dev") {
             options.onProgress?.(
                 `Using ${branch ? `branch "${branch.name}" (${branch.database}) of ` : ""}Postgres in Docker, `
-                + "as the last `corabase dev --docker` did. `corabase dev` without --docker goes back to the managed database."
+                + "as the last `cora dev --docker` did. `cora dev` without --docker goes back to the managed database."
             );
         }
         return { database, env: { DATABASE_URL: database.url, ...parentEnv }, description };

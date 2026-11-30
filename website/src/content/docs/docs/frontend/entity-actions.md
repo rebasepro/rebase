@@ -66,7 +66,7 @@ export const productsCms = customizeTable<typeof products>("products", {
 With the table as the type argument, `row` in `onClick`, `isEnabled` and
 `disabledReason` is the table's row type, so `row?.status` is checked against
 the column's values. An entry may also be a string: the `key` of an action
-registered once on `<RebaseCMS entityActions>` (or `<Rebase entityActions>`),
+registered once on `<CorabaseCMS entityActions>` (or `<Corabase entityActions>`),
 for actions several tables share.
 
 ## `updateRecord`

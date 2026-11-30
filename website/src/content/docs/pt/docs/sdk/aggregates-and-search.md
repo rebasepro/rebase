@@ -1,5 +1,5 @@
 ---
-sourceHash: 17c570bd03cfcf85
+sourceHash: 40624a66a6aed398
 title: Agregações e busca
 sidebar_label: Agregações e busca
 description: "Conte, some e agrupe com o SDK, filtre dentro de colunas JSON e execute busca textual e vetorial a partir do cliente."
@@ -347,13 +347,13 @@ com `meta.hasMore`, que permanece exato.
 
 A coluna, seu índice ANN e esse `CREATE EXTENSION` são gerados em
 `.rebase/sql/vector.sql`, ao lado de `schema.sql` e `policies.sql`, e o comando
-`corabase db push` os aplica para você. Eles têm um arquivo próprio porque o
+`cora db push` os aplica para você. Eles têm um arquivo próprio porque o
 Atlas — o mecanismo por trás do `db push` — calcula suas diferenças materializando
 o `schema.sql` em um banco de dados temporário descartado no início de cada
 execução, de modo que um `VECTOR(n)` contido nele seria resolvido contra um banco
 de dados que nunca possui o pgvector.
 
-O `corabase db generate` anexa esse arquivo à migration que ele escreve, para que
+O `cora db generate` anexa esse arquivo à migration que ele escreve, para que
 uma migration executada em um banco de dados novo também crie a coluna. Uma
 alteração apenas na propriedade vector não gera nenhuma migration, pois o schema
 comparado pelo Atlas permanece inalterado — o `db generate` avisa quando isso

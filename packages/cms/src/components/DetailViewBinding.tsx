@@ -41,7 +41,7 @@ import { rowOfEntity } from "@corabase/app";
 import {
     useCustomizationController,
     useFetch,
-    useRebaseContext,
+    useCorabaseContext,
     useLargeLayout,
     useSlot
 } from "@corabase/app";
@@ -179,7 +179,7 @@ function DetailViewBindingInner<M extends Record<string, unknown>>({
 }) {
     const ResolvedCollectionView = useComponentOverride("Collection.View", CollectionViewBinding);
     const { t } = useTranslation();
-    const context = useRebaseContext();
+    const context = useCorabaseContext();
     const urlController = useUrlController();
     const navigate = useNavigate();
     const customizationController = useCustomizationController();

@@ -1,5 +1,5 @@
 ---
-sourceHash: 6b07c99a3d7571d3
+sourceHash: d2adfbd45fa323c0
 title: La table des utilisateurs
 sidebar_label: Table des utilisateurs
 description: "defineAuthTable déclare la table dans laquelle l'authentification stocke les utilisateurs : les colonnes nécessaires à l'authentification, une stratégie d'auto-lecture, des colonnes de privilèges réservées aux administrateurs, ainsi que le modèle d'accès — rôles, scopes applicatifs, clés personnelles et hooks de cycle de vie des utilisateurs."
@@ -86,7 +86,7 @@ utilisateurs comme une collection.
 
 Pour ajouter des colonnes, des rôles ou des hooks, déclarez-la : partez du
 `backend/schema/users.ts` du scaffold, ou exécutez
-`corabase schema introspect --users` sur une base de données qui contient déjà
+`cora schema introspect --users` sur une base de données qui contient déjà
 `rebase.users`. Les deux correspondent à la table que crée auth (une clé `text`
 et toutes les colonnes d'auth), donc `db push` n'y change rien, et une migration
 issue de `db generate` la crée avec `IF NOT EXISTS`. Ajoutez ensuite vos propres

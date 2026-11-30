@@ -2,7 +2,7 @@
 
 How a Corabase Cloud owner reads their own app's admin surfaces, starting with
 cron state and history, without holding any static secret. Two halves ship
-from this repository: the runtime's verifier and the `corabase cloud cron` CLI.
+from this repository: the runtime's verifier and the `cora cloud cron` CLI.
 The control plane's half lives in `saas` and is specified in
 [What the control plane must add](#what-the-control-plane-must-add).
 
@@ -11,11 +11,11 @@ The control plane's half lives in `saas` and is specified in
 A cron job's run history is persisted to the app's own `rebase.cron_logs`
 table and served by `GET /api/admin/cron/:id/logs` behind the admin gate. That
 gate accepts three credentials: an admin user of the app, an `rk_` key, or the
-service key. A project owner signed in with `corabase cloud login` is a user of
+service key. A project owner signed in with `cora cloud login` is a user of
 the control plane, not of the app, and often holds none of the three. A fresh
 deploy has no admin account yet. Without `CORABASE_SERVICE_KEY` set, the runtime
 generates a per-boot service key that nobody outside the pod can learn.
-`corabase cloud debug logs` reads pod stdout, which covers about 30 minutes.
+`cora cloud debug logs` reads pod stdout, which covers about 30 minutes.
 
 Handing the owner the service key would make every owner the holder of a
 static secret with full admin rights on the app. Platform tokens are the
@@ -25,7 +25,7 @@ project. The app checks the signature with a public key and grants the token
 nothing beyond a ceiling written into the app's own code.
 
 ```
-corabase cloud cron logs nightly
+cora cloud cron logs nightly
   │ 1. POST /api/functions/runtime-token/<project>   { scopes: ["cron:read"] }
   │    (cloud session or rk_ cloud token — the channel `debug logs` uses)
   ▼
@@ -105,14 +105,14 @@ on its own, with its own review.
 
 ## The CLI
 
-`corabase cloud cron [list]` and `corabase cloud cron logs <job> [--limit N]`
+`cora cloud cron [list]` and `cora cloud cron logs <job> [--limit N]`
 (`packages/cli/src/commands/cloud/cron.ts`). They mint a fresh token on every
 run and cache nothing. The token goes only to the app, and the control-plane
 credential goes only to the control plane. Errors carry a code for each failure:
 `runtime_token_unavailable` (the control plane has no `runtime-token`),
 `runtime_token_refused` (the app does not accept the token: an old runtime, or
 the platform never injected its key), `cron_not_served`, `not_found`,
-`runtime_unreachable`. A `corabase cloud tokens` key needs `--can logs`. That
+`runtime_unreachable`. A `cora cloud tokens` key needs `--can logs`. That
 capability now includes `functions:invoke:runtime-token`.
 
 ## What the control plane must add
@@ -185,11 +185,11 @@ Secret refs.
   carry the variables too.
 - `src/k8s/orchestrator.ts`, `provisionRebaseDeployment` (the custom path,
   next to its `platformSecretRef("CORABASE_SERVICE_KEY")`). A custom image built
-  on `initializeRebaseBackend` reads the same variables from `process.env`.
+  on `initializeCorabaseBackend` reads the same variables from `process.env`.
 - The docker-run paths that pass `-e CORABASE_SERVICE_KEY=…`
   (`src/k8s/orchestrator.ts`, `functions/deploy.ts`) for local tenants.
 - `src/hooks/env-var-hooks.ts`: add both names to `PLATFORM_DEPLOYMENT_KEYS`.
-  `corabase cloud env set` then refuses them, instead of storing a value that
+  `cora cloud env set` then refuses them, instead of storing a value that
   the platform's own value silently overrides.
 
 The audience must be the same `projects.id` the CLI puts in the path of
@@ -255,6 +255,6 @@ minted again.
 2. **Control plane.** Ship the function and the env injection together.
 3. **Tenants.** Each tenant picks up the variables at its next deploy, or
    when a fleet rollout restates its Deployment. For `prospector` that means
-   one `corabase cloud deploy` (or a rollout) after step 2.
+   one `cora cloud deploy` (or a rollout) after step 2.
 4. **CLI.** It can ship at any point. Until steps 1 to 3 are done, it reports
    which one is missing instead of failing with a vague error.

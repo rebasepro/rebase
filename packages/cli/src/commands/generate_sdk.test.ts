@@ -46,7 +46,7 @@ force: true });
 
     const ALIASES = workspaceModuleAliases();
 
-    /** The project's schema: one module per table and the index, as `corabase init` writes them. */
+    /** The project's schema: one module per table and the index, as `cora init` writes them. */
     function schemaWith(tables: AnyTableDef[]): string {
         scaffoldProject({ root: tmpDir, tables, backendDependencies: false });
         return path.join(tmpDir, "backend", "schema");
@@ -109,8 +109,8 @@ force: true });
         expect(options).toMatchObject({ baseUrl: "http://localhost:3755" });
     });
 
-    it("gives the README the address corabase dev says its backend is starting on", async () => {
-        // `corabase dev` regenerates the SDK at boot, before the backend binds —
+    it("gives the README the address cora dev says its backend is starting on", async () => {
+        // `cora dev` regenerates the SDK at boot, before the backend binds —
         // so before `state.json` holds this run's port, and while it may still
         // hold another run's.
         const schemaDir = schemaWith([table("posts")]);
@@ -155,7 +155,7 @@ force: true });
     });
 
     it("refuses a schema module that does not load rather than typing the rest", async () => {
-        // `corabase dev` runs this on every save. Skipping the broken file would
+        // `cora dev` runs this on every save. Skipping the broken file would
         // overwrite good types with a Database silently short a table; boot
         // refuses the same file, so this does too.
         const schemaDir = schemaWith([table("posts")]);
@@ -178,7 +178,7 @@ force: true });
         const schemaDir = schemaWith([table("posts")]);
         fs.mkdirSync(path.join(tmpDir, "config", "collections"), { recursive: true });
 
-        await expect(run(schemaDir)).rejects.toThrow(/corabase migrate collections-to-tables/);
+        await expect(run(schemaDir)).rejects.toThrow(/cora migrate collections-to-tables/);
         expect(sdkGen.generateSDK).not.toHaveBeenCalled();
     });
 });

@@ -1,5 +1,5 @@
 ---
-sourceHash: da8961fd309e7602
+sourceHash: 862f5182b9fd6bcb
 title: Admin anpassen
 sidebar_label: Admin anpassen
 description: So passen Sie den Corabase-Admin an – Bausteine, Hooks und Orte, mit getesteten Rezepten für Singletons, benutzerspezifische Einstellungen, Massenaktionen, Kalenderansichten, Dashboards und eigene Login-Bildschirme.
@@ -33,7 +33,7 @@ Die `README.md` daneben dient als vollständige Referenz für Bausteine, Hooks u
 Ein Singleton ist keine spezielle Art von Tabelle. Es ist eine ganz normale Tabelle, deren Seite immer dieselbe Zeile öffnet. Wird `RecordForm` eine ID übergeben, bearbeitet es diesen Datensatz und erstellt ihn beim ersten Mal unter dieser ID, sodass kein Seeding erforderlich ist.
 
 ```ts
-// backend/schema/site_settings.ts: `corabase db push` creates the table.
+// backend/schema/site_settings.ts: `cora db push` creates the table.
 import { defineTable, col } from "@corabase/server/schema";
 
 export const siteSettings = defineTable("site_settings", {
@@ -61,7 +61,7 @@ export const siteSettingsCms = customizeTable<typeof siteSettings>("site_setting
     hideIdFromForm: true,
 });
 
-// Add to <RebaseCMS views={[siteSettingsView]}>.
+// Add to <CorabaseCMS views={[siteSettingsView]}>.
 export const siteSettingsView: AppView = {
     slug: "settings/site",
     name: "Site settings",
@@ -83,14 +83,14 @@ Um nur einige der Felder anzuzeigen, übergeben Sie `fields={["siteName"]}`. Um 
 
 | Um Folgendes hinzuzufügen … | Platzieren Sie eine Komponente in |
 |---|---|
-| Eine Seite | `<RebaseCMS views={[{ slug, name, icon, view }]}>` |
-| Einen Ansichtsmodus für eine Tabelle | `customViews` in dessen `customizeTable` oder `<RebaseCMS collectionViews>` und den Schlüssel – siehe [Benutzerdefinierte Ansichtsmodi](/docs/frontend/extending#custom-view-modes) |
+| Eine Seite | `<CorabaseCMS views={[{ slug, name, icon, view }]}>` |
+| Einen Ansichtsmodus für eine Tabelle | `customViews` in dessen `customizeTable` oder `<CorabaseCMS collectionViews>` und den Schlüssel – siehe [Benutzerdefinierte Ansichtsmodi](/docs/frontend/extending#custom-view-modes) |
 | Einen Button in der Toolbar einer Collection | `Actions: [Component]` in `customizeTable` |
 | Einen Button auf einem Datensatz | `entityActions` in `customizeTable` – siehe [Entity Actions](/docs/frontend/entity-actions) |
 | Einen Tab auf einem Datensatz | `entityViews` in `customizeTable` – siehe [Entity Views](/docs/frontend/entity-views) |
 | Wie ein Feld bearbeitet oder angezeigt wird | `Field` / `Preview` für das Feld in `customizeTable` – siehe [Benutzerdefinierte Felder](/docs/frontend/custom-fields) |
-| Etwas neben einer integrierten Komponente | `<Rebase slots>` – siehe [Slots](/docs/frontend/slots) |
-| Einen Ersatz für eine integrierte Komponente | `<Rebase components>` – siehe [Komponenten-Overrides](/docs/frontend/component-overrides) |
+| Etwas neben einer integrierten Komponente | `<Corabase slots>` – siehe [Slots](/docs/frontend/slots) |
+| Einen Ersatz für eine integrierte Komponente | `<Corabase components>` – siehe [Komponenten-Overrides](/docs/frontend/component-overrides) |
 
 ## Was jeder Ort an Ihre Komponente übergibt
 
@@ -109,7 +109,7 @@ Um nur einige der Felder anzuzeigen, übergeben Sie `fields={["siteName"]}`. Um 
 |---|---|---|
 | `useRows` / `useRow` | `@corabase/app` | Eine Live-Liste von Zeilen / eine einzelne Live-Zeile, so wie der Server sie sendet. |
 | `useRowWrites` | `@corabase/app` | `create / update / remove`, über den Server, sodass Tabellen-Hooks und Row-Level Security greifen. |
-| `useRebaseContext` | `@corabase/app` | `context.data.orders.find / findById / create / update / delete`, für Code außerhalb des React-States; dieselben Zeilen und Schreiboperationen, die dieselben Hooks ausführen. |
+| `useCorabaseContext` | `@corabase/app` | `context.data.orders.find / findById / create / update / delete`, für Code außerhalb des React-States; dieselben Zeilen und Schreiboperationen, die dieselben Hooks ausführen. |
 | `useAuthController` | `@corabase/app` | Der angemeldete `user` (uid, Rollen), An- und Abmeldung. |
 | `useSnackbarController` | `@corabase/app` | `open({ type, message })` für einen Toast. |
 | `useSidePanel` | `@corabase/cms` | Beliebige Datensätze im Seitenpanel öffnen. |
@@ -118,7 +118,7 @@ Um nur einige der Felder anzuzeigen, übergeben Sie `fields={["siteName"]}`. Um 
 
 ## Kopieren einer integrierten Komponente
 
-Wenn eine integrierte Komponente dem nahekommt, was Sie möchten, kopieren Sie deren Quellcode aus dem Repository `@corabase/cms` (oder `@corabase/app`) in Ihr Projekt, passen Sie die relativen Importe auf die Pakete an, ändern Sie sie und registrieren Sie sie unter ihrem Namen in `<Rebase components>`. Alles, was eine Komponente importiert, ist ein öffentlicher Export, sodass die Kopie kompiliert – für jede Komponente außer dreien, und diese drei sind bewusst so gewählt:
+Wenn eine integrierte Komponente dem nahekommt, was Sie möchten, kopieren Sie deren Quellcode aus dem Repository `@corabase/cms` (oder `@corabase/app`) in Ihr Projekt, passen Sie die relativen Importe auf die Pakete an, ändern Sie sie und registrieren Sie sie unter ihrem Namen in `<Corabase components>`. Alles, was eine Komponente importiert, ist ein öffentlicher Export, sodass die Kopie kompiliert – für jede Komponente außer dreien, und diese drei sind bewusst so gewählt:
 
 - **`Collection.View`** ist die Komposition aller Ansichtsmodi – Liste, Tabelle, Karten, Board, Split – mit Inline-Bearbeitung, dem Popup-Feld-Editor, dem Löschdialog und dem URL-Status des Ansichtsmodus. Was sie importiert, sind die Interna dieser Modi. Ersetzen Sie stattdessen einen Teil davon (`Collection.Table`, `Collection.Card`, `Collection.Actions`, `Collection.EmptyState`, die sich alle kopieren lassen), fügen Sie einen eigenen [Ansichtsmodus](/docs/frontend/view-modes) hinzu oder umschließen Sie sie mit `wrap: true`.
 - **`DetailView`** ist die Komposition der Datensatzansicht: Identitätsleiste, Tabs, Inspector und die Schaltflächen der geteilten Liste rund um Tab-IDs, die URL-Werte sind. Passen Sie einen Datensatz mit [Entity Views](/docs/frontend/entity-views), [Entity Actions](/docs/frontend/entity-actions), den `form.*`-[Slots](/docs/frontend/slots) oder den Overrides `Entity.Form` und `EditView.FormActions` an, die sich kopieren lassen.

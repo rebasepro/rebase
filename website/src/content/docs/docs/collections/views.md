@@ -27,7 +27,7 @@ table — `find`, `findById`, `count`, [`aggregate`](/docs/sdk/aggregates-and-se
 `listen`, the REST routes, MCP and the CMS — and it is never written: every
 write is a `405 TABLE_READ_ONLY`. Write to the tables the view reads.
 
-`corabase db push` creates the view after the tables, `corabase db generate`
+`cora db push` creates the view after the tables, `cora db generate`
 appends it to the migration, and a managed boot creates it in its schema step.
 A view whose query has not changed is left alone; one whose query changed is
 dropped and created again, together with any of your views that read it.

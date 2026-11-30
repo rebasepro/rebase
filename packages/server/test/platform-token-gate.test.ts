@@ -7,7 +7,7 @@ import path from "node:path";
 import type { BackendBootstrapper, DataDriver } from "@corabase/types";
 import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import type { ScopeIdentity } from "../src/auth/rls-scope";
 import { fakeBootstrapper, fakeDataDriver, idleServer } from "./helpers/server-b-fakes";
@@ -39,7 +39,7 @@ jest.mock("../src/utils/dynamic-import", () => ({
  * minutes-long `rpt_` token for `cron:read`, and the app verifies it against a
  * public key the platform set at deploy.
  *
- * Everything here goes through `initializeRebaseBackend`, because the property
+ * Everything here goes through `initializeCorabaseBackend`, because the property
  * that matters is the gate's composition: that the token reaches cron through
  * the same chain every admin surface uses, and is refused — by scope, not by
  * luck — everywhere else.
@@ -136,7 +136,7 @@ async function boot(
     setEnv(PLATFORM_TOKEN_KEY_ENV, env.key);
     setEnv(PLATFORM_TOKEN_AUDIENCE_ENV, env.audience);
     const app = new Hono<HonoEnv>();
-    const backend = await initializeRebaseBackend({
+    const backend = await initializeCorabaseBackend({
         app,
         server: idleServer(),
         ...tablesFrom([collection("jobs")]),

@@ -1,6 +1,6 @@
 /**
  * Every table this backend serves. A `defineTable` that is not exported from
- * here is refused at boot and by `corabase db generate`.
+ * here is refused at boot and by `cora db generate`.
  *
  * Add a table as `backend/schema/<name>.ts`:
  *

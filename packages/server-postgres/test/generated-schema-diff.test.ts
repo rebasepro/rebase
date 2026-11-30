@@ -177,7 +177,7 @@ describe("diffGeneratedSchemaAgainstCatalogue", () => {
         // does not declare (drizzle-kit creates no auth table), and the
         // table's columns say nothing about the `NOT NULL DEFAULT`
         // `ensureAuthTablesExist` applies. The remedy the warning printed —
-        // `corabase schema generate` — regenerates from the same table and
+        // `cora schema generate` — regenerates from the same table and
         // changes none of them, so the warning survived its own fix on every
         // boot forever.
         const [users] = compileTables([defineAuthTable("users", {
@@ -279,14 +279,14 @@ describe("typeFamily", () => {
 /**
  * What the warning tells somebody to run.
  *
- * It said `corabase schema generate`, which rewrites the file from the
- * declared tables and leaves the database as it is. `corabase dev` already rewrites
+ * It said `cora schema generate`, which rewrites the file from the
+ * declared tables and leaves the database as it is. `cora dev` already rewrites
  * that file on every change and boot applies only additive changes, so the
  * drift still there at boot is the database behind the file, and regenerating
  * changed nothing: the same warning came back on the next boot.
  */
 describe("warnOnGeneratedSchemaDrift", () => {
-    it("names `corabase db push` as the fix, in the summary and on every difference", () => {
+    it("names `cora db push` as the fix, in the summary and on every difference", () => {
         const warnings: { message: string; context: unknown }[] = [];
         const spy = jest.spyOn(logger, "warn").mockImplementation((message: string, context?: unknown) => {
             warnings.push({ message, context });
@@ -300,12 +300,12 @@ describe("warnOnGeneratedSchemaDrift", () => {
         }
 
         const [summary, ...details] = warnings;
-        expect(summary.message).toContain("Run `corabase db push` to apply them");
-        expect(summary.message).toContain("`corabase db generate` for a migration");
+        expect(summary.message).toContain("Run `cora db push` to apply them");
+        expect(summary.message).toContain("`cora db generate` for a migration");
         // Regenerating is offered only for tables that changed, and only first.
-        expect(summary.message).toContain("If backend/schema changed since schema.generated.ts was written, run `corabase schema generate` first.");
+        expect(summary.message).toContain("If backend/schema changed since schema.generated.ts was written, run `cora schema generate` first.");
         expect(details).toHaveLength(1);
-        expect(details[0].context).toMatchObject({ fix: "corabase db push" });
+        expect(details[0].context).toMatchObject({ fix: "cora db push" });
     });
 
     /**
@@ -315,7 +315,7 @@ describe("warnOnGeneratedSchemaDrift", () => {
      * table, NOT NULL in the database, reported on every boot with a fix
      * (`db push`) that cannot reach a Cloud database.
      */
-    it("names `corabase schema reconcile` for what it can apply, and `db push` for the rest", () => {
+    it("names `cora schema reconcile` for what it can apply, and `db push` for the rest", () => {
         const warnings: { message: string; context: unknown }[] = [];
         const spy = jest.spyOn(logger, "warn").mockImplementation((message: string, context?: unknown) => {
             warnings.push({ message, context });
@@ -332,12 +332,12 @@ describe("warnOnGeneratedSchemaDrift", () => {
         }
 
         const [summary, ...details] = warnings;
-        expect(summary.message).toContain("`corabase schema reconcile`");
+        expect(summary.message).toContain("`cora schema reconcile`");
         expect(details.map(d => (d.context as { fix: string }).fix)).toEqual([
-            "corabase schema reconcile",
-            "corabase schema reconcile --drop voice_cache.legacy",
-            "corabase db push",
-            "corabase db push"
+            "cora schema reconcile",
+            "cora schema reconcile --drop voice_cache.legacy",
+            "cora db push",
+            "cora db push"
         ]);
     });
 

@@ -10,7 +10,7 @@
  *
  * A client created where the module is evaluated exists once per page,
  * whatever React does with the component. That is what this holds the
- * template to: one `createRebaseClient(…)` call, at module scope.
+ * template to: one `createCorabaseClient(…)` call, at module scope.
  *
  * The repository's example app (`app/frontend`) is the running copy of the
  * same entry point, and the one the demo and the admin e2e load. It has no
@@ -26,12 +26,12 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const APP = path.resolve(here, "..", "..", "templates", "template", "frontend", "src", "App.tsx");
 const EXAMPLE_APP = path.resolve(here, "..", "..", "..", "..", "app", "frontend", "src", "App.tsx");
 
-/** Every `createRebaseClient(…)` call in the file, with whether a function encloses it. */
+/** Every `createCorabaseClient(…)` call in the file, with whether a function encloses it. */
 function clientCalls(fileName: string): { insideFunction: boolean }[] {
     const file = ts.createSourceFile(fileName, fs.readFileSync(fileName, "utf-8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const calls: { insideFunction: boolean }[] = [];
     const visit = (node: ts.Node) => {
-        if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "createRebaseClient") {
+        if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "createCorabaseClient") {
             let insideFunction = false;
             for (let parent = node.parent; parent; parent = parent.parent) {
                 if (ts.isFunctionLike(parent)) {

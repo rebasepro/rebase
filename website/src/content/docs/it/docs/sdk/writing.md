@@ -1,5 +1,5 @@
 ---
-sourceHash: 02e4b5ef1046a661
+sourceHash: 06d39578ab94d20d
 title: Scrittura dei dati
 sidebar_label: Scrittura dei dati
 description: create, upsert, update e delete con l'SDK — operazioni sui campi, scritture condizionali, chiavi di idempotenza, scritture batch e scrittura tra tabelle in un'unica transazione.
@@ -172,7 +172,7 @@ import { etagOf } from "@corabase/client";
 
 const post = await client.data.posts.get(1);
 await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(post) });
-// → RebaseApiError, status 412, if somebody edited it in between
+// → CorabaseApiError, status 412, if somebody edited it in between
 ```
 
 Senza di esso, il pattern lettura-modifica-scrittura segue la logica "last-writer-wins" su tutto ciò che non

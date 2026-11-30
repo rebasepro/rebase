@@ -13,7 +13,7 @@ The kernel packages describe tables only, so what describes a collection as the 
 
 `corabase migrate sdk-calls` (part of `corabase migrate collections-to-tables`) moves each import below to its new package — merged into an import of that package the file already has, `import type`, inline `type` and `as` aliases kept — and adds the package to the importing workspace package's dependencies; run `pnpm install` afterwards. An import of a removed name, a namespace import, an `export *`, a dynamic `import()` or a `require()` that uses a moved name is a numbered manual step.
 
-This list is written from `tooling/scripts/headless-guard/moved-symbols.json`, the table the codemod reads. See [`corabase migrate`](/docs/cli/schema/#corabase-migrate) for the command, and [Customizing a table](/docs/frontend/customize-table/) for where the panel's types are used.
+This list is written from `tooling/scripts/headless-guard/moved-symbols.json`, the table the codemod reads. See [`corabase migrate`](/docs/cli/schema/#cora-migrate) for the command, and [Customizing a table](/docs/frontend/customize-table/) for where the panel's types are used.
 
 {/* moved-imports:start — written by tooling/scripts/docs-verify/moved-imports-guide.mjs from moved-symbols.json; do not edit by hand */}
 

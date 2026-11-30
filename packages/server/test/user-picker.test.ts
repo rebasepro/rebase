@@ -18,7 +18,7 @@ import { Hono } from "hono";
 import { EMPTY_ACCESS_MODEL } from "@corabase/types";
 import { col, defineTable, json, type AnyTableDef, type SecurityRule } from "@corabase/types";
 import { compileTables } from "@corabase/common";
-import { initializeRebaseBackend } from "../src/init";
+import { initializeCorabaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { createAdminUsersRoute } from "../src/auth/admin-users-route";
 import { configureAccess } from "../src/auth/access";
@@ -291,7 +291,7 @@ describe("GET /api/admin/users/pick on a booted backend", () => {
             }
         );
         const hono = new Hono<HonoEnv>();
-        const backend = await initializeRebaseBackend({
+        const backend = await initializeCorabaseBackend({
             app: hono,
             server: idleServer(),
             tables: [postsDef],

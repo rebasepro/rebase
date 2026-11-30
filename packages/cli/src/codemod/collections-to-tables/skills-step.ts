@@ -1,7 +1,7 @@
 /**
  * The manual step that refreshes a migrated project's agent skills.
  *
- * `corabase skills install` copies the Corabase skills into each agent's own
+ * `cora skills install` copies the Corabase skills into each agent's own
  * directory (`.claude/skills`, `.cursor/rules`, …), where they stay frozen at
  * the release that wrote them. After the migration those copies still teach
  * `defineCollection` and `config/collections`, so the next agent session
@@ -39,7 +39,7 @@ export function refreshSkillsStep(projectRoot: string): ManualStep | undefined {
     const installed = agentsWithInstalledSkills(projectRoot);
     if (installed.length === 0) return undefined;
     const dirs = installed.map(entry => entry.dir);
-    const command = `corabase skills install --agent ${installed.map(entry => entry.agent).join(",")}`;
+    const command = `cora skills install --agent ${installed.map(entry => entry.agent).join(",")}`;
     return {
         title: "Refresh the project's agent skills",
         detail: `${dirs.join(", ")} ${dirs.length > 1 ? "hold copies" : "holds a copy"} of the Corabase agent skills from before the migration, ` +

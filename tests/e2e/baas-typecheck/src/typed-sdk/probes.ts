@@ -12,11 +12,11 @@
  * `database.types.ts` is the codegen's output for `schema.ts`, kept in
  * step by `packages/codegen/test/baas-typecheck-fixture.test.ts`.
  */
-import { createRebaseClient } from "@corabase/client";
+import { createCorabaseClient } from "@corabase/client";
 
 import { tablesDictionary, type Database } from "./database.types";
 
-const client = createRebaseClient<Database>({
+const client = createCorabaseClient<Database>({
     baseUrl: "https://api.example.com",
     tables: tablesDictionary,
     realtime: false

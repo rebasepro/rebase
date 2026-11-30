@@ -1,6 +1,6 @@
 import {
     classifyTable,
-    isRebaseInternalTable,
+    isCorabaseInternalTable,
     detectJunctionTables,
     JUNCTION_TABLES_SQL
 } from "../src/table-classification";
@@ -45,14 +45,14 @@ describe("table-classification", () => {
         });
     });
 
-    describe("isRebaseInternalTable", () => {
+    describe("isCorabaseInternalTable", () => {
         it("should return true for internal tables", () => {
-            expect(isRebaseInternalTable("_rebase_config", "public")).toBe(true);
-            expect(isRebaseInternalTable("users", "auth")).toBe(true);
+            expect(isCorabaseInternalTable("_rebase_config", "public")).toBe(true);
+            expect(isCorabaseInternalTable("users", "auth")).toBe(true);
         });
 
         it("should return false for user tables", () => {
-            expect(isRebaseInternalTable("orders", "public")).toBe(false);
+            expect(isCorabaseInternalTable("orders", "public")).toBe(false);
         });
     });
 

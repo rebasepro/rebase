@@ -39,7 +39,7 @@ export const collections = [
  * Applied to any collection here that declares no `securityRules` of its own:
  * anyone can read, only admins can write.
  *
- * Declared beside the collections because `corabase db push` generates the
+ * Declared beside the collections because `cora db push` generates the
  * Postgres policies from these files — that is what enforces access.
  */
 export const defaultSecurityRules: SecurityRule[] = [

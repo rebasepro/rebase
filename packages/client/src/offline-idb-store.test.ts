@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import { IndexedDBOfflineStore, PendingMutation } from "./offline-store";
 import { OfflineManager } from "./offline";
-import { RebaseApiError } from "./transport";
+import { CorabaseApiError } from "./transport";
 import { dehydrateRow, hydrateRow } from "./offline-codec";
 import type { TableClient } from "./table";
 import { fakeTableClient } from "../test/support/fake-table";
@@ -211,22 +211,22 @@ describe("two tabs over one database", () => {
         const state = { online: true };
         const client = fakeTableClient<Record<string, unknown>>({
             async find() {
-                if (!state.online) throw new RebaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
+                if (!state.online) throw new CorabaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
                 const data = [...table.values()];
                 return { data, meta: { total: data.length, limit: 20, offset: 0, hasMore: false } };
             },
             async findById(id: string | number) {
-                if (!state.online) throw new RebaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
+                if (!state.online) throw new CorabaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
                 return table.get(String(id));
             },
             async create(data: Record<string, unknown>) {
-                if (!state.online) throw new RebaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
+                if (!state.online) throw new CorabaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
                 table.set(String(data.id), data);
                 return data;
             },
-            async createMany() { throw new RebaseApiError("unused", { status: 500 }); },
-            async update() { throw new RebaseApiError("unused", { status: 500 }); },
-            async delete() { throw new RebaseApiError("unused", { status: 500 }); },
+            async createMany() { throw new CorabaseApiError("unused", { status: 500 }); },
+            async update() { throw new CorabaseApiError("unused", { status: 500 }); },
+            async delete() { throw new CorabaseApiError("unused", { status: 500 }); },
             async count() { return table.size; }
         });
         return { table, state, client };
@@ -353,22 +353,22 @@ describe("OfflineManager over IndexedDB", () => {
         const state = { online: true };
         const fakeClient = fakeTableClient<Record<string, unknown>>({
             async find() {
-                if (!state.online) throw new RebaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
+                if (!state.online) throw new CorabaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
                 const data = [...table.values()];
                 return { data, meta: { total: data.length, limit: 20, offset: 0, hasMore: false } };
             },
             async findById(id: string | number) {
-                if (!state.online) throw new RebaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
+                if (!state.online) throw new CorabaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
                 return table.get(String(id));
             },
             async create(data: Record<string, unknown>) {
-                if (!state.online) throw new RebaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
+                if (!state.online) throw new CorabaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
                 table.set(String(data.id), data);
                 return data;
             },
-            async createMany() { throw new RebaseApiError("unused", { status: 500 }); },
-            async update() { throw new RebaseApiError("unused", { status: 500 }); },
-            async delete() { throw new RebaseApiError("unused", { status: 500 }); },
+            async createMany() { throw new CorabaseApiError("unused", { status: 500 }); },
+            async update() { throw new CorabaseApiError("unused", { status: 500 }); },
+            async delete() { throw new CorabaseApiError("unused", { status: 500 }); },
             async count() { return table.size; }
         });
 
@@ -430,9 +430,9 @@ describe("a queued write from an older SDK (queue layout 1)", () => {
             async find() { return { data: [], meta: { total: 0, limit: 20, offset: 0, hasMore: false } }; },
             async findById() { return undefined; },
             async create(data: Record<string, unknown>) { sent.push(data); return data; },
-            async createMany() { throw new RebaseApiError("unused", { status: 500 }); },
-            async update() { throw new RebaseApiError("unused", { status: 500 }); },
-            async delete() { throw new RebaseApiError("unused", { status: 500 }); },
+            async createMany() { throw new CorabaseApiError("unused", { status: 500 }); },
+            async update() { throw new CorabaseApiError("unused", { status: 500 }); },
+            async delete() { throw new CorabaseApiError("unused", { status: 500 }); },
             async count() { return 0; }
         });
         const manager = new OfflineManager({ store, syncIntervalMs: 0 }, () => fakeClient);
@@ -467,9 +467,9 @@ describe("a queued write from an older SDK (queue layout 1)", () => {
             async find() { return { data: [], meta: { total: 0, limit: 20, offset: 0, hasMore: false } }; },
             async findById() { return undefined; },
             async create(data: Record<string, unknown>) { sent.push(data); return data; },
-            async createMany() { throw new RebaseApiError("unused", { status: 500 }); },
-            async update() { throw new RebaseApiError("unused", { status: 500 }); },
-            async delete() { throw new RebaseApiError("unused", { status: 500 }); },
+            async createMany() { throw new CorabaseApiError("unused", { status: 500 }); },
+            async update() { throw new CorabaseApiError("unused", { status: 500 }); },
+            async delete() { throw new CorabaseApiError("unused", { status: 500 }); },
             async count() { return 0; }
         });
         const manager = new OfflineManager({ store, syncIntervalMs: 0 }, () => fakeClient);

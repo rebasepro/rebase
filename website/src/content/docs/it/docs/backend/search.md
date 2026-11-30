@@ -1,5 +1,5 @@
 ---
-sourceHash: 4981acc02d1ff501
+sourceHash: b20db15d42dc2e04
 title: Ricerca
 sidebar_label: Ricerca
 description: Come si comporta .search() per impostazione predefinita e come una tabella può abilitare la ricerca full-text con ranking sulle colonne specificate — inclusi contenuti JSONB e array.
@@ -34,7 +34,7 @@ tre limitazioni che nessuna impostazione al suo interno può risolvere:
   migliore potrebbe trovarsi a pagina sette.
 - **Non può utilizzare un indice.** Un carattere `%` iniziale rende inutilizzabile un B-tree, quindi ogni ricerca si trasforma in
   una scansione sequenziale. Va bene per mille righe; diventa proibitivo con un milione.
-  `corabase doctor` segnala le tabelle in cui questo problema comincia a farsi sentire: nessun
+  `cora doctor` segnala le tabelle in cui questo problema comincia a farsi sentire: nessun
   blocco `search` e più di circa 10.000 righe.
 
 La corrispondenza del termine è **letterale**: `%` e `_` sono metacaratteri LIKE e vengono
@@ -98,7 +98,7 @@ tentativo di scriverla direttamente, evitando così disallineamenti tra l'indice
 non viene mai restituita dall'API.
 
 Questi elementi vengono generati in `.rebase/sql/search.sql`, accanto a `schema.sql` e
-`policies.sql`, e `corabase db push` li applica automaticamente — senza dover eseguire
+`policies.sql`, e `cora db push` li applica automaticamente — senza dover eseguire
 nulla di aggiuntivo. Hanno un file dedicato perché una colonna `tsvector` generata necessita dell'esistenza
 preventiva di una funzione helper `IMMUTABLE` (`unaccent` è solo `STABLE`, e
 l'appiattimento di un documento `jsonb` richiede una funzione che restituisce un set di righe), e Atlas — il
@@ -106,10 +106,10 @@ motore alla base di `db push` — non supporta la gestione delle funzioni nel pr
 
 Una conseguenza importante da tenere presente se rilasci tramite migrazioni anziché tramite push:
 l'aggiunta di un blocco `search` da sola non produce alcuna migrazione, poiché lo schema
-confrontato da Atlas non risulta modificato. `corabase db generate` lo segnala quando accade.
-Il blocco viene comunque applicato da `corabase db push` e dalla verifica dello schema in fase
+confrontato da Atlas non risulta modificato. `cora db generate` lo segnala quando accade.
+Il blocco viene comunque applicato da `cora db push` e dalla verifica dello schema in fase
 di avvio; per includerlo esplicitamente in una migrazione, accoda ad essa il file `.rebase/sql/search.sql`,
-appena scritto da `corabase db generate`.
+appena scritto da `cora db generate`.
 
 ### Modificare il blocco in seguito
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 96bfdf18271c5ecf
+sourceHash: e128fd1f081baa92
 title: Autorisation de stockage
 sidebar_label: Autorisation de stockage
 description: Déterminez qui peut lire, écrire, supprimer ou lister chaque objet de stockage avec storagePolicies et le hook storageAuthorize, ainsi que les portées de stockage requises pour une clé API.
@@ -64,7 +64,7 @@ Elles se compilent en `storagePolicies`, de sorte que la correspondance, l'ordre
 `requireAuth` et `publicRead` sont des commutateurs *globaux* : ils déterminent si un appelant doit être connecté, et non ce à quoi il a le droit d'accéder. Sans hook d'autorisation, **tout utilisateur authentifié peut lire n'importe quelle clé dont il connaît le nom** — la seule chose qui sépare les fichiers de deux locataires (tenants) est l'impossibilité de deviner la clé, ce qui ne constitue pas un modèle de contrôle d'accès. Pire encore, ils peuvent d'abord exécuter `GET /storage/list?prefix=`, de sorte que les clés n'ont même pas besoin d'être devinées.
 
 :::caution[Le stockage ne démarrera pas en production sans hook ni politique]
-Les tables sont protégées par la sécurité au niveau des lignes (RLS) ; ce n'est pas le cas du stockage. Il n'y a pas d'équivalent par objet dans le bucket, ce hook *est* donc le modèle — et `initializeRebaseBackend` **lève une exception au démarrage** sous `NODE_ENV=production` lorsque le stockage est configuré et qu'aucun de ces éléments n'est défini :
+Les tables sont protégées par la sécurité au niveau des lignes (RLS) ; ce n'est pas le cas du stockage. Il n'y a pas d'équivalent par objet dans le bucket, ce hook *est* donc le modèle — et `initializeCorabaseBackend` **lève une exception au démarrage** sous `NODE_ENV=production` lorsque le stockage est configuré et qu'aucun de ces éléments n'est défini :
 
 - `storageAuthorize` — un hook, par objet. Recommandé.
 - `storagePolicies` — les règles déclarées ci-dessus.
@@ -77,7 +77,7 @@ En développement, un avertissement est consigné à la place, de sorte qu'un pr
 `storageAuthorize` est l'analogue pour le stockage du `rls` d'une table, et s'exécute après l'authentification sur chaque route de stockage :
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     storage: { type: "s3", bucket: "app-files", /* ... */ },
     storageAuthorize: async ({ key, bucket, operation, user }) => {
         if (!user) return false;

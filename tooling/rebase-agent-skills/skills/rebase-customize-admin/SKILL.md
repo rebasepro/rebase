@@ -14,7 +14,7 @@ There are three things to know:
 
 1. **Building blocks** you render: `CollectionPanel`, `RecordForm`,
    `FormField`, `RecordDetail`, `FieldValue`, `CollectionsProvider`,
-   `RebaseAuthGate` (`@corabase/cms`), `LoginView`
+   `CorabaseAuthGate` (`@corabase/cms`), `LoginView`
    (`@corabase/app`) and the UI kit (`@corabase/ui`: `SplitView` for
    master-detail, `KpiGrid` / `KpiTile` / `ChartCard` / `BarChart` /
    `TimeSeriesChart` for figures, and `Button`, `Card`, `Typography`,
@@ -26,18 +26,18 @@ There are three things to know:
    row, as `useRows` reads it, instead of opening it), `viewMode`, `highlightedIds`,
    `collectionOverrides`, `sort`, `limit`, `title`.
 2. **Hooks**: `useRows`, `useRow`, `useRowCount`, `useAggregate`,
-   `useRowWrites` for data, `useRebaseContext().data` for the same rows outside
+   `useRowWrites` for data, `useCorabaseContext().data` for the same rows outside
    React state, then `useAuthController`, `useSnackbarController`,
    `usePermissions` (`@corabase/app`); `useSidePanel`, `useUrlController`,
    `useCollectionRegistryController`, `resolveSelection` (`@corabase/cms`).
-3. **Places**: a page (`<RebaseCMS views>`), a collection view mode
+3. **Places**: a page (`<CorabaseCMS views>`), a collection view mode
    (`collectionViews` + `customViews` in the table's `customizeTable`), a
    toolbar button (`Actions`), a record button (`entityActions`), a record tab
    (`entityViews`), a field (`fields.<key>.Field` / `Preview`) — all options of
    `customizeTable<typeof table>("slug", { … })` in `frontend/src/cms/`,
    components imported by value — something
-   beside a built-in part (`<Rebase slots>`), or a replacement for a built-in
-   part (`<Rebase components>`, `wrap: true` to keep the original inside).
+   beside a built-in part (`<Corabase slots>`), or a replacement for a built-in
+   part (`<Corabase components>`, `wrap: true` to keep the original inside).
 
 ## First, the `customizeTable` pass
 
@@ -81,9 +81,9 @@ theme, the logo) is **not** a component job. Override tokens in
 
 `--color-primary-light/-dark/-bg` and `--color-on-primary` (black or white
 ink, whichever reads on the primary) are derived; do not set them unless
-asked. The logo and name are `<RebaseShell title logo logoDark>`; the same
+asked. The logo and name are `<CorabaseShell title logo logoDark>`; the same
 logo shows on the sign-in screen. Forcing one theme is a `modeController` on
-`<Rebase>` plus `class="dark"` on `<html>`. Never write the brand colour as a
+`<Corabase>` plus `class="dark"` on `<html>`. Never write the brand colour as a
 literal in a component: use `bg-primary` / `text-primary`. Reference:
 `/docs/frontend/theming`.
 
@@ -170,7 +170,7 @@ import only package entry points, so they compile as copied.
   express, `useInsightData` from `@corabase/plugin-insights` runs SQL on the
   server — the `rebase-dashboards` skill is the whole method.
 - **When a built-in part almost fits, override or wrap it** with
-  `<Rebase components={{ "<Name>": { Component, wrap? } }}>`. The names are
+  `<Corabase components={{ "<Name>": { Component, wrap? } }}>`. The names are
   the type `OverridableComponentName` from `@corabase/cms`. Prefer `wrap: true`:
   you keep the original inside yours and still get its fixes on upgrade. When
   wrapping is not enough, copy the original and change the copy — see
@@ -221,7 +221,7 @@ To copy one: put the file in the project's frontend, rewrite each relative
 import (`../hooks/…`, `./drawer_expansion`, …) to `@corabase/cms` or
 `@corabase/app` — everything the file imports is exported from one of them —
 change what you came to change, and register the copy under its name in
-`<Rebase components>` (or `components` in a table's `customizeTable` for the
+`<Corabase components>` (or `components` in a table's `customizeTable` for the
 collection-scoped names: `Collection.*`, `Entity.*`, `EditView.FormActions`,
 `DetailView` and `EntityPreview`). Keep the copy small: change the part, not its neighbours.
 

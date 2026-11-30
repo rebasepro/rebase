@@ -29,7 +29,7 @@ the CMS's word; the backend, the SDK and the MCP tools all say "table".
 > `relation` properties are gone, with no aliases. If a project still has
 > `config/collections/`, it has not been migrated: read
 > [references/migrate-from-collections.md](references/migrate-from-collections.md)
-> and run `corabase migrate collections-to-tables` instead of editing it.
+> and run `cora migrate collections-to-tables` instead of editing it.
 
 ## Adding a table, end to end
 
@@ -70,9 +70,9 @@ export { users } from "./users";
 export { tasks } from "./tasks";
 ```
 
-3. **Check it compiles**: `corabase verify` (Claude Code runs it after every edit
+3. **Check it compiles**: `cora verify` (Claude Code runs it after every edit
    under `backend/schema/` and `frontend/src/cms/`, through the post-edit hook
-   `corabase init` installs). It reports every problem with the table, the column
+   `cora init` installs). It reports every problem with the table, the column
    and what to write instead. It reads `backend/schema` only: a mistake in a
    `customizeTable` file is a type error (run the frontend's typecheck), or a
    throw when the module loads.
@@ -80,8 +80,8 @@ export { tasks } from "./tasks";
 4. **Apply it.** With `pnpm dev` running, saving the file is the whole step:
    it regenerates `backend/src/schema.generated.ts` and the SDK types, restarts
    the backend, and boot creates the missing table, columns and policies. With
-   `pnpm dev` stopped: `corabase schema generate`, then `corabase db push` in
-   development, or `corabase db generate` + `corabase db migrate` for production.
+   `pnpm dev` stopped: `cora schema generate`, then `cora db push` in
+   development, or `cora db generate` + `cora db migrate` for production.
    See [Applying a schema change](#applying-a-schema-change).
 
 5. **Optionally customize it in the CMS** — it is already in the panel without
@@ -113,9 +113,9 @@ export const tasksCms = customizeTable<typeof tasks>("tasks", {
 ```
 
    and add it to the list `App.tsx` already passes, beside the scaffold's
-   `uiConfig`: `<RebaseCMS tableCustomizations={[postsCms, tasksCms]} uiConfig={uiConfig} />`
+   `uiConfig`: `<CorabaseCMS tableCustomizations={[postsCms, tasksCms]} uiConfig={uiConfig} />`
    (`import uiConfig from "./cms/ui-config.json"`). Never drop `uiConfig`:
-   `corabase verify` reports a panel mounted without it (`cms-ui-config-not-mounted`).
+   `cora verify` reports a panel mounted without it (`cms-ui-config-not-mounted`).
 
 6. **Use it** from code: `client.data.tasks.find()` in the browser,
    `rebase.dataAsAdmin.tasks` in functions and crons, `context.data.table("tasks")`
@@ -501,7 +501,7 @@ out is a type error, and the compiler refuses a table without a usable posture.
 | `rls` | Means |
 |---|---|
 | `"admin-only"` | RLS on, only the admin baseline: the `admin` role and server code reach rows. The posture to start with until you have decided. |
-| `"external"` | Postgres enforces RLS, with policies managed outside Corabase (SQL migrations, Supabase, Terraform, a DBA). Corabase writes no RLS or policy DDL for the table and never prunes its policies (`--prune-policies`); boot and `corabase doctor` still check that RLS is enabled on it. |
+| `"external"` | Postgres enforces RLS, with policies managed outside Corabase (SQL migrations, Supabase, Terraform, a DBA). Corabase writes no RLS or policy DDL for the table and never prunes its policies (`--prune-policies`); boot and `cora doctor` still check that RLS is enabled on it. |
 | `"unmanaged"` | No Postgres RLS: the app enforces access (sign-in, roles, scopes, hooks). Corabase writes no RLS or policy DDL, serves the table without withholding it, and names it once at boot. Refused on `defineAuthTable` and with `rlsRequired: true`. |
 | `"inherit"` | The `defaultRls` exported from `backend/schema/index.ts`; refused when there is none. `defaultRls` may be `"admin-only"`, `"external"`, `"unmanaged"` or a list of rules. |
 | a list of rules | The policies to generate. `[]` is refused. |
@@ -567,7 +567,7 @@ changed fields: read the rest from `previousValues`.
 
 ```ts
 import { defineTable, col } from "@corabase/server/schema";
-import { RebaseApiError } from "@corabase/types";
+import { CorabaseApiError } from "@corabase/types";
 
 export const articles = defineTable("articles", {
     columns: {
@@ -587,7 +587,7 @@ export const articles = defineTable("articles", {
             if (values.slug) {
                 const taken = await context.data.table("articles").count({ where: { slug: ["==", values.slug] } });
                 if (taken > 0 && values.slug !== previousValues?.slug) {
-                    throw new RebaseApiError("That slug is taken", { status: 409, code: "SLUG_TAKEN" });
+                    throw new CorabaseApiError("That slug is taken", { status: 409, code: "SLUG_TAKEN" });
                 }
             }
             return values;
@@ -599,7 +599,7 @@ export const articles = defineTable("articles", {
 });
 ```
 
-Import `RebaseApiError` from `@corabase/types` (schema files load no server
+Import `CorabaseApiError` from `@corabase/types` (schema files load no server
 code). `app/backend/schema/orders.ts` is a worked `afterSave` / `afterDelete`
 pair that keeps another table's totals in sync through `context.data`.
 
@@ -613,7 +613,7 @@ pair that keeps another table's totals in sync through `context.data`.
 - Several concerns on one table: `hooks: composeTableHooks(auditTrail, slugify)`
   with `composeTableHooks` from `@corabase/common`.
 - Hooks for **every** table: `export const hooks: TableHooks = { … }` from
-  `backend/hooks.ts` (the `hooks` option of `initializeRebaseBackend` when
+  `backend/hooks.ts` (the `hooks` option of `initializeCorabaseBackend` when
   ejected). They run before each table's own hooks, which run before column
   transforms.
 - Hooks attached after boot: `backend.setTableHooks(slug, hooks)` replaces the
@@ -777,7 +777,7 @@ export const posts = defineTable("posts", {
 | Field | Notes |
 |---|---|
 | `columns` | **Required.** Column keys or `belongsTo` relation names (never SQL names), or `{ column, direction?, nulls? }`. |
-| `reason` | The query it serves, in one line. Optional but strongly recommended: `corabase doctor` prints it beside the index's usage. Not part of the index's identity. |
+| `reason` | The query it serves, in one line. Optional but strongly recommended: `cora doctor` prints it beside the index's usage. Not part of the index's identity. |
 | `using` | `"btree"` (default), `"gin"` (containment over arrays / JSON), `"brin"`. |
 | `where` | Partial index, structured: `{ column, op, value }`, `op` in `=`, `!=`, `<`, `<=`, `>`, `>=`, `in`, `is null`, `is not null`, nested under `{ and: [...] }`. No SQL strings, no `or`. |
 | `unique` | btree, composites only (single-column uniqueness is `.unique()`). |
@@ -920,7 +920,7 @@ export const postsCms = customizeTable<typeof posts>("posts", {
 - **Set `span`** on the fields you customize: `2` + `2` for two short values
   that belong together, `4` for anything that reads long.
 
-Register them on `<RebaseCMS tableCustomizations={tableCustomizations} />`,
+Register them on `<CorabaseCMS tableCustomizations={tableCustomizations} />`,
 usually collected in `frontend/src/cms/index.ts`
 (`export const tableCustomizations = [postsCms, authorsCms]`, in navigation
 order). Custom components, views, actions and replacing built-in parts are in
@@ -972,7 +972,7 @@ hands every row the same key.
 Firestore is a frontend concern: the backend knows nothing about it, and
 Firestore collections are never in `backend/schema`. Declare them with
 `defineFirestoreCollection` from `@corabase/firebase` in `frontend/src/cms/`
-and pass them to `<RebaseCMS externalCollections={[…]} />`:
+and pass them to `<CorabaseCMS externalCollections={[…]} />`:
 
 ```ts
 // frontend/src/cms/events.ts
@@ -1002,13 +1002,13 @@ Security Rules decide access. The data source is registered with
 | Situation | Command |
 |---|---|
 | `pnpm dev` running | Save the file. Boot creates missing tables, columns, enum types and policies. |
-| Check after an edit | `corabase verify` (`--json` names each file and fix) |
-| Regenerate without `pnpm dev` | `corabase schema generate` (writes `backend/src/schema.generated.ts`), then `corabase generate-sdk` |
-| What boot leaves alone (rename, narrowed type, removed column) in development | `corabase db push` (`--dry-run` prints the SQL; destructive changes need `--allow-destructive`) |
-| Production | `corabase db generate` (writes `drizzle/migrations/*.sql`), review, then `corabase db migrate` |
-| Relax `NOT NULL` / drop columns on a deployed backend | `corabase schema reconcile` (`--drop table.column`) |
-| Schema and database disagree | `corabase doctor` |
-| Adopt an existing database | `corabase schema introspect` (writes `defineTable` modules with `rls: "admin-only"`) |
+| Check after an edit | `cora verify` (`--json` names each file and fix) |
+| Regenerate without `pnpm dev` | `cora schema generate` (writes `backend/src/schema.generated.ts`), then `cora generate-sdk` |
+| What boot leaves alone (rename, narrowed type, removed column) in development | `cora db push` (`--dry-run` prints the SQL; destructive changes need `--allow-destructive`) |
+| Production | `cora db generate` (writes `drizzle/migrations/*.sql`), review, then `cora db migrate` |
+| Relax `NOT NULL` / drop columns on a deployed backend | `cora schema reconcile` (`--drop table.column`) |
+| Schema and database disagree | `cora doctor` |
+| Adopt an existing database | `cora schema introspect` (writes `defineTable` modules with `rls: "admin-only"`) |
 
 Every one of these compiles the tables first and stops with a
 `SchemaDefinitionError` listing each problem with the table, the column or

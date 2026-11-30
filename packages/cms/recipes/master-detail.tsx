@@ -15,7 +15,7 @@
  * named by the same path, with `fields` choosing what it edits. A save there reaches the list by
  * itself.
  *
- * To use it: add `customersMasterDetailView` to `<RebaseCMS views={[…]}>`.
+ * To use it: add `customersMasterDetailView` to `<CorabaseCMS views={[…]}>`.
  * Change `COLLECTION`, the field lists, and `TITLE_FIELD` to your own.
  */
 import React, { useState } from "react";

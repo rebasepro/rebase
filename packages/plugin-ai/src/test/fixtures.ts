@@ -2,10 +2,10 @@ import type { AdminCollection, AuthController, FormContext } from "@corabase/cms
 import type { User } from "@corabase/types";
 
 /**
- * Typed stand-ins for what `<Rebase>` and the entity form hand the plugin.
+ * Typed stand-ins for what `<Corabase>` and the entity form hand the plugin.
  */
 
-/** `<Rebase>`'s auth context for a given identity — signed out unless one is passed. */
+/** `<Corabase>`'s auth context for a given identity — signed out unless one is passed. */
 export function authControllerFor(user: User | null = null): AuthController {
     return {
         user,

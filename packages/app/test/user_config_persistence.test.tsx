@@ -4,7 +4,7 @@
  *
  * Two things went wrong here at once, and each hid the other.
  *
- * `<Rebase>` published whatever `userConfigPersistence` prop it was handed, and
+ * `<Corabase>` published whatever `userConfigPersistence` prop it was handed, and
  * the apps the CLI scaffolds hand it none — so the context was `undefined`, the
  * views' preference writes were guarded away, and every preference
  * was written nowhere. Dragging a column wider worked until the next render, at
@@ -18,7 +18,7 @@
  */
 import React from "react";
 import { act, render } from "@testing-library/react";
-import { Rebase } from "../src/core/Rebase";
+import { Corabase } from "../src/core/Corabase";
 import { useUserConfigurationPersistence } from "../src/hooks/useUserConfigurationPersistence";
 import type { UserConfigurationPersistence } from "@corabase/cms-types";
 import type { UiTablePreferences } from "@corabase/types";
@@ -43,7 +43,7 @@ function columnWidth(key: string, width: number): UiTablePreferences {
     return { fields: { [key]: { columnWidth: width } } };
 }
 
-/** Collects the controller as the views below `<Rebase>` see it, render by render. */
+/** Collects the controller as the views below `<Corabase>` see it, render by render. */
 function Probe({ seen }: { seen: (UserConfigurationPersistence | undefined)[] }) {
     const persistence = useUserConfigurationPersistence();
     seen.push(persistence);
@@ -52,12 +52,12 @@ function Probe({ seen }: { seen: (UserConfigurationPersistence | undefined)[] })
 
 function renderUnderRebase(seen: (UserConfigurationPersistence | undefined)[], persistence?: UserConfigurationPersistence) {
     return render(
-        <Rebase authController={mockAuthController}
+        <Corabase authController={mockAuthController}
                 client={client}
                 storageSource={storageSource}
                 userConfigPersistence={persistence}>
             <Probe seen={seen}/>
-        </Rebase>
+        </Corabase>
     );
 }
 

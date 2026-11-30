@@ -1,5 +1,5 @@
 /**
- * `corabase mcp connect`: what it hands each client, and where it gets the URL.
+ * `cora mcp connect`: what it hands each client, and where it gets the URL.
  *
  * The steps are pure (`connectStep`), so these read what would run without
  * running it. The command end to end, against a real server, is covered by
@@ -155,7 +155,7 @@ describe("linkOpener", () => {
 const CLI = path.resolve(__dirname, "../../bin/rebase.js");
 const builtCli = fs.existsSync(CLI) && fs.existsSync(path.resolve(__dirname, "../../dist"));
 
-describe.skipIf(!builtCli)("corabase mcp url / connect --print discovers the URL from the server", () => {
+describe.skipIf(!builtCli)("cora mcp url / connect --print discovers the URL from the server", () => {
     let server: http.Server;
     let origin: string;
     let answer: (req: http.IncomingMessage, res: http.ServerResponse) => void;

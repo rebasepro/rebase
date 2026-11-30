@@ -1,5 +1,5 @@
 ---
-sourceHash: 2770d83ffa857f4d
+sourceHash: b06e4616dc0fc486
 title: Chiavi API
 sidebar_label: Chiavi API
 description: "Chiavi a lunga durata per script, CI, agenti e integrazioni: chiavi di servizio e chiavi personali, gli scope che detengono, come si integrano con la row-level security e le route che le gestiscono."
@@ -16,7 +16,7 @@ Ne esistono di due tipi:
 
 ### Utilizzo di una chiave
 
-Inviala come token bearer, come faresti con un token di accesso. `$API_URL` è l'indirizzo del tuo backend: qualunque valore sia stato stampato da `corabase dev`, oppure l'URL della tua distribuzione.
+Inviala come token bearer, come faresti con un token di accesso. `$API_URL` è l'indirizzo del tuo backend: qualunque valore sia stato stampato da `cora dev`, oppure l'URL della tua distribuzione.
 
 ```bash
 curl "$API_URL/api/data/orders" \
@@ -33,7 +33,7 @@ Una chiave di servizio richiede un nome e almeno uno scope.
 
 ```bash
 # CLI: talks to the backend with the service key from .env
-corabase api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders
+cora api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders
 
 # REST: needs keys:write
 curl -X POST "$API_URL/api/admin/api-keys" \
@@ -113,7 +113,7 @@ Chi crea una chiave può assegnarle solo i ruoli che possiede personalmente, a m
 `--full-access` assegna alla chiave tutti gli scope posseduti dal suo creatore, ad eccezione di `keys:read` e `keys:write`, che nessuna chiave può detenere. Tramite la CLI, che utilizza la chiave di servizio, ciò include ogni scope del data plane e dell'admin plane. Aggiungi `--roles admin` e la row-level security non limiterà più quali righe può leggere, modificare o eliminare:
 
 ```bash
-corabase api-keys create -n "CI" --full-access --roles admin --expires-in 90
+cora api-keys create -n "CI" --full-access --roles admin --expires-in 90
 ```
 
 Questa è la configurazione corretta per CI, migrazioni e strumenti proprietari attendibili. Non è la configurazione adatta per un agente.
@@ -213,7 +213,7 @@ Una chiave autentica anche il WebSocket: inviala nel messaggio `AUTHENTICATE`. L
 Un agente richiede la chiave *più restrittiva* possibile adatta al suo scopo. Inizia con uno scope limitato e imposta una scadenza:
 
 ```bash
-corabase api-keys create -n "My Agent" --scopes data:read:articles --expires-in 30
+cora api-keys create -n "My Agent" --scopes data:read:articles --expires-in 30
 ```
 
 Ometti `data:delete` quando l'agente può modificare ma non deve rimuovere. L'operazione `delete` è separata da `write` proprio per questo motivo.
@@ -249,7 +249,7 @@ Una richiesta per la quale la chiave stessa non dispone dello scope necessario r
 
 Ogni route restituisce le chiavi mascherate: `key_prefix`, mai l'hash. Ciascuna chiave riporta il proprio `kind` (`service` o `personal`), i propri `scopes`, i propri `roles` e, nel caso di una chiave personale, il proprio `owner_uid`.
 
-La CLI supporta le chiavi di servizio: `corabase api-keys list`, `get`, `create`, `revoke` e `scopes`, che elenca tutti gli scope riconosciuti dal backend. Consulta il [riferimento della CLI](/docs/cli/#corabase-api-keys). Si autentica tramite `CORABASE_SERVICE_KEY` da `.env` e lo invia solo al server che `corabase dev` sta eseguendo per questo progetto; quindi, a server arrestato non invia nulla. Per un server eseguito in un altro modo, ad esempio con `corabase start` o in un container, imposta `CORABASE_BASE_URL` con il suo indirizzo ([l'ambiente proprio della CLI](/docs/getting-started/configuration/#the-clis-own-environment)).
+La CLI supporta le chiavi di servizio: `cora api-keys list`, `get`, `create`, `revoke` e `scopes`, che elenca tutti gli scope riconosciuti dal backend. Consulta il [riferimento della CLI](/docs/cli/#cora-api-keys). Si autentica tramite `CORABASE_SERVICE_KEY` da `.env` e lo invia solo al server che `cora dev` sta eseguendo per questo progetto; quindi, a server arrestato non invia nulla. Per un server eseguito in un altro modo, ad esempio con `cora start` o in un container, imposta `CORABASE_BASE_URL` con il suo indirizzo ([l'ambiente proprio della CLI](/docs/getting-started/configuration/#the-clis-own-environment)).
 
 ## Chiavi create prima dell'introduzione degli scope
 

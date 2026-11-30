@@ -3,18 +3,18 @@
  *
  * Three separate documents live in this file, and keeping them distinct matters:
  *
- * 1. {@link RebaseProjectManifest} — `corabase.json`. **Authored** by the developer,
+ * 1. {@link CorabaseProjectManifest} — `corabase.json`. **Authored** by the developer,
  *    committed to the repository. Declares topology only: which runtime major the
  *    project targets, and which apps *this repository* contributes to the project.
  *    Tables, security rules, hooks and functions stay in TypeScript under
  *    `backend/` — nothing that needs a type system belongs here.
  *
- * 2. {@link RebaseProjectLink} — the per-checkout link (`.rebase/cloud.json`).
+ * 2. {@link CorabaseProjectLink} — the per-checkout link (`.rebase/cloud.json`).
  *    **Not committed**, because it is per-developer like a git remote. Says which
  *    deployed project this working copy points at, whether that is a Corabase Cloud
  *    project or the base URL of a self-hosted backend.
  *
- * 3. {@link RebaseBundleManifest} — `manifest.json` inside a built bundle.
+ * 3. {@link CorabaseBundleManifest} — `manifest.json` inside a built bundle.
  *    **Generated**, never hand-edited. It is the lockfile analogue: the exact
  *    contract a built artifact claims to satisfy, which the runtime validates
  *    before it boots and a control plane validates before it deploys.
@@ -39,18 +39,18 @@ import type { TableDescriptor } from "../schema/descriptor";
  *   one of these: it is an app in the user's repository like any other.
  *
  * That is the whole list. Ownership of the server process is a property of the
- * backend app ({@link RebaseBackendAppConfig.runtime}), not an app type.
+ * backend app ({@link CorabaseBackendAppConfig.runtime}), not an app type.
  */
-export type RebaseAppType = "backend" | "static";
+export type CorabaseAppType = "backend" | "static";
 
 /**
  * The backend app: the project's API surface.
  *
  * Paths are relative to the directory holding `corabase.json`. The defaults match
- * the layout `corabase init` scaffolds, so a stock project may declare simply
+ * the layout `cora init` scaffolds, so a stock project may declare simply
  * `{ "type": "backend", "runtime": "managed" }`.
  */
-export interface RebaseBackendAppConfig {
+export interface CorabaseBackendAppConfig {
     type: "backend";
     /**
      * Who owns the process this backend runs in.
@@ -99,9 +99,9 @@ export interface RebaseBackendAppConfig {
     schema?: string;
     /**
      * Type server-side data from the generated `Database`. When `true`, every
-     * `corabase generate-sdk` — `corabase dev`'s included, and the first one on a
+     * `cora generate-sdk` — `cora dev`'s included, and the first one on a
      * fresh clone — writes the types and the `Register` declaration to
-     * `backend/generated/`. `corabase generate-sdk --register` sets it.
+     * `backend/generated/`. `cora generate-sdk --register` sets it.
      * Default `false`.
      */
     registerDatabase?: boolean;
@@ -122,9 +122,9 @@ export interface RebaseBackendAppConfig {
      * (`".."`), because the lockfile and sibling packages a Dockerfile copies do
      * not live beside `corabase.json`.
      *
-     * {@link RebaseBackendAppConfig.dockerfile} stays relative to `corabase.json`
+     * {@link CorabaseBackendAppConfig.dockerfile} stays relative to `corabase.json`
      * whatever this is — it names a file in this repository, and moving the
-     * context should not rewrite it. `corabase build` re-expresses it against the
+     * context should not rewrite it. `cora build` re-expresses it against the
      * context when it prints the command, because `docker build -f` resolves
      * against the working directory rather than the context.
      */
@@ -136,7 +136,7 @@ export interface RebaseBackendAppConfig {
 /**
  * A static client bundle — SPA or static site — built here and served at `path`.
  */
-export interface RebaseStaticAppConfig {
+export interface CorabaseStaticAppConfig {
     type: "static";
     /** Package directory containing the client sources. */
     root: string;
@@ -162,7 +162,7 @@ export interface RebaseStaticAppConfig {
      * path under it. The app then answers only on that hostname, and every app
      * without one keeps answering on all the others. The URL form is split by
      * {@link parseAppAddress}: the hostname travels as the bundle's
-     * {@link RebaseBundleStatic.host}, and the path part is what the rules above
+     * {@link CorabaseBundleStatic.host}, and the path part is what the rules above
      * (and `CORABASE_APP_BASE`) apply to. HTTPS only, with no port, query or
      * fragment — a hostname is served over TLS by the platform, not chosen per
      * request.
@@ -183,7 +183,7 @@ export interface RebaseStaticAppConfig {
      * would type to reach it, not a path relative to `path`.
      *
      * The CMS is an ordinary React component in the developer's own app
-     * (`<RebaseCMS basePath="/admin">`), so its address is a *client-side
+     * (`<CorabaseCMS basePath="/admin">`), so its address is a *client-side
      * route*: nothing on the server, in the bundle, or in the control plane can
      * observe it. A project whose CMS sits at `/admin` inside a frontend that
      * also serves a product at `/` is indistinguishable, from the outside, from
@@ -192,13 +192,13 @@ export interface RebaseStaticAppConfig {
      *
      * Declaring it is the only way that fact travels. It is carried into the
      * bundle manifest, recorded on the project's app row at deploy, and is what
-     * lets the console (and `corabase apps list`) offer a link straight to it.
+     * lets the console (and `cora apps list`) offer a link straight to it.
      *
      * Must be `path` itself or something beneath it, since the app serving that
      * URL is the one that has to answer for it. Absent means this app does not
      * mount the CMS — the common case for a marketing site or a product app.
      *
-     * @example "/" — the whole app is the CMS, as `corabase init` scaffolds it
+     * @example "/" — the whole app is the CMS, as `cora init` scaffolds it
      * @example "/admin" — the CMS is one route of a larger app
      */
     cms?: string;
@@ -222,13 +222,13 @@ export interface RebaseStaticAppConfig {
      * longer wildcard before a shorter one. A route wins over a file of the
      * same path in the build. The function's `Content-Security-Policy` is its
      * own when it sends one; otherwise the response gets this app's, so
-     * {@link RebaseStaticAppConfig.frameAncestors} covers routed pages too.
+     * {@link CorabaseStaticAppConfig.frameAncestors} covers routed pages too.
      *
      * Served by the process that serves the project's functions, which is the
      * backend this app is folded into. A static app deployed on its own has
-     * no functions to call, so `corabase cloud deploy` refuses one with routes.
+     * no functions to call, so `cora cloud deploy` refuses one with routes.
      */
-    routes?: RebaseStaticRoute[];
+    routes?: CorabaseStaticRoute[];
     /**
      * Origins allowed to frame this app, besides its own.
      *
@@ -259,7 +259,7 @@ export interface RebaseStaticAppConfig {
      *
      * Checked in declaration order, before the build's files, and the first
      * match answers. The request's query string is kept unless `to` has one
-     * of its own. A request {@link RebaseStaticAppConfig.routes} sends to a
+     * of its own. A request {@link CorabaseStaticAppConfig.routes} sends to a
      * function is the function's, and is not redirected.
      *
      * An app whose only job is a redirect still declares a directory to
@@ -268,7 +268,7 @@ export interface RebaseStaticAppConfig {
      *
      * @see validateStaticRedirect for every rule a redirect is held to.
      */
-    redirects?: RebaseStaticRedirect[];
+    redirects?: CorabaseStaticRedirect[];
     /**
      * Serve `x.html` at `/x`, and answer `/x.html` with a 308 to `/x`.
      *
@@ -285,21 +285,21 @@ export interface RebaseStaticAppConfig {
 export const STATIC_REDIRECT_STATUSES = [301, 302, 307, 308] as const;
 
 /** One of {@link STATIC_REDIRECT_STATUSES}. */
-export type RebaseStaticRedirectStatus = typeof STATIC_REDIRECT_STATUSES[number];
+export type CorabaseStaticRedirectStatus = typeof STATIC_REDIRECT_STATUSES[number];
 
 /** The status a redirect answers with when it names none: permanent, method kept. */
-export const DEFAULT_STATIC_REDIRECT_STATUS: RebaseStaticRedirectStatus = 308;
+export const DEFAULT_STATIC_REDIRECT_STATUS: CorabaseStaticRedirectStatus = 308;
 
 /** Whether `value` is one of {@link STATIC_REDIRECT_STATUSES}. */
-export function isStaticRedirectStatus(value: unknown): value is RebaseStaticRedirectStatus {
+export function isStaticRedirectStatus(value: unknown): value is CorabaseStaticRedirectStatus {
     return STATIC_REDIRECT_STATUSES.some(status => status === value);
 }
 
 /**
  * A request a static app answers with a redirect. See
- * {@link RebaseStaticAppConfig.redirects}.
+ * {@link CorabaseStaticAppConfig.redirects}.
  */
-export interface RebaseStaticRedirect {
+export interface CorabaseStaticRedirect {
     /**
      * The path it matches, absolute and inside the app's `path`: literal
      * segments, `:name` for one segment, and `:name*` as the last segment for
@@ -314,7 +314,7 @@ export interface RebaseStaticRedirect {
      */
     to: string;
     /** 301, 302, 307 or 308. Default 308. */
-    status?: RebaseStaticRedirectStatus;
+    status?: CorabaseStaticRedirectStatus;
     /** Only for requests to this hostname, lowercase, e.g. `example.com`. */
     host?: string;
     /**
@@ -332,9 +332,9 @@ export interface RebaseStaticRedirect {
 
 /**
  * A path on a static app's address answered by a custom function instead of
- * the app's build. See {@link RebaseStaticAppConfig.routes}.
+ * the app's build. See {@link CorabaseStaticAppConfig.routes}.
  */
-export interface RebaseStaticRoute {
+export interface CorabaseStaticRoute {
     /**
      * The URL path, absolute — not relative to the app's `path` — and inside
      * it. Either exact, `/sitemap.xml`, or a prefix ending in `/*`, `/blog/*`,
@@ -345,7 +345,7 @@ export interface RebaseStaticRoute {
     function: string;
 }
 
-export type RebaseAppConfig = RebaseBackendAppConfig | RebaseStaticAppConfig;
+export type CorabaseAppConfig = CorabaseBackendAppConfig | CorabaseStaticAppConfig;
 
 /**
  * Path prefixes the backend owns, which no static app may claim.
@@ -488,7 +488,7 @@ const ROUTE_PATH_CHARACTERS = /^\/[A-Za-z0-9\-._~!$&'()+,;=:@/]*$/;
 const FUNCTION_NAME = /^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/;
 
 export type StaticRouteResult =
-    | { ok: true; route: RebaseStaticRoute }
+    | { ok: true; route: CorabaseStaticRoute }
     | { ok: false; field?: "path" | "function"; reason: string };
 
 /**
@@ -562,7 +562,7 @@ export function validateStaticRoute(value: unknown, appPath: string): StaticRout
  * Compared as the path arrives, percent-encoding and all, and at segment
  * boundaries: `/blog/*` matches `/blog` and `/blog/x`, not `/blogroll`.
  */
-export function matchStaticRoute(route: RebaseStaticRoute, requestPath: string): string | undefined {
+export function matchStaticRoute(route: CorabaseStaticRoute, requestPath: string): string | undefined {
     if (!route.path.endsWith("/*")) return requestPath === route.path ? "" : undefined;
     const prefix = route.path.slice(0, -2);
     if (prefix === "") return requestPath === "/" ? "" : requestPath;
@@ -575,7 +575,7 @@ export function matchStaticRoute(route: RebaseStaticRoute, requestPath: string):
  * then wildcards by the length of their prefix, longest first. Declaration
  * order breaks ties, which only equal wildcards can have.
  */
-export function compareStaticRoutes(a: RebaseStaticRoute, b: RebaseStaticRoute): number {
+export function compareStaticRoutes(a: CorabaseStaticRoute, b: CorabaseStaticRoute): number {
     const aWild = a.path.endsWith("/*");
     const bWild = b.path.endsWith("/*");
     if (aWild !== bWild) return aWild ? 1 : -1;
@@ -676,7 +676,7 @@ export interface StaticRedirectRequest {
 
 /** What a matched redirect answers with. */
 export interface StaticRedirectMatch {
-    status: RebaseStaticRedirectStatus;
+    status: CorabaseStaticRedirectStatus;
     /** The `Location` header: a path on the same address, or an absolute URL. */
     location: string;
 }
@@ -687,7 +687,7 @@ export interface StaticRedirectMatch {
  * {@link validateStaticRedirect}; one that would not throws.
  */
 function compileStaticRedirect(
-    redirect: RebaseStaticRedirect
+    redirect: CorabaseStaticRedirect
 ): (request: StaticRedirectRequest) => StaticRedirectMatch | undefined {
     const parsed = parseRedirectFrom(redirect.from);
     if (!parsed.ok) throw new Error(`Redirect from ${JSON.stringify(redirect.from)} ${parsed.reason}.`);
@@ -741,11 +741,11 @@ function compileStaticRedirect(
  * when none does. Each must have passed {@link validateStaticRedirect}.
  *
  * Shared so every server of a static app answers the same request the same
- * way: `corabase dev`, `corabase start` and `rebase-server` through `serveSPA`,
+ * way: `cora dev`, `cora start` and `rebase-server` through `serveSPA`,
  * and any other host that serves a built app.
  */
 export function compileStaticRedirects(
-    redirects: readonly RebaseStaticRedirect[]
+    redirects: readonly CorabaseStaticRedirect[]
 ): (request: StaticRedirectRequest) => StaticRedirectMatch | undefined {
     const compiled = redirects.map(compileStaticRedirect);
     return (request) => {
@@ -758,7 +758,7 @@ export function compileStaticRedirects(
 }
 
 export type StaticRedirectResult =
-    | { ok: true; redirect: RebaseStaticRedirect }
+    | { ok: true; redirect: CorabaseStaticRedirect }
     | { ok: false; field?: "from" | "to" | "status" | "host" | "notHost" | "query"; reason: string };
 
 /**
@@ -901,7 +901,7 @@ export function validateStaticRedirect(value: unknown, app: AppAddress): StaticR
         }
     }
 
-    const redirect: RebaseStaticRedirect = {
+    const redirect: CorabaseStaticRedirect = {
         from,
         to,
         ...(isStaticRedirectStatus(status) ? { status } : {}),
@@ -1013,7 +1013,7 @@ export function parseFrameAncestor(value: unknown): FrameAncestorResult {
  * runtime registry and the frontend router consume, expressed the way a JSON
  * object naturally expresses "a set of named things".
  */
-export interface RebaseStorageSourceConfig {
+export interface CorabaseStorageSourceConfig {
     /** Engine backing this source: `local`, `s3`, `gcs`, or a custom id. */
     engine: string;
     /**
@@ -1029,7 +1029,7 @@ export interface RebaseStorageSourceConfig {
 /**
  * `corabase.json` — the authored project manifest.
  */
-export interface RebaseProjectManifest {
+export interface CorabaseProjectManifest {
     /** JSON Schema URL, for editor completion. Ignored by the tooling. */
     $schema?: string;
     /**
@@ -1040,7 +1040,7 @@ export interface RebaseProjectManifest {
      * asking; it never crosses a major. See {@link RUNTIME_CONTRACT_VERSION}.
      *
      * Named `corabase` rather than `runtime` so that `runtime` means exactly one
-     * thing — {@link RebaseBackendAppConfig.runtime}, who owns the process. It
+     * thing — {@link CorabaseBackendAppConfig.runtime}, who owns the process. It
      * reads like `engines` in a `package.json`, which is what it is. A manifest
      * written before the rename to Corabase (2026-11-30) says `rebase`, which
      * is still read.
@@ -1057,7 +1057,7 @@ export interface RebaseProjectManifest {
      * client credentials are issued against, and what a second repository must
      * not collide with.
      */
-    apps: Record<string, RebaseAppConfig>;
+    apps: Record<string, CorabaseAppConfig>;
     /**
      * Buckets are NOT declared here any more.
      *
@@ -1067,7 +1067,7 @@ export interface RebaseProjectManifest {
      * between them, is the shape this whole model replaced.
      *
      * `bucket("media", { engine: "s3" })` in the project's config declares one
-     * now, and `corabase resources --write` generates `rebase.resources.json`,
+     * now, and `cora resources --write` generates `rebase.resources.json`,
      * which is what a host reads before a build. A `storage` block left in this
      * file is refused by the validator, by name, with the replacement in the
      * message — not ignored, because a key that still parses and does nothing
@@ -1085,7 +1085,7 @@ export interface RebaseProjectManifest {
      * quietly. This file is committed, so a `true` here would be one developer
      * answering a privacy question for every colleague who later clones the
      * repo — consent by proxy, which is the exact thing opt-in exists to
-     * prevent. Individuals answer at `corabase init`, or with `corabase telemetry enable` / `disable`.
+     * prevent. Individuals answer at `cora init`, or with `cora telemetry enable` / `disable`.
      */
     telemetry?: boolean;
 }
@@ -1097,7 +1097,7 @@ export interface RebaseProjectManifest {
  * while the link is per-developer. Keeping them in one file would mean either
  * committing someone's project id or gitignoring the topology.
  */
-export interface RebaseProjectLink {
+export interface CorabaseProjectLink {
     /**
      * A Corabase Cloud project id, or the base URL of any running Corabase backend
      * (`https://api.example.com`). Both are first-class: every command that
@@ -1138,7 +1138,7 @@ export interface ManagedCompatibility {
  * - **1** — `mode: "cms" | "baas" | "static"`, `entry.static` a single directory
  *   string, `entry.admin` for a bundled admin panel.
  * - **2** — `kind: "backend" | "static"`, `entry.static` a list of
- *   {@link RebaseBundleStatic}, `entry.admin` removed. A format-1 runtime reading
+ *   {@link CorabaseBundleStatic}, `entry.admin` removed. A format-1 runtime reading
  *   one of these would find no `mode` and an array where it expects a string, so
  *   the bump is what turns that into a refusal to boot instead of a bundle that
  *   starts and serves nothing.
@@ -1167,7 +1167,7 @@ export const BUNDLE_FORMAT_VERSION = 3;
  * runtime, for a format-2 / contract-1 bundle built from `config/collections`.
  */
 export const LEGACY_LAYOUT_REMEDY =
-    "run `corabase migrate collections-to-tables` (in the Corabase repository: " +
+    "run `cora migrate collections-to-tables` (in the Corabase repository: " +
     "tooling/scripts/migrate-collections-to-tables.mts), which rewrites config/collections as " +
     "backend/schema (and the admin presentation as frontend/src/cms), carries the collection " +
     "callbacks into the tables as hooks, moves resources.ts and storage.ts to backend/, and proves " +
@@ -1208,7 +1208,7 @@ export const LEGACY_LAYOUT_REMEDY =
  * it is rebuilt. That is the whole purpose of this number.
  *
  * (Declared resources — `database()` / `bucket()` replacing
- * `RebaseBackendConfig.dataSources` / `.storageSources` — once took this number
+ * `CorabaseBackendConfig.dataSources` / `.storageSources` — once took this number
  * to 2 and were taken back to 1 before launch, when there was no fleet for the
  * major to protect. They are part of v1.)
  *
@@ -1222,7 +1222,7 @@ export const LEGACY_LAYOUT_REMEDY =
 export const RUNTIME_CONTRACT_VERSION = 2;
 
 /** Where the runtime finds each part of the bundle. Paths are bundle-relative. */
-export interface RebaseBundleEntrypoints {
+export interface CorabaseBundleEntrypoints {
     /**
      * Compiled `backend/schema` directory: its `index.js` exports the tables,
      * views and optional `defaultRls`. Absent when the project declares no
@@ -1246,7 +1246,7 @@ export interface RebaseBundleEntrypoints {
     /**
      * A copy of the frontend's `src/cms/ui-config.json` — the presentation the
      * collection editor saved in development and the frontend ships as
-     * `<RebaseCMS uiConfig>` — so the server knows it too: it is the workspace
+     * `<CorabaseCMS uiConfig>` — so the server knows it too: it is the workspace
      * baseline of what the server serves about presentation (the MCP views,
      * `GET /api/admin/ui-config`'s `shipped`).
      *
@@ -1259,7 +1259,7 @@ export interface RebaseBundleEntrypoints {
      * The project's `backend/sql` — the functions, triggers and CHECKs a table
      * declaration cannot say — copied as is (drafts, `_`-prefixed, left out).
      * The runtime applies it at boot, after auth and before the policies, as
-     * `corabase db push` does: each new or changed file once, in name order,
+     * `cora db push` does: each new or changed file once, in name order,
      * recorded by hash in `rebase.sql_files`.
      *
      * Optional and additive within format 3: absent when the project has no
@@ -1274,11 +1274,11 @@ export interface RebaseBundleEntrypoints {
      * runtime mounts them longest-path-first so the `/`-rooted app's catch-all
      * does not claim its siblings' URLs.
      */
-    static?: RebaseBundleStatic[];
+    static?: CorabaseBundleStatic[];
 }
 
 /** One built static app inside a bundle. */
-export interface RebaseBundleStatic {
+export interface CorabaseBundleStatic {
     /** Public base path, e.g. `/` or `/admin`. Always a path, never a URL. */
     path: string;
     /**
@@ -1316,36 +1316,36 @@ export interface RebaseBundleStatic {
     /**
      * Where this app mounts the Corabase CMS, as a URL path.
      *
-     * Copied from the app's declaration — see {@link RebaseStaticAppConfig.cms}
+     * Copied from the app's declaration — see {@link CorabaseStaticAppConfig.cms}
      * for why a client-side route has to be declared to be knowable at all.
      */
     cms?: string;
     /**
      * Paths a custom function answers instead of the build, copied from the
-     * app's declaration — see {@link RebaseStaticAppConfig.routes}.
+     * app's declaration — see {@link CorabaseStaticAppConfig.routes}.
      *
      * A runtime that predates this field ignores it and answers each path from
      * the build, which for an SPA is `index.html` with a 200. Nothing breaks
      * that worked before, but the route is not served until the runtime reads
      * it.
      */
-    routes?: RebaseStaticRoute[];
+    routes?: CorabaseStaticRoute[];
     /**
      * Origins besides its own that may frame this app, copied from the app's
-     * declaration — see {@link RebaseStaticAppConfig.frameAncestors}. A runtime
+     * declaration — see {@link CorabaseStaticAppConfig.frameAncestors}. A runtime
      * that predates this field serves `frame-ancestors 'self'`.
      */
     frameAncestors?: string[];
     /**
      * Requests answered with a redirect before the build's files, copied from
-     * the app's declaration — see {@link RebaseStaticAppConfig.redirects}.
+     * the app's declaration — see {@link CorabaseStaticAppConfig.redirects}.
      * Each has passed {@link validateStaticRedirect}, and the runtime checks
      * it again. A runtime that predates this field serves the build at those
      * paths instead.
      */
-    redirects?: RebaseStaticRedirect[];
+    redirects?: CorabaseStaticRedirect[];
     /**
-     * Serve `x.html` at `/x` — see {@link RebaseStaticAppConfig.cleanUrls}.
+     * Serve `x.html` at `/x` — see {@link CorabaseStaticAppConfig.cleanUrls}.
      * Present only when `true`. A runtime that predates this field answers
      * `/x` as it would without it.
      */
@@ -1371,9 +1371,9 @@ export interface NativeDependency {
 /**
  * One custom function, as recorded in a built bundle.
  *
- * @see RebaseBundleManifest.functions
+ * @see CorabaseBundleManifest.functions
  */
-export interface RebaseBundleFunction {
+export interface CorabaseBundleFunction {
     /**
      * The filename without its extension — which is also the URL segment it
      * mounts at (`/api/functions/<name>`), the API-key permission that grants
@@ -1398,7 +1398,7 @@ export interface RebaseBundleFunction {
     requires?: string[];
 }
 
-export interface RebaseBundleManifest {
+export interface CorabaseBundleManifest {
     /** @see BUNDLE_FORMAT_VERSION */
     bundleFormat: number;
     runtime: {
@@ -1435,7 +1435,7 @@ export interface RebaseBundleManifest {
      * `entry.tables` is present, so it is derived rather than declared.
      */
     kind: "backend" | "static";
-    entry: RebaseBundleEntrypoints;
+    entry: CorabaseBundleEntrypoints;
     /** Table slugs contained in the bundle, for quick inspection. */
     tables?: string[];
     /**
@@ -1459,7 +1459,7 @@ export interface RebaseBundleManifest {
      * Absent on a bundle built before this field existed, which is why every
      * consumer must treat it as optional rather than as an empty list.
      */
-    functions?: RebaseBundleFunction[];
+    functions?: CorabaseBundleFunction[];
     /**
      * The files in `entry.sql`, in the order they are applied, with the
      * SHA-256 of each — what `rebase.sql_files` records once a boot has
@@ -1495,7 +1495,7 @@ export interface RebaseBundleManifest {
         /** Whether `backend/storage` exports a `storageAuthorize` hook. */
         authorize: boolean;
         /**
-         * Buckets, on bundles built before {@link RebaseBundleManifest.resources}.
+         * Buckets, on bundles built before {@link CorabaseBundleManifest.resources}.
          *
          * No longer written. A host reads `resources`, which carries every kind
          * in one list; this stays declared so a control plane can keep reading
@@ -1584,8 +1584,8 @@ export interface RebaseBundleManifest {
 }
 
 /** The contract a running backend serves at `GET /api/meta/contract`. */
-export interface RebaseProjectContract {
-    /** Matches {@link RebaseBundleManifest.schemaVersion}. */
+export interface CorabaseProjectContract {
+    /** Matches {@link CorabaseBundleManifest.schemaVersion}. */
     schemaVersion: string;
     runtime: {
         /** `@corabase/server` version currently running. */
@@ -1594,7 +1594,7 @@ export interface RebaseProjectContract {
     };
     /**
      * Every table, as `GET /api/schema/tables` serves an administrator: the
-     * input to remote SDK generation (`corabase generate-sdk --from`). Hooks are
+     * input to remote SDK generation (`cora generate-sdk --from`). Hooks are
      * presence flags; private columns are absent.
      */
     tables: TableDescriptor[];
@@ -1602,3 +1602,35 @@ export interface RebaseProjectContract {
 
 /** Header carrying the schema version an SDK was generated from. */
 export const SCHEMA_VERSION_HEADER = "x-rebase-schema";
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseAppType` in 0.39. */
+export type { CorabaseAppType as RebaseAppType };
+/** @deprecated Renamed to `CorabaseBackendAppConfig` in 0.39. */
+export type { CorabaseBackendAppConfig as RebaseBackendAppConfig };
+/** @deprecated Renamed to `CorabaseStaticAppConfig` in 0.39. */
+export type { CorabaseStaticAppConfig as RebaseStaticAppConfig };
+/** @deprecated Renamed to `CorabaseStaticRedirectStatus` in 0.39. */
+export type { CorabaseStaticRedirectStatus as RebaseStaticRedirectStatus };
+/** @deprecated Renamed to `CorabaseStaticRedirect` in 0.39. */
+export type { CorabaseStaticRedirect as RebaseStaticRedirect };
+/** @deprecated Renamed to `CorabaseStaticRoute` in 0.39. */
+export type { CorabaseStaticRoute as RebaseStaticRoute };
+/** @deprecated Renamed to `CorabaseAppConfig` in 0.39. */
+export type { CorabaseAppConfig as RebaseAppConfig };
+/** @deprecated Renamed to `CorabaseStorageSourceConfig` in 0.39. */
+export type { CorabaseStorageSourceConfig as RebaseStorageSourceConfig };
+/** @deprecated Renamed to `CorabaseProjectManifest` in 0.39. */
+export type { CorabaseProjectManifest as RebaseProjectManifest };
+/** @deprecated Renamed to `CorabaseProjectLink` in 0.39. */
+export type { CorabaseProjectLink as RebaseProjectLink };
+/** @deprecated Renamed to `CorabaseBundleEntrypoints` in 0.39. */
+export type { CorabaseBundleEntrypoints as RebaseBundleEntrypoints };
+/** @deprecated Renamed to `CorabaseBundleStatic` in 0.39. */
+export type { CorabaseBundleStatic as RebaseBundleStatic };
+/** @deprecated Renamed to `CorabaseBundleFunction` in 0.39. */
+export type { CorabaseBundleFunction as RebaseBundleFunction };
+/** @deprecated Renamed to `CorabaseBundleManifest` in 0.39. */
+export type { CorabaseBundleManifest as RebaseBundleManifest };
+/** @deprecated Renamed to `CorabaseProjectContract` in 0.39. */
+export type { CorabaseProjectContract as RebaseProjectContract };

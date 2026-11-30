@@ -1,5 +1,5 @@
 /**
- * `corabase cloud guests`: what the command sends and prints. Pinned: the service
+ * `cora cloud guests`: what the command sends and prints. Pinned: the service
  * key goes to the project's own address and nowhere else, and is never printed;
  * `prune` deletes nothing without `--yes`; a bad line is refused before the key
  * is read; an older runtime is told so. Which rows can go is the app's decision,
@@ -110,7 +110,7 @@ describe("parseAge", () => {
     });
 });
 
-describe("corabase cloud guests", () => {
+describe("cora cloud guests", () => {
     it("lists through the console's Studio proxy, never holding the app's service key", async () => {
         // The control plane attaches the key on its own side; this used to
         // reveal CORABASE_SERVICE_KEY into the CLI's memory.
@@ -177,7 +177,7 @@ describe("corabase cloud guests", () => {
     });
 });
 
-describe("corabase cloud guests delete", () => {
+describe("cora cloud guests delete", () => {
     it("asks first, and reads no key where it cannot ask", async () => {
         const { out, exited } = await run("delete", GUEST.uid);
 
@@ -205,7 +205,7 @@ describe("corabase cloud guests delete", () => {
     });
 });
 
-describe("corabase cloud guests prune", () => {
+describe("cora cloud guests prune", () => {
     it("is a dry run without --yes: it counts, and deletes nothing", async () => {
         answer = () => json({ guests: [GUEST], total: 12, limit: 1, offset: 0 });
 

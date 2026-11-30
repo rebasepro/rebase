@@ -18,7 +18,7 @@ import { Hono } from "hono";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeRebaseBackend, _resetRebaseMock, logger } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, _resetCorabaseMock, logger } from "../../../server/src/index.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 
 const JWT_SECRET = "baas-skipped-tables-e2e-secret-that-is-long-enough-0123";
@@ -27,7 +27,7 @@ describe("a BaaS database whose tables have RLS off (E2E)", () => {
     let container: PgContainer;
     let admin: pg.Client;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let backend: Awaited<ReturnType<typeof initializeRebaseBackend>>;
+    let backend: Awaited<ReturnType<typeof initializeCorabaseBackend>>;
     const app = new Hono<HonoEnv>();
     const originalNodeEnv = process.env.NODE_ENV;
     /** What boot warned, as it booted. */
@@ -46,7 +46,7 @@ describe("a BaaS database whose tables have RLS off (E2E)", () => {
 
         connection = createPostgresDatabaseConnection(container.connectionString);
         const warn = vi.spyOn(logger, "warn").mockImplementation((message: string) => { warned.push(message); });
-        backend = await initializeRebaseBackend({
+        backend = await initializeCorabaseBackend({
             app,
             server: createServer(),
             // None declared: the collections are derived from the database.
@@ -61,7 +61,7 @@ describe("a BaaS database whose tables have RLS off (E2E)", () => {
 
     afterAll(async () => {
         await backend?.shutdown(1_000).catch(() => {});
-        _resetRebaseMock();
+        _resetCorabaseMock();
         process.env.NODE_ENV = originalNodeEnv;
         await connection?.pool.end().catch(() => {});
         await admin?.end().catch(() => {});
@@ -90,14 +90,14 @@ describe("a BaaS database whose tables have RLS off (E2E)", () => {
      * The boot log suggested `baas.unprotectedTables: "serve"` as the way to
      * serve them anyway. That is an option of the server entry, so the managed
      * runtime — the one a headless project runs — never reads it: it is
-     * reachable only after `corabase eject`, which headless.md says and the log
+     * reachable only after `cora eject`, which headless.md says and the log
      * did not.
      */
     it("boot says the setting that serves them anyway is reachable only after eject", () => {
         const skipped = warned.find((message) => message.includes("Not serving"));
         expect(skipped).toBeDefined();
         expect(skipped).toContain("unprotectedTables");
-        expect(skipped).toContain("corabase eject");
+        expect(skipped).toContain("cora eject");
     });
 
     it("does not say the project serves no tables: the users table is served", async () => {

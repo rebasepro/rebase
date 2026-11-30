@@ -1,8 +1,8 @@
 /**
  * A client that goes away mid-response gives its connection back.
  *
- * `corabase db migrate` on the managed database failed with `Error: EOF` while
- * `corabase dev` ran, and kept failing after any wait. Part of it was a slot the
+ * `cora db migrate` on the managed database failed with `Error: EOF` while
+ * `cora dev` ran, and kept failing after any wait. Part of it was a slot the
  * socket server never gave back. When a client died with a response still on
  * its way (Atlas exiting on a failed migration does exactly that), the proxy
  * destroyed its upstream socket with that response unread, the kernel answered

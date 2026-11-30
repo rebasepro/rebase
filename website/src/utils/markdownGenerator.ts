@@ -173,8 +173,8 @@ ${inline(tr("cloud.page.bill.default.label"))}: ${eur(def.monthlyEur)} ${inline(
 ## ${inline(tr("cloud.page.start.title"))}
 
 1. ${cleanHtml(tr(offerKey("cloud.page.start.s1")))}
-2. ${cleanHtml(tr("cloud.page.start.s2"))} \`corabase cloud login\`, \`corabase cloud billing setup\`, \`corabase cloud projects create --link\`
-3. ${cleanHtml(tr("cloud.page.start.s3"))} \`corabase cloud deploy\`
+2. ${cleanHtml(tr("cloud.page.start.s2"))} \`cora cloud login\`, \`cora cloud billing setup\`, \`cora cloud projects create --link\`
+3. ${cleanHtml(tr("cloud.page.start.s3"))} \`cora cloud deploy\`
 
 ## Status
 

@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import { isOfflineError, OfflineManager } from "./offline";
 import { MemoryOfflineStore, PendingMutation } from "./offline-store";
-import { RebaseApiError } from "./transport";
+import { CorabaseApiError } from "./transport";
 import type { TableClient } from "./table";
 import type { FindParams } from "./transport";
 import { fakeTableClient } from "../test/support/fake-table";
@@ -18,7 +18,7 @@ type Row = Record<string, unknown>;
  * *runtime's* `fetch` rejects with — but the manager never sees one: every
  * method here stands in for a `createTableClient` method, and those go
  * through `transport.request`, which wraps a transport failure into a
- * `RebaseApiError` with `status: 0` before anything above it can see it.
+ * `CorabaseApiError` with `status: 0` before anything above it can see it.
  */
 function createFakeServer() {
     const state: { online: boolean; rejectNextCreate?: Error; rejectEveryCreate?: Error } = { online: true };
@@ -32,7 +32,7 @@ function createFakeServer() {
 
     function assertOnline() {
         if (!state.online) {
-            throw new RebaseApiError("Could not reach the server: fetch failed", {
+            throw new CorabaseApiError("Could not reach the server: fetch failed", {
                 status: 0,
                 code: "NETWORK_ERROR",
                 cause: new TypeError("fetch failed")
@@ -81,7 +81,7 @@ function createFakeServer() {
                 log.push({ collection: slug, op: "update", id });
                 const existing = table(slug).get(String(id));
                 if (!existing) {
-                    throw new RebaseApiError("Not found", { status: 404 });
+                    throw new CorabaseApiError("Not found", { status: 404 });
                 }
                 const row = { ...existing, ...data };
                 table(slug).set(String(id), row);
@@ -92,7 +92,7 @@ function createFakeServer() {
                 log.push({ collection: slug, op: "updateMany", ids: updates.map(u => u.id) });
                 return updates.map(({ id, data }) => {
                     const existing = table(slug).get(String(id));
-                    if (!existing) throw new RebaseApiError("Not found", { status: 404 });
+                    if (!existing) throw new CorabaseApiError("Not found", { status: 404 });
                     const row = { ...existing, ...data };
                     table(slug).set(String(id), row);
                     return row;
@@ -102,13 +102,13 @@ function createFakeServer() {
                 assertOnline();
                 log.push({ collection: slug, op: "delete", id });
                 // As the real route does: a missing row is a 404, not a no-op.
-                if (!table(slug).delete(String(id))) throw new RebaseApiError("Not found", { status: 404 });
+                if (!table(slug).delete(String(id))) throw new CorabaseApiError("Not found", { status: 404 });
             },
             async deleteMany(ids: (string | number)[]) {
                 assertOnline();
                 log.push({ collection: slug, op: "deleteMany", ids });
                 for (const id of ids) {
-                    if (!table(slug).has(String(id))) throw new RebaseApiError("Not found", { status: 404 });
+                    if (!table(slug).has(String(id))) throw new CorabaseApiError("Not found", { status: 404 });
                 }
                 for (const id of ids) table(slug).delete(String(id));
             },
@@ -172,7 +172,7 @@ describe("OfflineManager", () => {
             const { wrap } = createManager(server);
             const posts = wrap("posts");
             await posts.find(); // caches an empty result
-            await expect(posts.update("missing", { title: "x" })).rejects.toThrow(RebaseApiError);
+            await expect(posts.update("missing", { title: "x" })).rejects.toThrow(CorabaseApiError);
         });
 
         it("serves a cached findById and count when offline", async () => {
@@ -349,7 +349,7 @@ describe("OfflineManager", () => {
             await wrap("posts").create({ title: "queued" });
 
             server.state.online = true;
-            server.state.rejectNextCreate = new RebaseApiError("still in progress", {
+            server.state.rejectNextCreate = new CorabaseApiError("still in progress", {
                 status: 409,
                 code: "IDEMPOTENCY_KEY_IN_PROGRESS"
             });
@@ -379,7 +379,7 @@ describe("OfflineManager", () => {
             await wrap("posts").create({ title: "queued" });
 
             server.state.online = true;
-            server.state.rejectEveryCreate = new RebaseApiError("still in progress", {
+            server.state.rejectEveryCreate = new CorabaseApiError("still in progress", {
                 status: 409,
                 code: "IDEMPOTENCY_KEY_IN_PROGRESS"
             });

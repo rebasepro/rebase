@@ -242,7 +242,7 @@ ok_key: "c" })).toEqual({ ok_key: "c" });
 describe("failure behaviour", () => {
 
     it("never throws when the collector is unreachable", async () => {
-        // Telemetry failing is not a reason for `corabase dev` to fail.
+        // Telemetry failing is not a reason for `cora dev` to fail.
         const telemetry = await load();
         telemetry.setConsent(true);
         vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("ECONNREFUSED")));
@@ -332,7 +332,7 @@ apps: {} };
     });
 
     it("finds the policy from a subdirectory of the project", async () => {
-        // `corabase dev` run from `backend/` must still see its own repo's opt-out.
+        // `cora dev` run from `backend/` must still see its own repo's opt-out.
         const telemetry = await load();
         telemetry.setConsent(true);
         const dir = project(false);
@@ -365,7 +365,7 @@ describe("ensureProjectId", () => {
         JSON.parse(fetchMock.mock.calls[call][1].body).projectId;
 
     it("creates .rebase/ in a project that has none yet", async () => {
-        // `corabase init` does not create it — that only happens when a scaffold
+        // `cora init` does not create it — that only happens when a scaffold
         // is linked to Corabase Cloud. Requiring it meant every self-hosted
         // project reported no projectId for ever, which broke the funnel this
         // id exists for.
@@ -385,7 +385,7 @@ describe("ensureProjectId", () => {
         // The id lived in `.rebase/state.json`, which is the dev server's
         // runtime file: it is rewritten on every start and deleted on every
         // shutdown. So each restart minted a new id, and one checkout read as
-        // a new project every time `corabase dev` came back up.
+        // a new project every time `cora dev` came back up.
         const telemetry = await load();
         const { cleanupDevPortFile } = await import("@corabase/server");
         telemetry.setConsent(true);

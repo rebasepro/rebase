@@ -961,7 +961,7 @@ export const CLAUDE_PANEL: FilmSpec = checkFilm({
     close: { line: "close", plus: -2 },
     backdrop: "neat",
     palette: "graphite",
-    endCommand: "corabase cloud connect <url>",
+    endCommand: "cora cloud connect <url>",
     scenes: [
         { id: "blind", at: { line: "blind", plus: -16 }, render: Blind, roll: 0.24 },
         { id: "open", at: { line: "open", plus: 0 }, render: Open, roll: 0.56 },

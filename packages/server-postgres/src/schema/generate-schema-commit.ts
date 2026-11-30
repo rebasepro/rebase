@@ -14,7 +14,7 @@
  *
  * ## Where the migration comes from, and why not from Atlas
  *
- * `corabase db generate` mints migrations by running Atlas over the generated
+ * `cora db generate` mints migrations by running Atlas over the generated
  * `schema.sql`. Atlas is an external binary, it wants a dev database, and it
  * maintains an `atlas.sum` integrity file whose hash this module would have to
  * reproduce byte-for-byte to stay valid.

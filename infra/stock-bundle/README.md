@@ -22,7 +22,7 @@ It is an ordinary Corabase project with no code of its own:
 pnpm build:stock-bundle            # → infra/stock-bundle/out/
 ```
 
-`tooling/scripts/build-stock-bundle.mts` runs the real `corabase build`, pins
+`tooling/scripts/build-stock-bundle.mts` runs the real `cora build`, pins
 `@corabase/server-postgres` at this checkout's version (the image supplies the
 server, not the driver), vendors it, marks the manifest `stock`, checks the
 result with the runtime's own manifest reader, and writes
@@ -40,7 +40,7 @@ drive through intake; `--write-contract` updates it after a deliberate change.
   `deployStockBundle` in `saas/backend/functions/deploy.ts`): when a console
   project's payment clears, and when an unclaimed project is provisioned.
 
-A project leaves it by deploying: the first `corabase cloud deploy --bundle` from
+A project leaves it by deploying: the first `cora cloud deploy --bundle` from
 a real project replaces it like any deploy replaces the one before. To start
-that project from what is live, `corabase schema introspect` turns the live
+that project from what is live, `cora schema introspect` turns the live
 tables into `backend/schema`.

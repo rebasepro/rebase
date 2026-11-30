@@ -1,14 +1,14 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
-import { createAuth, createMemoryStorage, createCookieStorage, RebaseSession, AuthChangeEvent } from "../src/auth";
-import type { RebaseSession as TypesRebaseSession, User } from "@corabase/types";
+import { createAuth, createMemoryStorage, createCookieStorage, CorabaseSession, AuthChangeEvent } from "../src/auth";
+import type { CorabaseSession as TypesRebaseSession, User } from "@corabase/types";
 import { AUTH_FLOW_HEADER } from "@corabase/types";
-import { Transport, RebaseApiError } from "../src/transport";
+import { Transport, CorabaseApiError } from "../src/transport";
 import { createMockTransport as createSharedMockTransport, type RequestAnswer } from "./support/fake-transport";
 import { jsonResponse } from "./support/responses";
 
-// Compile-time assertions: RebaseSession from client and types are the same type
-const _assertSameType1: TypesRebaseSession = {} as RebaseSession;
-const _assertSameType2: RebaseSession = {} as TypesRebaseSession;
+// Compile-time assertions: CorabaseSession from client and types are the same type
+const _assertSameType1: TypesRebaseSession = {} as CorabaseSession;
+const _assertSameType2: CorabaseSession = {} as TypesRebaseSession;
 void _assertSameType1; void _assertSameType2;
 
 /** The fetch the auth methods that bypass `request` call, answering real Responses. */
@@ -40,7 +40,7 @@ function mockTokens(expiresAt?: number) {
     };
 }
 
-function mockSessionObj(expiresAt?: number): RebaseSession {
+function mockSessionObj(expiresAt?: number): CorabaseSession {
     return {
         accessToken: "fake-jwt",
         refreshToken: "fake-refresh",
@@ -144,7 +144,7 @@ expiresAt: Date.now() + 100000 }));
 
             const auth = createAuth(transport, { storage });
             await expect(auth.isInitialized()).resolves.toBeUndefined();
-            // `toBeDefined()` on a `RebaseSession | null` getter is satisfied by
+            // `toBeDefined()` on a `CorabaseSession | null` getter is satisfied by
             // null, so it would not notice a restore that silently dropped the
             // session — pin the token that was actually restored.
             expect(auth.getSession()?.accessToken).toBe("fake-jwt");

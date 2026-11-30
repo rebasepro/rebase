@@ -38,7 +38,7 @@ function writeEnvFile(contents: string): void {
     fs.writeFileSync(path.join(root, ".env"), contents, "utf8");
 }
 
-/** The `db` service `corabase init` writes, trimmed to what the derivation reads. */
+/** The `db` service `cora init` writes, trimmed to what the derivation reads. */
 function writeComposeFile(hostPort = "5435"): void {
     fs.writeFileSync(path.join(root, "docker-compose.yml"), [
         "name: demo",
@@ -149,7 +149,7 @@ describe("an explicit database", () => {
         ]);
     });
 
-    it("says it on a quiet command too, which is how `corabase db url` asks", async () => {
+    it("says it on a quiet command too, which is how `cora db url` asks", async () => {
         writeComposeFile();
         writeEnvFile("DATABASE_URL=postgresql://u:pw@localhost:5432/mine\n");
         const progress: string[] = [];
@@ -178,10 +178,10 @@ describe("an explicit database", () => {
     });
 });
 
-describe("after `corabase dev --docker`", () => {
+describe("after `cora dev --docker`", () => {
     /**
-     * The failure this pins: while `corabase dev --docker` served the project,
-     * `corabase db url` printed a PGlite URL and started that daemon, and every
+     * The failure this pins: while `cora dev --docker` served the project,
+     * `cora db url` printed a PGlite URL and started that daemon, and every
      * other command would have used the empty PGlite too — nothing remembered
      * which database `dev` was on.
      */
@@ -204,10 +204,10 @@ describe("after `corabase dev --docker`", () => {
         expect(prepared.database).toMatchObject({ kind: "docker", source: "last-dev" });
         expect(prepared.env.DATABASE_URL).toContain("@127.0.0.1:5435/rebase");
         expect(fs.existsSync(path.join(root, ".rebase", "pgdata"))).toBe(false);
-        expect(progress.join("\n")).toContain("corabase dev --docker");
+        expect(progress.join("\n")).toContain("cora dev --docker");
     });
 
-    it("is not followed by `corabase dev` itself, whose own flags decide", () => {
+    it("is not followed by `cora dev` itself, whose own flags decide", () => {
         expect(resolveProjectDatabase(root, { followLastDev: false })).toEqual({ kind: "managed", source: "managed" });
     });
 

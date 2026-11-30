@@ -1,6 +1,6 @@
 import { describe, it, expect } from "@jest/globals";
 import { buildQueryString } from "../src/transport";
-import { RebaseClientError } from "../src/errors";
+import { CorabaseClientError } from "../src/errors";
 
 // --------------------------------------------------------------------------
 // 1. buildQueryString — logical conditions null safety
@@ -199,7 +199,7 @@ describe("serializeFilter edge cases (via buildQueryString)", () => {
         // worse still — the query would come back unfiltered.
         expect(() => buildQueryString({
             where: { field: ["==", undefined] },
-        })).toThrow(RebaseClientError);
+        })).toThrow(CorabaseClientError);
         expect(() => buildQueryString({
             where: { field: ["==", undefined] },
         })).toThrow(/undefined value/);
@@ -208,7 +208,7 @@ describe("serializeFilter edge cases (via buildQueryString)", () => {
     it("refuses an undefined item inside an ['in', [...]] list", () => {
         expect(() => buildQueryString({
             where: { field: ["in", ["a", undefined]] },
-        })).toThrow(RebaseClientError);
+        })).toThrow(CorabaseClientError);
     });
 
     it("still omits a field whose whole condition is undefined", () => {

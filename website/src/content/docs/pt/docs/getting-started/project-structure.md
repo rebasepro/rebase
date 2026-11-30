@@ -1,5 +1,5 @@
 ---
-sourceHash: 9a30a136daa02a81
+sourceHash: 2e439bf07636294a
 title: Estrutura do Projeto
 sidebar_label: Estrutura do Projeto
 description: "A estrutura de um projeto Corabase — as tabelas em backend/schema, os módulos de backend que o runtime lê e as personalizações do painel administrativo em frontend/src/cms — com e sem o painel."
@@ -20,8 +20,8 @@ diferente em outros lugares da indústria.
   acessível por um alternador.
 - **Runtime gerenciado (Managed runtime)** — a imagem publicada de `rebasepro/server` inicializa o seu
   projeto. Você não escreve nenhum arquivo de servidor e recebe atualizações de runtime sem
-  precisar recompilar. A alternativa é o `corabase eject`, descrito abaixo.
-- **Bundle** — o que o `corabase build` produz: suas tabelas, funções e crons,
+  precisar recompilar. A alternativa é o `cora eject`, descrito abaixo.
+- **Bundle** — o que o `cora build` produz: suas tabelas, funções e crons,
   compilados, com um manifesto indicando onde cada um se encontra. É o que o runtime
   gerenciado inicializa.
 - **Recurso (Resource)** — algo de que o projeto precisa de onde quer que esteja rodando: um banco de dados,
@@ -29,7 +29,7 @@ diferente em outros lugares da indústria.
   de ambiente.
 :::
 
-O comando `corabase init` cria a estrutura inicial de um de dois layouts. Ambos possuem o mesmo `backend/`; a
+O comando `cora init` cria a estrutura inicial de um de dois layouts. Ambos possuem o mesmo `backend/`; a
 diferença é se o projeto inclui o painel administrativo.
 
 **Com o painel administrativo** (o padrão):
@@ -65,7 +65,7 @@ my-app/
     └── vite.config.ts
 ```
 
-**Apenas backend** (`corabase init --headless`): o mesmo `backend/`, sem o
+**Apenas backend** (`cora init --headless`): o mesmo `backend/`, sem o
 `frontend/` — e também sem `backend/schema/`. O servidor lê as próprias tabelas do banco
 de dados na inicialização e disponibiliza cada uma que tiver segurança em nível de linha (RLS) habilitada. Consulte
 [Apenas backend](/docs/getting-started/headless/).
@@ -83,17 +83,17 @@ my-api/
 Mais dois arquivos surgem quando você desejar utilizá-los, e o runtime lê ambos:
 `backend/hooks.ts`, cuja exportação `hooks` é executada para cada tabela
 ([Hooks globais](/docs/backend/hooks/)), e `backend/crons/`, para tarefas
-agendadas. `corabase generate-sdk --register` adiciona `backend/generated/`.
+agendadas. `cora generate-sdk --register` adiciona `backend/generated/`.
 
 O comando `tsc --noEmit` na raiz verifica `scripts/`; em `backend/` ou `frontend/`, ele
 verifica aquele workspace específico. Não há um pacote `config/` separado: o frontend
 importa uma tabela de `backend/schema` apenas como tipo (`import type`). Uma importação
 de valor de qualquer coisa sob `backend/` enviaria código do servidor — hooks e os
-segredos que eles leem — para o navegador, portanto o `rebaseBackendGuard()` de
+segredos que eles leem — para o navegador, portanto o `corabaseBackendGuard()` de
 `@corabase/app/vitePlugin`, no `frontend/vite.config.ts` gerado, faz o
 `vite build` e o `vite dev` falharem quando qualquer item resolver para `backend/`, indicando
-o importador, a importação e o arquivo. O `corabase build` recusa um frontend sem
-isso. Para adicioná-lo a um projeto existente, importe-o e adicione `rebaseBackendGuard()`
+o importador, a importação e o arquivo. O `cora build` recusa um frontend sem
+isso. Para adicioná-lo a um projeto existente, importe-o e adicione `corabaseBackendGuard()`
 aos `plugins` em `frontend/vite.config.ts`.
 
 :::note[Não há `backend/src/index.ts`]
@@ -104,7 +104,7 @@ no Corabase Cloud. Você configura o servidor através do `corabase.json`, dos a
 `backend/` e de variáveis de ambiente, em vez de escrever um ponto de entrada.
 
 Se você quiser assumir o controle total do processo — seus próprios middlewares, suas próprias rotas,
-sua própria configuração de autenticação —, o comando `corabase eject` cria o ponto de entrada, um Dockerfile e um
+sua própria configuração de autenticação —, o comando `cora eject` cria o ponto de entrada, um Dockerfile e um
 arquivo compose para compilá-los. Consulte [Integração de Servidor Personalizado](/docs/backend/custom-server).
 :::
 
@@ -140,11 +140,11 @@ import "@fontsource/jetbrains-mono";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/instrument-sans";
 
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
-import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { Corabase, CorabaseAuth, useCorabaseAuthController } from "@corabase/app";
+import { CorabaseCMS, CorabaseShell } from "@corabase/cms";
 import { ErrorBoundary } from "@corabase/ui";
-import { RebaseStudio } from "@corabase/studio";
-import { createRebaseClient } from "@corabase/client";
+import { CorabaseStudio } from "@corabase/studio";
+import { createCorabaseClient } from "@corabase/client";
 import { postsCms } from "./cms/posts";
 import { authorsCms } from "./cms/authors";
 import { tagsCms } from "./cms/tags";
@@ -152,7 +152,7 @@ import { usersCms } from "./cms/users";
 // The admin panel's shared layout for each table (labels, columns, views).
 import uiConfig from "./cms/ui-config.json";
 
-// `corabase dev` injects VITE_API_URL with the port it actually bound, and that
+// `cora dev` injects VITE_API_URL with the port it actually bound, and that
 // port is derived from this project's path rather than fixed — so a
 // `http://localhost:3001` fallback here names a port nothing is listening on.
 // A deployed build serves the admin from the same origin as the API, where an
@@ -163,7 +163,7 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 // One client for the page, created when this module loads. Inside a component,
 // even in a `useMemo`, `<React.StrictMode>` builds a second one in development,
 // and both restore the session and open their own connections.
-const rebaseClient = createRebaseClient({
+const rebaseClient = createCorabaseClient({
     baseUrl: API_URL,
     // Store the refresh token in an httpOnly cookie (XSS-safe) rather than
     // localStorage. The backend issues it via `auth.cookieAuth`.
@@ -171,42 +171,42 @@ const rebaseClient = createRebaseClient({
 });
 
 export function App() {
-    const authController = useRebaseAuthController({
+    const authController = useCorabaseAuthController({
         client: rebaseClient,
         googleClientId: GOOGLE_CLIENT_ID
     });
 
     return (
         <ErrorBoundary fullPage>
-            <Rebase
+            <Corabase
                 client={rebaseClient}
                 authController={authController}
             >
                 {/* The sign-in screen. On its own this changes nothing —
                     it is where you pass `loginView` to replace it. */}
-                <RebaseAuth />
+                <CorabaseAuth />
                 {/* Every table the backend serves gets an admin view with no
                     code. A file in ./cms changes how one of them looks:
                     labels, icons, enum colours, custom fields and actions. */}
-                <RebaseCMS tableCustomizations={[postsCms, authorsCms, tagsCms, usersCms]} uiConfig={uiConfig} />
-                <RebaseStudio/>
-                <RebaseShell title="Corabase"/>
-            </Rebase>
+                <CorabaseCMS tableCustomizations={[postsCms, authorsCms, tagsCms, usersCms]} uiConfig={uiConfig} />
+                <CorabaseStudio/>
+                <CorabaseShell title="Corabase"/>
+            </Corabase>
         </ErrorBoundary>
     );
 }
 ```
 
 O `main.tsx` o monta sob um `basename` do `react-router` obtido de
-`import.meta.env.BASE_URL`, que o `corabase build` define a partir do `path` declarado
+`import.meta.env.BASE_URL`, que o `cora build` define a partir do `path` declarado
 por esta aplicação em `corabase.json` — assim, os assets, o roteador e o servidor concordam em
 um único valor sem que ele precise ser escrito três vezes.
 
 ### Conceitos-chave
 
-- **`createRebaseClient`** — Cria o cliente SDK que gerencia requisições HTTP, conexões WebSocket e o ciclo de vida do token de autenticação. Chame-o uma única vez, no escopo do módulo: dentro de um componente, mesmo em um `useMemo`, o `<React.StrictMode>` cria um segundo cliente em desenvolvimento
-- **`<RebaseCMS tableCustomizations>`** — o painel renderiza cada tabela que o backend disponibiliza em `GET /api/schema/tables`; os objetos `customizeTable` de `frontend/src/cms/` alteram a aparência de algumas delas, e o `uiConfig` fornece o layout compartilhado a partir de `frontend/src/cms/ui-config.json`. Consulte [Personalizando uma tabela](/docs/frontend/customize-table/#customizations-ui-configjson-and-preferences)
-- **`useRebaseAuthController`** — Gerencia o usuário autenticado e o ciclo de vida do token, sendo repassado pelo `<Rebase>` para todos os componentes abaixo dele
+- **`createCorabaseClient`** — Cria o cliente SDK que gerencia requisições HTTP, conexões WebSocket e o ciclo de vida do token de autenticação. Chame-o uma única vez, no escopo do módulo: dentro de um componente, mesmo em um `useMemo`, o `<React.StrictMode>` cria um segundo cliente em desenvolvimento
+- **`<CorabaseCMS tableCustomizations>`** — o painel renderiza cada tabela que o backend disponibiliza em `GET /api/schema/tables`; os objetos `customizeTable` de `frontend/src/cms/` alteram a aparência de algumas delas, e o `uiConfig` fornece o layout compartilhado a partir de `frontend/src/cms/ui-config.json`. Consulte [Personalizando uma tabela](/docs/frontend/customize-table/#customizations-ui-configjson-and-preferences)
+- **`useCorabaseAuthController`** — Gerencia o usuário autenticado e o ciclo de vida do token, sendo repassado pelo `<Corabase>` para todos os componentes abaixo dele
 
 ## Backend (`backend/`)
 
@@ -220,7 +220,7 @@ inicializa o seu projeto. O que `backend/` armazena é o código que o runtime c
 | `backend/resources.ts`, `backend/storage.ts`, `backend/hooks.ts` | Recursos declarados, `storageAuthorize` e hooks globais de tabela |
 | `backend/functions/` | Rotas personalizadas, montadas automaticamente em `/api/functions/<filename>` |
 | `backend/crons/` | Tarefas agendadas, descobertas da mesma forma (crie o diretório quando precisar de uma) |
-| `backend/src/schema.generated.ts` | O schema Drizzle das suas tabelas: gerado pelo `corabase init` e regenerado a cada `corabase dev` e `corabase build` |
+| `backend/src/schema.generated.ts` | O schema Drizzle das suas tabelas: gerado pelo `cora init` e regenerado a cada `cora dev` e `cora build` |
 
 O runtime configura:
 
@@ -233,7 +233,7 @@ O runtime configura:
 A configuração provém de `corabase.json`, dos arquivos em `backend/` e de variáveis
 de ambiente. Consulte [Ambiente & Configuração](/docs/getting-started/configuration).
 
-O `corabase build` converte tudo isso em um **bundle** — as tabelas compiladas,
+O `cora build` converte tudo isso em um **bundle** — as tabelas compiladas,
 funções e crons, além de um manifesto —, o qual o runtime gerenciado inicializa. Nada
 sobre o bundle é escrito manualmente; se quiser inspecionar um,
 [Runtime & Bundles](/docs/architecture/runtime-and-bundles/) detalha o que faz parte dele.
@@ -243,10 +243,10 @@ o console SQL, o navegador de políticas de RLS, o diagrama de schema — e est�
 no alternador dentro da barra lateral (drawer), não como uma implantação separada. Consulte [Studio](/docs/studio/).
 
 Para assumir o controle total do processo — seus próprios middlewares, rotas e configuração
-de autenticação —, execute `corabase eject`. **Tudo abaixo deste parágrafo aplica-se apenas a projetos ejetados**:
+de autenticação —, execute `cora eject`. **Tudo abaixo deste parágrafo aplica-se apenas a projetos ejetados**:
 um projeto criado via scaffold não possui nenhum desses arquivos, e nada nele invoca
-`initializeRebaseBackend`. Ele gera um ponto de entrada que chama
-`initializeRebaseBackend` diretamente, além de um Dockerfile e um arquivo compose que
+`initializeCorabaseBackend`. Ele gera um ponto de entrada que chama
+`initializeCorabaseBackend` diretamente, além de um Dockerfile e um arquivo compose que
 o compila; a partir daí, você mantém o servidor e as atualizações do runtime da plataforma
 não chegam mais ao projeto. Essa interface está documentada em
 [Integração de Servidor Personalizado](/docs/backend/custom-server).
@@ -256,16 +256,16 @@ não chegam mais ao projeto. Essa interface está documentada em
 1. **Você declara** tabelas em `backend/schema/`
 2. **O backend** as compila, cria as tabelas e políticas, e monta as rotas REST, de tempo real e MCP
 3. **O painel administrativo** as lê de `GET /api/schema/tables` e renderiza uma visualização para cada uma, personalizada pelos arquivos em `frontend/src/cms/`
-4. **A CLI** as lê para gerar o schema Drizzle (`corabase schema generate`), os tipos do SDK (`corabase generate-sdk`) e, a partir desse schema, os arquivos de migração (`corabase db generate`)
+4. **A CLI** as lê para gerar o schema Drizzle (`cora schema generate`), os tipos do SDK (`cora generate-sdk`) e, a partir desse schema, os arquivos de migração (`cora db generate`)
 
-Enquanto o `corabase dev` estiver em execução, salvar qualquer arquivo sob `backend/schema/`
+Enquanto o `cora dev` estiver em execução, salvar qualquer arquivo sob `backend/schema/`
 regenera `backend/src/schema.generated.ts` e os tipos do SDK em
 `generated/sdk/`, reinicia o backend, e a inicialização cria as tabelas e colunas
-ausentes. Fora do `corabase dev`, os passos equivalentes são `corabase schema generate`
-e `corabase generate-sdk`.
+ausentes. Fora do `cora dev`, os passos equivalentes são `cora schema generate`
+e `cora generate-sdk`.
 
 Um projeto anterior à versão 0.31 possui um diretório `config/collections/`. Qualquer
-comando irá rejeitá-lo e sugerir o comando `corabase migrate collections-to-tables`, que realiza
+comando irá rejeitá-lo e sugerir o comando `cora migrate collections-to-tables`, que realiza
 a migração — consulte [o guia de atualização](/docs/upgrading/0-30-to-0-31/).
 
 ## Próximos Passos

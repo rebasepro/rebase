@@ -8,7 +8,7 @@
         "Node uses at runtime — once a package has `exports`, Node ignores directory",
         "redirects like this one entirely. TypeScript's node10 mode does the opposite:",
         "it ignores `exports` and resolves subpaths as directories. A project scaffolded",
-        "by `corabase init` compiles with `moduleResolution: \"node\"`, so without this file",
+        "by `cora init` compiles with `moduleResolution: \"node\"`, so without this file",
         "the very import the template ships — `@corabase/server/functions` — fails its",
         "own `tsc` with TS2307, while running perfectly.",
         "",

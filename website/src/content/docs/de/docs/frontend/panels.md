@@ -1,30 +1,30 @@
 ---
-sourceHash: 09903b2d132b9a13
+sourceHash: e363f64e1f694e32
 title: Panels auf einer eigenen Seite
 sidebar_label: Panels auf eigenen Seiten
 description: "Zeigen Sie eine Tabelle, das Formular eines Datensatzes, einen Datensatz oder einen Wert auf einer eigenen Seite an: CollectionPanel, RecordForm, RecordDetail, FieldValue und CollectionsProvider, ganz ohne Admin-Shell drumherum."
 ---
 
 Sie benötigen nicht das gesamte Admin-Panel, um eine Tabelle anzuzeigen. `<CollectionPanel>` übernimmt
-eine Tabelle anhand ihres Slugs und funktioniert überall unter `<Rebase>` und einem React-Router-Router –
-ganz ohne `<RebaseCMS>`, `<RebaseNavigation>` oder `<RebaseShell>`:
+eine Tabelle anhand ihres Slugs und funktioniert überall unter `<Corabase>` und einem React-Router-Router –
+ganz ohne `<CorabaseCMS>`, `<CorabaseNavigation>` oder `<CorabaseShell>`:
 
 ```tsx
-import { Rebase, useRebaseAuthController } from "@corabase/app";
+import { Corabase, useCorabaseAuthController } from "@corabase/app";
 import { CollectionPanel } from "@corabase/cms";
 // Plus BrowserRouter, or any other router, from "react-router".
 
 export function App() {
-    const authController = useRebaseAuthController({ client });
+    const authController = useCorabaseAuthController({ client });
 
     return (
-        <Rebase client={client} authController={authController}>
+        <Corabase client={client} authController={authController}>
             <BrowserRouter>
                 <MyPageLayout>
                     <CollectionPanel collection="posts"/>
                 </MyPageLayout>
             </BrowserRouter>
-        </Rebase>
+        </Corabase>
     );
 }
 ```
@@ -35,7 +35,7 @@ und `useUrlController().routesMounted` ist für Ihre eigenen Komponenten dort `f
 funktioniert: ein einfacher `<BrowserRouter>`, ein `<MemoryRouter>` oder ein Data-Router. Ein Router
 ist dennoch erforderlich. Ein Data-Router ermöglicht es zudem, dass ein Datensatz mit ungespeicherten
 Änderungen die In-App-Navigation stoppt; bei den anderen schützt ihn lediglich die Browser-Aufforderung
-zum Verlassen der Seite. Hüllen Sie das Panel in `<RebaseAuthGate>` ein, wenn die Seite zuerst den Corabase-Login
+zum Verlassen der Seite. Hüllen Sie das Panel in `<CorabaseAuthGate>` ein, wenn die Seite zuerst den Corabase-Login
 anzeigen soll.
 
 ## Was ein Panel anzeigt
@@ -129,7 +129,7 @@ wird, wird nach den benannten Feldern dargestellt. Um ein Feld überall aus der 
 
 `<RecordForm>` tut dasselbe für das Formular eines einzelnen Datensatzes (vor 0.29 hieß es `EntityFormPanel`;
 dieser Name funktioniert weiterhin und gibt eine einmalige Warnung aus). Es lädt den Datensatz anhand der
-`id`, speichert ihn über die Datenschicht von `<Rebase>` wie das Formular des Admin-Panels selbst und ruft
+`id`, speichert ihn über die Datenschicht von `<Corabase>` wie das Formular des Admin-Panels selbst und ruft
 nach jedem Speichern `onSaved` mit dem gespeicherten Datensatz so auf, wie der Server die Zeile sendet:
 `row` und seine `id`. Lassen Sie `id` weg, um einen Datensatz zu erstellen. `onClose` wird aufgerufen, wenn
 das Formular verlassen werden soll, beispielsweise nachdem der Datensatz gelöscht wurde:
@@ -144,7 +144,7 @@ das Formular verlassen werden soll, beispielsweise nachdem der Datensatz gelösc
 
 Wie `CollectionPanel` akzeptieren das Formular und `RecordDetail` eine Tabelle anhand ihres Slugs
 (`path="posts"` funktioniert ebenfalls). Jede vom Server bereitgestellte Tabelle ist ihnen bekannt – unter
-`<RebaseCMS>`, unter einem `CollectionsProvider` oder ganz ohne übergeordneten Scope; in diesem Fall bringt das
+`<CorabaseCMS>`, unter einem `CollectionsProvider` oder ganz ohne übergeordneten Scope; in diesem Fall bringt das
 Panel seinen eigenen mit. Eine externe Collection wird als Wert übergeben. Wird ein Pfad angegeben, der von
 nichts bedient wird, meldet die Komponente, dass der Datensatz nicht gefunden wurde.
 
@@ -206,7 +206,7 @@ import { RecordDetail } from "@corabase/cms";
 Sie den Wert so, wie der Server ihn sendet. Ein belongsTo wird als Fremdschlüssel übergeben
 (`order.customerId`), sodass `field="customer" value={order.customerId}` den Titel des verknüpften
 Datensatzes darstellt; die direkte Angabe des Fremdschlüssels, `field="customerId"`, bewirkt dasselbe. Die
-Tabelle muss der Komponente auf übergeordneter Ebene bekannt sein, entweder durch `<RebaseCMS>` oder einen
+Tabelle muss der Komponente auf übergeordneter Ebene bekannt sein, entweder durch `<CorabaseCMS>` oder einen
 `CollectionsProvider`. Eine unbekannte Collection oder ein unbekanntes Feld löst einen Fehler aus, der den
 Namen nennt.
 
@@ -231,7 +231,7 @@ function OrderList() {
 Die drei Panels bringen ihren eigenen `CollectionsProvider` mit, wenn ihnen keiner übergeordnet ist. Dies
 ist die darunterliegende Ebene, und Sie können sie selbst mounten, um einen gemeinsamen Scope für mehrere
 Panels zu nutzen oder die untergeordneten Bausteine (`CollectionViewBinding`, `useSidePanel`) darunter zu
-verwenden. Er akzeptiert dieselben Eingaben wie `<RebaseCMS>`:
+verwenden. Er akzeptiert dieselben Eingaben wie `<CorabaseCMS>`:
 
 ```tsx
 import { CollectionPanel, CollectionsProvider } from "@corabase/cms";

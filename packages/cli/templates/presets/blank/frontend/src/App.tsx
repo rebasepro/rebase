@@ -2,16 +2,16 @@ import "@fontsource/jetbrains-mono";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/instrument-sans";
 
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
-import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { Corabase, CorabaseAuth, useCorabaseAuthController } from "@corabase/app";
+import { CorabaseCMS, CorabaseShell } from "@corabase/cms";
 import { ErrorBoundary } from "@corabase/ui";
-import { RebaseStudio } from "@corabase/studio";
-import { createRebaseClient } from "@corabase/client";
+import { CorabaseStudio } from "@corabase/studio";
+import { createCorabaseClient } from "@corabase/client";
 import { usersCms } from "./cms/users";
 // The admin panel's shared layout for each table (labels, columns, views).
 import uiConfig from "./cms/ui-config.json";
 
-// `corabase dev` injects VITE_API_URL with the port it actually bound, and that
+// `cora dev` injects VITE_API_URL with the port it actually bound, and that
 // port is derived from this project's path rather than fixed — so a
 // `http://localhost:3001` fallback here names a port nothing is listening on.
 // A deployed build serves the admin from the same origin as the API, where an
@@ -22,7 +22,7 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 // One client for the page, created when this module loads. Inside a component,
 // even in a `useMemo`, `<React.StrictMode>` builds a second one in development,
 // and both restore the session and open their own connections.
-const rebaseClient = createRebaseClient({
+const rebaseClient = createCorabaseClient({
     baseUrl: API_URL,
     // Store the refresh token in an httpOnly cookie (XSS-safe) rather than
     // localStorage. The backend issues it via `auth.cookieAuth`.
@@ -30,27 +30,27 @@ const rebaseClient = createRebaseClient({
 });
 
 export function App() {
-    const authController = useRebaseAuthController({
+    const authController = useCorabaseAuthController({
         client: rebaseClient,
         googleClientId: GOOGLE_CLIENT_ID
     });
 
     return (
         <ErrorBoundary fullPage>
-            <Rebase
+            <Corabase
                 client={rebaseClient}
                 authController={authController}
             >
                 {/* The sign-in screen. On its own this changes nothing —
                     it is where you pass `loginView` to replace it. */}
-                <RebaseAuth />
+                <CorabaseAuth />
                 {/* Every table the backend serves gets an admin view with no
                     code. A file in ./cms changes how one of them looks:
                     labels, icons, enum colours, custom fields and actions. */}
-                <RebaseCMS tableCustomizations={[usersCms]} uiConfig={uiConfig} />
-                <RebaseStudio/>
-                <RebaseShell title="Corabase"/>
-            </Rebase>
+                <CorabaseCMS tableCustomizations={[usersCms]} uiConfig={uiConfig} />
+                <CorabaseStudio/>
+                <CorabaseShell title="Corabase"/>
+            </Corabase>
         </ErrorBoundary>
     );
 }

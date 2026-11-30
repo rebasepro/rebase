@@ -1,5 +1,5 @@
 ---
-sourceHash: b3bb4756088cd1ab
+sourceHash: 4735b7eab01b19b1
 title: Authentifizierung
 sidebar_label: Authentifizierung
 description: Konfigurieren Sie JWT-Authentifizierung, OAuth-Provider, SMTP-E-Mail, Bot-Schutz und die Users-Tabelle im Corabase-Backend.
@@ -27,13 +27,13 @@ Corabase enthält ein vollständiges Backend-Authentifizierungssystem:
 :::note[Wo dies hingehört]
 **Managed Runtime:** Umgebung — `JWT_SECRET`, `AUTH_*`, `SMTP_*`, `CAPTCHA_*` und die Provider-Paare `*_CLIENT_ID` / `*_CLIENT_SECRET`, eines für jeden der zwölf Provider ([die Schreibweisen](#die-umgebungsvariablen-schreibweisen); Apples Konfiguration besteht aus vier Keys, keinem Paar). Die Users-Tabelle ist das aus `backend/schema/index.ts` exportierte [`defineAuthTable`](#die-users-tabelle).
 **Keine Managed-Route:** `auth.hooks`. Dies sind Funktionen; ejecten Sie, um sie zu übergeben.
-**Ejected:** `initializeRebaseBackend({ auth })` in `backend/src/index.ts`.
+**Ejected:** `initializeCorabaseBackend({ auth })` in `backend/src/index.ts`.
 :::
 
-Der `auth`-Block in `initializeRebaseBackend` steuert die gesamte Backend-Authentifizierung:
+Der `auth`-Block in `initializeCorabaseBackend` steuert die gesamte Backend-Authentifizierung:
 
 ```typescript no-verify
-const backend = await initializeRebaseBackend({
+const backend = await initializeCorabaseBackend({
     // ...
     auth: {
         jwtSecret: env.JWT_SECRET,           // Required — signing secret
@@ -113,7 +113,7 @@ const backend = await initializeRebaseBackend({
 auth: { cookieAuth: { sameSite: "Lax" } }
 ```
 
-Der Refresh-Token ist das langlebige Authentifizierungsmerkmal, und im Body kann jedes XSS auf der Seite ihn auslesen. `cookieAuth` hält ihn in einem Cookie, auf das Page-Skripte keinen Zugriff haben: standardmäßig aktiv, sofern nicht anders konfiguriert, immer in der Runtime und seit Version 0.30 in `initializeRebaseBackend`.
+Der Refresh-Token ist das langlebige Authentifizierungsmerkmal, und im Body kann jedes XSS auf der Seite ihn auslesen. `cookieAuth` hält ihn in einem Cookie, auf das Page-Skripte keinen Zugriff haben: standardmäßig aktiv, sofern nicht anders konfiguriert, immer in der Runtime und seit Version 0.30 in `initializeCorabaseBackend`.
 Der **Access**-Token verbleibt im Body für den `Authorization`-Header. Eine Anfrage mit `x-rebase-auth-flow: json` erhält den Refresh-Token im Body; bei `cookieAuth: false` gilt dies für jede Anfrage, und ein Browser-Client benötigt `authFlowMode: "json"`.
 
 Zwei Voraussetzungen müssen erfüllt sein, da die Anmeldung sonst fehlschlägt anstatt kontrolliert zurückzufallen: Client-Fetches zu den Auth-Endpunkten benötigen `credentials: "include"`, und CORS muss Credentials erlauben — was eine explizite Origin-Liste bedeutet, niemals `origin: "*"`.
@@ -254,7 +254,7 @@ email: {
 
 Es muss sich um ein **PNG oder JPG unter einer absoluten `http(s)`-URL** handeln. E-Mail-Clients unterstützen kein SVG und blockieren `data:`-URIs, zudem wird das Bild vom Client des Empfängers und nicht von Ihrem Server abgerufen — ein relativer Pfad, ein Data-URI oder eine lokale Datei zeigt daher gar kein Logo anstelle eines fehlerhaften Bildes an. `appName` wird als `alt`-Text verwendet, sodass ein Client mit deaktivierten Bildern dennoch den Namen anzeigt.
 
-Der Fallback ist bewusst asymmetrisch gewählt. `appName` fällt auf `Rebase` zurück, das Logo fällt jedoch nur dann auf das Corabase-Signet zurück, solange die Installation sich **nicht** umbenannt hat. Wenn Sie `appName` auf einen anderen Wert setzen, erhalten Sie kein Logo, bis Sie `logoUrl` konfigurieren — andernfalls würden Benutzer von Acme ein Corabase-Signet in einer von der Acme-Domain signierten E-Mail erhalten.
+Der Fallback ist bewusst asymmetrisch gewählt. `appName` fällt auf `Corabase` zurück, das Logo fällt jedoch nur dann auf das Corabase-Signet zurück, solange die Installation sich **nicht** umbenannt hat. Wenn Sie `appName` auf einen anderen Wert setzen, erhalten Sie kein Logo, bis Sie `logoUrl` konfigurieren — andernfalls würden Benutzer von Acme ein Corabase-Signet in einer von der Acme-Domain signierten E-Mail erhalten.
 
 Wenn Sie eine Vorlage über `email.templates` ersetzen, gilt dies alles nicht: Ihre Funktion steuert den gesamten Body. `templates.emailChange(confirmUrl, user, newEmail)` ist der Link, der an die neue Adresse gesendet wird, wenn ein Benutzer diese ändert, und `templates.emailChangeNotice(user, newEmail)` die Benachrichtigung an die alte Adresse; `user.email` ist in beiden Fällen die aktuelle Adresse.
 

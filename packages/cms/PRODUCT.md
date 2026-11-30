@@ -51,9 +51,9 @@ being confined to pre-built widgets.
 - The panel ships two modes — CMS and Studio (`"cms" | "studio"`, kept in step
   with the route by `AdminModeSyncer`) — plus a visual collection/schema editor
   for changing the model from the UI.
-- In development `corabase dev` derives both ports from the project's path — the
+- In development `cora dev` derives both ports from the project's path — the
   frontend in 5173–5372, the API in 3001–3999 — so two projects do not collide;
-  auth-gated by `RebaseAuthGate`, laid out as drawer + app bar + scaffold.
+  auth-gated by `CorabaseAuthGate`, laid out as drawer + app bar + scaffold.
 
 ## Capabilities and Constraints
 

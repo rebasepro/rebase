@@ -10,8 +10,8 @@
  * rows under the old policies until the next boot. A tightening looked enforced
  * when it was not. The fix writes the changed tables' policies in the same
  * apply (`applyPolicies` on the live schema routes) and reports the outcome as
- * `policies`; this file drives it through a real project: `corabase init`, a git
- * repository (a live apply commits), `corabase dev`, then
+ * `policies`; this file drives it through a real project: `cora init`, a git
+ * repository (a live apply commits), `cora dev`, then
  * `POST /api/admin/schema/apply` with a `removeRule`, and three readers of the
  * same fact must agree afterwards — `GET /api/schema/tables`, `pg_policies`,
  * and what a signed-in reader is actually served.
@@ -96,7 +96,7 @@ beforeAll(async () => {
     await execa("pnpm", ["install"], { cwd: projectDir, env });
 
     // A live apply commits into the repository the server finds at boot, and
-    // refuses a dirty tree: the project is a repository before `corabase dev`
+    // refuses a dirty tree: the project is a repository before `cora dev`
     // starts, and whatever the first boot writes is committed after it.
     await execa("git", ["init", "-q"], { cwd: projectDir, env: gitEnv });
     await execa("git", ["add", "-A"], { cwd: projectDir, env: gitEnv });
@@ -169,7 +169,7 @@ describe("a live rule edit (S-4)", () => {
         expect(status.trim()).toBe("");
 
         // After: the served rules, the database's policies and the rows the
-        // reader gets say the same thing. Polled, because `corabase dev` may
+        // reader gets say the same thing. Polled, because `cora dev` may
         // restart the backend for the changed file meanwhile.
         await waitFor(async () => {
             try {

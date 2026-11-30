@@ -92,9 +92,9 @@ refused with an error that lists the ones there are.
 ### Seeing what you declared
 
 ```bash
-corabase resources            # list them
-corabase resources --write    # regenerate rebase.resources.json
-corabase resources --check    # fail if that file is stale
+cora resources            # list them
+cora resources --write    # regenerate rebase.resources.json
+cora resources --check    # fail if that file is stale
 ```
 
 `rebase.resources.json` is **generated** and committed. It is what a host reads
@@ -108,7 +108,7 @@ database, `column:posts.cover` on a bucket, `function:report` on whatever
 the function imports from `resources.ts`. That is the map a console needs to
 answer "what breaks if I remove this".
 
-`corabase status` goes one step further: for every declaration it says whether
+`cora status` goes one step further: for every declaration it says whether
 the environment binds it, using the same resolvers boot uses, so it cannot
 reassure you about a deployment that is about to refuse to start.
 
@@ -150,13 +150,13 @@ shipped kind; use `registerResourceKind` only for a kind nobody has published.
 The frontend does not import `backend/resources.ts`: a value import of
 anything under `backend/` from `frontend/` is refused by
 `pnpm check:frontend-backend-imports`, because it would ship server modules to
-the browser. It does not need to. The `<Rebase>` provider reads the buckets the
+the browser. It does not need to. The `<Corabase>` provider reads the buckets the
 backend serves from `GET /api/storage/sources` and wires each one up, and every
 table the backend serves, whichever database it lives in, is reached through
 the API.
 
 What the frontend declares itself is a `direct` source — one the browser talks
-to without the backend, such as Firestore — passed to `<Rebase>` as a live
+to without the backend, such as Firestore — passed to `<Corabase>` as a live
 instance through `dataSources` or `storageSources`. See
 [Firebase](/docs/frontend/firebase/).
 
@@ -196,7 +196,7 @@ database is not a backend resource: the CMS reads it from the browser, through
 `CORABASE_DB_POOL_MAX` is a process-wide ceiling, not a per-source binding, so it
 takes no suffix.
 
-In development you set none of this: `corabase dev` serves every declared
+In development you set none of this: `cora dev` serves every declared
 database from its managed Postgres — a second instance for `analytics`, started
 on demand — and exports `DATABASE_URL__ANALYTICS` itself. A variable you set by
 hand is never overridden.
@@ -237,7 +237,7 @@ export const media = bucket("media", { engine: "s3", default: true });
 
 The default then *is* `media`. Files the default held before stay where they
 are and are no longer served through it, so copy them across first:
-`corabase storage move --from "(default)" --to media`.
+`cora storage move --from "(default)" --to media`.
 
 Two sources may not share a location. If a named bucket would resolve to the
 default's directory (or one inside it), or to the same object-store bucket on
@@ -385,7 +385,7 @@ That volume has to hold every local bucket, not just the default one. A named
 local bucket's directory sits beside the default's, `<STORAGE_PATH>__<key>`.
 With `STORAGE_PATH=/storage/uploads`, `bucket("media", { engine: "local" })`
 writes to `/storage/uploads__media`. Mount the volume on their parent,
-`/storage`, as the compose file `corabase init` writes does, and not on
+`/storage`, as the compose file `cora init` writes does, and not on
 `STORAGE_PATH` itself. `STORAGE_PATH__MEDIA` sets one bucket's directory
 explicitly. See [Self-hosting](/docs/deployment/self-hosting/#file-storage).
 
@@ -399,7 +399,7 @@ once, with both fixes: bind it (`STORAGE_TYPE=s3` and `S3_BUCKET`, or
 
 In development, a declared bucket nothing binds is a local directory —
 `uploads__media` beside the default `uploads` — whatever engine it declares, so
-`bucket("media", { engine: "s3" })` plus `corabase dev` is enough to upload a
+`bucket("media", { engine: "s3" })` plus `cora dev` is enough to upload a
 file. Boot says which engine the directory is standing in for, and `rebase
 status` shows it in yellow beside the tick. That never happens in production,
 or on the managed runtime: a bucket invented there would write uploads to a
@@ -425,17 +425,17 @@ creates a database named `analytics` on that server and binds it to your app as
   itself; the data it holds grows the disk, and the disk is billed by size.
   Size the server for all of them under **Compute**.
 - **Backups and recovery.** They are in the server's backups and move with it
-  in a point-in-time recovery. `corabase cloud db backup create --database analytics`
+  in a point-in-time recovery. `cora cloud db backup create --database analytics`
   takes a dump of one, and restoring that dump writes back into the same database.
-- **Connecting.** `corabase cloud db list` shows them, and `db info`, `db connect`
+- **Connecting.** `cora cloud db list` shows them, and `db info`, `db connect`
   and `db query` take `--database <key>`:
 
   ```bash
-  corabase cloud db connect --database analytics
+  cora cloud db connect --database analytics
   ```
 
 - **Removing.** A deploy never deletes a database. One your code stops declaring
-  stays on the server until you run `corabase cloud resources prune database analytics`.
+  stays on the server until you run `cora cloud resources prune database analytics`.
 
 A variable you set yourself wins: with your own `DATABASE_URL__ANALYTICS` in the
 project's environment the platform creates nothing for that key. A project that
@@ -447,4 +447,4 @@ Buckets work the same way. Once the project's default bucket runs on
 a bucket and key of its own on the next deploy, bound as `S3_BUCKET__MEDIA` and
 the rest of its `__MEDIA` variables. Stored bytes are measured per project,
 across all of its buckets. With buckets of your own, attach each with
-`corabase cloud storage attach --source <key>`.
+`cora cloud storage attach --source <key>`.

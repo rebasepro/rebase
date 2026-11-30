@@ -1,6 +1,6 @@
 /**
- * Compile-time assertion that what `createRebaseClient()` returns is a
- * `RebaseClient` — the type `<Rebase client={…}>` takes.
+ * Compile-time assertion that what `createCorabaseClient()` returns is a
+ * `CorabaseClient` — the type `<Corabase client={…}>` takes.
  *
  * A plain module under `src`, imported by nothing, for the reason
  * `query-contract.types.ts` gives: `pnpm typecheck` reads `src`, and a type
@@ -8,14 +8,14 @@
  *
  * ## What went wrong that this exists to prevent
  *
- * 0.29.2 added `batch` to `RebaseSdkData`, and the typed data layer kept
- * picking `collection` alone. A `createRebaseClient<Database>()` stopped being
- * a `RebaseClient<Database>`, and every app passing one to `<Rebase>` — the
+ * 0.29.2 added `batch` to `CorabaseSdkData`, and the typed data layer kept
+ * picking `collection` alone. A `createCorabaseClient<Database>()` stopped being
+ * a `CorabaseClient<Database>`, and every app passing one to `<Corabase>` — the
  * Cloud console among them — stopped compiling. Nothing in this repo passes a
- * typed client anywhere that wants a `RebaseClient`, so nothing here noticed.
+ * typed client anywhere that wants a `CorabaseClient`, so nothing here noticed.
  */
-import type { RebaseClient } from "@corabase/types";
-import type { CreateRebaseClientResult } from "./index";
+import type { CorabaseClient } from "@corabase/types";
+import type { CreateCorabaseClientResult } from "./index";
 
 /**
  * Shaped the way the generator writes one: an `interface` (no implicit index
@@ -37,11 +37,11 @@ interface ContractDatabase {
     };
 }
 
-declare const typedClient: CreateRebaseClientResult<ContractDatabase>;
-declare const untypedClient: CreateRebaseClientResult;
+declare const typedClient: CreateCorabaseClientResult<ContractDatabase>;
+declare const untypedClient: CreateCorabaseClientResult;
 
-export const typedIsARebaseClient: RebaseClient<ContractDatabase> = typedClient;
-export const untypedIsARebaseClient: RebaseClient = untypedClient;
+export const typedIsACorabaseClient: CorabaseClient<ContractDatabase> = typedClient;
+export const untypedIsACorabaseClient: CorabaseClient = untypedClient;
 
 /** `data.batch` takes the accessor names, as `client.batch` does. */
 export const typedDataBatch = () => typedClient.data.batch([
@@ -75,3 +75,9 @@ export const noCollectionAccessor = () => {
     // @ts-expect-error — `client.collection(slug)` is `client.table(slug)`.
     typedClient.collection("orders");
 };
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `typedIsACorabaseClient` in 0.39. */
+export { typedIsACorabaseClient as typedIsARebaseClient };
+/** @deprecated Renamed to `untypedIsACorabaseClient` in 0.39. */
+export { untypedIsACorabaseClient as untypedIsARebaseClient };

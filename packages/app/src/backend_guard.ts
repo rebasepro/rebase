@@ -59,17 +59,17 @@ import fs from "fs";
 import path from "path";
 import type { Plugin, ResolvedConfig } from "vite";
 
-/** The name the guard registers under; `corabase build` and `corabase verify` look for it. */
+/** The name the guard registers under; `cora build` and `cora verify` look for it. */
 export const BACKEND_GUARD_PLUGIN_NAME = "rebase-backend-guard";
 
-/** Options of {@link rebaseBackendGuard}. */
-export interface RebaseBackendGuardOptions {
+/** Options of {@link corabaseBackendGuard}. */
+export interface CorabaseBackendGuardOptions {
     /**
      * The directory no module of the frontend may resolve into, absolute or
      * relative to the Vite root. Default: `backend/` of the project the Vite
      * root belongs to — the nearest directory above it that holds a
      * `corabase.json`, or a `package.json` beside a `backend/` directory (how
-     * the `corabase` CLI finds the project).
+     * the `cora` CLI finds the project).
      */
     backendDir?: string;
 }
@@ -304,20 +304,20 @@ export function htmlReferencedPaths(html: string): string[] {
  * module of the frontend's graph resolves to a file under the project's
  * `backend/` directory.
  *
- * Every Corabase frontend's `vite.config.ts` lists it; `corabase build` refuses a
- * project whose Vite config does not, and `corabase verify` reports it
+ * Every Corabase frontend's `vite.config.ts` lists it; `cora build` refuses a
+ * project whose Vite config does not, and `cora verify` reports it
  * (`cms-backend-guard-missing`).
  *
  * @example
  * ```ts
- * import { rebaseBackendGuard } from "@corabase/app/vitePlugin";
+ * import { corabaseBackendGuard } from "@corabase/app/vitePlugin";
  *
  * export default defineConfig({
- *     plugins: [react(), rebaseBackendGuard()]
+ *     plugins: [react(), corabaseBackendGuard()]
  * });
  * ```
  */
-export function rebaseBackendGuard(options: RebaseBackendGuardOptions = {}): Plugin {
+export function corabaseBackendGuard(options: CorabaseBackendGuardOptions = {}): Plugin {
     return backendGuardPlugin(options, false);
 }
 
@@ -325,7 +325,7 @@ export function rebaseBackendGuard(options: RebaseBackendGuardOptions = {}): Plu
  * The guard, for the page's build or — `inWorker` — for the build of one of
  * its workers, which Vite runs with `worker.plugins` alone.
  */
-function backendGuardPlugin(options: RebaseBackendGuardOptions, inWorker: boolean): Plugin {
+function backendGuardPlugin(options: CorabaseBackendGuardOptions, inWorker: boolean): Plugin {
     let realBackend: string | undefined;
     let projectRoot = "";
     let viteRoot = "";
@@ -542,3 +542,9 @@ async function landing(
     }
     return path.resolve(path.dirname(importerFile), bare);
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseBackendGuardOptions` in 0.39. */
+export type { CorabaseBackendGuardOptions as RebaseBackendGuardOptions };
+/** @deprecated Renamed to `corabaseBackendGuard` in 0.39. */
+export { corabaseBackendGuard as rebaseBackendGuard };

@@ -13,7 +13,7 @@ Entity history records a snapshot of entity values on every create, update, and 
 :::note[Where this goes]
 **Managed runtime** — on by default. `CORABASE_HISTORY=false` in `.env` turns it off.
 
-**Ejected** — `history: true` in `initializeRebaseBackend({ … })`. The object form below — `{ retention }` — is ejected-only; the environment variable is a boolean.
+**Ejected** — `history: true` in `initializeCorabaseBackend({ … })`. The object form below — `{ retention }` — is ejected-only; the environment variable is a boolean.
 
 The full map is in [Backend Overview](/docs/backend/#where-each-option-lives).
 :::
@@ -22,13 +22,13 @@ The full map is in [Backend Overview](/docs/backend/#where-each-option-lives).
 
 :::note[Where this goes]
 **Managed runtime:** `CORABASE_HISTORY` (`true` by default; set `false` to turn it off). Retention settings have no environment form — eject to change them.
-**Ejected:** `initializeRebaseBackend({ history })` in `backend/src/index.ts`.
+**Ejected:** `initializeCorabaseBackend({ history })` in `backend/src/index.ts`.
 :::
 
-Enable history in `initializeRebaseBackend`:
+Enable history in `initializeCorabaseBackend`:
 
 ```typescript no-verify
-await initializeRebaseBackend({
+await initializeCorabaseBackend({
     // ...
     history: true
 });
@@ -211,7 +211,7 @@ After each change the server records, the entity that changed is pruned: its
 entries older than the retention period go, then everything beyond its newest
 200. This runs asynchronously and does not hold up the write.
 
-A write made through [`openRebase` or `corabase console`](/docs/backend/scripts/)
+A write made through [`openCorabase` or `cora console`](/docs/backend/scripts/)
 records its history entry but prunes nothing, because a script cannot know the
 retention your server is configured with. The server prunes that entity on its
 next write to it, and in the hourly sweep below.

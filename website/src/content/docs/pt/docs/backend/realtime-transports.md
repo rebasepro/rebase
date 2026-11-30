@@ -1,5 +1,5 @@
 ---
-sourceHash: ceade128ed04a7e8
+sourceHash: 8ad155c018c9a54b
 title: Tempo real entre instâncias
 sidebar_label: Tempo real entre instâncias
 description: "Como canais de broadcast e presença sobrevivem a mais de um processo de servidor: o barramento LISTEN/NOTIFY, o que cada instância possui e como escrever seu próprio transporte."
@@ -113,7 +113,7 @@ Cada abertura e fechamento de socket também é uma linha info: `[WebSocket Serv
 
 Os contadores iniciam do zero junto com a instância e contam frames, dos quais o barramento pode agrupar vários em uma única notificação. Mensagens retidas sempre trafegam, portanto nunca são ignoradas. No barramento `memory` padrão, ambos permanecem em zero.
 
-Colete métricas (scrape) de cada instância em vez de um balanceador de carga à frente delas: os números são por processo. Um grupo que permanece em uma única instância é exibido com o `skipped` aumentando enquanto `broadcast` e `presence_diff` permanecem estáveis, e os sockets distribuem-se entre as instâncias. Broadcasts que aumentam em todas as instâncias significam que os canais se estendem por elas. No Corabase Cloud, `corabase cloud metrics` mostra as mesmas contagens por instância.
+Colete métricas (scrape) de cada instância em vez de um balanceador de carga à frente delas: os números são por processo. Um grupo que permanece em uma única instância é exibido com o `skipped` aumentando enquanto `broadcast` e `presence_diff` permanecem estáveis, e os sockets distribuem-se entre as instâncias. Broadcasts que aumentam em todas as instâncias significam que os canais se estendem por elas. No Corabase Cloud, `cora cloud metrics` mostra as mesmas contagens por instância.
 
 ### Coalescing
 

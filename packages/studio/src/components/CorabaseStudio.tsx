@@ -1,6 +1,6 @@
 import { Navigate } from "react-router";
 import React, { Suspense, useLayoutEffect, useMemo } from "react";
-import { useRebaseEmbedHost, useRebaseRegistryDispatch, useTranslation, type AppView, type RebaseStudioConfig } from "@corabase/app";
+import { useCorabaseEmbedHost, useCorabaseRegistryDispatch, useTranslation, type AppView, type CorabaseStudioConfig } from "@corabase/app";
 import { CircularProgressCenter, lazyChunk } from "@corabase/ui";
 
 // Lazy-loaded studio tools — each fetched only when its route is visited.
@@ -37,8 +37,8 @@ const DEFAULT_HOME_PAGE = <StudioHomePage/>;
  * there the app is shown to the person it runs as, and Studio's tools change
  * the project.
  */
-export function RebaseStudio(props: RebaseStudioConfig) {
-    const embed = useRebaseEmbedHost();
+export function CorabaseStudio(props: CorabaseStudioConfig) {
+    const embed = useCorabaseEmbedHost();
     return embed ? null : <RebaseStudioRegistration {...props}/>;
 }
 
@@ -51,8 +51,8 @@ function warnUsersToolRenamed(): void {
         "Pass \"roles\" in `tools`; \"users\" still works and will be removed in a future release.");
 }
 
-function RebaseStudioRegistration({ tools, homePage, devViews: extraViews }: RebaseStudioConfig) {
-    const dispatch = useRebaseRegistryDispatch();
+function RebaseStudioRegistration({ tools, homePage, devViews: extraViews }: CorabaseStudioConfig) {
+    const dispatch = useCorabaseRegistryDispatch();
     const { t, i18n } = useTranslation();
 
     const resolvedHomePage = homePage ?? DEFAULT_HOME_PAGE;
@@ -264,3 +264,7 @@ devViews: allDevViews });
 
     return null;
 }
+
+// The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `CorabaseStudio` in 0.39. */
+export { CorabaseStudio as RebaseStudio };

@@ -3,7 +3,7 @@
  *
  * Creates a Hono middleware that delegates authentication to an `AuthAdapter`
  * instead of hardcoded JWT verification. This is used when the user passes
- * an `AuthAdapter` to `initializeRebaseBackend()`.
+ * an `AuthAdapter` to `initializeCorabaseBackend()`.
  *
  * The middleware:
  * 1. Checks for API key tokens (`rk_` prefix) first — these are Corabase-level

@@ -1,6 +1,6 @@
 import { describe, it, expect, jest, afterEach } from "@jest/globals";
 import { WebSocketServer, WebSocket as NodeWebSocket } from "ws";
-import { RebaseWebSocketClient } from "../src/websocket";
+import { CorabaseWebSocketClient } from "../src/websocket";
 
 /**
  * The same guarantees as `subscription-resilience.test.ts`, but over a real
@@ -61,7 +61,7 @@ async function startServer(
 }
 
 function createClient(port: number, watchdogMs: number) {
-    const client = new RebaseWebSocketClient({
+    const client = new CorabaseWebSocketClient({
         websocketUrl: `ws://127.0.0.1:${port}`,
         WebSocket: NodeWebSocket
     });
@@ -87,7 +87,7 @@ const waitFor = async (predicate: () => boolean, timeoutMs = 4000, what = "a con
 };
 
 let servers: ServerHandle[] = [];
-let clients: RebaseWebSocketClient[] = [];
+let clients: CorabaseWebSocketClient[] = [];
 
 afterEach(async () => {
     clients.forEach(c => c.disconnect());
