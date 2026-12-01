@@ -266,6 +266,15 @@ describe("the environment every static app is built with", () => {
         expect(staticBuildEnv("/", "web").CORABASE_APP_BASE).toBe("/");
     });
 
+    it("still sets the pre-rename names an app's own vite.config.ts reads", () => {
+        // Scaffolded through 0.38: `base: process.env.REBASE_APP_BASE ?? "/"`.
+        expect(staticBuildEnv("/admin", "admin")).toMatchObject({
+            REBASE_APP_PATH: "/admin",
+            REBASE_APP_BASE: "/admin/",
+            REBASE_APP_NAME: "admin"
+        });
+    });
+
     it("is the only build environment either driver constructs", () => {
         /*
          * There are two drivers — `foldFrontendIntoBundle` and `buildAssetApp`
