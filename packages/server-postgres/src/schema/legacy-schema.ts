@@ -55,7 +55,26 @@ import type { RawSqlRunner } from "../security/rls-enforcement";
  *   `rebase.users` while the new one takes over. `security_invoker` from
  *   PostgreSQL 15, so the table's own policies and grants decide; before 15 a
  *   view would run with its owner's rights, so those views get no grant
- *   beyond their owner's.
+ *   beyond their owner's. Which tables got one is recorded in
+ *   `cora.schema_meta` ({@link COMPAT_VIEWS_KEY}), so a view a migration took
+ *   out of the way and never put back (a crash in between) is rebuilt by the
+ *   next sync.
+ *
+ * Functions an extension owns, and functions in C or `internal`, are neither
+ * wrapped nor copied: a copy of a C function needs a superuser, and an
+ * extension's functions are the extension's business.
+ *
+ * Everything in it belongs to whoever owns what it mirrors — the schema to the
+ * owner of `cora`, a view to the owner of its table, a wrapper to the owner of
+ * its function — not to whoever ran the move. An admin or superuser moving the
+ * database (`cora db schema-rename --database-url <admin>`) would otherwise
+ * leave objects the app role cannot keep in step on its next boot. What the
+ * running role may not change is skipped, named in one warning.
+ *
+ * The move, the sync and the revert take one session-level advisory lock
+ * before their transaction begins, never inside it: a transaction already
+ * open when another process commits the rename still resolves `rebase` from
+ * its cached catalogue, and would try the rename again.
  *
  * Removed by a later release, once no deployment of 0.39 or earlier remains.
  */
@@ -69,8 +88,51 @@ export const COMPAT_SCHEMA_COMMENT =
     "schema's functions and views over its tables. Safe to drop once nothing calls them. " +
     "See https://corabase.dev/docs/upgrading/0-40/";
 
-/** The advisory lock the move and the sync take. */
+/** The advisory lock the move, the sync and the revert take. */
 const LOCK_KEY = "hashtext('corabase_schema_rename')";
+
+/** The `cora.schema_meta` key listing the tables that got a compatibility view at the rename (a JSON array of names). */
+export const COMPAT_VIEWS_KEY = "compat_views";
+
+/**
+ * Run `work` holding {@link LOCK_KEY} for the session. Taken BEFORE the
+ * transaction `work` opens: Postgres takes in another session's catalogue
+ * changes when a transaction starts, so a transaction begun before another
+ * process committed the rename and then made to wait for the lock would still
+ * see `rebase` — and rename it again ("schema cora already exists").
+ */
+async function underLock<T>(session: RawSqlRunner, work: () => Promise<T>): Promise<T> {
+    await session(`SELECT pg_advisory_lock(${LOCK_KEY})`);
+    try {
+        return await work();
+    } finally {
+        await session(`SELECT pg_advisory_unlock(${LOCK_KEY})`).catch(() => undefined);
+    }
+}
+
+/** `work` in one transaction: committed when it returns, rolled back when it throws. */
+async function inTransaction<T>(session: RawSqlRunner, work: () => Promise<T>): Promise<T> {
+    await session("BEGIN");
+    try {
+        const result = await work();
+        await session("COMMIT");
+        return result;
+    } catch (err) {
+        await session("ROLLBACK").catch(() => undefined);
+        throw err;
+    }
+}
+
+/** One warning naming what the running role could not bring in step. */
+function warnSkipped(skipped: string[]): void {
+    if (skipped.length === 0) return;
+    logger.warn(
+        `⚠️ The "${LEGACY_CORABASE_SCHEMA}" compatibility schema was not fully brought in step with "${CORABASE_SCHEMA}": ` +
+        `this database role may not change ${skipped.join(", ")}. What is there keeps working as it was. Run ` +
+        "`cora db schema-rename` once as their owner or a superuser: it gives them to the owners of what they mirror, " +
+        "and later boots keep them in step."
+    );
+}
 
 export type CoraSchemaState = "fresh" | "legacy" | "current" | "conflict";
 
@@ -145,30 +207,28 @@ export async function moveLegacySchema(session: RawSqlRunner, options: { authSch
     if (before.state === "conflict") throw new CoraSchemaConflictError();
     if (before.state !== "legacy") return { renamed: false, views: [] };
 
-    await session("BEGIN");
-    try {
-        await session(`SELECT pg_advisory_xact_lock(${LOCK_KEY})`);
+    const skipped: string[] = [];
+    const views = await underLock(session, () => inTransaction(session, async () => {
         const facts = await readCoraSchemaState(session);
         if (facts.state === "conflict") throw new CoraSchemaConflictError();
-        if (facts.state !== "legacy") {
-            await session("COMMIT");
-            return { renamed: false, views: [] };
-        }
+        if (facts.state !== "legacy") return null;
         await session(`ALTER SCHEMA ${LEGACY_CORABASE_SCHEMA} RENAME TO ${CORABASE_SCHEMA}`);
         await createCompatSchema(session);
-        const views = await createCompatViews(session, { allTables: true });
+        const made = await createCompatViews(session, { allTables: true }, skipped);
+        await recordCompatViews(session, made);
         await stampMoved(session, options.authSchemaVersion);
-        await syncCompatFunctions(session);
-        await session("COMMIT");
-        logger.info(
-            `Moved the "${LEGACY_CORABASE_SCHEMA}" schema to "${CORABASE_SCHEMA}" (0.40). The old names keep working ` +
-            `through the "${LEGACY_CORABASE_SCHEMA}" compatibility schema: ${views.length} view(s) and a wrapper per function.`
-        );
-        return { renamed: true, views };
-    } catch (err) {
-        await session("ROLLBACK").catch(() => undefined);
-        throw err;
-    }
+        await syncCompatFunctions(session, skipped);
+        await alignCompatOwners(session);
+        await grantOwnerUsage(session, skipped);
+        return made;
+    }));
+    warnSkipped(skipped);
+    if (views === null) return { renamed: false, views: [] };
+    logger.info(
+        `Moved the "${LEGACY_CORABASE_SCHEMA}" schema to "${CORABASE_SCHEMA}" (0.40). The old names keep working ` +
+        `through the "${LEGACY_CORABASE_SCHEMA}" compatibility schema: ${views.length} view(s) and a wrapper per function.`
+    );
+    return { renamed: true, views };
 }
 
 /**
@@ -183,27 +243,41 @@ export async function syncCompatSchema(session: RawSqlRunner): Promise<void> {
     const facts = await readCoraSchemaState(session);
     if (facts.state === "conflict") throw new CoraSchemaConflictError();
     if (facts.state === "legacy" || facts.state === "fresh") return;
-    await session("BEGIN");
-    try {
-        await session(`SELECT pg_advisory_xact_lock(${LOCK_KEY})`);
+    const skipped: string[] = [];
+    await underLock(session, () => inTransaction(session, async () => {
         const again = await readCoraSchemaState(session);
-        if (again.state !== "current") {
-            await session("COMMIT");
+        if (again.state !== "current") return;
+        if (!again.compat) await createCompatSchema(session);
+        // A role without USAGE on the compatibility schema cannot name
+        // anything in it: one that an admin or superuser made and never
+        // handed over. Said, not thrown — the boot has nothing to fix here.
+        const [usable] = await session(`SELECT has_schema_privilege('${LEGACY_CORABASE_SCHEMA}', 'USAGE') AS ok`);
+        if (usable?.ok !== true) {
+            skipped.push(`schema ${LEGACY_CORABASE_SCHEMA}`);
             return;
         }
-        if (!again.compat) await createCompatSchema(session);
-        await createCompatViews(session, { allTables: false });
-        await syncCompatViewGrants(session);
-        await syncCompatFunctions(session);
-        await session("COMMIT");
-    } catch (err) {
-        await session("ROLLBACK").catch(() => undefined);
-        throw err;
-    }
+        await createCompatViews(session, { allTables: false }, skipped);
+        await restoreRecordedViews(session, skipped);
+        await syncCompatViewGrants(session, skipped);
+        await syncCompatFunctions(session, skipped);
+        await alignCompatOwners(session);
+        await grantOwnerUsage(session, skipped);
+    }));
+    warnSkipped(skipped);
 }
 
 async function createCompatSchema(session: RawSqlRunner): Promise<void> {
-    await session(`CREATE SCHEMA IF NOT EXISTS ${LEGACY_CORABASE_SCHEMA}`);
+    // Owned by the owner of `cora`, not by whoever runs this, where this role
+    // holds that owner's privileges: otherwise a move run as an admin leaves a
+    // schema the app role cannot keep in step.
+    const [cora] = await session(`
+        SELECT quote_ident(pg_get_userbyid(nspowner)) AS owner, pg_has_role(current_user, nspowner, 'USAGE') AS mine
+        FROM pg_namespace WHERE nspname = '${CORABASE_SCHEMA}'
+    `);
+    const given = cora?.mine === true && await attempt(session, async () => {
+        await session(`CREATE SCHEMA IF NOT EXISTS ${LEGACY_CORABASE_SCHEMA} AUTHORIZATION ${String(cora.owner)}`);
+    });
+    if (!given) await session(`CREATE SCHEMA IF NOT EXISTS ${LEGACY_CORABASE_SCHEMA}`);
     await session(`COMMENT ON SCHEMA ${LEGACY_CORABASE_SCHEMA} IS ${literal(COMPAT_SCHEMA_COMMENT)}`);
     // Whoever may use `cora` may use the compatibility schema: the same
     // USAGE grants, so a request role reaches `rebase.uid()` as it reaches
@@ -219,6 +293,110 @@ async function createCompatSchema(session: RawSqlRunner): Promise<void> {
     for (const row of grantees) await session(`GRANT USAGE ON SCHEMA ${LEGACY_CORABASE_SCHEMA} TO ${String(row.grantee)}`);
 }
 
+/**
+ * The owner of `cora` may always use the compatibility schema — it owns the
+ * tables behind the views — however the schema came to be owned by someone
+ * else (a move as an admin that could not hand it over).
+ */
+async function grantOwnerUsage(session: RawSqlRunner, skipped: string[]): Promise<void> {
+    const [row] = await session(`
+        SELECT quote_ident(pg_get_userbyid(c.nspowner)) AS owner,
+               has_schema_privilege(c.nspowner, l.oid, 'USAGE') AS granted,
+               pg_has_role(current_user, l.nspowner, 'USAGE') AS mine
+        FROM pg_namespace c, pg_namespace l
+        WHERE c.nspname = '${CORABASE_SCHEMA}' AND l.nspname = '${LEGACY_CORABASE_SCHEMA}'
+    `);
+    if (!row || row.granted === true) return;
+    if (row.mine !== true) {
+        skipped.push(`schema ${LEGACY_CORABASE_SCHEMA} (USAGE for ${String(row.owner)})`);
+        return;
+    }
+    await session(`GRANT USAGE ON SCHEMA ${LEGACY_CORABASE_SCHEMA} TO ${String(row.owner)}`);
+}
+
+/**
+ * Give the compatibility schema to the owner of `cora`, each view to the
+ * owner of its table and each wrapper or copy to the owner of its function,
+ * where this role may: it holds the current owner's privileges and is a
+ * member of the new one (a superuser always). Inside a transaction only — each
+ * change runs in a savepoint, so one Postgres still refuses changes nothing.
+ */
+async function alignCompatOwners(session: RawSqlRunner): Promise<void> {
+    const may = (current: string, wanted: string) =>
+        `pg_has_role(current_user, ${current}, 'USAGE') AND pg_has_role(current_user, ${wanted}, 'MEMBER')`;
+    const changes = await session(`
+        SELECT 'SCHEMA ${LEGACY_CORABASE_SCHEMA}' AS object, quote_ident(pg_get_userbyid(c.nspowner)) AS owner
+        FROM pg_namespace c, pg_namespace l
+        WHERE c.nspname = '${CORABASE_SCHEMA}' AND l.nspname = '${LEGACY_CORABASE_SCHEMA}'
+          AND l.nspowner <> c.nspowner AND ${may("l.nspowner", "c.nspowner")}
+        UNION ALL
+        SELECT 'VIEW ${LEGACY_CORABASE_SCHEMA}.' || quote_ident(v.relname), quote_ident(pg_get_userbyid(t.relowner))
+        FROM pg_class v
+        JOIN pg_class t ON t.relnamespace = to_regnamespace('${CORABASE_SCHEMA}') AND t.relname = v.relname AND t.relkind IN ('r', 'p')
+        WHERE v.relnamespace = to_regnamespace('${LEGACY_CORABASE_SCHEMA}') AND v.relkind = 'v'
+          AND v.relowner <> t.relowner AND ${may("v.relowner", "t.relowner")}
+        UNION ALL
+        SELECT 'ROUTINE ${LEGACY_CORABASE_SCHEMA}.' || quote_ident(w.proname) || '(' || pg_get_function_identity_arguments(w.oid) || ')',
+               quote_ident(pg_get_userbyid(f.proowner))
+        FROM pg_proc w
+        JOIN pg_proc f ON f.pronamespace = to_regnamespace('${CORABASE_SCHEMA}') AND f.proname = w.proname AND f.proargtypes = w.proargtypes
+        WHERE w.pronamespace = to_regnamespace('${LEGACY_CORABASE_SCHEMA}')
+          AND w.proowner <> f.proowner AND ${may("w.proowner", "f.proowner")}
+    `);
+    for (const row of changes) {
+        await attempt(session, async () => {
+            await session(`ALTER ${String(row.object)} OWNER TO ${String(row.owner)}`);
+        });
+    }
+}
+
+/** Record, in `cora.schema_meta`, the tables the rename gave a view ({@link COMPAT_VIEWS_KEY}). */
+async function recordCompatViews(session: RawSqlRunner, views: string[]): Promise<void> {
+    const meta = await schemaMetaAccess(session);
+    if (!meta.write) return;
+    const value = literal(JSON.stringify(views.map((view) => view.slice(LEGACY_CORABASE_SCHEMA.length + 1))));
+    await session(`UPDATE ${CORABASE_SCHEMA}.schema_meta SET value = ${value}, updated_at = NOW() WHERE key = '${COMPAT_VIEWS_KEY}'`);
+    await session(`
+        INSERT INTO ${CORABASE_SCHEMA}.schema_meta (key, value)
+        SELECT '${COMPAT_VIEWS_KEY}', ${value}
+        WHERE NOT EXISTS (SELECT 1 FROM ${CORABASE_SCHEMA}.schema_meta WHERE key = '${COMPAT_VIEWS_KEY}')
+    `);
+}
+
+/**
+ * Rebuild a view the rename made that is missing now, for a table `cora`
+ * still has: {@link liftCompatViews} drops them for a migration and puts them
+ * back afterwards, and a process that died in between never did.
+ */
+async function restoreRecordedViews(session: RawSqlRunner, skipped: string[]): Promise<void> {
+    const meta = await schemaMetaAccess(session);
+    if (!meta.read) return;
+    const [row] = await session(`SELECT value FROM ${CORABASE_SCHEMA}.schema_meta WHERE key = '${COMPAT_VIEWS_KEY}'`);
+    const names = recordedNames(row?.value);
+    if (names.length > 0) await createCompatViews(session, { allTables: true, names }, skipped);
+}
+
+/** Whether `cora.schema_meta` exists, and whether this role may read and write it. Looked up without naming the schema. */
+async function schemaMetaAccess(session: RawSqlRunner): Promise<{ read: boolean; write: boolean }> {
+    const [row] = await session(`
+        SELECT has_table_privilege(c.oid, 'SELECT') AS read,
+               has_table_privilege(c.oid, 'SELECT') AND has_table_privilege(c.oid, 'INSERT') AND has_table_privilege(c.oid, 'UPDATE') AS write
+        FROM pg_class c
+        WHERE c.relnamespace = to_regnamespace('${CORABASE_SCHEMA}') AND c.relname = 'schema_meta' AND c.relkind IN ('r', 'p')
+    `);
+    return { read: row?.read === true, write: row?.write === true };
+}
+
+function recordedNames(value: unknown): string[] {
+    if (typeof value !== "string") return [];
+    try {
+        const parsed: unknown = JSON.parse(value);
+        return Array.isArray(parsed) ? parsed.filter((name): name is string => typeof name === "string") : [];
+    } catch {
+        return [];
+    }
+}
+
 /** Whether this server has `security_invoker` views (PostgreSQL 15). */
 async function hasSecurityInvoker(session: RawSqlRunner): Promise<boolean> {
     const [row] = await session("SELECT current_setting('server_version_num')::int >= 150000 AS invoker");
@@ -229,11 +407,13 @@ async function hasSecurityInvoker(session: RawSqlRunner): Promise<boolean> {
  * Views in the compatibility schema over `cora`'s tables: every table at the
  * rename (`allTables`), and otherwise `schema_meta` alone — the sentinel an
  * older runtime reads its stamp through. A name the compatibility schema
- * already has is left as it is.
+ * already has is left as it is. Where this role may not create in the
+ * compatibility schema, the views it would make are named in `skipped`.
  */
 async function createCompatViews(
     session: RawSqlRunner,
-    options: { allTables: boolean; names?: string[] }
+    options: { allTables: boolean; names?: string[] },
+    skipped: string[]
 ): Promise<string[]> {
     const invoker = await hasSecurityInvoker(session);
     const only = options.names
@@ -249,6 +429,12 @@ async function createCompatViews(
                           WHERE o.relnamespace = to_regnamespace('${LEGACY_CORABASE_SCHEMA}') AND o.relname = c.relname)
         ORDER BY 1
     `);
+    if (tables.length === 0) return [];
+    const [creatable] = await session(`SELECT has_schema_privilege('${LEGACY_CORABASE_SCHEMA}', 'CREATE') AS ok`);
+    if (creatable?.ok !== true) {
+        skipped.push(...tables.map((row) => `view ${LEGACY_CORABASE_SCHEMA}.${String(row.name)}`));
+        return [];
+    }
     const made: string[] = [];
     for (const row of tables) {
         const name = String(row.name);
@@ -258,7 +444,7 @@ async function createCompatViews(
         );
         made.push(`${LEGACY_CORABASE_SCHEMA}.${name}`);
     }
-    if (made.length > 0) await syncCompatViewGrants(session);
+    if (made.length > 0) await syncCompatViewGrants(session, skipped);
     return made;
 }
 
@@ -299,7 +485,10 @@ export async function liftCompatViews(session: RawSqlRunner): Promise<() => Prom
         }
     }
     return async () => {
-        if (lifted.length > 0) await createCompatViews(session, { allTables: true, names: lifted });
+        if (lifted.length === 0) return;
+        const skipped: string[] = [];
+        await createCompatViews(session, { allTables: true, names: lifted }, skipped);
+        warnSkipped(skipped);
     };
 }
 
@@ -308,33 +497,42 @@ export async function liftCompatViews(session: RawSqlRunner): Promise<() => Prom
  * else — on every boot, because a previous release booted against this
  * database grants on whole schemas, and on a server without
  * `security_invoker` a view runs with its owner's rights. There, nothing but
- * `schema_meta` is granted at all.
+ * `schema_meta` is granted at all. Changed only where it differs; a view
+ * this role may not change and that differs is named in `skipped`.
  */
-async function syncCompatViewGrants(session: RawSqlRunner): Promise<void> {
+async function syncCompatViewGrants(session: RawSqlRunner, skipped: string[]): Promise<void> {
     const invoker = await hasSecurityInvoker(session);
     const views = await session(`
-        SELECT v.relname AS name, t.oid AS table_oid
+        SELECT v.relname AS name, v.oid AS view_oid, t.oid AS table_oid,
+               pg_has_role(current_user, v.relowner, 'USAGE') AS mine
         FROM pg_class v
         JOIN pg_class t ON t.relnamespace = to_regnamespace('${CORABASE_SCHEMA}') AND t.relname = v.relname
         WHERE v.relnamespace = to_regnamespace('${LEGACY_CORABASE_SCHEMA}') AND v.relkind = 'v'
     `);
+    const grantee = "CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(a.grantee)) END";
     for (const view of views) {
         const name = `${LEGACY_CORABASE_SCHEMA}.${ident(String(view.name))}`;
-        const others = await session(`
-            SELECT DISTINCT CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(a.grantee)) END AS grantee
+        const held = await session(`
+            SELECT ${grantee} AS grantee, a.privilege_type AS privilege
             FROM pg_class c CROSS JOIN LATERAL aclexplode(c.relacl) a
-            WHERE c.oid = '${name}'::regclass AND a.grantee <> c.relowner
+            WHERE c.oid = ${Number(view.view_oid)} AND a.grantee <> c.relowner
         `);
-        for (const row of others) await session(`REVOKE ALL ON ${name} FROM ${String(row.grantee)}`);
-        if (!invoker && String(view.name) !== "schema_meta") continue;
-        const grants = await session(`
-            SELECT CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(a.grantee)) END AS grantee,
-                   a.privilege_type AS privilege
+        const wanted = !invoker && String(view.name) !== "schema_meta" ? [] : await session(`
+            SELECT ${grantee} AS grantee, a.privilege_type AS privilege
             FROM pg_class c CROSS JOIN LATERAL aclexplode(c.relacl) a
             WHERE c.oid = ${Number(view.table_oid)} AND a.grantee <> c.relowner
               AND a.privilege_type IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE')
         `);
-        for (const row of grants) await session(`GRANT ${String(row.privilege)} ON ${name} TO ${String(row.grantee)}`);
+        const key = (row: Record<string, unknown>) => `${String(row.grantee)} ${String(row.privilege)}`;
+        const heldKeys = new Set(held.map(key));
+        const wantedKeys = new Set(wanted.map(key));
+        if (heldKeys.size === wantedKeys.size && [...wantedKeys].every((k) => heldKeys.has(k))) continue;
+        if (view.mine !== true) {
+            skipped.push(`view ${name}`);
+            continue;
+        }
+        for (const who of new Set(held.map((row) => String(row.grantee)))) await session(`REVOKE ALL ON ${name} FROM ${who}`);
+        for (const row of wanted) await session(`GRANT ${String(row.privilege)} ON ${name} TO ${String(row.grantee)}`);
     }
 }
 
@@ -343,9 +541,12 @@ async function syncCompatViewGrants(session: RawSqlRunner): Promise<void> {
  * `cora`, recreated when its definition no longer matches. Plain functions
  * with only `IN` arguments are wrapped; everything else — trigger and event
  * trigger functions, `OUT` arguments, procedures — is copied from
- * `pg_get_functiondef`.
+ * `pg_get_functiondef`. An extension's own functions, and functions in C or
+ * `internal`, are left out: a copy of one needs a superuser, and the
+ * extension is reached by its own schema. One this role may not change is
+ * named in `skipped`.
  */
-async function syncCompatFunctions(session: RawSqlRunner): Promise<void> {
+async function syncCompatFunctions(session: RawSqlRunner, skipped: string[]): Promise<void> {
     const functions = await session(`
         SELECT p.oid::int AS oid,
                p.proname AS name,
@@ -365,8 +566,12 @@ async function syncCompatFunctions(session: RawSqlRunner): Promise<void> {
         FROM pg_proc p
         WHERE p.pronamespace = to_regnamespace('${CORABASE_SCHEMA}')
           AND p.prokind IN ('f', 'p')
+          AND p.prolang NOT IN (SELECT l.oid FROM pg_language l WHERE l.lanname IN ('c', 'internal'))
+          AND NOT EXISTS (SELECT 1 FROM pg_depend d
+                          WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid AND d.deptype = 'e')
         ORDER BY p.proname, p.oid
     `);
+    const [creatable] = await session(`SELECT has_schema_privilege('${LEGACY_CORABASE_SCHEMA}', 'CREATE') AS ok`);
     for (const fn of functions) {
         const name = String(fn.name);
         const identity = String(fn.identity);
@@ -375,17 +580,26 @@ async function syncCompatFunctions(session: RawSqlRunner): Promise<void> {
         // Recreated only when the function it mirrors changed: the digest of
         // that function's definition rides on the compatibility one's comment.
         const stamp = `${COMPAT_SCHEMA_MARKER} ${String(fn.digest)}`;
-        // Looked up in the catalog, not with to_regprocedure: the identity
-        // arguments carry parameter names (`p_queue text`), which a
-        // regprocedure literal refuses as a syntax error.
+        // Matched on the argument TYPES, as Postgres identifies a function:
+        // the identity arguments carry parameter names too (`p_queue text`),
+        // so a renamed parameter would find no wrapper, and the replace below
+        // would then be refused for renaming an input parameter, every boot.
         const [existing] = await session(`
-            SELECT true AS present, obj_description(p.oid, 'pg_proc') AS note
+            SELECT true AS present, obj_description(p.oid, 'pg_proc') AS note,
+                   pg_get_function_identity_arguments(p.oid) AS identity,
+                   p.prokind AS kind,
+                   pg_has_role(current_user, p.proowner, 'USAGE') AS mine
             FROM pg_proc p
             WHERE p.pronamespace = to_regnamespace('${LEGACY_CORABASE_SCHEMA}')
               AND p.proname = ${literal(name)}
-              AND pg_get_function_identity_arguments(p.oid) = ${literal(identity)}
+              AND p.proargtypes = (SELECT s.proargtypes FROM pg_proc s WHERE s.oid = ${Number(fn.oid)})
         `);
-        if (existing?.present === true && existing.note === stamp) continue;
+        const present = existing?.present === true;
+        if (present && existing?.note === stamp) continue;
+        if (present ? existing?.mine !== true : creatable?.ok !== true) {
+            skipped.push(`function ${target}`);
+            continue;
+        }
         const modes = (Array.isArray(fn.modes) ? fn.modes : []).map(String);
         const wrappable = fn.kind === "f" && fn.trigger !== true && modes.every((mode) => mode === "i")
             && !/\b(anyelement|anyarray|anynonarray|anyenum|anyrange|anymultirange|anycompatible\w*|internal)\b/i
@@ -393,16 +607,18 @@ async function syncCompatFunctions(session: RawSqlRunner): Promise<void> {
         const statement = wrappable ? wrapperFor(fn, name) : await copyOf(session, Number(fn.oid));
         if (!statement) continue;
         // Replaced in place where Postgres allows it, so a policy or view of
-        // yours that depends on the wrapper keeps it. Only a changed result
-        // type needs a drop, and a drop something depends on is refused: then
-        // the old wrapper stays, said once, and the boot goes on. Each try in
-        // a savepoint, since this runs inside the move's transaction.
-        let done = await attempt(session, async () => {
+        // yours that depends on the wrapper keeps it. A changed result type or
+        // a renamed parameter needs a drop, and a drop something depends on is
+        // refused: then the old wrapper stays, said once, and the boot goes on.
+        // Each try in a savepoint, since this runs inside the move's transaction.
+        const renamed = present && String(existing?.identity) !== identity;
+        let done = !renamed && await attempt(session, async () => {
             await session(statement);
         });
-        if (!done && existing?.present === true) {
+        if (!done && present) {
+            const old = `${existing?.kind === "p" ? "PROCEDURE" : "FUNCTION"} ${LEGACY_CORABASE_SCHEMA}.${ident(name)}(${String(existing?.identity)})`;
             done = await attempt(session, async () => {
-                await session(`DROP ${kind} ${target}`);
+                await session(`DROP ${old}`);
                 await session(statement);
             });
         }
@@ -472,15 +688,14 @@ async function mirrorExecuteGrants(session: RawSqlRunner, sourceOid: number, tar
  * The auth schema stamp that makes a runtime of 0.39 or earlier refuse this
  * database, written with the rename — in the same transaction — so there is
  * no moment at which the schema has moved and the stamp has not. Only where
- * the auth tables moved with it: a project whose users table lives in a
- * schema of its own keeps its stamp there, and the boot raises it.
+ * the stamp moved with it: `cora.schema_meta` holding `auth_schema_version`,
+ * which it does wherever the auth tables lived in `rebase` or in `public`. A
+ * project whose users table lives in a schema of its own keeps its stamp
+ * there, and the boot raises it.
  */
 async function stampMoved(session: RawSqlRunner, version: number): Promise<void> {
-    const [row] = await session(`
-        SELECT to_regclass('${CORABASE_SCHEMA}.schema_meta') IS NOT NULL AS meta,
-               to_regclass('${CORABASE_SCHEMA}.users') IS NOT NULL AS users
-    `);
-    if (row?.meta !== true || row?.users !== true) return;
+    const [row] = await session(`SELECT to_regclass('${CORABASE_SCHEMA}.schema_meta') IS NOT NULL AS meta`);
+    if (row?.meta !== true) return;
     // Only the stamp the previous release writes is raised: a database
     // stamped lower, or not at all, still has auth migrations to run, and a
     // stamp of 3 here would tell the same boot they had run. Its auth step
@@ -511,10 +726,14 @@ export async function revertCoraSchema(session: RawSqlRunner): Promise<RevertRes
     if (facts.state === "legacy") return { reverted: false, reason: `already on "${LEGACY_CORABASE_SCHEMA}"` };
     if (facts.state === "fresh") return { reverted: false, reason: "no Corabase schema here" };
     if (facts.state === "conflict") throw new CoraSchemaConflictError();
-    await session("BEGIN");
-    try {
-        await session(`SELECT pg_advisory_xact_lock(${LOCK_KEY})`);
-        if (facts.compat) {
+    return underLock(session, () => inTransaction(session, async (): Promise<RevertResult> => {
+        // Read again under the lock: another process may have reverted (or
+        // moved) the database while this one waited for it.
+        const again = await readCoraSchemaState(session);
+        if (again.state === "legacy") return { reverted: false, reason: `already on "${LEGACY_CORABASE_SCHEMA}"` };
+        if (again.state === "fresh") return { reverted: false, reason: "no Corabase schema here" };
+        if (again.state === "conflict") throw new CoraSchemaConflictError();
+        if (again.compat) {
             const views = await session(`SELECT c.relname AS name FROM pg_class c
                 WHERE c.relnamespace = to_regnamespace('${LEGACY_CORABASE_SCHEMA}') AND c.relkind = 'v' ORDER BY 1`);
             for (const row of views) await session(`DROP VIEW ${LEGACY_CORABASE_SCHEMA}.${ident(String(row.name))} RESTRICT`);
@@ -537,14 +756,10 @@ export async function revertCoraSchema(session: RawSqlRunner): Promise<RevertRes
             } else {
                 await session(`DELETE FROM ${LEGACY_CORABASE_SCHEMA}.schema_meta WHERE key = 'request_roles'`);
             }
-            await session(`DELETE FROM ${LEGACY_CORABASE_SCHEMA}.schema_meta WHERE key = 'legacy_request_roles'`);
+            await session(`DELETE FROM ${LEGACY_CORABASE_SCHEMA}.schema_meta WHERE key IN ('legacy_request_roles', '${COMPAT_VIEWS_KEY}')`);
         }
-        await session("COMMIT");
         return { reverted: true };
-    } catch (err) {
-        await session("ROLLBACK").catch(() => undefined);
-        throw err;
-    }
+    }));
 }
 
 const ident = (name: string): string => (/^[a-z_][a-z0-9_$]*$/.test(name) ? name : `"${name.replace(/"/g, "\"\"")}"`);
