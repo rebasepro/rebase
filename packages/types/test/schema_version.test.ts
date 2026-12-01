@@ -64,3 +64,27 @@ describe("computeSchemaVersion", () => {
         expect(computeSchemaVersion([])).toBe(computeSchemaVersion([]));
     });
 });
+
+describe("the schema version across the 0.40 rename", () => {
+    const users = (spelling: "rebase" | "cora"): TableDescriptor => table("users", {
+        schema: spelling,
+        rls: {
+            posture: "rules",
+            rules: [{
+                operation: "select",
+                pgRoles: [`${spelling}_user`],
+                using: `${spelling}.uid() IS NULL OR id = ${spelling}.uid()::uuid OR string_to_array(${spelling}.roles(), ',') && ARRAY['admin']`
+            }],
+            defaultPolicies: true
+        }
+    });
+
+    it("is the same whether the framework's names are spelled rebase or cora", () => {
+        expect(computeSchemaVersion([table("posts"), users("cora")])).toBe(computeSchemaVersion([table("posts"), users("rebase")]));
+    });
+
+    it("still moves when the app's own schema does", () => {
+        expect(computeSchemaVersion([table("posts", { schema: "content" }), users("cora")]))
+            .not.toBe(computeSchemaVersion([table("posts"), users("cora")]));
+    });
+});

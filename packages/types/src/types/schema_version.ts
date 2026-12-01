@@ -61,7 +61,31 @@ export const LEGACY_SCHEMA_VERSION_PREFIX = "v1:";
  */
 export function canonicalSchemaPayload(tables: readonly TableDescriptor[]): string {
     const ordered = [...tables].sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
-    return canonicalize(ordered);
+    return inPreRenameSpelling(canonicalize(ordered));
+}
+
+/**
+ * The framework's own names, spelled as they were before 0.40.
+ *
+ * 0.40 renamed the database side from `rebase` to `cora`: the users table's
+ * schema, the RLS helpers a compiled rule calls (`cora.uid()`, `cora.roles()`,
+ * …) and the request roles. None of that is the app's schema — the same
+ * tables compile to the same policies with the helpers spelled differently —
+ * but each of those strings is in the descriptor, so hashed as they stand every
+ * project's version moved at the upgrade, every bundle's frozen stamp stopped
+ * matching what the runtime computed from it, and every generated SDK read as
+ * out of date with nothing changed.
+ *
+ * So the payload is hashed with them in their old spelling. A version computed
+ * by 0.39 and one computed by 0.40 over the same tables are the same. After
+ * 0.40 `cora` is reserved for the framework, so no table of the app's own is
+ * caught by this.
+ */
+function inPreRenameSpelling(payload: string): string {
+    return payload
+        .replace(/"schema":"cora"/g, "\"schema\":\"rebase\"")
+        .replace(/\bcora\.(uid|roles|jwt|is_anonymous)\(/g, "rebase.$1(")
+        .replace(/\bcora_(user_admin|admin_request|admin|user)\b/g, "rebase_$1");
 }
 
 /**
