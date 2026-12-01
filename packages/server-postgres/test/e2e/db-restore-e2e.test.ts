@@ -159,7 +159,7 @@ describe("cora db restore", () => {
         const said = backup.all ?? "";
 
         expect(backup.exitCode, said).toBe(1);
-        expect(said).toContain(`--exclude-schema ${pattern} leaves out the rebase schema`);
+        expect(said).toContain(`--exclude-schema ${pattern} leaves out the cora schema`);
         expect(said).toContain("Nothing was run.");
         expect(fs.readdirSync(out).filter(name => name.endsWith(".dump"))).toEqual([]);
     }, 120_000);

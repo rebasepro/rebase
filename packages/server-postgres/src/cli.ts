@@ -567,6 +567,31 @@ const DB_FLAGS = {
     "-y": "--yes"
 } satisfies arg.Spec;
 
+/**
+ * The 0.40 move from the `rebase` schema to `cora`, for `db push` and
+ * `db migrate` — which reach the database without the server's boot, and
+ * would otherwise plan against a schema that is about to be renamed. Under
+ * `dryRun` it only says what the real run would do first.
+ */
+async function moveToCoraSchemaForCli(databaseUrl: string, options: { dryRun: boolean }): Promise<void> {
+    const { prepareCoraSchema } = await import("./schema/cora-schema-boot");
+    const { readCoraSchemaState } = await import("./schema/legacy-schema");
+    const { cliRlsSettings } = await import("./security/rls-settings");
+    await withAppClient(databaseUrl, async (client) => {
+        if (options.dryRun) {
+            const facts = await readCoraSchemaState(async (text) => (await client.query(text)).rows as Record<string, unknown>[]);
+            if (facts.state === "legacy") {
+                out(chalk.yellow("  This database is still on the pre-0.40 rebase schema: the real push moves it to cora first."));
+                out("");
+            }
+            return;
+        }
+        // The declared and environment settings only: what the database
+        // recorded is the old default, which is what moves.
+        await prepareCoraSchema(client, { provision: true, rls: cliRlsSettings(undefined) });
+    });
+}
+
 async function dbCommand(subcommand: string, rawArgs: string[]): Promise<void> {
     if (!isDriverDbSubcommand(subcommand)) {
         outError(chalk.red(`Unknown db command. Valid: ${DRIVER_DB_SUBCOMMANDS.join(", ")}`));
@@ -921,6 +946,9 @@ async function dbSchemaCommand(
             out("");
             const databaseUrl = target.url;
             if (databaseUrl) await noteMigratedDatabase(databaseUrl);
+            // 0.40: a database still on the `rebase` schema moves to `cora`
+            // before Atlas reads it — or, under --dry-run, is said to.
+            if (databaseUrl) await moveToCoraSchemaForCli(databaseUrl, { dryRun });
             // Skipped under --dry-run: this creates the auth schema and its
             // functions, which is a write. "Show me what would happen" that
             // changes something on the way is not a plan.
@@ -1244,6 +1272,9 @@ async function dbSchemaCommand(
             });
         } else if (subcommand === "migrate") {
             const databaseUrl = target.url;
+            // 0.40: move a database still on the `rebase` schema first; the
+            // revisions table and every migration after this one live in `cora`.
+            if (databaseUrl) await moveToCoraSchemaForCli(databaseUrl, { dryRun: false });
             // `--baseline <version>` records the version as already applied and
             // starts from the next one. The database a Corabase boot has
             // provisioned is exactly the case it is for, and without it
