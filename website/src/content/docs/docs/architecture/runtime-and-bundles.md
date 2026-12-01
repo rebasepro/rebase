@@ -115,7 +115,7 @@ refusal names the fix: run
 project's source, then rebuild the bundle.
 
 **`runtime.contract`** is the interface between a bundle and the engine. It is
-`1`: Corabase's line restarted there with 0.40.1. 0.40.0 called the same contract
+`1`: Corabase's line restarted there with 0.41.0. 0.40.0 called the same contract
 `3`, so a bundle that says `3` is read as `1`; a bundle of contract `2` (0.31
 through 0.39) is refused and told to rebuild with `cora build`. Within
 one contract major, any bundle that validated keeps validating. Patches and

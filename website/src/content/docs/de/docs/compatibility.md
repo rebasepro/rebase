@@ -1,5 +1,5 @@
 ---
-sourceHash: ea4dba9bb393aa74
+sourceHash: e485a216974d4dfe
 slug: de/docs/compatibility
 title: Kompatibilität
 description: Was Corabase über Versionen hinweg verspricht und was nicht – die sechs versionierten Verträge, wie jeder einzelne fehlschlägt und was sich in einem Minor-Release noch ändern kann.
@@ -195,7 +195,7 @@ würden, betrifft dies `BUNDLE_FORMAT_VERSION` (oder gar nichts) und nicht diese
 Konstante. Version 0.31 hat sie auf 2 erhöht, zusammen mit Bundle-Format 3: Das
 Schema-Modell hat sich geändert, und das Bundle jedes Mandanten wird aus dem
 migrierten Quellcode neu gebaut. Version 0.40.0 hat sie auf 3 erhöht, als die
-Datenbankseite nach `cora` umzog. Version 0.40.1 hat die Zählung von Corabase für
+Datenbankseite nach `cora` umzog. Version 0.41.0 hat die Zählung von Corabase für
 denselben Vertrag bei 1 neu begonnen: Ein Bundle, das 3 angibt, wird daher als 1
 gelesen – die einzige Ausnahme von `!==` –, und ein Bundle mit Vertrag 2 wird
 abgelehnt, mit dem Hinweis, es mit `cora build` neu zu bauen.

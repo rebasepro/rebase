@@ -85,7 +85,7 @@ prints the SQL below.
   `cora.<name>` when it compiles or runs, with a warning naming the rule or the file.
   Change them to `schema: "cora"` and `cora.`. An unnamed rule's policy is re-created
   under a new name when its SQL changes; a rule with a `name` keeps it.
-  From 0.40.1 the same holds for SQL your functions and crons run through
+  From 0.41.0 the same holds for SQL your functions and crons run through
   `rebase.sql()`, `getSql(c)` or `openCorabase().sql()`, with one warning per statement.
 - **SQL you run yourself is not rewritten** — a `psql` script, a migration tool, a
   function you created by hand. Make it say `cora.` before you deploy 0.40. On a moved
@@ -139,7 +139,7 @@ alone. A backup includes it: `cora db backup --exclude-schema` refuses to leave 
 **Who this hits:** a project deployed as a bundle — on Corabase Cloud, or self-hosted
 with the runtime image — whose bundle was built before 0.40.
 
-**What changed:** the runtime contract changed. From 0.40.1 it is 1, where Corabase's
+**What changed:** the runtime contract changed. From 0.41.0 it is 1, where Corabase's
 line starts (0.40.0 called the same contract 3, and a runtime reads a bundle that says 3
 as 1). A bundle carries its own driver
 (`@corabase/server-postgres` is installed from the bundle's dependencies), but the

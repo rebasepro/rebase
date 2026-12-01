@@ -181,7 +181,7 @@ If a change is *additive* and old bundles would still be correct, it wants
 `BUNDLE_FORMAT_VERSION` (or nothing at all), not this. 0.31 bumped it to 2,
 with bundle format 3: the schema model changed, and every tenant's bundle is
 rebuilt from migrated source. 0.40.0 bumped it to 3, when the database side
-moved to `cora`. 0.40.1 restarted Corabase's line at 1 for the same contract, so
+moved to `cora`. 0.41.0 restarted Corabase's line at 1 for the same contract, so
 a bundle that says 3 is read as 1 — the one exception to `!==` — and a bundle of
 contract 2 is refused and told to rebuild with `cora build`.
 

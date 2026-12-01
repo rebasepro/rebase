@@ -1,5 +1,5 @@
 ---
-sourceHash: 830209545dfb480d
+sourceHash: 62206980f1ebf41f
 slug: fr/docs/upgrading/0-39-to-0-40
 title: Passer de la 0.39 à la 0.40
 sidebar_label: 0.39 → 0.40
@@ -90,7 +90,7 @@ ci-dessous.
   avertissement qui nomme la règle ou le fichier. Remplacez-les par `schema: "cora"` et
   `cora.`. La politique d'une règle sans nom est recréée sous un nouveau nom quand son SQL
   change ; une règle avec un `name` le garde.
-  Depuis la 0.40.1, il en va de même pour le SQL que vos fonctions et crons exécutent via
+  Depuis la 0.41.0, il en va de même pour le SQL que vos fonctions et crons exécutent via
   `rebase.sql()`, `getSql(c)` ou `openCorabase().sql()`, avec un avertissement par instruction.
 - **Le SQL que vous exécutez vous-même n'est pas réécrit** — un script `psql`, un outil de
   migration, une fonction créée à la main. Faites-lui dire `cora.` avant de déployer la 0.40.
@@ -146,7 +146,7 @@ d'omettre `cora` ou `rebase`.
 **Qui est concerné :** un projet déployé sous forme de bundle — sur Corabase Cloud, ou
 auto-hébergé avec l'image du runtime — dont le bundle a été construit avant la 0.40.
 
-**Ce qui a changé :** le contrat du runtime a changé. Depuis la 0.40.1, c'est le 1, là
+**Ce qui a changé :** le contrat du runtime a changé. Depuis la 0.41.0, c'est le 1, là
 où commence la numérotation de Corabase (la 0.40.0 appelait ce même contrat 3, et un
 runtime lit comme 1 un bundle qui indique 3). Un bundle embarque son propre driver (`@corabase/server-postgres` est installé à partir des dépendances du bundle),
 mais les paquets du framework dans lesquels le driver lit ses noms viennent de l'image

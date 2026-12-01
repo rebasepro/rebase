@@ -1,5 +1,5 @@
 ---
-sourceHash: 830209545dfb480d
+sourceHash: 62206980f1ebf41f
 slug: de/docs/upgrading/0-39-to-0-40
 title: Upgrade von 0.39 auf 0.40
 sidebar_label: 0.39 → 0.40
@@ -88,7 +88,7 @@ er etwas umbenennt – und gibt das SQL unten aus.
   Warnung, die die Regel oder die Datei nennt. Ändern Sie sie in `schema: "cora"` und
   `cora.`. Die Richtlinie einer unbenannten Regel wird unter neuem Namen neu angelegt, wenn
   sich ihr SQL ändert; eine Regel mit `name` behält ihn.
-  Ab 0.40.1 gilt dasselbe für SQL, das Ihre Funktionen und Crons über
+  Ab 0.41.0 gilt dasselbe für SQL, das Ihre Funktionen und Crons über
   `rebase.sql()`, `getSql(c)` oder `openCorabase().sql()` ausführen, mit einer Warnung pro Anweisung.
 - **SQL, das Sie selbst ausführen, wird nicht umgeschrieben** – ein `psql`-Skript, ein
   Migrationswerkzeug, eine von Hand angelegte Funktion. Stellen Sie es auf `cora.` um, bevor
@@ -144,7 +144,7 @@ in Ruhe gelassen werden. Ein Backup enthält es: `cora db backup --exclude-schem
 **Wen das betrifft:** ein Projekt, das als Bundle deployt wird – auf Corabase Cloud oder
 selbst gehostet mit dem Runtime-Image –, dessen Bundle vor 0.40 gebaut wurde.
 
-**Was sich geändert hat:** Der Runtime-Vertrag hat sich geändert. Ab 0.40.1 ist er 1,
+**Was sich geändert hat:** Der Runtime-Vertrag hat sich geändert. Ab 0.41.0 ist er 1,
 wo die Zählung von Corabase beginnt (0.40.0 nannte denselben Vertrag 3, und eine Runtime
 liest ein Bundle, das 3 angibt, als 1). Ein Bundle bringt seinen eigenen Treiber mit (`@corabase/server-postgres` wird aus den Abhängigkeiten des Bundles
 installiert), die Framework-Pakete, aus denen der Treiber seine Namen liest, stammen

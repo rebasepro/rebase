@@ -1,5 +1,5 @@
 ---
-sourceHash: 64b7c39d3b79d33a
+sourceHash: cabd4dba3b7f636e
 title: Runtime e Bundles
 sidebar_label: Runtime & Bundles
 description: Como um projeto Corabase se divide em um bundle de projeto e um runtime versionado, e por que essa separação é o que torna possíveis atualizações, aplicativos multi-repo e hospedagem gerenciada.
@@ -116,7 +116,7 @@ recusa informa a correção: execute
 código-fonte do projeto e, em seguida, recompile o bundle.
 
 **`runtime.contract`** é a interface entre um bundle e o motor. Ele é `1`: a
-numeração do Corabase recomeçou ali com a 0.40.1. A 0.40.0 chamava esse mesmo
+numeração do Corabase recomeçou ali com a 0.41.0. A 0.40.0 chamava esse mesmo
 contrato de `3`, então um bundle que diz `3` é lido como `1`; um bundle do contrato
 `2` (da 0.31 à 0.39) é recusado com a indicação de reconstruí-lo com `cora build`.
 Dentro de uma mesma versão principal (major) do contrato, qualquer

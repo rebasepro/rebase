@@ -1181,9 +1181,9 @@ export const LEGACY_LAYOUT_REMEDY =
  * the bundle/runtime contract breaks compatibility, and a project's
  * `manifest.runtime` range is matched against *this*.
  *
- * ## Corabase's line starts at 1 (0.40.1)
+ * ## Corabase's line starts at 1 (0.41.0)
  *
- * The number was restarted for Corabase: the contract 0.40.1 implements is 1.
+ * The number was restarted for Corabase: the contract 0.41.0 implements is 1.
  * What it covers:
  *
  * - **Tables, not collections.** The runtime reads the project's schema from

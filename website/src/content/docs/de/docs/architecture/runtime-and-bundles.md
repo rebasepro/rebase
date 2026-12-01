@@ -1,5 +1,5 @@
 ---
-sourceHash: 64b7c39d3b79d33a
+sourceHash: cabd4dba3b7f636e
 title: Runtime und Bundles
 sidebar_label: Runtime & Bundles
 description: Wie ein Corabase-Projekt in ein Projekt-Bundle und eine versionierte Runtime aufgeteilt wird und warum diese Trennung Upgrades, Multi-Repo-Apps und Managed Hosting ermöglicht.
@@ -83,7 +83,7 @@ Zwei Versionsnummern bestimmen, ob ein Bundle und eine Runtime zusammenarbeiten 
 
 **`bundleFormat`** ist das On-Disk-Layout. Eine Runtime verweigert ein neueres Format, anstatt es nur teilweise zu laden. Ein älteres Bundle auf einer neueren Runtime funktioniert weiterhin, sofern das Layout dies zulässt — das ist der Zweck dieser Trennung — mit einer Ausnahme: **Ein Bundle im Format 1 oder Format 2 wird von einer 0.31-Runtime verweigert**. Diese Bundles enthalten `config/collections` — `defineCollection`-Objekte — und eine Runtime, die nur `backend/schema` liest, hat keine Möglichkeit, diese einzulesen; das Starten eines solchen Bundles würde die Datenbank introspektieren, anstatt die deklarierten Tabellen bereitzustellen. Die Fehlermeldung benennt die Lösung: Führen Sie [`cora migrate collections-to-tables`](/docs/cli/schema/#cora-migrate) auf dem Quellcode des Projekts aus und bauen Sie das Bundle anschließend neu.
 
-**`runtime.contract`** ist die Schnittstelle zwischen einem Bundle und der Engine. Er ist `1`: Mit 0.40.1 begann die Zählung von Corabase dort neu. 0.40.0 nannte denselben Vertrag `3`, daher wird ein Bundle, das `3` angibt, als `1` gelesen; ein Bundle mit Vertrag `2` (0.31 bis 0.39) wird abgelehnt, mit dem Hinweis, es mit `cora build` neu zu bauen. Innerhalb einer Major-Version des Contracts bleibt jedes Bundle, das validiert wurde, weiterhin gültig. Patches und Minor-Versionen sind Drop-in-kompatibel; eine Major-Version ist es nicht, und eine Runtime verweigert ein Bundle aus einer anderen Major-Version, anstatt zu starten und sich später fehlerhaft zu verhalten.
+**`runtime.contract`** ist die Schnittstelle zwischen einem Bundle und der Engine. Er ist `1`: Mit 0.41.0 begann die Zählung von Corabase dort neu. 0.40.0 nannte denselben Vertrag `3`, daher wird ein Bundle, das `3` angibt, als `1` gelesen; ein Bundle mit Vertrag `2` (0.31 bis 0.39) wird abgelehnt, mit dem Hinweis, es mit `cora build` neu zu bauen. Innerhalb einer Major-Version des Contracts bleibt jedes Bundle, das validiert wurde, weiterhin gültig. Patches und Minor-Versionen sind Drop-in-kompatibel; eine Major-Version ist es nicht, und eine Runtime verweigert ein Bundle aus einer anderen Major-Version, anstatt zu starten und sich später fehlerhaft zu verhalten.
 
 Aus diesem Grund ist ein Upgrade von Corabase in einem selbst gehosteten Deployment lediglich eine Änderung des Tags:
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: ea4dba9bb393aa74
+sourceHash: e485a216974d4dfe
 slug: es/docs/compatibility
 title: Compatibilidad
 description: Lo que Corabase promete entre versiones y lo que no — los seis contratos versionados, cómo falla cada uno y qué puede seguir cambiando en una versión menor.
@@ -188,7 +188,7 @@ Si un cambio es *aditivo* y los bundles antiguos seguirían siendo correctos, lo
 requiere es `BUNDLE_FORMAT_VERSION` (o nada en absoluto), no esto. La versión 0.31 lo
 incrementó a 2, con el formato de bundle 3: el modelo de esquema cambió y el bundle
 de cada tenant se recompila a partir del código fuente migrado. La 0.40.0 lo
-incrementó a 3, cuando el lado de la base de datos pasó a `cora`. La 0.40.1 volvió a
+incrementó a 3, cuando el lado de la base de datos pasó a `cora`. La 0.41.0 volvió a
 empezar la numeración de Corabase en 1 para ese mismo contrato, así que un bundle que
 dice 3 se lee como 1 —la única excepción a `!==`— y un bundle del contrato 2 se
 rechaza con la indicación de volver a construirlo con `cora build`.

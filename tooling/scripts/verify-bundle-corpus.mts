@@ -254,7 +254,7 @@ const staged: string[] = [];
  * carries one. Run here they would provision an empty `cora.users` beside a
  * database's real `rebase.users` — the reason for the refusal. 0.40.0 is the
  * first published driver that builds an accepted bundle: it calls the contract
- * 3, which this runtime reads as 1 (Corabase's line restarted at 1 with 0.40.1).
+ * 3, which this runtime reads as 1 (Corabase's line restarted at 1 with 0.41.0).
  */
 const DRIVER_SKEW: string[] = ["0.40.0"];
 

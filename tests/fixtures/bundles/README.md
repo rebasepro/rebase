@@ -59,7 +59,7 @@ rebuild with `cora build`, and the managed tier keeps such a project on a
 contract-2 image until it is. `format3-contract3` is the one that boots, and the
 one the version-skew pass stages with each published driver in `DRIVER_SKEW`
 (0.40.0 onward). Its manifest says contract 3, as 0.40.0 builds it: 0.40.0's
-name for contract 1, where Corabase's line restarted with 0.40.1. The runtime
+name for contract 1, where Corabase's line restarted with 0.41.0. The runtime
 reads 3 as 1, and the fixture stays frozen as 0.40.0 wrote it.
 
 `format1-cms` is the one carrying the most weight. New-bundle-on-old-runtime
