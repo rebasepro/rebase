@@ -24,19 +24,19 @@ describe("database metrics", () => {
         recordDatabasePools(registry, sources);
 
         const text = registry.render();
-        expect(text).toContain('rebase_db_pool_connections{pool="primary",source="(default)"} 7');
-        expect(text).toContain('rebase_db_pool_idle{pool="primary",source="(default)"} 2');
-        expect(text).toContain('rebase_db_pool_waiting{pool="primary",source="(default)"} 3');
-        expect(text).toContain('rebase_db_pool_connections{pool="read",source="(default)"} 4');
+        expect(text).toContain('corabase_db_pool_connections{pool="primary",source="(default)"} 7');
+        expect(text).toContain('corabase_db_pool_idle{pool="primary",source="(default)"} 2');
+        expect(text).toContain('corabase_db_pool_waiting{pool="primary",source="(default)"} 3');
+        expect(text).toContain('corabase_db_pool_connections{pool="read",source="(default)"} 4');
     });
 
     it("reads the pools at each render, not once", () => {
         const registry = new MetricsRegistry();
         const pool = { totalCount: 1, idleCount: 1, waitingCount: 0 };
         recordDatabasePools(registry, [{ key: "db", pool, admin: () => undefined }]);
-        expect(registry.render()).toContain('rebase_db_pool_connections{pool="primary",source="db"} 1');
+        expect(registry.render()).toContain('corabase_db_pool_connections{pool="primary",source="db"} 1');
         pool.totalCount = 9;
-        expect(registry.render()).toContain('rebase_db_pool_connections{pool="primary",source="db"} 9');
+        expect(registry.render()).toContain('corabase_db_pool_connections{pool="primary",source="db"} 9');
     });
 
     it("reports connection errors by code as a counter", () => {
@@ -44,8 +44,8 @@ describe("database metrics", () => {
         recordDatabasePools(registry, []);
         noteDbConnectionError("53300");
         const text = registry.render();
-        expect(text).toMatch(/# TYPE rebase_db_connection_errors_total counter/);
-        expect(text).toMatch(/rebase_db_connection_errors_total\{code="53300"\} [1-9]/);
+        expect(text).toMatch(/# TYPE corabase_db_connection_errors_total counter/);
+        expect(text).toMatch(/corabase_db_connection_errors_total\{code="53300"\} [1-9]/);
     });
 
     it("writes a health sample as gauges, leaving out what the sample lacks", () => {
@@ -59,13 +59,13 @@ describe("database metrics", () => {
         applyHealthSample(registry, "(default)", sample);
         applyHealthSample(registry, "analytics", { maxConnections: 100 });
         const text = registry.render();
-        expect(text).toContain('rebase_db_connections{source="(default)",state="active"} 3');
-        expect(text).toContain('rebase_db_connections{source="(default)",state="idle"} 10');
-        expect(text).toContain('rebase_db_max_connections{source="(default)"} 76');
-        expect(text).toContain('rebase_db_size_bytes{source="(default)"} 123456');
-        expect(text).toContain('rebase_db_replica_lag_seconds{source="(default)"} 0.25');
-        expect(text).toContain('rebase_db_max_connections{source="analytics"} 100');
-        expect(text).not.toContain('rebase_db_size_bytes{source="analytics"}');
+        expect(text).toContain('corabase_db_connections{source="(default)",state="active"} 3');
+        expect(text).toContain('corabase_db_connections{source="(default)",state="idle"} 10');
+        expect(text).toContain('corabase_db_max_connections{source="(default)"} 76');
+        expect(text).toContain('corabase_db_size_bytes{source="(default)"} 123456');
+        expect(text).toContain('corabase_db_replica_lag_seconds{source="(default)"} 0.25');
+        expect(text).toContain('corabase_db_max_connections{source="analytics"} 100');
+        expect(text).not.toContain('corabase_db_size_bytes{source="analytics"}');
     });
 
     it("samples every source with a sampleHealth on start and on each interval, and stops", async () => {
@@ -84,7 +84,7 @@ describe("database metrics", () => {
             stop();
             await jest.advanceTimersByTimeAsync(5000);
             expect(sampleHealth).toHaveBeenCalledTimes(2);
-            expect(registry.render()).toContain('rebase_db_max_connections{source="a"} 50');
+            expect(registry.render()).toContain('corabase_db_max_connections{source="a"} 50');
         } finally {
             jest.useRealTimers();
         }
@@ -99,6 +99,6 @@ describe("database metrics", () => {
         }], 60_000);
         await new Promise(resolve => setImmediate(resolve));
         stop();
-        expect(registry.render()).toContain('rebase_db_max_connections{source="a"} 76');
+        expect(registry.render()).toContain('corabase_db_max_connections{source="a"} 76');
     });
 });

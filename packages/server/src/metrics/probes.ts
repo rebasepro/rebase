@@ -10,7 +10,7 @@
  * well-known uptime monitor.
  *
  * A probe is still served like every other request; it is only counted
- * apart, in `rebase_probe_requests_total`, so it stays visible without being
+ * apart, in `corabase_probe_requests_total`, so it stays visible without being
  * activity.
  *
  * The paths the platform itself reads (`/metrics`, `/health`, `/livez`,
@@ -21,10 +21,13 @@
  */
 
 /** A request with this header (any value) is a probe. */
-export const PROBE_HEADER = "x-rebase-probe";
+export const PROBE_HEADER = "x-corabase-probe";
 
-/** The counter probe requests go to, instead of `rebase_requests_total`. */
-export const PROBE_REQUESTS_METRIC = "rebase_probe_requests_total";
+/** The probe header before the rename to Corabase, still sent by older platforms and monitors: read the same way. */
+export const LEGACY_PROBE_HEADER = "x-rebase-probe";
+
+/** The counter probe requests go to, instead of `corabase_requests_total`. */
+export const PROBE_REQUESTS_METRIC = "corabase_probe_requests_total";
 
 /**
  * Product names of well-known uptime monitors and load-balancer health
@@ -120,7 +123,7 @@ export type ProbeKind =
  * a monitor's user agent is labelled by the header it sent on purpose.
  */
 export function classifyProbe(header: (name: string) => string | undefined): ProbeKind | undefined {
-    if (header(PROBE_HEADER) !== undefined) return { by: "header" };
+    if (header(PROBE_HEADER) !== undefined || header(LEGACY_PROBE_HEADER) !== undefined) return { by: "header" };
     const agent = matchUptimeMonitor(header("user-agent"));
     return agent ? { by: "user_agent", agent } : undefined;
 }

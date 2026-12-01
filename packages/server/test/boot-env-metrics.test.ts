@@ -295,42 +295,42 @@ describe("MetricsRegistry", () => {
 
         const output = registry.render();
 
-        expect(output).toContain('rebase_requests_total{method="GET",status="200",surface="data"} 2');
-        expect(output).toContain("rebase_request_duration_ms_count");
+        expect(output).toContain('corabase_requests_total{method="GET",status="200",surface="data"} 2');
+        expect(output).toContain("corabase_request_duration_ms_count");
         // Cumulative buckets: one request under 25ms, both under 500ms.
-        expect(output).toMatch(/rebase_request_duration_ms_bucket\{.*le="25"\} 1/);
-        expect(output).toMatch(/rebase_request_duration_ms_bucket\{.*le="500"\} 2/);
-        expect(output).toMatch(/rebase_request_duration_ms_bucket\{.*le="\+Inf"\} 2/);
+        expect(output).toMatch(/corabase_request_duration_ms_bucket\{.*le="25"\} 1/);
+        expect(output).toMatch(/corabase_request_duration_ms_bucket\{.*le="500"\} 2/);
+        expect(output).toMatch(/corabase_request_duration_ms_bucket\{.*le="\+Inf"\} 2/);
     });
 
     it("keeps a metric name distinct from its labels", () => {
         // Concatenating name and labels without a separator once made
-        // `rebase_x{y="1"}` indistinguishable from a metric named `rebase_xy=1`.
+        // `corabase_x{y="1"}` indistinguishable from a metric named `corabase_xy=1`.
         const registry = new MetricsRegistry();
-        registry.incrementCounter("rebase_jobs_total", { queue: "email" }, 3);
-        registry.incrementCounter("rebase_jobs_total", { queue: "sms" });
-        registry.setGauge("rebase_pool_size", 7, { source: "(default)" });
+        registry.incrementCounter("corabase_jobs_total", { queue: "email" }, 3);
+        registry.incrementCounter("corabase_jobs_total", { queue: "sms" });
+        registry.setGauge("corabase_pool_size", 7, { source: "(default)" });
 
         const output = registry.render();
 
-        expect(output).toContain('rebase_jobs_total{queue="email"} 3');
-        expect(output).toContain('rebase_jobs_total{queue="sms"} 1');
-        expect(output).toContain('rebase_pool_size{source="(default)"} 7');
-        expect(output).toContain("# TYPE rebase_jobs_total counter");
-        expect(output).toContain("# TYPE rebase_pool_size gauge");
+        expect(output).toContain('corabase_jobs_total{queue="email"} 3');
+        expect(output).toContain('corabase_jobs_total{queue="sms"} 1');
+        expect(output).toContain('corabase_pool_size{source="(default)"} 7');
+        expect(output).toContain("# TYPE corabase_jobs_total counter");
+        expect(output).toContain("# TYPE corabase_pool_size gauge");
     });
 
     it("escapes label values so a quote cannot break the exposition format", () => {
         const registry = new MetricsRegistry();
-        registry.incrementCounter("rebase_odd_total", { label: 'a"b\\c' });
+        registry.incrementCounter("corabase_odd_total", { label: 'a"b\\c' });
 
-        expect(registry.render()).toContain('rebase_odd_total{label="a\\"b\\\\c"} 1');
+        expect(registry.render()).toContain('corabase_odd_total{label="a\\"b\\\\c"} 1');
     });
 
     it("always emits process gauges, even with no traffic", () => {
         const output = new MetricsRegistry().render();
-        expect(output).toContain("rebase_process_heap_bytes");
-        expect(output).toContain("rebase_uptime_seconds");
+        expect(output).toContain("corabase_process_heap_bytes");
+        expect(output).toContain("corabase_uptime_seconds");
     });
 });
 

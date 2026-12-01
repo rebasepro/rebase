@@ -1,5 +1,6 @@
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import {
+    LEGACY_SCHEMA_VERSION_HEADER,
     SCHEMA_VERSION_HEADER,
     computeSchemaVersion,
     type TableDescriptor
@@ -225,6 +226,7 @@ export function createSchemaTablesRoutes(config: SchemaTablesRoutesConfig): Hono
         c.header("Cache-Control", "private, no-cache");
         c.header("Vary", "Authorization");
         c.header(SCHEMA_VERSION_HEADER, config.service.version());
+        c.header(LEGACY_SCHEMA_VERSION_HEADER, config.service.version());
         if (matches(c.req.header("if-none-match"), etag)) return c.body(null, 304);
         return c.json(body());
     };

@@ -545,7 +545,7 @@ const TOLD_DEPRECATED = new Set<string>();
  */
 export function noticeDeprecation(response: Response): void {
     if (response.headers?.get?.("Deprecation") == null) return;
-    const notice = response.headers.get("X-Rebase-Deprecation")?.trim()
+    const notice = (response.headers.get("X-Corabase-Deprecation") ?? response.headers.get("X-Rebase-Deprecation"))?.trim()
         || "The control plane marked a request this command made as deprecated: it may stop working in a later release.";
     if (TOLD_DEPRECATED.has(notice)) return;
     TOLD_DEPRECATED.add(notice);

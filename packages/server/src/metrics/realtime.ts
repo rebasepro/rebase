@@ -23,18 +23,18 @@
 import type { RealtimeProvider } from "@corabase/types";
 import type { MetricsRegistry } from "./index.js";
 
-export const REALTIME_SOCKETS_METRIC = "rebase_realtime_sockets";
-export const REALTIME_CHANNELS_METRIC = "rebase_realtime_channels";
-export const REALTIME_BUS_PUBLISHED_METRIC = "rebase_realtime_bus_frames_published_total";
-export const REALTIME_BUS_SKIPPED_METRIC = "rebase_realtime_bus_frames_skipped_total";
-export const REALTIME_OPENS_METRIC = "rebase_realtime_socket_opens_total";
-export const REALTIME_CLOSES_METRIC = "rebase_realtime_socket_closes_total";
-export const REALTIME_CLOSE_CODES_METRIC = "rebase_realtime_socket_close_codes_total";
-export const REALTIME_FRAMES_IN_METRIC = "rebase_realtime_frames_in_total";
-export const REALTIME_BYTES_IN_METRIC = "rebase_realtime_bytes_in_total";
-export const REALTIME_FRAMES_OUT_METRIC = "rebase_realtime_frames_out_total";
-export const REALTIME_BYTES_OUT_METRIC = "rebase_realtime_bytes_out_total";
-export const REALTIME_REFUSED_METRIC = "rebase_realtime_frames_refused_total";
+export const REALTIME_SOCKETS_METRIC = "corabase_realtime_sockets";
+export const REALTIME_CHANNELS_METRIC = "corabase_realtime_channels";
+export const REALTIME_BUS_PUBLISHED_METRIC = "corabase_realtime_bus_frames_published_total";
+export const REALTIME_BUS_SKIPPED_METRIC = "corabase_realtime_bus_frames_skipped_total";
+export const REALTIME_OPENS_METRIC = "corabase_realtime_socket_opens_total";
+export const REALTIME_CLOSES_METRIC = "corabase_realtime_socket_closes_total";
+export const REALTIME_CLOSE_CODES_METRIC = "corabase_realtime_socket_close_codes_total";
+export const REALTIME_FRAMES_IN_METRIC = "corabase_realtime_frames_in_total";
+export const REALTIME_BYTES_IN_METRIC = "corabase_realtime_bytes_in_total";
+export const REALTIME_FRAMES_OUT_METRIC = "corabase_realtime_frames_out_total";
+export const REALTIME_BYTES_OUT_METRIC = "corabase_realtime_bytes_out_total";
+export const REALTIME_REFUSED_METRIC = "corabase_realtime_frames_refused_total";
 
 /**
  * Report `provider`'s counts in `registry` at each render. A deployment with no

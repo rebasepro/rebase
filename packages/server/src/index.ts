@@ -606,6 +606,7 @@ export {
 export type { MetricSurface, MetricsHandle } from "./metrics";
 export {
     PROBE_HEADER,
+    LEGACY_PROBE_HEADER,
     PROBE_REQUESTS_METRIC,
     UPTIME_MONITOR_AGENTS,
     classifyProbe,

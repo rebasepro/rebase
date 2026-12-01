@@ -1643,7 +1643,14 @@ export interface CorabaseProjectContract {
 }
 
 /** Header carrying the schema version an SDK was generated from. */
-export const SCHEMA_VERSION_HEADER = "x-rebase-schema";
+export const SCHEMA_VERSION_HEADER = "x-corabase-schema";
+
+/**
+ * The schema header before the rename to Corabase. A server reads either; a
+ * client sends both and a server answers with both, so a client and a server
+ * on either side of the rename still compare stamps.
+ */
+export const LEGACY_SCHEMA_VERSION_HEADER = "x-rebase-schema";
 
 // The pre-Corabase names, kept so code written against them still compiles.
 /** @deprecated Renamed to `CorabaseAppType` in 0.39. */

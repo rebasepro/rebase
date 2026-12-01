@@ -75,7 +75,7 @@ export function isUncountedPath(pathname: string): boolean {
  * A 5xx and nothing else: the server failed. A 4xx is the caller's mistake and
  * a working API answers plenty of them. This is THE definition — the stored
  * per-minute error series use it, and the control plane's rollup of
- * `rebase_requests_total` (`metrics-rollup.ts` in the cloud console) applies
+ * `corabase_requests_total` (`metrics-rollup.ts` in the cloud console) applies
  * the same rule to the same label, which a test on each side pins to one table
  * of statuses.
  */
@@ -94,7 +94,7 @@ const LATENCY_BUCKETS_MS = [5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 1000
  * opening one included, when the pool had to. Labelled by data source. See
  * `pool-wait.ts`, which records it, and why it matters there.
  */
-export const DB_POOL_WAIT_METRIC = "rebase_db_pool_wait_ms";
+export const DB_POOL_WAIT_METRIC = "corabase_db_pool_wait_ms";
 
 /**
  * Buckets for {@link DB_POOL_WAIT_METRIC}. A checkout from a pool with an idle
@@ -144,6 +144,14 @@ interface NamedHistogramState extends HistogramState {
  */
 const MAX_SERIES = 512;
 
+/** A `corabase_*` sample line or its HELP/TYPE line; group 1 is the comment prefix, if any. */
+const LEGACY_COPY = /^((?:# (?:HELP|TYPE) )?)corabase_/;
+
+/** Whether to also expose every series under its pre-rename `rebase_*` name (CORABASE_METRICS_LEGACY_NAMES). */
+function legacyMetricNames(): boolean {
+    return process.env.CORABASE_METRICS_LEGACY_NAMES === "true";
+}
+
 export class MetricsRegistry {
     private requests = new Map<string, number>();
     private latency = new Map<string, HistogramState>();
@@ -174,8 +182,8 @@ export class MetricsRegistry {
      * Key a named series.
      *
      * Concatenating a name and its labels without a separator would let metric
-     * `rebase_x` with label `y=1` collide with a metric literally named
-     * `rebase_xy=1`.
+     * `corabase_x` with label `y=1` collide with a metric literally named
+     * `corabase_xy=1`.
      */
     private static namedKey(name: string, labels: Record<string, string>): string {
         return `${name}${NAME_SEP}${MetricsRegistry.labelKey(labels)}`;
@@ -314,31 +322,31 @@ total: 0 };
 
         const lines: string[] = [];
 
-        lines.push("# HELP rebase_uptime_seconds Seconds since this runtime started.");
-        lines.push("# TYPE rebase_uptime_seconds gauge");
-        lines.push(`rebase_uptime_seconds ${((Date.now() - this.startedAt) / 1000).toFixed(0)}`);
+        lines.push("# HELP corabase_uptime_seconds Seconds since this runtime started.");
+        lines.push("# TYPE corabase_uptime_seconds gauge");
+        lines.push(`corabase_uptime_seconds ${((Date.now() - this.startedAt) / 1000).toFixed(0)}`);
 
-        lines.push("# HELP rebase_requests_total Requests handled, by surface, method and status.");
-        lines.push("# TYPE rebase_requests_total counter");
+        lines.push("# HELP corabase_requests_total Requests handled, by surface, method and status.");
+        lines.push("# TYPE corabase_requests_total counter");
         for (const [key, value] of this.requests) {
-            lines.push(`rebase_requests_total${MetricsRegistry.formatLabels(MetricsRegistry.parseLabels(key))} ${value}`);
+            lines.push(`corabase_requests_total${MetricsRegistry.formatLabels(MetricsRegistry.parseLabels(key))} ${value}`);
         }
 
-        lines.push("# HELP rebase_request_duration_ms Request latency in milliseconds.");
-        lines.push("# TYPE rebase_request_duration_ms histogram");
+        lines.push("# HELP corabase_request_duration_ms Request latency in milliseconds.");
+        lines.push("# TYPE corabase_request_duration_ms histogram");
         for (const [key, hist] of this.latency) {
             const labels = MetricsRegistry.parseLabels(key);
             let cumulative = 0;
             for (let i = 0; i < LATENCY_BUCKETS_MS.length; i++) {
                 cumulative += hist.counts[i];
                 lines.push(
-                    `rebase_request_duration_ms_bucket${MetricsRegistry.formatLabels(labels, { le: String(LATENCY_BUCKETS_MS[i]) })} ${cumulative}`
+                    `corabase_request_duration_ms_bucket${MetricsRegistry.formatLabels(labels, { le: String(LATENCY_BUCKETS_MS[i]) })} ${cumulative}`
                 );
             }
             cumulative += hist.counts[LATENCY_BUCKETS_MS.length];
-            lines.push(`rebase_request_duration_ms_bucket${MetricsRegistry.formatLabels(labels, { le: "+Inf" })} ${cumulative}`);
-            lines.push(`rebase_request_duration_ms_sum${MetricsRegistry.formatLabels(labels)} ${hist.sum.toFixed(3)}`);
-            lines.push(`rebase_request_duration_ms_count${MetricsRegistry.formatLabels(labels)} ${hist.total}`);
+            lines.push(`corabase_request_duration_ms_bucket${MetricsRegistry.formatLabels(labels, { le: "+Inf" })} ${cumulative}`);
+            lines.push(`corabase_request_duration_ms_sum${MetricsRegistry.formatLabels(labels)} ${hist.sum.toFixed(3)}`);
+            lines.push(`corabase_request_duration_ms_count${MetricsRegistry.formatLabels(labels)} ${hist.total}`);
         }
 
         const histogramNames = new Map<string, [string, NamedHistogramState][]>();
@@ -379,11 +387,21 @@ total: 0 };
         }
 
         const memory = process.memoryUsage();
-        lines.push("# TYPE rebase_process_heap_bytes gauge");
-        lines.push(`rebase_process_heap_bytes ${memory.heapUsed}`);
-        lines.push("# TYPE rebase_process_rss_bytes gauge");
-        lines.push(`rebase_process_rss_bytes ${memory.rss}`);
+        lines.push("# TYPE corabase_process_heap_bytes gauge");
+        lines.push(`corabase_process_heap_bytes ${memory.heapUsed}`);
+        lines.push("# TYPE corabase_process_rss_bytes gauge");
+        lines.push(`corabase_process_rss_bytes ${memory.rss}`);
 
+        // A self-hosted scraper's dashboards and alerts may still name the
+        // pre-rename `rebase_*` series. CORABASE_METRICS_LEGACY_NAMES=true
+        // repeats every `corabase_*` family under its old name, in the same
+        // order, so each family stays contiguous as the text format requires.
+        if (legacyMetricNames()) {
+            const legacy = lines
+                .filter((line) => LEGACY_COPY.test(line))
+                .map((line) => line.replace(LEGACY_COPY, "$1rebase_"));
+            lines.push(...legacy);
+        }
         return lines.join("\n") + "\n";
     }
 }

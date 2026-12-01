@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { SCHEMA_VERSION_HEADER } from "@corabase/types";
+import { LEGACY_SCHEMA_VERSION_HEADER, SCHEMA_VERSION_HEADER } from "@corabase/types";
 
 import { ApiError, errorHandler } from "../src/api/errors";
 import { createSchemaDriftDetector } from "../src/api/schema-drift";
@@ -47,7 +47,7 @@ type Envelope = {
     };
 };
 
-describe("x-rebase-schema drift", () => {
+describe("x-corabase-schema drift", () => {
     it("names both stamps as the cause of a 400 about an unknown field", async () => {
         const response = await app().request("/unknown-field", {
             headers: { [SCHEMA_VERSION_HEADER]: STALE }
@@ -81,6 +81,16 @@ describe("x-rebase-schema drift", () => {
 
         expect(response.status).toBe(400);
         expect(body.error.cause).toBeUndefined();
+    });
+
+    it("reads a pre-rename SDK's x-rebase-schema stamp the same way", async () => {
+        const response = await app().request("/unknown-field", {
+            headers: { [LEGACY_SCHEMA_VERSION_HEADER]: STALE }
+        });
+        const body = await response.json() as Envelope;
+
+        expect(body.error.cause?.code).toBe("SCHEMA_DRIFT");
+        expect(body.error.cause?.clientSchema).toBe(STALE);
     });
 
     it("says nothing when the caller sends no stamp", async () => {

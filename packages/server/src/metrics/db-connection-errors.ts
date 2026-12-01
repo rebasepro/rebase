@@ -1,6 +1,6 @@
 /**
  * Requests that failed for want of a database connection, counted where the
- * error handler classifies them — see `rebase_db_connection_errors_total` in
+ * error handler classifies them — see `corabase_db_connection_errors_total` in
  * `database.ts`, which renders these.
  *
  * Its own module, with no imports, because the error handler is part of the

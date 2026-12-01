@@ -1,4 +1,4 @@
-import { AggregateParams, type FilterCondition, FindParams as TypesFindParams, IMPERSONATE_HEADER, type IncludeSpec, type LogicalCondition, CorabaseApiError, SCHEMA_VERSION_HEADER } from "@corabase/types";
+import { AggregateParams, type FilterCondition, FindParams as TypesFindParams, IMPERSONATE_HEADER, LEGACY_SCHEMA_VERSION_HEADER, type IncludeSpec, type LogicalCondition, CorabaseApiError, SCHEMA_VERSION_HEADER } from "@corabase/types";
 import { type IncludeNode, IncludeSpecError, normalizeInclude, RESERVED_QUERY_KEYS, resolveFindWindow, serializeFilter, serializeInclude, serializeLogicalCondition, serializeOrderBy } from "@corabase/common";
 
 // The canonical client error now lives in `@corabase/types` so every package
@@ -791,7 +791,7 @@ export function createTransport(config: CorabaseClientConfig, environment?: Tran
     // authentication bug.
     const defaultHeaders: Record<string, string> = {
         ...(config.headers ?? {}),
-        ...(config.schemaVersion ? { [SCHEMA_VERSION_HEADER]: config.schemaVersion } : {}),
+        ...(config.schemaVersion ? { [SCHEMA_VERSION_HEADER]: config.schemaVersion, [LEGACY_SCHEMA_VERSION_HEADER]: config.schemaVersion } : {}),
         ...(config.impersonate !== undefined ? { [IMPERSONATE_HEADER]: config.impersonate } : {})
     };
 

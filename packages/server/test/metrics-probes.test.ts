@@ -10,6 +10,7 @@ import { Hono } from "hono";
 import type { HonoEnv } from "../src/api/types";
 import { createMetricsMiddleware, MetricsRegistry } from "../src/metrics";
 import {
+    LEGACY_PROBE_HEADER,
     PROBE_HEADER,
     PROBE_REQUESTS_METRIC,
     UPTIME_MONITOR_AGENTS,
@@ -41,12 +42,12 @@ function sample(text: string, line: string): number | undefined {
 
 function requestsTotal(text: string): number {
     return text.split("\n")
-        .filter(l => l.startsWith("rebase_requests_total{") || l.startsWith("rebase_requests_total "))
+        .filter(l => l.startsWith("corabase_requests_total{") || l.startsWith("corabase_requests_total "))
         .reduce((sum, l) => sum + Number(l.slice(l.lastIndexOf(" ") + 1)), 0);
 }
 
 describe("probe requests", () => {
-    it("a request with x-rebase-probe is served, left out of rebase_requests_total and counted apart", async () => {
+    it("a request with x-corabase-probe is served, left out of corabase_requests_total and counted apart", async () => {
         const { server, registry } = app();
 
         const res = await server.request("/", { headers: { [PROBE_HEADER]: "1", "user-agent": CHROME } });
@@ -67,6 +68,14 @@ describe("probe requests", () => {
         await server.request("/", { headers: { [PROBE_HEADER]: "uptime-check" } });
 
         expect(sample(registry.render(), `${PROBE_REQUESTS_METRIC}{by="header",status="200"}`)).toBe(2);
+    });
+
+    it("the pre-rename x-rebase-probe header counts the same way", async () => {
+        const { server, registry } = app();
+        await server.request("/", { headers: { [LEGACY_PROBE_HEADER]: "1" } });
+
+        expect(LEGACY_PROBE_HEADER).toBe("x-rebase-probe");
+        expect(sample(registry.render(), `${PROBE_REQUESTS_METRIC}{by="header",status="200"}`)).toBe(1);
     });
 
     it("a monitor's user agent is a probe, labelled with the monitor", async () => {
@@ -90,8 +99,8 @@ describe("probe requests", () => {
 
         const text = registry.render();
         expect(requestsTotal(text)).toBe(2);
-        expect(sample(text, `rebase_requests_total{method="GET",status="200",surface="app"}`)).toBe(1);
-        expect(sample(text, `rebase_requests_total{method="GET",status="200",surface="data"}`)).toBe(1);
+        expect(sample(text, `corabase_requests_total{method="GET",status="200",surface="app"}`)).toBe(1);
+        expect(sample(text, `corabase_requests_total{method="GET",status="200",surface="data"}`)).toBe(1);
         expect(registry.requestTotalsBySurface()).toEqual({
             app: { requests: 1, errors: 0 },
             data: { requests: 1, errors: 0 }

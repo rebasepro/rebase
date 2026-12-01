@@ -207,7 +207,7 @@ live: false,
 httpStatus: res.status,
                     reason: res.status === 200 ? "health check did not answer ok" : `health check answered ${res.status}` };
         }
-        const serving = res.headers.get("x-rebase-deployment") ?? undefined;
+        const serving = res.headers.get("x-corabase-deployment") ?? res.headers.get("x-rebase-deployment") ?? undefined;
         if (res.status >= 400) {
             return { app: app.name,
 url,

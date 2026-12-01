@@ -6,12 +6,12 @@
  * asleep. These two gauges let it see that before it decides — refuse sleep,
  * or warn — rather than learn it from a customer whose nightly job stopped.
  *
- * - `rebase_scheduled_jobs`: the enabled cron jobs registered in this app,
+ * - `corabase_scheduled_jobs`: the enabled cron jobs registered in this app,
  *   the project's own and the storage sweeps a bucket asks for. Registered,
  *   not scheduled here: a process that does not own the timers still lists
  *   the jobs another process runs, and they stop all the same when the
  *   project sleeps.
- * - `rebase_background_workers`: job-queue workers running in this process
+ * - `corabase_background_workers`: job-queue workers running in this process
  *   (0 or 1). A worker runs delayed and retried jobs, topics and queues.
  *
  * Both are emitted as 0 when there is nothing, so a scrape can tell "no
@@ -21,8 +21,8 @@
  */
 import type { MetricsRegistry } from "./index.js";
 
-export const SCHEDULED_JOBS_METRIC = "rebase_scheduled_jobs";
-export const BACKGROUND_WORKERS_METRIC = "rebase_background_workers";
+export const SCHEDULED_JOBS_METRIC = "corabase_scheduled_jobs";
+export const BACKGROUND_WORKERS_METRIC = "corabase_background_workers";
 
 /** What the gauges read from the cron scheduler. */
 export interface ScheduledJobsSource {

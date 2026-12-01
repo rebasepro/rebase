@@ -693,8 +693,8 @@ describe("a write's statements (E2E)", () => {
     describe("write callbacks and the connection pool", () => {
         /** Checkouts that waited longer than `ms`, from the histogram's text. */
         const slowerThan = (text: string, ms: number) => {
-            const count = Number(text.match(/rebase_db_pool_wait_ms_count\{source="default"\} (\d+)/)?.[1] ?? 0);
-            const within = Number(text.match(new RegExp(`rebase_db_pool_wait_ms_bucket\\{source="default",le="${ms}"\\} (\\d+)`))?.[1] ?? 0);
+            const count = Number(text.match(/corabase_db_pool_wait_ms_count\{source="default"\} (\d+)/)?.[1] ?? 0);
+            const within = Number(text.match(new RegExp(`corabase_db_pool_wait_ms_bucket\\{source="default",le="${ms}"\\} (\\d+)`))?.[1] ?? 0);
             return { count, slower: count - within };
         };
 
