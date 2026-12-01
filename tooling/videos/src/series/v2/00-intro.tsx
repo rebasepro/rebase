@@ -693,7 +693,7 @@ const Cloud: React.FC = () => {
                                 </span>
                             </div>
                             <span style={{ fontFamily: FONT.mono, fontSize: tall ? 13 : 14, color: INK.muted }}>
-                                github.com/rebasepro
+                                github.com/corabase
                             </span>
                         </div>
                         <div style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: tall ? 10 : 14 }}>

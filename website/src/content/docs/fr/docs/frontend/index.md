@@ -1,5 +1,5 @@
 ---
-sourceHash: 7aefd3fb12cde336
+sourceHash: 95c224e729394e2a
 title: Vue d'ensemble du Frontend
 sidebar_label: Frontend
 description: "Construisez et personnalisez le panneau d'administration — Corabase CMS et Corabase Studio — avec React : contrôleurs, scaffold, routage et vues."
@@ -87,7 +87,7 @@ navigateur. Le backend n'importe rien depuis le frontend.
 
 ## Props de CorabaseCMS
 
-<!-- rebase-cms-props:start -->
+<!-- corabase-cms-props:start -->
 | Prop | Description |
 |------|-------------|
 | `tableCustomizations` | Résultats de `customizeTable(...)`, au plus un par table. Deux pour la même table lèvent une erreur ; un pour une table non servie à l'appelant est ignoré, avec un avertissement en développement |
@@ -102,7 +102,7 @@ navigateur. Le backend n'importe rien depuis le frontend.
 | `collectionEditor` | Options pour le contrôleur de schéma à travers lequel l'éditeur RLS de Studio enregistre (`readOnly`, `getAuthToken`) |
 | `navigationGroupMappings` | Groupes nommés et collections et vues associées à chacun, dans l'ordre |
 | `basePath` | Le préfixe d'URL sous lequel l'administration est montée, lorsque le routeur n'a pas de `basename` |
-<!-- rebase-cms-props:end -->
+<!-- corabase-cms-props:end -->
 
 Les collections du panneau sont composées dans cet ordre, qui est également celui de la
 navigation : chaque table servie (avec sa personnalisation, puis les préférences d'interface

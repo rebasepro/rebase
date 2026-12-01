@@ -1,5 +1,5 @@
 ---
-sourceHash: 7aefd3fb12cde336
+sourceHash: 95c224e729394e2a
 title: Frontend-Übersicht
 sidebar_label: Frontend
 description: "Erstellen und passen Sie das Panel an — Corabase CMS und Corabase Studio — mit React: Controller, Scaffold, Routing und Ansichten."
@@ -87,7 +87,7 @@ Browser erreichen. Das Backend importiert nichts aus dem Frontend.
 
 ## CorabaseCMS props
 
-<!-- rebase-cms-props:start -->
+<!-- corabase-cms-props:start -->
 | Prop | Beschreibung |
 |------|-------------|
 | `tableCustomizations` | `customizeTable(...)`-Ergebnisse, maximal eines pro Tabelle. Zwei für dieselbe Tabelle werfen einen Fehler; eines für eine Tabelle, die dem Aufrufer nicht bereitgestellt wird, wird ignoriert, mit einer Warnung in der Entwicklung |
@@ -102,7 +102,7 @@ Browser erreichen. Das Backend importiert nichts aus dem Frontend.
 | `collectionEditor` | Optionen für den Schema-Controller, über den der RLS-Editor von Studio speichert (`readOnly`, `getAuthToken`) |
 | `navigationGroupMappings` | Benannte Gruppen und die darin enthaltenen Collections und Ansichten in entsprechender Reihenfolge |
 | `basePath` | Das URL-Präfix, unter dem das Admin-Panel gemountet wird, wenn der Router keinen `basename` hat |
-<!-- rebase-cms-props:end -->
+<!-- corabase-cms-props:end -->
 
 Die Collections des Panels werden in dieser Reihenfolge zusammengestellt, die auch der
 Navigation entspricht: jede bereitgestellte Tabelle (mit angewendeter Anpassung, danach den UI-Einstellungen

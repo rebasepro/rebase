@@ -86,7 +86,7 @@ browser. The backend imports nothing from the frontend.
 
 ## CorabaseCMS props
 
-<!-- rebase-cms-props:start -->
+<!-- corabase-cms-props:start -->
 | Prop | Description |
 |------|-------------|
 | `tableCustomizations` | `customizeTable(...)` results, one per table at most. Two for the same table throw; one for a table the caller is not served is ignored, with a warning in development |
@@ -101,7 +101,7 @@ browser. The backend imports nothing from the frontend.
 | `collectionEditor` | Options for the schema controller the Studio's RLS editor saves through (`readOnly`, `getAuthToken`) |
 | `navigationGroupMappings` | Named groups and the collections and views in each, in order |
 | `basePath` | The URL prefix the admin is mounted under, when the router has no `basename` |
-<!-- rebase-cms-props:end -->
+<!-- corabase-cms-props:end -->
 
 The panel's collections are composed in this order, which is also the
 navigation's: every served table (with its customization, then the workspace's

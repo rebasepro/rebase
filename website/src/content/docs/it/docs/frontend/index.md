@@ -1,5 +1,5 @@
 ---
-sourceHash: 7aefd3fb12cde336
+sourceHash: 95c224e729394e2a
 title: Panoramica del Frontend
 sidebar_label: Frontend
 description: "Costruisci e personalizza il pannello — Corabase CMS e Corabase Studio — con React: controller, scaffold, routing e viste."
@@ -70,7 +70,7 @@ Il frontend importa il **tipo** di una tabella da `backend/schema`, mai un valor
 
 ## Proprietà di CorabaseCMS
 
-<!-- rebase-cms-props:start -->
+<!-- corabase-cms-props:start -->
 | Proprietà | Descrizione |
 |------|-------------|
 | `tableCustomizations` | Risultati di `customizeTable(...)`, al massimo uno per tabella. Due per la stessa tabella generano un errore; uno per una tabella non fornita al chiamante viene ignorato, con un avviso in sviluppo |
@@ -85,7 +85,7 @@ Il frontend importa il **tipo** di una tabella da `backend/schema`, mai un valor
 | `collectionEditor` | Opzioni per il controller dello schema attraverso cui l'editor RLS di Studio salva i dati (`readOnly`, `getAuthToken`) |
 | `navigationGroupMappings` | Gruppi con nome e le collezioni e viste in ciascuno di essi, in ordine |
 | `basePath` | Il prefisso URL sotto cui è montato l'admin, quando il router non dispone di un `basename` |
-<!-- rebase-cms-props:end -->
+<!-- corabase-cms-props:end -->
 
 Le collezioni del pannello vengono composte nel seguente ordine, che è anche quello della navigazione: ogni tabella servita (con la sua personalizzazione, applicando poi le preferenze UI dell'area di lavoro e dell'utente), seguita da `externalCollections`. Uno slug identifica una sola collezione:
 

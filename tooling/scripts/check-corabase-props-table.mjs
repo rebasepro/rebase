@@ -47,7 +47,7 @@ export const TARGETS = [
         component: "<CorabaseCMS>",
         source: "packages/cms-types/src/controllers/registry.ts",
         opener: /^export interface CorabaseCMSConfig\b[^{]*\{/m,
-        marker: "rebase-cms-props"
+        marker: "corabase-cms-props"
     }
 ];
 
