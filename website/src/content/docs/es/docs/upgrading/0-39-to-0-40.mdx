@@ -1,5 +1,5 @@
 ---
-sourceHash: 30ac8a2399c028a9
+sourceHash: e0c37275bd015656
 slug: es/docs/upgrading/0-39-to-0-40
 title: Actualizar de 0.39 a 0.40
 sidebar_label: 0.39 → 0.40
@@ -121,6 +121,10 @@ dependa de uno de sus envoltorios lo detiene, y el error la nombra—, renombra 
 a `rebase`, baja el sello de autenticación a 2 y restaura los roles de solicitud que registró la
 0.39. Una sola transacción: una negativa no cambia nada. La 0.39 recompila entonces sus
 políticas al arrancar.
+
+Una función propia cuyo cuerpo nombra `cora.` deja de funcionar tras volver atrás: un cuerpo es
+texto y nada lo renombra. Escribe esos cuerpos sin calificar, con
+`SET search_path = cora, rebase, pg_temp` en la función, y funcionan en los dos lados.
 
 ### Cuándo desaparece el esquema de compatibilidad
 

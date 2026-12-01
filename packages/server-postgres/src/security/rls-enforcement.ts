@@ -1823,14 +1823,24 @@ export function warnOnLegacyRlsFunctions(tables: readonly TableRules[]): void {
     const sites: string[] = [];
 
     for (const table of tables) {
-        for (const rule of table.rls.rules) {
-            const { usingExpr, withCheckExpr } = securityRuleToConditions(rule);
+        for (const [index, rule] of table.rls.rules.entries()) {
+            // The rule's own SQL, as written. Its parsed form (securityRuleToConditions)
+            // has already been rewritten — sqlToPolicy applies rewriteLegacyRlsFunctions —
+            // so reading that, this warning never fired for anyone.
             const found = { auth: false, rebase: [] as string[] };
-            for (const expr of [usingExpr, withCheckExpr]) if (expr) collectLegacyNames(expr, found);
+            for (const sql of [rule.using, rule.withCheck]) {
+                if (typeof sql !== "string") continue;
+                if (usesLegacyRlsFunctions(sql)) found.auth = true;
+                for (const name of legacySchemaReferences(sql)) if (!found.rebase.includes(name)) found.rebase.push(name);
+            }
             if (!found.auth && found.rebase.length === 0) continue;
 
             const names = [...(found.auth ? ["auth.uid() and friends"] : []), ...found.rebase];
-            const site = `${table.slug} → "${rule.name ?? "(unnamed rule)"}" (${names.join(", ")})`;
+            // An unnamed rule is named by what it governs and where it sits, so
+            // two of them on one table never collapse into one line.
+            const operations = rule.operations?.join("/") ?? rule.operation ?? "all";
+            const label = rule.name ? `"${rule.name}"` : `rule ${index + 1} (${operations}, unnamed)`;
+            const site = `${table.slug} → ${label}: ${names.join(", ")}`;
             if (!sites.includes(site)) sites.push(site);
         }
     }
@@ -1847,28 +1857,6 @@ export function warnOnLegacyRlsFunctions(tables: readonly TableRules[]): void {
         `changes; a rule with a \`name\` keeps it:\n\n` +
         sites.map(s => `  • ${s}`).join("\n") + "\n"
     );
-}
-
-/** Collects, from every `raw` expression in the tree, whether it calls a pre-1.0 helper and what it names through `rebase.`. */
-function collectLegacyNames(expr: PolicyExpression, found: { auth: boolean; rebase: string[] }): void {
-    switch (expr.kind) {
-        case "raw":
-            if (usesLegacyRlsFunctions(expr.sql)) found.auth = true;
-            for (const name of legacySchemaReferences(expr.sql)) if (!found.rebase.includes(name)) found.rebase.push(name);
-            return;
-        case "and":
-        case "or":
-            for (const operand of expr.operands) collectLegacyNames(operand, found);
-            return;
-        case "not":
-            collectLegacyNames(expr.operand, found);
-            return;
-        case "existsIn":
-            collectLegacyNames(expr.where, found);
-            return;
-        default:
-            return;
-    }
 }
 
 /**

@@ -804,7 +804,10 @@ export async function retypeAroundPolicies(databaseUrl: string, blocked: PolicyB
  */
 export async function applySqlFiles(databaseUrl: string, dir: string, options: { dryRun?: boolean } = {}): Promise<SqlFilesPlan> {
     const files = readSqlFiles(dir);
-    return withAppClient(databaseUrl, client => applySqlFilesOn(pgClientSqlFilesSession(client), files, options));
+    return withAppClient(databaseUrl, client => applySqlFilesOn(pgClientSqlFilesSession(client), files, {
+        ...options,
+        warn: (message) => console.warn(chalk.yellow(`  ⚠  ${message}`))
+    }));
 }
 
 /**

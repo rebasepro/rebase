@@ -1,5 +1,5 @@
 ---
-sourceHash: 30ac8a2399c028a9
+sourceHash: e0c37275bd015656
 slug: pt/docs/upgrading/0-39-to-0-40
 title: Atualizando da 0.39 para a 0.40
 sidebar_label: 0.39 → 0.40
@@ -120,6 +120,10 @@ dependa de um dos seus wrappers o interrompe, e o erro a nomeia —, renomeia `c
 `rebase`, baixa o selo de autenticação para 2 e restaura as roles de requisição que a 0.39 havia
 registrado. Uma única transação: uma recusa não muda nada. A 0.39 então recompila as suas
 políticas no boot.
+
+Uma função sua cujo corpo nomeia `cora.` deixa de funcionar depois de voltar atrás: um corpo é
+texto, e nada o renomeia. Escreva esses corpos sem qualificar, com
+`SET search_path = cora, rebase, pg_temp` na função, e eles funcionam dos dois lados.
 
 ### Quando o schema de compatibilidade vai embora
 

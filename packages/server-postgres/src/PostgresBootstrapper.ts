@@ -2755,7 +2755,7 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
                 );
             }
             try {
-                const plan = await applySqlFilesOn(session, files);
+                const plan = await applySqlFilesOn(session, files, { warn: (message) => logger.warn(message) });
                 for (const file of plan.apply) log?.(`applied ${file.name}${file.changed ? " (changed)" : ""}`);
                 return { dir: source, applied: plan.apply.map(file => file.name), unchanged: plan.unchanged, removed: plan.removed };
             } finally {

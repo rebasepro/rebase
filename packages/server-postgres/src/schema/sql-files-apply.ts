@@ -36,7 +36,6 @@
  * run in a transaction (`CREATE INDEX CONCURRENTLY`, `VACUUM`): it already runs
  * in one.
  */
-import { logger } from "@corabase/server";
 import { CORABASE_SCHEMA, legacySchemaReferences, rewriteLegacySchemaReferences } from "@corabase/types";
 import { planSqlFiles, SQL_FILES_LEDGER_SQL, type SqlFile, type SqlFilesPlan } from "./sql-files";
 
@@ -114,7 +113,17 @@ async function readLedger(session: SqlFilesSession): Promise<Map<string, string>
 export async function applySqlFilesOn(
     session: SqlFilesSession,
     files: readonly SqlFile[],
-    options: { dryRun?: boolean } = {}
+    options: {
+        dryRun?: boolean;
+        /**
+         * Told when a file still names the pre-0.40 schema (it runs with `cora.`
+         * in its place). The boot passes its logger, the CLI prints it; this
+         * module takes no logger of its own because the driver CLI loads it at
+         * startup and must not load `@corabase/server` (cli-import-graph.test).
+         * Defaults to `console.warn`.
+         */
+        warn?: (message: string) => void;
+    } = {}
 ): Promise<SqlFilesPlan> {
     const ledger = await readLedger(session);
     if (files.length === 0 && ledger === undefined) return { apply: [], unchanged: [], removed: [] };
@@ -145,7 +154,7 @@ export async function applySqlFilesOn(
                 continue;
             }
             try {
-                await session.query(sqlToRun(file));
+                await session.query(sqlToRun(file, options.warn ?? ((message) => console.warn(message))));
             } catch (err) {
                 throw new SqlFileError(file.name, err);
             }
@@ -235,10 +244,10 @@ export async function openSqlFilesSession(client: unknown): Promise<OpenedSqlFil
  * boot puts back. The ledger keeps the file's own hash: a file applied before
  * the move does not run again because of this.
  */
-function sqlToRun(file: SqlFile): string {
+function sqlToRun(file: SqlFile, warn: (message: string) => void): string {
     const names = legacySchemaReferences(file.sql);
     if (names.length === 0) return file.sql;
-    logger.warn(
+    warn(
         `backend/sql/${file.name} names ${names.join(", ")} — the schema that is \`${CORABASE_SCHEMA}\` since 0.40. ` +
         `It runs with \`${CORABASE_SCHEMA}.\` in their place; change the file to say \`${CORABASE_SCHEMA}.\`.`
     );

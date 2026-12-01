@@ -1,5 +1,5 @@
 ---
-sourceHash: 30ac8a2399c028a9
+sourceHash: e0c37275bd015656
 slug: it/docs/upgrading/0-39-to-0-40
 title: Aggiornare dalla 0.39 alla 0.40
 sidebar_label: 0.39 → 0.40
@@ -121,6 +121,10 @@ dipenda da uno dei suoi wrapper lo blocca, ed è nominata nell'errore —, rinom
 in `rebase`, abbassa il timbro di autenticazione a 2 e ripristina i ruoli di richiesta che la
 0.39 aveva registrato. Un'unica transazione: un rifiuto non cambia nulla. La 0.39 ricompila poi
 le sue policy all'avvio.
+
+Una tua funzione il cui corpo nomina `cora.` smette di funzionare dopo il ritorno indietro: un
+corpo è testo, e niente lo rinomina. Scrivi questi corpi senza qualificarli, con
+`SET search_path = cora, rebase, pg_temp` sulla funzione, e funzionano da entrambe le parti.
 
 ### Quando lo schema di compatibilità scompare
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 30ac8a2399c028a9
+sourceHash: e0c37275bd015656
 slug: de/docs/upgrading/0-39-to-0-40
 title: Upgrade von 0.39 auf 0.40
 sidebar_label: 0.39 → 0.40
@@ -122,6 +122,10 @@ einem seiner Wrapper abhängt, hält es auf und wird im Fehler genannt –, bene
 in `rebase`, senkt den Auth-Stempel auf 2 und stellt die Anfragerollen wieder her, die 0.39
 aufgezeichnet hatte. Eine Transaktion: Eine Verweigerung ändert nichts. 0.39 kompiliert seine
 Richtlinien dann beim Boot neu.
+
+Eine eigene Funktion, deren Rumpf `cora.` nennt, funktioniert nach dem Zurückrollen nicht mehr:
+ein Rumpf ist Text, und nichts benennt ihn um. Schreiben Sie solche Rümpfe unqualifiziert, mit
+`SET search_path = cora, rebase, pg_temp` an der Funktion, dann funktionieren sie auf beiden Seiten.
 
 ### Wann das Kompatibilitätsschema verschwindet
 

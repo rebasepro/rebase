@@ -1,5 +1,5 @@
 ---
-sourceHash: 30ac8a2399c028a9
+sourceHash: e0c37275bd015656
 slug: fr/docs/upgrading/0-39-to-0-40
 title: Passer de la 0.39 à la 0.40
 sidebar_label: 0.39 → 0.40
@@ -124,6 +124,10 @@ vous, dépend d'une de ses enveloppes l'arrête, et l'erreur le nomme —, renom
 `rebase`, ramène le tampon d'authentification à 2 et rétablit les rôles de requête que la 0.39
 avait enregistrés. Une seule transaction : un refus ne change rien. La 0.39 recompile ensuite
 ses politiques au démarrage.
+
+Une fonction à vous dont le corps nomme `cora.` cesse de fonctionner après le retour arrière :
+un corps est du texte, et rien ne le renomme. Écrivez ces corps sans qualification, avec
+`SET search_path = cora, rebase, pg_temp` sur la fonction, et ils fonctionnent des deux côtés.
 
 ### Quand le schéma de compatibilité disparaît
 
