@@ -845,3 +845,263 @@ describe("a project from before the rename to Corabase", () => {
         expect(read("node_modules/@rebasepro/server/index.js")).toContain("@rebasepro/types");
     });
 });
+
+/**
+ * A 0.38 scaffold's stylesheet imports the UI kit's CSS and points Tailwind at
+ * the installed packages: `@import "@rebasepro/ui/index.css"` and
+ * `@source "../node_modules/@rebasepro"`. An upgrade that rewrote the
+ * TypeScript but not those left a project whose build failed on its first run.
+ */
+describe("stylesheets and HTML from before the rename", () => {
+    const css = [
+        "@import \"tailwindcss\";",
+        "@import \"@rebasepro/ui/index.css\" layer(base);",
+        "",
+        "@source \"../node_modules/@rebasepro\";",
+        "@source '../node_modules/@rebasepro/app/dist';",
+        "/* The @rebasepro scope, rebasepro/ and node_modules/@rebaseproish stay as written. */",
+        ""
+    ].join("\n");
+
+    it("rewrites @import and @source in CSS, SCSS and Less, and leaves unrelated text alone", () => {
+        write("frontend/src/index.css", css);
+        write("frontend/src/theme.scss", "@use \"@rebasepro/ui/tokens\";\n");
+        write("frontend/src/legacy.less", "@import (css) '@rebasepro/ui/index.css';\n");
+
+        expect(rewriteLegacyImports(root)).toEqual(["frontend/src/index.css", "frontend/src/legacy.less", "frontend/src/theme.scss"]);
+
+        expect(read("frontend/src/index.css")).toBe([
+            "@import \"tailwindcss\";",
+            "@import \"@corabase/ui/index.css\" layer(base);",
+            "",
+            "@source \"../node_modules/@corabase\";",
+            "@source '../node_modules/@corabase/app/dist';",
+            "/* The @rebasepro scope, rebasepro/ and node_modules/@rebaseproish stay as written. */",
+            ""
+        ].join("\n"));
+        expect(read("frontend/src/theme.scss")).toBe("@use \"@corabase/ui/tokens\";\n");
+        expect(read("frontend/src/legacy.less")).toBe("@import (css) '@corabase/ui/index.css';\n");
+    });
+
+    it("rewrites an HTML entry, and a node_modules/@rebasepro path in a config file", () => {
+        write("frontend/index.html", "<link rel=\"stylesheet\" href=\"/node_modules/@rebasepro/ui/index.css\">\n");
+        write("frontend/vite.config.ts", "const ui = path.resolve(__dirname, \"node_modules/@rebasepro/ui\");\n");
+
+        expect(rewriteLegacyImports(root)).toEqual(["frontend/index.html", "frontend/vite.config.ts"]);
+        expect(read("frontend/index.html")).toBe("<link rel=\"stylesheet\" href=\"/node_modules/@corabase/ui/index.css\">\n");
+        expect(read("frontend/vite.config.ts")).toBe("const ui = path.resolve(__dirname, \"node_modules/@corabase/ui\");\n");
+    });
+});
+
+/**
+ * pnpm catalogs keyed by the old scope. The imports were rewritten to
+ * `@corabase/*` while `catalog: "@rebasepro/client": 0.38.1` and the
+ * `"@rebasepro/client": "catalog:"` reference stayed, so the project imported
+ * packages its catalog never installed.
+ */
+describe("pnpm catalogs from before the rename", () => {
+    const workspace = [
+        "packages:",
+        "  - \"apps/*\"",
+        "catalog:",
+        "  \"@rebasepro/client\": 0.38.1",
+        "  hono: 4.10.0",
+        "catalogs:",
+        "  rebase:",
+        "    '@rebasepro/app': ^0.38.1  # the admin",
+        ""
+    ].join("\n");
+    const pkg = [
+        "{",
+        "  \"name\": \"web\",",
+        "  \"dependencies\": {",
+        "    \"@rebasepro/client\": \"catalog:\",",
+        "    \"@rebasepro/app\": \"catalog:rebase\",",
+        "    \"lib\": \"workspace:*\"",
+        "  }",
+        "}",
+        ""
+    ].join("\n");
+
+    it("renames the catalog entries and the references, and moves the versions", () => {
+        write("pnpm-workspace.yaml", workspace);
+        write("apps/web/package.json", pkg);
+
+        const plan = planUpgrade(root, "0.40.0");
+        applyUpgradePlan(plan);
+
+        expect(read("pnpm-workspace.yaml")).toBe(workspace
+            .replace("\"@rebasepro/client\": 0.38.1", "\"@corabase/client\": 0.40.0")
+            .replace("'@rebasepro/app': ^0.38.1  # the admin", "'@corabase/app': ^0.40.0  # the admin"));
+        expect(read("apps/web/package.json")).toBe(pkg
+            .replace("\"@rebasepro/client\": \"catalog:\"", "\"@corabase/client\": \"catalog:\"")
+            .replace("\"@rebasepro/app\": \"catalog:rebase\"", "\"@corabase/app\": \"catalog:rebase\""));
+        expect(plan.skipped).toEqual([]);
+        expect(plan.changed).toEqual([
+            { file: "pnpm-workspace.yaml", name: "@corabase/client", field: "catalog", from: "@rebasepro/client@0.38.1", to: "0.40.0" },
+            { file: "pnpm-workspace.yaml", name: "@corabase/app", field: "catalogs.rebase", from: "@rebasepro/app@^0.38.1", to: "^0.40.0" },
+            { file: "apps/web/package.json", name: "@corabase/client", field: "dependencies", from: "@rebasepro/client@catalog:", to: "catalog:" },
+            { file: "apps/web/package.json", name: "@corabase/app", field: "dependencies", from: "@rebasepro/app@catalog:rebase", to: "catalog:rebase" }
+        ]);
+    });
+
+    it("renames a reference to a catalog that already uses the new name", () => {
+        write("pnpm-workspace.yaml", "packages:\n  - \"apps/*\"\ncatalog:\n  \"@corabase/client\": 0.40.0\n");
+        write("apps/web/package.json", JSON.stringify({ dependencies: { "@rebasepro/client": "catalog:" } }));
+
+        const plan = planUpgrade(root, "0.40.0");
+        applyUpgradePlan(plan);
+
+        expect(JSON.parse(read("apps/web/package.json"))).toEqual({ dependencies: { "@corabase/client": "catalog:" } });
+        expect(plan.skipped).toEqual([]);
+    });
+
+    it("leaves a reference it cannot resolve under either name as written, and says so", () => {
+        write("apps/web/package.json", JSON.stringify({ dependencies: { "@rebasepro/client": "catalog:" } }));
+
+        const plan = planUpgrade(root, "0.40.0");
+
+        expect(plan.writes).toEqual([]);
+        expect(plan.skipped).toEqual([expect.objectContaining({
+            name: "@rebasepro/client",
+            reason: expect.stringMatching(/no catalog under this project defines it/)
+        })]);
+    });
+
+    it("keeps a legacy catalog entry it cannot move under its own name, with its reference", () => {
+        write("pnpm-workspace.yaml", "catalog:\n  \"@rebasepro/client\": latest\n");
+        write("apps/web/package.json", JSON.stringify({ dependencies: { "@rebasepro/client": "catalog:" } }));
+
+        const plan = planUpgrade(root, "0.40.0");
+
+        expect(plan.writes).toEqual([]);
+        expect(plan.skipped).toEqual([
+            { file: "pnpm-workspace.yaml", name: "@rebasepro/client", field: "catalog", spec: "latest", reason: "a dist-tag, not a version" }
+        ]);
+    });
+});
+
+describe("overrides, peers and config files from before the rename", () => {
+    it("finds a framework package under the old scope as an override target", () => {
+        expect(overrideTarget("@rebasepro/types")).toBe("@rebasepro/types");
+        expect(overrideTarget("**/@rebasepro/client")).toBe("@rebasepro/client");
+        expect(overrideTarget("parent>@rebasepro/server@<0.39")).toBe("@rebasepro/server");
+        expect(overrideTarget("@rebasepro/server>hono")).toBeNull();
+    });
+
+    it("renames and moves package.json overrides, and reports local ones", () => {
+        const original = [
+            "{",
+            "  \"name\": \"mono\",",
+            "  \"pnpm\": { \"overrides\": { \"@rebasepro/server\": \"0.38.1\", \"@rebasepro/ui\": \"link:../rebase/packages/ui\" } },",
+            "  \"overrides\": { \"@rebasepro/types\": \"0.38.1\" },",
+            "  \"resolutions\": { \"**/@rebasepro/client\": \"^0.38.1\" }",
+            "}",
+            ""
+        ].join("\n");
+        write("package.json", original);
+
+        const plan = planUpgrade(root, "0.40.0");
+        applyUpgradePlan(plan);
+
+        expect(read("package.json")).toBe(original
+            .replace("\"@rebasepro/server\": \"0.38.1\"", "\"@corabase/server\": \"0.40.0\"")
+            .replace("\"@rebasepro/types\": \"0.38.1\"", "\"@corabase/types\": \"0.40.0\"")
+            .replace("\"**/@rebasepro/client\": \"^0.38.1\"", "\"**/@corabase/client\": \"^0.40.0\""));
+        expect(plan.overrides).toEqual([
+            { file: "package.json", name: "@corabase/server", renamedFrom: "@rebasepro/server", spec: "0.38.1", action: "bumped", to: "0.40.0" },
+            { file: "package.json", name: "@rebasepro/ui", spec: "link:../rebase/packages/ui", action: "kept-local" },
+            { file: "package.json", name: "@corabase/types", renamedFrom: "@rebasepro/types", spec: "0.38.1", action: "bumped", to: "0.40.0" },
+            { file: "package.json", name: "**/@corabase/client", renamedFrom: "**/@rebasepro/client", spec: "^0.38.1", action: "bumped", to: "^0.40.0" }
+        ]);
+    });
+
+    it("removes a local override of the old scope with --drop-local-overrides", () => {
+        write("package.json", JSON.stringify({ pnpm: { overrides: { "@rebasepro/ui": "file:../ui" } }, private: true }, null, 2));
+
+        const plan = planUpgrade(root, "0.40.0", { dropLocalOverrides: true });
+        applyUpgradePlan(plan);
+
+        expect(JSON.parse(read("package.json"))).toEqual({ private: true });
+        expect(plan.overrides).toEqual([{ file: "package.json", name: "@rebasepro/ui", spec: "file:../ui", action: "removed-local" }]);
+    });
+
+    it("renames and moves pnpm-workspace.yaml overrides", () => {
+        const workspace = "overrides:\n  \"@rebasepro/server\": \"0.38.1\"\n  '@rebasepro/ui': link:../ui\n  hono: 4.10.0\n";
+        write("pnpm-workspace.yaml", workspace);
+
+        const plan = planUpgrade(root, "0.40.0");
+        applyUpgradePlan(plan);
+
+        expect(read("pnpm-workspace.yaml")).toBe(workspace.replace("\"@rebasepro/server\": \"0.38.1\"", "\"@corabase/server\": \"0.40.0\""));
+        expect(plan.overrides.map(o => [o.name, o.action, o.to])).toEqual([
+            ["@corabase/server", "bumped", "0.40.0"],
+            ["@rebasepro/ui", "kept-local", undefined]
+        ]);
+    });
+
+    it("renames peerDependencies of the old scope, and leaves the new scope's as written", () => {
+        const original = JSON.stringify({
+            name: "lib",
+            peerDependencies: {
+                "@rebasepro/types": "^0.38.0",
+                "@rebasepro/client": ">=0.38",
+                "@rebasepro/server": "^0.38",
+                "@rebasepro/app": "*",
+                "@corabase/cms": "^0.39.0",
+                react: "^18.0.0"
+            },
+            devDependencies: { "@corabase/types": "0.40.0" }
+        }, null, 2) + "\n";
+        write("packages/lib/package.json", original);
+
+        const plan = planUpgrade(root, "0.40.0");
+        applyUpgradePlan(plan);
+
+        expect(JSON.parse(read("packages/lib/package.json")).peerDependencies).toEqual({
+            // A plain version moves to the target, keeping its prefix.
+            "@corabase/types": "^0.40.0",
+            // A floor or a wildcard already admits the target.
+            "@corabase/client": ">=0.38",
+            "@corabase/app": "*",
+            // A range no @corabase release satisfies takes the target's caret.
+            "@corabase/server": "^0.40.0",
+            "@corabase/cms": "^0.39.0",
+            react: "^18.0.0"
+        });
+        // In place: the order of the block is kept.
+        expect(Object.keys(JSON.parse(read("packages/lib/package.json")).peerDependencies))
+            .toEqual(["@corabase/types", "@corabase/client", "@corabase/server", "@corabase/app", "@corabase/cms", "react"]);
+        expect(plan.changed.filter(pin => pin.field === "peerDependencies").map(pin => [pin.name, pin.from, pin.to])).toEqual([
+            ["@corabase/types", "@rebasepro/types@^0.38.0", "^0.40.0"],
+            ["@corabase/client", "@rebasepro/client@>=0.38", ">=0.38"],
+            ["@corabase/server", "@rebasepro/server@^0.38", "^0.40.0"],
+            ["@corabase/app", "@rebasepro/app@*", "*"]
+        ]);
+    });
+
+    it("rewrites imports in dot-directories that hold source, and skips generated ones and nested checkouts", () => {
+        const source = "import { Button } from \"@rebasepro/ui\";\n";
+        write(".storybook/preview.tsx", source);
+        write(".config/vitest.setup.ts", source);
+        // Never entered:
+        write(".git/hooks/x.js", source);
+        write(".rebase/cache/x.js", source);
+        write(".corabase/cache/x.js", source);
+        write(".next/server/x.js", source);
+        write(".svelte-kit/output/x.js", source);
+        write(".turbo/x.js", source);
+        write(".claude/worktrees/copy/.git", "gitdir: /elsewhere\n");
+        write(".claude/worktrees/copy/src/x.ts", source);
+
+        expect(rewriteLegacyImports(root)).toEqual([".config/vitest.setup.ts", ".storybook/preview.tsx"]);
+        expect(read(".claude/worktrees/copy/src/x.ts")).toBe(source);
+        expect(read(".next/server/x.js")).toBe(source);
+    });
+
+    it("rewrites jsconfig.json paths beside tsconfig.json", () => {
+        write("jsconfig.json", "{ \"compilerOptions\": { \"paths\": { \"@rebasepro/*\": [\"./x/*\"] } } }\n");
+        expect(rewriteLegacyImports(root)).toEqual(["jsconfig.json"]);
+        expect(read("jsconfig.json")).toContain("\"@corabase/*\"");
+    });
+});

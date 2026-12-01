@@ -35,6 +35,14 @@ import { getPMCommands } from "./utils/package-manager";
 export const PIN_FIELDS = ["dependencies", "devDependencies", "optionalDependencies"] as const;
 export type PinField = typeof PIN_FIELDS[number];
 
+/**
+ * A peer range states what a consumer may bring, and is not this project's pin
+ * to move. A peer on the old scope is renamed all the same: a consumer can no
+ * longer bring that package, so the range is carried over to the new name
+ * ({@link peerRangeAtTarget}).
+ */
+const PEER_FIELD = "peerDependencies";
+
 /** Every framework package lives under this scope. */
 export const FRAMEWORK_SCOPE = "@corabase/";
 
@@ -128,15 +136,39 @@ function otherReason(spec: string): string {
 }
 
 /**
- * The `@corabase/*` package an override key targets, or null.
+ * The framework package an override key targets, as written — `@corabase/x`,
+ * or `@rebasepro/x` under the scope from before the rename — or null.
  *
  * pnpm and npm key an override by name, optionally narrowed: `@corabase/x@<1`,
  * `parent>@corabase/x`; yarn's `resolutions` by a path, `**\/@corabase/x`. The
  * target is the last segment either way.
  */
 export function overrideTarget(key: string): string | null {
-    const match = /(?:^|[/>])(@corabase\/[^/@>\s]+)(?:@[^/>]*)?$/.exec(key);
+    const match = /(?:^|[/>])(@(?:corabase|rebasepro)\/[^/@>\s]+)(?:@[^/>]*)?$/.exec(key);
     return match ? match[1] : null;
+}
+
+/** An override key whose target is on the old scope, aimed at the same package on the new one. */
+function currentOverrideKey(key: string): string {
+    return key.replace(/(^|[/>])@rebasepro\/([^/@>\s]+)((?:@[^/>]*)?)$/, "$1@corabase/$2$3");
+}
+
+/**
+ * A peer range on the old scope, as the range the same peer takes on the new
+ * one. A plain version moves to the target, keeping its prefix, like a pin. A
+ * wildcard or an open floor (`>=0.38`) already admits the target and is kept.
+ * Any other version range (`^0.38`, `>=0.38 <0.39`, a union) names releases the
+ * new scope never published, and becomes the target's caret. A spec that is not
+ * a version range — a tag, a `workspace:` or local link — is kept as written.
+ */
+function peerRangeAtTarget(spec: string, cls: SpecClass, target: string): string {
+    if (cls.kind === "movable") return `${cls.prefix}${target}`;
+    if (cls.kind !== "other") return spec;
+    const trimmed = spec.trim();
+    if (trimmed === "" || trimmed === "*" || /^[xX]$/.test(trimmed)) return spec;
+    if (/^>=?\s*v?\d[0-9A-Za-z.+-]*$/.test(trimmed)) return spec;
+    if (/^[\^~<>=]|^v?\d/.test(trimmed) || trimmed.includes("||")) return `^${target}`;
+    return spec;
 }
 
 /* ─── finding the files ────────────────────────────────────────────────────── */
@@ -249,7 +281,7 @@ export interface ChangedPin {
     /** Relative to the project root, POSIX separators. */
     file: string;
     name: string;
-    field: PinField | CatalogField;
+    field: PinField | typeof PEER_FIELD | CatalogField;
     from: string;
     to: string;
 }
@@ -267,8 +299,10 @@ export type OverrideAction = "bumped" | "kept-local" | "removed-local";
 
 export interface OverrideFinding {
     file: string;
-    /** The override key as written — `@corabase/types`, or a narrowed one. */
+    /** The override key as written — `@corabase/types`, or a narrowed one — or as renamed. */
     name: string;
+    /** The key as it was written, when it named the scope from before the rename and was renamed. */
+    renamedFrom?: string;
     spec: string;
     action: OverrideAction;
     /** The new value, for a bumped override. */
@@ -302,7 +336,11 @@ export interface UpgradePlan {
  */
 interface CatalogLedger {
     refs: Array<{ file: string; name: string; field: string; spec: string; catalog: string; pkg: string }>;
-    /** `catalogKey(catalog, package)` for every framework entry of every catalog read. */
+    /**
+     * `catalogKey(catalog, package)` for every framework entry of every catalog
+     * read, under the name it has after the rewrite: an old-scope entry that
+     * was renamed counts under its new name, one left alone under its old.
+     */
     defined: Set<string>;
 }
 
@@ -333,18 +371,25 @@ export function planUpgrade(projectRoot: string, target: string, options: PlanOp
     const ledger: CatalogLedger = { refs: [], defined: new Set() };
     const files = discoverProjectFiles(projectRoot);
 
+    // Catalogs first, every one of them: whether a `catalog:` reference on the
+    // old scope is renamed depends on what the catalog it resolves to is called
+    // once it has been rewritten.
+    const yamls = files.workspaceYamls.map(absolute => ({
+        absolute,
+        file: relativeTo(projectRoot, absolute),
+        original: fs.readFileSync(absolute, "utf8")
+    }));
+    const cataloged = yamls.map(yaml => planYamlCatalogs(yaml.file, yaml.original, target, plan, ledger));
+    yamls.forEach((yaml, index) => {
+        const content = planYamlOverrides(yaml.file, cataloged[index], target, options, plan, ledger);
+        if (content !== yaml.original) plan.writes.push({ file: yaml.file, absolute: yaml.absolute, content });
+    });
+
     for (const absolute of files.packageJsons) {
         const file = relativeTo(projectRoot, absolute);
         const original = fs.readFileSync(absolute, "utf8");
         const content = planPackageJson(file, original, target, options, plan, ledger);
         if (content !== null && content !== original) plan.writes.push({ file, absolute, content });
-    }
-
-    for (const absolute of files.workspaceYamls) {
-        const file = relativeTo(projectRoot, absolute);
-        const original = fs.readFileSync(absolute, "utf8");
-        const content = planWorkspaceYaml(file, original, target, options, plan, ledger);
-        if (content !== original) plan.writes.push({ file, absolute, content });
     }
 
     for (const ref of ledger.refs) {
@@ -401,35 +446,52 @@ function planPackageJson(
     /** Override members to remove, as [block path, key]. */
     const removals: Array<[readonly string[], string]> = [];
 
-    for (const field of PIN_FIELDS) {
+    /** Give `member` the key `key` and the value `value`, editing only the bytes that change. */
+    const rewriteMember = (member: JsonMember, blockPath: readonly string[], key: string, value: string): void => {
+        if (key !== member.key) {
+            edits.push({ start: member.keyStart, end: member.keyStart + JSON.stringify(member.key).length, replacement: JSON.stringify(key) });
+            deletePath(expected, [...blockPath, member.key]);
+        }
+        if (member.value.kind === "string" && member.value.value !== value) {
+            edits.push({ start: member.value.start, end: member.value.end, replacement: JSON.stringify(value) });
+        }
+        setPath(expected, [...blockPath, key], value);
+    };
+
+    for (const field of [...PIN_FIELDS, PEER_FIELD] as const) {
         const block = memberValue(tree, [field]);
         if (block?.kind !== "object") continue;
         for (const member of block.members) {
             const legacy = member.key.startsWith(LEGACY_FRAMEWORK_SCOPE);
-            if (!member.key.startsWith(FRAMEWORK_SCOPE) && !legacy) continue;
+            const framework = member.key.startsWith(FRAMEWORK_SCOPE) || legacy;
+            if (field === PEER_FIELD ? !legacy : !framework) continue;
             if (member.value.kind !== "string") {
                 plan.skipped.push({ file, name: member.key, field, spec: text.slice(member.value.start, member.value.end), reason: "not a string" });
                 continue;
             }
             const spec = member.value.value;
             const cls = classifySpec(spec);
-            if (cls.kind === "movable") {
+            const name = currentPackageName(member.key);
+            if (field === PEER_FIELD) {
+                const to = peerRangeAtTarget(spec, cls, target);
+                rewriteMember(member, [field], name, to);
+                plan.changed.push({ file, name, field, from: `${member.key}@${spec}`, to });
+            } else if (cls.kind === "movable") {
                 const to = `${cls.prefix}${target}`;
-                const name = currentPackageName(member.key);
                 if (to === spec && !legacy) {
                     plan.unchanged++;
                     continue;
                 }
-                if (legacy) {
-                    // The package under its new name, at the same place in the file.
-                    edits.push({ start: member.keyStart, end: member.keyStart + JSON.stringify(member.key).length, replacement: JSON.stringify(name) });
-                    deletePath(expected, [field, member.key]);
-                }
-                edits.push({ start: member.value.start, end: member.value.end, replacement: JSON.stringify(to) });
-                setPath(expected, [field, name], to);
+                // Under its new name, at the same place in the file.
+                rewriteMember(member, [field], name, to);
                 plan.changed.push({ file, name, field, from: legacy ? `${member.key}@${spec}` : spec, to });
             } else if (cls.kind === "catalog") {
-                ledger.refs.push({ file, name: member.key, field, spec, catalog: cls.catalog, pkg: member.key });
+                if (legacy && ledger.defined.has(catalogKey(cls.catalog, name))) {
+                    rewriteMember(member, [field], name, spec);
+                    plan.changed.push({ file, name, field, from: `${member.key}@${spec}`, to: spec });
+                } else {
+                    ledger.refs.push({ file, name: member.key, field, spec, catalog: cls.catalog, pkg: member.key });
+                }
             } else {
                 plan.skipped.push({ file, name: member.key, field, spec, reason: leftAloneReason(cls) });
             }
@@ -441,7 +503,8 @@ function planPackageJson(
         if (block?.kind !== "object") continue;
         const field = blockPath.join(".");
         for (const member of block.members) {
-            if (!overrideTarget(member.key)) continue;
+            const pkg = overrideTarget(member.key);
+            if (!pkg) continue;
             if (member.value.kind !== "string") {
                 plan.skipped.push({
                     file,
@@ -454,18 +517,24 @@ function planPackageJson(
             }
             const spec = member.value.value;
             const cls = classifySpec(spec);
-            const pkg = overrideTarget(member.key);
+            const legacy = pkg.startsWith(LEGACY_FRAMEWORK_SCOPE);
+            const key = legacy ? currentOverrideKey(member.key) : member.key;
+            const renamed = legacy ? { renamedFrom: member.key } : {};
             if (cls.kind === "movable") {
                 const to = `${cls.prefix}${target}`;
-                if (to === spec) {
+                if (to === spec && !legacy) {
                     plan.unchanged++;
                     continue;
                 }
-                edits.push({ start: member.value.start, end: member.value.end, replacement: JSON.stringify(to) });
-                setPath(expected, [...blockPath, member.key], to);
-                plan.overrides.push({ file, name: member.key, spec, action: "bumped", to });
-            } else if (cls.kind === "catalog" && pkg) {
-                ledger.refs.push({ file, name: member.key, field, spec, catalog: cls.catalog, pkg });
+                rewriteMember(member, blockPath, key, to);
+                plan.overrides.push({ file, name: key, ...renamed, spec, action: "bumped", to });
+            } else if (cls.kind === "catalog") {
+                if (legacy && ledger.defined.has(catalogKey(cls.catalog, currentPackageName(pkg)))) {
+                    rewriteMember(member, blockPath, key, spec);
+                    plan.overrides.push({ file, name: key, ...renamed, spec, action: "bumped", to: spec });
+                } else {
+                    ledger.refs.push({ file, name: member.key, field, spec, catalog: cls.catalog, pkg });
+                }
             } else if (cls.kind === "local") {
                 if (options.dropLocalOverrides) {
                     removals.push([blockPath, member.key]);
@@ -701,6 +770,9 @@ interface YamlOverride {
     line: number;
     key: string;
     value: string;
+    /** Where the key's text sits within the line, quotes excluded. */
+    keyStart: number;
+    keyEnd: number;
     /** Where the value's text sits within the line, quotes excluded. */
     valueStart: number;
     valueEnd: number;
@@ -783,13 +855,22 @@ function readYamlEntry(line: string, index: number): YamlOverride | null {
     const scalar = entry ? readYamlScalar(line.slice(valueOffset)) : null;
     if (!entry || !scalar) return null;
     const rawKey = entry[2];
+    const quoted = /^["']/.test(rawKey);
+    const keyStart = entry[1].length + (quoted ? 1 : 0);
     return {
         line: index,
-        key: /^["']/.test(rawKey) ? rawKey.slice(1, -1) : rawKey,
+        key: quoted ? rawKey.slice(1, -1) : rawKey,
+        keyStart,
+        keyEnd: entry[1].length + rawKey.length - (quoted ? 1 : 0),
         value: scalar.value,
         valueStart: valueOffset + scalar.start,
         valueEnd: valueOffset + scalar.end
     };
+}
+
+/** `line` with `entry`'s key and value replaced, quotes, spacing and comment kept. */
+function rewriteYamlEntry(line: string, entry: YamlOverride, key: string, value: string): string {
+    return line.slice(0, entry.keyStart) + key + line.slice(entry.keyEnd, entry.valueStart) + value + line.slice(entry.valueEnd);
 }
 
 /** One pnpm catalog: `catalog:` is the one named "default". */
@@ -837,23 +918,12 @@ function readYamlCatalogs(lines: string[]): YamlCatalog[] {
     return catalogs;
 }
 
-/** A `pnpm-workspace.yaml`, with its overrides and then its catalogs moved. */
-function planWorkspaceYaml(
-    file: string,
-    original: string,
-    target: string,
-    options: PlanOptions,
-    plan: UpgradePlan,
-    ledger: CatalogLedger
-): string {
-    const overridden = planYamlOverrides(file, original, target, options, plan, ledger);
-    return planYamlCatalogs(file, overridden, target, plan, ledger);
-}
-
 /**
  * Move the framework entries of every catalog. Entries are rewritten in place
  * — a catalog loses no line — and the result is read back and held to what was
- * meant, like every other rewrite here.
+ * meant, like every other rewrite here. An entry on the scope from before the
+ * rename is renamed to the new scope as it moves; the `catalog:` references to
+ * it follow in `planPackageJson`.
  */
 function planYamlCatalogs(
     file: string,
@@ -867,7 +937,7 @@ function planYamlCatalogs(
 
     for (const key of ["catalog", "catalogs"]) {
         const inline = lines.find(line => new RegExp(`^${key}:\\s*[^\\s#]`).test(line));
-        if (inline && inline.includes(FRAMEWORK_SCOPE)) {
+        if (inline && (inline.includes(FRAMEWORK_SCOPE) || inline.includes(LEGACY_FRAMEWORK_SCOPE))) {
             plan.skipped.push({
                 file,
                 name: key,
@@ -885,23 +955,37 @@ function planYamlCatalogs(
         for (const entry of catalog.entries) {
             const meant: [string, string, string] = [catalog.field, entry.key, entry.value];
             expected.push(meant);
-            if (!entry.key.startsWith(FRAMEWORK_SCOPE)) continue;
-            ledger.defined.add(catalogKey(catalog.name, entry.key));
+            const legacy = entry.key.startsWith(LEGACY_FRAMEWORK_SCOPE);
+            if (!entry.key.startsWith(FRAMEWORK_SCOPE) && !legacy) continue;
+            const name = currentPackageName(entry.key);
 
             const cls = classifySpec(entry.value);
             if (cls.kind !== "movable") {
+                ledger.defined.add(catalogKey(catalog.name, entry.key));
                 plan.skipped.push({ file, name: entry.key, field: catalog.field, spec: entry.value, reason: leftAloneReason(cls) });
                 continue;
             }
+            if (legacy && catalog.entries.some(other => other.key === name)) {
+                ledger.defined.add(catalogKey(catalog.name, entry.key));
+                plan.skipped.push({
+                    file,
+                    name: entry.key,
+                    field: catalog.field,
+                    spec: entry.value,
+                    reason: `the catalog also declares ${name}, which replaces this entry; remove it by hand`
+                });
+                continue;
+            }
+            ledger.defined.add(catalogKey(catalog.name, name));
             const to = `${cls.prefix}${target}`;
-            if (to === entry.value) {
+            if (to === entry.value && !legacy) {
                 plan.unchanged++;
                 continue;
             }
+            meant[1] = name;
             meant[2] = to;
-            const line = next[entry.line];
-            next[entry.line] = line.slice(0, entry.valueStart) + to + line.slice(entry.valueEnd);
-            plan.changed.push({ file, name: entry.key, field: catalog.field, from: entry.value, to });
+            next[entry.line] = rewriteYamlEntry(next[entry.line], entry, name, to);
+            plan.changed.push({ file, name, field: catalog.field, from: legacy ? `${entry.key}@${entry.value}` : entry.value, to });
         }
     }
 
@@ -932,7 +1016,7 @@ function planYamlOverrides(
 
     if (!block) {
         const inline = lines.find(line => /^overrides:\s*[^\s#]/.test(line));
-        if (inline && inline.includes(FRAMEWORK_SCOPE)) {
+        if (inline && (inline.includes(FRAMEWORK_SCOPE) || inline.includes(LEGACY_FRAMEWORK_SCOPE))) {
             plan.skipped.push({
                 file,
                 name: "overrides",
@@ -949,25 +1033,33 @@ function planYamlOverrides(
     const expected = new Map<string, string>();
 
     for (const entry of block.entries) {
-        if (!overrideTarget(entry.key)) {
+        const pkg = overrideTarget(entry.key);
+        if (!pkg) {
             expected.set(entry.key, entry.value);
             continue;
         }
         const cls = classifySpec(entry.value);
-        const pkg = overrideTarget(entry.key);
+        const legacy = pkg.startsWith(LEGACY_FRAMEWORK_SCOPE);
+        const key = legacy ? currentOverrideKey(entry.key) : entry.key;
+        const renamed = legacy ? { renamedFrom: entry.key } : {};
         if (cls.kind === "movable") {
             const to = `${cls.prefix}${target}`;
-            expected.set(entry.key, to);
-            if (to === entry.value) {
+            expected.set(key, to);
+            if (to === entry.value && !legacy) {
                 plan.unchanged++;
                 continue;
             }
-            const line = lines[entry.line];
-            next[entry.line] = line.slice(0, entry.valueStart) + to + line.slice(entry.valueEnd);
-            plan.overrides.push({ file, name: entry.key, spec: entry.value, action: "bumped", to });
-        } else if (cls.kind === "catalog" && pkg) {
-            expected.set(entry.key, entry.value);
-            ledger.refs.push({ file, name: entry.key, field: "overrides", spec: entry.value, catalog: cls.catalog, pkg });
+            next[entry.line] = rewriteYamlEntry(lines[entry.line], entry, key, to);
+            plan.overrides.push({ file, name: key, ...renamed, spec: entry.value, action: "bumped", to });
+        } else if (cls.kind === "catalog") {
+            if (legacy && ledger.defined.has(catalogKey(cls.catalog, currentPackageName(pkg)))) {
+                expected.set(key, entry.value);
+                next[entry.line] = rewriteYamlEntry(lines[entry.line], entry, key, entry.value);
+                plan.overrides.push({ file, name: key, ...renamed, spec: entry.value, action: "bumped", to: entry.value });
+            } else {
+                expected.set(entry.key, entry.value);
+                ledger.refs.push({ file, name: entry.key, field: "overrides", spec: entry.value, catalog: cls.catalog, pkg });
+            }
         } else if (cls.kind === "local") {
             if (options.dropLocalOverrides) {
                 removed.add(entry.line);
@@ -1180,18 +1272,58 @@ export function downgradedPins(plan: UpgradePlan): ChangedPin[] {
 
 /* ─── imports from before the rename ───────────────────────────────────────── */
 
-/** The source files whose imports can name a framework package. */
-const IMPORT_SOURCE = /\.(?:[cm]?[jt]sx?|vue|svelte|astro)$/;
+/**
+ * The files whose text can name a framework package: source, where an import
+ * does; a stylesheet, where `@import "@rebasepro/ui/index.css"` and Tailwind's
+ * `@source "../node_modules/@rebasepro"` do; and an HTML entry.
+ */
+const IMPORT_SOURCE = /\.(?:[cm]?[jt]sx?|vue|svelte|astro|css|scss|sass|less|html?)$/;
 
-/** A module specifier, a `paths` entry or an override naming the old scope. */
-const LEGACY_SPECIFIER = /(["'`])@rebasepro\//g;
+/** `tsconfig*.json` and `jsconfig*.json`, for `paths`. */
+const COMPILER_CONFIG = /^[jt]sconfig.*\.json$/;
+
+/**
+ * The old scope where it names a package: right after a quote — a module
+ * specifier, a `paths` entry — or as the `node_modules/@rebasepro` segment of a
+ * path, which a stylesheet's `@source` and a config's `path.resolve` write
+ * without a quote in front. The scope only counts when a package name or the
+ * end of the path follows, so `@rebaseproish` and prose stay as written.
+ */
+const LEGACY_SPECIFIER = /(["'`])@rebasepro\/|(node_modules\/)@rebasepro(?=[/"'`)\s;,]|$)/gm;
+
+/**
+ * Hidden directories the import walk never enters: version control, the CLI's
+ * own state, and the build output and caches of the frameworks a frontend is
+ * built with. Every other hidden directory — `.storybook`, `.config`,
+ * `.vitepress` — holds source somebody wrote, and is walked.
+ */
+const GENERATED_DOT_DIRECTORIES = new Set([
+    ".git", ".hg", ".svn", ".rebase", ".corabase",
+    ".next", ".nuxt", ".output", ".svelte-kit", ".astro", ".angular", ".expo", ".docusaurus",
+    ".turbo", ".vercel", ".netlify", ".cache", ".parcel-cache", ".vite", ".wrangler",
+    ".yarn", ".pnpm-store", ".npm"
+]);
+
+/**
+ * Whether the import walk enters `dir`: not an install or build output
+ * ({@link skipDirectory}'s rule without its blanket on hidden directories), not
+ * a generated hidden directory, and not a nested checkout — a directory with
+ * its own `.git`, which is another repository or another worktree of this one
+ * (`.claude/worktrees/<name>`), and not this project's source.
+ */
+function walkForImports(name: string, dir: string): boolean {
+    if (name === "node_modules" || name.startsWith("dist") || GENERATED_DOT_DIRECTORIES.has(name)) return false;
+    return !fs.existsSync(path.join(dir, ".git"));
+}
 
 /**
  * Rewrite every `@rebasepro/…` specifier in the project's own source to
  * `@corabase/…`: the packages were renamed with Corabase (2026-11-30), and an
  * upgrade that moved the pins but left the imports would leave the project
- * importing packages it no longer installs. `tsconfig*.json` is included, for
- * `paths`. Returns the files changed (or that would change, under `dryRun`).
+ * importing packages it no longer installs. Stylesheets and HTML are included,
+ * and `tsconfig*.json` / `jsconfig*.json`, for `paths`. Returns the files
+ * changed (or that would change, under `dryRun`), relative to the project root
+ * with forward slashes.
  */
 export function rewriteLegacyImports(projectRoot: string, dryRun = false): string[] {
     const changed: string[] = [];
@@ -1205,21 +1337,21 @@ export function rewriteLegacyImports(projectRoot: string, dryRun = false): strin
         for (const entry of entries) {
             const full = path.join(dir, entry.name);
             if (entry.isDirectory()) {
-                if (!skipDirectory(entry.name)) walk(full);
+                if (walkForImports(entry.name, full)) walk(full);
                 continue;
             }
-            if (!entry.isFile() || !(IMPORT_SOURCE.test(entry.name) || /^tsconfig.*\.json$/.test(entry.name))) continue;
+            if (!entry.isFile() || !(IMPORT_SOURCE.test(entry.name) || COMPILER_CONFIG.test(entry.name))) continue;
             let text: string;
             try {
                 text = fs.readFileSync(full, "utf8");
             } catch {
                 continue;
             }
-            if (!text.includes("@rebasepro/")) continue;
-            const next = text.replace(LEGACY_SPECIFIER, "$1@corabase/");
+            if (!text.includes("@rebasepro")) continue;
+            const next = text.replace(LEGACY_SPECIFIER, (_match, quote: string | undefined, segment: string | undefined) => `${quote ?? segment ?? ""}@corabase${quote ? "/" : ""}`);
             if (next === text) continue;
             if (!dryRun) fs.writeFileSync(full, next);
-            changed.push(path.relative(projectRoot, full));
+            changed.push(relativeTo(projectRoot, full));
         }
     };
     walk(projectRoot);

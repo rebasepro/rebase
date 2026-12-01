@@ -68,11 +68,15 @@ ${chalk.bold("What it changes")}
   Every @corabase/* entry in dependencies, devDependencies and optionalDependencies,
   in every package.json under the project that git does not ignore (node_modules,
   dist* and hidden directories excepted, in a repository or not). ^ and ~ are kept.
-  peerDependencies are left alone, and so are workspace:, link:, file:, git and tag
-  specs, which are listed with the reason.
+  peerDependencies on @corabase are left alone, and so are workspace:, link:, file:,
+  git and tag specs, which are listed with the reason.
   Overrides in pnpm-workspace.yaml and package.json are bumped the same way, and so
   are the entries of pnpm-workspace.yaml's catalog: and catalogs: blocks, which is
   where a catalog: pin's version lives.
+  A project from before the rename (@rebasepro/*) is moved to @corabase/*: its
+  dependencies, peerDependencies, overrides, resolutions and catalog entries (and
+  the catalog: references to them) are renamed, and every @rebasepro import is
+  rewritten — source files, stylesheets, HTML, tsconfig/jsconfig paths.
 
 ${chalk.bold("Agent skills")}
   Once installed, the skills this project has from \`cora skills install\`
