@@ -104,6 +104,9 @@ teardown() {
     [ "$TEARDOWN_DONE" = 0 ] || return
     TEARDOWN_DONE=1
     trap - EXIT INT TERM
+    # The scaffold goes on every exit too, not only through finish(): an early
+    # failure must not leave its node_modules behind.
+    [ "$KEEP" = 1 ] || { chmod -R u+w "$APP" 2>/dev/null; rm -rf "$APP"; }
     for s in $(canary_slugs); do
         [[ "$s" =~ $CANARY_SLUG_RE ]] || continue
         echo "── teardown: deleting $s"

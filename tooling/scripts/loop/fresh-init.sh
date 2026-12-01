@@ -7,9 +7,13 @@
 #     --pm pnpm|npm      pnpm dlx … / npx … (default pnpm)
 #     --registry <url>   serve packages from this registry (a local Verdaccio);
 #                        HOME is isolated under <scratch-dir> either way
-#     --keep             leave `cora dev` running at the end (for browser checks);
-#                        stop it later with: fresh-init.sh <scratch-dir> --stop
-#     --stop             stop a run left with --keep, and exit
+#     --keep             leave `cora dev` running and the project on disk (for
+#                        browser checks); stop it later with: fresh-init.sh <scratch-dir> --stop
+#     --stop             stop a run left with --keep, delete its project, and exit
+#
+# <scratch-dir> comes from `tooling/scripts/loop/loop-scratch.sh new fresh-init`. On
+# exit the project and the isolated HOME are deleted (only logs/ stays, and
+# loop-scratch.sh reaps that within a day); the pnpm store is shared across runs.
 #
 # Steps, as website/src/content/docs/docs/getting-started/quickstart.md and
 # init's own "Next steps" tell a new user: init (interactive, every default
@@ -25,7 +29,7 @@
 set -uo pipefail
 
 DIR="${1:-}"
-[ -n "$DIR" ] || { sed -n '2,22p' "$0"; exit 2; }
+[ -n "$DIR" ] || { sed -n '2,28p' "$0"; exit 2; }
 shift
 CLI_SPEC="@corabase/cli@latest"
 PM="pnpm"
@@ -52,8 +56,17 @@ APP="$DIR/my-app"
 LOGS="$DIR/logs"
 PIDFILE="$DIR/dev.pid"
 mkdir -p "$LOGS" "$DIR/home"
+REAL_HOME="$HOME"
 
 export HOME="$DIR/home"
+# Package caches are shared across runs (loop-scratch.sh caps them), so an install is
+# hard links into one store instead of a fresh multi-GB copy per run. HOME stays
+# isolated: no CLI config, credentials or global installs carry over.
+LOOP_CACHE="${CORABASE_LOOP_SCRATCH:-$REAL_HOME/Library/Caches/corabase-loop}/cache"
+mkdir -p "$LOOP_CACHE"
+export npm_config_store_dir="$LOOP_CACHE/pnpm-store"
+export npm_config_cache_dir="$LOOP_CACHE/pnpm-cache"
+export npm_config_cache="$LOOP_CACHE/npm"
 export CORABASE_TELEMETRY_DISABLED=1
 export CI=""   # init must see an interactive run, as a user's terminal is
 if [ -n "$REGISTRY" ]; then
@@ -76,7 +89,20 @@ stop_dev() {
     if [ -d "$APP" ]; then (cd "$APP" && $PM exec cora db stop >/dev/null 2>&1 || true); fi
 }
 
-if [ "$STOP" = 1 ]; then stop_dev; echo "stopped"; exit 0; fi
+# The project and the isolated HOME are GBs; only logs/ (kilobytes) outlives the
+# run. Runs on every exit — a failed step, Ctrl-C, a kill — unless --keep.
+cleanup() {
+    stop_dev
+    chmod -R u+w "$APP" "$DIR/home" 2>/dev/null
+    rm -rf "$APP" "$DIR/home" "$PIDFILE"
+}
+
+if [ "$STOP" = 1 ]; then cleanup; echo "stopped; $APP and $DIR/home deleted, logs kept in $LOGS"; exit 0; fi
+if [ "$KEEP" = 0 ]; then
+    trap cleanup EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+fi
 
 declare -a STEP_NAMES=() STEP_SECS=() STEP_RESULTS=()
 FAILED=0
@@ -178,9 +204,7 @@ record build-keeps-dev 0 "$([ "$restarts_after" = "$restarts_before" ] && echo o
 run_step doctor "$PM" exec cora doctor
 
 if [ "$KEEP" = 1 ]; then
-    echo "dev left running (pid $(cat "$PIDFILE")): Admin $ADMIN_URL · API $API_URL — stop with: $0 $DIR --stop"
-else
-    stop_dev
+    echo "dev left running (pid $(cat "$PIDFILE")): Admin $ADMIN_URL · API $API_URL — stop and delete with: $0 $DIR --stop"
 fi
 
 # ── noise check + timings ─────────────────────────────────────────────────

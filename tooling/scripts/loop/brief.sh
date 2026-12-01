@@ -46,6 +46,7 @@ for p in "$REPO/test-cli-init-project" "$REPO/.claude/worktrees"; do
 done
 git -C "$REPO" worktree list 2>/dev/null | wc -l | xargs echo "worktrees:"
 docker system df 2>/dev/null | tail -n +2 | awk '{print "docker " $1 ": " $4 " (" $5 " reclaimable)"}'
+"$(dirname "$0")/loop-scratch.sh" du 2>&1
 
 section "Overnight loop reports (last 24h)"
 if [ -d "$REPORTS" ]; then
