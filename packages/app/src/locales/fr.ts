@@ -1100,6 +1100,10 @@ export const fr: CorabaseTranslations = {
     studio_schema_template_select_top: "SELECT ({{count}} premières lignes)",
     studio_schema_template_select_all: "SELECT (toutes les colonnes)",
     studio_schema_template_insert: "Instruction INSERT",
+    studio_auth_label: "Authentification :",
+    studio_auth_jwt: "Jeton JWT",
+    studio_auth_none: "Sans authentification",
+    studio_auth_run_as: "Exécuter en tant que :",
     studio_schema_template_update: "Instruction UPDATE",
 
     // ─── Studio: RLS Editor ──────────────────────────────────────
@@ -1223,9 +1227,9 @@ export const fr: CorabaseTranslations = {
     studio_js_ref_fluent_query: "Requête chaînée",
     studio_js_ref_fluent_query_description: "Constructeur de requêtes chaîné",
     studio_js_ref_who_am_i: "Qui suis-je",
-    studio_js_ref_who_am_i_description: "L'utilisateur sous lequel ce script s'exécute, ou null avec No Auth",
+    studio_js_ref_who_am_i_description: "L'utilisateur sous lequel ce script s'exécute, ou null avec «Sans authentification»",
     studio_js_ref_current_session: "Auth : Session actuelle",
-    studio_js_ref_current_session_description: "La session que détient ce client : la vôtre, ou aucune avec Run as et No Auth",
+    studio_js_ref_current_session_description: "La session que détient ce client : la vôtre, ou aucune avec «Exécuter en tant que» et «Sans authentification»",
     studio_js_ref_list_users: "Admin : Lister les utilisateurs",
     studio_js_ref_list_users_description: "Une page d'utilisateurs, et leur nombre total",
     studio_js_ref_custom_endpoint: "Endpoint personnalisé",

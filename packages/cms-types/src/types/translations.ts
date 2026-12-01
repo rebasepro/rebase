@@ -1271,6 +1271,10 @@ export interface CorabaseTranslations {
     studio_schema_template_select_top?: string;
     studio_schema_template_select_all?: string;
     studio_schema_template_insert?: string;
+    studio_auth_label?: string;
+    studio_auth_jwt?: string;
+    studio_auth_none?: string;
+    studio_auth_run_as?: string;
     studio_schema_template_update?: string;
 
     // ─── Studio: RLS Editor ──────────────────────────────────────

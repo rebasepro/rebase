@@ -1100,6 +1100,10 @@ export const hi: CorabaseTranslations = {
     studio_schema_template_select_top: "SELECT (पहली {{count}} पंक्तियाँ)",
     studio_schema_template_select_all: "SELECT (सभी स्तंभ)",
     studio_schema_template_insert: "INSERT स्टेटमेंट",
+    studio_auth_label: "प्रमाणीकरण:",
+    studio_auth_jwt: "JWT टोकन",
+    studio_auth_none: "बिना प्रमाणीकरण",
+    studio_auth_run_as: "इस रूप में चलाएँ:",
     studio_schema_template_update: "UPDATE स्टेटमेंट",
 
     // ─── Studio: RLS Editor ──────────────────────────────────────
@@ -1223,9 +1227,9 @@ export const hi: CorabaseTranslations = {
     studio_js_ref_fluent_query: "चेन क्वेरी",
     studio_js_ref_fluent_query_description: "चेन वाला क्वेरी बिल्डर",
     studio_js_ref_who_am_i: "मैं कौन हूँ",
-    studio_js_ref_who_am_i_description: "वह उपयोगकर्ता जिसके रूप में यह स्क्रिप्ट चलती है, या No Auth में null",
+    studio_js_ref_who_am_i_description: "वह उपयोगकर्ता जिसके रूप में यह स्क्रिप्ट चलती है, या “बिना प्रमाणीकरण” में null",
     studio_js_ref_current_session: "Auth: वर्तमान सत्र",
-    studio_js_ref_current_session_description: "इस क्लाइंट का सत्र: आपका, या Run as और No Auth में कोई नहीं",
+    studio_js_ref_current_session_description: "इस क्लाइंट का सत्र: आपका, या “इस रूप में चलाएँ” और “बिना प्रमाणीकरण” में कोई नहीं",
     studio_js_ref_list_users: "Admin: उपयोगकर्ता सूची",
     studio_js_ref_list_users_description: "उपयोगकर्ताओं का एक पेज, और कुल कितने हैं",
     studio_js_ref_custom_endpoint: "कस्टम एंडपॉइंट",

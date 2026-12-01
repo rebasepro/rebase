@@ -106,7 +106,7 @@ return ["ran", "as"].join("-") + " " + (session ? "session:" + session.user.uid 
 describe("a run's own client", () => {
     it("under No Auth sends no credential, has no session, and says it runs as nobody", async () => {
         render(<JSEditor/>);
-        fireEvent.click(screen.getByRole("button", { name: "No Auth" }));
+        fireEvent.click(screen.getByRole("button", { name: "studio_auth_none" }));
 
         runScript(PROBE);
 

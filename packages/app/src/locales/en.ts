@@ -1108,6 +1108,10 @@ export const en: CorabaseTranslations = {
     studio_schema_template_select_top: "SELECT (first {{count}} rows)",
     studio_schema_template_select_all: "SELECT (all columns)",
     studio_schema_template_insert: "INSERT statement",
+    studio_auth_label: "Auth:",
+    studio_auth_jwt: "JWT token",
+    studio_auth_none: "No auth",
+    studio_auth_run_as: "Run as:",
     studio_schema_template_update: "UPDATE statement",
 
     // ─── Studio: RLS Editor ──────────────────────────────────────
@@ -1231,9 +1235,9 @@ export const en: CorabaseTranslations = {
     studio_js_ref_fluent_query: "Fluent query",
     studio_js_ref_fluent_query_description: "Chained query builder",
     studio_js_ref_who_am_i: "Who am I",
-    studio_js_ref_who_am_i_description: "The user this script runs as, or null under No Auth",
+    studio_js_ref_who_am_i_description: "The user this script runs as, or null under “No auth”",
     studio_js_ref_current_session: "Auth: Current session",
-    studio_js_ref_current_session_description: "The session this client holds: yours, or none under Run as and No Auth",
+    studio_js_ref_current_session_description: "The session this client holds: yours, or none under “Run as” and “No auth”",
     studio_js_ref_list_users: "Admin: List users",
     studio_js_ref_list_users_description: "A page of users, and how many there are in all",
     studio_js_ref_custom_endpoint: "Custom endpoint",

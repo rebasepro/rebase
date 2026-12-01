@@ -1105,6 +1105,10 @@ export const pt: CorabaseTranslations = {
     studio_schema_template_select_top: "SELECT (primeiras {{count}} linhas)",
     studio_schema_template_select_all: "SELECT (todas as colunas)",
     studio_schema_template_insert: "Instrução INSERT",
+    studio_auth_label: "Autenticação:",
+    studio_auth_jwt: "Token JWT",
+    studio_auth_none: "Sem autenticação",
+    studio_auth_run_as: "Executar como:",
     studio_schema_template_update: "Instrução UPDATE",
 
     // ─── Studio: RLS Editor ──────────────────────────────────────
@@ -1228,9 +1232,9 @@ export const pt: CorabaseTranslations = {
     studio_js_ref_fluent_query: "Consulta encadeada",
     studio_js_ref_fluent_query_description: "Construtor de consultas encadeado",
     studio_js_ref_who_am_i: "Quem sou eu",
-    studio_js_ref_who_am_i_description: "O utilizador com que este script é executado, ou null com No Auth",
+    studio_js_ref_who_am_i_description: "O utilizador com que este script é executado, ou null com «Sem autenticação»",
     studio_js_ref_current_session: "Auth: Sessão atual",
-    studio_js_ref_current_session_description: "A sessão que este cliente detém: a sua, ou nenhuma com Run as e No Auth",
+    studio_js_ref_current_session_description: "A sessão que este cliente detém: a sua, ou nenhuma com «Executar como» e «Sem autenticação»",
     studio_js_ref_list_users: "Admin: Listar utilizadores",
     studio_js_ref_list_users_description: "Uma página de utilizadores e quantos existem no total",
     studio_js_ref_custom_endpoint: "Endpoint personalizado",

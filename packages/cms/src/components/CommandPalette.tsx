@@ -35,7 +35,7 @@ export interface CommandPaletteItem {
     id: string;
     label: string;
     /** The section the item is listed under. An identifier: the heading shown is translated. */
-    group: "Collections" | "Navigation" | "Actions";
+    group: "collections" | "navigation" | "actions";
     hint?: string;
     icon: React.ReactNode;
     onSelect: () => void;
@@ -113,7 +113,7 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
             result.push({
                 id: `${entry.type}:${entry.slug}`,
                 label: entry.name,
-                group: entry.type === "collection" ? "Collections" : "Navigation",
+                group: entry.type === "collection" ? "collections" : "navigation",
                 hint: entry.slug,
                 icon: <TableIcon size={iconSize.small} className="text-surface-500 shrink-0" />,
                 onSelect: () => {
@@ -129,7 +129,7 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
             result.push({
                 id: "action:toggle-admin-mode",
                 label: nextMode === "studio" ? t("command_palette_switch_to_studio") : t("command_palette_switch_to_cms"),
-                group: "Actions",
+                group: "actions",
                 hint: nextMode.toUpperCase(),
                 icon: <SlidersHorizontalIcon size={iconSize.small} className="text-surface-500 shrink-0" />,
                 onSelect: () => {
@@ -144,7 +144,7 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
         result.push({
             id: "action:toggle-theme",
             label: nextTheme === "dark" ? t("command_palette_switch_to_dark") : t("command_palette_switch_to_light"),
-            group: "Actions",
+            group: "actions",
             icon: nextTheme === "dark"
                 ? <MoonIcon size={iconSize.small} className="text-surface-500 shrink-0" />
                 : <SunIcon size={iconSize.small} className="text-surface-500 shrink-0" />,
@@ -163,11 +163,11 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
 
     const groupLabel = useCallback((group: CommandPaletteItem["group"]): string => {
         switch (group) {
-            case "Collections":
+            case "collections":
                 return t("command_palette_group_collections");
-            case "Navigation":
+            case "navigation":
                 return t("command_palette_group_navigation");
-            case "Actions":
+            case "actions":
                 return t("command_palette_group_actions");
         }
     }, [t]);
@@ -184,7 +184,7 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
     }, [items, query, groupLabel]);
 
     const grouped = useMemo(() => {
-        const order: CommandPaletteItem["group"][] = ["Collections", "Navigation", "Actions"];
+        const order: CommandPaletteItem["group"][] = ["collections", "navigation", "actions"];
         const map = new Map<CommandPaletteItem["group"], Array<{ item: CommandPaletteItem; flatIndex: number }>>();
         filtered.forEach((item, flatIndex) => {
             const list = map.get(item.group) ?? [];

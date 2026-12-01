@@ -82,7 +82,7 @@ describe("a fresh Try-it request", () => {
         );
 
         // The admin panel's own choices, which the service-key host drops.
-        expect(screen.getByRole("button", { name: /No Auth/ })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "studio_auth_none" })).toBeTruthy();
         expect(screen.getByText("http://api.test/data/posts")).toBeTruthy();
         fireEvent.click(screen.getByRole("button", { name: /Send Request/ }));
 
@@ -178,8 +178,8 @@ describe("under a host whose requests all run as a service key", () => {
         );
 
         expect(screen.getByText("studio_auth_service_key")).toBeTruthy();
-        expect(screen.queryByRole("button", { name: /No Auth/ })).toBeNull();
-        expect(screen.queryByRole("button", { name: /JWT Token/ })).toBeNull();
+        expect(screen.queryByRole("button", { name: "studio_auth_none" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "studio_auth_jwt" })).toBeNull();
         expect(screen.queryByRole("button", { name: /^Run as / })).toBeNull();
     });
 

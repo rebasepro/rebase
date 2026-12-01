@@ -1100,6 +1100,10 @@ export const de: CorabaseTranslations = {
     studio_schema_template_select_top: "SELECT (erste {{count}} Zeilen)",
     studio_schema_template_select_all: "SELECT (alle Spalten)",
     studio_schema_template_insert: "INSERT-Anweisung",
+    studio_auth_label: "Authentifizierung:",
+    studio_auth_jwt: "JWT-Token",
+    studio_auth_none: "Ohne Authentifizierung",
+    studio_auth_run_as: "Ausführen als:",
     studio_schema_template_update: "UPDATE-Anweisung",
 
     // ─── Studio: RLS Editor ──────────────────────────────────────
@@ -1223,9 +1227,9 @@ export const de: CorabaseTranslations = {
     studio_js_ref_fluent_query: "Verkettete Abfrage",
     studio_js_ref_fluent_query_description: "Abfrage-Builder mit verketteten Aufrufen",
     studio_js_ref_who_am_i: "Wer bin ich",
-    studio_js_ref_who_am_i_description: "Der Benutzer, als der dieses Skript läuft, oder null unter No Auth",
+    studio_js_ref_who_am_i_description: "Der Benutzer, als der dieses Skript läuft, oder null unter „Ohne Authentifizierung“",
     studio_js_ref_current_session: "Auth: Aktuelle Sitzung",
-    studio_js_ref_current_session_description: "Die Sitzung dieses Clients: Ihre, oder keine unter Run as und No Auth",
+    studio_js_ref_current_session_description: "Die Sitzung dieses Clients: Ihre, oder keine unter „Ausführen als“ und „Ohne Authentifizierung“",
     studio_js_ref_list_users: "Admin: Benutzer auflisten",
     studio_js_ref_list_users_description: "Eine Seite Benutzer und wie viele es insgesamt gibt",
     studio_js_ref_custom_endpoint: "Eigener Endpunkt",

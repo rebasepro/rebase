@@ -1,6 +1,6 @@
 import React from "react";
 import { Button, Chip, iconSize, KeyRoundIcon, Typography } from "@corabase/ui";
-import { UserSelectPopover, SelectableUser } from "@corabase/app";
+import { UserSelectPopover, SelectableUser, useTranslation } from "@corabase/app";
 
 export interface AuthSimulationSelectorProps {
     authMode: "jwt" | "none";
@@ -37,6 +37,7 @@ export function AuthSimulationSelector({
     fixedIdentityLabel,
     fixedIdentityHint
 }: AuthSimulationSelectorProps) {
+    const { t } = useTranslation();
     if (fixedIdentityLabel !== undefined) {
         return (
             <div className="flex flex-wrap items-center gap-3" title={fixedIdentityHint}>
@@ -45,7 +46,7 @@ export function AuthSimulationSelector({
                     variant="caption"
                     className="text-text-secondary dark:text-text-secondary-dark text-xs font-medium"
                 >
-                    Auth:
+                    {t("studio_auth_label")}
                 </Typography>
                 <Chip size="smallest">{fixedIdentityLabel}</Chip>
             </div>
@@ -58,7 +59,7 @@ export function AuthSimulationSelector({
                 variant="caption"
                 className="text-text-secondary dark:text-text-secondary-dark text-xs font-medium"
             >
-                Auth:
+                {t("studio_auth_label")}
             </Typography>
             <Button
                 size="small"
@@ -67,7 +68,7 @@ export function AuthSimulationSelector({
                 onClick={() => setAuthMode("jwt")}
                 className="rounded-full !px-3 !py-1 !text-xs"
             >
-                JWT Token
+                {t("studio_auth_jwt")}
             </Button>
             <Button
                 size="small"
@@ -76,7 +77,7 @@ export function AuthSimulationSelector({
                 onClick={() => setAuthMode("none")}
                 className="rounded-full !px-3 !py-1 !text-xs"
             >
-                No Auth
+                {t("studio_auth_none")}
             </Button>
 
             {authMode === "jwt" && (
@@ -86,7 +87,7 @@ export function AuthSimulationSelector({
                         variant="caption"
                         className="text-text-secondary dark:text-text-secondary-dark text-xs font-medium"
                     >
-                        Run as:
+                        {t("studio_auth_run_as")}
                     </Typography>
                     <UserSelectPopover
                         selectedUser={selectedUser}
