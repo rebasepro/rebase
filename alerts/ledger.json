@@ -6,6 +6,13 @@
       "lastSeen": "2026-11-25T17:06:21.248Z",
       "pagedAt": null,
       "pr": null
+    },
+    "ci:corabase:main": {
+      "title": "CI on main failed at 9e543eb34f (run 46725479922, corabase/corabase). Not inspectable: session has no API access to that repo and rebasepro/rebase runs not readable via proxy. Head commit is docs-only (upgrading page); likely docs verify gate. Not paged.",
+      "firstSeen": "2026-12-01T19:37:00.801Z",
+      "lastSeen": "2026-12-01T19:37:00.801Z",
+      "pagedAt": null,
+      "pr": null
     }
   }
 }
