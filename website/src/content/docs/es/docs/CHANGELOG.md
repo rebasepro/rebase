@@ -11,10 +11,15 @@ La traducción está pendiente. El contenido siguiente está en inglés.
 
 ## [Unreleased]
 
+### Breaking
+
+- **The runtime contract restarts at 1.** `cora build` writes `runtime.contract: 1`. A bundle built by 0.40.0, which called the same contract 3, is still accepted and read as 1, so nothing needs a rebuild for that. A bundle built with 0.39 or earlier (contract 2, whose driver still expects the `rebase` schema) is refused with "rebuild with `cora build`", and any other number says to upgrade the runtime image. `normalizeRuntimeContract()` in `@corabase/types` holds the rule.
+
 ### Fixed
 
 #### The 0.40 move to `cora`
 
+- **`cora db push` manages the app's tables in `cora`.** A table declared `schema: "cora"` or `"rebase"` was skipped entirely: a retyped or dropped column, a new index or a changed default never landed while the push said "Schema is synced", and on a fresh database the table was not created at all. The framework's own tables, types and functions there, the `rebase` compatibility schema and the auth users table are still left alone (a pending users-table change is named, with what applies it), and a project with no table in `public` can push again.
 - **A database a 0.11 or 0.12 runtime left finishes its auth migrations after the move.** It is stamped 2 and still has VARCHAR string columns; the move raised the stamp to 3 and left `rebase.users` as a view, so the VARCHAR → TEXT step failed on every boot and every auth migration after it was skipped — no MFA tables, and a mixed-case email address could never sign in.
 - **Application SQL that says `rebase.` runs against `cora`.** `SELECT … FROM rebase.users` through `rebase.sql()`, `getSql(c)` or `openCorabase().sql()` failed with 42P01 on a database 0.40 created (a preview, a branch, a new project); it is rewritten as rule SQL is, with one warning per statement.
 - **A column type change, a dropped column or a dropped table on a moved table works again** in live schema editing, `cora db migrate` and a `db push` that widens a vector column: the compatibility views are set aside for the change and put back afterwards.
@@ -53,6 +58,10 @@ La traducción está pendiente. El contenido siguiente está en inglés.
 - **A file upload field disabled through its props no longer accepts drops or clicks.**
 - **Table-row, list-selection, home-group, relation-picker and Studio editor controls revealed on hover are visible on touch screens and when reached by keyboard.**
 - **The command palette is translated**, and its search field is a combobox that tells screen readers which result the arrow keys are on.
+- **The drawer's Content / Studio switch is labelled in your language**, and no longer says "CMS".
+- **Studio's SQL and JS consoles are translated:** the SQL table menu (SELECT, INSERT and UPDATE templates), the JS sidebar's tabs, empty states and SDK quick reference, and the Auth / Run as picker, with the same icons as the rest of the panel.
+- **An image preview's copy-link and open buttons can be reached with the keyboard** and are shown on touch screens.
+- **Studio's "Import an existing table" and Policies screens no longer offer Corabase's own tables** (webhooks, roles, storage policies, OAuth, saved apps, SQL snippets and others) as tables of your app.
 
 ## [0.40.0] - 2026-12-01
 

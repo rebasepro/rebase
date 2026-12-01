@@ -156,6 +156,9 @@ const PER_COPY_BY_DESIGN: Record<string, string> = {
     "types/ui_preferences.ts#builtChecks":
         "a lazy memo of pure validator functions, built on first use instead of at import: each copy " +
         "building its own identical set shares no identity and loses nothing.",
+    "types/rls-functions.ts#warnedStatements":
+        "only dedupes a log line (the old-schema SQL warning, one per statement): two copies at worst " +
+        "warn twice about the same statement, and nothing reads the set back.",
 };
 
 const MUTATING_METHODS = new Set([

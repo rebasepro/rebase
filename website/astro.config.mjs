@@ -119,6 +119,7 @@ export default defineConfig({
                             collapsed: true,
                             items: [
                                 { label: "Which hop", slug: "docs/upgrading" },
+                                { label: "0.40 → next", slug: "docs/upgrading/0-40-to-next" },
                                 { label: "0.39 → 0.40", slug: "docs/upgrading/0-39-to-0-40" },
                                 { label: "0.38 → 0.39", slug: "docs/upgrading/0-38-to-0-39" },
                                 { label: "0.30 → 0.31", slug: "docs/upgrading/0-30-to-0-31" },

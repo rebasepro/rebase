@@ -1,0 +1,43 @@
+---
+slug: docs/upgrading/0-40-to-next
+title: Upgrading 0.40 to the next release
+sidebar_label: 0.40 → next
+description: The breaking changes the next release carries for an app on 0.40 — the runtime contract number restarts at 1.
+---
+
+# Upgrading 0.40 → next
+
+Nothing here is released yet. These are the `### Breaking` entries the next
+release carries for an app on 0.40.
+
+---
+
+## 146. The runtime contract number restarts at 1
+
+**Who this hits:** a self-hosted project that runs its bundle on the runtime
+image, and code that reads the contract number: `RUNTIME_CONTRACT_VERSION` from
+`@corabase/types`, `runtime.contract` in a bundle's manifest, or
+`GET /api/meta/contract`. On Corabase Cloud there is nothing to do: the platform
+picks a runtime that fits the bundle.
+
+**What changed:** the contract is the same one 0.40.0 implements; only its
+number changed. Corabase's line starts at 1, so `cora build` writes
+`runtime.contract: 1` and `RUNTIME_CONTRACT_VERSION` is `1`. 0.40.0 called the
+same contract 3, so the new runtime reads a bundle that says 3 as 1 and boots
+it. A bundle that says 2 (built with 0.39 or earlier) is still refused, as in
+0.40.0 ([section 145](/docs/upgrading/0-39-to-0-40/)).
+
+**The symptom you would see:** a bundle built with the next release on a 0.40.0
+image does not boot. The 0.40.0 runtime knows the contract only as 3 and refuses
+a manifest that says 1, before it touches the database, saying the bundle needs
+a newer runtime. A 0.40.0 bundle on the new image boots, and the boot log says
+it read contract 3 as 1.
+
+**What to do:** move the runtime image and the bundle together: deploy the new
+image, then the bundle you built with the same release. Code that compares the
+contract number against 3 should compare it against `RUNTIME_CONTRACT_VERSION`,
+or pass a number through `normalizeRuntimeContract()` from `@corabase/types`,
+which answers 1 for 1 and for 3 and nothing for any other number.
+
+See [Compatibility](/docs/compatibility/) for what the contract covers and
+[the changelog](/docs/changelog/) for the whole entry.
