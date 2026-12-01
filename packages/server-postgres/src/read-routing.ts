@@ -22,7 +22,7 @@
  * What never comes here is decided by the caller: writes, reads inside a
  * write's transaction, the service identity (crons, jobs, `dataAsAdmin`), and
  * everything on the base driver — auth, realtime, idempotency, the SQL
- * console, `rebase.sql`.
+ * console, `corabase.sql`.
  *
  * @module
  */

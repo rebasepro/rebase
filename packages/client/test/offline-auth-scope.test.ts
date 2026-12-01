@@ -162,9 +162,9 @@ describe("cookie mode: before the refresh made on load has answered", () => {
         server.state.refresh = () => refresh.promise;
         server.state.dataReachable = false;
         const store = new MemoryOfflineStore();
-        const rebase = track(client(server, store, { authFlowMode: "cookie" }));
+        const corabase = track(client(server, store, { authFlowMode: "cookie" }));
 
-        const write = rebase.data.table("posts").create({ title: "typed while the session was coming back" });
+        const write = corabase.data.table("posts").create({ title: "typed while the session was coming back" });
         await flush();
         refresh.resolve(tokenResponse("u1"));
         await write;
@@ -178,20 +178,20 @@ describe("cookie mode: before the refresh made on load has answered", () => {
         server.state.refresh = () => refresh.promise;
         server.state.dataReachable = false;
         const store = new MemoryOfflineStore();
-        const rebase = track(client(server, store, { authFlowMode: "cookie" }));
+        const corabase = track(client(server, store, { authFlowMode: "cookie" }));
 
-        const write = rebase.data.table("posts").create({ title: "typed while the session was coming back" });
+        const write = corabase.data.table("posts").create({ title: "typed while the session was coming back" });
         await flush();
         refresh.resolve(tokenResponse("u1"));
         const row = await write;
 
         expect(row.title).toBe("typed while the session was coming back");
         expect(await queuedTitles(store, "u1")).toEqual(["typed while the session was coming back"]);
-        expect(await rebase.offline!.pending()).toHaveLength(1);
+        expect(await corabase.offline!.pending()).toHaveLength(1);
 
         // And it replays as that user once the data API is back.
         server.state.dataReachable = true;
-        await rebase.offline!.sync();
+        await corabase.offline!.sync();
         expect(server.writes.map((w) => w.authorization)).toEqual(["Bearer token-u1"]);
     });
 
@@ -209,8 +209,8 @@ describe("cookie mode: before the refresh made on load has answered", () => {
         const refresh = deferred<Response>();
         server.state.refresh = () => refresh.promise;
         server.state.dataReachable = false;
-        const rebase = track(client(server, store, { authFlowMode: "cookie" }));
-        const read = rebase.data.table("posts").find();
+        const corabase = track(client(server, store, { authFlowMode: "cookie" }));
+        const read = corabase.data.table("posts").find();
         await flush();
         refresh.resolve(tokenResponse("u1"));
 
@@ -223,8 +223,8 @@ describe("cookie mode: before the refresh made on load has answered", () => {
         server.state.refresh = () => refresh.promise;
         server.state.dataReachable = false;
         const store = new RecordingStore();
-        const rebase = track(client(server, store, { authFlowMode: "cookie" }));
-        const posts = rebase.data.table("posts");
+        const corabase = track(client(server, store, { authFlowMode: "cookie" }));
+        const posts = corabase.data.table("posts");
 
         const stop = posts.observe(undefined, () => undefined);
         const work = Promise.allSettled([
@@ -232,8 +232,8 @@ describe("cookie mode: before the refresh made on load has answered", () => {
             posts.findById("p1"),
             posts.create({ title: "draft" }),
             posts.count(),
-            rebase.offline!.pending(),
-            rebase.offline!.sync()
+            corabase.offline!.pending(),
+            corabase.offline!.sync()
         ]);
         await flush();
 
@@ -252,11 +252,11 @@ describe("cookie mode: before the refresh made on load has answered", () => {
         const server = backend();
         server.state.dataReachable = false;
         const store = new MemoryOfflineStore();
-        const rebase = track(client(server, store, { authFlowMode: "cookie" }));
+        const corabase = track(client(server, store, { authFlowMode: "cookie" }));
 
-        await rebase.data.table("posts").create({ title: "written signed out" });
+        await corabase.data.table("posts").create({ title: "written signed out" });
 
-        expect(rebase.auth.getSession()).toBeNull();
+        expect(corabase.auth.getSession()).toBeNull();
         expect(await queuedTitles(store, "anon")).toEqual(["written signed out"]);
     });
 });
@@ -266,9 +266,9 @@ describe("JSON mode: the session stored on the device", () => {
         const server = backend();
         server.state.dataReachable = false;
         const store = new MemoryOfflineStore();
-        const rebase = track(client(server, store, { storage: storageHolding(storedSession("u1", HOUR)) }));
+        const corabase = track(client(server, store, { storage: storageHolding(storedSession("u1", HOUR)) }));
 
-        await rebase.data.table("posts").create({ title: "mine" });
+        await corabase.data.table("posts").create({ title: "mine" });
 
         expect(await queuedTitles(store, "u1")).toEqual(["mine"]);
         expect(await queuedTitles(store, "anon")).toEqual([]);
@@ -279,11 +279,11 @@ describe("JSON mode: the session stored on the device", () => {
         server.state.dataReachable = false;
         server.state.refresh = () => { throw new TypeError("Failed to fetch"); };
         const store = new MemoryOfflineStore();
-        const rebase = track(client(server, store, { storage: storageHolding(storedSession("u1", -60_000)) }));
+        const corabase = track(client(server, store, { storage: storageHolding(storedSession("u1", -60_000)) }));
 
-        await rebase.data.table("posts").create({ title: "mine, offline" });
+        await corabase.data.table("posts").create({ title: "mine, offline" });
 
-        expect(rebase.auth.getSession()?.user.uid).toBe("u1");
+        expect(corabase.auth.getSession()?.user.uid).toBe("u1");
         expect(await queuedTitles(store, "u1")).toEqual(["mine, offline"]);
         expect(await queuedTitles(store, "anon")).toEqual([]);
     });
@@ -299,10 +299,10 @@ describe("JSON mode: the session stored on the device", () => {
 
         // u1's refresh token has since been revoked.
         server.state.dataReachable = false;
-        const rebase = track(client(server, store, { storage: storageHolding(storedSession("u1", -60_000)) }));
-        const posts = rebase.data.table("posts");
-        await rebase.auth.isInitialized();
-        expect(rebase.auth.getSession()).toBeNull();
+        const corabase = track(client(server, store, { storage: storageHolding(storedSession("u1", -60_000)) }));
+        const posts = corabase.data.table("posts");
+        await corabase.auth.isInitialized();
+        expect(corabase.auth.getSession()).toBeNull();
 
         await posts.create({ title: "written signed out" });
         await expect(posts.find()).resolves.toMatchObject({ data: [expect.objectContaining({ title: "written signed out" })] });
@@ -316,64 +316,64 @@ describe("writes queued while signed out, once someone signs in", () => {
         const server = backend();
         server.state.dataReachable = false;
         const store = new MemoryOfflineStore();
-        const rebase = track(client(server, store));
-        await rebase.data.table("posts").create({ title: "written signed out" });
-        expect(await rebase.offline!.pending({ orphaned: true })).toEqual([]);
-        expect(await rebase.offline!.pending()).toHaveLength(1);
+        const corabase = track(client(server, store));
+        await corabase.data.table("posts").create({ title: "written signed out" });
+        expect(await corabase.offline!.pending({ orphaned: true })).toEqual([]);
+        expect(await corabase.offline!.pending()).toHaveLength(1);
         server.state.dataReachable = true;
-        await rebase.auth.signInWithEmail("u1@example.com", "pw");
+        await corabase.auth.signInWithEmail("u1@example.com", "pw");
         await flush();
-        return { server, store, rebase };
+        return { server, store, corabase };
     }
 
     it("are not replayed as the user who signed in", async () => {
-        const { server, rebase } = await signedOutWrite();
+        const { server, corabase } = await signedOutWrite();
 
-        await rebase.offline!.sync();
+        await corabase.offline!.sync();
 
         expect(server.writes).toEqual([]);
-        expect(await rebase.offline!.pending()).toEqual([]);
+        expect(await corabase.offline!.pending()).toEqual([]);
     });
 
     it("are listed by pending({ orphaned: true })", async () => {
-        const { rebase } = await signedOutWrite();
+        const { corabase } = await signedOutWrite();
 
-        const orphaned = await rebase.offline!.pending({ orphaned: true });
+        const orphaned = await corabase.offline!.pending({ orphaned: true });
 
         expect(orphaned.map((m) => (m.data as Record<string, unknown>).title)).toEqual(["written signed out"]);
         expect(orphaned[0]).toMatchObject({ collection: "posts", type: "create" });
     });
 
     it("are discarded by clear({ orphaned: true }), and then never replay — not at sign-out either", async () => {
-        const { server, store, rebase } = await signedOutWrite();
+        const { server, store, corabase } = await signedOutWrite();
 
-        await rebase.offline!.clear({ orphaned: true });
+        await corabase.offline!.clear({ orphaned: true });
 
-        expect(await rebase.offline!.pending({ orphaned: true })).toEqual([]);
+        expect(await corabase.offline!.pending({ orphaned: true })).toEqual([]);
         expect(await store.listQueue("anon|")).toEqual([]);
-        await rebase.auth.signOut();
+        await corabase.auth.signOut();
         await flush();
-        await rebase.offline!.sync();
+        await corabase.offline!.sync();
         expect(server.writes).toEqual([]);
     });
 
     it("clear({ orphaned: true }) leaves the signed-in user's own queue alone", async () => {
-        const { server, store, rebase } = await signedOutWrite();
+        const { server, store, corabase } = await signedOutWrite();
         server.state.dataReachable = false;
-        await rebase.data.table("posts").create({ title: "u1's own" });
+        await corabase.data.table("posts").create({ title: "u1's own" });
 
-        await rebase.offline!.clear({ orphaned: true });
+        await corabase.offline!.clear({ orphaned: true });
 
         expect(await queuedTitles(store, "u1")).toEqual(["u1's own"]);
-        expect(await rebase.offline!.pending()).toHaveLength(1);
+        expect(await corabase.offline!.pending()).toHaveLength(1);
     });
 
     it("left alone, they replay the next time nobody is signed in", async () => {
-        const { server, rebase } = await signedOutWrite();
+        const { server, corabase } = await signedOutWrite();
 
-        await rebase.auth.signOut();
+        await corabase.auth.signOut();
         await flush();
-        await rebase.offline!.sync();
+        await corabase.offline!.sync();
 
         expect(server.writes.map((w) => (w.body as Record<string, unknown>).title)).toEqual(["written signed out"]);
         expect(server.writes[0].authorization).toBeNull();
@@ -385,27 +385,27 @@ describe("signing out, and in as somebody else", () => {
         const server = backend();
         server.state.dataReachable = false;
         const store = new MemoryOfflineStore();
-        const rebase = track(client(server, store, { storage: storageHolding(storedSession("u1", HOUR)) }));
-        const posts = rebase.data.table("posts");
+        const corabase = track(client(server, store, { storage: storageHolding(storedSession("u1", HOUR)) }));
+        const posts = corabase.data.table("posts");
         await posts.create({ title: "u1's draft" });
 
-        await rebase.auth.signOut();
-        await rebase.auth.signInWithEmail("u2@example.com", "pw");
+        await corabase.auth.signOut();
+        await corabase.auth.signInWithEmail("u2@example.com", "pw");
         await flush();
-        await rebase.offline!.sync();
+        await corabase.offline!.sync();
 
         expect(server.writes).toEqual([]);
-        expect(await rebase.offline!.pending()).toEqual([]);
-        expect(await rebase.offline!.pending({ orphaned: true })).toEqual([]);
+        expect(await corabase.offline!.pending()).toEqual([]);
+        expect(await corabase.offline!.pending({ orphaned: true })).toEqual([]);
         await expect(posts.find()).rejects.toThrow();
         expect(await queuedTitles(store, "u1")).toEqual(["u1's draft"]);
 
         // u1 comes back, and their write goes out as them.
         server.state.dataReachable = true;
-        await rebase.auth.signOut();
-        await rebase.auth.signInWithEmail("u1@example.com", "pw");
+        await corabase.auth.signOut();
+        await corabase.auth.signInWithEmail("u1@example.com", "pw");
         await flush();
-        await rebase.offline!.sync();
+        await corabase.offline!.sync();
         expect(server.writes.map((w) => [w.authorization, (w.body as Record<string, unknown>).title]))
             .toEqual([["Bearer token-u1", "u1's draft"]]);
     });

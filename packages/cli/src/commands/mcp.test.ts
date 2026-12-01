@@ -152,7 +152,7 @@ describe("linkOpener", () => {
 
 /* ─── end to end, against a real server ─── */
 
-const CLI = path.resolve(__dirname, "../../bin/replay-edits.js");
+const CLI = path.resolve(__dirname, "../../bin/rebase.js");
 const builtCli = fs.existsSync(CLI) && fs.existsSync(path.resolve(__dirname, "../../dist"));
 
 describe.skipIf(!builtCli)("cora mcp url / connect --print discovers the URL from the server", () => {

@@ -24,7 +24,7 @@ import { pgTable, varchar } from "drizzle-orm/pg-core";
 import { Hono } from "hono";
 import type { BackendBootstrapper, InitializedDriver, CorabaseCallContext } from "@corabase/types";
 import type { LegacyCollectionCallbacks, LegacyCollectionConfig } from "@corabase/common/migrate";
-import { initializeCorabaseBackend, rebase, _resetCorabaseMock, type HonoEnv } from "@corabase/server";
+import { initializeCorabaseBackend, corabase, _resetCorabaseMock, type HonoEnv } from "@corabase/server";
 
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
@@ -141,16 +141,16 @@ describe("a collection callback's `context.client`, on a booted server", () => {
         return driver;
     }
 
-    it("agrees with its type about `data` on a write through `rebase.dataAsAdmin`", async () => {
+    it("agrees with its type about `data` on a write through `corabase.dataAsAdmin`", async () => {
         await boot();
 
-        await rebase.dataAsAdmin.table("widgets").create({ id: "w1", name: "one" });
+        await corabase.dataAsAdmin.table("widgets").create({ id: "w1", name: "one" });
 
         expect(seen).toHaveLength(1);
         const { client } = seen[0];
         // The singleton itself, not a stand-in: its admin plane is the one
-        // `rebase.dataAsAdmin` just wrote through.
-        expect(client.dataAsAdmin).toBe(rebase.dataAsAdmin);
+        // `corabase.dataAsAdmin` just wrote through.
+        expect(client.dataAsAdmin).toBe(corabase.dataAsAdmin);
         expect(exposesData(client)).toBe(CLIENT_DECLARES_DATA);
     });
 
@@ -161,7 +161,7 @@ describe("a collection callback's `context.client`, on a booted server", () => {
 
         expect(seen).toHaveLength(1);
         const { client } = seen[0];
-        expect(client.dataAsAdmin).toBe(rebase.dataAsAdmin);
+        expect(client.dataAsAdmin).toBe(corabase.dataAsAdmin);
         expect(exposesData(client)).toBe(CLIENT_DECLARES_DATA);
     });
 });

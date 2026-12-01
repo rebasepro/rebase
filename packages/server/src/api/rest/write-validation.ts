@@ -474,7 +474,7 @@ export function assertColumnWriteRules(
  *
  * `strictWrites: false` on the table skips the unknown-key half (see below);
  * `assertWritableColumns` in the Postgres driver is the backstop every write
- * passes through, including in-process `rebase.data` writes.
+ * passes through, including in-process `corabase.data` writes.
  *
  * What counts as known:
  * - a column (the foreign key of a `belongsTo` is a column of the table);
@@ -1097,7 +1097,7 @@ function collectMissingRequired(
  * ## In-process writes are exempt, by design
  *
  * This runs on what a *caller sent*, before `beforeSave` gets a chance to fill
- * in or rewrite anything. Server code writing through `rebase.data` is trusted
+ * in or rewrite anything. Server code writing through `corabase.data` is trusted
  * and does not come through here: a hook that stamps a moderation flag, a
  * migration that backfills a column, a seed script. The database's own
  * constraints (NOT NULL, the enum type, a CHECK) hold for those, and for every
@@ -1227,7 +1227,7 @@ export function projectResponseFields<T extends Record<string, unknown>>(
  *
  * It stays at the boundary rather than moving into the driver deliberately: it
  * validates what a *caller sent*, before `beforeSave` gets a chance to fill in
- * or rewrite anything. In-process writes through `rebase.data` are trusted
+ * or rewrite anything. In-process writes through `corabase.data` are trusted
  * server code and are not run through it — which is why `.private()` and
  * `access.write` are enforceable at all: something has to be able to store the
  * password hash.

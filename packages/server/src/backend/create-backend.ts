@@ -350,7 +350,7 @@ export interface AttachRealtimeOptions {
  */
 export interface CorabaseBackend {
     /**
-     * The in-process client — what `rebase` from `@corabase/server` is inside
+     * The in-process client — what `corabase` from `@corabase/server` is inside
      * every request, cron run and job this backend serves (and everywhere,
      * once it is the process default: {@link setDefaultBackend}).
      * `dataAsAdmin`, `sql`, `storage`, `bucket` and `email` call the drivers
@@ -358,6 +358,8 @@ export interface CorabaseBackend {
      * this backend's routes in-process, without an HTTP server and wherever
      * (or whether) the application mounted them.
      */
+    corabase: CorabaseServerClient;
+    /** @deprecated Renamed to `corabase`; the same client. */
     rebase: CorabaseServerClient;
 
     /**
@@ -658,7 +660,7 @@ function resolveProvision(provision: boolean | ProvisionOptions | undefined): Re
  *
  * Writes no process global either. The backend holds its own JWT keys, access
  * model, API-key store, rate-limit counts and client (`backend.services`,
- * `backend.rebase`), and code it runs — a function, a cron job, a hook — sees
+ * `backend.corabase`), and code it runs — a function, a cron job, a hook — sees
  * it as `rebase`. The module-level API (`rebase` outside any request,
  * `verifyAccessToken`, `getAccessModel`, …) answers for the process default,
  * which {@link setDefaultBackend} sets and `initializeCorabaseBackend` sets for
@@ -1406,13 +1408,13 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     // creation time — gates on the same key.
     //
     // Not for a process that forwards its functions to another one: its own
-    // `rebase.functions.invoke(...)` crosses to that process carrying this
+    // `corabase.functions.invoke(...)` crosses to that process carrying this
     // key, and a per-boot key is one the other process never heard of — every
     // call from a hook or a cron job answered 401 "Invalid or expired token".
     if (config.functionsUpstream && !surfaces.functions && !serviceKey) {
         throw new Error(
             "CORABASE_FUNCTIONS_UPSTREAM is set but CORABASE_SERVICE_KEY is not. This process's own " +
-            "rebase.functions calls reach the functions process with the service key, so set CORABASE_SERVICE_KEY " +
+            "corabase.functions calls reach the functions process with the service key, so set CORABASE_SERVICE_KEY " +
             "to the same value on this process and on the functions process."
         );
     }
@@ -1878,7 +1880,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
         }
 
         // Built whether or not the admin surface is served: on a role that
-        // turns it off (a `worker`), the in-process client's `rebase.admin`
+        // turns it off (a `worker`), the in-process client's `corabase.admin`
         // still reaches them — see `inProcessAdmin` below. Building a router
         // loads no user code and opens nothing.
         if (authAdapter && authAdapter.createAdminRoutes) {
@@ -3020,7 +3022,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
         storageRouter.route("/", storageRoutes);
         // Only the HTTP surface is optional. The controller, the registry and
         // the access-control boot guard above are not: a process that serves no
-        // storage routes still hands `rebase.storage` to every function it runs.
+        // storage routes still hands `corabase.storage` to every function it runs.
         storageSurface = storageRouter;
         storageCarriesUploadLimit = true;
     } else {
@@ -3497,7 +3499,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
             }));
             // The Database view's health, advice and catalog, under the same
             // gate, for the default database and every declared SQL one
-            // (`database("analytics")`), keyed as `rebase.sql({ database })` keys them.
+            // (`database("analytics")`), keyed as `corabase.sql({ database })` keys them.
             const dbSqlSources = (): DbSqlSource[] => bootstrappers.flatMap(bootstrapper => {
                 if (bootstrapper === defaultBootstrapper) return [];
                 const result = driverResults.get(bootstrapper);
@@ -3543,7 +3545,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     // they genuinely need route dispatch + middleware — the in-process app
     // `fetch` serves, not the application's, so they answer the same wherever
     // (or whether) the application mounted anything.
-    // `rebase.data` is replaced below with a native driver-backed data plane.
+    // `corabase.data` is replaced below with a native driver-backed data plane.
     const serverClient = createCorabaseClient({
         baseUrl: "http://localhost",
         apiPath: IN_PROCESS_BASE_PATH,
@@ -3570,18 +3572,18 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     // ─── Native data plane ────────────────────────────────────────────────
     // Replace the HTTP-transport data layer with a driver-backed CorabaseData.
     // This eliminates JSON serialize → Hono dispatch → auth → deserialize for
-    // every rebase.data call. RLS semantics are preserved: the driver is scoped
+    // every corabase.data call. RLS semantics are preserved: the driver is scoped
     // once as SERVICE_IDENTITY, matching the identity the service-key HTTP path
     // produced.
     //
     // "Preserved" is the operative word, and it is what the docblocks on this
     // accessor used to deny: `dataAsAdmin` is admin-scoped, NOT RLS-bypassing.
     // See SERVICE_IDENTITY for what that costs you (`policy.serverContext()` is
-    // false for it) and `rebase.sql()` for the accessor that really does bypass.
+    // false for it) and `corabase.sql()` for the accessor that really does bypass.
     const serviceIdentity = SERVICE_IDENTITY;
 
     const scopedDefaultDriver = await scopeDataDriver(defaultDriver, serviceIdentity);
-    // `rebase.dataAsAdmin.myNotes` is the collection whose generated accessor
+    // `corabase.dataAsAdmin.myNotes` is the collection whose generated accessor
     // is `myNotes`, whatever its slug's snake_case or its table is.
     const resolveAccessor = createAccessorSlugResolver(() => tableRegistry.list());
     const defaultData = buildSdkData(scopedDefaultDriver, { resolveAccessor });
@@ -3599,7 +3601,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     );
 
     // Multi-database: scope and wrap each non-default delegate so
-    // rebase.data on a collection routed to another database reaches its driver.
+    // corabase.data on a collection routed to another database reaches its driver.
     const dataSourcesByKey: Record<string, import("@corabase/types").CorabaseSdkData> = {};
     for (const driverKey of driverRegistry.list()) {
         if (driverKey === DEFAULT_DRIVER_ID) continue;
@@ -3626,11 +3628,11 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     //
     // `data` is deleted rather than re-pointed. `createCorabaseClient` above put an
     // HTTP-transport `data` on this object, and for a while the fix was to
-    // overwrite it with the native plane — so `rebase.data` kept working in plain
+    // overwrite it with the native plane — so `corabase.data` kept working in plain
     // JavaScript as a second name for the admin-scoped accessor. That is the
     // thing the type change was for: one name for a privileged plane, visible at
     // the call site. A hidden alias means untyped code can still reach it by the
-    // name that reads user-scoped everywhere else. Removed, so `rebase.data` is
+    // name that reads user-scoped everywhere else. Removed, so `corabase.data` is
     // `undefined` in JavaScript as it is absent in TypeScript.
     Object.assign(serverClient, { dataAsAdmin: serverData });
     // `rebase.sqlAsAdmin`: one statement as the same service identity, under
@@ -3642,7 +3644,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
             if (!scopedDefaultDriver.sql) {
                 throw new Error(
                     `rebase.sqlAsAdmin: the "${scopedDefaultDriver.key}" driver cannot run SQL under row-level security. ` +
-                    "Use rebase.dataAsAdmin, or rebase.sql for owner-level SQL."
+                    "Use corabase.dataAsAdmin, or corabase.sql for owner-level SQL."
                 );
             }
             return scopedDefaultDriver.sql(query, sqlOptions);
@@ -3651,7 +3653,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     delete (serverClient as { data?: unknown }).data;
     logger.debug("Native data plane attached to singleton (bypasses HTTP loop)");
 
-    // Same treatment for storage: server-side `rebase.storage` must talk to the
+    // Same treatment for storage: server-side `corabase.storage` must talk to the
     // controller directly, not loop back through `POST /api/storage/upload`. The
     // loopback carried the service key but still 403'd (the storage route's auth
     // is written for real user/session requests, not the internal self-call), so
@@ -3662,13 +3664,13 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
         Object.assign(serverClient, { storage: storageController });
         logger.debug("Native storage attached to singleton (bypasses HTTP loop)");
     }
-    // `rebase.bucket(media)`: the source a declared bucket names, by handle or
+    // `corabase.bucket(media)`: the source a declared bucket names, by handle or
     // by key, straight to its controller. Refuses an unknown source by name
     // rather than handing back the default — a write that lands in the wrong
     // bucket is the failure that looks like success.
     // Installed unconditionally, like `email`: a backend with no storage at all
     // refuses by name instead of leaving the property undefined, where the
-    // first sign of trouble is `rebase.bucket is not a function` at the call.
+    // first sign of trouble is `corabase.bucket is not a function` at the call.
     Object.assign(serverClient, {
         bucket: (source: import("@corabase/types").ResourceRef) => {
             const key = resourceKeyOf(source);
@@ -3702,7 +3704,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     }
 
     // `CorabaseServerClient` declares `email` as always present, so it has to be.
-    // Left absent, a cron or a custom function calling `rebase.email.send` on a
+    // Left absent, a cron or a custom function calling `corabase.email.send` on a
     // backend without SMTP died on "Cannot read properties of undefined" — a
     // stack trace about a language feature rather than about the thing nobody
     // configured. The stand-in throws a sentence that names the fix, and reports
@@ -3741,7 +3743,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     if (isSQLAdmin(driverAdmin)) {
         // `{ database }` names a declared data source — `database("analytics")`
         // or its key — and the query runs on THAT source's own connection, as
-        // `rebase.dataAsAdmin` does for a collection routed there. It used to be
+        // `corabase.dataAsAdmin` does for a collection routed there. It used to be
         // handed to the default admin as a Postgres database name, which opened
         // `<default host>/analytics`: "database does not exist" when the source
         // lives on another server, and the wrong database, silently, wherever
@@ -3752,7 +3754,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
             if (!source) {
                 const known = bootstrappers.map(b => `"${b.id || b.type}"`).join(", ");
                 throw new Error(
-                    `rebase.sql: no data source "${key}" is configured on this backend. ` +
+                    `corabase.sql: no data source "${key}" is configured on this backend. ` +
                     `Configured: ${known}. Declare it with database("${key}") in config/resources.ts ` +
                     "and bind it — `cora status` shows which variable."
                 );
@@ -3760,7 +3762,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
             const result = driverResults.get(source);
             const admin = result ? source.getAdmin?.(result) : undefined;
             if (!isSQLAdmin(admin)) {
-                throw new Error(`rebase.sql: data source "${key}" is not a SQL database, so it cannot run raw SQL.`);
+                throw new Error(`corabase.sql: data source "${key}" is not a SQL database, so it cannot run raw SQL.`);
             }
             return admin;
         };
@@ -3790,7 +3792,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     // What `rebase` is inside this backend's scope: every request its groups
     // answer, every cron run and job it executes. Not the process's — that is
     // whichever backend `setDefaultBackend` installed.
-    const ownScope: BackendScope = { rebase: serverSingleton };
+    const ownScope: BackendScope = { corabase: serverSingleton };
     // The refetches a change schedules run on timers armed by whatever
     // announced it — change capture's LISTEN connection among them, which is
     // no backend's — so each provider is told which backend it reads for.
@@ -3958,7 +3960,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     //
     // A process that serves no HTTP surface of its own — the `worker` shape —
     // forwards only its own in-process calls: the upstream is how a cron job's
-    // `rebase.functions.invoke(...)` reaches the functions process, and it
+    // `corabase.functions.invoke(...)` reaches the functions process, and it
     // does not turn the worker's port into another door to `/api/functions`.
     const forwardsFunctionsOnlyInProcess = !surfaces.functions
         && !surfaces.auth && !surfaces.data && !surfaces.storage && !surfaces.admin && !surfaces.meta;
@@ -3973,7 +3975,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
         // asked for, wherever the group is mounted.
         functionsSurface = createFunctionsProxy({ upstream: config.functionsUpstream });
         logger.info(forwardsFunctionsOnlyInProcess
-            ? "Forwarding this process's own function calls (rebase.functions) to another process"
+            ? "Forwarding this process's own function calls (corabase.functions) to another process"
             : "Forwarding custom functions to another process", {
             upstream: config.functionsUpstream
         });
@@ -4021,7 +4023,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
                 : { crons: {}, problems: [], failed: [] };
         loadFailures.push(...cronFailures);
         // Each run in this backend's scope, so a handler that imports `rebase`
-        // gets this backend's client — the one `ctx.rebase` is.
+        // gets this backend's client — the one `ctx.corabase` is.
         const loadedCronJobs = [
             ...cronJobsFrom(cronRecord).map(job => ({
                 ...job,
@@ -4037,7 +4039,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
 
         cronScheduler = new CronScheduler();
 
-        // The cron scheduler gets this backend's client, so `ctx.rebase` inside a
+        // The cron scheduler gets this backend's client, so `ctx.corabase` inside a
         // cron handler IS the `rebase` it would import — same object, same type,
         // same `dataAsAdmin` spelling for the admin-scoped plane.
         cronScheduler.setClient(serverSingleton);
@@ -4967,7 +4969,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
         if (announce) logger.debug("Corabase backend mounted", { basePath });
     };
 
-    // What `rebase.admin` and `rebase.cron` reach in-process on a role that
+    // What `corabase.admin` and `corabase.cron` reach in-process on a role that
     // serves no admin surface — a `worker`, where a cron job runs. The account
     // administration the auth adapter answers (users, roles, password resets)
     // and the cron controls, nothing else: those are built from this backend's
@@ -4998,7 +5000,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
         return inProcess;
     };
 
-    // What `backend.rebase.functions`, `.auth` and `.admin` reach on a process
+    // What `backend.corabase.functions`, `.auth` and `.admin` reach on a process
     // whose role turned their surface off — a `worker` turns off every one.
     // There is no route to dispatch into, and the generic envelope ("No route
     // for POST /api/functions/send-digest on this backend.") named no surface,
@@ -5011,7 +5013,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
         if (!functionsSurface) {
             off.push({
                 path: "functions", surface: "functions", roles: "CORABASE_ROLE=worker and CORABASE_ROLE=api",
-                consequence: "rebase.functions has nothing to call in this process",
+                consequence: "corabase.functions has nothing to call in this process",
                 remedy: "Set CORABASE_FUNCTIONS_UPSTREAM to the functions process's URL on this process to forward " +
                     "these calls there, or call the function over HTTP on a process that serves it."
             });
@@ -5019,19 +5021,19 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
         if (!surfaces.auth) {
             off.push({
                 path: "auth", surface: "auth", roles: "CORABASE_ROLE=worker and CORABASE_ROLE=functions",
-                // Every `rebase.auth` call is a person's sign-in flow, behind the
+                // Every `corabase.auth` call is a person's sign-in flow, behind the
                 // rate limits and bot protection meant for public traffic; the
-                // server's own account work is `rebase.admin`, which answers here.
-                consequence: "rebase.auth has nothing to call in this process",
-                remedy: `For account administration from server code use rebase.admin, which works here. ${elsewhere}`
+                // server's own account work is `corabase.admin`, which answers here.
+                consequence: "corabase.auth has nothing to call in this process",
+                remedy: `For account administration from server code use corabase.admin, which works here. ${elsewhere}`
             });
         }
         if (!surfaces.admin) {
             off.push({
                 path: "admin", surface: "admin", roles: "CORABASE_ROLE=worker and CORABASE_ROLE=functions",
                 consequence: adapterAdminRouter || cronSurface
-                    ? "this process carries only the user and role administration (rebase.admin) and the cron controls (rebase.cron) in-process, and this is neither"
-                    : "rebase.admin and rebase.cron have nothing to call in this process",
+                    ? "this process carries only the user and role administration (corabase.admin) and the cron controls (corabase.cron) in-process, and this is neither"
+                    : "corabase.admin and corabase.cron have nothing to call in this process",
                 remedy: elsewhere
             });
         }
@@ -5270,6 +5272,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     logger.debug("Corabase Backend Initialized");
 
     return {
+        corabase: serverSingleton,
         rebase: serverSingleton,
         services,
         // The verdict the routes reach: the same adapter, the same key store.

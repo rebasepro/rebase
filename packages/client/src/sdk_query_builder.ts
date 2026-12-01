@@ -27,7 +27,7 @@ import { mergeIncludeSpecs, normalizeOrderBy } from "@corabase/common";
  * Entity-wrapped results (`FindResponse<M>`).
  *
  * @example
- * const { data } = await rebase.data.posts
+ * const { data } = await corabase.data.posts
  *     .where("status", "==", "published")
  *     .orderBy("created_at", "desc")
  *     .limit(10)

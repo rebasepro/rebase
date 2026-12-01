@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { createTableClient } from "../src/table";
-import { createCorabaseClient as _createRebaseClient } from "../src/index";
+import { createCorabaseClient as _createCorabaseClient } from "../src/index";
 import { buildQueryString, Transport } from "../src/transport";
 import { SDKQueryBuilder } from "../src/sdk_query_builder";
 import { mockRealtime } from "./support/fake-realtime";

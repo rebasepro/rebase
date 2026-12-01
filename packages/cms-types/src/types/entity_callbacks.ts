@@ -11,7 +11,7 @@ import type { GeneratedDatabase, EntityStatus } from "@corabase/types";
  * Register per-collection on the collection's `callbacks` field, or globally
  * via `initializeCorabaseBackend({ callbacks })`. Fires on **every** data path — REST API,
  * WebSocket / realtime subscriptions, and server-side writes through
- * `rebase.dataAsAdmin`.
+ * `corabase.dataAsAdmin`.
  *
  * When both global and per-collection callbacks are registered, execution
  * order is: **global → collection → property callbacks**.

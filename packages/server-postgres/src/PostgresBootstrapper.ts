@@ -1171,8 +1171,8 @@ export async function openPostgresDriver(
     // bypasses RLS. Detect the posture and, when privileged, provision
     // the restricted `cora_user` role and route authenticated
     // requests (reads AND writes) through it. The server context (base
-    // driver / auth flows / `rebase.sql`) stays on the owner connection
-    // and bypasses; `rebase.dataAsAdmin` does NOT — it is scoped with
+    // driver / auth flows / `corabase.sql`) stays on the owner connection
+    // and bypasses; `corabase.dataAsAdmin` does NOT — it is scoped with
     // `withAuth({ uid: "service", roles: ["admin"] })` at boot, so it
     // runs as `cora_user` and its policies are evaluated.
     // Default-on: a privileged connection that cannot be

@@ -7,7 +7,7 @@ import { createPushStore, type PushStore } from "./push-store";
 import { resolveVapid, VAPID_PRIVATE_ENV, VAPID_PUBLIC_ENV } from "./vapid-config";
 import { createWebPushSender } from "./web-push-sender";
 
-/** What boot gets back: `rebase.push`, and the store the routes write to when push can send. */
+/** What boot gets back: `corabase.push`, and the store the routes write to when push can send. */
 export interface PushSetUp {
     /** Whether `push` was switched on at all. Off, no routes are mounted. */
     enabled: boolean;
@@ -21,7 +21,7 @@ export interface PushSetUp {
 const OFF_REASON = "Push notifications are off on this backend. Set `push: true` in the backend options to turn them on.";
 
 /**
- * Turn `push` in the backend options into `rebase.push`: resolve the keys,
+ * Turn `push` in the backend options into `corabase.push`: resolve the keys,
  * create (or, without provisioning, check) the table, and build the service.
  * Never throws: a backend that cannot push still serves everything else, and
  * the reason is logged once and carried by every refusal.

@@ -1,5 +1,5 @@
 /**
- * E2E: `rebase.sql(text, { params })` binds `$n` the way `pg` does, against a
+ * E2E: `corabase.sql(text, { params })` binds `$n` the way `pg` does, against a
  * real Postgres (`utils/positional-params.ts`).
  *
  * Each occurrence of a `$n` used to be bound as a parameter of its own, so a
@@ -20,9 +20,9 @@ import { openCorabase, type OpenedCorabase } from "../../src/index.js";
 
 const REUSED = "SELECT $1 AS a, upper($1) AS b, coalesce($1, 'none') AS c, $1 = 'se' AS same, '$1' AS literal /* $2 */";
 
-describe("rebase.sql positional parameters (E2E)", () => {
+describe("corabase.sql positional parameters (E2E)", () => {
     let container: PgContainer;
-    let rebase: OpenedCorabase;
+    let corabase: OpenedCorabase;
 
     beforeAll(async () => {
         container = await startPgContainer();
@@ -30,11 +30,11 @@ describe("rebase.sql positional parameters (E2E)", () => {
         await client.connect();
         await client.query("CREATE ROLE params_reader NOLOGIN; GRANT params_reader TO CURRENT_USER");
         await client.end();
-        rebase = await openCorabase({ databaseUrl: container.connectionString });
+        corabase = await openCorabase({ databaseUrl: container.connectionString });
     }, 180_000);
 
     afterAll(async () => {
-        await rebase?.close();
+        await corabase?.close();
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
 
@@ -45,11 +45,11 @@ describe("rebase.sql positional parameters (E2E)", () => {
         await client.end();
         expect(expected).toEqual([{ a: "se", b: "SE", c: "se", same: true, literal: "$1" }]);
 
-        expect(await rebase.sql(REUSED, { params: ["se"] })).toEqual(expected);
+        expect(await corabase.sql(REUSED, { params: ["se"] })).toEqual(expected);
     });
 
     it("does the same on the role-switched path", async () => {
-        expect(await rebase.sql(REUSED, { params: ["se"], role: "params_reader" })).toEqual([
+        expect(await corabase.sql(REUSED, { params: ["se"], role: "params_reader" })).toEqual([
             { a: "se", b: "SE", c: "se", same: true, literal: "$1" }
         ]);
     });

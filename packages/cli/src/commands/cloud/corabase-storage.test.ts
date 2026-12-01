@@ -1,6 +1,6 @@
 /**
  * `cora cloud storage` for Corabase Storage, run through the real dispatcher
- * against a fake control plane: what each action sends to `corabase-storage`,
+ * against a fake control plane: what each action sends to `rebase-storage`,
  * what it prints, and what it refuses before sending anything.
  */
 import fs from "fs";

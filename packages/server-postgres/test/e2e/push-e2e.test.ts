@@ -10,7 +10,7 @@
  * - a browser that signs in to another account moves to it;
  * - row-level security: as `cora_user`, a caller reads and deletes their own
  *   browsers and nobody else's, and cannot insert at all;
- * - `rebase.push.sendToUser` reaches every browser of that user, each with the
+ * - `corabase.push.sendToUser` reaches every browser of that user, each with the
  *   payload written for its language, and a 404/410 from the push service
  *   deletes the row while a 500 keeps it;
  * - unsubscribing removes only the caller's own row.
@@ -30,7 +30,7 @@ import type { PushSender, PushTarget } from "@corabase/types";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
-import { initializeCorabaseBackend, rebase, generateVapidKeys, subscriptionIdOf, _resetCorabaseMock } from "../../../server/src/index.js";
+import { initializeCorabaseBackend, corabase, generateVapidKeys, subscriptionIdOf, _resetCorabaseMock } from "../../../server/src/index.js";
 import { generateAccessToken } from "../../../server/src/auth/jwt.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import type { AuthRepository } from "../../../server/src/auth/interfaces.js";
@@ -137,7 +137,7 @@ describe("Web Push (E2E)", () => {
         expect((service.json?.error as { code?: string }).code).toBe("PUSH_NEEDS_A_USER");
         const signedIn = await call("/api/push/key", bearer(token.ada));
         expect(signedIn.status).toBe(200);
-        expect(signedIn.json?.key).toBe(rebase.push.publicKey());
+        expect(signedIn.json?.key).toBe(corabase.push.publicKey());
     });
 
     it("stores a subscription under the caller, keyed by the endpoint's hash", async () => {
@@ -184,7 +184,7 @@ describe("Web Push (E2E)", () => {
         delivered.length = 0;
 
         const words: Record<string, string> = { en: "Your turn", es: "Te toca" };
-        const result = await rebase.push.sendToUser(uid.ada, (s) => ({ title: words[s.lang ?? "en"] ?? words.en, url: "/play" }), {
+        const result = await corabase.push.sendToUser(uid.ada, (s) => ({ title: words[s.lang ?? "en"] ?? words.en, url: "/play" }), {
             ttl: 600, urgency: "high", topic: "daily-go", tag: "daily-go"
         });
 
@@ -195,16 +195,16 @@ describe("Web Push (E2E)", () => {
         expect(byEndpoint[endpoint("ada-laptop")].options).toEqual({ ttl: 600, urgency: "high", topic: "daily-go" });
         expect(delivered.some(d => d.target.endpoint === endpoint("shared-laptop"))).toBe(false);
 
-        const left = (await rebase.push.subscriptionsOf(uid.ada)).map(s => s.id).sort();
+        const left = (await corabase.push.subscriptionsOf(uid.ada)).map(s => s.id).sort();
         expect(left).toEqual([endpoint("ada-phone"), endpoint("ada-laptop"), endpoint("ada-flaky")].map(subscriptionIdOf).sort());
-        const sent = await rebase.push.subscriptionsOf(uid.ada);
+        const sent = await corabase.push.subscriptionsOf(uid.ada);
         expect(sent.find(s => s.id === subscriptionIdOf(endpoint("ada-phone")))?.lastSentAt).toBeInstanceOf(Date);
         expect(sent.find(s => s.id === subscriptionIdOf(endpoint("ada-flaky")))?.lastSentAt).toBeNull();
     });
 
     it("sends to chosen subscriptions by id", async () => {
         delivered.length = 0;
-        const result = await rebase.push.sendToSubscriptions([subscriptionIdOf(endpoint("ada-laptop")), "no-such-id"], { title: "Hi" });
+        const result = await corabase.push.sendToSubscriptions([subscriptionIdOf(endpoint("ada-laptop")), "no-such-id"], { title: "Hi" });
         expect(result).toEqual({ sent: 1, removed: 0, failed: 0 });
         expect(delivered.map(d => d.target.endpoint)).toEqual([endpoint("ada-laptop")]);
     });

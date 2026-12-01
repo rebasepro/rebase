@@ -348,7 +348,7 @@ export const listAnd = (items: string[]): string =>
  * plenty of databases Corabase did not create, and that is the wider convention.
  */
 export function callerIdCall(snapshot: DbSnapshot): string {
-    return snapshot.platform === "rebase" ? `${snapshot.frameworkSchema ?? "cora"}.uid()` : "auth.uid()";
+    return snapshot.platform === "corabase" ? `${snapshot.frameworkSchema ?? "cora"}.uid()` : "auth.uid()";
 }
 
 // ---------------------------------------------------------------------------
@@ -396,7 +396,7 @@ function hasGeneratedPolicyName(policy: DbPolicy): boolean {
  * those is a coincidence, not a contract.
  */
 export function isCorabaseManagedPolicy(snapshot: DbSnapshot, policy: DbPolicy): boolean {
-    if (snapshot.platform !== "rebase") return false;
+    if (snapshot.platform !== "corabase") return false;
     if (CORABASE_HELPER_CALL.test(policy.using ?? "")) return true;
     if (CORABASE_HELPER_CALL.test(policy.withCheck ?? "")) return true;
     return hasGeneratedPolicyName(policy);

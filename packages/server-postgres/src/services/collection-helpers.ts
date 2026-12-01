@@ -165,7 +165,7 @@ export function requireTableAt(path: string, registry: PostgresTableRegistry): R
  * thing against the *config* and is skipped on four paths — `strictWrites:
  * false`, a collection declaring no properties, an auth adapter that owns the
  * body's shape, and a nested route whose target cannot be walked — and it never
- * sees an in-process `rebase.dataAsAdmin` write at all.
+ * sees an in-process `corabase.dataAsAdmin` write at all.
  *
  * It also gives `strictWrites: false` a truthful implementation. The flag is
  * documented for "a column that really does exist which the config never

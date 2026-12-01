@@ -216,7 +216,7 @@ describe("managed boot: a fresh tenant DB serves data with no db push (E2E)", ()
         realtime.rlsUserRole = CORABASE_USER_ROLE;
 
         // Seed through the owner/server context (the trusted plane: an auth
-        // flow, a migration, `rebase.sql`) — it bypasses RLS, exactly as a real
+        // flow, a migration, `corabase.sql`) — it bypasses RLS, exactly as a real
         // deployment's server-side seed would. Not `dataAsAdmin`, which is
         // scoped with `withAuth(SERVICE_IDENTITY)` and is RLS-evaluated.
         await admin.query(`INSERT INTO public.tiers (id, label) VALUES ('t-free', 'Free'), ('t-pro', 'Pro')`);

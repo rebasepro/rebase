@@ -594,7 +594,7 @@ function SyntaxHighlightedSnippet({ baseUrl }: { baseUrl: string }) {
             {"\n\n"}
 
             <span className={kw}>const</span>
-            <span className={tx}> cora </span>
+            <span className={tx}> corabase </span>
             <span className={op}>= </span>
             <span className={fn}>createCorabaseClient</span>
             <span className={op}>{"<"}</span>
@@ -619,7 +619,7 @@ function SyntaxHighlightedSnippet({ baseUrl }: { baseUrl: string }) {
             <span className={op}>);</span>
             {"\n\n"}
 
-            <span className={cm}>{"// Every table is a typed property: rebase.data.<table>"}</span>
+            <span className={cm}>{"// Every table is a typed property: corabase.data.<table>"}</span>
             {"\n"}
             <span className={kw}>const</span>
             <span className={tx}>{" { "}</span>
@@ -629,7 +629,7 @@ function SyntaxHighlightedSnippet({ baseUrl }: { baseUrl: string }) {
             <span className={tx}>{" } "}</span>
             <span className={op}>= </span>
             <span className={kw}>await</span>
-            <span className={tx}> rebase</span>
+            <span className={tx}> corabase</span>
             <span className={op}>.</span>
             <span className={tx}>data</span>
             <span className={op}>.</span>
@@ -647,7 +647,7 @@ function SyntaxHighlightedSnippet({ baseUrl }: { baseUrl: string }) {
             <span className={tx}>{" } "}</span>
             <span className={op}>= </span>
             <span className={kw}>await</span>
-            <span className={tx}> rebase</span>
+            <span className={tx}> corabase</span>
             <span className={op}>.</span>
             <span className={tx}>data</span>
             <span className={op}>.</span>

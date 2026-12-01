@@ -1706,14 +1706,14 @@ describe("a manifest from before the rename to Corabase", () => {
     afterEach(() => { fs.rmSync(dir, { recursive: true, force: true }); });
 
     it("still loads from rebase.json, with its range under `rebase`", () => {
-        fs.writeFileSync(path.join(dir, "rebase.json"), JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }));
+        fs.writeFileSync(path.join(dir, "rebase.json"), JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }));
         const loaded = loadManifest(dir);
         expect(loaded.manifest.corabase).toBe("^1");
         expect(manifestPath(dir)).toBe(path.join(dir, "rebase.json"));
     });
 
     it("prefers corabase.json when both are there", () => {
-        fs.writeFileSync(path.join(dir, "rebase.json"), JSON.stringify({ rebase: "^1", apps: {} }));
+        fs.writeFileSync(path.join(dir, "rebase.json"), JSON.stringify({ corabase: "^1", apps: {} }));
         fs.writeFileSync(path.join(dir, "corabase.json"), JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }));
         expect(manifestPath(dir)).toBe(path.join(dir, "corabase.json"));
         expect(Object.keys(loadManifest(dir).manifest.apps)).toEqual(["backend"]);

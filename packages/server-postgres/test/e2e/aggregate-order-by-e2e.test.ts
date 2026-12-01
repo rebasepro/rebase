@@ -3,7 +3,7 @@
  * same groups, in the same order, over HTTP and in process.
  *
  * `GET /:collection/aggregate?orderBy=` has sorted the groups since grouped
- * aggregates landed. The in-process accessor (`rebase.data.<c>.aggregate`)
+ * aggregates landed. The in-process accessor (`corabase.data.<c>.aggregate`)
  * dropped `orderBy` and answered in group-key order, the HTTP client never put
  * it on the wire, and the SDK type had no `orderBy` to ask with. The HTTP half
  * here is the client's own query string, sent to the route the server mounts;
@@ -64,7 +64,7 @@ describe("aggregate orderBy, over HTTP and in process (E2E)", () => {
         return { status: response.status, rows: body.data ?? [], body };
     }
 
-    /** The in-process door: `rebase.data.orders.aggregate`. */
+    /** The in-process door: `corabase.data.orders.aggregate`. */
     function inProcess(): SDKTableClient<Order> {
         return buildSdkData(driver).table<Order>("orders");
     }

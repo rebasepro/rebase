@@ -3,10 +3,10 @@
  *
  * Model: authenticated (user-context) requests run as the restricted
  * `cora_user` role, so RLS binds EVERY statement — reads and writes. The
- * server context (owner connection / auth flows / `rebase.sql`) bypasses. A
+ * server context (owner connection / auth flows / `corabase.sql`) bypasses. A
  * collection's securityRules are the whole authorization model.
  *
- * `rebase.dataAsAdmin` is NOT in that list, though this header used to say it
+ * `corabase.dataAsAdmin` is NOT in that list, though this header used to say it
  * was: `init.ts` scopes it with `withAuth({ uid: "service", roles: ["admin"] })`,
  * so it is user context with the admin role, not the owner connection. Nothing
  * here exercises it — the object only exists after `initializeCorabaseBackend`.
@@ -409,7 +409,7 @@ describe("Unified RLS enforcement (E2E)", () => {
     it("lets the server context (owner connection) bypass RLS for writes", async () => {
         // The BASE driver is the server context — it never switches role.
         // Scope note: this proves it about the base driver ONLY. It says
-        // nothing about `rebase.dataAsAdmin`, which is a *different object* —
+        // nothing about `corabase.dataAsAdmin`, which is a *different object* —
         // the base driver wrapped in `withAuth(SERVICE_IDENTITY)`.
         await driver.save({
             status: "new",

@@ -5,7 +5,7 @@
  *
  * Every write door of the backend (REST, the socket, MCP, bulk, nested paths,
  * history reverts) hands the driver the request body as JSON parsed it; the
- * in-process SDK (`buildSdkData(driver)` — `rebase.data`, a hook's
+ * in-process SDK (`buildSdkData(driver)` — `corabase.data`, a hook's
  * `context.data`) hands it the caller's object, which may hold a `Date` or a
  * `Buffer`. Both are pinned here by the row Postgres holds afterwards
  * (`to_jsonb` of it), so a change to how a value is accepted cannot change

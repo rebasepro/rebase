@@ -1096,10 +1096,10 @@ function rlsOf(row: TableRow, table: string, context: TableContext): RlsDescript
     if (own.length > 0) return { posture: "rules", rules: own, defaultPolicies: false };
     // RLS on and no policy: only the owner connection reaches the rows. Its
     // nearest posture is "admin-only" — the server's own code
-    // (`rebase.dataAsAdmin`) and admins, which is what Supabase's
+    // (`corabase.dataAsAdmin`) and admins, which is what Supabase's
     // `service_role` was. A rule granting nothing (`using: "false"`) locked
-    // out `rebase.dataAsAdmin` as well, leaving only `rebase.sql()`.
-    context.note(table, `"${table}" has row-level security on and no policy: it is "admin-only", so server code (\`rebase.dataAsAdmin\`) and admins reach it. ` +
+    // out `corabase.dataAsAdmin` as well, leaving only `corabase.sql()`.
+    context.note(table, `"${table}" has row-level security on and no policy: it is "admin-only", so server code (\`corabase.dataAsAdmin\`) and admins reach it. ` +
         "Write `rls: [{ operation: \"all\", using: \"false\" }]` to keep it closed to admins too.", "remark");
     return { posture: "admin-only", rules: [], defaultPolicies: true };
 }

@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach, afterEach, jest } from "@jest/globals
  * generation's `updated`, and that `lastModified` is what the routes build the
  * `ETag` and the transform cache key from — so the stale bytes, or a rendition
  * of them, were served and cached as the current version for as long as the
- * new one stood. The durable rendition cache, functions' `rebase.storage` and
+ * new one stood. The durable rendition cache, functions' `corabase.storage` and
  * every custom path still read through `getObject`.
  */
 import { GCSStorageController } from "../src/storage/GCSStorageController";

@@ -141,7 +141,7 @@ describe("two declared databases", () => {
         expect(Number(policies[0].n)).toBeGreaterThan(0);
 
         // And the routed data plane writes and reads there.
-        const data = server.rebase.dataAsAdmin;
+        const data = server.corabase.dataAsAdmin;
         await data.table("events").create({ title: "boot" });
         const found = await data.table("events").find({});
         expect(found.data.map(r => r.title)).toEqual(["boot"]);

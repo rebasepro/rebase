@@ -1,7 +1,7 @@
 import { Hono, type MiddlewareHandler } from "hono";
 import type { CorabaseServerClient, RegisteredDatabase } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
-import { rebase } from "../singleton";
+import { corabase } from "../singleton";
 import { isHonoLike } from "./hono-like";
 
 /**
@@ -19,7 +19,7 @@ export interface CorabaseFunctionContext<DB = RegisteredDatabase> {
      * `email`, `sql`) of the backend serving the request — the same object
      * the imported `rebase` is there.
      *
-     * `rebase.dataAsAdmin` runs as the service identity
+     * `corabase.dataAsAdmin` runs as the service identity
      * `{ uid: "service", roles: ["admin"] }` — **admin-scoped, not an RLS
      * bypass**. Policies are still evaluated; it passes the default ones
      * through their `rolesOverlap(['admin'])` arm, the same arm an application
@@ -33,17 +33,19 @@ export interface CorabaseFunctionContext<DB = RegisteredDatabase> {
      * - Do not read it as "nobody else can reach these rows". Whatever an
      *   `admin`-roled user can reach, this can, and vice versa.
      *
-     * `rebase.sql()` is the true bypass: it runs on the owner connection and
+     * `corabase.sql()` is the true bypass: it runs on the owner connection and
      * never goes through `withAuth`.
      *
      * For user-scoped queries inside a handler, use the request `driver`
-     * (`c.var.driver`), which carries the caller's identity. (`rebase.data` no
+     * (`c.var.driver`), which carries the caller's identity. (`corabase.data` no
      * longer exists on this type — `dataAsAdmin` is the only name for the
      * admin-scoped accessor.)
      *
      * Typed from the `Database` the project registered on `Register`, or from
      * the type argument of `defineFunction<Database>(…)`; untyped otherwise.
      */
+    corabase: CorabaseServerClient<DB>;
+    /** @deprecated Renamed to `corabase`; the same client. */
     rebase: CorabaseServerClient<DB>;
 }
 
@@ -58,7 +60,7 @@ export interface CorabaseFunctionContext<DB = RegisteredDatabase> {
  * `createCorabaseClient<Database>()` is one implementation for every `Database`.
  */
 function typedSingleton<DB>(): CorabaseServerClient<DB> {
-    return rebase as CorabaseServerClient<unknown> as CorabaseServerClient<DB>;
+    return corabase as CorabaseServerClient<unknown> as CorabaseServerClient<DB>;
 }
 
 /**
@@ -115,12 +117,12 @@ function declaredTimeoutMs(options: DefineFunctionOptions): number | undefined {
  * // so a route appended later at the bottom of the file is unprotected.
  * import { defineFunction, requireAuth } from "@corabase/server/functions";
  *
- * export default defineFunction((app, { rebase }) => {
+ * export default defineFunction((app, { corabase }) => {
  *     app.get("/home", requireAuth, async (c) => {
- *         // `rebase.sql` runs on the owner connection: no RLS, no policies,
+ *         // `corabase.sql` runs on the owner connection: no RLS, no policies,
  *         // every row. It is the most privileged thing in this context —
  *         // more so than `dataAsAdmin`, which is merely admin-scoped.
- *         const [stats] = await rebase.sql(`SELECT count(*) AS n FROM orders`);
+ *         const [stats] = await corabase.sql(`SELECT count(*) AS n FROM orders`);
  *         return c.json({ orders: Number(stats.n) });
  *     });
  * });
@@ -157,7 +159,7 @@ export function defineFunction<DB = RegisteredDatabase>(
 
     const app = new Hono<HonoEnv>();
     if (declareTimeout) app.use("*", declareTimeout);
-    const returned: unknown = definition(app, { rebase: typedSingleton<DB>() });
+    const returned: unknown = definition(app, { corabase: typedSingleton<DB>(), rebase: typedSingleton<DB>() });
     // Duck-typed, as the loader does: an app from another copy of `hono` is
     // not `instanceof` this one, and was replaced by the empty `app`.
     if (!isHonoLike(returned)) return app;

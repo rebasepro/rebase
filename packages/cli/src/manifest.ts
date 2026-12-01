@@ -869,7 +869,7 @@ message: `${MANIFEST_FILENAME} must contain a JSON object` }] };
     }
 
     // `rebase` is this key before the rename to Corabase (2026-11-30).
-    const runtimeRange = typeof raw.corabase === "string" ? raw.corabase : raw.rebase;
+    const runtimeRange = typeof raw.corabase === "string" ? raw.corabase : raw.corabase;
     if (typeof runtimeRange !== "string" || runtimeRange.trim() === "") {
         // `runtime` used to be this key. It now means who owns the backend
         // process, so a manifest still using it at the top level is naming the

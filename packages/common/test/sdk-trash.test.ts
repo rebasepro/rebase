@@ -3,7 +3,7 @@ import { DataDriver, CorabaseSdkData, SDKTableClient } from "@corabase/types";
 
 /**
  * `trash` on the in-process accessor — `context.data.<slug>.trash` in a
- * callback, `rebase.data.<slug>.trash` in a function or a cron — with the same
+ * callback, `corabase.data.<slug>.trash` in a function or a cron — with the same
  * API as the browser client's `client.data.<slug>.trash`.
  *
  * Before it, server code that wanted the trash had no door at all: the read

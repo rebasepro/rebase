@@ -5,7 +5,7 @@
  * A function that enforces its own rules over admin-only tables had two kinds
  * of SQL: the caller's (`getSql(c)`), which would need those tables opened to
  * the caller and with them the public data API, and the owner's
- * (`rebase.sql`), which can run DDL and read the auth schema. What must hold
+ * (`corabase.sql`), which can run DDL and read the auth schema. What must hold
  * for the third:
  *
  * - it reads and writes what the admin policies admit, as `{ uid: "service",
@@ -23,7 +23,7 @@ import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter, createPostgresBootstrapper, createPostgresDatabaseConnection, openCorabase, type OpenedCorabase } from "../../src/index.js";
-import { defineFunction, initializeCorabaseBackend, rebase as serverCorabase, _resetCorabaseMock } from "../../../server/src/index.js";
+import { defineFunction, initializeCorabaseBackend, corabase as serverCorabase, _resetCorabaseMock } from "../../../server/src/index.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import { Hono } from "hono";
 import { tablesFrom, tablesFromCollections } from "../helpers/tables.js";
@@ -158,7 +158,7 @@ async function roundTrips(run: () => Promise<unknown>): Promise<number> {
 
 describe("sqlAsAdmin (E2E)", () => {
     let container: PgContainer;
-    let rebase: OpenedCorabase;
+    let corabase: OpenedCorabase;
     const quiet: Array<{ mockRestore(): void }> = [];
 
     beforeAll(async () => {
@@ -175,56 +175,56 @@ describe("sqlAsAdmin (E2E)", () => {
         } finally {
             await conn.pool.end();
         }
-        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([tickets]).tables });
-        await rebase.sql("INSERT INTO public.tickets (device, plays) VALUES ('d1', 1), ('d2', 2)");
+        corabase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([tickets]).tables });
+        await corabase.sql("INSERT INTO public.tickets (device, plays) VALUES ('d1', 1), ('d2', 2)");
     }, 180_000);
 
     afterAll(async () => {
         Object.defineProperty(pg.Client.prototype, "query", { value: originalQuery, writable: true, configurable: true });
         for (const spy of quiet) spy.mockRestore();
-        await rebase?.close();
+        await corabase?.close();
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
 
     it("reads what the admin policies admit, as the service identity on the request role", async () => {
-        const [who] = await rebase.sqlAsAdmin("SELECT current_user AS role, cora.uid() AS uid, cora.roles() AS roles");
-        expect(who.role).not.toBe((await rebase.sql("SELECT current_user AS role"))[0].role);
+        const [who] = await corabase.sqlAsAdmin("SELECT current_user AS role, cora.uid() AS uid, cora.roles() AS roles");
+        expect(who.role).not.toBe((await corabase.sql("SELECT current_user AS role"))[0].role);
         expect(who).toMatchObject({ uid: "service", roles: "admin" });
-        const rows = await rebase.sqlAsAdmin("SELECT device FROM public.tickets WHERE plays >= $1 ORDER BY device", { params: [1] });
+        const rows = await corabase.sqlAsAdmin("SELECT device FROM public.tickets WHERE plays >= $1 ORDER BY device", { params: [1] });
         expect(rows).toEqual([{ device: "d1" }, { device: "d2" }]);
         // A signed-in user without the admin role sees none of it.
-        const user = await rebase.withAuth({ uid: "u1", roles: [] });
+        const user = await corabase.withAuth({ uid: "u1", roles: [] });
         expect(await user.sql("SELECT device FROM public.tickets")).toEqual([]);
     });
 
     it("writes only with { write: true }", async () => {
         // 25006: cannot execute UPDATE in a read-only transaction.
-        await expect(rebase.sqlAsAdmin("UPDATE public.tickets SET plays = plays + 1 WHERE device = $1", { params: ["d1"] }))
+        await expect(corabase.sqlAsAdmin("UPDATE public.tickets SET plays = plays + 1 WHERE device = $1", { params: ["d1"] }))
             .rejects.toMatchObject({ cause: { code: "25006" } });
-        const updated = await rebase.sqlAsAdmin(
+        const updated = await corabase.sqlAsAdmin(
             "UPDATE public.tickets SET plays = plays + 1 WHERE device = $1 RETURNING plays::int AS plays", { params: ["d1"], write: true });
         expect(updated).toEqual([{ plays: 2 }]);
-        expect(await rebase.sql("SELECT plays::int AS plays FROM public.tickets WHERE device = 'd1'")).toEqual([{ plays: 2 }]);
+        expect(await corabase.sql("SELECT plays::int AS plays FROM public.tickets WHERE device = 'd1'")).toEqual([{ plays: 2 }]);
     });
 
     it("cannot run DDL or change the session", async () => {
-        await expect(rebase.sqlAsAdmin("CREATE TABLE public.sneaky (id int)", { write: true })).rejects.toMatchObject({ code: "SQL_NOT_ALLOWED" });
-        await expect(rebase.sqlAsAdmin("SET ROLE postgres")).rejects.toMatchObject({ code: "SQL_NOT_ALLOWED" });
-        await expect(rebase.sqlAsAdmin("SELECT 1; SELECT 2")).rejects.toMatchObject({ code: "SQL_NOT_ALLOWED" });
+        await expect(corabase.sqlAsAdmin("CREATE TABLE public.sneaky (id int)", { write: true })).rejects.toMatchObject({ code: "SQL_NOT_ALLOWED" });
+        await expect(corabase.sqlAsAdmin("SET ROLE postgres")).rejects.toMatchObject({ code: "SQL_NOT_ALLOWED" });
+        await expect(corabase.sqlAsAdmin("SELECT 1; SELECT 2")).rejects.toMatchObject({ code: "SQL_NOT_ALLOWED" });
     });
 
     it("costs the owner's round trips for a lone read and a lone write: one each", async () => {
         const read = "SELECT device, plays FROM public.tickets WHERE device = $1";
         const write = "UPDATE public.tickets SET plays = plays + 1 WHERE device = $1 RETURNING plays";
         // Warm the pool and the per-statement caches first.
-        await rebase.sqlAsAdmin(read, { params: ["d2"] });
-        await rebase.sqlAsAdmin(write, { params: ["d2"], write: true });
-        await rebase.sql(read, { params: ["d2"] });
+        await corabase.sqlAsAdmin(read, { params: ["d2"] });
+        await corabase.sqlAsAdmin(write, { params: ["d2"], write: true });
+        await corabase.sql(read, { params: ["d2"] });
 
-        const owner = { read: await roundTrips(() => rebase.sql(read, { params: ["d2"] })), write: await roundTrips(() => rebase.sql(write, { params: ["d2"] })) };
+        const owner = { read: await roundTrips(() => corabase.sql(read, { params: ["d2"] })), write: await roundTrips(() => corabase.sql(write, { params: ["d2"] })) };
         const asAdmin = {
-            read: await roundTrips(() => rebase.sqlAsAdmin(read, { params: ["d2"] })),
-            write: await roundTrips(() => rebase.sqlAsAdmin(write, { params: ["d2"], write: true }))
+            read: await roundTrips(() => corabase.sqlAsAdmin(read, { params: ["d2"] })),
+            write: await roundTrips(() => corabase.sqlAsAdmin(write, { params: ["d2"], write: true }))
         };
         expect(owner).toEqual({ read: 1, write: 1 });
         expect(asAdmin).toEqual(owner);

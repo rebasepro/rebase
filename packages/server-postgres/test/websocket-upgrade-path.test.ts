@@ -101,13 +101,13 @@ describe("the realtime socket answers its own path, and only that", () => {
         ["the host's socket mounted first", "host-first"]
     ])("a host's own WebSocket on /chat works beside it (%s)", async (_label, order) => {
         const server = createServer();
-        let rebase: ReturnType<typeof corabaseSocketOn>;
+        let corabase: ReturnType<typeof corabaseSocketOn>;
         if (order === "rebase-first") {
-            rebase = corabaseSocketOn(server);
+            corabase = corabaseSocketOn(server);
             hostChatOn(server);
         } else {
             hostChatOn(server);
-            rebase = corabaseSocketOn(server);
+            corabase = corabaseSocketOn(server);
         }
         const port = await listen(server);
 
@@ -115,25 +115,25 @@ describe("the realtime socket answers its own path, and only that", () => {
         expect(chat.kind).toBe("open");
         if (chat.kind !== "open") return;
         expect(await withTimeout(chat.firstMessage, "<nothing>")).toBe("chat-hello");
-        expect(rebase.addClient).not.toHaveBeenCalled();
+        expect(corabase.addClient).not.toHaveBeenCalled();
 
         expect(await answer(port, "/")).toBe("open");
-        expect(rebase.addClient).toHaveBeenCalledTimes(1);
+        expect(corabase.addClient).toHaveBeenCalledTimes(1);
     });
 
     it("an upgrade nothing else claims is answered 404, not left hanging", async () => {
         const server = createServer();
-        const rebase = corabaseSocketOn(server);
+        const corabase = corabaseSocketOn(server);
         const port = await listen(server);
 
         expect(await answer(port, "/elsewhere")).toBe("refused 404");
-        expect(rebase.addClient).not.toHaveBeenCalled();
+        expect(corabase.addClient).not.toHaveBeenCalled();
         expect(await answer(port, "/")).toBe("open");
     });
 
     it("answers on the configured path, ignoring a trailing slash and the query", async () => {
         const server = createServer();
-        const rebase = corabaseSocketOn(server, "/app");
+        const corabase = corabaseSocketOn(server, "/app");
         const port = await listen(server);
 
         for (const path of ["/app", "/app/", "/app?rebase_caps=heartbeat"]) {
@@ -142,7 +142,7 @@ describe("the realtime socket answers its own path, and only that", () => {
         for (const path of ["/", "/application", "/app/api"]) {
             expect([path, await answer(port, path)]).toEqual([path, "refused 404"]);
         }
-        expect(rebase.addClient).toHaveBeenCalledTimes(3);
+        expect(corabase.addClient).toHaveBeenCalledTimes(3);
     });
 
     it("behind a dispatcher that lifts its listener and re-dispatches what it does not claim", async () => {
@@ -151,7 +151,7 @@ describe("the realtime socket answers its own path, and only that", () => {
         // no route claims is handed to them — so the socket's listener runs
         // while it is not registered, and the dispatcher is the only one.
         const server = createServer();
-        const rebase = corabaseSocketOn(server);
+        const corabase = corabaseSocketOn(server);
 
         const studio = new WebSocketServer({ noServer: true });
         studio.on("connection", (socket) => socket.send("studio-hello"));
@@ -171,7 +171,7 @@ describe("the realtime socket answers its own path, and only that", () => {
         if (bridged.kind === "open") expect(await withTimeout(bridged.firstMessage, "<nothing>")).toBe("studio-hello");
 
         expect(await answer(port, "/")).toBe("open");
-        expect(rebase.addClient).toHaveBeenCalledTimes(1);
+        expect(corabase.addClient).toHaveBeenCalledTimes(1);
 
         expect(await answer(port, "/nope")).toBe("refused 404");
     });

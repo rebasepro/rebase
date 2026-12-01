@@ -455,7 +455,7 @@ export interface CorabaseWebSocket {
 /**
  * The single, canonical Corabase client interface.
  *
- * Used everywhere: the server-side `rebase` singleton, the SDK's
+ * Used everywhere: the server-side `corabase` singleton, the SDK's
  * `createCorabaseClient()`, React context, cron job context, etc.
  *
  * Core fields (`data`, `auth`) are always present. Everything else
@@ -519,11 +519,11 @@ export interface CorabaseClient<DB = unknown> {
      *
      * ```ts
      * import { media } from "../../config/resources";
-     * await rebase.bucket(media).putObject({ key, file });
+     * await corabase.bucket(media).putObject({ key, file });
      * ```
      *
      * Named after the constructor: `bucket("media")` declares it, and
-     * `rebase.bucket(media)` reaches it — the same name, spelled once. A string
+     * `corabase.bucket(media)` reaches it — the same name, spelled once. A string
      * key is accepted for callers that only have one. Throws on a source the
      * backend did not register, naming the ones it did, rather than silently
      * serving the default — the failure that used to look like an upload that
@@ -659,7 +659,7 @@ export interface CorabaseClient<DB = unknown> {
 // ─── CorabaseServerClient ──────────────────────────────────────────────────────
 
 /**
- * The server-side Corabase surface — the shape of the `rebase` singleton exported
+ * The server-side Corabase surface — the shape of the `corabase` singleton exported
  * from `@corabase/server`.
  *
  * Narrows {@link CorabaseClient} to the guarantees that always hold on the server:
@@ -721,7 +721,7 @@ export interface CorabaseServerClient<DB = RegisteredDatabase> extends Omit<Cora
      * Nothing about that is a problem for a Node deployment, and it is not a
      * reason to avoid it there. It is a reason not to build a function's *only*
      * data path on it if that function may later move: `c.get("driver")` and
-     * `rebase.dataAsAdmin` go over the same wire wherever they run. A function
+     * `corabase.dataAsAdmin` go over the same wire wherever they run. A function
      * that genuinely needs raw SQL can ask `runtimeKey()` and degrade, rather
      * than discovering it at the call.
      *

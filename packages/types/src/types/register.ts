@@ -4,8 +4,8 @@ import type { DatabaseOf } from "../schema/infer";
  * The project-wide registry of a project's data types, filled by module augmentation.
  *
  * Empty by default, and every server-side data surface is untyped while it is:
- * `context.data`, `rebase.dataAsAdmin`, a cron's `ctx.rebase` and a function's
- * `ctx.rebase` accept any collection by any name and hand back open records.
+ * `context.data`, `corabase.dataAsAdmin`, a cron's `ctx.corabase` and a function's
+ * `ctx.corabase` accept any collection by any name and hand back open records.
  *
  * A project that generated its types with `cora generate-sdk` registers its
  * `Database` once, in any file the TypeScript program includes:

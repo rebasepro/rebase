@@ -76,9 +76,9 @@ export type {
 } from "./baas";
 
 // =============================================================================
-// Server-side singleton (import { rebase } from "@corabase/server")
+// Server-side singleton (import { corabase } from "@corabase/server")
 // =============================================================================
-export { rebase, _setCorabaseMock, _setRebaseMock, _resetCorabaseMock, _resetRebaseMock } from "./singleton";
+export { corabase, rebase, _setCorabaseMock, _setRebaseMock, _resetCorabaseMock, _resetRebaseMock } from "./singleton";
 
 // Collection callbacks are plain functions: one combines sets of them, the
 // other builds the `context` one is called with, so a hook can be run from a
@@ -321,7 +321,7 @@ export { ETAG_HEADER, IF_MATCH_HEADER, assertIfMatch, rowETag, versionColumn } f
 // Email
 // =============================================================================
 export * from "./email";
-// Web Push: `push: true` in the backend options, `rebase.push` to send.
+// Web Push: `push: true` in the backend options, `corabase.push` to send.
 export type { PushOptions } from "./push/push-options";
 export { generateVapidKeys } from "./push/web-push-crypto";
 export type { VapidKeys } from "./push/web-push-crypto";

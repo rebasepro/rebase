@@ -13,7 +13,7 @@ import {
 } from "@corabase/types";
 
 /**
- * `iterate()` / `findAll()` on the **in-process** accessor — `rebase.data.*`
+ * `iterate()` / `findAll()` on the **in-process** accessor — `corabase.data.*`
  * and `context.data.*`.
  *
  * The HTTP client has the same helpers, backed by the same engine. If one of

@@ -34,8 +34,8 @@ import { _setCorabaseResolver } from "../singleton";
 
 /** What module-level handles reach for, on one backend's behalf. */
 export interface BackendScope {
-    /** The backend's in-process client — what `rebase` is inside its scope. */
-    rebase: CorabaseServerClient;
+    /** The backend's in-process client — what `corabase` is inside its scope. */
+    corabase: CorabaseServerClient;
     /** How the backend publishes to its topics, when it declares any. */
     topics?: TopicRuntime;
     /** How the backend enqueues on its queues, when it declares any. */
@@ -60,7 +60,7 @@ let hooksInstalled = false;
 function installHooks(): void {
     if (hooksInstalled) return;
     hooksInstalled = true;
-    const previous = _setCorabaseResolver(() => scope.getStore()?.rebase ?? previous?.() ?? null);
+    const previous = _setCorabaseResolver(() => scope.getStore()?.corabase ?? previous?.() ?? null);
     setTopicRuntime(scopedTopics);
     setQueueRuntime(scopedQueues);
 }
@@ -93,7 +93,7 @@ const scopedQueues: QueueRuntime = {
 
 /**
  * Run `fn` on a backend's behalf: inside it, and in everything it awaits,
- * `rebase` is `backend.rebase` and topics and queues publish through the
+ * `rebase` is `backend.corabase` and topics and queues publish through the
  * backend's own runtimes.
  */
 export function runInBackendScope<T>(backend: BackendScope, fn: () => T): T {

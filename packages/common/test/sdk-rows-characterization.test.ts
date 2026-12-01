@@ -3,7 +3,7 @@ import { buildSdkData, withETag } from "../src";
 import { DataDriver, CorabaseApiError, CorabaseClientError, CorabaseSdkData, SDKTableClient, isUnsupported, type RestFetchService } from "@corabase/types";
 
 /**
- * What the in-process SDK (`buildSdkData(driver)` — `rebase.data`, a hook's
+ * What the in-process SDK (`buildSdkData(driver)` — `corabase.data`, a hook's
  * `context.data`) hands back and refuses, pinned before it stopped being
  * derived from the admin's `Entity` accessor. Each case here is a behaviour
  * the Entity detour produced and that the row path must keep: the copy of each

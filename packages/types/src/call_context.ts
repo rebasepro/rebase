@@ -15,7 +15,7 @@ import type { CallerCredential } from "./types/api_keys";
  * callback deliberately needs an admin's reach.
  *
  * `data` is left off because server-side there is none. The object is the
- * `rebase` singleton, which omits `data` so that its admin-scoped plane has
+ * `corabase` singleton, which omits `data` so that its admin-scoped plane has
  * exactly one name. This used to be declared as the full `CorabaseClient`, so
  * `context.client.data.table(…)` compiled and then threw "Cannot read
  * properties of undefined" in production. In the browser the panel's client
@@ -99,7 +99,7 @@ export type CorabaseCallContext<USER extends User = User, DB = RegisteredDatabas
      *   user-scoped. The callback runs on the RLS-bound transaction opened for
      *   that request, so policies apply to reads *and* writes — a callback
      *   cannot see a row its caller could not.
-     * - Triggered by **`rebase.dataAsAdmin` or a cron** (the same singleton):
+     * - Triggered by **`corabase.dataAsAdmin` or a cron** (the same singleton):
      *   admin-scoped, not unscoped. That driver is scoped as
      *   `{ uid: "service", roles: ["admin"] }`, so the callback still runs on an
      *   RLS-bound transaction — policies are evaluated against that identity.
@@ -168,7 +168,7 @@ export type CorabaseCallContext<USER extends User = User, DB = RegisteredDatabas
     /**
      * The API key the write was made with, when it was one: its `kind`, `id`
      * and `name`. Absent for a person's own session, a service-key request,
-     * server-context work (`rebase.dataAsAdmin`, crons) and in the browser.
+     * server-context work (`corabase.dataAsAdmin`, crons) and in the browser.
      *
      * A personal key acts as its owner, so {@link user} is the owner whether
      * they saved by hand or a CI job wrote with their key. Read this to tell

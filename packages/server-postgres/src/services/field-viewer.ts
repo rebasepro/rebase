@@ -25,7 +25,7 @@ import type { TableDescriptor } from "@corabase/types";
  *    subscriber receives.
  *
  * Deliberately `run()` and not `enterWith()`. `enterWith` persists past the call
- * that made it, so a `rebase.dataAsAdmin` read inside a user's request — a
+ * that made it, so a `corabase.dataAsAdmin` read inside a user's request — a
  * `beforeSave` hook, an `afterRead` hook — would leave the admin viewer in place
  * for the rest of that request and strip nothing from what the user is served.
  *
@@ -53,7 +53,7 @@ export function withFieldViewer<T>(viewer: FieldViewer | undefined, fn: () => T)
 
 /**
  * The caller the current read is for, or `undefined` on the trusted server plane
- * — an in-process `rebase.data` call on the base driver, a migration, the auth
+ * — an in-process `corabase.data` call on the base driver, a migration, the auth
  * adapter reading a password hash to verify it.
  *
  * Absence cannot be reached from outside: every API ingress scopes its driver

@@ -1,10 +1,10 @@
 /**
  * The in-process client on a backend that serves part of the API.
  *
- * `backend.rebase.functions`, `.auth` and `.admin` dispatch into the backend's
+ * `backend.corabase.functions`, `.auth` and `.admin` dispatch into the backend's
  * own routes, so on a process whose role turned a surface off — `worker` turns
  * off all of them — there is no route to reach. A cron job calling
- * `rebase.functions.invoke("send-digest")` works under `CORABASE_ROLE=all` and,
+ * `corabase.functions.invoke("send-digest")` works under `CORABASE_ROLE=all` and,
  * after the documented move of cron to a worker, failed every night with
  * "No route for POST /api/functions/send-digest on this backend.": a sentence
  * that names no surface, no role and nothing to do. It now says which surface
@@ -18,7 +18,7 @@
  *   are carried in-process whatever the role serves; the rest of the admin
  *   group (backups, logs, …) answers the named refusal.
  * - `auth` — a person's sign-in flows, refused by name, pointing at
- *   `rebase.admin`.
+ *   `corabase.admin`.
  */
 import { afterAll, describe, expect, it } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
@@ -97,7 +97,7 @@ afterAll(async () => {
 
 /** An accessor the in-process client always carries, typed optional on the shared client type. */
 function present<T>(accessor: T | undefined, name: string): T {
-    if (!accessor) throw new Error(`backend.rebase.${name} is missing`);
+    if (!accessor) throw new Error(`backend.corabase.${name} is missing`);
     return accessor;
 }
 
@@ -111,7 +111,7 @@ function hasEmailReset(auth: AuthClient): auth is AuthClient & { resetPasswordFo
 }
 
 function askEmailReset(auth: AuthClient, email: string): Promise<unknown> {
-    if (!hasEmailReset(auth)) throw new Error("backend.rebase.auth has no resetPasswordForEmail");
+    if (!hasEmailReset(auth)) throw new Error("backend.corabase.auth has no resetPasswordForEmail");
     return auth.resetPasswordForEmail(email);
 }
 
@@ -129,12 +129,12 @@ async function refusal(call: Promise<unknown>): Promise<string> {
 describe("the in-process client on a trimmed role", () => {
     it("reaches the function where the functions surface is on", async () => {
         const backend = await make();
-        expect(await present(backend.rebase.functions, "functions").invoke("ping", {})).toEqual({ pong: true });
+        expect(await present(backend.corabase.functions, "functions").invoke("ping", {})).toEqual({ pong: true });
     });
 
     it("names the functions surface, and what to do, where it is off", async () => {
         const backend = await make(WORKER);
-        const said = await refusal(present(backend.rebase.functions, "functions").invoke("ping", {}));
+        const said = await refusal(present(backend.corabase.functions, "functions").invoke("ping", {}));
         expect(said).toMatch(/^404 NOT_FOUND /);
         expect(said).toContain("functions surface is off");
         expect(said).toContain("CORABASE_ROLE=worker");
@@ -146,38 +146,38 @@ describe("the in-process client on a trimmed role", () => {
         // them for a digest: the adapter's admin routes load no user code, so
         // the worker carries them in-process.
         const backend = await make(WORKER);
-        expect(await present(backend.rebase.admin, "admin").listUsers()).toMatchObject({ users: [], total: 0 });
+        expect(await present(backend.corabase.admin, "admin").listUsers()).toMatchObject({ users: [], total: 0 });
     });
 
     it("reaches the cron controls where the cron surface is off", async () => {
         const backend = await make(WORKER);
-        const listing = await present(backend.rebase.cron, "cron").listJobs();
+        const listing = await present(backend.corabase.cron, "cron").listJobs();
         expect(JSON.stringify(listing)).toContain("nightly");
     });
 
     it("names the admin surface for the admin routes a worker does not carry", async () => {
         const backend = await make(WORKER);
-        const said = await refusal(present(backend.rebase.backups, "backups").list());
+        const said = await refusal(present(backend.corabase.backups, "backups").list());
         expect(said).toMatch(/^404 NOT_FOUND /);
         expect(said).toContain("admin surface is off");
         expect(said).toContain("only the user and role administration");
     });
 
-    it("names the auth surface, and points at rebase.admin, where it is off", async () => {
+    it("names the auth surface, and points at corabase.admin, where it is off", async () => {
         const backend = await make(WORKER);
-        const said = await refusal(askEmailReset(present(backend.rebase.auth, "auth"), "ada@example.com"));
+        const said = await refusal(askEmailReset(present(backend.corabase.auth, "auth"), "ada@example.com"));
         expect(said).toMatch(/^404 NOT_FOUND /);
         expect(said).toContain("auth surface is off");
-        expect(said).toContain("use rebase.admin");
+        expect(said).toContain("use corabase.admin");
     });
 
     it("on the functions role, serves its functions and the account administration in-process", async () => {
-        // A function calling `rebase.admin.*` from a handler: the functions
+        // A function calling `corabase.admin.*` from a handler: the functions
         // role serves no admin surface either.
         const backend = await make(FUNCTIONS);
-        expect(await present(backend.rebase.functions, "functions").invoke("ping", {})).toEqual({ pong: true });
-        expect(await present(backend.rebase.admin, "admin").listUsers()).toMatchObject({ users: [], total: 0 });
-        const said = await refusal(askEmailReset(present(backend.rebase.auth, "auth"), "ada@example.com"));
+        expect(await present(backend.corabase.functions, "functions").invoke("ping", {})).toEqual({ pong: true });
+        expect(await present(backend.corabase.admin, "admin").listUsers()).toMatchObject({ users: [], total: 0 });
+        const said = await refusal(askEmailReset(present(backend.corabase.auth, "auth"), "ada@example.com"));
         expect(said).toContain("auth surface is off");
     });
 

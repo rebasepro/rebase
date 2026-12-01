@@ -1350,7 +1350,7 @@ export function detectPlatform(allSchemas: string[], roles: DbRole[]): DbSnapsho
     // cluster-wide, so any database on a server that also hosts a Corabase app
     // was labelled Corabase — fixes printed `cora.uid()`, which does not exist
     // there, and uid tautologies were graded critical.
-    if (schema.has("cora") || schema.has("rebase")) return "rebase";
+    if (schema.has("cora") || schema.has("rebase")) return "corabase";
     if (role.has("web_anon")) return "postgrest";
     if (role.has("neon_superuser") || schema.has("neon")) return "neon";
 

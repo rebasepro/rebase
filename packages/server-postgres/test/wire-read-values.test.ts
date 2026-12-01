@@ -6,7 +6,7 @@
  * Two consumers read rows in-process and must keep reading exactly these
  * values:
  *
- * - the in-process SDK (`buildSdkData(driver)` — `rebase.data`, a hook's
+ * - the in-process SDK (`buildSdkData(driver)` — `corabase.data`, a hook's
  *   `context.data`, the cloud control plane's backend): `find` / `findById`,
  *   with and without `include`;
  * - the wire: what REST and every socket frame serialise (`JSON.stringify` of

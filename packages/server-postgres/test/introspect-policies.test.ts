@@ -146,7 +146,7 @@ describe("writing a table's policies into its `rls`", () => {
     });
 
     it("writes \"admin-only\" for RLS on with no policy at all: server code and admins, as Supabase's service_role", () => {
-        // A rule granting nothing also locked out `rebase.dataAsAdmin`.
+        // A rule granting nothing also locked out `corabase.dataAsAdmin`.
         const source = generated([], true);
         expect(source).toContain(`rls: "admin-only"`);
         expect(source).not.toContain("customers_closed");

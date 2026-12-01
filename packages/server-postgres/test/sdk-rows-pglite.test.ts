@@ -1,5 +1,5 @@
 /**
- * The in-process SDK (`buildSdkData(driver)` — `rebase.data`, a hook's
+ * The in-process SDK (`buildSdkData(driver)` — `corabase.data`, a hook's
  * `context.data`) against a real Postgres (PGlite), over the surface
  * `wire-read-values` / `wire-write-values` do not pin: the find options,
  * reads by id on a single, a composite and a non-`id` key, a view, every

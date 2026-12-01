@@ -124,7 +124,7 @@ const usersCollection: PostgresCollectionConfig = {
             }
         }
     },
-    // Redact PII at the driver level (runs on REST, realtime, and `rebase.data`).
+    // Redact PII at the driver level (runs on REST, realtime, and `corabase.data`).
     callbacks: {
         afterRead: ({ row }) => maskValues(row, {
             email: maskEmail,

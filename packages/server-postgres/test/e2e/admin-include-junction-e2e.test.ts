@@ -1,5 +1,5 @@
 /**
- * E2E: a cron reading a many-to-many through `rebase.dataAsAdmin` gets every
+ * E2E: a cron reading a many-to-many through `corabase.dataAsAdmin` gets every
  * edge, on a junction whose endpoints are owner-scoped.
  *
  * ## Why this is pinned
@@ -131,8 +131,8 @@ describe("a cron's dataAsAdmin include through an owner-scoped junction (E2E)", 
             definition: defineCron({
                 name: "Agent worker",
                 schedule: "* * * * *",
-                async handler({ rebase }) {
-                    const result = await rebase.dataAsAdmin.table("segments").find(SEGMENT_WITH_COMPANIES);
+                async handler({ corabase }) {
+                    const result = await corabase.dataAsAdmin.table("segments").find(SEGMENT_WITH_COMPANIES);
                     read = result.data as SegmentRow[];
                 }
             })

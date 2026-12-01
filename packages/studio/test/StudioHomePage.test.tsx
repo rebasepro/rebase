@@ -126,7 +126,7 @@ describe("StudioHomePage Component", () => {
     it("says the SDK comes from `cora dev`, without npx, and queries through typed accessors", () => {
         // It told a scaffold to run `npx cora generate-sdk` (scaffolds are
         // pnpm, and `cora dev` already writes the SDK), imported a path no
-        // scaffold has, and queried `rebase.data.collection('posts')`, which
+        // scaffold has, and queried `corabase.data.collection('posts')`, which
         // the client no longer has and a blank project has no table for.
         const { container } = render(<StudioHomePage />);
         const text = container.textContent ?? "";
@@ -136,7 +136,7 @@ describe("StudioHomePage Component", () => {
         expect(text).toContain("cora generate-sdk");
         expect(text).not.toContain("npx");
         expect(text).not.toContain(".collection(");
-        expect(text).toContain("rebase.data.users.find();");
+        expect(text).toContain("corabase.data.users.find();");
     });
 
     it("renders additional children when provided", () => {

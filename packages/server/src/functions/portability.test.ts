@@ -371,6 +371,7 @@ describe("the portable surface keeps its shape", () => {
      */
     const PUBLISHED = [
         "defineFunction",
+        "corabase",
         "rebase",
         "logger",
         "getUser",

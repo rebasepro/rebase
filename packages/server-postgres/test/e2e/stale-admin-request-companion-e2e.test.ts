@@ -77,7 +77,7 @@ const SERVICE_KEY = "stale-companion-e2e-service-key-0123456789abcdef";
 describe("a companion follows its rule (E2E)", () => {
     let container: PgContainer;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let rebase: OpenedCorabase;
+    let corabase: OpenedCorabase;
     const backends: Array<Awaited<ReturnType<typeof initializeCorabaseBackend>>> = [];
 
     async function boot(collections: LegacyCollectionConfig, provision = true, others: LegacyCollectionConfig[] = [opsBefore]): Promise<void> {
@@ -94,19 +94,19 @@ describe("a companion follows its rule (E2E)", () => {
 
     /** What `db push` does with policies: `policies.sql`, then its orphan cleanup. */
     async function push(collections: LegacyCollectionConfig): Promise<void> {
-        await rebase.sql(generatePostgresPoliciesDdl(compileSet([collections])));
+        await corabase.sql(generatePostgresPoliciesDdl(compileSet([collections])));
         const drift = await checkPolicyDrift(connection.pool, compileSet([collections]), { adminRoleAvailable: true });
         await dropOrphanedPolicies(connection.pool, drift, compileSet([collections]));
     }
 
     /** What `db migrate` does: replay `policies.sql`, then sweep stale companions. */
     async function migrate(collections: LegacyCollectionConfig): Promise<void> {
-        await rebase.sql(generatePostgresPoliciesDdl(compileSet([collections])));
+        await corabase.sql(generatePostgresPoliciesDdl(compileSet([collections])));
         await dropStaleAdminRequestCompanions(connection.pool, compileSet([collections]), { adminRoleAvailable: true });
     }
 
     async function companions(table = "notes"): Promise<string[]> {
-        const rows = await rebase.sql("SELECT cmd, policyname FROM pg_policies WHERE tablename = $1 AND 'cora_admin_request' = ANY(roles) ORDER BY 1, 2", { params: [table] });
+        const rows = await corabase.sql("SELECT cmd, policyname FROM pg_policies WHERE tablename = $1 AND 'cora_admin_request' = ANY(roles) ORDER BY 1, 2", { params: [table] });
         return rows.map(row => `${String(row.cmd)} ${String(row.policyname)}`);
     }
 
@@ -132,13 +132,13 @@ describe("a companion follows its rule (E2E)", () => {
         container = await startPgContainer();
         connection = createPostgresDatabaseConnection(container.connectionString);
         await boot(before);
-        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([before]).tables });
-        await rebase.sql("INSERT INTO public.notes (owner_id) SELECT 'u' || g FROM generate_series(1, 10) g");
-        await rebase.sql("INSERT INTO public.ops (owner_id) SELECT 'u' || g FROM generate_series(1, 10) g");
+        corabase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([before]).tables });
+        await corabase.sql("INSERT INTO public.notes (owner_id) SELECT 'u' || g FROM generate_series(1, 10) g");
+        await corabase.sql("INSERT INTO public.ops (owner_id) SELECT 'u' || g FROM generate_series(1, 10) g");
     }, 240_000);
 
     afterAll(async () => {
-        await rebase?.close();
+        await corabase?.close();
         for (const backend of backends) await backend.shutdown(1_000).catch(() => {});
         _resetCorabaseMock();
         await connection?.pool.end().catch(() => {});
@@ -176,12 +176,12 @@ describe("a companion follows its rule (E2E)", () => {
     it("keeps no companion on a push once another role holds cora_admin_request", async () => {
         await boot(before);
         expect(await companions()).toHaveLength(2);
-        await rebase.sql("CREATE ROLE stranger NOLOGIN; GRANT cora_admin_request TO stranger WITH INHERIT TRUE");
+        await corabase.sql("CREATE ROLE stranger NOLOGIN; GRANT cora_admin_request TO stranger WITH INHERIT TRUE");
         try {
             await push(before);
             expect(await companions()).toEqual([]);
         } finally {
-            await rebase.sql("REVOKE cora_admin_request FROM stranger; DROP ROLE stranger");
+            await corabase.sql("REVOKE cora_admin_request FROM stranger; DROP ROLE stranger");
         }
         // Nothing else holds it again: a provisioning boot writes them back.
         await boot(before);
@@ -194,7 +194,7 @@ describe("a companion follows its rule (E2E)", () => {
 
         // A hand migration replaying policies.sql, with no push cleanup, no
         // `db migrate` sweep and no provisioning boot after it.
-        await rebase.sql(generatePostgresPoliciesDdl(compileSet([opsAfter])));
+        await corabase.sql(generatePostgresPoliciesDdl(compileSet([opsAfter])));
         expect(await companions("ops")).toEqual([]);
         // Nothing grants SELECT now, so nothing is read — and a DELETE … WHERE
         // sees only rows a SELECT policy admits, so none is deleted either.

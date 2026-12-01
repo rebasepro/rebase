@@ -126,9 +126,9 @@ const CASES: Case[] = [
     {
         name: "policy-always-true: Corabase-managed, so the rule changes",
         check: "policy-always-true",
-        apply: "rebase-config",
+        apply: "corabase-config",
         snap: reachable(snapshot({
-            platform: "rebase",
+            platform: "corabase",
             exposedRoles: ["PUBLIC", "cora_user"],
             roles: [...DEFAULT_ROLES, role("cora_user")],
             relations: [table("public", "posts", { rlsEnabled: true, columns: ["id", "author_id", "title"] })],
@@ -265,7 +265,7 @@ const CASES: Case[] = [
         apply: "manual",
         keepsFinding: "Corabase relies on the owner's exemption; the fix is how the API connects, not FORCE.",
         snap: snapshot({
-            platform: "rebase",
+            platform: "corabase",
             exposedRoles: ["PUBLIC", "cora_user"],
             roles: [...DEFAULT_ROLES, role("rebase_owner", { canLogin: true }), role("cora_user")],
             relations: [todos({ rlsEnabled: true, owner: "rebase_owner" })]
@@ -363,7 +363,7 @@ describe("remediation invariants", () => {
 
     it.each(all)("$c.name: sql is statements, not commentary", ({ remediation }) => {
         if (remediation.apply === "sql") expect(remediation.sql).not.toBeNull();
-        if (remediation.apply === "rebase-config") expect(remediation.sql).toBeNull();
+        if (remediation.apply === "corabase-config") expect(remediation.sql).toBeNull();
         for (const sql of [remediation.sql, ...remediation.alternatives.map((a) => a.sql)]) {
             if (sql === null) continue;
             expect(sql.trimEnd().endsWith(";")).toBe(true);
@@ -372,7 +372,7 @@ describe("remediation invariants", () => {
     });
 
     it.each(all)("$c.name: every placeholder appears where it has to be filled", ({ remediation }) => {
-        const text = [remediation.sql ?? "", remediation.rebase.rls ?? ""].join("\n");
+        const text = [remediation.sql ?? "", remediation.corabase.rls ?? ""].join("\n");
         for (const placeholder of remediation.placeholders) expect(text).toContain(placeholder.token);
         // And nothing that looks like a placeholder goes unlisted.
         const tokens = new Set(remediation.placeholders.map((p) => p.token));
@@ -380,15 +380,15 @@ describe("remediation invariants", () => {
     });
 
     it.each(all)("$c.name: the Corabase side is a rule or says why not", ({ remediation }) => {
-        const { rebase } = remediation;
-        expect(rebase.note.length).toBeGreaterThan(0);
-        if (rebase.applicable) {
-            expect(rebase.rls).not.toBeNull();
-            expect(rebase.snippet).toMatch(/^defineTable\("[^"]+", \{$/m);
-            expect(rebase.snippet).toContain("rls: [");
+        const { corabase } = remediation;
+        expect(corabase.note.length).toBeGreaterThan(0);
+        if (corabase.applicable) {
+            expect(corabase.rls).not.toBeNull();
+            expect(corabase.snippet).toMatch(/^defineTable\("[^"]+", \{$/m);
+            expect(corabase.snippet).toContain("rls: [");
         } else {
-            expect(rebase.rls).toBeNull();
-            expect(rebase.snippet).toBeNull();
+            expect(corabase.rls).toBeNull();
+            expect(corabase.snippet).toBeNull();
         }
     });
 
@@ -538,7 +538,7 @@ describe("rls snippets", () => {
     it("type-check as readonly SecurityRule[] from @corabase/types", () => {
         const ruleTypeModule = SECURITY_RULES_MODULE;
         const snippets = CASES
-            .map((c) => remediationFor(c.snap, findingsOf(c)[0]).rebase.rls)
+            .map((c) => remediationFor(c.snap, findingsOf(c)[0]).corabase.rls)
             .filter((s): s is string => s !== null);
         expect(snippets.length).toBeGreaterThan(10);
 

@@ -71,14 +71,14 @@ import type { DbPolicy, DbRelation, DbSnapshot, Finding, PolicyCommand } from ".
  *
  * - `sql`: run {@link Remediation.sql}, as a migration, after filling in its
  *   placeholders.
- * - `rebase-config`: the object is compiled by Corabase from a table's `rls`
+ * - `corabase-config` (`rebase-config` before 0.42): the object is compiled by Corabase from a table's `rls`
  *   (a `defineTable` in `backend/schema/`) and re-made on every boot, so SQL
  *   would be undone. Edit
  *   the rule ({@link CorabaseEquivalent.snippet}) and run `cora db push`.
  * - `manual`: no statement can be written without a decision only a person
  *   can make. {@link Remediation.summary} says what to decide.
  */
-export type RemediationApply = "sql" | "rebase-config" | "manual";
+export type RemediationApply = "sql" | "corabase-config" | "manual";
 
 /** A token in `sql` or in the Corabase rules that must be replaced before use. */
 export interface Placeholder {
@@ -115,6 +115,8 @@ export interface Remediation {
     alternatives: AlternativeFix[];
     /** What applying the fix changes besides clearing the finding. */
     caveats: string[];
+    corabase: CorabaseEquivalent;
+    /** @deprecated Renamed to `corabase`; the same value, kept for readers of the JSON output. */
     rebase: CorabaseEquivalent;
 }
 
@@ -231,7 +233,7 @@ const RAW_RULE_NOTE =
  */
 function rawRuleNote(snapshot: DbSnapshot, ...exprs: (string | null)[]): string {
     const callsAuth = exprs.some((e) => e !== null && /\bauth\s*\.\s*\w+\s*\(/i.test(e));
-    if (snapshot.platform === "rebase" || !callsAuth) return RAW_RULE_NOTE;
+    if (snapshot.platform === "corabase" || !callsAuth) return RAW_RULE_NOTE;
     return `${RAW_RULE_NOTE} Corabase rewrites \`auth.uid()\` to \`cora.uid()\`, which returns text: compare a ` +
         "uuid column with it as `{column}::text = cora.uid()`.";
 }
@@ -296,26 +298,26 @@ interface OwnerScope {
  */
 function ownerScope(snapshot: DbSnapshot, rel: DbRelation | undefined): OwnerScope {
     const uid = callerIdCall(snapshot);
-    const rebase = snapshot.platform === "rebase";
+    const corabase = snapshot.platform === "corabase";
 
     for (const name of OWNER_COLUMNS) {
         const column = rel?.columns.find((c) => c.name === name);
         if (!column) continue;
-        if (rebase) return { sql: `${qi(name)}::text = ${uid}`, ownerField: name, placeholders: [] };
+        if (corabase) return { sql: `${qi(name)}::text = ${uid}`, ownerField: name, placeholders: [] };
         if (column.type === "uuid") return { sql: `${qi(name)} = ${uid}`, ownerField: name, placeholders: [] };
         if (TEXT_TYPE.test(column.type)) return { sql: `${qi(name)} = ${uid}::text`, ownerField: name, placeholders: [] };
     }
 
     const where = rel ? `${rel.schema}.${rel.name}` : "the table";
     return {
-        sql: rebase ? `${OWNER_PLACEHOLDER}::text = ${uid}` : `${OWNER_PLACEHOLDER} = ${uid}`,
+        sql: corabase ? `${OWNER_PLACEHOLDER}::text = ${uid}` : `${OWNER_PLACEHOLDER} = ${uid}`,
         ownerField: OWNER_PLACEHOLDER,
         placeholders: [{
             token: OWNER_PLACEHOLDER,
             meaning:
                 `The column of ${where} that holds the id of the user who owns the row, as a quoted identifier ` +
                 `(e.g. "user_id"); in the Corabase rule, its property name. ` +
-                (rebase
+                (corabase
                     ? `The SQL already casts it to text to compare with ${uid}.`
                     : `${uid} returns uuid: for a text column write "<column>" = ${uid}::text instead.`)
         }]
@@ -327,7 +329,7 @@ function ownerScope(snapshot: DbSnapshot, rel: DbRelation | undefined): OwnerSco
  * the convention, and the SQL that calls it fails if the function is absent.
  */
 function callerCaveats(snapshot: DbSnapshot, scope: OwnerScope): string[] {
-    if (snapshot.platform === "supabase" || snapshot.platform === "rebase") return [];
+    if (snapshot.platform === "supabase" || snapshot.platform === "corabase") return [];
     if (!scope.sql.includes("auth.uid()")) return [];
     return [
         "This database was not recognised as Supabase, so `auth.uid()` may not exist here. Replace it with " +
@@ -355,7 +357,7 @@ function policyAt(snapshot: DbSnapshot, finding: Finding): DbPolicy | undefined 
 }
 
 /** For a finding whose object is no longer in the snapshot it came from. */
-function unresolved(finding: Finding): Remediation {
+function unresolved(finding: Finding): RemediationDraft {
     return {
         summary:
             `rls-check could not rebuild the object this ${finding.id} finding names from the scan, so it ` +
@@ -365,7 +367,7 @@ function unresolved(finding: Finding): Remediation {
         placeholders: [],
         alternatives: [],
         caveats: [],
-        rebase: noCorabaseRule("No rule could be derived without the object.")
+        corabase: noCorabaseRule("No rule could be derived without the object.")
     };
 }
 
@@ -386,24 +388,24 @@ function scopePolicyToOwner(
     finding: Finding,
     clauses: Clause[],
     words: { summary: string; managedSummary: string; caveats?: string[]; alternatives?: AlternativeFix[] }
-): Remediation {
+): RemediationDraft {
     const policy = policyAt(snapshot, finding);
     if (!policy || clauses.length === 0) return unresolved(finding);
 
     const rel = relationAt(snapshot, policy.schema, policy.table);
     const scope = ownerScope(snapshot, rel);
     const rule = ownerRule(snapshot, policy, OPERATION[policy.command], scope.ownerField);
-    const rebase = corabaseRules(policy.schema, policy.table, [rule], OWNER_FIELD_NOTE);
+    const corabase = corabaseRules(policy.schema, policy.table, [rule], OWNER_FIELD_NOTE);
 
     if (isCorabaseManagedPolicy(snapshot, policy)) {
         return {
             summary: words.managedSummary,
-            apply: "rebase-config",
+            apply: "corabase-config",
             sql: null,
             placeholders: scope.placeholders,
             alternatives: [],
             caveats: [managedCaveat(policy)],
-            rebase
+            corabase
         };
     }
 
@@ -414,7 +416,7 @@ function scopePolicyToOwner(
         placeholders: scope.placeholders,
         alternatives: words.alternatives ?? [],
         caveats: [...callerCaveats(snapshot, scope), ...(words.caveats ?? [])],
-        rebase
+        corabase
     };
 }
 
@@ -431,7 +433,7 @@ function dropAlternative(policy: DbPolicy | undefined): AlternativeFix[] {
     }];
 }
 
-function policyAlwaysTrue(snapshot: DbSnapshot, finding: Finding): Remediation {
+function policyAlwaysTrue(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const policy = policyAt(snapshot, finding);
     const clauses = policy ? flaggedClauses(policy, isUnconditionalTrue) : [];
     return scopePolicyToOwner(snapshot, finding, clauses, {
@@ -447,7 +449,7 @@ function policyAlwaysTrue(snapshot: DbSnapshot, finding: Finding): Remediation {
     });
 }
 
-function policyAnonymousTautology(snapshot: DbSnapshot, finding: Finding): Remediation {
+function policyAnonymousTautology(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const policy = policyAt(snapshot, finding);
     const clauses = policy
         ? flaggedClauses(policy, (e) => {
@@ -477,7 +479,7 @@ function policyAnonymousTautology(snapshot: DbSnapshot, finding: Finding): Remed
     });
 }
 
-function policyAuthenticatedTautology(snapshot: DbSnapshot, finding: Finding): Remediation {
+function policyAuthenticatedTautology(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const policy = policyAt(snapshot, finding);
     const clauses = policy
         ? flaggedClauses(policy, (e) => signedInRoleOnlyClause(e) !== null || callerIdOnlyClause(e)?.guardsSentinel === true)
@@ -497,14 +499,14 @@ function policyAuthenticatedTautology(snapshot: DbSnapshot, finding: Finding): R
     });
 }
 
-function anonymousWriteAllowed(snapshot: DbSnapshot, finding: Finding): Remediation {
+function anonymousWriteAllowed(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const policy = policyAt(snapshot, finding);
     const clauses = policy ? flaggedClauses(policy, isUnconditionalTrue) : [];
 
     const alternatives: AlternativeFix[] = [];
     // `cora_user` is every request on Corabase, signed in or not: taking its
     // write privileges away is not "no anonymous writes", it is "no writes".
-    if (policy && snapshot.platform !== "rebase") {
+    if (policy && snapshot.platform !== "corabase") {
         const anonymous = snapshot.exposedRoles.filter((r) => ANONYMOUS_ROLES.includes(r.toLowerCase()));
         const commands = WRITE_PRIVILEGES.filter((p) => policy.command === "ALL" || p === policy.command);
         const revokes = revokesReaching(snapshot, policy.schema, policy.table, anonymous, commands);
@@ -531,7 +533,7 @@ function anonymousWriteAllowed(snapshot: DbSnapshot, finding: Finding): Remediat
 // Tables
 // ---------------------------------------------------------------------------
 
-function rlsDisabled(snapshot: DbSnapshot, finding: Finding): Remediation {
+function rlsDisabled(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const { schema, table } = finding.target;
     const rel = table ? relationAt(snapshot, schema, table) : undefined;
     if (!rel) return unresolved(finding);
@@ -552,7 +554,7 @@ function rlsDisabled(snapshot: DbSnapshot, finding: Finding): Remediation {
                 "Callers that need this data must then reach it through a function or view that checks the " +
                 "caller, kept in a schema your API does not expose."
             ],
-            rebase: noCorabaseRule(
+            corabase: noCorabaseRule(
                 "Not expressible: a foreign table cannot have row-level security, and `rls` rules compile to " +
                 "policies. Keep it out of the tables a Corabase backend declares."
             )
@@ -568,7 +570,7 @@ function rlsDisabled(snapshot: DbSnapshot, finding: Finding): Remediation {
         `    FOR ALL\n` +
         `    USING (${scope.sql})\n` +
         `    WITH CHECK (${scope.sql});`;
-    const rebase = corabaseRules(rel.schema, rel.name, [{ operation: "all", ownerField: scope.ownerField }],
+    const corabase = corabaseRules(rel.schema, rel.name, [{ operation: "all", ownerField: scope.ownerField }],
         `${OWNER_FIELD_NOTE} Declare the table with defineTable in backend/schema/, or add the rule to the definition that maps it.`);
     const revokeAlternative: AlternativeFix[] = revokes.length > 0
         ? [{ summary: "If API callers should not reach this table at all, revoke their privileges instead.", sql: revokes.join("\n") }]
@@ -596,7 +598,7 @@ function rlsDisabled(snapshot: DbSnapshot, finding: Finding): Remediation {
                 "enabling: any dangerous one is reported under its own check id.",
                 RLS_FILTERS_EVERYONE
             ],
-            rebase
+            corabase
         };
     }
 
@@ -607,11 +609,11 @@ function rlsDisabled(snapshot: DbSnapshot, finding: Finding): Remediation {
         placeholders: scope.placeholders,
         alternatives: revokeAlternative,
         caveats: [...callerCaveats(snapshot, scope), RLS_FILTERS_EVERYONE],
-        rebase
+        corabase
     };
 }
 
-function rlsEnabledNoPolicies(snapshot: DbSnapshot, finding: Finding): Remediation {
+function rlsEnabledNoPolicies(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const { schema, table } = finding.target;
     const rel = table ? relationAt(snapshot, schema, table) : undefined;
     if (!rel) return unresolved(finding);
@@ -639,11 +641,11 @@ function rlsEnabledNoPolicies(snapshot: DbSnapshot, finding: Finding): Remediati
             }]
             : [],
         caveats: callerCaveats(snapshot, scope),
-        rebase: corabaseRules(rel.schema, rel.name, [{ operation: "all", ownerField: scope.ownerField }], OWNER_FIELD_NOTE)
+        corabase: corabaseRules(rel.schema, rel.name, [{ operation: "all", ownerField: scope.ownerField }], OWNER_FIELD_NOTE)
     };
 }
 
-function rlsEnabledNotForced(snapshot: DbSnapshot, finding: Finding): Remediation {
+function rlsEnabledNotForced(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const { schema, table } = finding.target;
     const rel = table ? relationAt(snapshot, schema, table) : undefined;
     if (!rel) return unresolved(finding);
@@ -658,7 +660,7 @@ function rlsEnabledNotForced(snapshot: DbSnapshot, finding: Finding): Remediatio
         ? [`If ${members.join(", ")} holds ${rel.owner} through another role rather than directly, the REVOKE ` +
             "is a no-op: revoke the intermediate membership instead."]
         : [];
-    const rebase = noCorabaseRule(
+    const corabase = noCorabaseRule(
         "Not an `rls` setting. Corabase never sets FORCE: it runs every API request as cora_user, which " +
         "does not own the tables it declares, so the owner's exemption never reaches a caller."
     );
@@ -666,7 +668,7 @@ function rlsEnabledNotForced(snapshot: DbSnapshot, finding: Finding): Remediatio
     // Corabase's own privileged writes run as the owner and rely on the owner
     // bypassing plain ENABLE; its boot clears FORCE on the auth tables because
     // FORCE made the first sign-up after an upgrade fail with 42501.
-    if (snapshot.platform === "rebase") {
+    if (snapshot.platform === "corabase") {
         return {
             summary:
                 `Do not FORCE row-level security on ${rel.schema}.${rel.name}: Corabase's privileged writes run as ` +
@@ -681,7 +683,7 @@ function rlsEnabledNotForced(snapshot: DbSnapshot, finding: Finding): Remediatio
                 "The finding stays until FORCE is set; on a Corabase database run rls-check with --skip " +
                 "rls-enabled-not-forced once the API is confirmed to connect as cora_user."
             ],
-            rebase
+            corabase
         };
     }
 
@@ -700,11 +702,11 @@ function rlsEnabledNotForced(snapshot: DbSnapshot, finding: Finding): Remediatio
             "and touches rows no policy admits sees fewer rows — run those as a superuser or a BYPASSRLS role.",
             ...membershipCaveat
         ],
-        rebase
+        corabase
     };
 }
 
-function junctionTableUnprotected(snapshot: DbSnapshot, finding: Finding): Remediation {
+function junctionTableUnprotected(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const { schema, table } = finding.target;
     const rel = table ? relationAt(snapshot, schema, table) : undefined;
     const fks = rel ? foreignKeysOf(snapshot, rel.schema, rel.name) : [];
@@ -743,7 +745,7 @@ function junctionTableUnprotected(snapshot: DbSnapshot, finding: Finding): Remed
             "admits them: decide who may create a link — usually the owner of one endpoint — and add that policy.",
             `rls-check inferred that ${rel.schema}.${rel.name} is a join table from its shape; confirm before applying.`
         ],
-        rebase: corabaseRules(
+        corabase: corabaseRules(
             rel.schema,
             rel.name,
             [{ name, operation: "select", using: linked((column) => `{${column}}`) }],
@@ -754,7 +756,7 @@ function junctionTableUnprotected(snapshot: DbSnapshot, finding: Finding): Remed
     };
 }
 
-function grantToPublic(snapshot: DbSnapshot, finding: Finding): Remediation {
+function grantToPublic(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const { schema, table } = finding.target;
     const grant = snapshot.grants.find((g) => g.schema === schema && g.table === table && isPublicRole(g.grantee));
     const privileges = DML.filter((p) => grant?.privileges.includes(p));
@@ -770,7 +772,7 @@ function grantToPublic(snapshot: DbSnapshot, finding: Finding): Remediation {
             "Every role that read or wrote this table through PUBLIC loses access. Grant it back explicitly " +
             `where it is needed: GRANT ${privileges.join(", ")} ON ${qrel(schema, table)} TO "<role>";`
         ],
-        rebase: noCorabaseRule(
+        corabase: noCorabaseRule(
             "Not an `rls` setting: Corabase grants table privileges to its own request role, and the rules " +
             "decide which rows each request reaches."
         )
@@ -785,7 +787,7 @@ const VIEW_NOTE =
     "Not an `rls` setting: rules attach to a table. Serve this data through the base table's definition, " +
     "whose rules then apply to every read, rather than through a view.";
 
-function viewBypassesRls(snapshot: DbSnapshot, finding: Finding): Remediation {
+function viewBypassesRls(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const { schema } = finding.target;
     const name = finding.target.view ?? finding.target.table;
     const view = snapshot.views.find((v) => v.schema === schema && v.name === name);
@@ -804,7 +806,7 @@ function viewBypassesRls(snapshot: DbSnapshot, finding: Finding): Remediation {
             placeholders: [],
             alternatives: [],
             caveats: ["On PostgreSQL 15 or newer, ALTER VIEW … SET (security_invoker = true) keeps the view usable instead."],
-            rebase: noCorabaseRule(VIEW_NOTE)
+            corabase: noCorabaseRule(VIEW_NOTE)
         };
     }
 
@@ -828,11 +830,11 @@ function viewBypassesRls(snapshot: DbSnapshot, finding: Finding): Remediation {
             ? [{ summary: "If callers do not need the view, revoke their SELECT on it instead.", sql: revokes.join("\n") }]
             : [],
         caveats: missing,
-        rebase: noCorabaseRule(VIEW_NOTE)
+        corabase: noCorabaseRule(VIEW_NOTE)
     };
 }
 
-function matviewBypassesRls(snapshot: DbSnapshot, finding: Finding): Remediation {
+function matviewBypassesRls(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const { schema } = finding.target;
     const name = finding.target.view ?? finding.target.table;
     if (!name) return unresolved(finding);
@@ -853,11 +855,11 @@ function matviewBypassesRls(snapshot: DbSnapshot, finding: Finding): Remediation
             "If callers need this data, serve it through a plain view created WITH (security_invoker = true) over " +
             "the base tables, so their policies apply to each caller."
         ],
-        rebase: noCorabaseRule(VIEW_NOTE)
+        corabase: noCorabaseRule(VIEW_NOTE)
     };
 }
 
-function securityDefinerMutableSearchPath(snapshot: DbSnapshot, finding: Finding): Remediation {
+function securityDefinerMutableSearchPath(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const { schema, routine } = finding.target;
     if (!routine) return unresolved(finding);
 
@@ -871,7 +873,7 @@ function securityDefinerMutableSearchPath(snapshot: DbSnapshot, finding: Finding
             "Only pg_catalog is on the path afterwards: schema-qualify every table and function the body uses " +
             "(public.orders, not orders), or the routine fails at its next call."
         ],
-        rebase: noCorabaseRule("Not an `rls` setting: it concerns a function, not a table's rows.")
+        corabase: noCorabaseRule("Not an `rls` setting: it concerns a function, not a table's rows.")
     };
 }
 
@@ -905,7 +907,7 @@ function rewriteAmbiguity(expr: string, hit: Ambiguity, outer: string): string |
     return expr.replace(pattern, outer);
 }
 
-function unqualifiedColumnInSubquery(snapshot: DbSnapshot, finding: Finding): Remediation {
+function unqualifiedColumnInSubquery(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const policy = policyAt(snapshot, finding);
     if (!policy) return unresolved(finding);
 
@@ -931,7 +933,7 @@ function unqualifiedColumnInSubquery(snapshot: DbSnapshot, finding: Finding): Re
         `This assumes ${policy.table}.${column} — the row being checked — was meant, not ${inner}.${column}. ` +
         "Confirm before applying: it changes which rows the policy admits.";
 
-    const rebase = ruleClauses
+    const corabase = ruleClauses
         ? corabaseRules(policy.schema, policy.table, [rawRule(
             snapshot,
             policy,
@@ -952,19 +954,19 @@ function unqualifiedColumnInSubquery(snapshot: DbSnapshot, finding: Finding): Re
             placeholders: [],
             alternatives: [],
             caveats: [confirm],
-            rebase
+            corabase
         };
     }
 
     if (isCorabaseManagedPolicy(snapshot, policy)) {
         return {
             summary: `Qualify \`${column}\` in the rule that compiles to ${where(finding)}, so it names the row being checked.`,
-            apply: "rebase-config",
+            apply: "corabase-config",
             sql: null,
             placeholders: [],
             alternatives: [],
             caveats: [managedCaveat(policy), confirm],
-            rebase
+            corabase
         };
     }
 
@@ -975,11 +977,11 @@ function unqualifiedColumnInSubquery(snapshot: DbSnapshot, finding: Finding): Re
         placeholders: [],
         alternatives: [],
         caveats: [confirm],
-        rebase
+        corabase
     };
 }
 
-function currentSettingThrows(snapshot: DbSnapshot, finding: Finding): Remediation {
+function currentSettingThrows(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const policy = policyAt(snapshot, finding);
     if (!policy) return unresolved(finding);
 
@@ -992,7 +994,7 @@ function currentSettingThrows(snapshot: DbSnapshot, finding: Finding): Remediati
     }
     if (Object.keys(fixed).length === 0) return unresolved(finding);
 
-    const rebase = corabaseRules(policy.schema, policy.table, [rawRule(
+    const corabase = corabaseRules(policy.schema, policy.table, [rawRule(
         snapshot,
         policy,
         fixed.USING ?? policy.using,
@@ -1002,12 +1004,12 @@ function currentSettingThrows(snapshot: DbSnapshot, finding: Finding): Remediati
     if (isCorabaseManagedPolicy(snapshot, policy)) {
         return {
             summary: `Pass missing_ok (a second argument, true) to current_setting in the rule that compiles to ${where(finding)}.`,
-            apply: "rebase-config",
+            apply: "corabase-config",
             sql: null,
             placeholders: [],
             alternatives: [],
             caveats: [managedCaveat(policy)],
-            rebase
+            corabase
         };
     }
 
@@ -1020,11 +1022,11 @@ function currentSettingThrows(snapshot: DbSnapshot, finding: Finding): Remediati
         placeholders: [],
         alternatives: [],
         caveats: [],
-        rebase
+        corabase
     };
 }
 
-function policyRoleUnreachable(snapshot: DbSnapshot, finding: Finding): Remediation {
+function policyRoleUnreachable(snapshot: DbSnapshot, finding: Finding): RemediationDraft {
     const { schema, table } = finding.target;
     const policies = table ? policiesFor(snapshot, schema, table) : [];
     if (!table || policies.length === 0) return unresolved(finding);
@@ -1039,7 +1041,7 @@ function policyRoleUnreachable(snapshot: DbSnapshot, finding: Finding): Remediat
             "the application's own connection." +
             (candidates.length > 0 ? ` Roles that hold privileges on ${schema}.${table}: ${candidates.join(", ")}.` : "")
     };
-    const rebase = corabaseRules(schema, table, policies.map((p) => rawRule(snapshot, p, p.using, p.withCheck)),
+    const corabase = corabaseRules(schema, table, policies.map((p) => rawRule(snapshot, p, p.using, p.withCheck)),
         "A rule without `pgRoles` applies TO PUBLIC — every connection — and Corabase's API decides who is signed " +
         `in; \`pgRoles\` is what pointed these policies at ${named.join(", ")}. ${RAW_RULE_NOTE}`);
 
@@ -1048,12 +1050,12 @@ function policyRoleUnreachable(snapshot: DbSnapshot, finding: Finding): Remediat
             summary:
                 `Remove \`pgRoles\` from the rules that compile to the policies on ${schema}.${table}, or set it ` +
                 "to the role requests actually arrive as.",
-            apply: "rebase-config",
+            apply: "corabase-config",
             sql: null,
             placeholders: [],
             alternatives: [],
             caveats: [managedCaveat(policies[0])],
-            rebase
+            corabase
         };
     }
 
@@ -1072,7 +1074,7 @@ function policyRoleUnreachable(snapshot: DbSnapshot, finding: Finding): Remediat
             sql: `GRANT ${isPublicRole(named[0]) ? "PUBLIC" : qi(named[0])} TO ${APP_ROLE_PLACEHOLDER};`
         }],
         caveats: ["Once a reachable role is named, the policies' expressions decide what it sees — review them before applying."],
-        rebase
+        corabase
     };
 }
 
@@ -1080,8 +1082,8 @@ function policyRoleUnreachable(snapshot: DbSnapshot, finding: Finding): Remediat
 // Dispatch
 // ---------------------------------------------------------------------------
 
-/** One builder per check id. A check without one is caught by `remediation.test.ts`. */
-export const REMEDIATIONS: Record<string, (snapshot: DbSnapshot, finding: Finding) => Remediation> = {
+/** The builder for each check id. */
+const BUILDERS: Record<string, (snapshot: DbSnapshot, finding: Finding) => RemediationDraft> = {
     "rls-disabled": rlsDisabled,
     "policy-always-true": policyAlwaysTrue,
     "policy-anonymous-tautology": policyAnonymousTautology,
@@ -1099,10 +1101,23 @@ export const REMEDIATIONS: Record<string, (snapshot: DbSnapshot, finding: Findin
     "current-setting-throws": currentSettingThrows
 };
 
+/** A remediation as a builder writes it: `rebase` is filled in from `corabase` on the way out. */
+type RemediationDraft = Omit<Remediation, "rebase">;
+
+/** The pre-rename field beside the new one, so a reader of the JSON output that reads `rebase` keeps working. */
+function withLegacyField(draft: RemediationDraft): Remediation {
+    return { ...draft, rebase: draft.corabase };
+}
+
+/** One builder per check id. A check without one is caught by `remediation.test.ts`. */
+export const REMEDIATIONS: Record<string, (snapshot: DbSnapshot, finding: Finding) => Remediation> = Object.fromEntries(
+    Object.entries(BUILDERS).map(([id, build]) => [id, (snapshot: DbSnapshot, finding: Finding) => withLegacyField(build(snapshot, finding))])
+);
+
 /** The remediation for one finding, computed against the snapshot it came from. */
 export function remediationFor(snapshot: DbSnapshot, finding: Finding): Remediation {
     const build = REMEDIATIONS[finding.id];
-    return build ? build(snapshot, finding) : unresolved(finding);
+    return build ? build(snapshot, finding) : withLegacyField(unresolved(finding));
 }
 
 // The pre-Corabase names, kept so code written against them still compiles.

@@ -294,10 +294,10 @@ pass: env.SMTP_PASS! }
     // 403 without the `admin` role and must follow `requireAuth`. Note that
     // `c.get("driver")` — the driver carrying the caller's identity — is only
     // set inside the Corabase routers, so out here reach for
-    // `rebase.dataAsAdmin`. That one is **admin-scoped, not an RLS bypass**: it
+    // `corabase.dataAsAdmin`. That one is **admin-scoped, not an RLS bypass**: it
     // runs as `{ uid: "service", roles: ["admin"] }` and your policies still
     // apply, evaluated against that identity — which is exactly an admin's
-    // reach, and therefore belongs behind one of those guards. (`rebase.sql()`
+    // reach, and therefore belongs behind one of those guards. (`corabase.sql()`
     // is the real bypass: owner connection, no policies.)
 
     // ─── Health check ─────────────────────────────────────────────

@@ -334,11 +334,11 @@ describe("building a backend does nothing on its own", () => {
         const res = await backend.fetch(new Request("http://local/api/functions/whoami"));
         expect(res.status).toBe(200);
 
-        expect(typeof backend.rebase.dataAsAdmin.table).toBe("function");
-        expect(typeof backend.rebase.sql).toBe("function");
-        expect(backend.rebase.email.isConfigured()).toBe(false);
+        expect(typeof backend.corabase.dataAsAdmin.table).toBe("function");
+        expect(typeof backend.corabase.sql).toBe("function");
+        expect(backend.corabase.email.isConfigured()).toBe(false);
         // The control plane reaches this backend's own routes in-process.
-        const invoked = await backend.rebase.functions?.invoke<{ user: string | null }>("whoami", undefined, { method: "GET" });
+        const invoked = await backend.corabase.functions?.invoke<{ user: string | null }>("whoami", undefined, { method: "GET" });
         expect(invoked).toMatchObject({ user: "service" });
     });
 });

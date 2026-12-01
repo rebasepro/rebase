@@ -125,7 +125,7 @@ describe("policy-anonymous-tautology", () => {
         });
 
         it("is `critical` on Corabase, where a signed-out caller gets a sentinel id", () => {
-            const [f] = policyAnonymousTautology.run(withPolicy("(auth.uid() IS NOT NULL)", "rebase"));
+            const [f] = policyAnonymousTautology.run(withPolicy("(auth.uid() IS NOT NULL)", "corabase"));
 
             expect(f.severity).toBe("critical");
             expect(f.detail).toContain("sentinel id");
@@ -181,7 +181,7 @@ describe("policy-anonymous-tautology", () => {
          * so the pair is kept verbatim.
          */
         const usersPolicy = snapshot({
-            platform: "rebase",
+            platform: "corabase",
             // A database of that age: the schema was still `rebase`.
             schemas: ["public", "rebase"],
             relations: [table("rebase", "users")],
@@ -195,7 +195,7 @@ describe("policy-anonymous-tautology", () => {
         });
 
         const talentsPolicy = snapshot({
-            platform: "rebase",
+            platform: "corabase",
             relations: [table("public", "talents")],
             policies: [
                 policy("public", "talents", "require_real_user", {
@@ -226,7 +226,7 @@ describe("policy-anonymous-tautology", () => {
             // the redundant parens the rewriter usually adds.
             expect(
                 policyAnonymousTautology.run(
-                    withPolicy("auth.uid() IS NOT NULL AND auth.uid() <> 'anon'", "rebase")
+                    withPolicy("auth.uid() IS NOT NULL AND auth.uid() <> 'anon'", "corabase")
                 )
             ).toHaveLength(1);
 
@@ -234,7 +234,7 @@ describe("policy-anonymous-tautology", () => {
                 policyAnonymousTautology.run(
                     withPolicy(
                         "auth.uid() IS NOT NULL AND auth.uid() <> ALL (ARRAY['anon', 'anonymous'])",
-                        "rebase"
+                        "corabase"
                     )
                 )
             ).toEqual([]);
@@ -243,7 +243,7 @@ describe("policy-anonymous-tautology", () => {
         it("reads the `cora.uid()` spelling the same way", () => {
             expect(
                 policyAnonymousTautology.run(
-                    withPolicy("(cora.uid() IS NOT NULL) AND (cora.uid() <> 'anon'::text)", "rebase")
+                    withPolicy("(cora.uid() IS NOT NULL) AND (cora.uid() <> 'anon'::text)", "corabase")
                 )
             ).toHaveLength(1);
         });
@@ -320,8 +320,8 @@ describe("policy-anonymous-tautology", () => {
         });
 
         it("does not climb past critical", () => {
-            const rebase = snapshot({
-                platform: "rebase",
+            const corabase = snapshot({
+                platform: "corabase",
                 relations: [table("public", "orders")],
                 policies: [
                     policy("public", "orders", "p", {
@@ -331,7 +331,7 @@ describe("policy-anonymous-tautology", () => {
                     })
                 ]
             });
-            expect(policyAnonymousTautology.run(rebase)[0].severity).toBe("critical");
+            expect(policyAnonymousTautology.run(corabase)[0].severity).toBe("critical");
         });
     });
 

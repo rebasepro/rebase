@@ -81,7 +81,7 @@ export interface OpenCorabaseOptions {
  *
  * Typed by `DB`, which defaults to the `Database` the project registered
  * (`cora generate-sdk --register`, see `Register` in `@corabase/types`) —
- * the type a function's `rebase.dataAsAdmin` has — and is untyped when it
+ * the type a function's `corabase.dataAsAdmin` has — and is untyped when it
  * registered none.
  */
 export interface OpenedCorabase<DB = RegisteredDatabase> extends Pick<CorabaseServerClient<DB>, "dataAsAdmin" | "sql" | "sqlAsAdmin"> {
@@ -106,7 +106,7 @@ export interface OpenedCorabase<DB = RegisteredDatabase> extends Pick<CorabaseSe
 
 /**
  * The identity `dataAsAdmin` is scoped as — the server's `SERVICE_IDENTITY`, so
- * it reads and writes what a function's `rebase.dataAsAdmin` does: admin, and
+ * it reads and writes what a function's `corabase.dataAsAdmin` does: admin, and
  * still evaluated by policies.
  */
 const SERVICE_IDENTITY: CorabaseIdentity = { uid: "service", roles: ["admin"] };
@@ -129,8 +129,8 @@ function userFor(identity: CorabaseIdentity): User {
  * Open a project's database the way its server would serve it, from code.
  *
  * ```ts
- * const rebase = await openCorabase({ databaseUrl, tables });
- * const posts = await rebase.dataAsAdmin.posts.find({ limit: 10 });
+ * const corabase = await openCorabase({ databaseUrl, tables });
+ * const posts = await corabase.dataAsAdmin.posts.find({ limit: 10 });
  * const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
  * const hers = await ada.data.posts.find();
  * await rebase.close();

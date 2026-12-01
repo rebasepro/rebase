@@ -564,7 +564,7 @@ export interface PaginationMeta {
  * Returns flat rows instead of Entity-wrapped objects.
  *
  * @example
- * const { data, meta } = await rebase.data.posts.find();
+ * const { data, meta } = await corabase.data.posts.find();
  * console.log(data[0].title); // direct access — no .values
  * console.log(meta.total);
  *
@@ -1043,11 +1043,11 @@ export interface SDKQueryBuilderInterface<M extends Record<string, unknown> = Re
  *   `Partial<M>`; the generated SDK supplies a dedicated `Update` type.
  *
  * @example
- * const { data: posts } = await rebase.data.posts.find();
+ * const { data: posts } = await corabase.data.posts.find();
  * console.log(posts[0].title);       // flat access
  * console.log(posts[0].id);          // id at top level
  *
- * const post = await rebase.data.posts.findById(1);
+ * const post = await corabase.data.posts.findById(1);
  * console.log(post?.title);          // no .values needed
  *
  * @group Data
@@ -1334,7 +1334,7 @@ export interface WriteOptions {
      * and should be sent again. A server that cannot store keys ignores the
      * header rather than refusing the write.
      *
-     * The in-process accessor (`context.data`, `rebase.data`) has no store to
+     * The in-process accessor (`context.data`, `corabase.data`) has no store to
      * keep keys in, and refuses one with `UNSUPPORTED_OPTION` rather than
      * writing as though it had been checked.
      */
@@ -1372,7 +1372,7 @@ export interface WriteOptions {
      * `"*"` asserts only that the row exists.
      *
      * Honoured on `update` and `delete` over HTTP. The in-process accessor
-     * (`context.data`, `rebase.data`) cannot check a precondition yet, and
+     * (`context.data`, `corabase.data`) cannot check a precondition yet, and
      * refuses one with `UNSUPPORTED_OPTION` rather than writing unconditionally.
      */
     ifMatch?: string;
@@ -1397,7 +1397,7 @@ export interface RestoreOptions<M extends Record<string, unknown> = Record<strin
 /**
  * The trash of a table that declares `softDelete`: the rows a delete
  * stamped rather than removed. `client.data.<slug>.trash` in the browser,
- * `context.data.<slug>.trash` and `rebase.data.<slug>.trash` on the server.
+ * `context.data.<slug>.trash` and `corabase.data.<slug>.trash` on the server.
  *
  * For a table that declares `softDelete`. On one that does not, `find`
  * and `count` answer for the live rows, `restore` is refused for a field the
@@ -1540,16 +1540,16 @@ export interface SDKTableClient<
      * existed before touching a field:
      *
      * ```ts
-     * const post = await rebase.data.posts.findById(id);
+     * const post = await corabase.data.posts.findById(id);
      * post.title;                        // TS18048: 'post' is possibly 'undefined'
-     * const ok = (await rebase.data.posts.findById(id))!.title;   // the `!` everyone reaches for
+     * const ok = (await corabase.data.posts.findById(id))!.title;   // the `!` everyone reaches for
      * ```
      *
      * With `get`, the absent case is an exception with a code you can branch on,
      * and the happy path is typed as present:
      *
      * ```ts
-     * const post = await rebase.data.posts.get(id);   // M, not M | undefined
+     * const post = await corabase.data.posts.get(id);   // M, not M | undefined
      * ```
      *
      * Same split as Prisma's `findUnique` / `findUniqueOrThrow`: two contracts,
@@ -1863,7 +1863,7 @@ export interface SDKTableClient<
      * being aggregated.
      *
      * ```ts
-     * const rows = await rebase.data.orders.aggregate({
+     * const rows = await corabase.data.orders.aggregate({
      *     select: [{ fn: "sum", field: "total" }, { fn: "count" }],
      *     groupBy: ["status"],
      *     where: { created_at: [">=", startOfMonth] }
@@ -1887,7 +1887,7 @@ export interface SDKTableClient<
      * the new ones are computed — slower, and never a blocked read.
      *
      * ```ts
-     * await rebase.dataAsAdmin.artist_stats.refresh({ concurrently: true });
+     * await corabase.dataAsAdmin.artist_stats.refresh({ concurrently: true });
      * ```
      */
     refresh(options?: RefreshOptions): Promise<void>;
@@ -2013,7 +2013,7 @@ type TypedSlugTable<DB> = {
  * requires named properties to be assignable to an index signature declared
  * alongside them. Including the function arm cost the documented accessor:
  *
- *     rebase.dataAsAdmin.projects.find()
+ *     corabase.dataAsAdmin.projects.find()
  *     //                          ^ Property 'find' does not exist on type
  *     //                            'SDKTableClient | ((slug: string) => …)'
  *

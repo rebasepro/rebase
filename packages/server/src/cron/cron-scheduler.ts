@@ -1742,6 +1742,7 @@ export class CronScheduler {
             // `defineFunction`'s context. The old `client` alias re-exposed
             // `client.data`, the name `CorabaseServerClient` deliberately omits so
             // that the admin-scoped plane is spelled `dataAsAdmin` everywhere.
+            corabase: this.client!,
             rebase: this.client!
         };
 

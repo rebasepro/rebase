@@ -7,15 +7,15 @@ import type { CronJobDefinition, RegisteredDatabase } from "@corabase/types";
  *
  * @see {@link defineFunction} for the equivalent custom-functions helper.
  *
- * `ctx.rebase` is the `rebase` singleton itself — the same object a custom
- * function is handed — so `rebase.dataAsAdmin` here is **admin-scoped, not an
+ * `ctx.corabase` is the `corabase` singleton itself — the same object a custom
+ * function is handed — so `corabase.dataAsAdmin` here is **admin-scoped, not an
  * RLS bypass**: it is scoped once at boot as `SERVICE_IDENTITY`
  * (`{ uid: "service", roles: ["admin"] }`), and your policies are evaluated
  * against that identity, not skipped. See that constant's docblock. It clears
  * the default policies through their `rolesOverlap(['admin'])` arm, which is why
  * the distinction rarely shows; it shows against hand-written rules, where
  * `policy.serverContext()` (`cora.uid() IS NULL`) is **false** for it. Use
- * `rebase.sql()` when you need the genuine bypass — owner connection, no
+ * `corabase.sql()` when you need the genuine bypass — owner connection, no
  * policies.
  *
  * @example
@@ -29,18 +29,18 @@ import type { CronJobDefinition, RegisteredDatabase } from "@corabase/types";
  *         // `dataAsAdmin` runs as the service identity, with the `admin` role.
  *         // A cron has no per-request user to narrow that, so scope the
  *         // filters yourself — RLS will not do it for you here.
- *         const { data: expired } = await rebase.dataAsAdmin.sessions.find({
+ *         const { data: expired } = await corabase.dataAsAdmin.sessions.find({
  *             where: { expired: ["==", true] },
  *         });
  *         for (const session of expired) {
- *             await rebase.dataAsAdmin.sessions.delete(session.id as string);
+ *             await corabase.dataAsAdmin.sessions.delete(session.id as string);
  *         }
  *         log(`Deleted ${expired.length} expired sessions`);
  *     },
  * });
  * ```
  *
- * `ctx.rebase` is typed from the `Database` the project registered on
+ * `ctx.corabase` is typed from the `Database` the project registered on
  * `Register` (see the typed server data guide), and untyped when it registered
  * none. `defineCron<Database>({…})` types one job without the registration.
  */

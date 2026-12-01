@@ -214,7 +214,7 @@ describe("`_count`, the totals of counted relations", () => {
 
 describe("the trusted server plane", () => {
     /**
-     * No viewer means no request: an in-process `rebase.data` read, a migration,
+     * No viewer means no request: an in-process `corabase.data` read, a migration,
      * the auth adapter reading a hash to verify it. `undefined` is not `[]`, and
      * the difference is what makes the flag enforceable — something has to be
      * able to read the column.

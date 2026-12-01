@@ -2,7 +2,7 @@ import type { EmailSendOptions, EmailSendResult } from "./types";
 import type { EmailService } from "@corabase/types";
 
 /**
- * What `rebase.email` is when nothing configured mail.
+ * What `corabase.email` is when nothing configured mail.
  *
  * `CorabaseServerClient` declares `email: EmailService` — not optional — and until
  * now the property was simply absent whenever the backend booted without

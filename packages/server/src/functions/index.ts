@@ -5,7 +5,7 @@
  * Import from here rather than from `@corabase/server`:
  *
  * ```ts
- * import { defineFunction, requireAuth, getUser, rebase } from "@corabase/server/functions";
+ * import { defineFunction, requireAuth, getUser, corabase } from "@corabase/server/functions";
  * ```
  *
  * ## Why this entry point exists
@@ -40,7 +40,7 @@
  *
  * ## What is deliberately not here
  *
- * - **`rebase.sql()`** — reachable through `rebase`, and Node-only in practice:
+ * - **`corabase.sql()`** — reachable through `corabase`, and Node-only in practice:
  *   it runs on the database owner connection over a TCP socket. It is left on
  *   the object rather than hidden because there is nothing wrong with using it
  *   on a Node deployment; see its docblock, and `runtimeKey()` if a function
@@ -75,7 +75,7 @@ export type { DefineFunctionOptions, CorabaseFunctionContext, RebaseFunctionCont
  * indirection is the whole of what a host hooks — the Node server per request,
  * an isolate host per isolate — see `_setCorabaseResolver` in `../singleton.ts`.
  */
-export { rebase } from "../singleton";
+export { corabase, rebase } from "../singleton";
 
 /**
  * The runtime's structured logger, the same object the package root exports.

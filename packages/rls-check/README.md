@@ -378,7 +378,7 @@ Every finding names the check id (one of the fifteen `--list-checks` prints) and
 
 What the fields promise:
 
-- **`apply`** says where the fix belongs. `sql`: run `remediation.sql` as a migration. `rebase-config`: the policy is compiled by Corabase from a table's `rls` and re-made on every boot, so `sql` is `null` and the rule in `rebase.snippet` is what to change. `manual`: no statement can be written without a decision only a person can make, and `summary` names it.
+- **`apply`** says where the fix belongs. `sql`: run `remediation.sql` as a migration. `corabase-config`: the policy is compiled by Corabase from a table's `rls` and re-made on every boot, so `sql` is `null` and the rule in `rebase.snippet` is what to change. `manual`: no statement can be written without a decision only a person can make, and `summary` names it.
 - **`sql`** is statements only — no comments to interpret — and is written per check: the table's own owner column (compared as uuid or text, whichever its type allows), the grants that actually reach the exposed roles, the policy's own expression with only the flagged clause rewritten. Applying it clears the finding it is attached to; the test suite holds every check to that against a real PostgreSQL.
 - **`placeholders`** lists the tokens the catalog cannot fill — `<owner_column>` on a table with no column that looks like an owner, `<app_role>` for the role your application connects as. Replace them before running `sql`.
 - **`alternatives`** are fixes for a different intent ("nobody should reach this table at all"), not a second step.

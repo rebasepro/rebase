@@ -1,7 +1,7 @@
 /**
  * The guard that keeps a project's tables in its collections.
  *
- * `rebase.sql()` runs on the owner connection, so nothing in the database stops
+ * `corabase.sql()` runs on the owner connection, so nothing in the database stops
  * it creating a table — and an AI agent that does not know Corabase reaches for
  * exactly that: `CREATE TABLE IF NOT EXISTS` inside a function, then raw reads
  * and writes against it. Such a table has no collection, so no validation, no
@@ -132,7 +132,7 @@ export function tableDdlMessage(ddl: TableDdl): string {
     const ran = "The statement ran. See ai-instructions.md.";
     if (ddl.statement === "alter table") {
         return [
-            `rebase.sql() ran \`ALTER TABLE ${qualified}\`: in a Corabase project every application table is declared in backend/schema.`,
+            `corabase.sql() ran \`ALTER TABLE ${qualified}\`: in a Corabase project every application table is declared in backend/schema.`,
             `Change ${declaration} and let the migration do it: ${migrations}.`,
             introspect,
             ran
@@ -140,7 +140,7 @@ export function tableDdlMessage(ddl: TableDdl): string {
     }
     if (ddl.statement === "drop table") {
         return [
-            `rebase.sql() ran \`DROP TABLE ${qualified}\`: in a Corabase project every application table is declared in backend/schema.`,
+            `corabase.sql() ran \`DROP TABLE ${qualified}\`: in a Corabase project every application table is declared in backend/schema.`,
             `Remove ${declaration} instead, and leave dropping the table to a person, who can see what it holds first.`,
             ran
         ].join("\n");
@@ -149,10 +149,10 @@ export function tableDdlMessage(ddl: TableDdl): string {
         ? `\`CREATE INDEX\` on ${qualified}: an index belongs in the table's \`indexes\`, which boot creates.`
         : `\`CREATE TABLE ${qualified}\`: in a Corabase project every application table is declared in backend/schema.`;
     return [
-        `rebase.sql() ran ${what}`,
+        `corabase.sql() ran ${what}`,
         `Declare it in backend/schema/${file}.ts with defineTable("${ddl.table}", { columns, rls, indexes }).` +
         " `pnpm dev` (or `pnpm schema:generate`) creates the table and its columns and indexes, and gives it validation, hooks, row-level security, an admin view and SDK types.",
-        "Read and write it with `rebase.dataAsAdmin.<slug>`, or `getDriver(c)` to act as the caller — never raw SQL against an application table.",
+        "Read and write it with `corabase.dataAsAdmin.<slug>`, or `getDriver(c)` to act as the caller — never raw SQL against an application table.",
         `A table that already exists: \`pnpm schema:introspect\` writes its declaration. A change boot leaves alone (a rename, a dropped column): ${migrations}.`,
         ran
     ].join("\n");

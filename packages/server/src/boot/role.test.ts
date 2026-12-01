@@ -227,7 +227,7 @@ describe("resolveRole — refusals", () => {
     });
 
     it("accepts the upstream on a worker, which forwards its own in-process calls", () => {
-        // A cron job moved to a worker calls `rebase.functions.invoke(...)`;
+        // A cron job moved to a worker calls `corabase.functions.invoke(...)`;
         // the worker serves no functions, so this is the only way it reaches one.
         const resolved = resolveRole(env({
             CORABASE_ROLE: "worker",

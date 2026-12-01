@@ -25,7 +25,7 @@ export interface PostgresRlsConfig {
      *   its own, because a role belongs to the whole cluster and any login that
      *   can switch into it passes this database's policies.
      * - `{ anonymous, signedIn }`: a caller with no session runs as one, anyone
-     *   signed in (guests and `rebase.dataAsAdmin` included) as the other —
+     *   signed in (guests and `corabase.dataAsAdmin` included) as the other —
      *   the `anon` / `authenticated` split of Supabase and PostgREST.
      * - A function of the request's identity, for anything else. Declare every
      *   name it can return in {@link requestRoles}; a name outside that list

@@ -507,7 +507,7 @@ describe("createDataRateLimiter — identity with no auth middleware ahead of it
     });
 
     /**
-     * `rebase.storage` in functions and cron sends the internal service key,
+     * `corabase.storage` in functions and cron sends the internal service key,
      * which is not a JWT, and the storage router's limiter runs before any auth
      * middleware has put the service identity on the context — so a cron job
      * processing 300 files got 429s, and every call logged a verification

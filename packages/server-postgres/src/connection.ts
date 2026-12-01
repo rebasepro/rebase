@@ -255,7 +255,7 @@ export function trackPoolDemand(
  * a schema that exists, and every unqualified statement lands there instead of
  * in `public`. The generated Drizzle schema emits bare `pgTable("posts", …)`
  * for any collection without an explicit `schema`, which makes the *runtime's*
- * own reads and writes unqualified; a developer's raw `rebase.sql(...)`, the
+ * own reads and writes unqualified; a developer's raw `corabase.sql(...)`, the
  * Studio SQL editor and any hand-written migration are unqualified too. The
  * result is collection tables created in, and served from, `rebase`.
  *

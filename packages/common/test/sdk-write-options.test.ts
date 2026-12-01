@@ -3,11 +3,11 @@ import { DataDriver, CorabaseClientError, CorabaseSdkData, SDKTableClient, Write
 
 /**
  * Every `WriteOptions` field, through the in-process accessor — `context.data`
- * in a callback, `rebase.data` in a function or a cron.
+ * in a callback, `corabase.data` in a function or a cron.
  *
  * It implements the same `SDKTableClient` as the HTTP client, whose
  * `ifMatch` says "Honoured on `update` and `delete`" — and every write here
- * took no options at all. So `rebase.data.posts.update(id, data, { ifMatch:
+ * took no options at all. So `corabase.data.posts.update(id, data, { ifMatch:
  * staleEtag })` overwrote the row and resolved: the precondition the caller
  * wrote was dropped without a word, which is the worst of the three things a
  * door can do with it. An `idempotencyKey` was dropped the same way, so a

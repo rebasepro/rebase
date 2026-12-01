@@ -15,7 +15,7 @@
  * and a worker could claim it before the row it was about committed.
  *
  * The resolver lives on `globalThis` under a registered symbol, like the
- * `rebase` singleton: a managed runtime can load two copies of this package,
+ * `corabase` singleton: a managed runtime can load two copies of this package,
  * and the copy a driver registers with must be the one the job store reads.
  * No Node imports — the store is reachable from code that has to stay portable.
  *
@@ -40,7 +40,7 @@ export interface AmbientTransaction {
 }
 
 /** Frozen — see above. `server-postgres/src/services/write-transaction-scope.ts` writes it. */
-const RESOLVER_SLOT = Symbol.for("rebase.server.ambientTransactionResolver");
+const RESOLVER_SLOT = Symbol.for("corabase.server.ambientTransactionResolver");
 
 type ResolverSlot = { [RESOLVER_SLOT]?: () => AmbientTransaction | undefined };
 

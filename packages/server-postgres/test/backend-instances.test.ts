@@ -38,7 +38,7 @@ import {
     defineFunction,
     getAccessModel,
     initializeCorabaseBackend,
-    rebase,
+    corabase,
     verifyCredential,
     type HonoEnv,
     type CorabaseBackend
@@ -107,7 +107,7 @@ function driverFor(name: string, db: PGlite): DataDriver {
 /** The `whoami` row of the database the imported `rebase` reaches, or the error it throws. */
 async function importedCorabase(): Promise<unknown> {
     try {
-        const [row] = await rebase.sql("SELECT name FROM whoami");
+        const [row] = await corabase.sql("SELECT name FROM whoami");
         return row?.name;
     } catch (error) {
         return `threw: ${error instanceof Error ? error.message : String(error)}`;
@@ -170,13 +170,13 @@ function bootstrapper(name: string, db: PGlite): BackendBootstrapper {
 }
 
 /**
- * The same function file, served by both backends: what `ctx.rebase` and the
+ * The same function file, served by both backends: what `ctx.corabase` and the
  * imported `rebase` are, read from the database each one's `sql` reaches.
  */
-const whoami = defineFunction((app, { rebase: ctxCorabase }) => {
+const whoami = defineFunction((app, { corabase: ctxCorabase }) => {
     app.get("/", async (c) => {
         const [fromContext] = await ctxCorabase.sql("SELECT name FROM whoami");
-        const [fromImport] = await rebase.sql("SELECT name FROM whoami");
+        const [fromImport] = await corabase.sql("SELECT name FROM whoami");
         return c.json({ ctx: fromContext?.name, imported: fromImport?.name });
     });
 });
@@ -412,14 +412,14 @@ describe("rate-limit hits on one backend do not count against the other", () => 
 });
 
 describe("inside a function served by a backend, rebase is that backend", () => {
-    it("ctx.rebase and the imported rebase, on each", async () => {
+    it("ctx.corabase and the imported corabase, on each", async () => {
         const fromA = await A.app.request("/api/functions/whoami", bearer(token("A", "user-1")));
         expect(await fromA.json()).toEqual({ ctx: "A", imported: "A" });
         const fromB = await B.app.request("/api/functions/whoami", bearer(token("B", "user-1")));
         expect(await fromB.json()).toEqual({ ctx: "B", imported: "B" });
     });
 
-    it("in-process calls too: backend.rebase.functions reaches its own backend's", async () => {
+    it("in-process calls too: backend.corabase.functions reaches its own backend's", async () => {
         const res = await A.backend.fetch(new Request("http://local/api/functions/whoami"));
         expect(await res.json()).toEqual({ ctx: "A", imported: "A" });
     });
@@ -662,7 +662,7 @@ describe("initializeCorabaseBackend installs its backend as the process default"
         });
         expect((await verifyAccessToken(token("C", "user-1")))?.uid).toBe("user-1");
         expect(getAccessModel().roles).toHaveProperty("auditor");
-        const [row] = await rebase.sql("SELECT name FROM whoami");
+        const [row] = await corabase.sql("SELECT name FROM whoami");
         expect(row.name).toBe("C");
         // And the two built by hand are still themselves.
         expect((await A.app.request("/api/data/alpha_items", bearer(token("A", "user-1")))).status).toBe(200);

@@ -12,7 +12,7 @@ import { SERVICE_IDENTITY } from "../src/auth/rls-scope";
 import { tablesFrom } from "./helpers/tables";
 
 /**
- * What `rebase.dataAsAdmin` actually is — pinned on the object a function
+ * What `corabase.dataAsAdmin` actually is — pinned on the object a function
  * author is handed, not on a neighbouring one.
  *
  * Six docblocks (this module's, the singleton's, the scaffolded `hello.ts`, the
@@ -30,7 +30,7 @@ import { tablesFrom } from "./helpers/tables";
  * (`server-postgres/test/e2e/rls-enforcement.test.ts`) exercises the BASE
  * driver, which is a different object — it never goes through
  * `initializeCorabaseBackend`, the only wiring that produces the one the docs
- * describe. So this test boots the real thing and reads `ctx.rebase` out of
+ * describe. So this test boots the real thing and reads `ctx.corabase` out of
  * `defineFunction`, exactly as a function file does.
  *
  * It asserts the *wiring*, not Postgres: no database is needed to answer "which
@@ -115,7 +115,7 @@ function fakeBootstrapper(rec: Recorder): BackendBootstrapper {
         async initializeDriver(): Promise<InitializedDriver> {
             return { driver: rec.base, tables: undefined, internals: {} };
         },
-        // The owner-connection escape hatch behind `rebase.sql`.
+        // The owner-connection escape hatch behind `corabase.sql`.
         getAdmin() {
             return {
                 executeSql: async (query: string) => {
@@ -148,7 +148,7 @@ afterEach(() => {
     jest.restoreAllMocks();
 });
 
-describe("rebase.dataAsAdmin, as a function author receives it", () => {
+describe("corabase.dataAsAdmin, as a function author receives it", () => {
     it("reads and writes through an RLS-scoped driver, not the base driver", async () => {
         const rec = recordingDriver();
         await boot(rec);
@@ -156,7 +156,7 @@ describe("rebase.dataAsAdmin, as a function author receives it", () => {
         // The object under test: whatever `defineFunction` hands the author.
         let ctxCorabase: CorabaseServerClient | undefined;
         defineFunction((_app, ctx) => {
-            ctxCorabase = ctx.rebase;
+            ctxCorabase = ctx.corabase;
         });
 
         await ctxCorabase!.dataAsAdmin.widgets.find();
@@ -173,7 +173,7 @@ describe("rebase.dataAsAdmin, as a function author receives it", () => {
 
         let ctxCorabase: CorabaseServerClient | undefined;
         defineFunction((_app, ctx) => {
-            ctxCorabase = ctx.rebase;
+            ctxCorabase = ctx.corabase;
         });
 
         await ctxCorabase!.dataAsAdmin.widgets.find();
@@ -190,13 +190,13 @@ describe("rebase.dataAsAdmin, as a function author receives it", () => {
         expect(SERVICE_IDENTITY.roles).toContain("admin");
     });
 
-    it("gives `rebase.sql` the owner connection — the accessor that really does bypass", async () => {
+    it("gives `corabase.sql` the owner connection — the accessor that really does bypass", async () => {
         const rec = recordingDriver();
         await boot(rec);
 
         let ctxCorabase: CorabaseServerClient | undefined;
         defineFunction((_app, ctx) => {
-            ctxCorabase = ctx.rebase;
+            ctxCorabase = ctx.corabase;
         });
 
         await ctxCorabase!.sql("SELECT 1");

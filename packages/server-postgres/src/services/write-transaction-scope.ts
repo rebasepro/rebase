@@ -246,4 +246,4 @@ export function runInWriteScope<T>(scope: WriteTransactionScope | undefined, fn:
  * reads the same one, and `write-transaction-scope-e2e.test.ts` fails if they
  * drift apart.
  */
-(globalThis as Record<symbol, unknown>)[Symbol.for("rebase.server.ambientTransactionResolver")] = currentWriteScope;
+(globalThis as Record<symbol, unknown>)[Symbol.for("corabase.server.ambientTransactionResolver")] = currentWriteScope;

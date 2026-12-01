@@ -38,7 +38,7 @@ const scores: LegacyCollectionConfig = {
 
 describe("a date in a composite key (E2E)", () => {
     let container: PgContainer;
-    let rebase: OpenedCorabase;
+    let corabase: OpenedCorabase;
     const quiet: Array<{ mockRestore(): void }> = [];
 
     beforeAll(async () => {
@@ -55,46 +55,46 @@ describe("a date in a composite key (E2E)", () => {
         } finally {
             await conn.pool.end();
         }
-        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([scores]).tables });
+        corabase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([scores]).tables });
     }, 180_000);
 
     afterAll(async () => {
         for (const spy of quiet) spy.mockRestore();
-        await rebase?.close();
+        await corabase?.close();
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
 
     it("keys the table on a date column, in the DDL and in the database", async () => {
         expect(generatePostgresDdl(compileSet([scores]), { includePolicies: false })).toMatch(/"day" DATE NOT NULL/i);
-        const rows = await rebase.sql(`SELECT a.attname, format_type(a.atttypid, a.atttypmod) AS type
+        const rows = await corabase.sql(`SELECT a.attname, format_type(a.atttypid, a.atttypmod) AS type
             FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
             WHERE i.indrelid = 'public.scores'::regclass AND i.indisprimary ORDER BY a.attname`);
         expect(rows).toEqual([{ attname: "day", type: "date" }, { attname: "sid", type: "text" }]);
     });
 
     it("reads a day back as YYYY-MM-DD and addresses the row by it", async () => {
-        const created = await rebase.dataAsAdmin.scores.create({ day: "2026-11-09", sid: "a", hype: 1 });
+        const created = await corabase.dataAsAdmin.scores.create({ day: "2026-11-09", sid: "a", hype: 1 });
         expect(created.day).toBe("2026-11-09");
 
-        const found = await rebase.dataAsAdmin.scores.findById("2026-11-09:::a");
+        const found = await corabase.dataAsAdmin.scores.findById("2026-11-09:::a");
         expect(found).toMatchObject({ day: "2026-11-09", sid: "a", hype: 1 });
 
-        const { data } = await rebase.dataAsAdmin.scores.find({ where: { day: ["==", "2026-11-09"] }, count: "none" });
+        const { data } = await corabase.dataAsAdmin.scores.find({ where: { day: ["==", "2026-11-09"] }, count: "none" });
         expect(data.map(row => row.day)).toEqual(["2026-11-09"]);
 
-        const updated = await rebase.dataAsAdmin.scores.update("2026-11-09:::a", { hype: 2 });
+        const updated = await corabase.dataAsAdmin.scores.update("2026-11-09:::a", { hype: 2 });
         expect(updated).toMatchObject({ day: "2026-11-09", hype: 2 });
-        expect(await rebase.sql("SELECT day::text AS day, hype::int AS hype FROM public.scores")).toEqual([{ day: "2026-11-09", hype: 2 }]);
+        expect(await corabase.sql("SELECT day::text AS day, hype::int AS hype FROM public.scores")).toEqual([{ day: "2026-11-09", hype: 2 }]);
 
-        await rebase.dataAsAdmin.scores.delete("2026-11-09:::a");
-        expect(await rebase.sql("SELECT count(*)::int AS n FROM public.scores")).toEqual([{ n: 0 }]);
+        await corabase.dataAsAdmin.scores.delete("2026-11-09:::a");
+        expect(await corabase.sql("SELECT count(*)::int AS n FROM public.scores")).toEqual([{ n: 0 }]);
     });
 
     it("takes a day sent as a timestamp or a Date as that day, not a neighbour", async () => {
-        const fromInstant = await rebase.dataAsAdmin.scores.create({ day: "2026-12-31T00:00:00.000Z", sid: "b", hype: 1 });
+        const fromInstant = await corabase.dataAsAdmin.scores.create({ day: "2026-12-31T00:00:00.000Z", sid: "b", hype: 1 });
         expect(fromInstant.day).toBe("2026-12-31");
-        const fromDate = await rebase.dataAsAdmin.scores.upsert({ day: new Date(Date.UTC(2027, 0, 1)), sid: "b", hype: 1 });
+        const fromDate = await corabase.dataAsAdmin.scores.upsert({ day: new Date(Date.UTC(2027, 0, 1)), sid: "b", hype: 1 });
         expect(fromDate.day).toBe("2027-01-01");
-        expect(await rebase.sql("SELECT day::text AS day FROM public.scores WHERE sid = 'b' ORDER BY day")).toEqual([{ day: "2026-12-31" }, { day: "2027-01-01" }]);
+        expect(await corabase.sql("SELECT day::text AS day FROM public.scores WHERE sid = 'b' ORDER BY day")).toEqual([{ day: "2026-12-31" }, { day: "2027-01-01" }]);
     });
 });

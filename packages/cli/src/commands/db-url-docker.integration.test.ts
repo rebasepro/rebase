@@ -158,7 +158,7 @@ describe("with the remembered container stopped", () => {
 
     it("cora console -e starts it and leaves stdout to the result", async () => {
         const { stdout, stderr } = await captured(() =>
-            consoleCommand(["node", "cora", "console", "-e", "rebase.sql('select 1')"]));
+            consoleCommand(["node", "cora", "console", "-e", "corabase.sql('select 1')"]));
 
         await expectStartedOnStderr(stderr);
         expect(stdout).toEqual([JSON.stringify({ count: 1 })]);

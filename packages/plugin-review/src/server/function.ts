@@ -12,7 +12,7 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { scopeGrants, type BatchWriteOperation, type DataDriver, type TableDescriptor } from "@corabase/types";
-import { ApiError, getApiKey, getScopes, getUser, rebase, requireDriver, type HonoEnv } from "@corabase/server/functions";
+import { ApiError, getApiKey, getScopes, getUser, corabase, requireDriver, type HonoEnv } from "@corabase/server/functions";
 // The API boundary's write rules, the ones REST, the socket and MCP apply to a
 // body before it reaches the driver. `batchWrite` applies none of them.
 import { assertFieldOpsValid, assertNoFieldOpsOnCreate, assertWriteRequestValid } from "@corabase/server";
@@ -39,7 +39,7 @@ const MAX_BATCH = 100;
 /** Options for {@link reviewFunction}. @group Review */
 export interface ReviewFunctionOptions {
     /**
-     * How statements reach the owner connection. Defaults to `rebase.sql` of
+     * How statements reach the owner connection. Defaults to `corabase.sql` of
      * the backend serving the request; pass one to run the store elsewhere,
      * or in a test.
      */
@@ -138,7 +138,7 @@ function pageNumber(value: string | undefined, fallback: number, max: number): n
  */
 export function reviewFunction(config: ReviewConfig, options: ReviewFunctionOptions = {}): Hono<HonoEnv> {
     const reviews = stagedReviews(config);
-    const sql: SqlExecutor = options.sql ?? ((query, params) => rebase.sql(query, params ? { params } : undefined));
+    const sql: SqlExecutor = options.sql ?? ((query, params) => corabase.sql(query, params ? { params } : undefined));
     const store: StagedChangeStore = createStagedChangeStore(sql);
     let configChecked = false;
 

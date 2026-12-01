@@ -10,7 +10,7 @@
  *
  * `initializeCorabaseBackend` installs its backend here. `createCorabaseBackend`
  * does not: a backend built by hand answers for itself
- * (`backend.services`, `backend.rebase`) and sets nothing anyone else reads,
+ * (`backend.services`, `backend.corabase`) and sets nothing anyone else reads,
  * so two of them in one process stay two. Make one of them the default when
  * the process uses the module-level API.
  *
@@ -34,10 +34,10 @@ import type { BackendServices } from "./services";
  * @example
  * ```ts
  * const backend = await createCorabaseBackend({ database, auth, collections, provision: true });
- * setDefaultBackend(backend); // `import { rebase } from "@corabase/server"` is now this backend, everywhere
+ * setDefaultBackend(backend); // `import { corabase } from "@corabase/server"` is now this backend, everywhere
  * ```
  */
-export function setDefaultBackend(backend: { rebase: CorabaseServerClient; services: BackendServices }): void {
+export function setDefaultBackend(backend: { corabase: CorabaseServerClient; services: BackendServices }): void {
     const { services } = backend;
     // A backend given no JWT secret signs with the process default already;
     // installing that as the default would point it at itself.
@@ -46,6 +46,6 @@ export function setDefaultBackend(backend: { rebase: CorabaseServerClient; servi
     configureCredentials({ apiKeyStore: services.apiKeyStore, authAdapter: services.authAdapter });
     configureUserPicking(services.tables);
     setSharedRateLimitStore(services.rateLimitStore);
-    _initCorabase(backend.rebase);
-    setDefaultBackendScope({ rebase: backend.rebase, topics: services.topics, queues: services.queues });
+    _initCorabase(backend.corabase);
+    setDefaultBackendScope({ corabase: backend.corabase, topics: services.topics, queues: services.queues });
 }

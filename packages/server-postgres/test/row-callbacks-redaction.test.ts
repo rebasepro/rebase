@@ -14,7 +14,7 @@ import { registryOf } from "./helpers/spg-c-registry";
  * which the DataDriver must run on every read path. The REST/SDK path
  * (`restFetchService`) is guarded by the "restFetchService runs afterRead" suite
  * in `postgresDataDriver.test.ts`; this file covers the other one — the
- * `rebase.data` server path, i.e. `fetchCollection`/`fetchOne` on the driver
+ * `corabase.data` server path, i.e. `fetchCollection`/`fetchOne` on the driver
  * itself — plus the order the hook tiers run in (global hooks, then the
  * table's own).
  *
@@ -86,7 +86,7 @@ function buildDriver(
     return driver;
 }
 
-describe("CollectionCallbacks.afterRead PII redaction on the rebase.data path", () => {
+describe("CollectionCallbacks.afterRead PII redaction on the corabase.data path", () => {
     beforeEach(() => {
         jest.clearAllMocks();
     });

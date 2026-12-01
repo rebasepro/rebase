@@ -133,12 +133,12 @@ describe("offline.keepLastUser", () => {
         await earlierVisit(server, store, "u1", false);
         expect(await store.getCache(LAST_USER_KEY)).toBeUndefined();
 
-        const rebase = offlineReload(server, store, false);
-        await rebase.auth.isInitialized();
-        await rebase.data.table("posts").create({ id: "p2", title: "typed offline" });
+        const corabase = offlineReload(server, store, false);
+        await corabase.auth.isInitialized();
+        await corabase.data.table("posts").create({ id: "p2", title: "typed offline" });
 
         expect(await queuedTitles(store, "anon")).toEqual(["typed offline"]);
-        expect(rebase.offline!.status().unverifiedUser).toBeUndefined();
+        expect(corabase.offline!.status().unverifiedUser).toBeUndefined();
     });
 
     it("on: an offline reload shows the last user's rows and queues as them", async () => {
@@ -146,45 +146,45 @@ describe("offline.keepLastUser", () => {
         const store = new MemoryOfflineStore();
         await earlierVisit(server, store, "u1", true);
 
-        const rebase = offlineReload(server, store, true);
-        await rebase.auth.isInitialized();
-        expect(rebase.auth.restoreOutcome()).toBe("unreachable");
-        const posts = rebase.data.table("posts");
+        const corabase = offlineReload(server, store, true);
+        await corabase.auth.isInitialized();
+        expect(corabase.auth.restoreOutcome()).toBe("unreachable");
+        const posts = corabase.data.table("posts");
 
         expect((await posts.find()).data).toEqual([{ id: "p1", title: "only u1 can see this" }]);
         await posts.create({ id: "p2", title: "typed offline" });
 
         expect(await queuedTitles(store, "u1")).toEqual(["typed offline"]);
         expect(await queuedTitles(store, "anon")).toEqual([]);
-        expect(rebase.auth.getSession()).toBeNull();
-        expect(rebase.offline!.status().unverifiedUser).toBe(true);
+        expect(corabase.auth.getSession()).toBeNull();
+        expect(corabase.offline!.status().unverifiedUser).toBe(true);
     });
 
     it("nothing replays until the session is confirmed, and then it replays as that user", async () => {
         const server = backend();
         const store = new MemoryOfflineStore();
         await earlierVisit(server, store, "u1", true);
-        const rebase = offlineReload(server, store, true);
-        await rebase.auth.isInitialized();
+        const corabase = offlineReload(server, store, true);
+        await corabase.auth.isInitialized();
         await flush();
-        await rebase.data.table("posts").create({ id: "p2", title: "typed offline" });
+        await corabase.data.table("posts").create({ id: "p2", title: "typed offline" });
 
         // The data API is back, the session is not yet: nothing may go out
         // without the credentials of the user who made it.
         server.state.dataReachable = true;
-        expect(await rebase.offline!.sync()).toEqual({ flushed: 0, remaining: 1 });
+        expect(await corabase.offline!.sync()).toEqual({ flushed: 0, remaining: 1 });
         expect(server.writes).toEqual([]);
 
         // The refresh answers once the connection is back, and the client asks
         // again by itself when it sees the connection return.
         server.state.refresh = () => tokenResponse("u1");
-        await rebase.data.table("posts").find();
+        await corabase.data.table("posts").find();
         await flush();
 
-        expect(rebase.auth.getSession()?.user.uid).toBe("u1");
+        expect(corabase.auth.getSession()?.user.uid).toBe("u1");
         expect(server.writes.map((w) => w.authorization)).toEqual(["Bearer token-u1"]);
-        expect(rebase.offline!.status().unverifiedUser).toBeUndefined();
-        expect(await rebase.offline!.pending()).toEqual([]);
+        expect(corabase.offline!.status().unverifiedUser).toBeUndefined();
+        expect(await corabase.offline!.pending()).toEqual([]);
     });
 
     /**
@@ -198,22 +198,22 @@ describe("offline.keepLastUser", () => {
     describe("online, before the session is confirmed", () => {
         async function unconfirmed(server: Backend, store: MemoryOfflineStore) {
             await earlierVisit(server, store, "u1", true);
-            const rebase = offlineReload(server, store, true);
-            await rebase.auth.isInitialized();
+            const corabase = offlineReload(server, store, true);
+            await corabase.auth.isInitialized();
             await flush();
             // The data API answers again; the refresh still cannot be reached.
             server.state.dataReachable = true;
-            await rebase.data.table("posts").find();
+            await corabase.data.table("posts").find();
             await flush();
-            expect(rebase.offline!.status()).toMatchObject({ online: true, unverifiedUser: true });
-            return rebase;
+            expect(corabase.offline!.status()).toMatchObject({ online: true, unverifiedUser: true });
+            return corabase;
         }
 
         it("answers reads from the last user's rows and keeps the anonymous answer nowhere", async () => {
             const server = backend();
             const store = new MemoryOfflineStore();
-            const rebase = await unconfirmed(server, store);
-            const posts = rebase.data.table("posts");
+            const corabase = await unconfirmed(server, store);
+            const posts = corabase.data.table("posts");
             const mine = [{ id: "p1", title: "only u1 can see this" }];
 
             expect((await posts.find()).data).toEqual(mine);
@@ -227,9 +227,9 @@ describe("offline.keepLastUser", () => {
         it("queues a write for its author instead of sending it without credentials", async () => {
             const server = backend();
             const store = new MemoryOfflineStore();
-            const rebase = await unconfirmed(server, store);
+            const corabase = await unconfirmed(server, store);
 
-            await rebase.data.table("posts").create({ id: "p2", title: "typed before the refresh answered" });
+            await corabase.data.table("posts").create({ id: "p2", title: "typed before the refresh answered" });
 
             expect(server.writes).toEqual([]);
             expect(await queuedTitles(store, "u1")).toEqual(["typed before the refresh answered"]);
@@ -237,11 +237,11 @@ describe("offline.keepLastUser", () => {
             // Confirmed: it goes out as u1.
             server.state.refresh = () => tokenResponse("u1");
             server.state.dataReachable = false;
-            await rebase.data.table("posts").find();
+            await corabase.data.table("posts").find();
             server.state.dataReachable = true;
-            await rebase.data.table("posts").find();
+            await corabase.data.table("posts").find();
             await flush();
-            expect(rebase.auth.getSession()?.user.uid).toBe("u1");
+            expect(corabase.auth.getSession()?.user.uid).toBe("u1");
             expect(server.writes.map((w) => w.authorization)).toEqual(["Bearer token-u1"]);
         });
     });
@@ -250,18 +250,18 @@ describe("offline.keepLastUser", () => {
         const server = backend();
         const store = new MemoryOfflineStore();
         await earlierVisit(server, store, "u1", true);
-        const rebase = offlineReload(server, store, true);
-        await rebase.auth.isInitialized();
+        const corabase = offlineReload(server, store, true);
+        await corabase.auth.isInitialized();
         await flush();
-        await rebase.data.table("posts").create({ id: "p2", title: "typed offline" });
+        await corabase.data.table("posts").create({ id: "p2", title: "typed offline" });
 
         server.state.dataReachable = true;
         server.state.refresh = refused;
-        await rebase.data.table("posts").find();
+        await corabase.data.table("posts").find();
         await flush();
 
-        expect(rebase.offline!.status().unverifiedUser).toBeUndefined();
-        expect(await rebase.offline!.pending()).toEqual([]);
+        expect(corabase.offline!.status().unverifiedUser).toBeUndefined();
+        expect(await corabase.offline!.pending()).toEqual([]);
         expect(await queuedTitles(store, "u1")).toEqual(["typed offline"]);
         expect(server.writes).toEqual([]);
         expect(await store.getCache(LAST_USER_KEY)).toBeUndefined();
@@ -274,10 +274,10 @@ describe("offline.keepLastUser", () => {
 
         server.state.refresh = refused;
         server.state.dataReachable = false;
-        const rebase = client(server, store, true);
-        await rebase.auth.isInitialized();
-        expect(rebase.auth.restoreOutcome()).toBe("none");
-        await rebase.data.table("posts").create({ id: "p2", title: "typed signed out" });
+        const corabase = client(server, store, true);
+        await corabase.auth.isInitialized();
+        expect(corabase.auth.restoreOutcome()).toBe("none");
+        await corabase.data.table("posts").create({ id: "p2", title: "typed signed out" });
 
         expect(await queuedTitles(store, "anon")).toEqual(["typed signed out"]);
         expect(await store.getCache(LAST_USER_KEY)).toBeUndefined();
@@ -287,12 +287,12 @@ describe("offline.keepLastUser", () => {
         const server = backend();
         const store = new MemoryOfflineStore();
         server.state.refresh = () => tokenResponse("u1");
-        const rebase = client(server, store, true);
-        await rebase.auth.isInitialized();
+        const corabase = client(server, store, true);
+        await corabase.auth.isInitialized();
         await flush();
         expect((await store.getCache(LAST_USER_KEY))?.value).toBe("u1");
 
-        await rebase.auth.signOut();
+        await corabase.auth.signOut();
         await flush();
 
         expect(await store.getCache(LAST_USER_KEY)).toBeUndefined();

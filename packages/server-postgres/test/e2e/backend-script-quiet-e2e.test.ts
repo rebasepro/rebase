@@ -46,7 +46,7 @@ function scriptSource(provision: boolean): string {
         `    tables: [${POSTS_TABLE}],`,
         `    provision: ${provision}`,
         "});",
-        "const { data } = await backend.rebase.dataAsAdmin.posts.find({ limit: 5 });",
+        "const { data } = await backend.corabase.dataAsAdmin.posts.find({ limit: 5 });",
         "const res = await backend.fetch(new Request(\"http://local/api/meta/schema-version\"));",
         "console.log(JSON.stringify({ rows: data.length, status: res.status }));",
         "await backend.shutdown();",

@@ -1,6 +1,6 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
 import { createAuth, createMemoryStorage, createCookieStorage, CorabaseSession, AuthChangeEvent } from "../src/auth";
-import type { CorabaseSession as TypesRebaseSession, User } from "@corabase/types";
+import type { CorabaseSession as TypesCorabaseSession, User } from "@corabase/types";
 import { AUTH_FLOW_HEADER } from "@corabase/types";
 import { Transport, CorabaseApiError } from "../src/transport";
 import { createMockTransport as createSharedMockTransport, type RequestAnswer } from "./support/fake-transport";

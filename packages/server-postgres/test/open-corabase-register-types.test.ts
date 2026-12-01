@@ -1,7 +1,7 @@
 /**
  * After `cora generate-sdk --register`, `openCorabase()` is typed by the
  * registered `Database`, with no type argument — as a function's
- * `rebase.dataAsAdmin` is.
+ * `corabase.dataAsAdmin` is.
  *
  * Registering is a module augmentation, and an augmentation applies to the
  * whole program it is in: written into a file of the repository's tests
@@ -36,13 +36,13 @@ type Database = {
 };
 
 export async function script(): Promise<string[]> {
-    const rebase = await openCorabase({ databaseUrl: "postgres://localhost/app" });
-    await rebase.dataAsAdmin.nonsenseCollection.find({}); // refused: nonsenseCollection
-    await rebase.dataAsAdmin.posts.update("1", { status: "not-an-enum-value" }); // refused: not-an-enum-value
-    await rebase.dataAsAdmin.posts.update("1", { bogus: 1 }); // refused: bogus
+    const corabase = await openCorabase({ databaseUrl: "postgres://localhost/app" });
+    await corabase.dataAsAdmin.nonsenseCollection.find({}); // refused: nonsenseCollection
+    await corabase.dataAsAdmin.posts.update("1", { status: "not-an-enum-value" }); // refused: not-an-enum-value
+    await corabase.dataAsAdmin.posts.update("1", { bogus: 1 }); // refused: bogus
     const ada = await rebase.withAuth({ uid: "ada" });
     await ada.data.nonsenseCollection.find({}); // refused: nonsenseCollection
-    const titles: string[] = (await rebase.dataAsAdmin.posts.find()).data.map(post => post.title);
+    const titles: string[] = (await corabase.dataAsAdmin.posts.find()).data.map(post => post.title);
     return titles;
 }
 `;

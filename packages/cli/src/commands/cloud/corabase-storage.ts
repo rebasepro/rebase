@@ -2,7 +2,8 @@
  * `cora cloud storage` for Corabase Storage: the platform's own S3-compatible
  * object storage, billed per GB-month over an included allowance.
  *
- * Everything here talks to the control-plane function `corabase-storage`:
+ * Everything here talks to the control-plane function `rebase-storage` (to be
+ * renamed `corabase-storage` once every control plane serves both):
  *
  *   GET    <projectId>                       endpoint, buckets, keys, usage, pricing
  *   POST   <projectId>/buckets               create a bucket (names are global)
@@ -142,7 +143,10 @@ type Method = "GET" | "POST" | "PUT" | "DELETE";
 function call<T>(client: CloudClient, method: Method, path: string, body?: unknown): Promise<T> {
     // The project id and everything after it are a SUB-PATH: `invoke` refuses a
     // function name carrying a `/`.
-    return client.functions.invoke<T>("corabase-storage", body, { method, path });
+    // The control plane serves this function as `rebase-storage`; it is renamed
+    // once every control plane also serves `corabase-storage`
+    // (saas docs/corabase-everything.md).
+    return client.functions.invoke<T>("rebase-storage", body, { method, path });
 }
 
 function statusOf(error: unknown): number | undefined {
@@ -163,7 +167,7 @@ const UNSERVED: Unserved = {
 const NOT_CONFIGURED_HINT =
     "`cora cloud storage attach` points the project at an S3-compatible bucket you own instead.";
 
-/** Report a failed `corabase-storage` call: 501 is `not_configured`, a missing route `not_served`. */
+/** Report a failed `rebase-storage` call: 501 is `not_configured`, a missing route `not_served`. */
 function storageError(error: unknown, context: string): never {
     if (statusOf(error) === 501) {
         fail("Corabase Storage is not available on this platform yet.", NOT_CONFIGURED_HINT, "not_configured");

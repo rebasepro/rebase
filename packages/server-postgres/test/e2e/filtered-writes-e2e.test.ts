@@ -100,7 +100,7 @@ async function provision(url: string): Promise<void> {
 
 describe("filtered writes and conflict rules (E2E)", () => {
     let container: PgContainer;
-    let rebase: OpenedCorabase;
+    let corabase: OpenedCorabase;
     const quiet: Array<{ mockRestore(): void }> = [];
 
     beforeAll(async () => {
@@ -111,20 +111,20 @@ describe("filtered writes and conflict rules (E2E)", () => {
             vi.spyOn(console, "debug").mockImplementation(() => undefined)
         );
         await provision(container.connectionString);
-        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([scores, notes]).tables, pool: { max: 2 } });
-        await rebase.sql(`INSERT INTO public.scores (day, sid, owner_id, hype, rev) VALUES
+        corabase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([scores, notes]).tables, pool: { max: 2 } });
+        await corabase.sql(`INSERT INTO public.scores (day, sid, owner_id, hype, rev) VALUES
             ('d1', 'a', 'ada', 10, 1), ('d1', 'b', 'ada', 20, 1), ('d1', 'c', 'bob', 30, 1), ('d2', 'a', 'ada', 40, 1)`);
     }, 180_000);
 
     afterAll(async () => {
         for (const spy of quiet) spy.mockRestore();
-        await rebase?.close();
+        await corabase?.close();
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
 
     describe("updateWhere", () => {
         it("updates every row the filter matches in one round trip, and answers them", async () => {
-            const { result, trips } = await tripsOf(() => rebase.dataAsAdmin.scores.updateWhere(
+            const { result, trips } = await tripsOf(() => corabase.dataAsAdmin.scores.updateWhere(
                 { where: { day: ["==", "d1"], hype: ["<", 25] } },
                 { hype: { $inc: 1 } }
             ));
@@ -134,21 +134,21 @@ describe("filtered writes and conflict rules (E2E)", () => {
         });
 
         it("is a compare-and-set: a filter naming a version that moved on updates nothing", async () => {
-            const first = await rebase.dataAsAdmin.scores.updateWhere(
+            const first = await corabase.dataAsAdmin.scores.updateWhere(
                 { where: { day: ["==", "d2"], sid: ["==", "a"], rev: ["==", 1] } },
                 { hype: 41, rev: { $inc: 1 } }
             );
             expect(first).toHaveLength(1);
-            const second = await rebase.dataAsAdmin.scores.updateWhere(
+            const second = await corabase.dataAsAdmin.scores.updateWhere(
                 { where: { day: ["==", "d2"], sid: ["==", "a"], rev: ["==", 1] } },
                 { hype: 99, rev: { $inc: 1 } }
             );
             expect(second).toEqual([]);
-            expect(await rebase.sql("SELECT hype::int AS hype, rev::int AS rev FROM public.scores WHERE day = 'd2' AND sid = 'a'")).toEqual([{ hype: 41, rev: 2 }]);
+            expect(await corabase.sql("SELECT hype::int AS hype, rev::int AS rev FROM public.scores WHERE day = 'd2' AND sid = 'a'")).toEqual([{ hype: 41, rev: 2 }]);
         });
 
         it("takes a logical group beside where", async () => {
-            const rows = await rebase.dataAsAdmin.scores.updateWhere(
+            const rows = await corabase.dataAsAdmin.scores.updateWhere(
                 { where: { day: ["==", "d1"] }, logical: { type: "or", conditions: [{ column: "sid", operator: "==", value: "a" }, { column: "sid", operator: "==", value: "c" }] } },
                 { rev: 5 }
             );
@@ -156,26 +156,26 @@ describe("filtered writes and conflict rules (E2E)", () => {
         });
 
         it("refuses a filter with no condition, a key in the values, and an unknown field", async () => {
-            await expect(rebase.dataAsAdmin.scores.updateWhere({}, { hype: 0 })).rejects.toMatchObject({ code: "FILTER_REQUIRED" });
-            await expect(rebase.dataAsAdmin.scores.updateWhere({ where: {} }, { hype: 0 })).rejects.toMatchObject({ code: "FILTER_REQUIRED" });
-            await expect(rebase.dataAsAdmin.scores.updateWhere({ where: { day: ["==", "d1"] } }, { sid: "z" })).rejects.toMatchObject({ code: "KEY_IMMUTABLE" });
+            await expect(corabase.dataAsAdmin.scores.updateWhere({}, { hype: 0 })).rejects.toMatchObject({ code: "FILTER_REQUIRED" });
+            await expect(corabase.dataAsAdmin.scores.updateWhere({ where: {} }, { hype: 0 })).rejects.toMatchObject({ code: "FILTER_REQUIRED" });
+            await expect(corabase.dataAsAdmin.scores.updateWhere({ where: { day: ["==", "d1"] } }, { sid: "z" })).rejects.toMatchObject({ code: "KEY_IMMUTABLE" });
             // Untyped on purpose: a field the collection does not have.
-            const scores = rebase.dataAsAdmin.scores;
+            const scores = corabase.dataAsAdmin.scores;
             await expect(Reflect.apply(scores.updateWhere, scores, [{ where: { nope: ["==", 1] } }, { hype: 0 }])).rejects.toMatchObject({ statusCode: 400 });
-            expect(await rebase.sql("SELECT count(*)::int AS n FROM public.scores WHERE hype = 0")).toEqual([{ n: 0 }]);
+            expect(await corabase.sql("SELECT count(*)::int AS n FROM public.scores WHERE hype = 0")).toEqual([{ n: 0 }]);
         });
 
         it("reaches only the rows the caller's policies let them update", async () => {
-            const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+            const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
             const rows = await ada.data.scores.updateWhere({ where: { day: ["==", "d1"] } }, { rev: 7 });
             expect(rows.map(row => row.sid).sort()).toEqual(["a", "b"]);
-            expect(await rebase.sql("SELECT rev::int AS rev FROM public.scores WHERE sid = 'c'")).toEqual([{ rev: 5 }]);
+            expect(await corabase.sql("SELECT rev::int AS rev FROM public.scores WHERE sid = 'c'")).toEqual([{ rev: 5 }]);
         });
 
         it("runs a collection's hooks for each row, in one transaction", async () => {
-            const created = await rebase.dataAsAdmin.notes.createMany([{ title: "x", kind: "a" }, { title: "y", kind: "a" }, { title: "z", kind: "b" }]);
+            const created = await corabase.dataAsAdmin.notes.createMany([{ title: "x", kind: "a" }, { title: "y", kind: "a" }, { title: "z", kind: "b" }]);
             audited.length = 0;
-            const rows = await rebase.dataAsAdmin.notes.updateWhere({ where: { kind: ["==", "a"] } }, { title: "edited" });
+            const rows = await corabase.dataAsAdmin.notes.updateWhere({ where: { kind: ["==", "a"] } }, { title: "edited" });
             expect(rows.map(row => row.title)).toEqual(["edited", "edited"]);
             expect(audited.sort()).toEqual([`save ${created[0].id}`, `save ${created[1].id}`].sort());
         });
@@ -183,24 +183,24 @@ describe("filtered writes and conflict rules (E2E)", () => {
 
     describe("deleteWhere", () => {
         it("deletes every row the filter matches in one round trip, and counts them", async () => {
-            await rebase.sql("INSERT INTO public.scores (day, sid, owner_id, hype, rev) VALUES ('d9', 'a', 'ada', 1, 1), ('d9', 'b', 'ada', 2, 1)");
-            const { result, trips } = await tripsOf(() => rebase.dataAsAdmin.scores.deleteWhere({ where: { day: ["==", "d9"] } }));
+            await corabase.sql("INSERT INTO public.scores (day, sid, owner_id, hype, rev) VALUES ('d9', 'a', 'ada', 1, 1), ('d9', 'b', 'ada', 2, 1)");
+            const { result, trips } = await tripsOf(() => corabase.dataAsAdmin.scores.deleteWhere({ where: { day: ["==", "d9"] } }));
             expect(trips).toBe(1);
             expect(result).toBe(2);
-            expect(await rebase.dataAsAdmin.scores.deleteWhere({ where: { day: ["==", "d9"] } })).toBe(0);
+            expect(await corabase.dataAsAdmin.scores.deleteWhere({ where: { day: ["==", "d9"] } })).toBe(0);
         });
 
         it("reaches only the caller's rows, and refuses an empty filter", async () => {
-            await rebase.sql("INSERT INTO public.scores (day, sid, owner_id, hype, rev) VALUES ('d8', 'a', 'ada', 1, 1), ('d8', 'b', 'bob', 2, 1)");
-            const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+            await corabase.sql("INSERT INTO public.scores (day, sid, owner_id, hype, rev) VALUES ('d8', 'a', 'ada', 1, 1), ('d8', 'b', 'bob', 2, 1)");
+            const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
             expect(await ada.data.scores.deleteWhere({ where: { day: ["==", "d8"] } })).toBe(1);
-            expect(await rebase.sql("SELECT sid FROM public.scores WHERE day = 'd8'")).toEqual([{ sid: "b" }]);
+            expect(await corabase.sql("SELECT sid FROM public.scores WHERE day = 'd8'")).toEqual([{ sid: "b" }]);
             await expect(ada.data.scores.deleteWhere({})).rejects.toMatchObject({ code: "FILTER_REQUIRED" });
         });
 
         it("runs afterDelete for each row of a collection with hooks", async () => {
             audited.length = 0;
-            const count = await rebase.dataAsAdmin.notes.deleteWhere({ where: { title: ["==", "edited"] } });
+            const count = await corabase.dataAsAdmin.notes.deleteWhere({ where: { title: ["==", "edited"] } });
             expect(count).toBe(2);
             expect(audited.filter(entry => entry.startsWith("delete"))).toHaveLength(2);
         });
@@ -208,40 +208,40 @@ describe("filtered writes and conflict rules (E2E)", () => {
 
     describe("conflict rules", () => {
         it("keeps a stored row that does not match `where`, and answers nothing for it", async () => {
-            await rebase.sql("INSERT INTO public.scores (day, sid, owner_id, hype, rev) VALUES ('d7', 'a', 'ada', 50, 1)");
-            const kept = await tripsOf(() => rebase.dataAsAdmin.scores.upsert(
+            await corabase.sql("INSERT INTO public.scores (day, sid, owner_id, hype, rev) VALUES ('d7', 'a', 'ada', 50, 1)");
+            const kept = await tripsOf(() => corabase.dataAsAdmin.scores.upsert(
                 { day: "d7", sid: "a", ownerId: "ada", hype: 40 },
                 { where: { hype: ["<", 40] } }
             ));
             expect(kept.result).toBeUndefined();
             expect(kept.trips).toBe(1);
-            const replaced = await rebase.dataAsAdmin.scores.upsert(
+            const replaced = await corabase.dataAsAdmin.scores.upsert(
                 { day: "d7", sid: "a", ownerId: "ada", hype: 60 },
                 { where: { hype: ["<", 60] } }
             );
             expect(replaced?.hype).toBe(60);
-            const inserted = await rebase.dataAsAdmin.scores.upsert(
+            const inserted = await corabase.dataAsAdmin.scores.upsert(
                 { day: "d7", sid: "b", ownerId: "ada", hype: 1 },
                 { where: { hype: ["<", 1] } }
             );
             expect(inserted?.hype).toBe(1);
-            expect(await rebase.sql("SELECT sid, hype::int AS hype FROM public.scores WHERE day = 'd7' ORDER BY sid")).toEqual([{ sid: "a", hype: 60 }, { sid: "b", hype: 1 }]);
+            expect(await corabase.sql("SELECT sid, hype::int AS hype FROM public.scores WHERE day = 'd7' ORDER BY sid")).toEqual([{ sid: "a", hype: 60 }, { sid: "b", hype: 1 }]);
         });
 
         it("leaves every stored row alone with ignoreDuplicates, and answers only the rows it inserted", async () => {
-            const written = await rebase.dataAsAdmin.scores.createMany([
+            const written = await corabase.dataAsAdmin.scores.createMany([
                 { day: "d7", sid: "a", ownerId: "ada", hype: 0 },
                 { day: "d7", sid: "c", ownerId: "ada", hype: 3 }
             ], { upsert: true, ignoreDuplicates: true });
             expect(written.map(row => row.sid)).toEqual(["c"]);
-            expect(await rebase.dataAsAdmin.scores.upsert({ day: "d7", sid: "c", ownerId: "ada", hype: 9 }, { ignoreDuplicates: true })).toBeUndefined();
-            expect(await rebase.sql("SELECT sid, hype::int AS hype FROM public.scores WHERE day = 'd7' ORDER BY sid")).toEqual([
+            expect(await corabase.dataAsAdmin.scores.upsert({ day: "d7", sid: "c", ownerId: "ada", hype: 9 }, { ignoreDuplicates: true })).toBeUndefined();
+            expect(await corabase.sql("SELECT sid, hype::int AS hype FROM public.scores WHERE day = 'd7' ORDER BY sid")).toEqual([
                 { sid: "a", hype: 60 }, { sid: "b", hype: 1 }, { sid: "c", hype: 3 }
             ]);
         });
 
         it("applies `where` row by row in a batch, keeping what it does not match", async () => {
-            const written = await rebase.dataAsAdmin.scores.createMany([
+            const written = await corabase.dataAsAdmin.scores.createMany([
                 { day: "d7", sid: "a", ownerId: "ada", hype: 59 },
                 { day: "d7", sid: "b", ownerId: "ada", hype: 2 }
             ], { upsert: true, where: { hype: ["<", 10] } });
@@ -249,9 +249,9 @@ describe("filtered writes and conflict rules (E2E)", () => {
         });
 
         it("refuses a conflict rule without upsert, and the two rules together", async () => {
-            await expect(rebase.dataAsAdmin.scores.createMany([{ day: "d6", sid: "a", ownerId: "ada" }], { ignoreDuplicates: true }))
+            await expect(corabase.dataAsAdmin.scores.createMany([{ day: "d6", sid: "a", ownerId: "ada" }], { ignoreDuplicates: true }))
                 .rejects.toMatchObject({ code: "INVALID_CONFLICT_RULE" });
-            await expect(rebase.dataAsAdmin.scores.createMany([{ day: "d6", sid: "a", ownerId: "ada" }], { upsert: true, ignoreDuplicates: true, where: { hype: ["<", 1] } }))
+            await expect(corabase.dataAsAdmin.scores.createMany([{ day: "d6", sid: "a", ownerId: "ada" }], { upsert: true, ignoreDuplicates: true, where: { hype: ["<", 1] } }))
                 .rejects.toMatchObject({ code: "INVALID_CONFLICT_RULE" });
         });
     });

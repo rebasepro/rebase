@@ -173,7 +173,7 @@ interface AnonymousIdentity {
 function anonymousIdentities(snapshot: DbSnapshot, policyRoles: string[]): AnonymousIdentity[] {
     const present = snapshot.roles.map((r) => r.name);
     const anonymous = present.filter((name) => ANONYMOUS_ROLES.includes(name.toLowerCase()) && !isPublicRole(name));
-    const corabaseRequest = snapshot.platform === "rebase"
+    const corabaseRequest = snapshot.platform === "corabase"
         ? present.filter((name) => requestRolesOf(snapshot).some((role) => sameRole(name, role)))
         : [];
 

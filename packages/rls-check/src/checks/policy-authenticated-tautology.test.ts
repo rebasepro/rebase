@@ -14,7 +14,7 @@ const policyAlwaysTrue = { run: (s: DbSnapshot) => alwaysTrue.run(reachable(s)) 
 
 const withPolicy = (using: string | null) =>
     snapshot({
-        platform: "rebase",
+        platform: "corabase",
         relations: [table("public", "users")],
         policies: [policy("public", "users", "users_read", { using, roles: ["authenticated"] })]
     });

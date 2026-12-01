@@ -16,8 +16,12 @@ describe("detectPlatform", () => {
         expect(detectPlatform(["public"], [role("cora_user"), role("postgres")])).toBe("unknown");
     });
 
-    it("calls a database with the rebase schema Corabase", () => {
-        expect(detectPlatform(["public", "cora"], [role("cora_user")])).toBe("rebase");
+    it("calls a database with the cora schema Corabase", () => {
+        expect(detectPlatform(["public", "cora"], [role("cora_user")])).toBe("corabase");
+    });
+
+    it("calls a database with only the pre-0.40 rebase schema Corabase too", () => {
+        expect(detectPlatform(["public", "rebase"], [role("rebase_user")])).toBe("corabase");
     });
 
     it("still reads Supabase first", () => {

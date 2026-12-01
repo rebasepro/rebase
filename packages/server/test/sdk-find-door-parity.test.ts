@@ -13,7 +13,7 @@ import { tablesFromCollections } from "./helpers/tables";
 
 /**
  * One `find()`, two doors: the SDK over HTTP, and the in-process data plane a
- * function or a cron is handed (`buildSdkData`, the `rebase.data` of a
+ * function or a cron is handed (`buildSdkData`, the `corabase.data` of a
  * handler). Both take the same `FindParams`, and the docs describe one query
  * language — so for any of them the driver must be asked the same question
  * through either door.

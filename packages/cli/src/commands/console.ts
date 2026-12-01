@@ -71,9 +71,9 @@ role or trigger is created. withAuth runs as the user under row-level security.
 
 ${chalk.green.bold("Examples")}
   cora console
-  cora console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
+  cora console -e "corabase.dataAsAdmin.posts.find({ limit: 5 })"
   cora console -e "(await rebase.withAuth({ uid: 'u1', roles: ['user'] })).data.posts.find()"
-  cora console -e "rebase.sql('select count(*) from posts')"
+  cora console -e "corabase.sql('select count(*) from posts')"
 `);
 }
 

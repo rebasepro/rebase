@@ -178,7 +178,7 @@ const taskRows = (owner: string, n: number) => Array.from({ length: n }, (_, k) 
 
 describe("data-plane cost budget (E2E)", () => {
     let container: PgContainer;
-    let rebase: OpenedCorabase;
+    let corabase: OpenedCorabase;
     let observer: pg.Client;
     let admin: Data;
     let ada: Data;
@@ -194,7 +194,7 @@ describe("data-plane cost budget (E2E)", () => {
             vi.spyOn(console, "debug").mockImplementation(() => undefined)
         );
         await provision(container.connectionString);
-        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections(collections).tables, pool: { max: 2 } });
+        corabase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections(collections).tables, pool: { max: 2 } });
         observer = new pg.Client({ connectionString: container.connectionString });
         await observer.connect();
 
@@ -210,13 +210,13 @@ describe("data-plane cost budget (E2E)", () => {
         await observer.query("ANALYZE");
         adaTaskIds = (await observer.query<{ id: number }>("SELECT id FROM public.tasks WHERE owner_id = 'ada' ORDER BY id")).rows.map(r => Number(r.id));
 
-        admin = rebase.dataAsAdmin;
-        ada = (await rebase.withAuth({ uid: "ada", roles: ["user"] })).data;
+        admin = corabase.dataAsAdmin;
+        ada = (await corabase.withAuth({ uid: "ada", roles: ["user"] })).data;
     }, 240_000);
 
     afterAll(async () => {
         for (const spy of quiet) spy.mockRestore();
-        await rebase?.close();
+        await corabase?.close();
         await observer?.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
@@ -379,7 +379,7 @@ describe("data-plane cost budget (E2E)", () => {
         }
 
         it("the policies a user's plan no longer carries still let admins read every row", async () => {
-            // The other half of the owner index: `rebase.dataAsAdmin` switches
+            // The other half of the owner index: `corabase.dataAsAdmin` switches
             // to `cora_user_admin`, which inherits `cora_admin`, and still
             // passes the baseline on every row; the user still sees her own.
             const sent = (await measure(() => admin.tasks.count({}))).statements;

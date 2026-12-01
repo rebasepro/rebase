@@ -199,7 +199,7 @@ export function isAuthenticated(c: CtxLike): boolean {
  * your row-level security policies evaluated against their identity.
  *
  * This is the accessor to reach for when a function serves user-facing data.
- * `rebase.dataAsAdmin` is the other one, and it is not the same thing — it runs
+ * `corabase.dataAsAdmin` is the other one, and it is not the same thing — it runs
  * as `{ uid: "service", roles: ["admin"] }` for every caller alike, which is
  * correct for trusted background work and wrong for a request.
  *
@@ -228,7 +228,7 @@ export function requireDriver(c: CtxLike): DataDriver {
             "populates it before any custom function runs, so this means the handler " +
             "was mounted outside the functions router — e.g. added to your own Hono " +
             "app directly. Mount it from the functions directory, or use " +
-            "`rebase.dataAsAdmin` if the work is genuinely service-scoped."
+            "`corabase.dataAsAdmin` if the work is genuinely service-scoped."
         );
     }
     return driver;
@@ -253,7 +253,7 @@ export function requireDriver(c: CtxLike): DataDriver {
  * these are) is refused with `SQL_NOT_ALLOWED`. Per-field `access` rules,
  * read hooks, validation and save hooks do not run: they are the SDK's.
  *
- * For owner-level SQL that sees every row, `rebase.sql` — server work only.
+ * For owner-level SQL that sees every row, `corabase.sql` — server work only.
  */
 export function getSql(c: CtxLike): (query: string, options?: CallerSqlOptions) => Promise<Record<string, unknown>[]> {
     const driver = requireDriver(c);

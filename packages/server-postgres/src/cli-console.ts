@@ -43,12 +43,12 @@ export const CONSOLE_FLAGS = {
 
 /** What the code the console runs can name. */
 export interface ConsoleScope {
-    rebase: OpenedCorabase;
+    corabase: OpenedCorabase;
     /** The descriptors of the tables the project serves. */
     tables: TableDescriptor[];
 }
 
-type ScopedFunction = (rebase: OpenedCorabase, tables: TableDescriptor[]) => Promise<unknown>;
+type ScopedFunction = (corabase: OpenedCorabase, tables: TableDescriptor[]) => Promise<unknown>;
 type AsyncFunctionConstructor = new (...parameters: string[]) => ScopedFunction;
 
 /** The constructor of `async function` — what `new Function` is for a body that awaits. */
@@ -58,7 +58,7 @@ const AsyncFunction: AsyncFunctionConstructor = Object.getPrototypeOf(async () =
  * Run `code` with `rebase` and `tables` in scope and resolve with its
  * value.
  *
- * Read as an expression first, so `rebase.dataAsAdmin.posts.find()` is its own
+ * Read as an expression first, so `corabase.dataAsAdmin.posts.find()` is its own
  * result; code that is not one expression runs as a function body, where
  * `await` works everywhere and `return` gives the result.
  */
@@ -70,7 +70,7 @@ export async function evaluateInConsole(code: string, scope: ConsoleScope): Prom
         if (!(error instanceof SyntaxError)) throw error;
         run = new AsyncFunction("rebase", "tables", code);
     }
-    return run(scope.rebase, scope.tables);
+    return run(scope.corabase, scope.tables);
 }
 
 /** A result as JSON, the way `--eval` prints it: dates as ISO strings, bigints as strings. */
@@ -236,9 +236,9 @@ async function openAndRun(
     const hooks = await loadProjectHooks(schemaDir);
 
     const ceiling = poolMaxCeiling();
-    let rebase: OpenedCorabase;
+    let corabase: OpenedCorabase;
     try {
-        rebase = await openCorabase({
+        corabase = await openCorabase({
             databaseUrl,
             tables,
             ...(hooks ? { hooks } : {}),
@@ -253,7 +253,7 @@ async function openAndRun(
         const code = options.eval;
         if (code !== undefined) {
             try {
-                const result = await evaluateInConsole(code, { rebase, tables: rebase.tables });
+                const result = await evaluateInConsole(code, { corabase, tables: corabase.tables });
                 if (result !== undefined) out(consoleJson(result));
                 return 0;
             } catch (error) {
@@ -262,14 +262,14 @@ async function openAndRun(
             }
         }
 
-        await startRepl({ rebase, tables: rebase.tables }, {
+        await startRepl({ corabase, tables: corabase.tables }, {
             history: options.history,
             database: describeDatabase(databaseUrl),
             ...streams
         });
         return 0;
     } finally {
-        await rebase.close();
+        await corabase.close();
     }
 }
 
@@ -286,7 +286,7 @@ async function startRepl(scope: ConsoleScope, options: { history?: string; datab
     say("");
     say(`  cora console — ${options.database}, ${scope.tables.length} table(s)`);
     say("  In scope: rebase (dataAsAdmin, sql, withAuth, close) and tables. Top-level await works.");
-    say("  Try: await rebase.dataAsAdmin.<table>.find({ limit: 5 })");
+    say("  Try: await corabase.dataAsAdmin.<table>.find({ limit: 5 })");
     say("");
 
     // Typed at a terminal, the REPL reads it as one. Anything else — a pipe, a
@@ -304,7 +304,7 @@ async function startRepl(scope: ConsoleScope, options: { history?: string; datab
         ...(feed ? { input: feed, output, terminal: false } : { input, output }),
         writer: (value: unknown) => inspect(value, { colors, depth: 6 })
     });
-    server.context.rebase = scope.rebase;
+    server.context.corabase = scope.corabase;
     server.context.tables = scope.tables;
     server.setPrompt("rebase> ");
 

@@ -87,7 +87,7 @@ describe.skipIf(!dockerAvailable)("--format agent remediations against a real Po
         expect(report.findings.length).toBe(before.result.findings.length);
         for (const finding of report.findings) {
             expect(finding.remediation.summary.length, finding.key).toBeGreaterThan(0);
-            expect(["sql", "rebase-config", "manual"], finding.key).toContain(finding.remediation.apply);
+            expect(["sql", "corabase-config", "manual"], finding.key).toContain(finding.remediation.apply);
         }
     });
 

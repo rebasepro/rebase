@@ -18,7 +18,7 @@ import {
     type CorabaseServerClient,
     type TopicRuntime
 } from "@corabase/types";
-import { rebase } from "../src/index";
+import { corabase } from "../src/index";
 import { runInBackendScope, setDefaultBackendScope, type BackendScope } from "../src/backend/scope";
 import { _resetCorabaseMock } from "../src/singleton";
 
@@ -32,7 +32,7 @@ function fakeBackend(name: string): BackendScope & { published: unknown[]; enque
     // `dataAsAdmin` is an index-signature accessor no literal satisfies), and
     // the scope merely forwards it: a client that answers its name is all this reads.
     const client = { name } as unknown as CorabaseServerClient;
-    return { rebase: client, topics, queues, published, enqueued };
+    return { corabase: client, topics, queues, published, enqueued };
 }
 
 afterEach(() => {
@@ -50,9 +50,9 @@ describe("inside a backend's scope", () => {
         const seen = await Promise.all([
             runInBackendScope(a, async () => {
                 await new Promise((resolve) => setTimeout(resolve, 5));
-                return Reflect.get(rebase, "name");
+                return Reflect.get(corabase, "name");
             }),
-            runInBackendScope(b, async () => Reflect.get(rebase, "name"))
+            runInBackendScope(b, async () => Reflect.get(corabase, "name"))
         ]);
         expect(seen).toEqual(["A", "B"]);
     });

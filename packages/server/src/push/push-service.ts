@@ -115,7 +115,7 @@ export function createPushService({ store, sender, publicKey }: PushServiceDeps)
 }
 
 /**
- * `rebase.push` on a backend where push cannot send: off, or without keys.
+ * `corabase.push` on a backend where push cannot send: off, or without keys.
  * Every call that would send throws `reason`, which names what to set.
  */
 export function createUnconfiguredPushService(reason: string): PushService {

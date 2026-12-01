@@ -367,8 +367,8 @@ export async function installBundleDependencies(
  * custom functions. Every function imports `defineFunction` from
  * `@corabase/server`, so it resolves the BUNDLE's copy, which is a different
  * module instance from the one `runFromBundle` booted. The singleton
- * initialised by the boot is invisible to it, so `rebase.data`,
- * `rebase.dataAsAdmin` and `rebase.storage` throw "server not initialized yet"
+ * initialised by the boot is invisible to it, so `corabase.data`,
+ * `corabase.dataAsAdmin` and `corabase.storage` throw "server not initialized yet"
  * on every request, in a process that is otherwise healthy and reports itself
  * ready. Seen in production as every custom-function route 500ing while
  * `/api/data/*` served fine.

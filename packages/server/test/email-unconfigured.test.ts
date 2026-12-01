@@ -1,7 +1,7 @@
 import { createUnconfiguredEmailService } from "../src/email/unconfigured";
 
 /**
- * `rebase.email` is declared non-optional and has to be there.
+ * `corabase.email` is declared non-optional and has to be there.
  *
  * `CorabaseServerClient` says `email: EmailService`, and the property was simply
  * absent whenever the backend booted without `auth.email` — no SMTP, and outside

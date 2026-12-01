@@ -75,7 +75,7 @@ describe("a policy check reports only a table its roles can reach", () => {
     it("the tautology checks: not without a grant", () => {
         const tautology = (using: string, grants: DbSnapshot["grants"]) =>
             snapshot({
-                platform: "rebase",
+                platform: "corabase",
                 relations: [table("public", "notes", { rlsEnabled: true })],
                 policies: [policy("public", "notes", "p", { roles: ["public"], using })],
                 grants

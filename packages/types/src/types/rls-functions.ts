@@ -333,7 +333,7 @@ export function legacySchemaReferences(sql: string): string[] {
 const warnedStatements = new Set<string>();
 
 /**
- * SQL an application runs — `rebase.sql(…)`, `getSql(c)(…)`, `openCorabase().sql(…)` —
+ * SQL an application runs — `corabase.sql(…)`, `getSql(c)(…)`, `openCorabase().sql(…)` —
  * with every pre-0.40 schema reference moved to `cora`, and one warning per
  * distinct statement through `warn`.
  *

@@ -696,7 +696,7 @@ export function createDataRateLimiter(
         // The service key is not a caller to bound — see `dataRateLimitBuckets`.
         // Read off the context, where the auth middleware put it — or, where no
         // auth middleware has run yet, off the request itself. It is not a JWT,
-        // so verifying it as one bucketed `rebase.storage` from cron by address
+        // so verifying it as one bucketed `corabase.storage` from cron by address
         // and logged a refusal per call.
         const serviceIdentity = c.get("user") as { uid?: string } | undefined;
         if (serviceIdentity?.uid === SERVICE_IDENTITY.uid) return null;

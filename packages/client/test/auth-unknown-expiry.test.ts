@@ -64,18 +64,18 @@ afterEach(() => {
 describe("a session with no stated expiry", () => {
     it("is not refreshed in a loop, nor before every request", async () => {
         const server = backend();
-        const rebase = createCorabaseClient({
+        const corabase = createCorabaseClient({
             baseUrl: "http://api.test",
             realtime: false,
             fetch: server.fetchStub,
             auth: { autoRefresh: true, storage: createMemoryStorage() }
         });
-        open.push(rebase);
-        await rebase.auth.isInitialized();
+        open.push(corabase);
+        await corabase.auth.isInitialized();
 
-        await rebase.auth.signInWithEmail("alice@example.com", "pw");
+        await corabase.auth.signInWithEmail("alice@example.com", "pw");
         await new Promise(resolve => setTimeout(resolve, 100));
-        for (let i = 0; i < 5; i++) await rebase.data.table("posts").find();
+        for (let i = 0; i < 5; i++) await corabase.data.table("posts").find();
 
         expect(server.calls.data).toBe(5);
         expect(server.calls.refresh).toBe(0);

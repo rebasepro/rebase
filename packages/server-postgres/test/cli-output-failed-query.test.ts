@@ -4,7 +4,7 @@
  *
  * Drizzle reports one as `Failed query: <sql>` and a `params:` line, and keeps
  * the error Postgres raised in `cause`. `describeFailure` printed the message,
- * so `cora console -e "rebase.sql('select * from nope_table')"` said
+ * so `cora console -e "corabase.sql('select * from nope_table')"` said
  * "Failed query: select * from nope_table / params:" and never which relation
  * was missing, `--debug` included.
  *

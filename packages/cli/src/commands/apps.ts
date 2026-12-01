@@ -386,7 +386,7 @@ async function printAppConfig(appName: string | undefined, asJson: boolean): Pro
     console.log(`VITE_API_URL=${apiUrl ?? devServerUrl(projectRoot).url}`);
     console.log("");
     console.log(chalk.dim("Then, in the app:"));
-    console.log(chalk.dim("  const rebase = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });"));
+    console.log(chalk.dim("  const corabase = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });"));
 }
 
 /**

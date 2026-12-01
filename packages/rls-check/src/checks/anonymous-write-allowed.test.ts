@@ -235,7 +235,7 @@ describe("anonymous-write-allowed", () => {
      * blind on Corabase altogether.
      */
     describe("on Corabase", () => {
-        const corabaseDb = (p: ReturnType<typeof policy>, grantee = "cora_user", platform: "rebase" | "unknown" = "rebase") =>
+        const corabaseDb = (p: ReturnType<typeof policy>, grantee = "cora_user", platform: "corabase" | "unknown" = "corabase") =>
             snapshot({
                 platform,
                 exposedRoles: ["PUBLIC", "cora_user"],
@@ -298,7 +298,7 @@ describe("anonymous-write-allowed", () => {
         // `cora.schema_meta`, and the check must follow it.
         it("follows the request role the scan resolved, in place of cora_user", () => {
             const snap = snapshot({
-                platform: "rebase",
+                platform: "corabase",
                 exposedRoles: ["PUBLIC", "acme_prod_user"],
                 requestRoles: ["acme_prod_user"],
                 roles: [role("postgres", { canLogin: true, superuser: true }), role("acme_prod_user"), role("cora_user")],

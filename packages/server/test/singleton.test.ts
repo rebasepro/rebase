@@ -1,7 +1,7 @@
-import { rebase, _initCorabase, _setCorabaseMock, _resetCorabaseMock } from "../src/singleton";
+import { corabase, _initCorabase, _setCorabaseMock, _resetCorabaseMock } from "../src/singleton";
 import type { CorabaseClient } from "@corabase/types";
 
-describe("rebase singleton", () => {
+describe("corabase singleton", () => {
     afterEach(() => {
         // Reset after each test to avoid interference
         process.env.NODE_ENV = "test";
@@ -9,30 +9,30 @@ describe("rebase singleton", () => {
     });
 
     it("should throw when accessing properties before initialization", () => {
-        expect(() => rebase.dataAsAdmin).toThrow(/server not initialized yet/);
+        expect(() => corabase.dataAsAdmin).toThrow(/server not initialized yet/);
     });
 
     it("should allow property access after initialization", () => {
         const mockData = { find: jest.fn() };
         _setCorabaseMock({ dataAsAdmin: mockData } as Partial<CorabaseClient>);
 
-        expect(rebase.dataAsAdmin).toBe(mockData);
+        expect(corabase.dataAsAdmin).toBe(mockData);
     });
 
     it("should throw on property assignment (set trap)", () => {
         _setCorabaseMock({ dataAsAdmin: {} } as Partial<CorabaseClient>);
 
         expect(() => {
-            (rebase as Record<string, unknown>).dataAsAdmin = "overwritten";
-        }).toThrow(/Cannot set rebase\.dataAsAdmin directly/);
+            (corabase as Record<string, unknown>).dataAsAdmin = "overwritten";
+        }).toThrow(/Cannot set corabase\.dataAsAdmin directly/);
     });
 
     it("should reset properly with _resetCorabaseMock", () => {
         _setCorabaseMock({ dataAsAdmin: {} } as Partial<CorabaseClient>);
-        expect(() => rebase.dataAsAdmin).not.toThrow();
+        expect(() => corabase.dataAsAdmin).not.toThrow();
 
         _resetCorabaseMock();
-        expect(() => rebase.dataAsAdmin).toThrow(/server not initialized yet/);
+        expect(() => corabase.dataAsAdmin).toThrow(/server not initialized yet/);
     });
 
     it("should throw if _setCorabaseMock is called outside test env", () => {

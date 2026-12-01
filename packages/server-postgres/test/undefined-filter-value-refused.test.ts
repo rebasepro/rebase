@@ -12,7 +12,7 @@ import { DrizzleConditionBuilder } from "../src/utils/drizzle-conditions";
  * JSON leaf with no `value` key (an include's `logical`, a subscription frame:
  * `{ "column": "owner_id", "operator": "!=" }` is what `JSON.stringify` makes
  * of `value: uid` with `uid` unset), and a server-side caller — a hook, a
- * function's `rebase.data` — handing the driver the variable itself. Either
+ * function's `corabase.data` — handing the driver the variable itself. Either
  * way the filter that ran matched more rows than the one written, and a
  * filtered delete or update ran over all of them.
  */

@@ -2,7 +2,7 @@
  * Raw SQL with `$n` placeholders, as one drizzle statement that binds each
  * parameter once.
  *
- * `rebase.sql(text, { params })` takes the text and parameters `pg` takes, and
+ * `corabase.sql(text, { params })` takes the text and parameters `pg` takes, and
  * has to mean what `pg` means by them. It used to split the text on every
  * `/\$(\d+)/` and bind each occurrence as a new parameter, which broke three
  * ways:

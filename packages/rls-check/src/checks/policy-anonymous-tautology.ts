@@ -212,7 +212,7 @@ function platformReading(platform: DbSnapshot["platform"], match: TautologyMatch
                 };
             }
             return unknownReading(shape);
-        case "rebase":
+        case "corabase":
         case "postgrest":
             return {
                 severity: "critical",

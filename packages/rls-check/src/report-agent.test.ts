@@ -93,7 +93,7 @@ describe("renderAgentReport", () => {
         expect(first.checkId).toBe("rls-disabled");
         expect(first.target).toEqual({ schema: "public", table: "todos", policy: null, view: null, routine: null, column: null });
         expect(first.remediation.sql).toContain("ENABLE ROW LEVEL SECURITY");
-        expect(first.remediation.rebase.snippet).toContain("ownerField: \"user_id\"");
+        expect(first.remediation.corabase.snippet).toContain("ownerField: \"user_id\"");
     });
 
     it("agrees with the exit code the CLI uses", () => {

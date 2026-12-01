@@ -1,5 +1,5 @@
 /**
- * E2E: `rebase.sql(q, { database: analytics })` runs on the analytics data
+ * E2E: `corabase.sql(q, { database: analytics })` runs on the analytics data
  * source — the example docs/backend/multiple-sources.md gives — and
  * `openCorabase(…).sql` refuses a source it did not open.
  *
@@ -48,7 +48,7 @@ function urlFor(base: string, db: string): string {
     return url.toString();
 }
 
-describe("rebase.sql({ database }) on two real data sources (E2E)", () => {
+describe("corabase.sql({ database }) on two real data sources (E2E)", () => {
     let container: PgContainer;
     let backend: CorabaseBackend | undefined;
     let script: OpenedCorabase | undefined;
@@ -104,15 +104,15 @@ describe("rebase.sql({ database }) on two real data sources (E2E)", () => {
     }, 60_000);
 
     it("the documented example reads the analytics source", async () => {
-        expect(await backend!.rebase.sql("select name from whoami", { database: analytics })).toEqual([{ name: "warehouse" }]);
+        expect(await backend!.corabase.sql("select name from whoami", { database: analytics })).toEqual([{ name: "warehouse" }]);
     });
 
     it("no option reads the default source", async () => {
-        expect(await backend!.rebase.sql("select name from whoami")).toEqual([{ name: "app" }]);
+        expect(await backend!.corabase.sql("select name from whoami")).toEqual([{ name: "app" }]);
     });
 
     it("a key no source has is refused by name", async () => {
-        await expect(backend!.rebase.sql("select 1", { database: "warehouse" }))
+        await expect(backend!.corabase.sql("select 1", { database: "warehouse" }))
             .rejects.toThrow(/no data source "warehouse" is configured on this backend/);
     });
 

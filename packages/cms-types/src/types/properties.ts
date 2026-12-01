@@ -377,9 +377,9 @@ export interface BaseProperty<CustomProps = unknown> {
      *
      * For secrets the server must store and read but no client should ever
      * receive — password hashes, verification tokens. The value is still
-     * written, and readable server-side through `rebase.sql()` only; it is
+     * written, and readable server-side through `corabase.sql()` only; it is
      * stripped from every row the API serves, for every caller, including
-     * admins, service keys and `rebase.dataAsAdmin` reads, and it is
+     * admins, service keys and `corabase.dataAsAdmin` reads, and it is
      * absent from every generated description of the surface: the SDK's `Row`,
      * `Insert` and `Update` types, and the OpenAPI schemas, filters and
      * parameters.
@@ -414,10 +414,10 @@ export interface BaseProperty<CustomProps = unknown> {
      * whatever the call context carries as `user.roles`. `admin` satisfies any
      * non-empty list, mirroring the `rolesOverlap(['admin'])` arm every baseline
      * policy carries — a field-level rule must not lock an administrator out of
-     * their own data, and `rebase.dataAsAdmin` holds that role.
+     * their own data, and `corabase.dataAsAdmin` holds that role.
      *
      * The enforcement point is the API boundary. In-process writes through
-     * `rebase.data` / `rebase.dataAsAdmin` and the framework's own auth paths do
+     * `corabase.data` / `corabase.dataAsAdmin` and the framework's own auth paths do
      * not pass through it — the same exemption `excludeFromApi` has always had,
      * and the reason it is possible to store a password hash at all.
      *

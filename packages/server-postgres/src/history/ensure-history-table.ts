@@ -268,10 +268,10 @@ export async function ensureHistoryIndexes(db: HistoryDb, options: BootLockOptio
 
     if (states.has(REDUNDANT_ENTITY_INDEX) && states.get(HISTORY_TIME_INDEX) === true) {
         if (await underLockBudget(db, `DROP INDEX IF EXISTS cora.${REDUNDANT_ENTITY_INDEX}`, options)) {
-            logger.info(`[history] Dropped rebase.${REDUNDANT_ENTITY_INDEX}: rebase.${HISTORY_TIME_INDEX} serves every read it did.`);
+            logger.info(`[history] Dropped corabase.${REDUNDANT_ENTITY_INDEX}: corabase.${HISTORY_TIME_INDEX} serves every read it did.`);
         } else {
             logger.warn(
-                `⚠️ rebase.${REDUNDANT_ENTITY_INDEX} was not dropped this boot: another session held cora.entity_history ` +
+                `⚠️ corabase.${REDUNDANT_ENTITY_INDEX} was not dropped this boot: another session held cora.entity_history ` +
                 "for the whole lock budget. It only costs a little on each recorded change; the next boot tries again."
             );
         }

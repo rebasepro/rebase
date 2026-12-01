@@ -55,7 +55,7 @@ const CONTROL_PLANE_FUNCTIONS: Record<string, Status> = {
     pricing: "served",
     // Corabase Storage. Lands with saas feat/rebase-storage; its commands answer
     // `not_served` on a control plane without it (rebase-storage.ts).
-    "corabase-storage": "served",
+    "rebase-storage": "served",
     resources: "served",
     "runtime-logs": "served",
     "runtime-token": "served",

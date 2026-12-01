@@ -68,7 +68,7 @@ export interface PushSendResult {
  */
 export type PushPayloadInput = PushPayload | ((subscription: PushSubscriptionInfo) => PushPayload);
 
-/** Server-side Web Push, as `rebase.push`. */
+/** Server-side Web Push, as `corabase.push`. */
 export interface PushService {
     /**
      * `true` when push is switched on and has VAPID keys. When `false`, every

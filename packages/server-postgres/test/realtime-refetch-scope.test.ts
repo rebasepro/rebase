@@ -18,7 +18,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { pgTable, varchar } from "drizzle-orm/pg-core";
 import type { DataDriver, CorabaseServerClient } from "@corabase/types";
 import type { LegacyCollectionCallbacks, LegacyCollectionConfig } from "@corabase/common/migrate";
-import { rebase } from "@corabase/server";
+import { corabase } from "@corabase/server";
 
 import { runInBackendScope } from "../../server/src/backend/scope";
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
@@ -36,7 +36,7 @@ let seen: string[] = [];
 const callbacks: LegacyCollectionCallbacks = {
     afterRead: async ({ row }) => {
         try {
-            const [answer] = await rebase.sql("SELECT 'which backend' AS name");
+            const [answer] = await corabase.sql("SELECT 'which backend' AS name");
             seen.push(String(answer?.name));
         } catch (error) {
             seen.push(`threw: ${(error as Error).message}`);
@@ -84,7 +84,7 @@ afterEach(async () => {
 
 describe("a refetch scheduled from outside any backend's scope", () => {
     it("runs its hooks with the owning backend as rebase", async () => {
-        realtime.setScopeRunner((fn) => runInBackendScope({ rebase: backendB }, fn));
+        realtime.setScopeRunner((fn) => runInBackendScope({ corabase: backendB }, fn));
         const unsubscribe = user.listenCollection!({ path: "widgets", onUpdate: () => undefined });
         await wait(100);
         seen = [];
@@ -97,7 +97,7 @@ describe("a refetch scheduled from outside any backend's scope", () => {
     });
 
     it("and a single-row subscription's too", async () => {
-        realtime.setScopeRunner((fn) => runInBackendScope({ rebase: backendB }, fn));
+        realtime.setScopeRunner((fn) => runInBackendScope({ corabase: backendB }, fn));
         const unsubscribe = user.listenOne!({ path: "widgets", id: "w1", onUpdate: () => undefined });
         await wait(100);
         seen = [];

@@ -81,7 +81,7 @@ export function generateSDK(
     import { createCorabaseClient } from '@corabase/client';
     import { tablesDictionary, type Database } from './database.types';
 
-    const rebase = createCorabaseClient<Database>({
+    const corabase = createCorabaseClient<Database>({
         baseUrl: '${options.baseUrl ?? "http://localhost:3001"}',
         // Maps each accessor back to the slug the wire uses. Without it a
         // hyphenated slug is not resolvable from the property name alone.
@@ -90,7 +90,7 @@ export function generateSDK(
 
    // Property access is the typed surface: rows, filters and sorts are all
    // checked against the generated Database.
-   const { data: users } = await rebase.data.users.find();
+   const { data: users } = await corabase.data.users.find();
    console.log(users[0].email); // flat access — no .values wrapper
    \`\`\`
 
@@ -105,10 +105,10 @@ JSON — and nothing here renames anything.
 - **A foreign key derived from a relation is camelCase**, because that is what
   the wire carries. A \`belongsTo\` named \`author\` gives you \`row.authorId\`, not
   the column spelling.
-- **A table accessor is camelCase too** (\`my-notes\` → \`rebase.data.myNotes\`),
+- **A table accessor is camelCase too** (\`my-notes\` → \`corabase.data.myNotes\`),
   which is what \`tablesDictionary\` maps back to the slug.
   A slug whose accessor the client reserves (\`table\`, \`then\`, \`toJSON\`)
-  is generated as \`<name>Table\`: \`rebase.data.tableTable\`.
+  is generated as \`<name>Table\`: \`corabase.data.tableTable\`.
 
 \`where\` and \`orderBy\` are keyed off the same type, so what compiles is what the
 backend answers to.
@@ -127,7 +127,7 @@ read never serves the column and a write naming it is refused — so this is a
 guarantee rather than a description, and nothing generated names a password
 hash.
 
-If you need an untyped escape hatch, \`rebase.data.table(slug)\` still works —
+If you need an untyped escape hatch, \`corabase.data.table(slug)\` still works —
 but it is generic over \`Record<string, unknown>\` and gives up everything above.
 `
         });

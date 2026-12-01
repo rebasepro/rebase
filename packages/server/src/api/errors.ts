@@ -110,7 +110,7 @@ const READ_ONLY_TRANSACTION_MESSAGE =
     "An `afterRead` callback tried to write. Request-scoped reads run in a READ ONLY " +
     "transaction, so neither the callback nor anything it calls (context.data included) " +
     "may write. Move the write outside the read: enqueue a background job, or use " +
-    "`rebase.dataAsAdmin` from a job or a custom function.";
+    "`corabase.dataAsAdmin` from a job or a custom function.";
 
 /**
  * Walk the cause chain for the underlying database error, identified by a

@@ -109,8 +109,8 @@ import { openCorabase } from "@corabase/server-postgres";
 import { posts, users, defaultRls } from "../schema";
 
 const tables = compileSchema([users, posts], { defaultRls });
-const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
-const { data } = await rebase.dataAsAdmin.posts.find({ limit: 10 });
+const corabase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
+const { data } = await corabase.dataAsAdmin.posts.find({ limit: 10 });
 const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });   // what Ada's RLS lets her see
 await rebase.close();
 ```

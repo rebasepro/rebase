@@ -676,7 +676,7 @@ export interface DataDriver {
      * The REST layer already says 404 — `DELETE /api/data/<c>/<id>` reads the
      * row before removing it — so a quiet resolve made the driver API disagree
      * with the HTTP API about the same operation, and only in-process
-     * `rebase.data` callers could see the difference.
+     * `corabase.data` callers could see the difference.
      *
      * A caller cannot tell "deleted" from "there was nothing there" without it,
      * and those are different facts: one means the caller's model of the data
@@ -695,7 +695,7 @@ export interface DataDriver {
      * driver does not honour it: `deleteDoc` resolves for a missing document
      * and reporting otherwise would cost a read on every delete. It runs in the
      * browser against Firestore's own semantics rather than behind
-     * `rebase.data`, and that exception is stated here rather than left to be
+     * `corabase.data`, and that exception is stated here rather than left to be
      * discovered.
      */
     delete<M extends Record<string, unknown> = Record<string, unknown>>(props: DeleteProps<M>): Promise<void>;

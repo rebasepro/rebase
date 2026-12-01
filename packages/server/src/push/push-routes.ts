@@ -17,7 +17,7 @@ import type { PushStore } from "./push-store";
 import { acceptAuthSecret, acceptEndpoint, acceptLang, acceptP256dh, subscriptionIdOf } from "./subscription-input";
 
 export interface PushRouteOptions {
-    /** `rebase.push`. When it is not configured, every route answers 503 `PUSH_NOT_CONFIGURED` with its reason. */
+    /** `corabase.push`. When it is not configured, every route answers 503 `PUSH_NOT_CONFIGURED` with its reason. */
     service: PushService;
     /** Undefined when push is not configured. */
     store?: PushStore;

@@ -116,7 +116,7 @@ describe("cora console against the managed database beside other clients", () =>
 
     it("answers beside the two connections a running dev server holds", async () => {
         await hold(2);
-        const result = await consoleEval("rebase.sql('SELECT count(*)::int AS n FROM public.tasks')");
+        const result = await consoleEval("corabase.sql('SELECT count(*)::int AS n FROM public.tasks')");
 
         expect(result.stderr).not.toContain("ECONNRESET");
         expect(result.exitCode).toBe(0);
@@ -125,7 +125,7 @@ describe("cora console against the managed database beside other clients", () =>
 
     it("says the managed database has no free connection, in words, when every one is taken", async () => {
         await hold(MANAGED_SERVER_MAX_CONNECTIONS);
-        const result = await consoleEval("rebase.sql('SELECT 1')");
+        const result = await consoleEval("corabase.sql('SELECT 1')");
 
         expect(result.exitCode).toBe(1);
         expect(result.stdout).toBe("");

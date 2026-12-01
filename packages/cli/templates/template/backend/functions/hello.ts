@@ -22,7 +22,7 @@ import {
  *   await client.functions.invoke("hello", undefined, { method: "GET" });
  *
  * Authored with `defineFunction`, which hands you a pre-typed Hono app (so
- * `c.get("user")` / `c.get("driver")` are typed) and the `rebase` singleton via
+ * `c.get("user")` / `c.get("driver")` are typed) and the `corabase` singleton via
  * the injected context — use any Hono middleware, define any HTTP methods,
  * access the request/response directly.
  *
@@ -55,14 +55,14 @@ import {
  * `requireScope("reports:read")` to that route — every signed-in person holds
  * every app scope, so it narrows keys, not people.
  *
- * `rebase.dataAsAdmin` gives you admin-level access to your data: it runs as
+ * `corabase.dataAsAdmin` gives you admin-level access to your data: it runs as
  * `{ uid: "service", roles: ["admin"] }`, which is **admin-scoped, not an RLS
  * bypass** — your policies are still evaluated, just against that identity. So
  * `policy.serverContext()` is false for it (that arm means "no uid at all"),
  * and anything an `admin` user can reach, it can reach too. For request-scoped
  * data access use `getUser(c)` and `getDriver(c)`, which carry the caller's
  * identity, and `getSql(c)` for SQL the SDK cannot express, run as the caller
- * under the same policies. `rebase.sql()` is the real bypass — owner
+ * under the same policies. `corabase.sql()` is the real bypass — owner
  * connection, no policies, and the one accessor that is Node-only. (`rebase`
  * also exposes auth, storage, email.)
  *
@@ -77,8 +77,8 @@ import {
  *     than leaving a floating promise. It is what lets a graceful shutdown wait
  *     for your webhook instead of dropping it.
  */
-export default defineFunction((app, { rebase }) => {
-    void rebase; // available for dataAsAdmin/auth/storage/email — see commented usage below
+export default defineFunction((app, { corabase }) => {
+    void corabase; // available for dataAsAdmin/auth/storage/email — see commented usage below
 
     // ── Public ────────────────────────────────────────────────────────────
     // Deliberately public: no guard, so anyone can call it. That is a fine
@@ -97,7 +97,7 @@ export default defineFunction((app, { rebase }) => {
         const body = await c.req.json().catch(() => ({}));
 
         // Access any Corabase service via the injected `rebase`:
-        // await rebase.email.send({
+        // await corabase.email.send({
         //     to: "admin@example.com",
         //     subject: "Function called",
         //     html: `<p>Hello from ${getUserId(c)}!</p>`,
@@ -105,7 +105,7 @@ export default defineFunction((app, { rebase }) => {
         //
         // Admin-scoped data (RLS evaluated as the `admin` role — trusted work
         // only):
-        // const authors = await rebase.dataAsAdmin.authors.find({ limit: 5 });
+        // const authors = await corabase.dataAsAdmin.authors.find({ limit: 5 });
         // For user-scoped data (RLS applies as the caller), use getDriver(c).
 
         return c.json({

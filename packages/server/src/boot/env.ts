@@ -306,7 +306,7 @@ export const bootEnvExtension = z.object({
     CORABASE_HISTORY: z.enum(["true", "false", ""]).default("true").transform(v => v !== "false"),
     /**
      * `true` turns on Web Push (`push: true`): the `/push` routes, the
-     * `cora.push_subscriptions` table and `rebase.push`. Off by default. The
+     * `cora.push_subscriptions` table and `corabase.push`. Off by default. The
      * keys are `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` and
      * `CORABASE_VAPID_SUBJECT`, read where push is set up.
      */
@@ -393,7 +393,7 @@ export const bootEnvExtension = z.object({
      * those requests there instead of mounting them, so a split deployment
      * presents the identical URL surface and nobody has to run a reverse proxy
      * to try one. Set on a worker, only the worker's own in-process
-     * `rebase.functions` calls are forwarded; its port serves none. An http(s)
+     * `corabase.functions` calls are forwarded; its port serves none. An http(s)
      * URL, or the boot stops.
      */
     CORABASE_FUNCTIONS_UPSTREAM: z.string().optional(),

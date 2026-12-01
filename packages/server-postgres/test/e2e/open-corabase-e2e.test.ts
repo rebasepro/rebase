@@ -191,11 +191,11 @@ describe("openCorabase (E2E)", () => {
             const before = await catalogue(client);
             expect(before.roles).not.toContain("cora_user");
 
-            const rebase = await openCorabase({ databaseUrl: urlFor(container, "untouched"), tables: tablesFromCollections([notesCollection]).tables });
+            const corabase = await openCorabase({ databaseUrl: urlFor(container, "untouched"), tables: tablesFromCollections([notesCollection]).tables });
             try {
-                expect(await rebase.sql("SELECT title FROM public.notes")).toEqual([{ title: "first" }]);
+                expect(await corabase.sql("SELECT title FROM public.notes")).toEqual([{ title: "first" }]);
             } finally {
-                await rebase.close();
+                await corabase.close();
             }
 
             expect(await catalogue(client)).toEqual(before);
@@ -211,11 +211,11 @@ describe("openCorabase (E2E)", () => {
             vi.stubEnv("CORABASE_DB_POOL_MAX", "1");
             try {
                 const before = await catalogue(client);
-                const rebase = await openCorabase({ databaseUrl: urlFor(container, "untouched"), tables: tablesFromCollections([notesCollection]).tables });
+                const corabase = await openCorabase({ databaseUrl: urlFor(container, "untouched"), tables: tablesFromCollections([notesCollection]).tables });
                 try {
-                    expect(await rebase.sql("SELECT count(*)::int AS n FROM public.notes")).toEqual([{ n: 1 }]);
+                    expect(await corabase.sql("SELECT count(*)::int AS n FROM public.notes")).toEqual([{ n: 1 }]);
                 } finally {
-                    await rebase.close();
+                    await corabase.close();
                 }
                 expect(await catalogue(client)).toEqual(before);
             } finally {
@@ -257,20 +257,20 @@ describe("openCorabase (E2E)", () => {
         it("refuses a user's request rather than run it with no policy applied", async () => {
             // The connection is a superuser, which bypasses row-level security,
             // and the restricted role it would switch to was never created.
-            const rebase = await openCorabase({ databaseUrl: urlFor(container, "untouched"), tables: tablesFromCollections([notesCollection]).tables });
+            const corabase = await openCorabase({ databaseUrl: urlFor(container, "untouched"), tables: tablesFromCollections([notesCollection]).tables });
             try {
-                const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+                const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
                 await expect(ada.data.notes.find()).rejects.toThrow();
-                const bob = await rebase.withAuth({ uid: "bob", roles: ["user"] });
+                const bob = await corabase.withAuth({ uid: "bob", roles: ["user"] });
                 await expect(bob.data.notes.find()).rejects.toThrow();
             } finally {
-                await rebase.close();
+                await corabase.close();
             }
         });
     });
 
     describe("on a database a server has provisioned", () => {
-        let rebase: OpenedCorabase;
+        let corabase: OpenedCorabase;
         let before: Record<string, string[]>;
 
         beforeAll(async () => {
@@ -280,32 +280,32 @@ describe("openCorabase (E2E)", () => {
             observer = new pg.Client({ connectionString: url });
             await observer.connect();
             before = await catalogue(observer);
-            rebase = await openCorabase({ databaseUrl: urlFor(container, "app", APP_NAME), tables: tablesFromCollections([notesCollection, ledgerCollection]).tables });
+            corabase = await openCorabase({ databaseUrl: urlFor(container, "app", APP_NAME), tables: tablesFromCollections([notesCollection, ledgerCollection]).tables });
         }, 120_000);
 
         afterAll(async () => {
-            await rebase?.close();
+            await corabase?.close();
         });
 
         it("writes and reads through dataAsAdmin, and runs SQL with params", async () => {
-            const ada = await rebase.dataAsAdmin.notes.create({ ownerId: "ada", title: "ada's" });
-            await rebase.dataAsAdmin.notes.create({ ownerId: "bob", title: "bob's" });
+            const ada = await corabase.dataAsAdmin.notes.create({ ownerId: "ada", title: "ada's" });
+            await corabase.dataAsAdmin.notes.create({ ownerId: "bob", title: "bob's" });
             expect(ada).toMatchObject({ ownerId: "ada", title: "ada's" });
 
-            const all = await rebase.dataAsAdmin.notes.find();
+            const all = await corabase.dataAsAdmin.notes.find();
             expect(all.data.map(row => row.title).sort()).toEqual(["ada's", "bob's"]);
 
-            expect(await rebase.sql("SELECT title FROM public.notes WHERE owner_id = $1", { params: ["bob"] }))
+            expect(await corabase.sql("SELECT title FROM public.notes WHERE owner_id = $1", { params: ["bob"] }))
                 .toEqual([{ title: "bob's" }]);
         });
 
         it("withAuth sees and writes only what the user's policies allow", async () => {
-            const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+            const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
             const mine = await ada.data.notes.find();
             expect(mine.data.map(row => row.title)).toEqual(["ada's"]);
 
             await expect(ada.data.notes.create({ ownerId: "bob", title: "forged" })).rejects.toThrow();
-            expect(await rebase.sql("SELECT count(*)::int AS n FROM public.notes WHERE title = 'forged'"))
+            expect(await corabase.sql("SELECT count(*)::int AS n FROM public.notes WHERE title = 'forged'"))
                 .toEqual([{ n: 0 }]);
         });
 
@@ -333,8 +333,8 @@ describe("openCorabase (E2E)", () => {
                 "SELECT entity_id, action, updated_by FROM cora.entity_history WHERE table_name = 'ledger' ORDER BY updated_at, action"
             )).rows;
 
-            const byAdmin = await rebase.dataAsAdmin.ledger.create({ ownerId: "bob", amount: 10 });
-            const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+            const byAdmin = await corabase.dataAsAdmin.ledger.create({ ownerId: "bob", amount: 10 });
+            const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
             const byAda = await ada.data.ledger.create({ ownerId: "ada", amount: 5 });
             await ada.data.ledger.update(String(byAda.id), { amount: 7 });
             const gone = await ada.data.ledger.create({ ownerId: "ada", amount: 1 });
@@ -357,18 +357,18 @@ describe("openCorabase (E2E)", () => {
                 { ownerId: "bob", amount: 2 }
             ])).rejects.toThrow();
             expect(await entries()).toEqual(recorded);
-            expect(await rebase.sql("SELECT count(*)::int AS n FROM public.ledger")).toEqual([{ n: 2 }]);
+            expect(await corabase.sql("SELECT count(*)::int AS n FROM public.ledger")).toEqual([{ n: 2 }]);
         });
 
         it("prunes nothing — the retention is the server's setting, which a script does not know", async () => {
             // An entry older than the default retention (90 days), which a
             // server configured to keep a year of history still holds.
-            const row = await rebase.dataAsAdmin.ledger.create({ ownerId: "bob", amount: 1 });
+            const row = await corabase.dataAsAdmin.ledger.create({ ownerId: "bob", amount: 1 });
             await observer.query(
                 "UPDATE cora.entity_history SET updated_at = now() - interval '200 days' WHERE table_name = 'ledger' AND entity_id = $1",
                 [String(row.id)]
             );
-            await rebase.dataAsAdmin.ledger.update(String(row.id), { amount: 2 });
+            await corabase.dataAsAdmin.ledger.update(String(row.id), { amount: 2 });
             // A prune runs after the write returns, unawaited: give one the time to land.
             await new Promise(resolve => setTimeout(resolve, 500));
             const { rows } = await observer.query<{ action: string }>(
@@ -423,8 +423,8 @@ describe("openCorabase (E2E)", () => {
             const posture = (spy: typeof info) => spy.mock.calls.filter(([message]) => /RLS enforcement/.test(String(message)));
             const url = urlFor(container, "app");
             try {
-                const rebase = await openCorabase({ databaseUrl: url, tables: tablesFromCollections([notesCollection]).tables });
-                await rebase.close();
+                const corabase = await openCorabase({ databaseUrl: url, tables: tablesFromCollections([notesCollection]).tables });
+                await corabase.close();
                 expect(posture(info)).toEqual([]);
                 expect(posture(debug)).toHaveLength(1);
 
@@ -482,7 +482,7 @@ describe("openCorabase (E2E)", () => {
             }
 
             it("prints an expression's awaited value as JSON", async () => {
-                const result = await evalInConsole("rebase.dataAsAdmin.notes.find()");
+                const result = await evalInConsole("corabase.dataAsAdmin.notes.find()");
                 expect(result.code).toBe(0);
                 const parsed = JSON.parse(result.stdout) as { data: Array<{ title: string }> };
                 expect(parsed.data.map(row => row.title).sort()).toEqual(["ada's", "bob's"]);
@@ -499,14 +499,14 @@ describe("openCorabase (E2E)", () => {
 
             it("has the project's tables (as `tables`, their descriptors) and sql in scope", async () => {
                 expect(JSON.parse((await evalInConsole("tables.map(t => t.slug)")).stdout)).toEqual(["notes"]);
-                const counted = await evalInConsole("rebase.sql('SELECT count(*)::int AS n FROM public.notes WHERE owner_id = $1', { params: ['ada'] })");
+                const counted = await evalInConsole("corabase.sql('SELECT count(*)::int AS n FROM public.notes WHERE owner_id = $1', { params: ['ada'] })");
                 expect(JSON.parse(counted.stdout)).toEqual([{ n: 1 }]);
             });
 
             it("says why Postgres refused a query, and not the values it ran with", async () => {
                 // Drizzle's own message is `Failed query: …` and a `params:`
                 // line; the relation Postgres could not find is in its cause.
-                const result = await evalInConsole("rebase.sql('SELECT * FROM nope_table WHERE owner_id = $1', { params: ['s3cret-token'] })");
+                const result = await evalInConsole("corabase.sql('SELECT * FROM nope_table WHERE owner_id = $1', { params: ['s3cret-token'] })");
                 expect(result.code).toBe(1);
                 expect(result.stdout).toBe("");
                 expect(result.stderr.split("\n").slice(0, 2)).toEqual([
@@ -518,7 +518,7 @@ describe("openCorabase (E2E)", () => {
 
             it("records history for a write to an audited table, as the service", async () => {
                 const result = await evalInConsole(
-                    "const row = await rebase.dataAsAdmin.ledger.create({ ownerId: 'bob', amount: 4 });\nreturn row.id;",
+                    "const row = await corabase.dataAsAdmin.ledger.create({ ownerId: 'bob', amount: 4 });\nreturn row.id;",
                     auditedDir
                 );
                 expect(result).toMatchObject({ code: 0 });
@@ -551,7 +551,7 @@ describe("openCorabase (E2E)", () => {
                         "export const hooks = { beforeSave: ({ values }) => ({ ...values, title: `[global] ${values.title}` }) };\n"
                     );
                     const result = await evalInConsole(
-                        "(await rebase.dataAsAdmin.notes.create({ ownerId: 'console-cb', title: 'stamped?' })).title",
+                        "(await corabase.dataAsAdmin.notes.create({ ownerId: 'console-cb', title: 'stamped?' })).title",
                         dir
                     );
                     expect(result).toMatchObject({ code: 0 });
@@ -562,7 +562,7 @@ describe("openCorabase (E2E)", () => {
                 it("says so in one line and carries on without them when backend/hooks.ts cannot be imported", async () => {
                     const dir = projectWithHooks("throw new Error(\"STRIPE_SECRET_KEY is not set\");\nexport const hooks = {};\n");
                     const result = await evalInConsole(
-                        "(await rebase.dataAsAdmin.notes.create({ ownerId: 'console-cb', title: 'plain' })).title",
+                        "(await corabase.dataAsAdmin.notes.create({ ownerId: 'console-cb', title: 'plain' })).title",
                         dir
                     );
                     expect(result).toMatchObject({ code: 0 });
@@ -578,7 +578,7 @@ describe("openCorabase (E2E)", () => {
                 const input = new PassThrough();
                 const output = new PassThrough();
                 const lines = [
-                    "const rows = await rebase.sql('SELECT count(*)::int AS n FROM public.notes')",
+                    "const rows = await corabase.sql('SELECT count(*)::int AS n FROM public.notes')",
                     "rows[0].n * 10",
                     ".exit"
                 ];
@@ -611,9 +611,9 @@ describe("openCorabase (E2E)", () => {
                 let transcript = "";
                 output.on("data", (chunk: Buffer) => { transcript += String(chunk); });
                 input.end([
-                    "const { data } = await rebase.dataAsAdmin.notes.find({ limit: 2 })",
+                    "const { data } = await corabase.dataAsAdmin.notes.find({ limit: 2 })",
                     "data.length * 7",
-                    "const [{ n }] = await rebase.sql('SELECT 6 * 7 AS n')",
+                    "const [{ n }] = await corabase.sql('SELECT 6 * 7 AS n')",
                     "n",
                     "notes.missing.property",
                     "'still running'",
@@ -724,8 +724,8 @@ describe("openCorabase (E2E)", () => {
                         `import { openCorabase } from ${JSON.stringify(path.join(packageRoot, "src/index.ts"))};\n` +
                         `import { tablesFromCollections } from ${JSON.stringify(path.join(packageRoot, "test/helpers/tables.ts"))};\n` +
                         `const collections = ${JSON.stringify([notesCollection])};\n` +
-                        "const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL ?? \"\", tables: tablesFromCollections(collections).tables });\n" +
-                        "const [{ n }] = await rebase.sql(\"SELECT count(*)::int AS n FROM public.notes\");\n" +
+                        "const corabase = await openCorabase({ databaseUrl: process.env.DATABASE_URL ?? \"\", tables: tablesFromCollections(collections).tables });\n" +
+                        "const [{ n }] = await corabase.sql(\"SELECT count(*)::int AS n FROM public.notes\");\n" +
                         "console.log(JSON.stringify({ n }));\n" +
                         "await rebase.close();\n",
                         { LOG_LEVEL: "info" }
@@ -736,7 +736,7 @@ describe("openCorabase (E2E)", () => {
                 }, 60_000);
 
                 it("--eval prints the result and nothing else on stdout, under LOG_LEVEL=info, and no boot note at all", async () => {
-                    const result = await runConsole(["--eval", "rebase.sql('SELECT count(*)::int AS n FROM public.notes')"]);
+                    const result = await runConsole(["--eval", "corabase.sql('SELECT count(*)::int AS n FROM public.notes')"]);
                     expect(result.code).toBe(0);
                     const parsed = JSON.parse(result.stdout) as Array<{ n: number }>;
                     expect(typeof parsed[0].n).toBe("number");
@@ -754,7 +754,7 @@ describe("openCorabase (E2E)", () => {
 
                 it("piped into the REPL, runs the documented two-line example as typed", async () => {
                     const result = await runConsole([], {
-                        stdin: "const { data } = await rebase.dataAsAdmin.notes.find({ limit: 3 })\ndata.map(n => n.ownerId).sort().join('+')\n.exit\n"
+                        stdin: "const { data } = await corabase.dataAsAdmin.notes.find({ limit: 3 })\ndata.map(n => n.ownerId).sort().join('+')\n.exit\n"
                     });
                     expect(result.code).toBe(0);
                     expect(result.stdout).toMatch(/'ada\+bob/);
@@ -770,7 +770,7 @@ describe("openCorabase (E2E)", () => {
             });
 
             it("exits 1 with the error on stderr, and nothing on stdout, when the code throws", async () => {
-                const result = await evalInConsole("rebase.sql('SELECT * FROM no_such_table')");
+                const result = await evalInConsole("corabase.sql('SELECT * FROM no_such_table')");
                 expect(result.code).toBe(1);
                 expect(result.stdout).toBe("");
                 expect(result.stderr).toMatch(/no_such_table/);
@@ -779,8 +779,8 @@ describe("openCorabase (E2E)", () => {
 
         it("close() releases the pool", async () => {
             expect(await connectionsFromOpenCorabase(observer)).toBeGreaterThan(0);
-            await rebase.close();
-            await rebase.close();
+            await corabase.close();
+            await corabase.close();
 
             let left = await connectionsFromOpenCorabase(observer);
             for (let attempt = 0; left > 0 && attempt < 50; attempt++) {
@@ -788,12 +788,12 @@ describe("openCorabase (E2E)", () => {
                 left = await connectionsFromOpenCorabase(observer);
             }
             expect(left).toBe(0);
-            await expect(rebase.dataAsAdmin.notes.find()).rejects.toThrow();
+            await expect(corabase.dataAsAdmin.notes.find()).rejects.toThrow();
         });
     });
 
     describe("on a database provisioned without history", () => {
-        let rebase: OpenedCorabase;
+        let corabase: OpenedCorabase;
         let unaudited: pg.Client;
         let before: Record<string, string[]>;
         /** Every hook that ran: a refused write must run none. */
@@ -816,21 +816,21 @@ describe("openCorabase (E2E)", () => {
                     afterDelete: () => { ran.push("afterDelete"); }
                 }
             };
-            rebase = await openCorabase({
+            corabase = await openCorabase({
                 databaseUrl: url,
                 tables: tablesFromCollections([hooked]).tables
             });
         }, 120_000);
 
         afterAll(async () => {
-            await rebase?.close();
+            await corabase?.close();
             await unaudited?.end().catch(() => {});
         });
 
         it("refuses a write to an audited collection with HISTORY_UNAVAILABLE, naming what is missing, and writes nothing", async () => {
             const refused = { code: "HISTORY_UNAVAILABLE", message: expect.stringMatching(/history: true[\s\S]*cora\.entity_history table[\s\S]*provision: true/) };
-            await expect(rebase.dataAsAdmin.ledger.create({ ownerId: "bob", amount: 3 })).rejects.toMatchObject(refused);
-            const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+            await expect(corabase.dataAsAdmin.ledger.create({ ownerId: "bob", amount: 3 })).rejects.toMatchObject(refused);
+            const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
             const [row] = (await ada.data.ledger.find()).data;
             await expect(ada.data.ledger.create({ ownerId: "ada", amount: 4 })).rejects.toMatchObject(refused);
             await expect(ada.data.ledger.update(String(row.id), { amount: 9 })).rejects.toMatchObject(refused);
@@ -842,8 +842,8 @@ describe("openCorabase (E2E)", () => {
         });
 
         it("still reads it, as the service and as a user", async () => {
-            expect((await rebase.dataAsAdmin.ledger.find()).data).toHaveLength(1);
-            const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+            expect((await corabase.dataAsAdmin.ledger.find()).data).toHaveLength(1);
+            const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
             expect((await ada.data.ledger.find()).data.map(row => row.amount)).toEqual([1]);
         });
 

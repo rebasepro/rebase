@@ -1,14 +1,14 @@
 /**
- * `rebase.sql(q, { database: analytics })` runs on the analytics data source.
+ * `corabase.sql(q, { database: analytics })` runs on the analytics data source.
  *
  * The documented example (docs/backend/multiple-sources.md) declares
  * `database("analytics")`, bound to its own server through
  * `DATABASE_URL__ANALYTICS`, and queries it with
- * `rebase.sql("select count(*) from page_views", { database: analytics })`.
+ * `corabase.sql("select count(*) from page_views", { database: analytics })`.
  * The key used to be handed to the DEFAULT source's admin as a Postgres
  * database name, which opened `<default host>/analytics`: "database does not
  * exist" where the source lives elsewhere, and the default database, silently,
- * wherever the name resolved anyway. `rebase.dataAsAdmin` always routed by
+ * wherever the name resolved anyway. `corabase.dataAsAdmin` always routed by
  * source; `sql` now does too.
  *
  * Each source here is a PGlite database of its own behind a stand-in driver.
@@ -112,29 +112,29 @@ afterAll(async () => {
     await analyticsDb?.close();
 });
 
-describe("rebase.sql({ database }) reaches the data source it names", () => {
+describe("corabase.sql({ database }) reaches the data source it names", () => {
     it("by handle — the documented example", async () => {
-        const rows = await backend.rebase.sql("select name from whoami", { database: analytics });
+        const rows = await backend.corabase.sql("select name from whoami", { database: analytics });
         expect(rows).toEqual([{ name: "analytics" }]);
     });
 
     it("by key", async () => {
-        const rows = await backend.rebase.sql("select name from whoami", { database: "analytics" });
+        const rows = await backend.corabase.sql("select name from whoami", { database: "analytics" });
         expect(rows).toEqual([{ name: "analytics" }]);
     });
 
     it("with params", async () => {
-        const rows = await backend.rebase.sql("select name from whoami where name = $1", { database: analytics, params: ["analytics"] });
+        const rows = await backend.corabase.sql("select name from whoami where name = $1", { database: analytics, params: ["analytics"] });
         expect(rows).toEqual([{ name: "analytics" }]);
     });
 
     it("the default handle, and no option at all, reach the default source", async () => {
-        expect(await backend.rebase.sql("select name from whoami", { database: main })).toEqual([{ name: "main" }]);
-        expect(await backend.rebase.sql("select name from whoami")).toEqual([{ name: "main" }]);
+        expect(await backend.corabase.sql("select name from whoami", { database: main })).toEqual([{ name: "main" }]);
+        expect(await backend.corabase.sql("select name from whoami")).toEqual([{ name: "main" }]);
     });
 
     it("refuses a key that is no configured source, by name", async () => {
-        await expect(backend.rebase.sql("select 1", { database: "warehouse" }))
+        await expect(backend.corabase.sql("select 1", { database: "warehouse" }))
             .rejects.toThrow(/no data source "warehouse" is configured on this backend/);
     });
 });

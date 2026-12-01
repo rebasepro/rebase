@@ -33,10 +33,10 @@ import { readCoraSchemaState } from "../schema/legacy-schema";
  *    validation/side-effects, not a security boundary.
  *
  *  - **Server context** — the base (owner) connection: auth flows, migrations,
- *    and raw `rebase.sql`. As table owner it bypasses RLS. This is the trusted
+ *    and raw `corabase.sql`. As table owner it bypasses RLS. This is the trusted
  *    plane, equivalent to Supabase's `service_role`.
  *
- *    `rebase.dataAsAdmin` is **not** in it, despite the name. `init.ts` scopes
+ *    `corabase.dataAsAdmin` is **not** in it, despite the name. `init.ts` scopes
  *    that driver with `withAuth(SERVICE_IDENTITY)`, so it arrives as user
  *    context above — `cora_user`, `app.uid = 'service'`, policies evaluated —
  *    and clears the default policies through their admin arm rather than the
@@ -1872,17 +1872,17 @@ export function warnOnLegacyRlsFunctions(tables: readonly TableRules[]): void {
             // The rule's own SQL, as written. Its parsed form (securityRuleToConditions)
             // has already been rewritten — sqlToPolicy applies rewriteLegacyRlsFunctions —
             // so reading that, this warning never fired for anyone.
-            const found = { auth: false, rebase: [] as string[] };
+            const found = { auth: false, corabase: [] as string[] };
             // Raw SQL is in `using` / `withCheck`, or in a structured
             // `condition` / `check` as `{ kind: "raw" }` nodes, nested or not.
             for (const sql of [rule.using, rule.withCheck, ...rawSqlIn(rule.condition), ...rawSqlIn(rule.check)]) {
                 if (typeof sql !== "string") continue;
                 if (usesLegacyRlsFunctions(sql)) found.auth = true;
-                for (const name of legacySchemaReferences(sql)) if (!found.rebase.includes(name)) found.rebase.push(name);
+                for (const name of legacySchemaReferences(sql)) if (!found.corabase.includes(name)) found.corabase.push(name);
             }
-            if (!found.auth && found.rebase.length === 0) continue;
+            if (!found.auth && found.corabase.length === 0) continue;
 
-            const names = [...(found.auth ? ["auth.uid() and friends"] : []), ...found.rebase];
+            const names = [...(found.auth ? ["auth.uid() and friends"] : []), ...found.corabase];
             // An unnamed rule is named by what it governs and where it sits, so
             // two of them on one table never collapse into one line.
             const site = `${table.slug} → ${ruleLabel(rule, index)}: ${names.join(", ")}`;

@@ -61,45 +61,45 @@ afterEach(() => {
 
 describe.each(["json", "cookie"] as const)("a signed URL after a change of user (%s auth)", (authFlowMode) => {
     function client(server: ReturnType<typeof backend>) {
-        const rebase = createCorabaseClient({
+        const corabase = createCorabaseClient({
             baseUrl: "http://api.test",
             realtime: false,
             fetch: server.fetchStub,
             auth: { autoRefresh: false, authFlowMode, storage: createMemoryStorage() }
         });
-        open.push(rebase);
-        return rebase;
+        open.push(corabase);
+        return corabase;
     }
 
     it("is not the one minted for the user who signed in before", async () => {
         const server = backend();
-        const rebase = client(server);
-        await rebase.auth.isInitialized();
+        const corabase = client(server);
+        await corabase.auth.isInitialized();
 
-        await rebase.auth.signInWithEmail("alice@example.com", "pw");
-        const forAlice = await rebase.storage.getSignedUrl("private/report.pdf");
+        await corabase.auth.signInWithEmail("alice@example.com", "pw");
+        const forAlice = await corabase.storage.getSignedUrl("private/report.pdf");
         expect(forAlice.url).toContain("download-for-token-alice");
         // Warm: Alice's second look is served from the cache.
-        await rebase.storage.getSignedUrl("private/report.pdf");
+        await corabase.storage.getSignedUrl("private/report.pdf");
         expect(server.metadataRequests).toEqual(["token-alice"]);
 
         // Bob signs in over Alice's session, in the same tab.
-        await rebase.auth.signInWithEmail("bob@example.com", "pw");
-        const forBob = await rebase.storage.getSignedUrl("private/report.pdf");
+        await corabase.auth.signInWithEmail("bob@example.com", "pw");
+        const forBob = await corabase.storage.getSignedUrl("private/report.pdf");
         expect(forBob.url).toContain("download-for-token-bob");
         expect(server.metadataRequests).toEqual(["token-alice", "token-bob"]);
     });
 
     it("is not the one minted before the user signed out", async () => {
         const server = backend();
-        const rebase = client(server);
-        await rebase.auth.isInitialized();
+        const corabase = client(server);
+        await corabase.auth.isInitialized();
 
-        await rebase.auth.signInWithEmail("alice@example.com", "pw");
-        await rebase.storage.getSignedUrl("private/report.pdf");
-        await rebase.auth.signOut();
+        await corabase.auth.signInWithEmail("alice@example.com", "pw");
+        await corabase.storage.getSignedUrl("private/report.pdf");
+        await corabase.auth.signOut();
 
-        const signedOut = await rebase.storage.getSignedUrl("private/report.pdf");
+        const signedOut = await corabase.storage.getSignedUrl("private/report.pdf");
         expect(signedOut.url).not.toContain("token-alice");
         expect(server.metadataRequests).toEqual(["token-alice", "anonymous"]);
     });

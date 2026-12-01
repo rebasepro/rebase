@@ -33,10 +33,10 @@ import { withLegacyEnvNames } from "../utils/legacy-env";
  * it. Outside one, the way this CLI was started (`invokedCorabaseCommand`).
  */
 export function startHelpRunLine(projectRoot: string | null = findProjectRoot()): string {
-    const rebase = (args: string[]): string => (projectRoot
+    const corabase = (args: string[]): string => (projectRoot
         ? getPMCommands(detectPackageManager(projectRoot)).exec("cora", args)
         : [...invokedCorabaseCommand(), ...args]).join(" ");
-    return `DATABASE_URL="$(${rebase(["db", "url"])})" ${rebase(["start"])}`;
+    return `DATABASE_URL="$(${corabase(["db", "url"])})" ${corabase(["start"])}`;
 }
 
 function printHelp(): void {
@@ -148,7 +148,7 @@ export function missingDatabaseUrl(
 ): string[] | null {
     if (env.DATABASE_URL?.trim()) return null;
 
-    const rebase = (args: string[]): string => pm.exec("cora", args).join(" ");
+    const corabase = (args: string[]): string => pm.exec("cora", args).join(" ");
 
     const which = kind === "docker"
         ? "the Docker database `cora dev --docker` uses"
@@ -161,7 +161,7 @@ export function missingDatabaseUrl(
         chalk.gray("  `cora dev` is the command that brings one of its own."),
         "",
         `  To run it on ${which}:`,
-        `    ${chalk.cyan(`DATABASE_URL="$(${rebase(["db", "url"])})" ${rebase(["start"])}`)}`,
+        `    ${chalk.cyan(`DATABASE_URL="$(${corabase(["db", "url"])})" ${corabase(["start"])}`)}`,
         "",
         chalk.gray("  For a deployment, set DATABASE_URL in the environment or in .env."),
         chalk.gray("  See https://corabase.dev/docs/deployment/self-hosting/ for the variables a deployment needs.")

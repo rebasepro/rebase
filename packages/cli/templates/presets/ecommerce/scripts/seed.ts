@@ -28,17 +28,17 @@ if (!serviceKey) {
     process.exit(1);
 }
 
-const rebase = createCorabaseClient({ baseUrl, token: serviceKey });
+const corabase = createCorabaseClient({ baseUrl, token: serviceKey });
 
 /** Whether a table already holds rows, so a second run adds nothing. */
 async function hasRows(table: string): Promise<boolean> {
-    const { data } = await rebase.data.table(table).find({ limit: 1 });
+    const { data } = await corabase.data.table(table).find({ limit: 1 });
     return data.length > 0;
 }
 
 /** Create a row and return its id. */
 async function create(table: string, values: Record<string, unknown>): Promise<unknown> {
-    const row = await rebase.data.table(table).create(values);
+    const row = await corabase.data.table(table).create(values);
     return (row as { id?: unknown }).id;
 }
 

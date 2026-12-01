@@ -97,7 +97,7 @@ function unsupportedMessage<T extends string>(type: T): UnsupportedType<T> {
 }
 
 /** The brand of a {@link sql} expression. */
-export const SQL_BRAND = "rebase.sql";
+export const SQL_BRAND = "corabase.sql";
 
 /**
  * A SQL expression written with the {@link sql} tag: `sql\`now()\``.

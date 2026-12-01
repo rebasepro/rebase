@@ -11,8 +11,8 @@ import { hostEnv } from "./utils/host";
  * installs its own dependencies into `/bundle/node_modules` — and every custom
  * function imports `defineFunction` from `@corabase/server`, which resolves to
  * the bundle's transitively-installed copy. `initializeCorabaseBackend()` then ran
- * against `/app`'s copy while every function held `/bundle`'s, so `rebase.data`,
- * `rebase.storage` and `rebase.dataAsAdmin` threw "server not initialized yet"
+ * against `/app`'s copy while every function held `/bundle`'s, so `corabase.data`,
+ * `corabase.storage` and `corabase.dataAsAdmin` threw "server not initialized yet"
  * on EVERY request, forever, in an otherwise healthy process.
  *
  * `Symbol.for` is the fix because its registry is per-process rather than
@@ -83,7 +83,7 @@ export function _setCorabaseResolver(
 }
 
 /**
- * @internal Set the process default's client — what `rebase` is outside any
+ * @internal Set the process default's client — what `corabase` is outside any
  * backend's scope. Invoked by `setDefaultBackend()` (and so by
  * `initializeCorabaseBackend()`) — never call it manually.
  */
@@ -117,12 +117,12 @@ export function _resetCorabaseMock(): void {
  * The server-side Corabase client, as a module-level handle.
  *
  * Inside a request, cron run or job a backend serves, it is that backend's
- * client (`backend.rebase`) — so with two backends in one process, each one's
+ * client (`backend.corabase`) — so with two backends in one process, each one's
  * functions see their own. Anywhere else it is the process default's, which
  * `initializeCorabaseBackend` (or `setDefaultBackend`) installs. Provides access
  * to all app-scoped services: **data**, **auth**, **storage**, and **email**.
  *
- * **Admin data plane** (`rebase.dataAsAdmin`):
+ * **Admin data plane** (`corabase.dataAsAdmin`):
  * Backed by the native DataDriver — calls go directly to the database without
  * JSON serialization, HTTP dispatch, or middleware overhead. The driver is
  * scoped once as `{ uid: "service", roles: ["admin"] }` (`SERVICE_IDENTITY`),
@@ -141,43 +141,43 @@ export function _resetCorabaseMock(): void {
  * - Its reach equals an `admin`-roled application user's reach. It is not a
  *   private door.
  *
- * `rebase.sql()` *is* an unconditional bypass — it runs on the owner connection
+ * `corabase.sql()` *is* an unconditional bypass — it runs on the owner connection
  * and never goes through `withAuth`. Of the two accessors on this object, the
  * quieter one is the more privileged.
  *
- * ⚠️ `rebase.dataAsAdmin` is for trusted background work (cron jobs,
+ * ⚠️ `corabase.dataAsAdmin` is for trusted background work (cron jobs,
  * migrations, service tasks) — **not** for serving user-facing data. Inside a
  * request handler, run user-scoped queries through the request-scoped driver
  * (`c.var.driver`), which carries the caller's identity.
  *
- * `rebase.data` is **gone**: `CorabaseServerClient` omits it, and the property is
+ * `corabase.data` is **gone**: `CorabaseServerClient` omits it, and the property is
  * removed from the object at boot, so the admin-scoped accessor has exactly one
  * name and the privilege is visible at the call site. It was left as a runtime
  * alias for a while — which defeated the point, since untyped code could still
  * reach the privileged plane by the name that means *user-scoped* everywhere
- * else. Use `rebase.dataAsAdmin`.
+ * else. Use `corabase.dataAsAdmin`.
  *
- * **Control plane** (`rebase.auth`, `rebase.admin`, `rebase.storage`, etc.):
+ * **Control plane** (`corabase.auth`, `corabase.admin`, `corabase.storage`, etc.):
  * Routes through the Hono app's internal request handler. An internal per-boot
  * credential is generated automatically when `CORABASE_SERVICE_KEY` is not set,
  * so control-plane calls always authenticate.
  *
  * @example
  * ```typescript
- * import { rebase } from "@corabase/server";
+ * import { corabase } from "@corabase/server";
  *
  * // In a cron job, hook, or trusted service file (admin scope, RLS evaluated
  * // as `{ uid: "service", roles: ["admin"] }`):
- * await rebase.email.send({ to: "admin@co.com", subject: "Alert", html: "<p>Hi</p>" });
- * const jobs = await rebase.dataAsAdmin.jobs.find({ limit: 10 });
+ * await corabase.email.send({ to: "admin@co.com", subject: "Alert", html: "<p>Hi</p>" });
+ * const jobs = await corabase.dataAsAdmin.jobs.find({ limit: 10 });
  * ```
  */
-export const rebase: CorabaseServerClient = new Proxy({} as CorabaseServerClient, {
+export const corabase: CorabaseServerClient = new Proxy({} as CorabaseServerClient, {
     get(_, prop) {
         const instance = getInstance();
         if (!instance) {
             throw new Error(
-                `rebase.${String(prop)}: server not initialized yet. ` +
+                `corabase.${String(prop)}: server not initialized yet. ` +
                 "The singleton is available after Corabase starts — don't call it at import time."
             );
         }
@@ -185,13 +185,15 @@ export const rebase: CorabaseServerClient = new Proxy({} as CorabaseServerClient
     },
     set(_, prop) {
         throw new Error(
-            `Cannot set rebase.${String(prop)} directly. ` +
-            "The singleton is read-only. Install a backend with setDefaultBackend(backend), or use backend.rebase."
+            `Cannot set corabase.${String(prop)} directly. ` +
+            "The singleton is read-only. Install a backend with setDefaultBackend(backend), or use backend.corabase."
         );
     }
 });
 
 // The pre-Corabase names, kept so code written against them still compiles.
+/** @deprecated Renamed to `corabase`. */
+export { corabase as rebase };
 /** @deprecated Renamed to `_setCorabaseResolver` in 0.39. */
 export { _setCorabaseResolver as _setRebaseResolver };
 /** @deprecated Renamed to `_initCorabase` in 0.39. */

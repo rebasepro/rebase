@@ -94,11 +94,11 @@ function spawned(): { args: string[]; env: Record<string, string> } {
 
 describe("cora console", () => {
     it("--eval hands the driver the code, the history file and the resolved database", async () => {
-        await consoleCommand(["node", "cora", "console", "-e", "rebase.sql('select 1')"]);
+        await consoleCommand(["node", "cora", "console", "-e", "corabase.sql('select 1')"]);
 
         const { args, env } = spawned();
         expect(args).toEqual([
-            "console", "-e", "rebase.sql('select 1')",
+            "console", "-e", "corabase.sql('select 1')",
             `--history=${path.join(scratch, ".rebase", "console_history")}`
         ]);
         expect(env.DATABASE_URL).toBe("postgresql://postgres@127.0.0.1:54329/managed");

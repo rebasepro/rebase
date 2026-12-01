@@ -34,7 +34,7 @@ This is the central orchestrator for any Corabase backend. It provides the frame
 | `createCallContext(partial)` | Builds the `context` a table hook receives, to call one from a test. New in 0.25. |
 | `CorabaseEnv` | Zod-inferred type of validated environment variables. |
 | `z` | The runtime's own Zod instance. Build `loadEnv({ extend })` schemas with this one — a schema from a second copy of zod is silently ignored. |
-| `_setCorabaseMock` / `_resetCorabaseMock` | Test helpers to mock the `rebase` singleton (NODE_ENV=test only). |
+| `_setCorabaseMock` / `_resetCorabaseMock` | Test helpers to mock the `corabase` singleton (NODE_ENV=test only). |
 
 Also exports `HonoEnv`, the auth, email, storage, history and cron modules, custom functions, logging utilities, and the driver registry. The abstract driver interfaces (`DatabaseAdapter`, `AuthAdapter`, `DataDriver`, …) are not re-exported: import them from `@corabase/types`.
 
@@ -121,5 +121,5 @@ See [Custom Server Integration](https://corabase.dev/docs/backend/custom-server)
 |---------|------|
 | `@corabase/server-postgres` | PostgreSQL database driver (Drizzle ORM) |
 | `@corabase/types` | Shared type definitions and the table builders (`DataDriver`, `TableDescriptor`, `defineTable`, …) |
-| `@corabase/client` | Client SDK used internally by the `rebase` singleton |
+| `@corabase/client` | Client SDK used internally by the `corabase` singleton |
 | `@corabase/common` | Shared utilities and the schema compiler (`compileTables`) |

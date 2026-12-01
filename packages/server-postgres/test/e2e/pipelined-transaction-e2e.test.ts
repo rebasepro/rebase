@@ -92,7 +92,7 @@ async function provision(url: string): Promise<void> {
 
 describe("pipelined transactions (E2E)", () => {
     let container: PgContainer;
-    let rebase: OpenedCorabase;
+    let corabase: OpenedCorabase;
     let observer: pg.Client;
     const quiet: Array<{ mockRestore(): void }> = [];
 
@@ -105,21 +105,21 @@ describe("pipelined transactions (E2E)", () => {
         );
         await provision(container.connectionString);
         // One connection, so every request reuses the one the last one released.
-        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([notes]).tables, pool: { max: 1 } });
+        corabase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([notes]).tables, pool: { max: 1 } });
         observer = new pg.Client({ connectionString: container.connectionString });
         await observer.connect();
-        await rebase.sql("INSERT INTO public.notes (owner_id, title) VALUES ('ada', 'hers'), ('bob', 'his')");
+        await corabase.sql("INSERT INTO public.notes (owner_id, title) VALUES ('ada', 'hers'), ('bob', 'his')");
     }, 180_000);
 
     afterAll(async () => {
         for (const spy of quiet) spy.mockRestore();
-        await rebase?.close();
+        await corabase?.close();
         await observer?.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
 
     it("filters a user's read by their policies, in one round trip", async () => {
-        const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+        const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
         const { result, trips } = await tripsOf(() => ada.data.notes.find({ count: "none" }));
         expect(result.data.map(row => row.title)).toEqual(["hers"]);
         expect(trips).toBe(1);
@@ -131,9 +131,9 @@ describe("pipelined transactions (E2E)", () => {
     });
 
     it("checks a user's write against their policies, and an update is one statement in one round trip", async () => {
-        const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+        const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
         await expect(ada.data.notes.create({ ownerId: "bob", title: "forged" })).rejects.toMatchObject({ statusCode: 403 });
-        expect(await rebase.sql("SELECT count(*)::int AS n FROM public.notes WHERE title = 'forged'")).toEqual([{ n: 0 }]);
+        expect(await corabase.sql("SELECT count(*)::int AS n FROM public.notes WHERE title = 'forged'")).toEqual([{ n: 0 }]);
 
         const updated = await tripsOf(() => ada.data.notes.update(1, { title: "hers, edited" }));
         expect(updated.result.title).toBe("hers, edited");
@@ -141,13 +141,13 @@ describe("pipelined transactions (E2E)", () => {
 
         // A row the caller cannot see is a 404 without the read that used to say so.
         await expect(ada.data.notes.update(2, { title: "taken" })).rejects.toMatchObject({ statusCode: 404 });
-        expect(await rebase.sql("SELECT title FROM public.notes WHERE id = 2")).toEqual([{ title: "his" }]);
+        expect(await corabase.sql("SELECT title FROM public.notes WHERE id = 2")).toEqual([{ title: "his" }]);
         // A row that is not there, likewise.
         await expect(ada.data.notes.update(999, { title: "nobody" })).rejects.toMatchObject({ statusCode: 404 });
     });
 
     it("creates, upserts and deletes a row in one round trip each, and commits each", async () => {
-        const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+        const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
         const created = await tripsOf(() => ada.data.notes.create({ ownerId: "ada", title: "one trip" }));
         expect(created.trips).toBe(1);
         const upserted = await tripsOf(() => ada.data.notes.upsert({ id: created.result.id, ownerId: "ada", title: "one trip, again" }));
@@ -160,53 +160,53 @@ describe("pipelined transactions (E2E)", () => {
     });
 
     it("answers a delete that matched nothing as before: 404 for a missing row, 404 for another's", async () => {
-        const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+        const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
         await expect(ada.data.notes.delete(999)).rejects.toMatchObject({ statusCode: 404 });
         await expect(ada.data.notes.delete(2)).rejects.toMatchObject({ statusCode: 404 });
-        expect(await rebase.sql("SELECT title FROM public.notes WHERE id = 2")).toEqual([{ title: "his" }]);
+        expect(await corabase.sql("SELECT title FROM public.notes WHERE id = 2")).toEqual([{ title: "his" }]);
         // And the connection is clean after it: the read that explained the 404 ran as the caller.
-        const [state] = await rebase.sql("SELECT current_user AS role, current_setting('app.uid', true) AS uid") as Record<string, unknown>[];
+        const [state] = await corabase.sql("SELECT current_user AS role, current_setting('app.uid', true) AS uid") as Record<string, unknown>[];
         expect(state.uid).toBe("");
         expect(state.role).not.toBe(CORABASE_USER_ROLE);
     });
 
     it("keeps a batch whole when its last row matches nothing: nothing before it commits", async () => {
-        const [kept] = await rebase.dataAsAdmin.notes.createMany([{ ownerId: "service", title: "kept by the batch" }]);
-        await expect(rebase.dataAsAdmin.notes.deleteMany([kept.id as number, 999_999])).rejects.toMatchObject({ statusCode: 404 });
-        expect(await rebase.sql("SELECT count(*)::int AS n FROM public.notes WHERE title = 'kept by the batch'")).toEqual([{ n: 1 }]);
+        const [kept] = await corabase.dataAsAdmin.notes.createMany([{ ownerId: "service", title: "kept by the batch" }]);
+        await expect(corabase.dataAsAdmin.notes.deleteMany([kept.id as number, 999_999])).rejects.toMatchObject({ statusCode: 404 });
+        expect(await corabase.sql("SELECT count(*)::int AS n FROM public.notes WHERE title = 'kept by the batch'")).toEqual([{ n: 1 }]);
     });
 
     it("rolls a one-trip write back whole when its statement fails", async () => {
-        const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+        const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
         // A NOT NULL column set to null: the statement fails, the COMMIT behind it is skipped.
         // Untyped on purpose: a null the column refuses.
         await expect(Reflect.apply(ada.data.notes.update, ada.data.notes, [1, { ownerId: null }])).rejects.toBeDefined();
-        expect(await rebase.sql("SELECT owner_id FROM public.notes WHERE id = 1")).toEqual([{ owner_id: "ada" }]);
-        const [state] = await rebase.sql("SELECT current_setting('transaction_read_only') AS ro, now() = statement_timestamp() AS fresh") as Record<string, unknown>[];
+        expect(await corabase.sql("SELECT owner_id FROM public.notes WHERE id = 1")).toEqual([{ owner_id: "ada" }]);
+        const [state] = await corabase.sql("SELECT current_setting('transaction_read_only') AS ro, now() = statement_timestamp() AS fresh") as Record<string, unknown>[];
         expect(state).toEqual({ ro: "off", fresh: true });
     });
 
     it("writes a thousand rows in one round trip, defaults and stamps applied, each row answered", async () => {
         const rows = Array.from({ length: 1000 }, (_, i) => ({ ownerId: "service", title: `bulk ${i}` }));
-        const { result, trips } = await tripsOf(() => rebase.dataAsAdmin.notes.createMany(rows));
+        const { result, trips } = await tripsOf(() => corabase.dataAsAdmin.notes.createMany(rows));
         expect(trips).toBe(1);
         expect(result).toHaveLength(1000);
         expect(result[999].title).toBe("bulk 999");
         expect(typeof result[0].createdAt).toBe("string");
-        expect(await rebase.sql("SELECT count(*)::int AS n FROM public.notes WHERE title LIKE 'bulk %' AND created_at IS NOT NULL")).toEqual([{ n: 1000 }]);
+        expect(await corabase.sql("SELECT count(*)::int AS n FROM public.notes WHERE title LIKE 'bulk %' AND created_at IS NOT NULL")).toEqual([{ n: 1000 }]);
     });
 
     it("names the row a batch fails on, and writes none of it", async () => {
         const rows = [{ ownerId: "service", title: "ok 1" }, { ownerId: "service", title: "ok 2", id: 1 }, { ownerId: "service", title: "ok 3" }];
-        await expect(rebase.dataAsAdmin.notes.createMany(rows)).rejects.toThrow(/^Row 1 of 3 \(id 1\) failed/);
-        expect(await rebase.sql("SELECT count(*)::int AS n FROM public.notes WHERE title LIKE 'ok %'")).toEqual([{ n: 0 }]);
+        await expect(corabase.dataAsAdmin.notes.createMany(rows)).rejects.toThrow(/^Row 1 of 3 \(id 1\) failed/);
+        expect(await corabase.sql("SELECT count(*)::int AS n FROM public.notes WHERE title LIKE 'ok %'")).toEqual([{ n: 0 }]);
     });
 
     it("leaves the pooled connection as it found it: no GUC, no role, no transaction", async () => {
-        const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+        const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
         await ada.data.notes.find({ count: "none" });
         await ada.data.notes.update(1, { title: "hers again" });
-        const [state] = await rebase.sql(
+        const [state] = await corabase.sql(
             "SELECT current_user AS role, current_setting('app.uid', true) AS uid, current_setting('transaction_read_only') AS ro, now() = statement_timestamp() AS fresh"
         ) as Record<string, unknown>[];
         expect(state).toEqual({ role: expect.not.stringMatching(new RegExp(`^${CORABASE_USER_ROLE}$`)), uid: "", ro: "off", fresh: true });
@@ -230,7 +230,7 @@ describe("pipelined transactions (E2E)", () => {
             await expect(runPipelinedTransaction(db, pool, [context("ada", "no_such_role")], { accessMode: "read write" },
                 tx => tx.execute("INSERT INTO public.notes (owner_id, title) VALUES ('ada', 'as owner')")
             )).rejects.toMatchObject({ cause: { code: "22023" } });
-            expect(await rebase.sql("SELECT count(*)::int AS n FROM public.notes WHERE title = 'as owner'")).toEqual([{ n: 0 }]);
+            expect(await corabase.sql("SELECT count(*)::int AS n FROM public.notes WHERE title = 'as owner'")).toEqual([{ n: 0 }]);
         });
 
         it("runs a read-only transaction read-only, in a batch of its own or in a block", async () => {
@@ -265,7 +265,7 @@ describe("pipelined transactions (E2E)", () => {
                 return (await tx.execute("SELECT title FROM public.notes WHERE title IN ('kept', 'undone')")).rows;
             });
             expect(titles).toEqual([{ title: "kept" }]);
-            expect(await rebase.sql("SELECT title FROM public.notes WHERE title IN ('kept', 'undone')")).toEqual([{ title: "kept" }]);
+            expect(await corabase.sql("SELECT title FROM public.notes WHERE title IN ('kept', 'undone')")).toEqual([{ title: "kept" }]);
         });
 
         it("commits nothing when nothing was sent, and rolls back a failed write whole", async () => {
@@ -276,7 +276,7 @@ describe("pipelined transactions (E2E)", () => {
                 await tx.execute("INSERT INTO public.notes (owner_id, title) VALUES ('ada', 'rolled back')");
                 throw new Error("after the write");
             })).rejects.toThrow("after the write");
-            expect(await rebase.sql("SELECT count(*)::int AS n FROM public.notes WHERE title = 'rolled back'")).toEqual([{ n: 0 }]);
+            expect(await corabase.sql("SELECT count(*)::int AS n FROM public.notes WHERE title = 'rolled back'")).toEqual([{ n: 0 }]);
             const after = (await observer.query("SELECT xact_commit FROM pg_stat_database WHERE datname = current_database()")).rows[0].xact_commit;
             // The observer's own two reads are the only commits in between.
             expect(Number(after) - Number(before)).toBeLessThanOrEqual(2);

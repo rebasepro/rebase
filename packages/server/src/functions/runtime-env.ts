@@ -79,7 +79,7 @@ export function requireEnv(c: Context, name: string): string {
  *
  * Use it to *degrade*, not to branch a whole implementation — a function that
  * needs two implementations is two functions. It is honest about one thing in
- * particular: a Node-only capability, such as `rebase.sql()`, can check this
+ * particular: a Node-only capability, such as `corabase.sql()`, can check this
  * and say so, instead of failing at the call.
  */
 export function runtimeKey(): string {

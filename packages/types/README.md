@@ -57,7 +57,7 @@ Provides the canonical type definitions used across all Corabase packages — bo
 | Export | Description |
 |--------|-------------|
 | `CorabaseClient` | Top-level client interface (data, auth, storage, email) |
-| `CorabaseServerClient` | The server-side `rebase` singleton: `CorabaseClient` without `data`, plus `dataAsAdmin` |
+| `CorabaseServerClient` | The server-side `corabase` singleton: `CorabaseClient` without `data`, plus `dataAsAdmin` |
 | `StorageSource` | File storage interface |
 
 ### Other

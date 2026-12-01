@@ -960,7 +960,7 @@ export interface CorabaseBackendOptions {
      * Web Push notifications to browsers. Off by default.
      *
      * `true` mounts `/push/key` and `/push/subscriptions` (signed-in callers
-     * only), creates `cora.push_subscriptions`, and makes `rebase.push` send.
+     * only), creates `cora.push_subscriptions`, and makes `corabase.push` send.
      * The VAPID keys come from `CORABASE_VAPID_PUBLIC_KEY`,
      * `CORABASE_VAPID_PRIVATE_KEY` and `CORABASE_VAPID_SUBJECT`; outside
      * production a pair is generated and kept when they are unset.
@@ -1053,7 +1053,7 @@ export interface CorabaseBackendOptions {
     };
     /**
      * Global table hooks: run for every table, on every data path (REST,
-     * realtime, server-side `rebase.dataAsAdmin`) — what `backend/hooks.ts`
+     * realtime, server-side `corabase.dataAsAdmin`) — what `backend/hooks.ts`
      * exports as `hooks`.
      *
      * Execution order: global hooks → the table's own hooks → column

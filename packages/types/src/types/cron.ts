@@ -157,7 +157,7 @@ export interface CronJobContext<DB = RegisteredDatabase> {
     signal: AbortSignal;
 
     /**
-     * The server-side Corabase singleton — the **same object** `import { rebase }
+     * The server-side Corabase singleton — the **same object** `import { corabase }
      * from "@corabase/server"` returns, and the same one `defineFunction`
      * hands its callback. Spelled the same way here so that one thing has one
      * name across every server-side authoring surface.
@@ -168,7 +168,7 @@ export interface CronJobContext<DB = RegisteredDatabase> {
      * evaluated against that identity; the admin role merely clears the default
      * policies through their `rolesOverlap(['admin'])` arm, and
      * `policy.serverContext()` (`cora.uid() IS NULL`) is *false* for it.
-     * `rebase.sql()` is the unconditional bypass. A cron has no per-request
+     * `corabase.sql()` is the unconditional bypass. A cron has no per-request
      * user, so there is no user-scoped alternative here: scope every query's
      * filters yourself.
      *
@@ -177,16 +177,18 @@ export interface CronJobContext<DB = RegisteredDatabase> {
      *     name: "Nightly cleanup",
      *     schedule: "0 3 * * *",
      *     async handler({ rebase, log }) {
-     *         const expired = await rebase.dataAsAdmin.sessions.findAll({
+     *         const expired = await corabase.dataAsAdmin.sessions.findAll({
      *             where: { expired: ["==", true] }
      *         });
      *         for (const session of expired) {
-     *             await rebase.dataAsAdmin.sessions.delete(session.id as string);
+     *             await corabase.dataAsAdmin.sessions.delete(session.id as string);
      *         }
      *         log(`Deleted ${expired.length} expired sessions`);
      *     }
      * });
      */
+    corabase: CorabaseServerClient<DB>;
+    /** @deprecated Renamed to `corabase`; the same client. */
     rebase: CorabaseServerClient<DB>;
 
 }

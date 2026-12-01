@@ -20,7 +20,7 @@ import { isCorabaseManagedPolicy } from "./util";
 const corabaseDb = (policies: ReturnType<typeof policy>[], relations = [table("public", "posts")]) =>
     reachable(
         snapshot({
-            platform: "rebase",
+            platform: "corabase",
             exposedRoles: ["PUBLIC", "cora_user"],
             relations,
             policies

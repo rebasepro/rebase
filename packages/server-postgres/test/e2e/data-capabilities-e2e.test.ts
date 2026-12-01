@@ -61,7 +61,7 @@ clientPrototype.query = function (this: unknown, ...args: unknown[]) {
 
 describe("data capabilities (E2E)", () => {
     let container: PgContainer;
-    let rebase: OpenedCorabase;
+    let corabase: OpenedCorabase;
     const quiet: Array<{ mockRestore(): void }> = [];
     type Data = OpenedCorabase["dataAsAdmin"];
     let songsOf: (data: Data) => Data[string];
@@ -84,9 +84,9 @@ describe("data capabilities (E2E)", () => {
         } finally {
             await conn.pool.end();
         }
-        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([songs]).tables });
+        corabase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([songs]).tables });
         songsOf = data => data.songs;
-        await songsOf(rebase.dataAsAdmin).createMany([
+        await songsOf(corabase.dataAsAdmin).createMany([
             { ownerId: "ada", artist: "Rosalía", lang: "es", fame: 90, tags: ["pop", "flamenco"], playedAt: "2026-11-01T23:30:00Z", props: { music: "pop", players: 4 } },
             { ownerId: "ada", artist: "ROSALÍA", lang: "es", fame: 70, tags: ["pop"], playedAt: "2026-11-01T10:00:00Z", props: { music: "pop", players: 2 } },
             { ownerId: "ada", artist: "Björk", lang: "en", fame: 50, tags: ["electronic", "pop"], playedAt: "2026-11-02T10:00:00Z", props: { music: "80s", players: "many" } },
@@ -97,7 +97,7 @@ describe("data capabilities (E2E)", () => {
 
     afterAll(async () => {
         for (const spy of quiet) spy.mockRestore();
-        await rebase?.close();
+        await corabase?.close();
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
 
@@ -105,26 +105,26 @@ describe("data capabilities (E2E)", () => {
 
     describe("array operators", () => {
         it("array-contains-all matches rows holding every listed element", async () => {
-            const { data } = await songsOf(rebase.dataAsAdmin).find({ where: { tags: ["array-contains-all", ["pop", "flamenco"]] }, count: "none" });
+            const { data } = await songsOf(corabase.dataAsAdmin).find({ where: { tags: ["array-contains-all", ["pop", "flamenco"]] }, count: "none" });
             expect(titles(data)).toEqual(["Rosalía"]);
         });
 
         it("array-contained-by matches rows holding nothing outside the list, the empty array included", async () => {
-            const { data } = await songsOf(rebase.dataAsAdmin).find({ where: { tags: ["array-contained-by", ["pop", "rock"]] }, count: "none" });
+            const { data } = await songsOf(corabase.dataAsAdmin).find({ where: { tags: ["array-contained-by", ["pop", "rock"]] }, count: "none" });
             expect(titles(data)).toEqual(["Bad Bunny", "Muse", "ROSALÍA"]);
         });
 
         it("both are served by a GIN index", async () => {
-            await rebase.sql("CREATE INDEX IF NOT EXISTS songs_tags_gin ON public.songs USING gin (tags)");
-            await rebase.sql("SET enable_seqscan = off");
-            const plan = await rebase.sql("EXPLAIN SELECT id FROM public.songs WHERE tags @> ARRAY['pop'] AND tags <@ ARRAY['pop', 'rock']") as { "QUERY PLAN": string }[];
+            await corabase.sql("CREATE INDEX IF NOT EXISTS songs_tags_gin ON public.songs USING gin (tags)");
+            await corabase.sql("SET enable_seqscan = off");
+            const plan = await corabase.sql("EXPLAIN SELECT id FROM public.songs WHERE tags @> ARRAY['pop'] AND tags <@ ARRAY['pop', 'rock']") as { "QUERY PLAN": string }[];
             expect(plan.map(row => row["QUERY PLAN"]).join("\n")).toMatch(/songs_tags_gin/);
         });
     });
 
     describe("aggregates", () => {
         it("lists an array's distinct elements with the rows holding each: groupBy unnest", async () => {
-            const rows = await songsOf(rebase.dataAsAdmin).aggregate({
+            const rows = await songsOf(corabase.dataAsAdmin).aggregate({
                 select: [{ fn: "count" }],
                 groupBy: [{ field: "tags", transform: "unnest" }],
                 orderBy: ["unnest_tags", "asc"]
@@ -135,7 +135,7 @@ describe("data capabilities (E2E)", () => {
         });
 
         it("groups by lower(artist), with the mode, distinct count and distinct values beside it", async () => {
-            const rows = await songsOf(rebase.dataAsAdmin).aggregate({
+            const rows = await songsOf(corabase.dataAsAdmin).aggregate({
                 select: [{ fn: "mode", field: "lang" }, { fn: "countDistinct", field: "artist" }, { fn: "distinct", field: "artist" }],
                 groupBy: [{ field: "artist", transform: "lower" }],
                 where: { artist: ["ilike", "ros%"] }
@@ -144,7 +144,7 @@ describe("data capabilities (E2E)", () => {
         });
 
         it("groups by day in UTC, and computes a percentile", async () => {
-            const rows = await songsOf(rebase.dataAsAdmin).aggregate({
+            const rows = await songsOf(corabase.dataAsAdmin).aggregate({
                 select: [{ fn: "count" }, { fn: "percentile", field: "fame", p: 0.5 }],
                 groupBy: [{ field: "playedAt", transform: "day" }],
                 orderBy: ["day_playedAt", "asc"]
@@ -157,7 +157,7 @@ describe("data capabilities (E2E)", () => {
         });
 
         it("answers a user with only the rows their policies show", async () => {
-            const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+            const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
             const [row] = await songsOf(ada.data).aggregate({ select: [{ fn: "countDistinct", field: "lang" }, { fn: "count" }] });
             expect(row).toEqual({ count_distinct_lang: 2, count: 3 });
         });
@@ -173,7 +173,7 @@ describe("data capabilities (E2E)", () => {
         });
 
         it("counts several filtered aggregates in one query, each under its name", async () => {
-            const [row] = await songsOf(rebase.dataAsAdmin).aggregate({
+            const [row] = await songsOf(corabase.dataAsAdmin).aggregate({
                 select: [
                     { fn: "count", as: "all" },
                     { fn: "count", as: "spanish", where: { lang: ["==", "es"] } },
@@ -185,15 +185,15 @@ describe("data capabilities (E2E)", () => {
         });
 
         it("refuses two values under one name", async () => {
-            await expect(songsOf(rebase.dataAsAdmin).aggregate({
+            await expect(songsOf(corabase.dataAsAdmin).aggregate({
                 select: [{ fn: "count" }, { fn: "count", where: { lang: ["==", "es"] } }]
             })).rejects.toMatchObject({ code: "INVALID_AGGREGATE_SELECT" });
         });
 
         it("aggregates a JSON path as a number, leaving out a value that is not one, and groups by one", async () => {
-            const [averages] = await songsOf(rebase.dataAsAdmin).aggregate({ select: [{ fn: "avg", field: "props->>players", as: "players" }] });
+            const [averages] = await songsOf(corabase.dataAsAdmin).aggregate({ select: [{ fn: "avg", field: "props->>players", as: "players" }] });
             expect(averages).toEqual({ players: 3 });
-            const rows = await songsOf(rebase.dataAsAdmin).aggregate({
+            const rows = await songsOf(corabase.dataAsAdmin).aggregate({
                 select: [{ fn: "count" }],
                 groupBy: ["props->>music"],
                 where: { "props->>music": ["is-not-null", null] },
@@ -203,7 +203,7 @@ describe("data capabilities (E2E)", () => {
         });
 
         it("groups by day in a time zone", async () => {
-            const rows = await songsOf(rebase.dataAsAdmin).aggregate({
+            const rows = await songsOf(corabase.dataAsAdmin).aggregate({
                 select: [{ fn: "count" }],
                 groupBy: [{ field: "playedAt", transform: "day", timeZone: "Europe/Madrid" }],
                 orderBy: ["day_playedAt", "asc"]
@@ -214,7 +214,7 @@ describe("data capabilities (E2E)", () => {
                 { day_playedAt: "2026-11-02", count: 3 },
                 { day_playedAt: "2026-11-03", count: 1 }
             ]);
-            await expect(songsOf(rebase.dataAsAdmin).aggregate({
+            await expect(songsOf(corabase.dataAsAdmin).aggregate({
                 select: [{ fn: "count" }],
                 groupBy: [{ field: "playedAt", transform: "day", timeZone: "Mars/Olympus" }]
             })).rejects.toMatchObject({ code: "INVALID_AGGREGATE_GROUP" });
@@ -238,99 +238,99 @@ describe("data capabilities (E2E)", () => {
 
     describe("filters", () => {
         it("matches a case-folded column against a list, in one parameter", async () => {
-            const { data } = await songsOf(rebase.dataAsAdmin).find({ where: { "lower(artist)": ["in", ["rosalía", "muse"]] }, count: "none" });
+            const { data } = await songsOf(corabase.dataAsAdmin).find({ where: { "lower(artist)": ["in", ["rosalía", "muse"]] }, count: "none" });
             expect(titles(data)).toEqual(["Muse", "ROSALÍA", "Rosalía"]);
-            const upper = await songsOf(rebase.dataAsAdmin).find({ where: { "upper(artist)": ["==", "BJÖRK"] }, count: "none" });
+            const upper = await songsOf(corabase.dataAsAdmin).find({ where: { "upper(artist)": ["==", "BJÖRK"] }, count: "none" });
             expect(titles(upper.data)).toEqual(["Björk"]);
         });
 
         it("compares an array column with != against the empty array", async () => {
-            const { data } = await songsOf(rebase.dataAsAdmin).find({ where: { tags: ["!=", []] }, count: "none" });
+            const { data } = await songsOf(corabase.dataAsAdmin).find({ where: { tags: ["!=", []] }, count: "none" });
             expect(titles(data)).toEqual(["Björk", "Muse", "ROSALÍA", "Rosalía"]);
         });
 
         it("reads a null check written without a value", async () => {
             // Untyped on purpose: the operator with no value is what is under test.
-            const songs = songsOf(rebase.dataAsAdmin);
+            const songs = songsOf(corabase.dataAsAdmin);
             const { data } = await Reflect.apply(songs.find, songs, [{ where: { props: ["is-null"] }, count: "none" }]);
             expect(titles(data)).toEqual(["Bad Bunny", "Muse"]);
         });
     });
 
     describe("fingerprint", () => {
-        const fingerprint = async (data: Data = rebase.dataAsAdmin) =>
+        const fingerprint = async (data: Data = corabase.dataAsAdmin) =>
             (await songsOf(data).aggregate({ select: [{ fn: "fingerprint" }] }))[0].fingerprint as string;
 
         it("stays put while nothing changes, moves on insert, update and delete, and comes back with the same rows", async () => {
             const start = await fingerprint();
             expect(await fingerprint()).toBe(start);
 
-            const created = await songsOf(rebase.dataAsAdmin).create({ ownerId: "ada", artist: "New", tags: [] });
+            const created = await songsOf(corabase.dataAsAdmin).create({ ownerId: "ada", artist: "New", tags: [] });
             const afterInsert = await fingerprint();
             expect(afterInsert).not.toBe(start);
 
-            await songsOf(rebase.dataAsAdmin).update(Number(created.id), { fame: 1 });
+            await songsOf(corabase.dataAsAdmin).update(Number(created.id), { fame: 1 });
             const afterUpdate = await fingerprint();
             expect(afterUpdate).not.toBe(afterInsert);
 
-            await songsOf(rebase.dataAsAdmin).delete(Number(created.id));
+            await songsOf(corabase.dataAsAdmin).delete(Number(created.id));
             const afterDelete = await fingerprint();
             expect(afterDelete).not.toBe(afterUpdate);
             // The row it added is gone again: the rows are the ones it started with.
             expect(afterDelete).toBe(start);
 
-            await rebase.sql("DELETE FROM public.songs WHERE artist = 'Bad Bunny'");
+            await corabase.sql("DELETE FROM public.songs WHERE artist = 'Bad Bunny'");
             expect(await fingerprint()).not.toBe(start);
-            await songsOf(rebase.dataAsAdmin).create({ ownerId: "bob", artist: "Bad Bunny", lang: "es", fame: 10, tags: [], playedAt: "2026-11-03T11:00:00Z" });
+            await songsOf(corabase.dataAsAdmin).create({ ownerId: "bob", artist: "Bad Bunny", lang: "es", fame: 10, tags: [], playedAt: "2026-11-03T11:00:00Z" });
         });
 
         it("covers only what the caller can see: another owner's write leaves it alone", async () => {
-            const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+            const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
             const before = await fingerprint(ada.data);
-            await rebase.sql("UPDATE public.songs SET fame = fame + 1 WHERE owner_id = 'bob'");
+            await corabase.sql("UPDATE public.songs SET fame = fame + 1 WHERE owner_id = 'bob'");
             expect(await fingerprint(ada.data)).toBe(before);
-            await rebase.sql("UPDATE public.songs SET fame = fame + 1 WHERE owner_id = 'ada' AND artist = 'Björk'");
+            await corabase.sql("UPDATE public.songs SET fame = fame + 1 WHERE owner_id = 'ada' AND artist = 'Björk'");
             expect(await fingerprint(ada.data)).not.toBe(before);
         });
     });
 
     describe("updateMany with a value per row", () => {
         it("updates every row in one statement, stamped, and answers each", async () => {
-            const { data } = await songsOf(rebase.dataAsAdmin).find({ orderBy: ["id", "asc"], count: "none" });
+            const { data } = await songsOf(corabase.dataAsAdmin).find({ orderBy: ["id", "asc"], count: "none" });
             const updates = data.map((row, i) => ({ id: Number(row.id), data: { plays: 100 + i, lang: `l${i}` } }));
             roundTrips = 0;
             counting = true;
             let answered;
             try {
-                answered = await songsOf(rebase.dataAsAdmin).updateMany(updates);
+                answered = await songsOf(corabase.dataAsAdmin).updateMany(updates);
             } finally {
                 counting = false;
             }
             expect(roundTrips).toBe(2);
             expect(answered.map(row => [row.plays, row.lang])).toEqual(updates.map(update => [update.data.plays, update.data.lang]));
             expect(typeof answered[0].updatedAt).toBe("string");
-            const stored = await rebase.sql("SELECT plays::int AS plays FROM public.songs ORDER BY id") as { plays: number }[];
+            const stored = await corabase.sql("SELECT plays::int AS plays FROM public.songs ORDER BY id") as { plays: number }[];
             expect(stored.map(row => row.plays)).toEqual(updates.map(update => update.data.plays));
         });
 
         it("still names the entry whose id matches no row, and writes none of them", async () => {
-            const [first] = (await songsOf(rebase.dataAsAdmin).find({ orderBy: ["id", "asc"], limit: 1, count: "none" })).data;
-            await expect(songsOf(rebase.dataAsAdmin).updateMany([
+            const [first] = (await songsOf(corabase.dataAsAdmin).find({ orderBy: ["id", "asc"], limit: 1, count: "none" })).data;
+            await expect(songsOf(corabase.dataAsAdmin).updateMany([
                 { id: Number(first.id), data: { plays: 1 } },
                 { id: 99999, data: { plays: 2 } }
             ])).rejects.toThrow(/^Update 1 of 2 \(id 99999\) failed/);
-            expect(await rebase.sql("SELECT plays::int AS plays FROM public.songs WHERE id = $1", { params: [first.id] })).toEqual([{ plays: 100 }]);
+            expect(await corabase.sql("SELECT plays::int AS plays FROM public.songs WHERE id = $1", { params: [first.id] })).toEqual([{ plays: 100 }]);
         });
 
         it("refuses a user's update of a row their policies hide, by entry", async () => {
-            const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+            const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
             const mine = (await songsOf(ada.data).find({ count: "none" })).data[0];
-            const bobs = (await rebase.sql("SELECT id FROM public.songs WHERE owner_id = 'bob' LIMIT 1") as { id: number }[])[0];
+            const bobs = (await corabase.sql("SELECT id FROM public.songs WHERE owner_id = 'bob' LIMIT 1") as { id: number }[])[0];
             await expect(songsOf(ada.data).updateMany([
                 { id: Number(mine.id), data: { plays: 7 } },
                 { id: bobs.id, data: { plays: 7 } }
             ])).rejects.toThrow(/^Update 1 of 2/);
-            expect(await rebase.sql("SELECT count(*)::int AS n FROM public.songs WHERE plays = 7")).toEqual([{ n: 0 }]);
+            expect(await corabase.sql("SELECT count(*)::int AS n FROM public.songs WHERE plays = 7")).toEqual([{ n: 0 }]);
         });
     });
 });

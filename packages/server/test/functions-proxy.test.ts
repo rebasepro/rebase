@@ -264,18 +264,18 @@ describe("the api role forwarding /api/functions", () => {
         expect(body.error.requestId).toBeTruthy();
     });
 
-    it("reaches the function as the service with this process's own rebase.functions", async () => {
-        // A hook's or a cron job's `rebase.functions.invoke(...)` on the api
+    it("reaches the function as the service with this process's own corabase.functions", async () => {
+        // A hook's or a cron job's `corabase.functions.invoke(...)` on the api
         // (or worker) process goes through the forwarder carrying the
         // deployment's service key, which the functions process admits.
-        const seen = await apiBackend.rebase.functions?.invoke("echo", undefined, { method: "GET", path: "whoami" });
+        const seen = await apiBackend.corabase.functions?.invoke("echo", undefined, { method: "GET", path: "whoami" });
         expect(seen).toEqual({ uid: "service", roles: ["admin"] });
     });
 
     it("refuses to boot a forwarder without CORABASE_SERVICE_KEY", async () => {
         // Without one, each process mints its own per-boot key. The forwarder
         // carried the api's to a functions process that had never heard of
-        // it, so every `rebase.functions.invoke(...)` from a hook or a cron
+        // it, so every `corabase.functions.invoke(...)` from a hook or a cron
         // job answered 401 "Invalid or expired token" — a deployment that
         // booted green and could not call its own functions.
         await expect(buildBackend({
@@ -301,7 +301,7 @@ describe("the api role forwarding /api/functions", () => {
 /**
  * The `worker` role forwarding its own function calls.
  *
- * A cron job that calls `rebase.functions.invoke(...)` works under
+ * A cron job that calls `corabase.functions.invoke(...)` works under
  * `CORABASE_ROLE=all` and, after the documented move of cron to a worker, found
  * no route: a worker serves no functions. With `CORABASE_FUNCTIONS_UPSTREAM` set
  * on it, the in-process client forwards the call to the functions process —
@@ -335,8 +335,8 @@ describe("the worker role forwarding its own function calls", () => {
 
     it("reaches the function on the functions process, as the service", async () => {
         const backend = await worker(upstream.url);
-        const functions = backend.rebase.functions;
-        if (!functions) throw new Error("backend.rebase.functions is missing");
+        const functions = backend.corabase.functions;
+        if (!functions) throw new Error("backend.corabase.functions is missing");
 
         expect(await functions.invoke("echo", undefined, { method: "GET", path: "hello" })).toEqual({ ok: true });
         // The in-process client's credential arrives intact: the function sees
@@ -357,8 +357,8 @@ describe("the worker role forwarding its own function calls", () => {
 
     it("without an upstream, names the variable that would forward the call", async () => {
         const backend = await worker();
-        const functions = backend.rebase.functions;
-        if (!functions) throw new Error("backend.rebase.functions is missing");
+        const functions = backend.corabase.functions;
+        if (!functions) throw new Error("backend.corabase.functions is missing");
 
         await expect(functions.invoke("echo", undefined, { method: "GET", path: "hello" }))
             .rejects.toThrow(/functions surface is off.*CORABASE_FUNCTIONS_UPSTREAM/s);

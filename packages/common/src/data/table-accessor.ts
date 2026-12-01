@@ -3,7 +3,7 @@ import { toSnakeCase } from "@corabase/utils";
 /**
  * The names a table is reachable under as a property: `client.data.<name>`
  * in the generated SDK, the key of the generated `Database`, and
- * `context.data.<name>` / `rebase.dataAsAdmin.<name>` on the server.
+ * `context.data.<name>` / `corabase.dataAsAdmin.<name>` on the server.
  *
  * One rule, in one place. Codegen names the generated accessors with it and
  * the server's data proxies resolve a property back to its slug with it, so a

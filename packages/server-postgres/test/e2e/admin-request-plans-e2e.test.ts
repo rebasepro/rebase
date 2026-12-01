@@ -89,7 +89,7 @@ const usesTagIndex = (nodes: PlanNode[]) => nodes.some(n => n["Node Type"] === "
 describe("admin requests plan as the owner's (E2E)", () => {
     let container: PgContainer;
     let connection: ReturnType<typeof createPostgresDatabaseConnection>;
-    let rebase: OpenedCorabase;
+    let corabase: OpenedCorabase;
     const backends: Array<Awaited<ReturnType<typeof initializeCorabaseBackend>>> = [];
 
     async function boot(): Promise<void> {
@@ -135,7 +135,7 @@ describe("admin requests plan as the owner's (E2E)", () => {
     const planAsAdmin = (sql: string, params: unknown[]) => planAs("service", ["admin"], sql, params);
 
     async function companions(table = "songs"): Promise<string[]> {
-        const rows = await rebase.sql("SELECT policyname FROM pg_policies WHERE tablename = $1 AND 'cora_admin_request' = ANY(roles) ORDER BY 1", { params: [table] });
+        const rows = await corabase.sql("SELECT policyname FROM pg_policies WHERE tablename = $1 AND 'cora_admin_request' = ANY(roles) ORDER BY 1", { params: [table] });
         return rows.map(row => String(row.policyname));
     }
 
@@ -143,17 +143,17 @@ describe("admin requests plan as the owner's (E2E)", () => {
         container = await startPgContainer();
         connection = createPostgresDatabaseConnection(container.connectionString);
         await boot();
-        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([songs, drafts]).tables });
-        await rebase.sql(`INSERT INTO public.songs (owner_id, tags)
+        corabase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([songs, drafts]).tables });
+        await corabase.sql(`INSERT INTO public.songs (owner_id, tags)
             SELECT 'u' || (g % 37), ARRAY['t' || (g % 500), 'x' || (g % 7)] FROM generate_series(1, 30000) g`);
-        await rebase.sql(`INSERT INTO public.drafts (owner_id, hidden, tags)
+        await corabase.sql(`INSERT INTO public.drafts (owner_id, hidden, tags)
             SELECT 'u' || (g % 50), g % 10 = 0, ARRAY['t' || (g % 500)] FROM generate_series(1, 5000) g`);
-        await rebase.sql("ANALYZE public.songs");
-        await rebase.sql("ANALYZE public.drafts");
+        await corabase.sql("ANALYZE public.songs");
+        await corabase.sql("ANALYZE public.drafts");
     }, 240_000);
 
     afterAll(async () => {
-        await rebase?.close();
+        await corabase?.close();
         for (const backend of backends) await backend.shutdown(1_000).catch(() => {});
         _resetCorabaseMock();
         await connection?.pool.end().catch(() => {});
@@ -162,7 +162,7 @@ describe("admin requests plan as the owner's (E2E)", () => {
 
     it("writes a companion for each admin-only policy, and the boot made the role the admin request roles' alone", async () => {
         expect(await companions()).toHaveLength(4);
-        const [holders] = await rebase.sql(`SELECT ARRAY(SELECT rolname::text FROM pg_roles r
+        const [holders] = await corabase.sql(`SELECT ARRAY(SELECT rolname::text FROM pg_roles r
             WHERE pg_has_role(r.oid, 'cora_admin_request'::regrole, 'USAGE') AND NOT r.rolsuper AND rolname <> 'cora_admin_request' ORDER BY 1) AS who`);
         expect(holders.who).toEqual(["cora_user_admin"]);
     });
@@ -191,7 +191,7 @@ describe("admin requests plan as the owner's (E2E)", () => {
         try {
             // A count, not a page: a page ordered by id is a primary-key scan for
             // the owner too, and would not tell the two apart.
-            const counted = await rebase.dataAsAdmin.songs.count({ where: { tags: ["array-contains-any", ["t42"]] } });
+            const counted = await corabase.dataAsAdmin.songs.count({ where: { tags: ["array-contains-any", ["t42"]] } });
             expect(counted).toBeGreaterThan(0);
         } finally {
             Object.defineProperty(pg.Client.prototype, "query", { value: original, writable: true, configurable: true });
@@ -205,18 +205,18 @@ describe("admin requests plan as the owner's (E2E)", () => {
     });
 
     it("keeps a signed-in user filtered to their rows, and the restrictive policy binding the admin", async () => {
-        const user = await rebase.withAuth({ uid: "u7", roles: [] });
+        const user = await corabase.withAuth({ uid: "u7", roles: [] });
         const userPlan = await planAs("u7", [], TAG_READ, [["t42"]]);
         expect(userPlan.some(n => /owner_id/.test(n.Filter ?? ""))).toBe(true);
         const [mine] = await user.sql(TAG_READ, { params: [["t7"]] });
-        const [owned] = await rebase.sql("SELECT count(*)::int AS n FROM public.songs WHERE tags && $1 AND owner_id = 'u7'", { params: [["t7"]] });
+        const [owned] = await corabase.sql("SELECT count(*)::int AS n FROM public.songs WHERE tags && $1 AND owner_id = 'u7'", { params: [["t7"]] });
         expect(mine.n).toBe(owned.n);
-        expect(mine.n).toBeLessThan((await rebase.sqlAsAdmin(TAG_READ, { params: [["t7"]] }))[0].n as number);
+        expect(mine.n).toBeLessThan((await corabase.sqlAsAdmin(TAG_READ, { params: [["t7"]] }))[0].n as number);
 
         const DRAFT_READ = "SELECT count(*)::int AS n FROM public.drafts";
-        const [asAdmin] = await rebase.sqlAsAdmin(DRAFT_READ);
-        const [visible] = await rebase.sql(`${DRAFT_READ} WHERE NOT hidden`);
-        const [all] = await rebase.sql(DRAFT_READ);
+        const [asAdmin] = await corabase.sqlAsAdmin(DRAFT_READ);
+        const [visible] = await corabase.sql(`${DRAFT_READ} WHERE NOT hidden`);
+        const [all] = await corabase.sql(DRAFT_READ);
         expect(await companions("drafts")).toHaveLength(4);
         expect(asAdmin.n).toBe(visible.n);
         expect(Number(asAdmin.n)).toBeLessThan(Number(all.n));
@@ -226,7 +226,7 @@ describe("admin requests plan as the owner's (E2E)", () => {
         // What a non-switching process on the connection is: a login that
         // inherits cora_admin, as the boot makes the connection, and is not
         // the table's owner.
-        await rebase.sql(`CREATE ROLE outsider LOGIN PASSWORD 'outsider' NOSUPERUSER NOBYPASSRLS;
+        await corabase.sql(`CREATE ROLE outsider LOGIN PASSWORD 'outsider' NOSUPERUSER NOBYPASSRLS;
             GRANT cora_admin TO outsider WITH INHERIT TRUE; GRANT USAGE ON SCHEMA public TO outsider; GRANT SELECT ON public.songs TO outsider`);
         const url = new URL(container.connectionString);
         url.username = "outsider";
@@ -240,7 +240,7 @@ describe("admin requests plan as the owner's (E2E)", () => {
             await client.query("SELECT set_config('app.uid', 'u7', true), set_config('app.user_id', 'u7', true), set_config('app.user_roles', '', true)");
             const { rows } = await client.query<{ n: number }>("SELECT count(*)::int AS n FROM public.songs");
             await client.query("COMMIT");
-            const [owned] = await rebase.sql("SELECT count(*)::int AS n FROM public.songs WHERE owner_id = 'u7'");
+            const [owned] = await corabase.sql("SELECT count(*)::int AS n FROM public.songs WHERE owner_id = 'u7'");
             expect(rows[0].n).toBe(owned.n);
         } finally {
             await client.end();
@@ -248,13 +248,13 @@ describe("admin requests plan as the owner's (E2E)", () => {
     });
 
     it("drops the companions on the next boot once another role holds cora_admin_request", async () => {
-        await rebase.sql("GRANT cora_admin_request TO outsider WITH INHERIT TRUE");
+        await corabase.sql("GRANT cora_admin_request TO outsider WITH INHERIT TRUE");
         await boot();
         expect(await companions()).toEqual([]);
         expect(usesTagIndex(await planAsAdmin(TAG_READ, [["t42"]]))).toBe(false);
 
         // Taken back, the boot after writes them again.
-        await rebase.sql("REVOKE cora_admin_request FROM outsider");
+        await corabase.sql("REVOKE cora_admin_request FROM outsider");
         await boot();
         expect(await companions()).toHaveLength(4);
     }, 120_000);

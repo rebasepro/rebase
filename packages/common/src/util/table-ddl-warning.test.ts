@@ -1,7 +1,7 @@
 import { findTableDdl, tableDdlMessage, warnOnTableDdl } from "./table-ddl-warning";
 
 /**
- * The warning `rebase.sql()` logs when it is used to make application tables.
+ * The warning `corabase.sql()` logs when it is used to make application tables.
  *
  * The case it exists for is real: an agent building a game on Corabase put
  * twelve tables in a function as `CREATE TABLE IF NOT EXISTS`, with every read
@@ -90,7 +90,7 @@ describe("table DDL guard", () => {
         expect(message).toContain("CREATE TABLE songbuzz_events");
         expect(message).toContain("backend/schema/songbuzz-events.ts");
         expect(message).toContain("defineTable");
-        expect(message).toContain("rebase.dataAsAdmin.<slug>");
+        expect(message).toContain("corabase.dataAsAdmin.<slug>");
         expect(message).toContain("pnpm schema:introspect");
         const index = tableDdlMessage({ statement: "create index", schema: "public", table: "songbuzz_events" });
         expect(index).toContain("`indexes`");

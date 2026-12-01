@@ -5,7 +5,7 @@
  * logs the boot: the connection's posture, change capture, the per-boot key,
  * which process owns the schema. Those lines are the server's to print — a
  * server mounts the backend a moment later and they are its boot log. A
- * script builds a backend to call `backend.rebase` or `backend.fetch` and
+ * script builds a backend to call `backend.corabase` or `backend.fetch` and
  * never mounts it, and there the same lines were the first thing on its
  * stdout, ahead of the JSON it exists to print (`tsx script.ts > out.json`).
  *

@@ -64,8 +64,8 @@ import { createCorabaseClient } from "@corabase/client";
 
 // The URL `cora dev` printed. `pnpm example` reads it from .rebase-dev-url
 // for you rather than hardcoding a port.
-const rebase = createCorabaseClient({ baseUrl: process.env.CORABASE_URL! });
-const posts = await rebase.data.table("posts").find();
+const corabase = createCorabaseClient({ baseUrl: process.env.CORABASE_URL! });
+const posts = await corabase.data.table("posts").find();
 ```
 
 ## Corabase Cloud

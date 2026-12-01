@@ -32,7 +32,7 @@ describe("defineFunction", () => {
     it("exposes the rebase singleton via the injected context", () => {
         let received: unknown;
         defineFunction((_a, ctx) => {
-            received = ctx.rebase;
+            received = ctx.corabase;
         });
         // The singleton reference is passed without being dereferenced,
         // so no "not initialized" error is thrown at define time.

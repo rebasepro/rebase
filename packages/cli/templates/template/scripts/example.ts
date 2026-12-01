@@ -68,7 +68,7 @@ if (!serviceKey) {
 }
 
 // ─── Initialize the SDK client ───────────────────────────────────────
-const rebase = createCorabaseClient({
+const corabase = createCorabaseClient({
     baseUrl,
     // The service key is sent as a Bearer token for admin access
     token: serviceKey
@@ -97,14 +97,14 @@ async function run() {
             // Read a few rows from the first table that is not the users table.
             const first = tables.find(t => t.slug !== "users");
             if (first) {
-                const { data } = await rebase.data.table(first.slug).find({ limit: 5 });
+                const { data } = await corabase.data.table(first.slug).find({ limit: 5 });
                 console.log(`📄 First ${data.length} row(s) of ${first.slug}:`, data);
             }
         }
 
         // Typed access: `cora dev` writes generated/sdk/database.types.ts. Pass
         // its `tablesDictionary` and `Database` to createCorabaseClient (see the
-        // import above) and `rebase.data.<table>.find()` is typed end to end.
+        // import above) and `corabase.data.<table>.find()` is typed end to end.
 
         console.log("✨ Script finished successfully.");
     } catch (error) {

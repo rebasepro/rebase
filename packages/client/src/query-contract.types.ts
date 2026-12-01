@@ -381,7 +381,7 @@ export const updateUntyped: UpdateValues<Partial<Record<string, unknown>>> = { a
 /**
  * A typed client is still a client: a helper written against the wide
  * `SDKTableClient` (an export, a paginator, a seeder) takes
- * `rebase.data.posts`. The column checks above must narrow what a typed
+ * `corabase.data.posts`. The column checks above must narrow what a typed
  * client's methods accept without making the typed client a different kind
  * of thing — `NumericKeyOf` as a conditional over `keyof M` made tsc measure
  * `AggregateParams` invariant, and this line stopped compiling.

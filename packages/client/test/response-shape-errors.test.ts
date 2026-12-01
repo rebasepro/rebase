@@ -92,8 +92,8 @@ describe("a bulk call given something other than an array", () => {
     });
 
     it("is the same on batch()", async () => {
-        const rebase = createCorabaseClient({ baseUrl: "https://api.example.com", realtime: false, fetch: respond(200, "{}") });
-        await expectInvalid(rebase.batch(notAnArray));
+        const corabase = createCorabaseClient({ baseUrl: "https://api.example.com", realtime: false, fetch: respond(200, "{}") });
+        await expectInvalid(corabase.batch(notAnArray));
     });
 
     it("is the same on the offline wrapper", async () => {

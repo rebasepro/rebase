@@ -92,7 +92,7 @@ function queryable(client: pg.Client): Queryable {
 
 describe("view collections (E2E)", () => {
     let container: PgContainer;
-    let rebase: OpenedCorabase;
+    let corabase: OpenedCorabase;
     let admin: pg.Client;
     const quiet: Array<{ mockRestore(): void }> = [];
     type Data = OpenedCorabase["dataAsAdmin"];
@@ -113,12 +113,12 @@ describe("view collections (E2E)", () => {
         await admin.query(`INSERT INTO public.songs (owner_id, artist, lang) VALUES
             ('ada', 'Rosalía', 'es'), ('ada', 'ROSALÍA', 'es'), ('ada', 'Björk', 'en'), ('bob', 'Muse', 'en')`);
         await provision(container.connectionString, [songs, artists(), langs()]);
-        rebase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([songs, artists(), langs()]).tables });
+        corabase = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([songs, artists(), langs()]).tables });
     }, 180_000);
 
     afterAll(async () => {
         for (const spy of quiet) spy.mockRestore();
-        await rebase?.close();
+        await corabase?.close();
         await admin?.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
@@ -128,10 +128,10 @@ describe("view collections (E2E)", () => {
             .map(row => ({ ...row }));
 
     it("serves a plain view through the SDK, filtered by the base table's policies for a user", async () => {
-        expect(await rowsOf(rebase.dataAsAdmin, "artists")).toEqual([
+        expect(await rowsOf(corabase.dataAsAdmin, "artists")).toEqual([
             { artist: "björk", songs: 1 }, { artist: "muse", songs: 1 }, { artist: "rosalía", songs: 2 }
         ]);
-        const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+        const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
         expect(await rowsOf(ada.data, "artists")).toEqual([{ artist: "björk", songs: 1 }, { artist: "rosalía", songs: 2 }]);
         expect(await of(ada.data, "artists").findById("rosalía")).toMatchObject({ songs: 2 });
         const [aggregate] = await of(ada.data, "artists").aggregate({ select: [{ fn: "sum", field: "songs" }] });
@@ -147,19 +147,19 @@ describe("view collections (E2E)", () => {
     });
 
     it("serves a materialized view to its roles only", async () => {
-        expect(await rowsOf(rebase.dataAsAdmin, "langs")).toEqual([{ lang: "en", songs: 2 }, { lang: "es", songs: 2 }]);
-        const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+        expect(await rowsOf(corabase.dataAsAdmin, "langs")).toEqual([{ lang: "en", songs: 2 }, { lang: "es", songs: 2 }]);
+        const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
         await expect(of(ada.data, "langs").find({ count: "none" })).rejects.toMatchObject({ code: "VIEW_NOT_READABLE" });
         await expect(of(ada.data, "langs").refresh()).rejects.toMatchObject({ code: "VIEW_NOT_READABLE" });
     });
 
     it("keeps a materialized view's rows from SQL run as a caller without its roles", async () => {
-        const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+        const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
         // The gate serves nothing to a caller outside `view.roles`…
         expect(await ada.sql("SELECT * FROM lang_stats")).toEqual([]);
         // …and the stored rows behind it are the owner's alone.
         await expect(ada.sql("SELECT * FROM lang_stats_rebase_rows")).rejects.toMatchObject({ cause: { code: "42501" } });
-        const admin = await rebase.withAuth({ uid: "root", roles: ["admin"] });
+        const admin = await corabase.withAuth({ uid: "root", roles: ["admin"] });
         expect((await admin.sql("SELECT lang FROM lang_stats ORDER BY lang")).map(row => row.lang)).toEqual(["en", "es"]);
         // A plain view's rows are its base tables', so policies decide them as before.
         expect((await ada.sql("SELECT artist FROM artist_stats ORDER BY artist")).map(row => row.artist)).toEqual(["björk", "rosalía"]);
@@ -167,29 +167,29 @@ describe("view collections (E2E)", () => {
 
     it("refreshes a materialized view, concurrently or not", async () => {
         await admin.query("INSERT INTO public.songs (owner_id, artist, lang) VALUES ('bob', 'Stromae', 'fr')");
-        expect(await rowsOf(rebase.dataAsAdmin, "langs")).toHaveLength(2);
-        await of(rebase.dataAsAdmin, "langs").refresh({ concurrently: true });
-        expect(await rowsOf(rebase.dataAsAdmin, "langs")).toEqual([{ lang: "en", songs: 2 }, { lang: "es", songs: 2 }, { lang: "fr", songs: 1 }]);
+        expect(await rowsOf(corabase.dataAsAdmin, "langs")).toHaveLength(2);
+        await of(corabase.dataAsAdmin, "langs").refresh({ concurrently: true });
+        expect(await rowsOf(corabase.dataAsAdmin, "langs")).toEqual([{ lang: "en", songs: 2 }, { lang: "es", songs: 2 }, { lang: "fr", songs: 1 }]);
         await admin.query("DELETE FROM public.songs WHERE artist = 'Stromae'");
-        await of(rebase.dataAsAdmin, "langs").refresh();
-        expect(await rowsOf(rebase.dataAsAdmin, "langs")).toHaveLength(2);
-        await expect(of(rebase.dataAsAdmin, "artists").refresh()).rejects.toMatchObject({ code: "NOT_A_MATERIALIZED_VIEW" });
+        await of(corabase.dataAsAdmin, "langs").refresh();
+        expect(await rowsOf(corabase.dataAsAdmin, "langs")).toHaveLength(2);
+        await expect(of(corabase.dataAsAdmin, "artists").refresh()).rejects.toMatchObject({ code: "NOT_A_MATERIALIZED_VIEW" });
     });
 
     it("fingerprints a materialized view and refuses to fingerprint a plain one", async () => {
-        const [row] = await of(rebase.dataAsAdmin, "langs").aggregate({ select: [{ fn: "fingerprint" }] });
+        const [row] = await of(corabase.dataAsAdmin, "langs").aggregate({ select: [{ fn: "fingerprint" }] });
         expect(typeof row.fingerprint).toBe("string");
-        await expect(of(rebase.dataAsAdmin, "artists").aggregate({ select: [{ fn: "fingerprint" }] }))
+        await expect(of(corabase.dataAsAdmin, "artists").aggregate({ select: [{ fn: "fingerprint" }] }))
             .rejects.toMatchObject({ code: "INVALID_AGGREGATE_SELECT" });
     });
 
     it("refuses every write to a view collection", async () => {
-        const artistsData = of(rebase.dataAsAdmin, "artists");
+        const artistsData = of(corabase.dataAsAdmin, "artists");
         await expect(artistsData.create({ artist: "x", songs: 1 })).rejects.toMatchObject({ statusCode: 405, code: "TABLE_READ_ONLY" });
         await expect(artistsData.update("muse", { songs: 9 })).rejects.toMatchObject({ statusCode: 405 });
         await expect(artistsData.createMany([{ artist: "a" }, { artist: "b" }])).rejects.toMatchObject({ statusCode: 405 });
         await expect(artistsData.delete("muse")).rejects.toMatchObject({ statusCode: 405 });
-        await expect(of(rebase.dataAsAdmin, "langs").updateMany([{ id: "en", data: { songs: 0 } }])).rejects.toMatchObject({ statusCode: 405 });
+        await expect(of(corabase.dataAsAdmin, "langs").updateMany([{ id: "en", data: { songs: 0 } }])).rejects.toMatchObject({ statusCode: 405 });
     });
 
     it("leaves an up-to-date view alone, rows and all, and recreates one whose query changed", async () => {

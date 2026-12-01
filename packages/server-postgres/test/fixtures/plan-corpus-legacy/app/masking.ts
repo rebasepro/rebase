@@ -4,7 +4,7 @@
  *
  * Masking lives in per-collection {@link CollectionCallbacks.afterRead},
  * which runs on **every** read path — REST, realtime/WebSocket, and
- * server-side `rebase.data`. See each collection under
+ * server-side `corabase.data`. See each collection under
  * `app/config/collections/*` for how these are applied.
  */
 

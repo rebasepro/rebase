@@ -3650,7 +3650,7 @@ export class AuthenticatedPostgresBackendDriver implements DataDriver {
         assertCallerSql(query);
         return this.withTransaction(async delegate => {
             // A lone statement: a write sends its COMMIT in the same batch,
-            // so it is one round trip, as the owner's `rebase.sql` is. What
+            // so it is one round trip, as the owner's `corabase.sql` is. What
             // follows only reads the catalogue for the field rules below.
             if (options?.write) commitWithNextStatement();
             const result = await delegate.dataService.executeSqlResult(query, options?.params);
@@ -3790,7 +3790,7 @@ export class AuthenticatedPostgresBackendDriver implements DataDriver {
                 // This is user context: the table's `rls` rules are the
                 // authorization model. The BASE driver never reaches here, so it
                 // stays on the owner connection and bypasses RLS — but note that
-                // `rebase.dataAsAdmin` is NOT the base driver: `init.ts` scopes it
+                // `corabase.dataAsAdmin` is NOT the base driver: `init.ts` scopes it
                 // with `withAuth(SERVICE_IDENTITY)`, so it arrives here like any
                 // other user, with uid 'service' and the admin role, and its
                 // statements are RLS-evaluated. The comment used to list it as a

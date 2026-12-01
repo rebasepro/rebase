@@ -2,7 +2,7 @@ import { openCorabase, type OpenedCorabase } from "../src/index";
 
 /**
  * `openCorabase` is typed by a project's `Database`, as a function's
- * `rebase.dataAsAdmin` is.
+ * `corabase.dataAsAdmin` is.
  *
  * Its result was pinned to `CorabaseServerClient<unknown>`, so `dataAsAdmin`
  * took any collection by any name and any field with any value — before and
@@ -27,20 +27,20 @@ type Database = {
 };
 
 export async function typedByItsTypeArgument(): Promise<void> {
-    const rebase = await openCorabase<Database>({ databaseUrl: "postgres://localhost/app" });
+    const corabase = await openCorabase<Database>({ databaseUrl: "postgres://localhost/app" });
 
-    const { data } = await rebase.dataAsAdmin.posts.find({ limit: 3 });
+    const { data } = await corabase.dataAsAdmin.posts.find({ limit: 3 });
     const titles: string[] = data.map(post => post.title);
-    await rebase.dataAsAdmin.posts.update("1", { status: "published" });
+    await corabase.dataAsAdmin.posts.update("1", { status: "published" });
 
     // @ts-expect-error — the `Database` declares no such collection
-    await rebase.dataAsAdmin.nonsenseCollection.find({});
+    await corabase.dataAsAdmin.nonsenseCollection.find({});
     // @ts-expect-error — not one of the column's values
-    await rebase.dataAsAdmin.posts.update("1", { status: "not-an-enum-value" });
+    await corabase.dataAsAdmin.posts.update("1", { status: "not-an-enum-value" });
     // @ts-expect-error — not a field of the row
-    await rebase.dataAsAdmin.posts.update("1", { bogus: 1 });
+    await corabase.dataAsAdmin.posts.update("1", { bogus: 1 });
 
-    const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+    const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
     const hers: string[] = (await ada.data.posts.find()).data.map(post => post.status);
     // @ts-expect-error — the user's view is typed by the same `Database`
     await ada.data.nonsenseCollection.find({});
@@ -50,9 +50,9 @@ export async function typedByItsTypeArgument(): Promise<void> {
 }
 
 /** The interface carries the same type, for a helper that takes an opened project. */
-export async function countPosts(rebase: OpenedCorabase<Database>): Promise<number> {
+export async function countPosts(corabase: OpenedCorabase<Database>): Promise<number> {
     // @ts-expect-error — a row has no such field
-    const ids: number[] = (await rebase.dataAsAdmin.posts.find()).data.map(post => post.views);
+    const ids: number[] = (await corabase.dataAsAdmin.posts.find()).data.map(post => post.views);
     return ids.length;
 }
 
@@ -62,8 +62,8 @@ export async function countPosts(rebase: OpenedCorabase<Database>): Promise<numb
  * generated types.
  */
 export async function untypedWithoutARegistration(): Promise<void> {
-    const rebase = await openCorabase({ databaseUrl: "postgres://localhost/app" });
-    const { data } = await rebase.dataAsAdmin.anyCollection.find();
+    const corabase = await openCorabase({ databaseUrl: "postgres://localhost/app" });
+    const { data } = await corabase.dataAsAdmin.anyCollection.find();
     const value: unknown = data[0]?.anyField;
     void value;
 }

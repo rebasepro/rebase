@@ -43,7 +43,7 @@ import { normalizeOrderBy } from "./sort-dialect";
 import { createDriverTableRows, type DriverTableRows } from "./driver-rows";
 
 /**
- * The developer SDK's data layer over a driver: `rebase.data`, a hook's
+ * The developer SDK's data layer over a driver: `corabase.data`, a hook's
  * `context.data`, a cron's or a function's data plane. Built on the driver's
  * rows ({@link createDriverTableRows}) — the same rows the HTTP API serves
  * for the same query, handed to the caller as plain objects.
@@ -252,7 +252,7 @@ class SdkQueryBuilder<M extends Record<string, unknown> = Record<string, unknown
  *
  * The in-process accessor implements the same `SDKTableClient` as the HTTP
  * client, whose `ifMatch` is "Honoured on `update` and `delete`" — and its
- * writes took no options at all, so `rebase.data.posts.update(id, data, {
+ * writes took no options at all, so `corabase.data.posts.update(id, data, {
  * ifMatch: staleEtag })` overwrote the row and resolved. A precondition the
  * caller wrote, dropped without a word, is the worst thing a door can do with
  * it. The driver's `save` has no precondition and no idempotency store to hand
@@ -264,7 +264,7 @@ function refuseUnhonouredWriteOptions(method: string, slug: string, options?: Wr
     const unsupported = (["ifMatch", "idempotencyKey"] as const).filter((key) => options?.[key]);
     if (unsupported.length === 0) return;
     throw new CorabaseClientError(
-        `${method}() on "${slug}" in-process (context.data, rebase.data) cannot honour ` +
+        `${method}() on "${slug}" in-process (context.data, corabase.data) cannot honour ` +
         `${unsupported.join(" or ")}: this door has no ` +
         `${unsupported.includes("ifMatch") ? "precondition check" : "idempotency store"}, and ignoring ` +
         "the option would write as though it had been checked. Drop it here, or send the write through " +
@@ -565,8 +565,8 @@ export interface SdkDataOptions {
  * Build a flat {@link CorabaseSdkData} from a `DataDriver`.
  *
  * This is the developer-facing SDK data layer used by backend hooks,
- * functions, crons and scripts (`context.data` / `rebase.data` /
- * `rebase.dataAsAdmin`). It returns flat rows — identical in shape to the
+ * functions, crons and scripts (`context.data` / `corabase.data` /
+ * `corabase.dataAsAdmin`). It returns flat rows — identical in shape to the
  * frontend SDK client, down to how a relation is served: a foreign key stays
  * a foreign key, and a relation named in `include` arrives as the target's
  * own columns.

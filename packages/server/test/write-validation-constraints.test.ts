@@ -411,7 +411,7 @@ describe("the 400 carries structured violations alongside the message list", () 
 
 /**
  * These rules judge what a *caller sent*. Server code writing through
- * `rebase.data` is not a caller.
+ * `corabase.data` is not a caller.
  *
  * A hook that stamps a moderation flag, a migration that backfills a column, a
  * seed script — none of them should be measured against rules written to

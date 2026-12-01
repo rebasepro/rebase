@@ -75,7 +75,7 @@ export interface HtmlRenderOptions {
 const PLATFORM_LABEL: Record<ScanResult["platform"], string> = {
     supabase: "Supabase",
     neon: "Neon",
-    rebase: "Corabase",
+    corabase: "Corabase",
     postgrest: "PostgREST",
     unknown: "PostgreSQL (no platform markers)"
 };

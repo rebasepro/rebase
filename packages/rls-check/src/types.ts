@@ -204,7 +204,7 @@ export interface DbSnapshot {
      */
     requestRoles?: string[];
     /** Detected platform, which changes the wording of several findings. */
-    platform: "supabase" | "neon" | "rebase" | "postgrest" | "unknown";
+    platform: "supabase" | "neon" | "corabase" | "postgrest" | "unknown";
     /**
      * On a Corabase database, the schema its helpers live in: `cora` from 0.40,
      * `rebase` before (a database not yet booted by 0.40). Decides how a fix

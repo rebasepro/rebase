@@ -443,7 +443,7 @@ describe("the api process forwarding to the functions process", () => {
     });
 
     it("lets a function reach the database from a process that serves no data routes", async () => {
-        // `rebase.sql` on the functions process. Had the split gated the driver
+        // `corabase.sql` on the functions process. Had the split gated the driver
         // rather than the mount, this is where it would surface — as every
         // custom function failing, not as a missing route.
         const res = await fetch(`${api.origin}/api/functions/echo/count`);

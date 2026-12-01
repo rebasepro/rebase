@@ -142,7 +142,7 @@ export interface CoraSchemaFacts {
     compat: boolean;
 }
 
-/** One catalogue read: which of the two schemas exist, and what `rebase` is. */
+/** One catalogue read: which of the two schemas exist, and what `corabase` is. */
 export async function readCoraSchemaState(run: RawSqlRunner): Promise<CoraSchemaFacts> {
     const [row] = await run(`
         SELECT to_regnamespace('${CORABASE_SCHEMA}') IS NOT NULL AS cora,

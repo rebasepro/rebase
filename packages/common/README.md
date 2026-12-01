@@ -30,7 +30,7 @@ This package has no React dependency — it's pure TypeScript and can be used in
 
 | Export | Description |
 |---|---|
-| `buildSdkData(driver, options?)` | The SDK's data surface over a `DataDriver` — what `rebase.data` and a hook's `context.data` are. Property access like `data.products` returns an `SDKTableClient` for that table's slug (camelCase → snake_case); `data.table(slug)` names one explicitly. Rows are served as the REST API serves them. |
+| `buildSdkData(driver, options?)` | The SDK's data surface over a `DataDriver` — what `corabase.data` and a hook's `context.data` are. Property access like `data.products` returns an `SDKTableClient` for that table's slug (camelCase → snake_case); `data.table(slug)` names one explicitly. Rows are served as the REST API serves them. |
 | `buildRoutedSdkData(params)` | The same surface over several data sources, each table routed to its driver |
 | `createDriverTableRows(driver, slug)` | Every read, write, count, aggregate, trash and listen of one table over a driver, rows as served — what `buildSdkData` is built on |
 | `or(...conditions)` | Create an OR logical condition |

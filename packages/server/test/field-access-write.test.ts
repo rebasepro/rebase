@@ -88,7 +88,7 @@ describe("access.write on a create", () => {
     });
 
     it("treats an absent viewer as the trusted server plane", () => {
-        // `rebase.data` in a hook, a migration, the auth adapter. This is the
+        // `corabase.data` in a hook, a migration, the auth adapter. This is the
         // exemption that makes the rule enforceable at all — something has to be
         // able to write the column.
         expect(() => assertKnownWriteFields({ salary: 1 }, tableFrom(staff))).not.toThrow();

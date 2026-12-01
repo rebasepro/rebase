@@ -1,7 +1,7 @@
 /**
  * Where proposed changes wait: `cora.staged_changes`.
  *
- * Every statement runs on the owner connection (`rebase.sql`), because the
+ * Every statement runs on the owner connection (`corabase.sql`), because the
  * table is not a collection: it has no RLS, the end-user role holds nothing on
  * it, and who may see or decide which change is the routes' business
  * (`./function.ts`). The table is created on first use, idempotently, so

@@ -14,8 +14,8 @@ import { tablesFrom } from "./helpers/tables";
  * `defineFunction` from `@corabase/server`, so functions hold the bundle's
  * copy while `initializeCorabaseBackend()` initializes the image's.
  *
- * With the instance in a module-local variable, that meant `rebase.data`,
- * `rebase.dataAsAdmin` and `rebase.storage` threw "server not initialized yet"
+ * With the instance in a module-local variable, that meant `corabase.data`,
+ * `corabase.dataAsAdmin` and `corabase.storage` threw "server not initialized yet"
  * on EVERY request to EVERY custom function, in a process that booted cleanly
  * and reported itself healthy. Holding it on a `Symbol.for` slot — a registry
  * that is per-process rather than per-module — is what makes the copies agree.
@@ -48,7 +48,7 @@ describe("the rebase singleton across duplicate module copies", () => {
             provision: false
         });
         backends.push(backend);
-        return backend.rebase;
+        return backend.corabase;
     }
 
     afterEach(async () => {
@@ -68,13 +68,13 @@ describe("the rebase singleton across duplicate module copies", () => {
 
         // The bundle's copy is the one a custom function holds. Before the fix
         // this threw "server not initialized yet".
-        expect(bundleCopy.rebase.dataAsAdmin).toBe(client.dataAsAdmin);
-        expect(runtimeCopy.rebase.dataAsAdmin).toBe(client.dataAsAdmin);
+        expect(bundleCopy.corabase.dataAsAdmin).toBe(client.dataAsAdmin);
+        expect(runtimeCopy.corabase.dataAsAdmin).toBe(client.dataAsAdmin);
     });
 
     it("still reports an uninitialized server, rather than reading a stale slot", async () => {
         const copy = await loadCopy();
-        expect(() => copy.rebase.dataAsAdmin).toThrow(/server not initialized yet/);
+        expect(() => copy.corabase.dataAsAdmin).toThrow(/server not initialized yet/);
     });
 
     it("publishes to the process-wide slot, not to module state", async () => {

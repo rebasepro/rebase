@@ -15,7 +15,7 @@
 import type { CallerCredential, DataDriver } from "@corabase/types";
 
 /**
- * The identity the trusted server plane runs as: `rebase.dataAsAdmin`, and any
+ * The identity the trusted server plane runs as: `corabase.dataAsAdmin`, and any
  * caller presenting the service key.
  *
  * Naming it makes the privilege legible, because it is narrower than it reads.
@@ -32,7 +32,7 @@ import type { CallerCredential, DataDriver } from "@corabase/types";
  *   only rule is `serverContext()` denies these writes (42501) and returns
  *   zero rows for these reads.
  *
- * The true bypass is `rebase.sql()`, which runs on the owner connection and
+ * The true bypass is `corabase.sql()`, which runs on the owner connection and
  * never goes near `withAuth`.
  */
 export const SERVICE_IDENTITY: { uid: string; roles: string[] } = { uid: "service", roles: ["admin"] };

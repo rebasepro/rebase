@@ -16,7 +16,7 @@
  * The caller a field rule is judged against: whatever the call context carries
  * as the user's application roles.
  *
- * `undefined` is the trusted server plane — an in-process `rebase.data` call
+ * `undefined` is the trusted server plane — an in-process `corabase.data` call
  * with no request behind it, the auth adapter writing a password hash, a
  * migration. Every API boundary has a viewer: an unauthenticated REST request is
  * scoped as `{ uid: ANONYMOUS_USER_ID, roles: ["anon"] }` before it reaches a
@@ -31,7 +31,7 @@ export interface FieldViewer {
  *
  * The same arm every baseline policy carries: `security_rules` injects
  * `rolesOverlap(['admin'])` into the default read and write policies, and
- * `rebase.dataAsAdmin` is scoped with `{ uid: "service", roles: ["admin"] }`.
+ * `corabase.dataAsAdmin` is scoped with `{ uid: "service", roles: ["admin"] }`.
  * Without this an author could declare `access: { read: ["hr"] }` and lock the
  * administrator out of a column of their own database — and lock the Studio out
  * of rendering it.

@@ -169,7 +169,7 @@ export function resolveRole(env: RoleEnv): ResolvedRole {
     // The upstream is read by the two roles that serve no functions: `api`,
     // which forwards `/api/functions/*` for its clients, and `worker`, which
     // forwards only its own in-process calls — a cron job's
-    // `rebase.functions.invoke(...)` — and still answers nothing on its port.
+    // `corabase.functions.invoke(...)` — and still answers nothing on its port.
     // `all` and `functions` serve those routes themselves.
     const functionsUpstream = env.CORABASE_FUNCTIONS_UPSTREAM?.trim() || undefined;
     if (functionsUpstream && role !== "api" && role !== "worker") {
