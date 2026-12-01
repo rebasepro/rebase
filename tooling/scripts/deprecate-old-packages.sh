@@ -102,7 +102,7 @@ message_for() {
   if [ -n "$new" ]; then
     echo "Renamed to @corabase/$new — install that instead. This package is no longer built or published."
   else
-    echo "Never released — an early prototype that is not part of Corabase. See https://www.npmjs.com/org/rebasepro for the current packages."
+    echo "Never released — an early prototype that is not part of Corabase. See https://www.npmjs.com/org/corabase for the current packages."
   fi
 }
 
