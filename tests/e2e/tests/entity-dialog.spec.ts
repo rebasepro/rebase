@@ -88,25 +88,34 @@ test.describe("entity dialog", () => {
         await expect(page.locator("[data-radix-popper-content-wrapper]")).toHaveCount(0);
     });
 
-    test("hovering a field reveals its key under the box, clear of the field", async ({ page }) => {
+    test("hovering a field reveals its key on the label's line, clear of the label and the value", async ({ page }) => {
         const dialog = await openNewUser(page);
         const block = dialog.locator("[data-form-field=displayName]");
         const hint = block.getByRole("button", { name: "Copy displayName" });
+        const input = block.locator("input");
 
-        // The label is inside the text field's box now, so there is no label
-        // row to put the key in: it goes under the box, on the description's
-        // line or in the row gap below it, and never over the field.
+        // The label is inside the text field's box, on its first line, and the
+        // value is on the line under it. The key goes at the end of the
+        // label's line, inside the box: never over the label, and never over
+        // the value, however long the value gets.
         // Hovered through the input: the label inside the box lets the pointer
         // through to it, so the label itself is not a hover target.
+        await input.fill("A display name long enough to run the whole width of the field and past it");
         await expect(hint).toHaveCSS("opacity", "0");
-        await block.locator("input").hover();
+        await input.hover();
         await expect(hint).toHaveCSS("opacity", "1");
 
-        const hintBox = await hint.boundingBox();
-        const controlBox = await block.locator(":scope > [data-field-control]").boundingBox();
-        expect(hintBox && controlBox, "hint or field not laid out").toBeTruthy();
-        expect(hintBox!.y, "the key overlaps the field it names")
-            .toBeGreaterThanOrEqual(controlBox!.y + controlBox!.height);
+        const [hintBox, controlBox, labelBox] = await Promise.all([
+            hint.boundingBox(),
+            block.locator(":scope > [data-field-control]").boundingBox(),
+            block.locator("label").first().boundingBox()
+        ]);
+        const valueTop = await input.evaluate(el => el.getBoundingClientRect().top + parseFloat(getComputedStyle(el).paddingTop));
+        expect(hintBox && controlBox && labelBox, "hint, field or label not laid out").toBeTruthy();
+        expect(hintBox!.y, "the key sits above the field's box").toBeGreaterThanOrEqual(controlBox!.y);
+        expect(hintBox!.x + hintBox!.width, "the key runs out of the field's box").toBeLessThanOrEqual(controlBox!.x + controlBox!.width);
+        expect(hintBox!.y + hintBox!.height, "the key overlaps the value's line").toBeLessThanOrEqual(valueTop);
+        expect(hintBox!.x, "the key overlaps the label").toBeGreaterThanOrEqual(labelBox!.x + labelBox!.width);
         await expect(page.locator("[data-radix-popper-content-wrapper]")).toHaveCount(0);
     });
 

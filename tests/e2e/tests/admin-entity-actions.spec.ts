@@ -194,9 +194,20 @@ test.describe("entity actions", () => {
         await expect(page.getByText("Product published")).toBeVisible();
         await expect.poll(async () => (await fetchRow(request, "products", product.id))?.status).toBe("active");
         // `status` is a property path, drawn from the row: the chip and the
-        // action's `isEnabled` both follow the write without a reload.
+        // action's `isEnabled` both follow the write without a reload. A card
+        // keeps only the actions that apply on its face; Publish moves into
+        // its menu, disabled, where it can still say why.
         await expect(card).toContainText("Active", { timeout: 15_000 });
-        await expect(publish).toBeDisabled();
+        await expect(publish).toHaveCount(0);
+        const menuPublish = page.getByRole("menuitem", { name: /^Publish/ });
+        await expect(async () => {
+            if (!(await menuPublish.isVisible())) {
+                await card.hover();
+                await card.getByRole("button", { name: "More actions", exact: true }).click();
+            }
+            await expect(menuPublish).toBeVisible({ timeout: 2_000 });
+        }).toPass({ timeout: 15_000 });
+        await expect(menuPublish).toBeDisabled();
     });
 
     test("a product card's Restock adds 50 units, and its computed subtitle shows them", async ({ page, request }) => {

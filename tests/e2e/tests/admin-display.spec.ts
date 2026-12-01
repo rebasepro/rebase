@@ -70,8 +70,9 @@ test.describe("display resolvers that read related records", () => {
 
     test("a post's card shows its tags by name", async ({ page, request }) => {
         const posts = await fetchRows(request, "posts", "limit=30&include=tags");
-        const post = posts.find(p => Array.isArray(p.tags) && p.tags.length >= 2);
-        expect(post, "no seeded post has two tags").toBeTruthy();
+        // Exactly two: a card names two tags and folds the rest into "+N".
+        const post = posts.find(p => Array.isArray(p.tags) && p.tags.length === 2);
+        expect(post, "no seeded post has exactly two tags").toBeTruthy();
         const tagNames = (post!.tags as Row[]).map(tag => String(tag.name));
 
         await openCollection(page, "posts", "Cards");
