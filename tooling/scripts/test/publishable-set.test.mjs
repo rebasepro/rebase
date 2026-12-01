@@ -47,7 +47,7 @@ const GOOD_WORKFLOW = `
  * @param {string[]} globs               the `packages:` block
  */
 function workspace(pkgs, globs = ["packages/*", "tooling/thing"]) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-pubset-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-pubset-"));
     fs.writeFileSync(
         path.join(root, "pnpm-workspace.yaml"),
         `trustLockfile: true\npackages:\n${globs.map(g => `  - ${g}\n`).join("")}allowBuilds:\n  atlas: true\n`
@@ -148,7 +148,7 @@ test("the repository's globs match every lockfile importer, and no build output"
     assert.ok(importers.includes("app/backend") && importers.includes("packages/cli"), "read the importers");
     assert.ok(!importers.some(dir => dir.startsWith("app/dist")), "the lockfile records no build output");
 
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-globs-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-globs-"));
     fs.copyFileSync(path.join(repo, "pnpm-workspace.yaml"), path.join(root, "pnpm-workspace.yaml"));
     const manifests = Object.fromEntries(importers.map(dir => [dir, { name: dir }]));
     for (const output of ["app/dist-bundle", "app/dist-bundle-acceptance", "app/dist-bundle-staging"]) {

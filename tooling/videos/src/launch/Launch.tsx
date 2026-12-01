@@ -10,7 +10,7 @@ import { Build, Claim, EndCard, Manage, Shape } from "./Sections";
 import { FPS, type Section, sectionLength, sectionStart, SECTIONS, type Track } from "./score";
 
 /**
- * RebaseLaunch — a 42-second teaser, cut to its own soundtrack.
+ * CorabaseLaunch — a 42-second teaser, cut to its own soundtrack.
  *
  *   premise  2 bars  the site's headline, slammed in a word group per beat —
  *                    the film's first frame (the intro wall was cut 10-21)
@@ -104,7 +104,7 @@ const PARTS: Record<Section, React.FC> = {
     end: EndCard,
 };
 
-export const RebaseLaunch: React.FC<{ track: Track }> = ({ track }) => (
+export const CorabaseLaunch: React.FC<{ track: Track }> = ({ track }) => (
     <AbsoluteFill>
         <Backdrop />
         {ORDER.map((s) => {

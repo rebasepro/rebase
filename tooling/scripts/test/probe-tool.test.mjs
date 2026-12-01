@@ -31,7 +31,7 @@ const SERVER_VERSION = "version --format {{.Server.Version}}";
  * a CI runner ships the real docker in /usr/bin.
  */
 function fakeTools(tools, { systemDirs = true } = {}) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-probe-tool-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-probe-tool-"));
     for (const [name, body] of Object.entries(tools)) {
         const file = path.join(dir, name);
         fs.writeFileSync(file, `#!/bin/sh\n${body}\n`);

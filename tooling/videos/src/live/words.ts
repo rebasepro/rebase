@@ -60,7 +60,7 @@ const HEARD_AS: Record<string, string[]> = {
     api: ["apis", "ape", "abi", "app", "apr"],
     sdk: ["sdks", "stk", "sd"],
     sql: ["sequel", "seql", "equal"],
-    rebase: ["rebates", "rebate", "rebased", "rebays", "debase", "rebus", "wrebase"],
+    corabase: ["corbase", "korabase", "carabase", "coribase", "corabases", "cobase"],
     postgres: ["postgresql", "postgress", "postgre", "postgrads", "postgrass", "postgresql's"],
     typescript: ["types", "typescripts"],
     isomorphic: ["isomorphics", "isomorph"],

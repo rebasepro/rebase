@@ -23,7 +23,7 @@
  * `--cpu` adds the CPU time per call of the read cases, from
  * `process.cpuUsage`, which is where row mapping shows.
  *
- * The scratch database is `rebase_bench_data_plane`; it is dropped at the end
+ * The scratch database is `corabase_bench_data_plane`; it is dropped at the end
  * unless `--keep` is passed.
  */
 import { spawn, type ChildProcess } from "node:child_process";
@@ -48,7 +48,7 @@ const { values: args } = parseArgs({
     }
 });
 
-const DB_NAME = "rebase_bench_data_plane";
+const DB_NAME = "corabase_bench_data_plane";
 const ITERS = Number(args.iters);
 const N_SONGS = Number(args.songs);
 const DELAY_MS = Number(args["delay-ms"]);

@@ -161,7 +161,7 @@ function entrySpecifiers(packageDir, manifest) {
  * `dist`.
  */
 function stageConsumer(packageDir, manifest) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-dts-probe-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-dts-probe-"));
     const modules = path.join(dir, "node_modules");
 
     /**

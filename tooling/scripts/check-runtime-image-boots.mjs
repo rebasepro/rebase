@@ -45,7 +45,7 @@ const DIM = "\x1b[2m";
 const NC = "\x1b[0m";
 
 const args = process.argv.slice(2);
-const IMAGE = args.includes("--image") ? args[args.indexOf("--image") + 1] : "rebase-runtime:boot-check";
+const IMAGE = args.includes("--image") ? args[args.indexOf("--image") + 1] : "corabase-runtime:boot-check";
 const KEEP = args.includes("--keep");
 const BUILD = !args.includes("--no-build");
 
@@ -89,7 +89,7 @@ if (!dockerProbe.ok) {
 // would make a CLI failure look like an image failure. The shape is the
 // contract — `manifest.json` is what both `loadBundle` and `bundleRootIn` look
 // for, and getting THAT wrong is the bug this exists to catch.
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-boot-check-"));
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-boot-check-"));
 if (!KEEP) cleanup.push(() => fs.rmSync(scratch, { recursive: true, force: true }));
 
 const bundleDir = path.join(scratch, "dist-bundle");
@@ -143,7 +143,7 @@ if (BUILD) {
 }
 
 // ── 3. A network, a database, and a static file server ───────────────────────
-const NET = "rebase-boot-check-net";
+const NET = "corabase-boot-check-net";
 docker(["network", "rm", NET], { stdio: "ignore" });
 docker(["network", "create", NET], { stdio: "ignore" });
 cleanup.push(() => docker(["network", "rm", NET], { stdio: "ignore" }));
@@ -159,18 +159,18 @@ function runDetached(name, dockerArgs) {
     return true;
 }
 
-runDetached("rebase-boot-db", [
+runDetached("corabase-boot-db", [
     "-e", "POSTGRES_PASSWORD=boot", "-e", "POSTGRES_USER=boot", "-e", "POSTGRES_DB=boot",
     "postgres:18-alpine"
 ]);
 
 const dbReady = waitFor("postgres", () =>
-    docker(["exec", "rebase-boot-db", "pg_isready", "-U", "boot"]).status === 0, 90_000);
+    docker(["exec", "corabase-boot-db", "pg_isready", "-U", "boot"]).status === 0, 90_000);
 check("setup", dbReady, "postgres never became ready — the gate cannot say anything about the image");
 
 // Serve the tarball from a container on the same network, so the runtime
 // fetches over a real network hop rather than from a mount.
-runDetached("rebase-boot-files", [
+runDetached("corabase-boot-files", [
     "-v", `${scratch}:/srv:ro`,
     "-w", "/srv",
     "node:22-slim",
@@ -181,7 +181,7 @@ runDetached("rebase-boot-files", [
     "require('fs').createReadStream(f).pipe(s)}).listen(8000)"
 ]);
 
-const DB_URL = "postgres://boot:boot@rebase-boot-db:5432/boot";
+const DB_URL = "postgres://boot:boot@corabase-boot-db:5432/boot";
 
 // ── 4. The two modes ─────────────────────────────────────────────────────────
 /**
@@ -218,7 +218,7 @@ function bootLogs(name, extraArgs) {
 }
 
 console.log(`${DIM}booting mode=image (bundle mounted at /bundle)…${NC}`);
-const mounted = bootLogs("rebase-boot-mounted", ["-v", `${bundleDir}:/bundle`]);
+const mounted = bootLogs("corabase-boot-mounted", ["-v", `${bundleDir}:/bundle`]);
 
 check("mode=image", !/No bundle found at/.test(mounted),
     `the entrypoint refused a bundle that IS mounted at /bundle:\n${mounted.slice(-1200)}`);
@@ -226,8 +226,8 @@ check("mode=image", /listening on port/i.test(mounted),
     `never started serving:\n${mounted.slice(-1500)}`);
 
 console.log(`${DIM}booting mode=url (runtime fetches its own bundle)…${NC}`);
-const fetched = bootLogs("rebase-boot-fetched", [
-    "-e", "CORABASE_BUNDLE_URL=http://rebase-boot-files:8000/bundle.tar.gz",
+const fetched = bootLogs("corabase-boot-fetched", [
+    "-e", "CORABASE_BUNDLE_URL=http://corabase-boot-files:8000/bundle.tar.gz",
     "-e", "CORABASE_BUNDLE_FETCH_DIR=/bundle"
 ]);
 
@@ -265,9 +265,9 @@ check("mode=url", /listening on port/i.test(fetched),
 // emptyDir's shape — owner 0, group 1000, 0775 — so this boots the way a
 // managed pod boots rather than the way a laptop does.
 console.log(`${DIM}booting mode=url into a directory the runtime does not own…${NC}`);
-const foreign = bootLogs("rebase-boot-foreign-dir", [
+const foreign = bootLogs("corabase-boot-foreign-dir", [
     "--tmpfs", "/bundle:rw,mode=0775,uid=0,gid=1000",
-    "-e", "CORABASE_BUNDLE_URL=http://rebase-boot-files:8000/bundle.tar.gz",
+    "-e", "CORABASE_BUNDLE_URL=http://corabase-boot-files:8000/bundle.tar.gz",
     "-e", "CORABASE_BUNDLE_FETCH_DIR=/bundle"
 ]);
 
@@ -301,16 +301,16 @@ check("backups", dump.status === 0,
 // Setting CORABASE_BUNDLE to a nonexistent path must still refuse loudly, so a
 // broken deploy configuration never silently drops into zero-code mode.
 console.log(`${DIM}booting with neither a bundle nor a URL (zero-code BaaS mode)…${NC}`);
-const zeroCode = bootLogs("rebase-boot-zero-code", []);
+const zeroCode = bootLogs("corabase-boot-zero-code", []);
 check("zero-code mode", /listening on port/i.test(zeroCode),
     `failed to boot in zero-code BaaS mode with no bundle and no URL:\n${zeroCode.slice(-1200)}`);
-const studioCheck = docker(["exec", "rebase-boot-zero-code", "node", "-e",
+const studioCheck = docker(["exec", "corabase-boot-zero-code", "node", "-e",
     "fetch('http://127.0.0.1:8080/_studio').then(async r => { const t = await r.text(); if (!r.ok || !t.includes('Corabase Studio')) { console.error(r.status, t.slice(0, 200)); process.exit(1); } })"]);
 check("zero-code studio", studioCheck.status === 0,
     `GET /_studio did not serve the built-in Studio console:\n${studioCheck.stderr || studioCheck.stdout}`);
 
 console.log(`${DIM}booting with an explicit missing CORABASE_BUNDLE (must refuse)…${NC}`);
-const missingExplicit = bootLogs("rebase-boot-missing-explicit", ["-e", "CORABASE_BUNDLE=/does-not-exist"]);
+const missingExplicit = bootLogs("corabase-boot-missing-explicit", ["-e", "CORABASE_BUNDLE=/does-not-exist"]);
 check("explicit missing bundle", /No bundle found at \/does-not-exist/.test(missingExplicit),
     `started despite an explicit missing CORABASE_BUNDLE — it must refuse:\n${missingExplicit.slice(-1200)}`);
 

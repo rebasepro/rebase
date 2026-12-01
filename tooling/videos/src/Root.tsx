@@ -2,8 +2,8 @@ import "./index.css";
 import React from "react";
 import { Composition, Series, Still } from "remotion";
 import { loadFonts } from "./fonts";
-import { RebaseIntro, RebaseIntroVO, STANDALONE } from "./Intro";
-import { deskDuration, RebaseDesk, RebaseDeskVO, type DeskProps } from "./desk/DeskFilm";
+import { CorabaseIntro, CorabaseIntroVO, STANDALONE } from "./Intro";
+import { deskDuration, CorabaseDesk, CorabaseDeskVO, type DeskProps } from "./desk/DeskFilm";
 import { SERIES_FILMS } from "./series";
 import { EXPLAINER_FILMS, explainerCompositions, shortComposition } from "./explainers";
 import { EicFilm, eicDuration } from "./eic/EicFilm";
@@ -28,7 +28,7 @@ import { Map as SchemaMap, MAP_DURATION } from "./reel/Map";
 import { Matrix, MATRIX_DURATION } from "./reel/Matrix";
 import { Routes, ROUTES_DURATION } from "./reel/Routes";
 import { Plausible, PLAUSIBLE_DURATION } from "./reel/Plausible";
-import { RebaseLaunch } from "./launch/Launch";
+import { CorabaseLaunch } from "./launch/Launch";
 import { LaunchThumbnail } from "./launch/Thumbnail";
 import { DEFAULT_TRACK, DURATION as LAUNCH_DURATION, FPS as LAUNCH_FPS } from "./launch/score";
 
@@ -38,7 +38,7 @@ loadFonts();
  * The older ProductVideo, unchanged.
  *
  * It predates the 2026-08 design system — old brand hues, 800-weight display
- * type, 1440x810 — so it is not what RebaseIntro extends. It is kept because
+ * type, 1440x810 — so it is not what CorabaseIntro extends. It is kept because
  * removing a composition someone may still be rendering is not something this
  * task was asked to do. `src/index.css` keeps its palette alive for the same
  * reason. Anything NEW belongs in `src/scenes`.
@@ -66,8 +66,8 @@ export const RemotionRoot: React.FC = () => (
             Run `pnpm launch:music` once before opening it in the studio; pick
             a soundtrack with --props='{"track":"cinematic"}'. */}
         <Composition
-            id="RebaseLaunch"
-            component={RebaseLaunch}
+            id="CorabaseLaunch"
+            component={CorabaseLaunch}
             defaultProps={{ track: DEFAULT_TRACK }}
             durationInFrames={LAUNCH_DURATION}
             fps={LAUNCH_FPS}
@@ -163,8 +163,8 @@ export const RemotionRoot: React.FC = () => (
             Its length is its narration's: the authored read by default, a
             take's with --props=takes/<id>/props.json (scripts/take.mjs). */}
         <Composition
-            id="RebaseDesk"
-            component={RebaseDesk}
+            id="CorabaseDesk"
+            component={CorabaseDesk}
             defaultProps={DESK_DEFAULTS}
             calculateMetadata={deskMetadata}
             durationInFrames={deskDuration(DESK_DEFAULTS)}
@@ -173,8 +173,8 @@ export const RemotionRoot: React.FC = () => (
             height={HEIGHT}
         />
         <Composition
-            id="RebaseDesk-VO"
-            component={RebaseDeskVO}
+            id="CorabaseDesk-VO"
+            component={CorabaseDeskVO}
             defaultProps={DESK_DEFAULTS}
             calculateMetadata={deskMetadata}
             durationInFrames={deskDuration(DESK_DEFAULTS)}
@@ -185,7 +185,7 @@ export const RemotionRoot: React.FC = () => (
         {/* The ribbon alone, for measuring how much of the frame it covers at
             a beat and where — see DeskPlane.tsx. Not a deliverable. */}
         <Composition
-            id="RebaseDesk-Plane"
+            id="CorabaseDesk-Plane"
             component={DeskPlane}
             durationInFrames={deskDuration(DESK_DEFAULTS)}
             fps={FPS}
@@ -194,8 +194,8 @@ export const RemotionRoot: React.FC = () => (
         />
 
         <Composition
-            id="RebaseIntro"
-            component={RebaseIntro}
+            id="CorabaseIntro"
+            component={CorabaseIntro}
             durationInFrames={INTRO_DURATION}
             fps={FPS}
             width={WIDTH}
@@ -214,10 +214,10 @@ export const RemotionRoot: React.FC = () => (
         />
 
         {/* TEMPORARY. The film with the voiceover printed on it, so the read can
-            be timed before it is recorded. RebaseIntro itself is untouched. */}
+            be timed before it is recorded. CorabaseIntro itself is untouched. */}
         <Composition
-            id="RebaseIntro-VO"
-            component={RebaseIntroVO}
+            id="CorabaseIntro-VO"
+            component={CorabaseIntroVO}
             durationInFrames={INTRO_DURATION}
             fps={FPS}
             width={WIDTH}

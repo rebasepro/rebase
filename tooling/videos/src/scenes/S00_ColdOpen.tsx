@@ -53,7 +53,7 @@ export const S00_ColdOpen: React.FC = () => {
                             {/* Lowercase, like the close's corabase.dev. The two
                                 bookends are the only places the wordmark is set
                                 in the film and they should not disagree. */}
-                            rebase
+                            corabase
                         </div>
                     </div>
                 </div>

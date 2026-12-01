@@ -28,7 +28,7 @@ import { OVERLAP } from "./transitions";
  * turns, where the ground changes, where the narration is timed from — is
  * still STARTS[i]. A scene simply starts arriving a little before it.
  */
-export const RebaseIntro: React.FC = () => (
+export const CorabaseIntro: React.FC = () => (
     <AbsoluteFill style={{ background: "#000" }}>
         <Plane />
         {SCENES.map((scene, i) => {
@@ -72,9 +72,9 @@ export const STANDALONE = SCENES.map((scene, i) => {
  * The film with the voiceover printed on it, for testing the rhythm of a read
  * that has not been recorded yet. Not a deliverable.
  */
-export const RebaseIntroVO: React.FC = () => (
+export const CorabaseIntroVO: React.FC = () => (
     <>
-        <RebaseIntro />
+        <CorabaseIntro />
         <Narration />
     </>
 );

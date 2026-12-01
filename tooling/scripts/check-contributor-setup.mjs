@@ -184,7 +184,7 @@ if (!live) {
 // --live: start it, and prove the documented URL reaches THAT container.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const PROJECT = "rebase-contributor-check";
+const PROJECT = "corabase-contributor-check";
 const livePort = process.env[PORT_VAR] ?? port;
 const composeArgs = ["compose", "-f", path.join(repoRoot, COMPOSE_FILE), "-p", PROJECT];
 

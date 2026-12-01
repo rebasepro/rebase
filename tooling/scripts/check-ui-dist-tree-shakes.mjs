@@ -65,14 +65,14 @@ if (!/^["']use client["'];?/.test(head)) {
 const requireFromUi = createRequire(path.join(UI, "package.json"));
 const vite = await import(pathToFileURL(requireFromUi.resolve("vite")).href);
 
-const PROBE_ID = "rebase-ui-tree-shake-probe";
+const PROBE_ID = "corabase-ui-tree-shake-probe";
 
 async function bundledBytes(name) {
     const result = await vite.build({
         configFile: false,
         logLevel: "silent",
         root: DIST,
-        cacheDir: path.join(os.tmpdir(), "rebase-ui-tree-shake-probe"),
+        cacheDir: path.join(os.tmpdir(), "corabase-ui-tree-shake-probe"),
         plugins: [{
             name: PROBE_ID,
             resolveId: (id) => (id === PROBE_ID ? `\0${PROBE_ID}` : null),

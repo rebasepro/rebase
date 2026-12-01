@@ -76,7 +76,7 @@ export function compare(found, baseline) {
 }
 
 function main() {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-test-types-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-test-types-"));
     const config = path.join(dir, "tsconfig.json");
     fs.writeFileSync(config, JSON.stringify(programConfig(ROOT), null, 2));
     const tsc = path.join(ROOT, "node_modules", ".bin", "tsc");

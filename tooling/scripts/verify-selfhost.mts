@@ -55,7 +55,7 @@ const { loadManifest, findBackendApp } = await import(`${ROOT}/packages/cli/src/
 // ways for this to fail for reasons unrelated to it. Each stub does emit an
 // asset reference rooted at its declared path — which is what `cora build`
 // asserts about a real one, and what a blank-page bug would violate.
-const stubs = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-acceptance-"));
+const stubs = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-acceptance-"));
 const appDir = (name: string): string => path.join(stubs, name);
 for (const [name, label, base] of [["site", "SITE", "/"], ["admin", "ADMIN", "/admin/"]] as const) {
     fs.mkdirSync(path.join(appDir(name), "assets"), { recursive: true });

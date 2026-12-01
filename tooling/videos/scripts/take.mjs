@@ -443,7 +443,7 @@ export async function processTake(id, { log = console.log, signal, cut = true } 
     await writeFile(path.join(dir, "summary.txt"), summary + "\n");
     /* A take names its film; each film renders as one or more compositions
        (the series: wide and tall from the same take). */
-    const compositions = live.compositions ?? ["RebaseDesk"];
+    const compositions = live.compositions ?? ["CorabaseDesk"];
     /* A take of some of the lines is one piece of a film: it is assembled
        with the others, on the recording page or with `pnpm assemble`. */
     if (live.assembles) {

@@ -37,9 +37,9 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const COMPOSE_FILE = path.join(ROOT, "infra", "docker", "docker-compose.selfhost.yml");
-const PROJECT = "rebase-selfhost-verify";
+const PROJECT = "corabase-selfhost-verify";
 const TEMPLATE_DIR = path.join(ROOT, "packages", "cli", "templates", "template");
-const SCAFFOLD_PROJECT = "rebase-scaffold-verify";
+const SCAFFOLD_PROJECT = "corabase-scaffold-verify";
 
 /** Host ports, chosen away from the defaults so a running dev stack is untouched. */
 const HTTP_PORT = Number(process.env.VERIFY_HTTP_PORT ?? 18080);
@@ -64,7 +64,7 @@ function run(command: string, args: string[], options: { cwd?: string; env?: Nod
     return result;
 }
 
-const envFile = path.join(os.tmpdir(), `rebase-selfhost-verify-${process.pid}.env`);
+const envFile = path.join(os.tmpdir(), `corabase-selfhost-verify-${process.pid}.env`);
 const secret = (): string => crypto.randomBytes(32).toString("hex");
 let composeUp = false;
 let scaffoldUp = false;
@@ -74,7 +74,7 @@ let scaffoldUp = false;
 // script built already sits. Both files are removed by `teardown`.
 const scaffoldComposeFile = path.join(ROOT, "app", `docker-compose.scaffold-verify-${process.pid}.yml`);
 const scaffoldOverrideFile = path.join(ROOT, "app", `docker-compose.scaffold-verify-${process.pid}.override.yml`);
-const scaffoldDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-scaffold-verify-"));
+const scaffoldDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-scaffold-verify-"));
 // Files written into the bundle this script built — the scaffold stack's
 // bucket declarations (see "A file in every local bucket") — removed with the rest.
 const writtenIntoBundle: string[] = [];
@@ -83,7 +83,7 @@ const writtenIntoBundle: string[] = [];
 // Compose, a failed image build) fires that handler before the stub tree
 // would otherwise exist. Declaring it here keeps that reference valid on
 // every path — a `const` at the point of use is a TDZ error in the handler.
-const stubs = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-docker-verify-"));
+const stubs = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-docker-verify-"));
 
 function compose(args: string[], quiet = false) {
     return run("docker", ["compose", "-p", PROJECT, "-f", COMPOSE_FILE, "--env-file", envFile, ...args], { quiet });

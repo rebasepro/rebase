@@ -20,7 +20,7 @@ export const RealProductVideo: React.FC = () => {
   });
 
   return (
-    <AbsoluteFill className="bg-rebase-surface flex items-center justify-center font-inter">
+    <AbsoluteFill className="bg-corabase-surface flex items-center justify-center font-inter">
       <AbsoluteFill className="p-8 flex flex-col items-center justify-center" style={{ opacity }}>
         <div
           className="w-full h-full relative rounded-2xl overflow-hidden shadow-[0_0_80px_rgba(42,107,255,0.15)] border border-rebase-border bg-black flex flex-col"

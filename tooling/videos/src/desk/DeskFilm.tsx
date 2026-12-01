@@ -45,7 +45,7 @@ export function deskDuration(props: DeskProps): number {
  * mark is at the close). Everything else is a place on the desk the camera
  * goes.
  */
-export const RebaseDesk: React.FC<DeskProps> = ({ timing, take, live }) => (
+export const CorabaseDesk: React.FC<DeskProps> = ({ timing, take, live }) => (
     <WithTimeline timing={timing}>
         <DeskFilm take={take} live={live} />
     </WithTimeline>
@@ -62,7 +62,7 @@ const DeskFilm: React.FC<{ take?: Take | null; live?: LiveFeed | null }> = ({ ta
 
 /** With the prompter, for timing the read. Not a deliverable. The prompter
  *  is pushed left of the presenter's corner so the two never overlap. */
-export const RebaseDeskVO: React.FC<DeskProps> = ({ timing, take, live }) => (
+export const CorabaseDeskVO: React.FC<DeskProps> = ({ timing, take, live }) => (
     <WithTimeline timing={timing}>
         <DeskFilm take={take} live={live} />
         <Prompter />

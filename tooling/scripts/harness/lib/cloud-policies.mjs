@@ -103,7 +103,7 @@ function materialize(saasRoot, revision, dir, layout) {
 function compileAt(saasRoot, revision) {
     const layout = layoutAt(saasRoot, revision);
     if (!layout) return {};
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-cloud-policies-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-cloud-policies-"));
     try {
         materialize(saasRoot, revision, dir, layout);
         const out = execFileSync(

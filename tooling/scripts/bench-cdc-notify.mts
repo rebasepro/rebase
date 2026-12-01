@@ -208,7 +208,7 @@ async function main(): Promise<void> {
     const options = parseArgs(process.argv.slice(2));
     requireTools();
 
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-cdc-bench-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-cdc-bench-"));
     const dataDir = path.join(dir, "pgdata");
     const port = await freePort();
     const connArgs = ["-h", "127.0.0.1", "-p", String(port), "-U", "rebase"];

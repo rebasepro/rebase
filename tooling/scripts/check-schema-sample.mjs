@@ -123,7 +123,7 @@ async function tablesFromSample(code, doc) {
         compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
         fileName: "sample.ts"
     }).outputText;
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-schema-sample-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-schema-sample-"));
     try {
         const file = path.join(dir, `${path.basename(doc, ".md")}.mjs`);
         fs.writeFileSync(file, source);

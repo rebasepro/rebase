@@ -90,7 +90,7 @@ const { provisionWalPublication } = await import(src("src/services/cdc/wal-cdc.t
 // ── Postgres ─────────────────────────────────────────────────────────────
 
 function startPostgres(): { name: string; url: string } {
-    const name = `rebase-bench-fanout-${randomUUID().slice(0, 8)}`;
+    const name = `corabase-bench-fanout-${randomUUID().slice(0, 8)}`;
     const password = randomUUID();
     const run = spawnSync("docker", [
         "run", "-d", "--rm", "--name", name, "-e", `POSTGRES_PASSWORD=${password}`, "-p", "127.0.0.1::5432",

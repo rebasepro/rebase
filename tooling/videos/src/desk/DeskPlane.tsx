@@ -18,7 +18,7 @@ import { GROUND } from "../theme";
  * the ribbon itself changes here, only what drives it.
  */
 
-/** Measured (RebaseDesk-Plane, scripts in the session's scratchpad): at
+/** Measured (CorabaseDesk-Plane, scripts in the session's scratchpad): at
  *  y -12 the ribbon covered 10-12% of the frame as a band across the whole
  *  top, its fringe down to half the frame and across every headline; at
  *  -16 it was 3-5%, a cluster the user found too small. -14 is between —

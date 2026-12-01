@@ -355,7 +355,7 @@ export function runSuites(suites, { exec, database = null, log = () => {} }) {
  * volume, and 577 of them once filled a disk.
  */
 export function startPostgres(databases, { docker = dockerSync } = {}) {
-    const container = `rebase-ci-e2e-${crypto.randomUUID().slice(0, 8)}`;
+    const container = `corabase-ci-e2e-${crypto.randomUUID().slice(0, 8)}`;
     const run = docker([
         "run", "-d", "--name", container,
         "-e", "POSTGRES_USER=rebase", "-e", "POSTGRES_PASSWORD=rebase", "-e", "POSTGRES_DB=rebase",

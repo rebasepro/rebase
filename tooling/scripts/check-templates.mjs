@@ -1052,7 +1052,7 @@ if (pinnedTypeProblems.length > 0) {
     console.log("  ok   pinned ambient types are declared dependencies");
 }
 
-const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-template-check-"));
+const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-template-check-"));
 
 /** Run one named check over a materialized scaffold, printing ok / FAIL. */
 function report(label, problems) {

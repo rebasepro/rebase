@@ -12,7 +12,7 @@
 //   repeat-run   the same three-word run said twice anywhere in the script
 //   same-start   two sentences opening on the same two words
 //   words        explainers: 200-280 words in all (90-120 s read aloud)
-//   rebase-last  explainers: "Corabase" in no line but the last, and in that one
+//   corabase-last explainers: "Corabase" in no line but the last, and in that one
 //   proof        explainers that declare a proof: every statement and result
 //                the film shows appears in the proof's expected output,
 //                whitespace aside
@@ -53,7 +53,7 @@ export function lintFilm(film: FilmSpec, explainer: ExplainerSpec | null): Probl
     const problems: Problem[] = [];
     const add = (rule: string, message: string) => problems.push({ rule, message });
     /* A series film names Corabase by design; an explainer declares its own. */
-    const terms = new Set((explainer ? explainer.terms ?? [] : ["rebase"]).map((t) => t.toLowerCase()));
+    const terms = new Set((explainer ? explainer.terms ?? [] : ["corabase"]).map((t) => t.toLowerCase()));
     const lineTexts = film.script.map((l) => l.words.join(" "));
     const full = lineTexts.join(" ");
 
@@ -103,12 +103,12 @@ export function lintFilm(film: FilmSpec, explainer: ExplainerSpec | null): Probl
         const count = all.length;
         if (count < 200 || count > 280) add("words", `${count} words; an explainer runs 200-280`);
 
-        /* rebase-last */
+        /* corabase-last */
         const last = film.script.length - 1;
         film.script.forEach((l, i) => {
-            const named = /\brebase\b/i.test(lineTexts[i]);
-            if (named && i !== last) add("rebase-last", `[${l.id}] names Corabase before the last line`);
-            if (!named && i === last) add("rebase-last", `the last line [${l.id}] does not say who made the film`);
+            const named = /\bcorabase\b/i.test(lineTexts[i]);
+            if (named && i !== last) add("corabase-last", `[${l.id}] names Corabase before the last line`);
+            if (!named && i === last) add("corabase-last", `the last line [${l.id}] does not say who made the film`);
         });
 
         /* proof */

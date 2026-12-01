@@ -45,7 +45,7 @@ No line refers to Corabase Cloud. "Any cloud" means the viewer's own.
 
 ## Recording notes
 
-- The prompter in `RebaseIntro-VO` lights each word as it should be spoken and
+- The prompter in `CorabaseIntro-VO` lights each word as it should be spoken and
   shows the line **36 frames early**, so you can read ahead rather than sight-read.
 - A line that starts before its cut is deliberate. Do not wait for the picture.
 - Numbers in the script are checked against the repo, not rounded for the read.

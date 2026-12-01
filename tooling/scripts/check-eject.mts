@@ -615,7 +615,7 @@ function typecheck(projectRoot: string, flavour: "cms" | "baas"): void {
 
 // ─── Run ─────────────────────────────────────────────────────────────
 
-const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-eject-check-"));
+const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-eject-check-"));
 linkAdminTypes(workRoot);
 const cwd = process.cwd();
 

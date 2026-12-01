@@ -183,7 +183,7 @@ const DONOR_MODULES = [
 ];
 
 function stage(bundleDir: string, name: string): string {
-    const staged = fs.mkdtempSync(path.join(os.tmpdir(), `rebase-corpus-${name}-`));
+    const staged = fs.mkdtempSync(path.join(os.tmpdir(), `corabase-corpus-${name}-`));
     fs.cpSync(bundleDir, staged, { recursive: true });
 
     const donor = DONOR_MODULES.find(d => fs.existsSync(path.join(d, "@corabase", "server-postgres")));
@@ -326,7 +326,7 @@ function gte(a: string, b: string): boolean {
  * driver's own dependency closure as npm would resolve it for a real project.
  */
 function stageWithDriver(fixtureDir: string, name: string, driverVersion: string): string {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `rebase-corpus-${name}-d${driverVersion}-`));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `corabase-corpus-${name}-d${driverVersion}-`));
     fs.cpSync(fixtureDir, dir, { recursive: true });
 
     // npm needs something to install into; the fixture has no package.json
@@ -428,7 +428,7 @@ async function freshDatabase(baseUrl: string, driverVersion: string): Promise<st
     }
     if (!pg) throw new Error("No `pg` package found to create the skew database with — run an install first.");
 
-    const name = `rebase_corpus_skew_${driverVersion.replace(/[^a-zA-Z0-9]/g, "_")}`;
+    const name = `corabase_corpus_skew_${driverVersion.replace(/[^a-zA-Z0-9]/g, "_")}`;
 
     const admin = new pg.Client({ connectionString: baseUrl });
     await admin.connect();

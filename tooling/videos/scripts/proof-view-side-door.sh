@@ -33,7 +33,7 @@ if (echo > "/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
     exit 2
 fi
 
-dir="$(mktemp -d "${TMPDIR:-/tmp}/rebase-proof.XXXXXX")"
+dir="$(mktemp -d "${TMPDIR:-/tmp}/corabase-proof.XXXXXX")"
 cleanup() {
     "$PG_BIN/pg_ctl" -D "$dir/data" -m immediate stop >/dev/null 2>&1 || true
     rm -rf "$dir"

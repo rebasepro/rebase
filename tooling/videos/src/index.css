@@ -13,7 +13,7 @@ body {
 }
 
 /* ── The OLDER ProductVideo's palette ────────────────────────────────────────
-   RebaseIntro and everything under src/scenes takes its colours from
+   CorabaseIntro and everything under src/scenes takes its colours from
    `src/theme.ts`, which is the shipped design system. These variables are the
    pre-2026-08 set, kept only because the legacy ProductVideo components read
    them and that

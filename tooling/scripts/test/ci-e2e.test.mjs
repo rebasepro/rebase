@@ -116,7 +116,7 @@ test("a lane's Postgres is probed over TCP, and removed with its volume when set
     };
     assert.throws(() => startPostgres(["rebase_acceptance"], { docker }), /createdb rebase_acceptance: boom/);
     assert.ok(calls.some((c) => c.includes("pg_isready") && c.includes("-h 127.0.0.1")), "readiness over TCP");
-    assert.match(calls.at(-1), /^rm -f -v rebase-ci-e2e-/);
+    assert.match(calls.at(-1), /^rm -f -v corabase-ci-e2e-/);
 });
 
 test("a started Postgres hands out loopback URLs on the port Docker published", () => {

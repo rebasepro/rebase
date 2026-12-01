@@ -120,7 +120,7 @@ pnpm live          # in tooling/videos → http://localhost:3500, open it in Chr
    page misjudged) and the command to render it:
 
    ```
-   pnpm exec remotion render src/index.ts RebaseDesk out/rebase-desk-<id>.mp4 \
+   pnpm exec remotion render src/index.ts CorabaseDesk out/corabase-desk-<id>.mp4 \
        --props=takes/<id>/props.json --scale=2 --timeout=120000
    ```
 
@@ -176,8 +176,8 @@ and the voice's onsets), `scripts/take.mjs` (measuring the recording).
   2026-09-10: colour 0.85, saturation 1.2), on a leash: a held slide shows
   it at a beat's own low `reveal`, and it comes up to 0.5 on a sine bump
   across every camera move, when nothing has to be read (`DeskPlane.tsx`).
-- Render the deliverable at 4K: `remotion render src/index.ts RebaseDesk
-  out/rebase-desk-4k.mp4 --scale=2`. A 1080p render throws the reshoot
+- Render the deliverable at 4K: `remotion render src/index.ts CorabaseDesk
+  out/corabase-desk-4k.mp4 --scale=2`. A 1080p render throws the reshoot
   away.
 
 `TEMPO` in `src/desk/beats.ts` stretches the whole sheet — beats, moves and
