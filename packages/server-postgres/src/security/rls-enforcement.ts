@@ -17,6 +17,7 @@ import { extractCauseMessage } from "../utils/error-cause";
 import { cliRlsSettings, type GrantsMode, type ProvisionRoleMode, type RequestIdentity, type RlsSettings } from "./rls-settings";
 import { VIEW_ROWS_COMMENT_PREFIX } from "../schema/plan/view-names";
 import { ADMIN_POLICY_ROLE_SQL, ADMIN_REQUEST_ROLE_SQL } from "../schema/rls-bootstrap-sql";
+import { readCoraSchemaState } from "../schema/legacy-schema";
 
 /**
  * Unified RLS enforcement — the "user context vs server context" model.
@@ -580,13 +581,26 @@ export async function readRecordedRequestRoles(run: RawSqlRunner): Promise<strin
  * Record `roles` as this database's request roles, creating `cora.schema_meta`
  * if nothing has yet. The table is one of Corabase's internal tables, so it is
  * taken back from the request roles here, as its every creator does.
+ *
+ * Refuses a database still on the pre-0.40 `rebase` schema: `cora` created
+ * beside it is a database every boot refuses (both schemas, neither the
+ * compatibility one). It has to move first.
  */
 export async function recordRequestRoles(run: RawSqlRunner, roles: readonly string[]): Promise<void> {
     // Checked first: `CREATE SCHEMA IF NOT EXISTS` asks for CREATE on the
     // database before it looks, and a connection without it would fail here
     // on a schema that is already there.
     const [schema] = await run(`SELECT to_regnamespace('${CORABASE_SCHEMA}') IS NOT NULL AS present`);
-    if (schema?.present !== true) await run(`CREATE SCHEMA IF NOT EXISTS "${CORABASE_SCHEMA}"`);
+    if (schema?.present !== true) {
+        if ((await readCoraSchemaState(run)).state === "legacy") {
+            throw new Error(
+                `Cannot record the request roles: this database still has the pre-0.40 "rebase" schema, and creating ` +
+                `"${CORABASE_SCHEMA}" beside it would leave a database every boot refuses. Move it first — a boot with ` +
+                "provisioning on, `cora db push`, `cora db migrate` or `cora db schema-rename` — then run this again. Nothing was changed."
+            );
+        }
+        await run(`CREATE SCHEMA IF NOT EXISTS "${CORABASE_SCHEMA}"`);
+    }
     await run(`
         CREATE TABLE IF NOT EXISTS "${CORABASE_SCHEMA}"."schema_meta" (
             key TEXT PRIMARY KEY,

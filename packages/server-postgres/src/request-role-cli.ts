@@ -11,6 +11,7 @@
 import type arg from "arg";
 import chalk from "chalk";
 import { CORABASE_USER_ROLE } from "@corabase/common";
+import { LEGACY_CORABASE_USER_ROLE } from "@corabase/types";
 
 import { closestWord, parseCommandFlags } from "./cli-flags";
 import { out, outError, outWarn } from "./cli-output";
@@ -164,11 +165,27 @@ export function renderMigrationPlan(
     }
     for (const statement of plan.statements) lines.push(`    ${statement};`);
     lines.push(chalk.gray(`    -- record ${quoted(roles.to)} in cora.schema_meta (request_roles)`));
+    if (plan.skipped.length > 0) {
+        lines.push("");
+        lines.push(...renderSkipped(plan));
+    }
     if (dryRun) {
         lines.push("");
         lines.push(...renderRevokeOld(plan, roles.from));
     }
     return lines;
+}
+
+/**
+ * What the old role holds here on objects another role owns: this connection
+ * may not re-issue it, so each owner is shown the statement to run.
+ */
+export function renderSkipped(plan: Pick<RequestRoleMigrationPlan, "skipped">): string[] {
+    return [
+        "  Not copied — another role owns the object, and this connection may not change it. Requests reaching it " +
+        "as the new role(s) are refused until its owner runs:",
+        ...plan.skipped.map((s) => `    ${s.statement}; ${chalk.gray(`-- ${s.object}, as "${s.owner}"`)}`)
+    ];
 }
 
 /** The statements that take the old role's grants back here, for the operator to run once satisfied. */
@@ -261,14 +278,17 @@ export async function provisionCommand(rawArgs: string[]): Promise<void> {
  * The confirmation `db request-role migrate` asks for. `--yes` skips it; with
  * no terminal nobody can answer, so it refuses and names `--yes`.
  */
-async function confirmMigration(yes: boolean): Promise<boolean> {
+async function confirmMigration(
+    yes: boolean,
+    prompt = "  Type 'yes' to move this database to the new request role(s): "
+): Promise<boolean> {
     if (yes) return true;
     if (!process.stdin.isTTY) {
         outError(chalk.red("  ✗ Nothing was changed: there is no terminal to confirm on."));
         outError(chalk.gray("    Re-run with --yes, or with --dry-run to see the plan."));
         return false;
     }
-    const confirmed = await promptConfirm(chalk.yellow("  Type 'yes' to move this database to the new request role(s): "));
+    const confirmed = await promptConfirm(chalk.yellow(prompt));
     if (!confirmed) out(chalk.gray("  Aborted. No changes were made."));
     return confirmed;
 }
@@ -280,6 +300,18 @@ export async function requestRoleCommand(rawArgs: string[]): Promise<void> {
     const { withAppClient } = await import("./cli-helpers");
     const { AppRoleSetupError, readRecordedRequestRoles } = await import("./security/rls-enforcement");
     const { migrateRequestRoles, planRequestRoleMigration } = await import("./security/request-role-migration");
+    const { ranAsLegacyDefault } = await import("./security/legacy-roles");
+    const { readCoraSchemaState } = await import("./schema/legacy-schema");
+    const { prepareCoraSchema } = await import("./schema/cora-schema-boot");
+    const { cliRlsSettings } = await import("./security/rls-settings");
+
+    /** Say why nothing changed, for a setup this connection may not make; rethrow anything else. */
+    const refuse = (err: unknown): void => {
+        if (!(err instanceof AppRoleSetupError)) throw err;
+        outError(chalk.red(`  ✗ Nothing was changed: ${err.message.slice(0, -err.instructions.length).trimEnd()}`));
+        outError(chalk.gray(err.instructions));
+        process.exitCode = 1;
+    };
 
     out("");
     out(chalk.bold("  cora db request-role migrate"));
@@ -287,7 +319,41 @@ export async function requestRoleCommand(rawArgs: string[]): Promise<void> {
 
     await withAppClient(databaseUrl, async (client) => {
         const run: RawSqlRunner = async (text) => (await client.query(text)).rows as Record<string, unknown>[];
-        const roles = resolveMigrationRoles(await readRecordedRequestRoles(run), line.to);
+
+        // 0.40: a database still on the `rebase` schema moves to `cora` first,
+        // as `db push` and `db migrate` move it — its recorded roles and
+        // `cora.schema_meta` are only there afterwards.
+        if ((await readCoraSchemaState(run)).state === "legacy") {
+            out(chalk.yellow(
+                "  This database is still on the pre-0.40 rebase schema. It moves to cora first, as `cora db push` and " +
+                "`cora db migrate` move it; processes of 0.39 and earlier refuse it from then on."
+            ));
+            out("");
+            if (line.dryRun) {
+                out(chalk.gray("  Dry run: nothing was changed. Move it with `cora db schema-rename`, then re-run with --dry-run to see the plan."));
+                return;
+            }
+            if (!(await confirmMigration(line.yes, "  Type 'yes' to move this database to the cora schema first: "))) {
+                process.exitCode = 1;
+                return;
+            }
+            try {
+                // The declared and environment settings, as `db push` reads them:
+                // the role a boot will run requests as must be reachable first.
+                await prepareCoraSchema(client, { provision: true, rls: cliRlsSettings(undefined) });
+            } catch (err) {
+                refuse(err);
+                return;
+            }
+            out(chalk.green("  ✓ Moved to the cora schema."));
+            out("");
+        }
+
+        // Nothing recorded, and `rebase_user` holds grants here: the database
+        // ran as the previous release's default, whatever it recorded.
+        const recorded = await readRecordedRequestRoles(run)
+            ?? (await ranAsLegacyDefault(run, REQUEST_ROLE_SCHEMAS) ? [LEGACY_CORABASE_USER_ROLE] : undefined);
+        const roles = resolveMigrationRoles(recorded, line.to);
         if (!roles) {
             out(chalk.green(`  ✓ Requests in this database already run as ${quoted(line.to)}. Nothing to do.`));
             return;
@@ -312,17 +378,16 @@ export async function requestRoleCommand(rawArgs: string[]): Promise<void> {
             await client.query("COMMIT");
         } catch (err) {
             await client.query("ROLLBACK").catch(() => undefined);
-            if (err instanceof AppRoleSetupError) {
-                outError(chalk.red(`  ✗ Nothing was changed: ${err.message.slice(0, -err.instructions.length).trimEnd()}`));
-                outError(chalk.gray(err.instructions));
-                process.exitCode = 1;
-                return;
-            }
-            throw err;
+            refuse(err);
+            return;
         }
 
         out(chalk.green(`  ✓ Requests in this database now run as ${quoted(roles.to)} (${applied.statements.length} grant(s) re-issued).`));
         out("");
+        if (applied.skipped.length > 0) {
+            for (const text of renderSkipped(applied)) outWarn(text);
+            out("");
+        }
         for (const text of renderRevokeOld(applied, roles.from)) out(text);
         out("");
         outWarn(chalk.yellow(`  ${requestRoleReminder(roles.to)}`));

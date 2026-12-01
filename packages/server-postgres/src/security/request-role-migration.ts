@@ -13,12 +13,30 @@ import { ensureAppRole, recordRequestRoles, type RawSqlRunner } from "./rls-enfo
  * Policies that name an old role in their `TO` list are re-pointed. The old
  * roles are left as they are — another database may still use them — and the
  * statements to take their grants back here are returned for the operator.
+ *
+ * Only what this connection may change is planned: a grant on an object it
+ * owns (or holds the privilege on `WITH GRANT OPTION`), a membership it may
+ * grant, a policy on a table it owns. The rest — another application's table
+ * the old role was given a share of — is returned as `skipped`, each with the
+ * statement its owner can run.
  */
 export interface RequestRoleMigrationPlan {
     /** What to run, in order, to give the new roles what the old ones hold here. */
     statements: string[];
     /** What would take the old roles' grants back in this database, for the operator to run once satisfied. */
     revokeOld: string[];
+    /** What the old roles hold here that this connection may not re-issue, for the object's owner to run. */
+    skipped: SkippedMigrationStatement[];
+}
+
+/** A grant or policy change the move could not make from this connection. */
+export interface SkippedMigrationStatement {
+    /** The object, as SQL names it: `"reporting"."daily"`, `SCHEMA "reporting"`, `ROLE "reader"`. */
+    object: string;
+    /** The role that can run {@link statement}: the object's owner, or the bootstrap superuser for a role membership. */
+    owner: string;
+    /** The statement to run, without its semicolon. */
+    statement: string;
 }
 
 const quoteIdent = (name: string): string => `"${name.replace(/"/g, "\"\"")}"`;
@@ -57,13 +75,27 @@ export async function planRequestRoleMigration(
     const mapping = roleMapping(from, to);
     const statements: string[] = [];
     const revokeOld: string[] = [];
+    const skipped: SkippedMigrationStatement[] = [];
+    /** Queue `grants` (and the matching revoke), or hand them to `owner` when this connection may not run them. */
+    const plan = (row: Record<string, unknown>, object: string, grants: string[], revoke?: string): void => {
+        if (row.allowed === true) {
+            statements.push(...grants);
+            if (revoke) revokeOld.push(revoke);
+            return;
+        }
+        for (const statement of grants) skipped.push({ object, owner: String(row.owner), statement });
+    };
     const grantee = `(SELECT oid FROM pg_roles WHERE rolname = r.name)`;
     const userSchemas = "n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname NOT LIKE 'pg\\_%'";
     const oldRoles = textArray(from);
 
     const relations = await run(`
         SELECT r.name AS role, n.nspname AS schema, c.relname AS name, c.relkind AS kind,
-               a.privilege_type AS privilege, a.is_grantable AS grantable
+               a.privilege_type AS privilege, a.is_grantable AS grantable,
+               pg_get_userbyid(c.relowner) AS owner,
+               pg_has_role(current_user, c.relowner, 'USAGE') OR CASE WHEN c.relkind = 'S'
+                   THEN has_sequence_privilege(current_user, c.oid, a.privilege_type || ' WITH GRANT OPTION')
+                   ELSE has_table_privilege(current_user, c.oid, a.privilege_type || ' WITH GRANT OPTION') END AS allowed
         FROM unnest(${oldRoles}) AS r(name)
         JOIN pg_class c ON c.relacl IS NOT NULL
         JOIN pg_namespace n ON n.oid = c.relnamespace AND ${userSchemas}
@@ -72,15 +104,22 @@ export async function planRequestRoleMigration(
         ORDER BY 2, 3, 5
     `);
     for (const row of relations) {
-        const target = `${row.kind === "S" ? "SEQUENCE" : "TABLE"} ${quoteIdent(String(row.schema))}.${quoteIdent(String(row.name))}`;
-        for (const role of mapping.get(String(row.role)) ?? []) {
-            statements.push(`GRANT ${row.privilege} ON ${target} TO ${quoteIdent(role)}${row.grantable === true ? " WITH GRANT OPTION" : ""}`);
-        }
-        revokeOld.push(`REVOKE ${row.privilege} ON ${target} FROM ${quoteIdent(String(row.role))}`);
+        const name = `${quoteIdent(String(row.schema))}.${quoteIdent(String(row.name))}`;
+        const target = `${row.kind === "S" ? "SEQUENCE" : "TABLE"} ${name}`;
+        plan(
+            row,
+            name,
+            (mapping.get(String(row.role)) ?? []).map((role) =>
+                `GRANT ${row.privilege} ON ${target} TO ${quoteIdent(role)}${row.grantable === true ? " WITH GRANT OPTION" : ""}`),
+            `REVOKE ${row.privilege} ON ${target} FROM ${quoteIdent(String(row.role))}`
+        );
     }
 
     const columns = await run(`
-        SELECT r.name AS role, n.nspname AS schema, c.relname AS name, att.attname AS col, a.privilege_type AS privilege
+        SELECT r.name AS role, n.nspname AS schema, c.relname AS name, att.attname AS col, a.privilege_type AS privilege,
+               pg_get_userbyid(c.relowner) AS owner,
+               pg_has_role(current_user, c.relowner, 'USAGE')
+                   OR has_column_privilege(current_user, c.oid, att.attnum, a.privilege_type || ' WITH GRANT OPTION') AS allowed
         FROM unnest(${oldRoles}) AS r(name)
         JOIN pg_attribute att ON att.attacl IS NOT NULL AND NOT att.attisdropped
         JOIN pg_class c ON c.oid = att.attrelid
@@ -91,14 +130,20 @@ export async function planRequestRoleMigration(
     `);
     for (const row of columns) {
         const target = `${quoteIdent(String(row.schema))}.${quoteIdent(String(row.name))}`;
-        for (const role of mapping.get(String(row.role)) ?? []) {
-            statements.push(`GRANT ${row.privilege} (${quoteIdent(String(row.col))}) ON TABLE ${target} TO ${quoteIdent(role)}`);
-        }
-        revokeOld.push(`REVOKE ${row.privilege} (${quoteIdent(String(row.col))}) ON TABLE ${target} FROM ${quoteIdent(String(row.role))}`);
+        plan(
+            row,
+            target,
+            (mapping.get(String(row.role)) ?? []).map((role) =>
+                `GRANT ${row.privilege} (${quoteIdent(String(row.col))}) ON TABLE ${target} TO ${quoteIdent(role)}`),
+            `REVOKE ${row.privilege} (${quoteIdent(String(row.col))}) ON TABLE ${target} FROM ${quoteIdent(String(row.role))}`
+        );
     }
 
     const schemas = await run(`
-        SELECT r.name AS role, n.nspname AS schema, a.privilege_type AS privilege
+        SELECT r.name AS role, n.nspname AS schema, a.privilege_type AS privilege,
+               pg_get_userbyid(n.nspowner) AS owner,
+               pg_has_role(current_user, n.nspowner, 'USAGE')
+                   OR has_schema_privilege(current_user, n.oid, a.privilege_type || ' WITH GRANT OPTION') AS allowed
         FROM unnest(${oldRoles}) AS r(name)
         JOIN pg_namespace n ON n.nspacl IS NOT NULL AND ${userSchemas}
         CROSS JOIN LATERAL aclexplode(n.nspacl) a
@@ -106,14 +151,20 @@ export async function planRequestRoleMigration(
         ORDER BY 2
     `);
     for (const row of schemas) {
-        for (const role of mapping.get(String(row.role)) ?? []) {
-            statements.push(`GRANT ${row.privilege} ON SCHEMA ${quoteIdent(String(row.schema))} TO ${quoteIdent(role)}`);
-        }
-        revokeOld.push(`REVOKE ${row.privilege} ON SCHEMA ${quoteIdent(String(row.schema))} FROM ${quoteIdent(String(row.role))}`);
+        const schema = quoteIdent(String(row.schema));
+        plan(
+            row,
+            `SCHEMA ${schema}`,
+            (mapping.get(String(row.role)) ?? []).map((role) => `GRANT ${row.privilege} ON SCHEMA ${schema} TO ${quoteIdent(role)}`),
+            `REVOKE ${row.privilege} ON SCHEMA ${schema} FROM ${quoteIdent(String(row.role))}`
+        );
     }
 
     const functions = await run(`
-        SELECT r.name AS role, p.oid::regprocedure::text AS signature
+        SELECT r.name AS role, p.oid::regprocedure::text AS signature,
+               pg_get_userbyid(p.proowner) AS owner,
+               pg_has_role(current_user, p.proowner, 'USAGE')
+                   OR has_function_privilege(current_user, p.oid, 'EXECUTE WITH GRANT OPTION') AS allowed
         FROM unnest(${oldRoles}) AS r(name)
         JOIN pg_proc p ON p.proacl IS NOT NULL
         JOIN pg_namespace n ON n.oid = p.pronamespace AND ${userSchemas}
@@ -122,10 +173,12 @@ export async function planRequestRoleMigration(
         ORDER BY 2
     `);
     for (const row of functions) {
-        for (const role of mapping.get(String(row.role)) ?? []) {
-            statements.push(`GRANT EXECUTE ON FUNCTION ${row.signature} TO ${quoteIdent(role)}`);
-        }
-        revokeOld.push(`REVOKE EXECUTE ON FUNCTION ${row.signature} FROM ${quoteIdent(String(row.role))}`);
+        plan(
+            row,
+            `FUNCTION ${String(row.signature)}`,
+            (mapping.get(String(row.role)) ?? []).map((role) => `GRANT EXECUTE ON FUNCTION ${row.signature} TO ${quoteIdent(role)}`),
+            `REVOKE EXECUTE ON FUNCTION ${row.signature} FROM ${quoteIdent(String(row.role))}`
+        );
     }
 
     // Default privileges this connection set: what makes tables created later
@@ -153,11 +206,16 @@ export async function planRequestRoleMigration(
     // Memberships that carry another role's policies (rls.inheritRoles):
     // the inherit option goes with them, from PostgreSQL 16.
     // `inherit_option` is a column from 16 on, and naming it before then fails
-    // the statement whatever a CASE around it says.
+    // the statement whatever a CASE around it says. Granting one takes its
+    // ADMIN OPTION, or — before 16, and for a role that is not a superuser —
+    // CREATEROLE; a superuser may grant any.
     const [server] = await run("SELECT current_setting('server_version_num')::int >= 160000 AS per_grant");
     const memberships = await run(`
         SELECT r.name AS role, g.rolname AS member_of,
-               ${server?.per_grant === true ? "m.inherit_option" : "false"} AS inherits
+               ${server?.per_grant === true ? "m.inherit_option" : "false"} AS inherits,
+               pg_get_userbyid(10) AS owner,
+               pg_has_role(current_user, g.oid, 'MEMBER WITH ADMIN OPTION')
+                   ${server?.per_grant === true ? "" : "OR (NOT g.rolsuper AND (SELECT rolcreaterole FROM pg_roles WHERE rolname = current_user))"} AS allowed
         FROM unnest(${oldRoles}) AS r(name)
         JOIN pg_auth_members m ON m.member = ${grantee}
         JOIN pg_roles g ON g.oid = m.roleid
@@ -165,15 +223,21 @@ export async function planRequestRoleMigration(
     `);
     for (const row of memberships) {
         const option = row.inherits === true ? " WITH INHERIT TRUE, SET FALSE" : "";
-        for (const role of mapping.get(String(row.role)) ?? []) {
-            statements.push(`GRANT ${quoteIdent(String(row.member_of))} TO ${quoteIdent(role)}${option}`);
-        }
+        plan(
+            row,
+            `ROLE ${quoteIdent(String(row.member_of))}`,
+            (mapping.get(String(row.role)) ?? []).map((role) => `GRANT ${quoteIdent(String(row.member_of))} TO ${quoteIdent(role)}${option}`)
+        );
     }
 
     // Policies that name an old role: re-pointed, keeping every other role.
+    // `ALTER POLICY` is the table owner's alone.
     const policies = await run(`
-        SELECT p.schemaname AS schema, p.tablename AS name, p.policyname AS policy, p.roles::text[] AS roles
+        SELECT p.schemaname AS schema, p.tablename AS name, p.policyname AS policy, p.roles::text[] AS roles,
+               pg_get_userbyid(c.relowner) AS owner, pg_has_role(current_user, c.relowner, 'USAGE') AS allowed
         FROM pg_policies p
+        JOIN pg_namespace n ON n.nspname = p.schemaname
+        JOIN pg_class c ON c.relnamespace = n.oid AND c.relname = p.tablename
         WHERE p.roles && ${oldRoles}::name[]
         ORDER BY 1, 2, 3
     `);
@@ -183,13 +247,14 @@ export async function planRequestRoleMigration(
             : String(row.roles ?? "").replace(/^\{|\}$/g, "").split(",").filter(Boolean);
         const next = Array.from(new Set(current.flatMap((r) =>
             options.keepOldInPolicies && mapping.has(r) ? [r, ...(mapping.get(r) ?? [])] : mapping.get(r) ?? [r])));
-        statements.push(
-            `ALTER POLICY ${quoteIdent(String(row.policy))} ON ${quoteIdent(String(row.schema))}.${quoteIdent(String(row.name))} ` +
+        const table = `${quoteIdent(String(row.schema))}.${quoteIdent(String(row.name))}`;
+        plan(row, table, [
+            `ALTER POLICY ${quoteIdent(String(row.policy))} ON ${table} ` +
             `TO ${next.map((r) => (r === "public" ? "public" : quoteIdent(r))).join(", ")}`
-        );
+        ]);
     }
 
-    return { statements, revokeOld };
+    return { statements, revokeOld, skipped };
 }
 
 /**

@@ -80,7 +80,8 @@ describe("resolveMigrationRoles", () => {
 describe("renderMigrationPlan", () => {
     const plan = {
         statements: ["GRANT SELECT ON TABLE \"public\".\"posts\" TO \"acme_prod_user\""],
-        revokeOld: ["REVOKE SELECT ON TABLE \"public\".\"posts\" FROM \"cora_user\""]
+        revokeOld: ["REVOKE SELECT ON TABLE \"public\".\"posts\" FROM \"cora_user\""],
+        skipped: []
     };
     const roles = { from: ["cora_user"], to: ["acme_prod_user"] };
 
@@ -99,9 +100,21 @@ describe("renderMigrationPlan", () => {
     });
 
     it("says when the old role holds nothing here", () => {
-        const empty = { statements: [], revokeOld: [] };
+        const empty = { statements: [], revokeOld: [], skipped: [] };
         expect(plain(renderMigrationPlan(empty, roles, true))).toContain("holds no grants here: nothing to copy");
         expect(plain(renderRevokeOld(empty, roles.from))).toContain("nothing to take back");
+    });
+
+    it("names what it could not copy, with the statement each owner runs", () => {
+        const skipped = [{
+            object: "\"reporting\".\"daily\"",
+            owner: "reporting_owner",
+            statement: "GRANT SELECT ON TABLE \"reporting\".\"daily\" TO \"acme_prod_user\""
+        }];
+        const text = plain(renderMigrationPlan({ ...plan, skipped }, roles, false));
+        expect(text).toContain("Not copied — another role owns the object");
+        expect(text).toContain("GRANT SELECT ON TABLE \"reporting\".\"daily\" TO \"acme_prod_user\"; -- \"reporting\".\"daily\", as \"reporting_owner\"");
+        expect(plain(renderMigrationPlan(plan, roles, false))).not.toContain("Not copied");
     });
 });
 
