@@ -1,5 +1,5 @@
 ---
-sourceHash: 4dd9365b3cf434b9
+sourceHash: 607086138467aac5
 title: Implantando o Corabase no Fly.io
 description: Saiba como implantar o Corabase globalmente ou restringi-lo a data centers europeus usando o Fly.io.
 sidebar_label: Fly.io

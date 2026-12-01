@@ -1,5 +1,5 @@
 ---
-sourceHash: 13dcee339998a598
+sourceHash: eea8bcdcd7c46e70
 title: Despliegue de Corabase en Hetzner Cloud
 description: Despliega un proyecto de Corabase en un único servidor de Hetzner Cloud con su propio archivo Docker Compose y Caddy para HTTPS, o aprovisiónalo con Terraform, para alojamiento basado en la UE.
 sidebar_label: Hetzner Cloud

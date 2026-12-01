@@ -1,5 +1,5 @@
 ---
-sourceHash: b788bdb5ef493a5d
+sourceHash: 162f930a045e345a
 title: Implantando o Corabase na Scaleway
 description: Aprenda como implantar o Corabase na Scaleway para uma infraestrutura em nuvem segura e sediada na França usando Serverless Containers.
 sidebar_label: Scaleway

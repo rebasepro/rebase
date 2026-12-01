@@ -1,5 +1,5 @@
 ---
-sourceHash: 616250685cc59587
+sourceHash: 3515f1b989f3953c
 title: Implantando o Corabase no Google Cloud Platform
 description: Implante sua instância do Corabase com segurança no GCP usando Cloud SQL e Cloud Run, com foco em regiões de data center da UE.
 sidebar_label: Google Cloud

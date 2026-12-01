@@ -1,5 +1,5 @@
 ---
-sourceHash: 13dcee339998a598
+sourceHash: eea8bcdcd7c46e70
 title: Déployer Corabase sur Hetzner Cloud
 description: Déployez un projet Corabase sur un serveur Hetzner Cloud unique avec son propre fichier Docker Compose et Caddy pour HTTPS, ou provisionnez-le avec Terraform, pour un hébergement basé dans l'UE.
 sidebar_label: Hetzner Cloud

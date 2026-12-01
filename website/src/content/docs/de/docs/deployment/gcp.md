@@ -1,5 +1,5 @@
 ---
-sourceHash: 616250685cc59587
+sourceHash: 3515f1b989f3953c
 title: Corabase auf der Google Cloud Platform bereitstellen
 description: Stellen Sie Ihre Corabase-Instanz sicher auf der GCP mit Cloud SQL und Cloud Run bereit, mit Fokus auf EU-Rechenzentrumsregionen.
 sidebar_label: Google Cloud

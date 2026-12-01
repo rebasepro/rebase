@@ -1,5 +1,5 @@
 ---
-sourceHash: 0c73dad316c80826
+sourceHash: 00830ebef7e8f0e1
 title: Self-Hosting
 sidebar_label: Self-Hosting
 description: Esegui Corabase ovunque con l'immagine di runtime ufficiale e il bundle del tuo progetto — Docker Compose, Fly, Railway o un semplice VPS.

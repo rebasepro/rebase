@@ -1,5 +1,5 @@
 ---
-sourceHash: 4dd9365b3cf434b9
+sourceHash: 607086138467aac5
 title: Distribuire Corabase su Fly.io
 description: Scopri come distribuire Corabase a livello globale o limitarlo ai data center europei utilizzando Fly.io.
 sidebar_label: Fly.io

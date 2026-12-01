@@ -1,5 +1,5 @@
 ---
-sourceHash: 4dd9365b3cf434b9
+sourceHash: 607086138467aac5
 title: Desplegar Corabase en Fly.io
 description: Aprende cómo desplegar Corabase globalmente o restringirlo a centros de datos europeos utilizando Fly.io.
 sidebar_label: Fly.io

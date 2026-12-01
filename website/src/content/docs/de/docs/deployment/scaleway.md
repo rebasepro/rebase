@@ -1,5 +1,5 @@
 ---
-sourceHash: b788bdb5ef493a5d
+sourceHash: 162f930a045e345a
 title: Corabase auf Scaleway bereitstellen
 description: Erfahren Sie, wie Sie Corabase auf Scaleway für eine sichere Cloud-Infrastruktur mit Sitz in Frankreich mithilfe von Serverless Containers bereitstellen.
 sidebar_label: Scaleway

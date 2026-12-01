@@ -1,5 +1,5 @@
 ---
-sourceHash: 0c73dad316c80826
+sourceHash: 00830ebef7e8f0e1
 title: Autoalojamiento
 sidebar_label: Autoalojamiento
 description: Ejecuta Corabase en cualquier lugar con la imagen oficial del runtime y el bundle de tu proyecto — Docker Compose, Fly, Railway o un VPS estándar.

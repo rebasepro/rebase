@@ -1,5 +1,5 @@
 ---
-sourceHash: 4dd9365b3cf434b9
+sourceHash: 607086138467aac5
 title: Déployer Corabase sur Fly.io
 description: Découvrez comment déployer Corabase mondialement ou restreindre son déploiement aux centres de données européens avec Fly.io.
 sidebar_label: Fly.io

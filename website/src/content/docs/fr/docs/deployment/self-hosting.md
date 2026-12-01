@@ -1,5 +1,5 @@
 ---
-sourceHash: 0c73dad316c80826
+sourceHash: 00830ebef7e8f0e1
 title: Auto-hébergement
 sidebar_label: Auto-hébergement
 description: Exécutez Corabase n'importe où avec l'image runtime officielle et le bundle de votre projet — Docker Compose, Fly, Railway ou un simple VPS.

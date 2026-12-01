@@ -1,5 +1,5 @@
 ---
-sourceHash: 4dd9365b3cf434b9
+sourceHash: 607086138467aac5
 title: Corabase auf Fly.io bereitstellen
 description: Erfahren Sie, wie Sie Corabase mit Fly.io weltweit bereitstellen oder auf europäische Rechenzentren beschränken.
 sidebar_label: Fly.io

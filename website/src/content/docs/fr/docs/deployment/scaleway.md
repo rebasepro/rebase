@@ -1,5 +1,5 @@
 ---
-sourceHash: b788bdb5ef493a5d
+sourceHash: 162f930a045e345a
 title: Déployer Corabase sur Scaleway
 description: Découvrez comment déployer Corabase sur Scaleway pour une infrastructure cloud sécurisée et basée en France à l'aide de Serverless Containers.
 sidebar_label: Scaleway

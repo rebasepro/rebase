@@ -1,5 +1,5 @@
 ---
-sourceHash: b788bdb5ef493a5d
+sourceHash: 162f930a045e345a
 title: Despliegue de Corabase en Scaleway
 description: Aprenda cómo desplegar Corabase en Scaleway para obtener una infraestructura en la nube segura con sede en Francia utilizando Serverless Containers.
 sidebar_label: Scaleway

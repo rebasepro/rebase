@@ -1,5 +1,5 @@
 ---
-sourceHash: 616250685cc59587
+sourceHash: 3515f1b989f3953c
 title: Déployer Corabase sur Google Cloud Platform
 description: Déployez votre instance Corabase en toute sécurité sur GCP à l'aide de Cloud SQL et Cloud Run, en ciblant les régions de centres de données de l'UE.
 sidebar_label: Google Cloud
