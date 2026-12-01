@@ -2720,6 +2720,10 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
          */
         async ensureRlsRuntime(driverResult?: InitializedDriver): Promise<void> {
             await provisionRlsRuntime(driverResult);
+            // The helpers exist now: give them their `rebase.*` wrappers on
+            // the first boot, not the next one.
+            const db = provisioningDb(driverResult);
+            if (db && "$client" in db) await syncCompatSchemaOn(db.$client);
         },
 
         /**
@@ -2739,6 +2743,9 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
             const files = readSqlFiles(source);
             const { applySqlFilesOn, openSqlFilesSession } = await import("./schema/sql-files-apply");
             const db = requireProvisioningDb(driverResult);
+            // A file written against the pre-0.40 names (`rebase.uid()`)
+            // finds their wrappers on the first boot too.
+            if (files.length > 0 && "$client" in db) await syncCompatSchemaOn(db.$client);
             const session = await openSqlFilesSession("$client" in db ? db.$client : undefined);
             if (!session) {
                 if (files.length === 0) return { dir: source, applied: [], unchanged: [], removed: [] };
