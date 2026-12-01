@@ -319,6 +319,8 @@ export function loadCliFlags(root) {
     }
     // `db request-role` and `db provision` likewise, in their own module.
     add("db", read(root, "packages/server-postgres/src/request-role-cli.ts"));
+    // `db schema-rename` (0.40's move to the cora schema), in its own module too.
+    add("db", read(root, "packages/server-postgres/src/schema-rename-cli.ts"));
 
     // The same shape one level up: `db pull`, `stop` and `reset` are answered by
     // `db.ts` itself, and it reads their flags straight out of argv with
