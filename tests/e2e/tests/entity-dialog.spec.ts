@@ -154,4 +154,32 @@ test.describe("entity dialog", () => {
         // One of each: moving them must not leave a second copy in the bar.
         await expect(dialog.getByRole("button", { name: "Create and close" })).toHaveCount(1);
     });
+
+    // The dialog is capped at a share of the window rather than given a
+    // height. Inside a box with only a maximum, the record's `h-full` grew to
+    // fit the form, nothing scrolled, and the box clipped whatever ran past
+    // the cap: the foot of the form slid under the actions, out of reach. The
+    // form scrolls inside the cap instead, between the bar and the actions.
+    test("on a short window the form scrolls and the actions stay on screen", async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 560 });
+        const dialog = await openNewUser(page);
+        const createAndClose = dialog.getByRole("button", { name: "Create and close" });
+        await expect(createAndClose).toBeInViewport({ ratio: 1 });
+        await expect(dialog.getByRole("button", { name: "Create", exact: true })).toBeInViewport({ ratio: 1 });
+
+        // Scrolled to, the last field comes fully into view, clear of the
+        // actions beneath it, and the actions are still on screen.
+        const lastField = dialog.locator("[data-form-field]").last();
+        await lastField.scrollIntoViewIfNeeded();
+        await expect(lastField).toBeInViewport({ ratio: 0.9 });
+        await expect(createAndClose).toBeInViewport({ ratio: 1 });
+        const [fieldBox, actionsBox, dialogBox] = await Promise.all([
+            lastField.boundingBox(),
+            createAndClose.locator("xpath=..").boundingBox(),
+            dialog.boundingBox()
+        ]);
+        expect(fieldBox && actionsBox && dialogBox, "not laid out").toBeTruthy();
+        expect(fieldBox!.y + fieldBox!.height, "the last field runs under the actions").toBeLessThanOrEqual(actionsBox!.y + 1);
+        expect(actionsBox!.y + actionsBox!.height, "the actions run past the dialog").toBeLessThanOrEqual(dialogBox!.y + dialogBox!.height + 1);
+    });
 });

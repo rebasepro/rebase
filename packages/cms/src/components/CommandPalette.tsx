@@ -6,6 +6,7 @@ import {
     useCorabaseRegistry
 } from "@corabase/app";
 import { useNavigationStateController } from "../hooks/navigation/contexts/NavigationStateContext";
+import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
 import {
     cls,
     Dialog,
@@ -56,6 +57,7 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
 
     const navigate = useNavigate();
     const navigation = useNavigationStateController();
+    const urlController = useUrlController();
     const adminMode = useAdminModeController();
     const themeMode = useModeController();
     const registry = useCorabaseRegistry();
@@ -119,7 +121,12 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
                 icon: <SlidersHorizontalIcon size={iconSize.small} className="text-surface-500 shrink-0" />,
                 onSelect: () => {
                     adminMode.setMode(nextMode);
-                    navigate(nextMode === "studio" ? "/s" : "/");
+                    // Under the app's base path, as the drawer's switch goes:
+                    // an admin mounted at /admin has its Studio at /admin/s.
+                    const basePath = urlController.basePath;
+                    navigate(nextMode === "studio"
+                        ? (basePath === "/" ? "/s" : `${basePath ?? ""}/s`)
+                        : (basePath ?? "/"));
                     close();
                 }
             });
@@ -144,7 +151,7 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
         }
 
         return result;
-    }, [navigation, registry.studioConfig, adminMode, themeMode, extraItems, navigate, close]);
+    }, [navigation, registry.studioConfig, adminMode, themeMode, extraItems, navigate, close, urlController.basePath]);
 
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();

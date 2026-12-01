@@ -132,7 +132,7 @@ function BoardCardBindingInner<M extends Record<string, unknown> = Record<string
                     {!imagePlace ? null : slots.image ? (
                         <div className={cls(
                             "w-10 h-10 rounded-md overflow-hidden transition-opacity duration-200",
-                            selectionEnabled && "group-hover/card:opacity-30",
+                            selectionEnabled && "group-hover/card:opacity-30 [@media(hover:none)]:opacity-30",
                             selected && "opacity-0"
                         )}>
                             <SlotValue slot={slots.image} size="small" fill={true}/>
@@ -140,7 +140,7 @@ function BoardCardBindingInner<M extends Record<string, unknown> = Record<string
                     ) : (
                         <div className={cls(
                             "w-10 h-10 rounded-md bg-surface-raised flex items-center justify-center transition-opacity duration-200",
-                            selectionEnabled && "group-hover/card:opacity-30",
+                            selectionEnabled && "group-hover/card:opacity-30 [@media(hover:none)]:opacity-30",
                             selected && "opacity-0"
                         )}>
                             <IconForView
@@ -157,13 +157,15 @@ function BoardCardBindingInner<M extends Record<string, unknown> = Record<string
                         !selectionEnabled && "invisible pointer-events-none",
                         selectionEnabled && (selected
                             ? "opacity-100 bg-primary/10 dark:bg-primary/20"
-                            : "opacity-0 group-hover/card:opacity-100")
+                            // Shown where nothing can hover: there an invisible
+                            // checkbox still takes the tap.
+                            : "opacity-0 group-hover/card:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100")
                     )}>
                         <div className={cls(
                             "transition-transform duration-200",
                             selected
                                 ? "scale-100"
-                                : "scale-75 group-hover/card:scale-100"
+                                : "scale-75 group-hover/card:scale-100 [@media(hover:none)]:scale-100"
                         )}>
                             <Checkbox
                                 aria-label={t("select_row", { id: String(entity.id) })}
@@ -187,7 +189,7 @@ function BoardCardBindingInner<M extends Record<string, unknown> = Record<string
                                 <span className="text-surface-500">{entity.id}</span>
                             )}
                         </div>
-                        <div className="opacity-0 group-hover/card:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 transition-opacity duration-150">
+                        <div className="opacity-0 group-hover/card:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-150">
                             {renderActions?.(entity)}
                         </div>
                     </div>

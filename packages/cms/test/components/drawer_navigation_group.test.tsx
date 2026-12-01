@@ -94,3 +94,27 @@ describe("DrawerNavigationGroup — a group icon decorates the header only", () 
         expect(container.querySelectorAll("[data-testid='entry-icon']")).toHaveLength(entries.length);
     });
 });
+
+describe("DrawerNavigationGroup — a collapsed rail hides the header from the keyboard too", () => {
+
+    // The header is squeezed to no height and no opacity when the rail is
+    // narrow, but its actions stayed in the tab order: invisible tab stops.
+    test("the header is inert while the drawer is collapsed", () => {
+        const container = renderGroup({
+            drawerOpen: false,
+            headerActions: <button type="button">Add</button>
+        });
+        const action = Array.from(container.querySelectorAll("button")).find(b => b.textContent === "Add");
+        expect(action?.closest("[inert]")).toBeTruthy();
+    });
+
+    test("and not while it is open", () => {
+        const container = renderGroup({
+            drawerOpen: true,
+            headerActions: <button type="button">Add</button>
+        });
+        const action = Array.from(container.querySelectorAll("button")).find(b => b.textContent === "Add");
+        expect(action).toBeTruthy();
+        expect(action?.closest("[inert]")).toBeNull();
+    });
+});

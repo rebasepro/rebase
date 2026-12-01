@@ -100,7 +100,11 @@ export function DrawerNavigationGroup({
                     {!drawerOpen && (
                         <div className="mx-3 my-1.5 border-t border-hairline" aria-hidden="true"/>
                     )}
+                    {/* Hidden by height and opacity while the rail is
+                        narrow; `inert` takes the header's actions out of the
+                        tab order and the accessibility tree with it. */}
                     <div
+                        inert={!drawerOpen}
                         className={cls(
                             "flex flex-row items-center transition-all duration-150",
                             drawerOpen

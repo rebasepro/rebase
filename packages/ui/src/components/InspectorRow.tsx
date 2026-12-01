@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { cls } from "../util";
 import { Tooltip } from "./Tooltip";
 import { Typography } from "./Typography";
@@ -8,7 +8,12 @@ export interface InspectorRowProps {
     label: React.ReactNode;
     /** Marks the field as required with a subtle asterisk beside the label. */
     required?: boolean;
-    /** Optional helper text tucked into a tooltip on the label so the rail stays compact. */
+    /**
+     * Optional helper text tucked into a tooltip on the label so the rail stays
+     * compact. The control area is also described by it (`aria-describedby`,
+     * from a visually hidden copy), so it reaches keyboard, screen-reader and
+     * touch users, whom a hover tooltip on a label never does.
+     */
     description?: string;
     /** Optional trailing element inside the label cell (e.g. a Studio-only key hint). */
     labelAdornment?: React.ReactNode;
@@ -44,6 +49,9 @@ export function InspectorRow({
     id,
     "data-form-field": dataFormField
 }: InspectorRowProps) {
+    const baseId = useId();
+    const labelId = `${baseId}-label`;
+    const descriptionId = `${baseId}-description`;
     const labelNode = (
         <div
             className={cls(
@@ -51,7 +59,14 @@ export function InspectorRow({
                 align === "start" ? "h-[30px]" : ""
             )}
         >
-            <Typography variant="caption" color="secondary" className="font-medium truncate">
+            {/* The column is 96px, so a long label truncates. Without a
+                description tooltip on the cell, the native title gives the
+                whole of it; with one, a second tooltip would stack on it. */}
+            <Typography variant="caption"
+                color="secondary"
+                id={labelId}
+                className="font-medium truncate"
+                title={!description && typeof label === "string" ? label : undefined}>
                 {label}
             </Typography>
             {required && <span className="text-red-500 text-xs shrink-0">*</span>}
@@ -72,9 +87,17 @@ export function InspectorRow({
             {description
                 ? <Tooltip title={description} side="left" familiarity="low">{labelNode}</Tooltip>
                 : labelNode}
-            <div className="flex-1 min-w-0" data-field-control="">
+            {/* With a description, the control area is a named group the
+                description belongs to: a screen reader announces both on the
+                way in, whatever control the row holds. */}
+            <div className="flex-1 min-w-0"
+                data-field-control=""
+                role={description ? "group" : undefined}
+                aria-labelledby={description ? labelId : undefined}
+                aria-describedby={description ? descriptionId : undefined}>
                 {children}
             </div>
+            {description && <span id={descriptionId} className="sr-only">{description}</span>}
         </div>
     );
 }

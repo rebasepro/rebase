@@ -193,6 +193,7 @@ export const fr: CorabaseTranslations = {
     key: "Clé",
     drag_drop_multiple: "Faites glisser et déposez des fichiers ici, ou cliquez pour sélectionner des fichiers. Faites glisser pour réorganiser.",
     drag_drop_single: "Faites glisser et déposez un fichier ici, ou cliquez pour en sélectionner un",
+    drag_drop_replace: "Déposez ou cliquez pour remplacer",
 
     // ─── Navigation / scaffold ────────────────────────────────────
     open_menu: "Ouvrir le menu",

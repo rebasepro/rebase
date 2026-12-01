@@ -286,7 +286,7 @@ CREATE TRIGGER ${table.name}_before_update
                                             <TableCell className="text-right">
                                                 <IconButton
                                                     size="small"
-                                                    className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:text-red-500"
+                                                    className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity hover:text-red-500"
                                                     aria-label={t("studio_tables_drop_constraint", { name: constraint.name })}
                                                     onClick={() => void confirm({
                                                         title: t("studio_tables_drop_constraint", { name: constraint.name }),

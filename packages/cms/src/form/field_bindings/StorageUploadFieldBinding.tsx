@@ -262,6 +262,7 @@ function FileDropComponent({
     isDndItemDragging?: boolean
 }) {
 
+    const { t } = useTranslation();
     const snackbarContext = useSnackbarController();
 
     const {
@@ -369,7 +370,8 @@ function FileDropComponent({
                             variant={"caption"}
                             color={"disabled"}
                             className={disabled ? "text-surface-accent-600 dark:text-surface-accent-500" : ""}>
-                    {singleFilled ? "Drop or click to replace" : helpText}
+                    {/* A disabled field takes no file, so it offers none. */}
+                    {singleFilled ? (disabled ? null : t("drag_drop_replace")) : helpText}
                 </Typography>
             </div>
         </div>

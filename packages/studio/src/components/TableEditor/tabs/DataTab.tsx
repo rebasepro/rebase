@@ -361,7 +361,7 @@ export function DataTab({ table }: DataTabProps) {
         }
         if (column.key === ACTIONS_COLUMN) {
             return (
-                <div className="h-full flex items-center justify-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
+                <div className="h-full flex items-center justify-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-150">
                     <Tooltip title={t("studio_tables_edit_row")}>
                         <IconButton size="smallest" aria-label={t("studio_tables_edit_row")} className={ROW_ACTION_ICON}
                             onClick={() => setRowDialog({ mode: "edit", row: rowData })}>

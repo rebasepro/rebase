@@ -166,6 +166,8 @@ export interface CorabaseTranslations {
     drag_drop_multiple: string;
     /** Drag and drop help text for a single file */
     drag_drop_single: string;
+    /** Help text on a single-file field that already holds a file */
+    drag_drop_replace?: string;
 
     // ─── Navigation / scaffold ────────────────────────────────────
     open_menu: string;

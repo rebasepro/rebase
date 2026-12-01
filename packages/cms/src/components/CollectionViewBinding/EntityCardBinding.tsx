@@ -175,7 +175,7 @@ export function EntityCardBinding<M extends Record<string, unknown> = Record<str
                             "rounded-md bg-surface-frame/75 backdrop-blur-md p-0.5 border border-white/10 shadow-xs",
                             selected
                                 ? "opacity-100"
-                                : "opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+                                : "opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
                         )}>
                             {checkbox}
                         </div>
@@ -192,7 +192,7 @@ export function EntityCardBinding<M extends Record<string, unknown> = Record<str
                             "pt-0.5 transition-opacity duration-150",
                             selected
                                 ? "opacity-100"
-                                : "opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+                                : "opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
                         )}>
                             {checkbox}
                         </div>
@@ -273,6 +273,9 @@ export function EntityCardBinding<M extends Record<string, unknown> = Record<str
                 <div className={cls(
                     "absolute top-2 right-2 z-10",
                     "opacity-0 group-hover:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100",
+                    // A screen that cannot hover never reveals it, yet a tap
+                    // on the invisible buttons still lands: shown there.
+                    "[@media(hover:none)]:opacity-100",
                     "transition-opacity duration-150",
                     "rounded-md p-0.5 border border-hairline",
                     imagePlace

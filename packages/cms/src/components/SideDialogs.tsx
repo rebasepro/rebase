@@ -188,8 +188,15 @@ function SideDialogView({
                     maxWidth="4xl"
                     scrollable={false}
                 >
+                    {/* Capped, not sized: a short form makes a short dialog.
+                        The record inside is `h-full`, which a box with only a
+                        maximum cannot resolve, so it grew to the form's height
+                        and the form slid out of the box instead of scrolling.
+                        As a shrinking flex item (`flex-1 min-h-0` on the child)
+                        it takes the capped height, and its form scrolls
+                        between the bar and the actions. */}
                     {panel && (
-                        <div className="flex flex-col max-h-[82vh] w-full min-w-0 max-w-full overflow-hidden">
+                        <div className="flex flex-col max-h-[82vh] w-full min-w-0 max-w-full overflow-hidden *:flex-1 *:min-h-0">
                             <ErrorBoundary>
                                 {panel.component}
                             </ErrorBoundary>
