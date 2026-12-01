@@ -167,7 +167,14 @@ grep -q "products" "$APP/generated/sdk/database.types.ts" || record sdk-has-prod
 run_step example "$PM" run example
 
 # ── 7. build, 8. doctor ───────────────────────────────────────────────────
+restarts_before="$(strip < "$LOGS/dev.log" | grep -c 'Restarting' || true)"
 run_step build "$PM" run build
+sleep 2
+restarts_after="$(strip < "$LOGS/dev.log" | grep -c 'Restarting' || true)"
+# A build changes no table, so the dev backend running beside it must not
+# restart (it did on every build until 2026-12-01: an identical rewrite of
+# schema.generated.ts, which `tsx watch` imports).
+record build-keeps-dev 0 "$([ "$restarts_after" = "$restarts_before" ] && echo ok || echo "FAIL(dev restarted $((restarts_after - restarts_before))x)")"
 run_step doctor "$PM" exec cora doctor
 
 if [ "$KEEP" = 1 ]; then
