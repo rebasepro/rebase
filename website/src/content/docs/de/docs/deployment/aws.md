@@ -1,5 +1,5 @@
 ---
-sourceHash: fdfa2d42abc932c3
+sourceHash: ebc1d616f9bddcfd
 title: Bereitstellung von Corabase auf AWS
 description: Stellen Sie Ihre Corabase-Instanz sicher auf Amazon Web Services bereit, indem Sie RDS und AWS App Runner mit einem starken europäischen Fokus nutzen.
 sidebar_label: AWS
@@ -35,7 +35,7 @@ cora build
 Für App Runner, das Images aus einer Registry bezieht, binden Sie das Bundle in ein abgeleitetes Image ein. Das sind lediglich drei Zeilen und legt exakt fest, was ausgeführt wird:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.39.0
+FROM rebasepro/server:0.40.0
 COPY dist-bundle /bundle
 ```
 

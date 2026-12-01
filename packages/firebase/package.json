@@ -1,6 +1,6 @@
 {
   "name": "@corabase/firebase",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "description": "Firebase data source for Corabase (open-source Postgres BaaS) — run the Corabase admin panel and SDK against Firestore.",
   "keywords": [
     "corabase",

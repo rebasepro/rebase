@@ -1,5 +1,5 @@
 ---
-sourceHash: fdfa2d42abc932c3
+sourceHash: ebc1d616f9bddcfd
 title: Distribuzione di Corabase su AWS
 description: Distribuisci la tua istanza Corabase in modo sicuro su Amazon Web Services utilizzando RDS e AWS App Runner con una forte attenzione all'Europa.
 sidebar_label: AWS
@@ -35,7 +35,7 @@ cora build
 Per App Runner, che effettua il pull da un registry, incorpora il bundle in un'immagine derivata. Si tratta di tre righe e fissa con precisione ciò che viene eseguito:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.39.0
+FROM rebasepro/server:0.40.0
 COPY dist-bundle /bundle
 ```
 

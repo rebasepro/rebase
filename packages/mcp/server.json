@@ -9,12 +9,12 @@
     "source": "github",
     "subfolder": "packages/mcp"
   },
-  "version": "0.39.0",
+  "version": "0.40.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@corabase/mcp",
-      "version": "0.39.0",
+      "version": "0.40.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

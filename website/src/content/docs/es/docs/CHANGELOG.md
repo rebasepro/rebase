@@ -11,6 +11,8 @@ La traducción está pendiente. El contenido siguiente está en inglés.
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-01
+
 ### Breaking
 
 - **The database side is renamed to cora as well: the schema, the RLS helpers and the roles.** The schema Corabase owns is `cora` (`cora.users`, `cora.api_keys`, `cora.schema_meta`, …), policies call `cora.uid()`, `cora.roles()`, `cora.jwt()` and `cora.is_anonymous()`, and requests run as `cora_user`, with `cora_admin`, `cora_admin_request` and `cora_user_admin` behind them. `CORABASE_SCHEMA`, `CORABASE_USER_ROLE`, `CORABASE_ADMIN_ROLE` and `CORABASE_ADMIN_REQUEST_ROLE` carry the new values, and their `REBASE_*` aliases follow them; `LEGACY_CORABASE_*` name the old ones. See [Upgrading 0.39 → 0.40](https://corabase.dev/docs/upgrading/0-39-to-0-40/).
