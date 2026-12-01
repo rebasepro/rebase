@@ -736,10 +736,15 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
         // sessions live in browsers right now survive the upgrade rather than
         // everyone being signed out by the fix for being signed out.
         try {
+            // Base tables only: since 0.40 the `rebase` compatibility schema
+            // holds a VIEW named refresh_tokens over `cora.refresh_tokens`, and
+            // reading it as a table to reconcile tried ALTER TABLE on a view
+            // and warned on every boot of every moved database.
             const rtTables = await db.execute(sql`
                 SELECT table_schema, table_name
                 FROM information_schema.tables
                 WHERE table_name = 'refresh_tokens'
+                  AND table_type = 'BASE TABLE'
             `);
             const found = (rtTables.rows as { table_schema: string; table_name: string }[]);
             logger.debug(`🔍 refresh_tokens reconcile: found ${found.length} table(s): ${found.map(r => `"${r.table_schema}"."${r.table_name}"`).join(", ") || "(none)"}`);

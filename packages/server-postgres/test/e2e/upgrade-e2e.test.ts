@@ -26,13 +26,14 @@
  * Requires Docker.
  */
 
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
+import { logger } from "@corabase/server";
 import { ensureAuthTablesExist } from "../../src/auth/ensure-tables.js";
 import { prepareCoraSchema } from "../../src/schema/cora-schema-boot.js";
 import { cliRlsSettings } from "../../src/security/rls-settings.js";
@@ -340,7 +341,17 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
 
     it("is idempotent — a second run changes nothing and still reports healthy", async () => {
         const pool = new pg.Pool({ connectionString: dbUrl });
-        await ensureAuthTablesExist(drizzle(pool));
+        // The second boot of a moved database warns about nothing. It used to
+        // read the `rebase` compatibility schema's refresh_tokens VIEW as a
+        // table to reconcile, try ALTER TABLE on it and warn on every boot.
+        const warnings: string[] = [];
+        const warn = vi.spyOn(logger, "warn").mockImplementation((message: string) => { warnings.push(message); });
+        try {
+            await ensureAuthTablesExist(drizzle(pool));
+        } finally {
+            warn.mockRestore();
+        }
+        expect(warnings.filter(w => /reconcile failed|migration skipped/.test(w))).toEqual([]);
 
         const db = drizzle(pool);
         expect(await readAuthSchemaVersion(db, "cora")).toBe(AUTH_SCHEMA_VERSION);
