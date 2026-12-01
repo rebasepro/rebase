@@ -1,5 +1,5 @@
 ---
-sourceHash: 68be5402961b814c
+sourceHash: 30ac8a2399c028a9
 slug: de/docs/upgrading/0-39-to-0-40
 title: Upgrade von 0.39 auf 0.40
 sidebar_label: 0.39 → 0.40
@@ -82,12 +82,19 @@ er etwas umbenennt – und gibt das SQL unten aus.
 - **Mit `CORABASE_PROVISION=false`:** Der Prozess verweigert eine Datenbank, die noch
   umziehen muss. Führen Sie einmal `cora db push` (oder `cora db schema-rename`) gegen sie aus.
 - **In Ihrem Code, wann es Ihnen passt:** `schema: "rebase"` an einer Tabelle – die
-  Users-Tabelle jedes Scaffolds – wird als `cora` gelesen, und Raw-SQL in einer Regel, das
-  `rebase.uid()` und Co. aufruft, wird beim Kompilieren umgeschrieben, mit einer Warnung, die
-  die Regel nennt. Ändern Sie sie in `schema: "cora"` und `cora.uid()`. Die Richtlinie einer
-  unbenannten Regel wird unter neuem Namen neu angelegt, wenn sich ihr SQL ändert; eine Regel
-  mit `name` behält ihn. SQL in `backend/sql`, Ihre eigenen Funktionen und Ihre Migrationen
-  funktionieren über das Kompatibilitätsschema weiter.
+  Users-Tabelle jedes Scaffolds – wird als `cora` gelesen. Im Raw-SQL einer Regel und in
+  Dateien unter `backend/sql` wird jedes `rebase.<name>` – die Helfer, Ihre Tabellen, Ihre
+  Funktionen – beim Kompilieren bzw. Ausführen zu `cora.<name>` umgeschrieben, mit einer
+  Warnung, die die Regel oder die Datei nennt. Ändern Sie sie in `schema: "cora"` und
+  `cora.`. Die Richtlinie einer unbenannten Regel wird unter neuem Namen neu angelegt, wenn
+  sich ihr SQL ändert; eine Regel mit `name` behält ihn.
+- **SQL, das Sie selbst ausführen, wird nicht umgeschrieben** – ein `psql`-Skript, ein
+  Migrationswerkzeug, eine von Hand angelegte Funktion. Stellen Sie es auf `cora.` um, bevor
+  Sie 0.40 deployen. Auf einer umgezogenen Datenbank beantwortet das Kompatibilitätsschema
+  `rebase.` weiterhin für das, was beim Umzug existierte; eine Datenbank, die 0.40 anlegt
+  (eine neue Preview, ein Branch, ein Testcontainer), hat aber kein Schema `rebase`, und ein
+  Skript, das nach dem Umzug `CREATE OR REPLACE FUNCTION rebase.<name>` ausführt, ersetzt
+  einen Kompatibilitäts-Wrapper, nicht Ihre Funktion in `cora`.
 
 ### Rollende Deploys
 

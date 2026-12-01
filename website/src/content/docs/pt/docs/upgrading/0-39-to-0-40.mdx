@@ -1,5 +1,5 @@
 ---
-sourceHash: 68be5402961b814c
+sourceHash: 30ac8a2399c028a9
 slug: pt/docs/upgrading/0-39-to-0-40
 title: Atualizando da 0.39 para a 0.40
 sidebar_label: 0.39 → 0.40
@@ -81,11 +81,18 @@ imprime o SQL abaixo.
 - **Com `CORABASE_PROVISION=false`:** o processo recusa um banco que ainda precisa se mudar.
   Execute uma vez `cora db push` (ou `cora db schema-rename`) contra ele.
 - **No seu código, quando for conveniente:** `schema: "rebase"` numa tabela — a tabela de
-  usuários de todo scaffold — é lido como `cora`, e o SQL direto de uma regra que chama
-  `rebase.uid()` e companhia é reescrito na compilação, com um aviso que nomeia a regra. Troque
-  por `schema: "cora"` e `cora.uid()`. A política de uma regra sem nome é recriada com um nome
-  novo quando o seu SQL muda; uma regra com `name` o mantém. O SQL em `backend/sql`, suas
-  próprias funções e suas migrações continuam funcionando pelo schema de compatibilidade.
+  usuários de todo scaffold — é lido como `cora`. No SQL direto de uma regra e nos arquivos de
+  `backend/sql`, cada `rebase.<nome>` — as funções auxiliares, suas tabelas, suas funções — é
+  reescrito para `cora.<nome>` na compilação ou na execução, com um aviso que nomeia a regra
+  ou o arquivo. Troque por `schema: "cora"` e `cora.`. A política de uma regra sem nome é
+  recriada com um nome novo quando o seu SQL muda; uma regra com `name` o mantém.
+- **O SQL que você executa por conta própria não é reescrito** — um script `psql`, uma
+  ferramenta de migração, uma função criada à mão. Faça-o usar `cora.` antes de implantar a
+  0.40. Num banco já movido, o schema de compatibilidade ainda responde a `rebase.` pelo que
+  existia na mudança, mas um banco criado pela 0.40 (um preview novo, um branch, um container
+  de teste) não tem o schema `rebase`, e um script que executa
+  `CREATE OR REPLACE FUNCTION rebase.<nome>` depois da mudança substitui um wrapper de
+  compatibilidade, não a sua função em `cora`.
 
 ### Deploys graduais
 

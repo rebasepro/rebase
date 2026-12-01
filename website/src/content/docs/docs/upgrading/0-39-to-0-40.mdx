@@ -80,11 +80,17 @@ prints the SQL below.
 - **With `CORABASE_PROVISION=false`:** the process refuses a database that still has
   to move. Run `cora db push` (or `cora db schema-rename`) once against it.
 - **In your code, when it suits you:** `schema: "rebase"` on a table — every scaffold's
-  users table — reads as `cora`, and raw SQL in a rule that calls `rebase.uid()` and
-  friends is rewritten when it compiles, with a warning naming the rule. Change them to
-  `schema: "cora"` and `cora.uid()`. An unnamed rule's policy is re-created under a new
-  name when its SQL changes; a rule with a `name` keeps it. SQL in `backend/sql`, your
-  own functions and your migrations keep working through the compatibility schema.
+  users table — reads as `cora`. In a rule's raw SQL and in `backend/sql` files, every
+  `rebase.<name>` — the helpers, your tables, your functions — is rewritten to
+  `cora.<name>` when it compiles or runs, with a warning naming the rule or the file.
+  Change them to `schema: "cora"` and `cora.`. An unnamed rule's policy is re-created
+  under a new name when its SQL changes; a rule with a `name` keeps it.
+- **SQL you run yourself is not rewritten** — a `psql` script, a migration tool, a
+  function you created by hand. Make it say `cora.` before you deploy 0.40. On a moved
+  database the compatibility schema still answers `rebase.` for what existed at the
+  move, but a database 0.40 creates (a new preview, a branch, a test container) has no
+  `rebase` schema, and a script that runs `CREATE OR REPLACE FUNCTION rebase.<name>`
+  after the move replaces a compatibility wrapper, not your function in `cora`.
 
 ### Rolling deploys
 

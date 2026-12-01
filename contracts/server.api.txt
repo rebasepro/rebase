@@ -830,6 +830,7 @@ function isValidEngine
 function isViewDef
 function joinConditions
 function knownScopes
+function legacySchemaReferences
 function matchStaticRoute
 function mergeUiTablePreferences
 function normalizeColumnAccess
@@ -864,6 +865,7 @@ function resourceKinds
 function resourceToDataSource
 function resourceToStorageSource
 function rewriteLegacyRlsFunctions
+function rewriteLegacySchemaReferences
 function rewriteRebaseRlsFunctions
 function roleNameProblem
 function rulePatches

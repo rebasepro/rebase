@@ -74,14 +74,14 @@ async function restoreBaseline(container: PgContainer, database: string): Promis
 }
 
 /** The whole 0.40 server boot, as `app`, over the baseline project — declared, as it was, in `schema: "rebase"`. */
-async function boot(url: string): Promise<void> {
+async function boot(url: string, tables: readonly unknown[] = BASELINE_TABLES): Promise<void> {
     _resetCorabaseMock?.();
     const connection = createPostgresDatabaseConnection(url);
     try {
         const backend = await initializeCorabaseBackend({
             app: new Hono(),
             server: createServer(),
-            tables: BASELINE_TABLES,
+            tables: tables as typeof BASELINE_TABLES,
             database: createPostgresAdapter({ connection: connection.db, connectionString: url }),
             auth: { jwtSecret: "upgrade-e2e-jwt-secret-upgrade-e2e-jwt", serviceKey: "upgrade-e2e-service-key-upgrade-e2e-key" },
             cronPersistence: false
@@ -311,5 +311,113 @@ describe("a 0.39 database whose owner may create roles (E2E)", () => {
         } finally {
             await opened.close();
         }
+    }, 180_000);
+});
+
+/**
+ * Raw rule SQL that names the old schema for something other than a helper —
+ * Dadaki's shape: every table declared `schema: "rebase"`, and teams readable
+ * through `rebase.team_members`.
+ *
+ * Only the four helpers used to be rewritten. On a database created by 0.40
+ * the policy then named a relation that does not exist, so the table was not
+ * served; on a moved one it bound to the compatibility view, so `cora db
+ * schema-rename --revert` (and the release that drops the compatibility schema)
+ * could not remove it. Every `rebase.<name>` is rewritten to `cora` now.
+ */
+const { defineTable: defineTableE2e, col: colE2e } = await import("../../../server/src/schema/index.js");
+const TEAM_MEMBERS = defineTableE2e("team_members", {
+    schema: "rebase",
+    columns: {
+        id: colE2e.serial().primaryKey(),
+        team_id: colE2e.text().notNull(),
+        user_id: colE2e.text().notNull()
+    },
+    rls: [{ name: "team_members_own_read", operation: "select", using: "user_id = rebase.uid()" }]
+});
+const TEAMS = defineTableE2e("teams", {
+    schema: "rebase",
+    columns: {
+        id: colE2e.text().primaryKey(),
+        name: colE2e.text().notNull()
+    },
+    rls: [{
+        name: "teams_member_read",
+        operation: "select",
+        using: "EXISTS (SELECT 1 FROM rebase.team_members m WHERE m.team_id = {id} AND m.user_id = rebase.uid())"
+    }]
+});
+const WITH_TEAMS = [...BASELINE_TABLES, TEAM_MEMBERS, TEAMS];
+
+/** Policies that depend on anything in the `rebase` schema — a relation or a function. Must be none. */
+async function policiesOnTheOldSchema(url: string): Promise<string[]> {
+    const rows = await query(url, `
+        SELECT DISTINCT pc.relname || '.' || p.polname AS policy
+        FROM pg_depend d
+        JOIN pg_policy p ON d.classid = 'pg_policy'::regclass AND d.objid = p.oid
+        JOIN pg_class pc ON pc.oid = p.polrelid
+        LEFT JOIN pg_class rc ON d.refclassid = 'pg_class'::regclass AND rc.oid = d.refobjid
+        LEFT JOIN pg_proc rp ON d.refclassid = 'pg_proc'::regclass AND rp.oid = d.refobjid
+        JOIN pg_namespace n ON n.oid = COALESCE(rc.relnamespace, rp.pronamespace)
+        WHERE n.nspname = 'rebase'
+        ORDER BY 1`);
+    return rows.map(r => String(r.policy));
+}
+
+/** Ada sees the team she belongs to, through the rule that reads team_members. */
+async function adaSeesHerTeam(url: string): Promise<void> {
+    await query(url.replace("app:app@", "rebase:rebase@"), `
+        INSERT INTO cora.teams (id, name) VALUES ('t-ada', 'Ada''s'), ('t-other', 'Other') ON CONFLICT DO NOTHING;
+        INSERT INTO cora.team_members (team_id, user_id) VALUES ('t-ada', '${ADA}')`);
+    const opened = await openCorabase({ databaseUrl: url, tables: compileSchema(WITH_TEAMS as typeof BASELINE_TABLES) });
+    try {
+        const ada = await opened.withAuth({ uid: ADA, roles: ["user"] });
+        const rows = await ada.sql("SELECT id FROM cora.teams ORDER BY id");
+        expect(rows.map(r => r.id)).toEqual(["t-ada"]);
+    } finally {
+        await opened.close();
+    }
+}
+
+describe("raw rule SQL naming rebase.<table> (E2E)", () => {
+    let container: PgContainer;
+
+    beforeAll(async () => {
+        container = await startPgContainer();
+        await query(container.connectionString, "CREATE ROLE app LOGIN PASSWORD 'app' NOSUPERUSER CREATEROLE NOCREATEDB");
+        await psql(container, "rebase", ROLES_SQL);
+        await psql(container, "rebase", "CREATE DATABASE fresh OWNER app");
+        await restoreBaseline(container, "moved");
+    }, 180_000);
+
+    afterAll(async () => {
+        if (container) await stopPgContainer(container.containerName);
+    }, 60_000);
+
+    it("on a database 0.40 creates, serves the table, its policy reaching cora", async () => {
+        const url = urlFor(container, "fresh");
+        await boot(url, WITH_TEAMS);
+        const [policy] = await query(url, "SELECT pg_get_expr(polqual, polrelid) AS qual FROM pg_policy WHERE polname = 'teams_member_read'");
+        expect(String(policy?.qual)).toContain("cora.team_members");
+        expect(await policiesOnTheOldSchema(url)).toEqual([]);
+        await adaSeesHerTeam(url);
+    }, 180_000);
+
+    it("on a moved database, binds no policy to the compatibility schema, so --revert can run", async () => {
+        const url = urlFor(container, "moved");
+        await boot(url, WITH_TEAMS);
+        expect(await schemas(url)).toEqual({ cora: true, rebase: true, compat: true });
+        expect(await policiesOnTheOldSchema(url)).toEqual([]);
+        await adaSeesHerTeam(url);
+
+        const client = new pg.Client({ connectionString: url });
+        await client.connect();
+        try {
+            const result = await revertCoraSchema(async (text) => (await client.query(text)).rows);
+            expect(result.reverted).toBe(true);
+        } finally {
+            await client.end();
+        }
+        expect(await schemas(url)).toEqual({ cora: false, rebase: true, compat: false });
     }, 180_000);
 });

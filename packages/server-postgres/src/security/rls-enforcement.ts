@@ -11,7 +11,7 @@ import {
     revokeInternalTableSql,
     securityRuleToConditions
 } from "@corabase/common";
-import { adminRequestRoleFor, holdsAdminRole, CORABASE_ADMIN_REQUEST_ROLE, CORABASE_ADMIN_ROLE, CORABASE_SCHEMA, LEGACY_CORABASE_ADMIN_REQUEST_ROLE, LEGACY_CORABASE_USER_ROLE, usesLegacyRlsFunctions, usesRebaseRlsFunctions } from "@corabase/types";
+import { adminRequestRoleFor, holdsAdminRole, CORABASE_ADMIN_REQUEST_ROLE, CORABASE_ADMIN_ROLE, CORABASE_SCHEMA, LEGACY_CORABASE_ADMIN_REQUEST_ROLE, LEGACY_CORABASE_USER_ROLE, legacySchemaReferences, usesLegacyRlsFunctions } from "@corabase/types";
 import { logger } from "@corabase/server";
 import { extractCauseMessage } from "../utils/error-cause";
 import { cliRlsSettings, type GrantsMode, type ProvisionRoleMode, type RequestIdentity, type RlsSettings } from "./rls-settings";
@@ -1825,12 +1825,12 @@ export function warnOnLegacyRlsFunctions(tables: readonly TableRules[]): void {
     for (const table of tables) {
         for (const rule of table.rls.rules) {
             const { usingExpr, withCheckExpr } = securityRuleToConditions(rule);
-            const carriesLegacy = [usingExpr, withCheckExpr]
-                .filter((e): e is PolicyExpression => e !== null)
-                .some(containsLegacyRlsCall);
-            if (!carriesLegacy) continue;
+            const found = { auth: false, rebase: [] as string[] };
+            for (const expr of [usingExpr, withCheckExpr]) if (expr) collectLegacyNames(expr, found);
+            if (!found.auth && found.rebase.length === 0) continue;
 
-            const site = `${table.slug} → "${rule.name ?? "(unnamed rule)"}"`;
+            const names = [...(found.auth ? ["auth.uid() and friends"] : []), ...found.rebase];
+            const site = `${table.slug} → "${rule.name ?? "(unnamed rule)"}" (${names.join(", ")})`;
             if (!sites.includes(site)) sites.push(site);
         }
     }
@@ -1838,30 +1838,36 @@ export function warnOnLegacyRlsFunctions(tables: readonly TableRules[]): void {
     if (sites.length === 0) return;
 
     logger.warn(
-        `These security rules call the RLS helpers by an old name (\`rebase.uid()\` before 0.40, \`auth.uid()\` before 1.0). ` +
-        `They still work — the compiler rewrites them — but the functions now live in the \`${CORABASE_SCHEMA}\` schema ` +
-        `(and \`auth\` is Supabase's). Update the raw SQL in these rules to \`${CORABASE_SCHEMA}.uid()\` ` +
-        `and friends, or switch them to the structured helpers (\`policy.authUid()\`, \`policy.rolesOverlap()\`), ` +
-        `which never had to be spelled by hand. An unnamed rule's policy is re-created under a new name when its SQL ` +
+        `These security rules name things by an old schema (\`rebase.\` before 0.40, \`auth.uid()\` before 1.0). ` +
+        `They still work — the compiler rewrites every \`rebase.<name>\` to \`${CORABASE_SCHEMA}.<name>\`, since 0.40 ` +
+        `the framework's schema and everything declared \`schema: "rebase"\` live in \`${CORABASE_SCHEMA}\` (and \`auth\` is Supabase's). ` +
+        `Update the raw SQL in these rules to \`${CORABASE_SCHEMA}.\`, or use the structured helpers (\`policy.authUid()\`, ` +
+        `\`policy.rolesOverlap()\`) for the helper calls. SQL you run yourself (a psql script, a migration) is not rewritten: ` +
+        `it has to say \`${CORABASE_SCHEMA}.\` too. An unnamed rule's policy is re-created under a new name when its SQL ` +
         `changes; a rule with a \`name\` keeps it:\n\n` +
         sites.map(s => `  • ${s}`).join("\n") + "\n"
     );
 }
 
-/** Whether any `raw` expression in the tree calls a pre-1.0 helper. */
-function containsLegacyRlsCall(expr: PolicyExpression): boolean {
+/** Collects, from every `raw` expression in the tree, whether it calls a pre-1.0 helper and what it names through `rebase.`. */
+function collectLegacyNames(expr: PolicyExpression, found: { auth: boolean; rebase: string[] }): void {
     switch (expr.kind) {
         case "raw":
-            return usesLegacyRlsFunctions(expr.sql) || usesRebaseRlsFunctions(expr.sql);
+            if (usesLegacyRlsFunctions(expr.sql)) found.auth = true;
+            for (const name of legacySchemaReferences(expr.sql)) if (!found.rebase.includes(name)) found.rebase.push(name);
+            return;
         case "and":
         case "or":
-            return expr.operands.some(containsLegacyRlsCall);
+            for (const operand of expr.operands) collectLegacyNames(operand, found);
+            return;
         case "not":
-            return containsLegacyRlsCall(expr.operand);
+            collectLegacyNames(expr.operand, found);
+            return;
         case "existsIn":
-            return containsLegacyRlsCall(expr.where);
+            collectLegacyNames(expr.where, found);
+            return;
         default:
-            return false;
+            return;
     }
 }
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 68be5402961b814c
+sourceHash: 30ac8a2399c028a9
 slug: it/docs/upgrading/0-39-to-0-40
 title: Aggiornare dalla 0.39 alla 0.40
 sidebar_label: 0.39 → 0.40
@@ -82,12 +82,18 @@ qualsiasi cosa — e stampa l'SQL qui sotto.
 - **Con `CORABASE_PROVISION=false`:** il processo rifiuta un database che deve ancora essere
   spostato. Esegui una volta `cora db push` (o `cora db schema-rename`) su di esso.
 - **Nel tuo codice, quando ti fa comodo:** `schema: "rebase"` su una tabella — la tabella degli
-  utenti di ogni scaffold — si legge come `cora`, e l'SQL grezzo di una regola che chiama
-  `rebase.uid()` e simili viene riscritto in compilazione, con un avviso che nomina la regola.
-  Cambiali in `schema: "cora"` e `cora.uid()`. La policy di una regola senza nome viene ricreata
-  con un nuovo nome quando il suo SQL cambia; una regola con `name` lo conserva. L'SQL in
-  `backend/sql`, le tue funzioni e le tue migrazioni continuano a funzionare grazie allo schema
-  di compatibilità.
+  utenti di ogni scaffold — si legge come `cora`. Nell'SQL grezzo di una regola e nei file di
+  `backend/sql`, ogni `rebase.<nome>` — gli helper, le tue tabelle, le tue funzioni — viene
+  riscritto in `cora.<nome>` in compilazione o in esecuzione, con un avviso che nomina la
+  regola o il file. Cambiali in `schema: "cora"` e `cora.`. La policy di una regola senza nome
+  viene ricreata con un nuovo nome quando il suo SQL cambia; una regola con `name` lo conserva.
+- **L'SQL che esegui tu non viene riscritto** — uno script `psql`, uno strumento di
+  migrazione, una funzione creata a mano. Fallo puntare a `cora.` prima di distribuire la 0.40.
+  Su un database già spostato lo schema di compatibilità risponde ancora a `rebase.` per ciò
+  che esisteva al momento dello spostamento, ma un database creato dalla 0.40 (una nuova
+  preview, un branch, un container di test) non ha lo schema `rebase`, e uno script che esegue
+  `CREATE OR REPLACE FUNCTION rebase.<nome>` dopo lo spostamento sostituisce un wrapper di
+  compatibilità, non la tua funzione in `cora`.
 
 ### Deploy graduali
 

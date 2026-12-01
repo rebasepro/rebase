@@ -15,7 +15,7 @@
  * reads it, and the boot warns once. These pin all three.
  */
 import { describe, it, expect } from "@jest/globals";
-import { policy, rewriteLegacyRlsFunctions, usesLegacyRlsFunctions } from "@corabase/types";
+import { policy, rewriteLegacyRlsFunctions, usesLegacyRlsFunctions, rewriteLegacySchemaReferences, legacySchemaReferences } from "@corabase/types";
 import { policyToPostgres } from "./helpers/legacy-policies";
 import { sqlToPolicy, findAnonymousGrants } from "../src/util/policy/sqlToPolicy";
 import { policyToSecurityRule } from "../src/util/policy/policyToSecurityRule";
@@ -40,6 +40,53 @@ describe("rewriteLegacyRlsFunctions", () => {
         expect(usesLegacyRlsFunctions("owner = auth.uid()")).toBe(true);
         expect(usesLegacyRlsFunctions("owner = cora.uid()")).toBe(false);
         expect(usesLegacyRlsFunctions("auth_uid = 1")).toBe(false);
+    });
+});
+
+describe("rewriteLegacySchemaReferences (0.40: rebase → cora)", () => {
+    it("moves every name, not only the helpers: tables, functions, quoted spellings", () => {
+        // Dadaki's rules: a policy over documents that names rebase.document_shares,
+        // and one over teams that calls a helper of its own. On a fresh database
+        // the old spelling named nothing; on a moved one it bound to a view.
+        expect(rewriteLegacySchemaReferences(
+            "EXISTS (SELECT 1 FROM rebase.document_shares s WHERE s.user_id = rebase.uid()) OR rebase.owns_team(team_id)"
+        )).toBe("EXISTS (SELECT 1 FROM cora.document_shares s WHERE s.user_id = cora.uid()) OR cora.owns_team(team_id)");
+        expect(rewriteLegacySchemaReferences('SELECT 1 FROM "rebase"."team_members"')).toBe('SELECT 1 FROM "cora"."team_members"');
+        expect(rewriteLegacySchemaReferences("REBASE.users")).toBe("cora.users");
+    });
+
+    it("rewrites inside a function body, which is code", () => {
+        const body = "CREATE FUNCTION cora.owns_team(t text) RETURNS boolean LANGUAGE sql AS $$ SELECT EXISTS (SELECT 1 FROM rebase.teams WHERE owner = rebase.uid()) $$";
+        expect(rewriteLegacySchemaReferences(body)).toBe(
+            "CREATE FUNCTION cora.owns_team(t text) RETURNS boolean LANGUAGE sql AS $$ SELECT EXISTS (SELECT 1 FROM cora.teams WHERE owner = cora.uid()) $$"
+        );
+    });
+
+    it("leaves literals, comments and names that only contain the word alone", () => {
+        for (const sql of [
+            "host = 'api.rebase.pro'",
+            "note = E'it''s rebase.users \\' still a literal'",
+            "-- rebase.users is the old name\nSELECT 1",
+            "/* rebase.users */ SELECT 1",
+            "myrebase.users",
+            "x.rebase.users",
+            "rebase_user",
+            "\"my.rebase.x\"",
+            "rebase"
+        ]) {
+            expect(rewriteLegacySchemaReferences(sql)).toBe(sql);
+        }
+    });
+
+    it("lists what it rewrites, once each, for the warning", () => {
+        expect(legacySchemaReferences("rebase.uid() = owner AND rebase.owns_team(t) AND rebase.uid() IS NOT NULL"))
+            .toEqual(["rebase.uid", "rebase.owns_team"]);
+        expect(legacySchemaReferences("cora.uid() = owner")).toEqual([]);
+    });
+
+    it("is what the compiler applies to raw rules", () => {
+        expect(policyToPostgres(policy.raw("EXISTS (SELECT 1 FROM rebase.team_members m WHERE m.team_id = {id})")))
+            .not.toContain("rebase.");
     });
 });
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 68be5402961b814c
+sourceHash: 30ac8a2399c028a9
 slug: es/docs/upgrading/0-39-to-0-40
 title: Actualizar de 0.39 a 0.40
 sidebar_label: 0.39 → 0.40
@@ -81,12 +81,19 @@ nada— e imprime el SQL de abajo.
 - **Con `CORABASE_PROVISION=false`:** el proceso rechaza una base de datos que aún tiene que
   mudarse. Ejecuta una vez `cora db push` (o `cora db schema-rename`) contra ella.
 - **En tu código, cuando te convenga:** `schema: "rebase"` en una tabla —la tabla de usuarios
-  de cada scaffold— se lee como `cora`, y el SQL directo de una regla que llama a
-  `rebase.uid()` y compañía se reescribe al compilar, con un aviso que nombra la regla.
-  Cámbialos a `schema: "cora"` y `cora.uid()`. La política de una regla sin nombre se vuelve a
-  crear con un nombre nuevo cuando cambia su SQL; una regla con `name` lo conserva. El SQL de
-  `backend/sql`, tus propias funciones y tus migraciones siguen funcionando gracias al esquema
-  de compatibilidad.
+  de cada scaffold— se lee como `cora`. En el SQL directo de una regla y en los archivos de
+  `backend/sql`, cada `rebase.<nombre>` —las funciones auxiliares, tus tablas, tus
+  funciones— se reescribe a `cora.<nombre>` al compilar o al ejecutarse, con un aviso que
+  nombra la regla o el archivo. Cámbialos a `schema: "cora"` y `cora.`. La política de una
+  regla sin nombre se vuelve a crear con un nombre nuevo cuando cambia su SQL; una regla con
+  `name` lo conserva.
+- **El SQL que ejecutas tú no se reescribe** —un script de `psql`, una herramienta de
+  migraciones, una función que creaste a mano—. Haz que diga `cora.` antes de desplegar la
+  0.40. En una base de datos ya mudada, el esquema de compatibilidad sigue respondiendo a
+  `rebase.` para lo que existía en la mudanza, pero una base de datos que crea la 0.40 (una
+  preview nueva, una rama, un contenedor de pruebas) no tiene esquema `rebase`, y un script
+  que ejecuta `CREATE OR REPLACE FUNCTION rebase.<nombre>` después de la mudanza sustituye un
+  envoltorio de compatibilidad, no tu función en `cora`.
 
 ### Despliegues progresivos
 

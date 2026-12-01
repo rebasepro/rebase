@@ -214,24 +214,133 @@ export const LEGACY_CORABASE_ADMIN_ROLE = "rebase_admin";
 /** The pre-0.40 {@link CORABASE_ADMIN_REQUEST_ROLE}. */
 export const LEGACY_CORABASE_ADMIN_REQUEST_ROLE = "rebase_admin_request";
 
-/** The helper functions raw policy SQL may call, by bare name. */
-const HELPER_CALL = "(uid|jwt|roles|is_anonymous)\\s*\\(\\s*\\)";
-
 /**
- * Rewrites the pre-0.40 helper calls (`rebase.uid()`, `rebase.roles()`,
- * `rebase.jwt()`, `rebase.is_anonymous()`) to the `cora` schema. Anchored like
- * {@link rewriteLegacyRlsFunctions}, which also applies this.
+ * Every reference to the pre-0.40 schema in a fragment of SQL — `rebase.<name>`
+ * and `"rebase".<name>` — found outside string literals and comments.
+ *
+ * Since 0.40 the `rebase` schema is Corabase's: absent on a database created
+ * by 0.40, or the compatibility schema on one that moved, whose functions wrap
+ * and whose views mirror what is now in `cora`. So `rebase.<name>` in SQL a
+ * project writes can only mean the object that lives in `cora` — its own
+ * tables (`schema: "rebase"` reads as `cora`), its own functions, the helpers.
+ *
+ * Every name, not only the four helpers. A rule naming `rebase.team_members`
+ * compiled to a policy that, on a fresh database, called a relation that does
+ * not exist (the table was not served), and on a moved one bound to the
+ * compatibility view, so neither `cora db schema-rename --revert` nor the
+ * release that drops the compatibility schema could remove it.
+ *
+ * Dollar-quoted bodies are code, not literals: a function's body is where a
+ * helper names `rebase.team_members`. Single-quoted literals are left alone
+ * (`'api.rebase.pro'` is a host, not a schema), as is a name that only ends in
+ * `rebase` (`myrebase.x`, `x.rebase.y`).
  */
-export function rewriteRebaseRlsFunctions(sql: string): string {
-    return sql.replace(
-        new RegExp(`\\b${LEGACY_CORABASE_SCHEMA}\\.${HELPER_CALL}`, "gi"),
-        (_match, fn: string) => `${CORABASE_SCHEMA}.${fn.toLowerCase()}()`
-    );
+function scanLegacySchemaReferences(sql: string, onReference: (start: number, quoted: boolean, name: string) => void): void {
+    const n = sql.length;
+    let i = 0;
+    const isIdentChar = (c: string | undefined) => c !== undefined && /[A-Za-z0-9_$]/.test(c);
+    const nameAt = (from: number): string => {
+        if (sql[from] === "\"") {
+            const end = sql.indexOf("\"", from + 1);
+            return end < 0 ? sql.slice(from) : sql.slice(from, end + 1);
+        }
+        let end = from;
+        while (end < n && isIdentChar(sql[end])) end++;
+        return sql.slice(from, end);
+    };
+    while (i < n) {
+        const c = sql[i];
+        // Single-quoted literal, E'…' included ('' and \' both escape a quote).
+        if (c === "'") {
+            const backslashEscapes = i > 0 && (sql[i - 1] === "E" || sql[i - 1] === "e") && !isIdentChar(sql[i - 2]);
+            i++;
+            while (i < n) {
+                if (backslashEscapes && sql[i] === "\\") { i += 2; continue; }
+                if (sql[i] === "'") {
+                    if (sql[i + 1] === "'") { i += 2; continue; }
+                    break;
+                }
+                i++;
+            }
+            i++;
+            continue;
+        }
+        if (c === "-" && sql[i + 1] === "-") {
+            const end = sql.indexOf("\n", i);
+            i = end < 0 ? n : end + 1;
+            continue;
+        }
+        if (c === "/" && sql[i + 1] === "*") {
+            const end = sql.indexOf("*/", i + 2);
+            i = end < 0 ? n : end + 2;
+            continue;
+        }
+        const prev = sql[i - 1];
+        if (!isIdentChar(prev) && prev !== "." && prev !== "\"") {
+            if (sql.startsWith(`"${LEGACY_CORABASE_SCHEMA}".`, i)) {
+                const from = i + LEGACY_CORABASE_SCHEMA.length + 3;
+                onReference(i, true, nameAt(from));
+                i = from;
+                continue;
+            }
+            if (sql.slice(i, i + LEGACY_CORABASE_SCHEMA.length + 1).toLowerCase() === `${LEGACY_CORABASE_SCHEMA}.`
+                && (sql[i + LEGACY_CORABASE_SCHEMA.length + 1] === "\"" || isIdentChar(sql[i + LEGACY_CORABASE_SCHEMA.length + 1]))) {
+                const from = i + LEGACY_CORABASE_SCHEMA.length + 1;
+                onReference(i, false, nameAt(from));
+                i = from;
+                continue;
+            }
+        }
+        // A double-quoted identifier is skipped whole, so `"my.rebase.x"` is one name.
+        if (c === "\"") {
+            const end = sql.indexOf("\"", i + 1);
+            i = end < 0 ? n : end + 1;
+            continue;
+        }
+        i++;
+    }
 }
 
-/** Whether a fragment of SQL still calls the pre-0.40 `rebase.*` helpers. */
+/**
+ * Rewrites every pre-0.40 schema reference (`rebase.<name>`, `"rebase".<name>`)
+ * to `cora`. See {@link scanLegacySchemaReferences} for what counts.
+ */
+export function rewriteLegacySchemaReferences(sql: string): string {
+    const edits: Array<{ start: number; quoted: boolean }> = [];
+    scanLegacySchemaReferences(sql, (start, quoted) => { edits.push({ start, quoted }); });
+    if (edits.length === 0) return sql;
+    let out = "";
+    let at = 0;
+    for (const { start, quoted } of edits) {
+        const length = LEGACY_CORABASE_SCHEMA.length + (quoted ? 2 : 0);
+        out += sql.slice(at, start) + (quoted ? `"${CORABASE_SCHEMA}"` : CORABASE_SCHEMA);
+        at = start + length;
+    }
+    return out + sql.slice(at);
+}
+
+/** The names a fragment of SQL still reaches through the pre-0.40 schema, `rebase.team_members` style, in order, once each. */
+export function legacySchemaReferences(sql: string): string[] {
+    const names: string[] = [];
+    scanLegacySchemaReferences(sql, (_start, _quoted, name) => {
+        const shown = `${LEGACY_CORABASE_SCHEMA}.${name}`;
+        if (!names.includes(shown)) names.push(shown);
+    });
+    return names;
+}
+
+/**
+ * Rewrites the pre-0.40 schema in raw policy SQL: the helper calls
+ * (`rebase.uid()`, …) and every other `rebase.<name>`. Applied by
+ * {@link rewriteLegacyRlsFunctions}.
+ */
+export function rewriteRebaseRlsFunctions(sql: string): string {
+    return rewriteLegacySchemaReferences(sql);
+}
+
+/** Whether a fragment of SQL still names anything through the pre-0.40 `rebase` schema. */
 export function usesRebaseRlsFunctions(sql: string): boolean {
-    return new RegExp(`\\b${LEGACY_CORABASE_SCHEMA}\\.${HELPER_CALL}`, "i").test(sql);
+    return legacySchemaReferences(sql).length > 0;
 }
 
 // The pre-Corabase names of these constants. Their values follow the

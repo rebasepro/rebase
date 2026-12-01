@@ -36,6 +36,8 @@
  * run in a transaction (`CREATE INDEX CONCURRENTLY`, `VACUUM`): it already runs
  * in one.
  */
+import { logger } from "@corabase/server";
+import { CORABASE_SCHEMA, legacySchemaReferences, rewriteLegacySchemaReferences } from "@corabase/types";
 import { planSqlFiles, SQL_FILES_LEDGER_SQL, type SqlFile, type SqlFilesPlan } from "./sql-files";
 
 /** One connection, simple query protocol: a multi-statement string runs whole. */
@@ -143,7 +145,7 @@ export async function applySqlFilesOn(
                 continue;
             }
             try {
-                await session.query(file.sql);
+                await session.query(sqlToRun(file));
             } catch (err) {
                 throw new SqlFileError(file.name, err);
             }
@@ -222,4 +224,23 @@ export async function openSqlFilesSession(client: unknown): Promise<OpenedSqlFil
     }
     if (isPgLikeClient(client)) return { ...pgClientSqlFilesSession(client), release: () => undefined };
     return undefined;
+}
+
+/**
+ * The text a file runs as: its own, with every pre-0.40 schema reference
+ * (`rebase.<name>`) moved to `cora`, and a warning naming the file when there
+ * was one. Since 0.40 the `rebase` schema is Corabase's (absent, or the
+ * compatibility schema), so a file creating `rebase.owns_team` on a fresh
+ * database failed, and on a moved one replaced a compatibility wrapper the next
+ * boot puts back. The ledger keeps the file's own hash: a file applied before
+ * the move does not run again because of this.
+ */
+function sqlToRun(file: SqlFile): string {
+    const names = legacySchemaReferences(file.sql);
+    if (names.length === 0) return file.sql;
+    logger.warn(
+        `backend/sql/${file.name} names ${names.join(", ")} — the schema that is \`${CORABASE_SCHEMA}\` since 0.40. ` +
+        `It runs with \`${CORABASE_SCHEMA}.\` in their place; change the file to say \`${CORABASE_SCHEMA}.\`.`
+    );
+    return rewriteLegacySchemaReferences(file.sql);
 }

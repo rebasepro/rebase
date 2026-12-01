@@ -1,5 +1,5 @@
 ---
-sourceHash: 68be5402961b814c
+sourceHash: 30ac8a2399c028a9
 slug: fr/docs/upgrading/0-39-to-0-40
 title: Passer de la 0.39 à la 0.40
 sidebar_label: 0.39 → 0.40
@@ -84,12 +84,19 @@ ci-dessous.
 - **Avec `CORABASE_PROVISION=false` :** le processus refuse une base qui doit encore être
   déplacée. Exécutez une fois `cora db push` (ou `cora db schema-rename`) contre elle.
 - **Dans votre code, quand cela vous convient :** `schema: "rebase"` sur une table — la table
-  des utilisateurs de chaque scaffold — se lit `cora`, et le SQL brut d'une règle qui appelle
-  `rebase.uid()` et consorts est réécrit à la compilation, avec un avertissement qui nomme la
-  règle. Remplacez-les par `schema: "cora"` et `cora.uid()`. La politique d'une règle sans nom
-  est recréée sous un nouveau nom quand son SQL change ; une règle avec un `name` le garde. Le
-  SQL de `backend/sql`, vos propres fonctions et vos migrations continuent de fonctionner grâce
-  au schéma de compatibilité.
+  des utilisateurs de chaque scaffold — se lit `cora`. Dans le SQL brut d'une règle et dans
+  les fichiers de `backend/sql`, chaque `rebase.<nom>` — les fonctions d'aide, vos tables, vos
+  fonctions — est réécrit en `cora.<nom>` à la compilation ou à l'exécution, avec un
+  avertissement qui nomme la règle ou le fichier. Remplacez-les par `schema: "cora"` et
+  `cora.`. La politique d'une règle sans nom est recréée sous un nouveau nom quand son SQL
+  change ; une règle avec un `name` le garde.
+- **Le SQL que vous exécutez vous-même n'est pas réécrit** — un script `psql`, un outil de
+  migration, une fonction créée à la main. Faites-lui dire `cora.` avant de déployer la 0.40.
+  Sur une base déjà déplacée, le schéma de compatibilité répond encore à `rebase.` pour ce qui
+  existait au moment du déplacement, mais une base que crée la 0.40 (une nouvelle preview, une
+  branche, un conteneur de test) n'a pas de schéma `rebase`, et un script qui exécute
+  `CREATE OR REPLACE FUNCTION rebase.<nom>` après le déplacement remplace une enveloppe de
+  compatibilité, pas votre fonction dans `cora`.
 
 ### Déploiements progressifs
 
