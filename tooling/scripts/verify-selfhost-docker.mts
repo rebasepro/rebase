@@ -22,7 +22,7 @@
  * breaks the boot fails here rather than after a release. Point it at a
  * published tag instead when that is what you want to test:
  *
- *     CORABASE_IMAGE=rebasepro/server:0.40.0 node --import tsx tooling/scripts/verify-selfhost-docker.mts
+ *     CORABASE_IMAGE=rebasepro/server:0.41.0 node --import tsx tooling/scripts/verify-selfhost-docker.mts
  *
  * Needs Docker, and takes minutes rather than seconds — it belongs in the `e2e`
  * job, not in the sequential `checks` job where a slow step delays every gate

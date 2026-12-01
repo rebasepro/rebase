@@ -1,6 +1,6 @@
 {
   "name": "@corabase/inference",
-  "version": "0.40.0",
+  "version": "0.41.0",
   "description": "Infer a Corabase collection schema from existing data (Corabase is the open-source Postgres BaaS).",
   "keywords": [
     "corabase",

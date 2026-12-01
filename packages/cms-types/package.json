@@ -1,6 +1,6 @@
 {
   "name": "@corabase/cms-types",
-  "version": "0.40.0",
+  "version": "0.41.0",
   "description": "Type definitions for the admin panel (CMS and Studio) of Corabase, the open-source Postgres BaaS",
   "keywords": [
     "corabase",

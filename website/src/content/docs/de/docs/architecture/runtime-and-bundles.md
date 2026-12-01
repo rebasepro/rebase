@@ -1,5 +1,5 @@
 ---
-sourceHash: cabd4dba3b7f636e
+sourceHash: 629e6ac8bc07c38d
 title: Runtime und Bundles
 sidebar_label: Runtime & Bundles
 description: Wie ein Corabase-Projekt in ein Projekt-Bundle und eine versionierte Runtime aufgeteilt wird und warum diese Trennung Upgrades, Multi-Repo-Apps und Managed Hosting ermöglicht.
@@ -47,7 +47,7 @@ Es lohnt sich, das Manifest zu verstehen, denn es ist genau das, was eine Runtim
 ```jsonc
 {
   "bundleFormat": 3,
-  "runtime": { "range": "^1", "builtAgainst": "0.40.0", "contract": 1 },
+  "runtime": { "range": "^1", "builtAgainst": "0.41.0", "contract": 1 },
   "schemaVersion": "v2:3f0c9a1e7d2b5c48",
   "kind": "backend",
   "entry": {
@@ -88,7 +88,7 @@ Zwei Versionsnummern bestimmen, ob ein Bundle und eine Runtime zusammenarbeiten 
 Aus diesem Grund ist ein Upgrade von Corabase in einem selbst gehosteten Deployment lediglich eine Änderung des Tags:
 
 ```yaml
-image: rebasepro/server:0.40.0   # a newer tag — your bundle is untouched
+image: rebasepro/server:0.41.0   # a newer tag — your bundle is untouched
 ```
 
 ## Die Entwicklung nutzt denselben Pfad

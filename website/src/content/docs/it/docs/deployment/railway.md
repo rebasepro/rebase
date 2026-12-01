@@ -1,5 +1,5 @@
 ---
-sourceHash: b460cbfb38612bf6
+sourceHash: 4734eda6e578e5cd
 title: Eseguire il deploy di Corabase su Railway
 description: Esegui il deploy di Corabase su Railway a partire dall'immagine runtime pubblicata e dal bundle del tuo progetto. Mantieni la conformità europea.
 sidebar_label: Railway
@@ -34,7 +34,7 @@ cora build
 Effettua il commit di un `Dockerfile` di tre righe nella root del repository, in modo che il passaggio di build di Railway sia una semplice copia anziché una compilazione:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.40.0
+FROM rebasepro/server:0.41.0
 COPY dist-bundle /bundle
 ```
 

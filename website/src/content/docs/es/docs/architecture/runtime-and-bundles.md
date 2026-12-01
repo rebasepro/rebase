@@ -1,5 +1,5 @@
 ---
-sourceHash: cabd4dba3b7f636e
+sourceHash: 629e6ac8bc07c38d
 title: Runtime y bundles
 sidebar_label: Runtime y bundles
 description: Cómo un proyecto Corabase se divide en un bundle de proyecto y un runtime con versiones, y por qué esa separación es lo que hace posibles las actualizaciones, las aplicaciones multi-repo y el hosting gestionado.
@@ -58,7 +58,7 @@ de aceptar iniciar:
 ```jsonc
 {
   "bundleFormat": 3,
-  "runtime": { "range": "^1", "builtAgainst": "0.40.0", "contract": 1 },
+  "runtime": { "range": "^1", "builtAgainst": "0.41.0", "contract": 1 },
   "schemaVersion": "v2:3f0c9a1e7d2b5c48",
   "kind": "backend",
   "entry": {
@@ -129,7 +129,7 @@ Por esto es que actualizar Corabase en un despliegue autoalojado es simplemente
 un cambio de etiqueta:
 
 ```yaml
-image: rebasepro/server:0.40.0   # a newer tag — your bundle is untouched
+image: rebasepro/server:0.41.0   # a newer tag — your bundle is untouched
 ```
 
 ## El desarrollo utiliza la misma vía

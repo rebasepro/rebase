@@ -1,5 +1,5 @@
 ---
-sourceHash: a51d1f6f4bbad0eb
+sourceHash: b7edaf5d45fa871d
 title: Divisão em vários processos
 sidebar_label: Dividir Processos
 description: Execute um bundle como vários processos cooperantes — uma API, uma camada de funções, um worker — a partir da mesma imagem de runtime publicada, para que uma função customizada pesada deixe de competir com a API de dados.
@@ -273,7 +273,7 @@ split: true
 functions:
   enabled: true
   image:
-    tag: "0.40.0"     # this unit only; the rest stay on the release-wide tag
+    tag: "0.41.0"     # this unit only; the rest stay on the release-wide tag
 ```
 
 Geralmente, vale a pena fixar apenas a tag: o repositório é herdado, portanto trata-se de

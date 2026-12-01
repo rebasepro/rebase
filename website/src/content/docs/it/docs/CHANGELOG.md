@@ -11,6 +11,8 @@ La traduzione è in arrivo. Il contenuto qui sotto è in inglese.
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-01
+
 ### Breaking
 
 - **The runtime contract restarts at 1.** `cora build` writes `runtime.contract: 1`. A bundle built by 0.40.0, which called the same contract 3, is still accepted and read as 1, so nothing needs a rebuild for that. A bundle built with 0.39 or earlier (contract 2, whose driver still expects the `rebase` schema) is refused with "rebuild with `cora build`", and any other number says to upgrade the runtime image. `normalizeRuntimeContract()` in `@corabase/types` holds the rule.

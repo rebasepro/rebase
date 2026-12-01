@@ -1,5 +1,5 @@
 ---
-sourceHash: b460cbfb38612bf6
+sourceHash: 4734eda6e578e5cd
 title: Corabase auf Railway bereitstellen
 description: Stellen Sie Corabase auf Railway über das veröffentlichte Runtime-Image und Ihr Projekt-Bundle bereit. Behalten Sie den EU-Fokus bei.
 sidebar_label: Railway
@@ -34,7 +34,7 @@ cora build
 Committen Sie ein dreizeiliges `Dockerfile` im Root-Verzeichnis des Repositories, damit der Build-Schritt von Railway nur ein Kopiervorgang und keine Kompilierung ist:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.40.0
+FROM rebasepro/server:0.41.0
 COPY dist-bundle /bundle
 ```
 

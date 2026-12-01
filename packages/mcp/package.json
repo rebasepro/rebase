@@ -1,6 +1,6 @@
 {
   "name": "@corabase/mcp",
-  "version": "0.40.0",
+  "version": "0.41.0",
   "description": "Model Context Protocol server for Corabase, the open-source Postgres BaaS — schema, database, document and user tools for AI agents.",
   "keywords": [
     "corabase",

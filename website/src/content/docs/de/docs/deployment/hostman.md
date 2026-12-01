@@ -1,5 +1,5 @@
 ---
-sourceHash: f7cc470ad229ac79
+sourceHash: c970eb7f8c9e79b1
 title: Corabase auf Hostman bereitstellen
 description: Ein rebase init-Projekt auf Hostman bereitstellen – App Platform mit Managed PostgreSQL und S3-Speicher oder ein Cloud-Server mit der projekteigenen Compose-Datei.
 sidebar_label: Hostman
@@ -64,7 +64,7 @@ COPY . .
 RUN npx -y pnpm@11 install --frozen-lockfile && npx -y pnpm@11 run build
 
 # The published runtime, with nothing added but the bundle
-FROM rebasepro/server:0.40.0
+FROM rebasepro/server:0.41.0
 COPY --from=build --chown=node:node /app/dist-bundle /bundle
 ```
 

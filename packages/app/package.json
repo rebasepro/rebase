@@ -1,6 +1,6 @@
 {
   "name": "@corabase/app",
-  "version": "0.40.0",
+  "version": "0.41.0",
   "description": "Framework-agnostic runtime for the admin panel of Corabase, the open-source Postgres BaaS",
   "keywords": [
     "corabase",

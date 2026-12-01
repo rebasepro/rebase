@@ -1,6 +1,6 @@
 {
   "name": "@corabase/forms",
-  "version": "0.40.0",
+  "version": "0.41.0",
   "description": "Schema-driven form components for Corabase, the open-source Postgres BaaS.",
   "keywords": [
     "corabase",
