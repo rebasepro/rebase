@@ -64,31 +64,31 @@ const CONTROL_PLANE_FUNCTIONS: Record<string, Status> = {
     "stripe-billing": "served",
     studio: "served",
     "verify-domain": "served",
+    // Landed on saas main from sweep/2026-10-24, feat/cloud-seam,
+    // feat/db-external-access, feat/db-scaling and project-transfer-between-orgs.
+    audit: "served",
+    credentials: "served",
+    "db-access": "served",
+    invites: "served",
+    maintenance: "served",
+    // `cora cloud access`: project roles, saas `functions/project-access.ts`.
+    "project-access": "served",
+    "project-transfer": "served",
+    usage: "served",
 
     // `projects info` reads it for a "Storage" line and drops the line when
     // it fails, which it now always does.
     capacity: { removed: "2ec7a80 Delete the shared database tier" },
 
-    audit: { pending: "sweep/2026-10-24" },
-    credentials: { pending: "sweep/2026-10-24" },
-    invites: { pending: "sweep/2026-10-24" },
-    // `cora cloud access`: project roles, built with saas `functions/project-access.ts`.
-    "project-access": { pending: "feat/cloud-seam" },
-    notifications: { pending: "sweep/2026-10-24" },
-    usage: { pending: "sweep/2026-10-24" },
-    "db-access": { pending: "feat/db-external-access" },
-    maintenance: { pending: "feat/db-scaling" },
-    "project-transfer": { pending: "claude/project-transfer-between-orgs-6f3564" }
+    // Pending on saas sweep/2026-10-24.
+    notifications: { pending: "sweep/2026-10-24" }
 };
 
 /**
  * Routes the CLI calls on a function that IS served, which that function does
  * not have yet. `route` is the path the function's own Hono app would declare.
  */
-const PENDING_ROUTES: Array<{ fn: string; route: string; pending: string }> = [
-    { fn: "stripe-billing", route: "/invoices/", pending: "sweep/2026-10-24" },
-    { fn: "stripe-billing", route: "/upcoming/", pending: "sweep/2026-10-24" }
-];
+const PENDING_ROUTES: Array<{ fn: string; route: string; pending: string }> = [];
 
 const CLOUD_DIR = __dirname;
 const MONOREPO_ROOT = path.resolve(__dirname, "../../../../..");
