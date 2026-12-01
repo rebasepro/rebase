@@ -127,6 +127,7 @@ test.describe("collection views", () => {
 
         const preset = page.getByRole("button", { name: "Shipped orders" });
         await preset.click();
+        await expect(preset).toHaveAttribute("aria-pressed", "true");
         await expect(page).toHaveURL(/status/);
         await expect(items(page).first()).toBeVisible();
         // Every row on screen is a shipped one.
@@ -136,7 +137,11 @@ test.describe("collection views", () => {
             for (const name of names) expect(name).toContain("Shipped");
         }).toPass({ timeout: 15_000 });
 
+        // Toggle it off only once the chip reads as on: a click that lands
+        // before the controller has the preset's filter would switch it on again.
         await preset.click();
+        await expect(preset).toHaveAttribute("aria-pressed", "false");
+        await expect(page).not.toHaveURL(/status/);
         await expect(async () => {
             const names = await items(page).evaluateAll(elements => elements.map(element => element.textContent ?? ""));
             expect(names.some(name => !name.includes("Shipped"))).toBe(true);

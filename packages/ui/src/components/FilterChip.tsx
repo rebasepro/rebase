@@ -52,6 +52,9 @@ export const FilterChip = React.forwardRef<HTMLButtonElement, FilterChipProps>(f
         <button
             ref={ref}
             type="button"
+            // A preset chip is a toggle: say whether it is on, for screen
+            // readers and for anything that waits on the state.
+            aria-pressed={active}
             onClick={onClick}
             disabled={disabled}
             className={cls(
