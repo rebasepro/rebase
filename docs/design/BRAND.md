@@ -352,7 +352,7 @@ With `prefers-reduced-motion`, the art stays and the motion stops.
 
 The second instrument is the **field**: the same library as a smooth plane,
 colours blended wide, used where the art is the picture and no type sits on
-it: blog artwork, blog preview cards, the films and the console's stage. Its
+it: blog artwork, blog preview cards and the films. Its
 palette is ultramarine `#2E0EC7`, blue, cyan, coral and a deep blue `#1B1A8A`,
 unchanged, and it is the only place coral and the blues share a frame.
 
