@@ -19,6 +19,7 @@ import { redactConnectionPasswords } from "./utils/connection-string";
 
 /** The flags of `cora db schema-rename`. Named `…FLAGS` so the docs verifier reads them. */
 export const SCHEMA_RENAME_FLAGS = {
+    "--database-url": String,
     "--revert": Boolean,
     "--yes": Boolean,
     "-y": "--yes"
@@ -27,6 +28,8 @@ export const SCHEMA_RENAME_FLAGS = {
 export interface SchemaRenameLine {
     revert: boolean;
     yes: boolean;
+    /** `--database-url`, relayed by the CLI or passed to the driver directly. */
+    databaseUrl?: string;
 }
 
 /** Parse `["db", "schema-rename", …]`. Throws, with nothing run, on a stray word or an undeclared flag. */
@@ -37,13 +40,14 @@ export function parseSchemaRenameLine(rawArgs: readonly string[]): SchemaRenameL
             `\`cora db schema-rename\` takes no argument "${redactConnectionPasswords(args._[0])}". Nothing was run.`
         );
     }
-    return { revert: args["--revert"] === true, yes: args["--yes"] === true };
+    const databaseUrl = args["--database-url"];
+    return { revert: args["--revert"] === true, yes: args["--yes"] === true, ...(databaseUrl ? { databaseUrl } : {}) };
 }
 
 /** `cora db schema-rename [--revert] [--yes]`. */
 export async function schemaRenameCommand(rawArgs: string[]): Promise<void> {
     const line = parseSchemaRenameLine(rawArgs);
-    const databaseUrl = process.env.DATABASE_URL || process.env.ADMIN_CONNECTION_STRING;
+    const databaseUrl = line.databaseUrl || process.env.DATABASE_URL || process.env.ADMIN_CONNECTION_STRING;
     if (!databaseUrl) {
         outError(chalk.red("✗ DATABASE_URL is not set. Make sure your .env file is configured."));
         process.exit(1);

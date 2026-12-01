@@ -339,11 +339,44 @@ async function syncCompatFunctions(session: RawSqlRunner): Promise<void> {
                 .test(`${identity} ${String(fn.result)}`);
         const statement = wrappable ? wrapperFor(fn, name) : await copyOf(session, Number(fn.oid));
         if (!statement) continue;
-        // A changed result type cannot be replaced in place.
-        if (existing?.present === true) await session(`DROP ${kind} ${target}`);
-        await session(statement);
+        // Replaced in place where Postgres allows it, so a policy or view of
+        // yours that depends on the wrapper keeps it. Only a changed result
+        // type needs a drop, and a drop something depends on is refused: then
+        // the old wrapper stays, said once, and the boot goes on. Each try in
+        // a savepoint, since this runs inside the move's transaction.
+        let done = await attempt(session, async () => {
+            await session(statement);
+        });
+        if (!done && existing?.present === true) {
+            done = await attempt(session, async () => {
+                await session(`DROP ${kind} ${target}`);
+                await session(statement);
+            });
+        }
+        if (!done) {
+            logger.warn(
+                `⚠️ The compatibility function ${target} could not be brought in step with ${CORABASE_SCHEMA}.${name}: ` +
+                "something depends on its old definition. It keeps working as it was; drop what depends on it, or point that at the " +
+                `${CORABASE_SCHEMA} name, and the next boot replaces it.`
+            );
+            continue;
+        }
         await session(`COMMENT ON ${kind} ${target} IS ${literal(stamp)}`);
         await mirrorExecuteGrants(session, Number(fn.oid), target);
+    }
+}
+
+/** Run `work` in a savepoint; `false`, and nothing of it kept, if it fails. */
+async function attempt(session: RawSqlRunner, work: () => Promise<void>): Promise<boolean> {
+    await session("SAVEPOINT corabase_compat");
+    try {
+        await work();
+        await session("RELEASE SAVEPOINT corabase_compat");
+        return true;
+    } catch {
+        await session("ROLLBACK TO SAVEPOINT corabase_compat");
+        await session("RELEASE SAVEPOINT corabase_compat");
+        return false;
     }
 }
 
