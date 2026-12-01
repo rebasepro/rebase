@@ -66,11 +66,17 @@ interface CorpusEntry {
     /** Marker text the bundle's index.html contains, when it serves one. */
     indexMarker?: string;
     /**
-     * A bundle this runtime refuses at manifest read: formats 1 and 2, built
-     * from `config/collections`. Asserted to be refused with the codemod named,
-     * and never booted.
+     * A bundle this runtime refuses at manifest read, and why — asserted to be
+     * refused with its way out named, and never booted:
+     *
+     * - `"layout"`: formats 1 and 2, built from `config/collections`; the
+     *   refusal names the codemod.
+     * - `"contract"`: a format-3 bundle of an earlier runtime contract (v2,
+     *   before 0.40 moved the database side to `cora`); the refusal says to
+     *   rebuild. On the managed tier such a bundle stays on an image of its
+     *   own contract until it is.
      */
-    refused?: true;
+    refused?: "layout" | "contract";
     /**
      * The table a booted backend bundle is read from and written to: its slug
      * under `/api/data`, and a row the table accepts from a service key. Every
@@ -88,26 +94,33 @@ const CORPUS: CorpusEntry[] = [
         describe: "bundle format 1 — `mode: cms`, a bundled admin at entry.admin",
         kind: "backend",
         indexMarker: "CORPUS_FORMAT1_ADMIN_INDEX",
-        refused: true
+        refused: "layout"
     },
     {
         dir: "format2-backend",
         describe: "bundle format 2 — `kind: backend`, entry.static as a list",
         kind: "backend",
         indexMarker: "CORPUS_FORMAT2_SITE_INDEX",
-        refused: true
+        refused: "layout"
     },
     {
         dir: "format2-static",
         describe: "bundle format 2 — `kind: static`, no database at all",
         kind: "static",
         indexMarker: "CORPUS_STATIC_INDEX",
-        refused: true
+        refused: "layout"
     },
     {
         dir: "format3-tables",
-        describe: "bundle format 3 — runtime contract 2, `backend/schema` at entry.tables, entry.uiConfig; " +
-            "the reference app's backend as 0.31 builds it",
+        describe: "bundle format 3 — runtime contract 2, the reference app's backend as 0.31 builds it; " +
+            "refused since contract 3 (0.40), whose database side is `cora`",
+        kind: "backend",
+        refused: "contract"
+    },
+    {
+        dir: "format3-contract3",
+        describe: "bundle format 3 — runtime contract 3, `backend/schema` at entry.tables, entry.uiConfig; " +
+            "the reference app's backend as 0.40 builds it",
         kind: "backend",
         // No slug (NOT NULL, unique): the `beforeSave` hook frozen in the
         // bundle derives it from the title, so the write proves the bundle's
@@ -129,7 +142,7 @@ const { bootFromBundle } = await import(`${ROOT}/packages/server/src/boot/boot.t
 const { readBundleManifest } = await import(`${ROOT}/packages/server/src/boot/bundle.ts`);
 const { loadBackendSchema, compileLoadedSchema } = await import(`${ROOT}/packages/server/src/schema/load-schema.ts`);
 const { computeSchemaVersion } = await import(`${ROOT}/packages/types/src/types/schema_version.ts`);
-const { LEGACY_LAYOUT_REMEDY } = await import(`${ROOT}/packages/types/src/index.ts`);
+const { LEGACY_LAYOUT_REMEDY, RUNTIME_CONTRACT_VERSION } = await import(`${ROOT}/packages/types/src/index.ts`);
 
 // One database, many bundles. Each fixture's schema owns distinct tables, so
 // they can share it without colliding — and sharing is closer to the truth than
@@ -233,8 +246,15 @@ const staged: string[] = [];
  * not exist in the fleet any more. (Run against the format-3 fixture they fail
  * on loading: they import `loadCollectionsFromDirectory`, which the runtime no
  * longer exports.) 0.31.0 is the first published driver that builds format 3.
+ *
+ * Empty again since runtime contract 3 (0.40), for the same reason: 0.31.0
+ * through 0.39.x build contract-2 bundles, which this runtime refuses at
+ * manifest read (`format3-tables` asserts it), so no accepted bundle carries
+ * one. Run here they would provision an empty `cora.users` beside a database's
+ * real `rebase.users` — the reason for the contract. 0.40.0 is the first entry
+ * once it is published.
  */
-const DRIVER_SKEW: string[] = ["0.31.0"];
+const DRIVER_SKEW: string[] = [];
 
 /**
  * The fixture the skew pass exercises — current format, real tables, real
@@ -263,7 +283,7 @@ const SKEW_FIXTURE = CORPUS.find(e => e.kind === "backend" && !e.refused)?.dir;
  * If a runtime change moves it, the assertion below fails in both directions:
  * a driver that could provision and now cannot, and a floor that quietly slid.
  */
-const PROVISIONING_FLOOR = "0.31.0";
+const PROVISIONING_FLOOR = "0.40.0";
 
 /** Numeric-segment compare, enough for the pinned `x.y.z` list above. */
 function gte(a: string, b: string): boolean {
@@ -480,8 +500,8 @@ async function runSkewPass(): Promise<void> {
     if (DRIVER_SKEW.length === 0) {
         // Announced, never silent: see DRIVER_SKEW for why the list is empty.
         console.log(
-            `\n\x1b[33m▸ version skew: no published driver builds bundle format 3 yet\x1b[0m \x1b[2m— ` +
-            `the bundles older drivers live in are refused above; add 0.31.0 to DRIVER_SKEW when it ships\x1b[0m`
+            `\n\x1b[33m▸ version skew: no published driver builds a runtime-contract-${RUNTIME_CONTRACT_VERSION} bundle yet\x1b[0m \x1b[2m— ` +
+            `the bundles older drivers live in are refused above; add 0.40.0 to DRIVER_SKEW when it is published\x1b[0m`
         );
         return;
     }
@@ -595,16 +615,21 @@ async function runSkewPass(): Promise<void> {
  */
 async function verifyBundle(entry: CorpusEntry, bundleDir: string): Promise<void> {
     if (entry.refused) {
-        // The runtime's answer to a bundle built before tables: refused at
-        // manifest read, before anything boots, with the way out in the hint.
-        // A refusal without the codemod named is a tenant with no next step.
+        // Refused at manifest read, before anything boots, with the way out in
+        // the hint. A refusal without its remedy is a tenant with no next step.
+        const why = entry.refused === "layout" ? "built from config/collections" : "an earlier runtime contract";
         try {
             readBundleManifest(bundleDir);
-            check("refused at manifest read (built from config/collections)", false, "the manifest was accepted");
+            check(`refused at manifest read (${why})`, false, "the manifest was accepted");
         } catch (err) {
             const said = err instanceof Error ? `${err.message} ${"hint" in err ? String(err.hint) : ""}` : String(err);
-            check("refused at manifest read (built from config/collections)", true);
-            check("the refusal names the codemod", said.includes(LEGACY_LAYOUT_REMEDY), said.slice(0, 160));
+            check(`refused at manifest read (${why})`, true);
+            if (entry.refused === "layout") {
+                check("the refusal names the codemod", said.includes(LEGACY_LAYOUT_REMEDY), said.slice(0, 160));
+            } else {
+                check("the refusal names the contract and says to rebuild",
+                    /runtime contract v\d+/.test(said) && said.includes("cora build"), said.slice(0, 200));
+            }
         }
         return;
     }

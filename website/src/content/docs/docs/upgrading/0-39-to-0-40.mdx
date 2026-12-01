@@ -2,12 +2,12 @@
 slug: docs/upgrading/0-39-to-0-40
 title: Upgrading 0.39 to 0.40
 sidebar_label: 0.39 → 0.40
-description: The breaking change 0.40 carries for an app on 0.39 — the database side is cora too, so the rebase schema becomes cora in place, the helpers are cora.uid() and friends, and requests run as cora_user, with the old names kept working.
+description: The breaking changes 0.40 carries for an app on 0.39 — the database side is cora too, so the rebase schema becomes cora in place, the helpers are cora.uid() and friends, and requests run as cora_user, with the old names kept working. A bundle built before 0.40 needs a rebuild.
 ---
 
 # Upgrading 0.39 → 0.40
 
-This is the `### Breaking` entry 0.40 carries for an app on 0.39.
+These are the `### Breaking` entries 0.40 carries for an app on 0.39.
 
 ---
 
@@ -118,6 +118,30 @@ In a later release, once no deployment of 0.39 or earlier remains. That release 
 so in its changelog; until then, the `rebase` schema is Corabase's, and safe to leave
 alone. A backup includes it: `cora db backup --exclude-schema` refuses to leave out
 `cora` or `rebase`.
+
+---
+
+## 145. A bundle built before 0.40 needs a rebuild
+
+**Who this hits:** a project deployed as a bundle — on Corabase Cloud, or self-hosted
+with the runtime image — whose bundle was built before 0.40.
+
+**What changed:** the runtime contract is 3. A bundle carries its own driver
+(`@corabase/server-postgres` is installed from the bundle's dependencies), but the
+framework packages the driver reads its names from come from the runtime image. A 0.39
+driver under a 0.40 image would be told the schema is `cora` without knowing how to move
+a database there, so against a database still on `rebase` it would create an empty
+`cora.users` beside the real one. Only a 0.40 driver moves a database.
+
+**The symptom you would see:** on a self-hosted image of 0.40, a bundle of 0.39 or
+earlier does not boot. The runtime refuses it when it reads the manifest, before it
+touches the database: "This bundle targets runtime contract v2, but this runtime
+implements v3", and the hint says to rebuild it with `cora build`. On Corabase Cloud
+you see nothing: a project stays on its current runtime until you deploy it again.
+
+**What to do:** upgrade the project's packages to 0.40, rebuild and deploy — `cora cloud
+deploy` on Corabase Cloud, `cora build` and your own deploy when self-hosted. That
+deploy is what moves the database to `cora` (section 144).
 
 See [Row-level security](/docs/collections/security-rules/) for the helpers,
 [`cora db`](/docs/cli/database/) for the commands, and [the changelog](/docs/changelog/)

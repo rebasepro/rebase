@@ -1,14 +1,14 @@
 ---
-sourceHash: 086f60fc4e717511
+sourceHash: 68be5402961b814c
 slug: es/docs/upgrading/0-39-to-0-40
 title: Actualizar de 0.39 a 0.40
 sidebar_label: 0.39 → 0.40
-description: El cambio incompatible que trae la 0.40 para una aplicación en la 0.39 — la base de datos también es cora, así que el esquema rebase pasa a llamarse cora en el sitio, las funciones auxiliares son cora.uid() y compañía, y las solicitudes se ejecutan como cora_user, mientras los nombres antiguos siguen funcionando.
+description: Los cambios incompatibles que trae la 0.40 para una aplicación en la 0.39 — la base de datos también es cora, así que el esquema rebase pasa a llamarse cora en el sitio, las funciones auxiliares son cora.uid() y compañía, y las solicitudes se ejecutan como cora_user, mientras los nombres antiguos siguen funcionando. Un bundle anterior a la 0.40 tiene que volver a construirse.
 ---
 
 # Actualizar de 0.39 → 0.40
 
-Esta es la entrada `### Breaking` que trae la 0.40 para una aplicación en la 0.39.
+Estas son las entradas `### Breaking` que trae la 0.40 para una aplicación en la 0.39.
 
 ---
 
@@ -121,6 +121,31 @@ En una versión posterior, cuando no quede ningún despliegue de la 0.39 o anter
 lo dirá en su changelog; hasta entonces, el esquema `rebase` es de Corabase y puedes dejarlo
 como está. Una copia de seguridad lo incluye: `cora db backup --exclude-schema` se niega a dejar
 fuera `cora` o `rebase`.
+
+---
+
+## 145. Un bundle anterior a la 0.40 tiene que volver a construirse
+
+**A quién afecta:** a un proyecto que se despliega como bundle —en Corabase Cloud, o
+autoalojado con la imagen del runtime— cuyo bundle se construyó antes de la 0.40.
+
+**Qué cambió:** el contrato del runtime es el 3. Un bundle lleva su propio driver
+(`@corabase/server-postgres` se instala a partir de las dependencias del bundle), pero
+los paquetes del framework de los que el driver lee sus nombres vienen de la imagen del
+runtime. A un driver de la 0.39 bajo una imagen de la 0.40 se le diría que el esquema se
+llama `cora` sin que sepa mover una base de datos allí, así que contra una base de datos
+que sigue en `rebase` crearía un `cora.users` vacío junto al de verdad. Solo un driver
+de la 0.40 mueve una base de datos.
+
+**El síntoma que verías:** en una imagen autoalojada de la 0.40, un bundle de la 0.39 o
+anterior no arranca. El runtime lo rechaza al leer el manifiesto, antes de tocar la base
+de datos: «This bundle targets runtime contract v2, but this runtime implements v3», y la
+pista dice que lo vuelvas a construir con `cora build`. En Corabase Cloud no ves nada: un
+proyecto se queda en su runtime actual hasta que lo vuelvas a desplegar.
+
+**Qué hacer:** sube los paquetes del proyecto a la 0.40, vuelve a construir y despliega
+—`cora cloud deploy` en Corabase Cloud, `cora build` y tu propio despliegue si lo
+autoalojas—. Ese despliegue es el que mueve la base de datos a `cora` (sección 144).
 
 Consulta [Seguridad a nivel de fila](/docs/collections/security-rules/) para las funciones auxiliares,
 [`cora db`](/docs/cli/database/) para los comandos y [el changelog](/docs/changelog/)

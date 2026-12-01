@@ -16,6 +16,8 @@
 
   In your code, nothing has to change at once. `schema: "rebase"` on a table (every scaffold's users table) reads as `cora`, and raw SQL in a rule that calls `rebase.uid()` and friends is rewritten on compile, with a warning naming the rule. An unnamed rule's policy is re-created under a new name when you change its SQL; a rule with a `name` keeps it.
 
+- **A bundle built before 0.40 is refused by the 0.40 runtime: rebuild it.** The runtime contract is 3 (`RUNTIME_CONTRACT_VERSION`). A bundle carries its own `@corabase/server-postgres`, while the framework packages that driver reads its names from are the runtime image's. So a 0.39 driver under a 0.40 image would be told the schema is `cora`: against a database still on `rebase` it would create an empty `cora.users` beside the real one, and every user would lose sign-in. Only a 0.40 driver moves a database. A bundle of contract 2 is refused when the runtime reads its manifest, with the rebuild (`cora build`) named; on Corabase Cloud a project stays on its current runtime until it is deployed with 0.40, and that deploy moves its database. See [Upgrading 0.39 → 0.40](https://corabase.dev/docs/upgrading/0-39-to-0-40/).
+
 ### Fixed
 
 - **`pnpm dlx @corabase/cli` and `pnpm dlx @corabase/mcp` run again.** 0.39.0 gave each package several binaries and none named after it, so pnpm refused with `ERR_PNPM_DLX_MULTIPLE_BINS` and the quickstart's first command, `pnpm dlx @corabase/cli init`, failed. `@corabase/cli` adds a `cli` binary and `@corabase/mcp` an `mcp` one, which are the names pnpm runs; `npx` was not affected.

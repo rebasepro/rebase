@@ -1212,6 +1212,24 @@ export const LEGACY_LAYOUT_REMEDY =
  * to 2 and were taken back to 1 before launch, when there was no fleet for the
  * major to protect. They are part of v1.)
  *
+ * ## v3 — the database side is `cora` (0.40)
+ *
+ * The runtime's own names in the database moved from `rebase` to `cora`: the
+ * schema it owns, the RLS helpers, the request roles, and the auth schema stamp
+ * (3). A bundle carries its driver — `@corabase/server-postgres` is installed
+ * from the bundle's dependencies, never supplied by the image — while the
+ * framework packages it reads its names from (`@corabase/types` among them) are
+ * the image's. So a contract-2 bundle on a contract-3 runtime runs a pre-0.40
+ * driver told by the image's packages that the schema is `cora`: against a
+ * database still on `rebase` it provisions an empty `cora.users` beside the real
+ * one (every user gone from sign-in), and against one already moved it meets a
+ * stamp it does not know. Only a 0.40 driver moves a database, so the move
+ * cannot happen under an older bundle either.
+ *
+ * So a contract-2 bundle is refused, and on the managed tier it stays on a
+ * contract-2 image until the project is rebuilt with 0.40 — the release order
+ * below, unchanged.
+ *
  * **Release order matters and is not optional.** The control plane is the side
  * that rejects, so it ships FIRST: raise `SUPPORTED_RUNTIME_CONTRACT` in the
  * saas repo (it rejects only `contract >` its own, so it then accepts both),
@@ -1219,7 +1237,7 @@ export const LEGACY_LAYOUT_REMEDY =
  * runtime first turns every deploy into a rejected intake blaming the tenant's
  * bundle.
  */
-export const RUNTIME_CONTRACT_VERSION = 2;
+export const RUNTIME_CONTRACT_VERSION = 3;
 
 /** Where the runtime finds each part of the bundle. Paths are bundle-relative. */
 export interface CorabaseBundleEntrypoints {

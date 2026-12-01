@@ -46,13 +46,19 @@ lands on a database some earlier runtime already wrote to.
 | `format1-cms` | bundle format 1 — `mode: "cms"`, a bundled admin at `entry.admin`, `entry.static` absent |
 | `format2-backend` | bundle format 2 — `kind: "backend"`, `entry.static` as a list |
 | `format2-static` | bundle format 2 — `kind: "static"`, no database at all |
-| `format3-tables` | bundle format 3, runtime contract 2 — `backend/schema` at `entry.tables`, functions, crons, `entry.uiConfig`; the reference app's backend as 0.31 builds it, booted, read and written (`posts`) |
+| `format3-tables` | bundle format 3, runtime contract 2 — `backend/schema` at `entry.tables`, functions, crons, `entry.uiConfig`; the reference app's backend as 0.31 builds it. Booted until 0.40; refused since runtime contract 3 |
+| `format3-contract3` | bundle format 3, runtime contract 3 — the same backend as 0.40 builds it (the database side is `cora`), booted, read and written (`posts`) |
 
 The three format-1/format-2 fixtures are refusal specimens: this runtime refuses
 them at manifest read with the codemod named, and that is what they assert.
-`format3-tables` is the first that boots, and the one the version-skew pass
-stages with each published driver in `DRIVER_SKEW` (empty until a released driver
-builds format 3 — every earlier driver lives only in bundles that are refused).
+`format3-tables` joined them at runtime contract 3 (0.40): a contract-2 bundle
+carries a pre-0.40 driver, which the image's framework packages would tell that
+the schema is `cora`, so against a database still on `rebase` it would create an
+empty `cora.users` beside the real one. It is refused at manifest read and told
+to rebuild, and the managed tier keeps such a project on a contract-2 image until
+it is. `format3-contract3` is the one that boots, and the one the version-skew
+pass stages with each published driver in `DRIVER_SKEW` (empty until 0.40.0, the
+first driver that builds contract 3, is published).
 
 `format1-cms` is the one carrying the most weight. New-bundle-on-old-runtime
 is caught for free by the `bundleFormat` gate; **old-bundle-on-new-runtime is

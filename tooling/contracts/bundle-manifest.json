@@ -3,7 +3,7 @@
   "runtime": {
     "range": "^2",
     "builtAgainst": "1.0.0",
-    "contract": 2
+    "contract": 3
   },
   "schemaVersion": "v1:example",
   "app": "backend",

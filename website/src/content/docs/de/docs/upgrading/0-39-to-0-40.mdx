@@ -1,14 +1,14 @@
 ---
-sourceHash: 086f60fc4e717511
+sourceHash: 68be5402961b814c
 slug: de/docs/upgrading/0-39-to-0-40
 title: Upgrade von 0.39 auf 0.40
 sidebar_label: 0.39 → 0.40
-description: Der Breaking Change, den 0.40 für eine App auf 0.39 mit sich bringt – auch die Datenbankseite heißt cora, das Schema rebase wird an Ort und Stelle zu cora, die Helfer heißen cora.uid() usw., und Anfragen laufen als cora_user, während die alten Namen weiter funktionieren.
+description: Die Breaking Changes, die 0.40 für eine App auf 0.39 mit sich bringt – auch die Datenbankseite heißt cora, das Schema rebase wird an Ort und Stelle zu cora, die Helfer heißen cora.uid() usw., und Anfragen laufen als cora_user, während die alten Namen weiter funktionieren. Ein Bundle von vor 0.40 muss neu gebaut werden.
 ---
 
 # Upgrade von 0.39 → 0.40
 
-Dies ist der `### Breaking`-Eintrag, den Version 0.40 für eine App auf 0.39 mit sich bringt.
+Dies sind die `### Breaking`-Einträge, die Version 0.40 für eine App auf 0.39 mit sich bringt.
 
 ---
 
@@ -122,6 +122,33 @@ In einem späteren Release, sobald kein Deployment von 0.39 oder älter mehr üb
 Release sagt es in seinem Changelog; bis dahin gehört das Schema `rebase` Corabase und kann
 in Ruhe gelassen werden. Ein Backup enthält es: `cora db backup --exclude-schema` verweigert,
 `cora` oder `rebase` auszulassen.
+
+---
+
+## 145. Ein Bundle von vor 0.40 muss neu gebaut werden
+
+**Wen das betrifft:** ein Projekt, das als Bundle deployt wird – auf Corabase Cloud oder
+selbst gehostet mit dem Runtime-Image –, dessen Bundle vor 0.40 gebaut wurde.
+
+**Was sich geändert hat:** Der Runtime-Vertrag ist 3. Ein Bundle bringt seinen eigenen
+Treiber mit (`@corabase/server-postgres` wird aus den Abhängigkeiten des Bundles
+installiert), die Framework-Pakete, aus denen der Treiber seine Namen liest, stammen
+aber aus dem Runtime-Image. Ein Treiber von 0.39 unter einem Image von 0.40 bekäme
+gesagt, das Schema heiße `cora`, ohne zu wissen, wie man eine Datenbank dorthin
+verschiebt. Gegen eine Datenbank, die noch auf `rebase` ist, legte er also neben der
+echten eine leere `cora.users` an. Nur ein Treiber von 0.40 verschiebt eine Datenbank.
+
+**Das Symptom, das Sie sehen würden:** Auf einem selbst gehosteten Image von 0.40 bootet
+ein Bundle von 0.39 oder älter nicht. Die Runtime lehnt es beim Lesen des Manifests ab,
+bevor sie die Datenbank anrührt: „This bundle targets runtime contract v2, but this
+runtime implements v3“, und der Hinweis sagt, es mit `cora build` neu zu bauen. Auf
+Corabase Cloud sehen Sie nichts: Ein Projekt bleibt auf seiner aktuellen Runtime, bis
+Sie es erneut deployen.
+
+**Was zu tun ist:** Heben Sie die Pakete des Projekts auf 0.40 an, bauen Sie neu und
+deployen Sie – `cora cloud deploy` auf Corabase Cloud, `cora build` und Ihr eigenes
+Deployment beim Selbsthosten. Dieses Deployment verschiebt die Datenbank nach `cora`
+(Abschnitt 144).
 
 Siehe [Row-Level Security](/docs/collections/security-rules/) für die Helfer,
 [`cora db`](/docs/cli/database/) für die Befehle und [den Changelog](/docs/changelog/)
