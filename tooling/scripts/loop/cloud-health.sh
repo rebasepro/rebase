@@ -73,10 +73,13 @@ section "Control plane"
 K -n rebase-saas get deploy,pods --no-headers
 K -n rebase-saas logs deploy/rebase-saas-control-plane --since=2h 2>/dev/null | grep -E 'ALERT_EVALUATOR_PASS' | tail -2
 K -n rebase-saas logs deploy/rebase-saas-control-plane --since=2h 2>/dev/null | grep -ciE '"level":"(error|fatal)"|\bERROR\b' | xargs echo "error lines (2h):"
-# The Corabase names first; the rebase.pro ones stay while they are served
-# (app./api.rebase.pro for released clients, rebase.pro as a 301).
-for u in https://app.corabase.dev https://api.corabase.dev/health https://corabase.dev https://app.rebase.pro https://api.rebase.pro/health https://rebase.pro; do
+# The Corabase hosts users reach: each must answer 200.
+for u in https://app.corabase.dev https://api.corabase.dev/health https://corabase.dev; do
   printf '%s -> ' "$u"; curl -s -o /dev/null -m 15 -w '%{http_code} %{time_total}s %{remote_ip}\n' "$u"
+done
+# The pre-rename hosts must still answer: 200 or a 301 to corabase.dev is fine.
+for u in https://app.rebase.pro https://api.rebase.pro/health https://rebase.pro; do
+  printf '%s -> ' "$u"; curl -s -o /dev/null -m 15 -w '%{http_code} %{redirect_url}\n' "$u"
 done
 
 section "Database probe failures by node (2h)"
@@ -84,10 +87,10 @@ section "Database probe failures by node (2h)"
 # requests never notice what it catches. Failures concentrated on one node and
 # absent on the others point at that node (2026-11-24: lost DNS answers on
 # shared-auto), not at any database.
-for ns in $(K get ns -o name 2>/dev/null | sed -n 's#^namespace/##p' | grep -E '^(rebase-tenant-|rebase-saas$)'); do
+for ns in $(K get ns -o name 2>/dev/null | sed -n 's#^namespace/##p' | grep -E '^((rebase|corabase)-tenant-|(rebase|corabase)-saas$)'); do
   for pod in $(K -n "$ns" get pods -l 'app in (rebase-backend,rebase-saas-control-plane)' -o jsonpath='{range .items[*]}{.metadata.name}:{.spec.nodeName}{" "}{end}' 2>/dev/null); do
     c="$(K -n "$ns" logs "${pod%%:*}" --since=2h 2>/dev/null | grep -c 'Health check failed')"
-    [ "${c:-0}" -gt 0 ] && echo "${pod#*:} ${ns#rebase-tenant-} $c"
+    [ "${c:-0}" -gt 0 ] && t="${ns#rebase-tenant-}"; echo "${pod#*:} ${t#corabase-tenant-} $c"
   done
 done | awk '{n[$1]+=$3; d[$1]=d[$1]" "$2"="$3} END{for(k in n) print k": "n[k]" failures ("d[k]" )"}' | sed 's/^rebase-fsn1-//' | sort
 echo "(nothing listed = no failures)"

@@ -5,7 +5,7 @@
 #
 #   tooling/scripts/loop/cloud-canary.sh <scratch-dir> [options]
 #
-#     --cli <command>    the CLI to drive, as a user has it (default: cora, the
+#     --cli <command>    the CLI to drive, as a user has it (default: rebase, the
 #                        globally installed one)
 #     --keep             leave the scaffold on disk (default: only logs/ is kept)
 #
@@ -38,7 +38,7 @@ HOST="https://$SLUG.rebase.website"
 DIR="${1:-}"
 [ -n "$DIR" ] || { sed -n '2,25p' "$0"; exit 2; }
 shift
-CLI="cora"
+CLI="rebase"
 KEEP=0
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -187,10 +187,8 @@ record unlinked-hint "$(( $(date +%s) - start ))" "$r"
 
 # ── 3. link, and check what the link names before anything is uploaded ────
 run_step link "$CLI" cloud link --project "$SLUG" || finish
-# `.corabase/cloud.json` once the CLI writes the new name; `.rebase/` before.
-link_file="$APP/.corabase/cloud.json"; [ -f "$link_file" ] || link_file="$APP/.rebase/cloud.json"
-linked_id="$(jget projectId < "$link_file")"
-linked_slug="$(jget slug < "$link_file")"
+linked_id="$(jget projectId < "$APP/.rebase/cloud.json")"
+linked_slug="$(jget slug < "$APP/.rebase/cloud.json")"
 if [ "$linked_id" != "$PROJECT_ID" ] || [ "$linked_slug" != "$SLUG" ]; then
     record link-target 0 "FAIL(linked to $linked_slug/$linked_id, expected $SLUG/$PROJECT_ID; nothing deployed)"; finish
 fi
