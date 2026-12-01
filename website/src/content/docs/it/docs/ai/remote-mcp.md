@@ -1,12 +1,12 @@
 ---
-sourceHash: 0c88506a66abb95e
+sourceHash: f5274198b7a3cbfb
 title: L'endpoint MCP remoto
 sidebar_label: Endpoint MCP remoto
 description: Esponi MCP da un backend distribuito su /mcp, in modo che gli utenti della tua app possano connettere Claude o Cursor a proprio nome — OAuth con schermata di consenso, diciassette tool sotto tre scope, ogni chiamata regolata dalla propria row-level security.
 ---
 
 :::tip[Stai connettendo Claude ai tuoi progetti?]
-Per quello c'è il [connettore Corabase](/docs/ai/rebase-connector/): un unico connettore per
+Per quello c'è il [connettore Corabase](/docs/ai/corabase-connector/): un unico connettore per
 tutti loro, a cui un server self-hosted si unisce con `cora cloud connect`. Questa
 pagina è destinata alle persone che **usano** la tua app.
 :::

@@ -1,11 +1,11 @@
 ---
-sourceHash: 7be25acfdf63895b
+sourceHash: a47d4f788027a67a
 title: KI & Agenten
 sidebar_label: Übersicht
 description: Was Corabase für KI-Coding-Assistenten und autonome Agenten bereitstellt – ein MCP-Server, projektlokale Agent Skills, vorgefertigte Anweisungsdateien und das Berechtigungsmodell, das bestimmt, worauf ein Agent tatsächlich zugreifen kann.
 ---
 
-**Um Claude mit deinen Corabase-Projekten zu verwenden, füge den [Corabase connector](/docs/ai/rebase-connector/) hinzu.**
+**Um Claude mit deinen Corabase-Projekten zu verwenden, füge den [Corabase connector](/docs/ai/corabase-connector/) hinzu.**
 Öffne in Claude **Settings → Connectors → Add custom connector**, gib
 `https://app.corabase.dev/mcp` ein und melde dich mit deinem Corabase-Konto an. Deine Corabase
 Cloud-Projekte sind sofort verfügbar; füge jeden selbst gehosteten Server einmalig mit
@@ -16,7 +16,7 @@ unterschiedliche Probleme lösen. Es lohnt sich zu wissen, nach welcher du gerad
 
 | | Was es ist | Wer es nutzt |
 |---|---|---|
-| [**Corabase connector**](/docs/ai/rebase-connector) | Ein gehosteter MCP-Connector unter `app.corabase.dev/mcp` für jedes deiner Projekte, in der Corabase Cloud oder selbst gehostet: Daten, Schema, Cron und bei Cloud-Deployments Umgebungsvariablen und Logs | Claude im Web, auf dem Desktop und mobil, in deinem Namen |
+| [**Corabase connector**](/docs/ai/corabase-connector) | Ein gehosteter MCP-Connector unter `app.corabase.dev/mcp` für jedes deiner Projekte, in der Corabase Cloud oder selbst gehostet: Daten, Schema, Cron und bei Cloud-Deployments Umgebungsvariablen und Logs | Claude im Web, auf dem Desktop und mobil, in deinem Namen |
 | [**MCP server**](/docs/ai/mcp) | Ein stdio-Model-Context-Protocol-Server mit 53 Tools für dein Schema, Daten, Benutzer, Storage, Cron, Dev-Server und Corabase Cloud-Projekt | Ein Assistent, zur Laufzeit |
 | [**Agent skills**](/docs/ai/skills) | 24 Markdown-Skill-Dateien, die durch `cora skills install` in dein Repository geschrieben werden | Ein Assistent, als Referenzmaterial |
 | [**Instruction files**](/docs/ai/instruction-files) | `ai-instructions.md` plus assistentenspezifische Pointer-Dateien, geschrieben von `cora init` | Ein Assistent, als permanente Regeln |
@@ -100,7 +100,7 @@ ein anderer Mechanismus und die beiden interagieren nicht miteinander.
 
 ## Nächste Schritte
 
-- [Corabase connector](/docs/ai/rebase-connector) — Claude, verbunden mit jedem deiner Projekte
+- [Corabase connector](/docs/ai/corabase-connector) — Claude, verbunden mit jedem deiner Projekte
 - [MCP Server](/docs/ai/mcp) — Claude Code, Cursor oder beliebige MCP-Clients verbinden
 - [Agent Skills](/docs/ai/skills) — `cora skills install` und die 24 Skills
 - [Instruction Files](/docs/ai/instruction-files) — das Muster für vorgefertigte Regeldateien

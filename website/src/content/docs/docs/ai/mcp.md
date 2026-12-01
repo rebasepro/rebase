@@ -20,7 +20,7 @@ your application. That is a different thing with a different credential model:
 see [The Remote MCP Endpoint](/docs/ai/remote-mcp/).
 
 :::tip[Using Claude on the web, desktop or mobile?]
-Add the [Corabase connector](/docs/ai/rebase-connector/) instead:
+Add the [Corabase connector](/docs/ai/corabase-connector/) instead:
 `https://app.corabase.dev/mcp`, once, for every project you run on Corabase Cloud
 or on your own servers. This page is the local server a coding assistant starts
 inside a project.

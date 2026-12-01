@@ -443,7 +443,7 @@ brings its own database server gets no databases created on it; set a
 `DATABASE_URL__<KEY>` for each one instead.
 
 Buckets work the same way. Once the project's default bucket runs on
-[Corabase Storage](/docs/deployment/rebase-storage/), every `bucket("media")` gets
+[Corabase Storage](/docs/deployment/corabase-storage/), every `bucket("media")` gets
 a bucket and key of its own on the next deploy, bound as `S3_BUCKET__MEDIA` and
 the rest of its `__MEDIA` variables. Stored bytes are measured per project,
 across all of its buckets. With buckets of your own, attach each with

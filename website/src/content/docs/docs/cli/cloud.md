@@ -81,7 +81,7 @@ cora cloud connect --list                    # the instances you added, and whet
 cora cloud connect --remove https://your-app.com
 ```
 
-The [Corabase connector](/docs/ai/rebase-connector/) (`https://app.corabase.dev/mcp`)
+The [Corabase connector](/docs/ai/corabase-connector/) (`https://app.corabase.dev/mcp`)
 then reaches it beside your Cloud projects. `connect` prints
 `CORABASE_PLATFORM_TOKEN_KEY` and `CORABASE_PLATFORM_TOKEN_AUDIENCE`; set them on
 the server and restart it. In the project's folder it offers to write them to

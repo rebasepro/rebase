@@ -1,12 +1,12 @@
 ---
-sourceHash: 0c88506a66abb95e
+sourceHash: f5274198b7a3cbfb
 title: Der Remote-MCP-Endpunkt
 sidebar_label: Remote-MCP-Endpunkt
 description: Stellen Sie MCP über ein bereitgestelltes Backend unter /mcp bereit, sodass Nutzer Ihrer App Claude oder Cursor unter ihrer eigenen Identität verbinden können – OAuth mit Genehmigungsbildschirm, siebzehn Tools unter drei Scopes, jeder Aufruf unter ihrer eigenen Row-Level-Security.
 ---
 
 :::tip[Verbinden Sie Claude mit Ihren eigenen Projekten?]
-Das ist der [Corabase-Connector](/docs/ai/rebase-connector/): ein Connector für alle, und ein selbst gehosteter Server tritt ihm mit `cora cloud connect` bei. Diese Seite richtet sich an Personen, die Ihre App **nutzen**.
+Das ist der [Corabase-Connector](/docs/ai/corabase-connector/): ein Connector für alle, und ein selbst gehosteter Server tritt ihm mit `cora cloud connect` bei. Diese Seite richtet sich an Personen, die Ihre App **nutzen**.
 :::
 
 Der [MCP-Server](/docs/ai/mcp/) ist ein Entwickler-Tool: Er läuft auf Ihrem Rechner und enthält einen Service-Key oder einen API-Schlüssel. Ein bereitgestelltes Backend kann MCP auch selbst unter `/mcp` für die Personen bereitstellen, die Ihre Anwendung nutzen. Ein Assistent, den ein Nutzer verbindet, liest und schreibt das Projekt **als diese Person**, und jeder Aufruf läuft unter dessen eigener Row-Level-Security (RLS).

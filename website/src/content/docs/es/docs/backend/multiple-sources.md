@@ -1,5 +1,5 @@
 ---
-sourceHash: 74a786230daa9255
+sourceHash: 0b9f282f8e919ac8
 title: Múltiples bases de datos y buckets
 sidebar_label: Múltiples fuentes
 description: Enruta tablas a diferentes bases de datos y columnas de almacenamiento a diferentes buckets, y configura cada una desde el entorno.
@@ -297,4 +297,4 @@ El PostgreSQL gestionado de un proyecto en [Corabase Cloud](/docs/deployment/clo
 
 Una variable que defines tú mismo tiene prioridad: con tu propia `DATABASE_URL__ANALYTICS` en el entorno del proyecto, la plataforma no crea nada para esa clave. En un proyecto que aporta su propio servidor de bases de datos no se crea ninguna base de datos; en su lugar, define una `DATABASE_URL__<KEY>` para cada una.
 
-Los buckets funcionan igual. En cuanto el bucket predeterminado del proyecto se ejecuta en [Corabase Storage](/docs/deployment/rebase-storage/), cada `bucket("media")` obtiene un bucket y una clave propios en el siguiente despliegue, vinculados como `S3_BUCKET__MEDIA` y el resto de sus variables `__MEDIA`. Los bytes almacenados se miden por proyecto, sumando todos sus buckets. Con buckets propios, asocia cada uno con `cora cloud storage attach --source <key>`.
+Los buckets funcionan igual. En cuanto el bucket predeterminado del proyecto se ejecuta en [Corabase Storage](/docs/deployment/corabase-storage/), cada `bucket("media")` obtiene un bucket y una clave propios en el siguiente despliegue, vinculados como `S3_BUCKET__MEDIA` y el resto de sus variables `__MEDIA`. Los bytes almacenados se miden por proyecto, sumando todos sus buckets. Con buckets propios, asocia cada uno con `cora cloud storage attach --source <key>`.

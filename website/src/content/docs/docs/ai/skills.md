@@ -20,7 +20,7 @@ framework will not catch for it. For tools that act on your data, see the
 
 ## Over MCP, with nothing installed
 
-The same skills reach Claude over MCP. The [Corabase connector](/docs/ai/rebase-connector/#skills)
+The same skills reach Claude over MCP. The [Corabase connector](/docs/ai/corabase-connector/#skills)
 and the [local MCP server](/docs/ai/mcp/#skills) both serve all 24, and a
 client on protocol revision 2026-07-28 or later loads one when it needs it.
 Claude Code names them `<server>:rebase-tables` and so on. Installing them into

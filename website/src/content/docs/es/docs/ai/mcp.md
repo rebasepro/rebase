@@ -1,5 +1,5 @@
 ---
-sourceHash: a64e0bc3cdc7affd
+sourceHash: 6de9cc33a093b757
 title: Servidor MCP
 sidebar_label: Servidor MCP
 description: Conecta Claude Code, Cursor, Gemini CLI o cualquier cliente MCP a un proyecto de Corabase — las 53 herramientas que expone, la credencial con la que se autentica y la compuerta de loopback que se interpone entre un agente y producción.
@@ -21,7 +21,7 @@ tu aplicación. Eso es algo diferente con un modelo de credenciales distinto:
 consulta [El endpoint MCP remoto](/docs/ai/remote-mcp/).
 
 :::tip[¿Usas Claude en la web, escritorio o móvil?]
-Añade el [conector de Corabase](/docs/ai/rebase-connector/) en su lugar:
+Añade el [conector de Corabase](/docs/ai/corabase-connector/) en su lugar:
 `https://app.corabase.dev/mcp`, una vez, para cada proyecto que ejecutes en Corabase Cloud
 o en tus propios servidores. Esta página trata sobre el servidor local que inicia un asistente de código
 dentro de un proyecto.

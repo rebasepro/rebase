@@ -1,5 +1,5 @@
 ---
-sourceHash: 5ce36af78fea179d
+sourceHash: 7aefd3fb12cde336
 title: Frontend-Übersicht
 sidebar_label: Frontend
 description: "Erstellen und passen Sie das Panel an — Corabase CMS und Corabase Studio — mit React: Controller, Scaffold, Routing und Ansichten."

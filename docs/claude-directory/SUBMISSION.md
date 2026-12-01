@@ -87,7 +87,7 @@ Twelve tools; every one has a `title` and annotations.
 > vars and logs stay on your own server.
 
 - **Categories (1–5):** Developer tools; Databases; Data & analytics; Productivity. (Use the closest names the form offers.)
-- **Documentation URL:** `https://corabase.dev/docs/ai/rebase-connector/`
+- **Documentation URL:** `https://corabase.dev/docs/ai/corabase-connector/`
 - **Privacy policy URL:** `https://corabase.dev/policy/privacy_policy/` (after the section below is published)
 - **Support contact:** `hello@corabase.dev`
 - **Icon:** [`icon-512.png`](icon-512.png) (512×512 PNG, the Corabase cube)

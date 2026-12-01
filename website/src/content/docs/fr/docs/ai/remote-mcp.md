@@ -1,12 +1,12 @@
 ---
-sourceHash: 0c88506a66abb95e
+sourceHash: f5274198b7a3cbfb
 title: Le point de terminaison MCP distant
 sidebar_label: Point de terminaison MCP distant
 description: Servez MCP depuis un backend déployé sur /mcp, afin que les personnes utilisant votre application puissent connecter Claude ou Cursor en leur propre nom — OAuth avec écran de consentement, dix-sept outils sous trois scopes, chaque appel sous leur propre sécurité au niveau des lignes (RLS).
 ---
 
 :::tip[Connecter Claude à vos propres projets ?]
-C'est le rôle du [connecteur Corabase](/docs/ai/rebase-connector/) : un seul connecteur pour
+C'est le rôle du [connecteur Corabase](/docs/ai/corabase-connector/) : un seul connecteur pour
 tous vos projets, et un serveur auto-hébergé le rejoint avec `cora cloud connect`. Cette
 page s'adresse aux personnes qui **utilisent** votre application.
 :::

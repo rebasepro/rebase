@@ -1,12 +1,12 @@
 ---
-sourceHash: 0c88506a66abb95e
+sourceHash: f5274198b7a3cbfb
 title: El endpoint remoto de MCP
 sidebar_label: Endpoint remoto de MCP
 description: Sirve MCP desde un backend desplegado en /mcp, para que las personas que usan tu app puedan conectar Claude o Cursor como ellas mismas — OAuth con pantalla de consentimiento, diecisiete herramientas bajo tres alcances, cada llamada bajo su propia seguridad a nivel de fila.
 ---
 
 :::tip[¿Conectando Claude a tus propios proyectos?]
-Ese es el [conector de Corabase](/docs/ai/rebase-connector/): un conector para
+Ese es el [conector de Corabase](/docs/ai/corabase-connector/): un conector para
 todos ellos, y un servidor autoalojado se une a él con `cora cloud connect`. Esta
 página es para las personas que **usan** tu aplicación.
 :::

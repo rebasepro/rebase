@@ -1,5 +1,5 @@
 ---
-sourceHash: 74a786230daa9255
+sourceHash: 0b9f282f8e919ac8
 title: Database e bucket multipli
 sidebar_label: Più sorgenti
 description: Instrada le tabelle verso diversi database e le colonne di archiviazione verso diversi bucket, e configura ciascuno di essi dall'ambiente.
@@ -444,7 +444,7 @@ server di database non viene creato alcun database; imposta invece una `DATABASE
 ciascuno.
 
 I bucket funzionano allo stesso modo. Una volta che il bucket predefinito del progetto è su
-[Corabase Storage](/docs/deployment/rebase-storage/), ogni `bucket("media")` ottiene un bucket e una chiave
+[Corabase Storage](/docs/deployment/corabase-storage/), ogni `bucket("media")` ottiene un bucket e una chiave
 dedicati al deploy successivo, associati come `S3_BUCKET__MEDIA` e le altre variabili `__MEDIA`. I byte
 archiviati vengono misurati per progetto, sommando tutti i suoi bucket. Con bucket propri, collega
 ciascuno con `cora cloud storage attach --source <key>`.

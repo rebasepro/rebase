@@ -1,5 +1,5 @@
 ---
-sourceHash: 74a786230daa9255
+sourceHash: 0b9f282f8e919ac8
 title: Mehrere Datenbanken und Buckets
 sidebar_label: Mehrere Quellen
 description: Tabellen an verschiedene Datenbanken und Storage-Spalten an verschiedene Buckets weiterleiten und jede einzelne über die Umgebung konfigurieren.
@@ -435,7 +435,7 @@ eigenen Datenbankserver mitbringt, werden darauf keine Datenbanken erstellt; set
 jede eine `DATABASE_URL__<KEY>`.
 
 Buckets funktionieren genauso. Sobald der Standard-Bucket des Projekts auf
-[Corabase Storage](/docs/deployment/rebase-storage/) läuft, erhält jedes `bucket("media")` beim nächsten
+[Corabase Storage](/docs/deployment/corabase-storage/) läuft, erhält jedes `bucket("media")` beim nächsten
 Deploy einen eigenen Bucket und Schlüssel, gebunden als `S3_BUCKET__MEDIA` und die übrigen
 `__MEDIA`-Variablen. Gespeicherte Bytes werden pro Projekt über alle seine Buckets hinweg gemessen.
 Eigene Buckets binden Sie jeweils mit `cora cloud storage attach --source <key>` an.

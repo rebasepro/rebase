@@ -24,7 +24,7 @@ A Cloud **project** is three things the platform operates for you:
 |---|---|
 | **App** | Your bundle, running on the published runtime image. Deploys are a bundle upload, not a container build |
 | **Database** | A managed PostgreSQL, with automated backups and point-in-time recovery |
-| **Storage** | A bucket of your own on [Corabase Storage](/docs/deployment/rebase-storage/), if your project uses file storage |
+| **Storage** | A bucket of your own on [Corabase Storage](/docs/deployment/corabase-storage/), if your project uses file storage |
 
 The app and the database are provisioned when you first deploy; a bucket only
 when you ask for one ([File storage](#file-storage)). Each is billed for what it
@@ -116,7 +116,7 @@ same code that reports it to Stripe, so it is what the invoice will carry; it
 appears on the invoice of the month after. `cora cloud usage` prints the
 same, and `cora cloud usage org` the whole organization. Any member can read
 it. The figures say what they cannot see yet: object storage is measured but
-not billed yet ([Corabase Storage](/docs/deployment/rebase-storage/) gives its
+not billed yet ([Corabase Storage](/docs/deployment/corabase-storage/) gives its
 price); while a project runs two or more app pods,
 its requests are not counted; and a day with missed samples undercounts. An
 autoscaled project also shows the pods it ran above `--replicas`, in pod-hours,
@@ -546,7 +546,7 @@ fails, `cora cloud compute apply` tries it again.
 | `login`, `logout`, `whoami`, `access-token` | Your session; `access-token` prints the bearer the CLI would send now, for scripts and the MCP server |
 | `tokens` | Tokens for CI and agents, each narrowed to one project. See [CI and agents](/docs/deployment/cloud-agents/#ci-and-agents) |
 | `link`, `unlink`, `use`, `open` | Binding this directory to a project, selecting an organization, opening the console |
-| `connect` | Adding a self-hosted Corabase server to your account, so the [Corabase connector](/docs/ai/rebase-connector/#add-your-self-hosted-instances) in Claude reaches it beside your Cloud projects. `--list` shows them, `--remove` takes one out. Owners and admins |
+| `connect` | Adding a self-hosted Corabase server to your account, so the [Corabase connector](/docs/ai/corabase-connector/#add-your-self-hosted-instances) in Claude reaches it beside your Cloud projects. `--list` shows them, `--remove` takes one out. Owners and admins |
 | `init`, `claim` | With `--claim`: a live backend with no account, and a link to claim it; `claim` prints that link again. See [A backend with no account](/docs/deployment/cloud-agents/#a-backend-with-no-account) |
 | `projects` | Create, list, inspect, delete |
 | `deploy`, `logs`, `deployments`, `rollback`, `cancel` | Shipping and watching |
@@ -564,7 +564,7 @@ fails, `cora cloud compute apply` tries it again.
 | `db` | Attach or create a database, connect to it from your machine, backups, restore, and point-in-time recovery |
 | `guests` | The guest users anonymous sign-in left behind: count them, delete one, prune the ones not seen for an age. See [Guests](/docs/cli/cloud/#guests). Owners and admins |
 | `extensions` | The Postgres extension allowlist |
-| `storage` | The project's buckets and their keys, on [Corabase Storage](/docs/deployment/rebase-storage/) |
+| `storage` | The project's buckets and their keys, on [Corabase Storage](/docs/deployment/corabase-storage/) |
 | `resources` | Which databases and buckets the platform holds, against what the code declares |
 | `compute` | What this project reserves, what it costs, and how to change it |
 | `events` | What happened to the backend, newest first: the app scaling, database changes scheduled and applied, a standby taking over, the disk growing |

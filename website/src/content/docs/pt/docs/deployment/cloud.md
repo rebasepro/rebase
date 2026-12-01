@@ -1,5 +1,5 @@
 ---
-sourceHash: 5ab339ab0633f2e0
+sourceHash: de088377ab143a28
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: O Corabase Cloud é o mesmo Corabase, operado para você. O que é, como um projeto se conecta e faz deploy, e o que o beta privado ainda não inclui.
@@ -21,7 +21,7 @@ Um **projeto** do Cloud é composto por três coisas que a plataforma opera para
 |---|---|
 | **App** | Seu bundle, rodando na imagem de runtime publicada. Deploys são um upload de bundle, não um build de container |
 | **Database** | Um PostgreSQL gerenciado, com backups automatizados e recuperação point-in-time |
-| **Storage** | Um bucket próprio no [Corabase Storage](/docs/deployment/rebase-storage/), se o seu projeto usar armazenamento de arquivos |
+| **Storage** | Um bucket próprio no [Corabase Storage](/docs/deployment/corabase-storage/), se o seu projeto usar armazenamento de arquivos |
 
 O app e o banco de dados são provisionados no seu primeiro deploy; um bucket somente quando você solicitar um ([Armazenamento de arquivos](#armazenamento-de-arquivos)). Cada um é faturado pelo que reserva, em vez de por usuário (seat).
 
@@ -63,7 +63,7 @@ Depois disso, a página **Billing** do console lista as faturas da organização
 
 Com um cartão já cadastrado, criar outro projeto no console não requer um segundo pagamento: o projeto é faturado nesse cartão e o deploy é realizado. Se o cartão for recusado, ou se o banco exigir a confirmação do pagamento, o console direciona você para **Billing**, onde **Fix your card** salva outro cartão e **Complete the payment** abre a fatura da Stripe.
 
-O que um projeto consumiu é exibido em sua visão geral, em **Usage this month**, e para todos os projetos de uma vez na página **Billing**: requisições em relação à cota incluída (a barra fica âmbar em 80%), erros 5xx, o excedente até o momento e qual será a projeção para o mês nesse ritmo. O excedente é calculado pelo mesmo código que o reporta à Stripe, portanto é o que constará na fatura; ele aparece na fatura do mês seguinte. `cora cloud usage` imprime o mesmo, e `cora cloud usage org` mostra para toda a organização. Qualquer membro pode visualizar. Os números indicam o que ainda não conseguem contabilizar: o armazenamento de objetos é medido, mas ainda não é faturado ([Corabase Storage](/docs/deployment/rebase-storage/) informa o preço); enquanto um projeto executa dois ou mais pods de app, suas requisições não são contabilizadas; e um dia com amostras perdidas faz uma contagem menor. Um projeto com autoscaling também exibe os pods executados acima de `--replicas`, em pod-horas, quanto custam nas suas taxas e se esta plataforma já os cobra. Um projeto reivindicado a partir de um agente conta apenas os dias a partir da reivindicação: antes disso, o projeto pertencia à plataforma.
+O que um projeto consumiu é exibido em sua visão geral, em **Usage this month**, e para todos os projetos de uma vez na página **Billing**: requisições em relação à cota incluída (a barra fica âmbar em 80%), erros 5xx, o excedente até o momento e qual será a projeção para o mês nesse ritmo. O excedente é calculado pelo mesmo código que o reporta à Stripe, portanto é o que constará na fatura; ele aparece na fatura do mês seguinte. `cora cloud usage` imprime o mesmo, e `cora cloud usage org` mostra para toda a organização. Qualquer membro pode visualizar. Os números indicam o que ainda não conseguem contabilizar: o armazenamento de objetos é medido, mas ainda não é faturado ([Corabase Storage](/docs/deployment/corabase-storage/) informa o preço); enquanto um projeto executa dois ou mais pods de app, suas requisições não são contabilizadas; e um dia com amostras perdidas faz uma contagem menor. Um projeto com autoscaling também exibe os pods executados acima de `--replicas`, em pod-horas, quanto custam nas suas taxas e se esta plataforma já os cobra. Um projeto reivindicado a partir de um agente conta apenas os dias a partir da reivindicação: antes disso, o projeto pertencia à plataforma.
 
 Um projeto existente é vinculado sem precisar criar um novo:
 
@@ -305,7 +305,7 @@ Nada é validado pela CLI, propositalmente — os limites pertencem ao cluster e
 | `login`, `logout`, `whoami`, `access-token` | Sua sessão; `access-token` imprime o bearer token que a CLI enviaria agora, para scripts e para o servidor MCP |
 | `tokens` | Tokens para CI e agentes, cada um restrito a um projeto. Consulte [CI e agentes](/docs/deployment/cloud-agents/#ci-and-agents) |
 | `link`, `unlink`, `use`, `open` | Vincular este diretório a um projeto, selecionar uma organização, abrir o console |
-| `connect` | Adicionar um servidor Corabase auto-hospedado à sua conta, para que o [Corabase connector](/docs/ai/rebase-connector/#add-your-self-hosted-instances) no Claude possa alcançá-lo ao lado de seus projetos Cloud. `--list` os exibe, `--remove` remove um deles. Proprietários e administradores |
+| `connect` | Adicionar um servidor Corabase auto-hospedado à sua conta, para que o [Corabase connector](/docs/ai/corabase-connector/#add-your-self-hosted-instances) no Claude possa alcançá-lo ao lado de seus projetos Cloud. `--list` os exibe, `--remove` remove um deles. Proprietários e administradores |
 | `init`, `claim` | Com `--claim`: um backend ativo sem conta e um link para reivindicá-lo; `claim` imprime esse link novamente. Consulte [Um backend sem uma conta](/docs/deployment/cloud-agents/#a-backend-with-no-account) |
 | `projects` | Criar, listar, inspecionar, excluir |
 | `deploy`, `logs`, `deployments`, `rollback`, `cancel` | Publicar e monitorar |
@@ -323,7 +323,7 @@ Nada é validado pela CLI, propositalmente — os limites pertencem ao cluster e
 | `db` | Anexar ou criar um banco de dados, conectar-se a ele a partir da sua máquina, backups, restauração e recuperação point-in-time |
 | `guests` | Os usuários convidados que o login anônimo deixou para trás: contá-los, excluir um, limpar os que não são vistos há muito tempo. Consulte [Guests](/docs/cli/cloud/#guests). Proprietários e administradores |
 | `extensions` | A allowlist de extensões do Postgres |
-| `storage` | Os buckets do projeto e suas chaves, no [Corabase Storage](/docs/deployment/rebase-storage/) |
+| `storage` | Os buckets do projeto e suas chaves, no [Corabase Storage](/docs/deployment/corabase-storage/) |
 | `resources` | Quais bancos de dados e buckets a plataforma mantém, em comparação com o que o código declara |
 | `compute` | O que este projeto reserva, quanto custa e como alterá-lo |
 | `events` | O que aconteceu com o backend, do mais recente para o mais antigo: escalonamento do app, alterações no banco agendadas e aplicadas, um standby assumindo o controle, crescimento do disco |

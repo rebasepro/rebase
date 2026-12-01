@@ -223,7 +223,7 @@ docker run --rm \
   -e JWT_SECRET="…" \
   -e CORS_ORIGINS="https://app.example.com" \
   -e CORABASE_PROVISION_ONLY=true \
-  -e CORABASE_PROVISION_SQL_OUT=/out/rebase.sql \
+  -e CORABASE_PROVISION_SQL_OUT=/out/corabase.sql \
   -v "$PWD/out:/out" \
   -v "$PWD/dist-bundle:/bundle" \
   "rebasepro/server:$CORABASE_VERSION"
@@ -239,7 +239,7 @@ Gravado em uma cópia restaurada de produção, ele é exatamente a atualizaçã
 Linhas gravadas durante a execução não estão nele. Revise-o e, em seguida, aplique-o ao banco de dados real:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f out/rebase.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f out/corabase.sql
 ```
 
 Faça isso novamente a cada atualização do Corabase, antes da rotação dos processos de atendimento. Uma
@@ -362,7 +362,7 @@ rebase-server /srv/myapp/dist-bundle
 
 `rebase-server --help` lista as variáveis que ele lê. No systemd:
 
-```ini title="/etc/systemd/system/rebase.service"
+```ini title="/etc/systemd/system/corabase.service"
 [Service]
 ExecStart=/usr/bin/rebase-server /srv/myapp/dist-bundle
 Restart=always
@@ -390,7 +390,7 @@ localhost — em um contêiner, o loopback é o próprio contêiner, portanto es
 sempre um erro — e essa linha informa que o endereço é intencional. Remova-a quando o
 banco de dados for executado em outro local.
 
-Prefira `EnvironmentFile=/etc/rebase.env` com o arquivo em modo 0600 em vez de
+Prefira `EnvironmentFile=/etc/corabase.env` com o arquivo em modo 0600 em vez de
 linhas `Environment=` para os segredos: um arquivo de unidade do systemd pode ser lido por qualquer usuário do sistema, e
 `systemctl show` exibe todos os valores de `Environment=`.
 
@@ -424,7 +424,7 @@ detalhados por área da API (data, auth, storage, functions) e por tabela, além
 medidores (gauges) do processo. Sem um token, o endpoint pode ser lido por qualquer pessoa que consiga alcançar
 a porta, portanto configure um, a menos que esteja em uma rede privada.
 
-`rebase_db_pool_wait_ms` é um histograma de quanto tempo cada consulta aguardou por uma
+`corabase_db_pool_wait_ms` é um histograma de quanto tempo cada consulta aguardou por uma
 conexão do pool do banco de dados, incluindo a abertura de uma nova conexão, rotulado pela
 chave da fonte de dados (`source="(default)"` em um projeto que não declara fontes de dados). Um
 pool saudável mantém esse valor próximo de zero. Uma cauda que
@@ -436,16 +436,16 @@ O banco de dados em si, por fonte de dados:
 
 | Métrica | O que indica |
 |--------|--------------|
-| `rebase_db_pool_connections`, `rebase_db_pool_idle`, `rebase_db_pool_waiting` | As conexões de cada pool, rotuladas como `pool="primary"`, `"read"` (a réplica) ou `"session"` (o pool direto do console SQL atrás de um pooler). `waiting` acima de zero por muito tempo indica um pool pequeno demais para a carga. |
-| `rebase_db_connection_errors_total` | Requisições respondidas com 503 por falta de conexão, por `code`: `53300` / `53400` (o servidor está sem conexões), `pool_exhausted`, `connect_timeout`, `unreachable`. |
-| `rebase_db_connections` | Conexões de clientes no servidor, por `state`, em comparação com `rebase_db_max_connections`. |
-| `rebase_db_size_bytes` | O tamanho do banco de dados. |
-| `rebase_db_replica_lag_seconds` | O quanto a `DATABASE_READ_URL` está atrasada em relação ao primário. |
+| `corabase_db_pool_connections`, `corabase_db_pool_idle`, `corabase_db_pool_waiting` | As conexões de cada pool, rotuladas como `pool="primary"`, `"read"` (a réplica) ou `"session"` (o pool direto do console SQL atrás de um pooler). `waiting` acima de zero por muito tempo indica um pool pequeno demais para a carga. |
+| `corabase_db_connection_errors_total` | Requisições respondidas com 503 por falta de conexão, por `code`: `53300` / `53400` (o servidor está sem conexões), `pool_exhausted`, `connect_timeout`, `unreachable`. |
+| `corabase_db_connections` | Conexões de clientes no servidor, por `state`, em comparação com `corabase_db_max_connections`. |
+| `corabase_db_size_bytes` | O tamanho do banco de dados. |
+| `corabase_db_replica_lag_seconds` | O quanto a `DATABASE_READ_URL` está atrasada em relação ao primário. |
 
 Os quatro últimos são coletados a cada 30 segundos na própria conexão da instância, de
 modo que uma coleta (scrape) nunca se transforma em uma consulta direta.
 
-`rebase_realtime_*` relata os sockets e canais abertos de cada instância e os frames
+`corabase_realtime_*` relata os sockets e canais abertos de cada instância e os frames
 que ela enviou para o barramento de canais ou conteve: consulte
 [Vendo o que o barramento faz](/docs/backend/realtime-transports/#seeing-what-the-bus-does).
 
@@ -513,7 +513,7 @@ funcionam por processo até que uma configuração os compartilhe.
 
 ## Conectando o Claude
 
-Um único comando adiciona este servidor ao [Corabase connector](/docs/ai/rebase-connector/),
+Um único comando adiciona este servidor ao [Corabase connector](/docs/ai/corabase-connector/),
 o conector MCP unificado que acessa todos os seus projetos a partir do Claude:
 
 ```bash

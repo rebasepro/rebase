@@ -135,7 +135,7 @@ docker run --rm \
   -e JWT_SECRET="…" \
   -e CORS_ORIGINS="https://app.example.com" \
   -e CORABASE_PROVISION_ONLY=true \
-  -e CORABASE_PROVISION_SQL_OUT=/out/rebase.sql \
+  -e CORABASE_PROVISION_SQL_OUT=/out/corabase.sql \
   -v "$PWD/out:/out" \
   -v "$PWD/dist-bundle:/bundle" \
   "rebasepro/server:$CORABASE_VERSION"
@@ -146,7 +146,7 @@ La imagen se ejecuta con `NODE_ENV=production`, por lo que esta ejecución se so
 El script es un registro, no un plan: cada sentencia en él se ejecutó, en orden, y tuvo éxito. Si se genera contra una base de datos vacía, contiene todo el esquema necesario para la versión. Si se genera contra una copia restaurada de producción, contiene exactamente la actualización. Las filas que la ejecución haya escrito no están incluidas. Revísalo y luego aplícalo a la base de datos real:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f out/rebase.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f out/corabase.sql
 ```
 
 Repite este proceso para cada actualización de Corabase, antes de actualizar gradualmente los procesos que atienden tráfico. Una nueva versión puede agregar una tabla o una columna, y un proceso que no tiene permisos para crearla informará que falta en lugar de crearla.
@@ -225,7 +225,7 @@ rebase-server /srv/myapp/dist-bundle
 
 `rebase-server --help` lista las variables que lee. En systemd:
 
-```ini title="/etc/systemd/system/rebase.service"
+```ini title="/etc/systemd/system/corabase.service"
 [Service]
 ExecStart=/usr/bin/rebase-server /srv/myapp/dist-bundle
 Restart=always
@@ -244,7 +244,7 @@ Environment=CORABASE_ADMIN_PASSWORD=...
 
 `ALLOW_LOCALHOST_IN_PRODUCTION=true` está presente porque la base de datos se encuentra en la misma máquina. En producción, el runtime rechaza cualquier variable que apunte a localhost (en un contenedor, loopback es el propio contenedor, por lo que esa dirección siempre es un error) y esta línea le indica que esa dirección es intencional. Elimínala si la base de datos se ejecuta en otro lugar.
 
-Es preferible usar `EnvironmentFile=/etc/rebase.env` con el archivo en modo 0600 en lugar de líneas `Environment=` para los secretos: un archivo de unidad puede ser leído por cualquier usuario del sistema y `systemctl show` imprime todos los valores de `Environment=`.
+Es preferible usar `EnvironmentFile=/etc/corabase.env` con el archivo en modo 0600 en lugar de líneas `Environment=` para los secretos: un archivo de unidad puede ser leído por cualquier usuario del sistema y `systemctl show` imprime todos los valores de `Environment=`.
 
 ## Pool de conexiones
 
@@ -268,21 +268,21 @@ CORABASE_METRICS_TOKEN=<random string>
 
 Expone métricas de Prometheus en `/metrics`: recuento de solicitudes e histogramas de latencia desglosados por superficie de la API (data, auth, storage, functions) y tabla, además de indicadores (gauges) del proceso. Sin un token, el endpoint es accesible para cualquiera que pueda conectarse al puerto, así que define uno a menos que se encuentre en una red privada.
 
-`rebase_db_pool_wait_ms` es un histograma de cuánto tiempo esperó cada consulta por una conexión del pool de la base de datos, incluida la apertura de una nueva, etiquetado por clave de fuente de datos (`source="(default)"` en un proyecto que no declare fuentes de datos). Un pool saludable lo mantiene cerca de cero. Una cola que crece con el tráfico significa que las solicitudes están esperando conexiones, frecuentemente retenidas por hooks de escritura que esperan operaciones lentas; consulta [A hook holds a connection](/docs/collections/context-data-api/#a-hook-holds-a-connection).
+`corabase_db_pool_wait_ms` es un histograma de cuánto tiempo esperó cada consulta por una conexión del pool de la base de datos, incluida la apertura de una nueva, etiquetado por clave de fuente de datos (`source="(default)"` en un proyecto que no declare fuentes de datos). Un pool saludable lo mantiene cerca de cero. Una cola que crece con el tráfico significa que las solicitudes están esperando conexiones, frecuentemente retenidas por hooks de escritura que esperan operaciones lentas; consulta [A hook holds a connection](/docs/collections/context-data-api/#a-hook-holds-a-connection).
 
 La base de datos en sí, por fuente de datos:
 
 | Métrica | Qué indica |
 |--------|--------------|
-| `rebase_db_pool_connections`, `rebase_db_pool_idle`, `rebase_db_pool_waiting` | Conexiones de cada pool, etiquetadas como `pool="primary"`, `"read"` (la réplica) o `"session"` (el pool directo de la consola SQL detrás de un pooler). Un valor de `waiting` superior a cero durante mucho tiempo indica un pool demasiado pequeño para su carga. |
-| `rebase_db_connection_errors_total` | Solicitudes que respondieron 503 por falta de conexión, según `code`: `53300` / `53400` (el servidor no tiene más conexiones), `pool_exhausted`, `connect_timeout`, `unreachable`. |
-| `rebase_db_connections` | Conexiones de clientes en el servidor, por `state`, frente a `rebase_db_max_connections`. |
-| `rebase_db_size_bytes` | El tamaño de la base de datos. |
-| `rebase_db_replica_lag_seconds` | Cuánto retraso lleva `DATABASE_READ_URL` respecto a la primaria. |
+| `corabase_db_pool_connections`, `corabase_db_pool_idle`, `corabase_db_pool_waiting` | Conexiones de cada pool, etiquetadas como `pool="primary"`, `"read"` (la réplica) o `"session"` (el pool directo de la consola SQL detrás de un pooler). Un valor de `waiting` superior a cero durante mucho tiempo indica un pool demasiado pequeño para su carga. |
+| `corabase_db_connection_errors_total` | Solicitudes que respondieron 503 por falta de conexión, según `code`: `53300` / `53400` (el servidor no tiene más conexiones), `pool_exhausted`, `connect_timeout`, `unreachable`. |
+| `corabase_db_connections` | Conexiones de clientes en el servidor, por `state`, frente a `corabase_db_max_connections`. |
+| `corabase_db_size_bytes` | El tamaño de la base de datos. |
+| `corabase_db_replica_lag_seconds` | Cuánto retraso lleva `DATABASE_READ_URL` respecto a la primaria. |
 
 Las últimas cuatro se muestrean cada 30 segundos en la propia conexión de la instancia, por lo que un raspado (scrape) nunca se traduce en una consulta.
 
-`rebase_realtime_*` informa sobre los sockets abiertos de cada instancia, los canales y las tramas enviadas al bus de canales o retenidas: consulta [Seeing what the bus does](/docs/backend/realtime-transports/#seeing-what-the-bus-does).
+`corabase_realtime_*` informa sobre los sockets abiertos de cada instancia, los canales y las tramas enviadas al bus de canales o retenidas: consulta [Seeing what the bus does](/docs/backend/realtime-transports/#seeing-what-the-bus-does).
 
 ## Cabeceras de seguridad
 
@@ -314,7 +314,7 @@ Un único contenedor es la configuración por defecto y no necesita nada más. A
 
 ## Conectar Claude
 
-Un solo comando añade este servidor al [Corabase connector](/docs/ai/rebase-connector/), el conector MCP unificado que accede a todos tus proyectos desde Claude:
+Un solo comando añade este servidor al [Corabase connector](/docs/ai/corabase-connector/), el conector MCP unificado que accede a todos tus proyectos desde Claude:
 
 ```bash
 cora cloud connect https://your-app.com

@@ -4,7 +4,7 @@ sidebar_label: Overview
 description: What Corabase ships for AI coding assistants and autonomous agents — an MCP server, project-local agent skills, scaffolded instruction files, and the credential model that decides what an agent can actually reach.
 ---
 
-**To use Claude with your Corabase projects, add the [Corabase connector](/docs/ai/rebase-connector/).**
+**To use Claude with your Corabase projects, add the [Corabase connector](/docs/ai/corabase-connector/).**
 In Claude, open **Settings → Connectors → Add custom connector**, enter
 `https://app.corabase.dev/mcp`, and sign in with your Corabase account. Your Corabase
 Cloud projects are there at once; add each self-hosted server once with
@@ -15,7 +15,7 @@ different problems. It is worth knowing which one you are reaching for:
 
 | | What it is | Who consumes it |
 |---|---|---|
-| [**Corabase connector**](/docs/ai/rebase-connector) | One hosted MCP connector at `app.corabase.dev/mcp` for every project you run, on Corabase Cloud or self-hosted: data, schema, cron, and on Cloud deploys, env and logs | Claude on the web, desktop and mobile, as you |
+| [**Corabase connector**](/docs/ai/corabase-connector) | One hosted MCP connector at `app.corabase.dev/mcp` for every project you run, on Corabase Cloud or self-hosted: data, schema, cron, and on Cloud deploys, env and logs | Claude on the web, desktop and mobile, as you |
 | [**MCP server**](/docs/ai/mcp) | A stdio Model Context Protocol server with 53 tools over your schema, data, users, storage, cron, dev server and Corabase Cloud project | An assistant, at runtime |
 | [**Agent skills**](/docs/ai/skills) | 24 Markdown skill files written into your repo by `cora skills install` | An assistant, as reference material |
 | [**Instruction files**](/docs/ai/instruction-files) | `ai-instructions.md` plus per-assistant pointer files, written by `cora init` | An assistant, as always-on rules |
@@ -99,7 +99,7 @@ mechanism and the two do not interact.
 
 ## Where to go next
 
-- [Corabase connector](/docs/ai/rebase-connector) — Claude, connected to every project you run
+- [Corabase connector](/docs/ai/corabase-connector) — Claude, connected to every project you run
 - [MCP Server](/docs/ai/mcp) — connect Claude Code, Cursor or any MCP client
 - [Agent Skills](/docs/ai/skills) — `cora skills install` and the 24 skills
 - [AI Instruction Files](/docs/ai/instruction-files) — the scaffolded rules pattern

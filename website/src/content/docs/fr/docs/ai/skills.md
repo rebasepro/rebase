@@ -1,5 +1,5 @@
 ---
-sourceHash: 1ff265c7d0ac9a07
+sourceHash: 07afb5f0333930b2
 title: Compétences d'agent
 sidebar_label: Compétences d'agent
 description: cora skills install écrit 24 compétences de référence Corabase dans votre dépôt, selon la structure attendue par votre assistant IA — Cursor, Claude Code, Windsurf, Gemini CLI et Antigravity.
@@ -21,7 +21,7 @@ vos données, consultez le [serveur MCP](/docs/ai/mcp).
 
 ## Via MCP, sans rien installer
 
-Les mêmes compétences parviennent à Claude via MCP. Le [connecteur Corabase](/docs/ai/rebase-connector/#skills)
+Les mêmes compétences parviennent à Claude via MCP. Le [connecteur Corabase](/docs/ai/corabase-connector/#skills)
 et le [serveur MCP local](/docs/ai/mcp/#skills) les fournissent tous les 24, et un
 client utilisant la révision 2026-07-28 du protocole ou une version ultérieure en charge une lorsqu'il en a besoin.
 Claude Code les nomme `<server>:rebase-tables` et ainsi de suite. Les installer dans

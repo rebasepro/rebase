@@ -1,5 +1,5 @@
 ---
-sourceHash: 5ce36af78fea179d
+sourceHash: 7aefd3fb12cde336
 title: Visión general del Frontend
 sidebar_label: Frontend
 description: "Construye y personaliza el panel — Corabase CMS y Corabase Studio — con React: controladores, scaffold, enrutamiento y vistas."

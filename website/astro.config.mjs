@@ -330,7 +330,7 @@ export default defineConfig({
                         { label: "MCP Server", slug: "docs/ai/mcp" },
                         { label: "MCP tool reference", slug: "docs/ai/mcp-tool-reference" },
                         { label: "Remote MCP endpoint", slug: "docs/ai/remote-mcp" },
-                        { label: "Corabase connector", slug: "docs/ai/rebase-connector" },
+                        { label: "Corabase connector", slug: "docs/ai/corabase-connector" },
                         { label: "Agent Skills", slug: "docs/ai/skills" },
                         { label: "AI Instruction Files", slug: "docs/ai/instruction-files" }
                     ]
@@ -369,7 +369,7 @@ export default defineConfig({
                         { label: "Cloud CI and Agents", slug: "docs/deployment/cloud-agents" },
                         { label: "Cloud Notifications", slug: "docs/deployment/cloud-notifications" },
                         { label: "Managed Runtime", slug: "docs/deployment/managed-runtime" },
-                        { label: "Corabase Storage", slug: "docs/deployment/rebase-storage" },
+                        { label: "Corabase Storage", slug: "docs/deployment/corabase-storage" },
                         { label: "Self-Hosting", slug: "docs/deployment/self-hosting" },
                         { label: "Connection Pooling", slug: "docs/deployment/connection-pooling" },
                         { label: "Split Processes", slug: "docs/deployment/split-processes" },

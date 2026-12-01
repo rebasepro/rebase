@@ -516,7 +516,7 @@ are per process until a setting shares them.
 
 ## Connecting Claude
 
-One command adds this server to the [Corabase connector](/docs/ai/rebase-connector/),
+One command adds this server to the [Corabase connector](/docs/ai/corabase-connector/),
 the single MCP connector that reaches all your projects from Claude:
 
 ```bash

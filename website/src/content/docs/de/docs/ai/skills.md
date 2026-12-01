@@ -1,5 +1,5 @@
 ---
-sourceHash: 1ff265c7d0ac9a07
+sourceHash: 07afb5f0333930b2
 title: Agent Skills
 sidebar_label: Agent Skills
 description: cora skills install schreibt 24 Corabase-Referenz-Skills in Ihr Repository, genau in dem Layout, das Ihr KI-Assistent erwartet – Cursor, Claude Code, Windsurf, Gemini CLI und Antigravity.
@@ -15,7 +15,7 @@ Die Skills sind **Referenzmaterial, keine Werkzeuge**. Sie erklären einem Assis
 
 ## Über MCP, ohne lokale Installation
 
-Dieselben Skills erreichen Claude über MCP. Sowohl der [Corabase-Connector](/docs/ai/rebase-connector/#skills) als auch der [lokale MCP-Server](/docs/ai/mcp/#skills) stellen alle 24 bereit, und ein Client mit Protokollrevision 2026-07-28 oder neuer lädt einen Skill bei Bedarf. Claude Code benennt sie als `<server>:rebase-tables` und so weiter. Die Installation im Repository, wie unten beschrieben, stellt jedoch weiterhin sicher, dass sie jeden Assistenten erreichen – fixiert auf das Release, das das Projekt verwendet.
+Dieselben Skills erreichen Claude über MCP. Sowohl der [Corabase-Connector](/docs/ai/corabase-connector/#skills) als auch der [lokale MCP-Server](/docs/ai/mcp/#skills) stellen alle 24 bereit, und ein Client mit Protokollrevision 2026-07-28 oder neuer lädt einen Skill bei Bedarf. Claude Code benennt sie als `<server>:rebase-tables` und so weiter. Die Installation im Repository, wie unten beschrieben, stellt jedoch weiterhin sicher, dass sie jeden Assistenten erreichen – fixiert auf das Release, das das Projekt verwendet.
 
 Ihre eigene Anwendung kann ebenfalls Skills für deren Nutzer bereitstellen: siehe [den Remote-MCP-Endpunkt](/docs/ai/remote-mcp/#skills).
 

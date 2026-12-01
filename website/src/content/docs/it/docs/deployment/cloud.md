@@ -1,5 +1,5 @@
 ---
-sourceHash: 5ab339ab0633f2e0
+sourceHash: de088377ab143a28
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: Corabase Cloud è lo stesso Corabase, gestito per te. Cos'è, come collegare ed eseguire il deploy di un progetto, e cosa la beta privata non include ancora.
@@ -25,7 +25,7 @@ Un **progetto** Cloud è costituito da tre elementi che la piattaforma gestisce 
 |---|---|
 | **App** | Il tuo bundle, in esecuzione sull'immagine di runtime pubblicata. I deploy consistono nel caricamento di un bundle, non nella compilazione di un container |
 | **Database** | Un PostgreSQL gestito, con backup automatici e point-in-time recovery |
-| **Storage** | Un bucket dedicato su [Corabase Storage](/docs/deployment/rebase-storage/), se il tuo progetto utilizza l'archiviazione di file |
+| **Storage** | Un bucket dedicato su [Corabase Storage](/docs/deployment/corabase-storage/), se il tuo progetto utilizza l'archiviazione di file |
 
 L'applicazione e il database vengono sottoposti a provisioning al tuo primo deploy; il bucket solo
 quando ne richiedi uno ([Archiviazione file](#archiviazione-file)). Ciascun elemento viene fatturato in base a ciò che
@@ -117,7 +117,7 @@ stesso codice che la trasmette a Stripe, quindi corrisponde a quanto sarà fattu
 compare nella fattura del mese successivo. `cora cloud usage` stampa gli
 stessi dati, e `cora cloud usage org` per l'intera organizzazione. Qualsiasi membro può visualizzarli.
 I dati indicano ciò che non è ancora visibile: l'object storage viene misurato ma non
-ancora fatturato ([Corabase Storage](/docs/deployment/rebase-storage/) ne riporta
+ancora fatturato ([Corabase Storage](/docs/deployment/corabase-storage/) ne riporta
 il prezzo); quando un progetto esegue due o più pod applicativi,
 le relative richieste non vengono conteggiate; e una giornata con campionamenti mancati produce un conteggio per difetto. Un
 progetto con ridimensionamento automatico mostra anche i pod eseguiti oltre `--replicas`, in ore-pod,
@@ -547,7 +547,7 @@ non vada a buon fine, `cora cloud compute apply` tenterà nuovamente l'operazion
 | `login`, `logout`, `whoami`, `access-token` | Gestione della sessione; `access-token` stampa il token bearer corrente utilizzato dalla CLI, per script e server MCP |
 | `tokens` | Token per CI e agenti, ciascuno circoscritto a un singolo progetto. Consulta [CI e agenti](/docs/deployment/cloud-agents/#ci-and-agents) |
 | `link`, `unlink`, `use`, `open` | Collegamento della directory corrente a un progetto, selezione dell'organizzazione, apertura della console |
-| `connect` | Aggiunta di un server Corabase self-hosted al tuo account, consentendo al [connettore Corabase](/docs/ai/rebase-connector/#add-your-self-hosted-instances) in Claude di interagirvi insieme ai tuoi progetti Cloud. `--list` li elenca, `--remove` ne rimuove uno. Riservato a owner e admin |
+| `connect` | Aggiunta di un server Corabase self-hosted al tuo account, consentendo al [connettore Corabase](/docs/ai/corabase-connector/#add-your-self-hosted-instances) in Claude di interagirvi insieme ai tuoi progetti Cloud. `--list` li elenca, `--remove` ne rimuove uno. Riservato a owner e admin |
 | `init`, `claim` | Con `--claim`: avvia un backend attivo senza richiedere un account e genera un link di riscatto; `claim` stampa nuovamente tale link. Consulta [Un backend senza un account](/docs/deployment/cloud-agents/#a-backend-with-no-account) |
 | `projects` | Creazione, visualizzazione, ispezione ed eliminazione dei progetti |
 | `deploy`, `logs`, `deployments`, `rollback`, `cancel` | Distribuzione e monitoraggio dei rilasci |
@@ -565,7 +565,7 @@ non vada a buon fine, `cora cloud compute apply` tenterà nuovamente l'operazion
 | `db` | Collegamento o creazione di un database, connessione diretta dalla propria workstation, backup, ripristino e point-in-time recovery |
 | `guests` | Utenti guest generati dall'autenticazione anonima: conteggio, eliminazione mirata e pulizia (pruning) degli utenti inattivi da lungo tempo. Consulta [Ospiti](/docs/cli/cloud/#guests). Riservato a owner e admin |
 | `extensions` | Elenco delle estensioni Postgres consentite |
-| `storage` | Bucket del progetto e relative chiavi di accesso, su [Corabase Storage](/docs/deployment/rebase-storage/) |
+| `storage` | Bucket del progetto e relative chiavi di accesso, su [Corabase Storage](/docs/deployment/corabase-storage/) |
 | `resources` | Database e bucket allocati sulla piattaforma a fronte di quanto dichiarato nel codice sorgente |
 | `compute` | Risorse computazionali riservate dal progetto, relativi costi e modalità di modifica |
 | `events` | Storico degli eventi del backend in ordine decrescente: ridimensionamento dell'app, modifiche al database pianificate e applicate, failover su standby, espansione del volume disco |

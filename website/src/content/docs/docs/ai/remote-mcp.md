@@ -5,7 +5,7 @@ description: Serve MCP from a deployed backend at /mcp, so the people who use yo
 ---
 
 :::tip[Connecting Claude to your own projects?]
-That is the [Corabase connector](/docs/ai/rebase-connector/): one connector for
+That is the [Corabase connector](/docs/ai/corabase-connector/): one connector for
 all of them, and a self-hosted server joins it with `cora cloud connect`. This
 page is for the people who **use** your app.
 :::

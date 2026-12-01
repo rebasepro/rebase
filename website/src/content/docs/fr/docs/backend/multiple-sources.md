@@ -1,5 +1,5 @@
 ---
-sourceHash: 74a786230daa9255
+sourceHash: 0b9f282f8e919ac8
 title: Bases de données et buckets multiples
 sidebar_label: Sources multiples
 description: Acheminez des tables vers différentes bases de données et des colonnes de stockage vers différents buckets, et configurez chacun d'eux depuis l'environnement.
@@ -297,4 +297,4 @@ Le PostgreSQL géré d'un projet sur [Corabase Cloud](/docs/deployment/cloud/) e
 
 Une variable que vous définissez vous-même l'emporte : avec votre propre `DATABASE_URL__ANALYTICS` dans l'environnement du projet, la plateforme ne crée rien pour cette clé. Sur un projet qui apporte son propre serveur de bases de données, aucune base n'est créée ; définissez plutôt une `DATABASE_URL__<KEY>` pour chacune.
 
-Les buckets fonctionnent de la même manière. Dès que le bucket par défaut du projet tourne sur [Corabase Storage](/docs/deployment/rebase-storage/), chaque `bucket("media")` obtient son propre bucket et sa propre clé au déploiement suivant, liés sous `S3_BUCKET__MEDIA` et le reste de ses variables `__MEDIA`. Les octets stockés sont mesurés par projet, sur l'ensemble de ses buckets. Avec vos propres buckets, attachez chacun d'eux avec `cora cloud storage attach --source <key>`.
+Les buckets fonctionnent de la même manière. Dès que le bucket par défaut du projet tourne sur [Corabase Storage](/docs/deployment/corabase-storage/), chaque `bucket("media")` obtient son propre bucket et sa propre clé au déploiement suivant, liés sous `S3_BUCKET__MEDIA` et le reste de ses variables `__MEDIA`. Les octets stockés sont mesurés par projet, sur l'ensemble de ses buckets. Avec vos propres buckets, attachez chacun d'eux avec `cora cloud storage attach --source <key>`.

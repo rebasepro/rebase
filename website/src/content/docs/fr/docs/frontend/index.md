@@ -1,5 +1,5 @@
 ---
-sourceHash: 5ce36af78fea179d
+sourceHash: 7aefd3fb12cde336
 title: Vue d'ensemble du Frontend
 sidebar_label: Frontend
 description: "Construisez et personnalisez le panneau d'administration — Corabase CMS et Corabase Studio — avec React : contrôleurs, scaffold, routage et vues."

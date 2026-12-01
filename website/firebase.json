@@ -473,6 +473,66 @@
         "source": "/:lang(es|de|fr|it|pt)/docs/backend/mongodb/",
         "destination": "/:lang/docs/compatibility/",
         "type": 301
+      },
+      {
+        "source": "/docs/ai/rebase-connector",
+        "destination": "/docs/ai/corabase-connector/",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr|it|pt)/docs/ai/rebase-connector",
+        "destination": "/:lang/docs/ai/corabase-connector/",
+        "type": 301
+      },
+      {
+        "source": "/docs/ai/rebase-connector/",
+        "destination": "/docs/ai/corabase-connector/",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr|it|pt)/docs/ai/rebase-connector/",
+        "destination": "/:lang/docs/ai/corabase-connector/",
+        "type": 301
+      },
+      {
+        "source": "/docs/ai/rebase-connector.md",
+        "destination": "/docs/ai/corabase-connector.md",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr|it|pt)/docs/ai/rebase-connector.md",
+        "destination": "/:lang/docs/ai/corabase-connector.md",
+        "type": 301
+      },
+      {
+        "source": "/docs/deployment/rebase-storage",
+        "destination": "/docs/deployment/corabase-storage/",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr|it|pt)/docs/deployment/rebase-storage",
+        "destination": "/:lang/docs/deployment/corabase-storage/",
+        "type": 301
+      },
+      {
+        "source": "/docs/deployment/rebase-storage/",
+        "destination": "/docs/deployment/corabase-storage/",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr|it|pt)/docs/deployment/rebase-storage/",
+        "destination": "/:lang/docs/deployment/corabase-storage/",
+        "type": 301
+      },
+      {
+        "source": "/docs/deployment/rebase-storage.md",
+        "destination": "/docs/deployment/corabase-storage.md",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr|it|pt)/docs/deployment/rebase-storage.md",
+        "destination": "/:lang/docs/deployment/corabase-storage.md",
+        "type": 301
       }
     ],
     "headers": [

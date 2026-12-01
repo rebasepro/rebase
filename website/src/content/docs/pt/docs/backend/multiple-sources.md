@@ -1,5 +1,5 @@
 ---
-sourceHash: 74a786230daa9255
+sourceHash: 0b9f282f8e919ac8
 title: Múltiplos Bancos de Dados e Buckets
 sidebar_label: Múltiplas Fontes
 description: Direcione tabelas para diferentes bancos de dados e colunas de armazenamento para diferentes buckets, e configure cada um a partir do ambiente.
@@ -444,7 +444,7 @@ servidor de banco de dados, nenhum banco de dados é criado; em vez disso, defin
 `DATABASE_URL__<KEY>` para cada um.
 
 Os buckets funcionam da mesma forma. Assim que o bucket padrão do projeto roda no
-[Corabase Storage](/docs/deployment/rebase-storage/), cada `bucket("media")` recebe um bucket e uma chave
+[Corabase Storage](/docs/deployment/corabase-storage/), cada `bucket("media")` recebe um bucket e uma chave
 próprios no próximo deploy, vinculados como `S3_BUCKET__MEDIA` e as demais variáveis `__MEDIA`. Os bytes
 armazenados são medidos por projeto, somando todos os seus buckets. Com buckets próprios, conecte cada um
 com `cora cloud storage attach --source <key>`.

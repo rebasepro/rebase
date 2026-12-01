@@ -1,5 +1,5 @@
 ---
-sourceHash: 9f7313e4e814b945
+sourceHash: 2fdca235da5874b3
 title: cora cloud
 sidebar_label: cora cloud
 description: Los grupos de comandos para Corabase Cloud en la CLI — autenticación, enlace de proyectos, despliegues, notificaciones, configuración, organizaciones, bases de datos, recursos, cómputo, almacenamiento, clústeres, facturación y uso.
@@ -82,7 +82,7 @@ cora cloud connect --list                    # the instances you added, and whet
 cora cloud connect --remove https://your-app.com
 ```
 
-El [conector de Corabase](/docs/ai/rebase-connector/) (`https://app.corabase.dev/mcp`)
+El [conector de Corabase](/docs/ai/corabase-connector/) (`https://app.corabase.dev/mcp`)
 podrá acceder a ella junto a tus proyectos de Cloud. `connect` imprime
 `CORABASE_PLATFORM_TOKEN_KEY` y `CORABASE_PLATFORM_TOKEN_AUDIENCE`; establécelos en
 el servidor y reinícialo. En la carpeta del proyecto ofrece escribirlos en

@@ -6,7 +6,7 @@ Connectors → Add custom connector → `https://app.corabase.dev/mcp`, signed i
 their Corabase account. Their Cloud projects are there at once; each self-hosted
 server joins once with `cora cloud connect https://their-app.com` (it prints
 two variables to set on that server, then waits until it answers). One
-connector reaches every project. Docs: `/docs/ai/rebase-connector/`.
+connector reaches every project. Docs: `/docs/ai/corabase-connector/`.
 
 Inside a project, Corabase has two MCP servers. Your MCP client lists the tools of
 each server it is connected to; call them by name. The two share the names

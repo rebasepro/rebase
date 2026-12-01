@@ -94,7 +94,7 @@ This column didn't exist a year ago. MCP (the Model Context Protocol) is how Cla
 
 Most vendors now ship one, some still in beta. We counted any server the vendor itself publishes as ✅, beta included. Drupal and ButterCMS get ~ because the only servers we found are contrib or community projects. Keystone has none we could find.
 
-The thing to check is not whether a server exists but what it is allowed to do. Ask which credential it runs with, and what stands between an agent and production. Corabase's local [MCP server](/docs/ai/mcp/) refuses every tool that changes data unless the target is on your own machine, and the [hosted connector](/docs/ai/rebase-connector/) asks you to confirm each change before it runs.
+The thing to check is not whether a server exists but what it is allowed to do. Ask which credential it runs with, and what stands between an agent and production. Corabase's local [MCP server](/docs/ai/mcp/) refuses every tool that changes data unless the target is on your own machine, and the [hosted connector](/docs/ai/corabase-connector/) asks you to confirm each change before it runs.
 
 ## 6. Can it take over a database you already have?
 
