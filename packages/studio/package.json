@@ -1,6 +1,6 @@
 {
   "name": "@corabase/studio",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "description": "Corabase Studio — SQL editor, schema visualiser, RLS policy editor and API explorer for Corabase, the open-source Postgres BaaS.",
   "keywords": [
     "corabase",

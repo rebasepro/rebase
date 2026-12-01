@@ -1,6 +1,6 @@
 {
   "name": "@corabase/cms",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "description": "Admin panel views, forms and routing for Corabase, the open-source Postgres BaaS",
   "keywords": [
     "corabase",

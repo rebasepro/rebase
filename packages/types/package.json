@@ -1,6 +1,6 @@
 {
   "name": "@corabase/types",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "description": "Shared type definitions for Corabase, the open-source Postgres BaaS",
   "keywords": [
     "corabase",

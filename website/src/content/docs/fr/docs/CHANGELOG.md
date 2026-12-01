@@ -11,6 +11,8 @@ La traduction est à venir. Le contenu ci-dessous est en anglais.
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-01
+
 ### Breaking
 
 - **The database side is renamed to cora as well: the schema, the RLS helpers and the roles.** The schema Corabase owns is `cora` (`cora.users`, `cora.api_keys`, `cora.schema_meta`, …), policies call `cora.uid()`, `cora.roles()`, `cora.jwt()` and `cora.is_anonymous()`, and requests run as `cora_user`, with `cora_admin`, `cora_admin_request` and `cora_user_admin` behind them. `CORABASE_SCHEMA`, `CORABASE_USER_ROLE`, `CORABASE_ADMIN_ROLE` and `CORABASE_ADMIN_REQUEST_ROLE` carry the new values, and their `REBASE_*` aliases follow them; `LEGACY_CORABASE_*` name the old ones. See [Upgrading 0.39 → 0.40](https://corabase.dev/docs/upgrading/0-39-to-0-40/).
@@ -24,6 +26,8 @@ La traduction est à venir. Le contenu ci-dessous est en anglais.
   The roles belong to the cluster, so nothing drops, renames or alters an old one. A database whose requests ran as `rebase_user`, with no `rls.requestRole` set, moves to `cora_user`: every grant `rebase_user` holds in it is copied, a policy whose `TO` list names it gets `cora_user` beside it, and `rebase_user` keeps its grants for processes of the previous release. From PostgreSQL 16, `rebase_admin` and `rebase_admin_request` are made to inherit `cora_admin` and `cora_admin_request`, so those processes' admin requests still pass the new policies. When the connection cannot create `cora_user` and it does not exist, the boot refuses before renaming anything and prints the SQL that creates the roles; `CORABASE_RLS_REQUEST_ROLE=rebase_user` keeps the old role instead. On Corabase Cloud, the control plane creates the `cora_*` roles on every cluster before the 0.40 runtime reaches it.
 
   In your code, nothing has to change at once. `schema: "rebase"` on a table (every scaffold's users table) reads as `cora`, and raw SQL in a rule that calls `rebase.uid()` and friends is rewritten on compile, with a warning naming the rule. An unnamed rule's policy is re-created under a new name when you change its SQL; a rule with a `name` keeps it.
+
+- **A bundle built before 0.40 is refused by the 0.40 runtime: rebuild it.** The runtime contract is 3 (`RUNTIME_CONTRACT_VERSION`). A bundle carries its own `@corabase/server-postgres`, while the framework packages that driver reads its names from are the runtime image's. So a 0.39 driver under a 0.40 image would be told the schema is `cora`: against a database still on `rebase` it would create an empty `cora.users` beside the real one, and every user would lose sign-in. Only a 0.40 driver moves a database. A bundle of contract 2 is refused when the runtime reads its manifest, with the rebuild (`cora build`) named; on Corabase Cloud a project stays on its current runtime until it is deployed with 0.40, and that deploy moves its database. See [Upgrading 0.39 → 0.40](https://corabase.dev/docs/upgrading/0-39-to-0-40/).
 
 ### Fixed
 

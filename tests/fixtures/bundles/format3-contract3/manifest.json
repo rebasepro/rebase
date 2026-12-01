@@ -1,0 +1,61 @@
+{
+  "bundleFormat": 3,
+  "runtime": {
+    "range": "^1",
+    "builtAgainst": "0.40.0",
+    "contract": 3
+  },
+  "schemaVersion": "v2:e292ff4cbbd84f28",
+  "app": "backend",
+  "kind": "backend",
+  "entry": {
+    "tables": "backend/schema",
+    "functions": "backend/functions",
+    "crons": "backend/crons",
+    "schema": "backend/src/schema.generated.js",
+    "uiConfig": "ui-config.json"
+  },
+  "tables": [
+    "authors",
+    "customers",
+    "exercises",
+    "order_items",
+    "orders",
+    "posts",
+    "product_locales",
+    "products",
+    "tags",
+    "tickets",
+    "users"
+  ],
+  "functions": [
+    {
+      "name": "insights",
+      "file": "backend/functions/insights.js",
+      "portable": true
+    }
+  ],
+  "hooks": {
+    "native": false
+  },
+  "storage": {
+    "authorize": false
+  },
+  "resources": {
+    "version": 1,
+    "resources": []
+  },
+  "deps": {
+    "declared": {
+      "@ariga/atlas": "^1.2.3",
+      "@aws-sdk/client-s3": "^3.1096.0",
+      "dotenv": "^17.4.2",
+      "drizzle-orm": "^0.45.2"
+    }
+  },
+  "build": {
+    "cli": "0.40.0",
+    "node": "22",
+    "createdAt": "2026-12-01T00:00:00.000Z"
+  }
+}

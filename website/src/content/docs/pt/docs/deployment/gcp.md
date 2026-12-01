@@ -1,5 +1,5 @@
 ---
-sourceHash: 70b1c4dc69025fa3
+sourceHash: bda1c53fc907baef
 title: Implantando o Corabase no Google Cloud Platform
 description: Implante sua instância do Corabase com segurança no GCP usando Cloud SQL e Cloud Run, com foco em regiões de data center da UE.
 sidebar_label: Google Cloud
@@ -34,7 +34,7 @@ cora build
 O Cloud Run baixa imagens de um registro, então embuta o bundle em uma imagem derivada. Três linhas, e isso fixa exatamente o que é executado:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.39.0
+FROM rebasepro/server:0.40.0
 COPY dist-bundle /bundle
 ```
 

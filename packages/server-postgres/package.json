@@ -1,6 +1,6 @@
 {
   "name": "@corabase/server-postgres",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "description": "PostgreSQL driver for Corabase, the open-source Postgres BaaS, built on Drizzle ORM",
   "keywords": [
     "corabase",
