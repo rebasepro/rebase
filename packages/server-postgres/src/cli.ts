@@ -577,19 +577,26 @@ async function moveToCoraSchemaForCli(databaseUrl: string, options: { dryRun: bo
     const { prepareCoraSchema } = await import("./schema/cora-schema-boot");
     const { readCoraSchemaState } = await import("./schema/legacy-schema");
     const { cliRlsSettings } = await import("./security/rls-settings");
-    await withAppClient(databaseUrl, async (client) => {
-        if (options.dryRun) {
-            const facts = await readCoraSchemaState(async (text) => (await client.query(text)).rows as Record<string, unknown>[]);
-            if (facts.state === "legacy") {
-                out(chalk.yellow("  This database is still on the pre-0.40 rebase schema: the real push moves it to cora first."));
-                out("");
+    try {
+        await withAppClient(databaseUrl, async (client) => {
+            if (options.dryRun) {
+                const facts = await readCoraSchemaState(async (text) => (await client.query(text)).rows as Record<string, unknown>[]);
+                if (facts.state === "legacy") {
+                    out(chalk.yellow("  This database is still on the pre-0.40 rebase schema: the real push moves it to cora first."));
+                    out("");
+                }
+                return;
             }
-            return;
-        }
-        // The declared and environment settings only: what the database
-        // recorded is the old default, which is what moves.
-        await prepareCoraSchema(client, { provision: true, rls: cliRlsSettings(undefined) });
-    });
+            // The declared and environment settings only: what the database
+            // recorded is the old default, which is what moves.
+            await prepareCoraSchema(client, { provision: true, rls: cliRlsSettings(undefined) });
+        });
+    } catch (err) {
+        // A database that cannot be reached is the next step's to report, in
+        // the words every db command uses for it.
+        if (isEconnrefused(err) || isAuthFailure(err) || isSslNotEnabled(err)) return;
+        throw err;
+    }
 }
 
 async function dbCommand(subcommand: string, rawArgs: string[]): Promise<void> {

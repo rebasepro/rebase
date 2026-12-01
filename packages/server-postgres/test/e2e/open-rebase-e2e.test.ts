@@ -238,14 +238,14 @@ describe("openCorabase (E2E)", () => {
                 // none of it the hook refuses, naming the tables — it does not
                 // make them, and it does not come up to fail every sign-in.
                 await expect(bootstrapper.initializeAuth!({}, driverResult))
-                    .rejects.toThrow(/Auth cannot run on this database[\s\S]*"rebase"\."refresh_tokens"/);
+                    .rejects.toThrow(/Auth cannot run on this database[\s\S]*"cora"\."refresh_tokens"/);
                 const history = await bootstrapper.initializeHistory!(true, driverResult);
                 // Attached, and refusing writes to audited collections up
                 // front: there is no table to record into, and none is made.
                 const service = history?.historyService;
                 expect(service).toBeInstanceOf(HistoryService);
                 if (service instanceof HistoryService) {
-                    expect(() => service.assertRecordable("notes")).toThrow(/rebase\.entity_history table/);
+                    expect(() => service.assertRecordable("notes")).toThrow(/cora\.entity_history table/);
                 }
                 await bootstrapper.finalizeSecurityPosture!(driverResult);
             } finally {
@@ -384,7 +384,7 @@ describe("openCorabase (E2E)", () => {
             const unready = await openCorabase({ databaseUrl: urlFor(container, "app"), tables: tablesFromCollections([notesCollection, ledgerCollection]).tables });
             try {
                 await expect(unready.dataAsAdmin.ledger.create({ ownerId: "bob", amount: 1 }))
-                    .rejects.toMatchObject({ code: "HISTORY_UNAVAILABLE", message: expect.stringMatching(/rebase\.record_history function/) });
+                    .rejects.toMatchObject({ code: "HISTORY_UNAVAILABLE", message: expect.stringMatching(/cora\.record_history function/) });
                 // Only the audited collection is refused.
                 await expect(unready.dataAsAdmin.notes.find()).resolves.toBeDefined();
                 await expect(unready.dataAsAdmin.ledger.find()).resolves.toBeDefined();
@@ -828,7 +828,7 @@ describe("openCorabase (E2E)", () => {
         });
 
         it("refuses a write to an audited collection with HISTORY_UNAVAILABLE, naming what is missing, and writes nothing", async () => {
-            const refused = { code: "HISTORY_UNAVAILABLE", message: expect.stringMatching(/history: true[\s\S]*rebase\.entity_history table[\s\S]*provision: true/) };
+            const refused = { code: "HISTORY_UNAVAILABLE", message: expect.stringMatching(/history: true[\s\S]*cora\.entity_history table[\s\S]*provision: true/) };
             await expect(rebase.dataAsAdmin.ledger.create({ ownerId: "bob", amount: 3 })).rejects.toMatchObject(refused);
             const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
             const [row] = (await ada.data.ledger.find()).data;

@@ -460,7 +460,7 @@ export const memos = defineTable("memos", {
         fs.writeFileSync(path.join(schemaDir, "memos.ts"), memos("col.text().default(sql\`cora.uid()\`)"));
         const refused = await runPush();
         expect(refused.exitCode).not.toBe(0);
-        expect(refused.all ?? "").toMatch(/public\.memos\.author\s+DEFAULT rebase\.uid\(\)/);
+        expect(refused.all ?? "").toMatch(/public\.memos\.author\s+DEFAULT cora\.uid\(\)/);
         expect(refused.all ?? "").toMatch(/onCreateUser/);
         expect(refused.all ?? "").not.toMatch(/does not exist/);
         expect(await scratchDatabases()).toEqual([]);

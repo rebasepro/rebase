@@ -15,7 +15,7 @@
  *     release that was supposed to stop signing people out.
  *
  * Each file in `schema-snapshots/` is one such starting point. This restores it,
- * runs the current `ensureAuthTablesExist` over it, and asserts the *result*.
+ * moves it to `cora` and runs the current `ensureAuthTablesExist` over it, and asserts the *result*.
  *
  * That emphasis is load-bearing. The migration block in `ensure-tables.ts` is
  * wrapped in `try { … } catch { logger.warn(); }` and continues by design — a
@@ -34,6 +34,8 @@ import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { ensureAuthTablesExist } from "../../src/auth/ensure-tables.js";
+import { prepareCoraSchema } from "../../src/schema/cora-schema-boot.js";
+import { cliRlsSettings } from "../../src/security/rls-settings.js";
 import {
     AUTH_SCHEMA_VERSION,
     probeAuthSchema,
@@ -41,6 +43,15 @@ import {
 } from "../../src/auth/schema-version.js";
 
 const SNAPSHOT_DIR = fileURLToPath(new URL("./schema-snapshots", import.meta.url));
+
+/**
+ * What a boot does to one of these databases: move it from `rebase` to `cora`
+ * first (0.40), then bring the auth tables up to date.
+ */
+async function upgrade(pool: pg.Pool): Promise<void> {
+    await prepareCoraSchema(pool, { provision: true, rls: cliRlsSettings(undefined) });
+    await ensureAuthTablesExist(drizzle(pool));
+}
 
 /**
  * A floor, not an equality — the directory is meant to grow, one file per
@@ -106,9 +117,9 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
         await client.connect();
         await client.query(readFileSync(join(SNAPSHOT_DIR, snapshotFile), "utf8"));
 
-        const users = await client.query<{ id: string }>("SELECT id FROM cora.users ORDER BY id");
+        const users = await client.query<{ id: string }>("SELECT id FROM rebase.users ORDER BY id");
         const tokens = await client.query<{ id: string; created_at: Date }>(
-            "SELECT id, created_at FROM cora.refresh_tokens ORDER BY id"
+            "SELECT id, created_at FROM rebase.refresh_tokens ORDER BY id"
         );
         before = {
             userIds: users.rows.map(r => r.id),
@@ -123,7 +134,7 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
 
         // ── The upgrade under test ───────────────────────────────────────────
         const pool = new pg.Pool({ connectionString: dbUrl });
-        await ensureAuthTablesExist(drizzle(pool));
+        await upgrade(pool);
         await pool.end();
     }, 180_000);
 
@@ -173,7 +184,7 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
             // Expand, not rename: a legacy user_id must survive alongside it,
             // because a rolling deploy still has old pods reading it.
             const orphans = await client.query(
-                `SELECT count(*)::int AS n FROM rebase.${table} WHERE uid IS NULL`
+                `SELECT count(*)::int AS n FROM cora.${table} WHERE uid IS NULL`
             );
             expect(orphans.rows[0].n, `${table} rows with a null uid`).toBe(0);
         }
@@ -244,13 +255,22 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
         ).rejects.toThrow();
     });
 
+    it("puts back the compatibility views the migrations needed out of the way", async () => {
+        // The views pin the columns a migration retypes, so they are lifted
+        // for it; the old names must read the migrated rows afterwards.
+        const viaOld = await client.query<{ id: string }>("SELECT id FROM rebase.users ORDER BY id");
+        expect(viaOld.rows.map(r => r.id)).toEqual(before.userIds);
+        const tokens = await client.query("SELECT 1 FROM rebase.refresh_tokens LIMIT 1");
+        expect(tokens.rows.length).toBe(1);
+    });
+
     it("stamps the auth schema version it migrated to", async () => {
         // An unstamped database reads as null and is treated as "upgrade me".
         // After the upgrade it must carry the current number, or the next
         // runtime cannot tell an era-1 database from a migrated one.
         const pool = new pg.Pool({ connectionString: dbUrl });
         try {
-            expect(await readAuthSchemaVersion(drizzle(pool), "rebase")).toBe(AUTH_SCHEMA_VERSION);
+            expect(await readAuthSchemaVersion(drizzle(pool), "cora")).toBe(AUTH_SCHEMA_VERSION);
         } finally {
             await pool.end();
         }
@@ -323,9 +343,9 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
         await ensureAuthTablesExist(drizzle(pool));
 
         const db = drizzle(pool);
-        expect(await readAuthSchemaVersion(db, "rebase")).toBe(AUTH_SCHEMA_VERSION);
+        expect(await readAuthSchemaVersion(db, "cora")).toBe(AUTH_SCHEMA_VERSION);
 
-        const probe = await probeAuthSchema(db, "rebase");
+        const probe = await probeAuthSchema(db, "cora");
         expect(probe.problems).toEqual([]);
         expect(probe.healthy).toBe(true);
 
@@ -354,7 +374,7 @@ describe("era-1a — the legacy roles junction", () => {
         await client.query(readFileSync(join(SNAPSHOT_DIR, snapshot), "utf8"));
 
         const pool = new pg.Pool({ connectionString: container.connectionString });
-        await ensureAuthTablesExist(drizzle(pool));
+        await upgrade(pool);
         await pool.end();
     }, 180_000);
 
@@ -448,12 +468,12 @@ describe("a database carrying mixed-case emails", () => {
         // `getUserByEmail` searched lower(email), so this account was
         // unreachable by every sign-in, reset and lookup the framework has.
         await client.query(
-            "INSERT INTO cora.users (id, email) VALUES ($1, $2)",
+            "INSERT INTO rebase.users (id, email) VALUES ($1, $2)",
             ["user-mixed-case", "Mixed.Case@Era1a.TEST"]
         );
 
         const pool = new pg.Pool({ connectionString: container.connectionString });
-        await ensureAuthTablesExist(drizzle(pool));
+        await upgrade(pool);
         await pool.end();
     }, 180_000);
 
@@ -494,12 +514,12 @@ describe("a database whose emails already collide", () => {
         // unique index impossible to build, and picking a survivor is not a
         // migration's call to make.
         await client.query(
-            "INSERT INTO cora.users (id, email) VALUES ($1, $2), ($3, $4)",
+            "INSERT INTO rebase.users (id, email) VALUES ($1, $2), ($3, $4)",
             ["user-dup-lower", "dup@era1a.test", "user-dup-upper", "DUP@era1a.test"]
         );
 
         const pool = new pg.Pool({ connectionString: container.connectionString });
-        await ensureAuthTablesExist(drizzle(pool));
+        await upgrade(pool);
         await pool.end();
     }, 180_000);
 

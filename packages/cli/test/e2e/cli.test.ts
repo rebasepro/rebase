@@ -197,7 +197,7 @@ force: true });
         const tablesRes = await dbClient.query(`
             SELECT table_schema, table_name 
             FROM information_schema.tables 
-            WHERE table_schema IN ('public', 'rebase')
+            WHERE table_schema IN ('public', 'cora')
         `);
         const tables = tablesRes.rows.map(r => `${r.table_schema}.${r.table_name}`);
 

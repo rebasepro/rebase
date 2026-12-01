@@ -40,7 +40,7 @@ CREATE SCHEMA cora;
 CREATE TABLE cora.users (id serial PRIMARY KEY, email text NOT NULL);
 CREATE TABLE public.posts (id serial PRIMARY KEY, title text NOT NULL);
 CREATE FUNCTION cora.uid() RETURNS integer LANGUAGE sql AS 'SELECT 1';
-CREATE TYPE rebase.role AS ENUM ('admin', 'editor');
+CREATE TYPE cora.role AS ENUM ('admin', 'editor');
 INSERT INTO cora.users (email) VALUES ('ada@shop.test');
 INSERT INTO public.posts (title) VALUES ('one'), ('two');
 `;
@@ -118,7 +118,7 @@ describe("cora db restore", () => {
         const said = restored.all ?? "";
 
         expect(restored.exitCode, said).toBe(1);
-        expect(said).toMatch(/"rebase" already holds schema cora, table public\.posts, table rebase\.users, which this backup creates/);
+        expect(said).toMatch(/"rebase" already holds schema cora, table cora\.users, table public\.posts, which this backup creates/);
         expect(said).toMatch(/Nothing was restored or changed/);
         expect(said).toContain(`cora db restore ${dumpFile} --clean`);
         expect(said).toContain(`cora db restore ${dumpFile} --create-db --target-db <new name>`);
@@ -149,10 +149,10 @@ describe("cora db restore", () => {
     }, 120_000);
 
     // pg_dump hands the server a regular expression, and the server's engine
-    // reads syntax JavaScript reads otherwise. These two match `rebase` on the
+    // reads syntax JavaScript reads otherwise. These two match `cora` on the
     // server and not in JavaScript, so the check before connecting lets them
     // through and the server's answer has to stop them.
-    it.each(["[[:alpha:]]+", "\\mrebase"])("refuses a backup whose --exclude-schema %s leaves out rebase on the server's reading", async (pattern) => {
+    it.each(["[[:alpha:]]+", "\\mcora"])("refuses a backup whose --exclude-schema %s leaves out cora on the server's reading", async (pattern) => {
         const out = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-exclude-e2e-"));
 
         const backup = await cli(["db", "backup", "--out", out, "--exclude-schema", pattern]);
@@ -221,7 +221,7 @@ describe("cora db restore", () => {
         // What the backup holds is not named: its function and type, and the
         // sequences its serial columns own.
         expect(said).not.toContain("function cora.uid");
-        expect(said).not.toContain("type rebase.role");
+        expect(said).not.toContain("type cora.role");
         expect(said).not.toContain("sessions_id_seq");
         expect(said).toMatch(/Restore completed into "migrated"/);
         expect(await postsIn("migrated")).toBe(2);

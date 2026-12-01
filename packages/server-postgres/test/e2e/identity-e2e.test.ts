@@ -452,7 +452,7 @@ describe("identity after the account changes (E2E)", () => {
                 [factor.id, past, future]
             );
             const count = async (table: string) =>
-                (await observer.query(`SELECT count(*)::int AS n FROM rebase.${table} WHERE ${table === "mfa_challenges" ? "factor_id" : "uid"} = $1`,
+                (await observer.query(`SELECT count(*)::int AS n FROM cora.${table} WHERE ${table === "mfa_challenges" ? "factor_id" : "uid"} = $1`,
                     [table === "mfa_challenges" ? factor.id : member.uid])).rows[0].n as number;
             expect(await count("password_reset_tokens")).toBe(1);
 

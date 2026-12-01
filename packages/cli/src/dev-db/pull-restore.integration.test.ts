@@ -175,7 +175,7 @@ describe("restoreCopy", () => {
             ...(outcome.notice === undefined ? {} : { notice: expect.stringContaining("pg_attver") })
         });
         const target = new URL(plan.target).pathname.slice(1);
-        expect(await tablesIn(target)).toEqual(["public.posts", "cora.users"]);
+        expect(await tablesIn(target)).toEqual(["cora.users", "public.posts"]);
         const titles = (await sql(target, "SELECT title FROM public.posts ORDER BY id")).rows.map(row => row.title);
         expect(titles).toEqual(["from the source", "also from the source"]);
         // What the source has besides rows came across too.
@@ -198,7 +198,7 @@ describe("restoreCopy", () => {
 
         expect(outcome.failure).toBeNull();
         expect(await tablesIn(target)).toEqual([
-            "public.posts", "cora.atlas_schema_revisions", "cora.users", "scratch.notes"
+            "cora.atlas_schema_revisions", "cora.users", "public.posts", "scratch.notes"
         ]);
     });
 
@@ -206,7 +206,7 @@ describe("restoreCopy", () => {
         // A role that may connect but owns nothing it would have to drop.
         const target = new URL(plan.target).pathname.slice(1);
         await sql("rebase", "DO $$ BEGIN CREATE ROLE pull_reader LOGIN PASSWORD 'reader'; EXCEPTION WHEN duplicate_object THEN NULL; END $$");
-        await sql(target, "GRANT USAGE ON SCHEMA public, rebase, scratch TO pull_reader");
+        await sql(target, "GRANT USAGE ON SCHEMA public, cora, scratch TO pull_reader");
 
         const outcome = await restoreCopy({ ...plan, target: url(target, "pull_reader", "reader") }, dumpFile);
 
@@ -241,7 +241,7 @@ describe("restoreCopy into a PostgreSQL older than 17", () => {
         expect(outcome).toMatchObject({ cleared: true, started: true, failure: null, advice: null });
         // Only a pg_dump 17 or newer writes the SET; an older client's dump restores without an error.
         if ((await localClientMajor()) >= 17) expect(outcome.notice).toContain("SET transaction_timeout = 0");
-        expect(await tablesAt(target)).toEqual(["public.posts", "cora.users"]);
+        expect(await tablesAt(target)).toEqual(["cora.users", "public.posts"]);
         const titles = (await query(target, "SELECT title FROM public.posts ORDER BY id")).rows.map(row => row.title);
         expect(titles).toEqual(["from the source", "also from the source"]);
         expect((await query(target, "SELECT count(*)::int AS n FROM pg_policies WHERE tablename = 'posts'")).rows[0].n).toBe(1);

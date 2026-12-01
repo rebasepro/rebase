@@ -119,8 +119,8 @@ describe("createBackupCron with its default configuration", () => {
         expect(bin).not.toBeNull();
         const { stdout } = await execa(bin!, buildPgRestoreListArgs(dumpFile));
         // A TOC line reads `<id>; <oid> <oid> TABLE DATA <schema> <table> <owner>`.
-        expect(stdout).toMatch(/\bTABLE DATA rebase users\b/);
-        expect(stdout).toMatch(/\bFUNCTION rebase uid\(\)/);
+        expect(stdout).toMatch(/\bTABLE DATA cora users\b/);
+        expect(stdout).toMatch(/\bFUNCTION cora uid\(\)/);
     });
 
     it("restores into an empty database, users and all", async () => {

@@ -651,7 +651,7 @@ describe("a write's statements (E2E)", () => {
     });
 
     describe("history pruning after a write", () => {
-        const prunes = (statements: string[]) => statements.filter(s => /^delete from rebase\.entity_history/i.test(s));
+        const prunes = (statements: string[]) => statements.filter(s => /^delete from cora\.entity_history/i.test(s));
 
         async function seedHistory(entityId: string, expired: number, fresh: number): Promise<string[]> {
             await admin.query(
@@ -809,7 +809,7 @@ describe("a write's statements (E2E)", () => {
 
             expect(sweep.result).toBe(12_000);
             // 5,000 + 5,000 + 2,000: one statement per batch, the last one short.
-            expect(sweep.statements.filter(s => /^delete from rebase\.entity_history/i.test(s))).toHaveLength(3);
+            expect(sweep.statements.filter(s => /^delete from cora\.entity_history/i.test(s))).toHaveLength(3);
             const { rows } = await admin.query<{ id: string }>("SELECT id FROM cora.entity_history WHERE table_name = 'abandoned'");
             expect(rows.map(row => row.id).sort()).toEqual(kept.map(row => row.id).sort());
             expect(await service.pruneExpired()).toBe(0);

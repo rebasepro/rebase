@@ -7,9 +7,12 @@ import { RLS_BOOTSTRAP_STATEMENTS, rlsRuntimeIsCurrent } from "../schema/rls-boo
 import { internalTablesGrantedToUserRole } from "../security/rls-enforcement";
 import { BOOT_LOCK_TIMEOUT_MS } from "../schema/boot-ddl";
 import type { PgSqlDatabase } from "../interfaces";
+import { liftCompatViews } from "../schema/legacy-schema";
 import {
+    AUTH_SCHEMA_VERSION,
     AuthSchemaVersionError,
     assertAuthSchemaCompatible,
+    readAuthSchemaVersion,
     resolveAuthSchema,
     stampAuthSchemaVersion
 } from "./schema-version";
@@ -132,6 +135,9 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
     // surface as a fully booted server failing every login.
     await assertAuthSchemaCompatible(db, resolveAuthSchema(table));
 
+    // Put back, whatever happens below, the compatibility views a pending
+    // migration needed out of its way (see the lift further down).
+    let restoreCompatViews: (() => Promise<void>) | undefined;
     try {
         // The users table's name and key type, from its descriptor.
         const resolvedTable = table ? table.table : "users";
@@ -177,6 +183,13 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
         const indexNames = await readIndexNames(db, [usersSchema, authSchema]);
         const runRaw = async (text: string): Promise<Record<string, unknown>[]> =>
             (await db.execute(sql.raw(text))).rows as Record<string, unknown>[];
+        // A database moved from `rebase` (0.40) carries views over these
+        // tables, and a view pins the columns a migration below may retype.
+        // Only when migrations are pending, which a database 0.39 left is not.
+        if (authSchema === "cora") {
+            const stamped = await readAuthSchemaVersion(db, authSchema).catch(() => null);
+            if (stamped === null || stamped < AUTH_SCHEMA_VERSION) restoreCompatViews = await liftCompatViews(runRaw);
+        }
         /** Create an index only when it is missing — see {@link readIndexNames}. */
         const ensureIndex = async (schema: string, name: string, statement: ReturnType<typeof sql>): Promise<void> => {
             if (indexNames.has(`${schema}.${name}`)) return;
@@ -1060,6 +1073,12 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
         if (error instanceof AuthSchemaVersionError) throw error;
         logger.error("❌ Failed to create auth tables", { error });
         logger.warn("⚠️ Continuing without creating auth tables.");
+    } finally {
+        await restoreCompatViews?.().catch((err: unknown) => logger.warn(
+            `⚠️ Could not put back the "rebase" compatibility views after the auth migrations: ` +
+            `${err instanceof Error ? err.message : String(err)}. Until they are, a process of the previous release cannot reach ` +
+            "those tables by their old names; this release is unaffected."
+        ));
     }
 }
 

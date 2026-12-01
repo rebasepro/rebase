@@ -231,14 +231,20 @@ async function hasSecurityInvoker(session: RawSqlRunner): Promise<boolean> {
  * older runtime reads its stamp through. A name the compatibility schema
  * already has is left as it is.
  */
-async function createCompatViews(session: RawSqlRunner, options: { allTables: boolean }): Promise<string[]> {
+async function createCompatViews(
+    session: RawSqlRunner,
+    options: { allTables: boolean; names?: string[] }
+): Promise<string[]> {
     const invoker = await hasSecurityInvoker(session);
+    const only = options.names
+        ? `AND c.relname IN (${options.names.length > 0 ? options.names.map(literal).join(", ") : "NULL"})`
+        : options.allTables ? "" : "AND c.relname = 'schema_meta'";
     const tables = await session(`
         SELECT c.relname AS name
         FROM pg_class c
         WHERE c.relnamespace = to_regnamespace('${CORABASE_SCHEMA}')
           AND c.relkind IN ('r', 'p')
-          ${options.allTables ? "" : "AND c.relname = 'schema_meta'"}
+          ${only}
           AND NOT EXISTS (SELECT 1 FROM pg_class o
                           WHERE o.relnamespace = to_regnamespace('${LEGACY_CORABASE_SCHEMA}') AND o.relname = c.relname)
         ORDER BY 1
@@ -254,6 +260,47 @@ async function createCompatViews(session: RawSqlRunner, options: { allTables: bo
     }
     if (made.length > 0) await syncCompatViewGrants(session);
     return made;
+}
+
+/**
+ * Take the compatibility views over `cora`'s tables out of the way of a
+ * migration, and give back the function that puts them back. A view of
+ * `SELECT *` pins every column it shows: while it exists, Postgres refuses to
+ * change a column's type or drop one (`cannot alter type of a column used by
+ * a view or rule`), which is what an auth migration on an old database does.
+ * `schema_meta` stays: it is what an older runtime reads its refusal from. A
+ * view something of yours depends on stays too (`RESTRICT`); the migration
+ * then fails as it would have, and says why.
+ *
+ * Between the two calls a process of the previous release finds no
+ * `rebase.<table>`: a migration that has to run is the moment it could not
+ * have served on anyway.
+ *
+ * @param session a runner on the connection the migration runs on.
+ */
+export async function liftCompatViews(session: RawSqlRunner): Promise<() => Promise<void>> {
+    const [compat] = await session(`SELECT obj_description(to_regnamespace('${LEGACY_CORABASE_SCHEMA}'), 'pg_namespace') AS note`);
+    if (typeof compat?.note !== "string" || !compat.note.startsWith(COMPAT_SCHEMA_MARKER)) return async () => undefined;
+    const views = await session(`
+        SELECT v.relname AS name
+        FROM pg_class v
+        JOIN pg_class t ON t.relnamespace = to_regnamespace('${CORABASE_SCHEMA}') AND t.relname = v.relname AND t.relkind IN ('r', 'p')
+        WHERE v.relnamespace = to_regnamespace('${LEGACY_CORABASE_SCHEMA}') AND v.relkind = 'v' AND v.relname <> 'schema_meta'
+        ORDER BY 1
+    `);
+    const lifted: string[] = [];
+    for (const row of views) {
+        const name = String(row.name);
+        try {
+            await session(`DROP VIEW ${LEGACY_CORABASE_SCHEMA}.${ident(name)} RESTRICT`);
+            lifted.push(name);
+        } catch {
+            // Something depends on it: left as it is.
+        }
+    }
+    return async () => {
+        if (lifted.length > 0) await createCompatViews(session, { allTables: true, names: lifted });
+    };
 }
 
 /**
@@ -434,10 +481,13 @@ async function stampMoved(session: RawSqlRunner, version: number): Promise<void>
                to_regclass('${CORABASE_SCHEMA}.users') IS NOT NULL AS users
     `);
     if (row?.meta !== true || row?.users !== true) return;
+    // Only the stamp the previous release writes is raised: a database
+    // stamped lower, or not at all, still has auth migrations to run, and a
+    // stamp of 3 here would tell the same boot they had run. Its auth step
+    // stamps it once they have.
     await session(`
-        INSERT INTO ${CORABASE_SCHEMA}.schema_meta (key, value) VALUES ('auth_schema_version', '${version}')
-        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
-        WHERE schema_meta.value ~ '^[0-9]+$' AND schema_meta.value::int < ${version}
+        UPDATE ${CORABASE_SCHEMA}.schema_meta SET value = '${version}', updated_at = NOW()
+        WHERE key = 'auth_schema_version' AND value = '${version - 1}'
     `);
 }
 
