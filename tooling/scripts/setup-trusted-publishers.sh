@@ -92,10 +92,10 @@ trust_call() {
   #
   # `list` is a read, so capturing it is safe. The writes below must NOT be
   # captured — see the note above about npm and a non-TTY stdout.
-  local current parsed file id
+  local current parsed file id repo
   current=$(npm trust list "$pkg" --json 2>/dev/null || true)
-  # Single-quoted so the JS may use double quotes. Emits "<file> <id>", or
-  # "! <code>" when npm reported an error rather than a config.
+  # Single-quoted so the JS may use double quotes. Emits "<file> <id> <repo>",
+  # or "! <code>" when npm reported an error rather than a config.
   parsed=$(printf '%s' "$current" | node -e '
     let s = "";
     process.stdin.on("data", (d) => (s += d)).on("end", () => {
@@ -107,14 +107,13 @@ trust_call() {
       // config by definition. Empty is "nothing configured", not a failure.
       // The EOTP case this guard exists for is NON-empty — it is a JSON object
       // with .error — so the two stay distinguishable.
-      if (!s.trim()) { console.log("- -"); return }
+      if (!s.trim()) { console.log("- - -"); return }
       let j;
       try { j = JSON.parse(s) } catch { console.log("! unparseable"); return }
       if (j.error) { console.log("! " + (j.error.code || "unknown")); return }
-      console.log((j.file || "-") + " " + (j.id || "-"));
+      console.log((j.file || "-") + " " + (j.id || "-") + " " + (j.repository || "-"));
     })')
-  file=${parsed%% *}
-  id=${parsed##* }
+  read -r file id repo <<< "$parsed"
 
   # An error is not "no config". npm answers EOTP once the browser session has
   # lapsed, and reading that as "nothing is configured" would report every
@@ -125,8 +124,13 @@ trust_call() {
     return 1
   fi
 
-  if [ "$file" = "$workflow" ]; then
-    echo "     ✓ Already trusts $workflow — nothing to do."
+  # The repository as well as the file. The org and repo were renamed
+  # (rebasepro/rebase → corabase/corabase); GitHub signs runs with the new
+  # name, so a config naming the old one refuses every publish while its file
+  # still matches. Comparing the file alone reported all 21 packages "already"
+  # trusted and changed nothing.
+  if [ "$file" = "$workflow" ] && [ "$repo" = "$REPO" ]; then
+    echo "     ✓ Already trusts $REPO's $workflow — nothing to do."
     return 0
   fi
 
@@ -134,15 +138,15 @@ trust_call() {
     if [ "$id" = "-" ]; then
       echo "     (dry run) would ADD    → --file $workflow"
     else
-      echo "     (dry run) would REVOKE → '$file' (id $id), then ADD → '$workflow'"
+      echo "     (dry run) would REVOKE → $repo '$file' (id $id), then ADD → $REPO '$workflow'"
     fi
     return 0
   fi
 
   # Stale config: revoke it, since only one may exist and it names a workflow
-  # that is gone.
+  # that is gone or a repository that was renamed.
   if [ "$id" != "-" ]; then
-    echo "     ↻ Trusts '$file', which no longer exists — revoking it first."
+    echo "     ↻ Trusts $repo's '$file', not $REPO's '$workflow' — revoking it first."
     npm trust revoke "$pkg" --id="$id" < /dev/tty || {
       echo "     ✗ Could not revoke $pkg's existing trust." >&2
       return 1
