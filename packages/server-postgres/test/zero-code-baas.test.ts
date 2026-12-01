@@ -1,7 +1,7 @@
 /**
  * Zero-code BaaS foundation tests over real PostgreSQL (PGlite):
  *  - `createZeroCodeBundle()` produces a valid bundle with no manifest/code
- *  - `ensureBaasCatalogTables()` provisions `rebase.{table_meta,storage_policies,webhooks,cron_jobs,roles}`
+ *  - `ensureBaasCatalogTables()` provisions `cora.{table_meta,storage_policies,webhooks,cron_jobs,roles}`
  *  - `/api/admin/db/*` creates, alters, adds columns/indexes/policies, previews SQL via `dryRun`,
  *    persists `cora.table_meta`, and triggers `reloadSchema()`
  *  - `readTableMetaOverlays()` + `applyTableMetaOverlays()` overlay zero-code metadata onto
@@ -427,7 +427,7 @@ describe("Zero-code BaaS foundation (PGlite)", () => {
             const bootSchema = await bootSchemaRes.json() as TableDescriptor[];
             const usersDesc = bootSchema.find(t => t.slug === "users");
             expect(usersDesc?.auth).toBeDefined();
-            expect(usersDesc?.schema).toBe("rebase");
+            expect(usersDesc?.schema).toBe("cora");
             const usersRes = await app.request("/api/data/users", { headers: authHeaders });
             expect(usersRes.status).toBe(200);
             const usersBody = await usersRes.json() as { data: Array<{ email: string }> };
@@ -839,7 +839,7 @@ describe("Database view routes: /api/admin/db/catalog and /api/admin/db/insights
         const addOne = listed.functions.find(f => f.schema === "public" && f.name === "add_one");
         expect(addOne).toMatchObject({ args: "n integer", kind: "function", protected: false });
         expect(addOne?.definition).toContain("CREATE OR REPLACE FUNCTION public.add_one");
-        expect(listed.functions.some(f => f.schema === "rebase" && f.protected)).toBe(true);
+        expect(listed.functions.some(f => f.schema === "cora" && f.protected)).toBe(true);
 
         const wrong = await catalog.request("/functions/public/add_one", json({ args: "text" }, "DELETE"));
         expect(wrong.status).toBe(404);
@@ -989,7 +989,7 @@ describe("Database view routes: /api/admin/db/catalog and /api/admin/db/insights
         expect(byCheck("duplicate-index", "public.books")?.remediationSql).toBe('DROP INDEX "public"."books_title_b";');
         expect(byCheck("unindexed-search", "public.articles")).toMatchObject({ category: "performance" });
         // A table the framework owns is not the project's to tune.
-        expect(body.findings.some(f => f.table?.startsWith("rebase."))).toBe(false);
+        expect(body.findings.some(f => f.table?.startsWith("cora.") || f.table?.startsWith("rebase."))).toBe(false);
         // Ids are unique, so a list can key on them.
         expect(new Set(body.findings.map(f => f.id)).size).toBe(body.findings.length);
     });

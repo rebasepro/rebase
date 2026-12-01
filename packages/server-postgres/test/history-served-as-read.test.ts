@@ -149,7 +149,7 @@ beforeEach(async () => {
         -- Read: your own rows and the shared ones. Write: your own.
         CREATE POLICY read_rows ON contacts FOR SELECT USING (owner_id = cora.uid() OR shared);
         CREATE POLICY write_rows ON contacts FOR UPDATE USING (owner_id = cora.uid()) WITH CHECK (owner_id = cora.uid());
-        GRANT USAGE ON SCHEMA public, rebase TO ${CORABASE_USER_ROLE};
+        GRANT USAGE ON SCHEMA public, cora TO ${CORABASE_USER_ROLE};
         GRANT SELECT, INSERT, UPDATE, DELETE ON contacts TO ${CORABASE_USER_ROLE};
         GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO ${CORABASE_USER_ROLE};
         GRANT EXECUTE ON FUNCTION cora.uid() TO ${CORABASE_USER_ROLE};

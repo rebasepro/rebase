@@ -58,13 +58,13 @@ describe("resolveAuthSchema", () => {
     // Drift between this and the derivation inside `ensureAuthTablesExist` would
     // write the stamp to one schema and read it from another — which reads as
     // "never stamped" forever, silently disabling the guard.
-    it("defaults to rebase when there is no auth table", () => {
-        expect(resolveAuthSchema()).toBe("rebase");
+    it("defaults to cora when there is no auth table", () => {
+        expect(resolveAuthSchema()).toBe("cora");
     });
 
-    it("puts auth tables in rebase when the users table is in public", () => {
-        expect(resolveAuthSchema(usersTable(col.uuid().primaryKey(), "public"))).toBe("rebase");
-        expect(resolveAuthSchema(usersTable(col.uuid().primaryKey()))).toBe("rebase");
+    it("puts auth tables in cora when the users table is in public", () => {
+        expect(resolveAuthSchema(usersTable(col.uuid().primaryKey(), "public"))).toBe("cora");
+        expect(resolveAuthSchema(usersTable(col.uuid().primaryKey()))).toBe("cora");
     });
 
     it("follows the users table into a custom schema", () => {

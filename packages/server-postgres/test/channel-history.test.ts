@@ -213,7 +213,7 @@ describe("ChannelHistoryStore — gating", () => {
         answerStatements(execute, async (query) => {
             const text = sqlTextOf(query);
             statements.push(text);
-            if (/CREATE TABLE IF NOT EXISTS rebase\.channel_messages/.test(text)) {
+            if (/CREATE TABLE IF NOT EXISTS cora\.channel_messages/.test(text)) {
                 throw Object.assign(new Error("Failed query"), {
                     cause: Object.assign(new Error("duplicate table"), { code: "42P07" })
                 });
@@ -227,7 +227,7 @@ describe("ChannelHistoryStore — gating", () => {
         // First: the race actually happened. Without this the test passes for
         // the wrong reason if the statement text ever changes shape — nothing
         // throws, and "the revokes ran" proves nothing.
-        expect(statements.some(s => /CREATE TABLE IF NOT EXISTS rebase\.channel_messages/.test(s))).toBe(true);
+        expect(statements.some(s => /CREATE TABLE IF NOT EXISTS cora\.channel_messages/.test(s))).toBe(true);
 
         // The point of the test: the statements *after* the losing one ran.
         expect(statements.some(s => /REVOKE/i.test(s) && s.includes("channel_messages"))).toBe(true);

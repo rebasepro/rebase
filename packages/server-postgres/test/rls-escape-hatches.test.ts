@@ -391,7 +391,7 @@ describe("the policy settings, declared on the database", () => {
     it("narrow permissive policies to the request roles, and leave restrictive ones for everyone", () => {
         database({ rls: { policyTarget: "requestRole" } });
         const [permissive] = compileRulePolicies(posts, { operation: "select", access: "public" });
-        expect(permissive.using).toMatch(/\) AND \(SELECT rebase\.is_request_role\(current_user::text\)\)$/);
+        expect(permissive.using).toMatch(/\) AND \(SELECT cora\.is_request_role\(current_user::text\)\)$/);
         const [restrictive] = compileRulePolicies(posts, { operation: "select", mode: "restrictive", access: "public" });
         expect(restrictive.using).not.toContain("is_request_role");
     });

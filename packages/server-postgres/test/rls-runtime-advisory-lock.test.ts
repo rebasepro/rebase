@@ -92,7 +92,11 @@ describe("ensureRlsRuntime", () => {
         const [read, ...rest] = pool.statements;
         expect(read.inTransaction).toBe(false);
         expect(read.text).toMatch(/^\s*SELECT[\s\S]*FROM pg_proc/);
-        expect(rest).toHaveLength(RLS_BOOTSTRAP_STATEMENTS.length + 1);
-        expect(rest.every(s => s.inTransaction && s.connection === lock!.connection)).toBe(true);
+        // Then the compatibility schema is brought in step (0.40), in a
+        // transaction of its own on a connection of its own; this pool answers
+        // "no cora schema", so it reads the state and stops.
+        const locked = rest.slice(0, RLS_BOOTSTRAP_STATEMENTS.length + 1);
+        expect(locked.every(s => s.inTransaction && s.connection === lock!.connection)).toBe(true);
+        expect(rest.slice(RLS_BOOTSTRAP_STATEMENTS.length + 1).every(s => /to_regnamespace\('cora'\)/.test(s.text))).toBe(true);
     });
 });

@@ -117,7 +117,7 @@ describe("BranchService", () => {
             await service.ensureBranchMetadataTable();
 
             const revoke = statementAt(execute, 2).sql;
-            expect(revoke).toContain("format('REVOKE ALL ON \"rebase\".\"branches\" FROM %I', request_role)");
+            expect(revoke).toContain("format('REVOKE ALL ON \"cora\".\"branches\" FROM %I', request_role)");
             // Guarded both ways: the role may not exist (unprivileged
             // connections never provision it) and a bare REVOKE would then error
             // rather than no-op.
@@ -234,7 +234,7 @@ describe("BranchService", () => {
             execute.mockRejectedValueOnce(
                 Object.assign(new Error('relation "cora.branches" does not exist'), { code: "42P01" })
             );
-            await expect(service.createBranch("staging")).rejects.toThrow(/rebase\.branches.*CORABASE_PROVISION/s);
+            await expect(service.createBranch("staging")).rejects.toThrow(/cora\.branches.*CORABASE_PROVISION/s);
         });
 
         it("refuses a name it cannot represent rather than quietly changing it", async () => {

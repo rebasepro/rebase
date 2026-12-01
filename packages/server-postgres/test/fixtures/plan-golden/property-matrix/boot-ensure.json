@@ -53,12 +53,12 @@
     {
       "kind": "create-function",
       "target": "rebase.set_updated_at",
-      "sql": "CREATE OR REPLACE FUNCTION rebase.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;"
+      "sql": "CREATE OR REPLACE FUNCTION cora.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;"
     },
     {
       "kind": "create-function",
       "target": "public.rebase_search_text",
-      "sql": "CREATE OR REPLACE FUNCTION rebase.keep_tenant() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF row_security_active(TG_RELID) THEN\n        IF to_jsonb(OLD) -> TG_ARGV[0] IS DISTINCT FROM to_jsonb(NEW) -> TG_ARGV[0] THEN\n            IF NOT (string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && TG_ARGV[1:TG_NARGS - 1]) THEN\n                RAISE EXCEPTION 'TENANT_IMMUTABLE: an update cannot move a row of \"%\" to another tenant (column \"%\")', TG_TABLE_NAME, TG_ARGV[0]\n                    USING ERRCODE = '42501',\n                          HINT = 'Move it as a role listed in the collection''s tenant.bypassRoles.';\n            END IF;\n        END IF;\n    END IF;\n    RETURN NEW;\nEND;\n$$;"
+      "sql": "CREATE OR REPLACE FUNCTION cora.keep_tenant() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF row_security_active(TG_RELID) THEN\n        IF to_jsonb(OLD) -> TG_ARGV[0] IS DISTINCT FROM to_jsonb(NEW) -> TG_ARGV[0] THEN\n            IF NOT (string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && TG_ARGV[1:TG_NARGS - 1]) THEN\n                RAISE EXCEPTION 'TENANT_IMMUTABLE: an update cannot move a row of \"%\" to another tenant (column \"%\")', TG_TABLE_NAME, TG_ARGV[0]\n                    USING ERRCODE = '42501',\n                          HINT = 'Move it as a role listed in the collection''s tenant.bypassRoles.';\n            END IF;\n        END IF;\n    END IF;\n    RETURN NEW;\nEND;\n$$;"
     },
     {
       "kind": "create-table",
@@ -1603,7 +1603,7 @@
     {
       "kind": "create-trigger",
       "target": "public.bdm.bdm_d_update_touch",
-      "sql": "CREATE TRIGGER \"bdm_d_update_touch\" BEFORE UPDATE ON \"public\".\"bdm\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('d_update');"
+      "sql": "CREATE TRIGGER \"bdm_d_update_touch\" BEFORE UPDATE ON \"public\".\"bdm\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('d_update');"
     },
     {
       "kind": "create-trigger",
@@ -1613,7 +1613,7 @@
     {
       "kind": "create-trigger",
       "target": "public.claim_tenanted.claim_tenanted_keep_tenant",
-      "sql": "CREATE TRIGGER \"claim_tenanted_keep_tenant\" BEFORE UPDATE ON \"public\".\"claim_tenanted\" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin');"
+      "sql": "CREATE TRIGGER \"claim_tenanted_keep_tenant\" BEFORE UPDATE ON \"public\".\"claim_tenanted\" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin');"
     },
     {
       "kind": "create-trigger",
@@ -1623,7 +1623,7 @@
     {
       "kind": "create-trigger",
       "target": "public.membership_tenanted.membership_tenanted_keep_tenant",
-      "sql": "CREATE TRIGGER \"membership_tenanted_keep_tenant\" BEFORE UPDATE ON \"public\".\"membership_tenanted\" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin');"
+      "sql": "CREATE TRIGGER \"membership_tenanted_keep_tenant\" BEFORE UPDATE ON \"public\".\"membership_tenanted\" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin');"
     },
     {
       "kind": "create-trigger",
@@ -1633,7 +1633,7 @@
     {
       "kind": "create-trigger",
       "target": "public.org_members.org_members_touched_at_touch",
-      "sql": "CREATE TRIGGER \"org_members_touched_at_touch\" BEFORE UPDATE ON \"public\".\"org_members\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('touched_at');"
+      "sql": "CREATE TRIGGER \"org_members_touched_at_touch\" BEFORE UPDATE ON \"public\".\"org_members\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('touched_at');"
     }
   ],
   "statements": [
@@ -1647,8 +1647,8 @@
     "CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;",
     "CREATE OR REPLACE FUNCTION public.rebase_search_text(text[]) RETURNS text\n    LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS\n    $$ SELECT array_to_string($1, ' ') $$;",
     "CREATE OR REPLACE FUNCTION public.rebase_search_text(jsonb) RETURNS text\n    LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS\n    $$ SELECT coalesce(string_agg(v, ' '), '')\n       FROM jsonb_array_elements_text(jsonb_path_query_array($1, 'strict $.**?(@.type() == \"string\")')) AS v $$;",
-    "CREATE OR REPLACE FUNCTION rebase.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;",
-    "CREATE OR REPLACE FUNCTION rebase.keep_tenant() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF row_security_active(TG_RELID) THEN\n        IF to_jsonb(OLD) -> TG_ARGV[0] IS DISTINCT FROM to_jsonb(NEW) -> TG_ARGV[0] THEN\n            IF NOT (string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && TG_ARGV[1:TG_NARGS - 1]) THEN\n                RAISE EXCEPTION 'TENANT_IMMUTABLE: an update cannot move a row of \"%\" to another tenant (column \"%\")', TG_TABLE_NAME, TG_ARGV[0]\n                    USING ERRCODE = '42501',\n                          HINT = 'Move it as a role listed in the collection''s tenant.bypassRoles.';\n            END IF;\n        END IF;\n    END IF;\n    RETURN NEW;\nEND;\n$$;",
+    "CREATE OR REPLACE FUNCTION cora.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;",
+    "CREATE OR REPLACE FUNCTION cora.keep_tenant() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF row_security_active(TG_RELID) THEN\n        IF to_jsonb(OLD) -> TG_ARGV[0] IS DISTINCT FROM to_jsonb(NEW) -> TG_ARGV[0] THEN\n            IF NOT (string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && TG_ARGV[1:TG_NARGS - 1]) THEN\n                RAISE EXCEPTION 'TENANT_IMMUTABLE: an update cannot move a row of \"%\" to another tenant (column \"%\")', TG_TABLE_NAME, TG_ARGV[0]\n                    USING ERRCODE = '42501',\n                          HINT = 'Move it as a role listed in the collection''s tenant.bypassRoles.';\n            END IF;\n        END IF;\n    END IF;\n    RETURN NEW;\nEND;\n$$;",
     "CREATE TABLE IF NOT EXISTS \"app\".\"app_items\" (\"id\" UUID PRIMARY KEY DEFAULT gen_random_uuid());",
     "ALTER TABLE \"app\".\"app_items\" ENABLE ROW LEVEL SECURITY;",
     "CREATE TABLE IF NOT EXISTS \"public\".\"arrs\" (\"id\" TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text);",
@@ -1957,13 +1957,13 @@
     "CREATE INDEX IF NOT EXISTS \"posts_parent_id_ix_b05127c\" ON \"public\".\"posts\" (\"parent_id\");",
     "CREATE INDEX IF NOT EXISTS \"profiles_author_id_ix_4915dd6\" ON \"public\".\"profiles\" (\"author_id\");",
     "DROP TRIGGER IF EXISTS \"bdm_d_update_touch\" ON \"public\".\"bdm\";",
-    "CREATE TRIGGER \"bdm_d_update_touch\" BEFORE UPDATE ON \"public\".\"bdm\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('d_update');",
+    "CREATE TRIGGER \"bdm_d_update_touch\" BEFORE UPDATE ON \"public\".\"bdm\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('d_update');",
     "DROP TRIGGER IF EXISTS \"claim_tenanted_keep_tenant\" ON \"public\".\"claim_tenanted\";",
-    "CREATE TRIGGER \"claim_tenanted_keep_tenant\" BEFORE UPDATE ON \"public\".\"claim_tenanted\" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin');",
+    "CREATE TRIGGER \"claim_tenanted_keep_tenant\" BEFORE UPDATE ON \"public\".\"claim_tenanted\" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin');",
     "DROP TRIGGER IF EXISTS \"membership_tenanted_keep_tenant\" ON \"public\".\"membership_tenanted\";",
-    "CREATE TRIGGER \"membership_tenanted_keep_tenant\" BEFORE UPDATE ON \"public\".\"membership_tenanted\" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin');",
+    "CREATE TRIGGER \"membership_tenanted_keep_tenant\" BEFORE UPDATE ON \"public\".\"membership_tenanted\" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin');",
     "DROP TRIGGER IF EXISTS \"org_members_touched_at_touch\" ON \"public\".\"org_members\";",
-    "CREATE TRIGGER \"org_members_touched_at_touch\" BEFORE UPDATE ON \"public\".\"org_members\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('touched_at');"
+    "CREATE TRIGGER \"org_members_touched_at_touch\" BEFORE UPDATE ON \"public\".\"org_members\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('touched_at');"
   ],
   "legacyForeignKeys": [],
   "searchDrift": [],

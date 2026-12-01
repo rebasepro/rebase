@@ -3,7 +3,7 @@
 import { type AnyPgColumn, boolean, index, integer, jsonb, pgEnum, pgSchema, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { relations as drizzleRelations, sql } from 'drizzle-orm';
 
-export const rebaseSchema = pgSchema("rebase");
+export const coraSchema = pgSchema("cora");
 
 export const postsStatus = pgEnum("posts_status", ["draft", "review", "published"]);
 
@@ -37,7 +37,7 @@ export const tags = pgTable("tags", {
     name: text("name").notNull()
 }).enableRLS();
 
-export const users = rebaseSchema.table("users", {
+export const users = coraSchema.table("users", {
     id: uuid("id").primaryKey().defaultRandom(),
     email: text("email").unique().notNull(),
     displayName: text("display_name"),

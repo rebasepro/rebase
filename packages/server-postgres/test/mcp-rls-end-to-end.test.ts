@@ -133,7 +133,7 @@ beforeEach(async () => {
             USING (owner_id = cora.uid())
             WITH CHECK (owner_id = cora.uid());
 
-        GRANT USAGE ON SCHEMA public, rebase TO ${CORABASE_USER_ROLE};
+        GRANT USAGE ON SCHEMA public, cora TO ${CORABASE_USER_ROLE};
         GRANT SELECT, INSERT, UPDATE, DELETE ON candidates TO ${CORABASE_USER_ROLE};
         GRANT EXECUTE ON FUNCTION cora.uid() TO ${CORABASE_USER_ROLE};
 

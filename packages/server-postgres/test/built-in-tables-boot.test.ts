@@ -134,7 +134,7 @@ describe("the implicit auth table", () => {
         const tables = await servedTables(app, headers);
         const users = tables.find(table => table.slug === "users");
         expect(users?.auth).toBeDefined();
-        expect(users?.schema).toBe("rebase");
+        expect(users?.schema).toBe("cora");
         expect(tables.filter(table => table.auth !== undefined)).toHaveLength(1);
         expect(tables.map(table => table.slug)).toContain("notes");
 

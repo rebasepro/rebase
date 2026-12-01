@@ -27,6 +27,7 @@
  * also proves the move to `TO cora_admin` admits exactly what it did.
  */
 import { readFileSync } from "node:fs";
+import { syncCompatSchema } from "../src/schema/legacy-schema";
 import path from "node:path";
 import { describe, expect, it, beforeAll, afterAll } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
@@ -95,10 +96,13 @@ async function bootDatabase(): Promise<PGlite> {
     const db = new PGlite();
     for (const statement of RLS_BOOTSTRAP_STATEMENTS) await db.exec(statement);
     await db.exec(`CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;`);
-    await db.exec("GRANT USAGE ON SCHEMA public, rebase TO " + CORABASE_USER_ROLE + ";");
+    await db.exec("GRANT USAGE ON SCHEMA public, cora TO " + CORABASE_USER_ROLE + ";");
     await db.exec(`CREATE ROLE ${CORABASE_ADMIN_ROLE} NOLOGIN NOINHERIT;`);
     await db.exec(`CREATE ROLE ${ADMIN_REQUEST_ROLE} NOLOGIN NOINHERIT;`);
     await db.exec(`GRANT ${CORABASE_USER_ROLE}, ${CORABASE_ADMIN_ROLE} TO ${ADMIN_REQUEST_ROLE} WITH INHERIT TRUE, SET FALSE;`);
+    // The recording holds policies as 0.39 stored them, calling `rebase.uid()`:
+    // a 0.40 database answers those through its compatibility schema.
+    await syncCompatSchema(async (text) => (await db.query<Record<string, unknown>>(text)).rows);
     return db;
 }
 
@@ -320,7 +324,7 @@ describe("hoisting row-independent policy predicates into initPlans", () => {
             "SELECT qual FROM pg_policies WHERE policyname = 'docs_default_admin_read'"
         );
         // What Postgres kept: one scalar subquery around the whole predicate.
-        expect(stored.rows[0].qual).toMatch(/^\( SELECT \(\(rebase\.uid\(\) IS NULL\) OR /);
+        expect(stored.rows[0].qual).toMatch(/^\( SELECT \(\(cora\.uid\(\) IS NULL\) OR /);
     });
 });
 

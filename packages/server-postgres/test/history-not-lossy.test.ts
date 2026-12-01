@@ -69,7 +69,7 @@ describe("history is not lossy", () => {
                 unavailable: "the cora.entity_history table"
             });
 
-            expect(() => service.assertRecordable("ledger")).toThrow(/"ledger"[\s\S]*rebase\.entity_history table[\s\S]*provision: true/);
+            expect(() => service.assertRecordable("ledger")).toThrow(/"ledger"[\s\S]*cora\.entity_history table[\s\S]*provision: true/);
             await expect(service.recordHistory({ tableName: "ledger", id: "1", action: "create", values: { amount: 1 } }))
                 .rejects.toMatchObject({ code: "HISTORY_UNAVAILABLE" });
             expect(queries).toEqual([]);
@@ -100,8 +100,8 @@ describe("history is not lossy", () => {
                 }
                 return "";
             });
-            expect(messages[0]).toMatch(/but this database is missing the rebase\.entity_history table —/);
-            expect(messages[1]).toMatch(/but this database is missing the rebase\.record_history function —/);
+            expect(messages[0]).toMatch(/but this database is missing the cora\.entity_history table —/);
+            expect(messages[1]).toMatch(/but this database is missing the cora\.record_history function —/);
             for (const message of messages) expect(message).not.toMatch(/has no the/);
         });
 

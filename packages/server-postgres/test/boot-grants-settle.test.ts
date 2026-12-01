@@ -46,8 +46,8 @@ async function grants(pg: PGlite): Promise<string[]> {
     const { rows } = await pg.query<{ x: string }>(`
         SELECT n.nspname || '.' || c.relname || ' ' || c.relkind::text || ' ' || coalesce(c.relacl::text, '-') AS x
           FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-         WHERE n.nspname IN ('public', 'rebase') AND c.relkind IN ('r', 'v', 'm', 'f', 'p', 'S')
-        UNION ALL SELECT nspname || ' ' || coalesce(nspacl::text, '-') FROM pg_namespace WHERE nspname IN ('public', 'rebase')
+         WHERE n.nspname IN ('public', 'cora') AND c.relkind IN ('r', 'v', 'm', 'f', 'p', 'S')
+        UNION ALL SELECT nspname || ' ' || coalesce(nspacl::text, '-') FROM pg_namespace WHERE nspname IN ('public', 'cora')
         UNION ALL SELECT coalesce(defaclnamespace::regnamespace::text, '*') || ' ' || defaclobjtype::text || ' ' || defaclacl::text FROM pg_default_acl
         ORDER BY 1`);
     return rows.map(row => row.x);
@@ -122,10 +122,10 @@ describe("the user role's grants", () => {
         await ensureAppRoleGrants(run, ["public", "cora"]);
         expect(writes()).toEqual(expect.arrayContaining([
             expect.stringMatching(/^GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "public"\."notes" TO cora_user$/),
-            expect.stringMatching(/REVOKE ALL ON "rebase"\."jobs"/)
+            expect.stringMatching(/REVOKE ALL ON "cora"\."jobs"/)
         ]));
         // Nothing in `rebase` but the one revoke.
-        expect(writes().filter(text => /"rebase"/.test(text) && !/"rebase"\."jobs"/.test(text))).toEqual([]);
+        expect(writes().filter(text => /"cora"/.test(text) && !/"cora"\."jobs"/.test(text))).toEqual([]);
         expect(await grants(pg)).toEqual(settled);
     });
 

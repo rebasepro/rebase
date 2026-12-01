@@ -3,7 +3,7 @@
     {
       "kind": "create-function",
       "target": "public.rebase_search_text",
-      "sql": "CREATE OR REPLACE FUNCTION rebase.keep_tenant() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF row_security_active(TG_RELID) THEN\n        IF to_jsonb(OLD) -> TG_ARGV[0] IS DISTINCT FROM to_jsonb(NEW) -> TG_ARGV[0] THEN\n            IF NOT (string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && TG_ARGV[1:TG_NARGS - 1]) THEN\n                RAISE EXCEPTION 'TENANT_IMMUTABLE: an update cannot move a row of \"%\" to another tenant (column \"%\")', TG_TABLE_NAME, TG_ARGV[0]\n                    USING ERRCODE = '42501',\n                          HINT = 'Move it as a role listed in the collection''s tenant.bypassRoles.';\n            END IF;\n        END IF;\n    END IF;\n    RETURN NEW;\nEND;\n$$;"
+      "sql": "CREATE OR REPLACE FUNCTION cora.keep_tenant() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF row_security_active(TG_RELID) THEN\n        IF to_jsonb(OLD) -> TG_ARGV[0] IS DISTINCT FROM to_jsonb(NEW) -> TG_ARGV[0] THEN\n            IF NOT (string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && TG_ARGV[1:TG_NARGS - 1]) THEN\n                RAISE EXCEPTION 'TENANT_IMMUTABLE: an update cannot move a row of \"%\" to another tenant (column \"%\")', TG_TABLE_NAME, TG_ARGV[0]\n                    USING ERRCODE = '42501',\n                          HINT = 'Move it as a role listed in the collection''s tenant.bypassRoles.';\n            END IF;\n        END IF;\n    END IF;\n    RETURN NEW;\nEND;\n$$;"
     },
     {
       "kind": "create-table",
@@ -378,7 +378,7 @@
     {
       "kind": "create-trigger",
       "target": "public.projects.projects_keep_tenant",
-      "sql": "CREATE TRIGGER \"projects_keep_tenant\" BEFORE UPDATE ON \"public\".\"projects\" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin');"
+      "sql": "CREATE TRIGGER \"projects_keep_tenant\" BEFORE UPDATE ON \"public\".\"projects\" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin');"
     },
     {
       "kind": "create-trigger",
@@ -388,11 +388,11 @@
     {
       "kind": "create-trigger",
       "target": "public.tasks.tasks_keep_tenant",
-      "sql": "CREATE TRIGGER \"tasks_keep_tenant\" BEFORE UPDATE ON \"public\".\"tasks\" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin', 'support');"
+      "sql": "CREATE TRIGGER \"tasks_keep_tenant\" BEFORE UPDATE ON \"public\".\"tasks\" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin', 'support');"
     }
   ],
   "statements": [
-    "CREATE OR REPLACE FUNCTION rebase.keep_tenant() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF row_security_active(TG_RELID) THEN\n        IF to_jsonb(OLD) -> TG_ARGV[0] IS DISTINCT FROM to_jsonb(NEW) -> TG_ARGV[0] THEN\n            IF NOT (string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && TG_ARGV[1:TG_NARGS - 1]) THEN\n                RAISE EXCEPTION 'TENANT_IMMUTABLE: an update cannot move a row of \"%\" to another tenant (column \"%\")', TG_TABLE_NAME, TG_ARGV[0]\n                    USING ERRCODE = '42501',\n                          HINT = 'Move it as a role listed in the collection''s tenant.bypassRoles.';\n            END IF;\n        END IF;\n    END IF;\n    RETURN NEW;\nEND;\n$$;",
+    "CREATE OR REPLACE FUNCTION cora.keep_tenant() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF row_security_active(TG_RELID) THEN\n        IF to_jsonb(OLD) -> TG_ARGV[0] IS DISTINCT FROM to_jsonb(NEW) -> TG_ARGV[0] THEN\n            IF NOT (string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && TG_ARGV[1:TG_NARGS - 1]) THEN\n                RAISE EXCEPTION 'TENANT_IMMUTABLE: an update cannot move a row of \"%\" to another tenant (column \"%\")', TG_TABLE_NAME, TG_ARGV[0]\n                    USING ERRCODE = '42501',\n                          HINT = 'Move it as a role listed in the collection''s tenant.bypassRoles.';\n            END IF;\n        END IF;\n    END IF;\n    RETURN NEW;\nEND;\n$$;",
     "CREATE TABLE IF NOT EXISTS \"public\".\"accounts\" (\"id\" TEXT PRIMARY KEY);",
     "ALTER TABLE \"public\".\"accounts\" ENABLE ROW LEVEL SECURITY;",
     "CREATE TABLE IF NOT EXISTS \"public\".\"articles\" (\"id\" TEXT PRIMARY KEY);",
@@ -467,9 +467,9 @@
     "CREATE INDEX IF NOT EXISTS \"projects_org_id_ix_8a76723\" ON \"public\".\"projects\" (\"org_id\");",
     "CREATE INDEX IF NOT EXISTS \"tasks_org_id_ix_a6108bd\" ON \"public\".\"tasks\" (\"org_id\");",
     "DROP TRIGGER IF EXISTS \"projects_keep_tenant\" ON \"public\".\"projects\";",
-    "CREATE TRIGGER \"projects_keep_tenant\" BEFORE UPDATE ON \"public\".\"projects\" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin');",
+    "CREATE TRIGGER \"projects_keep_tenant\" BEFORE UPDATE ON \"public\".\"projects\" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin');",
     "DROP TRIGGER IF EXISTS \"tasks_keep_tenant\" ON \"public\".\"tasks\";",
-    "CREATE TRIGGER \"tasks_keep_tenant\" BEFORE UPDATE ON \"public\".\"tasks\" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin', 'support');"
+    "CREATE TRIGGER \"tasks_keep_tenant\" BEFORE UPDATE ON \"public\".\"tasks\" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin', 'support');"
   ],
   "legacyForeignKeys": [],
   "searchDrift": [],

@@ -77,8 +77,8 @@
     },
     {
       "kind": "create-function",
-      "target": "rebase.set_updated_at",
-      "sql": "CREATE OR REPLACE FUNCTION rebase.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;"
+      "target": "cora.set_updated_at",
+      "sql": "CREATE OR REPLACE FUNCTION cora.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;"
     },
     {
       "kind": "create-table",
@@ -182,13 +182,13 @@
     },
     {
       "kind": "create-table",
-      "target": "rebase.users",
-      "sql": "CREATE TABLE IF NOT EXISTS \"rebase\".\"users\" (\"id\" UUID PRIMARY KEY DEFAULT gen_random_uuid());"
+      "target": "cora.users",
+      "sql": "CREATE TABLE IF NOT EXISTS \"cora\".\"users\" (\"id\" UUID PRIMARY KEY DEFAULT gen_random_uuid());"
     },
     {
       "kind": "enable-rls",
-      "target": "rebase.users",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ENABLE ROW LEVEL SECURITY;"
+      "target": "cora.users",
+      "sql": "ALTER TABLE \"cora\".\"users\" ENABLE ROW LEVEL SECURITY;"
     },
     {
       "kind": "create-table",
@@ -747,88 +747,88 @@
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.email",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"email\" TEXT NOT NULL;"
+      "target": "cora.users.email",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email\" TEXT NOT NULL;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.display_name",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"display_name\" TEXT;"
+      "target": "cora.users.display_name",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"display_name\" TEXT;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.photo_url",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"photo_url\" TEXT;"
+      "target": "cora.users.photo_url",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"photo_url\" TEXT;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.roles",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"roles\" TEXT[] DEFAULT '{}' NOT NULL;"
+      "target": "cora.users.roles",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"roles\" TEXT[] DEFAULT '{}' NOT NULL;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.password_hash",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"password_hash\" TEXT;"
+      "target": "cora.users.password_hash",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"password_hash\" TEXT;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.email_verified",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verified\" BOOLEAN DEFAULT FALSE NOT NULL;"
+      "target": "cora.users.email_verified",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verified\" BOOLEAN DEFAULT FALSE NOT NULL;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.email_verification_token",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_token\" TEXT;"
+      "target": "cora.users.email_verification_token",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_token\" TEXT;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.email_verification_sent_at",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_sent_at\" TIMESTAMP WITH TIME ZONE;"
+      "target": "cora.users.email_verification_sent_at",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_sent_at\" TIMESTAMP WITH TIME ZONE;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.metadata",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"metadata\" JSONB DEFAULT '{}' NOT NULL;"
+      "target": "cora.users.metadata",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"metadata\" JSONB DEFAULT '{}' NOT NULL;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.created_at",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"created_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;"
+      "target": "cora.users.created_at",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"created_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.updated_at",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"updated_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;"
+      "target": "cora.users.updated_at",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"updated_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.is_anonymous",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"is_anonymous\" BOOLEAN DEFAULT FALSE NOT NULL;"
+      "target": "cora.users.is_anonymous",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"is_anonymous\" BOOLEAN DEFAULT FALSE NOT NULL;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.tokens_valid_after",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"tokens_valid_after\" TIMESTAMP WITH TIME ZONE;"
+      "target": "cora.users.tokens_valid_after",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"tokens_valid_after\" TIMESTAMP WITH TIME ZONE;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.disabled_at",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"disabled_at\" TIMESTAMP WITH TIME ZONE;"
+      "target": "cora.users.disabled_at",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"disabled_at\" TIMESTAMP WITH TIME ZONE;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.pending_email",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"pending_email\" TEXT;"
+      "target": "cora.users.pending_email",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"pending_email\" TEXT;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.email_change_token",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_token\" TEXT;"
+      "target": "cora.users.email_change_token",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_token\" TEXT;"
     },
     {
       "kind": "add-column",
-      "target": "rebase.users.email_change_sent_at",
-      "sql": "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_sent_at\" TIMESTAMP WITH TIME ZONE;"
+      "target": "cora.users.email_change_sent_at",
+      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_sent_at\" TIMESTAMP WITH TIME ZONE;"
     },
     {
       "kind": "add-column",
@@ -968,7 +968,7 @@
     {
       "kind": "create-trigger",
       "target": "public.customers.customers_updated_at_touch",
-      "sql": "CREATE TRIGGER \"customers_updated_at_touch\" BEFORE UPDATE ON \"public\".\"customers\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"customers_updated_at_touch\" BEFORE UPDATE ON \"public\".\"customers\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -978,7 +978,7 @@
     {
       "kind": "create-trigger",
       "target": "public.exercises.exercises_updated_at_touch",
-      "sql": "CREATE TRIGGER \"exercises_updated_at_touch\" BEFORE UPDATE ON \"public\".\"exercises\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"exercises_updated_at_touch\" BEFORE UPDATE ON \"public\".\"exercises\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -988,7 +988,7 @@
     {
       "kind": "create-trigger",
       "target": "public.orders.orders_updated_at_touch",
-      "sql": "CREATE TRIGGER \"orders_updated_at_touch\" BEFORE UPDATE ON \"public\".\"orders\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"orders_updated_at_touch\" BEFORE UPDATE ON \"public\".\"orders\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -998,7 +998,7 @@
     {
       "kind": "create-trigger",
       "target": "public.posts.posts_updated_at_touch",
-      "sql": "CREATE TRIGGER \"posts_updated_at_touch\" BEFORE UPDATE ON \"public\".\"posts\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"posts_updated_at_touch\" BEFORE UPDATE ON \"public\".\"posts\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -1008,7 +1008,7 @@
     {
       "kind": "create-trigger",
       "target": "public.products.products_updated_at_touch",
-      "sql": "CREATE TRIGGER \"products_updated_at_touch\" BEFORE UPDATE ON \"public\".\"products\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"products_updated_at_touch\" BEFORE UPDATE ON \"public\".\"products\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -1018,17 +1018,17 @@
     {
       "kind": "create-trigger",
       "target": "public.tickets.tickets_updated_at_touch",
-      "sql": "CREATE TRIGGER \"tickets_updated_at_touch\" BEFORE UPDATE ON \"public\".\"tickets\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"tickets_updated_at_touch\" BEFORE UPDATE ON \"public\".\"tickets\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
-      "target": "rebase.users.users_updated_at_touch",
-      "sql": "DROP TRIGGER IF EXISTS \"users_updated_at_touch\" ON \"rebase\".\"users\";"
+      "target": "cora.users.users_updated_at_touch",
+      "sql": "DROP TRIGGER IF EXISTS \"users_updated_at_touch\" ON \"cora\".\"users\";"
     },
     {
       "kind": "create-trigger",
-      "target": "rebase.users.users_updated_at_touch",
-      "sql": "CREATE TRIGGER \"users_updated_at_touch\" BEFORE UPDATE ON \"rebase\".\"users\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
+      "target": "cora.users.users_updated_at_touch",
+      "sql": "CREATE TRIGGER \"users_updated_at_touch\" BEFORE UPDATE ON \"cora\".\"users\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
     }
   ],
   "statements": [
@@ -1047,7 +1047,7 @@
     "CREATE TYPE \"public\".\"tickets_category\" AS ENUM ('bug', 'feature_request', 'question', 'billing', 'account', 'other');",
     "CREATE OR REPLACE FUNCTION public.rebase_search_text(text[]) RETURNS text\n    LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS\n    $$ SELECT array_to_string($1, ' ') $$;",
     "CREATE OR REPLACE FUNCTION public.rebase_search_text(jsonb) RETURNS text\n    LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS\n    $$ SELECT coalesce(string_agg(v, ' '), '')\n       FROM jsonb_array_elements_text(jsonb_path_query_array($1, 'strict $.**?(@.type() == \"string\")')) AS v $$;",
-    "CREATE OR REPLACE FUNCTION rebase.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;",
+    "CREATE OR REPLACE FUNCTION cora.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;",
     "CREATE TABLE IF NOT EXISTS \"public\".\"authors\" (\"id\" UUID PRIMARY KEY DEFAULT gen_random_uuid());",
     "ALTER TABLE \"public\".\"authors\" ENABLE ROW LEVEL SECURITY;",
     "CREATE TABLE IF NOT EXISTS \"public\".\"customers\" (\"id\" UUID PRIMARY KEY DEFAULT gen_random_uuid());",
@@ -1068,8 +1068,8 @@
     "ALTER TABLE \"public\".\"tags\" ENABLE ROW LEVEL SECURITY;",
     "CREATE TABLE IF NOT EXISTS \"public\".\"tickets\" (\"id\" UUID PRIMARY KEY DEFAULT gen_random_uuid());",
     "ALTER TABLE \"public\".\"tickets\" ENABLE ROW LEVEL SECURITY;",
-    "CREATE TABLE IF NOT EXISTS \"rebase\".\"users\" (\"id\" UUID PRIMARY KEY DEFAULT gen_random_uuid());",
-    "ALTER TABLE \"rebase\".\"users\" ENABLE ROW LEVEL SECURITY;",
+    "CREATE TABLE IF NOT EXISTS \"cora\".\"users\" (\"id\" UUID PRIMARY KEY DEFAULT gen_random_uuid());",
+    "ALTER TABLE \"cora\".\"users\" ENABLE ROW LEVEL SECURITY;",
     "CREATE TABLE IF NOT EXISTS \"public\".\"posts_tags\" (\"post_id\" UUID NOT NULL, \"tag_id\" UUID NOT NULL, PRIMARY KEY (\"post_id\", \"tag_id\"));",
     "ALTER TABLE \"public\".\"posts_tags\" ENABLE ROW LEVEL SECURITY;",
     "ALTER TABLE \"public\".\"authors\" ADD COLUMN IF NOT EXISTS \"name\" TEXT NOT NULL;",
@@ -1181,23 +1181,23 @@
     "ALTER TABLE \"public\".\"tickets\" ADD COLUMN IF NOT EXISTS \"created_at\" TIMESTAMP WITH TIME ZONE DEFAULT now();",
     "ALTER TABLE \"public\".\"tickets\" ADD COLUMN IF NOT EXISTS \"updated_at\" TIMESTAMP WITH TIME ZONE DEFAULT now();",
     "ALTER TABLE \"public\".\"tickets\" ADD COLUMN IF NOT EXISTS \"order\" TEXT;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"email\" TEXT NOT NULL;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"display_name\" TEXT;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"photo_url\" TEXT;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"roles\" TEXT[] DEFAULT '{}' NOT NULL;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"password_hash\" TEXT;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verified\" BOOLEAN DEFAULT FALSE NOT NULL;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_token\" TEXT;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_sent_at\" TIMESTAMP WITH TIME ZONE;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"metadata\" JSONB DEFAULT '{}' NOT NULL;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"created_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"updated_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"is_anonymous\" BOOLEAN DEFAULT FALSE NOT NULL;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"tokens_valid_after\" TIMESTAMP WITH TIME ZONE;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"disabled_at\" TIMESTAMP WITH TIME ZONE;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"pending_email\" TEXT;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_token\" TEXT;",
-    "ALTER TABLE \"rebase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_sent_at\" TIMESTAMP WITH TIME ZONE;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email\" TEXT NOT NULL;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"display_name\" TEXT;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"photo_url\" TEXT;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"roles\" TEXT[] DEFAULT '{}' NOT NULL;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"password_hash\" TEXT;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verified\" BOOLEAN DEFAULT FALSE NOT NULL;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_token\" TEXT;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_sent_at\" TIMESTAMP WITH TIME ZONE;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"metadata\" JSONB DEFAULT '{}' NOT NULL;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"created_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"updated_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"is_anonymous\" BOOLEAN DEFAULT FALSE NOT NULL;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"tokens_valid_after\" TIMESTAMP WITH TIME ZONE;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"disabled_at\" TIMESTAMP WITH TIME ZONE;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"pending_email\" TEXT;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_token\" TEXT;",
+    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_sent_at\" TIMESTAMP WITH TIME ZONE;",
     "ALTER TABLE \"public\".\"posts\" ADD COLUMN IF NOT EXISTS \"search_vector\" tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(\"title\", '')), 'A') || setweight(to_tsvector('english', coalesce(\"excerpt\", '')), 'C') || setweight(to_tsvector('english', public.rebase_search_text(coalesce(\"content\", '{}'::jsonb))), 'D')) STORED;",
     "COMMENT ON COLUMN \"public\".\"posts\".\"search_vector\" IS 'rebase:search:v1:fae069ed8fc5ebca';",
     "ALTER TABLE \"public\".\"order_items\" ADD COLUMN IF NOT EXISTS \"order_id\" UUID;",
@@ -1225,19 +1225,19 @@
     "CREATE INDEX IF NOT EXISTS \"product_locales_product_id_ix_cbc4870\" ON \"public\".\"product_locales\" (\"product_id\");",
     "CREATE INDEX IF NOT EXISTS \"tickets_customer_id_ix_ff86aa9\" ON \"public\".\"tickets\" (\"customer_id\");",
     "DROP TRIGGER IF EXISTS \"customers_updated_at_touch\" ON \"public\".\"customers\";",
-    "CREATE TRIGGER \"customers_updated_at_touch\" BEFORE UPDATE ON \"public\".\"customers\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"customers_updated_at_touch\" BEFORE UPDATE ON \"public\".\"customers\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"exercises_updated_at_touch\" ON \"public\".\"exercises\";",
-    "CREATE TRIGGER \"exercises_updated_at_touch\" BEFORE UPDATE ON \"public\".\"exercises\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"exercises_updated_at_touch\" BEFORE UPDATE ON \"public\".\"exercises\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"orders_updated_at_touch\" ON \"public\".\"orders\";",
-    "CREATE TRIGGER \"orders_updated_at_touch\" BEFORE UPDATE ON \"public\".\"orders\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"orders_updated_at_touch\" BEFORE UPDATE ON \"public\".\"orders\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"posts_updated_at_touch\" ON \"public\".\"posts\";",
-    "CREATE TRIGGER \"posts_updated_at_touch\" BEFORE UPDATE ON \"public\".\"posts\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"posts_updated_at_touch\" BEFORE UPDATE ON \"public\".\"posts\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"products_updated_at_touch\" ON \"public\".\"products\";",
-    "CREATE TRIGGER \"products_updated_at_touch\" BEFORE UPDATE ON \"public\".\"products\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"products_updated_at_touch\" BEFORE UPDATE ON \"public\".\"products\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"tickets_updated_at_touch\" ON \"public\".\"tickets\";",
-    "CREATE TRIGGER \"tickets_updated_at_touch\" BEFORE UPDATE ON \"public\".\"tickets\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
-    "DROP TRIGGER IF EXISTS \"users_updated_at_touch\" ON \"rebase\".\"users\";",
-    "CREATE TRIGGER \"users_updated_at_touch\" BEFORE UPDATE ON \"rebase\".\"users\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
+    "CREATE TRIGGER \"tickets_updated_at_touch\" BEFORE UPDATE ON \"public\".\"tickets\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "DROP TRIGGER IF EXISTS \"users_updated_at_touch\" ON \"cora\".\"users\";",
+    "CREATE TRIGGER \"users_updated_at_touch\" BEFORE UPDATE ON \"cora\".\"users\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
   ],
   "legacyForeignKeys": [],
   "searchDrift": [],

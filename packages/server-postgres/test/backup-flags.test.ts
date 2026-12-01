@@ -90,7 +90,7 @@ describe("db backup", () => {
     it("refuses to leave out the rebase schema, however the pattern spells it", () => {
         for (const pattern of ["rebase", "REBASE", "\"rebase\"", "reb*", "re?ase", "shop.rebase", "*"]) {
             expect(() => parseBackupLine(["db", "backup", "--exclude-schema", "audit", "--exclude-schema", pattern]))
-                .toThrow(/--exclude-schema .* leaves out the rebase schema, and a backup without it cannot be restored/);
+                .toThrow(/--exclude-schema .* leaves out the cora schema \(or its rebase compatibility schema\), and a backup without it cannot be restored/);
         }
     });
 
@@ -115,7 +115,7 @@ describe("db backup", () => {
         "shop.[r]ebase"
     ])("refuses the regular-expression spelling %s", (pattern) => {
         expect(excludesRebaseSchema(pattern)).toBe(true);
-        expect(() => parseBackupLine(["db", "backup", "--exclude-schema", pattern])).toThrow(/leaves out the rebase schema/);
+        expect(() => parseBackupLine(["db", "backup", "--exclude-schema", pattern])).toThrow(/leaves out the cora schema/);
     });
 
     it.each([

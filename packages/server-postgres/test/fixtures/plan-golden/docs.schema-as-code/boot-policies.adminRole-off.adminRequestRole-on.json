@@ -7,16 +7,16 @@
     "policyStatements": [
       "DROP POLICY IF EXISTS \"products_default_admin_read_ar_cd6a5cf2\" ON \"public\".\"products\";",
       "DROP POLICY IF EXISTS \"products_default_admin_read\" ON \"public\".\"products\";",
-      "CREATE POLICY \"products_default_admin_read\" ON \"public\".\"products\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin'])));",
+      "CREATE POLICY \"products_default_admin_read\" ON \"public\".\"products\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
       "DROP POLICY IF EXISTS \"products_default_admin_write_insert_ar_7be54415\" ON \"public\".\"products\";",
       "DROP POLICY IF EXISTS \"products_default_admin_write_insert\" ON \"public\".\"products\";",
-      "CREATE POLICY \"products_default_admin_write_insert\" ON \"public\".\"products\" AS PERMISSIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin'])));",
+      "CREATE POLICY \"products_default_admin_write_insert\" ON \"public\".\"products\" AS PERMISSIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
       "DROP POLICY IF EXISTS \"products_default_admin_write_update_ar_0abfb972\" ON \"public\".\"products\";",
       "DROP POLICY IF EXISTS \"products_default_admin_write_update\" ON \"public\".\"products\";",
-      "CREATE POLICY \"products_default_admin_write_update\" ON \"public\".\"products\" AS PERMISSIVE FOR UPDATE TO \"public\" USING ((SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin'])));",
+      "CREATE POLICY \"products_default_admin_write_update\" ON \"public\".\"products\" AS PERMISSIVE FOR UPDATE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
       "DROP POLICY IF EXISTS \"products_default_admin_write_delete_ar_810b2bb6\" ON \"public\".\"products\";",
       "DROP POLICY IF EXISTS \"products_default_admin_write_delete\" ON \"public\".\"products\";",
-      "CREATE POLICY \"products_default_admin_write_delete\" ON \"public\".\"products\" AS PERMISSIVE FOR DELETE TO \"public\" USING ((SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin'])));"
+      "CREATE POLICY \"products_default_admin_write_delete\" ON \"public\".\"products\" AS PERMISSIVE FOR DELETE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
     ],
     "policies": [
       {
@@ -26,7 +26,7 @@
         "statements": [
           "DROP POLICY IF EXISTS \"products_default_admin_read_ar_cd6a5cf2\" ON \"public\".\"products\";",
           "DROP POLICY IF EXISTS \"products_default_admin_read\" ON \"public\".\"products\";",
-          "CREATE POLICY \"products_default_admin_read\" ON \"public\".\"products\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin'])));"
+          "CREATE POLICY \"products_default_admin_read\" ON \"public\".\"products\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
         ]
       },
       {
@@ -36,7 +36,7 @@
         "statements": [
           "DROP POLICY IF EXISTS \"products_default_admin_write_insert_ar_7be54415\" ON \"public\".\"products\";",
           "DROP POLICY IF EXISTS \"products_default_admin_write_insert\" ON \"public\".\"products\";",
-          "CREATE POLICY \"products_default_admin_write_insert\" ON \"public\".\"products\" AS PERMISSIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin'])));"
+          "CREATE POLICY \"products_default_admin_write_insert\" ON \"public\".\"products\" AS PERMISSIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
         ]
       },
       {
@@ -46,7 +46,7 @@
         "statements": [
           "DROP POLICY IF EXISTS \"products_default_admin_write_update_ar_0abfb972\" ON \"public\".\"products\";",
           "DROP POLICY IF EXISTS \"products_default_admin_write_update\" ON \"public\".\"products\";",
-          "CREATE POLICY \"products_default_admin_write_update\" ON \"public\".\"products\" AS PERMISSIVE FOR UPDATE TO \"public\" USING ((SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin'])));"
+          "CREATE POLICY \"products_default_admin_write_update\" ON \"public\".\"products\" AS PERMISSIVE FOR UPDATE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
         ]
       },
       {
@@ -56,7 +56,7 @@
         "statements": [
           "DROP POLICY IF EXISTS \"products_default_admin_write_delete_ar_810b2bb6\" ON \"public\".\"products\";",
           "DROP POLICY IF EXISTS \"products_default_admin_write_delete\" ON \"public\".\"products\";",
-          "CREATE POLICY \"products_default_admin_write_delete\" ON \"public\".\"products\" AS PERMISSIVE FOR DELETE TO \"public\" USING ((SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin'])));"
+          "CREATE POLICY \"products_default_admin_write_delete\" ON \"public\".\"products\" AS PERMISSIVE FOR DELETE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
         ]
       }
     ]

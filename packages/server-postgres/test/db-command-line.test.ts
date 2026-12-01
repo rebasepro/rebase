@@ -27,7 +27,7 @@ describe("assertDbCommandLine", () => {
         [["db", "branch", "create", "x", "--froce"], /`cora db branch create` has no option --froce — did you mean --force\?/],
         [["db", "branch", "prune", "--older-then", "1d"], /`cora db branch prune` has no option --older-then/],
         [["db", "backup", "--ot", "x"], /`cora db backup` has no option --ot — did you mean --out\?/],
-        [["db", "backup", "--exclude-schema", "rebase"], /leaves out the rebase schema/],
+        [["db", "backup", "--exclude-schema", "rebase"], /leaves out the cora schema/],
         [["db", "backup", "./backups"], /takes no argument "\.\/backups"/],
         [["db", "restore", "x.dump", "--targt-db", "y"], /`cora db restore` has no option --targt-db — did you mean --target-db\?/],
         [["db", "restore", "a.dump", "b.dump"], /restores one backup, and was given 2/],
@@ -81,7 +81,7 @@ describe("assertDbCommandLine", () => {
     });
 
     it("covers the subcommands the dispatch accepts, and only those", () => {
-        expect([...DRIVER_DB_SUBCOMMANDS].sort()).toEqual(["backup", "backups", "branch", "generate", "migrate", "provision", "push", "request-role", "restore"]);
+        expect([...DRIVER_DB_SUBCOMMANDS].sort()).toEqual(["backup", "backups", "branch", "generate", "migrate", "provision", "push", "request-role", "restore", "schema-rename"]);
         expect(DRIVER_DB_SUBCOMMANDS.every(isDriverDbSubcommand)).toBe(true);
         expect(isDriverDbSubcommand("url")).toBe(false);
         expect(isDriverDbSubcommand(undefined)).toBe(false);

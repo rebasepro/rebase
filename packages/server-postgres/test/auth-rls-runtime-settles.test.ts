@@ -73,7 +73,7 @@ describe("auth's ensure on a settled database", () => {
         statements.length = 0;
         await ensureAuthTablesExist(db);
         expect(functionsReplaced()).toHaveLength(4);
-        expect(revokes()).toEqual([expect.stringMatching(/REVOKE ALL ON "rebase"\."refresh_tokens"/)]);
+        expect(revokes()).toEqual([expect.stringMatching(/REVOKE ALL ON "cora"\."refresh_tokens"/)]);
         expect(await rlsRuntimeIsCurrent(async text => (await pglite.query<Record<string, unknown>>(text)).rows)).toBe(true);
         const { rows } = await pglite.query<{ ok: boolean }>(
             "SELECT has_table_privilege('cora_user', 'cora.refresh_tokens', 'SELECT') AS ok"

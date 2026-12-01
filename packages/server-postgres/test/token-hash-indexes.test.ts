@@ -76,7 +76,7 @@ describe("the token tables carry one index on their hash", () => {
     /** The duplicates as every release before this one created them. */
     const recreateDuplicates = async () => {
         for (const [table, column] of Object.entries(TOKEN_TABLES)) {
-            await pglite.exec(`CREATE INDEX idx_${table}_hash ON rebase.${table} (${column})`);
+            await pglite.exec(`CREATE INDEX idx_${table}_hash ON cora.${table} (${column})`);
         }
     };
 
@@ -142,7 +142,7 @@ describe("the token tables carry one index on their hash", () => {
         `);
         for (const [table, column] of Object.entries(TOKEN_TABLES)) {
             const { rows } = await pglite.query<{ "QUERY PLAN": string }>(
-                `EXPLAIN SELECT * FROM rebase.${table} WHERE ${column} = md5('42')`
+                `EXPLAIN SELECT * FROM cora.${table} WHERE ${column} = md5('42')`
             );
             const plan = rows.map(row => row["QUERY PLAN"]).join("\n");
             expect(plan).toMatch(new RegExp(`Index Scan using ${table}_${column}_key`));

@@ -290,10 +290,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "acls_default_admin_read",
           "injected": true,
@@ -308,11 +308,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "acls_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -326,11 +326,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "acls_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -344,10 +344,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "acls_default_admin_write",
           "injected": true,
@@ -509,10 +509,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "active_storage_attachments_default_admin_read",
           "injected": true,
@@ -527,11 +527,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "active_storage_attachments_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -545,11 +545,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "active_storage_attachments_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -563,10 +563,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "active_storage_attachments_default_admin_write",
           "injected": true,
@@ -743,10 +743,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "active_storage_blobs_default_admin_read",
           "injected": true,
@@ -761,11 +761,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "active_storage_blobs_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -779,11 +779,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "active_storage_blobs_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -797,10 +797,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "active_storage_blobs_default_admin_write",
           "injected": true,
@@ -913,10 +913,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "active_storage_variant_records_default_admin_read",
           "injected": true,
@@ -931,11 +931,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "active_storage_variant_records_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -949,11 +949,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "active_storage_variant_records_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -967,10 +967,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "active_storage_variant_records_default_admin_write",
           "injected": true,
@@ -1077,10 +1077,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "ar_internal_metadata_default_admin_read",
           "injected": true,
@@ -1095,11 +1095,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "ar_internal_metadata_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -1113,11 +1113,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "ar_internal_metadata_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -1131,10 +1131,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "ar_internal_metadata_default_admin_write",
           "injected": true,
@@ -1332,10 +1332,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "changeset_comments_default_admin_read",
           "injected": true,
@@ -1350,11 +1350,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "changeset_comments_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -1368,11 +1368,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "changeset_comments_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -1386,10 +1386,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "changeset_comments_default_admin_write",
           "injected": true,
@@ -1509,10 +1509,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "changeset_tags_default_admin_read",
           "injected": true,
@@ -1527,11 +1527,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "changeset_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -1545,11 +1545,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "changeset_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -1563,10 +1563,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "changeset_tags_default_admin_write",
           "injected": true,
@@ -1958,10 +1958,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "changesets_default_admin_read",
           "injected": true,
@@ -1976,11 +1976,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "changesets_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -1994,11 +1994,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "changesets_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -2012,10 +2012,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "changesets_default_admin_write",
           "injected": true,
@@ -2120,10 +2120,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "changesets_subscribers_default_admin_read",
           "injected": false,
@@ -2138,11 +2138,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "changesets_subscribers_default_admin_write",
           "injected": false,
           "adminRequestCompanion": {
@@ -2156,11 +2156,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "changesets_subscribers_default_admin_write",
           "injected": false,
           "adminRequestCompanion": {
@@ -2174,10 +2174,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "changesets_subscribers_default_admin_write",
           "injected": false,
@@ -2309,10 +2309,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_node_tags_default_admin_read",
           "injected": true,
@@ -2327,11 +2327,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_node_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -2345,11 +2345,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_node_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -2363,10 +2363,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_node_tags_default_admin_write",
           "injected": true,
@@ -2554,10 +2554,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_nodes_default_admin_read",
           "injected": true,
@@ -2572,11 +2572,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_nodes_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -2590,11 +2590,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_nodes_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -2608,10 +2608,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_nodes_default_admin_write",
           "injected": true,
@@ -2764,10 +2764,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_relation_members_default_admin_read",
           "injected": true,
@@ -2782,11 +2782,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_relation_members_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -2800,11 +2800,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_relation_members_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -2818,10 +2818,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_relation_members_default_admin_write",
           "injected": true,
@@ -2941,10 +2941,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_relation_tags_default_admin_read",
           "injected": true,
@@ -2959,11 +2959,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_relation_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -2977,11 +2977,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_relation_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -2995,10 +2995,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_relation_tags_default_admin_write",
           "injected": true,
@@ -3141,10 +3141,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_relations_default_admin_read",
           "injected": true,
@@ -3159,11 +3159,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_relations_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -3177,11 +3177,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_relations_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -3195,10 +3195,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_relations_default_admin_write",
           "injected": true,
@@ -3339,10 +3339,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_way_nodes_default_admin_read",
           "injected": true,
@@ -3357,11 +3357,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_way_nodes_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -3375,11 +3375,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_way_nodes_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -3393,10 +3393,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_way_nodes_default_admin_write",
           "injected": true,
@@ -3516,10 +3516,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_way_tags_default_admin_read",
           "injected": true,
@@ -3534,11 +3534,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_way_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -3552,11 +3552,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_way_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -3570,10 +3570,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_way_tags_default_admin_write",
           "injected": true,
@@ -3716,10 +3716,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_ways_default_admin_read",
           "injected": true,
@@ -3734,11 +3734,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_ways_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -3752,11 +3752,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "current_ways_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -3770,10 +3770,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "current_ways_default_admin_write",
           "injected": true,
@@ -4010,10 +4010,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "delayed_jobs_default_admin_read",
           "injected": true,
@@ -4028,11 +4028,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "delayed_jobs_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -4046,11 +4046,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "delayed_jobs_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -4064,10 +4064,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "delayed_jobs_default_admin_write",
           "injected": true,
@@ -4318,10 +4318,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "diary_comments_default_admin_read",
           "injected": true,
@@ -4336,11 +4336,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "diary_comments_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -4354,11 +4354,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "diary_comments_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -4372,10 +4372,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "diary_comments_default_admin_write",
           "injected": true,
@@ -4671,10 +4671,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "diary_entries_default_admin_read",
           "injected": true,
@@ -4689,11 +4689,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "diary_entries_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -4707,11 +4707,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "diary_entries_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -4725,10 +4725,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "diary_entries_default_admin_write",
           "injected": true,
@@ -4896,10 +4896,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "friends_default_admin_read",
           "injected": true,
@@ -4914,11 +4914,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "friends_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -4932,11 +4932,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "friends_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -4950,10 +4950,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "friends_default_admin_write",
           "injected": true,
@@ -5144,10 +5144,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "gps_points_default_admin_read",
           "injected": true,
@@ -5162,11 +5162,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "gps_points_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -5180,11 +5180,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "gps_points_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -5198,10 +5198,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "gps_points_default_admin_write",
           "injected": true,
@@ -5314,10 +5314,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "gpx_file_tags_default_admin_read",
           "injected": true,
@@ -5332,11 +5332,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "gpx_file_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -5350,11 +5350,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "gpx_file_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -5368,10 +5368,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "gpx_file_tags_default_admin_write",
           "injected": true,
@@ -5633,10 +5633,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "gpx_files_default_admin_read",
           "injected": true,
@@ -5651,11 +5651,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "gpx_files_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -5669,11 +5669,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "gpx_files_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -5687,10 +5687,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "gpx_files_default_admin_write",
           "injected": true,
@@ -5886,10 +5886,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "issue_comments_default_admin_read",
           "injected": true,
@@ -5904,11 +5904,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "issue_comments_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -5922,11 +5922,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "issue_comments_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -5940,10 +5940,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "issue_comments_default_admin_write",
           "injected": true,
@@ -6291,10 +6291,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "issues_default_admin_read",
           "injected": true,
@@ -6309,11 +6309,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "issues_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -6327,11 +6327,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "issues_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -6345,10 +6345,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "issues_default_admin_write",
           "injected": true,
@@ -6438,10 +6438,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "languages_default_admin_read",
           "injected": true,
@@ -6456,11 +6456,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "languages_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -6474,11 +6474,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "languages_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -6492,10 +6492,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "languages_default_admin_write",
           "injected": true,
@@ -6790,10 +6790,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "messages_default_admin_read",
           "injected": true,
@@ -6808,11 +6808,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "messages_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -6826,11 +6826,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "messages_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -6844,10 +6844,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "messages_default_admin_write",
           "injected": true,
@@ -6956,10 +6956,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "node_tags_default_admin_read",
           "injected": true,
@@ -6974,11 +6974,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "node_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -6992,11 +6992,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "node_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -7010,10 +7010,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "node_tags_default_admin_write",
           "injected": true,
@@ -7244,10 +7244,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "note_comments_default_admin_read",
           "injected": true,
@@ -7262,11 +7262,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "note_comments_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -7280,11 +7280,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "note_comments_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -7298,10 +7298,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "note_comments_default_admin_write",
           "injected": true,
@@ -7556,10 +7556,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "notes_default_admin_read",
           "injected": true,
@@ -7574,11 +7574,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "notes_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -7592,11 +7592,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "notes_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -7610,10 +7610,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "notes_default_admin_write",
           "injected": true,
@@ -7787,10 +7787,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "noticed_events_default_admin_read",
           "injected": true,
@@ -7805,11 +7805,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "noticed_events_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -7823,11 +7823,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "noticed_events_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -7841,10 +7841,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "noticed_events_default_admin_write",
           "injected": true,
@@ -8033,10 +8033,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "noticed_notifications_default_admin_read",
           "injected": true,
@@ -8051,11 +8051,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "noticed_notifications_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -8069,11 +8069,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "noticed_notifications_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -8087,10 +8087,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "noticed_notifications_default_admin_write",
           "injected": true,
@@ -8368,10 +8368,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "oauth_access_grants_default_admin_read",
           "injected": true,
@@ -8386,11 +8386,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "oauth_access_grants_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -8404,11 +8404,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "oauth_access_grants_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -8422,10 +8422,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "oauth_access_grants_default_admin_write",
           "injected": true,
@@ -8681,10 +8681,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "oauth_access_tokens_default_admin_read",
           "injected": true,
@@ -8699,11 +8699,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "oauth_access_tokens_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -8717,11 +8717,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "oauth_access_tokens_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -8735,10 +8735,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "oauth_access_tokens_default_admin_write",
           "injected": true,
@@ -8990,10 +8990,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "oauth_applications_default_admin_read",
           "injected": true,
@@ -9008,11 +9008,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "oauth_applications_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -9026,11 +9026,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "oauth_applications_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -9044,10 +9044,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "oauth_applications_default_admin_write",
           "injected": true,
@@ -9167,10 +9167,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "oauth_openid_requests_default_admin_read",
           "injected": true,
@@ -9185,11 +9185,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "oauth_openid_requests_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -9203,11 +9203,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "oauth_openid_requests_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -9221,10 +9221,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "oauth_openid_requests_default_admin_write",
           "injected": true,
@@ -9419,10 +9419,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "redactions_default_admin_read",
           "injected": true,
@@ -9437,11 +9437,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "redactions_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -9455,11 +9455,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "redactions_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -9473,10 +9473,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "redactions_default_admin_write",
           "injected": true,
@@ -9629,10 +9629,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "relation_members_default_admin_read",
           "injected": true,
@@ -9647,11 +9647,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "relation_members_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -9665,11 +9665,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "relation_members_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -9683,10 +9683,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "relation_members_default_admin_write",
           "injected": true,
@@ -9795,10 +9795,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "relation_tags_default_admin_read",
           "injected": true,
@@ -9813,11 +9813,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "relation_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -9831,11 +9831,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "relation_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -9849,10 +9849,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "relation_tags_default_admin_write",
           "injected": true,
@@ -10063,10 +10063,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "reports_default_admin_read",
           "injected": true,
@@ -10081,11 +10081,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "reports_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -10099,11 +10099,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "reports_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -10117,10 +10117,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "reports_default_admin_write",
           "injected": true,
@@ -10180,10 +10180,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "schema_migrations_default_admin_read",
           "injected": true,
@@ -10198,11 +10198,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "schema_migrations_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -10216,11 +10216,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "schema_migrations_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -10234,10 +10234,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "schema_migrations_default_admin_write",
           "injected": true,
@@ -10389,10 +10389,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "social_links_default_admin_read",
           "injected": true,
@@ -10407,11 +10407,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "social_links_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -10425,11 +10425,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "social_links_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -10443,10 +10443,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "social_links_default_admin_write",
           "injected": true,
@@ -10560,10 +10560,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "spammy_phrases_default_admin_read",
           "injected": true,
@@ -10578,11 +10578,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "spammy_phrases_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -10596,11 +10596,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "spammy_phrases_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -10614,10 +10614,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "spammy_phrases_default_admin_write",
           "injected": true,
@@ -10942,10 +10942,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "user_blocks_default_admin_read",
           "injected": true,
@@ -10960,11 +10960,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "user_blocks_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -10978,11 +10978,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "user_blocks_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -10996,10 +10996,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "user_blocks_default_admin_write",
           "injected": true,
@@ -11187,10 +11187,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "user_mutes_default_admin_read",
           "injected": true,
@@ -11205,11 +11205,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "user_mutes_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -11223,11 +11223,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "user_mutes_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -11241,10 +11241,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "user_mutes_default_admin_write",
           "injected": true,
@@ -11362,10 +11362,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "user_preferences_default_admin_read",
           "injected": true,
@@ -11380,11 +11380,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "user_preferences_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -11398,11 +11398,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "user_preferences_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -11416,10 +11416,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "user_preferences_default_admin_write",
           "injected": true,
@@ -11623,10 +11623,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "user_roles_default_admin_read",
           "injected": true,
@@ -11641,11 +11641,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "user_roles_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -11659,11 +11659,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "user_roles_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -11677,10 +11677,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "user_roles_default_admin_write",
           "injected": true,
@@ -12333,10 +12333,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "users_default_admin_read",
           "injected": true,
@@ -12351,11 +12351,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "users_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -12369,11 +12369,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "users_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -12387,10 +12387,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "users_default_admin_write",
           "injected": true,
@@ -12495,10 +12495,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "diary_entry_subscriptions_default_admin_read",
           "injected": false,
@@ -12513,11 +12513,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "diary_entry_subscriptions_default_admin_write",
           "injected": false,
           "adminRequestCompanion": {
@@ -12531,11 +12531,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "diary_entry_subscriptions_default_admin_write",
           "injected": false,
           "adminRequestCompanion": {
@@ -12549,10 +12549,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "diary_entry_subscriptions_default_admin_write",
           "injected": false,
@@ -12668,10 +12668,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "note_subscriptions_default_admin_read",
           "injected": false,
@@ -12686,11 +12686,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "note_subscriptions_default_admin_write",
           "injected": false,
           "adminRequestCompanion": {
@@ -12704,11 +12704,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "note_subscriptions_default_admin_write",
           "injected": false,
           "adminRequestCompanion": {
@@ -12722,10 +12722,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "note_subscriptions_default_admin_write",
           "injected": false,
@@ -12837,10 +12837,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "way_nodes_default_admin_read",
           "injected": true,
@@ -12855,11 +12855,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "way_nodes_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -12873,11 +12873,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "way_nodes_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -12891,10 +12891,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "way_nodes_default_admin_write",
           "injected": true,
@@ -12994,10 +12994,10 @@
           "operation": "select",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "way_tags_default_admin_read",
           "injected": true,
@@ -13012,11 +13012,11 @@
           "operation": "insert",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
           "using": null,
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "way_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -13030,11 +13030,11 @@
           "operation": "update",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "way_tags_default_admin_write",
           "injected": true,
           "adminRequestCompanion": {
@@ -13048,10 +13048,10 @@
           "operation": "delete",
           "mode": "permissive",
           "roles": [
-            "rebase_admin"
+            "cora_admin"
           ],
           "adminTarget": true,
-          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "way_tags_default_admin_write",
           "injected": true,
@@ -14217,7 +14217,7 @@
   ],
   "extensions": [],
   "functions": [
-    "CREATE OR REPLACE FUNCTION rebase.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;"
+    "CREATE OR REPLACE FUNCTION cora.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;"
   ],
   "options": {
     "databaseExtensions": []

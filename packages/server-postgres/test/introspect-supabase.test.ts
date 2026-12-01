@@ -110,7 +110,7 @@ describe("translateSupabaseRoles", () => {
     it("requires a signed-in caller for TO authenticated on a rule that does not already name the owner", () => {
         const { rule } = translateSupabaseRoles({ name: "read", operation: "select", pgRoles: ["authenticated"], using: "(published = true)" });
         expect(rule).not.toHaveProperty("pgRoles");
-        expect(rule && "using" in rule ? rule.using : "").toMatch(/published = true\)\) AND \(.*rebase\.uid\(\).*NOT IN/);
+        expect(rule && "using" in rule ? rule.using : "").toMatch(/published = true\)\) AND \(.*cora\.uid\(\).*NOT IN/);
     });
 
     it("requires a signed-out caller for TO anon, nothing for anon and authenticated together, and drops service_role only rules", () => {

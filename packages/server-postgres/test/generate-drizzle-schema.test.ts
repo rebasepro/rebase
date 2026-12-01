@@ -163,7 +163,7 @@ validation: { required: true } },
 
     it("keeps a junction in public even when an endpoint lives in another schema", async () => {
         // The users collection is scaffolded with `schema: "rebase"`, so every
-        // m2m onto it used to emit `rebaseSchema.table("post_editors", …)` here
+        // m2m onto it used to emit `coraSchema.table("post_editors", …)` here
         // — while `resolveTableJunctions` (and therefore the CREATE TABLE and the
         // derived policies) hardcodes `public`. RLS was enabled and policies
         // created on `public.post_editors`; the rows went to `rebase`. The three
@@ -200,9 +200,9 @@ validation: { required: true } },
         const cleanResult = cleanSchema(await generateSchema(compileSet([postsCollection, usersCollection])));
 
         expect(cleanResult).toContain("export const postEditors = pgTable(\"post_editors\",");
-        expect(cleanResult).not.toContain("rebaseSchema.table(\"post_editors\"");
+        expect(cleanResult).not.toContain("coraSchema.table(\"post_editors\"");
         // The endpoint itself still lives where it says it does.
-        expect(cleanResult).toContain("export const users = rebaseSchema.table(\"users\",");
+        expect(cleanResult).toContain("export const users = coraSchema.table(\"users\",");
     });
 
     describe("generateDrizzleSchema Column Types", () => {

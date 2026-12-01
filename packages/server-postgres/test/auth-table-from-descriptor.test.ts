@@ -66,7 +66,7 @@ describe("the auth step reads the auth table's descriptor", () => {
         // No `collection` in the config: the registry names the auth table.
         await bootstrapper.initializeAuth!({}, driverResult);
         expect(captured).toEqual([{ schema: "public", table: "users", identityColumns: ["id"] }]);
-        expect(authSchemas).toEqual(["rebase"]);
+        expect(authSchemas).toEqual(["cora"]);
         expect(ensured).toHaveLength(1);
     });
 

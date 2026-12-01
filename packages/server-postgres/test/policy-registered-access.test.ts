@@ -55,7 +55,7 @@ describe("access: \"registered\" in Postgres", () => {
         db = new PGlite();
         for (const statement of RLS_BOOTSTRAP_STATEMENTS) await db.exec(statement);
         await db.exec(`CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;`);
-        await db.exec(`GRANT USAGE ON SCHEMA public, rebase TO ${CORABASE_USER_ROLE};`);
+        await db.exec(`GRANT USAGE ON SCHEMA public, cora TO ${CORABASE_USER_ROLE};`);
         for (const name of ["reviews_registered", "reviews_authenticated"]) {
             await db.exec(`CREATE TABLE ${name} (id text PRIMARY KEY, body text);`);
             await db.exec(`ALTER TABLE ${name} ENABLE ROW LEVEL SECURITY;`);

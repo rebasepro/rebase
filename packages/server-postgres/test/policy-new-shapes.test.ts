@@ -87,7 +87,7 @@ async function bootDatabase(): Promise<PGlite> {
     const db = new PGlite();
     for (const statement of RLS_BOOTSTRAP_STATEMENTS) await db.exec(statement);
     await db.exec(`CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;`);
-    await db.exec("GRANT USAGE ON SCHEMA public, rebase TO " + CORABASE_USER_ROLE + ";");
+    await db.exec("GRANT USAGE ON SCHEMA public, cora TO " + CORABASE_USER_ROLE + ";");
     await db.exec(`CREATE ROLE ${CORABASE_ADMIN_ROLE} NOLOGIN NOINHERIT;`);
     await db.exec(`CREATE ROLE ${ADMIN_REQUEST_ROLE} NOLOGIN NOINHERIT;`);
     await db.exec(`GRANT ${CORABASE_USER_ROLE}, ${CORABASE_ADMIN_ROLE} TO ${ADMIN_REQUEST_ROLE} WITH INHERIT TRUE, SET FALSE;`);

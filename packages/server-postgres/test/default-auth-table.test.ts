@@ -75,7 +75,7 @@ afterAll(async () => {
 
 /** The `cora.users` of these tables. */
 const usersOf = (tables: readonly CompiledTable[]): CompiledTable[] => {
-    const users = tables.filter(table => table.descriptor.schema === "rebase" && table.descriptor.table === "users");
+    const users = tables.filter(table => table.descriptor.schema === "cora" && table.descriptor.table === "users");
     expect(users).toHaveLength(1);
     return users;
 };
@@ -139,7 +139,7 @@ describe("the default users table", () => {
     it("is the auth table", () => {
         expect(builtin.descriptor.auth).toBeDefined();
         expect(builtin.descriptor.slug).toBe("users");
-        expect(builtin.descriptor.schema).toBe("rebase");
+        expect(builtin.descriptor.schema).toBe("cora");
     });
 
     it("plans no change to the cora.users auth created", async () => {
@@ -188,7 +188,7 @@ describe("the scaffold's users.ts", () => {
 
 describe("schema introspect's users.ts", () => {
     it("is the default table, for a fresh cora.users", async () => {
-        const generated = generateAuthTableModule(await readSchemaMetadata(ensured, "rebase", { forGeneration: true }));
+        const generated = generateAuthTableModule(await readSchemaMetadata(ensured, "cora", { forGeneration: true }));
         expect(generated?.table).toBe("users");
         expect(generated?.schemaModule).toContain("defineAuthTable(\"users\"");
         const [users] = evaluateSchemaModules([generated!.schemaModule]);
@@ -207,7 +207,7 @@ describe("schema introspect's users.ts", () => {
             await db.waitReady;
             await ensureAuthTablesExist(drizzle(db));
             await db.exec("ALTER TABLE cora.users ADD COLUMN agency_name text");
-            const generated = generateAuthTableModule(await readSchemaMetadata(db, "rebase", { forGeneration: true }));
+            const generated = generateAuthTableModule(await readSchemaMetadata(db, "cora", { forGeneration: true }));
             expect(generated?.remarks.join(" ")).toContain("\"agency_name\"");
             const [compiled] = compileSchema(evaluateSchemaModules([generated!.schemaModule]) as AnyTableDef[]);
             expect(compiled.descriptor.columns.map(column => column.column)).toContain("agency_name");
@@ -224,7 +224,7 @@ describe("schema introspect's users.ts", () => {
         try {
             await db.waitReady;
             await db.exec("CREATE SCHEMA cora; CREATE TABLE cora.app_config (key text PRIMARY KEY);");
-            expect(generateAuthTableModule(await readSchemaMetadata(db, "rebase", { forGeneration: true }))).toBeUndefined();
+            expect(generateAuthTableModule(await readSchemaMetadata(db, "cora", { forGeneration: true }))).toBeUndefined();
         } finally {
             await db.close();
         }

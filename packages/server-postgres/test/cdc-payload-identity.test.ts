@@ -41,7 +41,7 @@ const TABLES: Array<{ table: string; ddl: string; trigger: (level: CdcTriggerLev
         // has: the catalogue's primary key is the identity.
         table: "cora.users",
         ddl: "CREATE TABLE cora.users (id uuid PRIMARY KEY, email text, password_hash text, email_verification_token text)",
-        trigger: (level) => buildCdcTriggerSql("rebase", "users", [], level),
+        trigger: (level) => buildCdcTriggerSql("cora", "users", [], level),
         identity: ["id"],
         writes: [
             "INSERT INTO cora.users VALUES ('00000000-0000-0000-0000-000000000001', 'alice@example.com', 'scrypt$N=16384$deadbeef$hash', 'verify-token-123')",

@@ -299,7 +299,7 @@ describe("generatePostgresDdl", () => {
         // Writes inherit the declaring side's update rules: tagging a post
         // follows editing the post.
         expect(cleanResult).toContain("CREATE POLICY \"posts_to_tags_default_edge_write_insert\"");
-        expect(cleanResult).toMatch(/posts_to_tags_default_edge_write_insert[^;]*author_id[^;]*rebase\.uid\(\)/);
+        expect(cleanResult).toMatch(/posts_to_tags_default_edge_write_insert[^;]*author_id[^;]*cora\.uid\(\)/);
     });
 
     it("emits junction policies in the policies-only DDL as well", async () => {
