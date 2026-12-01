@@ -2,7 +2,7 @@
  * "Alternatives to X" pages.
  *
  * ── Why this format, and why now ─────────────────────────────────────────────
- * A `rebase-vs-supabase` page only works on somebody who already knows our
+ * A `corabase-vs-supabase` page only works on somebody who already knows our
  * name. Nobody does yet — that is the actual problem — and the query with the
  * volume behind it is "supabase alternatives", typed by a person who has never
  * heard of us and is about to be handed a list by a search engine or an
@@ -77,14 +77,14 @@ export interface AlternativesPage {
 
 /* ── Entries reused across pages, so their descriptions cannot drift ───────── */
 
-const REBASE = (bestFor: string): Alternative => ({
+const CORABASE = (bestFor: string): Alternative => ({
     name: "Corabase",
     href: "https://corabase.dev",
     bestFor,
     description:
-        "alt.tool.rebase.desc",
-    licence: "alt.tool.rebase.licence",
-    hosting: "alt.tool.rebase.hosting",
+        "alt.tool.corabase.desc",
+    licence: "alt.tool.corabase.licence",
+    hosting: "alt.tool.corabase.hosting",
     isUs: true
 });
 
@@ -96,7 +96,7 @@ const SUPABASE: Alternative = {
         "alt.tool.supabase.desc",
     licence: "alt.tool.supabase.licence",
     hosting: "alt.tool.supabase.hosting",
-    compare: "/rebase-vs-supabase"
+    compare: "/corabase-vs-supabase"
 };
 
 const POCKETBASE: Alternative = {
@@ -117,7 +117,7 @@ const APPWRITE: Alternative = {
         "alt.tool.appwrite.desc",
     licence: "alt.tool.appwrite.licence",
     hosting: "alt.tool.appwrite.hosting",
-    compare: "/rebase-vs-appwrite"
+    compare: "/corabase-vs-appwrite"
 };
 
 const DIRECTUS: Alternative = {
@@ -132,7 +132,7 @@ const DIRECTUS: Alternative = {
     // against directus/directus, 2026-09-02.
     licence: "alt.tool.directus.licence",
     hosting: "alt.tool.directus.hosting",
-    compare: "/rebase-vs-directus"
+    compare: "/corabase-vs-directus"
 };
 
 const HASURA: Alternative = {
@@ -145,7 +145,7 @@ const HASURA: Alternative = {
     // product is a separate offering under separate terms; this row is the engine.
     licence: "alt.tool.hasura.licence",
     hosting: "alt.tool.hasura.hosting",
-    compare: "/rebase-vs-hasura"
+    compare: "/corabase-vs-hasura"
 };
 
 const NOCODB: Alternative = {
@@ -186,7 +186,7 @@ const RETOOL: Alternative = {
         "alt.tool.retool.desc",
     licence: "alt.tool.retool.licence",
     hosting: "alt.tool.retool.hosting",
-    compare: "/rebase-vs-retool"
+    compare: "/corabase-vs-retool"
 };
 
 const STRAPI: Alternative = {
@@ -199,7 +199,7 @@ const STRAPI: Alternative = {
     // separate enterprise licence. Verified against strapi/strapi, 2026-09-02.
     licence: "alt.tool.strapi.licence",
     hosting: "alt.tool.strapi.hosting",
-    compare: "/rebase-vs-strapi"
+    compare: "/corabase-vs-strapi"
 };
 
 const PAYLOAD: Alternative = {
@@ -210,7 +210,7 @@ const PAYLOAD: Alternative = {
         "alt.tool.payload.desc",
     licence: "alt.tool.payload.licence",
     hosting: "alt.tool.payload.hosting",
-    compare: "/rebase-vs-payload"
+    compare: "/corabase-vs-payload"
 };
 
 const FIREBASE: Alternative = {
@@ -221,7 +221,7 @@ const FIREBASE: Alternative = {
         "alt.tool.firebase.desc",
     licence: "alt.tool.firebase.licence",
     hosting: "alt.tool.firebase.hosting",
-    compare: "/rebase-vs-firebase"
+    compare: "/corabase-vs-firebase"
 };
 
 const NEON: Alternative = {
@@ -272,7 +272,7 @@ const DJANGO: Alternative = {
         "alt.tool.django.desc",
     licence: "alt.tool.django.licence",
     hosting: "alt.tool.django.hosting",
-    compare: "/rebase-vs-django"
+    compare: "/corabase-vs-django"
 };
 
 /* ── The pages ─────────────────────────────────────────────────────────────── */
@@ -319,7 +319,7 @@ export const ALTERNATIVES_PAGES: AlternativesPage[] = [
             }
         ],
         alternatives: [
-            REBASE("alt.rebase.supabase.bestFor"),
+            CORABASE("alt.corabase.supabase.bestFor"),
             APPWRITE, POCKETBASE, NHOST, HASURA, DIRECTUS, NEON, CONVEX, FIREBASE
         ],
         faqs: [
@@ -388,7 +388,7 @@ export const ALTERNATIVES_PAGES: AlternativesPage[] = [
         ],
         alternatives: [
             SUPABASE, APPWRITE,
-            REBASE("alt.rebase.firebase.bestFor"),
+            CORABASE("alt.corabase.firebase.bestFor"),
             POCKETBASE, CONVEX, NHOST, NEON, HASURA, DIRECTUS
         ],
         faqs: [
@@ -451,7 +451,7 @@ export const ALTERNATIVES_PAGES: AlternativesPage[] = [
             }
         ],
         alternatives: [
-            REBASE("alt.rebase.retool.bestFor"),
+            CORABASE("alt.corabase.retool.bestFor"),
             BUDIBASE, APPSMITH, NOCODB, DIRECTUS, METABASE, DJANGO, RETOOL
         ],
         faqs: [
@@ -514,7 +514,7 @@ export const ALTERNATIVES_PAGES: AlternativesPage[] = [
             }
         ],
         alternatives: [
-            REBASE("alt.rebase.directus.bestFor"),
+            CORABASE("alt.corabase.directus.bestFor"),
             STRAPI, PAYLOAD, NOCODB, HASURA, SUPABASE, BUDIBASE, DIRECTUS
         ],
         faqs: [
@@ -573,7 +573,7 @@ export const ALTERNATIVES_PAGES: AlternativesPage[] = [
         ],
         alternatives: [
             PAYLOAD, DIRECTUS,
-            REBASE("alt.rebase.strapi.bestFor"),
+            CORABASE("alt.corabase.strapi.bestFor"),
             SUPABASE, NOCODB, HASURA, POCKETBASE, STRAPI
         ],
         faqs: [
@@ -631,7 +631,7 @@ export const ALTERNATIVES_PAGES: AlternativesPage[] = [
             }
         ],
         alternatives: [
-            REBASE("alt.rebase.hasura.bestFor"),
+            CORABASE("alt.corabase.hasura.bestFor"),
             SUPABASE, NHOST,
             {
                 name: "PostgREST",

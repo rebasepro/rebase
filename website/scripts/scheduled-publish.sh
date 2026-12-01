@@ -45,7 +45,7 @@ mkdir -p "$PUBLISH_ROOT"
 exec >> "$LOG" 2>&1
 
 NOTIFIER="/opt/homebrew/bin/terminal-notifier"
-MARKER="$HOME/Desktop/REBASE-PUBLISH-FAILED.txt"
+MARKER="$HOME/Desktop/CORABASE-PUBLISH-FAILED.txt"
 NOTIFIED=0
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"; }

@@ -17,7 +17,7 @@ const { iconOnly = false } = Astro.props;
         <svg class="w-4 h-4 text-tone-300 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path>
         </svg>
-        <rebase-lang-select>
+        <corabase-lang-select>
             <select
                     class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     aria-label="Change language"
@@ -32,11 +32,11 @@ const { iconOnly = false } = Astro.props;
                         </option>
                 ))}
             </select>
-        </rebase-lang-select>
+        </corabase-lang-select>
     </div>
 ) : (
 <div class="inline-flex relative">
-    <rebase-lang-select>
+    <corabase-lang-select>
         <div class="relative items-center">
             <svg class="absolute left-2.5 top-1/2 -mt-2 w-4 h-4 text-tone-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path>
@@ -59,12 +59,12 @@ const { iconOnly = false } = Astro.props;
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
             </svg>
         </div>
-    </rebase-lang-select>
+    </corabase-lang-select>
 </div>
 )}
 
 <script>
-    class RebaseLanguageSelect extends HTMLElement {
+    class CorabaseLanguageSelect extends HTMLElement {
         constructor() {
             super();
             const select = this.querySelector('select');
@@ -108,5 +108,5 @@ const { iconOnly = false } = Astro.props;
             select.selectedIndex = bestIndex;
         }
     }
-    customElements.define('rebase-lang-select', RebaseLanguageSelect);
+    customElements.define('corabase-lang-select', CorabaseLanguageSelect);
 </script>

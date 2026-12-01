@@ -6,7 +6,7 @@ import { generateMarkdownForPage } from "../../utils/markdownGenerator";
  * Every marketing route, from the routes themselves.
  *
  * This was a hand-kept list of sixteen slugs against thirty-one routes, so
- * `/pricing`, `/rls-check`, `/europe`, `/manifesto` and all eight `rebase-vs-*`
+ * `/pricing`, `/rls-check`, `/europe`, `/manifesto` and all eight `corabase-vs-*`
  * pages had no `.md` twin — the mirrors an agent reads did not include the
  * pricing page. A literal list of routes next to the routes is a list that goes
  * stale the first time somebody adds a page, and nothing about adding a page

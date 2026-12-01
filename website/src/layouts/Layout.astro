@@ -222,10 +222,20 @@ const twitterImageType = /\.jpe?g$/.test(ogImage) ? "image/jpeg" : "image/png";
          view-transition swap re-applies only the attributes the incoming
          server-rendered <html> carried (data-theme="dark"), and Astro runs an
          inline script once per session, so apply() is named and re-run on
-         every swap. The header's switch calls window.__rebaseSetTheme. -->
+         every swap. The header's switch calls window.__corabaseSetTheme. -->
     <script is:inline>
     (function(){
-        var KEY = 'rebase-theme';
+        var KEY = 'corabase-theme';
+        // The key before the rename. Moved across once, so a visitor who
+        // picked a mode keeps it.
+        var OLD_KEY = 'rebase-theme';
+        try {
+            var old = localStorage.getItem(OLD_KEY);
+            if (old !== null) {
+                if (localStorage.getItem(KEY) === null && (old === 'light' || old === 'dark')) localStorage.setItem(KEY, old);
+                localStorage.removeItem(OLD_KEY);
+            }
+        } catch (e) {}
         function stored() {
             try { var v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : null; }
             catch (e) { return null; }
@@ -248,12 +258,12 @@ const twitterImageType = /\.jpe?g$/.test(ogImage) ? "image/jpeg" : "image/png";
             }
         }
         apply();
-        if (window.__rebaseThemeBound) return;
-        window.__rebaseThemeBound = true;
-        window.__rebaseSetTheme = function (theme) {
+        if (window.__corabaseThemeBound) return;
+        window.__corabaseThemeBound = true;
+        window.__corabaseSetTheme = function (theme) {
             try { localStorage.setItem(KEY, theme); } catch (e) {}
             apply();
-            window.dispatchEvent(new CustomEvent('rebase:theme', { detail: theme }));
+            window.dispatchEvent(new CustomEvent('corabase:theme', { detail: theme }));
         };
         // Swap into the incoming document before it is shown, so the new page
         // never paints in the server's default theme.
@@ -264,7 +274,7 @@ const twitterImageType = /\.jpe?g$/.test(ogImage) ? "image/jpeg" : "image/png";
             var btn = e.target && e.target.closest && e.target.closest('.theme-toggle');
             if (!btn) return;
             var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-            window.__rebaseSetTheme(next);
+            window.__corabaseSetTheme(next);
         });
         // Follow the OS while the visitor has not picked a mode themselves.
         if (window.matchMedia) {
@@ -287,8 +297,8 @@ const twitterImageType = /\.jpe?g$/.test(ogImage) ? "image/jpeg" : "image/png";
          Header.astro. -->
     <script is:inline define:vars={{ abExperiments: EXPERIMENTS }}>
     (function(){
-        if (window.__rebaseAbBound) return;
-        window.__rebaseAbBound = true;
+        if (window.__corabaseAbBound) return;
+        window.__corabaseAbBound = true;
 
         function applyAbState() {
             try {
@@ -481,7 +491,7 @@ const twitterImageType = /\.jpe?g$/.test(ogImage) ? "image/jpeg" : "image/png";
         // So: load on consent. The idle and interaction triggers still apply,
         // but only once `cookie-consent=accepted` exists — either from a
         // previous visit (read above) or from the banner, which dispatches
-        // `rebase:consent` when the visitor accepts.
+        // `corabase:consent` when the visitor accepts.
         (function () {
             var loaded = false;
 
@@ -514,7 +524,7 @@ const twitterImageType = /\.jpe?g$/.test(ogImage) ? "image/jpeg" : "image/png";
                 // Accepting mid-visit should start analytics on this page view,
                 // not the next one — the queued `config` call above is replayed
                 // when the library arrives, so the pageview is not lost.
-                addEventListener("rebase:consent", function (event) {
+                addEventListener("corabase:consent", function (event) {
                     if (event.detail === "accepted") armLoaders();
                 }, { once: true });
             }

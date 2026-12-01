@@ -72,19 +72,19 @@ const LOGO_IMG_CLASSES =
 //
 // The fix is to record the distinction here and then show the Corabase set without a
 // qualifier. An entry with no `product` is unknown — not FireCMS. Only entries
-// marked "rebase" are verifiable from this repo (medicalmotion is a case study in
+// marked "corabase" are verifiable from this repo (medicalmotion is a case study in
 // CaseStudiesCarousel.astro); marking the rest "firecms" would be a guess, and
 // guessing here puts an unverified claim on the page, which is the exact failure
 // the caption exists to prevent.
 //
 // This is deliberately NOT wired into the rendering yet, because one verified logo
 // is not a wall. To finish it: mark the remaining entries from whatever the team
-// actually knows, then filter on `logo.product === "rebase"` and drop the
+// actually knows, then filter on `logo.product === "corabase"` and drop the
 // qualifier from `social.title`. Until then the caption stays exactly as it is.
 //
 // No helper or filtered list is defined here on purpose: an unused one would be
 // exactly the dead code that put a three-year-old pitch into llms.txt.
-type LogoProduct = "rebase" | "firecms" | "unknown";
+type LogoProduct = "corabase" | "firecms" | "unknown";
 
 const allLogos = [
     {
@@ -99,7 +99,7 @@ const allLogos = [
     {
         key: "medicalmotion",
         // Verified: shipped on Corabase, and carried as a case study on the home page.
-        product: "rebase" as LogoProduct,
+        product: "corabase" as LogoProduct,
         alt: "MedicalMotion Logo",
         href: "https://medicalmotion.com",
         src: "/img/logos/mm_logo_white.webp",

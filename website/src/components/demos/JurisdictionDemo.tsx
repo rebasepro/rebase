@@ -70,7 +70,7 @@ export const JURISDICTION_STRINGS = Object.keys(EN);
  * constant so the reader's eye lands on the row that actually moves.
  */
 
-type VendorId = "firebase" | "supabase" | "rebase-cloud" | "rebase";
+type VendorId = "firebase" | "supabase" | "corabase-cloud" | "corabase";
 
 interface Vendor {
     id: VendorId;
@@ -124,7 +124,7 @@ const VENDORS: Vendor[] = [
         note: "jd.supabase.note"
     },
     {
-        id: "rebase-cloud",
+        id: "corabase-cloud",
         label: "Corabase Cloud",
         // Follows src/data/cloud-flags.ts: where new projects run today.
         region: CLOUD_FLAGS.region === "fsn1" ? "Falkenstein · Germany" : "europe-west1 · Belgium",
@@ -136,7 +136,7 @@ const VENDORS: Vendor[] = [
         note: CLOUD_FLAGS.region === "fsn1" ? "jd.cloud.note.fsn1" : "jd.cloud.note"
     },
     {
-        id: "rebase",
+        id: "corabase",
         label: "jd.self.label",
         region: "jd.self.region",
         operator: "jd.you",

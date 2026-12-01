@@ -202,7 +202,7 @@ function FloatingCursor({
 }
 
 /* ─── MAIN MOSAIC DEMO ─── */
-export default function RebaseMosaicDemo() {
+export default function CorabaseMosaicDemo() {
     const [tick, setTick] = useState(0);
 
     // Auto animation loop running every 4 seconds

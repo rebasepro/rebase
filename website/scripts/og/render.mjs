@@ -23,7 +23,7 @@ const fontBody = require.resolve(
 const html = readFileSync(resolve(here, "teaser.html"), "utf8")
     .replace("FONT_HEAD", pathToFileURL(fontHead).href)
     .replace("FONT_BODY", pathToFileURL(fontBody).href)
-    .replace("LOGO_SRC", pathToFileURL(resolve(site, "public/img/rebase_logo.svg")).href);
+    .replace("LOGO_SRC", pathToFileURL(resolve(site, "public/img/corabase_logo.svg")).href);
 
 const tmp = resolve(here, ".teaser.rendered.html");
 writeFileSync(tmp, html);

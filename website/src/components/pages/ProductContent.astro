@@ -4,7 +4,7 @@ const { lang, t } = Astro.props;
 import { NeatBackground } from '../../components/NeatBackground';
 import CollectionLayersSection from '../CollectionLayersSection.astro';
 import ScrollSyncShowcase from '../../components/ScrollSyncShowcase.astro';
-import RebaseMosaicDemo from '../../components/demos/RebaseMosaicDemo';
+import CorabaseMosaicDemo from '../../components/demos/CorabaseMosaicDemo';
 import { useTranslatedPath } from '../../i18n/ui';
 import "../../styles/editor.css";
 
@@ -321,7 +321,7 @@ import ChapterRule from "../ChapterRule.astro";
 
             <div class="max-w-6xl mx-auto animate-on-scroll fade-in-up delay-100" style="min-height: 760px;" inert
                  aria-hidden="true">
-                <RebaseMosaicDemo client:visible/>
+                <CorabaseMosaicDemo client:visible/>
             </div>
         </div>
     </section>

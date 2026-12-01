@@ -275,7 +275,7 @@ sql: DEFAULT_SQL }
     const [result, setResult] = useState<QueryResult | null>(MOCK_RESULTS.default);
     const [isRunning, setIsRunning] = useState(false);
     const [autoLimit, setAutoLimit] = useState(true);
-    const [selectedDb, setSelectedDb] = useState("rebase_main");
+    const [selectedDb, setSelectedDb] = useState("corabase_main");
     const editorRef = useRef<HTMLTextAreaElement>(null);
 
     const activeTab = tabs.find(t => t.id === activeTabId) ?? tabs[0];

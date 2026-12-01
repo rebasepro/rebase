@@ -65,6 +65,286 @@
         "type": 301
       },
       {
+        "source": "/rebase-vs-supabase",
+        "destination": "/corabase-vs-supabase",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-supabase",
+        "destination": "/:lang/corabase-vs-supabase",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-supabase.md",
+        "destination": "/corabase-vs-supabase.md",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-supabase.md",
+        "destination": "/:lang/corabase-vs-supabase.md",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-firebase",
+        "destination": "/corabase-vs-firebase",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-firebase",
+        "destination": "/:lang/corabase-vs-firebase",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-firebase.md",
+        "destination": "/corabase-vs-firebase.md",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-firebase.md",
+        "destination": "/:lang/corabase-vs-firebase.md",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-appwrite",
+        "destination": "/corabase-vs-appwrite",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-appwrite",
+        "destination": "/:lang/corabase-vs-appwrite",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-appwrite.md",
+        "destination": "/corabase-vs-appwrite.md",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-appwrite.md",
+        "destination": "/:lang/corabase-vs-appwrite.md",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-directus",
+        "destination": "/corabase-vs-directus",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-directus",
+        "destination": "/:lang/corabase-vs-directus",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-directus.md",
+        "destination": "/corabase-vs-directus.md",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-directus.md",
+        "destination": "/:lang/corabase-vs-directus.md",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-strapi",
+        "destination": "/corabase-vs-strapi",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-strapi",
+        "destination": "/:lang/corabase-vs-strapi",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-strapi.md",
+        "destination": "/corabase-vs-strapi.md",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-strapi.md",
+        "destination": "/:lang/corabase-vs-strapi.md",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-payload",
+        "destination": "/corabase-vs-payload",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-payload",
+        "destination": "/:lang/corabase-vs-payload",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-payload.md",
+        "destination": "/corabase-vs-payload.md",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-payload.md",
+        "destination": "/:lang/corabase-vs-payload.md",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-retool",
+        "destination": "/corabase-vs-retool",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-retool",
+        "destination": "/:lang/corabase-vs-retool",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-retool.md",
+        "destination": "/corabase-vs-retool.md",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-retool.md",
+        "destination": "/:lang/corabase-vs-retool.md",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-hasura",
+        "destination": "/corabase-vs-hasura",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-hasura",
+        "destination": "/:lang/corabase-vs-hasura",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-hasura.md",
+        "destination": "/corabase-vs-hasura.md",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-hasura.md",
+        "destination": "/:lang/corabase-vs-hasura.md",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-django",
+        "destination": "/corabase-vs-django",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-django",
+        "destination": "/:lang/corabase-vs-django",
+        "type": 301
+      },
+      {
+        "source": "/rebase-vs-django.md",
+        "destination": "/corabase-vs-django.md",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr)/rebase-vs-django.md",
+        "destination": "/:lang/corabase-vs-django.md",
+        "type": 301
+      },
+      {
+        "source": "/blog/2026-10-13-your-code-should-call-rebase",
+        "destination": "/blog/2026-10-13-your-code-should-call-corabase",
+        "type": 301
+      },
+      {
+        "source": "/blog/2026-10-13-your-code-should-call-rebase/",
+        "destination": "/blog/2026-10-13-your-code-should-call-corabase/",
+        "type": 301
+      },
+      {
+        "source": "/blog/2026-11-09-rebase-0-29-your-admin-panel-in-parts",
+        "destination": "/blog/2026-11-09-corabase-0-29-your-admin-panel-in-parts",
+        "type": 301
+      },
+      {
+        "source": "/blog/2026-11-09-rebase-0-29-your-admin-panel-in-parts/",
+        "destination": "/blog/2026-11-09-corabase-0-29-your-admin-panel-in-parts/",
+        "type": 301
+      },
+      {
+        "source": "/img/rebase_logo.svg",
+        "destination": "/img/corabase_logo.svg",
+        "type": 301
+      },
+      {
+        "source": "/img/og/rebase-vs-supabase.png",
+        "destination": "/img/og/corabase-vs-supabase.png",
+        "type": 301
+      },
+      {
+        "source": "/img/og/rebase-vs-firebase.png",
+        "destination": "/img/og/corabase-vs-firebase.png",
+        "type": 301
+      },
+      {
+        "source": "/img/og/rebase-vs-appwrite.png",
+        "destination": "/img/og/corabase-vs-appwrite.png",
+        "type": 301
+      },
+      {
+        "source": "/img/og/rebase-vs-directus.png",
+        "destination": "/img/og/corabase-vs-directus.png",
+        "type": 301
+      },
+      {
+        "source": "/img/og/rebase-vs-strapi.png",
+        "destination": "/img/og/corabase-vs-strapi.png",
+        "type": 301
+      },
+      {
+        "source": "/img/og/rebase-vs-payload.png",
+        "destination": "/img/og/corabase-vs-payload.png",
+        "type": 301
+      },
+      {
+        "source": "/img/og/rebase-vs-retool.png",
+        "destination": "/img/og/corabase-vs-retool.png",
+        "type": 301
+      },
+      {
+        "source": "/img/og/rebase-vs-hasura.png",
+        "destination": "/img/og/corabase-vs-hasura.png",
+        "type": 301
+      },
+      {
+        "source": "/img/og/rebase-vs-django.png",
+        "destination": "/img/og/corabase-vs-django.png",
+        "type": 301
+      },
+      {
+        "source": "/img/blog/og/2026-11-09-rebase-0-29-your-admin-panel-in-parts.png",
+        "destination": "/img/blog/og/2026-11-09-corabase-0-29-your-admin-panel-in-parts.png",
+        "type": 301
+      },
+      {
+        "source": "/img/blog/rebase-dashboard.png",
+        "destination": "/img/blog/corabase-dashboard.png",
+        "type": 301
+      },
+      {
+        "source": "/img/blog/rebase_configuration.png",
+        "destination": "/img/blog/corabase_configuration.png",
+        "type": 301
+      },
+      {
+        "source": "/img/blog/rebase_demo.png",
+        "destination": "/img/blog/corabase_demo.png",
+        "type": 301
+      },
+      {
+        "source": "/img/blog/rebase_open_source.jpg",
+        "destination": "/img/blog/corabase_open_source.jpg",
+        "type": 301
+      },
+      {
+        "source": "/img/rebase-layers.png",
+        "destination": "/img/corabase-layers.png",
+        "type": 301
+      },
+      {
         "source": "/admin",
         "destination": "/cms",
         "type": 301

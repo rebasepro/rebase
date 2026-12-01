@@ -2140,7 +2140,7 @@ html[data-theme]:not([data-scrolled], [data-menu-open]):has(.hero-under-nav .her
     --tone-max: #ffffff;
     --color-primary-light: #ffffff;
 }
-html[data-theme]:not([data-scrolled], [data-menu-open]):has(.hero-under-nav .hero-backdrop canvas[data-painted]):not(:has(#mobile-menu:not(.hidden), #mobile-menu-flat:not(.hidden))) .site-header :is(nav > div:first-child a, nav > div:first-child button, .theme-toggle, .gh-star, rebase-lang-select) {
+html[data-theme]:not([data-scrolled], [data-menu-open]):has(.hero-under-nav .hero-backdrop canvas[data-painted]):not(:has(#mobile-menu:not(.hidden), #mobile-menu-flat:not(.hidden))) .site-header :is(nav > div:first-child a, nav > div:first-child button, .theme-toggle, .gh-star, corabase-lang-select) {
     text-shadow: 0 1px 10px rgb(0 0 0 / 0.28);
 }
 html[data-theme]:not([data-scrolled], [data-menu-open]):has(.hero-under-nav .hero-backdrop canvas[data-painted]):not(:has(#mobile-menu:not(.hidden), #mobile-menu-flat:not(.hidden))) .site-header [aria-current="page"] {

@@ -203,55 +203,55 @@ const CARDS = [
         sub: "Corabase is a registered digitalising agent in Spain."
     },
     {
-        slug: "rebase-vs-supabase",
+        slug: "corabase-vs-supabase",
         eyebrow: "Compare",
         title: "Corabase vs Supabase",
         sub: "Both run on Postgres. Where the access rules live, and the local developer loop."
     },
     {
-        slug: "rebase-vs-firebase",
+        slug: "corabase-vs-firebase",
         eyebrow: "Compare",
         title: "Corabase vs Firebase",
         sub: "Relational data you own, instead of documents in someone else's store."
     },
     {
-        slug: "rebase-vs-appwrite",
+        slug: "corabase-vs-appwrite",
         eyebrow: "Compare",
         title: "Corabase vs Appwrite",
         sub: "A Postgres you own, or a database behind the platform's API."
     },
     {
-        slug: "rebase-vs-payload",
+        slug: "corabase-vs-payload",
         eyebrow: "Compare",
         title: "Corabase vs Payload",
         sub: "A backend with an admin panel, or a headless CMS, both on Postgres."
     },
     {
-        slug: "rebase-vs-directus",
+        slug: "corabase-vs-directus",
         eyebrow: "Compare",
         title: "Corabase vs Directus",
         sub: "A schema written as code, or one the admin app owns."
     },
     {
-        slug: "rebase-vs-strapi",
+        slug: "corabase-vs-strapi",
         eyebrow: "Compare",
         title: "Corabase vs Strapi",
         sub: "Your Postgres introspected, or a schema the CMS owns."
     },
     {
-        slug: "rebase-vs-retool",
+        slug: "corabase-vs-retool",
         eyebrow: "Compare",
         title: "Corabase vs Retool",
         sub: "An open-source admin panel generated from your schema, or screens drawn by hand."
     },
     {
-        slug: "rebase-vs-hasura",
+        slug: "corabase-vs-hasura",
         eyebrow: "Compare",
         title: "Corabase vs Hasura",
         sub: "REST, a typed SDK and an admin panel, or a GraphQL API."
     },
     {
-        slug: "rebase-vs-django",
+        slug: "corabase-vs-django",
         eyebrow: "Compare",
         title: "Corabase vs Django",
         sub: "A React admin panel over your Postgres, or the Django admin."

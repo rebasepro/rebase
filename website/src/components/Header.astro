@@ -194,7 +194,7 @@ const flatNavLinks = [
                      the SVG lands; without it the nav shifts on first paint. Deliberately
                      NOT lazy — this is above the fold on every route, and deferring it
                      would trade a layout shift for a slower first render. -->
-                <img src="/img/rebase_logo.svg" width="32" height="32" fetchpriority="high"
+                <img src="/img/corabase_logo.svg" width="32" height="32" fetchpriority="high"
                      class="h-8 w-8 mr-4" alt="Corabase Logo" transition:name="logo-image"/>
                 <span class="wordmark self-center text-lg whitespace-nowrap text-tone-max"
                       transition:name="logo-text">Corabase</span>
@@ -549,8 +549,8 @@ const flatNavLinks = [
     // The attribute lives on <html>, the listener binds once per document, and
     // both survive a swap.
     (function watchScrollState() {
-        if (window.__rebaseHeaderScrollBound) return;
-        window.__rebaseHeaderScrollBound = true;
+        if (window.__corabaseHeaderScrollBound) return;
+        window.__corabaseHeaderScrollBound = true;
 
         var root = document.documentElement;
         var ticking = false;

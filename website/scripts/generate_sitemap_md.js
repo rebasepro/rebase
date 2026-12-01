@@ -75,7 +75,7 @@ import { extractSidebarSlugs } from "./sidebar-slugs.js";
         if (NAMES[slug]) return NAMES[slug];
         // The comparison pages read as a sentence, not as a slug: "Corabase vs
         // Supabase", never "Corabase Vs Supabase".
-        const versus = /^rebase-vs-(.+)$/.exec(slug);
+        const versus = /^corabase-vs-(.+)$/.exec(slug);
         if (versus) return `Corabase vs ${cap(versus[1])}`;
         return slug.split("-").map(cap).join(" ");
     };

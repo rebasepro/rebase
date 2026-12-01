@@ -55,7 +55,7 @@ export function AdminDrawer({ items }: { items: DrawerItem[] }) {
         <div className="flex flex-col h-full">
           <div className="flex flex-row items-center shrink-0 pt-4 pb-0 px-2">
             <div className="shrink-0 flex items-center justify-center w-[56px] h-[40px]">
-              <img src="/img/rebase_logo.svg" width="306" height="306" alt="Corabase"
+              <img src="/img/corabase_logo.svg" width="306" height="306" alt="Corabase"
                 className="w-[28px] h-[28px] object-contain"/>
             </div>
           </div>

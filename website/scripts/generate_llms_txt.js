@@ -175,15 +175,15 @@ const PRODUCT_PAGES = [
 
 /** Comparison pages, listed separately because they answer a distinct question. */
 const COMPARISON_PAGES = [
-    ["Corabase vs Supabase", "https://corabase.dev/rebase-vs-supabase"],
-    ["Corabase vs Firebase", "https://corabase.dev/rebase-vs-firebase"],
-    ["Corabase vs Appwrite", "https://corabase.dev/rebase-vs-appwrite"],
-    ["Corabase vs Directus", "https://corabase.dev/rebase-vs-directus"],
-    ["Corabase vs Strapi", "https://corabase.dev/rebase-vs-strapi"],
-    ["Corabase vs Payload", "https://corabase.dev/rebase-vs-payload"],
-    ["Corabase vs Retool", "https://corabase.dev/rebase-vs-retool"],
-    ["Corabase vs Hasura", "https://corabase.dev/rebase-vs-hasura"],
-    ["Corabase vs Django", "https://corabase.dev/rebase-vs-django"]
+    ["Corabase vs Supabase", "https://corabase.dev/corabase-vs-supabase"],
+    ["Corabase vs Firebase", "https://corabase.dev/corabase-vs-firebase"],
+    ["Corabase vs Appwrite", "https://corabase.dev/corabase-vs-appwrite"],
+    ["Corabase vs Directus", "https://corabase.dev/corabase-vs-directus"],
+    ["Corabase vs Strapi", "https://corabase.dev/corabase-vs-strapi"],
+    ["Corabase vs Payload", "https://corabase.dev/corabase-vs-payload"],
+    ["Corabase vs Retool", "https://corabase.dev/corabase-vs-retool"],
+    ["Corabase vs Hasura", "https://corabase.dev/corabase-vs-hasura"],
+    ["Corabase vs Django", "https://corabase.dev/corabase-vs-django"]
 ];
 
 /**

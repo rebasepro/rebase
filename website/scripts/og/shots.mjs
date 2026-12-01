@@ -1,5 +1,5 @@
 // Screenshots from dist/, for a PR. Run from the repo root:
-//   node website/scripts/og/shots.mjs /tmp/rebase-shots
+//   node website/scripts/og/shots.mjs /tmp/corabase-shots
 //
 // `fullPage` fails on these pages under swiftshader (the Neat canvas plus a
 // 10,000px document exceeds what the capture can allocate), so each page is
@@ -10,14 +10,14 @@ import { mkdirSync } from "node:fs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("@playwright/test");
 
-const OUT = process.argv[2] ?? "/tmp/rebase-shots";
+const OUT = process.argv[2] ?? "/tmp/corabase-shots";
 const BASE = process.argv[3] ?? "http://127.0.0.1:4321";
 mkdirSync(OUT, { recursive: true });
 const PAGES = [
     ["home", "index.html", 3],
     ["security", "security/index.html", 2],
     ["agencies", "agencies/index.html", 2],
-    ["rebase-vs-supabase", "rebase-vs-supabase/index.html", 2],
+    ["corabase-vs-supabase", "corabase-vs-supabase/index.html", 2],
     ["es-home", "es/index.html", 2],
 ];
 

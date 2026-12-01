@@ -37,7 +37,7 @@ Two things deserve scrutiny.
 
 **RLS is opt-in.** Supabase's authorization model — Postgres Row-Level Security — is the right one. But it's your job to remember to enable it, and "anon key + table without RLS" data leaks are practically a genre of postmortem by now.
 
-This is the comparison where Corabase is most direct: Corabase is npm packages inside your own Node app (one process plus your database), backups are first-class *locally* (`corabase db backup`, scheduled uploads, retention pruning), Studio ships fully in self-host — and **tables without RLS aren't served, period**. Policies for the common cases (ownership, junction tables, auth collections) are derived for you. What Supabase clearly wins today: managed-cloud maturity, enterprise auth (MFA, SAML), vector/AI storage, and ecosystem size. Full breakdown: [Corabase vs Supabase](/rebase-vs-supabase).
+This is the comparison where Corabase is most direct: Corabase is npm packages inside your own Node app (one process plus your database), backups are first-class *locally* (`corabase db backup`, scheduled uploads, retention pruning), Studio ships fully in self-host — and **tables without RLS aren't served, period**. Policies for the common cases (ownership, junction tables, auth collections) are derived for you. What Supabase clearly wins today: managed-cloud maturity, enterprise auth (MFA, SAML), vector/AI storage, and ecosystem size. Full breakdown: [Corabase vs Supabase](/corabase-vs-supabase).
 
 ## Appwrite: broad, polished, but the database is abstracted
 
@@ -45,7 +45,7 @@ Appwrite's pitch is breadth: auth, databases, storage, functions, messaging (pus
 
 The structural difference: **Appwrite's database is an abstraction, not your database**. Under the hood it runs MariaDB, but you don't get SQL, you can't point it at an existing Postgres, and permissions live in Appwrite's own rule system rather than in the database. If your app outgrows the abstraction — reporting queries, migrations, another service reading the same data — you're working around the platform instead of with it.
 
-Where Appwrite genuinely leads: multi-platform SDKs (Flutter, Swift, Kotlin, and more), built-in messaging campaigns, and a very polished console. Corabase is TypeScript-first on the client; if you're building Flutter apps, Appwrite is the stronger fit today. If your data model is relational and you want to own it in SQL, that's Corabase's home turf — including [pointing Corabase at an existing database](/docs) and inferring the tables from it. More: [Corabase vs Appwrite](/rebase-vs-appwrite).
+Where Appwrite genuinely leads: multi-platform SDKs (Flutter, Swift, Kotlin, and more), built-in messaging campaigns, and a very polished console. Corabase is TypeScript-first on the client; if you're building Flutter apps, Appwrite is the stronger fit today. If your data model is relational and you want to own it in SQL, that's Corabase's home turf — including [pointing Corabase at an existing database](/docs) and inferring the tables from it. More: [Corabase vs Appwrite](/corabase-vs-appwrite).
 
 ## Firebase: still the mobile king, still a one-way door
 
@@ -54,7 +54,7 @@ Firebase remains excellent at what made it famous: mobile SDKs, offline sync, pu
 - **Pricing is inseparable from architecture.** The Blaze plan [bills per operation](https://www.sashido.io/en/blog/firebase-guide-and-pricing-traps-2026) — reads, writes, deletes — so a data-modeling decision is a billing decision, and traffic spikes translate directly into invoice spikes.
 - **The lock-in is real.** Firestore is proprietary NoSQL, locked to Google Cloud, and [exports in a custom format](https://encore.dev/articles/firebase-alternatives) that doesn't map cleanly onto anything else. The deeper you embed Firestore semantics, the more expensive leaving becomes.
 
-The migration path away from Firebase usually leads to SQL and flat, predictable costs — which is exactly the profile of Supabase, Appwrite self-hosted, or Corabase. One thing specific to us: Corabase ships a Firestore adapter, so you can put the Corabase panel on your existing Firebase project *first* and migrate the data to Postgres on your own schedule. More: [Corabase vs Firebase](/rebase-vs-firebase).
+The migration path away from Firebase usually leads to SQL and flat, predictable costs — which is exactly the profile of Supabase, Appwrite self-hosted, or Corabase. One thing specific to us: Corabase ships a Firestore adapter, so you can put the Corabase panel on your existing Firebase project *first* and migrate the data to Postgres on your own schedule. More: [Corabase vs Firebase](/corabase-vs-firebase).
 
 ## PocketBase: the minimalist ceiling
 
@@ -86,12 +86,12 @@ Two real differences:
 1. **Where authorization runs.** Payload's [access control](https://payloadcms.com/docs/access-control/overview) is JavaScript executed in your Node app. Corabase compiles rules to **Postgres RLS**, so the same policy binds the REST API, the admin panel, a psql session and a cron job. App-level rules can't make that guarantee.
 2. **Framework coupling and ownership.** Payload v3 runs inside Next.js — elegant if you're all-in on Next, constraining if you're not. And since [Figma acquired Payload](https://techsy.io/en/blog/payload-cms-guide), its roadmap serves a design platform first; how much energy the standalone CMS keeps getting is an open question.
 
-Payload clearly wins today on deep editorial features: blocks, drafts and versions, localization workflows. If you're building a content-heavy marketing site, it's excellent. If the product is an application backend with an admin layer on top, that's the case Corabase was built for. More: [Corabase vs Payload](/rebase-vs-payload).
+Payload clearly wins today on deep editorial features: blocks, drafts and versions, localization workflows. If you're building a content-heavy marketing site, it's excellent. If the product is an application backend with an admin layer on top, that's the case Corabase was built for. More: [Corabase vs Payload](/corabase-vs-payload).
 
 ## Honorable mentions
 
 - **Nhost** — Postgres + Hasura GraphQL, right instincts, but GraphQL-first has lost momentum and the project is quieter than it was.
-- **Directus** — a genuinely good data-first admin over any SQL database, but the BSL license change and per-user cloud pricing pushed much of its community elsewhere, and it's weaker as an API backend. See [Corabase vs Directus](/rebase-vs-directus).
+- **Directus** — a genuinely good data-first admin over any SQL database, but the BSL license change and per-user cloud pricing pushed much of its community elsewhere, and it's weaker as an API backend. See [Corabase vs Directus](/corabase-vs-directus).
 - **AWS Amplify** — less a product than a wiring layer over Cognito, DynamoDB/Aurora, S3 and Lambda. Enormous power, very little coherence.
 
 ## So which one?

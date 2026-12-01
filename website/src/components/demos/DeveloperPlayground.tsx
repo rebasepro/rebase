@@ -133,7 +133,7 @@ export function DeveloperPlayground() {
                 <div className="flex items-center justify-between px-4 py-3 border-b border-hairline bg-surface-field">
                     <div className="flex items-center gap-2">
                         <span className="text-[11px] font-mono text-tone-500 ml-3 tracking-wide">
-                            rebase-workspace / {activeTab === "schema" ? "schema_definition.ts" : activeTab === "sdk" ? "client_query.ts" : activeTab === "fields" ? "custom_rating_widget.tsx" : "row_level_security.sql"}
+                            corabase-workspace / {activeTab === "schema" ? "schema_definition.ts" : activeTab === "sdk" ? "client_query.ts" : activeTab === "fields" ? "custom_rating_widget.tsx" : "row_level_security.sql"}
                         </span>
                     </div>
                     <div className="flex items-center gap-2">

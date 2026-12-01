@@ -221,7 +221,7 @@ Every major page is a variation on the same three acts:
 ├── /sdk             SDK tour
 └── /cli             CLI tour
 /compare             Comparison hub  (was /why-rebase)
-├── /rebase-vs-*     9 head-to-head pages
+├── /corabase-vs-*     9 head-to-head pages
 └── /alternatives/*  6 programmatic pages from src/data/alternatives.ts
 /rls-check           The free audit — the proof for claim 1, on its own page
 /pricing  /demo  /about  /manifesto  /contact  /pitch
@@ -272,7 +272,7 @@ its own close and drops `ClosingCta`.
 | Page | The one question it answers | Demos it owns |
 |------|------------------------------|---------------|
 | `/` | What is this and why should I care? | Terminal, CollectionPower, mini-demos, PolicyPathsFigure, AdminCarousel, AgentConsole |
-| `/product` | What do I actually get, in every product? | ScrollSync (opens the page — the product working on your own database), CollectionLayersSection (the home figure's sample, sorted into Backend and CMS — never the home component itself), RebaseMosaicDemo, the two-layer map |
+| `/product` | What do I actually get, in every product? | ScrollSync (opens the page — the product working on your own database), CollectionLayersSection (the home figure's sample, sorted into Backend and CMS — never the home component itself), CorabaseMosaicDemo, the two-layer map |
 | `/backend` | Is the backend good enough on its own? | HeroConnection, ApiMini, SdkMini, RealtimeMini, RLSEditor, SplitLayer |
 | `/cms` | Will non-developers actually live in this? | AdminDemoCarousel, ScrollSync, the editor, Kanban, Spreadsheet, CustomFields, ReactExt — each mounted once |
 | `/studio` | Can I run my database from here? | SQLEditor, SchemaBuilder, RLSEditor, OrdersList, JSEditor |
@@ -285,7 +285,7 @@ its own close and drops `ClosingCta`.
 | `/rls-check` | Is my database exposed right now? | The tool's real output; the 15 checks from `src/data/rls-checks.ts` |
 | `/demo` | Can I see it before I run it? | The hosted panel, in place |
 | `/compare` | Why this and not X? | comparison matrix, RLSEditor. No "when not to pick Corabase" list: removed 2026-11-18 (Francesco: "do not limit ourselves ever") |
-| `/rebase-vs-*` | Why this and not X, for someone who uses X today? | The shared FAQ layer. No "When to stay on X" section and no "when is X the better choice?" FAQ: removed 2026-11-18 |
+| `/corabase-vs-*` | Why this and not X, for someone who uses X today? | The shared FAQ layer. No "When to stay on X" section and no "when is X the better choice?" FAQ: removed 2026-11-18 |
 | `/alternatives/*` | Which of these should I actually use? | `src/data/alternatives.ts` — the disclosure line, no prices. No row answers with the incumbent ("Stay."): removed 2026-11-18 |
 | `/pricing` | What is free, what costs money, and who operates what? | — |
 | `/about` | Who builds this, and why? | The manifesto's why, the FireCMS heritage paragraph, the roadmap |
@@ -631,7 +631,7 @@ changes, and replace the date here.
   Apache-2.0 two years after each release. It sits two rows from Directus on
   `/alternatives/*`, so the two labels have to be equally careful.
 - Neon: Apache-2.0 core, hosted only, part of Databricks since 2025-05.
-- Appwrite — re-verified **2026-10-09** at 2.4.0, for `/rebase-vs-appwrite`.
+- Appwrite — re-verified **2026-10-09** at 2.4.0, for `/corabase-vs-appwrite`.
   **2.0 (2026-09) made PostgreSQL the default** self-hosted engine; MariaDB and
   MongoDB are still chosen at install and fixed after it. TablesDB (the 2025-08
   rename of collections/documents to tables/rows) has relationship columns and
@@ -647,7 +647,7 @@ changes, and replace the date here.
   false for all of them.
 
 **And one fact about us that the comparison pages kept getting wrong.** Auth is
-not "JWT and Google OAuth" — that sentence survived on `/rebase-vs-firebase`
+not "JWT and Google OAuth" — that sentence survived on `/corabase-vs-firebase`
 long after the backend grew email/password, magic links, OTP, TOTP MFA, scoped
 API keys, twelve OAuth/OIDC providers and custom adapters. The same
 understatement is still in the **docs**.

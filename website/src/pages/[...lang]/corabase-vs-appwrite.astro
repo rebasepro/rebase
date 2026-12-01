@@ -14,15 +14,15 @@ const t = useTranslations(currentLang as keyof typeof languages);
 
 import Layout from '../../layouts/Layout.astro';
 
-const title = t("rebase-vs-django.meta.title");
-const description = t("rebase-vs-django.meta.description");
+const title = t("corabase-vs-appwrite.meta.title");
+const description = t("corabase-vs-appwrite.meta.description");
 
-import RebaseVsDjangoContent from '../../components/pages/RebaseVsDjangoContent.astro';
+import CorabaseVsAppwriteContent from '../../components/pages/CorabaseVsAppwriteContent.astro';
 const breadcrumbs = [
     { name: "Home", url: "https://corabase.dev" },
-    { name: "Corabase vs Django (Laravel)", url: "https://corabase.dev/rebase-vs-django" }
+    { name: "Corabase vs Appwrite", url: "https://corabase.dev/corabase-vs-appwrite" }
 ];
 ---
 <Layout title={title} description={description} breadcrumbs={breadcrumbs}>
-    <RebaseVsDjangoContent lang={currentLang} t={t} />
+    <CorabaseVsAppwriteContent lang={currentLang} t={t} />
 </Layout>

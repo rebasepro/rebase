@@ -81,8 +81,8 @@ const TARGETS: Target[] = [
         lines: [
             { kind: "cmd", text: "npm install -g @corabase/server @corabase/server-postgres" },
             { kind: "cmd", text: "rsync -a dist-bundle/ deploy@rack.internal:/srv/myapp/dist-bundle/" },
-            { kind: "cmd", text: "ssh deploy@rack.internal 'systemctl start rebase'" },
-            { kind: "note", text: "# rebase.service" },
+            { kind: "cmd", text: "ssh deploy@rack.internal 'systemctl start corabase'" },
+            { kind: "note", text: "# corabase.service" },
             { kind: "note", text: "#   ExecStart=rebase-server /srv/myapp/dist-bundle" },
             { kind: "out", text: "rebase-server   listening on :8080" },
             { kind: "ok", text: "GET /livez → 200 · liveness never touches the database" }

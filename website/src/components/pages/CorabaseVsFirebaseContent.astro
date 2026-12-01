@@ -12,6 +12,7 @@ import VsHeroLockup from '../../components/VsHeroLockup.astro';
 
 import ComparisonFaq from "../ComparisonFaq.astro";
 import { COMPARISON_FAQS } from "../../data/comparison-faqs";
+import { offerKey } from "../../data/cloud-offer";
 import ClosingCta from "../ClosingCta.astro";
 import HeroBackdrop from "../HeroBackdrop.astro";
 import ChapterRule from "../ChapterRule.astro";
@@ -23,9 +24,9 @@ import ChapterRule from "../ChapterRule.astro";
 
       
       <div class="mx-auto relative z-10 max-w-6xl px-6 lg:px-8">
-        <h1 class="mb-6 text-display-2 text-tone-max">{t("vsstrapi.00")}</h1>
-        <p class="mb-10 text-lg leading-8 text-tone-300 lg:text-xl">{t("vsstrapi.01")}</p>
-        <VsHeroLockup name="Strapi" logo="/img/competitors/strapi-full-logo-light.svg" logoClass="h-5 sm:h-6"/>
+        <h1 class="mb-6 text-display-2 text-tone-max">{t("vsfirebase.00")}</h1>
+        <p class="mb-10 text-lg leading-8 text-tone-300 lg:text-xl">{t("vsfirebase.01")}</p>
+        <VsHeroLockup name="Firebase" logo="/img/competitors/firebase-lockup-dark.svg" logoClass="h-6 sm:h-7"/>
       </div>
     </section>
     <!-- Content Sections -->
@@ -41,7 +42,7 @@ import ChapterRule from "../ChapterRule.astro";
                   <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary-light text-sm font-medium mb-3">
                     
 <svg
-  class="lucide lucide-database"
+  class="lucide lucide-table"
   xmlns="http://www.w3.org/2000/svg"
   width="20"
   height="20"
@@ -52,14 +53,15 @@ import ChapterRule from "../ChapterRule.astro";
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <ellipse cx="12" cy="5" rx="9" ry="3" />
-  <path d="M3 5V19A9 3 0 0 0 21 19V5" />
-  <path d="M3 12A9 3 0 0 0 21 12" />
+  <path d="M12 3v18" />
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M3 9h18" />
+  <path d="M3 15h18" />
 </svg>
 
-                    {t("vsstrapi.sec.schema")}
+                    {t("vsfirebase.sec.data")}
                   </div>
-                  <h2 class="text-2xl text-tone-max">{t("vsstrapi.02")}</h2>
+                  <h2 class="text-2xl text-tone-max">{t("vsfirebase.02")}</h2>
                 </div>
               </div>
               
@@ -92,7 +94,7 @@ import ChapterRule from "../ChapterRule.astro";
 
                       <h3 class="text-tone-max">{t("vs.pain")}</h3>
                     </div>
-                    <p class="text-tone-400 text-sm leading-relaxed" set:html={t("vsstrapi.04")}></p>
+                    <p class="text-tone-400 text-sm leading-relaxed">{t("vsfirebase.04")}</p>
                   </div>
                 </div>
 
@@ -120,14 +122,14 @@ import ChapterRule from "../ChapterRule.astro";
 
                       <h3 class="text-tone-max">{t("vs.solve")}</h3>
                     </div>
-                    <p class="text-tone-300 leading-relaxed text-sm mb-4">{t("vsstrapi.06")}</p>
+                    <p class="text-tone-300 leading-relaxed text-sm mb-4">{t("vsfirebase.06")}</p>
                     <ul class="text-tone-400 space-y-3 text-sm">
                       <li class="flex items-start">
 <svg
   class="lucide lucide-check"
   xmlns="http://www.w3.org/2000/svg"
-  width="16"
-  height="16"
+  width="20"
+  height="20"
   viewBox="0 0 24 24"
   fill="none"
   stroke="currentColor"
@@ -137,13 +139,13 @@ import ChapterRule from "../ChapterRule.astro";
 >
   <path d="M20 6 9 17l-5-5" />
 </svg>
- <span class="leading-relaxed">{t("vsstrapi.07")}</span></li>
+ <span class="leading-relaxed">{t("vsfirebase.07")}</span></li>
                   <li class="flex items-start">
 <svg
   class="lucide lucide-check"
   xmlns="http://www.w3.org/2000/svg"
-  width="16"
-  height="16"
+  width="20"
+  height="20"
   viewBox="0 0 24 24"
   fill="none"
   stroke="currentColor"
@@ -153,13 +155,13 @@ import ChapterRule from "../ChapterRule.astro";
 >
   <path d="M20 6 9 17l-5-5" />
 </svg>
- <span class="leading-relaxed" set:html={t("vsstrapi.08")}></span></li>
+ <span class="leading-relaxed">{t("vsfirebase.08")}</span></li>
                   <li class="flex items-start">
 <svg
   class="lucide lucide-check"
   xmlns="http://www.w3.org/2000/svg"
-  width="16"
-  height="16"
+  width="20"
+  height="20"
   viewBox="0 0 24 24"
   fill="none"
   stroke="currentColor"
@@ -169,7 +171,7 @@ import ChapterRule from "../ChapterRule.astro";
 >
   <path d="M20 6 9 17l-5-5" />
 </svg>
- <span class="leading-relaxed">{t("vsstrapi.09")}</span></li>
+ <span class="leading-relaxed">{t("vsfirebase.09")}</span></li>
                     </ul>
                   </div>
                 </div>
@@ -183,7 +185,7 @@ import ChapterRule from "../ChapterRule.astro";
                   <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary-light text-sm font-medium mb-3">
                     
 <svg
-  class="lucide lucide-refresh-cw"
+  class="lucide lucide-layout-dashboard"
   xmlns="http://www.w3.org/2000/svg"
   width="20"
   height="20"
@@ -194,15 +196,15 @@ import ChapterRule from "../ChapterRule.astro";
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
-  <path d="M21 3v5h-5" />
-  <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
-  <path d="M8 16H3v5" />
+  <rect width="7" height="9" x="3" y="3" rx="1" />
+  <rect width="7" height="5" x="14" y="3" rx="1" />
+  <rect width="7" height="9" x="14" y="12" rx="1" />
+  <rect width="7" height="5" x="3" y="16" rx="1" />
 </svg>
 
-                    {t("vsstrapi.sec.migrations")}
+                    {t("vsfirebase.sec.backoffice")}
                   </div>
-                  <h2 class="text-2xl text-tone-max">{t("vsstrapi.10")}</h2>
+                  <h2 class="text-2xl text-tone-max">{t("vsfirebase.10")}</h2>
                 </div>
               </div>
               
@@ -235,7 +237,7 @@ import ChapterRule from "../ChapterRule.astro";
 
                       <h3 class="text-tone-max">{t("vs.pain")}</h3>
                     </div>
-                    <p class="text-tone-400 text-sm leading-relaxed">{t("vsstrapi.12")}</p>
+                    <p class="text-tone-400 text-sm leading-relaxed">{t("vsfirebase.12")}</p>
                   </div>
                 </div>
 
@@ -263,14 +265,14 @@ import ChapterRule from "../ChapterRule.astro";
 
                       <h3 class="text-tone-max">{t("vs.solve")}</h3>
                     </div>
-                    <p class="text-tone-300 leading-relaxed text-sm mb-4" set:html={t("vsstrapi.14")}></p>
+                    <p class="text-tone-300 leading-relaxed text-sm mb-4">{t("vsfirebase.14")}</p>
                     <ul class="text-tone-400 space-y-3 text-sm">
                       <li class="flex items-start">
 <svg
   class="lucide lucide-check"
   xmlns="http://www.w3.org/2000/svg"
-  width="16"
-  height="16"
+  width="20"
+  height="20"
   viewBox="0 0 24 24"
   fill="none"
   stroke="currentColor"
@@ -280,13 +282,13 @@ import ChapterRule from "../ChapterRule.astro";
 >
   <path d="M20 6 9 17l-5-5" />
 </svg>
- <span class="leading-relaxed">{t("vsstrapi.15")}</span></li>
+ <span class="leading-relaxed">{t("vsfirebase.15")}</span></li>
                   <li class="flex items-start">
 <svg
   class="lucide lucide-check"
   xmlns="http://www.w3.org/2000/svg"
-  width="16"
-  height="16"
+  width="20"
+  height="20"
   viewBox="0 0 24 24"
   fill="none"
   stroke="currentColor"
@@ -296,13 +298,13 @@ import ChapterRule from "../ChapterRule.astro";
 >
   <path d="M20 6 9 17l-5-5" />
 </svg>
- <span class="leading-relaxed">{t("vsstrapi.16")}</span></li>
+ <span class="leading-relaxed">{t("vsfirebase.16")}</span></li>
                   <li class="flex items-start">
 <svg
   class="lucide lucide-check"
   xmlns="http://www.w3.org/2000/svg"
-  width="16"
-  height="16"
+  width="20"
+  height="20"
   viewBox="0 0 24 24"
   fill="none"
   stroke="currentColor"
@@ -312,7 +314,7 @@ import ChapterRule from "../ChapterRule.astro";
 >
   <path d="M20 6 9 17l-5-5" />
 </svg>
- <span class="leading-relaxed">{t("vsstrapi.17")}</span></li>
+ <span class="leading-relaxed">{t("vsfirebase.17")}</span></li>
                     </ul>
                   </div>
                 </div>
@@ -326,7 +328,7 @@ import ChapterRule from "../ChapterRule.astro";
                   <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary-light text-sm font-medium mb-3">
                     
 <svg
-  class="lucide lucide-gauge"
+  class="lucide lucide-lock-open"
   xmlns="http://www.w3.org/2000/svg"
   width="20"
   height="20"
@@ -337,13 +339,13 @@ import ChapterRule from "../ChapterRule.astro";
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="m12 14 4-4" />
-  <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+  <path d="M7 11V7a5 5 0 0 1 9.9-1" />
 </svg>
 
-                    {t("vsstrapi.sec.dx")}
+                    {t("vsfirebase.sec.lockin")}
                   </div>
-                  <h2 class="text-2xl text-tone-max">{t("vsstrapi.18")}</h2>
+                  <h2 class="text-2xl text-tone-max">{t("vsfirebase.18")}</h2>
                 </div>
               </div>
               
@@ -376,7 +378,7 @@ import ChapterRule from "../ChapterRule.astro";
 
                       <h3 class="text-tone-max">{t("vs.pain")}</h3>
                     </div>
-                    <p class="text-tone-400 text-sm leading-relaxed">{t("vsstrapi.20")}</p>
+                    <p class="text-tone-400 text-sm leading-relaxed">{t("vsfirebase.20")}</p>
                   </div>
                 </div>
 
@@ -404,14 +406,14 @@ import ChapterRule from "../ChapterRule.astro";
 
                       <h3 class="text-tone-max">{t("vs.solve")}</h3>
                     </div>
-                    <p class="text-tone-300 leading-relaxed text-sm mb-4">{t("vsstrapi.22")}</p>
+                    <p class="text-tone-300 leading-relaxed text-sm mb-4">{t("vsfirebase.22")}</p>
                     <ul class="text-tone-400 space-y-3 text-sm">
                       <li class="flex items-start">
 <svg
   class="lucide lucide-check"
   xmlns="http://www.w3.org/2000/svg"
-  width="16"
-  height="16"
+  width="20"
+  height="20"
   viewBox="0 0 24 24"
   fill="none"
   stroke="currentColor"
@@ -421,13 +423,13 @@ import ChapterRule from "../ChapterRule.astro";
 >
   <path d="M20 6 9 17l-5-5" />
 </svg>
- <span class="leading-relaxed">{t("vsstrapi.23")}</span></li>
+ <span class="leading-relaxed">{t(offerKey("vsfirebase.23"))}</span></li>
                   <li class="flex items-start">
 <svg
   class="lucide lucide-check"
   xmlns="http://www.w3.org/2000/svg"
-  width="16"
-  height="16"
+  width="20"
+  height="20"
   viewBox="0 0 24 24"
   fill="none"
   stroke="currentColor"
@@ -437,23 +439,7 @@ import ChapterRule from "../ChapterRule.astro";
 >
   <path d="M20 6 9 17l-5-5" />
 </svg>
- <span class="leading-relaxed">{t("vsstrapi.24")}</span></li>
-                  <li class="flex items-start">
-<svg
-  class="lucide lucide-check"
-  xmlns="http://www.w3.org/2000/svg"
-  width="16"
-  height="16"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M20 6 9 17l-5-5" />
-</svg>
- <span class="leading-relaxed">{t("vsstrapi.25")}</span></li>
+ <span class="leading-relaxed">{t("vsfirebase.24")}</span></li>
                     </ul>
                   </div>
                 </div>
@@ -484,23 +470,23 @@ import ChapterRule from "../ChapterRule.astro";
           </svg>
         </a>
         <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-                    <a href={translatePath("/rebase-vs-supabase")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Supabase</a>
-                    <a href={translatePath("/rebase-vs-firebase")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Firebase</a>
-                    <a href={translatePath("/rebase-vs-appwrite")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Appwrite</a>
-                    <a href={translatePath("/rebase-vs-hasura")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Hasura</a>
-                    <a href={translatePath("/rebase-vs-directus")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Directus</a>
-                    <a href={translatePath("/rebase-vs-payload")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Payload</a>
-                    <a href={translatePath("/rebase-vs-retool")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Retool</a>
-                    <a href={translatePath("/rebase-vs-django")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Django</a>
+                    <a href={translatePath("/corabase-vs-supabase")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Supabase</a>
+                    <a href={translatePath("/corabase-vs-appwrite")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Appwrite</a>
+                    <a href={translatePath("/corabase-vs-hasura")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Hasura</a>
+                    <a href={translatePath("/corabase-vs-directus")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Directus</a>
+                    <a href={translatePath("/corabase-vs-strapi")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Strapi</a>
+                    <a href={translatePath("/corabase-vs-payload")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Payload</a>
+                    <a href={translatePath("/corabase-vs-retool")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Retool</a>
+                    <a href={translatePath("/corabase-vs-django")} class="text-sm text-tone-400 hover:text-primary-light transition-colors">vs Django</a>
         </div>
       </div>
     </section>
 
   
-    <ComparisonFaq competitor="Strapi" faqs={COMPARISON_FAQS.strapi} pageUrl="https://corabase.dev/rebase-vs-strapi" />
+    <ComparisonFaq competitor="Firebase" faqs={COMPARISON_FAQS.firebase} pageUrl="https://corabase.dev/corabase-vs-firebase" />
 
 
   
-    <ClosingCta title={t("close.vs.title")} blurb={t("close.vs.blurb").replace("%s", "Strapi")} trackId="vs-strapi" />
+    <ClosingCta title={t("close.vs.title")} blurb={t("close.vs.blurb").replace("%s", "Firebase")} trackId="vs-firebase" />
 
 </div>

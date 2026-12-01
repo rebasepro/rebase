@@ -100,7 +100,7 @@
             "type": "string",
             "minLength": 1,
             "pattern": "^(?!/).+",
-            "description": "A Docker build context, relative to the directory holding rebase.json. This is the one path here allowed to point ABOVE the project (\"..\"), because it names something Corabase hands to `docker build` rather than something it reads. In a workspace repository the context is normally the workspace root — the lockfile and the sibling packages a Dockerfile copies do not live beside rebase.json."
+            "description": "A Docker build context, relative to the directory holding corabase.json. This is the one path here allowed to point ABOVE the project (\"..\"), because it names something Corabase hands to `docker build` rather than something it reads. In a workspace repository the context is normally the workspace root — the lockfile and the sibling packages a Dockerfile copies do not live beside corabase.json."
         },
         "backendApp": {
             "type": "object",

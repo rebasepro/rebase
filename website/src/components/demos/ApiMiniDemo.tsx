@@ -17,7 +17,7 @@ const ENDPOINTS: EndpointSpec[] = [
         path: "/api/data/users?limit=2",
         status: "200 OK",
         latency: "8ms",
-        rlsNote: "RLS · rebase.role() IN ('admin', 'editor')",
+        rlsNote: "RLS · cora.roles() IN ('admin', 'editor')",
         body: (
             <>
                 <span className="text-tone-500">[</span><br />
@@ -97,7 +97,7 @@ const ENDPOINTS: EndpointSpec[] = [
         path: "/api/data/posts/42",
         status: "403 Forbidden",
         latency: "4ms",
-        rlsNote: "RLS · blocked (rebase.role() != 'admin')",
+        rlsNote: "RLS · blocked (cora.roles() != 'admin')",
         body: (
             <>
                 <span className="text-tone-500">{"{"}</span><br />

@@ -58,7 +58,7 @@ const card = {
 };
 
 const target = { file: "social-preview.png", width: 1280, height: 640 };
-const scratch = mkdtempSync(join(tmpdir(), "rebase-og-"));
+const scratch = mkdtempSync(join(tmpdir(), "corabase-og-"));
 const renderer = await openCardRenderer();
 
 try {

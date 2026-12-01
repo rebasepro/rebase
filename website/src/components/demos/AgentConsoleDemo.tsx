@@ -157,7 +157,7 @@ const CAPABILITIES: Capability[] = [
         title: "MCP server",
         desc: "Expose the whole project to Claude Code, Cursor or Windsurf over the Model Context Protocol. Agents read the schema, query data and run migrations as tools.",
         pills: ["data tools", "schema tools", "user & role tools"],
-        screen: "rebase-mcp",
+        screen: "corabase-mcp",
         guardrailLabel: "Scoped MCP Execution",
         guardrailDetail: "Every MCP tool call executes under the caller's scoped API key and Postgres RLS policies — never a superuser connection",
         body: (
@@ -370,7 +370,7 @@ export function AgentConsoleDemo() {
                                 {active.guardrailDetail}
                             </p>
                             <div className="mt-2.5 pt-2 border-t border-hairline flex items-center justify-between font-mono text-[10px] text-tone-400">
-                                <span>tx · SET LOCAL role = &apos;rebase_authenticated&apos;</span>
+                                <span>tx · SET LOCAL role = &apos;cora_user&apos;</span>
                                 <span className="text-emerald-400">✓ verified</span>
                             </div>
                         </div>

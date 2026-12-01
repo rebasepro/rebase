@@ -23,15 +23,15 @@
 
 ## Comparisons
 
-- [Corabase vs Supabase](https://corabase.dev/rebase-vs-supabase): Where each one wins, and where the other is the better call.
-- [Corabase vs Firebase](https://corabase.dev/rebase-vs-firebase): Where each one wins, and where the other is the better call.
-- [Corabase vs Appwrite](https://corabase.dev/rebase-vs-appwrite): Where each one wins, and where the other is the better call.
-- [Corabase vs Directus](https://corabase.dev/rebase-vs-directus): Where each one wins, and where the other is the better call.
-- [Corabase vs Strapi](https://corabase.dev/rebase-vs-strapi): Where each one wins, and where the other is the better call.
-- [Corabase vs Payload](https://corabase.dev/rebase-vs-payload): Where each one wins, and where the other is the better call.
-- [Corabase vs Retool](https://corabase.dev/rebase-vs-retool): Where each one wins, and where the other is the better call.
-- [Corabase vs Hasura](https://corabase.dev/rebase-vs-hasura): Where each one wins, and where the other is the better call.
-- [Corabase vs Django](https://corabase.dev/rebase-vs-django): Where each one wins, and where the other is the better call.
+- [Corabase vs Supabase](https://corabase.dev/corabase-vs-supabase): Where each one wins, and where the other is the better call.
+- [Corabase vs Firebase](https://corabase.dev/corabase-vs-firebase): Where each one wins, and where the other is the better call.
+- [Corabase vs Appwrite](https://corabase.dev/corabase-vs-appwrite): Where each one wins, and where the other is the better call.
+- [Corabase vs Directus](https://corabase.dev/corabase-vs-directus): Where each one wins, and where the other is the better call.
+- [Corabase vs Strapi](https://corabase.dev/corabase-vs-strapi): Where each one wins, and where the other is the better call.
+- [Corabase vs Payload](https://corabase.dev/corabase-vs-payload): Where each one wins, and where the other is the better call.
+- [Corabase vs Retool](https://corabase.dev/corabase-vs-retool): Where each one wins, and where the other is the better call.
+- [Corabase vs Hasura](https://corabase.dev/corabase-vs-hasura): Where each one wins, and where the other is the better call.
+- [Corabase vs Django](https://corabase.dev/corabase-vs-django): Where each one wins, and where the other is the better call.
 
 ## Documentation
 
