@@ -73,7 +73,9 @@ section "Control plane"
 K -n rebase-saas get deploy,pods --no-headers
 K -n rebase-saas logs deploy/rebase-saas-control-plane --since=2h 2>/dev/null | grep -E 'ALERT_EVALUATOR_PASS' | tail -2
 K -n rebase-saas logs deploy/rebase-saas-control-plane --since=2h 2>/dev/null | grep -ciE '"level":"(error|fatal)"|\bERROR\b' | xargs echo "error lines (2h):"
-for u in https://app.rebase.pro https://api.rebase.pro/health https://rebase.pro; do
+# The Corabase names first; the rebase.pro ones stay while they are served
+# (app./api.rebase.pro for released clients, rebase.pro as a 301).
+for u in https://app.corabase.dev https://api.corabase.dev/health https://corabase.dev https://app.rebase.pro https://api.rebase.pro/health https://rebase.pro; do
   printf '%s -> ' "$u"; curl -s -o /dev/null -m 15 -w '%{http_code} %{time_total}s %{remote_ip}\n' "$u"
 done
 

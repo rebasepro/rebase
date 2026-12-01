@@ -848,7 +848,7 @@ jobs:
         if: ${{ !inputs.dry_run }}
         continue-on-error: true
         env:
-          CP_URL: ${{ vars.CORABASE_CONTROL_PLANE_URL || 'https://api.rebase.pro' }}
+          CP_URL: ${{ vars.CORABASE_CONTROL_PLANE_URL || 'https://api.corabase.dev' }}
           CP_KEY: ${{ secrets.CORABASE_CONTROL_PLANE_ADMIN_KEY }}
         run: |
           set -uo pipefail
