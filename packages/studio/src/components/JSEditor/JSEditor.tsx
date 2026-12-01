@@ -808,7 +808,7 @@ message: t("studio_sql_markdown_copy_failed") });
                                                             aria-label={t("close_tab")}
                                                             title={t("close_tab")}
                                                             onClick={(e) => { e.stopPropagation(); closeTab(tab.id); }}
-                                                            className="ml-1 p-0.5 rounded inline-flex items-center opacity-0 group-hover:opacity-100 hover:text-red-500 transition-opacity cursor-pointer"
+                                                            className="ml-1 p-0.5 rounded inline-flex items-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100 hover:text-red-500 transition-opacity cursor-pointer"
                                                         >
                                                             <XIcon size={iconSize.smallest}/>
                                                         </span>

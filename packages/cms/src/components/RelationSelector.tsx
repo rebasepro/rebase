@@ -862,7 +862,7 @@ relation } as RelationItem;
                                                 <IconButton aria-label={t("relation_open_record", { label: selectedItems[0].label })}
                                                     component={"div"}
                                                     size={"smallest"}
-                                                    className={inspector ? "opacity-0 group-hover/rel:opacity-60 hover:!opacity-100 transition-opacity" : "opacity-60 hover:opacity-100"}
+                                                    className={inspector ? "opacity-0 group-hover/rel:opacity-60 group-focus-within/rel:opacity-60 [@media(hover:none)]:opacity-60 hover:!opacity-100 transition-opacity" : "opacity-60 hover:opacity-100"}
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         e.preventDefault();
@@ -1019,7 +1019,7 @@ relation } as RelationItem;
                                                                         aria-label={t("relation_open_record", { label: item.label })}
                                                                         component="div"
                                                                         size="smallest"
-                                                                        className="opacity-0 group-hover/opt:opacity-60 hover:!opacity-100 transition-opacity shrink-0"
+                                                                        className="opacity-0 group-hover/opt:opacity-60 group-aria-selected/opt:opacity-60 [@media(hover:none)]:opacity-60 hover:!opacity-100 transition-opacity shrink-0"
                                                                         onClick={(e) => {
                                                                             e.stopPropagation();
                                                                             e.preventDefault();

@@ -67,13 +67,14 @@ export function StorageUploadFieldBinding({
                                               includeDescription,
                                               hideLabel,
                                               context,
-                                              isSubmitting
+                                              isSubmitting,
+                                              disabled: disabledProp
                                           }: FieldProps<StringProperty | ArrayProperty>) {
 
     const authController = useAuthController();
 
     const storageSource = useStorageSource();
-    const disabled = isReadOnly(property) || isDisabled(property) || isSubmitting || context.disabled;
+    const disabled = Boolean(disabledProp || isReadOnly(property) || isDisabled(property) || isSubmitting || context.disabled);
 
     const {
         internalValue,
@@ -93,7 +94,7 @@ export function StorageUploadFieldBinding({
         propertyKey,
         value: value as string | string[] | null,
         storageSource,
-        disabled: disabled ?? false,
+        disabled,
         onChange: setValue
     });
 
@@ -113,7 +114,7 @@ export function StorageUploadFieldBinding({
                 <StorageUpload
                     value={internalValue}
                     name={propertyKey}
-                    disabled={disabled ?? false}
+                    disabled={disabled}
                     autoFocus={autoFocus ?? false}
                     property={property}
                     onChange={setValue}
@@ -338,7 +339,7 @@ function FileDropComponent({
             >
                 <input
                     autoFocus={autoFocus}
-                    {...getInputProps()}/>
+                    {...getInputProps({ disabled })}/>
 
                 {internalValue.map((entry) => (
                     <SortableStorageItem

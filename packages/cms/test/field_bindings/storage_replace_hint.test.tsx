@@ -77,13 +77,25 @@ describe("a filled single-file field", () => {
         expect(screen.queryByText("Drop or click to replace")).toBeNull();
     });
 
-    it("offers nothing when it is disabled", () => {
-        // The binding reads its disabled state off the property and the form,
-        // not the `disabled` prop.
+    it("offers nothing when its property is disabled", () => {
         render(<StorageUploadFieldBinding {...props}
-            disabled={true}
+            disabled={false}
             property={{ ...property, admin: { disabled: true } }}/>);
         expect(screen.queryByText(REPLACE_HINT)).toBeNull();
         expect(screen.queryByText("Drop or click to replace")).toBeNull();
+    });
+
+    it("takes no file when the disabled prop says so, whatever the property says", () => {
+        // A field disabled through its props (a custom form, a read-only
+        // view) stayed droppable and clickable: the binding read only the
+        // property, the submit state and the form context.
+        const { container } = render(<StorageUploadFieldBinding {...props} disabled={true}/>);
+        const input = container.querySelector("input[type=file]");
+        expect(input).not.toBeNull();
+        expect((input as HTMLInputElement).disabled).toBe(true);
+        const zone = input!.closest("[aria-disabled]");
+        expect(zone).not.toBeNull();
+        expect(zone!.getAttribute("aria-disabled")).toBe("true");
+        expect(screen.queryByText(REPLACE_HINT)).toBeNull();
     });
 });

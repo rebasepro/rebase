@@ -1,12 +1,14 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import {
     useAdminModeController,
     useModeController,
-    useCorabaseRegistry
+    useCorabaseRegistry,
+    useTranslation
 } from "@corabase/app";
 import { useNavigationStateController } from "../hooks/navigation/contexts/NavigationStateContext";
 import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
+import { modePath } from "../util/mode_path";
 import {
     cls,
     Dialog,
@@ -17,6 +19,7 @@ import {
     SlidersHorizontalIcon,
     SunIcon,
     TableIcon,
+    TextField,
     Typography
 } from "@corabase/ui";
 
@@ -31,6 +34,7 @@ export function openCommandPalette(): void {
 export interface CommandPaletteItem {
     id: string;
     label: string;
+    /** The section the item is listed under. An identifier: the heading shown is translated. */
     group: "Collections" | "Navigation" | "Actions";
     hint?: string;
     icon: React.ReactNode;
@@ -48,12 +52,21 @@ export interface CommandPaletteProps {
  *
  * Follows `@corabase/ui` Keyboard Ownership: listens in the bubble phase and
  * checks `isKeyHandled(event)` first so active overlays/editors keep priority.
+ *
+ * The search field is a combobox (WAI-ARIA 1.2): it controls the listbox and
+ * names the option the arrow keys have reached with `aria-activedescendant`,
+ * so focus stays in the field while a screen reader follows the selection.
  */
 export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
     const [activeIndex, setActiveIndex] = useState(0);
     const inputRef = useRef<HTMLInputElement | null>(null);
+    const listboxId = useId();
+    const optionId = (flatIndex: number) => `${listboxId}-option-${flatIndex}`;
+    const groupLabelId = (group: CommandPaletteItem["group"]) => `${listboxId}-group-${group}`;
+
+    const { t } = useTranslation();
 
     const navigate = useNavigate();
     const navigation = useNavigationStateController();
@@ -115,18 +128,13 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
             const nextMode = adminMode.mode === "studio" ? "cms" : "studio";
             result.push({
                 id: "action:toggle-admin-mode",
-                label: nextMode === "studio" ? "Switch to Studio mode" : "Switch to CMS mode",
+                label: nextMode === "studio" ? t("command_palette_switch_to_studio") : t("command_palette_switch_to_cms"),
                 group: "Actions",
                 hint: nextMode.toUpperCase(),
                 icon: <SlidersHorizontalIcon size={iconSize.small} className="text-surface-500 shrink-0" />,
                 onSelect: () => {
                     adminMode.setMode(nextMode);
-                    // Under the app's base path, as the drawer's switch goes:
-                    // an admin mounted at /admin has its Studio at /admin/s.
-                    const basePath = urlController.basePath;
-                    navigate(nextMode === "studio"
-                        ? (basePath === "/" ? "/s" : `${basePath ?? ""}/s`)
-                        : (basePath ?? "/"));
+                    navigate(modePath(nextMode, urlController.basePath));
                     close();
                 }
             });
@@ -135,7 +143,7 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
         const nextTheme = themeMode.mode === "dark" ? "light" : "dark";
         result.push({
             id: "action:toggle-theme",
-            label: nextTheme === "dark" ? "Switch to Dark theme" : "Switch to Light theme",
+            label: nextTheme === "dark" ? t("command_palette_switch_to_dark") : t("command_palette_switch_to_light"),
             group: "Actions",
             icon: nextTheme === "dark"
                 ? <MoonIcon size={iconSize.small} className="text-surface-500 shrink-0" />
@@ -151,7 +159,18 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
         }
 
         return result;
-    }, [navigation, registry.studioConfig, adminMode, themeMode, extraItems, navigate, close, urlController.basePath]);
+    }, [navigation, registry.studioConfig, adminMode, themeMode, extraItems, navigate, close, urlController.basePath, t]);
+
+    const groupLabel = useCallback((group: CommandPaletteItem["group"]): string => {
+        switch (group) {
+            case "Collections":
+                return t("command_palette_group_collections");
+            case "Navigation":
+                return t("command_palette_group_navigation");
+            case "Actions":
+                return t("command_palette_group_actions");
+        }
+    }, [t]);
 
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
@@ -160,9 +179,9 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
             (item) =>
                 item.label.toLowerCase().includes(q)
                 || (item.hint && item.hint.toLowerCase().includes(q))
-                || item.group.toLowerCase().includes(q)
+                || groupLabel(item.group).toLowerCase().includes(q)
         );
-    }, [items, query]);
+    }, [items, query, groupLabel]);
 
     const grouped = useMemo(() => {
         const order: CommandPaletteItem["group"][] = ["Collections", "Navigation", "Actions"];
@@ -178,6 +197,14 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
     }, [filtered]);
 
     const safeActiveIndex = filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1);
+
+    const activeDescendant = filtered.length > 0 ? optionId(safeActiveIndex) : undefined;
+
+    // Keep the option the arrow keys reached in view, as focus would.
+    useEffect(() => {
+        if (!open || !activeDescendant) return;
+        document.getElementById(activeDescendant)?.scrollIntoView?.({ block: "nearest" });
+    }, [open, activeDescendant]);
 
     const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
         if (event.key === "ArrowDown") {
@@ -206,43 +233,52 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
             <div className="flex flex-col overflow-hidden bg-surface-card rounded-xl">
                 <div className="flex items-center gap-3 px-4 py-3 border-b border-hairline">
                     <SearchIcon size={iconSize.small} className="text-surface-500 shrink-0" />
-                    <input
-                        ref={inputRef}
+                    <TextField
+                        inputRef={inputRef}
+                        invisible
+                        size="smallest"
                         type="text"
+                        role="combobox"
+                        aria-expanded={true}
+                        aria-controls={listboxId}
+                        aria-autocomplete="list"
+                        aria-activedescendant={activeDescendant}
+                        autoComplete="off"
+                        spellCheck={false}
                         value={query}
                         onChange={(e) => {
                             setQuery(e.target.value);
                             setActiveIndex(0);
                         }}
                         onKeyDown={handleInputKeyDown}
-                        placeholder="Type a command or jump to collection…"
-                        aria-label="Command palette search"
-                        className="w-full bg-transparent text-sm text-text-primary dark:text-text-primary-dark placeholder:text-surface-500 outline-none"
+                        placeholder={t("command_palette_placeholder")}
+                        aria-label={t("command_palette_search")}
+                        className="w-full min-h-0"
+                        inputClassName="min-h-0 p-0 leading-5 focus:bg-transparent text-text-primary dark:text-text-primary-dark placeholder:text-surface-500"
                     />
                     <kbd className="rounded px-1.5 py-0.5 text-[11px] font-mono bg-surface-raised text-surface-500 shrink-0">
                         Esc
                     </kbd>
                 </div>
-                <div
-                    role="listbox"
-                    aria-label="Command results"
-                    className="max-h-[340px] overflow-y-auto p-1.5 space-y-2"
-                >
-                    {filtered.length === 0 ? (
-                        <div className="px-3 py-8 text-center">
-                            <Typography variant="body2" color="secondary">
-                                No matching collections or actions.
-                            </Typography>
-                        </div>
-                    ) : (
-                        grouped.map(({ group, entries }) => (
-                            <div key={group} className="space-y-0.5">
-                                <div className="px-2.5 pt-1 pb-0.5">
+                <div className="max-h-[340px] overflow-y-auto p-1.5">
+                    <div
+                        id={listboxId}
+                        role="listbox"
+                        aria-label={t("command_palette_results")}
+                        className="space-y-2"
+                    >
+                        {grouped.map(({ group, entries }) => (
+                            <div key={group}
+                                 role="group"
+                                 aria-labelledby={groupLabelId(group)}
+                                 className="space-y-0.5">
+                                <div className="px-2.5 pt-1 pb-0.5" role="presentation">
                                     <Typography
+                                        id={groupLabelId(group)}
                                         variant="caption"
                                         className="text-[11px] font-medium uppercase tracking-wider text-text-disabled dark:text-text-disabled-dark"
                                     >
-                                        {group}
+                                        {groupLabel(group)}
                                     </Typography>
                                 </div>
                                 {entries.map(({ item, flatIndex }) => {
@@ -250,8 +286,10 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
                                     return (
                                         <button
                                             key={item.id}
+                                            id={optionId(flatIndex)}
                                             type="button"
                                             role="option"
+                                            tabIndex={-1}
                                             aria-selected={selected}
                                             onMouseEnter={() => setActiveIndex(flatIndex)}
                                             onClick={item.onSelect}
@@ -282,12 +320,19 @@ export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {
                                     );
                                 })}
                             </div>
-                        ))
+                        ))}
+                    </div>
+                    {filtered.length === 0 && (
+                        <div className="px-3 py-8 text-center" role="status">
+                            <Typography variant="body2" color="secondary">
+                                {t("command_palette_no_results")}
+                            </Typography>
+                        </div>
                     )}
                 </div>
                 <div className="flex items-center justify-between px-3.5 py-2 border-t border-hairline bg-surface-sheet">
                     <Typography variant="caption" color="secondary" className="text-[11px]">
-                        ↑↓ navigate · ↵ open · esc close
+                        {t("command_palette_hint")}
                     </Typography>
                     <Typography variant="caption" color="secondary" className="text-[11px] font-mono">
                         ⌘K

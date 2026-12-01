@@ -72,7 +72,7 @@ export function NavigationGroup({
                         e.stopPropagation(); // Prevent toggle on click
                         onEditGroup(currentGroupName);
                     }}
-                    className={cls("ml-2 ", isHovered ? "opacity-100" : "opacity-0", "transition-opacity duration-100")}
+                    className={cls("ml-2 ", isHovered ? "opacity-100" : "opacity-0 focus-visible:opacity-100 [@media(hover:none)]:opacity-100", "transition-opacity duration-100")}
                 >
                     <PencilIcon size={iconSize.smallest}/>
                 </IconButton>

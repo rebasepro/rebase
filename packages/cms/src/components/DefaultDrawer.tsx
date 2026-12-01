@@ -37,6 +37,7 @@ import { DrawerExpansionContext, useDrawerExpansion } from "./drawer_expansion";
 import { LanguageToggle, McpConnectButton, CorabaseLogo, RlsSimulatorBar, useCanConnectMcp, useCanSimulateAccess } from "@corabase/app";
 import { useApp } from "./app/useApp";
 import { BrandLogo } from "./BrandLogo";
+import { modePath } from "../util/mode_path";
 
 /**
  * Default drawer used in the admin.
@@ -478,8 +479,7 @@ function DrawerModeSwitch({
                 value={adminModeController.mode}
                 onValueChange={(mode) => {
                     adminModeController.setMode(mode);
-                    if (mode === "cms") navigate(urlController.basePath ?? "/");
-                    else navigate(urlController.basePath === "/" ? "/s" : `${urlController.basePath ?? ""}/s`);
+                    navigate(modePath(mode, urlController.basePath));
                 }}
                 options={[
                     { value: "cms", label: "CMS" },

@@ -171,7 +171,7 @@ export const CollectionRowActions = function CollectionRowActions({
                     "absolute inset-0 flex items-center justify-start px-2 gap-0.5",
                     isSelected
                         ? "bg-surface-raised"
-                        : "bg-surface-card group-hover:bg-surface-card-hover opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-100"
+                        : "bg-surface-card group-hover:bg-surface-card-hover opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-100"
                 )}>
 
                     {selectionEnabled &&

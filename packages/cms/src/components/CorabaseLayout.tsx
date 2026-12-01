@@ -13,6 +13,8 @@ import { SideDialogs } from "./SideDialogs";
 import { AdminModeSyncer } from "./AdminModeSyncer";
 import { CommandPalette } from "./CommandPalette";
 import type { AppView } from "@corabase/cms-types";
+import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
+import { modePath } from "../util/mode_path";
 
 export interface CorabaseLayoutProps {
     /** Title shown in the drawer. */
@@ -74,6 +76,7 @@ export function CorabaseLayout(props: CorabaseLayoutProps) {
     } = props;
 
     const adminModeController = useAdminModeController();
+    const urlController = useUrlController();
     const ResolvedDrawer = useComponentOverride("Shell.Drawer", Drawer);
     const ResolvedAppBar = useComponentOverride("Shell.AppBar", DefaultAppBar);
 
@@ -88,7 +91,7 @@ export function CorabaseLayout(props: CorabaseLayoutProps) {
     const ActiveDrawer = drawer ?? (
         <ResolvedDrawer
             title={title}
-            logoDestination={adminModeController.mode === "studio" ? "/s" : "/"}
+            logoDestination={modePath(adminModeController.mode, urlController.basePath)}
         />
     );
 

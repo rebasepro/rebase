@@ -27,7 +27,9 @@ jest.mock("@corabase/app", () => {
         setMode: (next: string) => { mode.current = next; }
     };
     const themeMode = { mode: "light", setMode: () => undefined };
+    const translation = { t: (key: string) => key };
     return {
+        useTranslation: () => translation,
         useCorabaseRegistry: () => registry,
         useAdminModeController: () => adminMode,
         useModeController: () => themeMode
@@ -46,7 +48,7 @@ import { CommandPalette, openCommandPalette } from "../../src/components/Command
 
 function switchMode() {
     act(() => openCommandPalette());
-    fireEvent.click(screen.getByRole("option", { name: /Switch to (Studio|CMS) mode/ }));
+    fireEvent.click(screen.getByRole("option", { name: /command_palette_switch_to_(studio|cms)/ }));
 }
 
 describe("the command palette's mode switch", () => {

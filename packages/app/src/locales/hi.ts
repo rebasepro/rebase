@@ -208,6 +208,18 @@ export const hi: CorabaseTranslations = {
     resize_editor: "एडिटर का आकार बदलें",
     resize_list: "सूची का आकार बदलें",
     panel_mode: "पैनल मोड",
+    command_palette_placeholder: "कोई कमांड लिखें या किसी संग्रह पर जाएँ…",
+    command_palette_search: "कमांड पैलेट में खोजें",
+    command_palette_results: "कमांड परिणाम",
+    command_palette_no_results: "कोई मेल खाता संग्रह या क्रिया नहीं मिली।",
+    command_palette_group_collections: "संग्रह",
+    command_palette_group_navigation: "नेविगेशन",
+    command_palette_group_actions: "क्रियाएँ",
+    command_palette_switch_to_studio: "Studio मोड पर जाएँ",
+    command_palette_switch_to_cms: "एडमिन पैनल पर जाएँ",
+    command_palette_switch_to_dark: "डार्क थीम पर जाएँ",
+    command_palette_switch_to_light: "लाइट थीम पर जाएँ",
+    command_palette_hint: "↑↓ नेविगेट · ↵ खोलें · Esc बंद करें",
 
     // ─── Error states ─────────────────────────────────────────────
     error: "त्रुटि",

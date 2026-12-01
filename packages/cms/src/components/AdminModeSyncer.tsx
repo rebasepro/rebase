@@ -1,9 +1,10 @@
 import type { AppView } from "@corabase/cms-types";
 import React, { useEffect } from "react";
 import { useLocation } from "react-router";
-;
 import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
 import { useAdminModeController } from "@corabase/app";
+import { modePath } from "../util/mode_path";
+
 export interface AdminModeSyncerProps {
     /**
      * Map of views designated as 'Studio' views.
@@ -35,10 +36,10 @@ export function AdminModeSyncer({ devViews }: AdminModeSyncerProps) {
 
     useEffect(() => {
         const path = location.pathname;
-        const isContentRoute = urlController.isUrlCollectionPath(path) || path === urlController.basePath;
+        const isContentRoute = urlController.isUrlCollectionPath(path) || path === modePath("cms", urlController.basePath);
 
         // Check both devViews slugs AND the studio home path (/s or basePath/s)
-        const studioHomePath = urlController.basePath === "/" ? "/s" : `${urlController.basePath}/s`;
+        const studioHomePath = modePath("studio", urlController.basePath);
         const isStudioRoute = path === studioHomePath || path.startsWith(studioHomePath + "/") || devViews?.some(view => {
             const viewPath = urlController.buildAppUrlPath(view.slug);
             return path.startsWith(`${viewPath}/`) || path === viewPath;

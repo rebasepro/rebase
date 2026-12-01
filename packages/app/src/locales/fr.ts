@@ -208,6 +208,18 @@ export const fr: CorabaseTranslations = {
     resize_editor: "Redimensionner l'éditeur",
     resize_list: "Redimensionner la liste",
     panel_mode: "Mode du panneau",
+    command_palette_placeholder: "Tapez une commande ou accédez à une collection…",
+    command_palette_search: "Rechercher dans la palette de commandes",
+    command_palette_results: "Résultats des commandes",
+    command_palette_no_results: "Aucune collection ni action correspondante.",
+    command_palette_group_collections: "Collections",
+    command_palette_group_navigation: "Navigation",
+    command_palette_group_actions: "Actions",
+    command_palette_switch_to_studio: "Passer en mode Studio",
+    command_palette_switch_to_cms: "Passer au panneau d'administration",
+    command_palette_switch_to_dark: "Passer au thème sombre",
+    command_palette_switch_to_light: "Passer au thème clair",
+    command_palette_hint: "↑↓ naviguer · ↵ ouvrir · Échap fermer",
 
     // ─── Error states ─────────────────────────────────────────────
     error: "Erreur",

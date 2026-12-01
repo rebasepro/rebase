@@ -1694,7 +1694,7 @@ id: String(ra.entityId) })}
                                                         aria-label={t("studio_sql_close_tab")}
                                                         title={t("studio_sql_close_tab")}
                                                         onClick={(e) => handleCloseTab(tab.id, e)}
-                                                        className="ml-1 p-0.5 rounded inline-flex items-center opacity-0 group-hover:opacity-100 hover:text-red-500 transition-opacity cursor-pointer"
+                                                        className="ml-1 p-0.5 rounded inline-flex items-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100 hover:text-red-500 transition-opacity cursor-pointer"
                                                     >
                                                         <XIcon size={iconSize.smallest}/>
                                                     </span>

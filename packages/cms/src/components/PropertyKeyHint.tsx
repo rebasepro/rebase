@@ -55,6 +55,9 @@ export function PropertyKeyHint({
                 "text-text-disabled dark:text-text-disabled-dark",
                 "hover:text-text-secondary dark:hover:text-text-secondary-dark hover:bg-surface-hover",
                 "opacity-0 transition-opacity duration-150 group-hover/label:opacity-100 group-hover/label:delay-500",
+                // Nothing hovers on a touch screen, so it would never show
+                // there, yet a tap on the label's empty space would copy.
+                "[@media(hover:none)]:hidden",
                 className
             )}>
             <span className={"truncate"}>{propertyKey}</span>

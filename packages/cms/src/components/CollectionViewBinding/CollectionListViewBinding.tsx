@@ -1161,7 +1161,7 @@ const ListRow = React.memo(function ListRow<M extends Record<string, unknown>>({
                                 "bg-surface-950/55",
                                 selected
                                     ? "opacity-100"
-                                    : "opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+                                    : "opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
                             )}
                             // The whole square toggles, not just the box drawn in
                             // it: at 40px the cell is the target the pointer is

@@ -189,6 +189,30 @@ export interface CorabaseTranslations {
     resize_list?: string;
     /** Names the drawer's CMS / Studio switch */
     panel_mode?: string;
+    /** Placeholder of the command palette's search field */
+    command_palette_placeholder?: string;
+    /** Accessible name of the command palette's search field */
+    command_palette_search?: string;
+    /** Accessible name of the command palette's result list */
+    command_palette_results?: string;
+    /** Shown when nothing in the command palette matches */
+    command_palette_no_results?: string;
+    /** Command palette group heading for collections */
+    command_palette_group_collections?: string;
+    /** Command palette group heading for navigation entries */
+    command_palette_group_navigation?: string;
+    /** Command palette group heading for actions */
+    command_palette_group_actions?: string;
+    /** Command palette action that switches to Studio */
+    command_palette_switch_to_studio?: string;
+    /** Command palette action that switches from Studio back to the admin panel */
+    command_palette_switch_to_cms?: string;
+    /** Command palette action that switches to the dark theme */
+    command_palette_switch_to_dark?: string;
+    /** Command palette action that switches to the light theme */
+    command_palette_switch_to_light?: string;
+    /** Key hints at the foot of the command palette */
+    command_palette_hint?: string;
 
     // ─── Error states ─────────────────────────────────────────────
     error: string;

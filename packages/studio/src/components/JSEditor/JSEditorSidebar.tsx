@@ -298,7 +298,7 @@ function CollectionItem({ collection, onInsertCode }: { collection: TableInfo; o
                 <Tooltip title="Insert find() snippet">
                     <IconButton aria-label="Insert find() snippet"
                         size="smallest"
-                        className="opacity-0 group-hover:opacity-100 text-text-disabled hover:text-primary transition-all"
+                        className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 text-text-disabled hover:text-primary transition-all"
                         onClick={(e) => {
                             e.stopPropagation();
                             onInsertCode(`const result = await ${tableAccessExpression(collection)}.find({ limit: 20 });\nreturn result;`);
@@ -341,7 +341,7 @@ function SnippetItem({ snippet, onSelect, onDelete }: { snippet: JSSnippet; onSe
             </Typography>
             <IconButton aria-label={t("delete")}
                 size="smallest"
-                className="absolute right-1 top-1 opacity-0 group-hover:opacity-100 text-text-disabled hover:text-red-500 transition-opacity"
+                className="absolute right-1 top-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 text-text-disabled hover:text-red-500 transition-opacity"
                 onClick={(e) => {
                     e.stopPropagation();
                     onDelete(snippet.id);

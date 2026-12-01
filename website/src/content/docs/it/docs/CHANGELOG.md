@@ -49,6 +49,10 @@ La traduzione è in arrivo. Il contenuto qui sotto è in inglese.
 - **On touch screens, card actions, card selection checkboxes and Studio row actions are visible** instead of invisible but tappable.
 - **The command palette's CMS/Studio switch stays under the app's base path.**
 - **Group header actions in the collapsed navigation rail are no longer invisible tab stops**, and a filled upload field's replace hint is translated and hidden when disabled.
+- **An admin mounted under a base path (`/admin`) keeps its drawer logo under that path** instead of sending you to the host app's root.
+- **A file upload field disabled through its props no longer accepts drops or clicks.**
+- **Table-row, list-selection, home-group, relation-picker and Studio editor controls revealed on hover are visible on touch screens and when reached by keyboard.**
+- **The command palette is translated**, and its search field is a combobox that tells screen readers which result the arrow keys are on.
 
 ## [0.40.0] - 2026-12-01
 
