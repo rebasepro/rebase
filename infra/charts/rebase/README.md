@@ -20,7 +20,8 @@ The admin pair is how anyone signs in at all. Every pod runs with
 to admin, and the chart ships with self-registration off — so the runtime
 creates this account once, at boot, while the user table is empty. The chart
 refuses to render without it, unless `existingSecret` names a Secret carrying
-`CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD`. Setting
+`CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD` (see [Your own
+Secret](#your-own-secret)). Setting
 `config.allowSelfRegistration=true` gets past that refusal but not the problem:
 it only drops `DISABLE_SELF_REGISTRATION`, and in production nobody who
 registers becomes an admin. Sign in, then change the password.
@@ -29,6 +30,31 @@ This chart deploys the **runtime**. It does not deploy Postgres — use
 CloudNativePG, a managed database, or your own StatefulSet, and point
 `config.databaseUrl` at it. A chart that also owned your database would own your
 backups and your failover, which is a much larger promise than "run the app".
+
+## Your own Secret
+
+Set `existingSecret` to the name of a Secret you manage and the chart renders
+none of its own. The Secret carries:
+
+| Key | |
+|---|---|
+| `DATABASE_URL` | required |
+| `JWT_SECRET` | required |
+| `CORABASE_SERVICE_KEY` | required, at least 32 characters |
+| `CORABASE_ADMIN_EMAIL`, `CORABASE_ADMIN_PASSWORD` | the first account, unless `config.allowSelfRegistration=true` |
+| `CORABASE_BUNDLE_TOKEN` | only when `bundle.token` is set |
+
+A Secret written for a chart before 0.40, with `REBASE_SERVICE_KEY`,
+`REBASE_ADMIN_EMAIL`, `REBASE_ADMIN_PASSWORD` or `REBASE_BUNDLE_TOKEN`, keeps
+working after `helm upgrade`: the chart references both spellings as optional,
+and the image copies `REBASE_*` to `CORABASE_*` when the new name is unset (the
+new name wins when the Secret has both). Rename the keys when convenient.
+
+The chart cannot read a Secret it does not own — `lookup` returns nothing under
+`helm template` — so it cannot refuse one that carries neither spelling of the
+service key. Such a release boots with a random per-process key it never
+shares, so nothing outside the pod can authenticate with the service key. Without `existingSecret`, `config.serviceKey` is checked at
+render time as before.
 
 ## Getting your project into the pod
 

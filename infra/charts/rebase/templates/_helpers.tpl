@@ -114,6 +114,48 @@ this independently is how you get either nobody provisioning or a race.
 {{- end -}}
 
 {{/*
+One credential from the release Secret, by reference. Takes {root, key,
+optional}; `key` is the CORABASE_ name.
+
+Under a chart-owned Secret the chart wrote the key itself, so the reference is
+exactly what it was: required unless `optional` says otherwise.
+
+Under `existingSecret` the Secret is the operator's, and until 0.39 this chart
+told them to fill it with REBASE_SERVICE_KEY, REBASE_ADMIN_EMAIL and so on. A
+required reference to the new name turned every pod of an upgraded release
+into CreateContainerConfigError ("couldn't find key CORABASE_SERVICE_KEY"),
+and an optional one dropped the seeded admin without a word. So both spellings
+are referenced, both optional: whichever key the Secret has becomes an env var,
+the missing one is simply not set, and the image's entrypoint copies REBASE_*
+to CORABASE_* when the new name is unset — the new spelling wins when both are
+there.
+
+Making the service key optional here costs nothing the chart could check: it
+cannot read a Secret it does not own (`lookup` is empty under `helm template`),
+and a required reference only ever caught the spelling, not the value.
+*/}}
+{{- define "rebase.secretEnv" -}}
+{{- $root := .root -}}
+{{- $legacy := printf "REBASE_%s" (trimPrefix "CORABASE_" .key) -}}
+- name: {{ .key }}
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "rebase.secretName" $root }}
+      key: {{ .key }}
+{{- if or .optional $root.Values.existingSecret }}
+      optional: true
+{{- end }}
+{{- if $root.Values.existingSecret }}
+- name: {{ $legacy }}
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "rebase.secretName" $root }}
+      key: {{ $legacy }}
+      optional: true
+{{- end }}
+{{- end -}}
+
+{{/*
 The environment shared by every backend unit.
 
 Secrets arrive by reference, never by value: a Deployment's env is readable by
@@ -142,11 +184,7 @@ is what lets one Deployment carry a different build than its siblings.
     secretKeyRef:
       name: {{ include "rebase.secretName" . }}
       key: JWT_SECRET
-- name: CORABASE_SERVICE_KEY
-  valueFrom:
-    secretKeyRef:
-      name: {{ include "rebase.secretName" . }}
-      key: CORABASE_SERVICE_KEY
+{{ include "rebase.secretEnv" (dict "root" . "key" "CORABASE_SERVICE_KEY") }}
 {{- if .Values.config.corsOrigins }}
 - name: CORS_ORIGINS
   value: {{ .Values.config.corsOrigins | quote }}
@@ -163,18 +201,8 @@ is what lets one Deployment carry a different build than its siblings.
   value: "true"
 {{- end }}
 {{- if or .Values.config.adminEmail .Values.existingSecret }}
-- name: CORABASE_ADMIN_EMAIL
-  valueFrom:
-    secretKeyRef:
-      name: {{ include "rebase.secretName" . }}
-      key: CORABASE_ADMIN_EMAIL
-      optional: true
-- name: CORABASE_ADMIN_PASSWORD
-  valueFrom:
-    secretKeyRef:
-      name: {{ include "rebase.secretName" . }}
-      key: CORABASE_ADMIN_PASSWORD
-      optional: true
+{{ include "rebase.secretEnv" (dict "root" . "key" "CORABASE_ADMIN_EMAIL" "optional" true) }}
+{{ include "rebase.secretEnv" (dict "root" . "key" "CORABASE_ADMIN_PASSWORD" "optional" true) }}
 {{- end }}
 - name: CORABASE_RATE_LIMIT_STORE
   value: {{ include "rebase.rateLimitStore" . | quote }}
@@ -210,11 +238,7 @@ is what lets one Deployment carry a different build than its siblings.
 - name: CORABASE_BUNDLE_FETCH_DIR
   value: {{ .Values.bundle.path | quote }}
 {{- if .Values.bundle.token }}
-- name: CORABASE_BUNDLE_TOKEN
-  valueFrom:
-    secretKeyRef:
-      name: {{ include "rebase.secretName" . }}
-      key: CORABASE_BUNDLE_TOKEN
+{{ include "rebase.secretEnv" (dict "root" . "key" "CORABASE_BUNDLE_TOKEN") }}
 {{- end }}
 {{- else }}
 - name: CORABASE_BUNDLE

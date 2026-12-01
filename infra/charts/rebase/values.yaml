@@ -63,6 +63,15 @@ bundle:
 # Set these, or point existingSecret at a Secret that already carries the same
 # keys and set nothing here. A chart-managed Secret is the easy path; an
 # existing one is the right path when something else owns your secrets.
+#
+# An existing Secret carries DATABASE_URL, JWT_SECRET and CORABASE_SERVICE_KEY,
+# plus CORABASE_ADMIN_EMAIL / CORABASE_ADMIN_PASSWORD for the first account (see
+# below) and CORABASE_BUNDLE_TOKEN when bundle.token is set. A Secret written
+# before the rename, with REBASE_SERVICE_KEY, REBASE_ADMIN_EMAIL and so on,
+# still works: the chart references both spellings, and the new one wins when
+# a Secret has both. The chart cannot read a Secret it does not own, so it
+# cannot refuse one that carries neither — a missing service key boots with a
+# random per-process key, and nothing outside the pod can use the service key.
 config:
   databaseUrl: ""
   jwtSecret: ""
@@ -83,7 +92,8 @@ config:
   #
   # Set `adminEmail` and `adminPassword` (min 12 characters), or point
   # `existingSecret` at a Secret carrying CORABASE_ADMIN_EMAIL and
-  # CORABASE_ADMIN_PASSWORD. Change the password after the first sign-in.
+  # CORABASE_ADMIN_PASSWORD (REBASE_ADMIN_EMAIL / REBASE_ADMIN_PASSWORD still
+  # work). Change the password after the first sign-in.
   #
   # To run an open sign-up instead, set `allowSelfRegistration: true` and leave
   # the two above empty — but understand that the first person to reach the

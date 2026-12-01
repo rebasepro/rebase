@@ -347,6 +347,66 @@ if (imageMode.ok) {
         "a scratch volume is mounted for a bundle that is already in the image");
 }
 
+// ── 2e3b. an operator's Secret written before the rename still boots ─────────
+/**
+ * Until 0.39 the values and README told an `existingSecret` operator to put
+ * REBASE_SERVICE_KEY, REBASE_ADMIN_EMAIL and REBASE_ADMIN_PASSWORD in their own
+ * Secret. The 0.40 chart referenced only CORABASE_SERVICE_KEY, and required it,
+ * so every pod of an upgraded release sat in CreateContainerConfigError
+ * ("couldn't find key CORABASE_SERVICE_KEY") and the optional admin pair went
+ * missing without a word. Both spellings are referenced now, both optional; the
+ * image's entrypoint copies REBASE_* to CORABASE_* when the new one is unset.
+ *
+ * The chart-owned Secret is the other half: the chart writes CORABASE_* itself
+ * and refuses to render without `config.serviceKey`, so its reference stays
+ * required and no legacy spelling is added beside it.
+ */
+/** Every secretKeyRef in one manifest document, by env var name. */
+function secretRefsOf(doc) {
+    const refs = {};
+    const re = /^\s+- name: ([A-Z_][A-Z0-9_]*)\n\s+valueFrom:\n\s+secretKeyRef:\n\s+name: (\S+)\n\s+key: (\S+)(\n\s+optional: true)?/gm;
+    for (const m of doc.matchAll(re)) refs[m[1]] = { secret: m[2], key: m[3], optional: Boolean(m[4]) };
+    return refs;
+}
+function docOf(yaml, kind, name) {
+    return yaml.split(/^---$/m).find(d =>
+        new RegExp(`^kind:\\s*${kind}\\s*$`, "m").test(d) && new RegExp(`name:\\s*${name}\\s*$`, "m").test(d)) ?? "";
+}
+const RENAMED_SECRET_KEYS = ["SERVICE_KEY", "ADMIN_EMAIL", "ADMIN_PASSWORD", "BUNDLE_TOKEN"];
+const ownSecret = render(["--set", "existingSecret=ops-managed", "--set", "config.adminEmail=",
+    "--set", "bundle.mode=url", "--set", "bundle.url=https://control-plane.example/bundles/p1",
+    "--set", "bundle.token=from-the-secret"]);
+if (!ownSecret.ok) {
+    problems.push(`existingSecret does not render:\n${ownSecret.out}`);
+} else {
+    check("existingSecret", !/^kind:\s*Secret\s*$/m.test(ownSecret.out),
+        "the chart renders a Secret of its own beside the operator's");
+    for (const [kind, name] of [["Deployment", "rebase-rebase-api"], ["Job", "rebase-rebase-migrate"]]) {
+        const doc = docOf(ownSecret.out, kind, name);
+        if (!doc) { problems.push(`existingSecret: no ${kind} ${name} rendered`); continue; }
+        const refs = secretRefsOf(doc);
+        for (const suffix of RENAMED_SECRET_KEYS) {
+            for (const env of [`CORABASE_${suffix}`, `REBASE_${suffix}`]) {
+                const ref = refs[env];
+                check("existingSecret", ref?.secret === "ops-managed" && ref?.key === env,
+                    `${name} has no ${env} reference to key ${env} in the operator's Secret — a Secret ` +
+                    "written for the chart before the rename must keep working after `helm upgrade`");
+                check("existingSecret", ref?.optional === true,
+                    `${name}'s ${env} reference is not optional, so a Secret carrying only the other ` +
+                    "spelling leaves every pod in CreateContainerConfigError");
+            }
+        }
+    }
+}
+if (single.ok) {
+    const refs = secretRefsOf(docOf(single.out, "Deployment", "rebase-rebase-api"));
+    check("chart Secret", refs.CORABASE_SERVICE_KEY && !refs.CORABASE_SERVICE_KEY.optional,
+        "the chart writes CORABASE_SERVICE_KEY into its own Secret; its reference should stay required");
+    const legacy = Object.keys(refs).filter(k => k.startsWith("REBASE_"));
+    check("chart Secret", legacy.length === 0,
+        `the chart-owned Secret never carries ${legacy.join(", ")}, so referencing it is noise`);
+}
+
 // ── 2e4. every unit that answers a request knows how far away the caller is ──
 /**
  * `TRUSTED_PROXY_HOPS` was the one topology variable this gate did not assert,
