@@ -47,6 +47,21 @@ test.describe("focus rings", () => {
         expect(found, describeClippedFocusRings(found, "the drawer rail")).toEqual([]);
     });
 
+    test("the drawer rail draws whole rings while it is hovered open", async ({ page }) => {
+        // Hovered, the rail shows its title row and its search button. That
+        // row is overflow-hidden (its width animates from 0) and exactly the
+        // button's height, so the button's ring lost its top and bottom — seen
+        // only in CI, where the mouse happened to rest over the rail.
+        await page.goto("/");
+        await expect(page.getByRole("link", { name: /Products/i }).first())
+            .toBeVisible({ timeout: 30000 });
+        await page.mouse.move(5, 300);
+        await expect(page.getByRole("button", { name: "Search", exact: true }).first()).toBeVisible();
+
+        const found = await findClippedFocusRings(page);
+        expect(found, describeClippedFocusRings(found, "the hovered drawer rail")).toEqual([]);
+    });
+
     test("a drawer row's ring is drawn inside its own box", async ({ page }) => {
         await page.goto("/");
         await expect(page.getByRole("link", { name: /Products/i }).first())

@@ -320,10 +320,20 @@ export function DrawerLogo({
                 }
             </Link>
 
-            {/* Title + quick search trigger (fades in when expanded or hovered) */}
+            {/* Title + quick search trigger (fades in when expanded or hovered).
+                `overflow-hidden` is what lets the width animate from 0, and it
+                clips the search button's focus ring, which is painted 2px
+                outside the button, and the row is exactly the button's
+                height, so whenever the drawer was expanded (open, or hovered)
+                the ring lost its top and bottom. `py-0.5 -my-0.5` gives the ring
+                those 2px inside the clip without moving anything. Collapsed,
+                the row is 0px wide and transparent, so `inert` takes its link
+                and button out of the tab order, as the mode switch below does:
+                Tab used to stop on a search button nobody could see. */}
             <div
+                inert={!showFullContent}
                 className={cls(
-                    "flex flex-row items-center justify-between gap-1 overflow-hidden transition-all duration-200 ease-in-out",
+                    "flex flex-row items-center justify-between gap-1 overflow-hidden py-0.5 -my-0.5 transition-all duration-200 ease-in-out",
                     showFullContent ? "opacity-100 w-full ml-1 pr-1" : "opacity-0 w-0 ml-0"
                 )}
             >
