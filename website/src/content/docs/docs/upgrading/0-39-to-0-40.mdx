@@ -88,8 +88,9 @@ prints the SQL below.
 - **SQL you run yourself is not rewritten** — a `psql` script, a migration tool, a
   function you created by hand. Make it say `cora.` before you deploy 0.40. On a moved
   database the compatibility schema still answers `rebase.` for what existed at the
-  move, but a database 0.40 creates (a new preview, a branch, a test container) has no
-  `rebase` schema, and a script that runs `CREATE OR REPLACE FUNCTION rebase.<name>`
+  move, but a database 0.40 creates (a new preview, a branch, a test container) has only
+  a minimal `rebase` schema — the stamp and the helper wrappers, no views over your
+  tables — and a script that runs `CREATE OR REPLACE FUNCTION rebase.<name>`
   after the move replaces a compatibility wrapper, not your function in `cora`.
 
 ### Rolling deploys

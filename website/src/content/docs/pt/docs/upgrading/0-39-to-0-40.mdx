@@ -1,5 +1,5 @@
 ---
-sourceHash: e0c37275bd015656
+sourceHash: ba93cf250974a27e
 slug: pt/docs/upgrading/0-39-to-0-40
 title: Atualizando da 0.39 para a 0.40
 sidebar_label: 0.39 → 0.40
@@ -90,7 +90,8 @@ imprime o SQL abaixo.
   ferramenta de migração, uma função criada à mão. Faça-o usar `cora.` antes de implantar a
   0.40. Num banco já movido, o schema de compatibilidade ainda responde a `rebase.` pelo que
   existia na mudança, mas um banco criado pela 0.40 (um preview novo, um branch, um container
-  de teste) não tem o schema `rebase`, e um script que executa
+  de teste) tem só um schema `rebase` mínimo — o selo e os wrappers das funções auxiliares, sem
+  views sobre as suas tabelas —, e um script que executa
   `CREATE OR REPLACE FUNCTION rebase.<nome>` depois da mudança substitui um wrapper de
   compatibilidade, não a sua função em `cora`.
 

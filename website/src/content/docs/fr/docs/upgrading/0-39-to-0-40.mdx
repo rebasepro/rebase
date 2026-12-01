@@ -1,5 +1,5 @@
 ---
-sourceHash: e0c37275bd015656
+sourceHash: ba93cf250974a27e
 slug: fr/docs/upgrading/0-39-to-0-40
 title: Passer de la 0.39 à la 0.40
 sidebar_label: 0.39 → 0.40
@@ -94,7 +94,8 @@ ci-dessous.
   migration, une fonction créée à la main. Faites-lui dire `cora.` avant de déployer la 0.40.
   Sur une base déjà déplacée, le schéma de compatibilité répond encore à `rebase.` pour ce qui
   existait au moment du déplacement, mais une base que crée la 0.40 (une nouvelle preview, une
-  branche, un conteneur de test) n'a pas de schéma `rebase`, et un script qui exécute
+  branche, un conteneur de test) n'a qu'un schéma `rebase` minimal — le tampon et les enveloppes
+  des fonctions d'aide, aucune vue sur vos tables —, et un script qui exécute
   `CREATE OR REPLACE FUNCTION rebase.<nom>` après le déplacement remplace une enveloppe de
   compatibilité, pas votre fonction dans `cora`.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: e0c37275bd015656
+sourceHash: ba93cf250974a27e
 slug: it/docs/upgrading/0-39-to-0-40
 title: Aggiornare dalla 0.39 alla 0.40
 sidebar_label: 0.39 → 0.40
@@ -91,7 +91,8 @@ qualsiasi cosa — e stampa l'SQL qui sotto.
   migrazione, una funzione creata a mano. Fallo puntare a `cora.` prima di distribuire la 0.40.
   Su un database già spostato lo schema di compatibilità risponde ancora a `rebase.` per ciò
   che esisteva al momento dello spostamento, ma un database creato dalla 0.40 (una nuova
-  preview, un branch, un container di test) non ha lo schema `rebase`, e uno script che esegue
+  preview, un branch, un container di test) ha solo uno schema `rebase` minimo — il timbro e i
+  wrapper degli helper, nessuna vista sulle tue tabelle —, e uno script che esegue
   `CREATE OR REPLACE FUNCTION rebase.<nome>` dopo lo spostamento sostituisce un wrapper di
   compatibilità, non la tua funzione in `cora`.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: e0c37275bd015656
+sourceHash: ba93cf250974a27e
 slug: es/docs/upgrading/0-39-to-0-40
 title: Actualizar de 0.39 a 0.40
 sidebar_label: 0.39 → 0.40
@@ -91,7 +91,8 @@ nada— e imprime el SQL de abajo.
   migraciones, una función que creaste a mano—. Haz que diga `cora.` antes de desplegar la
   0.40. En una base de datos ya mudada, el esquema de compatibilidad sigue respondiendo a
   `rebase.` para lo que existía en la mudanza, pero una base de datos que crea la 0.40 (una
-  preview nueva, una rama, un contenedor de pruebas) no tiene esquema `rebase`, y un script
+  preview nueva, una rama, un contenedor de pruebas) solo tiene un esquema `rebase` mínimo —el
+  sello y los envoltorios de las funciones auxiliares, sin vistas sobre tus tablas—, y un script
   que ejecuta `CREATE OR REPLACE FUNCTION rebase.<nombre>` después de la mudanza sustituye un
   envoltorio de compatibilidad, no tu función en `cora`.
 

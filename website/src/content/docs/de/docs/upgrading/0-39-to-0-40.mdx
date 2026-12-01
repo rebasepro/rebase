@@ -1,5 +1,5 @@
 ---
-sourceHash: e0c37275bd015656
+sourceHash: ba93cf250974a27e
 slug: de/docs/upgrading/0-39-to-0-40
 title: Upgrade von 0.39 auf 0.40
 sidebar_label: 0.39 → 0.40
@@ -92,7 +92,8 @@ er etwas umbenennt – und gibt das SQL unten aus.
   Migrationswerkzeug, eine von Hand angelegte Funktion. Stellen Sie es auf `cora.` um, bevor
   Sie 0.40 deployen. Auf einer umgezogenen Datenbank beantwortet das Kompatibilitätsschema
   `rebase.` weiterhin für das, was beim Umzug existierte; eine Datenbank, die 0.40 anlegt
-  (eine neue Preview, ein Branch, ein Testcontainer), hat aber kein Schema `rebase`, und ein
+  (eine neue Preview, ein Branch, ein Testcontainer), hat aber nur ein minimales Schema `rebase`
+  – den Stempel und die Helfer-Wrapper, keine Views über Ihre Tabellen –, und ein
   Skript, das nach dem Umzug `CREATE OR REPLACE FUNCTION rebase.<name>` ausführt, ersetzt
   einen Kompatibilitäts-Wrapper, nicht Ihre Funktion in `cora`.
 
