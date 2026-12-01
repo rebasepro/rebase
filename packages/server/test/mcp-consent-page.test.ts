@@ -97,7 +97,8 @@ function mount(html: string, respond: Responder, storage?: Map<string, string>) 
     };
     const localStorage = storage && {
         getItem: (key: string) => storage.get(key) ?? null,
-        setItem: (key: string, value: string) => { storage.set(key, value); }
+        setItem: (key: string, value: string) => { storage.set(key, value); },
+        removeItem: (key: string) => { storage.delete(key); }
     };
     vm.runInNewContext(script, { document, fetch, JSON, Promise, Error, setTimeout, Date, ...(localStorage && { localStorage }) });
 
@@ -318,9 +319,11 @@ describe("consent page: someone signed in to this app in this browser", () => {
         await page.submit();
         expect(page.calls.map(c => [c.url, c.body])).toEqual([["/api/auth/refresh", { refreshToken: "console-refresh" }]]);
         expect(page.el("session_token").value).toBe("renewed");
-        expect(JSON.parse(storage.get("rebase_auth")!)).toEqual({
+        // Handed back under the SDK's key since the rename, the pre-rename one cleared.
+        expect(JSON.parse(storage.get("corabase_auth")!)).toEqual({
             accessToken: "renewed", refreshToken: "rotated", expiresAt: 123, user: { email: "dev@example.com" }
         });
+        expect(storage.has("rebase_auth")).toBe(false);
     });
 
     it("falls back to signing in here when the session cannot be renewed", async () => {

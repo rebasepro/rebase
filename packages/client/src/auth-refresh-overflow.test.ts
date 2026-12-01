@@ -34,7 +34,7 @@ function transport(): Transport {
 /** Storage already holding a session expiring `days` from now. */
 function storageWithSession(days: number) {
     const storage = createMemoryStorage();
-    storage.setItem("rebase_auth", JSON.stringify({
+    storage.setItem("corabase_auth", JSON.stringify({
         accessToken: "at",
         refreshToken: "rt",
         expiresAt: Date.now() + days * 24 * 60 * 60 * 1000,

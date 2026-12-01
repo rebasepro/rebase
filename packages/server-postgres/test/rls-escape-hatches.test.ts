@@ -153,7 +153,7 @@ describe("the admin-request companions (cora_admin_request)", () => {
         // dropped only when the one there is not what a boot writes for it.
         const kept = adminRequestPolicyName("tasks_default_admin_read");
         expect(ddl).not.toContain(`DROP POLICY IF EXISTS "${kept}"`);
-        expect(ddl).toMatch(new RegExp(`DO \\$rebase_companion\\$[\\s\\S]*?policyname = '${kept}'[\\s\\S]*?p\\.cmd = 'SELECT'`));
+        expect(ddl).toMatch(new RegExp(`DO \\$corabase_companion\\$[\\s\\S]*?policyname = '${kept}'[\\s\\S]*?p\\.cmd = 'SELECT'`));
     });
 });
 

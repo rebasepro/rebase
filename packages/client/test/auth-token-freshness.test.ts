@@ -23,7 +23,7 @@ import { createCorabaseClient } from "../src/index";
  */
 
 const HOUR = 3_600_000;
-const STORAGE_KEY = "rebase_auth";
+const STORAGE_KEY = "corabase_auth";
 const USER_ROWS = [{ id: "mine" }];
 const PUBLIC_ROWS = [{ id: "public" }];
 

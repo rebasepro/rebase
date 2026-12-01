@@ -42,8 +42,13 @@ const DEFAULT_CLOUD_URL = "https://app.corabase.dev";
  */
 const LEGACY_CLOUD_URLS: readonly string[] = ["https://app.rebase.pro"];
 
-/** The storage key the SDK's auth module reads/writes the session under. */
-const SDK_SESSION_KEY = "rebase_auth";
+/**
+ * The storage key the SDK's auth module reads/writes the session under. It
+ * must be the SDK's own: the SDK also asks for, and on a save removes, its
+ * pre-rename key (`rebase_auth`), which this storage answers with nothing and
+ * ignores, so the credentials file is never cleared by that move.
+ */
+const SDK_SESSION_KEY = "corabase_auth";
 
 /** ~/.rebase/credentials.json — one file, many hosts. */
 function credentialsPath(): string {

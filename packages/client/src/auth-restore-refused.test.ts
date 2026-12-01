@@ -30,7 +30,7 @@ function storageHoldingExpired(): AuthStorage {
         expiresAt: Date.now() - 60_000,
         user: { uid: "u1", email: null, displayName: null, photoURL: null, providerId: "password", isAnonymous: false }
     };
-    storage.setItem("rebase_auth", JSON.stringify(session));
+    storage.setItem("corabase_auth", JSON.stringify(session));
     return storage;
 }
 

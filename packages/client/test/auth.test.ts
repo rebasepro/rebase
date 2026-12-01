@@ -76,17 +76,28 @@ describe("createAuth", () => {
         it("restores session from storage if token is still valid", () => {
             const storage = createMemoryStorage();
             const session = mockSessionObj(Date.now() + 1000000);
-            storage.setItem("rebase_auth", JSON.stringify(session));
+            storage.setItem("corabase_auth", JSON.stringify(session));
 
             const auth = createAuth(transport, { storage });
             expect(auth.getSession()?.accessToken).toBe("fake-jwt");
             expect(transport.setToken).toHaveBeenCalledWith("fake-jwt");
         });
 
+        it("restores a session a pre-rename client stored under rebase_auth, and moves it to corabase_auth", () => {
+            const storage = createMemoryStorage();
+            const session = mockSessionObj(Date.now() + 1000000);
+            storage.setItem("rebase_auth", JSON.stringify(session));
+
+            const auth = createAuth(transport, { storage });
+            expect(auth.getSession()?.accessToken).toBe("fake-jwt");
+            expect(storage.getItem("corabase_auth")).toBe(JSON.stringify(session));
+            expect(storage.getItem("rebase_auth")).toBeNull();
+        });
+
         it("attempts refresh when stored session is expired", async () => {
             const storage = createMemoryStorage();
             const expiredSession = mockSessionObj(Date.now() - 1000);
-            storage.setItem("rebase_auth", JSON.stringify(expiredSession));
+            storage.setItem("corabase_auth", JSON.stringify(expiredSession));
 
             const newExpiry = Date.now() + 3600000;
             // Mock the refresh fetch call
@@ -113,7 +124,7 @@ accessToken: "refreshed-jwt" }
 
         it("skips session restore when persistSession is false", () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj()));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj()));
 
             const auth = createAuth(transport, { storage,
 persistSession: false });
@@ -122,7 +133,7 @@ persistSession: false });
 
         it("does not restore session with missing/corrupt storage data", () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", "not-valid-json");
+            storage.setItem("corabase_auth", "not-valid-json");
 
             const auth = createAuth(transport, { storage });
             expect(auth.getSession()).toBeNull();
@@ -130,7 +141,7 @@ persistSession: false });
 
         it("does not restore session without accessToken", () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify({ refreshToken: "rt",
+            storage.setItem("corabase_auth", JSON.stringify({ refreshToken: "rt",
 expiresAt: Date.now() + 100000 }));
 
             const auth = createAuth(transport, { storage });
@@ -140,7 +151,7 @@ expiresAt: Date.now() + 100000 }));
         it("resolves isInitialized after restore", async () => {
             const storage = createMemoryStorage();
             const session = mockSessionObj(Date.now() + 1000000);
-            storage.setItem("rebase_auth", JSON.stringify(session));
+            storage.setItem("corabase_auth", JSON.stringify(session));
 
             const auth = createAuth(transport, { storage });
             await expect(auth.isInitialized()).resolves.toBeUndefined();
@@ -185,7 +196,7 @@ expiresAt: Date.now() + 100000 }));
 
         it("resolves isInitialized after failed restore", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", "invalid-json");
+            storage.setItem("corabase_auth", "invalid-json");
 
             const auth = createAuth(transport, { storage });
             await expect(auth.isInitialized()).resolves.toBeUndefined();
@@ -195,7 +206,7 @@ expiresAt: Date.now() + 100000 }));
         it("resolves isInitialized after background refresh on boot", async () => {
             const storage = createMemoryStorage();
             const expiredSession = mockSessionObj(Date.now() - 1000);
-            storage.setItem("rebase_auth", JSON.stringify(expiredSession));
+            storage.setItem("corabase_auth", JSON.stringify(expiredSession));
 
             let resolveFetch: (val: Response) => void;
             const fetchPromise = new Promise<Response>(resolve => { resolveFetch = resolve; });
@@ -258,7 +269,7 @@ expiresAt: Date.now() + 100000 }));
         it("retries instead of signing out on a transient refresh failure (5xx)", async () => {
             const storage = createMemoryStorage();
             // Valid session but within the refresh buffer → schedules an immediate refresh.
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj(Date.now() + 60000)));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj(Date.now() + 60000)));
             mockFetch.mockResolvedValueOnce(jsonResponse({ error: { message: "boom", code: "INTERNAL" } }, 500, "Server Error"));
 
             const auth = createAuth(transport, { storage });
@@ -273,7 +284,7 @@ expiresAt: Date.now() + 100000 }));
 
         it("signs out on a fatal refresh failure (invalid token)", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj(Date.now() + 60000)));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj(Date.now() + 60000)));
             mockFetch.mockResolvedValueOnce(jsonResponse({ error: { message: "bad", code: "INVALID_TOKEN" } }, 401, "Unauthorized"));
 
             const auth = createAuth(transport, { storage });
@@ -288,7 +299,7 @@ expiresAt: Date.now() + 100000 }));
             const consoleError = jest.spyOn(console, "error").mockImplementation(() => undefined);
             try {
                 const storage = createMemoryStorage();
-                storage.setItem("rebase_auth", JSON.stringify(mockSessionObj(Date.now() + 60000)));
+                storage.setItem("corabase_auth", JSON.stringify(mockSessionObj(Date.now() + 60000)));
                 mockFetch.mockImplementation(async () => jsonResponse({
                         error: { message: "refreshToken: Too small: expected string to have >=1 characters", code: "INVALID_INPUT" }
                     }, 400, "Bad Request"));
@@ -315,7 +326,7 @@ expiresAt: Date.now() + 100000 }));
     describe("handleUnauthorized", () => {
         it("refreshes and reports retryable", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj()));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj()));
             const auth = createAuth(transport, { storage });
 
             mockFetch.mockResolvedValueOnce(jsonResponse({
@@ -332,7 +343,7 @@ expiresAt: Date.now() + 100000 }));
 
         it("signs out when the refresh token itself is rejected", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj()));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj()));
             const auth = createAuth(transport, { storage });
             const listener = jest.fn();
             auth.onAuthStateChange(listener);
@@ -341,13 +352,13 @@ expiresAt: Date.now() + 100000 }));
 
             await expect(auth.handleUnauthorized()).resolves.toBe(false);
             expect(auth.getSession()).toBeNull();
-            expect(storage.getItem("rebase_auth")).toBeNull();
+            expect(storage.getItem("corabase_auth")).toBeNull();
             expect(listener).toHaveBeenCalledWith("SIGNED_OUT", null);
         });
 
         it("keeps the session on a transient failure", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj()));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj()));
             const auth = createAuth(transport, { storage });
             const listener = jest.fn();
             auth.onAuthStateChange(listener);
@@ -361,7 +372,7 @@ expiresAt: Date.now() + 100000 }));
 
         it("signs out when the session has no refresh token to spend", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify({ ...mockSessionObj(),
+            storage.setItem("corabase_auth", JSON.stringify({ ...mockSessionObj(),
 refreshToken: "" }));
             const auth = createAuth(transport, { storage });
             const listener = jest.fn();
@@ -518,7 +529,7 @@ user: mockUser }));
     describe("signOut", () => {
         it("clears session, storage, notifies listeners, calls backend", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj()));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj()));
 
             const auth = createAuth(transport, { storage });
             expect(auth.getSession()?.accessToken).toEqual("fake-jwt");
@@ -530,7 +541,7 @@ user: mockUser }));
             await auth.signOut();
 
             expect(auth.getSession()).toBeNull();
-            expect(storage.getItem("rebase_auth")).toBeNull();
+            expect(storage.getItem("corabase_auth")).toBeNull();
             expect(transport.setToken).toHaveBeenCalledWith(null);
             expect(listener).toHaveBeenCalledWith("SIGNED_OUT", null);
             expect(mockFetch).toHaveBeenCalledWith("http://localhost/api/v1/auth/logout", {
@@ -542,7 +553,7 @@ user: mockUser }));
 
         it("handles backend logout failure gracefully", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj()));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj()));
 
             const auth = createAuth(transport, { storage });
             mockFetch.mockRejectedValueOnce(new Error("Network error"));
@@ -582,7 +593,7 @@ user: mockUser }));
     describe("refreshSession", () => {
         it("refreshes token and updates storage", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj()));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj()));
             const auth = createAuth(transport, { storage });
 
             mockFetch.mockResolvedValueOnce(jsonResponse({
@@ -626,7 +637,7 @@ user: mockUser }));
 
         it("emits TOKEN_REFRESHED event", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj()));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj()));
             const auth = createAuth(transport, { storage });
 
             const listener = jest.fn();
@@ -646,7 +657,7 @@ user: mockUser }));
 
         it("preserves user data on refresh", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj()));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj()));
             const auth = createAuth(transport, { storage });
 
             mockFetch.mockResolvedValueOnce(jsonResponse({
@@ -663,7 +674,7 @@ user: mockUser }));
 
         it("populates user from the /refresh response body when present", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj()));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj()));
             const auth = createAuth(transport, { storage });
 
             mockFetch.mockResolvedValueOnce(jsonResponse({
@@ -692,7 +703,7 @@ user: mockUser }));
             // session token but a blank user object, and a /refresh response
             // that (older backend) does not echo the user.
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify({
+            storage.setItem("corabase_auth", JSON.stringify({
                 accessToken: "fake-jwt",
                 refreshToken: "fake-refresh",
                 expiresAt: Date.now() + 3600000,
@@ -718,7 +729,7 @@ user: mockUser }));
 
         it("throws on refresh failure", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj()));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj()));
             const auth = createAuth(transport, { storage });
 
             mockFetch.mockResolvedValueOnce(jsonResponse({ error: { message: "Refresh token expired" } }, 401, "Unauthorized"));
@@ -728,7 +739,7 @@ user: mockUser }));
 
         it("de-dupes concurrent refreshes into a single request", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj()));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj()));
             const auth = createAuth(transport, { storage });
 
             // Only one refresh response is queued — if the two concurrent calls
@@ -760,7 +771,7 @@ user: mockUser }));
 
         it("updateUser updates session and emits USER_UPDATED", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj()));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj()));
             const auth = createAuth(transport, { storage });
 
             const updatedUser = { ...mockUser,
@@ -1114,7 +1125,7 @@ message: "Sent" });
 
         it("revokeAllSessions clears local state and emits SIGNED_OUT", async () => {
             const storage = createMemoryStorage();
-            storage.setItem("rebase_auth", JSON.stringify(mockSessionObj()));
+            storage.setItem("corabase_auth", JSON.stringify(mockSessionObj()));
             const auth = createAuth(transport, { storage });
 
             const listener = jest.fn();
@@ -1123,7 +1134,7 @@ message: "Sent" });
 
             await auth.revokeAllSessions();
             expect(auth.getSession()).toBeNull();
-            expect(storage.getItem("rebase_auth")).toBeNull();
+            expect(storage.getItem("corabase_auth")).toBeNull();
             expect(transport.setToken).toHaveBeenCalledWith(null);
             expect(listener).toHaveBeenCalledWith("SIGNED_OUT", null);
         });

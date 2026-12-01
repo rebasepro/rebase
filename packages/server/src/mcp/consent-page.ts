@@ -61,7 +61,7 @@ export interface ConsentPageParams {
     mfaVerifyUrl: string;
     /**
      * The existing `POST /auth/refresh`. When this app's own frontend keeps a
-     * session in this browser (the SDK's `rebase_auth` in `localStorage`, on
+     * session in this browser (the SDK's `corabase_auth` in `localStorage`, on
      * this same origin), the page offers to consent as that account: on
      * Allow — never before, and never without the press — it uses the
      * session's access token, or renews it here when it has expired and
@@ -295,11 +295,11 @@ export function renderConsentPage(params: ConsentPageParams): string {
   var refreshUrl = ${JSON.stringify(params.refreshUrl ?? "")};
 
   // The session this app's own frontend keeps in this browser, if any: the
-  // SDK's "rebase_auth", on this same origin. Shown by its email; used only
+  // SDK's "corabase_auth" ("rebase_auth" from an SDK before the rename), on this same origin. Shown by its email; used only
   // when the person presses Allow, and sent nowhere but this server.
   var stored = null;
   try {
-    var raw = refreshUrl && typeof localStorage !== "undefined" ? JSON.parse(localStorage.getItem("rebase_auth") || "null") : null;
+    var raw = refreshUrl && typeof localStorage !== "undefined" ? JSON.parse(localStorage.getItem("corabase_auth") || localStorage.getItem("rebase_auth") || "null") : null;
     if (raw && typeof raw.accessToken === "string" && raw.user && typeof raw.user.email === "string") stored = raw;
   } catch (e) {
     stored = null;
@@ -447,7 +447,7 @@ export function renderConsentPage(params: ConsentPageParams): string {
         expiresAt: tokens.accessTokenExpiresAt,
         user: stored.user
       };
-      try { localStorage.setItem("rebase_auth", JSON.stringify(renewed)); } catch (e) { /* the consent still stands */ }
+      try { localStorage.setItem("corabase_auth", JSON.stringify(renewed)); localStorage.removeItem("rebase_auth"); } catch (e) { /* the consent still stands */ }
       return token;
     });
   }

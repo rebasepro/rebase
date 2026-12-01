@@ -14,7 +14,7 @@ import type { AuthChangeEvent, CorabaseSession } from "@corabase/types";
  * storage and still be sent on every request.
  */
 
-const STORAGE_KEY = "rebase_auth";
+const STORAGE_KEY = "corabase_auth";
 const HOUR = 3_600_000;
 
 function jsonResponse(body: unknown, status = 200): Response {

@@ -189,7 +189,13 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
     /** Whether the app passed the storage this client keeps its session in. */
     const ownStorage = opts.storage !== undefined;
 
-    const STORAGE_KEY = "rebase_auth";
+    const STORAGE_KEY = "corabase_auth";
+    /**
+     * Where a client from before the rename to Corabase kept the session. Read
+     * when the new key holds nothing, and moved to it, so a signed-in user stays
+     * signed in across the upgrade; cleared on sign-out with the new one.
+     */
+    const LEGACY_STORAGE_KEY = "rebase_auth";
     const REFRESH_BUFFER_MS = 120000;
     /**
      * The largest delay `setTimeout` can hold — 2^31 - 1 ms, about 24.8 days.
@@ -392,12 +398,14 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
         if (!persistSession || authFlowMode === "cookie") return;
         try {
             storage.setItem(STORAGE_KEY, JSON.stringify(session));
+            storage.removeItem(LEGACY_STORAGE_KEY);
         } catch (e) { /* ignore */ }
     }
 
     function clearStoredSession() {
         try {
             storage.removeItem(STORAGE_KEY);
+            storage.removeItem(LEGACY_STORAGE_KEY);
         } catch (e) { /* ignore */ }
     }
 
@@ -405,6 +413,13 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
         try {
             const raw = storage.getItem(STORAGE_KEY);
             if (raw) return JSON.parse(raw) as CorabaseSession;
+            const legacy = storage.getItem(LEGACY_STORAGE_KEY);
+            if (legacy) {
+                const session = JSON.parse(legacy) as CorabaseSession;
+                storage.setItem(STORAGE_KEY, legacy);
+                storage.removeItem(LEGACY_STORAGE_KEY);
+                return session;
+            }
         } catch (e) { /* ignore */ }
         return null;
     }
