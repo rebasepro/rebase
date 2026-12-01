@@ -59,7 +59,8 @@ const CORA_SCHEMA_ONLY_TABLES: readonly string[] = [
   "roles",
   // the legacy roles junction, migrated into `users.roles` and dropped at boot
   "user_roles",
-  // auth and MCP stores
+  // auth and MCP stores (the MCP ones are also withheld from the request
+  // roles in `cora`: `CORA_SCHEMA_WITHHELD_TABLES`)
   "auth_device_logins",
   "oauth_clients",
   "oauth_authorization_codes",

@@ -1,5 +1,5 @@
 ---
-sourceHash: f62d414fedb4230b
+sourceHash: 0eee72843c1c8c16
 title: Datenbank-Befehle
 sidebar_label: Datenbank-Befehle
 description: Die rebase db-Befehle – push, generate und migrate, Backups und Wiederherstellungen, Abrufen einer Kopie, der Connection-String, die verwaltete Entwicklungsdatenbank und Branches.
@@ -379,7 +379,9 @@ für Atlas und stoppt es nach Abschluss des Befehls. Auf diese Weise wird dort e
 umbenannt oder eingeschränkt: `cora dev` fügt immer nur hinzu. Die Schutzabfrage für destruktive Operationen
 ist dieselbe wie überall. Damit Atlas stattdessen einen Abgleich mit einer eigenen leeren Datenbank
 durchführt, setzen Sie `CORABASE_ATLAS_DEV_URL` darauf; Corabase erstellt oder löscht keine auf diese
-Weise benannte Datenbank.
+Weise benannte Datenbank. Außerhalb der verwalteten Datenbank startet `cora` dasselbe temporäre
+PGlite, wann immer die Rolle Atlas' `<db>_dev_diff` nicht erstellen darf, wie bei den meisten
+verwalteten Hosts und auf Corabase Cloud.
 
 `branch` wird dort verweigert. Ein `CREATE DATABASE ... TEMPLATE`
 auf PGlite schreibt nur einen Katalogeintrag und kopiert nichts, sodass der Branch

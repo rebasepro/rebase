@@ -176,7 +176,7 @@ pnpm exec cora db push --dry-run --database-url '<your DATABASE_URL>'
 
 Read the SQL the dry run prints, then run it again without `--dry-run`. A change that drops data also needs `--allow-destructive`.
 
-`db push` plans every change in a scratch copy of the schema, in a database named after yours with `_dev_diff` on the end. Create it once on the database's **Access** tab, owned by the same role as your database.
+`db push` plans every change in a scratch copy of the schema, in a database named after yours with `_dev_diff` on the end. When your role may not create it, `cora` plans in a throwaway in-memory PGlite instead, with no setup. To plan against the same Postgres version as production (PGlite is PostgreSQL 18), create it once on the database's **Access** tab, owned by the same role as your database.
 
 For versioned migrations, commit migration files with `cora db generate` and run `pnpm exec cora db migrate --database-url '<your DATABASE_URL>'` from a checkout before you push. Out Plane has no release step that runs before a deploy.
 

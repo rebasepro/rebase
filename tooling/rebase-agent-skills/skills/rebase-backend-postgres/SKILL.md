@@ -545,7 +545,8 @@ A project has no `drizzle.config.ts` and runs no `drizzle-kit`: do not create on
   every run (see above). Migrations go to `backend/drizzle/migrations/`, with
   Atlas's `atlas.sum` beside them.
 - Atlas plans against a second, empty database: `<db>_dev_diff` on a real server,
-  a throwaway in-memory PGlite on the managed one, or the one
+  a throwaway in-memory PGlite on the managed one (and on a real server whose
+  role may not create databases, such as a Corabase Cloud tenant), or the one
   `CORABASE_ATLAS_DEV_URL` names.
 - **Only tables declared in `backend/schema` (and their many-to-many junctions) are in
   scope.** Every other table is excluded from the diff, so Atlas never drops it;

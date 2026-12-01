@@ -1,5 +1,5 @@
 ---
-sourceHash: eac2d00a5bb531b3
+sourceHash: f7cc470ad229ac79
 title: Corabase auf Hostman bereitstellen
 description: Ein rebase init-Projekt auf Hostman bereitstellen – App Platform mit Managed PostgreSQL und S3-Speicher oder ein Cloud-Server mit der projekteigenen Compose-Datei.
 sidebar_label: Hostman
@@ -137,10 +137,10 @@ Jede Änderung, die nicht rein additiv ist – eine umbenannte Spalte, ein einge
 pnpm exec cora db push --dry-run --database-url '<connection string>'
 ```
 
-Prüfen Sie das SQL, das der Testlauf (Dry-Run) ausgibt, und führen Sie den Befehl anschließend ohne `--dry-run` erneut aus. Zwei Dinge müssen bei Managed PostgreSQL zuvor eingerichtet werden:
+Prüfen Sie das SQL, das der Testlauf (Dry-Run) ausgibt, und führen Sie den Befehl anschließend ohne `--dry-run` erneut aus. Zwei Dinge sollten Sie vorher über Managed PostgreSQL wissen:
 
 - **Erreichbarkeit.** Eine Datenbank in einem privaten Netzwerk ist von Ihrem Laptop aus nicht erreichbar. Aktivieren Sie für diese Dauer den öffentlichen Zugriff oder führen Sie den Befehl von einem Server im selben Netzwerk aus.
-- **Die Scratch-Datenbank.** `db push` plant jede Änderung in einer Wegwerf-Kopie des Schemas in einer Datenbank, die nach Ihrer benannt ist und auf `_dev_diff` endet. Weisen Sie `gen_user` das **CREATEDB**-Privileg zu oder erstellen Sie `default_db_dev_diff` einmalig über das Panel. Beides ist auf der kleinsten Konfiguration nicht möglich.
+- **Die Scratch-Datenbank.** `db push` plant jede Änderung in einer Wegwerf-Kopie des Schemas in einer Datenbank, die nach Ihrer benannt ist und auf `_dev_diff` endet. Darf `gen_user` sie nicht erstellen, plant `cora` stattdessen in einem flüchtigen In-Memory-PGlite, sodass hierfür keine Einrichtung nötig ist, auch nicht auf der kleinsten Konfiguration. Um gegen dieselbe Postgres-Version wie in der Produktion zu planen (PGlite ist PostgreSQL 18), weisen Sie `gen_user` das **CREATEDB**-Privileg zu oder erstellen Sie `default_db_dev_diff` einmalig über das Panel – auf jeder Konfiguration außer der kleinsten.
 
 Für versionierte Migrationen committen Sie Migrationsdateien mit `cora db generate` und führen stattdessen `cora db migrate` als Release-Schritt aus.
 

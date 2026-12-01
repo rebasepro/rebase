@@ -14,13 +14,19 @@
  * dropped again: the next push finds it there and takes it for one made by hand.
  */
 import { buildAtlasArgs, takesDevUrl } from "../src/schema/atlas-argv";
-import { atlasFailedBeforePlanning, CommandStopped, ScratchDatabase } from "../src/cli-scratch-database";
+import {
+    atlasFailedBeforePlanning,
+    CommandStopped,
+    DevDatabaseUnavailable,
+    ScratchDatabase,
+    type ScratchCreation
+} from "../src/cli-scratch-database";
 
 const URL = "postgres://u:p@localhost:5432/app";
 const DEV_URL = "postgres://u:p@localhost:5432/app_dev_diff";
 
 function scratch(createsIt: boolean) {
-    const create = jest.fn(async () => createsIt);
+    const create = jest.fn(async (): Promise<ScratchCreation> => ({ kind: createsIt ? "created" : "existed" }));
     const drop = jest.fn(async () => {});
     return { create, drop, database: new ScratchDatabase({ create, drop }) };
 }
@@ -173,5 +179,61 @@ describe("which Atlas calls need the scratch database", () => {
 
     it("is not needed by `migrate apply`, which `db migrate` runs", () => {
         expect(takesDevUrl("migrate", ["apply", "--dir", "file://drizzle/migrations"])).toBe(false);
+    });
+});
+
+/**
+ * A role that owns its database and may not create another — a Corabase Cloud
+ * tenant — cannot make the scratch database. The command plans against the
+ * empty database `cora` supplies instead, or stops on the cause.
+ */
+describe("the scratch database when it cannot be created", () => {
+    const refused = Object.assign(new Error("permission denied to create database"), { code: "42501" });
+    const SUPPLIED = "postgres://postgres:postgres@127.0.0.1:61234/postgres";
+
+    function refusing(fallback?: () => Promise<string | undefined>) {
+        const create = jest.fn(async (): Promise<ScratchCreation> => ({ kind: "failed", error: refused }));
+        const drop = jest.fn(async () => {});
+        const offered = fallback ? jest.fn(fallback) : undefined;
+        return { create, drop, offered, database: new ScratchDatabase({ create, drop, fallback: offered }) };
+    }
+
+    it("plans against the database the fallback supplies, and asks for it once per command", async () => {
+        const { database, create, drop, offered } = refusing(async () => SUPPLIED);
+
+        await database.around(async () => {
+            expect(await database.ensure(URL, DEV_URL)).toBe(SUPPLIED);
+            expect(await database.ensure(URL, DEV_URL)).toBe(SUPPLIED);
+        });
+
+        expect(offered).toHaveBeenCalledTimes(1);
+        expect(offered).toHaveBeenCalledWith(refused, DEV_URL);
+        expect(create).toHaveBeenCalledTimes(1);
+        // Not ours: the CLI that started it stops it.
+        expect(drop).not.toHaveBeenCalled();
+    });
+
+    it("stops on the cause when nothing is offered", async () => {
+        const { database } = refusing(async () => undefined);
+
+        const stopped = database.ensure(URL, DEV_URL);
+
+        await expect(stopped).rejects.toBeInstanceOf(DevDatabaseUnavailable);
+        await expect(stopped).rejects.toMatchObject({ cause: refused, devDatabaseUrl: DEV_URL, fallbackError: undefined });
+    });
+
+    it("stops on the cause, and says why, when the fallback could not start one", async () => {
+        const { database } = refusing(async () => { throw new Error("Cannot find package '@electric-sql/pglite'"); });
+
+        await expect(database.ensure(URL, DEV_URL)).rejects.toMatchObject({
+            cause: refused,
+            fallbackError: "Cannot find package '@electric-sql/pglite'"
+        });
+    });
+
+    it("stops on the cause with no fallback at all", async () => {
+        const { database } = refusing();
+
+        await expect(database.ensure(URL, DEV_URL)).rejects.toBeInstanceOf(DevDatabaseUnavailable);
     });
 });

@@ -30,7 +30,14 @@ import { LOCAL_CONNECT_TIMEOUT_MS, LOCAL_QUERY_TIMEOUT_MS } from "../dev-db/loca
 import { DEV_DATABASE_KIND_ENV, devDatabaseKind, type PreparedDatabase } from "../dev-db/prepare";
 import { type DevDatabase } from "../dev-db/resolve";
 import type { AtlasDevDatabase } from "../dev-db/atlas-dev-database";
+import {
+    answerAtlasDevDatabaseRequests,
+    ATLAS_DEV_DATABASE_REQUEST_ENV,
+    onRequestDevDatabase,
+    type OnRequestDevDatabase
+} from "../dev-db/atlas-dev-database-on-request";
 import { declaredAdditionalKeys } from "../dev-db/declared-databases";
+import { runSchemaRenameAnywhere } from "./db-schema-rename-anywhere";
 
 /**
  * The connection string a prepared database actually answers on.
@@ -371,6 +378,31 @@ export async function atlasDevDatabaseFor(
 }
 
 /**
+ * The database an Atlas-backed subcommand plans against when the driver
+ * cannot make its own, started only if the driver asks for it.
+ *
+ * Against a real Postgres the driver creates `<db>_dev_diff`, and a role that
+ * may not create databases — a Corabase Cloud tenant (`app`, NOCREATEDB) — is
+ * refused. The driver then asks over the IPC channel, and this starts the same
+ * throwaway PGlite the managed database uses (see
+ * `dev-db/atlas-dev-database-on-request.ts`).
+ *
+ * `undefined` when there is nothing to offer: a subcommand that is not
+ * Atlas's, or a database already named by `CORABASE_ATLAS_DEV_URL` (the
+ * developer's, or the managed database's from {@link atlasDevDatabaseFor}).
+ */
+export function atlasDevDatabaseOnRequest(
+    rawArgs: string[],
+    env: Readonly<Record<string, string | undefined>>,
+    start: () => Promise<AtlasDevDatabase> = startAtlasDevDatabase
+): OnRequestDevDatabase | undefined {
+    const [domain, subcommand] = commandWords(rawArgs, "db");
+    if (domain !== "db" || !ATLAS_BACKED_SUBCOMMANDS.has(subcommand ?? "")) return undefined;
+    if (env[ATLAS_DEV_URL_ENV]?.trim()) return undefined;
+    return onRequestDevDatabase(start);
+}
+
+/**
  * Stop `cora db branch` before it reports a branch that is not one.
  *
  * **PGlite serves exactly one database**, and this is the second thing that
@@ -542,7 +574,15 @@ export async function resolveDriverCli(): Promise<{
 export async function spawnDriverCli(
     resolved: { projectRoot: string; backendDir: string; pluginCli: string; env: Record<string, string> },
     childArgs: string[],
-    options: { quiet?: boolean } = {}
+    options: {
+        quiet?: boolean;
+        /**
+         * Answer the driver's request for an empty database to plan against
+         * (its scratch database was refused) with the URL this resolves to.
+         * Opens an IPC channel to the driver and tells it so.
+         */
+        atlasDevDatabase?: () => Promise<string>;
+    } = {}
 ): Promise<void> {
     const { projectRoot, backendDir, pluginCli, env } = resolved;
     const stdio = options.quiet ? "pipe" : "inherit";
@@ -554,7 +594,23 @@ export async function spawnDriverCli(
     }
 
     const [command, ...prefix] = tsxLoader ? [process.execPath, "--import", tsxLoader] : [tsxBin ?? "node"];
-    await execa(command, [...prefix, pluginCli, ...childArgs], { cwd: backendDir, stdio, env });
+    const serve = options.atlasDevDatabase;
+    if (!serve) {
+        await execa(command, [...prefix, pluginCli, ...childArgs], { cwd: backendDir, stdio, env });
+        return;
+    }
+    const driver = execa(command, [...prefix, pluginCli, ...childArgs], {
+        cwd: backendDir,
+        stdio,
+        env: { ...env, [ATLAS_DEV_DATABASE_REQUEST_ENV]: "1" },
+        ipc: true
+    });
+    const answering = answerAtlasDevDatabaseRequests(driver, serve);
+    try {
+        await driver;
+    } finally {
+        await answering;
+    }
 }
 
 /** @deprecated Use {@link spawnDriverCli}. Kept as the internal name callers use. */
@@ -654,6 +710,9 @@ export async function runDriverDbCommand(
     // whatever it exits with.
     const atlasDev = await atlasDevDatabaseFor(rawArgs, prepared.database.kind, env);
     if (atlasDev) env[ATLAS_DEV_URL_ENV] = atlasDev.url;
+    // Everywhere else the driver makes its own, and asks for this one only
+    // when it may not (a role without CREATEDB).
+    const onRequest = atlasDevDatabaseOnRequest(rawArgs, env);
     env[INVOCATION_CWD_ENV] = process.cwd();
 
     // Resolved against the directory the developer is standing in, before the
@@ -669,9 +728,10 @@ export async function runDriverDbCommand(
     const childArgs = [...typedArgs, ...schemaDirArgs(projectRoot, typedArgs)];
 
     try {
-        await spawnDriverCli({ projectRoot, backendDir, pluginCli, env }, childArgs, options);
+        await spawnDriverCli({ projectRoot, backendDir, pluginCli, env }, childArgs, { ...options, atlasDevDatabase: onRequest?.url });
     } finally {
         await atlasDev?.stop();
+        await onRequest?.stop();
     }
 
     // A `cora dev` on this database applies schema edits as files are saved,
@@ -735,6 +795,10 @@ export async function dbCommand(subcommand: string | undefined, rawArgs: string[
     // their flags the way the driver's are, and refuse before anything is read,
     // started or copied. See `OWN_SUBCOMMAND_PARSERS`.
     OWN_SUBCOMMAND_PARSERS[subcommand]?.(rawArgs);
+
+    // The rollback tool, with its database on the line, runs from any
+    // directory: it needs nothing from a project.
+    if (subcommand === "schema-rename" && await runSchemaRenameAnywhere(rawArgs)) return;
 
     const projectRoot = requireProjectRoot();
 
@@ -1800,7 +1864,8 @@ const DB_ACTION_HELP: Record<string, { usage: string; summary: string; notes?: s
         summary: "Move a database from the pre-0.40 rebase schema to cora, or back to rebase for a rollback to 0.39.",
         notes: [
             "A provisioning boot, cora db push and cora db migrate already make this move the first time they meet a 0.39 database; run it on its own when your servers do not provision.",
-            "Forward: renames the rebase schema to cora in place (policies follow by OID) and builds the rebase compatibility schema, so the old names keep working. Refuses, changing nothing, when cora_user does not exist and the connection cannot create it, and prints the SQL.",
+            "Forward: renames the rebase schema to cora in place (policies follow by OID) and builds the rebase compatibility schema, so the old names keep working. Refuses, changing nothing, when the connection does not own the rebase schema (run it as the owner), or when its requests run as rebase_user, cora_user does not exist and the connection cannot create it (it prints the SQL).",
+            "With --database-url it also runs outside a project, from any directory: neither direction reads anything from one.",
             "--revert: drops the compatibility schema (refused, naming them, if anything of yours depends on it), renames cora back to rebase and lowers the auth schema stamp to 2. Stop every 0.40 server first: the next one moves the database forward again.",
             "On a terminal --revert asks first; with no terminal it refuses without --yes.",
             DATABASE_FLAGS_HELP

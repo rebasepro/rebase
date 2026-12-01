@@ -42,6 +42,32 @@ describe("warnOnLegacyRlsFunctions", () => {
         expect(warning).not.toContain("(unnamed rule)");
     });
 
+    it("reads raw SQL inside a structured condition and check, however deeply nested", () => {
+        const warning = captureWarning(() => warnOnLegacyRlsFunctions([tableWith("documents",
+            { operation: "select", condition: { kind: "raw", sql: "rebase.uid() IS NOT NULL" } },
+            {
+                operation: "update",
+                condition: {
+                    kind: "and",
+                    operands: [
+                        { kind: "authenticated" },
+                        { kind: "or", operands: [{ kind: "not", operand: { kind: "raw", sql: "rebase.is_banned()" } }, { kind: "rolesOverlap", roles: ["admin"] }] }
+                    ]
+                },
+                check: { kind: "existsIn", table: "team_members", where: { kind: "raw", sql: "user_id = auth.uid()" } }
+            }
+        )]));
+        expect(warning).toContain("documents → rule 1 (select, unnamed): rebase.uid");
+        expect(warning).toContain("documents → rule 2 (update, unnamed): auth.uid() and friends, rebase.is_banned");
+    });
+
+    it("says nothing about a structured condition with no raw SQL, or one that says cora", () => {
+        expect(captureWarning(() => warnOnLegacyRlsFunctions([tableWith("posts",
+            { operation: "select", condition: { status: "published" } },
+            { operation: "update", condition: { kind: "and", operands: [{ kind: "raw", sql: "cora.uid() = owner_id" }, { kind: "authenticated" }] } }
+        )]))).toBeNull();
+    });
+
     it("says nothing about rules that already say cora", () => {
         expect(captureWarning(() => warnOnLegacyRlsFunctions([tableWith("teams", { operation: "select", using: "cora.owns_team(id)" })]))).toBeNull();
     });

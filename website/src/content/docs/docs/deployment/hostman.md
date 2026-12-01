@@ -136,10 +136,10 @@ Any change that is not purely additive — a renamed column, a narrowed type, a 
 pnpm exec cora db push --dry-run --database-url '<connection string>'
 ```
 
-Read the SQL the dry run prints, then run it again without `--dry-run`. Two things to arrange on Managed PostgreSQL first:
+Read the SQL the dry run prints, then run it again without `--dry-run`. Two things to know about Managed PostgreSQL first:
 
 - **Reachability.** A database on a private network is not reachable from your laptop. Enable public access for the duration, or run the command from a server in the same network.
-- **The scratch database.** `db push` plans every change in a throwaway copy of the schema, in a database named after yours with `_dev_diff` on the end. Give `gen_user` the **CREATEDB** privilege, or create `default_db_dev_diff` once from the panel. Neither is possible on the smallest configuration.
+- **The scratch database.** `db push` plans every change in a throwaway copy of the schema, in a database named after yours with `_dev_diff` on the end. When `gen_user` may not create it, `cora` plans in a throwaway in-memory PGlite instead, so this needs no setup, even on the smallest configuration. To plan against the same Postgres version as production (PGlite is PostgreSQL 18), give `gen_user` the **CREATEDB** privilege or create `default_db_dev_diff` once from the panel, on any configuration but the smallest.
 
 For versioned migrations, commit migration files with `cora db generate` and run `cora db migrate` as a release step instead.
 

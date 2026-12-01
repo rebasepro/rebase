@@ -13,6 +13,7 @@ import { COLUMN_TYPES_SQL, type ExistingColumnType } from "./schema/destructive-
 import { UNDECLARABLE_CONSTRAINTS_SQL, undeclaredConstraintExcludes, type ExistingConstraint } from "./schema/undeclarable-constraints";
 import { atlasExcludePattern, excludePatternParts } from "./schema/atlas-exclude";
 import { out, outWarn } from "./cli-output";
+import type { ScratchCreation } from "./cli-scratch-database";
 import { CORABASE_SCHEMA, LEGACY_CORABASE_SCHEMA, type CompiledTable, type TableDescriptor } from "@corabase/types";
 import { resolveTableJunctions, withheldTablesIn } from "@corabase/common";
 import { moduleDir as __helpersDirname } from "./module-dir";
@@ -554,74 +555,75 @@ export function getDevDatabaseUrl(databaseUrl: string): string {
 }
 
 /**
- * Create the scratch database Atlas plans against, and say so when we cannot.
+ * Create the scratch database Atlas plans against, and say what happened.
  *
  * Atlas needs a `--dev-url` — an empty database it can build the desired state
- * in — and this makes `<db>_dev_diff` next to the real one. The whole body used
- * to be wrapped in an empty catch commented "Ignore, let Atlas handle
- * connection failures", and Atlas's version of handling it is `postgres:
- * querying system variables: pq: database "app_dev_diff" does not exist
- * (3D000)` — the symptom, four frames downstream of the cause, with the cause
- * thrown away.
+ * in — and this makes `<db>_dev_diff` next to the real one. A failure is
+ * returned, not thrown and not swallowed: `ScratchDatabase` falls back to an
+ * empty database from elsewhere, or stops with {@link describeDevDatabaseFailure}.
+ * Left to Atlas, it is `postgres: querying system variables: pq: database
+ * "app_dev_diff" does not exist (3D000)` — the symptom, four frames
+ * downstream of the cause, with the cause thrown away.
  *
  * The cause is almost always `42501`: `CREATE DATABASE` is a privilege managed
- * providers do not grant, so this is the first thing a hosted user hits and the
- * one they can do least with.
- *
- * @returns whether the scratch database was created by *this* call — the only
- *          case in which dropping it afterwards is ours to do.
+ * providers do not grant, and a Corabase Cloud tenant's role owns its one
+ * database and may create no other.
  */
-export async function ensureDevDatabaseExists(databaseUrl: string, devDatabaseUrl: string): Promise<boolean> {
-    let devDbName = "";
+export async function createDevDatabase(databaseUrl: string, devDatabaseUrl: string): Promise<ScratchCreation> {
     try {
         const { Client } = await import("pg");
         const parsed = new URL(databaseUrl);
-        devDbName = new URL(devDatabaseUrl).pathname.slice(1);
+        const devDbName = new URL(devDatabaseUrl).pathname.slice(1);
 
         parsed.pathname = "/postgres";
         const client = new Client({ connectionString: parsed.toString() });
         await client.connect();
         try {
             const res = await client.query("SELECT 1 FROM pg_database WHERE datname = $1", [devDbName]);
-            if (res.rowCount === 0) {
-                await client.query(`CREATE DATABASE "${devDbName}"`);
-                out(chalk.gray(`  ✓ Created validation database "${devDbName}"`));
-
-                return true;
-            }
+            if (res.rowCount !== 0) return { kind: "existed" };
+            await client.query(`CREATE DATABASE "${devDbName}"`);
+            out(chalk.gray(`  ✓ Created validation database "${devDbName}"`));
+            return { kind: "created" };
         } finally {
             await client.end();
         }
-    } catch (err) {
-        outWarn(describeDevDatabaseFailure(err, devDbName || "<db>_dev_diff"));
+    } catch (error) {
+        return { kind: "failed", error };
     }
-
-    return false;
 }
 
 /**
- * What went wrong creating the scratch database, and what to do about it.
+ * Why the scratch database could not be made, and every way to supply one.
  *
  * Exported for its test: the `42501` branch is the one that matters and it
  * cannot be provoked without a non-superuser role.
+ *
+ * @param role the role the push connects as (DATABASE_URL's user), for the
+ *        SQL an admin can paste.
+ * @param fallbackError why the CLI, asked for a throwaway database instead,
+ *        could not start one.
  */
-export function describeDevDatabaseFailure(err: unknown, devDbName: string): string {
-    const code = (err as { code?: string } | null)?.code;
+export function describeDevDatabaseFailure(err: unknown, devDbName: string, role?: string, fallbackError?: string): string {
+    const code = typeof err === "object" && err !== null && "code" in err ? err.code : undefined;
     const message = err instanceof Error ? err.message : String(err);
+    const who = `"${(role || "<role>").replace(/"/g, "\"\"")}"`;
 
     const lines = [
-        chalk.yellow(`  ⚠  Could not create the Atlas scratch database "${devDbName}": ${message}`)
+        chalk.red(`  ✗ Atlas plans every change in an empty database, and "${devDbName}" could not be created: ${message}`)
     ];
     if (code === "42501") {
-        lines.push(chalk.gray(
-            "     Atlas plans every change in a throwaway copy of the schema, and CREATE DATABASE\n" +
-            "     is a privilege most managed providers withhold. Two ways forward:\n" +
-            `       • GRANT the role CREATEDB:  ALTER ROLE "<role>" CREATEDB;\n` +
-            `       • or create it once by hand:  CREATE DATABASE "${devDbName}";`
-        ));
-    } else {
-        lines.push(chalk.gray("     Atlas will fail next with `database \"" + devDbName + "\" does not exist (3D000)`, which is this."));
+        lines.push(chalk.gray(`     The role ${who} may not create databases, a privilege most managed providers withhold.`));
     }
+    if (fallbackError) {
+        lines.push(chalk.gray(`     cora could not start a throwaway local one either: ${fallbackError}`));
+    }
+    lines.push(chalk.gray(
+        "     Any one of these lets it plan:\n" +
+        `       • point ${ATLAS_DEV_URL_ENV} at an empty Postgres database Atlas may fill and clear,\n` +
+        "         such as a local one (docker run -d -p 5433:5432 -e POSTGRES_PASSWORD=dev postgres:17);\n" +
+        `       • have an admin create it once:  CREATE DATABASE "${devDbName}" OWNER ${who};\n` +
+        `       • or let the role create it:     ALTER ROLE ${who} CREATEDB;`
+    ));
 
     return lines.join("\n");
 }

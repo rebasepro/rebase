@@ -140,11 +140,33 @@ export const CORABASE_INTERNAL_TABLES: readonly string[] = [
 export const AUTH_USERS_TABLE = { schema: "cora", table: "users" } as const;
 
 /**
+ * Corabase's tables the request roles are kept off in the `cora` schema only,
+ * besides {@link CORABASE_INTERNAL_TABLES}: the auth user table, and the
+ * stores of the OAuth server in front of `/mcp` — client secrets, live
+ * authorization codes, refresh tokens, consents, pending confirmations.
+ *
+ * Named by schema because a project's own `public.users` is its data. The
+ * MCP store revokes its tables when it creates them, but only on a boot with
+ * MCP on: a later boot with it off ran the schema-wide grant and handed the
+ * request role every row of them, with RLS off. Here they are withheld on
+ * every boot, whatever is switched on.
+ */
+export const CORA_SCHEMA_WITHHELD_TABLES: readonly string[] = [
+    AUTH_USERS_TABLE.table,
+    "oauth_clients",
+    "oauth_authorization_codes",
+    "oauth_refresh_tokens",
+    "oauth_consents",
+    "mcp_confirmations"
+];
+
+/**
  * The tables in `schema` the request roles are kept off whenever RLS is off on
- * them: {@link CORABASE_INTERNAL_TABLES}, and in `rebase` the auth user table.
+ * them: {@link CORABASE_INTERNAL_TABLES}, and in `cora`
+ * {@link CORA_SCHEMA_WITHHELD_TABLES}.
  */
 export function withheldTablesIn(schema: string): readonly string[] {
-    return schema === AUTH_USERS_TABLE.schema ? [...CORABASE_INTERNAL_TABLES, AUTH_USERS_TABLE.table] : CORABASE_INTERNAL_TABLES;
+    return schema === AUTH_USERS_TABLE.schema ? [...CORABASE_INTERNAL_TABLES, ...CORA_SCHEMA_WITHHELD_TABLES] : CORABASE_INTERNAL_TABLES;
 }
 
 /**

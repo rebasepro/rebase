@@ -19,7 +19,8 @@ import {
     resolveLocalBin,
     getTableIncludes,
     atlasDevDatabaseUrl,
-    ensureDevDatabaseExists,
+    createDevDatabase,
+    describeDevDatabaseFailure,
     dropDevDatabase,
     applySearchDdl,
     getSearchExcludes,
@@ -82,7 +83,8 @@ import { acceptsExcludeFlag, buildAtlasArgs, migrateApplyArgs, readsRevisions, t
 import { ensureAtlasRevisionsTable } from "./schema/atlas-revisions";
 import { createApplyReportFilter } from "./schema/atlas-apply-report";
 import { nextStepAfterDbGenerate } from "./schema/generate-next-step";
-import { CommandStopped, ScratchDatabase } from "./cli-scratch-database";
+import { CommandStopped, DevDatabaseUnavailable, ScratchDatabase } from "./cli-scratch-database";
+import { requestAtlasDevDatabase } from "./atlas-dev-database-request";
 import { baselineVersionProblem, describeBaselinePlan, latestRecordedMigration, planBaseline } from "./schema/migrate-baseline";
 import { existingTables, provisionedWithoutHistoryProblem, pushOnMigratedDatabaseNote, tablesCreatedBy } from "./schema/migrate-path-guard";
 import { promptConfirm } from "./cli-prompt";
@@ -2641,8 +2643,41 @@ function managedDatabase(): boolean {
 /**
  * The Atlas scratch database this process created, dropped once the db
  * command that needed it succeeds — see `ScratchDatabase`.
+ *
+ * When it cannot be created, `cora` — which spawned this process and said it
+ * answers — is asked for a throwaway empty database instead (see
+ * `atlas-dev-database-request.ts`).
  */
-const scratchDatabase = new ScratchDatabase({ create: ensureDevDatabaseExists, drop: dropDevDatabase });
+const scratchDatabase = new ScratchDatabase({
+    create: createDevDatabase,
+    drop: dropDevDatabase,
+    fallback: async (error, devDatabaseUrl) => {
+        const answer = await requestAtlasDevDatabase();
+        if (!answer) return undefined;
+        if ("error" in answer) throw new Error(answer.error);
+        const reason = error instanceof Error ? error.message : String(error);
+        out(chalk.gray(`  Could not create "${databaseNameIn(devDatabaseUrl)}" (${reason}): planning against a throwaway local database instead.`));
+        return answer.url;
+    }
+});
+
+/** The database a connection string names, for a message; never its credentials. */
+function databaseNameIn(url: string): string {
+    try {
+        return decodeURIComponent(new URL(url).pathname.slice(1));
+    } catch {
+        return "<db>_dev_diff";
+    }
+}
+
+/** The role a connection string logs in as, for the SQL an admin can paste; undefined when it names none. */
+function roleIn(url: string): string | undefined {
+    try {
+        return decodeURIComponent(new URL(url).username) || undefined;
+    } catch {
+        return undefined;
+    }
+}
 
 async function runAtlas(
     domain: "schema" | "migrate",
@@ -2780,11 +2815,21 @@ async function runAtlas(
         outError(chalk.red(`✗ ${err instanceof Error ? err.message : String(err)}`));
         process.exit(1);
     }
-    const devDatabaseUrl = devDatabase.url;
+    let devDatabaseUrl = devDatabase.url;
     // Only for the calls that plan against it: `migrate apply`, `hash` and
     // `status` never read `--dev-url`, so `db migrate` makes no scratch copy.
     // A database `CORABASE_ATLAS_DEV_URL` names is someone else's: not made here.
-    if (takesDevUrl(domain, args) && !devDatabase.named) await scratchDatabase.ensure(databaseUrl, devDatabaseUrl);
+    if (takesDevUrl(domain, args) && !devDatabase.named) {
+        try {
+            devDatabaseUrl = await scratchDatabase.ensure(databaseUrl, devDatabaseUrl);
+        } catch (err) {
+            if (!(err instanceof DevDatabaseUnavailable)) throw err;
+            // Stopped here, on the cause: Atlas would go on to fail with
+            // `database "…_dev_diff" does not exist (3D000)`.
+            outError(describeDevDatabaseFailure(err.cause, databaseNameIn(err.devDatabaseUrl), roleIn(databaseUrl), err.fallbackError));
+            throw new CommandStopped("No empty database to plan against.");
+        }
+    }
 
     // Atlas speaks libpq, which rejects the `sslmode=no-verify` that
     // node-postgres accepts, and defaults to `require` where node-postgres

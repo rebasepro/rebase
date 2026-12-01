@@ -8,6 +8,8 @@
  */
 import chalk from "chalk";
 import { execa } from "execa";
+import fs from "fs";
+import path from "path";
 import { parseCommandArgs, wantsHelp } from "../utils/args";
 import { failAsJson, requireProjectRoot, type JsonFailureIssue } from "../utils/project";
 import { findBackendApp, loadManifest, ManifestError, resolveBackendPaths } from "../manifest";
@@ -20,6 +22,7 @@ import {
     installCommand,
     isDowngrade,
     isExactVersion,
+    pinsNotInstalled,
     planUpgrade,
     rewriteLegacyImports,
     prereleaseChannel,
@@ -76,13 +79,20 @@ ${chalk.bold("What it changes")}
   A project from before the rename (@rebasepro/*) is moved to @corabase/*: its
   dependencies, peerDependencies, overrides, resolutions and catalog entries (and
   the catalog: references to them) are renamed, and every @rebasepro import is
-  rewritten — source files, stylesheets, HTML, tsconfig/jsconfig paths.
+  rewritten — source files, stylesheets, HTML, tsconfig/jsconfig paths — and so
+  is the scope in the agent instruction files (CLAUDE.md, AGENTS.md, .cursorrules,
+  .windsurfrules, .github/copilot-instructions.md, ai-instructions.md).
 
 ${chalk.bold("Agent skills")}
   Once installed, the skills this project has from \`cora skills install\`
   (.claude/skills, .cursor/rules, .agents/skills, …) are refreshed from the CLI
   just installed, for every assistant they are installed for. Skill files you
   edited are kept. A project already on the release gets the refresh too.
+
+${chalk.bold("Running it again")}
+  The pins are written before the install. When the install fails (a registry
+  that cannot be reached), run the same command again: it finds node_modules
+  behind the pins, installs, and does everything after the install.
 
 ${chalk.bold("Examples")}
   cora upgrade                          Move to the newest release on this project's channel
@@ -307,10 +317,14 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
     // imports follow its pins, or it would import packages it no longer installs.
     const rewrittenImports = rewriteLegacyImports(projectRoot, dryRun);
     if (!json && rewrittenImports.length > 0) {
-        console.log(chalk.gray(`  ${dryRun ? "Would rewrite" : "Rewrote"} @rebasepro imports to @corabase in ${rewrittenImports.length} file${rewrittenImports.length === 1 ? "" : "s"}.`));
+        console.log(chalk.gray(`  ${dryRun ? "Would rewrite" : "Rewrote"} @rebasepro imports and agent instructions to @corabase in ${rewrittenImports.length} file${rewrittenImports.length === 1 ? "" : "s"}.`));
     }
     const wrote = !dryRun && plan.writes.length > 0;
-    const install = wrote && flags["--no-install"] !== true;
+    // Pins already on the target with node_modules behind them: a run before
+    // this one moved them and its install never completed. Installing now,
+    // and everything after it, is what finishes that upgrade.
+    const owedInstall = !dryRun && !wrote ? pinsNotInstalled(projectRoot, plan) : [];
+    const install = (wrote || owedInstall.length > 0) && flags["--no-install"] !== true;
     const installer = detectInstaller(projectRoot);
     const [bin, args] = installCommand(installer);
     const installLine = [bin, ...args].join(" ");
@@ -349,7 +363,7 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
         }
     }
 
-    const skills = await refreshSkills(projectRoot, { dryRun, wrote, installed, json }, io);
+    const skills = await refreshSkills(projectRoot, { dryRun, needsInstall: wrote || owedInstall.length > 0, installed, json }, io);
 
     const result: UpgradeResult = {
         target: plan.target,
@@ -363,8 +377,9 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
         skills
     };
 
-    const databaseNotice = wrote ? await runningDatabaseNotice(projectRoot, plan.target) : [];
-    const legacyNotice = legacyLayoutNotice(projectRoot, plan.target);
+    const databaseNotice = wrote || installed ? await runningDatabaseNotice(projectRoot, plan.target) : [];
+    const cloud = cloudLinked(projectRoot);
+    const legacyNotice = legacyLayoutNotice(projectRoot, plan.target, cloud);
 
     if (json) {
         console.log(JSON.stringify(result, null, 2));
@@ -372,7 +387,11 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
         return;
     }
 
-    printOutcome(plan, { dryRun, wrote, installed, installLine, wouldRefuse: dryRun ? downgradeRefusal : null, migrateFirst: legacyNotice.length > 0 });
+    printOutcome(plan, {
+        dryRun, wrote, installed, installLine, owedInstall, cloud,
+        wouldRefuse: dryRun ? downgradeRefusal : null,
+        migrateFirst: legacyNotice.length > 0
+    });
     const skillsNotice = skillsRefreshNotice(skills);
     if (skillsNotice.length > 0) {
         for (const line of skillsNotice) console.log(skills?.reason === "failed" ? chalk.yellow(line) : chalk.gray(line));
@@ -396,22 +415,28 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
  * this process is the release the upgrade moved away from, and the skills it
  * would copy are the ones it shipped with. Runs whenever the project's
  * `node_modules` matches its pins — after an install, and also when nothing
- * moved, so `cora upgrade` on a project already on the newest release still
- * brings skills a dependency bot left behind up to it.
+ * moved and nothing was owed, so `cora upgrade` on a project already on the
+ * newest release still brings skills a dependency bot left behind up to it.
  *
  * Never fails the upgrade: the pins moved and installed, and a skills copy
  * that did not refresh is said, with the command that does it.
  */
 async function refreshSkills(
     projectRoot: string,
-    state: { dryRun: boolean; wrote: boolean; installed: boolean; json: boolean },
+    state: {
+        dryRun: boolean;
+        /** The pins moved, or an earlier run's install never completed: node_modules is behind them. */
+        needsInstall: boolean;
+        installed: boolean;
+        json: boolean;
+    },
     io: UpgradeIo
 ): Promise<SkillsRefresh | null> {
     const { agentsWithInstalledSkills } = await import("./skills");
     const agents: string[] = agentsWithInstalledSkills(projectRoot);
     if (agents.length === 0) return null;
     if (state.dryRun) return { agents, refreshed: false, reason: "dry_run" };
-    if (state.wrote && !state.installed) return { agents, refreshed: false, reason: "not_installed" };
+    if (state.needsInstall && !state.installed) return { agents, refreshed: false, reason: "not_installed" };
     const cli = projectCli(projectRoot);
     if (!cli) return { agents, refreshed: false, reason: "no_project_cli" };
     if (!state.json) console.log(chalk.gray(`  Refreshing agent skills with @corabase/cli ${cli.version}...`));
@@ -532,7 +557,7 @@ const TABLES_LAYOUT_SINCE = "0.31.0-0";
  * wrong next step: the build refuses it. SongBuzz was told exactly that on
  * 2026-11-16, built, and found out from the platform after a full upload.
  */
-function legacyLayoutNotice(projectRoot: string, target: string): string[] {
+function legacyLayoutNotice(projectRoot: string, target: string, cloud: boolean): string[] {
     // Canaries of 0.31 included: `-0` sorts below every prerelease of it.
     if (isDowngrade(TABLES_LAYOUT_SINCE, target)) return [];
     let tablesDir: string;
@@ -547,7 +572,8 @@ function legacyLayoutNotice(projectRoot: string, target: string): string[] {
     if (!legacy) return [];
     return [
         `⚠ This project's tables are still in ${legacy}, and this release builds and deploys ${tablesDir} only.`,
-        `  Run \`${MIGRATE_COMMAND}\` next (\`--dry-run\` first to see the files), commit, then \`cora build\` and \`cora cloud deploy\`.`
+        `  Run \`${MIGRATE_COMMAND}\` next (\`--dry-run\` first to see the files), commit, then ` +
+            (cloud ? "`cora build` and `cora cloud deploy`." : `${OWN_DEPLOY}.`)
     ];
 }
 
@@ -558,6 +584,10 @@ function printOutcome(
         wrote: boolean;
         installed: boolean;
         installLine: string;
+        /** Packages whose pins were already on the target and whose install had not completed: {@link pinsNotInstalled}. */
+        owedInstall: string[];
+        /** Linked to Corabase Cloud ({@link cloudLinked}): the next step is `cora cloud deploy`. */
+        cloud: boolean;
         wouldRefuse: UpgradeRefusal | null;
         /** The project must run the collections codemod before it builds: see {@link legacyLayoutNotice}. */
         migrateFirst?: boolean;
@@ -568,6 +598,24 @@ function printOutcome(
     // alone, and every local override that wins over the pins it did move.
     const leftAlone = plan.skipped.length + plan.overrides.filter(o => o.action === "kept-local").length;
     const entries = (n: number): string => `${n} entr${n === 1 ? "y" : "ies"}`;
+
+    // Nothing to move, but node_modules was behind the pins: the install an
+    // earlier run could not finish. Never "already on" — that is the sentence
+    // that sent a half-upgraded project on without its install.
+    if (!outcome.dryRun && !outcome.wrote && outcome.owedInstall.length > 0) {
+        const packages = outcome.owedInstall.length;
+        if (outcome.installed) {
+            console.log(chalk.green(
+                `✓ The pins were already on ${plan.target}; installed the ${packages} package${packages === 1 ? "" : "s"} an earlier run had not.`));
+            console.log(chalk.gray(`  ${nextStepsLine({ cloud: outcome.cloud, migrateFirst: outcome.migrateFirst === true })}`));
+        } else {
+            console.log(chalk.yellow(
+                `⚠ The pins are on ${plan.target}, but node_modules is not: ${outcome.owedInstall.join(", ")} ${packages === 1 ? "is" : "are"} missing or older.`));
+            console.log(chalk.gray(`  Install with \`${outcome.installLine}\` to finish the upgrade.`));
+        }
+        console.log("");
+        return;
+    }
 
     // Nothing moved is only "already on" the target when nothing was left
     // alone either. A project whose every pin was skipped — a dist-tag, a
@@ -614,11 +662,52 @@ function printOutcome(
     ));
     // The notice printed after this names the step between; this line must not
     // contradict it with "build" as the next thing to type.
-    const build = outcome.migrateFirst ? `\`${MIGRATE_COMMAND}\`, then \`cora build\`` : "`cora build`";
-    if (!outcome.installed) {
-        console.log(chalk.gray(`  Install with \`${outcome.installLine}\`, then run ${build}, then \`cora cloud deploy\`.`));
-    } else {
-        console.log(chalk.gray(`  Run ${build}, then \`cora cloud deploy\`.`));
-    }
+    console.log(chalk.gray(`  ${nextStepsLine({
+        cloud: outcome.cloud,
+        migrateFirst: outcome.migrateFirst === true,
+        install: outcome.installed ? undefined : outcome.installLine
+    })}`));
     console.log("");
+}
+
+/** The deploy step of a project that is not on Corabase Cloud: its own, whatever that is. */
+const OWN_DEPLOY = "build and deploy it the way this project does";
+
+/**
+ * Whether the project is linked to a Corabase Cloud project: a
+ * `.corabase/cloud.json`, or the `.rebase/cloud.json` `cora cloud init`
+ * writes, holding a JSON object.
+ *
+ * Only then is `cora cloud deploy` the next step. A self-hosted app — a
+ * custom runtime, its own Dockerfile or deploy script — was told to deploy to a
+ * platform it has never been linked to.
+ */
+export function cloudLinked(projectRoot: string): boolean {
+    return [path.join(projectRoot, ".corabase", "cloud.json"), path.join(projectRoot, ".rebase", "cloud.json")].some(file => {
+        try {
+            const link: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
+            return typeof link === "object" && link !== null && !Array.isArray(link);
+        } catch {
+            return false;
+        }
+    });
+}
+
+/**
+ * The closing line: what to run after the upgrade, as one sentence. The
+ * install when it did not run, the collections codemod when the project still
+ * needs it, then `cora build` and `cora cloud deploy` on a project linked to
+ * Corabase Cloud ({@link cloudLinked}), or its own build and deploy otherwise.
+ */
+export function nextStepsLine(steps: { cloud: boolean; migrateFirst: boolean; install?: string }): string {
+    const commands = [
+        ...(steps.migrateFirst ? [`\`${MIGRATE_COMMAND}\``] : []),
+        ...(steps.cloud ? ["`cora build`", "`cora cloud deploy`"] : [])
+    ];
+    const run = commands.length > 0 ? `run ${commands.join(", then ")}` : "";
+    const rest = [run, steps.cloud ? "" : OWN_DEPLOY].filter(Boolean).join(", then ");
+    const sentence = steps.install
+        ? `Install with \`${steps.install}\`, then ${rest}`
+        : run ? rest : `Then ${rest}`;
+    return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`;
 }

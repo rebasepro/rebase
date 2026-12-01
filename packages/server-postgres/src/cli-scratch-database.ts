@@ -19,24 +19,76 @@
  * `CREATEDB`) is the user's, and dropping it would put them back at the same
  * refusal next time. An Atlas run that failed before planning (see
  * {@link atlasFailedBeforePlanning}) left nothing in it, and it is dropped.
+ *
+ * When it cannot be created — a role that owns its database and may not
+ * create another, which is a Corabase Cloud tenant and most managed providers
+ * — the command plans against the empty database {@link ScratchDatabaseOps.fallback}
+ * supplies instead, and with none it stops with {@link DevDatabaseUnavailable}
+ * rather than leaving Atlas to fail on a database that does not exist.
  */
 export interface ScratchDatabaseOps {
-    /** Create it if it is missing; `true` only when this call created it. */
-    create(databaseUrl: string, devDatabaseUrl: string): Promise<boolean>;
+    /** Create it if it is missing, and say what happened. Never throws. */
+    create(databaseUrl: string, devDatabaseUrl: string): Promise<ScratchCreation>;
     drop(databaseUrl: string, devDatabaseUrl: string): Promise<void>;
+    /**
+     * Another empty database to plan against, after `create` failed with
+     * `error`: its URL, or `undefined` when there is none. Not ours to drop.
+     */
+    fallback?(error: unknown, devDatabaseUrl: string): Promise<string | undefined>;
+}
+
+/** What {@link ScratchDatabaseOps.create} did. */
+export type ScratchCreation =
+    | { kind: "created" }
+    | { kind: "existed" }
+    | { kind: "failed"; error: unknown };
+
+/**
+ * The scratch database could not be created and nothing else was offered to
+ * plan against. `cause` is why the CREATE failed; `fallbackError`, when there
+ * was somebody to ask, is why they could not supply one.
+ */
+export class DevDatabaseUnavailable extends Error {
+    constructor(
+        readonly cause: unknown,
+        readonly devDatabaseUrl: string,
+        readonly fallbackError?: string
+    ) {
+        super(`Could not create the Atlas scratch database: ${cause instanceof Error ? cause.message : String(cause)}`);
+        this.name = "DevDatabaseUnavailable";
+    }
 }
 
 export class ScratchDatabase {
     private created: { databaseUrl: string; devDatabaseUrl: string } | undefined;
+    /** The database the fallback supplied, used for every later Atlas call of the command. */
+    private supplied: string | undefined;
     private keptAsEvidence = false;
 
     constructor(private readonly ops: ScratchDatabaseOps) {}
 
-    /** Make sure it exists before an Atlas call that plans against it. */
-    async ensure(databaseUrl: string, devDatabaseUrl: string): Promise<void> {
-        if (await this.ops.create(databaseUrl, devDatabaseUrl)) {
-            this.created = { databaseUrl, devDatabaseUrl };
+    /**
+     * Make sure there is an empty database before an Atlas call that plans
+     * against it, and return its URL: `devDatabaseUrl`, or the one the
+     * fallback supplied when that could not be created.
+     *
+     * @throws {DevDatabaseUnavailable} when neither is there.
+     */
+    async ensure(databaseUrl: string, devDatabaseUrl: string): Promise<string> {
+        if (this.supplied) return this.supplied;
+        const creation = await this.ops.create(databaseUrl, devDatabaseUrl);
+        if (creation.kind === "created") this.created = { databaseUrl, devDatabaseUrl };
+        if (creation.kind !== "failed") return devDatabaseUrl;
+
+        let supplied: string | undefined;
+        try {
+            supplied = await this.ops.fallback?.(creation.error, devDatabaseUrl);
+        } catch (err) {
+            throw new DevDatabaseUnavailable(creation.error, devDatabaseUrl, err instanceof Error ? err.message : String(err));
         }
+        if (!supplied) throw new DevDatabaseUnavailable(creation.error, devDatabaseUrl);
+        this.supplied = supplied;
+        return supplied;
     }
 
     /** An Atlas run against it failed: keep it, whatever the command does next. */

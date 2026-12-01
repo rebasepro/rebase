@@ -187,6 +187,74 @@ export class LegacySchemaNotMovedError extends Error {
     }
 }
 
+/** What {@link assertLegacySchemaMovable} found: who runs, who owns `rebase`, and what is missing. */
+export interface LegacySchemaMoveRights {
+    connection: string;
+    owner: string;
+    database: string;
+    /** Whether this connection holds the owner's privileges (or is a superuser). */
+    owns: boolean;
+    /** Whether this connection may create schemas in the database, which `ALTER SCHEMA … RENAME` asks for. */
+    mayCreate: boolean;
+}
+
+/**
+ * Thrown, before anything is changed, when this connection may not rename the
+ * pre-0.40 `rebase` schema: another role owns it, or this one may not create
+ * schemas in the database. A DML-only application role is the usual case: the
+ * owner moves the database once, and the application role boots afterwards.
+ */
+export class LegacySchemaOwnerRequiredError extends Error {
+    readonly rights: LegacySchemaMoveRights;
+
+    constructor(rights: LegacySchemaMoveRights) {
+        const missing = [
+            ...(rights.owns ? [] : [`the schema belongs to "${rights.owner}"`]),
+            ...(rights.mayCreate ? [] : [`"${rights.connection}" may not create schemas in database "${rights.database}"`])
+        ].join(", and ");
+        super(
+            `This database still has the pre-0.40 "${LEGACY_CORABASE_SCHEMA}" schema, and the connection role ` +
+            `"${rights.connection}" cannot move it to "${CORABASE_SCHEMA}": ${missing}. Nothing was changed.\n\n` +
+            `The owner moves it once: run\n\n  cora db schema-rename --database-url <a connection string for "${rights.owner}">\n\n` +
+            `or boot once with that connection string. Then "${rights.connection}" boots as it is. ` +
+            "See https://corabase.dev/docs/upgrading/0-40/"
+        );
+        this.name = "LegacySchemaOwnerRequiredError";
+        this.rights = rights;
+    }
+}
+
+/**
+ * Refuse, before anything is changed, a connection that could not rename the
+ * pre-0.40 schema: `ALTER SCHEMA … RENAME` asks for the schema's owner's
+ * privileges and for CREATE on the database. Without this the move failed
+ * halfway into its transaction with Postgres's bare "must be owner of schema
+ * rebase", or a check that ran first told a story about request roles that
+ * was not this database's. No-op when there is no `rebase` schema.
+ */
+export async function assertLegacySchemaMovable(run: RawSqlRunner): Promise<void> {
+    const [row] = await run(`
+        SELECT current_user AS connection,
+               current_database() AS database,
+               pg_get_userbyid(n.nspowner) AS owner,
+               pg_has_role(current_user, n.nspowner, 'USAGE') AS owns,
+               has_database_privilege(current_database(), 'CREATE') AS may_create
+        FROM pg_namespace n
+        WHERE n.nspname = '${LEGACY_CORABASE_SCHEMA}'
+    `);
+    if (!row) return;
+    const owns = row.owns === true;
+    const mayCreate = row.may_create === true;
+    if (owns && mayCreate) return;
+    throw new LegacySchemaOwnerRequiredError({
+        connection: String(row.connection),
+        owner: String(row.owner),
+        database: String(row.database),
+        owns,
+        mayCreate
+    });
+}
+
 export interface MoveResult {
     /** Whether this call renamed the schema. */
     renamed: boolean;

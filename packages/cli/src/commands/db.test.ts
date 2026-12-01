@@ -14,6 +14,7 @@ import {
     dbExamples,
     ManagedDatabaseRefusal,
     atlasDevDatabaseFor,
+    atlasDevDatabaseOnRequest,
     refuseBranchOnManagedDatabase,
     refuseRestoreOnManagedDatabase
 } from "./db.js";
@@ -118,6 +119,31 @@ describe("absolutizeLocalPathArgs", () => {
         const copy = [...args];
         absolutizeLocalPathArgs(args, ROOT);
         expect(args).toEqual(copy);
+    });
+});
+
+describe("atlasDevDatabaseOnRequest", () => {
+    /**
+     * Against a real Postgres the driver makes `<db>_dev_diff` itself, and a
+     * role without CREATEDB (a Corabase Cloud tenant) is refused. The CLI then
+     * starts a PGlite — only when the driver asks, never up front.
+     */
+    const start = () => vi.fn(async () => ({ url: "postgresql://postgres@127.0.0.1:61003/postgres", stop: vi.fn(async () => undefined) }));
+
+    it.each(["push", "generate", "migrate"])("offers one for db %s, and starts it only when asked", async (sub) => {
+        const starter = start();
+        const offer = atlasDevDatabaseOnRequest(["node", "cora", "db", sub], {}, starter);
+        expect(offer).toBeDefined();
+        expect(starter).not.toHaveBeenCalled();
+        expect(await offer?.url()).toContain("127.0.0.1:61003");
+        expect(starter).toHaveBeenCalledTimes(1);
+    });
+
+    it("offers none for subcommands that do not use Atlas, or when CORABASE_ATLAS_DEV_URL names one", () => {
+        for (const sub of ["backup", "restore", "branch", "pull"]) {
+            expect(atlasDevDatabaseOnRequest(["node", "cora", "db", sub], {}, start())).toBeUndefined();
+        }
+        expect(atlasDevDatabaseOnRequest(["node", "cora", "db", "push"], { CORABASE_ATLAS_DEV_URL: "postgresql://me@localhost/scratch" }, start())).toBeUndefined();
     });
 });
 

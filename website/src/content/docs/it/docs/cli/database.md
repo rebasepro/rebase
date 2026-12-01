@@ -1,5 +1,5 @@
 ---
-sourceHash: f62d414fedb4230b
+sourceHash: 0eee72843c1c8c16
 title: Comandi database
 sidebar_label: Comandi database
 description: I comandi cora db — push, generate e migrate, backup e ripristini, estrazione di una copia, stringa di connessione, database di sviluppo gestito e branch.
@@ -378,7 +378,9 @@ dedicato ad Atlas, per poi arrestarlo al termine del comando. È in questo modo 
 rinominata o ristretta in questo ambiente: `cora dev` si limita sempre e solo ad aggiungere. Il controllo sulle operazioni distruttive è il
 medesimo presente ovunque. Se desideri che Atlas effettui la pianificazione rispetto a un tuo database vuoto,
 imposta `CORABASE_ATLAS_DEV_URL` con il relativo indirizzo; Corabase non creerà né eliminerà
-alcun database specificato in questo modo.
+alcun database specificato in questo modo. Al di fuori del database gestito, `cora` avvia lo stesso
+PGlite temporaneo ogni volta che il ruolo non può creare il `<db>_dev_diff` di Atlas, come sulla
+maggior parte degli host gestiti e su Corabase Cloud.
 
 `branch` non è consentito qui. L'istruzione `CREATE DATABASE ... TEMPLATE`
 eseguita su PGlite registra una voce nel catalogo senza copiare i dati, con la conseguenza che il branch

@@ -5,6 +5,7 @@ import {
     CORABASE_SCHEMA,
     LEGACY_CORABASE_ADMIN_REQUEST_ROLE,
     LEGACY_CORABASE_ADMIN_ROLE,
+    LEGACY_CORABASE_SCHEMA,
     LEGACY_CORABASE_USER_ROLE
 } from "@corabase/types";
 import { CORABASE_USER_ROLE } from "@corabase/common";
@@ -118,11 +119,35 @@ export function coraRolesSetupSql(connectionRole: string | undefined, serverVers
 }
 
 /**
+ * The request roles the pre-0.40 schema recorded (`rebase.schema_meta`,
+ * `request_roles`), read before the move — `undefined` when it recorded none,
+ * or this connection may not read it. Looked up through the catalogue, so a
+ * schema this connection may not use answers `undefined` instead of an error.
+ */
+async function readLegacySchemaRequestRoles(run: RawSqlRunner): Promise<string[] | undefined> {
+    const [readable] = await run(`
+        SELECT has_schema_privilege(n.oid, 'USAGE') AND has_table_privilege(c.oid, 'SELECT') AS ok
+        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = ${sqlLiteral(LEGACY_CORABASE_SCHEMA)} AND c.relname = 'schema_meta' AND c.relkind IN ('r', 'p')
+    `);
+    if (readable?.ok !== true) return undefined;
+    const [row] = await run(`SELECT value FROM "${LEGACY_CORABASE_SCHEMA}"."schema_meta" WHERE key = 'request_roles'`);
+    const value = row?.value === undefined || row.value === null ? "" : String(row.value).trim();
+    return value === "" ? undefined : value.split(",").map((r) => r.trim()).filter(Boolean);
+}
+
+/**
  * Refuse, before the schema is renamed, a database that would move but could
- * not then run its requests: its requests ran as `rebase_user`, the settings
+ * not then run its requests: THIS connection's requests run as `rebase_user`
+ * (the role it records, or one this connection may switch into), the settings
  * keep the default, `cora_user` does not exist, and this connection cannot
  * create it. Renaming first would leave a database the previous release
  * refuses (the auth stamp) and this one cannot serve.
+ *
+ * A `rebase_user` that merely exists on the server says nothing about this
+ * database: another project on the cluster may have made it. A connection
+ * that never switched into it gets no advice about it — and the move goes
+ * ahead, after which the boot provisions `cora_user` as on any database.
  */
 export async function assertCoraRequestRoleReachable(
     run: RawSqlRunner,
@@ -134,10 +159,16 @@ export async function assertCoraRequestRoleReachable(
                current_setting('server_version_num')::int AS version,
                to_regrole(${sqlLiteral(CORABASE_USER_ROLE)}) IS NOT NULL AS present,
                to_regrole(${sqlLiteral(LEGACY_CORABASE_USER_ROLE)}) IS NOT NULL AS legacy,
+               CASE WHEN to_regrole(${sqlLiteral(LEGACY_CORABASE_USER_ROLE)}) IS NOT NULL
+                    THEN pg_has_role(current_user, ${sqlLiteral(LEGACY_CORABASE_USER_ROLE)}, 'MEMBER') END AS member,
                (SELECT rolsuper OR rolcreaterole FROM pg_roles WHERE rolname = current_user) AS can_create
     `);
     if (state?.present === true || state?.legacy !== true) return;
     if (state.can_create === true && rls.provisionRole !== "never") return;
+    if (state.member !== true) {
+        const recorded = await readLegacySchemaRequestRoles(run);
+        if (!recorded?.includes(LEGACY_CORABASE_USER_ROLE)) return;
+    }
     throw new AppRoleSetupError(
         `This database's requests run as "${LEGACY_CORABASE_USER_ROLE}", which 0.40 renames to "${CORABASE_USER_ROLE}" — ` +
         `and "${CORABASE_USER_ROLE}" does not exist, and the connection role "${String(state.connection)}" cannot create it. ` +

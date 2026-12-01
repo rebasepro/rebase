@@ -510,9 +510,20 @@ export interface ProvisionResult {
     skipped: Array<CdcTableRef & { reason: string }>;
 }
 
-/** `to_regprocedure` of each function, as a SQL expression. */
-const ROW_FUNCTION_OID = `to_regprocedure(${quoteLiteral(`${CDC_TRIGGER_FUNCTION}()`)})`;
-const STATEMENT_FUNCTION_OID = `to_regprocedure(${quoteLiteral(`${CDC_STATEMENT_FUNCTION}()`)})`;
+/**
+ * The oid of a schema-qualified function taking no arguments, NULL when there
+ * is none — read from the catalogue by name. Not `to_regprocedure`: that
+ * raises "permission denied for schema" for a role without USAGE on it, and
+ * the boot then reported a failed removal of capture nobody had installed.
+ */
+const functionOidSql = (qualified: string): string => {
+    const [schema, name] = qualified.split(".");
+    return `(SELECT p.oid FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace ` +
+        `WHERE n.nspname = ${quoteLiteral(schema)} AND p.proname = ${quoteLiteral(name)} AND p.pronargs = 0)`;
+};
+/** The oid of each function, as a SQL expression. */
+const ROW_FUNCTION_OID = functionOidSql(CDC_TRIGGER_FUNCTION);
+const STATEMENT_FUNCTION_OID = functionOidSql(CDC_STATEMENT_FUNCTION);
 /** The installed statement function's `compat_until` literal, or NULL when it is not installed. */
 const INSTALLED_COMPAT_SQL =
     `(SELECT substring(p.prosrc FROM ${quoteLiteral(COMPAT_PATTERN)}) FROM pg_proc p WHERE p.oid = ${STATEMENT_FUNCTION_OID})`;

@@ -1,5 +1,5 @@
 ---
-sourceHash: f62d414fedb4230b
+sourceHash: 0eee72843c1c8c16
 title: Commandes de base de données
 sidebar_label: Commandes de base de données
 description: Les commandes cora db — push, generate et migrate, sauvegardes et restaurations, extraction d'une copie, chaîne de connexion, base de données de développement gérée et branches.
@@ -214,7 +214,7 @@ Applique les lignes insérées, mises à jour et supprimées par une branche sur
 
 :::note[Sur la base de données de développement gérée]
 `push`, `generate` et `migrate` fonctionnent ici comme sur n'importe quelle base de données.
-`push` et `generate` planifient leurs opérations à l'aide d'Atlas, qui requiert une seconde base de données vide pour effectuer ses comparaisons — or l'instance PGlite gérée n'en fournit qu'une seule. Ainsi, sur la base gérée, chacune de ces commandes instancie une deuxième base PGlite éphémère en mémoire pour les besoins d'Atlas, puis l'arrête à la fin de la commande. C'est de cette manière qu'une colonne y est supprimée, renommée ou restreinte : `cora dev` ne réalise que des ajouts. Le garde-fou pour les opérations destructives est identique partout ailleurs. Pour qu'Atlas réalise ses comparaisons sur une base de données vide de votre choix, définissez `CORABASE_ATLAS_DEV_URL` en conséquence ; Corabase ne créera ni ne supprimera une base désignée de cette manière.
+`push` et `generate` planifient leurs opérations à l'aide d'Atlas, qui requiert une seconde base de données vide pour effectuer ses comparaisons — or l'instance PGlite gérée n'en fournit qu'une seule. Ainsi, sur la base gérée, chacune de ces commandes instancie une deuxième base PGlite éphémère en mémoire pour les besoins d'Atlas, puis l'arrête à la fin de la commande. C'est de cette manière qu'une colonne y est supprimée, renommée ou restreinte : `cora dev` ne réalise que des ajouts. Le garde-fou pour les opérations destructives est identique partout ailleurs. Pour qu'Atlas réalise ses comparaisons sur une base de données vide de votre choix, définissez `CORABASE_ATLAS_DEV_URL` en conséquence ; Corabase ne créera ni ne supprimera une base désignée de cette manière. En dehors de la base gérée, `cora` démarre la même instance PGlite éphémère dès que le rôle n'est pas autorisé à créer la base `<db>_dev_diff` d'Atlas, comme chez la plupart des hébergeurs managés et sur Corabase Cloud.
 
 `branch` y est refusée. L'instruction `CREATE DATABASE ... TEMPLATE` appliquée à PGlite crée une entrée dans le catalogue sans copier la moindre donnée ; la branche pointerait donc vers la base de données d'origine — chaque écriture censée être isolée atterrirait directement dans votre base de développement. `cora dev --docker` vous fournit un serveur réel compatible avec les branches.
 :::

@@ -1025,6 +1025,87 @@ function refuseStorageBlock(raw: unknown, issues: ManifestValidationIssue[]): un
     return undefined;
 }
 
+/** A path to the backend's entrypoint, source or build: `src/index.ts`, `backend/dist/index.js`. */
+const ENTRYPOINT_REFERENCE = /(?:^|[\s"'=/.])(?:backend\/)?(?:src|dist)\/index(?:\.[cm]?[jt]s)?(?![\w-])/;
+
+/** `Dockerfile`, `Dockerfile.package`, `prod.Dockerfile`, … */
+const isDockerfileName = (name: string): boolean => /^Dockerfile(?:[.-].+)?$/i.test(name) || /\.Dockerfile$/i.test(name);
+
+/** `docker-compose.yml`, `compose.prod.yaml`, … */
+const isComposeFileName = (name: string): boolean => /^(?:docker-)?compose(?:[.-].+)?\.ya?ml$/i.test(name);
+
+/**
+ * What in the repository runs `backend/src/index.ts` — the file that shows it
+ * is a self-hosted app's server — or `undefined` when nothing visibly does.
+ *
+ * - a manifest declaring a backend with `"runtime": "custom"` (read when
+ *   `cora apps init --force` infers one again beside it);
+ * - any Dockerfile at the root or in `backend/`, whatever it is called
+ *   (`Dockerfile.package`): it builds an image of this repository;
+ * - a compose file that builds an image (`build:`) or names the entrypoint —
+ *   one that only runs Postgres does not count;
+ * - a `package.json` script, at the root or in `backend/`, that names the
+ *   entrypoint (`node dist/index.js`, `tsx watch src/index.ts`).
+ */
+export function entrypointRunner(projectRoot: string): string | undefined {
+    const manifest = manifestFileIn(projectRoot);
+    if (manifest && declaresCustomBackend(manifest)) return path.relative(projectRoot, manifest);
+
+    for (const dir of [".", "backend"]) {
+        let names: string[];
+        try {
+            names = fs.readdirSync(path.join(projectRoot, dir));
+        } catch {
+            continue;
+        }
+        for (const name of names.sort()) {
+            const relative = path.posix.join(dir, name);
+            if (isDockerfileName(name)) return relative;
+            if (isComposeFileName(name)) {
+                const text = readText(path.join(projectRoot, dir, name));
+                if (text !== undefined && (/^\s*build\s*:/m.test(text) || ENTRYPOINT_REFERENCE.test(text))) return relative;
+            }
+        }
+        const scripts = packageScripts(path.join(projectRoot, dir, "package.json"));
+        const runner = Object.entries(scripts).find(([, command]) => ENTRYPOINT_REFERENCE.test(command));
+        if (runner) return `${path.posix.join(dir, "package.json")} (scripts.${runner[0]})`;
+    }
+    return undefined;
+}
+
+function readText(file: string): string | undefined {
+    try {
+        return fs.readFileSync(file, "utf8");
+    } catch {
+        return undefined;
+    }
+}
+
+function parseJsonObject(file: string): Record<string, unknown> | undefined {
+    const text = readText(file);
+    if (text === undefined) return undefined;
+    try {
+        const parsed: unknown = JSON.parse(text);
+        return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? Object.fromEntries(Object.entries(parsed)) : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+function packageScripts(file: string): Record<string, string> {
+    const scripts = parseJsonObject(file)?.scripts;
+    if (typeof scripts !== "object" || scripts === null || Array.isArray(scripts)) return {};
+    return Object.fromEntries(Object.entries(scripts).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+}
+
+function declaresCustomBackend(file: string): boolean {
+    const apps = parseJsonObject(file)?.apps;
+    if (typeof apps !== "object" || apps === null || Array.isArray(apps)) return false;
+    return Object.values(apps).some((app) =>
+        typeof app === "object" && app !== null && "type" in app && app.type === "backend" && "runtime" in app && app.runtime === "custom"
+    );
+}
+
 /**
  * Infer a manifest from a directory that does not have one.
  *
@@ -1068,15 +1149,19 @@ context: "." }
 runtime: "managed" };
         apps.backend = backend;
 
-        // Say it out loud. The file looks exactly like the server and is never
-        // loaded, which used to be discovered only after a deploy answered 404
-        // on every route defined in it.
-        if (!dockerfile && exists("backend/src/index.ts")) {
+        // Say it out loud. On Corabase Cloud's managed runtime the file looks
+        // exactly like the server and is never loaded, which used to be
+        // discovered only after a deploy answered 404 on every route defined
+        // in it. Said only when nothing in the repository runs it: a
+        // self-hosted app's entrypoint is its server, whatever Cloud would do.
+        if (!dockerfile && exists("backend/src/index.ts") && !entrypointRunner(projectRoot)) {
             console.warn(
-                "⚠ backend/src/index.ts exists but this project's backend is managed — it is\n" +
-                "    never loaded. Delete it, or move it aside and run `cora eject`, which\n" +
-                "    writes an entrypoint of its own and owns the image. Eject does not adopt\n" +
-                "    this file: it refuses to replace it unless you pass --force."
+                "⚠ backend/src/index.ts looks like a server, but nothing here runs it: no\n" +
+                "    corabase.json declares a custom runtime, and no Dockerfile, compose file or\n" +
+                "    package.json script starts it. A managed deploy never loads it. If it is your\n" +
+                "    server, run `cora eject` (it writes an entrypoint of its own and refuses to\n" +
+                "    replace this one without --force), or declare the backend `\"runtime\": \"custom\"`\n" +
+                "    in corabase.json. If you self-host it some other way, ignore this."
             );
         }
     }

@@ -44,16 +44,36 @@ export function parseSchemaRenameLine(rawArgs: readonly string[]): SchemaRenameL
     return { revert: args["--revert"] === true, yes: args["--yes"] === true, ...(databaseUrl ? { databaseUrl } : {}) };
 }
 
-/** `cora db schema-rename [--revert] [--yes]`. */
+/**
+ * `cora db schema-rename [--revert] [--yes]`. Closes the connection it opened
+ * before it returns, so a caller running it in its own process — the CLI,
+ * outside a project — exits when it is done.
+ */
 export async function schemaRenameCommand(rawArgs: string[]): Promise<void> {
     const line = parseSchemaRenameLine(rawArgs);
+    try {
+        await runSchemaRename(line);
+    } finally {
+        const { closeAppClients } = await import("./cli-helpers");
+        await closeAppClients();
+    }
+}
+
+async function runSchemaRename(line: SchemaRenameLine): Promise<void> {
     const databaseUrl = line.databaseUrl || process.env.DATABASE_URL || process.env.ADMIN_CONNECTION_STRING;
     if (!databaseUrl) {
         outError(chalk.red("✗ DATABASE_URL is not set. Make sure your .env file is configured."));
         process.exit(1);
     }
     const { withAppClient } = await import("./cli-helpers");
-    const { readCoraSchemaState, revertCoraSchema, moveLegacySchema, syncCompatSchema } = await import("./schema/legacy-schema");
+    const {
+        assertLegacySchemaMovable,
+        LegacySchemaOwnerRequiredError,
+        readCoraSchemaState,
+        revertCoraSchema,
+        moveLegacySchema,
+        syncCompatSchema
+    } = await import("./schema/legacy-schema");
     const { AUTH_SCHEMA_VERSION } = await import("./auth/schema-version");
     const { assertCoraRequestRoleReachable } = await import("./security/legacy-roles");
     const { AppRoleSetupError } = await import("./security/rls-enforcement");
@@ -74,10 +94,18 @@ export async function schemaRenameCommand(rawArgs: string[]): Promise<void> {
                 return;
             }
             try {
+                await assertLegacySchemaMovable(run);
                 // The declared and environment settings only: what the database
                 // recorded is the old default, which is what is moving.
                 await assertCoraRequestRoleReachable(run, cliRlsSettings(undefined));
             } catch (err) {
+                if (err instanceof LegacySchemaOwnerRequiredError) {
+                    const [headline, ...rest] = err.message.split("\n");
+                    outError(chalk.red(`  ✗ ${headline}`));
+                    outError(chalk.gray(rest.join("\n").trim().replace(/^/gm, "    ")));
+                    process.exitCode = 1;
+                    return;
+                }
                 if (!(err instanceof AppRoleSetupError)) throw err;
                 outError(chalk.red(`  ✗ ${err.message.slice(0, -err.instructions.length).trimEnd()}`));
                 outError(chalk.gray(err.instructions));

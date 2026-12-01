@@ -149,7 +149,7 @@ Files already on the pod do not move by themselves: copy them to the bucket, kee
 
 Any change that is not purely additive — a renamed column, a narrowed type, a removed field — needs `cora db push`, run from your machine.
 
-`db push` plans every change in a scratch copy of the schema, in a database named after yours with `_dev_diff` on the end, and the `instapod` user is not allowed to create databases. Create it once as the superuser:
+`db push` plans every change in a scratch copy of the schema, in a database named after yours with `_dev_diff` on the end, and the `instapod` user is not allowed to create databases. When that is refused, `cora` plans in a throwaway in-memory PGlite instead, so the push below needs no setup. To plan against the pod's own Postgres version (PGlite is PostgreSQL 18), create the database once as the superuser:
 
 ```bash
 instapods ssh my-app

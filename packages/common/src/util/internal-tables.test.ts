@@ -157,6 +157,19 @@ describe("internal table access", () => {
             expect(executed.some(sql => sql.includes('to_regclass(\'"cora"."users"\') IS NULL'))).toBe(true);
         });
 
+        it("withholds the MCP OAuth tables in `cora` whether or not MCP is on, and claims no project's table of that name", async () => {
+            // The MCP store revoked them only on a boot with MCP on; a boot with
+            // it off granted the request role every client secret and token.
+            const mcp = ["oauth_clients", "oauth_authorization_codes", "oauth_refresh_tokens", "oauth_consents", "mcp_confirmations"];
+            for (const table of mcp) {
+                expect(withheldTablesIn("cora")).toContain(table);
+                expect(withheldTablesIn("public")).not.toContain(table);
+            }
+            const executed: string[] = [];
+            await revokeInternalTableAccess(async (sql) => { executed.push(sql); }, "cora");
+            for (const table of mcp) expect(executed.some((sql) => sql.includes(`"cora"."${table}"`))).toBe(true);
+        });
+
         it("issues one statement per internal table", async () => {
             const executed: string[] = [];
 
@@ -175,7 +188,7 @@ describe("internal table access", () => {
 
             await revokeInternalTableAccess(
                 async (sql) => {
-                    if (sql.includes("refresh_tokens")) throw new Error("permission denied");
+                    if (sql.includes('"cora"."refresh_tokens"')) throw new Error("permission denied");
                 },
                 "cora",
                 { onError: (table) => seen.push(table) }

@@ -1,5 +1,5 @@
 ---
-sourceHash: 71d8eebb5676ef51
+sourceHash: 7faef2ea1618130f
 title: Deploy di Corabase su InstaPods
 description: Porta un nuovo progetto cora init su un URL HTTPS attivo su un singolo pod InstaPods — Node, PostgreSQL e caricamento file sulla stessa macchina, senza Docker.
 sidebar_label: InstaPods
@@ -150,7 +150,7 @@ I file già presenti sul pod non vengono spostati automaticamente: copiali nel b
 
 Qualsiasi modifica che non sia puramente additiva — una colonna rinominata, un tipo di dato ristretto, un campo rimosso — richiede `cora db push`, eseguito dal tuo computer.
 
-`db push` pianifica ogni modifica in una copia temporanea dello schema, all'interno di un database denominato come il tuo con il suffisso `_dev_diff`, e l'utente `instapod` non dispone dei permessi per creare database. Crealo una volta sola come superuser:
+`db push` pianifica ogni modifica in una copia temporanea dello schema, all'interno di un database denominato come il tuo con il suffisso `_dev_diff`, e l'utente `instapod` non dispone dei permessi per creare database. Quando la creazione viene rifiutata, `cora` pianifica invece in un'istanza PGlite temporanea in memoria, quindi il push qui sotto non richiede alcuna preparazione. Per pianificare sulla versione di Postgres del pod (PGlite è PostgreSQL 18), crea il database una volta sola come superuser:
 
 ```bash
 instapods ssh my-app

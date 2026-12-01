@@ -3,6 +3,7 @@ import { assertCoraRequestRoleReachable } from "../security/legacy-roles";
 import type { RawSqlRunner } from "../security/rls-enforcement";
 import type { RlsSettings } from "../security/rls-settings";
 import {
+    assertLegacySchemaMovable,
     CoraSchemaConflictError,
     LegacySchemaNotMovedError,
     moveLegacySchema,
@@ -45,6 +46,7 @@ export async function prepareCoraSchema(
         if (facts.state === "conflict") throw new CoraSchemaConflictError();
         if (facts.state !== "legacy") return;
         if (!options.provision) throw new LegacySchemaNotMovedError();
+        await assertLegacySchemaMovable(session);
         await assertCoraRequestRoleReachable(session, options.rls);
         await moveLegacySchema(session, { authSchemaVersion: AUTH_SCHEMA_VERSION });
     });

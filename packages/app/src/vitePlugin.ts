@@ -132,7 +132,7 @@ export function corabaseMcpViewPlugin(options: CorabaseMcpViewPluginOptions = {}
             if (process.env[MCP_VIEW_BUILD] || config.build.ssr) return;
             const app = path.resolve(config.root, options.app ?? "src/App.tsx");
             if (!fs.existsSync(app)) {
-                config.logger.warn(`[rebase] No MCP view: ${path.relative(config.root, app)} does not exist.`);
+                config.logger.warn(`[corabase] No MCP view: ${path.relative(config.root, app)} does not exist.`);
                 return;
             }
             const styles = path.resolve(config.root, options.styles ?? "src/index.css");
@@ -173,7 +173,7 @@ export function corabaseMcpViewPlugin(options: CorabaseMcpViewPluginOptions = {}
                 const built = path.join(work, "out", path.relative(config.root, path.join(work, "index.html")));
                 const target = path.join(config.build.outDir, "rebase-view.html");
                 fs.copyFileSync(fs.existsSync(built) ? built : path.join(work, "out", "index.html"), target);
-                config.logger.info(`[rebase] MCP view: ${path.relative(config.root, target)} (${Math.round(fs.statSync(target).size / 1024)} kB)`);
+                config.logger.info(`[corabase] MCP view: ${path.relative(config.root, target)} (${Math.round(fs.statSync(target).size / 1024)} kB)`);
             } finally {
                 fs.rmSync(work, { recursive: true, force: true });
             }

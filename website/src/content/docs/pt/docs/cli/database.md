@@ -1,5 +1,5 @@
 ---
-sourceHash: f62d414fedb4230b
+sourceHash: 0eee72843c1c8c16
 title: Comandos de Banco de Dados
 sidebar_label: Comandos de Banco de Dados
 description: Os comandos cora db — push, generate e migrate, backups e restaurações, puxando uma cópia, a string de conexão, o banco de dados de desenvolvimento gerenciado e branches.
@@ -378,7 +378,9 @@ para o Atlas e o encerra quando o comando termina. É assim que uma coluna é re
 renomeada ou restrita ali: o `cora dev` apenas adiciona. A proteção contra alterações destrutivas é a
 mesma de qualquer outro lugar. Para que o Atlas planeje em relação a um banco de dados vazio seu,
 defina `CORABASE_ATLAS_DEV_URL` apontando para ele; o Corabase não cria nem remove um
-banco de dados indicado dessa forma.
+banco de dados indicado dessa forma. Fora do banco de dados gerenciado, o `cora` inicia o mesmo
+PGlite descartável sempre que a role não puder criar o `<db>_dev_diff` do Atlas, como na maioria
+dos hosts gerenciados e no Corabase Cloud.
 
 `branch` é recusado nele. `CREATE DATABASE ... TEMPLATE`
 no PGlite grava uma entrada de catálogo e não copia nada, portanto o branch

@@ -14,8 +14,11 @@
  *  - **It was never dropped.** One per target, forever, and the only notice was
  *    `cora db branch prune` reporting "3 Atlas scratch database(s) left over
  *    from db push".
+ *
+ * Now a failure is returned to the caller, which plans against a database
+ * `cora` supplies or stops with the message tested here.
  */
-import { describeDevDatabaseFailure, ensureDevDatabaseExists, getDevDatabaseUrl } from "../src/cli-helpers";
+import { createDevDatabase, describeDevDatabaseFailure, getDevDatabaseUrl } from "../src/cli-helpers";
 
 const URL = "postgres://app:secret@db.example.com:5432/app";
 
@@ -39,79 +42,70 @@ describe("getDevDatabaseUrl", () => {
 });
 
 describe("describeDevDatabaseFailure", () => {
-    it("names the database, the cause and the two ways out on 42501", () => {
-        const err = Object.assign(new Error("permission denied to create database"), { code: "42501" });
-        const text = describeDevDatabaseFailure(err, "app_dev_diff");
+    const refused = Object.assign(new Error("permission denied to create database"), { code: "42501" });
+
+    it("names the database, the cause, the role, and every way to supply one on 42501", () => {
+        const text = describeDevDatabaseFailure(refused, "app_dev_diff", "app");
 
         expect(text).toContain("app_dev_diff");
         expect(text).toContain("permission denied to create database");
-        expect(text).toContain("CREATEDB");
-        expect(text).toContain("CREATE DATABASE \"app_dev_diff\"");
+        expect(text).toContain("The role \"app\" may not create databases");
+        expect(text).toContain("CORABASE_ATLAS_DEV_URL");
+        expect(text).toContain("CREATE DATABASE \"app_dev_diff\" OWNER \"app\";");
+        expect(text).toContain("ALTER ROLE \"app\" CREATEDB;");
     });
 
-    it("says what Atlas will fail with next for any other cause", () => {
-        // The 3D000 is the symptom people search for; naming it here is what
-        // connects the two lines on their terminal.
+    it("says why cora could not start a throwaway database, when it was asked", () => {
+        const text = describeDevDatabaseFailure(refused, "app_dev_diff", "app", "Cannot find package '@electric-sql/pglite'");
+
+        expect(text).toContain("could not start a throwaway local one either: Cannot find package '@electric-sql/pglite'");
+    });
+
+    it("names the cause for any other failure too, and never Atlas's 3D000", () => {
         const text = describeDevDatabaseFailure(new Error("connect ECONNREFUSED 127.0.0.1:5432"), "app_dev_diff");
 
         expect(text).toContain("ECONNREFUSED");
-        expect(text).toContain("3D000");
+        expect(text).toContain("CORABASE_ATLAS_DEV_URL");
+        expect(text).not.toContain("3D000");
+    });
+
+    it("quotes a role name for SQL, and writes a placeholder when the URL names none", () => {
+        expect(describeDevDatabaseFailure(refused, "app_dev_diff", "we\"ird")).toContain("ALTER ROLE \"we\"\"ird\" CREATEDB;");
+        expect(describeDevDatabaseFailure(refused, "app_dev_diff")).toContain("ALTER ROLE \"<role>\" CREATEDB;");
     });
 
     it("does not print the connection string, which carries the password", () => {
-        const err = Object.assign(new Error("permission denied to create database"), { code: "42501" });
-
-        expect(describeDevDatabaseFailure(err, "app_dev_diff")).not.toContain("secret");
+        expect(describeDevDatabaseFailure(refused, "app_dev_diff", "app")).not.toContain("secret");
     });
 });
 
-describe("ensureDevDatabaseExists", () => {
-    let warnings: string[];
-    let spy: jest.SpyInstance;
-
+describe("createDevDatabase", () => {
     beforeEach(() => {
         jest.resetModules();
-        warnings = [];
-        spy = jest.spyOn(console, "warn").mockImplementation((line?: unknown) => {
-            warnings.push(String(line ?? ""));
-        });
     });
 
     afterEach(() => {
-        spy.mockRestore();
         jest.dontMock("pg");
     });
 
-    it("reports a role without CREATEDB instead of swallowing it", async () => {
-        mockPg(Object.assign(new Error("permission denied to create database"), { code: "42501" }));
-        const { ensureDevDatabaseExists: subject } = await import("../src/cli-helpers");
+    it("returns a role without CREATEDB as a failure with its cause, instead of swallowing it", async () => {
+        const refused = Object.assign(new Error("permission denied to create database"), { code: "42501" });
+        mockPg(refused);
+        const { createDevDatabase: subject } = await import("../src/cli-helpers");
 
-        const created = await subject(URL, getDevDatabaseUrl(URL));
-
-        expect(created).toBe(false);
-        expect(warnings.join("\n")).toContain("CREATEDB");
-        expect(warnings.join("\n")).toContain("app_dev_diff");
+        await expect(subject(URL, getDevDatabaseUrl(URL))).resolves.toEqual({ kind: "failed", error: refused });
     });
 
-    it("reports an unreachable server too, rather than leaving Atlas to say 3D000", async () => {
-        mockPg(Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:5432"), { code: "ECONNREFUSED" }));
-        const { ensureDevDatabaseExists: subject } = await import("../src/cli-helpers");
-
-        await subject(URL, getDevDatabaseUrl(URL));
-
-        expect(warnings.join("\n")).toContain("Could not create the Atlas scratch database");
-    });
-
-    it("never throws — a push must not die here", async () => {
+    it("never throws — the caller decides what a failure costs", async () => {
         mockPg(new Error("something nobody classified"));
-        const { ensureDevDatabaseExists: subject } = await import("../src/cli-helpers");
+        const { createDevDatabase: subject } = await import("../src/cli-helpers");
 
-        await expect(subject(URL, getDevDatabaseUrl(URL))).resolves.toBe(false);
+        await expect(subject(URL, getDevDatabaseUrl(URL))).resolves.toMatchObject({ kind: "failed" });
     });
 });
 
 describe("the exported surface", () => {
-    it("still offers ensureDevDatabaseExists to the CLI", () => {
-        expect(typeof ensureDevDatabaseExists).toBe("function");
+    it("still offers createDevDatabase to the CLI", () => {
+        expect(typeof createDevDatabase).toBe("function");
     });
 });

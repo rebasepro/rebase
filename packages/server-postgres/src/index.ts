@@ -42,6 +42,13 @@ export type { ReadRoutingOptions } from "./read-routing";
 export * from "./PostgresAdapter";
 export * from "./open-rebase";
 export { assertDbCommandLine } from "./db-command-line";
+/**
+ * `cora db schema-rename [--revert] --database-url <url>`, run by the CLI's own
+ * copy of this driver when there is no project to run it from: it needs
+ * nothing from a project, and it is the rollback tool.
+ */
+export { schemaRenameCommand, parseSchemaRenameLine } from "./schema-rename-cli";
+export type { SchemaRenameLine } from "./schema-rename-cli";
 
 /**
  * `backend/sql/*.sql`: which files apply (drafts are `_`-prefixed), read with

@@ -1,5 +1,5 @@
 ---
-sourceHash: 0464bcba43ba522b
+sourceHash: a9d4b2da91651461
 title: Corabase auf Out Plane deployen
 description: Deployen Sie ein rebase init-Projekt auf Out Plane – eine aus Ihrem Repository erstellte App, verwaltetes PostgreSQL von Out Plane und Datei-Uploads in einem Out Plane-Bucket.
 sidebar_label: Out Plane
@@ -177,7 +177,7 @@ pnpm exec cora db push --dry-run --database-url '<your DATABASE_URL>'
 
 Prüfen Sie das SQL, das der Testlauf ausgibt, und führen Sie den Befehl dann erneut ohne `--dry-run` aus. Eine Änderung, bei der Daten gelöscht werden, erfordert zusätzlich `--allow-destructive`.
 
-`db push` plant jede Änderung in einer temporären Arbeitskopie des Schemas in einer Datenbank, die nach Ihrer Datenbank mit dem Suffix `_dev_diff` benannt ist. Erstellen Sie diese einmalig auf dem Reiter **Access** der Datenbank, mit derselben Besitzer-Rolle wie Ihre Hauptdatenbank.
+`db push` plant jede Änderung in einer temporären Arbeitskopie des Schemas in einer Datenbank, die nach Ihrer Datenbank mit dem Suffix `_dev_diff` benannt ist. Darf Ihre Rolle sie nicht erstellen, plant `cora` stattdessen ohne Einrichtung in einem flüchtigen In-Memory-PGlite. Um gegen dieselbe Postgres-Version wie in der Produktion zu planen (PGlite ist PostgreSQL 18), erstellen Sie diese einmalig auf dem Reiter **Access** der Datenbank, mit derselben Besitzer-Rolle wie Ihre Hauptdatenbank.
 
 Für versionierte Migrationen committen Sie Migrationsdateien mit `cora db generate` und führen vor dem Pushen `pnpm exec cora db migrate --database-url '<your DATABASE_URL>'` aus einem Checkout aus. Out Plane bietet keinen Release-Schritt, der vor einem Deployment läuft.
 

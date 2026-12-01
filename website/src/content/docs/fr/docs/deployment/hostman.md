@@ -1,5 +1,5 @@
 ---
-sourceHash: eac2d00a5bb531b3
+sourceHash: f7cc470ad229ac79
 title: Déployer Corabase sur Hostman
 description: Déployez un projet cora init sur Hostman — App Platform avec PostgreSQL managé et stockage S3, ou un serveur cloud unique avec le fichier Compose de votre projet.
 sidebar_label: Hostman
@@ -137,10 +137,10 @@ Tout changement qui n'est pas purement additif — une colonne renommée, un typ
 pnpm exec cora db push --dry-run --database-url '<connection string>'
 ```
 
-Lisez le code SQL affiché par la simulation (dry run), puis réexécutez la commande sans `--dry-run`. Deux éléments sont à prévoir au préalable sur Managed PostgreSQL :
+Lisez le code SQL affiché par la simulation (dry run), puis réexécutez la commande sans `--dry-run`. Deux points à connaître au préalable sur Managed PostgreSQL :
 
 - **Accessibilité.** Une base de données sur un réseau privé n'est pas accessible depuis votre ordinateur portable. Activez l'accès public pour la durée de l'opération, ou exécutez la commande depuis un serveur situé sur le même réseau.
-- **La base de données temporaire (scratch database).** `db push` planifie chaque modification dans une copie temporaire du schéma, dans une base de données nommée d'après la vôtre avec le suffixe `_dev_diff`. Accordez à `gen_user` le privilège **CREATEDB**, ou créez `default_db_dev_diff` une fois depuis le panneau de configuration. Ni l'un ni l'autre n'est possible sur la plus petite configuration.
+- **La base de données temporaire (scratch database).** `db push` planifie chaque modification dans une copie temporaire du schéma, dans une base de données nommée d'après la vôtre avec le suffixe `_dev_diff`. Si `gen_user` n'est pas autorisé à la créer, `cora` planifie à la place dans une instance PGlite temporaire en mémoire : aucun réglage n'est donc nécessaire, même sur la plus petite configuration. Pour planifier sur la même version de Postgres qu'en production (PGlite est PostgreSQL 18), accordez à `gen_user` le privilège **CREATEDB**, ou créez `default_db_dev_diff` une fois depuis le panneau de configuration, sur toute configuration sauf la plus petite.
 
 Pour les migrations versionnées, committez plutôt les fichiers de migration avec `cora db generate` et exécutez `cora db migrate` comme étape de release.
 

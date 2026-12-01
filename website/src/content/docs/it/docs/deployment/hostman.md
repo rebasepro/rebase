@@ -1,5 +1,5 @@
 ---
-sourceHash: eac2d00a5bb531b3
+sourceHash: f7cc470ad229ac79
 title: Deploy di Corabase su Hostman
 description: Distribuisci un progetto cora init su Hostman — App Platform con Managed PostgreSQL e storage S3, oppure un singolo server cloud con il file Compose del tuo progetto.
 sidebar_label: Hostman
@@ -137,10 +137,10 @@ Qualsiasi modifica che non sia puramente additiva — una colonna rinominata, un
 pnpm exec cora db push --dry-run --database-url '<connection string>'
 ```
 
-Esamina l'SQL generato dal dry run, quindi eseguilo di nuovo senza `--dry-run`. Ci sono due elementi da predisporre preventivamente su Managed PostgreSQL:
+Esamina l'SQL generato dal dry run, quindi eseguilo di nuovo senza `--dry-run`. Ci sono due cose da sapere preventivamente su Managed PostgreSQL:
 
 - **Raggiungibilità.** Un database su una rete privata non è raggiungibile dal tuo computer portatile. Abilita l'accesso pubblico per la durata dell'operazione, oppure esegui il comando da un server nella stessa rete.
-- **Il database temporaneo (scratch database).** `db push` pianifica ogni modifica in una copia temporanea dello schema, all'interno di un database che prende il nome del tuo con il suffisso `_dev_diff`. Assegna a `gen_user` il privilegio **CREATEDB**, oppure crea `default_db_dev_diff` una tantum dal pannello. Nessuna delle due opzioni è possibile sulla configurazione più piccola.
+- **Il database temporaneo (scratch database).** `db push` pianifica ogni modifica in una copia temporanea dello schema, all'interno di un database che prende il nome del tuo con il suffisso `_dev_diff`. Se `gen_user` non può crearlo, `cora` pianifica invece in un'istanza PGlite temporanea in memoria, quindi non serve alcuna preparazione, nemmeno sulla configurazione più piccola. Per pianificare sulla stessa versione di Postgres della produzione (PGlite è PostgreSQL 18), assegna a `gen_user` il privilegio **CREATEDB**, oppure crea `default_db_dev_diff` una tantum dal pannello, su qualsiasi configurazione tranne la più piccola.
 
 Per le migrazioni versionate, esegui il commit dei file di migrazione con `cora db generate` ed esegui invece `cora db migrate` come passaggio della release.
 

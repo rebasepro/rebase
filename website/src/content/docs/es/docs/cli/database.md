@@ -1,5 +1,5 @@
 ---
-sourceHash: f62d414fedb4230b
+sourceHash: 0eee72843c1c8c16
 title: Comandos de Base de Datos
 sidebar_label: Comandos de Base de Datos
 description: Los comandos cora db — push, generate y migrate, copias de seguridad y restauraciones, obtención de copias, la cadena de conexión, la base de datos de desarrollo administrada y ramas.
@@ -385,6 +385,9 @@ elimina, renombra o restringe una columna allí: `cora dev` solo añade elemento
 barrera destructiva es la misma que en cualquier otro lugar. Para que Atlas realice la
 planificación contra una base de datos vacía propia en su lugar, defina `CORABASE_ATLAS_DEV_URL`
 apuntando a ella; Corabase no crea ni elimina una base de datos especificada de esa forma.
+Fuera de la base de datos administrada, `cora` inicia el mismo PGlite desechable siempre que
+el rol no pueda crear la `<db>_dev_diff` de Atlas, como en la mayoría de los hosts
+administrados y en Corabase Cloud.
 
 `branch` se rechaza allí. `CREATE DATABASE ... TEMPLATE` en PGlite escribe una entrada de
 catálogo y no copia nada, por lo que la rama resolvería a la base de datos de la que fue

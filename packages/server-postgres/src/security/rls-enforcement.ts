@@ -1,11 +1,12 @@
 import { sql as drizzleSql, SQL } from "drizzle-orm";
-import { ANONYMOUS_USER_ID, PolicyExpression, type TableDescriptor } from "@corabase/types";
+import { ANONYMOUS_USER_ID, isPolicyShorthand, PolicyExpression, type PolicyCondition, type TableDescriptor } from "@corabase/types";
 import {
     AnonymousGrantRisk,
     findAnonymousGrants,
     LOAD_REQUEST_ROLES_PLPGSQL,
     CORABASE_INTERNAL_TABLES,
     AUTH_USERS_TABLE,
+    CORA_SCHEMA_WITHHELD_TABLES,
     CORABASE_USER_ROLE,
     revokeInternalTableAccess,
     revokeInternalTableSql,
@@ -831,7 +832,7 @@ export async function ensureAppRole(run: RawSqlRunner, schemas: string[], option
  * are Corabase's whatever a declaration says.
  */
 const isWithheldTable = (c: string, n: string, declared: readonly ManagedTable[] = []): string => {
-    const internal = `(${c}.relname = ANY(${textArray(CORABASE_INTERNAL_TABLES)}) OR (${n}.nspname = ${sqlLiteral(AUTH_USERS_TABLE.schema)} AND ${c}.relname = ${sqlLiteral(AUTH_USERS_TABLE.table)}))`;
+    const internal = `(${c}.relname = ANY(${textArray(CORABASE_INTERNAL_TABLES)}) OR (${n}.nspname = ${sqlLiteral(AUTH_USERS_TABLE.schema)} AND ${c}.relname = ANY(${textArray(CORA_SCHEMA_WITHHELD_TABLES)})))`;
     const projects = declared.filter((t) => t.schema !== CORABASE_SCHEMA);
     if (projects.length === 0) return internal;
     return `(${internal} AND (${n}.nspname::text, ${c}.relname::text) NOT IN ` +
@@ -1833,6 +1834,23 @@ export function warnOnAnonymousGrants(tables: readonly TableRules[]): void {
 }
 
 /**
+ * Every raw SQL string a structured condition carries: its `raw` nodes, at any
+ * depth under `and`, `or`, `not` and an `existsIn`'s `where`. A shorthand
+ * object (`{ status: "published" }`) carries none.
+ */
+function rawSqlIn(condition: PolicyCondition | undefined): string[] {
+    if (condition === undefined || isPolicyShorthand(condition)) return [];
+    switch (condition.kind) {
+        case "raw": return [condition.sql];
+        case "and":
+        case "or": return condition.operands.flatMap(rawSqlIn);
+        case "not": return rawSqlIn(condition.operand);
+        case "existsIn": return rawSqlIn(condition.where);
+        default: return [];
+    }
+}
+
+/**
  * Name the tables whose raw policy SQL still calls the pre-1.0 helpers.
  *
  * The compiler rewrites `auth.uid()` to `cora.uid()` on the way into the
@@ -1841,8 +1859,10 @@ export function warnOnAnonymousGrants(tables: readonly TableRules[]): void {
  * migration, it is a second supported spelling nobody wrote down, and the next
  * person to read those rules will copy the old one.
  *
- * Only `raw` expressions can carry it. Structured rules (`policy.authUid()`,
- * `policy.rolesOverlap(...)`) compile from the model and were never affected.
+ * Only raw SQL can carry it — `using` / `withCheck`, and `raw` nodes anywhere
+ * in a structured `condition` / `check`. The other structured nodes
+ * (`policy.authUid()`, `policy.rolesOverlap(...)`) compile from the model and
+ * were never affected.
  */
 export function warnOnLegacyRlsFunctions(tables: readonly TableRules[]): void {
     const sites: string[] = [];
@@ -1853,7 +1873,9 @@ export function warnOnLegacyRlsFunctions(tables: readonly TableRules[]): void {
             // has already been rewritten — sqlToPolicy applies rewriteLegacyRlsFunctions —
             // so reading that, this warning never fired for anyone.
             const found = { auth: false, rebase: [] as string[] };
-            for (const sql of [rule.using, rule.withCheck]) {
+            // Raw SQL is in `using` / `withCheck`, or in a structured
+            // `condition` / `check` as `{ kind: "raw" }` nodes, nested or not.
+            for (const sql of [rule.using, rule.withCheck, ...rawSqlIn(rule.condition), ...rawSqlIn(rule.check)]) {
                 if (typeof sql !== "string") continue;
                 if (usesLegacyRlsFunctions(sql)) found.auth = true;
                 for (const name of legacySchemaReferences(sql)) if (!found.rebase.includes(name)) found.rebase.push(name);

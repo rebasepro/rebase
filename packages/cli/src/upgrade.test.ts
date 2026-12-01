@@ -23,6 +23,7 @@ import {
     planUpgrade,
     prereleaseChannel,
     resolveTarget,
+    pinsNotInstalled,
     rewriteLegacyImports,
     UpgradeError
 } from "./upgrade";
@@ -1099,9 +1100,91 @@ describe("overrides, peers and config files from before the rename", () => {
         expect(read(".next/server/x.js")).toBe(source);
     });
 
+    /**
+     * A 0.38 scaffold's agent instructions tell every assistant to import from
+     * `@rebasepro/server/schema`. Left as they were, the next import an agent
+     * wrote named a package the upgrade had just uninstalled, and the build
+     * broke on it. Only the scope moves: the rest of each file is the
+     * project's, and stays byte for byte.
+     */
+    it("rewrites the scope in the project's agent instruction files, and nothing else in them", () => {
+        const before = [
+            "# Project rules",
+            "",
+            "- Declare a table with `defineTable` from `@rebasepro/server/schema`; guard routes with `requireAuth` from `@rebasepro/server/functions`.",
+            "- Import the @rebasepro/ui kit; the @rebasepro scope is the framework. Mail ops@rebasepro.dev, not node_modules/@rebaseproish.",
+            "",
+            "```ts",
+            "import { defineTable } from \"@rebasepro/server/schema\";",
+            "```",
+            "",
+            "Run `rebase dev` to start.",
+            ""
+        ].join("\n");
+        const after = [
+            "# Project rules",
+            "",
+            "- Declare a table with `defineTable` from `@corabase/server/schema`; guard routes with `requireAuth` from `@corabase/server/functions`.",
+            "- Import the @corabase/ui kit; the @corabase scope is the framework. Mail ops@rebasepro.dev, not node_modules/@rebaseproish.",
+            "",
+            "```ts",
+            "import { defineTable } from \"@corabase/server/schema\";",
+            "```",
+            "",
+            "Run `rebase dev` to start.",
+            ""
+        ].join("\n");
+        const files = ["CLAUDE.md", "AGENTS.md", ".cursorrules", ".windsurfrules", ".github/copilot-instructions.md", "ai-instructions.md", "frontend/CLAUDE.md"];
+        for (const file of files) write(file, before);
+        // Prose that is not an instruction file is the project's to word.
+        write("README.md", before);
+        write("docs/copilot-instructions.md", before);
+
+        const expected = [...files].sort();
+        expect(rewriteLegacyImports(root, true)).toEqual(expected);
+        for (const file of files) expect(read(file)).toBe(before);
+
+        expect(rewriteLegacyImports(root)).toEqual(expected);
+        for (const file of files) expect(read(file)).toBe(after);
+        expect(read("README.md")).toBe(before);
+        expect(read("docs/copilot-instructions.md")).toBe(before);
+    });
+
     it("rewrites jsconfig.json paths beside tsconfig.json", () => {
         write("jsconfig.json", "{ \"compilerOptions\": { \"paths\": { \"@rebasepro/*\": [\"./x/*\"] } } }\n");
         expect(rewriteLegacyImports(root)).toEqual(["jsconfig.json"]);
         expect(read("jsconfig.json")).toContain("\"@corabase/*\"");
+    });
+});
+
+/**
+ * Whether node_modules holds what the pins say: how `cora upgrade` tells a
+ * project already on the release from one whose last install never finished.
+ */
+describe("pinsNotInstalled", () => {
+    function installed(dir: string, name: string, version: string): void {
+        write(path.join(dir, "node_modules", name, "package.json"), JSON.stringify({ name, version }));
+    }
+
+    beforeEach(() => {
+        write("package.json", JSON.stringify({ devDependencies: { "@corabase/cli": "0.21.0" } }));
+        write("backend/package.json", JSON.stringify({ dependencies: { "@corabase/server": "^0.21.0", "@corabase/types": "workspace:*" } }));
+    });
+
+    it("names every pinned package that is absent or older, and none a workspace: link pins", () => {
+        installed(".", "@corabase/cli", "0.19.1");
+        expect(pinsNotInstalled(root, planUpgrade(root, "0.21.0"))).toEqual(["@corabase/cli", "@corabase/server"]);
+    });
+
+    it("is empty once the install has completed, wherever Node would find each package", () => {
+        installed(".", "@corabase/cli", "0.21.0");
+        // A range resolves to a newer patch, and that is installed too.
+        installed("backend", "@corabase/server", "0.21.2");
+        expect(pinsNotInstalled(root, planUpgrade(root, "0.21.0"))).toEqual([]);
+    });
+
+    it("takes a Plug'n'Play project, which keeps no node_modules, as installed", () => {
+        write(".pnp.cjs", "");
+        expect(pinsNotInstalled(root, planUpgrade(root, "0.21.0"))).toEqual([]);
     });
 });

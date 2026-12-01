@@ -1,5 +1,5 @@
 ---
-sourceHash: 71d8eebb5676ef51
+sourceHash: 7faef2ea1618130f
 title: Corabase auf InstaPods bereitstellen
 description: Bringen Sie ein frisches rebase init-Projekt auf eine Live-HTTPS-URL auf einem InstaPods-Pod – Node, PostgreSQL und Datei-Uploads auf derselben Maschine, ohne Docker.
 sidebar_label: InstaPods
@@ -150,7 +150,7 @@ Bereits auf dem Pod vorhandene Dateien werden nicht automatisch verschoben: Kopi
 
 Jede Änderung, die nicht rein additiv ist – eine umbenannte Spalte, ein eingeschränkter Typ, ein entferntes Feld –, erfordert `cora db push`, ausgeführt von Ihrem lokalen Rechner aus.
 
-`db push` plant jede Änderung in einer temporären Kopie des Schemas in einer Datenbank, die nach Ihrer benannt ist und auf `_dev_diff` endet; der Benutzer `instapod` hat jedoch keine Berechtigung, Datenbanken zu erstellen. Erstellen Sie diese einmalig als Superuser:
+`db push` plant jede Änderung in einer temporären Kopie des Schemas in einer Datenbank, die nach Ihrer benannt ist und auf `_dev_diff` endet; der Benutzer `instapod` hat jedoch keine Berechtigung, Datenbanken zu erstellen. Wird das verweigert, plant `cora` stattdessen in einem flüchtigen In-Memory-PGlite, sodass der Push unten ohne Einrichtung funktioniert. Um gegen die Postgres-Version des Pods zu planen (PGlite ist PostgreSQL 18), erstellen Sie die Datenbank einmalig als Superuser:
 
 ```bash
 instapods ssh my-app

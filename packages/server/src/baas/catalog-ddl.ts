@@ -9,12 +9,12 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
 
 /**
- * Provision the `rebase.*` BaaS system catalog tables in PostgreSQL.
+ * Provision the `cora.*` BaaS system catalog tables in PostgreSQL.
  *
  * Idempotent (`CREATE TABLE IF NOT EXISTS`): safe to run on every boot when
  * `provision` is enabled, and never alters or drops existing data.
  */
-/** The zero-code catalog's tables, all in `rebase`. */
+/** The zero-code catalog's tables, all in `cora`. */
 const BAAS_CATALOG_TABLES = ["table_meta", "storage_policies", "webhooks", "cron_jobs", "roles"] as const;
 
 export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {

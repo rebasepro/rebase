@@ -107,20 +107,20 @@ describe("CLI Helpers — Extended", () => {
         });
     });
 
-    // ── ensureDevDatabaseExists ─────────────────────────────────────────
+    // ── createDevDatabase ───────────────────────────────────────────────
 
-    describe("ensureDevDatabaseExists", () => {
+    describe("createDevDatabase", () => {
 
         it("should not create database when it already exists", async () => {
             mockConnect.mockResolvedValue(undefined);
             mockEnd.mockResolvedValue(undefined);
             mockQuery.mockResolvedValue({ rowCount: 1, rows: [{ "?column?": 1 }] });
 
-            const { ensureDevDatabaseExists } = require("../src/cli-helpers");
-            await ensureDevDatabaseExists(
+            const { createDevDatabase } = require("../src/cli-helpers");
+            await expect(createDevDatabase(
                 "postgresql://user:pass@localhost:5432/mydb",
                 "postgresql://user:pass@localhost:5432/mydb_dev_diff"
-            );
+            )).resolves.toEqual({ kind: "existed" });
 
             expect(mockConnect).toHaveBeenCalledTimes(1);
             // Should query pg_database
@@ -140,11 +140,11 @@ describe("CLI Helpers — Extended", () => {
                 .mockResolvedValueOnce({ rowCount: 0, rows: [] })  // SELECT 1 FROM pg_database
                 .mockResolvedValueOnce(undefined);                  // CREATE DATABASE
 
-            const { ensureDevDatabaseExists } = require("../src/cli-helpers");
-            await ensureDevDatabaseExists(
+            const { createDevDatabase } = require("../src/cli-helpers");
+            await expect(createDevDatabase(
                 "postgresql://user:pass@localhost:5432/mydb",
                 "postgresql://user:pass@localhost:5432/mydb_dev_diff"
-            );
+            )).resolves.toEqual({ kind: "created" });
 
             expect(mockQuery).toHaveBeenCalledTimes(2);
             expect(mockQuery).toHaveBeenNthCalledWith(1,
@@ -156,21 +156,20 @@ describe("CLI Helpers — Extended", () => {
             );
         });
 
-        it("catches connection errors — but no longer silently", async () => {
+        it("returns a connection error with its cause rather than throwing or swallowing it", async () => {
             // It used to swallow them entirely, and Atlas then died four frames
             // later on `database "mydb_dev_diff" does not exist (3D000)` with
-            // the cause gone. It still must not throw (a push must not die
-            // here); it now reports, and says it created nothing.
-            // `dev-database-scratch.test.ts` covers what it says.
-            mockConnect.mockRejectedValue(new Error("connection refused"));
+            // the cause gone. The caller falls back or stops on it.
+            const refused = new Error("connection refused");
+            mockConnect.mockRejectedValue(refused);
 
-            const { ensureDevDatabaseExists } = require("../src/cli-helpers");
+            const { createDevDatabase } = require("../src/cli-helpers");
             await expect(
-                ensureDevDatabaseExists(
+                createDevDatabase(
                     "postgresql://user:pass@localhost:5432/mydb",
                     "postgresql://user:pass@localhost:5432/mydb_dev_diff"
                 )
-            ).resolves.toBe(false);
+            ).resolves.toEqual({ kind: "failed", error: refused });
         });
     });
 

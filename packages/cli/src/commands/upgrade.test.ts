@@ -12,7 +12,7 @@ import path from "path";
 import { execFileSync } from "child_process";
 import net from "net";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
-import { npmFailure, upgradeCommand, type UpgradeIo } from "./upgrade";
+import { cloudLinked, nextStepsLine, npmFailure, upgradeCommand, type UpgradeIo } from "./upgrade";
 
 class Exited extends Error {
     constructor(readonly code: number) {
@@ -78,6 +78,13 @@ type FakeIo = UpgradeIo & {
     install: ReturnType<typeof vi.fn>;
     runProjectCli: ReturnType<typeof vi.fn>;
 };
+
+/** node_modules as an install of `version` leaves it, for every package `project()` pins. */
+function installedPackages(version: string): void {
+    write("node_modules/@corabase/cli/package.json", JSON.stringify({ name: "@corabase/cli", version, bin: { rebase: "bin/rebase.js" } }));
+    write("node_modules/@corabase/cli/bin/rebase.js", "");
+    write("node_modules/@corabase/server/package.json", JSON.stringify({ name: "@corabase/server", version }));
+}
 
 function io(overrides: Partial<UpgradeIo> = {}): FakeIo {
     return {
@@ -239,10 +246,11 @@ describe("cora upgrade --json", () => {
         expect(doc.error.hint).toContain("cora upgrade --to 0.19.1");
     });
 
-    it("does not install when nothing changed", async () => {
+    it("does not install when nothing changed and node_modules already holds the release", async () => {
         project();
         const fake = io();
         await run(["--to", "0.21.0", "--no-install", "--json"], fake);
+        installedPackages("0.21.0");
         stdout = [];
 
         expect(await run(["--to", "0.21.0", "--json"], fake)).toBe(0);
@@ -250,11 +258,56 @@ describe("cora upgrade --json", () => {
         expect(JSON.parse(stdout.join("\n"))).toMatchObject({ changed: [], installed: false });
         expect(fake.install).not.toHaveBeenCalled();
     });
+
+    /**
+     * The registry was unreachable: the pins were already moved when the
+     * install failed. Run again, the command found nothing to move, said
+     * "already on 0.21.0", and stopped — node_modules still on the release
+     * before, the skills never refreshed.
+     */
+    it("finishes an upgrade whose install failed: installs on the re-run, then refreshes the skills", async () => {
+        project();
+        installedPackages("0.19.1");
+        write(".claude/skills/.rebase-skills.json", JSON.stringify({ version: 1, files: {} }) + "\n");
+        const offline = io({ install: vi.fn(async () => { throw new Error("ERR_PNPM_META_FETCH_FAIL"); }) });
+        expect(await run(["--to", "0.21.0", "--json"], offline)).toBe(1);
+        expect(read("package.json")).toContain("0.21.0");
+        expect(offline.runProjectCli).not.toHaveBeenCalled();
+
+        stdout = [];
+        const online = io({ install: vi.fn(async () => { installedPackages("0.21.0"); }) });
+        expect(await run(["--to", "0.21.0", "--json"], online)).toBe(0);
+
+        expect(online.install).toHaveBeenCalledWith(["pnpm", ["install"]], root, true);
+        expect(online.install.mock.invocationCallOrder[0]).toBeLessThan(online.runProjectCli.mock.invocationCallOrder[0]);
+        expect(online.runProjectCli.mock.calls[0][0]).toBe(path.join(root, "node_modules/@corabase/cli/bin/rebase.js"));
+        expect(JSON.parse(stdout.join("\n"))).toMatchObject({
+            changed: [],
+            installed: true,
+            skills: { agents: ["claude"], refreshed: true }
+        });
+    });
+
+    it("says the install is still owed, rather than \"already on\", when the re-run is --no-install", async () => {
+        project();
+        installedPackages("0.19.1");
+        await run(["--to", "0.21.0", "--no-install"], io());
+        stdout = [];
+        const fake = io();
+
+        expect(await run(["--to", "0.21.0", "--no-install"], fake)).toBe(0);
+
+        const text = stdout.join("\n");
+        expect(fake.install).not.toHaveBeenCalled();
+        expect(text).not.toContain("This project is already on 0.21.0");
+        expect(text).toContain("pnpm install");
+    });
 });
 
 describe("cora upgrade, for a person", () => {
     it("groups the changes by file and names the next step", async () => {
         project();
+        write(".rebase/cloud.json", JSON.stringify({ projectId: "p1" }));
         const fake = io();
 
         expect(await run(["--to", "0.21.0"], fake)).toBe(0);
@@ -271,6 +324,7 @@ describe("cora upgrade, for a person", () => {
 
     it("names the collections codemod as the next step for a project still on config/collections", async () => {
         project();
+        write(".rebase/cloud.json", JSON.stringify({ projectId: "p1" }));
         write("config/collections/index.ts", "export const collections = [];\n");
 
         expect(await run(["--to", "0.32.0"], io())).toBe(0);
@@ -298,6 +352,7 @@ describe("cora upgrade, for a person", () => {
     it("says the project is already there when it is", async () => {
         project();
         await run(["--to", "0.21.0", "--no-install"], io());
+        installedPackages("0.21.0");
         stdout = [];
 
         await run(["--to", "0.21.0", "--no-install"], io());
@@ -368,6 +423,65 @@ function registry(tags: Record<string, string>): Mock<UpgradeIo["npmView"]> {
  * project was on — labelled the lines `(older)`, and installed. A command
  * called upgrade went backwards without stopping.
  */
+/**
+ * The closing line named `cora cloud deploy` on every project, self-hosted
+ * ones included: a custom runtime with its own Dockerfile and deploy script
+ * was told to deploy to a platform it has never been linked to.
+ */
+describe("the next step cora upgrade names", () => {
+    it("is `cora build` then `cora cloud deploy` on a project linked to Corabase Cloud, by either link file", async () => {
+        for (const link of [".corabase/cloud.json", ".rebase/cloud.json"]) {
+            project();
+            write(link, JSON.stringify({ projectId: "p1", url: "https://app.corabase.dev" }));
+            stdout = [];
+            expect(await run(["--to", "0.21.0"], io())).toBe(0);
+            expect(stdout.join("\n")).toContain("Run `cora build`, then `cora cloud deploy`.");
+            fs.rmSync(path.join(root, link));
+        }
+    });
+
+    it("is the project's own build and deploy on a project with no Cloud link", async () => {
+        project();
+        stdout = [];
+        expect(await run(["--to", "0.21.0"], io())).toBe(0);
+
+        const text = stdout.join("\n");
+        expect(text).toContain("Then build and deploy it the way this project does.");
+        expect(text).not.toContain("cora cloud deploy");
+    });
+
+    it("says the same in the collections notice, and in the line after a finished install", async () => {
+        project();
+        write("config/collections/index.ts", "export const collections = [];\n");
+        stdout = [];
+        expect(await run(["--to", "0.32.0"], io())).toBe(0);
+        const text = stdout.join("\n");
+        expect(text).toContain("commit, then build and deploy it the way this project does.");
+        expect(text).toContain("Run `cora migrate collections-to-tables`, then build and deploy it the way this project does.");
+        expect(text).not.toContain("cora cloud deploy");
+    });
+
+    it("spells every combination as one sentence", () => {
+        expect(nextStepsLine({ cloud: true, migrateFirst: false })).toBe("Run `cora build`, then `cora cloud deploy`.");
+        expect(nextStepsLine({ cloud: true, migrateFirst: true }))
+            .toBe("Run `cora migrate collections-to-tables`, then `cora build`, then `cora cloud deploy`.");
+        expect(nextStepsLine({ cloud: true, migrateFirst: false, install: "pnpm install" }))
+            .toBe("Install with `pnpm install`, then run `cora build`, then `cora cloud deploy`.");
+        expect(nextStepsLine({ cloud: false, migrateFirst: false })).toBe("Then build and deploy it the way this project does.");
+        expect(nextStepsLine({ cloud: false, migrateFirst: false, install: "npm install" }))
+            .toBe("Install with `npm install`, then build and deploy it the way this project does.");
+        expect(nextStepsLine({ cloud: false, migrateFirst: true, install: "npm install" }))
+            .toBe("Install with `npm install`, then run `cora migrate collections-to-tables`, then build and deploy it the way this project does.");
+    });
+
+    it("takes only a link file that holds a JSON object as a link", () => {
+        write(".rebase/cloud.json", "not json");
+        expect(cloudLinked(root)).toBe(false);
+        write(".corabase/cloud.json", JSON.stringify({ projectId: "p1" }));
+        expect(cloudLinked(root)).toBe(true);
+    });
+});
+
 describe("cora upgrade on a prerelease", () => {
     it("stays on the project's channel by default", async () => {
         canaryProject();
@@ -654,6 +768,7 @@ describe("cora upgrade refreshes the project's agent skills", () => {
         write("package.json", JSON.stringify({ devDependencies: { "@corabase/cli": "0.21.0" } }, null, 2) + "\n");
         write("backend/package.json", JSON.stringify({ dependencies: { "@corabase/server": "^0.21.0" } }, null, 2) + "\n");
         skillsFor(".claude/skills");
+        installedPackages("0.21.0");
         projectCli();
         const fake = io();
 

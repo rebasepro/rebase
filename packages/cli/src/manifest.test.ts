@@ -10,6 +10,7 @@ import {
     cmsMountOf,
     compareMountOrder,
     CURRENT_RUNTIME_RANGE,
+    entrypointRunner,
     findTablesIndex,
     formatAppAddress,
     loadManifest,
@@ -1127,6 +1128,63 @@ runtime: "managed" });
         expect(manifest.apps.backend).toMatchObject({ type: "backend",
 runtime: "managed" });
         expect(assessManagedCompatibility(manifest).eligible).toBe(true);
+    });
+
+    describe("the warning about backend/src/index.ts", () => {
+        let warnings: string[];
+        const original = console.warn;
+        beforeEach(() => {
+            warnings = [];
+            console.warn = (message: string) => { warnings.push(message); };
+        });
+        afterEach(() => { console.warn = original; });
+
+        const write = (relative: string, text: string) => {
+            touch(relative);
+            fs.writeFileSync(path.join(scratch, relative), text);
+        };
+
+        it("never tells a self-hosted app with a Dockerfile of another name to delete its entrypoint", () => {
+            mkdir("backend/schema");
+            touch("backend/src/index.ts");
+            write("Dockerfile.package", "FROM node:22\nCMD [\"node\", \"backend/dist/index.js\"]\n");
+
+            synthesizeManifest(scratch);
+
+            expect(warnings).toEqual([]);
+            expect(entrypointRunner(scratch)).toBe("Dockerfile.package");
+        });
+
+        it.each([
+            ["a compose file that builds the app", "docker-compose.yml", "services:\n  api:\n    build: .\n", "docker-compose.yml"],
+            ["a backend start script", "backend/package.json", JSON.stringify({ scripts: { start: "node dist/index.js" } }), "backend/package.json (scripts.start)"],
+            ["a root script naming the entrypoint", "package.json", JSON.stringify({ scripts: { dev: "tsx watch backend/src/index.ts" } }), "package.json (scripts.dev)"],
+            ["a manifest declaring a custom runtime", "corabase.json", JSON.stringify({ corabase: "^1", apps: { api: { type: "backend", runtime: "custom", dockerfile: "ops/api.docker" } } }), "corabase.json"]
+        ])("says nothing when %s runs it", (_label, file, text, runner) => {
+            mkdir("backend/schema");
+            touch("backend/src/index.ts");
+            write(file, text);
+
+            synthesizeManifest(scratch);
+
+            expect(warnings).toEqual([]);
+            expect(entrypointRunner(scratch)).toBe(runner);
+        });
+
+        it("still speaks up when nothing runs it, a compose file for Postgres alone included, and never says delete", () => {
+            mkdir("backend/schema");
+            touch("backend/src/index.ts");
+            write("docker-compose.yml", "services:\n  db:\n    image: postgres:16\n");
+            write("backend/package.json", JSON.stringify({ scripts: { build: "cora schema generate && tsc" } }));
+
+            synthesizeManifest(scratch);
+
+            expect(entrypointRunner(scratch)).toBeUndefined();
+            expect(warnings).toHaveLength(1);
+            expect(warnings[0]).toMatch(/nothing here runs it/);
+            expect(warnings[0]).toMatch(/cora eject/);
+            expect(warnings[0]).not.toMatch(/delete/i);
+        });
     });
 
     it("infers a custom runtime from a Dockerfile, which does build an image", () => {

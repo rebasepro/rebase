@@ -1441,7 +1441,7 @@ async function buildRebaseBackend(options: CorabaseBackendOptions, announcements
             await ensureSchemaChangeEventTrigger(defaultSqlAdmin);
             baasCatalogReady = true;
         } catch (err) {
-            logger.warn("[baas] Could not provision rebase.* catalog tables; zero-code catalog routes will be degraded.", {
+            logger.warn("[baas] Could not provision the cora.* catalog tables; zero-code catalog routes will be degraded.", {
                 error: err instanceof Error ? err.message : String(err)
             });
         }

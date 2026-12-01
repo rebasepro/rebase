@@ -324,6 +324,13 @@ export interface UpgradePlan {
     writes: Array<{ file: string; absolute: string; content: string }>;
     /** Pins, overrides and catalog entries that were already on the target. */
     unchanged: number;
+    /**
+     * Every framework package a dependency block installs at the target once
+     * the plan is written — moved or already there — under its current name,
+     * with the `package.json` that pins it. What {@link pinsNotInstalled}
+     * checks `node_modules` against.
+     */
+    installs: Array<{ file: string; name: string }>;
 }
 
 /**
@@ -367,7 +374,7 @@ export function planUpgrade(projectRoot: string, target: string, options: PlanOp
     if (!isExactVersion(target)) {
         throw new UpgradeError(`"${target}" is not an exact version.`, "target_invalid");
     }
-    const plan: UpgradePlan = { target, changed: [], skipped: [], overrides: [], unreadable: [], writes: [], unchanged: 0 };
+    const plan: UpgradePlan = { target, changed: [], skipped: [], overrides: [], unreadable: [], writes: [], unchanged: 0, installs: [] };
     const ledger: CatalogLedger = { refs: [], defined: new Set() };
     const files = discoverProjectFiles(projectRoot);
 
@@ -404,6 +411,49 @@ export function planUpgrade(projectRoot: string, target: string, options: PlanOp
     }
 
     return plan;
+}
+
+/**
+ * The framework packages the plan pins that `node_modules` does not hold at
+ * the target: absent, or on an older release. Empty once an install of the
+ * pins has completed.
+ *
+ * An upgrade writes the pins first and installs second. When the install
+ * fails — a registry that cannot be reached — the pins are on the target and
+ * `node_modules` is not, and the next run finds nothing to move. This is how
+ * that run knows the install is still owed, and with it everything after it.
+ *
+ * Each package is looked up the way Node resolves it, from the directory of
+ * the `package.json` that pins it upwards. A Yarn Plug'n'Play project keeps
+ * no `node_modules` to read, and is taken as installed.
+ */
+export function pinsNotInstalled(projectRoot: string, plan: UpgradePlan): string[] {
+    if (fs.existsSync(path.join(projectRoot, ".pnp.cjs")) || fs.existsSync(path.join(projectRoot, ".pnp.js"))) return [];
+    const missing = new Set<string>();
+    for (const pin of plan.installs) {
+        const version = installedVersion(path.dirname(path.join(projectRoot, pin.file)), pin.name);
+        if (version === null || isDowngrade(plan.target, version)) missing.add(pin.name);
+    }
+    return [...missing].sort();
+}
+
+/** The version of `name` that Node resolves from `dir`, or null when none is installed. */
+function installedVersion(dir: string, name: string): string | null {
+    let current = path.resolve(dir);
+    for (;;) {
+        const manifest = path.join(current, "node_modules", ...name.split("/"), "package.json");
+        if (fs.existsSync(manifest)) {
+            try {
+                const parsed: unknown = JSON.parse(fs.readFileSync(manifest, "utf8"));
+                return isRecord(parsed) && typeof parsed.version === "string" ? parsed.version : null;
+            } catch {
+                return null;
+            }
+        }
+        const parent = path.dirname(current);
+        if (parent === current) return null;
+        current = parent;
+    }
 }
 
 /** Write what the plan changes. Nothing else on disk is touched. */
@@ -477,6 +527,7 @@ function planPackageJson(
                 rewriteMember(member, [field], name, to);
                 plan.changed.push({ file, name, field, from: `${member.key}@${spec}`, to });
             } else if (cls.kind === "movable") {
+                plan.installs.push({ file, name });
                 const to = `${cls.prefix}${target}`;
                 if (to === spec && !legacy) {
                     plan.unchanged++;
@@ -1292,6 +1343,28 @@ const COMPILER_CONFIG = /^[jt]sconfig.*\.json$/;
 const LEGACY_SPECIFIER = /(["'`])@rebasepro\/|(node_modules\/)@rebasepro(?=[/"'`)\s;,]|$)/gm;
 
 /**
+ * The files that tell a coding assistant how to write this project's code, as
+ * `cora init` scaffolds them: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`,
+ * `.windsurfrules`, `ai-instructions.md`, and `copilot-instructions.md` in
+ * `.github/`. They name the packages to import from, so they follow the
+ * rename the way an import does: the next import an assistant writes from
+ * them must name a package the project installs.
+ */
+const AGENT_INSTRUCTION_FILES = new Set(["CLAUDE.md", "AGENTS.md", ".cursorrules", ".windsurfrules", "ai-instructions.md"]);
+
+function isAgentInstructions(name: string, dir: string): boolean {
+    return AGENT_INSTRUCTION_FILES.has(name) || (name === "copilot-instructions.md" && path.basename(dir) === ".github");
+}
+
+/**
+ * The old scope anywhere it is the scope in prose: `@rebasepro/server/schema`
+ * in backticks or bare, and `the @rebasepro scope`. Not a longer name
+ * (`@rebaseproish`), a domain (`@rebasepro.dev`) or an address
+ * (`ops@rebasepro…`).
+ */
+const LEGACY_SCOPE_IN_PROSE = /(?<![\w.-])@rebasepro(?![\w-]|\.\w)/g;
+
+/**
  * Hidden directories the import walk never enters: version control, the CLI's
  * own state, and the build output and caches of the frameworks a frontend is
  * built with. Every other hidden directory — `.storybook`, `.config`,
@@ -1321,7 +1394,10 @@ function walkForImports(name: string, dir: string): boolean {
  * `@corabase/…`: the packages were renamed with Corabase (2026-11-30), and an
  * upgrade that moved the pins but left the imports would leave the project
  * importing packages it no longer installs. Stylesheets and HTML are included,
- * and `tsconfig*.json` / `jsconfig*.json`, for `paths`. Returns the files
+ * and `tsconfig*.json` / `jsconfig*.json`, for `paths`; so are the agent
+ * instruction files ({@link AGENT_INSTRUCTION_FILES}), where only the scope
+ * changes, whatever else they say and whether or not skills are installed.
+ * Returns the files
  * changed (or that would change, under `dryRun`), relative to the project root
  * with forward slashes.
  */
@@ -1340,7 +1416,8 @@ export function rewriteLegacyImports(projectRoot: string, dryRun = false): strin
                 if (walkForImports(entry.name, full)) walk(full);
                 continue;
             }
-            if (!entry.isFile() || !(IMPORT_SOURCE.test(entry.name) || COMPILER_CONFIG.test(entry.name))) continue;
+            const instructions = entry.isFile() && isAgentInstructions(entry.name, dir);
+            if (!entry.isFile() || !(instructions || IMPORT_SOURCE.test(entry.name) || COMPILER_CONFIG.test(entry.name))) continue;
             let text: string;
             try {
                 text = fs.readFileSync(full, "utf8");
@@ -1348,7 +1425,9 @@ export function rewriteLegacyImports(projectRoot: string, dryRun = false): strin
                 continue;
             }
             if (!text.includes("@rebasepro")) continue;
-            const next = text.replace(LEGACY_SPECIFIER, (_match, quote: string | undefined, segment: string | undefined) => `${quote ?? segment ?? ""}@corabase${quote ? "/" : ""}`);
+            const next = instructions
+                ? text.replace(LEGACY_SCOPE_IN_PROSE, "@corabase")
+                : text.replace(LEGACY_SPECIFIER, (_match, quote: string | undefined, segment: string | undefined) => `${quote ?? segment ?? ""}@corabase${quote ? "/" : ""}`);
             if (next === text) continue;
             if (!dryRun) fs.writeFileSync(full, next);
             changed.push(relativeTo(projectRoot, full));

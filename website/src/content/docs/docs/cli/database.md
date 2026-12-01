@@ -379,7 +379,9 @@ for Atlas, and stops it when the command ends. That is how a column is dropped,
 renamed or narrowed there: `cora dev` only ever adds. The destructive gate is the
 same as everywhere. To have Atlas plan against an empty database of your own
 instead, set `CORABASE_ATLAS_DEV_URL` to it; Corabase neither creates nor drops a
-database named that way.
+database named that way. Off the managed database, `cora` starts the same throwaway
+PGlite whenever the role may not create Atlas's `<db>_dev_diff`, as on most managed
+hosts and on Corabase Cloud.
 
 `branch` is refused there. `CREATE DATABASE ... TEMPLATE`
 against PGlite writes a catalog entry and copies nothing, so the branch would
