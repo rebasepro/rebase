@@ -65,7 +65,7 @@ environment, the row says so.
 | `cronPersistence` | `boolean` | `true` | Persist cron job execution logs to the database |
 | `maxBodySize` | `number` | `10485760` (10 MB) | Max request body size in bytes. Set `0` to disable. Storage uploads use the storage config's `maxFileSize` instead |
 | `csrf` | `{ origin: string \| string[] \| ((origin: string) => boolean) }` | — | CSRF protection (opt-in, disabled by default: mobile apps, cross-origin SPAs and CLIs consume the same API) |
-| `hooks` | `TableHooks` | — | Global table hooks applied to every table — what a scaffolded project exports as `hooks` from `backend/hooks.ts`. Same type as a table's `hooks`, and fires on **every** data path (REST, realtime/WebSocket, MCP, server-side `rebase.dataAsAdmin`). Order: global → the table's hooks → column `.transform()`. Needs declared tables |
+| `hooks` | `TableHooks` | — | Global table hooks applied to every table — what a scaffolded project exports as `hooks` from `backend/hooks.ts`. Same type as a table's `hooks`, and fires on **every** data path (REST, realtime/WebSocket, MCP, server-side `corabase.dataAsAdmin`). Order: global → the table's hooks → column `.transform()`. Needs declared tables |
 | `baas` | `BaasOptions` | — | `baas` mode only: `{ unprotectedTables?: "exclude" \| "serve" }`. Default `"exclude"` — a table with RLS disabled carries no authorization model, and every authenticated request runs as `cora_user`, so serving one hands every row to every logged-in user. Excluded tables are logged with the SQL to protect them. `"serve"` serves them anyway; only sensible when every caller is already trusted. It is an `initializeCorabaseBackend` option, so it is reachable only after `cora eject`: the managed runtime reads it from neither `backend/` nor the environment |
 | `schemaEditor` | `boolean` | — | Force the schema-editor routes on or off. Defaults to enabled when `schemaDir` is set, outside production, in `cms` mode. `false` on a built bundle |
 | `liveSchema` | `LiveSchemaConfig` | — | Live schema editing (changing the database and committing the change). Mounts whenever there is a `schemaDir`; this configures *who* may act |
@@ -150,7 +150,7 @@ Both calls return a `CorabaseBackend`. `CorabaseBackendInstance`, the name
 
 | Property / Method | Type | Description |
 |-------------------|------|-------------|
-| `rebase` | `CorabaseServerClient` | New in 0.25. The in-process client — what `import { rebase } from "@corabase/server"` answers inside the requests, cron runs and jobs this backend serves. `dataAsAdmin`, `sql`, `storage`, `bucket`, `email` call the drivers directly; `auth`, `admin`, `functions`, `cron` reach this backend's own routes in-process, mounted or not |
+| `corabase` | `CorabaseServerClient` | New in 0.25. The in-process client — what `import { corabase } from "@corabase/server"` answers inside the requests, cron runs and jobs this backend serves. `dataAsAdmin`, `sql`, `storage`, `bucket`, `email` call the drivers directly; `auth`, `admin`, `functions`, `cron` reach this backend's own routes in-process, mounted or not |
 | `routes` | `CorabaseRoutes` | New in 0.25. `auth()`, `data()`, `storage()`, `functions()`, `admin()`, `cron()`, `meta()` — each a self-contained Hono sub-app (auth context, rate limits, scope guards, admin gate) to mount at any path: `app.route("/v2/data", backend.routes.data())`. A group whose surface is off throws |
 | `mount(app, { basePath })` | `void` | New in 0.25. Every group under `basePath` (default `/api`), with the process-wide middleware in front — the exact layout `initializeCorabaseBackend` produces |
 | `attachRealtime(server, { path })` | `Promise<void>` | New in 0.25. Attach the realtime socket. It answers upgrades on `path` only — by default the `mount()` base path minus `/api` (`/api` → `/`, where the SDK dials) — and leaves other upgrades to the server's other listeners. Once only |
@@ -286,7 +286,7 @@ const backend = await createCorabaseBackend({
     provision: true                                     // required: may it run DDL?
 });
 
-setDefaultBackend(backend);                 // `import { rebase }` and the module-level helpers answer for it
+setDefaultBackend(backend);                 // `import { corabase }` and the module-level helpers answer for it
 backend.mount(app, { basePath: "/api" });   // or: app.route("/v2/data", backend.routes.data())
 await backend.attachRealtime(server);        // the socket answers on "/" for an API at /api
 backend.start();                             // crons, job workers, sweeps
@@ -321,7 +321,7 @@ process each sign, verify, judge scopes and count limits for themselves.
 A backend given no `auth.jwtSecret` (an `AuthAdapter`) follows the process
 default's JWT config.
 
-- `rebase` (imported, or `ctx.rebase`), topic `publish` and queue `enqueue`
+- `corabase` (imported, or `ctx.corabase`), topic `publish` and queue `enqueue`
   resolve to the backend **serving** the current request, cron run or job.
   Anywhere else they answer for the **process default**.
 - The process default is set by `setDefaultBackend(backend)`;
@@ -339,7 +339,7 @@ default's JWT config.
   `requireScope` from `@corabase/server`); unset, they use the default.
 
 With `provision: false` and no server, the same call is how a test or a script
-gets a whole backend: `backend.rebase.dataAsAdmin`, or `backend.fetch(request)`
+gets a whole backend: `backend.corabase.dataAsAdmin`, or `backend.fetch(request)`
 against its routes, then `await backend.shutdown()`. For data alone,
 `openCorabase` from `@corabase/server-postgres` is lighter — see *Exploring
 data from a script* in this skill's `SKILL.md`.

@@ -52,7 +52,7 @@ block draws:
 - **A top N** — `[{ id, name, revenue }]`, `ORDER BY … DESC LIMIT 5`, with the
   record's id so a bar can open it.
 
-`rebase.sql(text, { params })` runs it; convert `numeric` and `COUNT` results
+`corabase.sql(text, { params })` runs it; convert `numeric` and `COUNT` results
 with `Number(…)` before answering.
 
 ## 2. Load once, draw with the blocks

@@ -200,7 +200,7 @@ It rewrites, in the project's own code (never in generated files):
 
 | Before | After |
 |---|---|
-| `client.data.collection("posts")`, `context.data.collection(…)`, `rebase.dataAsAdmin.collection(…)` | `.table("posts")` |
+| `client.data.collection("posts")`, `context.data.collection(…)`, `corabase.dataAsAdmin.collection(…)` | `.table("posts")` |
 | `createCorabaseClient({ collections, collectionsDictionary })` | `{ tables, tablesDictionary }` |
 | `CollectionName`, `CollectionsDictionary` from the generated types | `TableName`, `TablesDictionary` |
 | batch operations `{ op, collection }` | `{ op, table }` |

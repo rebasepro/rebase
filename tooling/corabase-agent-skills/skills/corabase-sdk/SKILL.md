@@ -52,7 +52,7 @@ A `database.types.ts` file (written beside `schema.meta.ts`, which exports the `
 A column marked `.private()` is absent from all three — the API surface
 does not mention it, in either direction. A write naming one is refused for
 every caller, with `VALIDATION_EXCLUDED_FIELDS`; server code sets it through
-`context.data` in a hook or `rebase.dataAsAdmin`. A `.readOnly()` or stamped
+`context.data` in a hook or `corabase.dataAsAdmin`. A `.readOnly()` or stamped
 column is in `Row` but not in `Insert` / `Update`.
 
 **A field's wire name is its column key, and the API is camelCase throughout.**
@@ -100,7 +100,7 @@ and `Update`.
 import { createCorabaseClient } from '@corabase/client';
 import { tablesDictionary, type Database } from './generated/sdk/database.types';
 
-const rebase = createCorabaseClient<Database>({
+const corabase = createCorabaseClient<Database>({
     baseUrl: 'http://localhost:3001',
     // Maps each accessor back to its slug. Without it, a slug that is not a
     // valid property name cannot be resolved and the request 404s.
@@ -133,7 +133,7 @@ Passing your generated `Database` type maps camelCase table names (e.g. `posts`)
 For server-side scripts or service-to-service calls, pass a service key as the `token`:
 
 ```typescript
-const rebase = createCorabaseClient<Database>({
+const corabase = createCorabaseClient<Database>({
     baseUrl: 'https://api.myapp.com',
     tables: tablesDictionary,
     token: process.env.CORABASE_SERVICE_KEY,
@@ -148,10 +148,10 @@ const rebase = createCorabaseClient<Database>({
 
 ```typescript
 // 1. Property-style access (the `tables` dictionary resolves each accessor to its slug)
-const { data: posts } = await rebase.data.posts.find();
+const { data: posts } = await corabase.data.posts.find();
 
 // 2. Table method (explicit slug — for a slug held in a variable)
-const { data: posts } = await rebase.data.table('posts').find();
+const { data: posts } = await corabase.data.table('posts').find();
 ```
 
 ### Available Operations
@@ -176,15 +176,15 @@ const { data: posts } = await rebase.data.table('posts').find();
 ### Bulk writes
 
 ```typescript
-await rebase.data.orders.createMany([{ total: 10 }, { total: 20 }]);
+await corabase.data.orders.createMany([{ total: 10 }, { total: 20 }]);
 
 // Update names the address separately from the values
-await rebase.data.orders.updateMany([
+await corabase.data.orders.updateMany([
     { id: 'o-1', data: { status: 'shipped' } },
     { id: 'o-2', data: { status: 'shipped' } },
 ]);
 
-await rebase.data.sessions.deleteMany(['s-1', 's-2']);
+await corabase.data.sessions.deleteMany(['s-1', 's-2']);
 ```
 
 On a table with no `beforeSave`/`afterSave`/`afterSaveError` hook, no
@@ -204,9 +204,9 @@ address and which is a value to write.
 empty filter is refused (`FILTER_REQUIRED`):
 
 ```typescript
-await rebase.data.sessions.deleteWhere({ where: { expiresAt: ['<', cutoff] } });
+await corabase.data.sessions.deleteWhere({ where: { expiresAt: ['<', cutoff] } });
 
-const [saved] = await rebase.data.saves.updateWhere(
+const [saved] = await corabase.data.saves.updateWhere(
     { where: { player: ['==', player], rev: ['==', rev] } },
     { body, rev: { $inc: 1 } },
 ); // undefined: somebody saved first
@@ -235,7 +235,7 @@ where: { … } }` (`FILTER (WHERE …)`). Case-insensitive membership is
 large result never lands in memory at once. Both page internally.
 
 ```typescript
-for await (const order of rebase.data.orders.iterate({ where: { status: ['==', 'paid'] } })) {
+for await (const order of corabase.data.orders.iterate({ where: { status: ['==', 'paid'] } })) {
     await handleOrder(order);
 }
 ```
@@ -244,25 +244,25 @@ for await (const order of rebase.data.orders.iterate({ where: { status: ['==', '
 
 ```typescript
 // Create
-const post = await rebase.data.posts.create({
+const post = await corabase.data.posts.create({
     title: 'Hello World',
     status: 'draft',
     content: 'My first post',
 });
 
 // Read
-const post = await rebase.data.posts.findById('post-123');
+const post = await corabase.data.posts.findById('post-123');
 
 // Update
-const updated = await rebase.data.posts.update('post-123', {
+const updated = await corabase.data.posts.update('post-123', {
     status: 'published',
 });
 
 // Delete
-await rebase.data.posts.delete('post-123');
+await corabase.data.posts.delete('post-123');
 
 // Count
-const total = await rebase.data.posts.count({
+const total = await corabase.data.posts.count({
     where: { status: ['==', 'published'] },
 });
 ```
@@ -272,7 +272,7 @@ const total = await rebase.data.posts.count({
 The `find()` method returns a response with data and pagination metadata:
 
 ```typescript
-const response = await rebase.data.posts.find({ limit: 20, offset: 0 });
+const response = await corabase.data.posts.find({ limit: 20, offset: 0 });
 
 // response.data  → Entity[]
 // response.meta  → { total: number, limit: number, offset: number, hasMore: boolean }
@@ -287,7 +287,7 @@ There are two approaches to querying: **FindParams objects** and the **fluent Qu
 Pass a params object directly to `.find()`:
 
 ```typescript
-const result = await rebase.data.posts.find({
+const result = await corabase.data.posts.find({
     limit: 20,
     offset: 0,
     orderBy: ['createdAt', 'desc'],
@@ -332,7 +332,7 @@ silently produces a malformed query rather than an error.
 Chain methods for a more readable query API:
 
 ```typescript
-const result = await rebase.data.posts
+const result = await corabase.data.posts
     .where('status', '==', 'published')
     .where('price', '>=', 100)
     .orderBy('createdAt', 'desc')
@@ -350,12 +350,12 @@ Both spellings mean the same query.
 
 ```typescript
 // Params: a list of [field, direction] pairs.
-await rebase.data.posts.find({
+await corabase.data.posts.find({
     orderBy: [['category', 'asc'], ['createdAt', 'desc']],
 });
 
 // Fluent: each call ADDS a key under the ones before it.
-await rebase.data.posts
+await corabase.data.posts
     .orderBy('category')             // primary
     .orderBy('createdAt', 'desc')   // tie-breaker
     .find();
@@ -382,7 +382,7 @@ A filter key may reach through a relation to a *column* of the related row — n
 just its id, which is all a relation filter could compare before:
 
 ```typescript
-await rebase.data.talents.find({
+await corabase.data.talents.find({
     where: {
         'applications.status': ['in', ['applied', 'reviewing']],
         'applications.createdAt': ['<', '2026-01-01'],
@@ -396,7 +396,7 @@ because once a result is paged the page was already chosen by the wrong order:
 
 ```typescript
 // Longest-waiting first
-await rebase.data.talents.find({
+await corabase.data.talents.find({
     orderBy: [[{ relation: 'applications', field: 'createdAt', agg: 'min' }, 'asc']],
 });
 ```
@@ -430,7 +430,7 @@ fetching them. From the SDK, `aggregate()` on a table — never a `findAll()`
 and a reduce, which is wrong under a `limit` and unaffordable without one:
 
 ```typescript
-const byStatus = await rebase.data.orders.aggregate({
+const byStatus = await corabase.data.orders.aggregate({
     select: [{ fn: 'count' }, { fn: 'sum', field: 'total' }],
     groupBy: ['status'],
     where: { createdAt: ['>=', '2026-01-01'] },
@@ -474,7 +474,7 @@ Use `or`, `and`, and `cond` helpers for complex filters:
 ```typescript
 import { or, and, cond } from '@corabase/client';
 
-const result = await rebase.data.posts
+const result = await corabase.data.posts
     .where(or(
         cond('status', '==', 'published'),
         and(
@@ -558,13 +558,13 @@ from whatever model produced the stored ones.
 
 ```typescript
 // Sign up
-await rebase.auth.signUp('user@example.com', 'password', 'Display Name');
+await corabase.auth.signUp('user@example.com', 'password', 'Display Name');
 
 // Sign in
-await rebase.auth.signInWithEmail('user@example.com', 'password');
+await corabase.auth.signInWithEmail('user@example.com', 'password');
 
 // Sign out
-await rebase.auth.signOut();
+await corabase.auth.signOut();
 ```
 
 ### OAuth Providers
@@ -573,68 +573,68 @@ Twelve providers are supported with dedicated methods:
 
 ```typescript
 // Google (ID token or authorization code flow)
-await rebase.auth.signInWithGoogle({ idToken });
-await rebase.auth.signInWithGoogle({ code, redirectUri });
+await corabase.auth.signInWithGoogle({ idToken });
+await corabase.auth.signInWithGoogle({ code, redirectUri });
 
 // GitHub, Microsoft, Apple, Facebook, Twitter, Discord,
 // GitLab, Bitbucket, Slack, Spotify, LinkedIn
-await rebase.auth.signInWithGitHub(code, redirectUri);
-await rebase.auth.signInWithMicrosoft(code, redirectUri);
-await rebase.auth.signInWithApple(code, redirectUri);
+await corabase.auth.signInWithGitHub(code, redirectUri);
+await corabase.auth.signInWithMicrosoft(code, redirectUri);
+await corabase.auth.signInWithApple(code, redirectUri);
 // Apple also has a browser popup and a native-app form:
 //   signInWithApplePopup({ clientId }), signInWithApple({ code, bundleId })
 // ... same pattern for all providers, except Twitter, which also takes the
 // PKCE verifier: signInWithTwitter(code, redirectUri, codeVerifier)
 
 // Generic OAuth (for custom providers)
-await rebase.auth.signInWithOAuth('custom-provider', payload);
+await corabase.auth.signInWithOAuth('custom-provider', payload);
 ```
 
 ### Session Management
 
 ```typescript
 // Get current session
-const session = rebase.auth.getSession();
+const session = corabase.auth.getSession();
 
 // Get current user
-const user = await rebase.auth.getUser();
+const user = await corabase.auth.getUser();
 
 // Refresh session manually
-await rebase.auth.refreshSession();
+await corabase.auth.refreshSession();
 
 // Update user profile
-await rebase.auth.updateUser({ displayName: 'New Name' });
+await corabase.auth.updateUser({ displayName: 'New Name' });
 
 // List active sessions
-const sessions = await rebase.auth.getSessions();
+const sessions = await corabase.auth.getSessions();
 
 // Revoke sessions
-await rebase.auth.revokeSession(sessionId);
-await rebase.auth.revokeAllSessions();
+await corabase.auth.revokeSession(sessionId);
+await corabase.auth.revokeAllSessions();
 ```
 
 ### Password Management
 
 ```typescript
 // Forgot password flow
-await rebase.auth.resetPasswordForEmail('user@example.com');
-await rebase.auth.resetPassword(token, newPassword);
+await corabase.auth.resetPasswordForEmail('user@example.com');
+await corabase.auth.resetPassword(token, newPassword);
 
 // Change password (while logged in)
-await rebase.auth.changePassword(oldPassword, newPassword);
+await corabase.auth.changePassword(oldPassword, newPassword);
 ```
 
 ### Email Verification
 
 ```typescript
-await rebase.auth.sendVerificationEmail();
-await rebase.auth.verifyEmail(token);
+await corabase.auth.sendVerificationEmail();
+await corabase.auth.verifyEmail(token);
 ```
 
 ### Auth State Listener
 
 ```typescript
-const unsubscribe = rebase.auth.onAuthStateChange((event, session) => {
+const unsubscribe = corabase.auth.onAuthStateChange((event, session) => {
     // event: 'SIGNED_IN' | 'SIGNED_OUT' | 'TOKEN_REFRESHED' | 'USER_UPDATED'
     console.log('Auth event:', event);
 });
@@ -655,7 +655,7 @@ unsubscribe();
 
 ```typescript
 // Via the table client
-const unsubscribe = rebase.data.posts.listen(
+const unsubscribe = corabase.data.posts.listen(
     { where: { status: ['==', 'published'] }, limit: 50 },
     (response) => {
         // response: FindResult — `data` is flat rows, `meta` the pagination
@@ -670,7 +670,7 @@ const unsubscribe = rebase.data.posts.listen(
 ### Listen to a Single Entity
 
 ```typescript
-const unsubscribe = rebase.data.posts.listenById(
+const unsubscribe = corabase.data.posts.listenById(
     'post-123',
     (row) => {
         // row: the flat row, or undefined once it is deleted
@@ -685,7 +685,7 @@ const unsubscribe = rebase.data.posts.listenById(
 ### Listen via QueryBuilder
 
 ```typescript
-const unsubscribe = rebase.data.posts
+const unsubscribe = corabase.data.posts
     .where('status', '==', 'published')
     .orderBy('createdAt', 'desc')
     .limit(20)
@@ -697,13 +697,13 @@ const unsubscribe = rebase.data.posts
 ### WebSocket Events
 
 ```typescript
-rebase.ws?.on('connect', () => { console.log('Connected'); });
-rebase.ws?.on('disconnect', () => { console.log('Disconnected'); });
-rebase.ws?.on('reconnect', () => { console.log('Reconnected'); });
-rebase.ws?.on('error', (err) => { console.error('WS error:', err); });
+corabase.ws?.on('connect', () => { console.log('Connected'); });
+corabase.ws?.on('disconnect', () => { console.log('Disconnected'); });
+corabase.ws?.on('reconnect', () => { console.log('Reconnected'); });
+corabase.ws?.on('error', (err) => { console.error('WS error:', err); });
 
 // Disconnect manually
-rebase.ws?.disconnect();
+corabase.ws?.disconnect();
 ```
 
 **Realtime features:**
@@ -726,7 +726,7 @@ Signing in does not by itself open a socket; a socket opened later authenticates
 For client-to-client messaging and online status, use `client.realtime.channel(name)` rather than reaching for `client.ws`:
 
 ```typescript
-const channel = rebase.realtime.channel("document-42");
+const channel = corabase.realtime.channel("document-42");
 
 // Publish your own presence — call again to update it (e.g. a moving cursor).
 await channel.track({ name: "Alice", cursor: { line: 10, col: 5 } });
@@ -781,7 +781,7 @@ undo and inspect it. On iOS/iPadOS the web app must be on the Home Screen first.
 Opt in with one option. It is **off by default**, so nothing below applies unless you enable it:
 
 ```typescript
-const rebase = createCorabaseClient<Database>({
+const corabase = createCorabaseClient<Database>({
     baseUrl: API_URL,
     tables: tablesDictionary,
     offline: true,
@@ -805,7 +805,7 @@ With it on, the data layer keeps a **normalized local database of rows** (Indexe
 `observe()` is the reactive read. It emits from the local database **before** any request, de-duplicates, and re-emits on local writes, replays, rollbacks and realtime events:
 
 ```typescript
-const unsubscribe = rebase.data.products.observe(
+const unsubscribe = corabase.data.products.observe(
     { where: { active: ['==', true] }, orderBy: ['createdAt', 'desc'] },
     (result) => {
         render(result.data);          // same shape as find()
@@ -817,7 +817,7 @@ const unsubscribe = rebase.data.products.observe(
 );
 
 // Single row; the callback receives undefined when it is deleted.
-const stopOne = rebase.data.products.observeById('p1', (row, meta) => { /* ... */ });
+const stopOne = corabase.data.products.observeById('p1', (row, meta) => { /* ... */ });
 ```
 
 Each result carries `fromCache`, `hasPendingWrites`, `partial` (the local database may not hold every matching row) and `error`. `observe()` exists without offline too — it is then `find()` + `listen()` with all three flags `false`.
@@ -825,14 +825,14 @@ Each result carries `fromCache`, `hasPendingWrites`, `partial` (the local databa
 ### Sync state
 
 ```typescript
-rebase.offline!.onStatusChange(({ online, syncing, pending, lastSyncedAt, lastError }) => {
+corabase.offline!.onStatusChange(({ online, syncing, pending, lastSyncedAt, lastError }) => {
     // Drive an offline badge / "N unsaved" counter / spinner.
 });
 
-await rebase.offline!.sync();      // "retry now" — resolves { flushed, remaining }
-await rebase.offline!.pending();   // the queued mutations themselves
-await rebase.offline!.clear();     // DESTRUCTIVE: drops queued writes and local rows
-await rebase.offline!.pending({ orphaned: true });  // writes queued while signed out, held back from the signed-in user
+await corabase.offline!.sync();      // "retry now" — resolves { flushed, remaining }
+await corabase.offline!.pending();   // the queued mutations themselves
+await corabase.offline!.clear();     // DESTRUCTIVE: drops queued writes and local rows
+await corabase.offline!.pending({ orphaned: true });  // writes queued while signed out, held back from the signed-in user
 ```
 
 `isOfflineError(error)` distinguishes "offline with nothing local to answer with" from a request that genuinely failed:
@@ -841,7 +841,7 @@ await rebase.offline!.pending({ orphaned: true });  // writes queued while signe
 import { isOfflineError } from '@corabase/client';
 
 try {
-    await rebase.data.products.find();
+    await corabase.data.products.find();
 } catch (error) {
     if (isOfflineError(error)) showOfflinePlaceholder();
     else throw error;
@@ -863,7 +863,7 @@ Full reference: [corabase.dev/docs/sdk/offline](https://corabase.dev/docs/sdk/of
 
 ```typescript
 // Upload file
-const result = await rebase.storage.putObject({
+const result = await corabase.storage.putObject({
     file: myFile,              // a File (`UploadFileProps.file` is typed `File`)
     key: 'path/to/file.png',   // Storage key (required)
     bucket: 'my-bucket',       // Optional bucket
@@ -873,16 +873,16 @@ const result = await rebase.storage.putObject({
 // result → { key, bucket, storageUrl }
 
 // Get signed download URL
-const { url, metadata } = await rebase.storage.getSignedUrl('path/to/file', 'bucket');
+const { url, metadata } = await corabase.storage.getSignedUrl('path/to/file', 'bucket');
 
 // Download file
-const file = await rebase.storage.getObject('path/to/file', 'bucket');
+const file = await corabase.storage.getObject('path/to/file', 'bucket');
 
 // Delete file
-await rebase.storage.deleteObject('path/to/file', 'bucket');
+await corabase.storage.deleteObject('path/to/file', 'bucket');
 
 // List files
-const { items, nextPageToken } = await rebase.storage.listObjects('prefix/', {
+const { items, nextPageToken } = await corabase.storage.listObjects('prefix/', {
     bucket: 'my-bucket',
     maxResults: 100,
     pageToken: 'next-page-token',
@@ -891,7 +891,7 @@ const { items, nextPageToken } = await rebase.storage.listObjects('prefix/', {
 
 ### Multi-Backend Storage
 
-`rebase.storage` accesses the **default** storage source. For multi-backend setups (e.g. S3 + GCS/Firebase), a `col.storage({ source: "<key>" })` column routes its uploads to a bucket declared in `backend/resources.ts`.
+`corabase.storage` accesses the **default** storage source. For multi-backend setups (e.g. S3 + GCS/Firebase), a `col.storage({ source: "<key>" })` column routes its uploads to a bucket declared in `backend/resources.ts`.
 
 On the frontend, register direct storage sources via the `storageSources` prop on `<Corabase>`:
 
@@ -920,27 +920,27 @@ Invoke custom server-side functions defined in the backend:
 
 ```typescript
 // Basic invocation
-const result = await rebase.functions.invoke<{ job: Job }>('extract-job', {
+const result = await corabase.functions.invoke<{ job: Job }>('extract-job', {
     url: 'https://example.com/posting',
     html: htmlContent,
 });
 
 // With additional options
-await rebase.functions.invoke('my-function', payload, {
+await corabase.functions.invoke('my-function', payload, {
     method: 'GET',
     path: 'sub-path/123',
     headers: { 'X-Custom': 'value' },
 });
 ```
 
-### SQL functions (`rebase.rpc`)
+### SQL functions (`corabase.rpc`)
 
 A Postgres function the backend declares with `defineRpc` is called by name,
 as the caller, under row-level security (`POST /api/rpc/<name>`):
 
 ```typescript
-const trips = await rebase.rpc<Trip[]>("my_trips", { limit: 20 });
-const proposal = await rebase.rpc<Proposal | null>("get_public_proposal", { token });
+const trips = await corabase.rpc<Trip[]>("my_trips", { limit: 20 });
+const proposal = await corabase.rpc<Proposal | null>("get_public_proposal", { token });
 ```
 
 The answer follows the function's return type: an array for `SETOF` / `TABLE`,
@@ -954,10 +954,10 @@ the **`corabase-custom-functions`** skill.
 
 ```typescript
 // List users
-const users = await rebase.admin.listUsers();
+const users = await corabase.admin.listUsers();
 
 // Paginated user listing
-const result = await rebase.admin.listUsersPaginated({
+const result = await corabase.admin.listUsersPaginated({
     search: 'john',
     limit: 20,
     offset: 0,
@@ -966,20 +966,20 @@ const result = await rebase.admin.listUsersPaginated({
 });
 
 // CRUD operations
-const user = await rebase.admin.getUser(userId);
-const newUser = await rebase.admin.createUser({
+const user = await corabase.admin.getUser(userId);
+const newUser = await corabase.admin.createUser({
     email: 'new@example.com',
     displayName: 'New User',
     password: 'securePassword',
     roles: ['editor'],
 });
-await rebase.admin.updateUser(userId, { displayName: 'Updated Name', roles: ['admin'] });
-await rebase.admin.deleteUser(userId);
+await corabase.admin.updateUser(userId, { displayName: 'Updated Name', roles: ['admin'] });
+await corabase.admin.deleteUser(userId);
 
 // Bootstrap (initial admin setup): promotes the signed-in caller, who must be the
 // earliest registered user, while no admin exists — 403 BOOTSTRAP_COMPLETED after
 // that, and 403 SETUP_REQUIRED when NODE_ENV=production
-await rebase.admin.bootstrap();
+await corabase.admin.bootstrap();
 ```
 
 ## Cron Jobs
@@ -988,20 +988,20 @@ Manage scheduled background tasks from the client:
 
 ```typescript
 // List all cron jobs
-const jobs = await rebase.cron.listJobs();
+const jobs = await corabase.cron.listJobs();
 
 // Get a specific job
-const job = await rebase.cron.getJob(jobId);
+const job = await corabase.cron.getJob(jobId);
 
 // Trigger a job manually
-await rebase.cron.triggerJob(jobId);
+await corabase.cron.triggerJob(jobId);
 
 // Get job execution logs
-const logs = await rebase.cron.getJobLogs(jobId, { limit: 50 });
+const logs = await corabase.cron.getJobLogs(jobId, { limit: 50 });
 
 // Enable/disable a job
-await rebase.cron.toggleJob(jobId, true);   // enable
-await rebase.cron.toggleJob(jobId, false);  // disable
+await corabase.cron.toggleJob(jobId, true);   // enable
+await corabase.cron.toggleJob(jobId, false);  // disable
 ```
 
 ## Generic Endpoint Call
@@ -1009,7 +1009,7 @@ await rebase.cron.toggleJob(jobId, false);  // disable
 Call any custom API endpoint directly:
 
 ```typescript
-const result = await rebase.call<MyResponseType>('/my-endpoint', payload);
+const result = await corabase.call<MyResponseType>('/my-endpoint', payload);
 ```
 
 ## React Integration Example
@@ -1022,14 +1022,14 @@ import { createCorabaseClient } from '@corabase/client';
 import { tablesDictionary, type Database } from './generated/sdk/database.types';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-export const rebase = createCorabaseClient<Database>({ baseUrl: API_URL, tables: tablesDictionary });
+export const corabase = createCorabaseClient<Database>({ baseUrl: API_URL, tables: tablesDictionary });
 ```
 
 ```typescript
 // src/hooks/useTable.ts
 import { useState, useEffect } from 'react';
 import type { FindParams } from '@corabase/client';
-import { rebase } from '../client';
+import { corabase } from '../client';
 
 export function useTable<T extends keyof Database>(
     slug: T,
@@ -1040,7 +1040,7 @@ export function useTable<T extends keyof Database>(
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const unsubscribe = rebase.data.table(slug).listen(
+        const unsubscribe = corabase.data.table(slug).listen(
             { limit: options?.limit, where: options?.where },
             (response) => {
                 setData(response.data);
@@ -1057,13 +1057,13 @@ export function useTable<T extends keyof Database>(
 ```typescript
 // src/hooks/useAuth.ts
 import { useState, useEffect } from 'react';
-import { rebase } from '../client';
+import { corabase } from '../client';
 
 export function useAuth() {
     const [user, setUser] = useState(null);
 
     useEffect(() => {
-        const unsubscribe = rebase.auth.onAuthStateChange((event, session) => {
+        const unsubscribe = corabase.auth.onAuthStateChange((event, session) => {
             setUser(session?.user ?? null);
         });
         return unsubscribe;
@@ -1072,10 +1072,10 @@ export function useAuth() {
     return {
         user,
         signIn: (email: string, password: string) =>
-            rebase.auth.signInWithEmail(email, password),
+            corabase.auth.signInWithEmail(email, password),
         signUp: (email: string, password: string, name: string) =>
-            rebase.auth.signUp(email, password, name),
-        signOut: () => rebase.auth.signOut(),
+            corabase.auth.signUp(email, password, name),
+        signOut: () => corabase.auth.signOut(),
     };
 }
 ```

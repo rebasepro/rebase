@@ -363,11 +363,11 @@ way the built-in routes do with `isDatabaseUnreachable` and
 `ApiError.databaseUnavailable()`, both from `@corabase/server`:
 
 ```typescript
-import { ApiError, isDatabaseUnreachable, rebase } from "@corabase/server";
+import { ApiError, isDatabaseUnreachable, corabase } from "@corabase/server";
 
 export async function countOrders() {
     try {
-        return await rebase.sql("SELECT count(*) FROM orders");
+        return await corabase.sql("SELECT count(*) FROM orders");
     } catch (error) {
         if (isDatabaseUnreachable(error)) throw ApiError.databaseUnavailable(); // 503 + Retry-After
         throw error;
@@ -478,7 +478,7 @@ fields: `table` (the descriptor), `path`, `values`, `id`, `previousValues`,
 
 > **IMPORTANT FOR AGENTS:** these are not an API-boundary interceptor. They live
 > in the driver, so they fire on *every* data path — REST, WebSocket/realtime,
-> MCP and server-side `rebase.dataAsAdmin` — which is what makes `afterRead` safe
+> MCP and server-side `corabase.dataAsAdmin` — which is what makes `afterRead` safe
 > to rely on for redaction. Global hooks run first, then the table's own, then
 > its columns' `.transform()`.
 

@@ -7,14 +7,14 @@ description: Guide for scheduling recurring background tasks with Corabase's bui
 
 > **IMPORTANT FOR AGENTS**: Corabase has a **built-in cron scheduler** — do NOT install external libraries (`node-cron`, `agenda`, `bull`) or set up separate worker processes. Drop a TypeScript file in the `backend/crons/` directory.
 
-> **IMPORTANT FOR AGENTS**: Every cron handler receives `ctx.rebase` — the server-side Corabase singleton, the same object `import { rebase } from "@corabase/server"` returns inside the run: the backend running the job (0.25+; with several backends in one process, each job sees its own). `ctx.rebase.dataAsAdmin` is **THE** primary way cron jobs read/write data. Always use it in examples, never raw SQL or direct DB imports. `ctx.client` was the old name for the same object and has been removed — a handler that destructures `client` no longer compiles.
+> **IMPORTANT FOR AGENTS**: Every cron handler receives `ctx.corabase` — the server-side Corabase singleton, the same object `import { corabase } from "@corabase/server"` returns inside the run: the backend running the job (0.25+; with several backends in one process, each job sees its own). `ctx.corabase.dataAsAdmin` is **THE** primary way cron jobs read/write data. Always use it in examples, never raw SQL or direct DB imports. `ctx.client` was the old name for the same object and has been removed — a handler that destructures `client` no longer compiles.
 
 ## Overview
 
 Corabase includes a built-in cron job scheduler for running recurring background tasks. Cron jobs follow the **file-based discovery** pattern — drop a TypeScript file in `crons/`, and it's automatically registered and scheduled.
 
 - **Zero dependencies** — No external scheduler libraries needed
-- **`ctx.rebase`** — the server-side Corabase singleton: `dataAsAdmin` for CRUD, plus `email`, `storage`, `sql`, …
+- **`ctx.corabase`** — the server-side Corabase singleton: `dataAsAdmin` for CRUD, plus `email`, `storage`, `sql`, …
 - **Concurrency guard** — A job that's still running is skipped, never double-executed
 - **Timeout enforcement** — Handlers are raced against a configurable timeout
 - **Studio dashboard** — Monitor all jobs, view execution history, trigger manually
@@ -38,7 +38,7 @@ const { db, connectionString } = createPostgresDatabaseConnection(process.env.DA
 const nightlyReport = defineCron({
     schedule: "0 3 * * *",
     async handler(ctx) {
-        const { data } = await ctx.rebase.dataAsAdmin.table("orders").find({ limit: 100 });
+        const { data } = await ctx.corabase.dataAsAdmin.table("orders").find({ limit: 100 });
         return { orders: data.length };
     }
 });
@@ -114,8 +114,8 @@ const job: CronJobDefinition = {
     async handler(ctx) {
         ctx.log("Starting session cleanup...");
 
-        // ✅ Use ctx.rebase.dataAsAdmin to interact with your data
-        const { data: oldSessions } = await ctx.rebase.dataAsAdmin
+        // ✅ Use ctx.corabase.dataAsAdmin to interact with your data
+        const { data: oldSessions } = await ctx.corabase.dataAsAdmin
             .table("sessions")
             .find({
                 where: { createdAt: ["<", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()] },
@@ -123,7 +123,7 @@ const job: CronJobDefinition = {
             });
 
         for (const session of oldSessions) {
-            await ctx.rebase.dataAsAdmin.table("sessions").delete(String(session.id));
+            await ctx.corabase.dataAsAdmin.table("sessions").delete(String(session.id));
         }
 
         ctx.log(`Cleaned up ${oldSessions.length} expired sessions`);
@@ -158,9 +158,9 @@ const job: CronJobDefinition = {
 
         ctx.log("Fetched rates for", Object.keys(data.rates).length, "currencies");
 
-        // Upsert into your table using ctx.rebase.dataAsAdmin
+        // Upsert into your table using ctx.corabase.dataAsAdmin
         for (const [currency, rate] of Object.entries(data.rates)) {
-            const existing = await ctx.rebase.dataAsAdmin
+            const existing = await ctx.corabase.dataAsAdmin
                 .table("exchange_rates")
                 .find({
                     where: { currency: ["==", currency] },
@@ -168,12 +168,12 @@ const job: CronJobDefinition = {
                 });
 
             if (existing.data.length > 0) {
-                await ctx.rebase.dataAsAdmin.table("exchange_rates").update(String(existing.data[0].id), {
+                await ctx.corabase.dataAsAdmin.table("exchange_rates").update(String(existing.data[0].id), {
                     rate: rate as number,
                     updatedAt: new Date().toISOString(),
                 });
             } else {
-                await ctx.rebase.dataAsAdmin.table("exchange_rates").create({
+                await ctx.corabase.dataAsAdmin.table("exchange_rates").create({
                     currency,
                     rate: rate as number,
                 });
@@ -200,7 +200,7 @@ const job: CronJobDefinition = {
     timeoutSeconds: 120,
 
     async handler(ctx) {
-        const { data: users } = await ctx.rebase.dataAsAdmin
+        const { data: users } = await ctx.corabase.dataAsAdmin
             .table("users")
             .find({
                 where: { digestEnabled: ["==", true] },
@@ -208,7 +208,7 @@ const job: CronJobDefinition = {
 
         let sent = 0;
         for (const user of users) {
-            const { data: notifications } = await ctx.rebase.dataAsAdmin
+            const { data: notifications } = await ctx.corabase.dataAsAdmin
                 .table("notifications")
                 .find({
                     where: { userId: ["==", user.id], read: ["==", false] },
@@ -256,7 +256,7 @@ interface CronJobDefinition {
 
 ## CronJobContext (Handler Argument)
 
-> **IMPORTANT FOR AGENTS**: `ctx.rebase` **is** the server singleton, not a copy of it. Its data plane (`dataAsAdmin`) is backed by the native DataDriver — no JSON serialization, no HTTP dispatch, no middleware — while the control plane (`auth`, `admin`, `cron`, `functions`) reaches the backend's own routes in-process, with no HTTP server involved; `storage` and `email` call their controllers directly. Use `rebase.dataAsAdmin` for all data operations inside cron handlers.
+> **IMPORTANT FOR AGENTS**: `ctx.corabase` **is** the server singleton, not a copy of it. Its data plane (`dataAsAdmin`) is backed by the native DataDriver — no JSON serialization, no HTTP dispatch, no middleware — while the control plane (`auth`, `admin`, `cron`, `functions`) reaches the backend's own routes in-process, with no HTTP server involved; `storage` and `email` call their controllers directly. Use `corabase.dataAsAdmin` for all data operations inside cron handlers.
 
 ```typescript
 interface CronJobContext {
@@ -273,7 +273,7 @@ interface CronJobContext {
     signal: AbortSignal;
 
     /** The server-side Corabase singleton — data, email, storage, raw SQL. */
-    rebase: CorabaseServerClient;
+    corabase: CorabaseServerClient;
 
 }
 ```
@@ -284,28 +284,28 @@ interface CronJobContext {
 | `scheduledAt` | `Date` | The slot this run fires for: a catch-up run gets the slot it missed, a manual trigger the moment it started. |
 | `log` | `(...args: unknown[]) => void` | Logger whose output is captured in `CronJobLogEntry.logs`. Use like `console.log`. |
 | `signal` | `AbortSignal` | Aborted when the run exceeds `timeoutSeconds`. The timeout stops the scheduler waiting; only this stops the work. Pass it to `fetch`. |
-| `rebase` | `CorabaseServerClient` | The server singleton. `rebase.dataAsAdmin` for CRUD, `rebase.email`, `rebase.storage`, `rebase.sql`. |
+| `corabase` | `CorabaseServerClient` | The server singleton. `corabase.dataAsAdmin` for CRUD, `corabase.email`, `corabase.storage`, `corabase.sql`. |
 
-> **IMPORTANT FOR AGENTS:** `ctx.rebase.dataAsAdmin` is scoped as the **service identity** (`uid: "service"`, `roles: ["admin"]`). Hooks live in the driver, not in the route layer, so global and table hooks still run on this path even though the HTTP loop is skipped. This means:
+> **IMPORTANT FOR AGENTS:** `ctx.corabase.dataAsAdmin` is scoped as the **service identity** (`uid: "service"`, `roles: ["admin"]`). Hooks live in the driver, not in the route layer, so global and table hooks still run on this path even though the HTTP loop is skipped. This means:
 > - Table hooks will see `context.user.uid === "service"` and `context.user.roles` containing `"admin"`
 > - If your hooks implement PII masking or role-based filtering, they should check for admin/service roles and skip masking for server-internal reads
-> - The service identity does **not** bypass RLS policies. The driver is scoped with `withAuth({ uid: "service", roles: ["admin"] })`, so statements run as the restricted `cora_user` role and your policies are evaluated against that identity — it clears the default policies through their `rolesOverlap(['admin'])` arm, and `policy.serverContext()` (`cora.uid() IS NULL`) is **false** for it. `rebase.sql()` is the real bypass: owner connection, no policies.
+> - The service identity does **not** bypass RLS policies. The driver is scoped with `withAuth({ uid: "service", roles: ["admin"] })`, so statements run as the restricted `cora_user` role and your policies are evaluated against that identity — it clears the default policies through their `rolesOverlap(['admin'])` arm, and `policy.serverContext()` (`cora.uid() IS NULL`) is **false** for it. `corabase.sql()` is the real bypass: owner connection, no policies.
 
-### Using `ctx.rebase`
+### Using `ctx.corabase`
 
-`ctx.rebase` is the server singleton. Its data plane is `dataAsAdmin`:
+`ctx.corabase` is the server singleton. Its data plane is `dataAsAdmin`:
 
 ```typescript
 async handler(ctx) {
     // Table CRUD
-    const { data } = await ctx.rebase.dataAsAdmin.table("orders").find({ limit: 100 });
-    await ctx.rebase.dataAsAdmin.table("orders").update(id, { status: "archived" });
-    await ctx.rebase.dataAsAdmin.table("orders").delete(id);
-    await ctx.rebase.dataAsAdmin.table("metrics").create({ key: "daily_total", value: 42 });
+    const { data } = await ctx.corabase.dataAsAdmin.table("orders").find({ limit: 100 });
+    await ctx.corabase.dataAsAdmin.table("orders").update(id, { status: "archived" });
+    await ctx.corabase.dataAsAdmin.table("orders").delete(id);
+    await ctx.corabase.dataAsAdmin.table("metrics").create({ key: "daily_total", value: 42 });
 
     // Filtering and sorting — `where` takes [operator, value] tuples, and the key is
     // `orderBy`, not `sort`.
-    const { data: stale } = await ctx.rebase.dataAsAdmin.table("tokens").find({
+    const { data: stale } = await ctx.corabase.dataAsAdmin.table("tokens").find({
         where: { expiresAt: ["<", new Date().toISOString()] },
         orderBy: ["createdAt", "desc"],
         limit: 500,

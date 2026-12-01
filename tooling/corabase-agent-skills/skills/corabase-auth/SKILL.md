@@ -185,11 +185,11 @@ this — enable `allowUserLookup` and use the built-in primitive:
 // backend: initializeCorabaseBackend({ auth: { allowUserLookup: true } })
 
 // client:
-const profile = await rebase.auth.findUserByEmail("teammate@example.com");
+const profile = await corabase.auth.findUserByEmail("teammate@example.com");
 // → { uid, displayName, photoURL } | null   (never email/roles/metadata)
 if (profile) {
-    // `rebase.data` in the browser — `dataAsAdmin` is server-only, undefined here
-    await rebase.data.team_members.create({ team_id, user_id: profile.uid });
+    // `corabase.data` in the browser — `dataAsAdmin` is server-only, undefined here
+    await corabase.data.team_members.create({ team_id, user_id: profile.uid });
 }
 ```
 
@@ -220,7 +220,7 @@ cora users import users.csv --password-hashes bcrypt
   account in with the password it had, and the first sign-in replaces it with
   Corabase's own. A plain password is never imported.
 - The route is `POST /api/admin/users/import` (`users:write`), 100 accounts per
-  request from the CLI; `rebase.admin.importUsers(...)` is the SDK call. Both
+  request from the CLI; `corabase.admin.importUsers(...)` is the SDK call. Both
   commands take `--project <slug>` for a Corabase Cloud project.
 
 ### Where a magic link points: `MAGIC_LINK_URL`
@@ -1366,7 +1366,7 @@ await initializeCorabaseBackend({
 
 PII masking is **not** an auth hook — it belongs in the global table hooks,
 which fire on every data path (REST, realtime, MCP and server-side
-`rebase.dataAsAdmin`):
+`corabase.dataAsAdmin`):
 
 ```typescript
 // backend/hooks.ts
@@ -1481,7 +1481,7 @@ When a request includes `Authorization: Bearer <serviceKey>`:
 - Comparison is done with constant-time comparison to prevent timing attacks.
 - Must be ≥ 32 characters (validated at startup).
 
-> **TIP:** In global and table hooks, server-side `rebase.dataAsAdmin` calls appear as `uid: "service"`, `roles: ["admin"]`. Use this to skip masking, bypass rate limits, or grant elevated access in your hook logic.
+> **TIP:** In global and table hooks, server-side `corabase.dataAsAdmin` calls appear as `uid: "service"`, `roles: ["admin"]`. Use this to skip masking, bypass rate limits, or grant elevated access in your hook logic.
 
 ### Token Rotation
 

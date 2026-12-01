@@ -118,7 +118,7 @@ export const tasksCms = customizeTable<typeof tasks>("tasks", {
    `cora verify` reports a panel mounted without it (`cms-ui-config-not-mounted`).
 
 6. **Use it** from code: `client.data.tasks.find()` in the browser,
-   `rebase.dataAsAdmin.tasks` in functions and crons, `context.data.table("tasks")`
+   `corabase.dataAsAdmin.tasks` in functions and crons, `context.data.table("tasks")`
    in a hook. See `corabase-sdk`.
 
 The frontend imports the table's **type** only (`import type { tasks }`). A
@@ -544,7 +544,7 @@ are in `corabase-auth`.
 ## Table hooks
 
 `hooks` run on the server, for every door into the table (REST, SDK,
-realtime, MCP, `rebase.dataAsAdmin`), and their code never leaves the server.
+realtime, MCP, `corabase.dataAsAdmin`), and their code never leaves the server.
 The auth system's own writes (sign-up, OAuth, admin user management) do not
 run them.
 
@@ -684,7 +684,7 @@ so the base tables' policies decide its rows, and it has no `rls`.
 (`["admin"]` by default): never put rows in one that some of its readers may
 not see. `db push` creates it after the tables; a changed query recreates it.
 Reach for a view whenever an app would otherwise keep an analytic query in raw
-`rebase.sql()`.
+`corabase.sql()`.
 
 ## Search
 

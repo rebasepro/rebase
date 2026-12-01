@@ -68,7 +68,7 @@ dispatcher.setWebhooks([
         secret: "my-hmac-secret",
         headers: {
             "Authorization": "Bearer sk_live_abc123",
-            "X-Source": "rebase",
+            "X-Source": "corabase",
         },
         events: ["INSERT", "UPDATE", "DELETE"],
         table: "users",
@@ -287,7 +287,7 @@ app.post("/webhooks/rebase", express.raw({ type: "application/json" }), (req, re
 #### Corabase Custom Function Receiver
 
 Author it with `defineFunction`, which hands you a typed `Hono` app and the
-`rebase` singleton. Mount no auth middleware on this route — external services
+`corabase` singleton. Mount no auth middleware on this route — external services
 need to reach it, and the HMAC check *is* the authentication.
 
 Two details in this example are deliberate and worth copying:
@@ -320,7 +320,7 @@ async function signatureMatches(secret: string, body: string, header: string): P
     return crypto.subtle.verify("HMAC", key, provided, encoder.encode(body));
 }
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     // No requireAuth here — the signature below is what authenticates the caller.
     app.post("/incoming-webhook", async (c) => {
         const signature = c.req.header("x-webhook-signature");
@@ -335,8 +335,8 @@ export default defineFunction((app, { rebase }) => {
         }
 
         const payload = JSON.parse(rawBody);
-        void payload; // Process it — `rebase.dataAsAdmin` is available here.
-        void rebase;
+        void payload; // Process it — `corabase.dataAsAdmin` is available here.
+        void corabase;
 
         return c.json({ received: true });
     });
@@ -491,13 +491,13 @@ const dispatcherFor = lazyResource((environment) => {
     return dispatcher;
 });
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/process-payment", requireAuth, async (c) => {
         const dispatcher = dispatcherFor(c);
         const { orderId, amount } = await c.req.json();
 
         // Create the payment record
-        const payment = await rebase.dataAsAdmin
+        const payment = await corabase.dataAsAdmin
             .table("payments")
             .create({
             orderId,

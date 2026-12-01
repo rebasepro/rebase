@@ -190,7 +190,7 @@ booting and prints that line.
 | `cora db generate` | Generate SQL migration files |
 | `cora db migrate` | Run pending SQL migrations. `--refuse-destructive` applies nothing when a pending file drops or narrows data; `--baseline <version>` for a database boot already created |
 | `cora db branch` | Database branching (create, list, switch, delete, info, diff, merge, prune) — needs a real PostgreSQL. `merge <name>` shows the diff, asks, and writes the branch's row changes onto its parent (`--on-conflict abort\|branch\|target`, `--skip-blocked`); `delete`, `merge` and `prune` ask first, and with no terminal they need `--yes` |
-| `cora db backup` | Write a backup of the current database (default `./backups` where you run `rebase`; unknown options are refused) |
+| `cora db backup` | Write a backup of the current database (default `./backups` where you run `cora`; unknown options are refused) |
 | `cora db backups list` | List the backups taken so far |
 | `cora db restore` | Restore the database from a backup |
 | `cora db pull` | Copy another database into local development: `--from <url>`, optionally `--anonymize` (name-based and best-effort, in one transaction: if it fails, the affected tables are emptied and named and it exits 1). One-directional — it can never write to a remote database. (Turning a database into `defineTable` files is `cora schema introspect`) |
@@ -230,7 +230,7 @@ cora db branch switch --off   # back to the main database
 
 | Command | Description |
 |---------|-------------|
-| `cora console` | New in 0.25. A Node REPL with the project open: `rebase` (`dataAsAdmin`, `sql(query, { params })`, `withAuth(user)` → `{ data }`) and the project's tables (as `collections`) in scope, top-level await. Opening the database changes nothing in it |
+| `cora console` | New in 0.25. A Node REPL with the project open: `corabase` (`dataAsAdmin`, `sql(query, { params })`, `withAuth(user)` → `{ data }`) and the project's tables (as `collections`) in scope, top-level await. Opening the database changes nothing in it |
 
 | Option | Alias | Description |
 |--------|-------|-------------|
@@ -245,9 +245,9 @@ value is the result) or a function body (`return` gives the result).
 
 ```bash
 cora console
-cora console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
-cora console -e "const u = await rebase.withAuth({ uid: 'u1', roles: ['user'] }); return (await u.data.posts.find()).data"
-cora console -e "rebase.sql('select count(*) from posts')" | jq .
+cora console -e "corabase.dataAsAdmin.posts.find({ limit: 5 })"
+cora console -e "const u = await corabase.withAuth({ uid: 'u1', roles: ['user'] }); return (await u.data.posts.find()).data"
+cora console -e "corabase.sql('select count(*) from posts')" | jq .
 ```
 
 The same object from a script is `openCorabase` from `@corabase/server-postgres`
@@ -263,7 +263,7 @@ The same object from a script is `openCorabase` from `@corabase/server-postgres`
 |--------|-------|---------|-------------|
 | `--schema-dir` | — | `backend/schema` (or `corabase.json`'s `apps.<backend>.tables`) | The schema directory |
 | `--output` (or `--out`) | `-o` | `./generated/sdk` | Output path for generated SDK |
-| `--register` | — | — | Also type server-side data (`dataAsAdmin`, a function's or cron's `rebase`): writes the types and the `Register` declaration to `backend/generated/` and remembers it in `corabase.json` |
+| `--register` | — | — | Also type server-side data (`dataAsAdmin`, a function's or cron's `corabase`): writes the types and the `Register` declaration to `backend/generated/` and remembers it in `corabase.json` |
 | `--from` / `--token` | — | — | Fetch the schema from a running project (`link` = this checkout's linked one) instead of `backend/schema`; the token defaults to `$CORABASE_SERVICE_KEY` |
 
 The generator compiles the tables `backend/schema/index.ts` exports — the same tables the backend serves — and a table the compiler refuses is an error, as it is at boot.
@@ -366,7 +366,7 @@ from their own servers and cannot reach `localhost`.
 > **IMPORTANT FOR AGENTS:** This is not the `@corabase/mcp` server in
 > `.mcp.json`, the developer tool that drives the CLI for a coding agent
 > (`cora skills install --mcp`). Never register the app's endpoint under the
-> name `rebase`: it would hide that one.
+> name `corabase` (or `rebase`, which older setups used): it would hide that one.
 
 ### Other commands
 

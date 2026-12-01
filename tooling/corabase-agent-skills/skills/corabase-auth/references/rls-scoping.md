@@ -36,7 +36,7 @@ That is admin-scoped, **not** RLS-bypassing: the statements still run as
 simply satisfies the built-in default policies. `policy.serverContext()`
 (`cora.uid() IS NULL`) is **false** for it, so a table with
 `defaultPolicies: false` whose only rule is `serverContext()` denies these
-writes and returns zero rows for these reads. `rebase.sql()` is the real bypass:
+writes and returns zero rows for these reads. `corabase.sql()` is the real bypass:
 owner connection, no policies.
 
 ### API Key Scoping
@@ -50,13 +50,13 @@ The auth middleware assigns these reserved identities automatically. They are vi
 | Auth Method | `uid` | `roles` | When It Occurs |
 |---|---|---|---|
 | JWT (end-user) | Real user ID (e.g. `"abc123"`) | User's assigned roles (e.g. `["viewer"]`) | Normal authenticated requests |
-| Service Key | `"service"` | `["admin"]` | Server-side `rebase.dataAsAdmin` calls, cron jobs, or any request with `Authorization: Bearer <serviceKey>` |
+| Service Key | `"service"` | `["admin"]` | Server-side `corabase.dataAsAdmin` calls, cron jobs, or any request with `Authorization: Bearer <serviceKey>` |
 | Service API key | `"api-key:{id}"` | `["service"]` | Machine-to-machine API key requests |
 | Service API key with `roles: ["admin"]` | `"api-key:{id}"` | `["service", "admin"]` | Keys meant to read every row (CI, migrations) |
 | Personal API key | the owner's uid | the owner's current roles | A person's own scripts and tools |
 | Anonymous | `"anonymous"` | `["anon"]` | Unauthenticated when `requireAuth: false` (in `context.user`; `c.get("user")` stays unset) |
 | No token + `requireAuth: true` | — | — | **Rejected (401)** |
 
-> **IMPORTANT FOR AGENTS:** the server singleton's data plane is `rebase.dataAsAdmin` (used in cron jobs, custom functions and webhooks). It is backed by the **native DataDriver** — no JSON round trip through the REST API — and is scoped once, at boot, as `{ uid: "service", roles: ["admin"] }`. Hooks live in the driver rather than the route layer, so global and table hooks still fire, seeing `uid: "service"` and `roles: ["admin"]`. That is how a hook distinguishes a server-internal read from an end-user one. `rebase.data` does not exist — not on the type and not at runtime — so the privileged plane has exactly one name.
+> **IMPORTANT FOR AGENTS:** the server singleton's data plane is `corabase.dataAsAdmin` (used in cron jobs, custom functions and webhooks). It is backed by the **native DataDriver** — no JSON round trip through the REST API — and is scoped once, at boot, as `{ uid: "service", roles: ["admin"] }`. Hooks live in the driver rather than the route layer, so global and table hooks still fire, seeing `uid: "service"` and `roles: ["admin"]`. That is how a hook distinguishes a server-internal read from an end-user one. `corabase.data` does not exist — not on the type and not at runtime — so the privileged plane has exactly one name.
 
 ---

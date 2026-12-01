@@ -79,14 +79,14 @@ const app = new Hono<HonoEnv>();
 app.route("/hooks", backend.routes.functions());   // /hooks/send-invoice
 ```
 
-Inside a function this backend serves, `rebase` (imported or from the
+Inside a function this backend serves, `corabase` (imported or from the
 `defineFunction` context) is this backend, even with several backends in one
-process (0.25+). Outside its requests, `rebase` is the process default: call
+process (0.25+). Outside its requests, `corabase` is the process default: call
 `setDefaultBackend(backend)` if code outside requests imports it.
 
 ## Creating a Function
 
-Use `defineFunction` — it gives you a pre-typed Hono app plus the `rebase`
+Use `defineFunction` — it gives you a pre-typed Hono app plus the `corabase`
 singleton, and returns exactly the app a hand-written `new Hono<HonoEnv>()`
 would:
 
@@ -94,11 +94,11 @@ would:
 // backend/functions/send-invoice.ts
 import { defineFunction, requireAuth } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/", requireAuth, async (c) => {
         const { orderId, email } = await c.req.json();
 
-        await rebase.email.send({
+        await corabase.email.send({
             to: email,
             subject: `Invoice for order ${orderId}`,
             html: "<p>Thanks for your order.</p>"
@@ -284,7 +284,7 @@ export default defineFunction((app) => {
   (`SELECT *`, an alias); a value computed from it is not caught — don't.
 - Skipped, because it lives in Node: `beforeQuery`/`afterRead`, validation,
   save hooks, history.
-- `rebase.sql()` is the other door: owner connection, **no** policies. Server
+- `corabase.sql()` is the other door: owner connection, **no** policies. Server
   work that needs every row only — crons, sweeps, migrations.
 
 From a script, `openCorabase(...).withAuth(user)` returns `{ data, sql }` with
@@ -328,10 +328,10 @@ unset). `cora doctor` reports module-scope reads.
 ```typescript
 import { defineFunction, requireAuth, waitUntil } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/orders", requireAuth, async (c) => {
         const order = await c.req.json();
-        waitUntil(c, rebase.email.send({
+        waitUntil(c, corabase.email.send({
             to: "warehouse@example.com",
             subject: `Order ${order.id}`,
             html: "<p>Pick and pack</p>"
@@ -375,32 +375,32 @@ Counts are per process by default and shared across replicas and roles with
 caller's address by the `TRUSTED_PROXY_HOPS` rule the auth limiters use, never
 a header the caller wrote; pass `key` to count per user, room or anything else (a function of `c` for the middleware, a string for `checkRateLimit`). `name` namespaces the count, so two limits on the same caller never share one.
 
-### Use the `rebase` singleton for platform services — not raw SDKs
+### Use the `corabase` singleton for platform services — not raw SDKs
 
 > **🚨 CRITICAL FOR AGENTS:** For data, storage, auth, and email inside a
-> function/hook/job, use the configured platform services on the **`rebase`**
+> function/hook/job, use the configured platform services on the **`corabase`**
 > singleton. **Never** import a cloud provider SDK directly to reimplement what
 > the platform already provides.
 
 ```typescript
-import { rebase } from "@corabase/server/functions";
+import { corabase } from "@corabase/server/functions";
 
-await rebase.dataAsAdmin.table("orders").find({ where: { status: ["==", "paid"] } });
+await corabase.dataAsAdmin.table("orders").find({ where: { status: ["==", "paid"] } });
 // `storage` is undefined when the deployment configured none — check it
 // before you rely on it.
-await rebase.storage?.putObject({ key, file });  // → storageUrl (gs://|s3://|local://)
-await rebase.email.send({ to, subject, html: "<p>Thanks for your order.</p>" });
+await corabase.storage?.putObject({ key, file });  // → storageUrl (gs://|s3://|local://)
+await corabase.email.send({ to, subject, html: "<p>Thanks for your order.</p>" });
 ```
 
 | Need | ✅ Use | ❌ Never import directly |
 |------|--------|--------------------------|
-| Object storage | `rebase.storage` (see **corabase-storage** skill) | `@aws-sdk/client-s3`, `@google-cloud/storage` |
-| Database / collections | `rebase.dataAsAdmin` (or `requireDriver(c)`) | `pg`, `drizzle` clients by hand |
-| Email | `rebase.email` | `nodemailer`, provider SDKs |
-| Web Push to browsers | `rebase.push` | `web-push`, a hand-rolled VAPID signer |
-| Auth / users | `rebase.auth` / `getUser(c)` | custom JWT parsing |
+| Object storage | `corabase.storage` (see **corabase-storage** skill) | `@aws-sdk/client-s3`, `@google-cloud/storage` |
+| Database / collections | `corabase.dataAsAdmin` (or `requireDriver(c)`) | `pg`, `drizzle` clients by hand |
+| Email | `corabase.email` | `nodemailer`, provider SDKs |
+| Web Push to browsers | `corabase.push` | `web-push`, a hand-rolled VAPID signer |
+| Auth / users | `corabase.auth` / `getUser(c)` | custom JWT parsing |
 
-**Web Push (`rebase.push`).** Off until the backend has `push: true`
+**Web Push (`corabase.push`).** Off until the backend has `push: true`
 (`CORABASE_PUSH=true` on the managed runtime) and VAPID keys
 (`CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY`, `CORABASE_VAPID_SUBJECT`;
 outside production a pair is generated into `.rebase-dev-secrets.json`). Corabase
@@ -410,17 +410,17 @@ reads and deletes only their own) and drops a browser its push service answers
 **corabase-sdk**); the server sends:
 
 ```typescript
-import { rebase } from "@corabase/server";
+import { corabase } from "@corabase/server";
 
 declare const userId: string, ids: string[];
-const { sent, removed, failed } = await rebase.push.sendToUser(userId, { title: "Your order shipped", url: "/orders/42" }, { ttl: 3600, urgency: "high" });
+const { sent, removed, failed } = await corabase.push.sendToUser(userId, { title: "Your order shipped", url: "/orders/42" }, { ttl: 3600, urgency: "high" });
 // One message per browser, e.g. in its language:
-await rebase.push.sendToUser(userId, (sub) => ({ title: sub.lang?.startsWith("es") ? "Enviado" : "Shipped" }));
+await corabase.push.sendToUser(userId, (sub) => ({ title: sub.lang?.startsWith("es") ? "Enviado" : "Shipped" }));
 // Exactly these browsers (ids from subscribe() / subscriptionsOf(userId)):
-await rebase.push.sendToSubscriptions(ids, { title: "Time to play" });
+await corabase.push.sendToSubscriptions(ids, { title: "Time to play" });
 ```
 
-The payload is whatever your service worker reads. `rebase.push.isConfigured()`
+The payload is whatever your service worker reads. `corabase.push.isConfigured()`
 is `false` when push is off or has no keys; in production without keys every
 send throws and `/api/push/*` answers `503 PUSH_NOT_CONFIGURED`. Keep your own
 per-browser settings in a table keyed by the subscription id.
@@ -622,7 +622,7 @@ export const bookTrip = defineRpc("book_trip", {
 - A `public` RPC is held to 120 calls a minute per caller unless it declares
   `rateLimit: { limit, windowMs }`.
 - `RAISE EXCEPTION '…'` in the function answers `400 RPC_EXCEPTION` with that message.
-- Call it with `rebase.rpc<T>("my_trips", { limit: 20 })`. Type the arguments
+- Call it with `corabase.rpc<T>("my_trips", { limit: 20 })`. Type the arguments
   with `RpcArgs<typeof myTrips>`, importing the declaration as a type only.
 
 ## File Discovery Rules
@@ -642,10 +642,10 @@ agent writing a new function should default to the portable choice, because it
 costs nothing and cannot be retrofitted cheaply.
 
 **Portable:** everything from `@corabase/server/functions`; `requireDriver(c)`
-and `rebase.dataAsAdmin`; `rebase.auth`/`storage`/`email`; `fetch`, `URL`,
+and `corabase.dataAsAdmin`; `corabase.auth`/`storage`/`email`; `fetch`, `URL`,
 `crypto.subtle`, `TextEncoder`.
 
-**Node-only:** `rebase.sql()` (owner TCP connection); a directly imported
+**Node-only:** `corabase.sql()` (owner TCP connection); a directly imported
 `pg`/`drizzle-orm`/`mongodb` client; Node built-ins (`fs`, `path`, `node:crypto`,
 `child_process`); packages built on them (`jsonwebtoken`, `nodemailer`, `sharp`,
 `bcrypt`).

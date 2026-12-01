@@ -173,7 +173,7 @@ export async function scopeDataDriver(
 >   nothing. That is RLS working: grant the `service` role in the table's
 >   `rls`, or give the key `roles: ["admin"]`.
 >
-> The one genuine, unconditional bypass is `rebase.sql()`, which runs on the
+> The one genuine, unconditional bypass is `corabase.sql()`, which runs on the
 > owner connection and never goes through `withAuth`. Of the accessors on the
 > server singleton, the quieter one is the more privileged.
 >
@@ -183,12 +183,12 @@ export async function scopeDataDriver(
 > See `corabase-custom-functions`.
 
 > **IMPORTANT FOR AGENTS:** These are **reserved system identity values** that the middleware injects automatically. When writing hooks, developers should use these identities to gate behavior:
-> - `uid: "service"` + `roles: ["admin"]` — server-side `rebase.dataAsAdmin` calls (cron jobs, custom functions, webhooks). The driver is scoped with this identity once, at boot.
+> - `uid: "service"` + `roles: ["admin"]` — server-side `corabase.dataAsAdmin` calls (cron jobs, custom functions, webhooks). The driver is scoped with this identity once, at boot.
 > - `uid: "anonymous"` + `roles: ["anon"]` — Unauthenticated requests when `requireAuth: false`. Gate on the role (`context.user?.roles?.includes("anon")`): `"anon"` is the role, never the uid, so comparing `uid` with `"anon"` never matches. The identity is on the request's driver and so in `context.user` in hooks; `c.get("user")` stays unset, which `corabase-custom-functions` covers.
 > - `uid: "api-key:{id}"` + `roles: ["service", ...key.roles]` — service API key requests. A personal key carries its owner's uid and roles instead.
 > - Real user IDs and roles for JWT-authenticated requests.
 >
-> **Key insight:** `rebase.dataAsAdmin` is not a raw admin driver either. It is the native DataDriver scoped as `{ uid: "service", roles: ["admin"] }`, so RLS is still evaluated and hooks still fire — they live in the driver, not at the route boundary. Hooks can therefore distinguish server-internal reads from end-user ones by checking `context.user?.uid === "service"` — not `roles.includes("admin")`, which a signed-in admin (and an admin-roled API key) also passes.
+> **Key insight:** `corabase.dataAsAdmin` is not a raw admin driver either. It is the native DataDriver scoped as `{ uid: "service", roles: ["admin"] }`, so RLS is still evaluated and hooks still fire — they live in the driver, not at the route boundary. Hooks can therefore distinguish server-internal reads from end-user ones by checking `context.user?.uid === "service"` — not `roles.includes("admin")`, which a signed-in admin (and an admin-roled API key) also passes.
 
 ---
 
@@ -210,7 +210,7 @@ A missing scope is **`403 SCOPE_MISSING`** with `details.requiredScope`. Nothing
 
 Global hooks are cross-cutting table hooks: one `TableHooks` set applied to
 **every** table. Unlike an API-boundary interceptor, they fire on *every* data
-path: REST, WebSocket/realtime, MCP and server-side `rebase.dataAsAdmin`. There
+path: REST, WebSocket/realtime, MCP and server-side `corabase.dataAsAdmin`. There
 is no read path that bypasses `afterRead`, which is what makes it safe to rely
 on for redaction. They add to RLS; they never replace it.
 
@@ -576,7 +576,7 @@ export const hooks: TableHooks = {
 > Authorization is RLS — a table's `rls` is a *source for code generation*
 > (`db push` → `.rebase/sql/policies.sql` → `pg_policies`), and nothing on the
 > data path reads it at runtime. Hooks run in the application, so anything
-> reaching the database by another route (psql, `rebase.sql()`, the SQL editor)
+> reaching the database by another route (psql, `corabase.sql()`, the SQL editor)
 > never sees them. Use them for redaction and validation; use RLS to decide who
 > may see a row.
 

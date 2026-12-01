@@ -5,7 +5,7 @@ description: Guide for setting up and managing the Corabase PostgreSQL backend w
 
 # Corabase PostgreSQL Backend
 
-> **WARNING FOR AGENTS**: If you are writing a script or performing data tasks (e.g., seeding, migrating content), **default to using the Corabase SDK** (`@corabase/client` or `@corabase/server`). **NEVER** use `psql` or owner-level SQL (`rebase.sql()`) to manipulate application data unless specifically instructed to do so for low-level debugging: it circumvents schema validation, access controls, and lifecycle hooks. When the SDK cannot express a query, run it as the caller with `getSql(c)`, which keeps row-level security (see `corabase-custom-functions`).
+> **WARNING FOR AGENTS**: If you are writing a script or performing data tasks (e.g., seeding, migrating content), **default to using the Corabase SDK** (`@corabase/client` or `@corabase/server`). **NEVER** use `psql` or owner-level SQL (`corabase.sql()`) to manipulate application data unless specifically instructed to do so for low-level debugging: it circumvents schema validation, access controls, and lifecycle hooks. When the SDK cannot express a query, run it as the caller with `getSql(c)`, which keeps row-level security (see `corabase-custom-functions`).
 
 Corabase uses PostgreSQL as its primary database, with Drizzle ORM for type-safe schema management and migrations.
 
@@ -77,7 +77,7 @@ cora db migrate
 | `cora db generate` | Generate schema + create SQL migration files | Production prep |
 | `cora db migrate` | Run pending migrations | Production deploy |
 | `cora db branch` | Create / list / inspect / diff / switch / delete / prune a database branch | Feature work (needs a real PostgreSQL) |
-| `cora db backup` | Write a backup of the current database (default `./backups` where you run `rebase`) | Before a risky change |
+| `cora db backup` | Write a backup of the current database (default `./backups` where you run `cora`) | Before a risky change |
 | `cora db backups list` | List the backups taken so far | Picking one to restore |
 | `cora db restore` | Restore the database from a backup | Recovery |
 | `cora db pull` | Copy another database into local dev (`--from <url>`, `--anonymize`, all-or-nothing); never writes to the source | Working against real data locally |
@@ -394,8 +394,8 @@ const tables = compileSchema([users, posts], { defaultRls });
 // The shortcut: dataAsAdmin, sql, withAuth(user), close(). No DDL, no env reads.
 // Typed by the Database `cora generate-sdk --register` registers, or openCorabase<Database>(…).
 // Pass `hooks` (backend/hooks.ts) so a script write runs the global hooks too.
-const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
-await rebase.close();
+const corabase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
+await corabase.close();
 
 // One step down, assembling your own boot: no DDL, no part in realtime.
 const { db, connectionString } = createPostgresDatabaseConnection(process.env.DATABASE_URL!);

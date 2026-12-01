@@ -1,6 +1,6 @@
 ---
 name: corabase-email
-description: Guide for configuring and using the Corabase email system. Use this skill when the user needs to set up SMTP, customize email templates, use a custom email provider (AWS SES, Resend, Postmark), send emails programmatically via the `rebase.email` singleton, or understand how email integrates with password reset, email verification, user invitation, and welcome email flows.
+description: Guide for configuring and using the Corabase email system. Use this skill when the user needs to set up SMTP, customize email templates, use a custom email provider (AWS SES, Resend, Postmark), send emails programmatically via the `corabase.email` singleton, or understand how email integrates with password reset, email verification, user invitation, and welcome email flows.
 ---
 
 # Corabase Email
@@ -79,7 +79,7 @@ The `EmailSendOptions` interface is used by both `emailService.send()` and custo
 
 ### EmailService Interface
 
-The `EmailService` interface is exposed on the `rebase.email` singleton:
+The `EmailService` interface is exposed on the `corabase.email` singleton:
 
 | Method | Signature | Description |
 |--------|-----------|-------------|
@@ -435,16 +435,16 @@ auth: {
 
 > **IMPORTANT FOR AGENTS:** When using `sendEmail`, the `from` field in `EmailConfig` is **not** automatically applied by the email service. Your custom function receives the `EmailSendOptions` (which has `to`, `subject`, `html`, `text`, `replyTo` but **no** `from`). You must set the sender address inside your function.
 
-## `rebase.email` Singleton
+## `corabase.email` Singleton
 
-The email service is attached to the `rebase` server-side singleton as `rebase.email` — always, configured or not (see [Checking Email Configuration](#checking-email-configuration)). This allows sending emails programmatically from custom functions, cron jobs, and collection callbacks.
+The email service is attached to the `corabase` server-side singleton as `corabase.email` — always, configured or not (see [Checking Email Configuration](#checking-email-configuration)). This allows sending emails programmatically from custom functions, cron jobs, and collection callbacks.
 
 ```typescript
-import { rebase } from "@corabase/server";
+import { corabase } from "@corabase/server";
 
 // Check if email can send
-if (rebase.email.isConfigured()) {
-    await rebase.email.send({
+if (corabase.email.isConfigured()) {
+    await corabase.email.send({
         to: "user@example.com",
         subject: "Your order has shipped",
         html: "<h1>Order Shipped!</h1><p>Your order #12345 is on its way.</p>",
@@ -459,17 +459,17 @@ if (rebase.email.isConfigured()) {
 // functions/send-report.ts
 import { defineFunction, requireAuth } from "@corabase/server/functions";
 
-export default defineFunction((app, { rebase }) => {
+export default defineFunction((app, { corabase }) => {
     app.post("/", requireAuth, async (c) => {
         const { email, reportData } = await c.req.json();
 
-        // `rebase.email` always exists server-side — when SMTP is not
+        // `corabase.email` always exists server-side — when SMTP is not
         // configured its `send()` throws, so ask whether it can actually send.
-        if (!rebase.email.isConfigured()) {
+        if (!corabase.email.isConfigured()) {
             return c.json({ error: "Email not configured" }, 503);
         }
 
-        await rebase.email.send({
+        await corabase.email.send({
             to: email,
             subject: "Your Monthly Report",
             html: `<h1>Report</h1><pre>${JSON.stringify(reportData, null, 2)}</pre>`
@@ -490,18 +490,18 @@ export default defineCron({
     name: "weekly-digest",
     schedule: "0 9 * * 1",  // Every Monday at 9 AM
     handler: async (ctx) => {
-        if (!ctx.rebase.email.isConfigured()) {
+        if (!ctx.corabase.email.isConfigured()) {
             ctx.log("Email not configured, skipping digest");
             return;
         }
 
         // Fetch subscribers
-        const { data: subscribers } = await ctx.rebase.dataAsAdmin
+        const { data: subscribers } = await ctx.corabase.dataAsAdmin
             .table("subscribers")
             .find({ where: { active: ["==", true] } });
 
         for (const sub of subscribers) {
-            await ctx.rebase.email.send({
+            await ctx.corabase.email.send({
                 to: String(sub.email),
                 subject: "Your Weekly Digest",
                 html: "<h1>This Week's Updates</h1>...",
@@ -514,17 +514,17 @@ export default defineCron({
 ### Checking Email Configuration
 
 ```typescript
-import { rebase } from "@corabase/server";
+import { corabase } from "@corabase/server";
 
-// `rebase.email` is ALWAYS present server-side — `CorabaseServerClient` declares
+// `corabase.email` is ALWAYS present server-side — `CorabaseServerClient` declares
 // it non-optional, and when SMTP is not configured a stand-in is wired whose
-// `send()` throws a message naming what to set. So `if (!rebase.email)` is dead
+// `send()` throws a message naming what to set. So `if (!corabase.email)` is dead
 // code; the question worth asking is whether it can send.
-if (!rebase.email.isConfigured()) {
+if (!corabase.email.isConfigured()) {
     console.log("Email service exists but has no SMTP or sendEmail function");
 }
 
-if (rebase.email.isConfigured()) {
+if (corabase.email.isConfigured()) {
     console.log("Email is ready to send");
 }
 ```
@@ -711,7 +711,7 @@ console.log(`Server running on port ${env.PORT}`);
 | `"Email is already verified"` | `POST /api/auth/send-verification` for a verified user | 400 |
 | `"Invalid or expired reset token"` | `POST /api/auth/reset-password` with bad/expired token | 400 |
 | `"Invalid or expired verification token"` | `GET /api/auth/verify-email` with bad token | 400 |
-| `"Email service not configured. Set SMTP_HOST (…), or pass \`auth.email\` to initializeCorabaseBackend. …"` | Calling `rebase.email.send()` when nothing configured email | Error thrown |
+| `"Email service not configured. Set SMTP_HOST (…), or pass \`auth.email\` to initializeCorabaseBackend. …"` | Calling `corabase.email.send()` when nothing configured email | Error thrown |
 | `"Email service not configured. Magic link login is not available."` | `POST /api/auth/magic-link` when no email configured | 503 |
 | `"Failed to send email: {message}"` | SMTP send failure | Error thrown |
 

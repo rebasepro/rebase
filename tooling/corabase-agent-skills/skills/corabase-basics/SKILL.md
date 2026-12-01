@@ -75,7 +75,7 @@ Please adhere to these principles when working with Corabase, as they ensure rel
 
 8. **Never deploy unless explicitly asked:** Agents should never run `cora cloud deploy`, `firebase deploy`, `gcloud deploy`, or any command that pushes code to live infrastructure unless the user explicitly asks you to deploy in the current conversation. Provide the exact command and let the user run it themselves if they prefer.
 
-9. **Scripting and Data Tasks:** Default to using the Corabase SDK (`@corabase/client` or `@corabase/server`) to write scripts or tasks for manipulating data. For standalone scripts running locally, you can dynamically read the active backend URL from the `.rebase-dev-url` temp file automatically created by the dev server. For internal server-side backend tasks, use the global `import { rebase } from "@corabase/server"` singleton. To read or change the project's data from a script or a terminal with no server running, use `openCorabase` from `@corabase/server-postgres` or `cora console` (0.25+; see *Exploring data from a script* below). For calling custom backend functions from the frontend, use `client.functions.invoke('name', payload)` — NEVER manually construct `/api/functions/` URLs or extract auth tokens from `localStorage`. NEVER default to using raw `psql` queries or raw REST API calls (`fetch`/`curl`) unless explicitly instructed or the SDK lacks the functionality.
+9. **Scripting and Data Tasks:** Default to using the Corabase SDK (`@corabase/client` or `@corabase/server`) to write scripts or tasks for manipulating data. For standalone scripts running locally, you can dynamically read the active backend URL from the `.rebase-dev-url` temp file automatically created by the dev server. For internal server-side backend tasks, use the global `import { corabase } from "@corabase/server"` singleton. To read or change the project's data from a script or a terminal with no server running, use `openCorabase` from `@corabase/server-postgres` or `cora console` (0.25+; see *Exploring data from a script* below). For calling custom backend functions from the frontend, use `client.functions.invoke('name', payload)` — NEVER manually construct `/api/functions/` URLs or extract auth tokens from `localStorage`. NEVER default to using raw `psql` queries or raw REST API calls (`fetch`/`curl`) unless explicitly instructed or the SDK lacks the functionality.
 
 # Recipes
 
@@ -231,10 +231,10 @@ pieces you can call yourself:
   the groups you want, at your own paths:
   `app.route("/hooks", backend.routes.functions())` — `routes.auth()`, `data()`,
   `storage()`, `functions()`, `admin()`, `cron()`, `meta()`. `backend.fetch(request)`
-  serves the whole API with no server, and `backend.rebase` is the in-process client.
+  serves the whole API with no server, and `backend.corabase` is the in-process client.
 - **A backend built by hand writes no process global** (0.25+): its JWT keys,
   access model, API keys and limits are in `backend.services`, so two backends
-  in one process stay two. `import { rebase }` / `ctx.rebase` resolve to the
+  in one process stay two. `import { corabase }` / `ctx.corabase` resolve to the
   backend serving the request, cron run or job, and elsewhere to the process
   default — `setDefaultBackend(backend)`, which `initializeCorabaseBackend` calls
   for you (its other added step is `installUnhandledRejectionHandler()`).
@@ -272,18 +272,18 @@ import { hooks } from "../hooks";
 // `cora console` loads both for you.
 const tables = compileSchema([users, posts], { defaultRls });
 
-const rebase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables, hooks });
-const { data: latest } = await rebase.dataAsAdmin.posts.find({ limit: 10 });
+const corabase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables, hooks });
+const { data: latest } = await corabase.dataAsAdmin.posts.find({ limit: 10 });
 
 // The same data as one user sees it, under row-level security.
-const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
 const { data: hers } = await ada.data.posts.find();
 
-await rebase.sql("SELECT count(*) FROM posts WHERE author_id = $1", { params: ["ada"] });
-await rebase.close();
+await corabase.sql("SELECT count(*) FROM posts WHERE author_id = $1", { params: ["ada"] });
+await corabase.close();
 ```
 
-- `dataAsAdmin` and `sql` are the accessors a function's `rebase` has, so a
+- `dataAsAdmin` and `sql` are the accessors a function's `corabase` has, so a
   snippet moves between a function and a script unchanged. They are typed by the
   `Database` that `cora generate-sdk --register` registers, or per call with
   `openCorabase<Database>({ … })`.
@@ -297,7 +297,7 @@ await rebase.close();
   On a database with no history table (no backend with history has booted on
   it), those writes are refused with `HISTORY_UNAVAILABLE`. Reads still work.
 
-`cora console` opens the same object in a Node REPL, with `rebase` and the
+`cora console` opens the same object in a Node REPL, with `corabase` and the
 project's tables (loaded from `backend/schema`, in scope as `collections`) and
 top-level await. It finds the database the
 way `cora db push` does, the managed one included. `cora console -e "<code>"`
@@ -305,8 +305,8 @@ runs one snippet and prints its result as JSON on stdout; every log line goes to
 stderr, so stdout pipes:
 
 ```bash
-cora console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
-cora console -e "rebase.sql('select count(*) from posts')" | jq .
+cora console -e "corabase.dataAsAdmin.posts.find({ limit: 5 })"
+cora console -e "corabase.sql('select count(*) from posts')" | jq .
 ```
 
 Input piped into the REPL runs one line at a time, each after the previous
@@ -365,8 +365,8 @@ Read these when you need them, not before.
 
 ### Singleton Errors
 
-- **`rebase.<prop>: server not initialized yet`:** You are accessing the `rebase` singleton at module import time, or before `initializeCorabaseBackend()` has completed, or outside any request of a backend built with `createCorabaseBackend()` that was never made the default (`setDefaultBackend(backend)`, 0.25+). Move the access inside a handler, hook, or function body, or use `backend.rebase`. A standalone script has no backend to wait for: use `openCorabase` (see *Exploring data from a script*).
-- **`Cannot set rebase.<prop> directly`:** The singleton is read-only. You cannot assign properties to it.
+- **`corabase.<prop>: server not initialized yet`:** You are accessing the `corabase` singleton at module import time, or before `initializeCorabaseBackend()` has completed, or outside any request of a backend built with `createCorabaseBackend()` that was never made the default (`setDefaultBackend(backend)`, 0.25+). Move the access inside a handler, hook, or function body, or use `backend.corabase`. A standalone script has no backend to wait for: use `openCorabase` (see *Exploring data from a script*).
+- **`Cannot set corabase.<prop> directly`:** The singleton is read-only. You cannot assign properties to it.
 - **`_setCorabaseMock can only be called in a test environment`:** Set `NODE_ENV=test` before calling `_setCorabaseMock()`.
 
 ### Storage

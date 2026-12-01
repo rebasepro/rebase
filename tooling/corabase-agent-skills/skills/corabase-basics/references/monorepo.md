@@ -3,7 +3,7 @@
 For development of the Corabase framework itself, the repository is organized as a modular monorepo:
 
 ```
-rebase/
+corabase/
 ├── app/                      # Example application (same shape as a scaffolded project)
 │   ├── frontend/             # React frontend (Vite)
 │   ├── backend/              # Hono backend server

@@ -356,22 +356,22 @@ GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
 
 > **🚨 CRITICAL FOR AGENTS — do NOT hand-roll a cloud SDK.** Inside a custom
 > function, table hook, or cron job, use the configured storage controller
-> at **`rebase.storage`**. **Never** `import "@aws-sdk/client-s3"` or
+> at **`corabase.storage`**. **Never** `import "@aws-sdk/client-s3"` or
 > `import "@google-cloud/storage"` (or `new S3Client`, `new Storage()`) directly.
 > Doing so hardcodes one backend, bypasses the `storage` config, duplicates the
 > adapter layer, and breaks the local↔s3↔gcs swap. The backend is a **config
 > choice** (`STORAGE_TYPE`), not something you wire up per feature.
 
-`rebase.storage` is the `StorageSource` part of the controller documented above
+`corabase.storage` is the `StorageSource` part of the controller documented above
 (`putObject`, `getObject`, `getSignedUrl`, `deleteObject`, `listObjects`). It is `undefined` only if no `storage` is configured — guard for that.
 
 ```typescript
-import { rebase } from "@corabase/server";
+import { corabase } from "@corabase/server";
 
 // Store bytes (e.g. a generated report, an uploaded build context, a thumbnail)
-if (!rebase.storage) throw new Error("Object storage is not configured");
+if (!corabase.storage) throw new Error("Object storage is not configured");
 const file = new File([buffer], "report.pdf", { type: "application/pdf" });
-const { key, bucket, storageUrl } = await rebase.storage.putObject({
+const { key, bucket, storageUrl } = await corabase.storage.putObject({
     key: "reports/2026/q1.pdf",   // your object key
     file,                          // a web File (Node 20+ has global File)
 });
@@ -379,7 +379,7 @@ const { key, bucket, storageUrl } = await rebase.storage.putObject({
 //   local://<bucket>/<key>  |  s3://<bucket>/<key>  |  gs://<bucket>/<key>
 
 // Read it back (accepts a key or a full gs://…/s3://… storageUrl)
-const back = await rebase.storage.getObject(key);
+const back = await corabase.storage.getObject(key);
 const bytes = back ? Buffer.from(await back.arrayBuffer()) : null;
 ```
 
@@ -399,13 +399,13 @@ GCS_BUCKET=my-bucket
 ```typescript no-verify
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";   // ❌
 const s3 = new S3Client({ region, endpoint });                     // ❌ hardcodes S3
-await s3.send(new PutObjectCommand({ Bucket, Key, Body }));        // ❌ bypasses rebase.storage
+await s3.send(new PutObjectCommand({ Bucket, Key, Body }));        // ❌ bypasses corabase.storage
 ```
-✅ **Correct:** `await rebase.storage.putObject({ key, file })` (above).
+✅ **Correct:** `await corabase.storage.putObject({ key, file })` (above).
 
 *(The only place a cloud SDK is imported directly is inside the storage
 controllers in `@corabase/server` themselves — application code always goes
-through `rebase.storage`.)*
+through `corabase.storage`.)*
 
 ## REST API Endpoints
 
