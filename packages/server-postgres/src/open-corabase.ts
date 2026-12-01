@@ -131,9 +131,9 @@ function userFor(identity: CorabaseIdentity): User {
  * ```ts
  * const corabase = await openCorabase({ databaseUrl, tables });
  * const posts = await corabase.dataAsAdmin.posts.find({ limit: 10 });
- * const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
+ * const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
  * const hers = await ada.data.posts.find();
- * await rebase.close();
+ * await corabase.close();
  * ```
  *
  * Opening changes nothing in the database: no table, role, trigger or

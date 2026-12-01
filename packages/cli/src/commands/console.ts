@@ -1,7 +1,7 @@
 /**
  * CLI command: cora console
  *
- * A Node REPL with the project open — `rebase` (what `openCorabase` from
+ * A Node REPL with the project open — `corabase` (what `openCorabase` from
  * `@corabase/server-postgres` returns: `dataAsAdmin`, `sql`, `withAuth`) and
  * `tables` in scope — or, with `--eval`, one piece of code run and its
  * result printed as JSON.
@@ -63,7 +63,8 @@ ${Object.keys(CONSOLE_FLAG_HELP)
         .join("\n")}
 
 In scope:
-  rebase        dataAsAdmin, sql(query, { params }), withAuth(user) → { data }, close()
+  corabase      dataAsAdmin, sql(query, { params }), withAuth(user) → { data }, close()
+                (also as rebase, its pre-rename name)
   tables        the project's tables, as their descriptors
 
 Top-level await works. Opening the database changes nothing in it: no table,
@@ -72,7 +73,7 @@ role or trigger is created. withAuth runs as the user under row-level security.
 ${chalk.green.bold("Examples")}
   cora console
   cora console -e "corabase.dataAsAdmin.posts.find({ limit: 5 })"
-  cora console -e "(await rebase.withAuth({ uid: 'u1', roles: ['user'] })).data.posts.find()"
+  cora console -e "(await corabase.withAuth({ uid: 'u1', roles: ['user'] })).data.posts.find()"
   cora console -e "corabase.sql('select count(*) from posts')"
 `);
 }

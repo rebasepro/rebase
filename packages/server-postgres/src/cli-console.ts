@@ -4,7 +4,8 @@
  * Loads the project's tables (`backend/schema`) the way `cora db push` does,
  * and the global table hooks `backend/hooks.ts` exports, opens the database with
  * {@link openCorabase}, and either evaluates one piece of code
- * (`--eval`) or starts a Node REPL with `rebase` and `tables` in scope.
+ * (`--eval`) or starts a Node REPL with `corabase` and `tables` in scope
+ * (`rebase` too, the pre-rename name, as the same object).
  * The `corabase` CLI resolves the database first (the managed one included) and
  * hands this process `DATABASE_URL`, exactly as it does for `db` commands.
  *
@@ -48,14 +49,14 @@ export interface ConsoleScope {
     tables: TableDescriptor[];
 }
 
-type ScopedFunction = (corabase: OpenedCorabase, tables: TableDescriptor[]) => Promise<unknown>;
+type ScopedFunction = (corabase: OpenedCorabase, rebase: OpenedCorabase, tables: TableDescriptor[]) => Promise<unknown>;
 type AsyncFunctionConstructor = new (...parameters: string[]) => ScopedFunction;
 
 /** The constructor of `async function` — what `new Function` is for a body that awaits. */
 const AsyncFunction: AsyncFunctionConstructor = Object.getPrototypeOf(async () => undefined).constructor;
 
 /**
- * Run `code` with `rebase` and `tables` in scope and resolve with its
+ * Run `code` with `corabase` (and its pre-rename name `rebase`) and `tables` in scope and resolve with its
  * value.
  *
  * Read as an expression first, so `corabase.dataAsAdmin.posts.find()` is its own
@@ -65,12 +66,12 @@ const AsyncFunction: AsyncFunctionConstructor = Object.getPrototypeOf(async () =
 export async function evaluateInConsole(code: string, scope: ConsoleScope): Promise<unknown> {
     let run: ScopedFunction;
     try {
-        run = new AsyncFunction("rebase", "tables", `return (${code}\n);`);
+        run = new AsyncFunction("corabase", "rebase", "tables", `return (${code}\n);`);
     } catch (error) {
         if (!(error instanceof SyntaxError)) throw error;
-        run = new AsyncFunction("rebase", "tables", code);
+        run = new AsyncFunction("corabase", "rebase", "tables", code);
     }
-    return run(scope.corabase, scope.tables);
+    return run(scope.corabase, scope.corabase, scope.tables);
 }
 
 /** A result as JSON, the way `--eval` prints it: dates as ISO strings, bigints as strings. */
@@ -285,7 +286,7 @@ async function startRepl(scope: ConsoleScope, options: { history?: string; datab
     const say = typed ? out : outError;
     say("");
     say(`  cora console — ${options.database}, ${scope.tables.length} table(s)`);
-    say("  In scope: rebase (dataAsAdmin, sql, withAuth, close) and tables. Top-level await works.");
+    say("  In scope: corabase (dataAsAdmin, sql, withAuth, close) and tables. Top-level await works.");
     say("  Try: await corabase.dataAsAdmin.<table>.find({ limit: 5 })");
     say("");
 
@@ -297,7 +298,7 @@ async function startRepl(scope: ConsoleScope, options: { history?: string; datab
     // escape codes are noise in the text.
     const colors = output instanceof tty.WriteStream && output.isTTY;
     // Started without a prompt, and given one once the scope is in place: a
-    // line that arrives with the first prompt must already see `rebase`.
+    // line that arrives with the first prompt must already see `corabase`.
     const server = repl.start({
         prompt: "",
         useGlobal: false,
@@ -305,8 +306,10 @@ async function startRepl(scope: ConsoleScope, options: { history?: string; datab
         writer: (value: unknown) => inspect(value, { colors, depth: 6 })
     });
     server.context.corabase = scope.corabase;
+    // The pre-rename name, so a history or a habit that types `rebase.` still works.
+    server.context.rebase = scope.corabase;
     server.context.tables = scope.tables;
-    server.setPrompt("rebase> ");
+    server.setPrompt("corabase> ");
 
     const history = options.history;
     if (history) {

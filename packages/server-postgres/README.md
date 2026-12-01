@@ -111,8 +111,8 @@ import { posts, users, defaultRls } from "../schema";
 const tables = compileSchema([users, posts], { defaultRls });
 const corabase = await openCorabase({ databaseUrl: process.env.DATABASE_URL!, tables });
 const { data } = await corabase.dataAsAdmin.posts.find({ limit: 10 });
-const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });   // what Ada's RLS lets her see
-await rebase.close();
+const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });   // what Ada's RLS lets her see
+await corabase.close();
 ```
 
 See [Scripts and the Console](https://corabase.dev/docs/backend/scripts).

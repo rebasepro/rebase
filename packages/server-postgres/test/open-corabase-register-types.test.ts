@@ -40,7 +40,7 @@ export async function script(): Promise<string[]> {
     await corabase.dataAsAdmin.nonsenseCollection.find({}); // refused: nonsenseCollection
     await corabase.dataAsAdmin.posts.update("1", { status: "not-an-enum-value" }); // refused: not-an-enum-value
     await corabase.dataAsAdmin.posts.update("1", { bogus: 1 }); // refused: bogus
-    const ada = await rebase.withAuth({ uid: "ada" });
+    const ada = await corabase.withAuth({ uid: "ada" });
     await ada.data.nonsenseCollection.find({}); // refused: nonsenseCollection
     const titles: string[] = (await corabase.dataAsAdmin.posts.find()).data.map(post => post.title);
     return titles;

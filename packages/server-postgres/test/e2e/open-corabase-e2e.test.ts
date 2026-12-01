@@ -43,7 +43,7 @@ import { tablesFromCollections } from "../helpers/tables.js";
  * process and by a spawned driver.
  */
 function writeSchemaDir(collections: LegacyCollectionConfig[]): string {
-    const backend = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-console-")), "backend");
+    const backend = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-console-")), "backend");
     const schema = path.join(backend, "schema");
     fs.mkdirSync(schema, { recursive: true });
     const specifier = path.resolve(fileURLToPath(new URL("../../../types/src/index.ts", import.meta.url)));
@@ -116,7 +116,7 @@ async function provision(url: string, collections: LegacyCollectionConfig[], opt
 }
 
 /** Connections from openCorabase's own pool carry this name, so they can be counted. */
-const APP_NAME = "open-rebase-e2e";
+const APP_NAME = "open-corabase-e2e";
 
 /** Everything opening could have created: tables, roles, functions, triggers, schemas. */
 async function catalogue(client: pg.Client): Promise<Record<string, string[]>> {
@@ -490,7 +490,7 @@ describe("openCorabase (E2E)", () => {
 
             it("runs statements with top-level await, returning the result", async () => {
                 const result = await evalInConsole(
-                    "const ada = await rebase.withAuth({ uid: 'ada', roles: ['user'] });\n" +
+                    "const ada = await corabase.withAuth({ uid: 'ada', roles: ['user'] });\n" +
                     "return (await ada.data.notes.find()).data.map(row => row.title);"
                 );
                 expect(result).toMatchObject({ code: 0 });
@@ -574,7 +574,7 @@ describe("openCorabase (E2E)", () => {
                 });
             });
 
-            it("without --eval, is a REPL with rebase in scope and top-level await", async () => {
+            it("without --eval, is a REPL with corabase in scope and top-level await", async () => {
                 const input = new PassThrough();
                 const output = new PassThrough();
                 const lines = [
@@ -587,7 +587,7 @@ describe("openCorabase (E2E)", () => {
                 // previous one's await settles would be evaluated beside it.
                 output.on("data", (chunk: Buffer) => {
                     transcript += String(chunk);
-                    if (transcript.endsWith("rebase> ") && lines.length > 0) input.write(`${lines.shift()}\n`);
+                    if (transcript.endsWith("corabase> ") && lines.length > 0) input.write(`${lines.shift()}\n`);
                 });
                 const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
                 vi.stubEnv("DATABASE_URL", urlFor(container, "app"));
@@ -645,7 +645,7 @@ describe("openCorabase (E2E)", () => {
 
                 beforeAll(() => {
                     // The scaffold's `.env` sets LOG_LEVEL=info.
-                    projectDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-console-cli-"));
+                    projectDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-console-cli-"));
                     fs.writeFileSync(path.join(projectDir, ".env"), "LOG_LEVEL=info\n");
                 });
 
@@ -727,7 +727,7 @@ describe("openCorabase (E2E)", () => {
                         "const corabase = await openCorabase({ databaseUrl: process.env.DATABASE_URL ?? \"\", tables: tablesFromCollections(collections).tables });\n" +
                         "const [{ n }] = await corabase.sql(\"SELECT count(*)::int AS n FROM public.notes\");\n" +
                         "console.log(JSON.stringify({ n }));\n" +
-                        "await rebase.close();\n",
+                        "await corabase.close();\n",
                         { LOG_LEVEL: "info" }
                     );
                     expect(result.code).toBe(0);
