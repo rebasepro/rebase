@@ -18,9 +18,15 @@
  * is never applied — read it from `rebase`, failed on 42P01, and from then on
  * every run, `--baseline` included, failed on 42P07 about that table.
  *
+ * The dev server was counted as two (its pool and one LISTEN), and this suite
+ * held two for it, so it passed while the push failed beside a real one: a
+ * warm dev server holds its pool's connection and a LISTEN per channel it
+ * follows ({@link MANAGED_DEV_SERVER_CONNECTIONS}), and Atlas's second
+ * connection was refused (53300) in the push's dry run.
+ *
  * Built here as the daemon builds it (PGlite, the socket server with the same
- * limit, the notification proxy in front), with two connections held for the
- * dev server, and the driver's own CLI run from source.
+ * limit, the notification proxy in front), with every connection a dev server
+ * may hold held for it, and the driver's own CLI run from source.
  */
 import fs from "fs";
 import os from "os";
@@ -30,7 +36,7 @@ import { execa } from "execa";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startAtlasDevDatabase, type AtlasDevDatabase } from "./atlas-dev-database";
-import { MANAGED_SERVER_MAX_CONNECTIONS } from "./constraints";
+import { MANAGED_DEV_SERVER_CONNECTIONS, MANAGED_SERVER_MAX_CONNECTIONS } from "./constraints";
 import { managedUrl } from "./daemon";
 import { NotificationProxy } from "./notification-proxy";
 import { findFreePort } from "./state";
@@ -80,8 +86,9 @@ describe("db push against the managed database while a dev server holds connecti
         await proxy.start();
         url = managedUrl(listenPort);
 
-        // A running `cora dev`: its pool's connection and a LISTEN one.
-        for (let i = 0; i < 2; i++) {
+        // A running `cora dev`, warm: its pool's connection and a LISTEN one
+        // per channel it follows.
+        for (let i = 0; i < MANAGED_DEV_SERVER_CONNECTIONS; i++) {
             const client = new pg.Client({ connectionString: url });
             await client.connect();
             held.push(client);

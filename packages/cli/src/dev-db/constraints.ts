@@ -95,14 +95,53 @@ export const PGLITE_EXTENSIONS: readonly PgliteExtension[] = [
 export const MANAGED_POOL_MAX = 1;
 
 /**
- * Connections the socket server will accept.
+ * `LISTEN` connections a running `cora dev` holds on the managed database, at
+ * most: one per channel it follows, each its own connection outside the pool
+ * (`PgNotifyListener`), open for as long as the server runs.
  *
- * Above {@link MANAGED_POOL_MAX} so that a second *non-transactional* client —
- * `cora db push` in another terminal while `cora dev` runs — is refused
- * with a connection error rather than corrupting the multiplexer. The pool
- * limit is what prevents overlapping transactions; this only stops a stampede.
+ * - `rebase_cdc`: realtime's change feed. PGlite has no WAL to stream, so
+ *   capture is trigger-based and arrives as NOTIFY.
+ * - `rebase_schema_changed`: the live reload after a DDL.
+ * - `rebase_jobs`: the job worker's wake-up, in a project with a queue or topic.
+ *
+ * Idle sessions with no transaction, so they cannot take part in the
+ * multiplexer deadlock {@link MANAGED_POOL_MAX} prevents; they only take
+ * connections. Measured on the blog template: three connections established
+ * from the dev server (its pool's and the first two), not the two this budget
+ * once assumed.
  */
-export const MANAGED_SERVER_MAX_CONNECTIONS = 4;
+export const MANAGED_DEV_SERVER_LISTENERS = 3;
+
+/** Connections a running `cora dev` holds, at most: its pool and its listeners. */
+export const MANAGED_DEV_SERVER_CONNECTIONS = MANAGED_POOL_MAX + MANAGED_DEV_SERVER_LISTENERS;
+
+/**
+ * Connections one command in another terminal opens beside a running
+ * `cora dev`: two, which is what Atlas holds at once. `schema apply` (the
+ * push's dry run and apply) takes its advisory lock on one connection and
+ * plans on another; `migrate apply` and `migrate set` are kept to two
+ * (`buildAtlasArgs` in `@corabase/server-postgres`). The driver's own
+ * connection is let go while Atlas runs.
+ */
+export const MANAGED_COMMAND_CONNECTIONS = 2;
+
+/**
+ * Connections the socket server will accept: what a running `cora dev`
+ * holds, and one command beside it.
+ *
+ * Not a tuning knob, and not what prevents the deadlock: that is
+ * {@link MANAGED_POOL_MAX}, which keeps the dev server to one transactional
+ * connection. This only stops a stampede, so it is sized to the documented
+ * workflow — `cora db push` in another terminal while `cora dev` runs — and
+ * a client past that is refused in words (`NO_FREE_CONNECTION`).
+ *
+ * It was 4, sized for a dev server holding two (its pool and one LISTEN).
+ * Holding three, Atlas's second connection was refused whenever the pool's
+ * connection was warm, so `db push` failed in its dry run beside a dev server
+ * that had served a request in the last 30 seconds (the pool's idle timeout),
+ * and passed only once it had gone quiet — on a fast machine, almost never.
+ */
+export const MANAGED_SERVER_MAX_CONNECTIONS = MANAGED_DEV_SERVER_CONNECTIONS + MANAGED_COMMAND_CONNECTIONS;
 
 /**
  * How long the managed database's daemon stays up with nothing connected.

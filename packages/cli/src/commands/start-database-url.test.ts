@@ -166,8 +166,9 @@ describe("missingDatabaseUrl", () => {
  * Its boot logged `❌ cora.cron_claims is unavailable`, a warning about
  * `cron_job_state` and one about the history sweep, while all of those tables
  * existed. The runtime's pool was the ordinary size, so the boot's concurrent
- * probes opened several connections at once; the managed database accepts four
- * and dev holds two, so the ones over were refused, and a probe that cannot
+ * probes opened several connections at once; the managed database leaves a
+ * second process only a couple beside a running dev (`MANAGED_COMMAND_CONNECTIONS`),
+ * so the ones over were refused, and a probe that cannot
  * connect reads as a table that is not there. Measured: three concurrent
  * `SELECT 1 FROM … WHERE false` beside two held connections, one refused with
  * a pool of ten, none with a pool of one. `cora dev` caps its pool at one

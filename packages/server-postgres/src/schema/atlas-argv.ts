@@ -92,9 +92,10 @@ export function readsRevisions(domain: string, args: string[]): boolean {
  * On a single-session database `migrate apply` skips its advisory lock. The
  * lock is session-level, and a session every connection shares grants it to
  * all of them, so it excludes no one; what it does cost there is a connection.
- * The managed database accepts four and a running `cora dev` holds two, so
- * `migrate apply`'s third — its own, the lock's, the revisions table's — was
- * closed unanswered and Atlas said only `Error: EOF`. `migrate set`, which has
+ * The managed database leaves a command two connections beside a running
+ * `cora dev` (`MANAGED_COMMAND_CONNECTIONS` in the CLI), so `migrate apply`'s
+ * third — its own, the lock's, the revisions table's — was closed unanswered
+ * and Atlas said only `Error: EOF`. `migrate set`, which has
  * no `--skip-lock`, is bound to the revisions schema instead, which spares it
  * the revisions table's connection.
  */
