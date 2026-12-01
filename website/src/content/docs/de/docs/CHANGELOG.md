@@ -31,6 +31,7 @@ Die Übersetzung steht noch aus. Der Inhalt unten ist auf Englisch.
 
 ### Fixed
 
+- **An app served under a sub-path builds again after `cora upgrade`.** 0.39.0's `cora build` set only `CORABASE_APP_BASE`, and every app scaffolded through 0.38 reads `REBASE_APP_BASE` in its own `vite.config.ts`, so an admin declared at `/admin` built rooted at `/` and the build stopped with "its build emitted assets rooted at /". `cora build` sets the `REBASE_APP_PATH`, `REBASE_APP_BASE` and `REBASE_APP_NAME` names next to the `CORABASE_*` ones.
 - **`pnpm dlx @corabase/cli` and `pnpm dlx @corabase/mcp` run again.** 0.39.0 gave each package several binaries and none named after it, so pnpm refused with `ERR_PNPM_DLX_MULTIPLE_BINS` and the quickstart's first command, `pnpm dlx @corabase/cli init`, failed. `@corabase/cli` adds a `cli` binary and `@corabase/mcp` an `mcp` one, which are the names pnpm runs; `npx` was not affected.
 
 
