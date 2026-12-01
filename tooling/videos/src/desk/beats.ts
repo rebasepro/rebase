@@ -141,10 +141,10 @@ export const BEATS: Beat[] = [
        however long the presenter takes to say this one. */
     { id: "hook", at: { line: "question", plus: -3 }, view: cell(0, 0), roll: 0.58, ground: "base", reveal: 0.8 },
     { id: "init", at: { line: "init", plus: 4 }, view: TERMINAL, roll: 0.64, ground: "base", reveal: 0.8 },
-    { id: "rule", at: { line: "rule", plus: 4 }, view: cell(1, 0), roll: 0.22, ground: "claim", reveal: 0.65 },
+    { id: "rule", at: { line: "rule", plus: 4 }, view: cell(1, 0), roll: 0.22, ground: "base", reveal: 0.8 },
     { id: "push", at: { line: "push", plus: -10 }, view: TERMINAL, roll: 0.7, ground: "base", reveal: 0.8 },
     { id: "users", at: { line: "run", word: "answers", plus: 4 }, view: cell(1, 1), roll: 0.22, x: 20, ground: "base", reveal: 0.8 },
-    { id: "agent", at: { line: "agent", plus: 4 }, view: cell(2, 0), roll: 0.34, x: 20, ground: "deep", reveal: 0.65 },
+    { id: "agent", at: { line: "agent", plus: 4 }, view: cell(2, 0), roll: 0.34, x: 20, ground: "base", reveal: 0.8 },
     { id: "panel", at: { line: "panel", plus: 4 }, view: cell(2, 1), roll: 0.64, ground: "base", reveal: 0.8 },
     { id: "views", at: { line: "views", plus: 4 }, view: cell(2, 2), roll: 0.16, ground: "base", reveal: 0.8 },
     { id: "schema", at: { line: "schema", plus: 4 }, view: cell(1, 2), roll: 0.74, ground: "base", reveal: 0.8 },

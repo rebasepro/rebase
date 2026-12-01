@@ -668,7 +668,10 @@ const Title: React.FC<{ text: string; mark: string[]; color: string }> = ({ text
     );
 };
 
-const Beside: React.FC<{ headline: string; mark: string[]; color?: string; entries: Entry[] }> = ({ headline, mark, color = CORAL, entries }) => {
+/* Headlines mark their word in the film's accent, never coral: the landing
+   page never sets a title in red (BRAND.md). Coral stays in the plan, where it
+   means the leak. */
+const Beside: React.FC<{ headline: string; mark: string[]; color?: string; entries: Entry[] }> = ({ headline, mark, color = ACCENT, entries }) => {
     const { term } = useLayout();
     return (
         <>
@@ -780,6 +783,10 @@ export const VIEW_SIDE_DOOR: FilmSpec = checkFilm({
     close: { line: "close", plus: -2 },
     layer: FloorPlan,
     endCommand: null,
+    /* The landing page's ribbon, in Ice: security and the database
+       (BRAND.md §5.2). */
+    backdrop: "neat",
+    palette: "ice",
     scenes: [
         { id: "table", at: { line: "table", plus: ON }, render: Table, roll: 0.3 },
         { id: "view", at: { line: "view", plus: ON }, render: View, roll: 0.36 },

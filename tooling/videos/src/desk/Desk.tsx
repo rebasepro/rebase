@@ -10,9 +10,7 @@ import { Shell } from "./windows/Shell";
 import { UsersWindows } from "./windows/Users";
 import { AgentConsole } from "./windows/AgentConsole";
 import { Panel, Schema, Studio, Views } from "./windows/Tour";
-import { ToneOverride } from "../Plane";
 import { DISPLAY } from "../components/Type";
-import { TONE } from "../theme";
 
 /**
  * The desk: every window at its place in the world, appearing when the
@@ -40,9 +38,9 @@ import { TONE } from "../theme";
    every moment below is a cue in timeline.ts, hung off a beat or a word.
    See Shell.tsx for the session itself; typing is 0.55 frames a character. */
 
-const Chroma: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-    <ToneOverride.Provider value={TONE.claim}>{children}</ToneOverride.Provider>
-);
+/* Since 2026-12-01 every beat sits on the dark ground (DeskPlane.tsx): the
+   rule and the agent no longer get a blue field and its chroma tone. */
+const Chroma: React.FC<{ children: React.ReactNode }> = ({ children }) => <>{children}</>;
 
 /** On camera during these beats; fades across the moves between. See
  *  `windowOpacity` in beats.ts for why. The wrapper is not positioned, so
@@ -158,9 +156,9 @@ export const Desk: React.FC = () => {
                     {cues.users !== null && <UsersWindows x={2120} y={1440} at={cues.users} />}
                 </On>}
 
-                {/* ── (2,0) THE AGENT — on the deep field ────────────── */}
+                {/* ── (2,0) THE AGENT ─────────────────────────────────── */}
                 {AGENT && <On beats={["agent", "all"]}>
-                    <ToneOverride.Provider value={TONE.deep}>
+                    <>
                         <Title
                             x={4040}
                             y={180}
@@ -171,7 +169,7 @@ export const Desk: React.FC = () => {
                         {cues.agentConsole !== null && (
                             <AgentConsole x={4040} y={500} w={1380} at={cues.agentConsole} refuseAt={cues.agentRefuse} />
                         )}
-                    </ToneOverride.Provider>
+                    </>
                 </On>}
 
                 {/* ── (2,1) THE PANEL ────────────────────────────────── */}

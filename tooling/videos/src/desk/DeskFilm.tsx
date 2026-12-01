@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { DeskPlane } from "./DeskPlane";
+import { DeskCloseRibbon, DeskPlane } from "./DeskPlane";
 import { Desk } from "./Desk";
 import { Mark } from "../components/Mark";
 import { ramp, SHIFT } from "../components/motion";
@@ -110,6 +110,9 @@ const Close: React.FC = () => {
     return (
         <AbsoluteFill>
             <AbsoluteFill style={{ background: GROUND.base, opacity: 0.86 * scrim + 0.14 * dark }} />
+            {/* The close is a title screen: the ribbon is back at the open's
+                strength, over the darkened desk (DeskPlane.tsx). */}
+            <DeskCloseRibbon />
             <AbsoluteFill style={{ left, width: 1920 - left - 120, alignItems: "center", justifyContent: "center" }}>
                 <Mark size={116} delay={at} spread={18} />
                 <div style={{ overflow: "hidden", marginTop: 38, paddingBottom: "0.1em" }}>

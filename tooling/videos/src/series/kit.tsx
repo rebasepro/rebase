@@ -16,8 +16,8 @@ import { Dot } from "../components/Type";
 import { ENTER, ramp, SHIFT } from "../components/motion";
 import { LiveCamera, Placeholder, type LiveFeed, type Take } from "../desk/Presenter";
 import { DISSOLVE, type Clip } from "../spoken/production";
-import { NeatCanvas } from "../gradient/NeatCanvas";
-import { HERO_TONES, RIBBON_PALETTES, type RibbonPalette } from "../data/neat-config";
+import { FilmRibbon, FILM_MASK, NEAT_CONTENT, NEAT_OPEN } from "../gradient/FilmRibbon";
+import { RIBBON_PALETTES, type RibbonPalette } from "../data/neat-config";
 import { EYEBROW, FONT, FRAME, GROUND, INK, SURFACE, TONE, TRACKING } from "../theme";
 import {
     assertSameScript,
@@ -320,29 +320,16 @@ const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
  *  the field gives way earlier, as the site's does on a phone-height hero. */
 const MASK_WIDE = GLOW_MASK;
 const MASK_TALL = "linear-gradient(to bottom, #000 0%, #000 16%, transparent 50%)";
-/** The films' own seat for the ribbon: held to the top-right corner, clear
- *  of the headline (top left of the stage) and of everything under it. The
- *  site's mask lets the ribbon run the full width of the top fifth, which on
- *  a page sits above the headline; in a film the headline is up there, and
- *  the shape ran straight through it (Francesco, 2026-11-29: "titles are too
- *  high or overlapping too much with the shape, the color of the shape draws
- *  too much attention"). */
-const FILM_MASK = "radial-gradient(52% 58% at 100% 0%, #000 0%, #000 22%, rgb(0 0 0 / 0.45) 52%, transparent 82%)";
 
 /** The field's strength under normal scenes, as a share of the hero's. Kept
  *  whisper-quiet (0.13) so content scenes read on pure `#08090A` with the
  *  drafted grid and rails leading — just like the site's chapters below the
  *  hero. The open and `bright` payoff scenes bring the full hero glow back. */
 const EMBER = 0.13;
-/** The ribbon's strength while the presenter is the picture (the open and
- *  the close). Not the hero's full strength: the presenter is the subject. */
-const NEAT_OPEN = 0.8;
-/** Its strength under any scene with content on it: barely there. Even at
- *  half strength on the films' `bright` scenes the colour pulled the eye off
- *  the product (Francesco, 2026-11-29: "fine when the host is speaking or
- *  its a title screen, but when there is content they need to be really
- *  muted"). So the ribbon ignores `bright`; the glow backdrop still reads it. */
-const NEAT_CONTENT = 0.07;
+/* The ribbon's seat (FILM_MASK) and its two strengths — NEAT_OPEN while the
+   presenter is the picture, NEAT_CONTENT under any scene with content (and it
+   ignores `bright`; the glow backdrop still reads it) — live in
+   gradient/FilmRibbon.tsx, shared with the desk film (BRAND.md §5.3). */
 
 /** The ground: the glow field under the whole film, flowing to each scene's
  *  seat over the scene's first second, steady in between; the drafting grid
@@ -357,11 +344,6 @@ export const Ribbon: React.FC<{ colors?: readonly string[] }> = ({ colors }) => 
     if (series.spec.backdrop === "neat") {
         /* The last frames are ground and the address: the field goes, as the glow's does. */
         const fade = series.duration === null ? 1 : 1 - ramp(frame, series.duration - 60, 50, SHIFT);
-        /* `lit`, the register every page hero is drawn in since 2026-11-29:
-           the colour nearly whole, the mask deciding how much shows. `subtle`
-           dims the colour itself to a quarter, which turns the ribbon's
-           orange brown. */
-        const { colorBrightness, colorSaturation, opacity } = HERO_TONES.lit;
         const mask = format === "tall" ? MASK_TALL : FILM_MASK;
         /* The ribbon is a hero's picture, and it works where a hero does:
            behind the presenter on the open and the close. Behind a screen of
@@ -377,16 +359,7 @@ export const Ribbon: React.FC<{ colors?: readonly string[] }> = ({ colors }) => 
         if (series.closeAt !== null) exposure += (NEAT_OPEN - exposure) * interpolate(frame, [series.closeAt, series.closeAt + 44], [0, 1], { ...CLAMP, easing: EASE });
         return (
             <>
-                {fade * exposure > 0 && (
-                    <NeatCanvas
-                        framing="hero"
-                        tone={{ colorBrightness, colorSaturation }}
-                        opacity={opacity * fade * exposure}
-                        colors={colors ?? RIBBON_PALETTES[series.spec.palette ?? "dawn"]}
-                        time={frame / fps}
-                        style={{ WebkitMaskImage: mask, maskImage: mask }}
-                    />
-                )}
+                <FilmRibbon exposure={fade * exposure} time={frame / fps} palette={series.spec.palette ?? "dawn"} colors={colors} mask={mask} />
                 <DraftingGrid chroma={false} />
             </>
         );
