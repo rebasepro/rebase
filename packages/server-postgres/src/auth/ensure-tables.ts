@@ -600,8 +600,18 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
         // constraint, so this is a catalogue-only change: no table rewrite, no
         // index rebuild, just a brief ACCESS EXCLUSIVE lock. Guarded on the
         // current type so it runs once and is a pure catalogue read thereafter.
-        for (const column of ["email", "display_name", "photo_url", "password_hash", "email_verification_token"]) {
-            if (usersColumnTypes.get(column) !== "character varying") continue;
+        const widen = ["email", "display_name", "photo_url", "password_hash", "email_verification_token"]
+            .filter(column => usersColumnTypes.get(column) === "character varying");
+        // A retype is refused while a view selects the column, and a database
+        // moved from `rebase` (0.40) carries `rebase.users AS SELECT * FROM
+        // cora.users`. The lift above keys on the stamp, which the move raises
+        // to 3 for a database stamped 2 — one 0.11/0.12 left, still VARCHAR —
+        // so it never ran and every boot failed here, skipping every auth
+        // migration after this one. Lift for what is pending, here.
+        if (widen.length > 0 && authSchema === "cora" && !restoreCompatViews) {
+            restoreCompatViews = await liftCompatViews(runRaw);
+        }
+        for (const column of widen) {
             await db.execute(sql`
                 ALTER TABLE ${sql.raw(usersTableName)}
                 ALTER COLUMN ${sql.raw(`"${column}"`)} TYPE TEXT

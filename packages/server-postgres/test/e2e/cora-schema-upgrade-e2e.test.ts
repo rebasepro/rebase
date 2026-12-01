@@ -32,6 +32,9 @@ import { createPostgresAdapter, createPostgresDatabaseConnection, openCorabase }
 import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import { coraRolesSetupSql } from "../../src/security/legacy-roles.js";
 import { revertCoraSchema, COMPAT_SCHEMA_MARKER } from "../../src/schema/legacy-schema.js";
+import { prepareCoraSchema } from "../../src/schema/cora-schema-boot.js";
+import { ensureAuthTablesExist } from "../../src/auth/ensure-tables.js";
+import { drizzle } from "drizzle-orm/node-postgres";
 
 const BASELINE = fileURLToPath(new URL("./boot-baselines/v0.39.0/", import.meta.url));
 const ROLES_SQL = readFileSync(`${BASELINE}roles.sql`, "utf8");
@@ -435,5 +438,60 @@ describe("raw rule SQL naming rebase.<table> (E2E)", () => {
             await client.end();
         }
         expect(await schemas(url)).toEqual({ cora: false, rebase: true, compat: false });
+    }, 180_000);
+});
+
+/**
+ * A database a 0.11 or 0.12 runtime left: auth stamp 2, string columns still
+ * VARCHAR(n). The move raises the stamp to 3 and leaves `rebase.users` as a view
+ * over `cora.users`; the auth provisioning lifted the views only for a stamp
+ * below 3, so the VARCHAR → TEXT retype hit the view on every boot and every
+ * auth migration after it was skipped — no MFA tables, no email fold, so a
+ * mixed-case address could never sign in.
+ */
+describe("a stamp-2 database with VARCHAR columns, moved to cora (E2E)", () => {
+    let container: PgContainer;
+
+    beforeAll(async () => {
+        container = await startPgContainer();
+        await psql(container, "rebase", "CREATE DATABASE stamp2");
+    }, 180_000);
+
+    afterAll(async () => {
+        if (container) await stopPgContainer(container.containerName);
+    }, 60_000);
+
+    it("completes every auth migration on the first boot after the move", async () => {
+        const url = urlFor(container, "stamp2", "rebase", "rebase");
+        await query(url, `
+            CREATE SCHEMA rebase;
+            CREATE TABLE rebase.users (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email varchar(255) NOT NULL UNIQUE,
+              display_name varchar(255), photo_url varchar(500), password_hash varchar(255), email_verified boolean DEFAULT false NOT NULL,
+              email_verification_token varchar(255), roles text[] DEFAULT '{}' NOT NULL, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now());
+            CREATE TABLE rebase.refresh_tokens (id text PRIMARY KEY DEFAULT gen_random_uuid()::text, uid uuid NOT NULL REFERENCES rebase.users(id) ON DELETE CASCADE,
+              session_id text NOT NULL DEFAULT gen_random_uuid()::text, token_hash text NOT NULL UNIQUE, expires_at timestamptz NOT NULL,
+              revoked boolean DEFAULT false NOT NULL, rotated_at timestamptz, session_started_at timestamptz DEFAULT now() NOT NULL,
+              user_agent text, ip_address text, created_at timestamptz DEFAULT now());
+            CREATE TABLE rebase.schema_meta (key text PRIMARY KEY, value text NOT NULL, updated_at timestamptz DEFAULT now() NOT NULL);
+            INSERT INTO rebase.schema_meta VALUES ('auth_schema_version', '2', now());
+            INSERT INTO rebase.users (email) VALUES ('Mixed@Example.com');`);
+
+        const pool = new pg.Pool({ connectionString: url });
+        try {
+            await prepareCoraSchema(pool, { provision: true, rls: { roles: ["cora_user"], provisionRole: "auto" } });
+            await ensureAuthTablesExist(drizzle(pool));
+        } finally {
+            await pool.end();
+        }
+
+        const types = await query(url, "SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = 'cora' AND table_name = 'users' AND column_name IN ('email', 'display_name') ORDER BY 1");
+        expect(types.map(r => r.data_type)).toEqual(["text", "text"]);
+        const [made] = await query(url, "SELECT to_regclass('cora.mfa_factors') IS NOT NULL AS mfa, to_regclass('cora.users_email_lower_key') IS NOT NULL AS fold");
+        expect(made).toEqual({ mfa: true, fold: true });
+        const [user] = await query(url, "SELECT email FROM cora.users");
+        expect(user.email).toBe("mixed@example.com");
+        // And the compatibility view is back for processes of the previous release.
+        const [view] = await query(url, "SELECT relkind FROM pg_class WHERE oid = 'rebase.users'::regclass");
+        expect(view.relkind).toBe("v");
     }, 180_000);
 });
