@@ -78,6 +78,8 @@ import { foldLinkSpellings } from "./data-transformer";
 import { generateSchemaCommit } from "./schema/generate-schema-commit";
 import { readSchemaFactsFor, type Queryable } from "./schema/ensure-tables";
 import { readReconcileFacts } from "./schema/reconcile-schema";
+import { syncCompatSchema, withCompatViewsLifted } from "./schema/legacy-schema";
+import { openSqlFilesSession } from "./schema/sql-files-apply";
 import { describeUnmappedTables } from "./schema/introspect-tables";
 import { onOwnSession, openSqlCursorOnPool, readWithinBudget, refuseOversizedRows, RESET_SESSION_STATEMENTS, runSqlScriptOnPool, sqlScriptResultFromRows } from "./services/sql-script";
 import { PgNotifyListener } from "./services/pg-notify-listener";
@@ -592,6 +594,8 @@ export class PostgresBackendDriver implements DataDriver {
         return {
             executeSql: (...args: Parameters<NonNullable<DatabaseAdmin["executeSql"]>>) => this.executeSql(...args),
             executeSqlTransaction: (statements: readonly string[]) => this.executeSqlTransaction(statements),
+            aroundSchemaChange: <T>(work: () => Promise<T>) => this.aroundSchemaChange(work),
+            syncCompatibilitySchema: () => this.syncCompatibilitySchema(),
             probe: (timeoutMs: number) => this.probe(timeoutMs),
             runSqlScript: (...args: Parameters<NonNullable<DatabaseAdmin["runSqlScript"]>>) => this.runSqlScript(...args),
             openSqlCursor: (...args: Parameters<NonNullable<DatabaseAdmin["openSqlCursor"]>>) => this.openSqlCursor(...args),
@@ -2983,6 +2987,32 @@ export class PostgresBackendDriver implements DataDriver {
         } catch (err) {
             await this.db.execute(drizzleSql.raw("ROLLBACK")).catch(() => undefined);
             throw err;
+        }
+    }
+
+    /**
+     * `SQLAdmin.aroundSchemaChange`: `work` with the compatibility views over
+     * the tables that moved to `cora` lifted (`withCompatViewsLifted`), the
+     * lock held on a connection of its own while `work` runs on the pool.
+     */
+    async aroundSchemaChange<T>(work: () => Promise<T>): Promise<T> {
+        const session = await openSqlFilesSession("$client" in this.db ? this.db.$client : undefined);
+        if (!session) return work();
+        try {
+            return await withCompatViewsLifted(async (text) => (await session.query(text)).rows, work);
+        } finally {
+            await session.release();
+        }
+    }
+
+    /** `SQLAdmin.syncCompatibilitySchema`: the `rebase` compatibility schema brought in step with `cora` (`syncCompatSchema`). */
+    async syncCompatibilitySchema(): Promise<void> {
+        const session = await openSqlFilesSession("$client" in this.db ? this.db.$client : undefined);
+        if (!session) return;
+        try {
+            await syncCompatSchema(async (text) => (await session.query(text)).rows);
+        } finally {
+            await session.release();
         }
     }
 

@@ -475,6 +475,19 @@ export async function withAppClient<T>(
     }
 }
 
+/**
+ * Run `work` — schema changes made on this database, by Atlas on connections
+ * of its own or by the steps here — with the compatibility views over the
+ * tables that moved to `cora` lifted around it (`withCompatViewsLifted`), the
+ * lock held on this process's connection. A no-op wrapper on a database that
+ * never moved.
+ */
+export async function withCompatViewsLiftedAt<T>(databaseUrl: string, work: () => Promise<T>): Promise<T> {
+    const { withCompatViewsLifted } = await import("./schema/legacy-schema");
+    return withAppClient(databaseUrl, client =>
+        withCompatViewsLifted(async (text) => (await client.query<Record<string, unknown>>(text)).rows, work));
+}
+
 /** Close every connection {@link withAppClient} opened. Called once, as the command ends. */
 export async function closeAppClients(): Promise<void> {
     const open = [...appClients.values()];

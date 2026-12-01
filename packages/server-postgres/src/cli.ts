@@ -44,6 +44,7 @@ import {
     queryColumnTypes,
     dropGeneratedColumns,
     withAppClient,
+    withCompatViewsLiftedAt,
     closeAppClients
 } from "./cli-helpers";
 import {
@@ -84,7 +85,7 @@ import { CommandStopped, ScratchDatabase } from "./cli-scratch-database";
 import { baselineVersionProblem, describeBaselinePlan, latestRecordedMigration, planBaseline } from "./schema/migrate-baseline";
 import { existingTables, provisionedWithoutHistoryProblem, pushOnMigratedDatabaseNote, tablesCreatedBy } from "./schema/migrate-path-guard";
 import { promptConfirm } from "./cli-prompt";
-import { applyPoliciesFile, applyPushPlan, stampableTables, type PolicyStamping } from "./cli-push";
+import { applyPoliciesFile, applyPushPlan, dryRunPolicyPlan, stampableTables, type PolicyStamping } from "./cli-push";
 import { branchNameIn, branchSourceIn, resolveBranchSwitches, unexpectedBranchArgs } from "./branch-argv";
 import { assertKnownFlags, parseDriverLine, resolveDriverSwitches, schemaDirIn, type RELAYED_FLAGS } from "./cli-flags";
 import {
@@ -572,29 +573,35 @@ const DB_FLAGS = {
  * `db migrate` — which reach the database without the server's boot, and
  * would otherwise plan against a schema that is about to be renamed. Under
  * `dryRun` it only says what the real run would do first.
+ *
+ * @returns whether the database is still on the `rebase` schema, which is only
+ * ever the case under `dryRun`: the plan read from it is not the plan the real
+ * push runs after the move.
  */
-async function moveToCoraSchemaForCli(databaseUrl: string, options: { dryRun: boolean }): Promise<void> {
+async function moveToCoraSchemaForCli(databaseUrl: string, options: { dryRun: boolean }): Promise<boolean> {
     const { prepareCoraSchema } = await import("./schema/cora-schema-boot");
     const { readCoraSchemaState } = await import("./schema/legacy-schema");
     const { cliRlsSettings } = await import("./security/rls-settings");
     try {
-        await withAppClient(databaseUrl, async (client) => {
+        return await withAppClient(databaseUrl, async (client) => {
             if (options.dryRun) {
                 const facts = await readCoraSchemaState(async (text) => (await client.query(text)).rows as Record<string, unknown>[]);
                 if (facts.state === "legacy") {
                     out(chalk.yellow("  This database is still on the pre-0.40 rebase schema: the real push moves it to cora first."));
                     out("");
+                    return true;
                 }
-                return;
+                return false;
             }
             // The declared and environment settings only: what the database
             // recorded is the old default, which is what moves.
             await prepareCoraSchema(client, { provision: true, rls: cliRlsSettings(undefined) });
+            return false;
         });
     } catch (err) {
         // A database that cannot be reached is the next step's to report, in
         // the words every db command uses for it.
-        if (isEconnrefused(err) || isAuthFailure(err) || isSslNotEnabled(err)) return;
+        if (isEconnrefused(err) || isAuthFailure(err) || isSslNotEnabled(err)) return false;
         throw err;
     }
 }
@@ -955,7 +962,7 @@ async function dbSchemaCommand(
             if (databaseUrl) await noteMigratedDatabase(databaseUrl);
             // 0.40: a database still on the `rebase` schema moves to `cora`
             // before Atlas reads it — or, under --dry-run, is said to.
-            if (databaseUrl) await moveToCoraSchemaForCli(databaseUrl, { dryRun });
+            const pendingSchemaMove = databaseUrl ? await moveToCoraSchemaForCli(databaseUrl, { dryRun }) : false;
             // Skipped under --dry-run: this creates the auth schema and its
             // functions, which is a write. "Show me what would happen" that
             // changes something on the way is not a plan.
@@ -1060,10 +1067,12 @@ async function dbSchemaCommand(
             // What the push does to row-level security, which Atlas's plan
             // cannot show: it has no model for a policy. Read once, here, for
             // the dry run to list and the push to summarize — see
-            // `schema/push-policy-plan.ts`.
-            const policyPlan = databaseUrl
-                ? await readPolicyPushPlan(databaseUrl, schemaDir, { prunePolicies: argsList["--prune-policies"] === true })
-                : undefined;
+            // `schema/push-policy-plan.ts`. Not read on a database the dry run
+            // has not moved to `cora`: that plan is not the one the push runs
+            // (`dryRunPolicyPlan`).
+            const { plan: policyPlan, deferred: policyPlanDeferred } = databaseUrl
+                ? await dryRunPolicyPlan(pendingSchemaMove, () => readPolicyPushPlan(databaseUrl, schemaDir, { prunePolicies: argsList["--prune-policies"] === true }))
+                : { plan: undefined, deferred: [] };
             // `--prune-policies`: gated with the destructive statements — see `schema/prune-policies.ts`.
             const pruned = policyPlan?.prune ?? [];
             const policyLines = policyPlan ?? { changes: [], notes: [] };
@@ -1098,7 +1107,10 @@ async function dbSchemaCommand(
                         : "  ✓ No schema changes: the tables already match backend/schema."));
                     out("");
                 }
-                if (databaseUrl && !policyPlan) {
+                if (policyPlanDeferred.length > 0) {
+                    for (const line of policyPlanDeferred) out(chalk.gray(line));
+                    out("");
+                } else if (databaseUrl && !policyPlan) {
                     outWarn(chalk.yellow("  ⚠️  The row-level security the push would change could not be read, so none is listed."));
                     outWarn("");
                 }
@@ -1251,7 +1263,10 @@ async function dbSchemaCommand(
                     // After the tables exist and before the policies: the vector and
                     // search columns are `ALTER TABLE ... ADD COLUMN`, and a policy
                     // may reference the table they are added to.
-                    await applyVectorDdl(databaseUrl);
+                    // A changed `dimensions` retypes the column, which the
+                    // compatibility view over a table moved to `cora` pins.
+                    // (Atlas's apply above never reaches `cora`: excluded.)
+                    if (readVectorDdl()) await withCompatViewsLiftedAt(databaseUrl, () => applyVectorDdl(databaseUrl));
                     await applySearchDdl(databaseUrl);
                     await applyTriggersDdl(databaseUrl);
                     // After every table a view could read.
@@ -1340,11 +1355,18 @@ async function dbSchemaCommand(
                     await runAtlas("migrate", ["set", baseline, "--dir", migrationsDirArg()], schemaDir);
                 }
             }
-            await runAtlas(
+            // A migration may retype or drop a column of a table that moved
+            // to `cora`: the compatibility views that pin them are lifted
+            // around it, and put back even when it fails (thrown, not exited,
+            // so the restore runs; the failure is already reported).
+            const applyMigrations = () => runAtlas(
                 "migrate",
                 migrateApplyArgs(argsList._, atlasBaseline, migrationsDirArg()),
-                schemaDir
+                schemaDir,
+                { throwOnFailure: true }
             );
+            if (databaseUrl) await withCompatViewsLiftedAt(databaseUrl, applyMigrations);
+            else await applyMigrations();
             if (databaseUrl) {
                 await ensureRlsUserRole(databaseUrl, schemaDir);
                 if (target.isDefault) await retireLegacyAuthSchema(databaseUrl);

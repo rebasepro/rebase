@@ -57,6 +57,36 @@ export async function applyPushPlan(
     return synced ? "synced" : "applied";
 }
 
+/**
+ * What a `db push --dry-run` says in place of the row-level security plan on
+ * a database the push still has to move from `rebase` to `cora`.
+ */
+const PENDING_MOVE_POLICY_NOTE = [
+    "  Row-level security changes are not listed: the real push moves this database to cora first",
+    "  and plans the policies against the moved database. Once it is on cora (after this push, or a",
+    "  boot of the 0.40 server), `cora db push --dry-run` lists them."
+];
+
+/**
+ * The row-level security plan a `db push --dry-run` lists, read by `read` —
+ * or, on a database still on the pre-0.40 `rebase` schema, not read at all.
+ *
+ * The real push moves such a database to `cora` before it plans anything, and
+ * the move rebinds every policy to the `cora` helpers and roles. Read before
+ * the move, the database has no `cora_admin` yet and its policies name
+ * `rebase_admin`, so the plan replaces every one of them `TO public`: a plan
+ * the push never runs. Planning as the moved database would mean predicting
+ * what the move leaves behind; what is known is that the plan is read after
+ * it, which is what `deferred` says.
+ */
+export async function dryRunPolicyPlan<P>(
+    pendingSchemaMove: boolean,
+    read: () => Promise<P | undefined>
+): Promise<{ plan: P | undefined; deferred: string[] }> {
+    if (pendingSchemaMove) return { plan: undefined, deferred: [...PENDING_MOVE_POLICY_NOTE] };
+    return { plan: await read(), deferred: [] };
+}
+
 /** The one call {@link applyPoliciesFile} needs from a connection. */
 export interface PolicyConnection {
     query(text: string): Promise<unknown>;

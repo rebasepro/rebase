@@ -369,10 +369,7 @@ async function recordCompatViews(session: RawSqlRunner, views: string[]): Promis
  * back afterwards, and a process that died in between never did.
  */
 async function restoreRecordedViews(session: RawSqlRunner, skipped: string[]): Promise<void> {
-    const meta = await schemaMetaAccess(session);
-    if (!meta.read) return;
-    const [row] = await session(`SELECT value FROM ${CORABASE_SCHEMA}.schema_meta WHERE key = '${COMPAT_VIEWS_KEY}'`);
-    const names = recordedNames(row?.value);
+    const names = await readRecordedViews(session);
     if (names.length > 0) await createCompatViews(session, { allTables: true, names }, skipped);
 }
 
@@ -467,13 +464,26 @@ async function createCompatViews(
 export async function liftCompatViews(session: RawSqlRunner): Promise<() => Promise<void>> {
     const [compat] = await session(`SELECT obj_description(to_regnamespace('${LEGACY_CORABASE_SCHEMA}'), 'pg_namespace') AS note`);
     if (typeof compat?.note !== "string" || !compat.note.startsWith(COMPAT_SCHEMA_MARKER)) return async () => undefined;
-    const views = await session(`
-        SELECT v.relname AS name
-        FROM pg_class v
-        JOIN pg_class t ON t.relnamespace = to_regnamespace('${CORABASE_SCHEMA}') AND t.relname = v.relname AND t.relkind IN ('r', 'p')
-        WHERE v.relnamespace = to_regnamespace('${LEGACY_CORABASE_SCHEMA}') AND v.relkind = 'v' AND v.relname <> 'schema_meta'
-        ORDER BY 1
-    `);
+    const lifted = await dropCompatViews(session);
+    return async () => {
+        if (lifted.length === 0) return;
+        const skipped: string[] = [];
+        await createCompatViews(session, { allTables: true, names: lifted }, skipped);
+        warnSkipped(skipped);
+    };
+}
+
+/** The compatibility views over `cora`'s tables, `schema_meta` aside: the ones {@link dropCompatViews} takes out of the way. */
+const LIFTABLE_VIEWS = `
+    SELECT v.relname AS name
+    FROM pg_class v
+    JOIN pg_class t ON t.relnamespace = to_regnamespace('${CORABASE_SCHEMA}') AND t.relname = v.relname AND t.relkind IN ('r', 'p')
+    WHERE v.relnamespace = to_regnamespace('${LEGACY_CORABASE_SCHEMA}') AND v.relkind = 'v' AND v.relname <> 'schema_meta'
+`;
+
+/** Drop every {@link LIFTABLE_VIEWS} view nothing depends on (`RESTRICT`), and name the ones dropped. */
+async function dropCompatViews(session: RawSqlRunner): Promise<string[]> {
+    const views = await session(`${LIFTABLE_VIEWS} ORDER BY 1`);
     const lifted: string[] = [];
     for (const row of views) {
         const name = String(row.name);
@@ -484,12 +494,79 @@ export async function liftCompatViews(session: RawSqlRunner): Promise<() => Prom
             // Something depends on it: left as it is.
         }
     }
-    return async () => {
-        if (lifted.length === 0) return;
-        const skipped: string[] = [];
-        await createCompatViews(session, { allTables: true, names: lifted }, skipped);
-        warnSkipped(skipped);
-    };
+    return lifted;
+}
+
+/** The tables the rename gave a view, as recorded under {@link COMPAT_VIEWS_KEY}; none where this role may not read it. */
+async function readRecordedViews(session: RawSqlRunner): Promise<string[]> {
+    const meta = await schemaMetaAccess(session);
+    if (!meta.read) return [];
+    const [row] = await session(`SELECT value FROM ${CORABASE_SCHEMA}.schema_meta WHERE key = '${COMPAT_VIEWS_KEY}'`);
+    return recordedNames(row?.value);
+}
+
+/**
+ * Run `work` — DDL on tables that moved to `cora`, sent on this connection or
+ * on others — with the compatibility views over those tables out of its way,
+ * and put them back afterwards, whether it succeeded or not.
+ *
+ * A view of `SELECT *` pins every column of its table: while it exists,
+ * Postgres refuses `ALTER COLUMN … TYPE` and `DROP COLUMN` ("cannot alter type
+ * of a column used by a view or rule"), and a `DROP TABLE` without `CASCADE`
+ * (2BP01). Every table that moved has one — the framework's, `users`, and every
+ * table of yours declared `schema: "rebase"` — so `db push`, `db migrate` and
+ * live schema editing wrap the DDL they run in this.
+ *
+ * Holds the advisory lock the move and the sync take, for the whole of `work`:
+ * a process booting meanwhile waits to sync, rather than putting a view back
+ * between two statements of the change. The views come back as they were made
+ * — over what the table now has, with the table's grants — except for a table
+ * that no longer exists; a view the rename recorded and something lost earlier
+ * comes back too. Where the compatibility schema has no table views — the
+ * database never moved, or a lift was never put back, which the next boot's
+ * sync repairs — `work` runs as it is, after one catalogue read.
+ *
+ * Between the lift and the restore a process of the previous release finds no
+ * `rebase.<table>`: what it reads there is what is being changed.
+ *
+ * @param session a runner bound to a single connection (not a pool), outside
+ *        any transaction; `work` may use it too.
+ */
+export async function withCompatViewsLifted<T>(session: RawSqlRunner, work: () => Promise<T>): Promise<T> {
+    const [facts] = await session(`
+        SELECT COALESCE(obj_description(to_regnamespace('${LEGACY_CORABASE_SCHEMA}'), 'pg_namespace'), '') AS note,
+               EXISTS (${LIFTABLE_VIEWS}) AS views
+    `);
+    if (!String(facts?.note ?? "").startsWith(COMPAT_SCHEMA_MARKER) || facts?.views !== true) return work();
+    return underLock(session, async () => {
+        const recorded = await readRecordedViews(session);
+        const lifted = await dropCompatViews(session);
+        try {
+            return await work();
+        } finally {
+            await restoreLiftedViews(session, [...new Set([...lifted, ...recorded])]);
+        }
+    });
+}
+
+/**
+ * Put back the views {@link withCompatViewsLifted} took away, owned as the sync
+ * owns them. Never throws: what this cannot put back, the next boot's sync does
+ * from the record, and saying so beats hiding the change's own outcome.
+ */
+async function restoreLiftedViews(session: RawSqlRunner, names: string[]): Promise<void> {
+    if (names.length === 0) return;
+    const skipped: string[] = [];
+    try {
+        const made = await createCompatViews(session, { allTables: true, names }, skipped);
+        if (made.length > 0) await inTransaction(session, () => alignCompatOwners(session));
+    } catch (err) {
+        logger.warn(
+            `⚠️ The "${LEGACY_CORABASE_SCHEMA}" compatibility views taken out of the way of a schema change could not all be put ` +
+            `back (${err instanceof Error ? err.message : String(err)}). The next boot puts them back.`
+        );
+    }
+    warnSkipped(skipped);
 }
 
 /**
@@ -562,6 +639,7 @@ async function syncCompatFunctions(session: RawSqlRunner, skipped: string[]): Pr
                p.pronargs AS nargs,
                COALESCE(p.proargmodes::text[], ARRAY[]::text[]) AS modes,
                p.provariadic <> 0 AS variadic,
+               p.proargtypes::text AS argtypes,
                md5(pg_get_functiondef(p.oid)) AS digest
         FROM pg_proc p
         WHERE p.pronamespace = to_regnamespace('${CORABASE_SCHEMA}')
@@ -632,6 +710,48 @@ async function syncCompatFunctions(session: RawSqlRunner, skipped: string[]): Pr
         }
         await session(`COMMENT ON ${kind} ${target} IS ${literal(stamp)}`);
         await mirrorExecuteGrants(session, Number(fn.oid), target);
+    }
+    await pruneCompatFunctions(session, new Set(functions.map((fn) => `${String(fn.name)}(${String(fn.argtypes)})`)), skipped);
+}
+
+/**
+ * Drop the wrappers and copies that mirror nothing any more: a compatibility
+ * function — told apart by the stamp on its comment — whose `cora` function
+ * is gone, takes other argument types now, or is one the sync leaves out (an
+ * extension's, a C one). `mirrored` names what the sync mirrors, as
+ * `name(argument type oids)`. Dropped `RESTRICT`: one something of yours
+ * depends on stays, said once. Inside a transaction only.
+ */
+async function pruneCompatFunctions(session: RawSqlRunner, mirrored: Set<string>, skipped: string[]): Promise<void> {
+    const stale = await session(`
+        SELECT w.proname AS name, w.proargtypes::text AS argtypes,
+               pg_get_function_identity_arguments(w.oid) AS identity,
+               w.prokind AS kind, pg_has_role(current_user, w.proowner, 'USAGE') AS mine
+        FROM pg_proc w
+        WHERE w.pronamespace = to_regnamespace('${LEGACY_CORABASE_SCHEMA}')
+          AND starts_with(COALESCE(obj_description(w.oid, 'pg_proc'), ''), ${literal(`${COMPAT_SCHEMA_MARKER} `)})
+          AND NOT EXISTS (SELECT 1 FROM pg_depend d
+                          WHERE d.classid = 'pg_proc'::regclass AND d.objid = w.oid AND d.deptype = 'e')
+        ORDER BY w.proname, w.oid
+    `);
+    for (const row of stale) {
+        const name = String(row.name);
+        if (mirrored.has(`${name}(${String(row.argtypes)})`)) continue;
+        const kind = row.kind === "p" ? "PROCEDURE" : "FUNCTION";
+        const target = `${LEGACY_CORABASE_SCHEMA}.${ident(name)}(${String(row.identity)})`;
+        if (row.mine !== true) {
+            skipped.push(`${kind.toLowerCase()} ${target}`);
+            continue;
+        }
+        const dropped = await attempt(session, async () => {
+            await session(`DROP ${kind} ${target} RESTRICT`);
+        });
+        if (!dropped) {
+            logger.warn(
+                `⚠️ The compatibility ${kind.toLowerCase()} ${target} mirrors nothing in ${CORABASE_SCHEMA} any more, and was kept: ` +
+                "something depends on it. Drop what depends on it, or point that elsewhere, and the next boot removes it."
+            );
+        }
     }
 }
 

@@ -42,6 +42,7 @@ import {
     type SchemaChangePlan,
     type SchemaCommitPaths,
     type SchemaEditingAdmin,
+    type SQLAdmin,
     type TableDescriptor,
     type TablePatch
 } from "@corabase/types";
@@ -314,6 +315,10 @@ async function readBody(c: Context<HonoEnv>): Promise<unknown> {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** `work` inside the admin's `aroundSchemaChange` where it has one, and as it is where it has not. */
+const aroundSchemaChange = <T>(sql: SQLAdmin, work: () => Promise<T>): Promise<T> =>
+    sql.aroundSchemaChange ? sql.aroundSchemaChange(work) : work();
 
 /** Whether an error is the schema editor's refusal (from this copy of the module or another). */
 function isEditRefusal(error: unknown): error is TableSourceEditError {
@@ -834,13 +839,17 @@ export function createLiveSchemaRoutes(config: LiveSchemaRoutesConfig): Hono<Hon
                         // transaction, and a single batched call would open one.
                         // Which also means a failure part-way leaves the earlier
                         // ones applied, so the count travels with the error.
-                        for (const [index, statement] of statements.entries()) {
-                            try {
-                                await sql.executeSql(statement);
-                            } catch (err) {
-                                throw new StatementFailedError(index, statement, err);
+                        // Around them, whatever the database keeps that would
+                        // refuse a retype or a drop (`aroundSchemaChange`).
+                        await aroundSchemaChange(sql, async () => {
+                            for (const [index, statement] of statements.entries()) {
+                                try {
+                                    await sql.executeSql(statement);
+                                } catch (err) {
+                                    throw new StatementFailedError(index, statement, err);
+                                }
                             }
-                        }
+                        });
                     }
                 });
             } catch (err) {
@@ -992,19 +1001,21 @@ export function createLiveSchemaRoutes(config: LiveSchemaRoutesConfig): Hono<Hon
             // One at a time, and the count travels with a failure: a relaxed
             // constraint that landed before a failed drop is still relaxed.
             const applied: string[] = [];
-            for (const statement of plan.statements) {
-                try {
-                    await sql.executeSql(statement);
-                } catch (err) {
-                    throw ApiError.badRequest(
-                        `Applied ${applied.length} of ${plan.statements.length} statements, then ` +
-                        `${statement} failed: ${err instanceof Error ? err.message : String(err)}`,
-                        "SCHEMA_RECONCILE_FAILED",
-                        { applied }
-                    );
+            await aroundSchemaChange(sql, async () => {
+                for (const statement of plan.statements) {
+                    try {
+                        await sql.executeSql(statement);
+                    } catch (err) {
+                        throw ApiError.badRequest(
+                            `Applied ${applied.length} of ${plan.statements.length} statements, then ` +
+                            `${statement} failed: ${err instanceof Error ? err.message : String(err)}`,
+                            "SCHEMA_RECONCILE_FAILED",
+                            { applied }
+                        );
+                    }
+                    applied.push(statement);
                 }
-                applied.push(statement);
-            }
+            });
             logger.warn(`[schema] Reconciled the database: ${applied.length} statement(s).`, { applied });
             return c.json({ applied, plan });
         });

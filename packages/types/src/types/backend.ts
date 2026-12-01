@@ -823,6 +823,27 @@ export interface SQLAdmin {
     executeSqlTransaction?(statements: readonly string[]): Promise<void>;
 
     /**
+     * Run `work` — schema changes the caller sends through this admin, in as
+     * many calls as it likes — with whatever the database layer keeps over
+     * the tables that would refuse them out of the way, put back afterwards
+     * whether `work` succeeded or not. On Postgres that is the compatibility
+     * views a database moved from `rebase` to `cora` (0.40) keeps over every
+     * moved table: each pins its table's columns against `ALTER COLUMN … TYPE`,
+     * `DROP COLUMN` and `DROP TABLE`. Optional: without it, run `work` as it
+     * is.
+     */
+    aroundSchemaChange?<T>(work: () => Promise<T>): Promise<T>;
+
+    /**
+     * Bring what the database layer derives from the schema's functions in
+     * step with functions created after its own provisioning — the job
+     * queue's, created by the server once the driver is up. On Postgres, the
+     * `rebase.*` wrappers a database keeps for the names used before 0.40.
+     * Call it only where the process provisions the schema. Optional.
+     */
+    syncCompatibilitySchema?(): Promise<void>;
+
+    /**
      * Ask the database whether it answers, on a connection of its own.
      *
      * For the health check. `executeSql("SELECT 1")` waits for a pooled

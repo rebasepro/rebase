@@ -4244,6 +4244,16 @@ async function buildRebaseBackend(options: CorabaseBackendOptions, announcements
         }
     }
 
+    // History and the job queue made their functions (`cora.record_history`,
+    // `cora.enqueue_job`) after the driver's own provisioning: what the
+    // database derives from the schema's functions follows them on this boot,
+    // not the next one.
+    if (provision.database && defaultSqlAdmin?.syncCompatibilitySchema) {
+        await defaultSqlAdmin.syncCompatibilitySchema().catch((err: unknown) => {
+            logger.warn(`⚠️ Could not bring the compatibility schema in step: ${err instanceof Error ? err.message : String(err)}`);
+        });
+    }
+
     if (defaultSqlAdmin && baasCatalogReady) {
         const dispatcher = new WebhookDispatcher({
             jobQueue
