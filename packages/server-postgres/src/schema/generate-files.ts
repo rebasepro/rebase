@@ -76,7 +76,12 @@ export async function writeDrizzleSchema(options: GenerateFileOptions): Promise<
 
         if (options.outputPath) {
             await fsPromises.mkdir(path.dirname(options.outputPath), { recursive: true });
-            await fsPromises.writeFile(options.outputPath, schemaContent);
+            // Only when it changed: `cora dev`'s backend runs under `tsx
+            // watch`, which imports this file, and a rewrite of the same bytes
+            // still restarts it, so every `cora build` bounced a running dev
+            // server (and its realtime sockets) for nothing.
+            const current = await fsPromises.readFile(options.outputPath, "utf8").catch(() => undefined);
+            if (current !== schemaContent) await fsPromises.writeFile(options.outputPath, schemaContent);
             out(`✅ Drizzle schema generated successfully at ${options.outputPath}`);
         } else {
             out("✅ Drizzle schema generated successfully.");
