@@ -34,7 +34,7 @@ cora build
 Container Apps pulls from a registry, so bake the bundle into a derived image. Three lines, and it pins exactly what runs:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.40.0
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 

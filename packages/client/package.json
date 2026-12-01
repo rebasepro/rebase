@@ -1,6 +1,6 @@
 {
   "name": "@corabase/client",
-  "version": "0.40.0",
+  "version": "0.39.0",
   "description": "Typed TypeScript SDK for Corabase, the open-source Postgres BaaS — CRUD, auth, storage and realtime",
   "keywords": [
     "corabase",

@@ -1,6 +1,6 @@
 {
   "name": "@corabase/cli",
-  "version": "0.40.0",
+  "version": "0.39.0",
   "description": "CLI for Corabase, the open-source Postgres BaaS — scaffold, run, migrate and deploy a Postgres backend",
   "keywords": [
     "corabase",

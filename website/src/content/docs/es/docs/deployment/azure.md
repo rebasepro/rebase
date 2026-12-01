@@ -1,5 +1,5 @@
 ---
-sourceHash: 6598ff54bb6807db
+sourceHash: 4f165571ce444a0a
 title: Desplegar Corabase en Microsoft Azure
 description: Despliega tu instancia de Corabase de forma segura en Azure usando Azure Database for PostgreSQL y Azure Container Apps.
 sidebar_label: Azure
@@ -35,7 +35,7 @@ cora build
 Container Apps descarga imágenes desde un registro, así que incorpora el bundle en una imagen derivada. Tres líneas, y fija exactamente lo que se ejecuta:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.40.0
+FROM rebasepro/server:0.39.0
 COPY dist-bundle /bundle
 ```
 
