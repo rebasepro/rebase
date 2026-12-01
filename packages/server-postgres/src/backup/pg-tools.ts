@@ -448,7 +448,7 @@ export function cleanRestorePrelude(objects: DumpObjects): string[] {
  */
 export interface TargetCorabaseSchemas {
     cora: boolean;
-    legacyRebase: boolean;
+    legacySchema: boolean;
 }
 
 /**
@@ -474,14 +474,14 @@ export interface CorabaseSchemaMove {
 /** See {@link CorabaseSchemaMove}. `null` when the backup and the target agree, or the backup holds neither schema. */
 export function findCorabaseSchemaMove(objects: DumpObjects, target: TargetCorabaseSchemas): CorabaseSchemaMove | null {
     const holdsCora = objects.schemas.includes(CORABASE_SCHEMA);
-    const holdsRebase = objects.schemas.includes(LEGACY_CORABASE_SCHEMA);
-    if (holdsRebase && !holdsCora && target.cora) {
+    const holdsLegacySchema = objects.schemas.includes(LEGACY_CORABASE_SCHEMA);
+    if (holdsLegacySchema && !holdsCora && target.cora) {
         return {
             backup: "pre-0.40",
             drop: CORABASE_SCHEMA
         };
     }
-    if (holdsCora && target.legacyRebase) {
+    if (holdsCora && target.legacySchema) {
         return {
             backup: "0.40",
             drop: LEGACY_CORABASE_SCHEMA

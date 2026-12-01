@@ -16,7 +16,7 @@ import { getFormFieldKeys, resolveFormLayout } from "@corabase/app";
 import type { ResolvedFormField, ResolvedFormLayout } from "@corabase/app";
 import type { AdminCollection, Properties, Property } from "@corabase/cms-types";
 import { Alert, Button, CircularProgressCenter, cls, defaultBorderMixin, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@corabase/ui";
-import { Formex, FormexController, rebaseEdits, useCreateFormex } from "@corabase/forms";
+import { Formex, FormexController, replayEdits, useCreateFormex } from "@corabase/forms";
 
 import { FormRail, RecordMeta } from "./components/FormRail";
 import { FormSections } from "./components/FormSections";
@@ -212,7 +212,7 @@ export function EntityForm<M extends Record<string, unknown>>({
         const live = formexRef.current;
         const savedValues = (saved.values ?? sent) as M;
         const typedSince = !equal(live.values, sent);
-        const current = typedSince ? rebaseEdits(sent, savedValues, live.values).values : savedValues;
+        const current = typedSince ? replayEdits(sent, savedValues, live.values).values : savedValues;
         lastSavedValues.current = savedValues as EntityValues<M>;
         live.resetForm({ values: savedValues, touched: live.touched });
         if (typedSince) live.setValues(current);
@@ -507,7 +507,7 @@ export function EntityForm<M extends Record<string, unknown>>({
                     // (its key, for a create) is no edit of the user's, and
                     // diffed as one it was sent back emptied.
                     values: landed
-                        ? rebaseEdits(landed.sent, (landed.saved.values ?? landed.sent) as M, values as M).values
+                        ? replayEdits(landed.sent, (landed.saved.values ?? landed.sent) as M, values as M).values
                         : values,
                     reportAs: pressedAs,
                     resolve,

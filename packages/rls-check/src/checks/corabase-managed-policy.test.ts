@@ -17,7 +17,7 @@ import { policyAuthenticatedTautology } from "./policy-authenticated-tautology";
 import { isCorabaseManagedPolicy } from "./util";
 
 /** A Corabase deployment: `cora_user` is the role requests arrive as, and holds the tables. */
-const rebaseDb = (policies: ReturnType<typeof policy>[], relations = [table("public", "posts")]) =>
+const corabaseDb = (policies: ReturnType<typeof policy>[], relations = [table("public", "posts")]) =>
     reachable(
         snapshot({
             platform: "rebase",
@@ -29,12 +29,12 @@ const rebaseDb = (policies: ReturnType<typeof policy>[], relations = [table("pub
 
 describe("isCorabaseManagedPolicy", () => {
     it("recognises a generated <table>_<op>_<hash> name", () => {
-        const snap = rebaseDb([policy("public", "posts", "posts_select_841c287", { using: "true" })]);
+        const snap = corabaseDb([policy("public", "posts", "posts_select_841c287", { using: "true" })]);
         expect(isCorabaseManagedPolicy(snap, snap.policies[0])).toBe(true);
     });
 
     it("recognises an indexed multi-operation name", () => {
-        const snap = rebaseDb([
+        const snap = corabaseDb([
             policy("public", "posts", "posts_insert_3561e70_0", { command: "INSERT", withCheck: "true" })
         ]);
         expect(isCorabaseManagedPolicy(snap, snap.policies[0])).toBe(true);
@@ -42,7 +42,7 @@ describe("isCorabaseManagedPolicy", () => {
 
     it("recognises a hand-named policy by its call to a rebase helper", () => {
         // The `<table>_default_admin_read` policies boot writes carry no hash.
-        const snap = rebaseDb([
+        const snap = corabaseDb([
             policy("public", "posts", "posts_default_admin_read", {
                 using: "((cora.uid() IS NULL) OR (string_to_array(cora.roles(), ','::text) && ARRAY['admin'::text]))"
             })
@@ -51,12 +51,12 @@ describe("isCorabaseManagedPolicy", () => {
     });
 
     it("does not claim a policy whose name belongs to another table", () => {
-        const snap = rebaseDb([policy("public", "posts", "orders_select_841c287", { using: "true" })]);
+        const snap = corabaseDb([policy("public", "posts", "orders_select_841c287", { using: "true" })]);
         expect(isCorabaseManagedPolicy(snap, snap.policies[0])).toBe(false);
     });
 
     it("does not claim a hand-written policy on a Corabase database", () => {
-        const snap = rebaseDb([policy("public", "posts", "posts_are_public", { using: "true" })]);
+        const snap = corabaseDb([policy("public", "posts", "posts_are_public", { using: "true" })]);
         expect(isCorabaseManagedPolicy(snap, snap.policies[0])).toBe(false);
     });
 
@@ -73,7 +73,7 @@ describe("isCorabaseManagedPolicy", () => {
 describe("the fix for a Corabase-managed policy", () => {
     const managedFix = (): string => {
         const [f] = policyAlwaysTrue.run(
-            rebaseDb([policy("public", "posts", "posts_select_841c287", { using: "true" })])
+            corabaseDb([policy("public", "posts", "posts_select_841c287", { using: "true" })])
         );
         return f.fix ?? "";
     };
@@ -105,7 +105,7 @@ describe("the fix for a Corabase-managed policy", () => {
 
     it("leaves the SQL remediation in place for a hand-written policy", () => {
         const [f] = policyAlwaysTrue.run(
-            rebaseDb([policy("public", "posts", "posts_are_public", { using: "true" })])
+            corabaseDb([policy("public", "posts", "posts_are_public", { using: "true" })])
         );
         expect(f.fix).toContain('ALTER POLICY "posts_are_public" ON "public"."posts"');
     });
@@ -114,7 +114,7 @@ describe("the fix for a Corabase-managed policy", () => {
 describe("the sibling checks that prescribe ALTER POLICY", () => {
     it("policy-authenticated-tautology defers to the rule", () => {
         const [f] = policyAuthenticatedTautology.run(
-            rebaseDb([
+            corabaseDb([
                 policy("public", "posts", "posts_select_841c287", {
                     using: "((cora.uid() IS NOT NULL) AND (cora.uid() <> 'anonymous'::text))"
                 })
@@ -125,7 +125,7 @@ describe("the sibling checks that prescribe ALTER POLICY", () => {
     });
 
     it("anonymous-write-allowed defers to the rule", () => {
-        const snap = rebaseDb([
+        const snap = corabaseDb([
             policy("public", "posts", "posts_insert_3561e70_0", { command: "INSERT", withCheck: "true" })
         ]);
         snap.grants = [{ schema: "public", table: "posts", grantee: "cora_user", privileges: ["INSERT"] }];

@@ -41,7 +41,7 @@ export interface InsightSourceContext {
  *
  * @example
  * ```typescript
- * orders: ({ period }) => rebaseClient.functions.invoke("insights", undefined, {
+ * orders: ({ period }) => corabaseClient.functions.invoke("insights", undefined, {
  *     method: "GET",
  *     path: `orders?from=${period.from.toISOString()}&to=${period.to.toISOString()}`
  * })

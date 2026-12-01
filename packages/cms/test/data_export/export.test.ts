@@ -22,7 +22,7 @@ describe("Export Utility Functions", () => {
      *
      * The admin reads over REST, and the REST row pipeline does not envelope
      * dates — only the driver/WebSocket path emits `{ __type: "date" }` for
-     * `rebaseReviver` to revive. A fixture holding a `Date` is a shape this code
+     * `corabaseReviver` to revive. A fixture holding a `Date` is a shape this code
      * never sees on the live path, and it is what let the date export toggle
      * stay dead (`docs/bug-classes.md` class 7).
      */

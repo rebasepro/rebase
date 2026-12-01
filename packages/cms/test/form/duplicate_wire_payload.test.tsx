@@ -52,7 +52,7 @@ import { entityOfRow, rowOfEntity, saveEntityWithCallbacks } from "@corabase/app
 import { EntityForm } from "../../src/form/EntityForm";
 import { getInitialEntityValues } from "../../src/form/form_utils";
 import { saving } from "../helpers/form_rows";
-import { fakeAuthController, fakeRebaseContext, fakeUser } from "../helpers/fakes";
+import { fakeAuthController, fakeCorabaseContext, fakeUser } from "../helpers/fakes";
 
 type Author = Record<string, unknown>;
 
@@ -155,7 +155,7 @@ describe("Duplicate: what the server receives", () => {
                 collection: authors,
                 status: "copy",
                 data,
-                context: fakeRebaseContext()
+                context: fakeCorabaseContext()
             }))}/>);
         await act(async () => {
             formContext.setFieldValue("name", "Ada (copy)");

@@ -38,7 +38,7 @@
  * one role.
  */
 import type { User } from "@corabase/types";
-import type { CorabaseContext } from "../rebase_context";
+import type { CorabaseContext } from "../corabase_context";
 
 /**
  * What a resolver is handed.

@@ -207,7 +207,7 @@ export function collectEnvironmentFindings(
     }
 
     // One `@corabase/*` package, two versions.
-    findings.push(...checkVersionSkew(readDeclaredRebaseDeps(projectRoot)));
+    findings.push(...checkVersionSkew(readDeclaredCorabaseDeps(projectRoot)));
 
     // The atlas binary, which every schema command shells out to and whose
     // absence is invisible until one of them is run.
@@ -359,7 +359,7 @@ function readJson(file: string): Record<string, unknown> | undefined {
 /** Where a project's package.json files live, relative to its root. */
 const PACKAGE_JSON_LOCATIONS = ["package.json", "backend/package.json", "frontend/package.json", "config/package.json"];
 
-function readDeclaredRebaseDeps(projectRoot: string): DeclaredDependency[] {
+function readDeclaredCorabaseDeps(projectRoot: string): DeclaredDependency[] {
     const declared: DeclaredDependency[] = [];
     for (const relative of PACKAGE_JSON_LOCATIONS) {
         const parsed = readJson(path.join(projectRoot, relative));

@@ -10,7 +10,7 @@ import React from "react";
  * Check whether a `CorabaseCallContext` is actually the full frontend
  * `CorabaseContext` (which carries `dialogsController`).
  */
-function isRebaseContext(ctx: unknown): ctx is CorabaseContext {
+function isCorabaseContext(ctx: unknown): ctx is CorabaseContext {
     return typeof ctx === "object" && ctx !== null && "dialogsController" in ctx;
 }
 
@@ -163,7 +163,7 @@ function injectAuthCollectionConfig(
                     if (status !== "new" && status !== "copy") return;
 
                     const hasCreationInfo = values.invitationSent !== undefined || values.temporaryPassword !== undefined;
-                    if (!hasCreationInfo || !isRebaseContext(context) || !context.dialogsController) return;
+                    if (!hasCreationInfo || !isCorabaseContext(context) || !context.dialogsController) return;
 
                     const { dialogsController } = context;
 

@@ -20,7 +20,7 @@
 --   1. start an empty Postgres, as a role not named `rebase` (a role named
 --      like a schema shadows it on `search_path`);
 --   2. import the template's `backend/schema/index.ts` and boot its tables
---      with `initializeRebaseBackend({ tables: <every exported table>,
+--      with `initializeCorabaseBackend({ tables: <every exported table>,
 --      defaultRls, database: createPostgresAdapter(…), auth: { jwtSecret },
 --      provisionSchema: true })` (the auth table is the `defineAuthTable`
 --      among them), then shut it down;

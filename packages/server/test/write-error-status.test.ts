@@ -12,7 +12,7 @@ import { tablesFromCollections } from "./helpers/tables";
  *
  * The create and update handlers stamped `BAD_REQUEST` onto any thrown error
  * that was not a `TypeError`/`RangeError`/`SyntaxError`/`ReferenceError`, gated
- * on `isRebaseApiError(error)` — a predicate whose whole body is
+ * on `isCorabaseApiError(error)` — a predicate whose whole body is
  * `error instanceof Error`, so it excluded nothing. The comment beside it says
  * the intent was to classify *operational* errors only.
  *

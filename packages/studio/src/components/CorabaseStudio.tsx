@@ -25,7 +25,7 @@ import { StudioHomePage } from "./StudioHomePage";
 
 /**
  * Declarative component to configure the Studio in Corabase.
- * Renders nothing — purely registers config into the RebaseRegistry.
+ * Renders nothing — purely registers config into the CorabaseRegistry.
  */
 const DEFAULT_HOME_PAGE = <StudioHomePage/>;
 
@@ -39,7 +39,7 @@ const DEFAULT_HOME_PAGE = <StudioHomePage/>;
  */
 export function CorabaseStudio(props: CorabaseStudioConfig) {
     const embed = useCorabaseEmbedHost();
-    return embed ? null : <RebaseStudioRegistration {...props}/>;
+    return embed ? null : <CorabaseStudioRegistration {...props}/>;
 }
 
 let usersToolWarned = false;
@@ -51,7 +51,7 @@ function warnUsersToolRenamed(): void {
         "Pass \"roles\" in `tools`; \"users\" still works and will be removed in a future release.");
 }
 
-function RebaseStudioRegistration({ tools, homePage, devViews: extraViews }: CorabaseStudioConfig) {
+function CorabaseStudioRegistration({ tools, homePage, devViews: extraViews }: CorabaseStudioConfig) {
     const dispatch = useCorabaseRegistryDispatch();
     const { t, i18n } = useTranslation();
 

@@ -224,7 +224,7 @@ export function EntityViewBinding<M extends Record<string, unknown>>(
     // See the same line in `EntityForm`: the context an `additionalFields`
     // Builder is documented to receive, in place of a `FormContext` asserted
     // into its shape.
-    const rebaseContext = useCorabaseContext();
+    const corabaseContext = useCorabaseContext();
 
     const renderField = useCallback((field: ResolvedFormField): React.ReactNode => {
 
@@ -236,13 +236,13 @@ export function EntityViewBinding<M extends Record<string, unknown>>(
             const row = rowOfEntity(entity, collection);
             const id = String(entity.id);
             const child = AdditionalFieldBuilder
-                ? <AdditionalFieldBuilder row={row} id={id} context={rebaseContext}/>
+                ? <AdditionalFieldBuilder row={row} id={id} context={corabaseContext}/>
                 : <div className={"w-full"}>
                     <AdditionalFieldValue
                         field={additionalField}
                         row={row}
                         id={id}
-                        context={rebaseContext}/>
+                        context={corabaseContext}/>
                 </div>;
 
             return (
@@ -291,14 +291,14 @@ export function EntityViewBinding<M extends Record<string, unknown>>(
                 </FieldBlock>
             </div>
         );
-        // `rebaseContext` is read twice above and was not declared, so every
+        // `corabaseContext` is read twice above and was not declared, so every
         // `additionalFields` Builder kept receiving the context captured on the
         // first render — the stale closure this dependency array exists to
         // prevent. It is handed straight to customer code, which is the worst
         // place to be one version behind: a Builder that resolves a reference or
         // checks a permission would do it against a context that has since
         // changed user, auth or data source.
-    }, [collection, entity, formContext, rebaseContext]);
+    }, [collection, entity, formContext, corabaseContext]);
 
     /**
      * One field of a `readVariant: "summary"` section: a label/value row rather

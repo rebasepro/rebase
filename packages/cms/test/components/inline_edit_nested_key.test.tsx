@@ -64,7 +64,7 @@ import { useCollectionInlineEditor } from "../../src/components/CollectionViewBi
 import { PopupFormFieldInternal } from "../../src/components/CollectionTableBinding/internal/popup_field/PopupFormField";
 import { PropertyTableCell } from "../../src/components/CollectionTableBinding/PropertyTableCell";
 import { SelectableTableContext } from "../../src/components/SelectableTable/SelectableTableContext";
-import { fakeRebaseContext, fakeRebaseData } from "../helpers/fakes";
+import { fakeCorabaseContext, fakeCorabaseData } from "../helpers/fakes";
 
 type Customer = { address: { street: string; city: string }; tags?: string[] };
 
@@ -97,8 +97,8 @@ describe("inline editing a key inside a map", () => {
         const { result } = renderHook(() => useCollectionInlineEditor<Customer>({
             path: "customers",
             collection,
-            dataClient: fakeRebaseData(),
-            context: fakeRebaseContext()
+            dataClient: fakeCorabaseData(),
+            context: fakeCorabaseContext()
         }));
         await act(async () => {
             await result.current.onValueChange({
@@ -170,8 +170,8 @@ describe("inline editing a key inside a map", () => {
             const { onValueChange } = useCollectionInlineEditor<Customer>({
                 path: "customers",
                 collection,
-                dataClient: fakeRebaseData(),
-                context: fakeRebaseContext()
+                dataClient: fakeCorabaseData(),
+                context: fakeCorabaseContext()
             });
             const controller: DataCollectionTableController<Record<string, unknown>> = {
                 selectionStore: store,

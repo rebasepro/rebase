@@ -91,7 +91,7 @@ function driverFor(name: string, db: PGlite): DataDriver {
         backend: name,
         // `imported`: what a hook importing `rebase` reaches from inside this
         // read — the backend whose database answers, or why none does.
-        fetchCollection: async () => [{ id: "1", backend: name, as: user?.uid ?? null, imported: await importedRebase() }],
+        fetchCollection: async () => [{ id: "1", backend: name, as: user?.uid ?? null, imported: await importedCorabase() }],
         fetchOne: async () => undefined,
         save: async () => ({}),
         delete: async () => undefined,
@@ -105,7 +105,7 @@ function driverFor(name: string, db: PGlite): DataDriver {
 }
 
 /** The `whoami` row of the database the imported `rebase` reaches, or the error it throws. */
-async function importedRebase(): Promise<unknown> {
+async function importedCorabase(): Promise<unknown> {
     try {
         const [row] = await rebase.sql("SELECT name FROM whoami");
         return row?.name;
@@ -173,9 +173,9 @@ function bootstrapper(name: string, db: PGlite): BackendBootstrapper {
  * The same function file, served by both backends: what `ctx.rebase` and the
  * imported `rebase` are, read from the database each one's `sql` reaches.
  */
-const whoami = defineFunction((app, { rebase: ctxRebase }) => {
+const whoami = defineFunction((app, { rebase: ctxCorabase }) => {
     app.get("/", async (c) => {
-        const [fromContext] = await ctxRebase.sql("SELECT name FROM whoami");
+        const [fromContext] = await ctxCorabase.sql("SELECT name FROM whoami");
         const [fromImport] = await rebase.sql("SELECT name FROM whoami");
         return c.json({ ctx: fromContext?.name, imported: fromImport?.name });
     });
@@ -457,7 +457,7 @@ describe("a read reached over any door sees its backend as rebase", () => {
         // backend's. The provider runs it through the runner its backend gave.
         const provider = B.backend.realtimeService as unknown as { scopeRunner?: <T>(fn: () => T) => T };
         expect(provider.scopeRunner).toBeDefined();
-        expect(await provider.scopeRunner!(() => importedRebase())).toBe("B");
+        expect(await provider.scopeRunner!(() => importedCorabase())).toBe("B");
     });
 
     it("an MCP tool call", async () => {

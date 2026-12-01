@@ -130,7 +130,7 @@ async function catalogue(client: pg.Client): Promise<Record<string, string[]>> {
     };
 }
 
-async function connectionsFromOpenRebase(client: pg.Client): Promise<number> {
+async function connectionsFromOpenCorabase(client: pg.Client): Promise<number> {
     const { rows } = await client.query<{ n: number }>(
         "SELECT count(*)::int AS n FROM pg_stat_activity WHERE application_name = $1", [APP_NAME]
     );
@@ -778,14 +778,14 @@ describe("openCorabase (E2E)", () => {
         });
 
         it("close() releases the pool", async () => {
-            expect(await connectionsFromOpenRebase(observer)).toBeGreaterThan(0);
+            expect(await connectionsFromOpenCorabase(observer)).toBeGreaterThan(0);
             await rebase.close();
             await rebase.close();
 
-            let left = await connectionsFromOpenRebase(observer);
+            let left = await connectionsFromOpenCorabase(observer);
             for (let attempt = 0; left > 0 && attempt < 50; attempt++) {
                 await new Promise(resolve => setTimeout(resolve, 100));
-                left = await connectionsFromOpenRebase(observer);
+                left = await connectionsFromOpenCorabase(observer);
             }
             expect(left).toBe(0);
             await expect(rebase.dataAsAdmin.notes.find()).rejects.toThrow();

@@ -41,14 +41,14 @@ function FormStub({ row, children }: { row?: { title?: unknown }, children?: Rea
 
 jest.mock("@corabase/app", () => {
     const data = { table: () => ({}) };
-    const rebaseContext = {};
+    const corabaseContext = {};
     const customization = { plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], components: {}, resolvedSlots: [] };
     const noSlots: unknown[] = [];
     const snackbar = { open: () => undefined, close: () => undefined };
     const analytics = {};
     const overrides: Record<string, unknown> = {
         useData: () => data,
-        useCorabaseContext: () => rebaseContext,
+        useCorabaseContext: () => corabaseContext,
         useCustomizationController: () => customization,
         useSlot: () => noSlots,
         useSnackbarController: () => snackbar,

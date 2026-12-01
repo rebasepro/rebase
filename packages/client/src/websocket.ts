@@ -2484,7 +2484,7 @@ options }
 incoming: incomingRow[key] };
                     }
                 }
-                console.debug(`[RebaseWS] Row ${address} refetch mismatch:\n`, JSON.stringify(mismatches, null, 2));
+                console.debug(`[CorabaseWS] Row ${address} refetch mismatch:\n`, JSON.stringify(mismatches, null, 2));
             }
             return incomingRow;
         });

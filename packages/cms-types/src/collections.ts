@@ -23,7 +23,7 @@ import type { EntityStatus, FilterValues, OrderByTuple, User } from "@corabase/t
 import type { Entity } from "./types/entities";
 import type { Property } from "./types/properties";
 
-import type { CorabaseContext } from "./rebase_context";
+import type { CorabaseContext } from "./corabase_context";
 import type { AdminCollection, PropertyPath } from "@corabase/cms-types";
 
 /**

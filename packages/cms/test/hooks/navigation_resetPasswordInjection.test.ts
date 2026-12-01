@@ -3,7 +3,7 @@ import { resolveCollections } from "../../src/hooks/navigation/useNavigationReso
 import type { EntityStatus } from "@corabase/types";
 import type { AfterSaveProps } from "@corabase/cms-types";
 import { resolveAdminCollection, type AdminCollection, type AuthCapabilities, type AuthController } from "@corabase/cms-types";
-import { fakeAuthController, fakeDialogsController, fakeRebaseContext, fakeSdkData, fakeUser } from "../helpers/fakes";
+import { fakeAuthController, fakeDialogsController, fakeCorabaseContext, fakeSdkData, fakeUser } from "../helpers/fakes";
 import { col, defineAuthTable } from "@corabase/types";
 import { compileTables } from "@corabase/common";
 import { composeCollections } from "../../src/hooks/navigation/compose_collections";
@@ -133,7 +133,7 @@ describe("creation-result dialog injection", () => {
         id: "user-1",
         values,
         status,
-        context: fakeRebaseContext(),
+        context: fakeCorabaseContext(),
         ...rest
     });
 
@@ -166,7 +166,7 @@ describe("creation-result dialog injection", () => {
         const resolved = await resolveOne();
         const { dialogs, open } = fakeDialogsController();
         const props = (status: EntityStatus, values: Record<string, unknown>) =>
-            afterSaveProps(resolved, status, values, { context: fakeRebaseContext({ dialogsController: dialogs }) });
+            afterSaveProps(resolved, status, values, { context: fakeCorabaseContext({ dialogsController: dialogs }) });
 
         await resolved.browserCallbacks!.afterSave!(props("existing", { temporaryPassword: "hunter2" }));
         await resolved.browserCallbacks!.afterSave!(props("new", { email: "a@b.c" }));
@@ -196,7 +196,7 @@ describe("creation-result dialog injection", () => {
         const { dialogs, open } = fakeDialogsController();
         await resolved.browserCallbacks!.afterSave!(afterSaveProps(resolved, "new",
             { email: "a@b.c", temporaryPassword: "hunter2" },
-            { context: fakeRebaseContext({ dialogsController: dialogs }) }));
+            { context: fakeCorabaseContext({ dialogsController: dialogs }) }));
 
         expect(authorCallback).toHaveBeenCalled();
         expect(open).toHaveBeenCalled();
@@ -208,7 +208,7 @@ describe("creation-result dialog injection", () => {
 
         await resolved.browserCallbacks!.afterSave!(afterSaveProps(resolved, "new",
             { email: "a@b.c", temporaryPassword: "hunter2", invitationSent: false },
-            { context: fakeRebaseContext({ dialogsController: dialogs }) }));
+            { context: fakeCorabaseContext({ dialogsController: dialogs }) }));
 
         expect(open).toHaveBeenCalledWith(expect.objectContaining({ key: "user_creation_result" }));
     });

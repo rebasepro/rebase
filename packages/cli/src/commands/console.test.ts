@@ -4,7 +4,7 @@
  * handed `console …` with the paths made absolute and the history file named.
  *
  * The driver's half (`server-postgres/src/cli-console.ts`) is exercised against
- * a real database in `server-postgres/test/e2e/open-rebase-e2e.test.ts`.
+ * a real database in `server-postgres/test/e2e/open-corabase-e2e.test.ts`.
  */
 import fs from "fs";
 import os from "os";

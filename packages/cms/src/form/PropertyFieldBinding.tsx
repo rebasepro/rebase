@@ -259,15 +259,15 @@ function FieldInternal<CustomProps, M extends Record<string, unknown>>
     // two field slots render here rather than in each field binding: a slot
     // honoured by the string field and not by the date field is worse than one
     // that never renders at all.
-    const rebaseContext = useCorabaseContext();
+    const corabaseContext = useCorabaseContext();
     const fieldSlotProps = React.useMemo(() => ({
         propertyKey,
         property,
         path: context.path ?? "",
         id: context.id,
         collection: context.collection,
-        context: rebaseContext
-    }), [propertyKey, property, context.path, context.id, context.collection, rebaseContext]);
+        context: corabaseContext
+    }), [propertyKey, property, context.path, context.id, context.collection, corabaseContext]);
     const beforeField = useSlot("entity.field.before", fieldSlotProps);
     const afterField = useSlot("entity.field.after", fieldSlotProps);
 

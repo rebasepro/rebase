@@ -121,7 +121,7 @@ const FormFieldCell = React.memo(function FieldCell({ field }: { field: Resolved
 
     const authController = useAuthController();
     const customizationController = useCustomizationController();
-    const rebaseContext = useCorabaseContext();
+    const corabaseContext = useCorabaseContext();
 
     const {
         collection,
@@ -177,13 +177,13 @@ const FormFieldCell = React.memo(function FieldCell({ field }: { field: Resolved
         const row = rowOfEntity(entity, collection);
         const id = String(entity.id);
         const child = AdditionalFieldBuilder
-            ? <AdditionalFieldBuilder row={row} id={id} context={rebaseContext}/>
+            ? <AdditionalFieldBuilder row={row} id={id} context={corabaseContext}/>
             : <div className={"w-full"}>
                 <AdditionalFieldValue
                     field={additionalField}
                     row={row}
                     id={id}
-                    context={rebaseContext}/>
+                    context={corabaseContext}/>
             </div>;
 
         return (

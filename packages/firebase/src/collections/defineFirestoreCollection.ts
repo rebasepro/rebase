@@ -46,7 +46,7 @@ export type FirestoreCollectionOptions<M extends Record<string, unknown> = Recor
          * The key of the `<Corabase dataSources>` entry that serves this
          * collection — the `key` given to `useFirestoreDataSource`. Leave it
          * out only when Firestore *is* the default data source
-         * (`RebaseFirebaseApp`).
+         * (`CorabaseFirebaseApp`).
          */
         dataSource?: ResourceRef;
         /**

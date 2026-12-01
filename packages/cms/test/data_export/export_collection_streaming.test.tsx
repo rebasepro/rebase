@@ -58,7 +58,7 @@ jest.mock("../../src/hooks/useAdminContext", () => ({
 import { CorabaseI18nProvider } from "@corabase/app";
 import { ExportCollectionAction } from "../../src/data_export/export/ExportCollectionAction";
 import { downloadEntitiesExport } from "../../src/data_export/export/export";
-import { fakeRebaseContext, fakeSelectionController, fakeTableController } from "../helpers/fakes";
+import { fakeCorabaseContext, fakeSelectionController, fakeTableController } from "../helpers/fakes";
 
 const collection: AdminCollection = {
     slug: "items",
@@ -93,7 +93,7 @@ async function exportAs(format: "CSV" | "JSON"): Promise<string> {
             relativePath="items"
             parentCollectionSlugs={[]}
             parentEntityIds={[]}
-            context={fakeRebaseContext()}
+            context={fakeCorabaseContext()}
             openNewDocument={() => undefined}
             collectionEntitiesCount={6}
             tableController={fakeTableController()}

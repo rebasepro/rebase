@@ -22,7 +22,7 @@ import type { CorabaseCMSConfig } from "@corabase/cms-types";
  *
  * @example
  * ```tsx
- * <Corabase client={rebaseClient} dataSources={[firestoreSource]} authController={authController}>
+ * <Corabase client={corabaseClient} dataSources={[firestoreSource]} authController={authController}>
  *     <CorabaseAuth/>
  *     <CorabaseCMS tableCustomizations={[postsCms]} externalCollections={[firestoreEvents]}/>
  *     <CorabaseShell title="Acme Ops"/>

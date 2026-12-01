@@ -645,7 +645,7 @@ export function declaredErrorAnswer(error: unknown): DeclaredErrorAnswer | undef
     };
 }
 
-// `isRebaseApiError` was here. It read `return error instanceof Error`, so it
+// `isCorabaseApiError` was here. It read `return error instanceof Error`, so it
 // answered yes to every error while being named and used as though it
 // discriminated — the create and update handlers guarded a "classify this as
 // BAD_REQUEST" branch on it, and an unreachable database was therefore reported

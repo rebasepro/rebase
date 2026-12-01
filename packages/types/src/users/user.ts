@@ -6,7 +6,7 @@ import type { CallerCredential } from "../types/api_keys";
  *
  * Used by {@link AuthController}, collections, callbacks, and both the
  * `@corabase/client` and `@corabase/app` packages. It is the only user type
- * those packages export — the `RebaseUser` / `UserInfo` aliases are gone.
+ * those packages export — the `CorabaseUser` / `UserInfo` aliases are gone.
  *
  * **Backend-managed fields** (`uid`, `email`, `roles`, `metadata`, `createdAt`)
  * are populated by the server. **Client-visible fields** (`displayName`,

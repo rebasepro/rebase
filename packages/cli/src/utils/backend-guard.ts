@@ -32,12 +32,12 @@ export const BACKEND_GUARD_EXPORT = "corabaseBackendGuard";
 /**
  * Every spelling of the guard a project may carry: the pre-0.39 package scope
  * and export name still resolve (`@rebasepro/*` is linked onto `@corabase/*`,
- * `rebaseBackendGuard` is a deprecated alias), and `cora upgrade` rewrites the
+ * `corabaseBackendGuard` is a deprecated alias), and `cora upgrade` rewrites the
  * import path but leaves the name, so an upgraded project imports
- * `rebaseBackendGuard` from `@corabase/app/vitePlugin`.
+ * `corabaseBackendGuard` from `@corabase/app/vitePlugin`.
  */
 const GUARD_MODULES = new Set([BACKEND_GUARD_MODULE, "@rebasepro/app/vitePlugin"]);
-const GUARD_EXPORTS = new Set([BACKEND_GUARD_EXPORT, "rebaseBackendGuard"]);
+const GUARD_EXPORTS = new Set([BACKEND_GUARD_EXPORT, "corabaseBackendGuard"]);
 
 /** The Vite config file names Vite itself looks for, in its order. */
 const VITE_CONFIGS = ["vite.config.js", "vite.config.mjs", "vite.config.ts", "vite.config.cjs", "vite.config.mts", "vite.config.cts"];

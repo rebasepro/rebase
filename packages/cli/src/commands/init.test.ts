@@ -397,7 +397,7 @@ describe("template tables", () => {
         expect(JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "frontend", "src", "cms", "ui-config.json"), "utf-8"))).toEqual({ tables: {} });
         expect(app).not.toContain("virtual:rebase-collections");
         const vite = fs.readFileSync(path.join(TEMPLATE_DIR, "frontend", "vite.config.ts"), "utf-8");
-        expect(vite).not.toContain("rebaseCollectionsPlugin");
+        expect(vite).not.toContain("corabaseCollectionsPlugin");
     });
 });
 

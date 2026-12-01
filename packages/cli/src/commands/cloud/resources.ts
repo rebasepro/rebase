@@ -70,7 +70,7 @@ import {
     storageLimitCommand,
     storageUsageCommand,
     type StorageOverview
-} from "./rebase-storage";
+} from "./corabase-storage";
 import { formatBytes } from "../storage";
 
 /* ─── status: quick project dashboard ──────────────────────────── */
@@ -1017,7 +1017,7 @@ maxPositionals: 0 });
                 console.log(chalk.bold(`  🪣 Storage — project ${displayProjectRef(rawArgs)}`));
                 console.log("");
                 if (overview) {
-                    printRebaseStorageOverview(overview);
+                    printCorabaseStorageOverview(overview);
                 } else if ("unavailable" in found && found.unavailable === "error") {
                     console.log(chalk.gray(`  Corabase Storage could not be read: ${found.message}`));
                     console.log("");
@@ -1045,9 +1045,9 @@ maxPositionals: 0 });
             {
                 projectId,
                 // `null` when this platform has no Corabase Storage, or the
-                // control plane predates it; `rebaseStorageUnavailable` says which.
-                rebaseStorage: overview ?? null,
-                rebaseStorageUnavailable: "unavailable" in found ? found.unavailable : null,
+                // control plane predates it; `corabaseStorageUnavailable` says which.
+                corabaseStorage: overview ?? null,
+                corabaseStorageUnavailable: "unavailable" in found ? found.unavailable : null,
                 stores: stores.map((s) => ({
                     id: String(s.id),
                     sourceKey: s.sourceKey || DEFAULT_STORAGE_SOURCE_KEY,
@@ -1064,7 +1064,7 @@ maxPositionals: 0 });
 }
 
 /** The Corabase Storage half of `cora cloud storage`: endpoint, buckets, keys, one usage line. */
-function printRebaseStorageOverview(o: StorageOverview): void {
+function printCorabaseStorageOverview(o: StorageOverview): void {
     console.log(chalk.bold("  Corabase Storage"));
     keyValues([["Endpoint", o.endpoint], ["Region", o.region]]);
     console.log("");

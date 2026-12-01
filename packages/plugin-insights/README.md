@@ -95,7 +95,7 @@ function RevenueOverview() {
 // At the top of the home page:
 const slots: AnySlotContribution[] = [{ slot: "home.children.start", Component: RevenueOverview }];
 
-<Corabase client={rebaseClient} slots={slots}>…</Corabase>
+<Corabase client={corabaseClient} slots={slots}>…</Corabase>
 ```
 
 The places a component can go: `home.children.start` (top of the home page),

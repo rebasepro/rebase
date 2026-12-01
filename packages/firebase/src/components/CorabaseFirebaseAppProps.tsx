@@ -18,7 +18,7 @@ import { FirestoreIndexesBuilder } from "../hooks";
  * Main entry point that defines the CMS configuration
  * @category Firebase
  */
-export type RebaseFirebaseAppProps = {
+export type CorabaseFirebaseAppProps = {
 
     /**
      * Name of the app, displayed as the main title and in the tab title
@@ -174,3 +174,6 @@ export type ComponentsRegistry = {
      */
     HomePage?: React.ComponentType;
 };
+
+/** @deprecated Renamed to `CorabaseFirebaseAppProps`. */
+export type { CorabaseFirebaseAppProps as RebaseFirebaseAppProps };

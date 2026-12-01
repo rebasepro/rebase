@@ -154,12 +154,12 @@ describe("rebase.dataAsAdmin, as a function author receives it", () => {
         await boot(rec);
 
         // The object under test: whatever `defineFunction` hands the author.
-        let ctxRebase: CorabaseServerClient | undefined;
+        let ctxCorabase: CorabaseServerClient | undefined;
         defineFunction((_app, ctx) => {
-            ctxRebase = ctx.rebase;
+            ctxCorabase = ctx.rebase;
         });
 
-        await ctxRebase!.dataAsAdmin.widgets.find();
+        await ctxCorabase!.dataAsAdmin.widgets.find();
 
         // Routed to the scoped clone. The base driver — the one that genuinely
         // bypasses RLS, because it never switches role — is untouched.
@@ -171,12 +171,12 @@ describe("rebase.dataAsAdmin, as a function author receives it", () => {
         const rec = recordingDriver();
         await boot(rec);
 
-        let ctxRebase: CorabaseServerClient | undefined;
+        let ctxCorabase: CorabaseServerClient | undefined;
         defineFunction((_app, ctx) => {
-            ctxRebase = ctx.rebase;
+            ctxCorabase = ctx.rebase;
         });
 
-        await ctxRebase!.dataAsAdmin.widgets.find();
+        await ctxCorabase!.dataAsAdmin.widgets.find();
 
         // The identity is attributed to *this* read, not merely observed
         // somewhere during boot.
@@ -194,12 +194,12 @@ describe("rebase.dataAsAdmin, as a function author receives it", () => {
         const rec = recordingDriver();
         await boot(rec);
 
-        let ctxRebase: CorabaseServerClient | undefined;
+        let ctxCorabase: CorabaseServerClient | undefined;
         defineFunction((_app, ctx) => {
-            ctxRebase = ctx.rebase;
+            ctxCorabase = ctx.rebase;
         });
 
-        await ctxRebase!.sql("SELECT 1");
+        await ctxCorabase!.sql("SELECT 1");
 
         // Straight to the admin/owner plane: no withAuth, no role switch, no
         // policies. The two accessors on this one object have opposite

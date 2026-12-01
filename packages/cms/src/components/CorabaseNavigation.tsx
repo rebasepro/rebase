@@ -223,7 +223,7 @@ export function CorabaseNavigation({ children }: CorabaseNavigationProps) {
     } : builtUrlController, [builtUrlController, embedded]);
 
     // ── Build config controller internally when collection editor is enabled ──
-    const rebaseClient = useCorabaseClient();
+    const corabaseClient = useCorabaseClient();
     const authController = useAuthController();
 
     // ── Dev-only data-source sanity check ─────────────────────────────
@@ -258,7 +258,7 @@ export function CorabaseNavigation({ children }: CorabaseNavigationProps) {
     // reports scopes, it is not asked until they include that one. A
     // controller that does not report them leaves the backend to answer.
     const internalConfigController = useLocalCollectionsConfigController(
-        rebaseClient,
+        corabaseClient,
         composedCollections,
         collectionEditorEnabled ? {
             readOnly: collectionEditorOptions?.readOnly,

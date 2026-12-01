@@ -32,7 +32,7 @@ import { CenteredView, CircularProgressCenter } from "@corabase/ui";
 import { buildSdkData } from "@corabase/common";
 import { Route, Outlet, Navigate } from "react-router";
 
-import { RebaseFirebaseAppProps } from "./RebaseFirebaseAppProps";
+import { CorabaseFirebaseAppProps } from "./CorabaseFirebaseAppProps";
 import { FirebaseLoginView } from "./FirebaseLoginView";
 import {
     useAppCheck,
@@ -67,7 +67,7 @@ const DEFAULT_SIGN_IN_OPTIONS = [
 
  * @category Firebase
  */
-export function RebaseFirebaseApp({
+export function CorabaseFirebaseApp({
     name,
     logo,
     logoDark,
@@ -92,7 +92,7 @@ export function RebaseFirebaseApp({
     firestoreIndexesBuilder,
     components,
     localTextSearchEnabled = false
-}: RebaseFirebaseAppProps) {
+}: CorabaseFirebaseAppProps) {
 
     /**
      * Update the browser title and icon
@@ -291,3 +291,6 @@ export function RebaseFirebaseApp({
         </SnackbarProvider>
     );
 }
+
+/** @deprecated Renamed to `CorabaseFirebaseApp`. */
+export { CorabaseFirebaseApp as RebaseFirebaseApp };

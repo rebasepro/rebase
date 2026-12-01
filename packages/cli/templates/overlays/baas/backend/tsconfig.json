@@ -30,7 +30,7 @@
   // every schedule.
   //
   // `scripts/` because that is where the Scripts page puts a script that opens
-  // the project with `openRebase`, and a type error there should be one `tsc`
+  // the project with `openCorabase`, and a type error there should be one `tsc`
   // reports. `schema/` for the day you declare tables in code (see the README).
   "include": ["src/**/*", "schema/**/*", "functions/**/*", "crons/**/*", "scripts/**/*", "generated/**/*", "resources.ts", "storage.ts", "hooks.ts"]
 }

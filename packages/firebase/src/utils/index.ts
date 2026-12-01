@@ -4,4 +4,4 @@ export * from "./algolia";
 export * from "./pinecone";
 export * from "./text_search_controller";
 export * from "./local_text_search_controller";
-export * from "./rebase_search_controller";
+export * from "./corabase_search_controller";

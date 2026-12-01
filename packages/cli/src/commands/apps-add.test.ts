@@ -253,9 +253,9 @@ describe("cora apps add admin on a ported project", () => {
 
         const frontend = readJson(path.join(project, "frontend", "package.json"));
         expect(frontend.name).toBe("trip-frontend");
-        const rebaseDeps = Object.entries<string>(frontend.dependencies).filter(([name]) => name.startsWith("@corabase/"));
-        expect(rebaseDeps.length).toBeGreaterThan(3);
-        for (const [name, spec] of rebaseDeps) expect(spec, name).toBe("0.30.1");
+        const corabaseDeps = Object.entries<string>(frontend.dependencies).filter(([name]) => name.startsWith("@corabase/"));
+        expect(corabaseDeps.length).toBeGreaterThan(3);
+        for (const [name, spec] of corabaseDeps) expect(spec, name).toBe("0.30.1");
         expect(fs.readFileSync(path.join(project, "frontend", "vite.config.ts"), "utf8")).toContain("corabaseBackendGuard()");
         expect(fs.readFileSync(path.join(project, "frontend", "index.html"), "utf8")).toContain("<title>trip</title>");
 

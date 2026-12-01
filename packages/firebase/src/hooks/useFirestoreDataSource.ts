@@ -13,7 +13,7 @@ export interface FirestoreDataSourceOptions {
     /**
      * The data source's key: what a Firestore collection's `dataSource` names.
      * `DEFAULT_DATA_SOURCE_KEY` makes Firestore the default source, as
-     * `RebaseFirebaseApp` does.
+     * `CorabaseFirebaseApp` does.
      */
     key: string;
 
@@ -73,7 +73,7 @@ export type FirestoreDataSource = DataSourceDefinition & {
  * @example
  * ```tsx
  * const firestoreSource = useFirestoreDataSource({ key: "firestore", firebaseApp });
- * return <Corabase client={rebaseClient} dataSources={[firestoreSource]}>…</Corabase>;
+ * return <Corabase client={corabaseClient} dataSources={[firestoreSource]}>…</Corabase>;
  * ```
  * @group Firebase
  */

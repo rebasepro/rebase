@@ -165,7 +165,7 @@ function tableSnippet(schema: string, table: string, rules: RuleSpec[]): string 
     ].join("\n");
 }
 
-function rebaseRules(schema: string, table: string, rules: RuleSpec[], note: string): CorabaseEquivalent {
+function corabaseRules(schema: string, table: string, rules: RuleSpec[], note: string): CorabaseEquivalent {
     return {
         applicable: true,
         rls: rulesSource(rules),
@@ -174,7 +174,7 @@ function rebaseRules(schema: string, table: string, rules: RuleSpec[], note: str
     };
 }
 
-function noRebaseRule(note: string): CorabaseEquivalent {
+function noCorabaseRule(note: string): CorabaseEquivalent {
     return { applicable: false, rls: null, snippet: null, note };
 }
 
@@ -365,7 +365,7 @@ function unresolved(finding: Finding): Remediation {
         placeholders: [],
         alternatives: [],
         caveats: [],
-        rebase: noRebaseRule("No rule could be derived without the object.")
+        rebase: noCorabaseRule("No rule could be derived without the object.")
     };
 }
 
@@ -393,7 +393,7 @@ function scopePolicyToOwner(
     const rel = relationAt(snapshot, policy.schema, policy.table);
     const scope = ownerScope(snapshot, rel);
     const rule = ownerRule(snapshot, policy, OPERATION[policy.command], scope.ownerField);
-    const rebase = rebaseRules(policy.schema, policy.table, [rule], OWNER_FIELD_NOTE);
+    const rebase = corabaseRules(policy.schema, policy.table, [rule], OWNER_FIELD_NOTE);
 
     if (isCorabaseManagedPolicy(snapshot, policy)) {
         return {
@@ -552,7 +552,7 @@ function rlsDisabled(snapshot: DbSnapshot, finding: Finding): Remediation {
                 "Callers that need this data must then reach it through a function or view that checks the " +
                 "caller, kept in a schema your API does not expose."
             ],
-            rebase: noRebaseRule(
+            rebase: noCorabaseRule(
                 "Not expressible: a foreign table cannot have row-level security, and `rls` rules compile to " +
                 "policies. Keep it out of the tables a Corabase backend declares."
             )
@@ -568,7 +568,7 @@ function rlsDisabled(snapshot: DbSnapshot, finding: Finding): Remediation {
         `    FOR ALL\n` +
         `    USING (${scope.sql})\n` +
         `    WITH CHECK (${scope.sql});`;
-    const rebase = rebaseRules(rel.schema, rel.name, [{ operation: "all", ownerField: scope.ownerField }],
+    const rebase = corabaseRules(rel.schema, rel.name, [{ operation: "all", ownerField: scope.ownerField }],
         `${OWNER_FIELD_NOTE} Declare the table with defineTable in backend/schema/, or add the rule to the definition that maps it.`);
     const revokeAlternative: AlternativeFix[] = revokes.length > 0
         ? [{ summary: "If API callers should not reach this table at all, revoke their privileges instead.", sql: revokes.join("\n") }]
@@ -639,7 +639,7 @@ function rlsEnabledNoPolicies(snapshot: DbSnapshot, finding: Finding): Remediati
             }]
             : [],
         caveats: callerCaveats(snapshot, scope),
-        rebase: rebaseRules(rel.schema, rel.name, [{ operation: "all", ownerField: scope.ownerField }], OWNER_FIELD_NOTE)
+        rebase: corabaseRules(rel.schema, rel.name, [{ operation: "all", ownerField: scope.ownerField }], OWNER_FIELD_NOTE)
     };
 }
 
@@ -658,7 +658,7 @@ function rlsEnabledNotForced(snapshot: DbSnapshot, finding: Finding): Remediatio
         ? [`If ${members.join(", ")} holds ${rel.owner} through another role rather than directly, the REVOKE ` +
             "is a no-op: revoke the intermediate membership instead."]
         : [];
-    const rebase = noRebaseRule(
+    const rebase = noCorabaseRule(
         "Not an `rls` setting. Corabase never sets FORCE: it runs every API request as cora_user, which " +
         "does not own the tables it declares, so the owner's exemption never reaches a caller."
     );
@@ -743,7 +743,7 @@ function junctionTableUnprotected(snapshot: DbSnapshot, finding: Finding): Remed
             "admits them: decide who may create a link — usually the owner of one endpoint — and add that policy.",
             `rls-check inferred that ${rel.schema}.${rel.name} is a join table from its shape; confirm before applying.`
         ],
-        rebase: rebaseRules(
+        rebase: corabaseRules(
             rel.schema,
             rel.name,
             [{ name, operation: "select", using: linked((column) => `{${column}}`) }],
@@ -770,7 +770,7 @@ function grantToPublic(snapshot: DbSnapshot, finding: Finding): Remediation {
             "Every role that read or wrote this table through PUBLIC loses access. Grant it back explicitly " +
             `where it is needed: GRANT ${privileges.join(", ")} ON ${qrel(schema, table)} TO "<role>";`
         ],
-        rebase: noRebaseRule(
+        rebase: noCorabaseRule(
             "Not an `rls` setting: Corabase grants table privileges to its own request role, and the rules " +
             "decide which rows each request reaches."
         )
@@ -804,7 +804,7 @@ function viewBypassesRls(snapshot: DbSnapshot, finding: Finding): Remediation {
             placeholders: [],
             alternatives: [],
             caveats: ["On PostgreSQL 15 or newer, ALTER VIEW … SET (security_invoker = true) keeps the view usable instead."],
-            rebase: noRebaseRule(VIEW_NOTE)
+            rebase: noCorabaseRule(VIEW_NOTE)
         };
     }
 
@@ -828,7 +828,7 @@ function viewBypassesRls(snapshot: DbSnapshot, finding: Finding): Remediation {
             ? [{ summary: "If callers do not need the view, revoke their SELECT on it instead.", sql: revokes.join("\n") }]
             : [],
         caveats: missing,
-        rebase: noRebaseRule(VIEW_NOTE)
+        rebase: noCorabaseRule(VIEW_NOTE)
     };
 }
 
@@ -853,7 +853,7 @@ function matviewBypassesRls(snapshot: DbSnapshot, finding: Finding): Remediation
             "If callers need this data, serve it through a plain view created WITH (security_invoker = true) over " +
             "the base tables, so their policies apply to each caller."
         ],
-        rebase: noRebaseRule(VIEW_NOTE)
+        rebase: noCorabaseRule(VIEW_NOTE)
     };
 }
 
@@ -871,7 +871,7 @@ function securityDefinerMutableSearchPath(snapshot: DbSnapshot, finding: Finding
             "Only pg_catalog is on the path afterwards: schema-qualify every table and function the body uses " +
             "(public.orders, not orders), or the routine fails at its next call."
         ],
-        rebase: noRebaseRule("Not an `rls` setting: it concerns a function, not a table's rows.")
+        rebase: noCorabaseRule("Not an `rls` setting: it concerns a function, not a table's rows.")
     };
 }
 
@@ -932,7 +932,7 @@ function unqualifiedColumnInSubquery(snapshot: DbSnapshot, finding: Finding): Re
         "Confirm before applying: it changes which rows the policy admits.";
 
     const rebase = ruleClauses
-        ? rebaseRules(policy.schema, policy.table, [rawRule(
+        ? corabaseRules(policy.schema, policy.table, [rawRule(
             snapshot,
             policy,
             ruleClauses.USING ?? policy.using,
@@ -940,7 +940,7 @@ function unqualifiedColumnInSubquery(snapshot: DbSnapshot, finding: Finding): Re
         )], `${rawRuleNote(snapshot, policy.using, policy.withCheck)} The structured form, ` +
             "`policy.existsIn({ table, where })` with `policy.outerField(\"…\")` for the outer row, makes " +
             "the binding explicit and is checked by the type system.")
-        : noRebaseRule("The comparison could not be located in the expression exactly once, so no rule was derived.");
+        : noCorabaseRule("The comparison could not be located in the expression exactly once, so no rule was derived.");
 
     if (!sqlClauses) {
         return {
@@ -992,7 +992,7 @@ function currentSettingThrows(snapshot: DbSnapshot, finding: Finding): Remediati
     }
     if (Object.keys(fixed).length === 0) return unresolved(finding);
 
-    const rebase = rebaseRules(policy.schema, policy.table, [rawRule(
+    const rebase = corabaseRules(policy.schema, policy.table, [rawRule(
         snapshot,
         policy,
         fixed.USING ?? policy.using,
@@ -1039,7 +1039,7 @@ function policyRoleUnreachable(snapshot: DbSnapshot, finding: Finding): Remediat
             "the application's own connection." +
             (candidates.length > 0 ? ` Roles that hold privileges on ${schema}.${table}: ${candidates.join(", ")}.` : "")
     };
-    const rebase = rebaseRules(schema, table, policies.map((p) => rawRule(snapshot, p, p.using, p.withCheck)),
+    const rebase = corabaseRules(schema, table, policies.map((p) => rawRule(snapshot, p, p.using, p.withCheck)),
         "A rule without `pgRoles` applies TO PUBLIC — every connection — and Corabase's API decides who is signed " +
         `in; \`pgRoles\` is what pointed these policies at ${named.join(", ")}. ${RAW_RULE_NOTE}`);
 

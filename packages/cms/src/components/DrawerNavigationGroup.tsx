@@ -53,7 +53,7 @@ export interface DrawerNavigationGroupProps {
 }
 
 /**
- * Shared drawer navigation group component used by both DefaultDrawer and RebaseCloudDrawer.
+ * Shared drawer navigation group component used by both DefaultDrawer and CorabaseCloudDrawer.
  * Renders a collapsible group with header and navigation items.
  */
 export function DrawerNavigationGroup({

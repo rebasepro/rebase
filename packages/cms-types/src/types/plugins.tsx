@@ -4,7 +4,7 @@ import type { CollectionActionsProps } from "../collections";
 import type { EntityStatus } from "@corabase/types";
 import type { InferPropertyType, Property } from "./properties";
 import type { FormContext } from "./entity_views";
-import type { CorabaseContext } from "../rebase_context";
+import type { CorabaseContext } from "../corabase_context";
 import type { NavigationGroupMapping, AppView } from "../controllers/navigation";
 
 import type { User } from "@corabase/types";

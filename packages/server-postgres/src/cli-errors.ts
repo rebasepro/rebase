@@ -423,7 +423,7 @@ function formatDependencyDropBanner(manager: ProjectPackageManager = detectProje
         `\n` +
         `    1. Inspect the leftover object named in the error above.\n` +
         `    2. Drop it with CASCADE, e.g.:\n` +
-        `         psql "$(${projectRebaseCommand(manager)} db url)" -c 'DROP TYPE "<name>" CASCADE;'\n` +
+        `         psql "$(${projectCorabaseCommand(manager)} db url)" -c 'DROP TYPE "<name>" CASCADE;'\n` +
         `    3. Re-run:  ${chalk.bold.green("cora db push")}\n` +
         `\n` +
         `  Prefer a safe, versioned workflow? Use ${chalk.bold("cora db generate")}\n` +
@@ -721,7 +721,7 @@ export function notNullColumnIsNew(stderr: string, column: string): boolean | nu
  * keeps the CLI in `node_modules/.bin`, not on PATH, so it is `pnpm exec
  * rebase`, as `cora start`'s hint and `cora init`'s next steps spell it.
  */
-function projectRebaseCommand(manager: ProjectPackageManager): string {
+function projectCorabaseCommand(manager: ProjectPackageManager): string {
     switch (manager) {
         case "pnpm": return "pnpm exec cora";
         case "npm": return "npx cora";
@@ -759,7 +759,7 @@ function shDoubleQuoted(text: string): string {
  */
 export function backfillCommand(table: string, column: string, manager: ProjectPackageManager): string {
     const sql = `UPDATE ${sqlIdentifier(table)} SET ${sqlIdentifier(column)} = '…' WHERE ${sqlIdentifier(column)} IS NULL;`;
-    return `psql "$(${projectRebaseCommand(manager)} db url)" -c ${shDoubleQuoted(sql)}`;
+    return `psql "$(${projectCorabaseCommand(manager)} db url)" -c ${shDoubleQuoted(sql)}`;
 }
 
 /**

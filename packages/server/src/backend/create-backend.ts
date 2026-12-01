@@ -679,7 +679,7 @@ export async function createCorabaseBackend(options: CorabaseBackendOptions): Pr
     settleLegacyEnvironment();
     const announcements = createBootAnnouncements();
     try {
-        const backend = await announcements.run(() => buildRebaseBackend(options, announcements));
+        const backend = await announcements.run(() => buildCorabaseBackend(options, announcements));
         announcements.built();
         return backend;
     } catch (error) {
@@ -704,7 +704,7 @@ function settleLegacyEnvironment(): void {
     );
 }
 
-async function buildRebaseBackend(options: CorabaseBackendOptions, announcements: BootAnnouncements): Promise<CorabaseBackend> {
+async function buildCorabaseBackend(options: CorabaseBackendOptions, announcements: BootAnnouncements): Promise<CorabaseBackend> {
     // A copy, down to the auth config, because the build fills in what the
     // caller left out — the users collection it discovers, for one — and the
     // options are the caller's. Written back, a second backend built from the

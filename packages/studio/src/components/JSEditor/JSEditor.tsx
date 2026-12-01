@@ -230,8 +230,8 @@ function detectCollectionsInResult(
 
 export function JSEditor() {
     // Contexts
-    const rebaseContext = useCorabaseContext();
-    const rebaseClient = useCorabaseClient();
+    const corabaseContext = useCorabaseContext();
+    const corabaseClient = useCorabaseClient();
     const apiConfig = useApiConfig();
     const snackbar = useSnackbarController();
     // The tables come from the server; the CMS, when one is on the page, opens
@@ -246,7 +246,7 @@ export function JSEditor() {
     const { t } = useTranslation();
 
     // User management for the "Run as" picker
-    const currentUser = rebaseContext.authController?.user;
+    const currentUser = corabaseContext.authController?.user;
 
     // State
     const [tabs, setTabs] = useState<EditorTab[]>(() =>
@@ -395,10 +395,10 @@ release: () => client.close() };
 
         // If not running as another user safely reuse the application's global client.
         if (!selectedUser || (currentUser && selectedUser.uid === currentUser.uid)) {
-            if (!rebaseClient) {
+            if (!corabaseClient) {
                 throw new Error("Application client is not initialized.");
             }
-            return { client: rebaseClient };
+            return { client: corabaseClient };
         }
 
         // Get the current auth token
@@ -423,7 +423,7 @@ release: () => client.close() };
 
         return { client,
 release: () => client.close() };
-    }, [apiConfig, rebaseClient, selectedUser, currentUser, authMode]);
+    }, [apiConfig, corabaseClient, selectedUser, currentUser, authMode]);
 
     // ─── Execution engine ────────────────────────────────────────
 

@@ -20,7 +20,7 @@ import React from "react";
  * Marker property set on the error thrown after a failed retry. Read by
  * `isChunkLoadError`, which is what the UI matches on.
  */
-const CHUNK_LOAD_ERROR_FLAG = "rebaseChunkLoadError";
+const CHUNK_LOAD_ERROR_FLAG = "corabaseChunkLoadError";
 
 /**
  * Each engine words this differently, and the message is the only signal — none

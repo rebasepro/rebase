@@ -28,7 +28,7 @@ import { DEFAULT_SCHEMA_DIR } from "./cli-schema-dir";
 import { diagnoseDbError } from "./cli-errors";
 import { out, outError, describeFailure } from "./cli-output";
 import { poolMaxCeiling } from "./connection";
-import { openCorabase, type OpenedCorabase } from "./open-rebase";
+import { openCorabase, type OpenedCorabase } from "./open-corabase";
 
 /**
  * The flags `cora console` takes. `--history` is the CLI's own: where it

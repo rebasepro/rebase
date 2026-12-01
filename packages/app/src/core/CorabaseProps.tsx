@@ -176,7 +176,7 @@ export type CorabaseProps<USER extends User, DB = unknown> = {
      * ```tsx
      * // Postgres via the Corabase client (default) + a direct Firestore source.
      * <Corabase
-     *     client={rebaseClient}
+     *     client={corabaseClient}
      *     dataSources={[
      *         { key: "analytics", engine: "firestore", driver: firestoreDriver }
      *     ]}
@@ -220,7 +220,7 @@ export type CorabaseProps<USER extends User, DB = unknown> = {
      * @example
      * ```tsx
      * <Corabase
-     *     client={rebaseClient}
+     *     client={corabaseClient}
      *     storageSources={[
      *         { key: "firebase", engine: "firebase", transport: "direct", source: firebaseStorageSource }
      *     ]}

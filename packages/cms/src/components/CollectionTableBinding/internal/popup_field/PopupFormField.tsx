@@ -105,7 +105,7 @@ export function PopupFormFieldInternal<M extends Record<string, unknown>>({
 }) {
     const { t } = useTranslation();
 
-    const rebaseContext = useCorabaseContext();
+    const corabaseContext = useCorabaseContext();
     const authController = useAuthController();
     const customizationController = useCustomizationController();
 
@@ -369,7 +369,7 @@ export function PopupFormFieldInternal<M extends Record<string, unknown>>({
                     path,
                     collection,
                     entity,
-                    context: rebaseContext,
+                    context: corabaseContext,
                     currentEntityId: entityId,
                     formContext
                 }}>

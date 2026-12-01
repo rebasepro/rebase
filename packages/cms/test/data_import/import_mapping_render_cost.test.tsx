@@ -59,7 +59,7 @@ jest.mock("../../src/data_import/components/ImportFileUpload", () => ({
 }));
 
 import { ImportCollectionAction } from "../../src/data_import/import/ImportCollectionAction";
-import { fakeRebaseContext, fakeRowSelectionController, fakeRowTableController } from "../helpers/fakes";
+import { fakeCorabaseContext, fakeRowSelectionController, fakeRowTableController } from "../helpers/fakes";
 
 if (typeof globalThis.ResizeObserver === "undefined") {
     class NoopResizeObserver {
@@ -88,7 +88,7 @@ async function openMapping(columns: number, properties: number) {
         parentEntityIds={[]}
         selectionController={fakeRowSelectionController()}
         tableController={fakeRowTableController()}
-        context={fakeRebaseContext()}
+        context={fakeCorabaseContext()}
         openNewDocument={() => undefined}/>);
     fireEvent.click(screen.getByRole("button", { name: "Import" }));
     jest.useFakeTimers();

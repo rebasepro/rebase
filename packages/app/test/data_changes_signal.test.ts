@@ -1,6 +1,6 @@
 import type { Entity, CorabaseData } from "@corabase/cms-types";
 import React from "react";
-import { fakeTableAccessor, rebaseDataOver } from "./helpers/fakes";
+import { fakeTableAccessor, corabaseDataOver } from "./helpers/fakes";
 import { act, renderHook } from "@testing-library/react";
 import {
     CHANGE_MAX_WAIT_MS,
@@ -242,7 +242,7 @@ describe("withDataChanges", () => {
                 writes.push("deleteMany");
             }
         });
-        return rebaseDataOver(() => accessor);
+        return corabaseDataOver(() => accessor);
     }
 
     /** Writes that each answer `ms` later, in a task of their own, as an HTTP response or an MCP reply does. */
@@ -254,7 +254,7 @@ describe("withDataChanges", () => {
                 return new Promise<Entity>((resolve) => setTimeout(() => resolve({ id, path: "posts", values: {} }), ms(index)));
             }
         });
-        return rebaseDataOver(() => accessor);
+        return corabaseDataOver(() => accessor);
     }
 
     it("says so after each write that succeeds, under the path asked for, and not after a read", async () => {
@@ -285,7 +285,7 @@ describe("withDataChanges", () => {
         const changes = createDataChanges();
         let emitted = 0;
         changes.subscribe("posts", () => emitted++);
-        const failing = rebaseDataOver((slug) => fakeTableAccessor(slug, { create: async () => Promise.reject(new Error("refused")) }));
+        const failing = corabaseDataOver((slug) => fakeTableAccessor(slug, { create: async () => Promise.reject(new Error("refused")) }));
         const data = withDataChanges(failing, changes);
 
         await expect(data.table("posts").create({})).rejects.toThrow("refused");
@@ -308,7 +308,7 @@ describe("withDataChanges", () => {
                 purgeMany: async () => undefined
             }
         });
-        const data = withDataChanges(rebaseDataOver(() => accessor), changes);
+        const data = withDataChanges(corabaseDataOver(() => accessor), changes);
 
         await data.table("posts").updateMany!([{ id: 1, data: {} }]);
         await heardOf();

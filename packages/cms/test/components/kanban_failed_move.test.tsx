@@ -28,7 +28,7 @@ jest.mock("@corabase/app", () => ({
 }));
 
 import { useKanbanDragAndDrop } from "../../src/components/CollectionViewBinding/hooks/useKanbanDragAndDrop";
-import { fakeRebaseContext, fakeRebaseData } from "../helpers/fakes";
+import { fakeCorabaseContext, fakeCorabaseData } from "../helpers/fakes";
 
 type Task = { status: string };
 
@@ -60,8 +60,8 @@ describe("useKanbanDragAndDrop — a refused move", () => {
             collection,
             fullPath: "tasks",
             columnProperty: "status",
-            dataClient: fakeRebaseData(),
-            context: fakeRebaseContext(),
+            dataClient: fakeCorabaseData(),
+            context: fakeCorabaseContext(),
             boardDataController,
             analyticsController: {}
         }));

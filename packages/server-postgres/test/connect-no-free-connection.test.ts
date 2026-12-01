@@ -16,7 +16,7 @@ import net from "net";
 import pg from "pg";
 import { logger } from "@corabase/server";
 
-import { openCorabase } from "../src/open-rebase";
+import { openCorabase } from "../src/open-corabase";
 import { createPostgresBootstrapper } from "../src/PostgresBootstrapper";
 
 const URL_ = "postgresql://postgres@127.0.0.1:26355/postgres?sslmode=disable";

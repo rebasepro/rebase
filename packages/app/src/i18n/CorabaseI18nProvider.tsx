@@ -50,14 +50,14 @@ export function availableCorabaseLocales(translatedLocales: readonly string[] = 
     return [...new Set(["en", ...Object.keys(LOCALE_LOADERS), ...translatedLocales])];
 }
 
-const RebaseLocalesContext = createContext<string[]>(availableCorabaseLocales());
+const CorabaseLocalesContext = createContext<string[]>(availableCorabaseLocales());
 
 /**
  * The languages the admin can be switched to — what the language menu lists.
  * Outside a {@link CorabaseI18nProvider}, the ones Corabase ships.
  */
 export function useCorabaseLocales(): string[] {
-    return useContext(RebaseLocalesContext);
+    return useContext(CorabaseLocalesContext);
 }
 
 /** DeepPartial helper — allows partial overrides at any nesting level */
@@ -235,11 +235,11 @@ export function CorabaseI18nProvider({
 
     return (
         <I18nextProvider i18n={i18nRef.current}>
-            <RebaseLocalesContext.Provider value={locales}>
+            <CorabaseLocalesContext.Provider value={locales}>
                 <UiLabelsFromTranslations>
                     {children}
                 </UiLabelsFromTranslations>
-            </RebaseLocalesContext.Provider>
+            </CorabaseLocalesContext.Provider>
         </I18nextProvider>
     );
 }

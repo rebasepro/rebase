@@ -41,7 +41,7 @@ import {
 } from "@corabase/app";
 import { EntityForm } from "../../src/form/EntityForm";
 import { rowOf, saving } from "../helpers/form_rows";
-import { fakeAuthController, fakeCustomization, fakeRebaseData, fakeStorageSource, fakeUser } from "../helpers/fakes";
+import { fakeAuthController, fakeCustomization, fakeCorabaseData, fakeStorageSource, fakeUser } from "../helpers/fakes";
 import { collectionFromTable } from "../../src/tables";
 import { posts, tags, users } from "./fixtures";
 
@@ -54,7 +54,7 @@ function mount() {
     const view = render(<CorabaseI18nProvider locale="en">
         <AuthControllerContext.Provider value={fakeAuthController({ user: fakeUser("u1") })}>
             <CustomizationControllerContext.Provider value={fakeCustomization()}>
-                <CorabaseDataContext.Provider value={fakeRebaseData()}>
+                <CorabaseDataContext.Provider value={fakeCorabaseData()}>
                     <StorageSourceContext.Provider value={fakeStorageSource()}>
                         <EntityForm<Row>
                             path="posts"

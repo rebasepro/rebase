@@ -43,7 +43,7 @@
   // tsconfig, but an ejected project builds with *this* file, so leaving it out
   // meant an ejected server had no compiled jobs and stopped every schedule.
   // `scripts/` because that is where the Scripts page puts a script that opens
-  // the project with `openRebase`, typed by the same `Database` as a function.
+  // the project with `openCorabase`, typed by the same `Database` as a function.
   // `generated/` holds `register.ts`, which `corabase generate-sdk --register`
   // writes so `Database` is the generated one everywhere this program compiles.
   "include": ["src/**/*", "schema/**/*", "functions/**/*", "crons/**/*", "scripts/**/*", "generated/**/*", "resources.ts", "storage.ts", "hooks.ts"]

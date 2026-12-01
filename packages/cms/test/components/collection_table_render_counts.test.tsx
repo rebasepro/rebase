@@ -73,7 +73,7 @@ jest.mock("@corabase/app", () => {
     const translation = { t: (key: string) => key };
     const data = { table: () => ({ count: async () => ROWS, find: async () => ({ data: [] }) }) };
     const auth = { user: { uid: "u1" } };
-    const rebaseContext = { authController: auth };
+    const corabaseContext = { authController: auth };
     const permissions = { canCreate: () => true, canEdit: () => true, canDelete: () => true };
     const analytics = {};
     const customization = { plugins: [], propertyConfigs: {}, entityActions: [], components: {}, resolvedSlots: [] };
@@ -91,7 +91,7 @@ jest.mock("@corabase/app", () => {
         useTranslation: () => translation,
         useData: () => data,
         useAuthController: () => auth,
-        useCorabaseContext: () => rebaseContext,
+        useCorabaseContext: () => corabaseContext,
         useUserConfigurationPersistence: () => undefined,
         useAnalyticsController: () => analytics,
         useCustomizationController: () => customization,

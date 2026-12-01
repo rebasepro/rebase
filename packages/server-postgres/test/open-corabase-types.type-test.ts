@@ -13,7 +13,7 @@ import { openCorabase, type OpenedCorabase } from "../src/index";
  * There is no runtime here on purpose: the file is named `.type-test.ts` so
  * jest does not collect it, and `tsconfig.tests.json` names it so tsc reads
  * it. The registered default is proved against a program of its own in
- * `open-rebase-register-types.test.ts`, because registering here would
+ * `open-corabase-register-types.test.ts`, because registering here would
  * register for every file in the tests program.
  */
 

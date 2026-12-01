@@ -1,5 +1,5 @@
 import type { User } from "@corabase/types";
-import type { CorabaseContext } from "../rebase_context";
+import type { CorabaseContext } from "../corabase_context";
 
 /**
  * You can use this configuration to add additional fields to the data

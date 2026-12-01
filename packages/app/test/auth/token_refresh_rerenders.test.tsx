@@ -19,7 +19,7 @@ import {
     fakeAuthClient,
     fakeAuthConfig,
     fakeClientAuth,
-    fakeClient as fakeRebaseClient,
+    fakeClient as fakeCorabaseClient,
     fakeStorageSource
 } from "../helpers/fakes";
 import { Corabase } from "../../src/core/Corabase";
@@ -66,7 +66,7 @@ function fakeClient() {
         revokeAllSessions: async () => ({ success: true })
     };
     const fetchStorageSources = jest.fn(() => Promise.resolve([]));
-    return { ...fakeRebaseClient({ baseUrl: "https://api.test", fetchStorageSources }), auth, fetchStorageSources };
+    return { ...fakeCorabaseClient({ baseUrl: "https://api.test", fetchStorageSources }), auth, fetchStorageSources };
 }
 
 type TestClient = ReturnType<typeof fakeClient>;

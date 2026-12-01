@@ -1,6 +1,6 @@
 /**
  * `cora cloud storage` for Corabase Storage, run through the real dispatcher
- * against a fake control plane: what each action sends to `rebase-storage`,
+ * against a fake control plane: what each action sends to `corabase-storage`,
  * what it prints, and what it refuses before sending anything.
  */
 import fs from "fs";
@@ -25,7 +25,7 @@ import {
     setImportPollMsForTest,
     type StorageOverview,
     type StoragePricing
-} from "./rebase-storage";
+} from "./corabase-storage";
 
 const CP = "https://cp.example";
 const PROJECT_ID = "3f1c2a4e-1111-4222-8333-944455556666";
@@ -236,15 +236,15 @@ describe("storage list", () => {
     it("keeps the attached rows in --json, beside the overview", async () => {
         await storage("list", "--json");
         const o = jsonOut();
-        expect(o).toMatchObject({ projectId: PROJECT_ID, stores: [], rebaseStorageUnavailable: null });
-        expect((o.rebaseStorage as StorageOverview).endpoint).toBe(OVERVIEW.endpoint);
+        expect(o).toMatchObject({ projectId: PROJECT_ID, stores: [], corabaseStorageUnavailable: null });
+        expect((o.corabaseStorage as StorageOverview).endpoint).toBe(OVERVIEW.endpoint);
     });
 
     it("still lists the attached rows when the platform has no Corabase Storage", async () => {
         routes.set("GET ", () => json(501, { error: { code: "not_configured", message: "no" } }));
         await storage("--json");
         expect(exitCode).toBeUndefined();
-        expect(jsonOut()).toMatchObject({ rebaseStorage: null, rebaseStorageUnavailable: "not_configured", stores: [] });
+        expect(jsonOut()).toMatchObject({ corabaseStorage: null, corabaseStorageUnavailable: "not_configured", stores: [] });
     });
 
     it("refuses an unknown action rather than listing", async () => {

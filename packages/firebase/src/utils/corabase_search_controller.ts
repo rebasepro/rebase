@@ -71,7 +71,7 @@ export interface CorabaseSearchControllerOptions {
  *   }
  * });
  *
- * <RebaseApp
+ * <CorabaseApp
  *   textSearchControllerBuilder={textSearchControllerBuilder}
  *   collections={[
  *     {

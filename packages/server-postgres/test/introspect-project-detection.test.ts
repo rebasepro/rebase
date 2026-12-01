@@ -25,12 +25,12 @@ afterEach(() => {
 
 /** Lays out `<root>/backend/schema` (and a frontend when asked) and returns the schema directory. */
 function project(options: {
-    rebaseJson?: boolean;
+    corabaseJson?: boolean;
     frontendDeps?: Record<string, string> | null;
     rootDeps?: Record<string, string>;
     frontendManifest?: string;
 } = {}): string {
-    if (options.rebaseJson !== false) fs.writeFileSync(path.join(root, "corabase.json"), JSON.stringify({ corabase: "^1" }), "utf-8");
+    if (options.corabaseJson !== false) fs.writeFileSync(path.join(root, "corabase.json"), JSON.stringify({ corabase: "^1" }), "utf-8");
     const schemaDir = path.join(root, "backend", "schema");
     fs.mkdirSync(schemaDir, { recursive: true });
     if (options.frontendDeps !== undefined || options.frontendManifest !== undefined) {
@@ -69,7 +69,7 @@ describe("detectCmsDir", () => {
     });
 
     it("finds the root above backend/ when there is no corabase.json", () => {
-        expect(detectCmsDir(project({ rebaseJson: false, frontendDeps: { "@corabase/cms": "*" } }))).toBe(path.join(root, "frontend", "src", "cms"));
+        expect(detectCmsDir(project({ corabaseJson: false, frontendDeps: { "@corabase/cms": "*" } }))).toBe(path.join(root, "frontend", "src", "cms"));
     });
 });
 

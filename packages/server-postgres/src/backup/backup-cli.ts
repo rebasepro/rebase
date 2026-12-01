@@ -195,8 +195,8 @@ export function parseBackupLine(rawArgs: string[]) {
             `To choose where the backup goes, pass --out ${stray}.`
         );
     }
-    const dropsRebase = (args["--exclude-schema"] ?? []).find(excludesCorabaseSchema);
-    if (dropsRebase !== undefined) throw new Error(excludesRebaseMessage(dropsRebase));
+    const dropsCorabase = (args["--exclude-schema"] ?? []).find(excludesCorabaseSchema);
+    if (dropsCorabase !== undefined) throw new Error(excludesCorabaseMessage(dropsCorabase));
     return args;
 }
 
@@ -311,7 +311,7 @@ async function serverRegexMatches(connectionString: string, regex: string, name:
 }
 
 /** The refusal for a pattern that leaves out the cora schema (or its `rebase` compatibility schema). */
-function excludesRebaseMessage(pattern: string): string {
+function excludesCorabaseMessage(pattern: string): string {
     return `--exclude-schema ${pattern} leaves out the cora schema (or its rebase compatibility schema), and a backup ` +
         "without it cannot be restored: it holds the users, roles and the functions every policy calls. Nothing was run.";
 }
@@ -348,7 +348,7 @@ export async function backupCommand(rawArgs: string[]): Promise<void> {
         let excluded = false;
         for (const schema of FRAMEWORK_BACKUP_SCHEMAS) excluded ||= await serverRegexMatches(connectionString, regex, schema);
         if (excluded) {
-            outError(chalk.red(`  ✗ ${excludesRebaseMessage(pattern)}`));
+            outError(chalk.red(`  ✗ ${excludesCorabaseMessage(pattern)}`));
             process.exit(1);
         }
     }
@@ -561,7 +561,7 @@ async function readTargetCorabaseSchemas(connectionString: string): Promise<Targ
         if (err instanceof Error && "code" in err && err.code === "3D000") {
             return {
                 cora: false,
-                legacyRebase: false
+                legacySchema: false
             };
         }
         throw err;
@@ -573,7 +573,7 @@ async function readTargetCorabaseSchemas(connectionString: string): Promise<Targ
         const { state } = await readCoraSchemaState(async (text) => (await client.query<Record<string, unknown>>(text)).rows);
         return {
             cora: state === "current" || state === "conflict",
-            legacyRebase: state === "legacy" || state === "conflict"
+            legacySchema: state === "legacy" || state === "conflict"
         };
     } finally {
         await client.end();

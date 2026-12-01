@@ -36,7 +36,7 @@ function Probe() {
     return null;
 }
 
-function renderRebase(modeController?: ModeController) {
+function renderCorabase(modeController?: ModeController) {
     return render(
         <Corabase authController={authController} client={client} storageSource={storageSource}
             modeController={modeController}>
@@ -54,7 +54,7 @@ beforeEach(() => {
 describe("<Corabase> owning the theme", () => {
     it("puts the dark class on <html>, and removes it on unmount", () => {
         window.localStorage.setItem("prefers-dark-mode", "true");
-        const view = renderRebase();
+        const view = renderCorabase();
         expect(document.documentElement.classList.contains("dark")).toBe(true);
         expect(seen.controller?.mode).toBe("dark");
 
@@ -65,7 +65,7 @@ describe("<Corabase> owning the theme", () => {
     it("leaves a dark class the page already had", () => {
         document.documentElement.classList.add("dark");
         window.localStorage.setItem("prefers-dark-mode", "true");
-        const view = renderRebase();
+        const view = renderCorabase();
         view.unmount();
         expect(document.documentElement.classList.contains("dark")).toBe(true);
     });
@@ -83,7 +83,7 @@ describe("<Corabase modeController>", () => {
         const getItem = jest.spyOn(Storage.prototype, "getItem");
         const setItem = jest.spyOn(Storage.prototype, "setItem");
         try {
-            const view = renderRebase(hostController);
+            const view = renderCorabase(hostController);
 
             expect(seen.controller).toBe(hostController);
             act(() => seen.controller!.setMode("light"));

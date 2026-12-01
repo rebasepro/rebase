@@ -183,7 +183,7 @@ export const LEGACY_RLS_JWT_SQL = `${LEGACY_RLS_SCHEMA}.jwt()`;
  * called `auth_uid` or a table named `auth` is left alone.
  */
 export function rewriteLegacyRlsFunctions(sql: string): string {
-    return rewriteRebaseRlsFunctions(sql.replace(
+    return rewriteLegacySchemaRlsFunctions(sql.replace(
         /\bauth\.(uid|jwt|roles)\s*\(\s*\)/gi,
         (_match, fn: string) => `${CORABASE_SCHEMA}.${fn.toLowerCase()}()`
     ));
@@ -364,14 +364,19 @@ export function inCurrentSchema(sql: string, warn?: (message: string) => void): 
  * (`rebase.uid()`, …) and every other `rebase.<name>`. Applied by
  * {@link rewriteLegacyRlsFunctions}.
  */
-export function rewriteRebaseRlsFunctions(sql: string): string {
+export function rewriteLegacySchemaRlsFunctions(sql: string): string {
     return rewriteLegacySchemaReferences(sql);
 }
 
 /** Whether a fragment of SQL still names anything through the pre-0.40 `rebase` schema. */
-export function usesRebaseRlsFunctions(sql: string): boolean {
+export function usesLegacySchemaRlsFunctions(sql: string): boolean {
     return legacySchemaReferences(sql).length > 0;
 }
+
+/** @deprecated Renamed to `rewriteLegacySchemaRlsFunctions`. */
+export const rewriteRebaseRlsFunctions = rewriteLegacySchemaRlsFunctions;
+/** @deprecated Renamed to `usesLegacySchemaRlsFunctions`. */
+export const usesRebaseRlsFunctions = usesLegacySchemaRlsFunctions;
 
 // The pre-Corabase names of these constants. Their values follow the
 // CORABASE_* names: `cora` since 0.40.

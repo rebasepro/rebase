@@ -536,7 +536,7 @@ export function childProcessEnv(
     return out;
 }
 
-let rebaseTokenNoted = false;
+let corabaseTokenNoted = false;
 
 /**
  * The app's key from the environment: `CORABASE_API_TOKEN`, and nothing else.
@@ -555,8 +555,8 @@ export function envAppToken(
     note: (message: string) => void = (message) => process.stderr.write(`${message}\n`)
 ): string | undefined {
     const token = env.CORABASE_API_TOKEN || undefined;
-    if (!token && env.CORABASE_TOKEN && !rebaseTokenNoted) {
-        rebaseTokenNoted = true;
+    if (!token && env.CORABASE_TOKEN && !corabaseTokenNoted) {
+        corabaseTokenNoted = true;
         note("[corabase-mcp] CORABASE_TOKEN is a Corabase Cloud control-plane token and is no longer sent to the app as its API key. "
             + "Set CORABASE_API_TOKEN to a key the app issued (`cora api-keys create`) to authenticate with it.");
     }
@@ -834,7 +834,7 @@ async function cloudAccessToken(): Promise<{ accessToken: string; host: string }
     if (cloudToken && (cloudToken.expiresAt === null || cloudToken.expiresAt > Date.now() + CLOUD_TOKEN_BUFFER_MS)) {
         return cloudToken;
     }
-    const { stdout, combined, spawnError } = await spawnRebase(["cloud", "access-token", "--json"]);
+    const { stdout, combined, spawnError } = await spawnCorabase(["cloud", "access-token", "--json"]);
     if (spawnError) throw new Error(`Could not run \`cora cloud access-token\`: ${spawnError}`);
     const value = parseCliJson(stdout);
     const refusal = cliRefusal(value);
@@ -884,7 +884,7 @@ interface CloudProjectRow { id: string; name: string | null; slug: string | null
 
 /** A project of the signed-in account by id, slug or name, from every organization it belongs to. */
 async function findCloudProject(ref: string): Promise<{ match: CloudProjectRow | null; all: CloudProjectRow[] }> {
-    const { stdout, combined, spawnError } = await spawnRebase(["cloud", "projects", "list", "--all-orgs", "--json"]);
+    const { stdout, combined, spawnError } = await spawnCorabase(["cloud", "projects", "list", "--all-orgs", "--json"]);
     if (spawnError) throw new Error(`Could not run \`cora cloud projects list\`: ${spawnError}`);
     const value = parseCliJson(stdout);
     const refusal = cliRefusal(value);
@@ -2278,7 +2278,7 @@ async function runCloudTool(name: string, args: unknown) {
     } catch (err) {
         return { ...textResult(err instanceof Error ? err.message : String(err)), isError: true };
     }
-    const { stdout, combined, code, spawnError } = await spawnRebase(call.argv, call.stdin);
+    const { stdout, combined, code, spawnError } = await spawnCorabase(call.argv, call.stdin);
     if (spawnError) return { ...textResult(`Error spawning command: ${spawnError}`), isError: true };
     const source = `the \`${call.command}\` command`;
     const value = parseCliJson(redactSecrets(stdout, call.secrets));
@@ -2368,8 +2368,8 @@ export const ALL_TOOLS: ToolDef[] = [
  * `isError` for exactly this, and a model that has to parse a sentence to learn
  * whether a command worked will eventually parse it wrong.
  */
-function runRebaseCmd(commandArgs: string[]): Promise<{ output: string; code: number }> {
-    return spawnRebase(commandArgs).then(({ combined, code, spawnError }) => {
+function runCorabaseCmd(commandArgs: string[]): Promise<{ output: string; code: number }> {
+    return spawnCorabase(commandArgs).then(({ combined, code, spawnError }) => {
         if (spawnError) return { output: `Error spawning command: ${spawnError}`, code: -1 };
         const output = combined.trim();
         return {
@@ -2382,12 +2382,12 @@ function runRebaseCmd(commandArgs: string[]): Promise<{ output: string; code: nu
 /**
  * The CLI as a child of this server, with its two streams kept apart.
  *
- * `runRebaseCmd` joins them, which is right for a command whose whole output is
+ * `runCorabaseCmd` joins them, which is right for a command whose whole output is
  * the answer. A `--json` command prints its one result on stdout and narrates on
  * stderr, and a tool that reads the result needs stdout alone. `combined` is
  * both, in the order they arrived.
  */
-function spawnRebase(
+function spawnCorabase(
     commandArgs: string[],
     /** Written to the child's stdin, which is then closed. A secret travels here, never on argv. */
     input?: string
@@ -2723,7 +2723,7 @@ async function handleToolCall(request: CallToolRequest) {
             else if (argsObj.name) cmdArgs.push(assertValidBranchName(argsObj.name, "name"));
         }
 
-        const { output, code } = await runRebaseCmd(cmdArgs);
+        const { output, code } = await runCorabaseCmd(cmdArgs);
         const hint = destructiveRefusalHint(name, output);
         let summaryPrefix = "";
         if (name === "rebase_db_branch_diff" && code === 0) {
@@ -2766,7 +2766,7 @@ async function handleToolCall(request: CallToolRequest) {
             } catch (err) {
                 return { ...textResult(err instanceof Error ? err.message : String(err)), isError: true };
             }
-            const { stdout, combined, code, spawnError } = await spawnRebase(argv);
+            const { stdout, combined, code, spawnError } = await spawnCorabase(argv);
             if (spawnError) return { ...textResult(`Error spawning command: ${spawnError}`), isError: true };
             const result = parseCloudProvisionResult(stdout);
             if (!result) {

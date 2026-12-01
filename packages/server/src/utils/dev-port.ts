@@ -357,7 +357,7 @@ function processAlive(pid: number): boolean {
  * all is the mark. The dev files are named for that server and describe it
  * first.
  */
-function startedByRebaseDev(env: NodeJS.ProcessEnv = process.env): boolean {
+function startedByCorabaseDev(env: NodeJS.ProcessEnv = process.env): boolean {
     return parseEnvBoolean(env.CORABASE_DEV_PORT_EXPLICIT) !== undefined;
 }
 
@@ -382,7 +382,7 @@ let lastBoundDevPort: number | undefined;
  * Never in production, where `cora dev` is not the one deciding.
  */
 export function devLoopbackOrigin(env: NodeJS.ProcessEnv = process.env): string | undefined {
-    if (env.NODE_ENV === "production" || !startedByRebaseDev(env)) return undefined;
+    if (env.NODE_ENV === "production" || !startedByCorabaseDev(env)) return undefined;
     const requested = Number(env.PORT);
     const port = lastBoundDevPort ?? (Number.isInteger(requested) && requested > 0 && requested < 65536 ? requested : undefined);
     return port === undefined ? undefined : `http://localhost:${port}`;
@@ -407,7 +407,7 @@ export function devLoopbackOrigin(env: NodeJS.ProcessEnv = process.env): string 
  * every case: they are its own.
  */
 async function heldByAnotherServer(dir: string, bound: number): Promise<boolean> {
-    if (startedByRebaseDev()) return false;
+    if (startedByCorabaseDev()) return false;
     const owner = readStateOwner(dir);
     if (!owner || owner.pid === null || owner.pid === process.pid) return false;
     if (owner.port === null || owner.port === bound) return false;
@@ -484,11 +484,11 @@ export function cleanupDevPortFile(dir: string): void {
  */
 function writeStateFile(projectRoot: string, port: number, serviceKey?: string): void {
     try {
-        const rebaseDir = path.join(projectRoot, ".rebase");
-        if (!fs.existsSync(rebaseDir)) {
-            fs.mkdirSync(rebaseDir, { recursive: true });
+        const corabaseDir = path.join(projectRoot, ".rebase");
+        if (!fs.existsSync(corabaseDir)) {
+            fs.mkdirSync(corabaseDir, { recursive: true });
         }
-        const stateFile = path.join(rebaseDir, "state.json");
+        const stateFile = path.join(corabaseDir, "state.json");
         const state: Record<string, unknown> = {
             port,
             baseUrl: `http://localhost:${port}`,

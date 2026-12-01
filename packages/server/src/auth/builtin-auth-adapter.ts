@@ -1,5 +1,5 @@
 /**
- * RebaseBuiltinAuthAdapter
+ * CorabaseBuiltinAuthAdapter
  *
  * Wraps Corabase's existing built-in JWT auth system (routes, middleware, user/role
  * management) into the `AuthAdapter` interface. This is the default adapter used
@@ -52,7 +52,7 @@ import { warnIfDatabaseClosed } from "../api/closed-database";
  * Configuration for the built-in Corabase auth adapter.
  *
  * This mirrors the existing `CorabaseAuthConfig` — users pass this and
- * server auto-wraps it in a `RebaseBuiltinAuthAdapter`.
+ * server auto-wraps it in a `CorabaseBuiltinAuthAdapter`.
  */
 export interface BuiltinAuthAdapterConfig {
     /** The bootstrapper-provided auth repository (users, roles, tokens). */

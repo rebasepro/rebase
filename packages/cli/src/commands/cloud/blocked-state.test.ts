@@ -203,7 +203,7 @@ describe("readAuthConfig", () => {
         expect(await readAuthConfig("https://shop.example.com", fine)).toEqual({});
         const down = (async () => { throw new Error("ECONNREFUSED"); }) as typeof fetch;
         expect(await readAuthConfig("shop.rebase.app", down)).toBeUndefined();
-        const notRebase = (async () => new Response("<html>", { status: 404 })) as typeof fetch;
-        expect(await readAuthConfig("shop.rebase.app", notRebase)).toBeUndefined();
+        const notCorabase = (async () => new Response("<html>", { status: 404 })) as typeof fetch;
+        expect(await readAuthConfig("shop.rebase.app", notCorabase)).toBeUndefined();
     });
 });

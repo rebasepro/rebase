@@ -3,7 +3,7 @@ import React from "react";
 import type { CollectionActionsProps, SelectionController, TableController } from "../collections";
 import type { PluginFormActionProps, PluginGenericProps, PluginHomePageActionsProps, PluginHomePageAdditionalCardsProps } from "./plugins";
 import type { Property } from "./properties";
-import type { CorabaseContext } from "../rebase_context";
+import type { CorabaseContext } from "../corabase_context";
 import type { AdminCollection } from "@corabase/cms-types";
 
 /**

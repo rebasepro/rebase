@@ -50,7 +50,7 @@ function Probe({ seen }: { seen: (UserConfigurationPersistence | undefined)[] })
     return null;
 }
 
-function renderUnderRebase(seen: (UserConfigurationPersistence | undefined)[], persistence?: UserConfigurationPersistence) {
+function renderUnderCorabase(seen: (UserConfigurationPersistence | undefined)[], persistence?: UserConfigurationPersistence) {
     return render(
         <Corabase authController={mockAuthController}
                 client={client}
@@ -69,7 +69,7 @@ describe("user configuration persistence", () => {
 
     it("is provided to the views even when the app passes none", () => {
         const seen: (UserConfigurationPersistence | undefined)[] = [];
-        renderUnderRebase(seen);
+        renderUnderCorabase(seen);
 
         const persistence = seen.at(-1);
         expect(persistence).toBeDefined();
@@ -92,14 +92,14 @@ describe("user configuration persistence", () => {
             setCollapsedGroups: jest.fn()
         };
         const seen: (UserConfigurationPersistence | undefined)[] = [];
-        renderUnderRebase(seen, own);
+        renderUnderCorabase(seen, own);
 
         expect(seen.at(-1)).toBe(own);
     });
 
     it("merges a write into what is already stored", () => {
         const seen: (UserConfigurationPersistence | undefined)[] = [];
-        renderUnderRebase(seen);
+        renderUnderCorabase(seen);
         const persistence = seen.at(-1)!;
 
         act(() => persistence.saveTablePreferences("products", { defaultViewMode: "table" }));
@@ -121,7 +121,7 @@ describe("user configuration persistence", () => {
 
     it("hands the views a new controller after a write, so they re-read it", () => {
         const seen: (UserConfigurationPersistence | undefined)[] = [];
-        renderUnderRebase(seen);
+        renderUnderCorabase(seen);
 
         // After mount, so the store's own start-up reads are not what moves it.
         const before = seen.at(-1)!;
@@ -135,7 +135,7 @@ describe("user configuration persistence", () => {
     it("ignores what an older panel stored, or anything that is not a preference", () => {
         localStorage.setItem("table_preferences::products", JSON.stringify({ properties: { name: { admin: { columnWidth: 1 } } } }));
         const seen: (UserConfigurationPersistence | undefined)[] = [];
-        renderUnderRebase(seen);
+        renderUnderCorabase(seen);
         expect(seen.at(-1)!.getTablePreferences("products")).toEqual({});
     });
 });

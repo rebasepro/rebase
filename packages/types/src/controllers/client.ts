@@ -40,7 +40,7 @@ export interface CorabaseSession {
 /**
  * Access and refresh token pair returned by authentication endpoints.
  *
- * Replaces the former `RebaseTokens` (client) and `AuthTokens` (auth) types,
+ * Replaces the former `CorabaseTokens` (client) and `AuthTokens` (auth) types,
  * which had identical shapes.
  *
  * @group Auth

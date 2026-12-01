@@ -4,7 +4,7 @@ import type { CorabaseAuthViewConfig } from "@corabase/cms-types";
 
 /**
  * Declarative component to configure authentication in Corabase.
- * Renders nothing — purely registers config into the RebaseRegistry.
+ * Renders nothing — purely registers config into the CorabaseRegistry.
  *
  * This is a framework-level component that lives in core since
  * authentication is cross-cutting (admin, Studio, any app area).

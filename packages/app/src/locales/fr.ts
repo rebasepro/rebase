@@ -938,7 +938,7 @@ export const fr: CorabaseTranslations = {
     settings_sample_theme_components: "Exemples de composants du thème",
     settings_drag_drop_logo: "Glissez-déposez votre logo ici",
     settings_security_rules: "Règles de sécurité",
-    settings_security_rules_description: "Corabase utilise les règles de sécurité Firebase pour restreindre l'accès aux données. Lors de la création d'un utilisateur via Corabase, l'attribut personnalisé rebaseUser est ajouté à l'utilisateur dans le projet client. En ajoutant les règles de sécurité suivantes, vous garantissez que les utilisateurs Corabase peuvent accéder aux données via Corabase.",
+    settings_security_rules_description: "Corabase utilise les règles de sécurité Firebase pour restreindre l'accès aux données. Lors de la création d'un utilisateur via Corabase, l'attribut personnalisé corabaseUser est ajouté à l'utilisateur dans le projet client. En ajoutant les règles de sécurité suivantes, vous garantissez que les utilisateurs Corabase peuvent accéder aux données via Corabase.",
     settings_security_rules_add_domain: "N'oubliez pas d'ajouter le domaine {{domain}} aux domaines autorisés de votre fournisseur",
     settings_security_rules_caption: "Ces règles restreignent l'accès aux données aux seuls utilisateurs Corabase, mais n'appliquent pas les permissions au niveau de la base de données. Les permissions sont appliquées côté frontend, ce qui convient à la plupart des projets. Si vous devez appliquer les permissions au niveau de la base de données, vous pouvez modifier ces règles de sécurité. Les rôles attribués à un utilisateur sont définis comme attributs personnalisés dans le jeton d'authentification Firebase, vous pouvez donc les utiliser dans vos règles de sécurité.",
 

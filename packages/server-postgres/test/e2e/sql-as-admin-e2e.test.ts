@@ -23,7 +23,7 @@ import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter, createPostgresBootstrapper, createPostgresDatabaseConnection, openCorabase, type OpenedCorabase } from "../../src/index.js";
-import { defineFunction, initializeCorabaseBackend, rebase as serverRebase, _resetCorabaseMock } from "../../../server/src/index.js";
+import { defineFunction, initializeCorabaseBackend, rebase as serverCorabase, _resetCorabaseMock } from "../../../server/src/index.js";
 import type { HonoEnv } from "../../../server/src/api/types.js";
 import { Hono } from "hono";
 import { tablesFrom, tablesFromCollections } from "../helpers/tables.js";
@@ -245,7 +245,7 @@ describe("rebase.sqlAsAdmin in a function, on a backend with auth (E2E)", () => 
             fn.get("/", async (c) => {
                 const sql = c.req.query("sql") ?? "";
                 try {
-                    return c.json({ rows: await serverRebase.sqlAsAdmin(sql) });
+                    return c.json({ rows: await serverCorabase.sqlAsAdmin(sql) });
                 } catch (error) {
                     const cause = (error as { cause?: { code?: string } }).cause;
                     return c.json({ code: (error as { code?: string }).code ?? cause?.code ?? "unknown" });

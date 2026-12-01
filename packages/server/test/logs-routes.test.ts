@@ -8,7 +8,7 @@ import logsRoutes, { logMiddleware, addLog, logBuffer, sourceForRequestPath } fr
  * was never mounted and nothing ever fed the buffer, so the view polled a route
  * that did not exist and rendered "No log entries yet" forever.
  *
- * These tests compose the pieces the way `configureMiddlewares` and `initRebase`
+ * These tests compose the pieces the way `configureMiddlewares` and `initCorabase`
  * now do — record requests through `logMiddleware`, serve them from the router
  * mounted at `/api/logs`.
  */

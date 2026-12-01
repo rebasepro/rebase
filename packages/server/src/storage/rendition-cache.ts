@@ -179,7 +179,7 @@ export function createDurableRenditionCache(): DurableRenditionCache {
                     }),
                     key,
                     bucket,
-                    metadata: { contentType: rendition.contentType, rebaseRendition: "1" },
+                    metadata: { contentType: rendition.contentType, corabaseRendition: "1" },
                     // Never public. A rendition inherits the source object's
                     // access, and the source is checked on the way in; placing
                     // it under the public prefix would publish a derivative of

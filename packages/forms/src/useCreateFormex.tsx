@@ -3,7 +3,7 @@ import { getIn, setIn } from "./utils";
 import { deepEqual as equal } from "fast-equals";
 
 import { FormexController, FormexResetProps } from "./types";
-import { rebaseEdits } from "./rebase";
+import { replayEdits } from "./replay-edits";
 
 /**
  * One step of the form's undo history.
@@ -398,14 +398,14 @@ export function useCreateFormex<T = any>({
         initialValuesRef.current = initialValues;
 
         if (modified) {
-            const { values: rebased, conflicts } = rebaseEdits(previousBaseline, initialValues, valuesRef.current);
+            const { values: rebased, conflicts } = replayEdits(previousBaseline, initialValues, valuesRef.current);
             valuesRef.current = rebased;
             setValuesInner(rebased);
             // Undo must not step back into a stale copy of an untouched field
             // either, so the history is rebased the same way.
             historyRef.current = historyRef.current.map((entry) => ({
                 ...entry,
-                values: rebaseEdits(previousBaseline, initialValues, entry.values).values
+                values: replayEdits(previousBaseline, initialValues, entry.values).values
             }));
             setDirty(!equal(initialValues, rebased));
             if (conflicts.length > 0) {

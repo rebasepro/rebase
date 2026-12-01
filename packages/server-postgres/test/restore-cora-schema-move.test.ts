@@ -35,9 +35,9 @@ const LIST_040 = `;
 221; 1259 16408 TABLE public songs app
 `;
 
-const MOVED = { cora: true, legacyRebase: false };
-const STILL_039 = { cora: false, legacyRebase: true };
-const FRESH = { cora: false, legacyRebase: false };
+const MOVED = { cora: true, legacySchema: false };
+const STILL_039 = { cora: false, legacySchema: true };
+const FRESH = { cora: false, legacySchema: false };
 
 describe("a backup and a target on opposite sides of the 0.40 move", () => {
     const dump039 = parseDumpObjects(LIST_039);
@@ -47,7 +47,7 @@ describe("a backup and a target on opposite sides of the 0.40 move", () => {
         expect(findCorabaseSchemaMove(dump039, MOVED)).toEqual({ backup: "pre-0.40", drop: "cora" });
         expect(findCorabaseSchemaMove(dump040, STILL_039)).toEqual({ backup: "0.40", drop: "rebase" });
         // A database holding both (the conflict) is a target of either.
-        expect(findCorabaseSchemaMove(dump039, { cora: true, legacyRebase: true })).toEqual({ backup: "pre-0.40", drop: "cora" });
+        expect(findCorabaseSchemaMove(dump039, { cora: true, legacySchema: true })).toEqual({ backup: "pre-0.40", drop: "cora" });
     });
 
     it("finds nothing when they agree, the target is new, or the backup holds neither schema", () => {
@@ -56,7 +56,7 @@ describe("a backup and a target on opposite sides of the 0.40 move", () => {
         expect(findCorabaseSchemaMove(dump039, FRESH)).toBeNull();
         expect(findCorabaseSchemaMove(dump040, FRESH)).toBeNull();
         const publicOnly = parseDumpObjects("221; 1259 16408 TABLE public songs app\n");
-        expect(findCorabaseSchemaMove(publicOnly, { cora: true, legacyRebase: true })).toBeNull();
+        expect(findCorabaseSchemaMove(publicOnly, { cora: true, legacySchema: true })).toBeNull();
     });
 
     it("with --clean, drops the moved database's cora with the backup's rebase", () => {

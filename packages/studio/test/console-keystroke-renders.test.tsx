@@ -101,7 +101,7 @@ const databaseAdmin = {
     fetchAvailableRoles: async () => ["postgres"],
     fetchCurrentDatabase: async () => "app"
 };
-const rebaseContext = { databaseAdmin, authController: { user: { uid: "admin-1", email: "admin@example.test", displayName: null, roles: ["admin"] } } };
+const corabaseContext = { databaseAdmin, authController: { user: { uid: "admin-1", email: "admin@example.test", displayName: null, roles: ["admin"] } } };
 const translation = { t: (key: string) => key, i18n: { language: "en" } };
 const registry = { getCollection: () => undefined };
 const served = readyTables(compileTables([
@@ -118,7 +118,7 @@ const appClient = { admin: { listUsersPaginated: async () => ({ users: [], total
 jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => ({ codebase: true }),
     useTranslation: () => translation,
-    useCorabaseContext: () => rebaseContext,
+    useCorabaseContext: () => corabaseContext,
     useCorabaseClient: () => appClient,
     useApiConfig: () => apiConfig,
     useApiBase: () => "http://api.test/api",

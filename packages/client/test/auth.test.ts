@@ -7,8 +7,8 @@ import { createMockTransport as createSharedMockTransport, type RequestAnswer } 
 import { jsonResponse } from "./support/responses";
 
 // Compile-time assertions: CorabaseSession from client and types are the same type
-const _assertSameType1: TypesRebaseSession = {} as CorabaseSession;
-const _assertSameType2: CorabaseSession = {} as TypesRebaseSession;
+const _assertSameType1: TypesCorabaseSession = {} as CorabaseSession;
+const _assertSameType2: CorabaseSession = {} as TypesCorabaseSession;
 void _assertSameType1; void _assertSameType2;
 
 /** The fetch the auth methods that bypass `request` call, answering real Responses. */

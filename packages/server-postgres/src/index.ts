@@ -40,7 +40,7 @@ export type { PostgresDriverConfig, PostgresDriverInternals } from "./PostgresBo
 // The type of `PostgresDriverConfig.readRouting`.
 export type { ReadRoutingOptions } from "./read-routing";
 export * from "./PostgresAdapter";
-export * from "./open-rebase";
+export * from "./open-corabase";
 export { assertDbCommandLine } from "./db-command-line";
 /**
  * `cora db schema-rename [--revert] --database-url <url>`, run by the CLI's own

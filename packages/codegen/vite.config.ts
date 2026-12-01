@@ -16,7 +16,7 @@ export default defineConfig(() => ({
             // ESM only — this is an ESM-first framework; no UMD/CJS output.
             formats: ["es"],
             entry: path.resolve(__dirname, "src/index.ts"),
-            name: "RebaseSDKGenerator",
+            name: "CorabaseSDKGenerator",
             fileName: (format) => `index.${format}.js`
         },
         minify: false,

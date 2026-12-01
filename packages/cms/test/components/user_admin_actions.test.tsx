@@ -44,13 +44,13 @@ import {
     resetMfaAction,
     ResetMfaActionDialog
 } from "../../src/components/common/default_entity_actions";
-import { fakeAuthController, fakeRebaseContext, fakeUser } from "../helpers/fakes";
+import { fakeAuthController, fakeCorabaseContext, fakeUser } from "../helpers/fakes";
 import { fakeFetch, jsonResponse } from "../helpers/http";
 
 const target = { row: { id: "u-2", email: "member@corp.com" }, id: "u-2", path: "users" };
 /** The context of a signed-in administrator holding `heldScopes`, as the auth controller reports them. */
 const contextFor = (heldScopes: string[] | undefined, uid = "admin-1") =>
-    fakeRebaseContext({ authController: Object.assign(fakeAuthController({ user: fakeUser(uid) }), { heldScopes }) });
+    fakeCorabaseContext({ authController: Object.assign(fakeAuthController({ user: fakeUser(uid) }), { heldScopes }) });
 
 describe("who is offered the user admin actions", () => {
     test("the MFA reset needs users:write, as its route does", () => {

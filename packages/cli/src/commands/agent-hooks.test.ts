@@ -118,7 +118,7 @@ describe("installAgentHooks", () => {
 
 describe("post-edit-collection.sh", () => {
     /** A stand-in CLI: records that it ran, prints `output`, exits `code`. */
-    function fakeRebase(code: number, output: string): void {
+    function fakeCorabase(code: number, output: string): void {
         const bin = path.join(project, "node_modules", ".bin");
         fs.mkdirSync(bin, { recursive: true });
         fs.writeFileSync(path.join(project, "output.txt"), output);
@@ -139,14 +139,14 @@ describe("post-edit-collection.sh", () => {
     }
 
     it("ignores an edit outside backend/schema and frontend/src/cms without running anything", () => {
-        fakeRebase(1, "should not run");
+        fakeCorabase(1, "should not run");
         const result = runHook(path.join(project, "frontend", "src", "App.tsx"));
         expect(result.status).toBe(0);
         expect(fs.existsSync(path.join(project, "ran"))).toBe(false);
     });
 
     it("runs `cora verify --quiet` after a table edit and stays silent when it passes", () => {
-        fakeRebase(0, "");
+        fakeCorabase(0, "");
         const result = runHook(path.join(project, "backend", "schema", "posts.ts"));
         expect(result.status).toBe(0);
         expect(fs.readFileSync(path.join(project, "ran"), "utf-8").trim()).toBe("verify --quiet");
@@ -155,7 +155,7 @@ describe("post-edit-collection.sh", () => {
 
     it("hands the verifier's findings to the agent with exit 2 when it fails", () => {
         const finding = "✗ backend/schema/posts.ts → posts.rls  `rls: []` denies everyone: write \"admin-only\".";
-        fakeRebase(1, finding);
+        fakeCorabase(1, finding);
         const result = runHook(path.join(project, "backend", "schema", "posts.ts"));
         expect(result.status).toBe(2);
         expect(result.stderr).toContain("cora verify failed after editing backend/schema/posts.ts");
@@ -164,14 +164,14 @@ describe("post-edit-collection.sh", () => {
     });
 
     it("checks an edit to a table's customization in frontend/src/cms", () => {
-        fakeRebase(0, "");
+        fakeCorabase(0, "");
         const result = runHook(path.join(project, "frontend", "src", "cms", "posts.tsx"));
         expect(result.status).toBe(0);
         expect(fs.readFileSync(path.join(project, "ran"), "utf-8").trim()).toBe("verify --quiet");
     });
 
     it("does not block the edit when the project's CLI predates `cora verify`", () => {
-        fakeRebase(1, "✗ Unknown command \"verify\" — did you mean `version`? Run `cora --help` for the rest.");
+        fakeCorabase(1, "✗ Unknown command \"verify\" — did you mean `version`? Run `cora --help` for the rest.");
         const result = runHook(path.join(project, "backend", "schema", "posts.ts"));
         expect(result.status).toBe(0);
         expect(result.stderr).toContain("predates `cora verify`");
@@ -182,7 +182,7 @@ describe("post-edit-collection.sh", () => {
         fs.writeFileSync(path.join(project, "corabase.json"), JSON.stringify({
             corabase: "^1", apps: { backend: { type: "backend", runtime: "managed", tables: "./db/tables/" } }
         }));
-        fakeRebase(1, "✗ db/tables/posts.ts → posts.rls  missing.");
+        fakeCorabase(1, "✗ db/tables/posts.ts → posts.rls  missing.");
         const result = runHook(path.join(project, "db", "tables", "posts.ts"));
         expect(result.status).toBe(2);
         expect(fs.readFileSync(path.join(project, "ran"), "utf-8").trim()).toBe("verify --quiet");
@@ -216,7 +216,7 @@ describe("post-edit-collection.sh", () => {
     });
 
     it("checks an edit Claude Code reports with a Windows path", () => {
-        fakeRebase(1, "✗ backend/schema/posts.ts → posts.rls  missing.");
+        fakeCorabase(1, "✗ backend/schema/posts.ts → posts.rls  missing.");
         const result = runHook("C:\\Users\\me\\shop\\backend\\schema\\posts.ts");
         expect(result.status).toBe(2);
         expect(fs.readFileSync(path.join(project, "ran"), "utf-8").trim()).toBe("verify --quiet");

@@ -43,7 +43,7 @@ function stubs() {
     return { addClient: realtime.addClient, realtime, driver: fakeDataDriver() };
 }
 
-function rebaseSocketOn(server: Server, path?: string) {
+function corabaseSocketOn(server: Server, path?: string) {
     const { addClient, realtime, driver } = stubs();
     createPostgresWebSocket(server, realtime, driver, { requireAuth: false }, undefined, path === undefined ? undefined : { path });
     return { addClient };
@@ -101,13 +101,13 @@ describe("the realtime socket answers its own path, and only that", () => {
         ["the host's socket mounted first", "host-first"]
     ])("a host's own WebSocket on /chat works beside it (%s)", async (_label, order) => {
         const server = createServer();
-        let rebase: ReturnType<typeof rebaseSocketOn>;
+        let rebase: ReturnType<typeof corabaseSocketOn>;
         if (order === "rebase-first") {
-            rebase = rebaseSocketOn(server);
+            rebase = corabaseSocketOn(server);
             hostChatOn(server);
         } else {
             hostChatOn(server);
-            rebase = rebaseSocketOn(server);
+            rebase = corabaseSocketOn(server);
         }
         const port = await listen(server);
 
@@ -123,7 +123,7 @@ describe("the realtime socket answers its own path, and only that", () => {
 
     it("an upgrade nothing else claims is answered 404, not left hanging", async () => {
         const server = createServer();
-        const rebase = rebaseSocketOn(server);
+        const rebase = corabaseSocketOn(server);
         const port = await listen(server);
 
         expect(await answer(port, "/elsewhere")).toBe("refused 404");
@@ -133,7 +133,7 @@ describe("the realtime socket answers its own path, and only that", () => {
 
     it("answers on the configured path, ignoring a trailing slash and the query", async () => {
         const server = createServer();
-        const rebase = rebaseSocketOn(server, "/app");
+        const rebase = corabaseSocketOn(server, "/app");
         const port = await listen(server);
 
         for (const path of ["/app", "/app/", "/app?rebase_caps=heartbeat"]) {
@@ -151,7 +151,7 @@ describe("the realtime socket answers its own path, and only that", () => {
         // no route claims is handed to them — so the socket's listener runs
         // while it is not registered, and the dispatcher is the only one.
         const server = createServer();
-        const rebase = rebaseSocketOn(server);
+        const rebase = corabaseSocketOn(server);
 
         const studio = new WebSocketServer({ noServer: true });
         studio.on("connection", (socket) => socket.send("studio-hello"));

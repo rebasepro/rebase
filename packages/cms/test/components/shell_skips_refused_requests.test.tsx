@@ -140,10 +140,10 @@ function Settled() {
     return known ? <span data-testid="settled"/> : null;
 }
 
-function Shell({ rebaseClient }: { rebaseClient: CorabaseClient }) {
-    const authController = useCorabaseAuthController({ client: rebaseClient });
+function Shell({ corabaseClient }: { corabaseClient: CorabaseClient }) {
+    const authController = useCorabaseAuthController({ client: corabaseClient });
     return (
-        <Corabase client={rebaseClient} authController={authController}>
+        <Corabase client={corabaseClient} authController={authController}>
             <CorabaseCMS tables={tables} collectionEditor={true}/>
             <CorabaseNavigation>
                 <Settled/>
@@ -154,10 +154,10 @@ function Shell({ rebaseClient }: { rebaseClient: CorabaseClient }) {
 
 async function mountShell(backend: Backend) {
     serve(backend);
-    const rebaseClient = client();
+    const corabaseClient = client();
     // A data router, as the app has: the shell blocks navigation away from
     // unsaved forms, and that needs one.
-    const router = createMemoryRouter([{ path: "*", element: <Shell rebaseClient={rebaseClient}/> }]);
+    const router = createMemoryRouter([{ path: "*", element: <Shell corabaseClient={corabaseClient}/> }]);
     render(<RouterProvider router={router}/>);
     await screen.findByTestId("settled");
     // Let the effects of the render that settled it run, and the requests
@@ -166,9 +166,9 @@ async function mountShell(backend: Backend) {
 }
 
 /** `<Corabase client>` alone: the panel builds its own controller, which reports no scopes. */
-function ShellWithItsOwnController({ rebaseClient }: { rebaseClient: CorabaseClient }) {
+function ShellWithItsOwnController({ corabaseClient }: { corabaseClient: CorabaseClient }) {
     return (
-        <Corabase client={rebaseClient}>
+        <Corabase client={corabaseClient}>
             <CorabaseCMS tables={tables} collectionEditor={true}/>
             <CorabaseNavigation>{null}</CorabaseNavigation>
         </Corabase>
@@ -210,10 +210,10 @@ describe("the shell's requests on load", () => {
         // Gating on scopes the controller cannot report would take the
         // collection editor away from every app built this way.
         serve({ held: [], storage: false });
-        const rebaseClient = client();
+        const corabaseClient = client();
         const router = createMemoryRouter([{
             path: "*",
-            element: <ShellWithItsOwnController rebaseClient={rebaseClient}/>
+            element: <ShellWithItsOwnController corabaseClient={corabaseClient}/>
         }]);
         render(<RouterProvider router={router}/>);
 

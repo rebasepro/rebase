@@ -86,7 +86,7 @@ jest.mock("../../src/hooks/navigation/contexts/UrlContext", () => ({
 
 import { CollectionViewBinding } from "../../src/components/CollectionViewBinding/CollectionViewBinding";
 import { copyEntityAction } from "../../src/components/common/default_entity_actions";
-import { fakeRebaseContext, fakeSidePanelController, fakeUrlController } from "../helpers/fakes";
+import { fakeCorabaseContext, fakeSidePanelController, fakeUrlController } from "../helpers/fakes";
 
 describe("the collection count, after a record is created in the side panel", () => {
 
@@ -125,7 +125,7 @@ describe("the collection count, after a record is created in the side panel", ()
             row: { id: "1", name: "Chair" },
             id: "1",
             path: "products",
-            context: fakeRebaseContext({ urlController: fakeUrlController() }),
+            context: fakeCorabaseContext({ urlController: fakeUrlController() }),
             sidePanelController: panels,
             onCollectionChange,
             openEntityMode: "side_panel"

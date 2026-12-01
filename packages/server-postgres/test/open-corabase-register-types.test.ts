@@ -9,7 +9,7 @@
  * case compiles a program of its own — this checkout's sources, through the
  * `paths` of `tsconfig.typecheck.json` — around one probe file, which is what a
  * project's script is, and reads that file's diagnostics. The explicit
- * `openCorabase<Database>()` form is asserted in `open-rebase-types.type-test.ts`.
+ * `openCorabase<Database>()` form is asserted in `open-corabase-types.type-test.ts`.
  */
 import * as fs from "node:fs";
 import * as os from "node:os";

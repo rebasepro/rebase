@@ -635,11 +635,11 @@ export function Corabase<USER extends User, DB = unknown>(props: CorabaseProps<U
                                             <DialogsProvider>
                                                 <SchemaDriftProvider>
                                                 <CorabaseRegistryProvider>
-                                                    <RebaseInternal
+                                                    <CorabaseInternal
                                                         loading={loading}
                                                         resetKey={simulationResetKey}>
                                                         {children}
-                                                    </RebaseInternal>
+                                                    </CorabaseInternal>
                                                 </CorabaseRegistryProvider>
                                                 </SchemaDriftProvider>
                                             </DialogsProvider>
@@ -684,7 +684,7 @@ export function Corabase<USER extends User, DB = unknown>(props: CorabaseProps<U
 
 }
 
-function RebaseInternal({
+function CorabaseInternal({
     loading,
     resetKey,
     children

@@ -5,7 +5,7 @@
  * The hybrid app of POSTGRES-FIRST.md §6.3, rendered as written:
  *
  * ```tsx
- * <Corabase client={rebaseClient} dataSources={[firestoreSource]} authController={authController}>
+ * <Corabase client={corabaseClient} dataSources={[firestoreSource]} authController={authController}>
  *     <CorabaseAuth/>
  *     <CorabaseCMS tableCustomizations={[postsCms]} externalCollections={[firestoreEvents]}/>
  *     <CorabaseShell title="Acme Ops"/>
@@ -207,7 +207,7 @@ const authClient: AuthClient = {
     refreshSession: async () => { throw new Error("no session to refresh in this test"); }
 };
 
-const rebaseClient: CorabaseClient = {
+const corabaseClient: CorabaseClient = {
     data: buildSdkData(postgresDriver),
     auth: authClient,
     schema
@@ -228,7 +228,7 @@ const authController: AuthController = {
 
 function App() {
     return (
-        <Corabase client={rebaseClient} dataSources={[firestoreSource]} authController={authController} storageSource={fakeStorageSource()}>
+        <Corabase client={corabaseClient} dataSources={[firestoreSource]} authController={authController} storageSource={fakeStorageSource()}>
             <CorabaseAuth/>
             <CorabaseCMS tableCustomizations={[postsCms]} externalCollections={[firestoreEvents]}/>
             <CorabaseShell title="Acme Ops"/>
@@ -370,7 +370,7 @@ describe("<CorabaseCMS tableCustomizations externalCollections> (§6.3)", () => 
         jest.spyOn(console, "error").mockImplementation(() => undefined);
         function Clashing() {
             return (
-                <Corabase client={rebaseClient} dataSources={[firestoreSource]} authController={authController} storageSource={fakeStorageSource()}>
+                <Corabase client={corabaseClient} dataSources={[firestoreSource]} authController={authController} storageSource={fakeStorageSource()}>
                     <CorabaseCMS externalCollections={[clash]}/>
                     <CorabaseShell title="Acme Ops"/>
                 </Corabase>

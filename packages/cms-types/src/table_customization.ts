@@ -85,7 +85,7 @@ import type {
     SelectionController,
     ViewMode
 } from "./collections";
-import type { CorabaseContext } from "./rebase_context";
+import type { CorabaseContext } from "./corabase_context";
 import type { CollectionCustomView, CollectionCustomViewParams } from "./types/collection_views";
 import type { CollectionComponentName, FilterFieldBindingProps } from "./types/component_overrides";
 import type { EntityAction, EntityActionClickProps } from "./types/entity_actions";

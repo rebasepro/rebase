@@ -3,7 +3,7 @@ import React from "react";
 import type { SelectionController } from "../collections";
 import type { FormContext } from "./entity_views";
 import type { User } from "@corabase/types";
-import type { CorabaseContext } from "../rebase_context";
+import type { CorabaseContext } from "../corabase_context";
 import type { SidePanelController } from "../controllers/side_panel_controller";
 import type { AdminCollection } from "@corabase/cms-types";
 

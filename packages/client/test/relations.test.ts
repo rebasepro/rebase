@@ -29,7 +29,7 @@ afterEach(() => {
 });
 
 const createCorabaseClient = (options: any) => {
-    const client = _createRebaseClient(options);
+    const client = _createCorabaseClient(options);
     testClients.push(client);
     return client;
 };

@@ -99,7 +99,7 @@ export function setCorabaseEmbedHost(host: CorabaseEmbedHost | undefined): void 
 }
 
 /** The embed host, outside React. */
-function getRebaseEmbedHost(): CorabaseEmbedHost | undefined {
+function getCorabaseEmbedHost(): CorabaseEmbedHost | undefined {
     return current;
 }
 
@@ -112,7 +112,7 @@ function subscribe(listener: () => void): () => void {
 
 /** @internal The embed host, re-rendering when it changes; `undefined` outside an embedding. */
 export function useCorabaseEmbedHost(): CorabaseEmbedHost | undefined {
-    return useSyncExternalStore(subscribe, getRebaseEmbedHost, getRebaseEmbedHost);
+    return useSyncExternalStore(subscribe, getCorabaseEmbedHost, getCorabaseEmbedHost);
 }
 
 // The pre-Corabase names, kept so code written against them still compiles.

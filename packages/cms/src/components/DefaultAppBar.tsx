@@ -130,8 +130,8 @@ export const DefaultAppBar = function DefaultAppBar({
     // they are told apart by *where* they render rather than by their props: a
     // cross-collection search belongs beside the breadcrumbs, where a search
     // box goes, and a toolbar action belongs with the other actions at the end.
-    const rebaseContext = useCorabaseContext();
-    const slotProps = React.useMemo(() => ({ context: rebaseContext }), [rebaseContext]);
+    const corabaseContext = useCorabaseContext();
+    const slotProps = React.useMemo(() => ({ context: corabaseContext }), [corabaseContext]);
     const globalSearch = useSlot("global.search", slotProps);
     const shellToolbar = useSlot("shell.toolbar", slotProps);
 

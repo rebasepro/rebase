@@ -20,7 +20,7 @@ export * from "./admin_block";
 export * from "./table_customization";
 // The collection editor's edits to a `defineFirestoreCollection` call.
 export * from "./firestore_collection_patch";
-export * from "./rebase_context";
+export * from "./corabase_context";
 export * from "./types";
 export * from "./controllers";
 // The view-model helpers the panel runs on (resolution, defaults, conditions, permissions).

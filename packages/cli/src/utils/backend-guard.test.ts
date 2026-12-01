@@ -24,9 +24,9 @@ describe("readViteConfigGuard", () => {
     });
 
     it("is guarded under the pre-0.39 names, before and after `cora upgrade` rewrites the import path", () => {
-        expect(read("import { rebaseBackendGuard } from \"@rebasepro/app/vitePlugin\";\nexport default { plugins: [rebaseBackendGuard()] };")).toBe("guarded");
-        expect(read("import { rebaseBackendGuard } from \"@corabase/app/vitePlugin\";\nexport default { plugins: [rebaseBackendGuard()] };")).toBe("guarded");
-        expect(read("import * as guards from \"@rebasepro/app/vitePlugin\";\nexport default { plugins: [guards.rebaseBackendGuard()] };")).toBe("guarded");
+        expect(read("import { corabaseBackendGuard } from \"@rebasepro/app/vitePlugin\";\nexport default { plugins: [corabaseBackendGuard()] };")).toBe("guarded");
+        expect(read("import { corabaseBackendGuard } from \"@corabase/app/vitePlugin\";\nexport default { plugins: [corabaseBackendGuard()] };")).toBe("guarded");
+        expect(read("import * as guards from \"@rebasepro/app/vitePlugin\";\nexport default { plugins: [guards.corabaseBackendGuard()] };")).toBe("guarded");
     });
 
     it("is missing when the guard is only imported, only mentioned, or imported from elsewhere", () => {

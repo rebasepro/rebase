@@ -10,7 +10,7 @@
  */
 import {
     confirmRestore,
-    excludesRebaseSchema,
+    excludesCorabaseSchema,
     parseBackupLine,
     parseRestoreLine,
     schemaPatternRegex,
@@ -114,14 +114,14 @@ describe("db backup", () => {
         "r+ebase", "reb[a-z]se", "re[a-z]{2}se", "\\w+", "[^x]ebase", "\"re\"base", "Re\"base\"", "re(b|x)ase",
         "shop.[r]ebase"
     ])("refuses the regular-expression spelling %s", (pattern) => {
-        expect(excludesRebaseSchema(pattern)).toBe(true);
+        expect(excludesCorabaseSchema(pattern)).toBe(true);
         expect(() => parseBackupLine(["db", "backup", "--exclude-schema", pattern])).toThrow(/leaves out the cora schema/);
     });
 
     it.each([
         "\"rebase*\"", "\"[r]ebase\"", "\"(rebase)\"", "\"REBASE\"", "rebase$", "rebase[]", "[x]ebase", "reb\\.se"
     ])("leaves %s, which pg_dump does not match to rebase, alone", (pattern) => {
-        expect(excludesRebaseSchema(pattern)).toBe(false);
+        expect(excludesCorabaseSchema(pattern)).toBe(false);
     });
 });
 

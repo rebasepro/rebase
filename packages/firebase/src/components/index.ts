@@ -1,3 +1,3 @@
-export * from "./RebaseFirebaseApp";
-export * from "./RebaseFirebaseAppProps";
+export * from "./CorabaseFirebaseApp";
+export * from "./CorabaseFirebaseAppProps";
 export * from "./FirebaseLoginView";

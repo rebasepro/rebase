@@ -1,6 +1,6 @@
 import { deleteEntityWithCallbacks } from "../src/hooks/data/delete";
 import type { AdminCollection, CorabaseContext, CollectionCallbacks, Entity, CorabaseData } from "@corabase/cms-types";
-import { fakeTableAccessor, rebaseDataOver } from "./helpers/fakes";
+import { fakeTableAccessor, corabaseDataOver } from "./helpers/fakes";
 
 /**
  * `deleteEntityWithCallbacks` has been named that since it was written and ran
@@ -31,7 +31,7 @@ describe("deleteEntityWithCallbacks", () => {
     });
 
     function createMockData(deleteFn = jest.fn().mockResolvedValue(undefined)): CorabaseData {
-        return rebaseDataOver((slug) => fakeTableAccessor(slug, { delete: deleteFn }));
+        return corabaseDataOver((slug) => fakeTableAccessor(slug, { delete: deleteFn }));
     }
 
     it("deletes and reports success", async () => {

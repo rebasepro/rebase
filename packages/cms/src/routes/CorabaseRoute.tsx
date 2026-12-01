@@ -28,11 +28,11 @@ import { decodeUrlPath, encodeUrlPathSegment, getPathAfterRecord } from "../hook
 
 export function CorabaseRoute() {
     return <Suspense fallback={<CircularProgressCenter/>}>
-        <RebaseRouteContent/>
+        <CorabaseRouteContent/>
     </Suspense>;
 }
 
-function RebaseRouteContent() {
+function CorabaseRouteContent() {
 
     const location = useLocation();
     const collectionRegistry = useCollectionRegistryController();

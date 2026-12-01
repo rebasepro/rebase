@@ -324,7 +324,7 @@ gets its value: a column the caller fills is a column the caller can lie about.
 holds a file's path. `path` is required (a template: `"listings/{id}/"`), `source` names a bucket
 declared in `backend/resources.ts`. The upload route enforces `accept` and
 `maxBytes`. Who may upload and download which paths is the backend's
-`storageAuthorize` hook (see `rebase-storage`). A file inside a JSON document is
+`storageAuthorize` hook (see `corabase-storage`). A file inside a JSON document is
 `json.storage(options)`.
 
 ## JSON columns

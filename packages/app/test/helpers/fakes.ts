@@ -173,7 +173,7 @@ export function sdkDataOver(accessorFor: (slug: string) => SDKTableClient): Cora
  * The entity-level `CorabaseData` over `accessorFor`, built as `sdkDataOver` is:
  * `table(slug)` and every `data.<slug>`.
  */
-export function rebaseDataOver(accessorFor: (slug: string) => TableAccessor): CorabaseData {
+export function corabaseDataOver(accessorFor: (slug: string) => TableAccessor): CorabaseData {
     const target = { table: accessorFor };
     // The one assertion, as in `sdkDataOver`: the Proxy answers every slug.
     return new Proxy(target, {

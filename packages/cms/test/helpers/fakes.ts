@@ -209,7 +209,7 @@ export function fakeUrlController(rest: Partial<UrlController> = {}): UrlControl
  * `createCallContext`'s stand-ins, which throw a clear error when used, so a
  * test supplies only what the code under test should reach.
  */
-export function fakeRebaseContext(rest: Partial<CorabaseContext> = {}): CorabaseContext {
+export function fakeCorabaseContext(rest: Partial<CorabaseContext> = {}): CorabaseContext {
     const call = createCallContext();
     return {
         ...call,
@@ -369,7 +369,7 @@ export function fakeSdkData(): CorabaseSdkData {
 }
 
 /** The entity-shaped data client, over the same refusing data plane: for code that is handed one but must not use it. */
-export function fakeRebaseData(): CorabaseData {
+export function fakeCorabaseData(): CorabaseData {
     return wrapAsEntityData(fakeSdkData());
 }
 

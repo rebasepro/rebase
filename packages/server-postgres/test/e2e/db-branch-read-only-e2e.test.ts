@@ -82,13 +82,13 @@ describe("db branch list and info on a database with no branches", () => {
         }
     }
 
-    const rebaseSchemaExists = async () =>
+    const legacySchemaExists = async () =>
         (await admin.query("SELECT 1 FROM pg_namespace WHERE nspname = 'cora'")).rows.length > 0;
 
     it("lists no branches, and creates neither the schema nor the registry", async () => {
         expect(await run(["db", "branch", "list"])).toBe(0);
         expect(stdout.join("\n")).toContain("No branches found");
-        expect(await rebaseSchemaExists()).toBe(false);
+        expect(await legacySchemaExists()).toBe(false);
     });
 
     it("refuses to prune without a terminal or --yes, instead of exiting 0 having done nothing", async () => {
@@ -110,7 +110,7 @@ describe("db branch list and info on a database with no branches", () => {
     it("says a branch is not found, exits 1, and creates nothing", async () => {
         expect(await run(["db", "branch", "info", "feature_x"])).toBe(1);
         expect(stderr.join("\n")).toContain('Branch "feature_x" not found');
-        expect(await rebaseSchemaExists()).toBe(false);
+        expect(await legacySchemaExists()).toBe(false);
     });
 });
 

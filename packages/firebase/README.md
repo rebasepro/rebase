@@ -18,7 +18,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 This package provides the full Firebase integration layer for Corabase. It includes:
 
-- A top-level `RebaseFirebaseApp` component that wires up Firebase Auth, Firestore, and Storage into a complete admin app with login, routing, and data management.
+- A top-level `CorabaseFirebaseApp` component that wires up Firebase Auth, Firestore, and Storage into a complete admin app with login, routing, and data management.
 - React hooks for each Firebase service (auth, Firestore, storage, App Check, user management).
 - Text search adapters (Algolia, Pinecone, Typesense, local, Corabase-hosted).
 - Firebase login view with configurable sign-in providers.
@@ -41,8 +41,8 @@ Firestore database is stored as a `DocumentReference`, as before.
 
 | Export | Description |
 |---|---|
-| `RebaseFirebaseApp` | Full-featured Corabase app component backed by Firebase. Handles init, auth, routing, and rendering |
-| `RebaseFirebaseAppProps` | Props type for `RebaseFirebaseApp` — name, logo, collections, views, signInOptions, plugins, etc. |
+| `CorabaseFirebaseApp` | Full-featured Corabase app component backed by Firebase. Handles init, auth, routing, and rendering |
+| `CorabaseFirebaseAppProps` | Props type for `CorabaseFirebaseApp` — name, logo, collections, views, signInOptions, plugins, etc. |
 | `FirebaseLoginView` | Standalone Firebase login view with social sign-in buttons |
 
 ### Hooks
@@ -85,7 +85,7 @@ Firestore database is stored as a `DocumentReference`, as before.
 ## Quick Start
 
 ```tsx
-import { RebaseFirebaseApp } from "@corabase/firebase";
+import { CorabaseFirebaseApp } from "@corabase/firebase";
 
 const firebaseConfig = {
     apiKey: "...",
@@ -96,7 +96,7 @@ const firebaseConfig = {
 
 export default function App() {
     return (
-        <RebaseFirebaseApp
+        <CorabaseFirebaseApp
             name="My Admin"
             firebaseConfig={firebaseConfig}
             collections={[/* your collections */]}
