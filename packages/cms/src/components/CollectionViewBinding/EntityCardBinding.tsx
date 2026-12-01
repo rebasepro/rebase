@@ -146,22 +146,6 @@ export function EntityCardBinding<M extends Record<string, unknown> = Record<str
             )}
             onClick={handleClick}
         >
-            {/* Floating hover-revealed action bar — never sits beside the title
-                where it would crush the headline to 12 characters. */}
-            {actions && (
-                <div className={cls(
-                    "absolute top-2 right-2 z-10",
-                    "opacity-0 group-hover:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100",
-                    "transition-opacity duration-150",
-                    "rounded-md p-0.5 border border-hairline",
-                    imagePlace
-                        ? "bg-surface-frame/80 backdrop-blur-md shadow-sm"
-                        : "bg-surface-card/95 backdrop-blur-sm shadow-xs"
-                )}>
-                    {actions}
-                </div>
-            )}
-
             {/* Full-bleed cover image — edge-to-edge 16:10, no padded letterbox. */}
             {imagePlace && (
                 <div className="aspect-[16/10] relative overflow-hidden bg-surface-well border-b border-hairline [&_img]:!object-cover [&_img]:!w-full [&_img]:!h-full [&_img]:transition-transform [&_img]:duration-300 group-hover:[&_img]:scale-[1.02]">
@@ -278,6 +262,26 @@ export function EntityCardBinding<M extends Record<string, unknown> = Record<str
                     </div>
                 )}
             </div>
+
+            {/* Floating hover-revealed action bar — never sits beside the title
+                where it would crush the headline to 12 characters. Last in the
+                card, though drawn at its top: the card's accessible name is
+                built from its content in order, and first it made every card
+                read "More actions, Select <id>, …" (and the row's own name, the
+                select checkbox, stopped leading it). */}
+            {actions && (
+                <div className={cls(
+                    "absolute top-2 right-2 z-10",
+                    "opacity-0 group-hover:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100",
+                    "transition-opacity duration-150",
+                    "rounded-md p-0.5 border border-hairline",
+                    imagePlace
+                        ? "bg-surface-frame/80 backdrop-blur-md shadow-sm"
+                        : "bg-surface-card/95 backdrop-blur-sm shadow-xs"
+                )}>
+                    {actions}
+                </div>
+            )}
         </Card>
     );
 }
