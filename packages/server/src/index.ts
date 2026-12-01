@@ -459,7 +459,7 @@ export type { Logger } from "./utils/logger";
 // Environment Validation
 // =============================================================================
 export { loadEnv } from "./env";
-export type { CorabaseEnv, RebaseEnv } from "./env";
+export type { CorabaseEnv, RebaseEnv, LegacyCorabaseEnv } from "./env";
 /**
  * The runtime's own Zod instance.
  *

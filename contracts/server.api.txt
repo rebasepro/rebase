@@ -594,6 +594,7 @@ type InferUpdate
 type JobHandler
 type JobStatus
 type JwtSigningAlgorithm
+type LegacyCorabaseEnv { REBASE_READ_MAX_LAG_MS, REBASE_READ_STICKY_MS, REBASE_SERVICE_KEY }
 type MagicLinkTemplateFunction
 type McpViewToolName
 type MetricSurface
