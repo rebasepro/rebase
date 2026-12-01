@@ -214,9 +214,10 @@ describe("schema changes under the compatibility views (E2E)", () => {
     });
 
     it("cora db push widens a vector column of an app table declared schema: \"rebase\" on a moved database", async () => {
-        // Atlas never manages `cora` (`getTableExcludes`); what a push does
-        // retype there is a `vector` column whose `dimensions` changed while
-        // it holds no values (`vectorDimensionGuard`, in vector.sql).
+        // Atlas never sees a `vector` column (`getVectorExcludes`); the push
+        // retypes one whose `dimensions` changed while it holds no values
+        // (`vectorDimensionGuard`, in vector.sql). Atlas's own changes to an
+        // app table in `cora`: `push-framework-schema-tables-e2e.test.ts`.
         await query(container.connectionString, "CREATE DATABASE push_moved");
         const url = urlFor("push_moved");
         await query(url, `CREATE EXTENSION vector; ${LEGACY}

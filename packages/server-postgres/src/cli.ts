@@ -45,6 +45,7 @@ import {
     dropGeneratedColumns,
     withAppClient,
     withCompatViewsLiftedAt,
+    readAuthTableNotes,
     closeAppClients
 } from "./cli-helpers";
 import {
@@ -1073,6 +1074,11 @@ async function dbSchemaCommand(
             const { plan: policyPlan, deferred: policyPlanDeferred } = databaseUrl
                 ? await dryRunPolicyPlan(pendingSchemaMove, () => readPolicyPushPlan(databaseUrl, schemaDir, { prunePolicies: argsList["--prune-policies"] === true }))
                 : { plan: undefined, deferred: [] };
+            // The auth users table is the framework's, and Atlas is kept off
+            // it: a column the app adds or retypes there is not this push's
+            // to apply, and is said. Not on a database the dry run has not
+            // moved: the table is still `rebase.users` there.
+            const authTableNotes = databaseUrl && !pendingSchemaMove ? await readAuthTableNotes(databaseUrl, schemaDir) : [];
             // `--prune-policies`: gated with the destructive statements — see `schema/prune-policies.ts`.
             const pruned = policyPlan?.prune ?? [];
             const policyLines = policyPlan ?? { changes: [], notes: [] };
@@ -1116,6 +1122,10 @@ async function dbSchemaCommand(
                 }
                 if (policyLines.notes.length > 0) {
                     for (const line of policyLines.notes) out(chalk.gray(line));
+                    out("");
+                }
+                if (authTableNotes.length > 0) {
+                    for (const line of authTableNotes) out(chalk.gray(line));
                     out("");
                 }
                 if (prebuilt.length > 0) {
@@ -1217,6 +1227,10 @@ async function dbSchemaCommand(
                 out(chalk.gray(policyPlan.summary));
                 out("");
             }
+            if (authTableNotes.length > 0) {
+                for (const line of authTableNotes) out(chalk.gray(line));
+                out("");
+            }
 
             // Without a database URL there is nothing to drop or rebuild: runAtlas
             // refuses to run without one anyway.
@@ -1227,19 +1241,28 @@ async function dbSchemaCommand(
                     for (const conflict of rebuildable) {
                         out(chalk.gray(`  Dropping ${describeConflict(conflict)} — it reads a column this push retypes.`));
                     }
-                    await dropGeneratedColumns(databaseUrl, dropGeneratedColumnStatements(rebuildable));
+                    await withCompatViewsLiftedAt(databaseUrl, () => dropGeneratedColumns(databaseUrl, dropGeneratedColumnStatements(rebuildable)));
                 },
                 // Thrown, not exited: an exit from inside runAtlas skipped the
                 // rebuild below entirely, so a failed apply left the search
                 // columns it had just dropped dropped.
+                //
+                // With the compatibility views over the tables that moved to
+                // `cora` lifted: Atlas manages the app's tables there, and a
+                // `rebase.<table>` view of `SELECT *` refuses every retype and
+                // dropped column on it. A no-op wrapper on a database that
+                // never moved.
                 atlasApply: async () => {
-                    if (databaseUrl && policyBlocked.length > 0) {
-                        for (const blocked of policyBlocked) {
-                            out(chalk.gray(`  Retyping ${describeBlocked(blocked)} — with those policies dropped and recreated around it.`));
+                    const apply = async (): Promise<void> => {
+                        if (databaseUrl && policyBlocked.length > 0) {
+                            for (const blocked of policyBlocked) {
+                                out(chalk.gray(`  Retyping ${describeBlocked(blocked)} — with those policies dropped and recreated around it.`));
+                            }
+                            await retypeAroundPolicies(databaseUrl, policyBlocked);
                         }
-                        await retypeAroundPolicies(databaseUrl, policyBlocked);
-                    }
-                    await runAtlas("schema", ["apply", "--to", DESIRED_STATE_URL, "--auto-approve"], schemaDir, { throwOnFailure: true, omitPlanEcho: true });
+                        await runAtlas("schema", ["apply", "--to", DESIRED_STATE_URL, "--auto-approve"], schemaDir, { throwOnFailure: true, omitPlanEcho: true });
+                    };
+                    await (databaseUrl ? withCompatViewsLiftedAt(databaseUrl, apply) : apply());
                 },
                 reportSynced: () => out("Schema is synced, no changes to be made"),
                 rebuildAfterFailure: async () => {
@@ -1265,7 +1288,7 @@ async function dbSchemaCommand(
                     // may reference the table they are added to.
                     // A changed `dimensions` retypes the column, which the
                     // compatibility view over a table moved to `cora` pins.
-                    // (Atlas's apply above never reaches `cora`: excluded.)
+                    // (Atlas never sees a vector column: excluded.)
                     if (readVectorDdl()) await withCompatViewsLiftedAt(databaseUrl, () => applyVectorDdl(databaseUrl));
                     await applySearchDdl(databaseUrl);
                     await applyTriggersDdl(databaseUrl);

@@ -13,8 +13,8 @@ import { COLUMN_TYPES_SQL, type ExistingColumnType } from "./schema/destructive-
 import { UNDECLARABLE_CONSTRAINTS_SQL, undeclaredConstraintExcludes, type ExistingConstraint } from "./schema/undeclarable-constraints";
 import { atlasExcludePattern, excludePatternParts } from "./schema/atlas-exclude";
 import { out, outWarn } from "./cli-output";
-import type { CompiledTable, TableDescriptor } from "@corabase/types";
-import { resolveTableJunctions } from "@corabase/common";
+import { CORABASE_SCHEMA, LEGACY_CORABASE_SCHEMA, type CompiledTable, type TableDescriptor } from "@corabase/types";
+import { resolveTableJunctions, withheldTablesIn } from "@corabase/common";
 import { moduleDir as __helpersDirname } from "./module-dir";
 import { generatedSqlDir } from "./generated-sql";
 
@@ -484,8 +484,15 @@ export async function withAppClient<T>(
  */
 export async function withCompatViewsLiftedAt<T>(databaseUrl: string, work: () => Promise<T>): Promise<T> {
     const { withCompatViewsLifted } = await import("./schema/legacy-schema");
-    return withAppClient(databaseUrl, client =>
-        withCompatViewsLifted(async (text) => (await client.query<Record<string, unknown>>(text)).rows, work));
+    // The connection is looked up per statement, not held: on the managed
+    // database `runAtlas` lets go of this process's connections while Atlas
+    // runs (one session every connection shares, so the lock goes nowhere),
+    // and the views are put back on the one opened after it. Elsewhere it is
+    // the same connection throughout, which is the one holding the lock.
+    return withCompatViewsLifted(
+        async (text) => (await (await openAppClient(databaseUrl)).query<Record<string, unknown>>(text)).rows,
+        work
+    );
 }
 
 /** Close every connection {@link withAppClient} opened. Called once, as the command ends. */
@@ -1233,6 +1240,14 @@ export class ExcludeIntrospectionError extends Error {
  * `public` — refused by the gate, and failing on the dependency when
  * confirmed, which rolled back the user's real change with it.
  *
+ * The framework's own schema, `cora`, is excluded whole only while no declared
+ * table lives in it. An app table declared `schema: "cora"` (or `"rebase"`,
+ * which reads as `cora` since 0.40) is the app's, and Atlas manages it like
+ * any other: a retype, a dropped column, a new index or a changed default on
+ * it used to be skipped while the push said "Schema is synced". Everything
+ * else there stays out of Atlas's reach, by name — see
+ * {@link frameworkSchemaExcludes}.
+ *
  * Fails **closed**: if the database can't be introspected we cannot know
  * which tables to protect, so we throw {@link ExcludeIntrospectionError}
  * instead of returning a near-empty list and letting the caller drop
@@ -1247,29 +1262,17 @@ export async function getTableExcludes(
         queryExistingTables?: (databaseUrl: string) => Promise<ExistingTable[]>;
         queryExistingSchemas?: (databaseUrl: string) => Promise<string[]>;
         getIncludes?: (schemaDir: string) => Promise<string[]>;
+        querySchemaObjects?: (databaseUrl: string, schema: string) => Promise<SchemaObjects>;
+        getAuthTables?: (schemaDir: string) => Promise<string[]>;
     } = {}
 ): Promise<string[]> {
     const getIncludes = deps.getIncludes ?? getTableIncludes;
     const queryTables = deps.queryExistingTables ?? queryExistingTables;
     const querySchemas = deps.queryExistingSchemas ?? queryExistingSchemas;
+    const queryObjects = deps.querySchemaObjects ?? querySchemaObjects;
+    const getAuthTables = deps.getAuthTables ?? authTablesIn;
 
     const includes = await getIncludes(schemaDir);
-    // Schemas the declarative apply must never touch. `rebase` holds the auth
-    // tables (users, refresh_tokens, …), the RLS helper functions and Atlas's
-    // own revision table. Excluding both the schema object AND its contents
-    // keeps Atlas from planning a `DROP SCHEMA … CASCADE` — which on a live
-    // database would take the user/auth tables with it.
-    // `atlas_schema_revisions.*` covers a revision table living outside the
-    // `cora` schema — an externally managed Atlas setup — which the apply
-    // must not plan changes against either.
-    //
-    // `auth` stays on this list even though Corabase no longer creates it, and
-    // that is the point: on a database still holding the pre-1.0 schema it must
-    // survive until the guarded cleanup retires it, and on a Supabase database
-    // it is somebody else's and must never be in scope at all. Removing it here
-    // would let a `db push` plan `DROP SCHEMA auth CASCADE` against a live
-    // Supabase installation.
-    const excludes: string[] = ["atlas_schema_revisions.*", "auth", "auth.*", "cora", "cora.*", "rebase", "rebase.*"];
 
     let existingTables: ExistingTable[];
     let existingSchemas: string[];
@@ -1287,16 +1290,59 @@ export async function getTableExcludes(
     // Read as a prefix, so a schema whose own name holds a dot is never taken
     // for undeclared — the worst a near miss does is keep per-table excludes.
     const declaredSchema = (schema: string): boolean => includes.some(include => include.startsWith(`${schema}.`));
-    const wholeSchemas = new Set(["auth", "cora", "rebase"]);
+
+    // `cora` table by table when the app declares a table there — except on a
+    // database still on the pre-0.40 `rebase` schema (only ever read so under
+    // `--dry-run`: a real push moves it first), where what `cora` will hold is
+    // the move's to decide and nothing there is the app's yet.
+    const pendingMove = !existingSchemas.includes(CORABASE_SCHEMA) && existingSchemas.includes(LEGACY_CORABASE_SCHEMA);
+    const coraByObject = declaredSchema(CORABASE_SCHEMA) && !pendingMove;
+
+    // Schemas the declarative apply must never touch. `rebase` is the 0.40
+    // compatibility schema (views and function wrappers over `cora`, and on a
+    // database the move has not reached, everything). Excluding both the
+    // schema object AND its contents keeps Atlas from planning a
+    // `DROP SCHEMA … CASCADE` — which on a live database would take the
+    // user/auth tables with it. `cora` is on it while no declared table lives
+    // there. `atlas_schema_revisions.*` covers a revision table living outside
+    // the `cora` schema — an externally managed Atlas setup — which the apply
+    // must not plan changes against either.
+    //
+    // `auth` stays on this list even though Corabase no longer creates it, and
+    // that is the point: on a database still holding the pre-1.0 schema it must
+    // survive until the guarded cleanup retires it, and on a Supabase database
+    // it is somebody else's and must never be in scope at all. Removing it here
+    // would let a `db push` plan `DROP SCHEMA auth CASCADE` against a live
+    // Supabase installation.
+    const excludes: string[] = [
+        "atlas_schema_revisions.*", "auth", "auth.*",
+        ...(coraByObject ? [] : [CORABASE_SCHEMA, `${CORABASE_SCHEMA}.*`]),
+        LEGACY_CORABASE_SCHEMA, `${LEGACY_CORABASE_SCHEMA}.*`
+    ];
+    const wholeSchemas = new Set(["auth", LEGACY_CORABASE_SCHEMA, ...(coraByObject ? [] : [CORABASE_SCHEMA])]);
+
+    // `public` holding no declared table, beside a schema that does, is
+    // excluded object by object rather than whole. Every database Atlas plans
+    // in has a `public` schema, and with it excluded from the target and the
+    // scratch database alike, Atlas aborts the plan: "the planned state does
+    // not match the desired state" (`CREATE SCHEMA "public"` on one side
+    // only; measured on the pinned 1.2.3). So a project whose every table is
+    // in `cora`, or in a schema of its own, could not push at all.
+    const publicByObject = includes.length > 0 && !declaredSchema("public")
+        && existingSchemas.includes("public");
+    // Read from the catalogue below, object by object, not from `existingTables`.
+    const byObject = new Set([...(coraByObject ? [CORABASE_SCHEMA] : []), ...(publicByObject ? ["public"] : [])]);
+    const elsewhere = (schema: string): boolean => !byObject.has(schema);
+
     for (const schema of new Set([...existingSchemas, ...existingTables.map(t => t.schema)])) {
-        if (wholeSchemas.has(schema) || declaredSchema(schema)) continue;
+        if (wholeSchemas.has(schema) || declaredSchema(schema) || byObject.has(schema)) continue;
         wholeSchemas.add(schema);
         excludes.push(atlasExcludePattern(schema), `${atlasExcludePattern(schema)}.*`);
     }
 
     const excluded = (t: ExistingTable): boolean => wholeSchemas.has(t.schema) || !includes.includes(`${t.schema}.${t.table}`);
     for (const t of existingTables) {
-        if (!wholeSchemas.has(t.schema) && excluded(t)) excludes.push(atlasExcludePattern(t.schema, t.table));
+        if (!wholeSchemas.has(t.schema) && elsewhere(t.schema) && excluded(t)) excludes.push(atlasExcludePattern(t.schema, t.table));
     }
 
     const typeKey = (type: ExistingType): string => JSON.stringify([type.schema, type.name]);
@@ -1304,10 +1350,162 @@ export async function getTableExcludes(
     const excludedTypes = new Set<string>();
     for (const type of existingTables.filter(excluded).flatMap(t => t.types ?? [])) {
         const key = typeKey(type);
-        if (wholeSchemas.has(type.schema) || managedTypes.has(key) || excludedTypes.has(key)) continue;
+        if (wholeSchemas.has(type.schema) || !elsewhere(type.schema) || managedTypes.has(key) || excludedTypes.has(key)) continue;
         excludedTypes.add(key);
         excludes.push(atlasExcludePattern(type.schema, type.name));
     }
 
+    const objectsIn = async (schema: string): Promise<SchemaObjects> => {
+        try {
+            return await queryObjects(databaseUrl, schema);
+        } catch (err) {
+            throw new ExcludeIntrospectionError(
+                `Failed to introspect the "${schema}" schema: ${err instanceof Error ? err.message : String(err)}`,
+                err
+            );
+        }
+    };
+
+    if (publicByObject) {
+        // Nothing in it is declared: every relation and every type, by name.
+        const objects = await objectsIn("public");
+        for (const name of new Set([...objects.relations, ...objects.types.map(type => type.name)])) {
+            excludes.push(atlasExcludePattern("public", name));
+        }
+    }
+
+    if (coraByObject) {
+        const objects = await objectsIn(CORABASE_SCHEMA);
+        let authTables: string[];
+        try {
+            authTables = await getAuthTables(schemaDir);
+        } catch (err) {
+            throw new ExcludeIntrospectionError(
+                `Failed to read the project's auth table: ${err instanceof Error ? err.message : String(err)}`,
+                err
+            );
+        }
+        excludes.push(...frameworkSchemaExcludes(includes, objects, authTables));
+    }
+
     return excludes;
+}
+
+/** What a schema holds that Atlas could see: its relations and its standalone types. */
+export interface SchemaObjects {
+    /** Every table, view, materialized view and foreign table, by name. */
+    relations: readonly string[];
+    /** Every enum, domain, range and standalone composite type, with the tables whose columns are of it (as `schema.table`). */
+    types: readonly { name: string; usedBy: readonly string[] }[];
+}
+
+/**
+ * The excludes that keep Atlas off everything in `cora` but the app's own
+ * declared tables, once the app declares one there.
+ *
+ * - The framework's tables by name, whether or not they exist yet: the
+ *   internal tables and the auth users table ({@link withheldTablesIn}), and
+ *   the project's `defineAuthTable` when it lives in `cora`. Always, even when
+ *   a declared table shares the name: the users table is one, and the
+ *   framework provisions its columns — Atlas planning against the declaration
+ *   would drop or retype them. On a fresh database the desired state's
+ *   `cora.users` would otherwise be created by Atlas ahead of auth.
+ * - Every other relation in `cora` no declared table backs: a framework table
+ *   off that list (storage, webhooks, a newer release's), a view.
+ * - Every type there no managed table's column is of: a framework enum, one
+ *   nothing uses any more. An app enum on a declared table stays Atlas's.
+ *
+ * Functions, triggers, sequences and views are not Atlas's to see at all on
+ * its free tier (it does not inspect them; measured on the pinned 1.2.3), and
+ * the compatibility schema `rebase` is excluded whole.
+ */
+export function frameworkSchemaExcludes(
+    includes: readonly string[],
+    objects: SchemaObjects,
+    authTables: readonly string[]
+): string[] {
+    const framework = new Set([
+        ...withheldTablesIn(CORABASE_SCHEMA),
+        ...authTables.filter(name => name.startsWith(`${CORABASE_SCHEMA}.`)).map(name => name.slice(CORABASE_SCHEMA.length + 1))
+    ]);
+    const managed = (qualified: string): boolean =>
+        includes.includes(qualified)
+        && !(qualified.startsWith(`${CORABASE_SCHEMA}.`) && framework.has(qualified.slice(CORABASE_SCHEMA.length + 1)));
+    const excluded = new Set(framework);
+    for (const relation of objects.relations) {
+        if (!managed(`${CORABASE_SCHEMA}.${relation}`)) excluded.add(relation);
+    }
+    for (const type of objects.types) {
+        if (!type.usedBy.some(managed)) excluded.add(type.name);
+    }
+    return [...excluded].map(name => atlasExcludePattern(CORABASE_SCHEMA, name));
+}
+
+/**
+ * The relations and standalone types in `schema`, read from `pg_class` and
+ * `pg_type` — not `information_schema`, which shows only what this role holds
+ * a privilege on, while Atlas sees (and plans against) the rest.
+ */
+export async function querySchemaObjects(databaseUrl: string, schema: string): Promise<SchemaObjects> {
+    return withAppClient(databaseUrl, async client => {
+        const relations = await client.query<{ name: string }>(`
+            SELECT c.relname AS name
+            FROM pg_class c
+            WHERE c.relnamespace = to_regnamespace($1) AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
+        `, [schema]);
+        const types = await client.query<{ name: string; usedBy: string[] }>(`
+            SELECT t.typname AS name,
+                   COALESCE((
+                       SELECT array_agg(DISTINCT n.nspname || '.' || c.relname)
+                       FROM pg_attribute a
+                       JOIN pg_class c ON c.oid = a.attrelid AND c.relkind IN ('r', 'p')
+                       JOIN pg_namespace n ON n.oid = c.relnamespace
+                       JOIN pg_type col ON col.oid = a.atttypid
+                       WHERE a.attnum > 0 AND NOT a.attisdropped
+                         AND (col.oid = t.oid OR (col.typcategory = 'A' AND col.typelem = t.oid))
+                   ), ARRAY[]::text[]) AS "usedBy"
+            FROM pg_type t
+            LEFT JOIN pg_class r ON r.oid = t.typrelid
+            WHERE t.typnamespace = to_regnamespace($1)
+              AND (t.typtype IN ('e', 'd', 'r') OR (t.typtype = 'c' AND r.relkind = 'c'))
+        `, [schema]);
+        return {
+            relations: relations.rows.map(row => row.name),
+            types: types.rows
+        };
+    });
+}
+
+/**
+ * The note `db push` prints for the auth users table when the app declares a
+ * change there that the push does not apply — see `schema/push-auth-table-note.ts`.
+ * Empty when nothing is pending, and when the table cannot be read: a note is
+ * not worth failing a push over.
+ */
+export async function readAuthTableNotes(databaseUrl: string, schemaDir: string): Promise<string[]> {
+    const { planSchema } = await import("./schema/plan/plan-schema");
+    const { authTableNotes } = await import("./schema/push-auth-table-note");
+    try {
+        const tables = await tablesIn(schemaDir);
+        const auth = tables.find(table => table.descriptor.auth !== undefined)?.descriptor;
+        if (!auth || auth.schema !== CORABASE_SCHEMA) return [];
+        const planned = planSchema(tables).tables.find(table => table.schema === auth.schema && table.table === auth.table);
+        if (!planned) return [];
+        const live = await withAppClient(databaseUrl, async client => (await client.query<{ column: string; type: string }>(`
+            SELECT a.attname AS "column", format_type(a.atttypid, a.atttypmod) AS "type"
+            FROM pg_attribute a
+            WHERE a.attrelid = to_regclass(format('%I.%I', $1::text, $2::text)) AND a.attnum > 0 AND NOT a.attisdropped
+        `, [auth.schema, auth.table])).rows);
+        return authTableNotes(planned, live);
+    } catch {
+        return [];
+    }
+}
+
+/** The tables declared with `defineAuthTable`, as `schema.table`. */
+export async function authTablesIn(schemaDir: string): Promise<string[]> {
+    return (await tablesIn(schemaDir))
+        .map(table => table.descriptor)
+        .filter(descriptor => descriptor.auth !== undefined)
+        .map(descriptor => `${descriptor.schema}.${descriptor.table}`);
 }
