@@ -403,6 +403,22 @@ describe("raw rule SQL naming rebase.<table> (E2E)", () => {
         await adaSeesHerTeam(url);
     }, 180_000);
 
+    it("on a database 0.40 creates, runs application SQL that still says rebase. (owner and caller)", async () => {
+        // Functions and crons commonly say `FROM rebase.users`: it reached the
+        // compatibility view on a moved database and failed with 42P01 on a new one.
+        const url = urlFor(container, "fresh");
+        const opened = await openCorabase({ databaseUrl: url, tables: compileSchema(WITH_TEAMS as typeof BASELINE_TABLES) });
+        try {
+            const owner = await opened.sql("SELECT count(*)::int AS n FROM rebase.team_members");
+            expect(owner[0].n).toBe(1);
+            const ada = await opened.withAuth({ uid: ADA, roles: ["user"] });
+            const caller = await ada.sql("SELECT t.id FROM rebase.teams t ORDER BY t.id");
+            expect(caller.map(r => r.id)).toEqual(["t-ada"]);
+        } finally {
+            await opened.close();
+        }
+    }, 180_000);
+
     it("on a moved database, binds no policy to the compatibility schema, so --revert can run", async () => {
         const url = urlFor(container, "moved");
         await boot(url, WITH_TEAMS);

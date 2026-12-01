@@ -97,6 +97,7 @@ import { installRootErrorHandler, installUnmatchedApiEnvelope } from "../api/roo
 import { recordMountPath } from "../api/mount-path";
 import type { HonoEnv } from "../api/types";
 import { logger, setLogLevel } from "../utils/logger";
+import { aliasLegacyEnvironment, legacyEnvironmentConflicts } from "../legacy-env";
 import { createBootAnnouncements, type BootAnnouncements } from "./boot-announcements";
 import { FilesFailedToLoadError } from "../utils/load-failure";
 import { formatByteSize } from "../utils/byte-size";
@@ -145,6 +146,7 @@ import type { SchemaEditServing } from "../schema-edit/apply-schema-change";
 import type { EditedSchema, TableSourceEdit, TableSourceEditor } from "../api/table-source-editor";
 import type { PreviewedSource } from "../api/live-schema-routes";
 import type { CompiledTable } from "@corabase/types";
+import { inCurrentSchema } from "@corabase/types";
 import { realpathSync } from "node:fs";
 import { replaceableRoutes, type ReplaceableRoutes } from "./replaceable-routes";
 import { createLocalGitRepository, findRepositoryRoot } from "../schema-edit/local-git-repository";
@@ -674,6 +676,7 @@ function resolveProvision(provision: boolean | ProvisionOptions | undefined): Re
  * prints nothing of the boot's on its stdout.
  */
 export async function createCorabaseBackend(options: CorabaseBackendOptions): Promise<CorabaseBackend> {
+    settleLegacyEnvironment();
     const announcements = createBootAnnouncements();
     try {
         const backend = await announcements.run(() => buildRebaseBackend(options, announcements));
@@ -683,6 +686,22 @@ export async function createCorabaseBackend(options: CorabaseBackendOptions): Pr
         announcements.failed();
         throw error;
     }
+}
+
+/**
+ * The `REBASE_*` → `CORABASE_*` copy again, now that the application's own
+ * module code has run (see `aliasLegacyEnvironment`), and a word about any
+ * variable set under both names to different values — the `CORABASE_*` one is
+ * what this backend uses.
+ */
+function settleLegacyEnvironment(): void {
+    aliasLegacyEnvironment();
+    const conflicts = legacyEnvironmentConflicts();
+    if (conflicts.length === 0) return;
+    logger.warn(
+        `These variables are set under both names, to different values: ${conflicts.map(c => `${c.current} / ${c.legacy}`).join(", ")}. ` +
+        "The CORABASE_ name is the one used; change or remove the REBASE_ one so the two cannot be read as the same setting."
+    );
 }
 
 async function buildRebaseBackend(options: CorabaseBackendOptions, announcements: BootAnnouncements): Promise<CorabaseBackend> {
@@ -3746,7 +3765,8 @@ async function buildRebaseBackend(options: CorabaseBackendOptions, announcements
             return admin;
         };
         Object.assign(serverClient, {
-            sql: async (query: string, sqlOptions?: { database?: import("@corabase/types").ResourceRef; role?: string; params?: unknown[] }) => {
+            sql: async (rawQuery: string, sqlOptions?: { database?: import("@corabase/types").ResourceRef; role?: string; params?: unknown[] }) => {
+                const query = inCurrentSchema(rawQuery, message => logger.warn(message));
                 // Application tables are collections: a table made here has no rules, callbacks or admin view (see warnOnTableDdl).
                 warnOnTableDdl(query, message => logger.warn(message));
                 const admin = sqlOptions?.database !== undefined ? sqlAdminFor(resourceKeyOf(sqlOptions.database)) : driverAdmin;

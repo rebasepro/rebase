@@ -25,6 +25,7 @@ import {
 } from "@corabase/types";
 import { buildSdkData, createAccessorSlugResolver, warnOnTableDdl } from "@corabase/common";
 import { logger } from "@corabase/server";
+import { inCurrentSchema } from "@corabase/types";
 import { deepestErrorMessage, parseHostInfo } from "./cli-errors";
 import { extractPgError } from "./utils/pg-error-utils";
 import { createPostgresDatabaseConnection, type PostgresPoolConfig } from "./connection";
@@ -251,8 +252,9 @@ export async function openCorabase<DB = RegisteredDatabase>(options: OpenCorabas
             if (!service.scoped.sql) throw new Error("This driver cannot run SQL under row-level security.");
             return service.scoped.sql(query, sqlOptions);
         },
-        async sql(query, sqlOptions) {
+        async sql(rawQuery, sqlOptions) {
             if (!isSQLAdmin(admin)) throw new Error("This driver cannot run raw SQL.");
+            const query = inCurrentSchema(rawQuery, message => logger.warn(message));
             // Application tables are collections, here as in a function (see warnOnTableDdl).
             warnOnTableDdl(query, message => logger.warn(message));
             // `{ database }` names a data source, as on the server. This opened

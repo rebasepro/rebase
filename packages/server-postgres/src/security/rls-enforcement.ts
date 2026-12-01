@@ -1770,6 +1770,17 @@ export type TableRules = Pick<TableDescriptor, "slug" | "rls">;
  * either — this is the escape hatch whose whole promise is that it means what it
  * says. So: say so, loudly, and leave the rule alone.
  */
+/**
+ * How a boot warning names a rule: its `name`, or, for an unnamed one, what it
+ * governs and where it sits in the table's rules — "(unnamed rule)" on every
+ * line made several rules of one table one line, and said nothing about which.
+ */
+function ruleLabel(rule: TableRules["rls"]["rules"][number], index: number): string {
+    if (rule.name) return `"${rule.name}"`;
+    const operations = rule.operations?.join("/") ?? rule.operation ?? "all";
+    return `rule ${index + 1} (${operations}, unnamed)`;
+}
+
 export function warnOnAnonymousGrants(tables: readonly TableRules[]): void {
     // Grouped by the mistake, not by the rule: one habit typically repeats
     // across every table an author wrote, and a per-rule list would repeat
@@ -1777,7 +1788,7 @@ export function warnOnAnonymousGrants(tables: readonly TableRules[]): void {
     const byRisk = new Map<string, { risk: AnonymousGrantRisk; sites: string[] }>();
 
     for (const table of tables) {
-        for (const rule of table.rls.rules) {
+        for (const [index, rule] of table.rls.rules.entries()) {
             const { usingExpr, withCheckExpr } = securityRuleToConditions(rule);
             const risks = [usingExpr, withCheckExpr]
                 .filter((e): e is PolicyExpression => e !== null)
@@ -1785,7 +1796,7 @@ export function warnOnAnonymousGrants(tables: readonly TableRules[]): void {
 
             for (const risk of risks) {
                 const key = `${risk.pattern}:${risk.detail}`;
-                const site = `${table.slug} → "${rule.name ?? "(unnamed rule)"}"`;
+                const site = `${table.slug} → ${ruleLabel(rule, index)}`;
                 const entry = byRisk.get(key) ?? { risk, sites: [] };
                 if (!entry.sites.includes(site)) entry.sites.push(site);
                 byRisk.set(key, entry);
@@ -1838,9 +1849,7 @@ export function warnOnLegacyRlsFunctions(tables: readonly TableRules[]): void {
             const names = [...(found.auth ? ["auth.uid() and friends"] : []), ...found.rebase];
             // An unnamed rule is named by what it governs and where it sits, so
             // two of them on one table never collapse into one line.
-            const operations = rule.operations?.join("/") ?? rule.operation ?? "all";
-            const label = rule.name ? `"${rule.name}"` : `rule ${index + 1} (${operations}, unnamed)`;
-            const site = `${table.slug} → ${label}: ${names.join(", ")}`;
+            const site = `${table.slug} → ${ruleLabel(rule, index)}: ${names.join(", ")}`;
             if (!sites.includes(site)) sites.push(site);
         }
     }

@@ -64,6 +64,7 @@ import { afterDelete, afterReadOnRow, afterReadOnRows, afterSave, afterSaveError
 import { stripUnreadable } from "./services/row-pipeline";
 import { HistoryService } from "./history/HistoryService";
 import { ApiError, logger, resolveBatchRefs } from "@corabase/server";
+import { inCurrentSchema } from "@corabase/types";
 import { extractPgError, isRoleSwitchingPermissionError, reachedDatabase } from "./utils/pg-error-utils";
 import { rowsOfResult, withInstantsAsRfc3339 } from "./utils/result-rows";
 import { applyAuthContext, authContextStatement } from "./security/rls-enforcement";
@@ -3614,7 +3615,8 @@ export class AuthenticatedPostgresBackendDriver implements DataDriver {
      * caller's identity), read-only unless `write`, and so on the read replica
      * when a read may go there.
      */
-    async sql(query: string, options?: CallerSqlOptions): Promise<Record<string, unknown>[]> {
+    async sql(rawQuery: string, options?: CallerSqlOptions): Promise<Record<string, unknown>[]> {
+        const query = inCurrentSchema(rawQuery, message => logger.warn(message));
         assertCallerSql(query);
         return this.withTransaction(async delegate => {
             // A lone statement: a write sends its COMMIT in the same batch,

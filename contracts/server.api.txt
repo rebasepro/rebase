@@ -247,6 +247,7 @@ function isTransformableImage
 function isUncountedPath
 function isViewDef
 function lazyResource
+function legacyEnvironmentConflicts
 function listBackupObjects
 function listenWithPortRetry
 function loadBackendSchema
@@ -785,6 +786,7 @@ function hasFieldOperation
 function holdsAdminRole
 function importedPasswordHashProblem
 function importedUserIdProblem
+function inCurrentSchema
 function intersectScopes
 function isAdminScope
 function isAnonymousUid

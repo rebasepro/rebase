@@ -15,7 +15,7 @@
  * reads it, and the boot warns once. These pin all three.
  */
 import { describe, it, expect } from "@jest/globals";
-import { policy, rewriteLegacyRlsFunctions, usesLegacyRlsFunctions, rewriteLegacySchemaReferences, legacySchemaReferences } from "@corabase/types";
+import { policy, rewriteLegacyRlsFunctions, usesLegacyRlsFunctions, rewriteLegacySchemaReferences, legacySchemaReferences, inCurrentSchema } from "@corabase/types";
 import { policyToPostgres } from "./helpers/legacy-policies";
 import { sqlToPolicy, findAnonymousGrants } from "../src/util/policy/sqlToPolicy";
 import { policyToSecurityRule } from "../src/util/policy/policyToSecurityRule";
@@ -87,6 +87,26 @@ describe("rewriteLegacySchemaReferences (0.40: rebase → cora)", () => {
     it("is what the compiler applies to raw rules", () => {
         expect(policyToPostgres(policy.raw("EXISTS (SELECT 1 FROM rebase.team_members m WHERE m.team_id = {id})")))
             .not.toContain("rebase.");
+    });
+});
+
+describe("inCurrentSchema (application SQL)", () => {
+    it("rewrites app SQL and warns once per statement, naming what it rewrote", () => {
+        const warnings: string[] = [];
+        const warn = (message: string) => warnings.push(message);
+        const statement = "SELECT id, email FROM rebase.users WHERE id = $1";
+        expect(inCurrentSchema(statement, warn)).toBe("SELECT id, email FROM cora.users WHERE id = $1");
+        expect(inCurrentSchema(statement, warn)).toBe("SELECT id, email FROM cora.users WHERE id = $1");
+        expect(warnings).toHaveLength(1);
+        expect(warnings[0]).toContain("rebase.users");
+    });
+
+    it("leaves SQL that does not name the old schema untouched, and silent", () => {
+        const warnings: string[] = [];
+        for (const sql of ["SELECT 1", "SELECT 'rebase.users' AS label", "SELECT * FROM cora.users"]) {
+            expect(inCurrentSchema(sql, m => warnings.push(m))).toBe(sql);
+        }
+        expect(warnings).toEqual([]);
     });
 });
 

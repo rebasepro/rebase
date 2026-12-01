@@ -8,7 +8,7 @@
  */
 // First: REBASE_* → CORABASE_* before any module reads a variable at import time.
 import "./legacy-env";
-export { aliasLegacyEnvironment, LEGACY_ENV_PREFIX, ENV_PREFIX } from "./legacy-env";
+export { aliasLegacyEnvironment, legacyEnvironmentConflicts, LEGACY_ENV_PREFIX, ENV_PREFIX } from "./legacy-env";
 
 // =============================================================================
 // Core Initialization

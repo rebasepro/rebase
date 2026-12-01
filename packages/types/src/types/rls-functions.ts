@@ -329,6 +329,36 @@ export function legacySchemaReferences(sql: string): string[] {
     return names;
 }
 
+/** Statements {@link inCurrentSchema} has warned about, so each is said once per process. Bounded. */
+const warnedStatements = new Set<string>();
+
+/**
+ * SQL an application runs — `rebase.sql(…)`, `getSql(c)(…)`, `openCorabase().sql(…)` —
+ * with every pre-0.40 schema reference moved to `cora`, and one warning per
+ * distinct statement through `warn`.
+ *
+ * Application code commonly says `SELECT … FROM rebase.users`. On a moved
+ * database that reached the compatibility view; on a database 0.40 created (a
+ * preview, a branch, a new project) it failed with 42P01. The rewrite is the
+ * one rule SQL gets ({@link rewriteLegacySchemaReferences}), so the two cannot
+ * disagree about what `rebase.<name>` means.
+ */
+export function inCurrentSchema(sql: string, warn?: (message: string) => void): string {
+    if (!sql.toLowerCase().includes(LEGACY_CORABASE_SCHEMA)) return sql;
+    const names = legacySchemaReferences(sql);
+    if (names.length === 0) return sql;
+    if (warn && !warnedStatements.has(sql) && warnedStatements.size < 500) {
+        warnedStatements.add(sql);
+        const shown = sql.replace(/\s+/g, " ").trim();
+        warn(
+            `A query names ${names.join(", ")}, the schema that is \`${CORABASE_SCHEMA}\` since 0.40. It ran with ` +
+            `\`${CORABASE_SCHEMA}.\` in its place; change the code to say \`${CORABASE_SCHEMA}.\` ` +
+            `(said once per statement): ${shown.length > 160 ? `${shown.slice(0, 160)}…` : shown}`
+        );
+    }
+    return rewriteLegacySchemaReferences(sql);
+}
+
 /**
  * Rewrites the pre-0.40 schema in raw policy SQL: the helper calls
  * (`rebase.uid()`, …) and every other `rebase.<name>`. Applied by
