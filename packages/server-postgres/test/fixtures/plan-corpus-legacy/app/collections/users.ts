@@ -136,13 +136,13 @@ const usersCollection: PostgresCollectionConfig = {
         {
             name: "users_read_policy",
             operation: "select",
-            using: "cora.uid() IS NULL OR id = cora.uid()::uuid OR string_to_array(cora.roles(), ',') && ARRAY['admin']"
+            using: "rebase.uid() IS NULL OR id = rebase.uid()::uuid OR string_to_array(rebase.roles(), ',') && ARRAY['admin']"
         },
         {
             name: "users_write_policy",
             operations: ["insert", "update", "delete"],
-            using: "cora.uid() IS NULL OR string_to_array(cora.roles(), ',') && ARRAY['admin']",
-            withCheck: "cora.uid() IS NULL OR string_to_array(cora.roles(), ',') && ARRAY['admin']"
+            using: "rebase.uid() IS NULL OR string_to_array(rebase.roles(), ',') && ARRAY['admin']",
+            withCheck: "rebase.uid() IS NULL OR string_to_array(rebase.roles(), ',') && ARRAY['admin']"
         }
     ],
     admin: {
