@@ -1029,7 +1029,7 @@ export const fr = {
   "comparepage.fig.caption":
     "La même requête sur les mêmes données, depuis une session qui contourne l'application.",
   "comparepage.21": "Plus facile à essayer qu'à comparer",
-  "comparepage.22": "La démo en direct est un vrai backend Corabase avec son panneau généré par-dessus. Sans inscription.",
+  "comparepage.22": "La démo en direct est un vrai backend Corabase avec son panneau généré par-dessus. Inscrivez-vous avec votre e-mail pour l’essayer.",
   "comparepage.23": "Ou partez de ce que vous remplacez",
   "comparepage.24": "Des panoramas de tout le champ autour de chaque titulaire — ce qui existe d'autre, ce que chacun fait vraiment bien, et lequel choisir pour la raison précise qui vous amène. Plusieurs des recommandations ne sont pas nous.",
   "comparepage.25": "Commencez ici",

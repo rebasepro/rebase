@@ -104,7 +104,11 @@ relations },
                     clientSecret: env.GOOGLE_CLIENT_SECRET
                 }
                 : undefined,
-            defaultRole: "viewer",
+            // Every demo visitor signs in as themselves, with their own email
+            // (DemoLoginView), and should be able to change the demo data — the
+            // hourly reset puts it back. `editor`, not `admin`: an admin reads
+            // the whole users table, which is every other visitor's address.
+            defaultRole: "editor",
             allowRegistration: env.ALLOW_REGISTRATION,
             // The refresh token in an HttpOnly cookie, which is where a browser
             // client keeps it by default (`authFlowMode: "cookie"`). Without it
@@ -144,10 +148,9 @@ pass: env.SMTP_PASS! }
                 type: "local",
                 basePath: env.STORAGE_PATH || path.resolve(__dirname, "../../uploads")
             },
-        // This is the public demo: every visitor signs in with the same shared
-        // account (demo@corabase.dev), so there is no tenant boundary for a
-        // `storageAuthorize` hook to enforce — signed-in users already share all
-        // the seeded rows. Storage is ephemeral local disk holding demo images.
+        // This is the public demo: every visitor edits the same seeded rows, so
+        // there is no tenant boundary for a `storageAuthorize` hook to enforce —
+        // signed-in users already share all the seeded rows. Storage is ephemeral local disk holding demo images.
         // Real apps should scope access per user instead of setting this.
         storageInsecureAllowAnyAuthenticated: true,
         history: true,

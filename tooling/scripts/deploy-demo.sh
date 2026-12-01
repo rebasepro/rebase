@@ -113,7 +113,8 @@ echo ""
 # env block on every deploy, and the server defaults the flag to false when it
 # is absent — which left the demo advertising "Sign in with Google" while
 # refusing to create the account behind it (403 REGISTRATION_DISABLED). Visitors
-# land on `defaultRole: viewer`, so an open demo is the intent.
+# sign up as themselves and land on `defaultRole: editor` (DemoLoginView has no
+# shared account), so an open demo is the intent.
 #
 # One instance and CORABASE_DB_POOL_MAX=5 because the database is a db-f1-micro:
 # 25 connections in all, about 22 usable. Uncapped, one process can open ~28

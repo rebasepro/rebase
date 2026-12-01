@@ -1295,7 +1295,7 @@ export const en = {
   "comparepage.fig.pg.note": "No user in the session, so no policy matches. Closed by default.",
   "comparepage.fig.caption": "The same query against the same data, from a session that skips the application.",
   "comparepage.21": "Easier to try than to compare",
-  "comparepage.22": "The live demo is a real Corabase backend with its generated panel on top. No signup.",
+  "comparepage.22": "The live demo is a real Corabase backend with its generated panel on top. Sign up with your email to try it.",
   "comparepage.23": "Or start from what you are replacing",
   "comparepage.24": "Round-ups of the whole field around each incumbent — what else is out there, what each one is actually good at, and which to pick for the specific reason you are looking. Several of the recommendations are not us.",
   "comparepage.25": "Start here",

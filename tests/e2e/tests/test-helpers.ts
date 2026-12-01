@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import type { Page } from "@playwright/test";
-import { AUTH_STATE } from "../auth";
+import { AUTH_STATE, E2E_EMAIL, E2E_PASSWORD } from "../auth";
 import { API_PORT } from "../playwright.config";
 
 /**
@@ -66,7 +66,7 @@ export async function getAuthToken(): Promise<string> {
         res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: "demo@corabase.dev", password: "DemoRebase2026!" })
+            body: JSON.stringify({ email: E2E_EMAIL, password: E2E_PASSWORD })
         });
     } catch (err) {
         throw new Error(`Could not reach ${url} to sign in: ${(err as Error).message}`);

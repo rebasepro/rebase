@@ -705,9 +705,15 @@ export function LoginView({
                                         <div className="mt-2 text-center">
                                             <Typography variant="body2" color="secondary">
                                                 Don&apos;t have an account?{" "}
+                                                {/* `disabled` gates this as it gates
+                                                    the sign-in buttons: a host that
+                                                    holds them behind a consent tick
+                                                    (the demo's privacy box) must not
+                                                    leave account creation open past it. */}
                                                 <button
                                                     type="button"
-                                                    className="font-semibold hover:underline cursor-pointer text-primary dark:text-primary-light"
+                                                    disabled={disabled}
+                                                    className="font-semibold hover:underline cursor-pointer text-primary dark:text-primary-light disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline"
                                                     onClick={() => switchMode("register")}
                                                 >
                                                     Create one

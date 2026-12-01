@@ -1030,7 +1030,7 @@ export const es = {
   "comparepage.fig.caption":
     "La misma consulta contra los mismos datos, desde una sesión que se salta la aplicación.",
   "comparepage.21": "Más fácil de probar que de comparar",
-  "comparepage.22": "La demo en vivo es un backend de Corabase real con su panel generado encima. Sin registro.",
+  "comparepage.22": "La demo en vivo es un backend de Corabase real con su panel generado encima. Regístrate con tu email para probarla.",
   "comparepage.23": "O empieza por lo que estás sustituyendo",
   "comparepage.24": "Panorámicas de todo el campo alrededor de cada titular — qué más hay, en qué es buena cada una de verdad y cuál elegir por la razón concreta por la que estás mirando. Varias de las recomendaciones no somos nosotros.",
   "comparepage.25": "Empieza aquí",

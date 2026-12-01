@@ -19,6 +19,21 @@ import { API_PORT } from "./playwright.config";
 export const AUTH_STATE = path.join(__dirname, ".auth", "user.json");
 
 /**
+ * The suite's own account: the first admin it creates on a fresh database
+ * (bootstrap form) and signs in with on every later run. The demo login no
+ * longer pre-fills anything — every visitor signs in as themselves — so these
+ * live here and the tests type them.
+ */
+export const E2E_EMAIL = "demo@corabase.dev";
+export const E2E_PASSWORD = "DemoRebase2026!";
+
+/** Type the suite's credentials into the visible email form. */
+export async function fillCredentials(page: Page): Promise<void> {
+    await page.locator('input[type="email"]').first().fill(E2E_EMAIL);
+    await page.locator('input[type="password"]').first().fill(E2E_PASSWORD);
+}
+
+/**
  * Bring up the login view's email and password form.
  *
  * When email is the backend's only sign-in method the view shows the form
@@ -53,7 +68,7 @@ export async function freshSession(context: BrowserContext): Promise<void> {
     const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: "demo@corabase.dev", password: "DemoRebase2026!" })
+        body: JSON.stringify({ email: E2E_EMAIL, password: E2E_PASSWORD })
     });
     if (!res.ok) throw new Error(`Signing in for this test at ${url} returned HTTP ${res.status}. ${await res.text()}`);
     const cookies = res.headers.getSetCookie().map((header) => {

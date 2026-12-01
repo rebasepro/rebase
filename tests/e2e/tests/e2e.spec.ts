@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openEmailForm } from "../auth";
+import { fillCredentials, openEmailForm } from "../auth";
 
 test("Full E2E: Sign in and view dashboard", async ({ page }) => {
   // Fail on any console error
@@ -43,7 +43,8 @@ test("Full E2E: Sign in and view dashboard", async ({ page }) => {
 
   await openEmailForm(page);
 
-  // The email and password inputs are pre-filled in DemoLoginView, so we can just click Sign in
+  // Nothing is pre-filled: every demo visitor signs in as themselves.
+  await fillCredentials(page);
   const signInButton = page.locator("button", { hasText: /^Sign in$/i }).first();
   await expect(signInButton).toBeVisible();
 

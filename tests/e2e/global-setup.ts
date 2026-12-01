@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium, type FullConfig } from "@playwright/test";
-import { AUTH_STATE, openEmailForm } from "./auth";
+import { AUTH_STATE, fillCredentials, openEmailForm } from "./auth";
 import { API_PORT } from "./playwright.config";
 
 const titleOf = (html: string) => html.match(/<title>([^<]*)<\/title>/i)?.[1]?.trim();
@@ -132,18 +132,18 @@ async function signIn(baseURL: string, attempts = 3) {
                     .waitFor({ state: "visible", timeout: 30_000 });
 
                 if (await createAccount.isVisible()) {
-                    // First run. DemoLoginView pre-fills the same credentials the
-                    // signed-in path uses, so the account this creates is the one
-                    // every later run then signs in with.
+                    // First run. The account this creates, with the suite's
+                    // credentials, is the one every later run signs in with.
                     //
                     // No privacy checkbox to tick: the demo renders it in
                     // `topComponent`, which LoginView only mounts on the
                     // provider-buttons screen — bootstrap skips it, and does not
                     // pass `disabled` down either, so the button is live.
+                    await fillCredentials(page);
                     await createAccount.click();
                 } else {
-                    // The demo login pre-fills credentials behind a privacy
-                    // checkbox, which gates the button — hence check, then click.
+                    // The demo login gates its buttons behind a privacy
+                    // checkbox — hence check, then fill, then click.
                     // The privacy checkbox, which is what gates the sign-in button.
                     // `getByRole("checkbox")` was unambiguous until the newsletter opt-in moved
                     // onto this screen — it now resolves to two elements and Playwright's strict
@@ -151,6 +151,7 @@ async function signIn(baseURL: string, attempts = 3) {
                     // above the newsletter row, so it is the first one.
                     await page.getByRole("checkbox").first().check();
                     await openEmailForm(page);
+                    await fillCredentials(page);
 
                     const submit = page.locator("button", { hasText: /^Sign in$/i }).first();
                     await submit.waitFor({ state: "visible", timeout: 15_000 });

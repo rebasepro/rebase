@@ -12,5 +12,8 @@ export { users } from "./users";
 
 export const defaultRls = [
     { operation: "select", access: "public" },
-    { operations: ["insert", "update", "delete"], roles: ["admin"] }
+    // `editor` is what a demo visitor signs up as (`defaultRole` in
+    // src/index.ts): the demo is there to be edited, and the hourly reset
+    // restores it. `users` keeps its own admin-only rules.
+    { operations: ["insert", "update", "delete"], roles: ["admin", "editor"] }
 ] as const;

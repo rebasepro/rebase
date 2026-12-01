@@ -1030,7 +1030,7 @@ export const de = {
   "comparepage.fig.caption":
     "Dieselbe Abfrage auf denselben Daten, aus einer Session, die die Anwendung umgeht.",
   "comparepage.21": "Leichter auszuprobieren als zu vergleichen",
-  "comparepage.22": "Die Live-Demo ist ein echtes Corabase-Backend mit seinem generierten Panel darüber. Ohne Anmeldung.",
+  "comparepage.22": "Die Live-Demo ist ein echtes Corabase-Backend mit seinem generierten Panel darüber. Registriere dich mit deiner E-Mail, um sie auszuprobieren.",
   "comparepage.23": "Oder fang bei dem an, was du ersetzt",
   "comparepage.24": "Übersichten über das ganze Feld rund um jeden Platzhirsch — was es sonst gibt, worin jedes wirklich gut ist, und welches man aus genau deinem Grund nehmen sollte. Mehrere Empfehlungen sind nicht wir.",
   "comparepage.25": "Fang hier an",
