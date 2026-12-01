@@ -6,6 +6,7 @@
  * not require a database.
  */
 
+import { CORABASE_SCHEMA, LEGACY_CORABASE_SCHEMA } from "@corabase/types";
 import { forLibpq } from "../utils/connection-string";
 
 /**
@@ -437,6 +438,83 @@ export function cleanRestorePrelude(objects: DumpObjects): string[] {
         ...schemas.map((schema) => `DROP SCHEMA IF EXISTS ${quoteIdentifier(schema)} CASCADE`),
         ...tables.map((table) => `DROP TABLE IF EXISTS ${quoteIdentifier(table.schema)}.${quoteIdentifier(table.table)} CASCADE`)
     ];
+}
+
+/**
+ * Which of Corabase's two schemas a restore target holds, as the 0.40 move
+ * from `rebase` to `cora` tells them apart: `cora`, and a `rebase` that is
+ * Corabase's own — the pre-0.40 schema, not the compatibility one 0.40 makes
+ * (see `readCoraSchemaState` in `schema/legacy-schema.ts`).
+ */
+export interface TargetCorabaseSchemas {
+    cora: boolean;
+    legacyRebase: boolean;
+}
+
+/**
+ * A backup and a target on opposite sides of the 0.40 move.
+ *
+ * - `"pre-0.40"`: the backup holds Corabase's schema as `rebase`, and no
+ *   `cora`; the target has been moved to `cora`.
+ * - `"0.40"`: the backup holds `cora` (and the compatibility `rebase`, if
+ *   anything); the target still has its pre-0.40 `rebase`.
+ *
+ * Restored as it is, either one leaves both schemas, and the next boot refuses
+ * the database (`CoraSchemaConflictError`), with advice — drop `rebase` — that
+ * would throw away the restored backup in the first case. `drop` is the
+ * target's schema `--clean` has to replace besides the backup's own, so the
+ * database ends exactly as the backup was.
+ */
+export interface CorabaseSchemaMove {
+    backup: "pre-0.40" | "0.40";
+    /** The target's schema the backup holds under its other name. */
+    drop: string;
+}
+
+/** See {@link CorabaseSchemaMove}. `null` when the backup and the target agree, or the backup holds neither schema. */
+export function findCorabaseSchemaMove(objects: DumpObjects, target: TargetCorabaseSchemas): CorabaseSchemaMove | null {
+    const holdsCora = objects.schemas.includes(CORABASE_SCHEMA);
+    const holdsRebase = objects.schemas.includes(LEGACY_CORABASE_SCHEMA);
+    if (holdsRebase && !holdsCora && target.cora) {
+        return {
+            backup: "pre-0.40",
+            drop: CORABASE_SCHEMA
+        };
+    }
+    if (holdsCora && target.legacyRebase) {
+        return {
+            backup: "0.40",
+            drop: LEGACY_CORABASE_SCHEMA
+        };
+    }
+    return null;
+}
+
+/**
+ * The objects `restore --clean` replaces across the 0.40 move: the backup's,
+ * and the target's {@link CorabaseSchemaMove.drop} schema whole, which
+ * {@link cleanRestorePrelude} then drops with the backup's own.
+ *
+ * The dropped schema is the backup's schema under its other name, so its
+ * relations, routines and types are the backup's renamed into it: what
+ * `findCleanExtras` names is then only what that schema holds beyond the
+ * backup (a table a newer release added), not every table in it.
+ */
+export function withCorabaseSchemaMove(objects: DumpObjects, move: CorabaseSchemaMove | null): DumpObjects {
+    if (!move || objects.schemas.includes(move.drop)) return objects;
+    const from = move.drop === CORABASE_SCHEMA ? LEGACY_CORABASE_SCHEMA : CORABASE_SCHEMA;
+    const renamed = <T extends { schema: string }>(entries: T[]): T[] =>
+        [...entries, ...entries.filter((entry) => entry.schema === from).map((entry) => ({
+            ...entry,
+            schema: move.drop
+        }))];
+    return {
+        schemas: [...objects.schemas, move.drop],
+        tables: objects.tables,
+        relations: renamed(objects.relations),
+        routines: renamed(objects.routines),
+        types: renamed(objects.types)
+    };
 }
 
 /**

@@ -20,10 +20,14 @@ import { checkDatabaseConnectivity } from "../cli-errors";
 import type { StorageController } from "@corabase/server";
 import {
     BackupDestination,
+    type CorabaseSchemaMove,
+    findCorabaseSchemaMove,
     globalsFileForDump,
     parseBackupDestination,
     parseDbNameFromUrl,
     resolveConnectionString,
+    type TargetCorabaseSchemas,
+    withCorabaseSchemaMove,
     withDatabaseName
 } from "./pg-tools";
 import {
@@ -543,6 +547,90 @@ export function describeCleanExtras(schemas: readonly string[], extras: readonly
 }
 
 /**
+ * Which of Corabase's two schemas the restore target holds (see
+ * {@link TargetCorabaseSchemas}). Neither, for a database that does not exist
+ * yet, as `--create-db` finds it.
+ */
+async function readTargetCorabaseSchemas(connectionString: string): Promise<TargetCorabaseSchemas> {
+    const { Client } = await import("pg");
+    const client = new Client({ connectionString });
+    try {
+        await client.connect();
+    } catch (err) {
+        // 3D000: the database does not exist yet.
+        if (err instanceof Error && "code" in err && err.code === "3D000") {
+            return {
+                cora: false,
+                legacyRebase: false
+            };
+        }
+        throw err;
+    }
+    try {
+        // Loaded here, not at the top: it imports the server's logger, which
+        // no other path through this module needs (see cli-import-graph.test).
+        const { readCoraSchemaState } = await import("../schema/legacy-schema");
+        const { state } = await readCoraSchemaState(async (text) => (await client.query<Record<string, unknown>>(text)).rows);
+        return {
+            cora: state === "current" || state === "conflict",
+            legacyRebase: state === "legacy" || state === "conflict"
+        };
+    } finally {
+        await client.end();
+    }
+}
+
+/**
+ * What `db restore` says of a backup and a target on opposite sides of the
+ * 0.40 move from `rebase` to `cora` (see `findCorabaseSchemaMove`).
+ *
+ * - `refusal`: without `--clean`, before anything runs. Restored beside the
+ *   target's schema, the backup's would leave both, which the next boot
+ *   refuses — and, for a 0.39 backup, with advice (drop `rebase`) that throws
+ *   the restored backup away.
+ * - `continueOnError`: `--clean --continue-on-error`, which is pg_restore's own
+ *   `--clean`: it drops only what the backup holds, and leaves the other
+ *   schema behind just the same.
+ * - `warning`: with `--clean`, before the question, about the schema it drops
+ *   besides the backup's own.
+ *
+ * `line` is as {@link describeRestoreConflict} takes it.
+ */
+export function describeCorabaseSchemaMove(
+    target: string,
+    backupArg: string,
+    move: CorabaseSchemaMove,
+    line: { targetDb?: string; carried?: readonly string[] } = {}
+): { refusal: { message: string; hint: string }; continueOnError: { message: string; hint: string }; warning: string } {
+    const carried = line.carried?.length ? ` ${line.carried.join(" ")}` : "";
+    const sameTarget = line.targetDb ? ` --target-db ${line.targetDb}` : "";
+    const clean = `cora db restore ${backupArg}${sameTarget} --clean${carried}`;
+    const unchanged = "Nothing was restored or changed.";
+    const situation = move.backup === "pre-0.40"
+        ? `This backup was taken before 0.40: it holds Corabase's schema as "rebase", and "${target}" has been moved to "cora" since.`
+        : `This backup was taken by 0.40 or later: it holds Corabase's schema as "cora", and "${target}" still has its pre-0.40 "rebase" schema.`;
+    const beside = move.backup === "pre-0.40" ? "the backup's \"rebase\" beside \"cora\"" : "the backup's \"cora\" beside \"rebase\"";
+    const afterwards = move.backup === "pre-0.40"
+        ? `so "${target}" holds exactly what the backup holds, and the next boot moves it to "cora" again`
+        : `so "${target}" holds exactly what the backup holds`;
+    return {
+        refusal: {
+            message: `${situation} Restored as it is, it would leave ${beside}: a database the next boot refuses. ${unchanged}`,
+            hint: [
+                `To replace it with the backup — --clean drops "${move.drop}" too, ${afterwards}:  ${clean}`,
+                `To restore beside it, in a new database:  cora db restore ${backupArg} --create-db --target-db <new name>${carried}`
+            ].join("\n    ")
+        },
+        continueOnError: {
+            message: `${situation} --continue-on-error restores with pg_restore's own --clean, which drops only what the backup ` +
+                `holds, and would leave ${beside}: a database the next boot refuses. ${unchanged}`,
+            hint: `Run it without --continue-on-error, as one transaction that drops "${move.drop}" too:  ${clean}`
+        },
+        warning: `${situation} --clean also drops "${move.drop}", ${afterwards}.`
+    };
+}
+
+/**
  * What a `restore --clean` that stopped says: it ran as one transaction, so
  * nothing changed. The cluster roles the sidecar recreated are the exception,
  * and are said to be.
@@ -664,19 +752,32 @@ export async function restoreCommand(rawArgs: string[]): Promise<void> {
         // without --clean, pg_restore stops at the first object the target
         // already has, and said so in its own words and execa's, after the
         // roles had run. A target that does not exist yet holds nothing.
-        const objects = await readDumpObjects(localFile);
+        const dumped = await readDumpObjects(localFile);
+        const line = {
+            targetDb: args["--target-db"],
+            carried: [
+                ...(args["--database-url"] ? ["--database-url", `"${args["--database-url"]}"`] : []),
+                ...(args["--docker"] ? ["--docker"] : []),
+                ...(args["--no-owner"] ? ["--no-owner"] : []),
+                ...(args["--yes"] ? ["--yes"] : [])
+            ]
+        };
+        // A backup from the other side of the 0.40 move, from `rebase` to
+        // `cora`: restored as it is, it leaves both schemas, and the next boot
+        // refuses the database. `--clean` replaces the target's schema too.
+        const move = findCorabaseSchemaMove(dumped, await readTargetCorabaseSchemas(targetConnection));
+        const moveSays = move && describeCorabaseSchemaMove(targetDb ?? "the target database", backupArg, move, line);
+        if (moveSays && !args["--clean"]) {
+            throw new BackupToolError(moveSays.refusal.message, moveSays.refusal.hint);
+        }
+        if (moveSays && args["--continue-on-error"]) {
+            throw new BackupToolError(moveSays.continueOnError.message, moveSays.continueOnError.hint);
+        }
+        const objects = withCorabaseSchemaMove(dumped, move);
         if (!args["--clean"]) {
             const conflicts = await findRestoreConflicts(targetConnection, objects);
             if (conflicts.length > 0) {
-                const { message, hint } = describeRestoreConflict(targetDb ?? "the target database", backupArg, conflicts, {
-                    targetDb: args["--target-db"],
-                    carried: [
-                        ...(args["--database-url"] ? ["--database-url", `"${args["--database-url"]}"`] : []),
-                        ...(args["--docker"] ? ["--docker"] : []),
-                        ...(args["--no-owner"] ? ["--no-owner"] : []),
-                        ...(args["--yes"] ? ["--yes"] : [])
-                    ]
-                });
+                const { message, hint } = describeRestoreConflict(targetDb ?? "the target database", backupArg, conflicts, line);
                 throw new BackupToolError(message, hint);
             }
         }
@@ -693,6 +794,7 @@ export async function restoreCommand(rawArgs: string[]): Promise<void> {
                     "Install the PostgreSQL client tools (they ship psql beside pg_restore), or set PSQL_PATH to its full path."
                 );
             }
+            if (moveSays) outWarn(chalk.yellow(`  ⚠️  ${moveSays.warning}`));
             const extras = describeCleanExtras(objects.schemas, await findCleanExtras(targetConnection, objects));
             if (extras.length > 0) {
                 outWarn(chalk.yellow(`  ⚠️  ${extras[0]}`));
