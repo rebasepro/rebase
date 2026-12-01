@@ -1,5 +1,5 @@
 ---
-sourceHash: e485a216974d4dfe
+sourceHash: 63f95b102e2b1666
 slug: de/docs/compatibility
 title: Kompatibilität
 description: Was Corabase über Versionen hinweg verspricht und was nicht – die sechs versionierten Verträge, wie jeder einzelne fehlschlägt und was sich in einem Minor-Release noch ändern kann.
@@ -138,7 +138,7 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **abwärtskompatibel**, wo das Layout es erlaubt — Format 3 weist die Formate 1 und 2 ab |
 | 3 | `RUNTIME_CONTRACT_VERSION` | dieselbe Datei | dieselbe Datei | **exakte Übereinstimmung, in beide Richtungen** |
 | 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | beim Booten, gegen `cora.schema_meta` | **nur vorwärtskompatibel** — neue Runtime migriert alte Datenbanken |
-| 5 | `manifest.schemaVersion` | ausgegeben von `cora build` | vom SDK als `x-rebase-schema` gesendet, sofern konfiguriert | informativ — identifiziert, gegen welches Schema ein Client gebaut wurde |
+| 5 | `manifest.schemaVersion` | ausgegeben von `cora build` | vom SDK als `x-corabase-schema` gesendet, sofern konfiguriert | informativ — identifiziert, gegen welches Schema ein Client gebaut wurde |
 | 6 | Abgeleitete Datenbank-Bezeichner | `contracts/derived-names.txt` | `pnpm check:derived-names` | **eingefroren** — ein Name, den ein Release einmal erzeugt hat, wird niemals neu abgeleitet |
 
 ### 1 — `rebase` in `corabase.json`
@@ -223,7 +223,7 @@ in `packages/server-postgres/src/auth/ensure-tables.ts`.
 ### 5 — `manifest.schemaVersion`
 
 Ein Hash der kompilierten Tabellen-Deskriptoren (`v2:…` seit 0.31), der im
-Bundle-Manifest ausgegeben und von einem generierten SDK im Header `x-rebase-schema`
+Bundle-Manifest ausgegeben und von einem generierten SDK im Header `x-corabase-schema`
 (`SCHEMA_VERSION_HEADER`) zurückgegeben wird. Er existiert, damit die Plattform
 melden kann: „Diese App wurde gegen ein älteres Schema gebaut“, anstatt beim ersten
 Request rätselhaft fehlzuschlagen.

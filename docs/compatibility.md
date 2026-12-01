@@ -125,7 +125,7 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **backward compatible** where the layout allows — format 3 refuses formats 1 and 2 |
 | 3 | `RUNTIME_CONTRACT_VERSION` | same file | same file | **exact match, both directions** |
 | 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | at boot, against `cora.schema_meta` | **forward only** — new runtime migrates old databases |
-| 5 | `manifest.schemaVersion` | emitted by `cora build` | sent by the SDK as `x-corabase-schema` (and `x-rebase-schema`, its name before 0.42) when configured | advisory — identifies which schema a client was built against |
+| 5 | `manifest.schemaVersion` | emitted by `cora build` | sent by the SDK as `x-corabase-schema` when configured | advisory — identifies which schema a client was built against |
 | 6 | Derived database identifiers | `contracts/derived-names.txt` | `pnpm check:derived-names` | **frozen** — a name a release emitted is never re-derived |
 
 ### 1 — `rebase` in `corabase.json`
@@ -202,8 +202,7 @@ judgement in `packages/server-postgres/src/auth/ensure-tables.ts`.
 
 A hash of the compiled table descriptors (`v2:…` since 0.31), emitted into the bundle manifest
 and echoed by a generated SDK in the `x-corabase-schema` header
-(`SCHEMA_VERSION_HEADER`). From 0.42 the client sends it under both names and a
-server reads either; before 0.42 it was `x-rebase-schema` alone. It exists so the platform can say "this app was built
+(`SCHEMA_VERSION_HEADER`). It exists so the platform can say "this app was built
 against an older schema" instead of failing mysteriously at the first request.
 
 `cora generate-sdk` writes the value into `schema.meta.ts`; pass it to the

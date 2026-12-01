@@ -1,5 +1,5 @@
 ---
-sourceHash: e485a216974d4dfe
+sourceHash: 63f95b102e2b1666
 slug: es/docs/compatibility
 title: Compatibilidad
 description: Lo que Corabase promete entre versiones y lo que no — los seis contratos versionados, cómo falla cada uno y qué puede seguir cambiando en una versión menor.
@@ -134,7 +134,7 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **compatible hacia atrás** donde la estructura lo permite — el formato 3 rechaza los formatos 1 y 2 |
 | 3 | `RUNTIME_CONTRACT_VERSION` | el mismo archivo | el mismo archivo | **coincidencia exacta, en ambas direcciones** |
 | 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | en el arranque, contra `cora.schema_meta` | **solo hacia adelante** — un runtime nuevo migra bases de datos antiguas |
-| 5 | `manifest.schemaVersion` | emitido por `cora build` | enviado por el SDK como `x-rebase-schema` cuando está configurado | informativo — identifica contra qué esquema se compiló un cliente |
+| 5 | `manifest.schemaVersion` | emitido por `cora build` | enviado por el SDK como `x-corabase-schema` cuando está configurado | informativo — identifica contra qué esquema se compiló un cliente |
 | 6 | Identificadores derivados de base de datos | `contracts/derived-names.txt` | `pnpm check:derived-names` | **congelado** — un nombre emitido por una versión nunca se vuelve a derivar |
 
 ### 1 — `rebase` en `corabase.json`
@@ -215,7 +215,7 @@ de este criterio en `packages/server-postgres/src/auth/ensure-tables.ts`.
 ### 5 — `manifest.schemaVersion`
 
 Un hash de los descriptores de tabla compilados (`v2:…` desde 0.31), emitido en el
-manifiesto del bundle y reflejado por un SDK generado en la cabecera `x-rebase-schema`
+manifiesto del bundle y reflejado por un SDK generado en la cabecera `x-corabase-schema`
 (`SCHEMA_VERSION_HEADER`). Existe para que la plataforma pueda decir "esta aplicación
 se compiló contra un esquema más antiguo" en lugar de fallar misteriosamente en la primera petición.
 

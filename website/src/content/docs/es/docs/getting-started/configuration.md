@@ -1,5 +1,5 @@
 ---
-sourceHash: edb6f6023b946cc2
+sourceHash: 79ea89391a83f1ec
 title: Entorno y Configuración
 sidebar_label: Configuración
 description: Todas las variables de entorno y opciones de configuración para proyectos de Corabase.
@@ -261,6 +261,7 @@ publicada. Un proyecto que ha hecho eject gestiona estas decisiones directamente
 | `CORABASE_DEPLOYMENT_ID` | El despliegue que ejecuta este proceso, según lo nombra la plataforma; indicado en la línea que notifica que el runtime está a la escucha. Corabase Cloud lo define. | — |
 | `CORABASE_METRICS` | Expone métricas de Prometheus en `/metrics`. | `false` |
 | `CORABASE_HSTS_INCLUDE_SUBDOMAINS` | Añade `includeSubDomains` a la cabecera `Strict-Transport-Security`, de modo que los navegadores rechacen HTTP plano en cada subdominio del host durante seis meses —incluidos hosts no servidos por este proceso. Actívalo solo si todos los subdominios funcionan exclusivamente bajo HTTPS. Cualquier valor distinto de `true`/`false` detendrá el arranque. Consulta [Cabeceras de seguridad](/docs/deployment/self-hosting/#security-headers). | `false` |
+| `CORABASE_METRICS_LEGACY_NAMES` | <span class="since-badge" data-since="0.42">Desde 0.42</span> Expone además cada serie con su nombre anterior a 0.42 (`rebase_*`), para paneles y alertas que todavía lo usan. | `false` |
 | `CORABASE_METRICS_TOKEN` | Token Bearer que protege `/metrics`. Dejarlo sin definir deja el endpoint accesible a cualquiera que pueda alcanzar el puerto —aceptable en una red privada, no en una pública, y los logs de arranque advertirán sobre ello. | — |
 | `CORABASE_MIGRATE_ON_BOOT` | Qué puede hacer el runtime con el esquema de tablas al arrancar. `ensure` (el valor por defecto en todos lados, producción incluida) ejecuta el pase **aditivo**: crea tablas, columnas y tipos enum faltantes, sin eliminar ni reescribir ninguno. `none` no modifica el esquema de las tablas declaradas, aunque las tablas propias del framework (autenticación, API keys, trabajos, cron) se siguen creando y manteniendo al día; `CORABASE_PROVISION=false` también desactiva estas últimas. La imagen publicada solo acepta estas dos opciones y **se niega a arrancar con `push`**. En un [despliegue dividido](/docs/deployment/split-processes), exactamente un proceso puede aprovisionar, por lo que cualquier otro rol debe configurarse en `none` o fallará al arrancar. | `ensure` |
 | `CORABASE_PROVISION` | `false` hace que el runtime no altere nada en la base de datos: ninguna tabla, columna, índice, función, trigger, política, rol o permiso, ni al arrancar ni después, incluidos los del framework. En su lugar, reporta por nombre los elementos faltantes. Pensado para bases de datos que solo tu proceso de cambios tiene permitido modificar. Consulta [Cuando solo tu proceso de cambios puede alterar la base de datos](/docs/deployment/self-hosting/#when-only-your-change-process-may-change-the-database). Solo se aceptan `true` y `false`. | `true` |

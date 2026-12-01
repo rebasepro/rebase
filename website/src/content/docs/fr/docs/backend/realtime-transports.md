@@ -1,5 +1,5 @@
 ---
-sourceHash: 48cde4e292111f85
+sourceHash: 7c058d1e9d8e796f
 title: Le temps réel entre instances
 sidebar_label: Temps réel entre instances
 description: "Comment les canaux de diffusion et la présence fonctionnent à travers plusieurs processus serveur : le bus LISTEN/NOTIFY, les responsabilités de chaque instance et l'écriture de votre propre transport."

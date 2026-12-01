@@ -1,5 +1,5 @@
 ---
-sourceHash: a71b99982aec0401
+sourceHash: 23c4e3c0fa8b9b46
 title: Runtime backend managé
 sidebar_label: Runtime managé
 description: Ce qu'un backend avec le runtime "managed" peut et ne peut pas faire sur Corabase Cloud — paquets et binaires, mémoire et CPU, timeouts et tailles de corps, système de fichiers, état en mémoire, secrets, stockage pour les fichiers générés et réseau sortant.

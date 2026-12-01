@@ -1,5 +1,5 @@
 ---
-sourceHash: e464e5dbfac764d7
+sourceHash: 4a4efbe40440f7af
 title: Die context.data-API
 sidebar_label: context.data-API
 description: Lesen und schreiben Sie andere Tabellen aus einem Tabellen-Hook heraus mit context.data – seine Methoden, die Berechtigungen, mit denen er ausgeführt wird, Transaktionssemantiken und die Verbindung, die ein Hook hält.

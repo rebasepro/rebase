@@ -1,5 +1,5 @@
 ---
-sourceHash: e485a216974d4dfe
+sourceHash: 63f95b102e2b1666
 slug: it/docs/compatibility
 title: Compatibilità
 description: Ciò che Corabase garantisce tra le versioni e ciò che non garantisce — i sei contratti con versione, come fallisce ciascuno di essi e cosa potrebbe ancora cambiare in una minor.
@@ -129,7 +129,7 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **retrocompatibile** dove il layout lo consente — il formato 3 rifiuta i formati 1 e 2 |
 | 3 | `RUNTIME_CONTRACT_VERSION` | stesso file | stesso file | **corrispondenza esatta, in entrambe le direzioni** |
 | 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | all'avvio, su `cora.schema_meta` | **solo in avanti (forward only)** — un runtime più recente migra i database obsoleti |
-| 5 | `manifest.schemaVersion` | emesso da `cora build` | inviato dall'SDK come `x-rebase-schema` se configurato | informativo — identifica lo schema rispetto al quale è stato compilato un client |
+| 5 | `manifest.schemaVersion` | emesso da `cora build` | inviato dall'SDK come `x-corabase-schema` se configurato | informativo — identifica lo schema rispetto al quale è stato compilato un client |
 | 6 | Identificatori derivati del database | `contracts/derived-names.txt` | `pnpm check:derived-names` | **bloccato (frozen)** — un nome emesso da una release non viene mai ricalcolato |
 
 ### 1 — `rebase` in `corabase.json`
@@ -207,7 +207,7 @@ per una colonna additiva e retrocompatibile; c'è un esempio pratico di tale val
 ### 5 — `manifest.schemaVersion`
 
 Un hash dei descrittori di tabella compilati (`v2:…` a partire dalla 0.31), emesso nel manifest del bundle
-e replicato da un SDK generato nell'header `x-rebase-schema`
+e replicato da un SDK generato nell'header `x-corabase-schema`
 (`SCHEMA_VERSION_HEADER`). Esiste affinché la piattaforma possa segnalare "questa app è stata compilata
 per uno schema precedente" anziché fallire misteriosamente alla prima richiesta.
 

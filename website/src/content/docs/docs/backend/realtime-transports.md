@@ -93,9 +93,7 @@ If you are still pushing it after that, throttle cursor-grade events on the clie
 
 ### Seeing what the bus does
 
-With `CORABASE_METRICS=true`, each instance reports what it is carrying at `/metrics`
-(<span class="since-badge" data-since="0.42">Since 0.42</span> named `corabase_realtime_*`; `rebase_realtime_*` before 0.42, and still
-exposed with `CORABASE_METRICS_LEGACY_NAMES=true`):
+With `CORABASE_METRICS=true`, each instance reports what it is carrying at `/metrics`:
 
 | Metric | Type | Meaning |
 |--------|------|---------|

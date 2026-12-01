@@ -1,5 +1,5 @@
 ---
-sourceHash: 48cde4e292111f85
+sourceHash: 7c058d1e9d8e796f
 title: Tempo real entre instâncias
 sidebar_label: Tempo real entre instâncias
 description: "Como canais de broadcast e presença sobrevivem a mais de um processo de servidor: o barramento LISTEN/NOTIFY, o que cada instância possui e como escrever seu próprio transporte."

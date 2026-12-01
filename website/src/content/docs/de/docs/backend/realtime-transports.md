@@ -1,5 +1,5 @@
 ---
-sourceHash: 48cde4e292111f85
+sourceHash: 7c058d1e9d8e796f
 title: Realtime über mehrere Instanzen
 sidebar_label: Realtime über mehrere Instanzen
 description: "Wie Broadcast-Channels und Presence über mehr als einen Server-Prozess hinweg funktionieren: der LISTEN/NOTIFY-Bus, was jede Instanz besitzt und wie Sie Ihren eigenen Transport schreiben."

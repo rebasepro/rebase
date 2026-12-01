@@ -1,5 +1,5 @@
 ---
-sourceHash: 48cde4e292111f85
+sourceHash: 7c058d1e9d8e796f
 title: Tiempo real entre instancias
 sidebar_label: Tiempo real entre instancias
 description: "Cómo los canales de broadcast y presencia sobreviven a más de un proceso de servidor: el bus LISTEN/NOTIFY, qué posee cada instancia y cómo escribir tu propio transporte."

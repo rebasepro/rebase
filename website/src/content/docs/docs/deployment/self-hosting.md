@@ -426,11 +426,6 @@ broken down by API surface (data, auth, storage, functions) and table, plus
 process gauges. Without a token the endpoint is readable by anyone who can reach
 the port, so set one unless it is on a private network.
 
-<span class="since-badge" data-since="0.42">Since 0.42</span> Every series is named `corabase_*`. Before 0.42 they were `rebase_*`; a
-scraper whose dashboards or alerts still name those sets
-`CORABASE_METRICS_LEGACY_NAMES=true`, and every family is exposed under both
-names until they are moved.
-
 `corabase_db_pool_wait_ms` is a histogram of how long each query waited for a
 connection from the database pool, opening one included, labelled by data
 source key (`source="(default)"` in a project that declares no data sources). A

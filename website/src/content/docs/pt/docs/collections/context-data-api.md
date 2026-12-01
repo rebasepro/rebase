@@ -1,5 +1,5 @@
 ---
-sourceHash: e464e5dbfac764d7
+sourceHash: 4a4efbe40440f7af
 title: A API context.data
 sidebar_label: API context.data
 description: Leia e escreva em outras tabelas a partir de um table hook com context.data — seus métodos, os privilégios com os quais é executado, semântica de transações e a conexão que um hook mantém.

@@ -1,5 +1,5 @@
 ---
-sourceHash: 48cde4e292111f85
+sourceHash: 7c058d1e9d8e796f
 title: Realtime su più istanze
 sidebar_label: Realtime su più istanze
 description: "Come i canali broadcast e la presence sopravvivono a più di un processo server: il bus LISTEN/NOTIFY, cosa appartiene a ciascuna istanza e come scrivere il proprio transport."

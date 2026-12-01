@@ -1,5 +1,5 @@
 ---
-sourceHash: e485a216974d4dfe
+sourceHash: 63f95b102e2b1666
 slug: pt/docs/compatibility
 title: Compatibilidade
 description: O que o Corabase promete entre versões e o que não promete — os seis contratos versionados, como cada um falha e o que ainda pode mudar em uma versão minor.
@@ -136,7 +136,7 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **compatível com versões anteriores** onde o layout permitir — o formato 3 recusa os formatos 1 e 2 |
 | 3 | `RUNTIME_CONTRACT_VERSION` | mesmo arquivo | mesmo arquivo | **correspondência exata, em ambas as direções** |
 | 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | no boot, contra `cora.schema_meta` | **somente para a frente (forward only)** — um novo runtime migra bancos de dados antigos |
-| 5 | `manifest.schemaVersion` | emitido por `cora build` | enviado pelo SDK como `x-rebase-schema` quando configurado | consultivo — identifica contra qual schema um cliente foi compilado |
+| 5 | `manifest.schemaVersion` | emitido por `cora build` | enviado pelo SDK como `x-corabase-schema` quando configurado | consultivo — identifica contra qual schema um cliente foi compilado |
 | 6 | Identificadores derivados do banco de dados | `contracts/derived-names.txt` | `pnpm check:derived-names` | **congelado** — um nome que uma versão emitiu nunca é rederivado |
 
 ### 1 — `rebase` no `corabase.json`
@@ -219,7 +219,7 @@ há um exemplo prático desse critério em
 ### 5 — `manifest.schemaVersion`
 
 Um hash dos descritores de tabelas compilados (`v2:…` desde a 0.31), emitido no
-manifesto do bundle e replicado por um SDK gerado no cabeçalho `x-rebase-schema`
+manifesto do bundle e replicado por um SDK gerado no cabeçalho `x-corabase-schema`
 (`SCHEMA_VERSION_HEADER`). Ele existe para que a plataforma possa dizer "esta
 aplicação foi compilada contra um schema mais antigo" em vez de falhar
 misteriosamente na primeira requisição.

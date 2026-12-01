@@ -1,5 +1,5 @@
 ---
-sourceHash: e485a216974d4dfe
+sourceHash: 63f95b102e2b1666
 slug: fr/docs/compatibility
 title: Compatibilité
 description: Ce que Corabase garantit d'une version à l'autre et ce qu'il ne garantit pas — les six contrats versionnés, la façon dont chacun échoue et ce qui peut encore changer dans une version mineure.
@@ -140,7 +140,7 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **Rétrocompatible** quand l'agencement le permet — le format 3 refuse les formats 1 et 2 |
 | 3 | `RUNTIME_CONTRACT_VERSION` | même fichier | même fichier | **Correspondance exacte, dans les deux sens** |
 | 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | au démarrage, contre `cora.schema_meta` | **Ascendant uniquement** — un nouveau runtime migre les anciennes bases de données |
-| 5 | `manifest.schemaVersion` | émis par `cora build` | envoyé par le SDK via `x-rebase-schema` lorsqu'il est configuré | Informatif — identifie par rapport à quel schéma un client a été compilé |
+| 5 | `manifest.schemaVersion` | émis par `cora build` | envoyé par le SDK via `x-corabase-schema` lorsqu'il est configuré | Informatif — identifie par rapport à quel schéma un client a été compilé |
 | 6 | Identifiants dérivés de base de données | `contracts/derived-names.txt` | `pnpm check:derived-names` | **Figé** — un nom émis par une version n'est jamais redérivé |
 
 ### 1 — `rebase` dans `corabase.json`
@@ -225,7 +225,7 @@ un cas pratique illustrant cet arbitrage est disponible dans
 
 Un hachage des descripteurs de tables compilés (`v2:…` depuis la 0.31), inscrit
 dans le manifeste du bundle et renvoyé par un SDK généré dans l'en-tête
-`x-rebase-schema` (`SCHEMA_VERSION_HEADER`). Il existe pour permettre à la plateforme
+`x-corabase-schema` (`SCHEMA_VERSION_HEADER`). Il existe pour permettre à la plateforme
 d'indiquer « cette application a été compilée avec un schéma plus ancien » au lieu
 d'échouer mystérieusement dès la première requête.
 

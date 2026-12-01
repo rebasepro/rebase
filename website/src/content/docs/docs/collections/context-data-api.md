@@ -210,7 +210,7 @@ So:
 - If many slow hooks run at once by design, raise `DB_POOL_MAX`, within what
   the database's `max_connections` allows for every instance.
 - With
-  `CORABASE_METRICS=true`, `/metrics` reports `corabase_db_pool_wait_ms` (`rebase_db_pool_wait_ms` before 0.42): how long
+  `CORABASE_METRICS=true`, `/metrics` reports `corabase_db_pool_wait_ms`: how long
   each query waited for a connection. A healthy pool keeps it near zero; a tail
   that grows with traffic is requests queueing for connections that hooks
   hold. See [Metrics](/docs/deployment/self-hosting/#metrics).
