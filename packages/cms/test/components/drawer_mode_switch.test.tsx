@@ -103,8 +103,11 @@ describe("the drawer's CMS / Studio switch", () => {
     test("is a group named in the app's language, with pressed-state buttons", () => {
         render(<Shell drawerOpen={true} drawerHovered={false}/>);
         const group = screen.getByRole("group", { name: "t:panel_mode" });
-        const cms = screen.getByRole("button", { name: "CMS" });
-        const studio = screen.getByRole("button", { name: "Studio" });
+        // The two modes are named in the app's language too. They were the
+        // literals "CMS" and "Studio": English in every locale, and "CMS" is a
+        // word the product retired (`locales-vocabulary.test.ts`).
+        const cms = screen.getByRole("button", { name: "t:panel_mode_content" });
+        const studio = screen.getByRole("button", { name: "t:panel_mode_studio" });
         expect(group.contains(cms)).toBe(true);
         expect(cms.getAttribute("aria-pressed")).toBe("true");
         expect(studio.getAttribute("aria-pressed")).toBe("false");
@@ -115,7 +118,7 @@ describe("the drawer's CMS / Studio switch", () => {
 
     test("switches mode and navigates", () => {
         render(<Shell drawerOpen={true} drawerHovered={false}/>);
-        fireEvent.click(screen.getByRole("button", { name: "Studio" }));
+        fireEvent.click(screen.getByRole("button", { name: "t:panel_mode_studio" }));
         expect(setMode).toHaveBeenCalledWith("studio");
         expect(navigateTo).toEqual(["/s"]);
     });

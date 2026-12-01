@@ -2,8 +2,10 @@
 import React, { useState } from "react";
 import {
     Button,
+    ChevronRightIcon,
     CircularProgress,
     cls,
+    ColumnsIcon,
     CopyIcon,
     defaultBorderMixin,
     IconButton,
@@ -12,6 +14,7 @@ import {
     MenuItem,
     MoreVerticalIcon,
     RefreshCwIcon,
+    TableIcon,
     Typography
 } from "@corabase/ui";
 import type { TableInfo } from "./sql_editor_types";
@@ -63,7 +66,7 @@ export const SchemaBrowser = ({
                             onClick={() => setExpandedSchemas(prev => ({ ...prev,
 [schemaName]: !prev[schemaName] }))}
                         >
-                            <svg className={cls("w-3 h-3 mr-1 transition-transform", expandedSchemas[schemaName] ? "rotate-90" : "")} fill="currentColor" viewBox="0 0 20 20"><path d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"/></svg>
+                            <ChevronRightIcon size={12} className={cls("mr-1 shrink-0 transition-transform", expandedSchemas[schemaName] ? "rotate-90" : "")}/>
                             <Typography variant="body2" className="text-text-primary dark:text-text-primary-dark font-medium text-xs truncate flex-grow">{schemaName}</Typography>
                         </div>
 
@@ -76,8 +79,8 @@ export const SchemaBrowser = ({
                                             onClick={() => setExpandedTables(prev => ({ ...prev,
 [`${schemaName}.${table.tableName}`]: !prev[`${schemaName}.${table.tableName}`] }))}
                                         >
-                                            <svg className={cls("w-3 h-3 mr-1 transition-transform shrink-0", expandedTables[`${schemaName}.${table.tableName}`] ? "rotate-90" : "")} fill="currentColor" viewBox="0 0 20 20"><path d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"/></svg>
-                                            <svg className="w-3.5 h-3.5 mr-1 shrink-0 text-text-disabled dark:text-text-disabled-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                            <ChevronRightIcon size={12} className={cls("mr-1 shrink-0 transition-transform", expandedTables[`${schemaName}.${table.tableName}`] ? "rotate-90" : "")}/>
+                                            <TableIcon size={14} className="mr-1 shrink-0 text-text-disabled dark:text-text-disabled-dark"/>
                                             <Typography variant="body2" className="text-text-secondary dark:text-text-secondary-dark text-xs truncate flex-1 min-w-0">{table.tableName}</Typography>
 
                                             <div className="flex opacity-0 group-hover:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 [@media(hover:none)]:opacity-100 absolute right-1 items-center bg-surface-raised px-1 gap-1 rounded transition-opacity">
@@ -106,19 +109,19 @@ export const SchemaBrowser = ({
                                                     <MenuItem dense className="text-xs" onClick={(e: React.MouseEvent) => {
                                                         e.stopPropagation();
                                                         onTableClick?.(tableStatementTemplates(schemaName, table).selectTop);
-                                                    }}>SELECT (Top 100)</MenuItem>
+                                                    }}>{t("studio_schema_template_select_top", { count: 100 })}</MenuItem>
                                                     <MenuItem dense className="text-xs" onClick={(e: React.MouseEvent) => {
                                                         e.stopPropagation();
                                                         onTableClick?.(tableStatementTemplates(schemaName, table).selectAll);
-                                                    }}>SELECT (All columns)</MenuItem>
+                                                    }}>{t("studio_schema_template_select_all")}</MenuItem>
                                                     <MenuItem dense className="text-xs" onClick={(e: React.MouseEvent) => {
                                                         e.stopPropagation();
                                                         onTableClick?.(tableStatementTemplates(schemaName, table).insert);
-                                                    }}>INSERT statement</MenuItem>
+                                                    }}>{t("studio_schema_template_insert")}</MenuItem>
                                                     <MenuItem dense className="text-xs" onClick={(e: React.MouseEvent) => {
                                                         e.stopPropagation();
                                                         onTableClick?.(tableStatementTemplates(schemaName, table).update);
-                                                    }}>UPDATE statement</MenuItem>
+                                                    }}>{t("studio_schema_template_update")}</MenuItem>
                                                 </Menu>
 
                                                 <Button
@@ -139,7 +142,7 @@ export const SchemaBrowser = ({
                                             <div className={cls("ml-5 mt-1 space-y-0.5 border-l", defaultBorderMixin)}>
                                                 {table.columns.map(col => (
                                                     <div key={col.name} className="flex items-center p-1 group pl-2 hover:bg-surface-hover rounded-r relative min-h-[28px]">
-                                                        <svg className="w-3 h-3 mr-1.5 text-text-disabled dark:text-text-disabled-dark shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 4.5v15m6-15v15m-10.5-1.5h15c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125h-15c-.621 0-1.125.504-1.125 1.125v12.75c0 .621.504 1.125 1.125 1.125Z"/></svg>
+                                                        <ColumnsIcon size={12} className="mr-1.5 shrink-0 text-text-disabled dark:text-text-disabled-dark"/>
                                                         <Typography variant="caption" className="text-text-primary dark:text-text-primary-dark text-xs truncate flex-grow mr-2">{col.name}</Typography>
                                                         <Typography variant="caption" className="text-text-disabled dark:text-text-disabled-dark text-[9px] truncate mr-1 uppercase shrink-0" title={col.dataType}>{col.dataType}</Typography>
                                                         <IconButton aria-label={t("copy_column_name")}

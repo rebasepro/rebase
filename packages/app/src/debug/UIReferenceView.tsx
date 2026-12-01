@@ -450,7 +450,7 @@ export function UIReferenceView() {
                                         value={panelMode}
                                         onValueChange={setPanelMode}
                                         options={[
-                                            { value: "cms", label: "CMS" },
+                                            { value: "cms", label: "Content" },
                                             { value: "studio", label: "Studio" }
                                         ]}
                                     />

@@ -482,8 +482,8 @@ function DrawerModeSwitch({
                     navigate(modePath(mode, urlController.basePath));
                 }}
                 options={[
-                    { value: "cms", label: "CMS" },
-                    { value: "studio", label: "Studio" }
+                    { value: "cms", label: t("panel_mode_content") },
+                    { value: "studio", label: t("panel_mode_studio") }
                 ]}
             />
         </div>

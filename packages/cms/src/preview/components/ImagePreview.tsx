@@ -1,5 +1,6 @@
 import { CopyIcon, ExternalLinkIcon, ImageOffIcon } from "@corabase/ui";
-import React, { CSSProperties, useMemo, useState, useEffect } from "react";import { IconButton, Tooltip } from "@corabase/ui";
+import React, { CSSProperties, useMemo, useState, useEffect } from "react";
+import { IconButton, Tooltip } from "@corabase/ui";
 import { PreviewSize } from "../../types/components/PropertyPreviewProps";
 import { getThumbnailMeasure } from "../util";
 import { useTranslation } from "@corabase/app";
@@ -119,7 +120,10 @@ maxHeight: "100%" }}>
                     onError={handleError}/>
             )}
 
-            <div className={"flex flex-row gap-2 absolute bottom-[-4px] right-[-4px] invisible group-hover:visible"}>
+            {/* Opacity, not visibility: a `visibility: hidden` control is out of the
+                tab order, so no focus variant could reveal it, and a touch
+                screen never hovers. */}
+            <div className={"flex flex-row gap-2 absolute bottom-[-4px] right-[-4px] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"}>
                 {navigator && <Tooltip
                     asChild={true}
                     title={t("copy_url_to_clipboard")} side={"bottom"}>
@@ -137,7 +141,6 @@ maxHeight: "100%" }}>
 
                 <Tooltip title={t("open_image_in_new_tab")} side={"bottom"}>
                     <IconButton aria-label={t("open_image_in_new_tab")}
-                        className="invisible group-hover:visible"
                         variant={"filled"}
                         component={"a" as React.ElementType}
                         href={sanitizeUrl(url)}

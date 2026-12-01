@@ -71,6 +71,6 @@ describe("hover-revealed Studio controls on a touch screen", () => {
                 onInsertCode={() => undefined}
             />
         );
-        expectShownOnTouchAndFocus(screen.getByRole("button", { name: "Insert find() snippet" }));
+        expectShownOnTouchAndFocus(screen.getByRole("button", { name: "studio_js_insert_find_snippet" }));
     });
 });

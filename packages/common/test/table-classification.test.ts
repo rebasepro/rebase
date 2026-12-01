@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import {
     classifyTable,
     isCorabaseInternalTable,
@@ -24,6 +26,77 @@ describe("table-classification", () => {
             expect(classifyTable("documents", "cora")).toBe("user");
             expect(classifyTable("teams", "cora")).toBe("user");
             expect(classifyTable("budget_files", "cora")).toBe("user");
+        });
+
+        it("classifies every table the framework creates in `cora` as internal", () => {
+            // Studio's "Import an existing table" lists every `cora` table
+            // this does not call internal. The catalog tables, the OAuth and
+            // device-login stores, saved apps and SQL snippets were missing,
+            // so a fresh project was offered `webhooks` and `roles` as tables
+            // of its own.
+            for (const table of [
+                "webhooks",
+                "table_meta",
+                "storage_policies",
+                "cron_jobs",
+                "roles",
+                "push_subscriptions",
+                "auth_device_logins",
+                "saved_apps",
+                "sql_snippets",
+                "sql_files",
+                "oauth_clients",
+                "oauth_authorization_codes",
+                "oauth_refresh_tokens",
+                "oauth_consents",
+                "mcp_confirmations",
+                "staged_changes",
+                "user_roles"
+            ]) {
+                expect([table, classifyTable(table, "cora")]).toEqual([table, "rebase-internal"]);
+            }
+        });
+
+        it("keeps those catalog names the customer's outside `cora`", () => {
+            // `roles` or `webhooks` in a project's own schema are its data.
+            expect(classifyTable("roles", "public")).toBe("user");
+            expect(classifyTable("webhooks", "public")).toBe("user");
+        });
+
+        it("classifies every `cora` table a framework source creates as internal", () => {
+            // The guard behind the list above: a store that creates a new
+            // `cora.<name>` table without classifying it would put it back in
+            // Studio's import picker. Read the sources, the way the tables are
+            // actually spelled: a `CREATE TABLE … cora.<name>` statement, or a
+            // `const …TABLE = "cora.<name>"` the statement interpolates.
+            const packagesDir = path.resolve(__dirname, "../..");
+            const created = new Set<string>();
+            const createRe = /CREATE TABLE (?:IF NOT EXISTS )?\\?"?cora\\?"?\.\\?"?([a-z_]+)/g;
+            const constRe = /const [A-Za-z_]*(?:TABLE|CLIENTS|CODES|REFRESH|CONSENTS|CONFIRMATIONS)[A-Za-z_]* *= *["'`]\\?"?cora\\?"?\.\\?"?([a-z_]+)/g;
+            const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) return entry.name === "node_modules" || entry.name === "dist" ? [] : walk(full);
+                return /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [full] : [];
+            });
+            for (const pkg of fs.readdirSync(packagesDir)) {
+                const src = path.join(packagesDir, pkg, "src");
+                if (!fs.existsSync(src)) continue;
+                for (const file of walk(src)) {
+                    for (const line of fs.readFileSync(file, "utf8").split("\n")) {
+                        if (/^\s*(\*|\/\/)/.test(line)) continue;
+                        for (const re of [createRe, constRe]) {
+                            for (const match of line.matchAll(re)) created.add(match[1]);
+                        }
+                    }
+                }
+            }
+            created.delete("users");
+            // The scan finds the stores it is meant to: if it found nothing,
+            // it is the regexes that broke, not the classification.
+            expect(created.has("webhooks")).toBe(true);
+            expect(created.has("api_keys")).toBe(true);
+            const unclassified = [...created].filter((table) => classifyTable(table, "cora") !== "rebase-internal");
+            expect(unclassified).toEqual([]);
         });
 
         it("treats `users` in the cora schema as the customer's", () => {

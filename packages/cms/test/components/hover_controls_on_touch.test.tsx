@@ -44,6 +44,7 @@ jest.mock("@corabase/app", () => {
 import { CollectionRowActions } from "../../src/components/CollectionTableBinding/CollectionRowActions";
 import { NavigationGroup } from "../../src/components/HomePage/NavigationGroup";
 import { PropertyKeyHint } from "../../src/components/PropertyKeyHint";
+import { ImagePreview } from "../../src/preview/components/ImagePreview";
 
 const TOUCH = "[@media(hover:none)]:opacity-100";
 
@@ -95,5 +96,25 @@ describe("hover-revealed controls on a touch screen", () => {
         const hint = screen.getByRole("button", { name: "copy title" });
         expect(hint.classList.contains("opacity-0")).toBe(true);
         expect(hint.classList.contains("[@media(hover:none)]:hidden")).toBe(true);
+    });
+
+    it("an image preview shows its copy and open buttons to touch and the keyboard", () => {
+        // They were `invisible` until hovered. `visibility: hidden` also takes
+        // a control out of the tab order, so no focus variant could reveal
+        // them: the keyboard never reached them, and a touch screen never
+        // showed them.
+        render(<ImagePreview size="medium" url="https://example.com/a.png"/>);
+        for (const name of ["copy_url_to_clipboard", "open_image_in_new_tab"]) {
+            const button = screen.getByRole("button", { name });
+            let node: HTMLElement | null = button;
+            while (node) {
+                expect(node.classList.contains("invisible")).toBe(false);
+                node = node.parentElement;
+            }
+            const hidden = hiddenAncestorOf(button);
+            expect(hidden).not.toBeNull();
+            expect(hidden!.classList.contains(TOUCH)).toBe(true);
+            expect(hidden!.classList.contains("group-focus-within:opacity-100")).toBe(true);
+        }
     });
 });

@@ -189,6 +189,8 @@ export interface CorabaseTranslations {
     resize_list?: string;
     /** Names the drawer's CMS / Studio switch */
     panel_mode?: string;
+    panel_mode_content?: string;
+    panel_mode_studio?: string;
     /** Placeholder of the command palette's search field */
     command_palette_placeholder?: string;
     /** Accessible name of the command palette's search field */
@@ -1266,6 +1268,10 @@ export interface CorabaseTranslations {
     studio_schema_update?: string;
     studio_schema_delete_from?: string;
     studio_schema_columns?: string;
+    studio_schema_template_select_top?: string;
+    studio_schema_template_select_all?: string;
+    studio_schema_template_insert?: string;
+    studio_schema_template_update?: string;
 
     // ─── Studio: RLS Editor ──────────────────────────────────────
     studio_rls_title?: string;
@@ -1372,6 +1378,32 @@ export interface CorabaseTranslations {
     studio_collection_view_edit?: string;
     studio_tool_schema_description?: string;
     studio_js_tables_tab?: string;
+    studio_js_browse_tables?: string;
+    studio_js_reference_tooltip?: string;
+    studio_js_reference_title?: string;
+    studio_js_insert_find_snippet?: string;
+    studio_js_no_snippets?: string;
+    studio_js_no_history?: string;
+    studio_js_ref_find_all?: string;
+    studio_js_ref_find_all_description?: string;
+    studio_js_ref_find_by_id?: string;
+    studio_js_ref_find_by_id_description?: string;
+    studio_js_ref_create?: string;
+    studio_js_ref_create_description?: string;
+    studio_js_ref_update?: string;
+    studio_js_ref_update_description?: string;
+    studio_js_ref_delete?: string;
+    studio_js_ref_delete_description?: string;
+    studio_js_ref_fluent_query?: string;
+    studio_js_ref_fluent_query_description?: string;
+    studio_js_ref_who_am_i?: string;
+    studio_js_ref_who_am_i_description?: string;
+    studio_js_ref_current_session?: string;
+    studio_js_ref_current_session_description?: string;
+    studio_js_ref_list_users?: string;
+    studio_js_ref_list_users_description?: string;
+    studio_js_ref_custom_endpoint?: string;
+    studio_js_ref_custom_endpoint_description?: string;
 
     // ─── Schema change dialog ────────────────────────────────
     schema_change_title_review?: string;

@@ -3,11 +3,17 @@ import React, { useState } from "react";
 import { useTranslation } from "@corabase/app";
 import { tableAccessExpression, type TableInfo } from "./table_access";
 import {
+    ChevronRightIcon,
+    ClockIcon,
     cls,
+    ColumnsIcon,
+    CopyIcon,
+    DatabaseIcon,
     defaultBorderMixin,
     IconButton,
     iconSize,
     PlusIcon,
+    StarIcon,
     Tab,
     Tabs,
     Tooltip,
@@ -32,58 +38,67 @@ interface JSEditorSidebarProps {
     onInsertCode: (code: string) => void;
 }
 
-const QUICK_REFERENCE: { label: string; code: string; description: string }[] = [
-    {
-        label: "Find all",
-        code: "const result = await client.data.table(\"TABLE\").find({ limit: 20 });\nreturn result;",
-        description: "Fetch records with pagination"
-    },
-    {
-        label: "Find by ID",
-        code: "const item = await client.data.table(\"TABLE\").findById(\"ID\");\nreturn item;",
-        description: "Fetch a single record"
-    },
-    {
-        label: "Create",
-        code: "const created = await client.data.table(\"TABLE\").create({\n  // your fields here\n});\nreturn created;",
-        description: "Insert a new record"
-    },
-    {
-        label: "Update",
-        code: "const updated = await client.data.table(\"TABLE\").update(\"ID\", {\n  // fields to update\n});\nreturn updated;",
-        description: "Update an existing record"
-    },
-    {
-        label: "Delete",
-        code: "await client.data.table(\"TABLE\").delete(\"ID\");\nreturn { success: true };",
-        description: "Delete a record"
-    },
-    {
-        label: "Fluent query",
-        code: "const result = await client.data.table(\"TABLE\")\n  .where(\"field\", \">\", value)\n  .orderBy(\"field\", \"desc\")\n  .limit(10)\n  .find();\nreturn result;",
-        description: "Chained query builder"
-    },
-    {
-        label: "Who am I",
-        code: "return context.user;",
-        description: "The user this script runs as, or null under No Auth"
-    },
-    {
-        label: "Auth: Current session",
-        code: "const session = client.auth.getSession();\nreturn session;",
-        description: "The session this client holds: yours, or none under Run as and No Auth"
-    },
-    {
-        label: "Admin: List users",
-        code: "// One page: raise limit or page with offset while users.length < total\nconst { users, total } = await client.admin.listUsers({ limit: 50, offset: 0 });\nreturn { users, total };",
-        description: "A page of users, and how many there are in all"
-    },
-    {
-        label: "Custom endpoint",
-        code: "const result = await client.call(\"/my-endpoint\", { key: \"value\" });\nreturn result;",
-        description: "Call a custom API endpoint"
-    }
-];
+type Translate = ReturnType<typeof useTranslation>["t"];
+
+/**
+ * The SDK quick reference. The code is code, in every language; the label and
+ * the description are read through `t`, each by a literal key so the catalogue
+ * checks can see it.
+ */
+function quickReference(t: Translate): { label: string; code: string; description: string }[] {
+    return [
+        {
+            label: t("studio_js_ref_find_all"),
+            code: "const result = await client.data.table(\"TABLE\").find({ limit: 20 });\nreturn result;",
+            description: t("studio_js_ref_find_all_description")
+        },
+        {
+            label: t("studio_js_ref_find_by_id"),
+            code: "const item = await client.data.table(\"TABLE\").findById(\"ID\");\nreturn item;",
+            description: t("studio_js_ref_find_by_id_description")
+        },
+        {
+            label: t("studio_js_ref_create"),
+            code: "const created = await client.data.table(\"TABLE\").create({\n  // your fields here\n});\nreturn created;",
+            description: t("studio_js_ref_create_description")
+        },
+        {
+            label: t("studio_js_ref_update"),
+            code: "const updated = await client.data.table(\"TABLE\").update(\"ID\", {\n  // fields to update\n});\nreturn updated;",
+            description: t("studio_js_ref_update_description")
+        },
+        {
+            label: t("studio_js_ref_delete"),
+            code: "await client.data.table(\"TABLE\").delete(\"ID\");\nreturn { success: true };",
+            description: t("studio_js_ref_delete_description")
+        },
+        {
+            label: t("studio_js_ref_fluent_query"),
+            code: "const result = await client.data.table(\"TABLE\")\n  .where(\"field\", \">\", value)\n  .orderBy(\"field\", \"desc\")\n  .limit(10)\n  .find();\nreturn result;",
+            description: t("studio_js_ref_fluent_query_description")
+        },
+        {
+            label: t("studio_js_ref_who_am_i"),
+            code: "return context.user;",
+            description: t("studio_js_ref_who_am_i_description")
+        },
+        {
+            label: t("studio_js_ref_current_session"),
+            code: "const session = client.auth.getSession();\nreturn session;",
+            description: t("studio_js_ref_current_session_description")
+        },
+        {
+            label: t("studio_js_ref_list_users"),
+            code: "// One page: raise limit or page with offset while users.length < total\nconst { users, total } = await client.admin.listUsers({ limit: 50, offset: 0 });\nreturn { users, total };",
+            description: t("studio_js_ref_list_users_description")
+        },
+        {
+            label: t("studio_js_ref_custom_endpoint"),
+            code: "const result = await client.call(\"/my-endpoint\", { key: \"value\" });\nreturn result;",
+            description: t("studio_js_ref_custom_endpoint_description")
+        }
+    ];
+}
 
 export const JSEditorSidebar = ({
     tables,
@@ -100,20 +115,20 @@ export const JSEditorSidebar = ({
         <div className={cls("flex flex-col h-full w-full bg-surface-card border-r", defaultBorderMixin)}>
             <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "collections" | "snippets" | "history" | "reference")} variant="boxy" className="border-b border-hairline px-2 bg-surface-sheet shrink-0">
                 <Tab value="collections">
-                    <Tooltip title="Browse tables">
+                    <Tooltip title={t("studio_js_browse_tables")}>
                         <span className="text-xs">{t("studio_js_tables_tab")}</span>
                     </Tooltip>
                 </Tab>
                 <Tab value="reference">
-                    <Tooltip title="SDK quick reference">
-                        <span className="text-xs">Reference</span>
+                    <Tooltip title={t("studio_js_reference_tooltip")}>
+                        <span className="text-xs">{t("studio_js_reference_title")}</span>
                     </Tooltip>
                 </Tab>
                 <Tab value="snippets">
-                    <span className="text-xs">Snippets</span>
+                    <span className="text-xs">{t("studio_sql_sidebar_snippets")}</span>
                 </Tab>
                 <Tab value="history">
-                    <span className="text-xs">History</span>
+                    <span className="text-xs">{t("studio_sql_sidebar_history")}</span>
                 </Tab>
             </Tabs>
 
@@ -151,11 +166,11 @@ export const JSEditorSidebar = ({
                     <div className="flex flex-col h-full">
                         <div className={cls("flex items-center justify-between px-3 py-2 border-b bg-surface-sheet h-10 shrink-0", defaultBorderMixin)}>
                             <Typography variant="caption" className="font-semibold uppercase tracking-wider text-text-disabled dark:text-text-disabled-dark">
-                                SDK Reference
+                                {t("studio_js_reference_title")}
                             </Typography>
                         </div>
                         <div className="flex-grow overflow-y-auto p-2 space-y-2 no-scrollbar">
-                            {QUICK_REFERENCE.map((ref, i) => (
+                            {quickReference(t).map((ref, i) => (
                                 <div
                                     key={i}
                                     className={cls(
@@ -169,9 +184,7 @@ export const JSEditorSidebar = ({
                                         <Typography variant="body2" className="text-text-primary dark:text-text-primary-dark font-semibold text-[13px]">
                                             {ref.label}
                                         </Typography>
-                                        <svg className="w-3.5 h-3.5 text-text-disabled group-hover:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                                        </svg>
+                                        <CopyIcon size={14} className="text-text-disabled group-hover:text-primary transition-colors"/>
                                     </div>
                                     <Typography variant="caption" className="text-text-disabled dark:text-text-disabled-dark text-xs leading-tight">
                                         {ref.description}
@@ -190,13 +203,13 @@ export const JSEditorSidebar = ({
                     return (
                         <div className="flex flex-col h-full">
                             <div className={cls("flex items-center justify-between px-3 py-2 border-b bg-surface-sheet h-10 shrink-0", defaultBorderMixin)}>
-                                <Typography variant="caption" className="font-semibold uppercase tracking-wider text-text-disabled dark:text-text-disabled-dark">Snippets</Typography>
+                                <Typography variant="caption" className="font-semibold uppercase tracking-wider text-text-disabled dark:text-text-disabled-dark">{t("studio_sql_sidebar_snippets")}</Typography>
                             </div>
                             <div className="flex-grow overflow-y-auto p-2 space-y-2 no-scrollbar">
                                 {snippets.length === 0 ? (
                                     <div className="p-4 text-center">
                                         <Typography variant="caption" className="text-text-disabled dark:text-text-disabled-dark">
-                                            No saved snippets yet. Use the save button to store reusable code.
+                                            {t("studio_js_no_snippets")}
                                         </Typography>
                                     </div>
                                 ) : (
@@ -204,8 +217,8 @@ export const JSEditorSidebar = ({
                                         {favorites.length > 0 && (
                                             <div className="mb-3">
                                                 <Typography variant="caption" className="text-[10px] font-semibold uppercase tracking-wider text-text-disabled dark:text-text-disabled-dark mb-2 px-1 flex items-center">
-                                                    <svg className="w-3 h-3 mr-1 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                                    Favorites
+                                                    <StarIcon size={12} className="mr-1 text-amber-500 fill-current"/>
+                                                    {t("studio_sql_sidebar_favorites")}
                                                 </Typography>
                                                 <div className="space-y-2">
                                                     {favorites.map(snippet => (
@@ -218,7 +231,7 @@ export const JSEditorSidebar = ({
                                             <div>
                                                 {favorites.length > 0 && (
                                                     <Typography variant="caption" className="text-[10px] font-semibold uppercase tracking-wider text-text-disabled dark:text-text-disabled-dark mb-2 px-1">
-                                                        Others
+                                                        {t("studio_sql_sidebar_other_snippets")}
                                                     </Typography>
                                                 )}
                                                 <div className="space-y-2">
@@ -239,13 +252,13 @@ export const JSEditorSidebar = ({
                 {activeTab === "history" && (
                     <div className="flex flex-col h-full">
                         <div className={cls("flex items-center justify-between px-3 py-2 border-b bg-surface-sheet h-10 shrink-0", defaultBorderMixin)}>
-                            <Typography variant="caption" className="font-semibold uppercase tracking-wider text-text-disabled dark:text-text-disabled-dark">History</Typography>
+                            <Typography variant="caption" className="font-semibold uppercase tracking-wider text-text-disabled dark:text-text-disabled-dark">{t("studio_sql_sidebar_history")}</Typography>
                         </div>
                         <div className="flex-grow overflow-y-auto p-1 space-y-1 no-scrollbar">
                             {history.length === 0 ? (
                                 <div className="p-4 text-center">
                                     <Typography variant="caption" className="text-text-disabled dark:text-text-disabled-dark">
-                                        No execution history yet
+                                        {t("studio_js_no_history")}
                                     </Typography>
                                 </div>
                             ) : (
@@ -255,9 +268,7 @@ export const JSEditorSidebar = ({
                                         className="p-2 py-1.5 rounded hover:bg-surface-hover cursor-pointer group transition-colors flex items-start"
                                         onClick={() => onSelectSnippet(code)}
                                     >
-                                        <svg className="w-3 h-3 mt-1 mr-2 text-text-disabled dark:text-text-disabled-dark group-hover:text-primary transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                        </svg>
+                                        <ClockIcon size={12} className="mt-1 mr-2 text-text-disabled dark:text-text-disabled-dark group-hover:text-primary transition-colors flex-shrink-0"/>
                                         <Typography variant="caption" className="text-text-secondary dark:text-text-secondary-dark group-hover:text-text-primary dark:group-hover:text-text-primary-dark text-xs line-clamp-2 leading-tight flex-grow font-mono">
                                             {code.length > 120 ? code.substring(0, 120) + "…" : code}
                                         </Typography>
@@ -276,6 +287,7 @@ export const JSEditorSidebar = ({
 
 function CollectionItem({ collection, onInsertCode }: { collection: TableInfo; onInsertCode: (code: string) => void }) {
     const [expanded, setExpanded] = useState(false);
+    const { t } = useTranslation();
 
     return (
         <div>
@@ -283,20 +295,13 @@ function CollectionItem({ collection, onInsertCode }: { collection: TableInfo; o
                 className="flex items-center p-1 cursor-pointer hover:bg-surface-hover rounded transition-colors group relative"
                 onClick={() => setExpanded(!expanded)}
             >
-                <svg
-                    className={cls("w-3 h-3 mr-1 transition-transform", expanded && "rotate-90")}
-                    fill="currentColor" viewBox="0 0 20 20"
-                >
-                    <path d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"/>
-                </svg>
-                <svg className="w-3.5 h-3.5 mr-1 shrink-0 text-text-disabled dark:text-text-disabled-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/>
-                </svg>
+                <ChevronRightIcon size={12} className={cls("mr-1 shrink-0 transition-transform", expanded && "rotate-90")}/>
+                <DatabaseIcon size={14} className="mr-1 shrink-0 text-text-disabled dark:text-text-disabled-dark"/>
                 <Typography variant="body2" className="text-text-secondary dark:text-text-secondary-dark text-xs truncate flex-1 min-w-0">
                     {collection.slug}
                 </Typography>
-                <Tooltip title="Insert find() snippet">
-                    <IconButton aria-label="Insert find() snippet"
+                <Tooltip title={t("studio_js_insert_find_snippet")}>
+                    <IconButton aria-label={t("studio_js_insert_find_snippet")}
                         size="smallest"
                         className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 text-text-disabled hover:text-primary transition-all"
                         onClick={(e) => {
@@ -316,7 +321,7 @@ function CollectionItem({ collection, onInsertCode }: { collection: TableInfo; o
                             className="flex items-center p-1 pl-2 hover:bg-surface-hover rounded-r cursor-pointer transition-colors group/prop relative min-h-[28px]"
                             onClick={() => onInsertCode(`"${prop}"`)}
                         >
-                            <svg className="w-3 h-3 mr-1.5 text-text-disabled dark:text-text-disabled-dark shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 4.5v15m6-15v15m-10.5-1.5h15c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125h-15c-.621 0-1.125.504-1.125 1.125v12.75c0 .621.504 1.125 1.125 1.125Z"/></svg>
+                            <ColumnsIcon size={12} className="mr-1.5 shrink-0 text-text-disabled dark:text-text-disabled-dark"/>
                             <Typography variant="caption" className="text-text-primary dark:text-text-primary-dark text-xs truncate flex-grow font-mono">{prop}</Typography>
                         </div>
                     ))}
