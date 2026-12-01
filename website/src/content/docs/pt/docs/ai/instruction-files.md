@@ -1,5 +1,5 @@
 ---
-sourceHash: bb668989a9134ef3
+sourceHash: ec82f10038e975bb
 title: Arquivos de Instruções de IA
 sidebar_label: Arquivos de Instruções de IA
 description: Todo projeto Corabase estruturado inclui o ai-instructions.md mais arquivos de ponteiro para Claude, Cursor, Windsurf, Copilot e AGENTS.md que contêm as cinco regras que os assistentes mais quebram — uma única fonte da verdade, muitos nomes de arquivo.
@@ -36,8 +36,8 @@ The Corabase skills for this assistant live in `.claude/skills/`. If they are no
 
 These hold before you have opened ai-instructions.md, and in every session:
 
-- **A table is a file in `backend/schema/`.** Declare it with `defineTable` from `@corabase/server/schema` — columns, relations and a required `rls` — export it from `backend/schema/index.ts`, and `pnpm dev` creates it. How it looks in the admin panel is a separate, optional file: `frontend/src/cms/<table>.tsx` with `customizeTable`, which imports the table as a type only. Never `CREATE TABLE`, `ALTER TABLE` or `CREATE INDEX` in code, and never SQL as the database owner against an application table: `rebase.sql()` skips row-level security, validation and hooks, so keep it for server work that needs every row and for reading a column marked `.private()`. When the SDK cannot express a query, run it as the caller with `getSql(c)` — the same row-level security as the SDK, read-only unless `{ write: true }`, every value in `params`. A table that already exists gets its file from `pnpm schema:introspect`. With no `backend/schema/` (a headless project) the database is the schema instead: ai-instructions.md says how to serve a table.
-- **Data goes through the SDK:** `rebase.dataAsAdmin.<table>` in functions and crons, `getDriver(c)` to act as the caller.
+- **A table is a file in `backend/schema/`.** Declare it with `defineTable` from `@corabase/server/schema` — columns, relations and a required `rls` — export it from `backend/schema/index.ts`, and `pnpm dev` creates it. How it looks in the admin panel is a separate, optional file: `frontend/src/cms/<table>.tsx` with `customizeTable`, which imports the table as a type only. Never `CREATE TABLE`, `ALTER TABLE` or `CREATE INDEX` in code, and never SQL as the database owner against an application table: `corabase.sql()` skips row-level security, validation and hooks, so keep it for server work that needs every row and for reading a column marked `.private()`. When the SDK cannot express a query, run it as the caller with `getSql(c)` — the same row-level security as the SDK, read-only unless `{ write: true }`, every value in `params`. A table that already exists gets its file from `pnpm schema:introspect`. With no `backend/schema/` (a headless project) the database is the schema instead: ai-instructions.md says how to serve a table.
+- **Data goes through the SDK:** `corabase.dataAsAdmin.<table>` in functions and crons, `getDriver(c)` to act as the caller.
 - **A route in `backend/functions/` is public until you guard it** with `requireAuth` or `requireAdmin` from `@corabase/server/functions`.
 - **Never deploy, never edit generated files** (`backend/src/schema.generated.ts`, `rebase.resources.json`). In `.env`, change only a local setting the task needs (`AUTH_MAGIC_LINK`, `FRONTEND_URL`, `CORABASE_FUNCTIONS_TIMEOUT_MS` and the like), one line at a time, and say which; never rewrite, print or rotate its secrets (`DATABASE_URL`, `JWT_SECRET`, `CORABASE_SERVICE_KEY`).
 - **An admin, back-office or internal tool is built in the Corabase admin, never as a new app.** A dashboard, a review queue, a staff screen or a settings page is a custom view, the home page, a record tab or an action in `frontend/` (ai-instructions.md, "Admin UI", says how). A separate app is only for what the project's own users see. The admin derived from the tables is a draft: before calling an admin done, give every table it shows a `customizeTable` pass (a title, its columns, ids and raw JSON hidden, labels; ai-instructions.md, "Admin UI", has the checklist).
@@ -120,7 +120,7 @@ sessão:
    não altera — uma coluna renomeada, um tipo mais restrito, uma coluna removida — tanto no
    banco de dados de desenvolvimento gerenciado quanto no seu próprio PostgreSQL. Produção é
    `pnpm db:generate` e depois `pnpm db:migrate`.
-3. **Use o SDK.** Acesse via `rebase.dataAsAdmin.<table>` para ações realizadas como
+3. **Use o SDK.** Acesse via `corabase.dataAsAdmin.<table>` para ações realizadas como
    a identidade de serviço, ou `getDriver(c)` dentro de uma function quando a leitura deve ser executada
    como o chamador. O cliente do servidor não tem um acessador `data` simples. SQL puro e chamadas
    diretas ao Drizzle ignoram validação, hooks e RLS.

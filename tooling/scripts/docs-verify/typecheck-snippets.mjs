@@ -37,6 +37,9 @@ const require = createRequire(import.meta.url);
 /** Ambients that must keep their real SDK type — the whole point of the check. */
 const TYPED_AMBIENTS = {
     client: { type: "CreateCorabaseClientResult", from: "@corabase/client" },
+    corabase: { type: "CreateCorabaseClientResult", from: "@corabase/client" },
+    corabaseClient: { type: "CreateCorabaseClientResult", from: "@corabase/client" },
+    // The names samples used before 0.42 named the client.
     rebase: { type: "CreateCorabaseClientResult", from: "@corabase/client" },
     rebaseClient: { type: "CreateCorabaseClientResult", from: "@corabase/client" },
     channel: { type: "CorabaseRealtimeChannel", from: "@corabase/client" }

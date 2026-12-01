@@ -227,7 +227,7 @@ Quelques précisions :
 
 ### Moniteurs et tâches planifiées dans `/metrics`
 
-Une requête provenant d'un moniteur de disponibilité (uptime) connu (identifié d'après son `User-Agent`), ou portant un en-tête `x-rebase-probe` avec n'importe quelle valeur, est servie mais comptabilisée dans `rebase_probe_requests_total` au lieu de `rebase_requests_total`, afin qu'un moniteur ne soit pas interprété comme du trafic. `rebase_scheduled_jobs` correspond au nombre de tâches cron activées et enregistrées dans l'application et `rebase_background_workers` vaut 1 tant que ce processus exécute un worker de file d'attente de jobs ; tous deux s'arrêtent lorsqu'un déploiement est mis à l'échelle à zéro, raison pour laquelle une plateforme mettant en veille les projets inactifs les lit.
+Une requête provenant d'un moniteur de disponibilité (uptime) connu (identifié d'après son `User-Agent`), ou portant un en-tête `x-rebase-probe` avec n'importe quelle valeur, est servie mais comptabilisée dans `corabase_probe_requests_total` au lieu de `corabase_requests_total`, afin qu'un moniteur ne soit pas interprété comme du trafic. `corabase_scheduled_jobs` correspond au nombre de tâches cron activées et enregistrées dans l'application et `corabase_background_workers` vaut 1 tant que ce processus exécute un worker de file d'attente de jobs ; tous deux s'arrêtent lorsqu'un déploiement est mis à l'échelle à zéro, raison pour laquelle une plateforme mettant en veille les projets inactifs les lit.
 
 ## Variables d'environnement et secrets
 

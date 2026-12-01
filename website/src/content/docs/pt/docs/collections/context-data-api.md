@@ -211,7 +211,7 @@ Portanto:
 - Se muitos hooks lentos forem executados simultaneamente por design, aumente o `DB_POOL_MAX`, dentro do limite
   que o `max_connections` do banco de dados permitir para cada instância.
 - Com
-  `CORABASE_METRICS=true`, o `/metrics` relata `rebase_db_pool_wait_ms`: quanto tempo
+  `CORABASE_METRICS=true`, o `/metrics` relata `corabase_db_pool_wait_ms`: quanto tempo
   cada consulta aguardou por uma conexão. Um pool saudável mantém isso próximo de zero; uma cauda
   que cresce com o tráfego indica requisições aguardando na fila por conexões retidas
   pelos hooks. Consulte [Metrics](/docs/deployment/self-hosting/#metrics).

@@ -142,7 +142,7 @@ Algunos detalles:
 
 ### Monitores y trabajo programado en `/metrics`
 
-Una solicitud de un monitor de tiempo de actividad conocido (coincidente según su `User-Agent`), o una que lleve una cabecera `x-rebase-probe` con cualquier valor, se atiende pero se contabiliza en `rebase_probe_requests_total` en lugar de en `rebase_requests_total`, para que un monitor no se compute como tráfico. `rebase_scheduled_jobs` es el número de tareas cron habilitadas registradas en la aplicación y `rebase_background_workers` es 1 mientras este proceso ejecuta un worker de cola de trabajos; ambos se detienen mientras un despliegue está escalado a cero, motivo por el cual una plataforma que suspende proyectos inactivos los lee.
+Una solicitud de un monitor de tiempo de actividad conocido (coincidente según su `User-Agent`), o una que lleve una cabecera `x-rebase-probe` con cualquier valor, se atiende pero se contabiliza en `corabase_probe_requests_total` en lugar de en `corabase_requests_total`, para que un monitor no se compute como tráfico. `corabase_scheduled_jobs` es el número de tareas cron habilitadas registradas en la aplicación y `corabase_background_workers` es 1 mientras este proceso ejecuta un worker de cola de trabajos; ambos se detienen mientras un despliegue está escalado a cero, motivo por el cual una plataforma que suspende proyectos inactivos los lee.
 
 ## Variables de entorno y secretos
 

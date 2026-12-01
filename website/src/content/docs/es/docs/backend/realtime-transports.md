@@ -98,16 +98,16 @@ Con `CORABASE_METRICS=true`, cada instancia reporta lo que está transportando e
 
 | Métrica | Tipo | Significado |
 |---|---|---|
-| `rebase_realtime_sockets` | gauge | Sockets abiertos en esta instancia |
-| `rebase_realtime_channels` | gauge | Canales con un miembro en esta instancia |
-| `rebase_realtime_bus_frames_published_total` | counter | Frames que esta instancia envió al bus, por `kind`: `broadcast`, `broadcast_ref`, `presence_diff` y `channels`, indicando las instancias entre sí qué es lo que atienden |
-| `rebase_realtime_bus_frames_skipped_total` | counter | Emisiones de broadcast y cambios de presencia no enviados porque ninguna otra instancia tenía miembros en el canal |
-| `rebase_realtime_socket_opens_total` | counter | Sockets que se abrieron en esta instancia |
-| `rebase_realtime_socket_closes_total` | counter | Sockets cerrados, por `closed_by`: `client` (un frame de cierre), `client_watchdog` (el SDK abandonó un socket en silencio, código 4003), `network` (desaparecido sin frame de cierre, 1006), `no_pong` y `backlog` (este servidor lo soltó), `session`, `ceiling`, `shutdown`, `oversized_frame`, `server` |
-| `rebase_realtime_socket_close_codes_total` | counter | Sockets cerrados, por `code` de cierre (`other` para un código de aplicación que Corabase no usa) |
-| `rebase_realtime_frames_in_total` / `rebase_realtime_bytes_in_total` | counter | Frames recibidos de los clientes, y sus bytes |
-| `rebase_realtime_frames_out_total` / `rebase_realtime_bytes_out_total` | counter | Frames que envió el servicio de tiempo real (broadcasts, presencia, actualizaciones de suscripciones), y sus bytes |
-| `rebase_realtime_frames_refused_total` | counter | Frames rechazados, por `code`: `RATE_LIMITED`, `CHANNEL_FORBIDDEN`, `CHANNEL_BUS_PAYLOAD_TOO_LARGE`, `FRAME_TOO_LARGE`, `AUTH_UNAVAILABLE` (el almacén de autenticación no pudo volver a comprobar la identidad), `UNAUTHORIZED` |
+| `corabase_realtime_sockets` | gauge | Sockets abiertos en esta instancia |
+| `corabase_realtime_channels` | gauge | Canales con un miembro en esta instancia |
+| `corabase_realtime_bus_frames_published_total` | counter | Frames que esta instancia envió al bus, por `kind`: `broadcast`, `broadcast_ref`, `presence_diff` y `channels`, indicando las instancias entre sí qué es lo que atienden |
+| `corabase_realtime_bus_frames_skipped_total` | counter | Emisiones de broadcast y cambios de presencia no enviados porque ninguna otra instancia tenía miembros en el canal |
+| `corabase_realtime_socket_opens_total` | counter | Sockets que se abrieron en esta instancia |
+| `corabase_realtime_socket_closes_total` | counter | Sockets cerrados, por `closed_by`: `client` (un frame de cierre), `client_watchdog` (el SDK abandonó un socket en silencio, código 4003), `network` (desaparecido sin frame de cierre, 1006), `no_pong` y `backlog` (este servidor lo soltó), `session`, `ceiling`, `shutdown`, `oversized_frame`, `server` |
+| `corabase_realtime_socket_close_codes_total` | counter | Sockets cerrados, por `code` de cierre (`other` para un código de aplicación que Corabase no usa) |
+| `corabase_realtime_frames_in_total` / `corabase_realtime_bytes_in_total` | counter | Frames recibidos de los clientes, y sus bytes |
+| `corabase_realtime_frames_out_total` / `corabase_realtime_bytes_out_total` | counter | Frames que envió el servicio de tiempo real (broadcasts, presencia, actualizaciones de suscripciones), y sus bytes |
+| `corabase_realtime_frames_refused_total` | counter | Frames rechazados, por `code`: `RATE_LIMITED`, `CHANNEL_FORBIDDEN`, `CHANNEL_BUS_PAYLOAD_TOO_LARGE`, `FRAME_TOO_LARGE`, `AUTH_UNAVAILABLE` (el almacén de autenticación no pudo volver a comprobar la identidad), `UNAUTHORIZED` |
 
 Cada apertura y cierre de socket es además una línea info: `[WebSocket Server] Socket opened` con su `clientId`, su `affinity` y sus opt-ins, y `[WebSocket Server] Socket closed` con su `uid`, `closedBy`, `code`, `reason`, `ageMs`, canales, frames de entrada y salida, y bytes de entrada y salida. Cuando los clientes informan de conexiones perdidas, lee primero `closedBy`: `network` y `client_watchdog` son el camino entre ellos y el servidor, `no_pong` y `backlog` el servidor soltándolos, `shutdown` un despliegue o una reducción de escala.
 

@@ -226,7 +226,7 @@ Alcuni dettagli:
 
 ### Monitor e attività pianificate in `/metrics`
 
-Una richiesta proveniente da un noto monitor di uptime (riconosciuto tramite `User-Agent`), o che contiene un header `x-rebase-probe` con qualsiasi valore, viene servita ma conteggiata in `rebase_probe_requests_total` anziché in `rebase_requests_total`, evitando così che un monitor venga conteggiato come traffico effettivo. `rebase_scheduled_jobs` rappresenta il numero di cron job abilitati e registrati nell'app e `rebase_background_workers` è pari a 1 mentre questo processo esegue un worker della coda di job; entrambi si arrestano quando una distribuzione viene scalata a zero, motivo per cui una piattaforma che sospende i progetti inattivi legge questi valori.
+Una richiesta proveniente da un noto monitor di uptime (riconosciuto tramite `User-Agent`), o che contiene un header `x-rebase-probe` con qualsiasi valore, viene servita ma conteggiata in `corabase_probe_requests_total` anziché in `corabase_requests_total`, evitando così che un monitor venga conteggiato come traffico effettivo. `corabase_scheduled_jobs` rappresenta il numero di cron job abilitati e registrati nell'app e `corabase_background_workers` è pari a 1 mentre questo processo esegue un worker della coda di job; entrambi si arrestano quando una distribuzione viene scalata a zero, motivo per cui una piattaforma che sospende i progetti inattivi legge questi valori.
 
 ## Variabili d'ambiente e segreti
 

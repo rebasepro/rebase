@@ -142,7 +142,7 @@ Alguns detalhes:
 
 ### Monitores e tarefas agendadas em `/metrics`
 
-Uma requisição vinda de um monitor de uptime conhecido (identificado pelo seu `User-Agent`), ou uma que carregue o cabeçalho `x-rebase-probe` com qualquer valor, é atendida mas contabilizada em `rebase_probe_requests_total` em vez de `rebase_requests_total`, para que um monitor não seja interpretado como tráfego. `rebase_scheduled_jobs` é o número de cron jobs ativados e registrados no aplicativo, e `rebase_background_workers` é 1 enquanto esse processo executa um worker de fila de jobs; ambos param enquanto uma implantação é escalada para zero, razão pela qual uma plataforma que suspende projetos inativos os lê.
+Uma requisição vinda de um monitor de uptime conhecido (identificado pelo seu `User-Agent`), ou uma que carregue o cabeçalho `x-rebase-probe` com qualquer valor, é atendida mas contabilizada em `corabase_probe_requests_total` em vez de `corabase_requests_total`, para que um monitor não seja interpretado como tráfego. `corabase_scheduled_jobs` é o número de cron jobs ativados e registrados no aplicativo, e `corabase_background_workers` é 1 enquanto esse processo executa um worker de fila de jobs; ambos param enquanto uma implantação é escalada para zero, razão pela qual uma plataforma que suspende projetos inativos os lê.
 
 ## Variáveis de ambiente e segredos
 

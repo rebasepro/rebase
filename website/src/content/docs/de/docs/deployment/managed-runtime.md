@@ -142,7 +142,7 @@ Einige Details:
 
 ### Monitore und geplante Aufgaben in `/metrics`
 
-Eine Anfrage von einem bekannten Uptime-Monitor (erkannt anhand seines `User-Agent`) oder eine mit einem `x-rebase-probe`-Header mit beliebigem Wert wird beantwortet, aber in `rebase_probe_requests_total` statt in `rebase_requests_total` gezählt, sodass ein Monitor nicht als normaler Traffic erfasst wird. `rebase_scheduled_jobs` ist die Anzahl der in der App registrierten, aktivierten Cron-Jobs und `rebase_background_workers` ist 1, solange dieser Prozess einen Job-Queue-Worker ausführt; beide stoppen, während ein Deployment auf null herunterskaliert ist, weshalb eine Plattform, die inaktive Projekte in den Ruhezustand versetzt, diese Werte ausliest.
+Eine Anfrage von einem bekannten Uptime-Monitor (erkannt anhand seines `User-Agent`) oder eine mit einem `x-rebase-probe`-Header mit beliebigem Wert wird beantwortet, aber in `corabase_probe_requests_total` statt in `corabase_requests_total` gezählt, sodass ein Monitor nicht als normaler Traffic erfasst wird. `corabase_scheduled_jobs` ist die Anzahl der in der App registrierten, aktivierten Cron-Jobs und `corabase_background_workers` ist 1, solange dieser Prozess einen Job-Queue-Worker ausführt; beide stoppen, während ein Deployment auf null herunterskaliert ist, weshalb eine Plattform, die inaktive Projekte in den Ruhezustand versetzt, diese Werte ausliest.
 
 ## Umgebungsvariablen und Secrets
 

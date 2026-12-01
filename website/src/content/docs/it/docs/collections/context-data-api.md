@@ -211,7 +211,7 @@ Pertanto:
 - Se per progettazione vengono eseguiti contemporaneamente molti hook lenti, aumenta `DB_POOL_MAX`,
   entro i limiti consentiti da `max_connections` del database per ciascuna istanza.
 - Con
-  `CORABASE_METRICS=true`, `/metrics` riporta `rebase_db_pool_wait_ms`: il tempo
+  `CORABASE_METRICS=true`, `/metrics` riporta `corabase_db_pool_wait_ms`: il tempo
   durante il quale ciascuna query è rimasta in attesa di una connessione. Un pool in buono stato mantiene questo valore vicino allo zero; una
   coda che cresce con il traffico è indice di richieste in attesa delle connessioni trattenute
   dagli hook. Consulta [Metriche](/docs/deployment/self-hosting/#metrics).

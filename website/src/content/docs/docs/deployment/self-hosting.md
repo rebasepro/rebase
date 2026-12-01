@@ -426,7 +426,12 @@ broken down by API surface (data, auth, storage, functions) and table, plus
 process gauges. Without a token the endpoint is readable by anyone who can reach
 the port, so set one unless it is on a private network.
 
-`rebase_db_pool_wait_ms` is a histogram of how long each query waited for a
+<span class="since-badge" data-since="0.42">Since 0.42</span> Every series is named `corabase_*`. Before 0.42 they were `rebase_*`; a
+scraper whose dashboards or alerts still name those sets
+`CORABASE_METRICS_LEGACY_NAMES=true`, and every family is exposed under both
+names until they are moved.
+
+`corabase_db_pool_wait_ms` is a histogram of how long each query waited for a
 connection from the database pool, opening one included, labelled by data
 source key (`source="(default)"` in a project that declares no data sources). A
 healthy pool keeps it near zero. A tail that
@@ -438,16 +443,16 @@ The database itself, per data source:
 
 | Metric | What it says |
 |--------|--------------|
-| `rebase_db_pool_connections`, `rebase_db_pool_idle`, `rebase_db_pool_waiting` | Each pool's connections, labelled `pool="primary"`, `"read"` (the replica) or `"session"` (the SQL console's direct pool behind a pooler). `waiting` above zero for long is a pool too small for its load. |
-| `rebase_db_connection_errors_total` | Requests answered 503 for want of a connection, by `code`: `53300` / `53400` (the server is out of connections), `pool_exhausted`, `connect_timeout`, `unreachable`. |
-| `rebase_db_connections` | Client connections on the server, by `state`, against `rebase_db_max_connections`. |
-| `rebase_db_size_bytes` | The database's size. |
-| `rebase_db_replica_lag_seconds` | How far `DATABASE_READ_URL` is behind the primary. |
+| `corabase_db_pool_connections`, `corabase_db_pool_idle`, `corabase_db_pool_waiting` | Each pool's connections, labelled `pool="primary"`, `"read"` (the replica) or `"session"` (the SQL console's direct pool behind a pooler). `waiting` above zero for long is a pool too small for its load. |
+| `corabase_db_connection_errors_total` | Requests answered 503 for want of a connection, by `code`: `53300` / `53400` (the server is out of connections), `pool_exhausted`, `connect_timeout`, `unreachable`. |
+| `corabase_db_connections` | Client connections on the server, by `state`, against `corabase_db_max_connections`. |
+| `corabase_db_size_bytes` | The database's size. |
+| `corabase_db_replica_lag_seconds` | How far `DATABASE_READ_URL` is behind the primary. |
 
 The last four are sampled every 30 seconds on the instance's own connection, so
 a scrape never becomes a query.
 
-`rebase_realtime_*` reports each instance's open sockets, channels and the frames
+`corabase_realtime_*` reports each instance's open sockets, channels and the frames
 it sent to the channel bus or held back: see
 [Seeing what the bus does](/docs/backend/realtime-transports/#seeing-what-the-bus-does).
 
