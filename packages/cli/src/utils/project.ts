@@ -13,6 +13,7 @@ import dotenv from "dotenv";
 import chalk from "chalk";
 import { detectPackageManager, getPMCommands } from "./package-manager";
 import { switchOn } from "./args";
+import { withLegacyEnvNames } from "./legacy-env";
 
 /** The authored project manifest. Its presence alone marks a project root. */
 export const MANIFEST_FILENAME = "corabase.json";
@@ -206,12 +207,17 @@ export function findEnvFile(projectRoot: string): string | null {
  *
  * Returns `{}` when the project has no `.env`, so callers can treat "absent"
  * and "empty" alike.
+ *
+ * A `REBASE_*` line (a file written before the rename to Corabase) is also
+ * returned under its `CORABASE_*` name when the file does not set that one, as
+ * the server reads it — `REBASE_SERVICE_KEY` was ignored by every command
+ * that reads this.
  */
 export function readEnvFile(projectRoot: string): Record<string, string> {
     const envFile = findEnvFile(projectRoot);
     if (!envFile || !fs.existsSync(envFile)) return {};
     try {
-        return dotenv.parse(fs.readFileSync(envFile, "utf-8"));
+        return withLegacyEnvNames(dotenv.parse(fs.readFileSync(envFile, "utf-8")));
     } catch {
         // An unreadable or malformed file is not worth failing a command over;
         // the caller reports the missing value it was looking for.

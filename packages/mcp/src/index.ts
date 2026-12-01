@@ -416,7 +416,7 @@ function readEnvVarFromProject(
 function readEnvVarFromFile(envPath: string, name: string): string | undefined {
     try {
         if (!existsSync(envPath)) return undefined;
-        return parseDotenv(readFileSync(envPath, "utf-8"))[name]?.trim() || undefined;
+        return withLegacyEnvNames(parseDotenv(readFileSync(envPath, "utf-8")))[name]?.trim() || undefined;
     } catch {
         return undefined;
     }
@@ -430,6 +430,39 @@ function readServiceKeyFromEnv(projectDir: string): string | undefined {
 }
 
 // ── Environment & Initialization ────────────────────────────────────────────
+
+/** The prefix every variable had before the rename to Corabase (2026-11-30). */
+const LEGACY_ENV_PREFIX = "REBASE_";
+const ENV_PREFIX = "CORABASE_";
+
+/**
+ * Copy each `REBASE_X` in `env` to `CORABASE_X` where that is unset, in place,
+ * and return the names filled — the rule `@corabase/server` applies, so a
+ * shell or `.env` set up before the rename keeps working and the new name
+ * wins when both are set.
+ */
+function aliasLegacyEnv(env: Record<string, string | undefined>): string[] {
+    const filled: string[] = [];
+    for (const key of Object.keys(env)) {
+        if (!key.startsWith(LEGACY_ENV_PREFIX)) continue;
+        const next = ENV_PREFIX + key.slice(LEGACY_ENV_PREFIX.length);
+        if (env[next] !== undefined || env[key] === undefined) continue;
+        env[next] = env[key];
+        filled.push(next);
+    }
+    return filled;
+}
+
+/** A parsed `.env` with each `REBASE_X` also under `CORABASE_X` where the file does not set that. */
+function withLegacyEnvNames(parsed: Record<string, string>): Record<string, string> {
+    const copy: Record<string, string> = { ...parsed };
+    aliasLegacyEnv(copy);
+    return copy;
+}
+
+// The shell's `REBASE_*`, for a host that imports this module rather than
+// running the bin (which does the same before loading it).
+aliasLegacyEnv(process.env);
 
 /**
  * The project this server run is about.
@@ -465,6 +498,14 @@ for (const envPath of [
         }
         break;
     }
+}
+
+// A `REBASE_*` line in that file counts under its `CORABASE_*` name, as the
+// server reads it. A name copied from the file is the file's, so a child does
+// not inherit it either (`childProcessEnv`).
+for (const next of aliasLegacyEnv(process.env)) {
+    const fromFile = STARTUP_DOTENV_VARS.get(LEGACY_ENV_PREFIX + next.slice(ENV_PREFIX.length));
+    if (fromFile !== undefined && process.env[next] === fromFile) STARTUP_DOTENV_VARS.set(next, fromFile);
 }
 
 /**

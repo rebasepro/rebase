@@ -198,4 +198,8 @@ describe("managedDatabaseRuntimeEnv", () => {
     it("keeps a ceiling set by hand", () => {
         expect(managedDatabaseRuntimeEnv(managed, daemon, { CORABASE_DB_POOL_MAX: "2" })).toEqual({});
     });
+
+    it("keeps a ceiling set by hand under REBASE_DB_POOL_MAX, the name before the rename", () => {
+        expect(managedDatabaseRuntimeEnv(managed, daemon, { REBASE_DB_POOL_MAX: "2" })).toEqual({});
+    });
 });

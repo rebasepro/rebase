@@ -72,6 +72,7 @@ import {
 import { detectPackageManager, getPMCommands } from "../utils/package-manager";
 import { parseCommandArgs, switchOn, UsageError, wantsHelp } from "../utils/args";
 import { Refusal } from "../utils/refusal";
+import { legacyEnvName } from "../utils/legacy-env";
 import { isSchemaSourceFile } from "../utils/schema-drift";
 import { schemaDirArgs, resolveSchemaDir } from "../utils/schema-dir";
 import { BootRetry } from "../utils/boot-retry";
@@ -1180,10 +1181,15 @@ export const MCP_ENABLED_ENV = "CORABASE_MCP_ENABLED";
  * Only when nobody decided already. A value in the shell, or a line in the
  * project's `.env` (`CORABASE_MCP_ENABLED=false` included), is left to answer:
  * a variable this command set would outrank the file, as if it were exported.
+ * Under either name: `REBASE_MCP_ENABLED`, its spelling before the rename, is
+ * a decision too, and the server reads it.
  */
 export function devSwitchesMcpOn(shell: NodeJS.ProcessEnv, envFileText: string | undefined): boolean {
-    if (shell[MCP_ENABLED_ENV]?.trim()) return false;
-    if (envFileText !== undefined && readEnvValue(envFileText, MCP_ENABLED_ENV) !== undefined) return false;
+    for (const name of [MCP_ENABLED_ENV, legacyEnvName(MCP_ENABLED_ENV)]) {
+        if (name === undefined) continue;
+        if (shell[name]?.trim()) return false;
+        if (envFileText !== undefined && readEnvValue(envFileText, name) !== undefined) return false;
+    }
     return true;
 }
 

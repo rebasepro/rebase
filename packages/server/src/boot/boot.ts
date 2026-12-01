@@ -21,6 +21,7 @@ import {
 } from "./resource-adapters.js";
 
 import { createCorabaseBackend } from "../backend/create-backend";
+import { aliasLegacyEnvironment } from "../legacy-env";
 import { setDefaultBackend } from "../backend/default-backend";
 import type { CorabaseBackendInstance } from "../init";
 import { installUnhandledRejectionHandler } from "../init/process-safety";
@@ -174,6 +175,12 @@ export interface BootOptions {
  * rebuilt, which is the precondition for patching a fleet.
  */
 export async function bootFromBundle(options: BootOptions = {}): Promise<BootedRuntime> {
+    // `REBASE_*` → `CORABASE_*` before the first read below (`CORABASE_BUNDLE`,
+    // `CORABASE_BUNDLE_URL`, the static path's variables), not only when the
+    // environment is validated: a host that sets a legacy name after importing
+    // this package would otherwise boot the wrong bundle, or none.
+    aliasLegacyEnvironment();
+
     // Serverless platforms have no init container, so there may be nothing on
     // disk yet. `CORABASE_BUNDLE_URL` means "download it first"; an explicit
     // bundle path always wins, because a platform that mounted one AND set a URL

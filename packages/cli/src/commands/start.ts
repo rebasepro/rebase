@@ -179,14 +179,15 @@ export function missingDatabaseUrl(
  * `❌ cora.cron_claims is unavailable`, beside tables that existed.
  *
  * Recognised by the running daemon's ports, which is what `cora db url`
- * prints from. A ceiling set by hand is kept.
+ * prints from. A ceiling set by hand is kept, under either name
+ * (`REBASE_DB_POOL_MAX` before the rename).
  */
 export function managedDatabaseRuntimeEnv(
     databaseUrl: string | undefined,
     daemon: DaemonState | null,
     env: Record<string, string | undefined>
 ): Record<string, string> {
-    if (!databaseUrl || !daemon || env.CORABASE_DB_POOL_MAX !== undefined) return {};
+    if (!databaseUrl || !daemon || env.CORABASE_DB_POOL_MAX !== undefined || env.REBASE_DB_POOL_MAX !== undefined) return {};
     let url: URL;
     try {
         url = new URL(databaseUrl);

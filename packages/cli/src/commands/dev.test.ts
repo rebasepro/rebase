@@ -1018,6 +1018,12 @@ describe("devSwitchesMcpOn", () => {
     it("leaves a decision in the shell to answer", () => {
         expect(devSwitchesMcpOn({ CORABASE_MCP_ENABLED: "false" }, undefined)).toBe(false);
     });
+
+    it("counts a decision spelled REBASE_MCP_ENABLED, the name before the rename", () => {
+        expect(devSwitchesMcpOn({}, "REBASE_MCP_ENABLED=false\n")).toBe(false);
+        expect(devSwitchesMcpOn({ REBASE_MCP_ENABLED: "false" }, undefined)).toBe(false);
+        expect(devSwitchesMcpOn({}, "REBASE_MCP_ENABLED=\n")).toBe(true);
+    });
 });
 
 describe("mcpMountedUrl", () => {
