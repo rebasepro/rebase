@@ -101,10 +101,10 @@ describe("the bundle manifest contract", () => {
         ).toEqual([...registered].sort());
     });
 
-    it("is format 3 / contract 2: the schema is entry.tables, and there is no config package", () => {
+    it("is format 3 / contract 3: the schema is entry.tables, and there is no config package", () => {
         const manifest = exampleManifest();
         expect(manifest.bundleFormat).toBe(3);
-        expect(manifest.runtime.contract).toBe(2);
+        expect(manifest.runtime.contract).toBe(3);
         expect(manifest.entry).toMatchObject({
             tables: "backend/schema",
             resources: "backend/resources.js",

@@ -243,11 +243,14 @@ spa: true });
  * Raising RUNTIME_CONTRACT_VERSION additionally invalidates every project's
  * `rebase` range, so it is a major of the whole product, not a format tweak.
  * It went to 2 with tables (0.31): a contract-1 bundle carries collections,
- * and there is no in-runtime adapter from collections to tables.
+ * and there is no in-runtime adapter from collections to tables. It went to 3
+ * with the database side's move to `cora` (0.40): a contract-2 bundle carries
+ * a pre-0.40 driver, which cannot move a database and would provision an empty
+ * `cora.users` beside the real `rebase.users`.
  */
 describe("the version constants", () => {
     it("are what every current consumer was written against", () => {
         expect(BUNDLE_FORMAT_VERSION).toBe(3);
-        expect(RUNTIME_CONTRACT_VERSION).toBe(2);
+        expect(RUNTIME_CONTRACT_VERSION).toBe(3);
     });
 });
