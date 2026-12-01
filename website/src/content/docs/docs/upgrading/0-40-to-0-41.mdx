@@ -1,14 +1,13 @@
 ---
-slug: docs/upgrading/0-40-to-next
-title: Upgrading 0.40 to the next release
-sidebar_label: 0.40 → next
-description: The breaking changes the next release carries for an app on 0.40 — the runtime contract number restarts at 1.
+slug: docs/upgrading/0-40-to-0-41
+title: Upgrading 0.40 to 0.41
+sidebar_label: 0.40 → 0.41
+description: The breaking changes 0.41 carries for an app on 0.40 — the runtime contract number restarts at 1.
 ---
 
-# Upgrading 0.40 → next
+# Upgrading 0.40 → 0.41
 
-Nothing here is released yet. These are the `### Breaking` entries the next
-release carries for an app on 0.40.
+These are the `### Breaking` entries 0.41 carries for an app on 0.40.
 
 ---
 
@@ -27,7 +26,7 @@ same contract 3, so the new runtime reads a bundle that says 3 as 1 and boots
 it. A bundle that says 2 (built with 0.39 or earlier) is still refused, as in
 0.40.0 ([section 145](/docs/upgrading/0-39-to-0-40/)).
 
-**The symptom you would see:** a bundle built with the next release on a 0.40.0
+**The symptom you would see:** a bundle built with 0.41 on a 0.40.0
 image does not boot. The 0.40.0 runtime knows the contract only as 3 and refuses
 a manifest that says 1, before it touches the database, saying the bundle needs
 a newer runtime. A 0.40.0 bundle on the new image boots, and the boot log says

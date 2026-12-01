@@ -1,5 +1,5 @@
 ---
-sourceHash: c68caf511342d47b
+sourceHash: a697946fccc5322b
 slug: es/docs/upgrading
 title: Actualización
 description: Qué deja de funcionar al trasladar una aplicación existente a la versión actual y qué hacer en cada caso.
@@ -11,7 +11,7 @@ Dieciséis saltos, los más recientes primero. Comienza en el que esté justo po
 
 | Estás en | Lee | Qué impacto tiene |
 |---|---|---|
-| **0.40** | [0.40 → siguiente](/docs/upgrading/0-40-to-next/) | Aún no publicada. El número del contrato del runtime vuelve a empezar en 1: una imagen del runtime autoalojada y el bundle generado con la misma versión se actualizan juntos, y un bundle de la 0.40.0 sigue arrancando en la imagen nueva. En Corabase Cloud no hay nada que hacer. |
+| **0.40** | [0.40 → 0.41](/docs/upgrading/0-40-to-0-41/) | El número del contrato del runtime vuelve a empezar en 1: una imagen del runtime autoalojada y el bundle generado con la misma versión se actualizan juntos, y un bundle de la 0.40.0 sigue arrancando en la imagen nueva. En Corabase Cloud no hay nada que hacer. |
 | **0.39** | [0.39 → 0.40](/docs/upgrading/0-39-to-0-40/) | La base de datos también es `cora`: el primer arranque que aprovisiona (o `cora db push`) renombra en el sitio el esquema `rebase` a `cora`, las funciones auxiliares son `cora.uid()` y compañía, y las solicitudes se ejecutan como `cora_user`. Los nombres antiguos siguen funcionando a través de un esquema de compatibilidad `rebase`, y la 0.39 se niega a arrancar sobre la base de datos ya mudada. Una conexión que no puede crear roles necesita que se cree `cora_user` antes. El runtime de la 0.40 rechaza un bundle anterior a la 0.40, así que vuelve a construir y desplegar; en Corabase Cloud un proyecto se queda en su runtime actual hasta entonces. |
 | **0.32 – 0.38** | [0.38 → 0.39](/docs/upgrading/0-38-to-0-39/) | Rebase ahora es Corabase: los paquetes son `@corabase/*` y el comando es `cora`, así que ejecuta `pnpm dlx @corabase/cli upgrade` para mover las dependencias y reescribir los imports; los nombres antiguos siguen funcionando. Las políticas de administración de la tabla de usuarios se escriben `TO public`, y el siguiente arranque que aprovisione o `cora db push` las sustituye. De la 0.32 a la 0.38 no se declara ningún cambio incompatible propio. |
 | **0.31** | [el registro de cambios de 0.32.0](/docs/changelog/) | 0.32 no declara cambios incompatibles: actualiza todos los paquetes `@corabase`. Dos cosas que un script notará: un comando destructivo de CLI (`api-keys revoke`, `db branch delete`, `cloud env unset`, `cloud compute set`, …) solicita confirmación primero, y sin terminal o con `--json` se rechaza con `confirmation_required` hasta que pases `--yes`; además, `rebase_cloud_deploy`, `rebase_cloud_env_set`, `rebase_cloud_rollback` y `rebase_cloud_provision` del servidor MCP local solo actúan con `confirm: true`. `REALTIME_CDC=auto` ahora lee el write-ahead log donde la base de datos lo permite; establece `REALTIME_CDC=trigger` para mantener la captura mediante triggers. |
