@@ -198,7 +198,7 @@ export function SdkMiniDemo() {
                             <span className="text-emerald-400">enforced</span>
                         </div>
                         <div className="mt-1 truncate text-[#9cdcfe]">
-                            USING (status = &apos;published&apos; OR author = rebase.uid())
+                            USING (status = &apos;published&apos; OR author = cora.uid())
                         </div>
                     </div>
                 </div>

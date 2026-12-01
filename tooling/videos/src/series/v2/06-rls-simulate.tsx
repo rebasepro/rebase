@@ -71,15 +71,15 @@ const WrenchCheckIcon: React.FC<{ color: string; size?: number }> = ({ color, si
 /* ── scene 1: guess ─────────────────────────────────────────────────── */
 
 const TANGLED_SQL = `CREATE POLICY orders_buyer_read ON public.orders
-  FOR SELECT TO rebase_user
+  FOR SELECT TO cora_user
   USING (customer_id = current_setting('app.uid', true));
 
 CREATE POLICY invoices_buyer_read ON public.invoices
-  FOR SELECT TO rebase_user
+  FOR SELECT TO cora_user
   USING (status <> 'draft' OR issued_at IS NOT NULL);
 
 CREATE POLICY customers_staff_read ON public.customers
-  FOR SELECT TO rebase_user
+  FOR SELECT TO cora_user
   USING (current_setting('app.role', true) IN ('admin', 'support'));`;
 
 const H_GUESS = "Eyeballing SQL hides leaks.";

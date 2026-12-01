@@ -15,7 +15,7 @@ const translatePath = useTranslatedPath(lang);
 const sdkCode = `<span class="text-tone-500">// generated once by \`corabase generate-sdk\`</span>
 <span class="text-primary-light">import</span> { tablesDictionary, <span class="text-primary-light">type</span> Database } <span class="text-primary-light">from</span> <span class="text-green-400">"./generated/sdk/database.types"</span>;
 
-<span class="text-primary-light">const</span> client = <span class="text-amber-400">createRebaseClient</span>&lt;Database&gt;({
+<span class="text-primary-light">const</span> client = <span class="text-amber-400">createCorabaseClient</span>&lt;Database&gt;({
   <span class="text-blue-300">baseUrl</span>: <span class="text-green-400">"https://api.example.com"</span>,
   <span class="text-blue-300">tables</span>: tablesDictionary,
 });
@@ -36,10 +36,10 @@ const restCode = `<span class="text-amber-400">GET</span>  /api/data/orders?stat
 <span class="text-amber-400">PUT</span>  /api/data/orders/42
 <span class="text-amber-400">DEL</span>  /api/data/orders/42`;
 
-const honoCode = `<span class="text-blue-400">import</span> { initializeRebaseBackend } <span class="text-blue-400">from</span> <span class="text-emerald-400">"@corabase/server"</span>;
+const honoCode = `<span class="text-blue-400">import</span> { initializeCorabaseBackend } <span class="text-blue-400">from</span> <span class="text-emerald-400">"@corabase/server"</span>;
 <span class="text-blue-400">import</span> { createPostgresAdapter } <span class="text-blue-400">from</span> <span class="text-emerald-400">"@corabase/server-postgres"</span>;
 
-<span class="text-blue-400">const</span> backend = <span class="text-blue-400">await</span> <span class="text-amber-400">initializeRebaseBackend</span>({
+<span class="text-blue-400">const</span> backend = <span class="text-blue-400">await</span> <span class="text-amber-400">initializeCorabaseBackend</span>({
   server,
   app,
   schemaDir: path.<span class="text-amber-400">resolve</span>(__dirname, <span class="text-emerald-400">"../schema"</span>),
@@ -82,12 +82,12 @@ const policyCode = `<span class="text-tone-500">-- corabase schema generate → 
 <span class="text-primary-light">ALTER TABLE</span> orders <span class="text-primary-light">ENABLE ROW LEVEL SECURITY</span>;
 
 <span class="text-primary-light">CREATE POLICY</span> orders_select_1f4c9ab <span class="text-primary-light">ON</span> orders
-  <span class="text-primary-light">FOR SELECT TO</span> rebase_user
-  <span class="text-primary-light">USING</span> (customer_id = <span class="text-amber-400">rebase.uid</span>());
+  <span class="text-primary-light">FOR SELECT TO</span> cora_user
+  <span class="text-primary-light">USING</span> (customer_id = <span class="text-amber-400">cora.uid</span>());
 
 <span class="text-primary-light">CREATE POLICY</span> orders_update_8b02e13 <span class="text-primary-light">ON</span> orders
-  <span class="text-primary-light">FOR UPDATE TO</span> rebase_user
-  <span class="text-primary-light">USING</span> (<span class="text-amber-400">string_to_array</span>(<span class="text-amber-400">rebase.roles</span>(), <span class="text-green-400">','</span>)
+  <span class="text-primary-light">FOR UPDATE TO</span> cora_user
+  <span class="text-primary-light">USING</span> (<span class="text-amber-400">string_to_array</span>(<span class="text-amber-400">cora.roles</span>(), <span class="text-green-400">','</span>)
          &amp;&amp; <span class="text-primary-light">ARRAY</span>[<span class="text-green-400">'support'</span>]);
 
 <span class="text-tone-500">-- no policy for INSERT or DELETE:</span>

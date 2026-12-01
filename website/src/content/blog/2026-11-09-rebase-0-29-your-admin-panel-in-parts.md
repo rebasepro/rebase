@@ -89,11 +89,11 @@ The server compiles the app before it opens. A syntax error, or an import the vi
 
 The boundary is the part I care about most. Every read and write the app makes is one of your server's own tools, called as the person, under their row-level security and the scopes their connection was granted. An app's code can do nothing Claude could not do with the same tools. `useRowWrites` asks the person before it writes, so an app does not change data without their click. A write the server refuses is shown in the view with the server's reason, and Claude is told, even if the app's code dropped the rejection. Confirmations name a row by its title, `ORD-2026-0126`, not by its id.
 
-It works against a self-hosted backend's `/mcp` (set `CORABASE_MCP_ENABLED` and `CORABASE_PUBLIC_URL`) and through the hosted connector. If you add `rebaseMcpViewPlugin()` from `@corabase/app/vitePlugin` to your frontend's Vite config (new projects have it), what Claude draws is your own admin app, with your custom fields, views, actions and plugins. The [remote MCP page](/docs/ai/remote-mcp/) has the details.
+It works against a self-hosted backend's `/mcp` (set `CORABASE_MCP_ENABLED` and `CORABASE_PUBLIC_URL`) and through the hosted connector. If you add `corabaseMcpViewPlugin()` from `@corabase/app/vitePlugin` to your frontend's Vite config (new projects have it), what Claude draws is your own admin app, with your custom fields, views, actions and plugins. The [remote MCP page](/docs/ai/remote-mcp/) has the details.
 
 ## The parts
 
-Each of these works anywhere under `<Rebase>` and a router, without the admin shell around it. [Panels in your own pages](/docs/frontend/panels/) covers every prop.
+Each of these works anywhere under `<Corabase>` and a router, without the admin shell around it. [Panels in your own pages](/docs/frontend/panels/) covers every prop.
 
 - **`CollectionPanel`** takes `collection` by name or as a value, plus `where`, `orderBy`, `fields`, `toolbar` (`"full"`, `"compact"`, `"none"`, or one you compose from its pieces), `rowActions`, `onRowClick` and `highlightedIds`. `where` follows the prop, so a tab bar or a click on a chart bar can drive it from state.
 - **`RecordForm`** takes `fields`, `compact`, and your own arrangement of `<FormField>`s as its children (below). A form that shows only some fields validates only those, and a form that creates a record but leaves out a required field with no default says which one, and does not save.

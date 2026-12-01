@@ -589,7 +589,7 @@ const POLICY = `ALTER TABLE "public"."orders"
 
 CREATE POLICY "own_orders" ON "public"."orders"
     AS PERMISSIVE FOR SELECT TO "public"
-    USING ((customer_id)::text = (SELECT rebase.uid()));`;
+    USING ((customer_id)::text = (SELECT cora.uid()));`;
 
 /** The breakthrough, on the claim's blue: the rule, and the native policy
  *  it compiles to. */

@@ -258,7 +258,7 @@ const Nothing: React.FC = () => {
                 </div>
                 <div style={{ textAlign: "center", fontFamily: FONT.mono, fontSize: 40, color: ACCENT, margin: "14px 0", opacity: p }}>↓</div>
                 <div style={{ opacity: p, padding: tall ? "18px 22px" : "22px 26px", borderRadius: 13, border: `2px solid ${ACCENT}`, background: SURFACE.well, fontFamily: FONT.mono, fontSize: tall ? 22 : 24, color: INK.high }}>
-                    <span style={{ color: INK.muted }}>the same policy · </span>USING ((customer_id)::text = (SELECT rebase.uid()))
+                    <span style={{ color: INK.muted }}>the same policy · </span>USING ((customer_id)::text = (SELECT cora.uid()))
                 </div>
             </At>
         </>

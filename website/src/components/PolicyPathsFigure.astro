@@ -51,15 +51,15 @@ const RULE = `rls: [
   { operations: [${s('"select"')}, ${s('"update"')}], ownerField: ${s('"owner_id"')} },
 ]
 ${dim("-- compiled into Postgres; enforced on every statement, for every caller")}
-${k("CREATE POLICY")} orders_select ${k("ON")} orders ${k("FOR SELECT")} ${k("USING")} (owner_id = rebase.uid());
+${k("CREATE POLICY")} orders_select ${k("ON")} orders ${k("FOR SELECT")} ${k("USING")} (owner_id = cora.uid());
 ${dim("-- a table without rls does not compile")}`;
 
 const AFTER: { path: string; role: string }[] = [
-    { path: "routes/orders.ts", role: "rebase_user" },
-    { path: "jobs/nightly-report.ts", role: "rebase_user" },
-    { path: "scripts/backfill.ts", role: "rebase_user" },
+    { path: "routes/orders.ts", role: "cora_user" },
+    { path: "jobs/nightly-report.ts", role: "cora_user" },
+    { path: "scripts/backfill.ts", role: "cora_user" },
     { path: "agents/tools.ts", role: "scoped key" },
-    { path: "the panel", role: "rebase_user" },
+    { path: "the panel", role: "cora_user" },
 ];
 ---
 

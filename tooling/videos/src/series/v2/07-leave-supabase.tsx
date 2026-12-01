@@ -344,7 +344,7 @@ interface TranslationRow {
 
 const TRANSLATIONS: readonly TranslationRow[] = [
     { from: "default auth.uid()", to: "col.text().onCreateUser().userId()" },
-    { from: "auth.uid() in policy", to: "rebase.uid()" },
+    { from: "auth.uid() in policy", to: "cora.uid()" },
     { from: "TO authenticated / anon", to: "signed-in / signed-out rule" },
     { from: "TO service_role only", to: "dropped (server context)", dropped: true },
 ];
@@ -491,7 +491,7 @@ const Translate: React.FC = () => {
                     }}
                 >
                     <span style={{ color: ACCENT }}>•</span>
-                    <span>User-id columns become text so every policy compares cleanly with rebase.uid().</span>
+                    <span>User-id columns become text so every policy compares cleanly with cora.uid().</span>
                 </div>
             </Body>
         </>

@@ -94,7 +94,7 @@
             "type": "string",
             "minLength": 1,
             "pattern": "^(?!/)(?!\\.\\.(?:/|$)).+",
-            "description": "A path relative to the directory holding rebase.json, and staying inside it. The old pattern only refused a leading \"../\", so a bare \"..\" passed the editor and was then rejected by the CLI."
+            "description": "A path relative to the directory holding corabase.json, and staying inside it. The old pattern only refused a leading \"../\", so a bare \"..\" passed the editor and was then rejected by the CLI."
         },
         "buildContextPath": {
             "type": "string",
@@ -147,7 +147,7 @@
                 },
                 "context": {
                     "$ref": "#/$defs/buildContextPath",
-                    "description": "Custom runtime only. Directory passed to `docker build` as the build context, relative to the directory holding rebase.json. Default \".\". May point above the project — \"..\" for an app inside a workspace whose Dockerfile copies the root lockfile. `dockerfile` stays relative to rebase.json either way; it is re-expressed against this when a build command is printed."
+                    "description": "Custom runtime only. Directory passed to `docker build` as the build context, relative to the directory holding corabase.json. Default \".\". May point above the project — \"..\" for an app inside a workspace whose Dockerfile copies the root lockfile. `dockerfile` stays relative to corabase.json either way; it is re-expressed against this when a build command is printed."
                 },
                 "port": {
                     "type": "integer",

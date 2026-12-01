@@ -102,7 +102,7 @@ Ranked. Anything below the line is a feature, not a claim.
    want it, an admin panel. There is no second data model.
 3. **The panel is a client, not a back door.** It is the same definition
    rendered for people: a React app reading your data through the same public
-   API, in the same `rebase_user` role, under the same row-level security.
+   API, in the same `cora_user` role, under the same row-level security.
    Whatever it can see, your policies said so — and you can read them. Add it,
    skip it, or delete it; no API response moves. Nobody else in this category
    can say that.
@@ -121,7 +121,7 @@ Ranked. Anything below the line is a feature, not a claim.
    >
    > **The boundary, so nobody overstates this later.** The claim is about the
    > DATA PLANE, and only that. The panel's reads and writes go through
-   > `withAuth` → `rebase_user` → RLS, exactly like any other client, and it
+   > `withAuth` → `cora_user` → RLS, exactly like any other client, and it
    > has no privileged data path. It is NOT true that the panel can reach
    > nothing a user can: `/api/admin/*` exists — backups, rls-audit, the schema
    > editor, cron, logs — and an admin in the panel reaches those. It is also

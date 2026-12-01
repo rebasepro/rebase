@@ -155,7 +155,7 @@ const Rules: React.FC = () => (
                 <span style={{ color: "#4E9BFF" }}>CREATE POLICY</span> <span style={{ color: "#34D399" }}>"own_orders"</span> ON <span style={{ color: "#34D399" }}>"public"."orders"</span>
                 {"\n"}
                 {"  "}
-                <span style={{ color: "#4E9BFF" }}>USING</span> ((customer_id)::text = (<span style={{ color: "#4E9BFF" }}>SELECT</span> rebase.uid()));
+                <span style={{ color: "#4E9BFF" }}>USING</span> ((customer_id)::text = (<span style={{ color: "#4E9BFF" }}>SELECT</span> cora.uid()));
             </div>
         </Card>
         <div style={{ position: "absolute", right: PAD, bottom: 90, display: "flex", alignItems: "center", gap: 22 }}>

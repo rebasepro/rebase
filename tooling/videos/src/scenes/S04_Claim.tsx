@@ -41,14 +41,14 @@ import { useTone } from "../Plane";
  *  opens is recognisably the one this fragment came from. */
 const RULE = `securityRules: [
     { operation: "select",
-      using: "customer_id = rebase.uid()" }
+      using: "customer_id = cora.uid()" }
 ]`;
 
 const POLICY = `ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY orders_select_9f2c1a4b ON orders
-    FOR SELECT TO rebase_user
-    USING (customer_id = rebase.uid());`;
+    FOR SELECT TO cora_user
+    USING (customer_id = cora.uid());`;
 
 /* Order of arrival, keyed to the line: the file lands under "every rule
    about who sees what", the connector draws on "enforced by", and the policy

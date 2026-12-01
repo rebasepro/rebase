@@ -844,7 +844,7 @@ interface SqlStep {
 
 const SQL_STEPS: readonly SqlStep[] = [
     { num: "01", sql: "BEGIN;", tag: "ATOMIC", accent: INK.high },
-    { num: "02", sql: "SET LOCAL ROLE rebase_user;  -- ops reviewer", tag: "RLS ACTIVE", accent: CYAN },
+    { num: "02", sql: "SET LOCAL ROLE cora_user;  -- ops reviewer", tag: "RLS ACTIVE", accent: CYAN },
     { num: "03", sql: "UPDATE public.orders SET status = 'refunded', refund_amount = 14900 WHERE id = 1042;", tag: "1 ROW", accent: GREEN },
     { num: "04", sql: "UPDATE rebase.staged_changes SET status = 'approved' WHERE id = $1;", tag: "LOGGED", accent: ACCENT },
     { num: "05", sql: "COMMIT;", tag: "APPLIED", accent: GREEN },

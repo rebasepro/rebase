@@ -10,10 +10,10 @@ import { SdkMiniDemo } from '../demos/SdkMiniDemo';
 
 
 
-const initCode = `<span class="text-blue-400">import</span> { createRebaseClient } <span class="text-blue-400">from</span> <span class="text-emerald-400">"@corabase/client"</span>;
+const initCode = `<span class="text-blue-400">import</span> { createCorabaseClient } <span class="text-blue-400">from</span> <span class="text-emerald-400">"@corabase/client"</span>;
 <span class="text-blue-400">import type</span> { Database } <span class="text-blue-400">from</span> <span class="text-emerald-400">"./database.types"</span>;
 
-<span class="text-blue-400">const</span> rebase = createRebaseClient&lt;Database&gt;({
+<span class="text-blue-400">const</span> rebase = createCorabaseClient&lt;Database&gt;({
   baseUrl: <span class="text-emerald-400">"https://api.myapp.com"</span>,
 });
 

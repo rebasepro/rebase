@@ -16,7 +16,7 @@ import { At, checkFilm, Editor, Headline, lines, Log, useBody, useCue, useStage,
  *
  * On screen, all real: the rule is `{ name, operation, ownerField }`; the SQL
  * is what generatePostgresPoliciesDdl printed for exactly that rule
- * (2026-10-25); the role is `rebase_user` (rls-enforcement.ts); the lock line
+ * (2026-10-25); the role is `cora_user` (rls-enforcement.ts); the lock line
  * is PostgresBootstrapper's own. The middleware file in the hook is a
  * generic illustration of the problem, not Corabase code, and says so.
  *
@@ -55,7 +55,7 @@ const POLICY = `ALTER TABLE "public"."orders" ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "own_orders" ON "public"."orders"
     AS PERMISSIVE FOR SELECT TO "public"
-    USING ((customer_id)::text = (SELECT rebase.uid()));`;
+    USING ((customer_id)::text = (SELECT cora.uid()));`;
 
 /* ── scenes ─────────────────────────────────────────────────────────── */
 
@@ -133,7 +133,7 @@ function format2(f: "wide" | "tall"): number {
     return f === "tall" ? 2 : 1;
 }
 
-/** Every caller, one door: three sources converge on rebase_user, then the
+/** Every caller, one door: three sources converge on cora_user, then the
  *  policy, then the table. */
 const Everyone: React.FC = () => {
     const frame = useCurrentFrame();
@@ -199,7 +199,7 @@ const Everyone: React.FC = () => {
                 </div>
                 <div style={{ display: "flex", justifyContent: "center", gap: 18, alignItems: "center", opacity: ramp(frame, door + 14, 12) }}>
                     <span style={{ fontFamily: FONT.mono, fontSize: tall ? 28 : 40, color: GROUND.base, background: CHROMA.coral, padding: "10px 20px", borderRadius: 10 }}>
-                        rebase_user
+                        cora_user
                     </span>
                     <span style={{ fontFamily: FONT.mono, fontSize: tall ? 26 : 36, color: INK.high }}>→ RLS policies → orders</span>
                 </div>
@@ -222,7 +222,7 @@ const Lock: React.FC = () => {
                         size={tall ? 22 : 27}
                         lines={[
                             { text: `🔐 [rls] Could not enable row-level security on "orders": …`, at, color: CHROMA.coral },
-                            { text: "Its privileges have been revoked from rebase_user,", at: at + 8, color: INK.high },
+                            { text: "Its privileges have been revoked from cora_user,", at: at + 8, color: INK.high },
                             { text: "so the table is unreachable rather than unprotected.", at: at + 14, color: INK.high },
                         ]}
                     />

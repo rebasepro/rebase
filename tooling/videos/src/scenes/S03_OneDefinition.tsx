@@ -34,7 +34,7 @@ export const orders = defineCollection({
     },
     securityRules: [
         { operation: "select",
-          using: "customer_id = rebase.uid()" }
+          using: "customer_id = cora.uid()" }
     ]
 });`;
 

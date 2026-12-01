@@ -94,9 +94,9 @@ types on save. The error is what `tsc` printed against a generated `Database`
 **Proof.** The rule `{ name: "own_orders", operation: "select", ownerField:
 "customer_id" }` and the SQL on screen are exactly what
 `generatePostgresPoliciesDdl` printed for it on 2026-10-25: `CREATE POLICY
-"own_orders" … USING ((customer_id)::text = (SELECT rebase.uid()))`. Requests
-run as the `rebase_user` role, which cannot bypass RLS. The lock line is
-PostgresBootstrapper's: *"Its privileges have been revoked from rebase_user,
+"own_orders" … USING ((customer_id)::text = (SELECT cora.uid()))`. Requests
+run as the `cora_user` role, which cannot bypass RLS. The lock line is
+PostgresBootstrapper's: *"Its privileges have been revoked from cora_user,
 so the table is unreachable rather than unprotected."* Not claimed: "nothing
 bypasses RLS" (`rebase.sql` and migrations do), so the script says "every
 request".

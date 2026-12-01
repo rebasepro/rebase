@@ -202,7 +202,7 @@ const On: React.FC = () => {
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <HistoryIcon color={ACCENT} size={tall ? 16 : 18} />
                     <span style={{ fontFamily: FONT.mono, fontSize: tall ? 15 : 17, color: INK.high, fontWeight: 600 }}>
-                        rebase.entity_history
+                        cora.entity_history
                     </span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

@@ -81,7 +81,7 @@ const CAPABILITIES: Capability[] = [
         pills: ["SHA-256 hashed", "per-key rate limits", "soft revocation"],
         screen: "api-keys",
         guardrailLabel: "No Bypass-RLS Master Key",
-        guardrailDetail: "Every key binds SET LOCAL role & rebase.uid() inside the Postgres transaction · Revoke in 1 click from the panel",
+        guardrailDetail: "Every key binds SET LOCAL role & cora.uid() inside the Postgres transaction · Revoke in 1 click from the panel",
         body: (
             <div className="space-y-1.5">
                 <div className="grid grid-cols-[1fr_auto_auto] gap-3 text-tone-500 pb-1.5 border-b border-hairline">

@@ -41,7 +41,7 @@ const ENDPOINTS: EndpointSpec[] = [
         path: "/api/data/posts",
         status: "201 Created",
         latency: "11ms",
-        rlsNote: "RLS · WITH CHECK (author = rebase.uid())",
+        rlsNote: "RLS · WITH CHECK (author = cora.uid())",
         body: (
             <>
                 <span className="text-tone-500">{"{"}</span><br />
@@ -80,7 +80,7 @@ const ENDPOINTS: EndpointSpec[] = [
         path: "/api/data/posts/42",
         status: "200 OK",
         latency: "10ms",
-        rlsNote: "RLS · USING (author = rebase.uid())",
+        rlsNote: "RLS · USING (author = cora.uid())",
         body: (
             <>
                 <span className="text-tone-500">{"{"}</span><br />

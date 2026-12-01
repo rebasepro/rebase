@@ -34,7 +34,7 @@ import { orderItems } from "./order_items";
 export const orders = defineTable("orders", {
     rls: [
         { operation: "select",
-          using: "customer_id = rebase.uid()::uuid" }
+          using: "customer_id = cora.uid()::uuid" }
     ],
     columns: {
         id: col.uuid().primaryKey().defaultRandom(),
@@ -57,7 +57,7 @@ const POLICY = `ALTER TABLE "public"."orders" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "orders_select_b546ea4" ON "public"."orders";
 CREATE POLICY "orders_select_b546ea4" ON "public"."orders"
     AS PERMISSIVE FOR SELECT TO "public"
-    USING (customer_id = rebase.uid()::uuid);`;
+    USING (customer_id = cora.uid()::uuid);`;
 
 export const RuleWindows: React.FC<{ x: number; y: number; at: number }> = ({ x, y, at }) => (
     <div style={{ position: "absolute", left: x, top: y, width: 1520 }}>

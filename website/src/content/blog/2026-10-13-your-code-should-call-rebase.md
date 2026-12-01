@@ -31,7 +31,7 @@ Most of what you touch first was already library-shaped, and we want to keep it 
 
 **You own the server.** You create the Hono app and the `http.Server`, and you call `listen`. Corabase never listens and never installs signal handlers; `installShutdownHandlers` is something you choose to call.
 
-**You own the router.** `<Rebase>` stacks context providers but creates no router, so the admin mounts inside whatever React Router setup your app already has. It also takes any `AuthController`, so your existing Clerk, Firebase or homegrown session can drive it.
+**You own the router.** `<Corabase>` stacks context providers but creates no router, so the admin mounts inside whatever React Router setup your app already has. It also takes any `AuthController`, so your existing Clerk, Firebase or homegrown session can drive it.
 
 **The client is just a client.** `@corabase/client` runs in plain Node with a URL and a token. It works without generated types and takes your own `fetch`. `@corabase/forms` has one dependency.
 
@@ -41,7 +41,7 @@ Most of what you touch first was already library-shaped, and we want to keep it 
 
 ## The core did not
 
-Then we opened `initializeRebaseBackend`, and that one call is a framework in miniature.
+Then we opened `initializeCorabaseBackend`, and that one call is a framework in miniature.
 
 Its body is about 2,900 lines. It takes your app and your server, then does all of this:
 
@@ -64,7 +64,7 @@ The rest of the audit read the same way.
 
 **No way to poke at it.** Opening the data layer from a script meant constructing an adapter by hand and passing `collectionRegistry: undefined as never` to satisfy the types. Even then, opening a driver ran DDL and read environment variables. The CLI had no console.
 
-**The admin pieces only worked as a whole.** `CollectionPanel` and `EntityForm` are exported, but outside the full `<Rebase>` → `<RebaseCMS>` → navigation tree, under a data router, the panel renders "Collection not found". `<Rebase>` also always took over dark mode by toggling a class on `<html>`, with no way to hand it your app's theme.
+**The admin pieces only worked as a whole.** `CollectionPanel` and `EntityForm` are exported, but outside the full `<Corabase>` → `<CorabaseCMS>` → navigation tree, under a data router, the panel renders "Collection not found". `<Corabase>` also always took over dark mode by toggling a class on `<html>`, with no way to hand it your app's theme.
 
 **Plugins that fill holes.** When two plugins wrapped the same form field, the last one silently won. Two plugin hooks, `modifyCollectionAsync` and `lifecycle.onCollectionChange`, were declared in the types and never called by anything.
 
@@ -80,10 +80,10 @@ The composition question is not academic. Asking "does this still work beside so
 
 ## What we're changing
 
-**The backend becomes public pieces plus a shortcut.** `createRebaseBackend` builds everything and does nothing else: it mounts nothing, starts no timer and touches no process state. Each route group is a sub-app that carries its own auth context, rate limits and admin gate, so you can put it on any path. Starting background work is a call you make.
+**The backend becomes public pieces plus a shortcut.** `createCorabaseBackend` builds everything and does nothing else: it mounts nothing, starts no timer and touches no process state. Each route group is a sub-app that carries its own auth context, rate limits and admin gate, so you can put it on any path. Starting background work is a call you make.
 
 ```ts
-const backend = await createRebaseBackend({ database, auth, collections, provision: true });
+const backend = await createCorabaseBackend({ database, auth, collections, provision: true });
 
 app.route("/api/data", backend.routes.data());   // only the parts you want,
 app.route("/api/auth", backend.routes.auth());   // at the paths you want
@@ -91,18 +91,18 @@ backend.attachRealtime(server);
 backend.start();                                 // crons, job workers, sweeps
 ```
 
-`initializeRebaseBackend` stays, and its body is now six calls to public functions and methods, readable in one screen. That is the essay's "one shallow step": when the shortcut stops fitting, you open it, copy it and change one line.
+`initializeCorabaseBackend` stays, and its body is now six calls to public functions and methods, readable in one screen. That is the essay's "one shallow step": when the shortcut stops fitting, you open it, copy it and change one line.
 
 The DDL that used to run as a side effect is now a required `provision` option. It is an option rather than a later step because the Postgres driver reads your tables while it opens, so they have to exist first. `provision: false` creates nothing, which leaves the schema to your own migration step.
 
-**State moves onto the instance.** Each backend carries its own signing keys, access model, API keys and rate limits, and its own `rebase` client. Inside a function, both `ctx.rebase` and the imported `rebase` mean the backend serving the request, so two backends in one process stay out of each other's way. A test that builds its own backend no longer resets globals. The module-level helpers (`verifyAccessToken`, the `rebase` import outside a request) keep working against a process default, which `initializeRebaseBackend` installs for you and `setDefaultBackend` installs by hand.
+**State moves onto the instance.** Each backend carries its own signing keys, access model, API keys and rate limits, and its own `rebase` client. Inside a function, both `ctx.rebase` and the imported `rebase` mean the backend serving the request, so two backends in one process stay out of each other's way. A test that builds its own backend no longer resets globals. The module-level helpers (`verifyAccessToken`, the `rebase` import outside a request) keep working against a process default, which `initializeCorabaseBackend` installs for you and `setDefaultBackend` installs by hand.
 
 **Functions and cron jobs become values.** `functions: { hello }` and `crons: { "nightly-report": job }` sit beside `collections: [...]`. The directory loaders return exactly those values, so the folder convention is a convenience over the value form rather than the only door.
 
 **You can open Corabase from a script, or from a console.**
 
 ```ts
-const rebase = await openRebase({ databaseUrl, collections }); // no HTTP, no DDL, no env reads
+const rebase = await openCorabase({ databaseUrl, collections }); // no HTTP, no DDL, no env reads
 await rebase.dataAsAdmin.posts.find({ limit: 10 });
 
 const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
@@ -112,7 +112,7 @@ await rebase.close();
 
 It uses the same vocabulary as the server-side client inside a function, so a snippet moves between a function and a script unchanged. `corabase console` gives you that object in a Node REPL with your project's collections loaded. `corabase console -e "<code>"` runs a one-off script and prints the result as JSON.
 
-**Admin pieces work on their own.** `CollectionPanel` now takes the collection as a value, and a new `EntityFormPanel` shows one record's form. Inside `<Rebase>` and a small `CollectionsProvider`, both work under any React Router setup, at any path. Your app can show one table on one page without adopting the whole shell. With `<Rebase modeController>`, your app can also own the theme.
+**Admin pieces work on their own.** `CollectionPanel` now takes the collection as a value, and a new `EntityFormPanel` shows one record's form. Inside `<Corabase>` and a small `CollectionsProvider`, both work under any React Router setup, at any path. Your app can show one table on one page without adopting the whole shell. With `<Corabase modeController>`, your app can also own the theme.
 
 **Callbacks get the two primitives they were missing.**
 

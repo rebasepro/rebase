@@ -13,7 +13,7 @@ import { Body, checkFilm, Editor, Headline, Label, lines, Log, Prompt, useBodyFo
  *   1. Real `rls-check 0.18.1` audit of an agent-built Postgres database.
  *   2. One `defineTable` file compiling into real Postgres RLS + clean scan.
  *   3. Real HD footage of Corabase CMS (`demo/panel.mp4`) and Corabase Studio
- *      (`demo/studio.mp4`) running under the same `rebase_user` policies.
+ *      (`demo/studio.mp4`) running under the same `cora_user` policies.
  *   4. Agents as first-class callers: scoped keys, staged review queue, and
  *      real Claude MCP App screenshots (`claude/1-table.png`, `2-edit-plan.png`).
  *   5. MIT self-hosting on any Postgres vs. Corabase Cloud (dedicated Postgres,
@@ -201,8 +201,8 @@ const POLICY_SQL = `ALTER TABLE "public"."orders"
   ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "own_orders" ON "public"."orders"
-  FOR SELECT TO rebase_user
-  USING ((customer_id)::text = (SELECT rebase.uid()));`;
+  FOR SELECT TO cora_user
+  USING ((customer_id)::text = (SELECT cora.uid()));`;
 
 const Schema: React.FC = () => {
     const frame = useCurrentFrame();
@@ -423,7 +423,7 @@ const Panel: React.FC = () => {
                         >
                             <ShieldIcon color={GREEN} size={15} />
                             <span style={{ fontFamily: FONT.mono, fontSize: tall ? 13 : 14, color: GREEN }}>
-                                rebase_user · RLS enforced
+                                cora_user · RLS enforced
                             </span>
                         </div>
                     </div>

@@ -117,7 +117,7 @@ const SCRIPT = lines([
 - **`stage`:** Split credential card: `data:write:orders` crossed out in coral; `functions:invoke:review` lit up, alongside the 4-line `ReviewConfig` from `packages/plugin-review/README.md`.
 - **`hold`:** Flow diagram: `support-agent (rk_live_…)` sends an update (`status: "paid" → "refunded"`) → routed into `rebase.staged_changes` while live `public.orders` stays untouched.
 - **`diff`:** Corabase CMS Review Queue row showing the actor badge, operation (`UPDATE`), struck-through old value vs. proposed value (`diffStagedChange`), and the **Approve** button.
-- **`apply`:** Single transaction box: `BEGIN → SET LOCAL role rebase_user (ops reviewer) → UPDATE orders → mark staged_changes approved → COMMIT`.
+- **`apply`:** Single transaction box: `BEGIN → SET LOCAL role cora_user (ops reviewer) → UPDATE orders → mark staged_changes approved → COMMIT`.
 
 ### Proof & Repo Sources
 
@@ -222,7 +222,7 @@ const SCRIPT = lines([
 
 ### Visual Device & Scenes
 
-- **`on`:** `defineTable("orders", { …, history: true })` (and badge `Managed runtime: CORABASE_HISTORY=true by default`) feeding `rebase.entity_history` (`action`, `changed_fields`, `previous_values`, `values`, `user_id`).
+- **`on`:** `defineTable("orders", { …, history: true })` (and badge `Managed runtime: CORABASE_HISTORY=true by default`) feeding `cora.entity_history` (`action`, `changed_fields`, `previous_values`, `values`, `user_id`).
 - **`privacy`:** Foreign-key shield: `customer_id` stored as plain key only — no embedded related row values leaked across policies.
 - **`cli`:** Terminal running `cora data history orders ord_8841` printing the timeline table (v3 `update` by `rk_live_agent` corrupting `total` vs. v2 clean state).
 - **`revert`:** Terminal running `cora data revert orders ord_8841 <entry-id>` → live record snaps back to v2 values through REST + RLS.
@@ -231,7 +231,7 @@ const SCRIPT = lines([
 
 - Read `website/src/content/docs/docs/backend/history.md` and `CHANGELOG.md` (`0.32.0` `cora data`):
   - Managed runtime default: `CORABASE_HISTORY=true` (90-day retention default).
-  - Table: `rebase.entity_history` (`table_name`, `values`, `previous_values`, `changed_fields`, `action`, `user_id`, timestamp; `belongsTo` kept as FK only, never embedding related rows).
+  - Table: `cora.entity_history` (`table_name`, `values`, `previous_values`, `changed_fields`, `action`, `user_id`, timestamp; `belongsTo` kept as FK only, never embedding related rows).
   - CLI commands: `cora data history` and `cora data revert` (`packages/cli`).
 
 ---
@@ -295,7 +295,7 @@ const SCRIPT = lines([
 - **`cmd`:** Terminal: `cora schema introspect --database-url "$SUPABASE_DB_URL" --from supabase`.
 - **`translate`:** Animated 2-column translation board (verbatim from `migrate-from-supabase.md`):
   - `owner_id uuid default auth.uid()` → `col.text().onCreateUser().userId()`
-  - `auth.uid()` in policy → `rebase.uid()`
+  - `auth.uid()` in policy → `cora.uid()`
   - `TO authenticated` / `TO anon` → signed-in / signed-out condition
   - `TO service_role` only → dropped
 - **`honest`:** Terminal "Not carried over" summary writing `backend/sql/introspected-left-behind.sql`, then pushing it with zero local `psql` via `cora cloud db query --file backend/sql/introspected-left-behind.sql`.

@@ -8,7 +8,7 @@ export const es = {
   "hero.pillar.team": "Corabase CMS y Studio",
   "hero.pillar.team.desc": "Panel de admin · 0 pantallas escritas",
   "hero.pillar.agents": "Postgres RLS y MCP",
-  "hero.pillar.agents.desc": "Aplicado en la BD · rebase_user",
+  "hero.pillar.agents.desc": "Aplicado en la BD · cora_user",
   "hero.title.part1": "El backend para tu Postgres.",
   "hero.title.part2": "Hecho para tu equipo. Seguro para tus agentes.",
   "hero.cta.demo": "Probar demo en vivo",
