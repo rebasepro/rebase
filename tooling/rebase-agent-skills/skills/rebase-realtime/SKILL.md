@@ -1031,4 +1031,4 @@ In production (`NODE_ENV=production`):
 - **Backend Realtime Docs:** [corabase.dev/docs/backend/realtime](https://corabase.dev/docs/backend/realtime)
 - **SDK Realtime Docs:** [corabase.dev/docs/sdk/realtime](https://corabase.dev/docs/sdk/realtime)
 - **Offline & Live Queries:** [corabase.dev/docs/sdk/offline](https://corabase.dev/docs/sdk/offline)
-- **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
+- **GitHub:** [github.com/corabase/corabase](https://github.com/corabase/corabase)

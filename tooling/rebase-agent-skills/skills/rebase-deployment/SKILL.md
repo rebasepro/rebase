@@ -943,7 +943,7 @@ process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 ## References
 
 - **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
-- **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
+- **GitHub:** [github.com/corabase/corabase](https://github.com/corabase/corabase)
 - **Self-hosting guide:** [corabase.dev/docs/deployment/self-hosting](https://corabase.dev/docs/deployment/self-hosting)
 - **Compose file a project gets:** `packages/cli/templates/template/docker-compose.yml`
 - **Compose file the acceptance gate boots:** `infra/docker/docker-compose.selfhost.yml`

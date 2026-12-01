@@ -801,7 +801,7 @@ export const es = {
   "contact.06": "Ver en GitHub →",
   "contact.07": "¿Preguntas sobre Corabase, integraciones a medida o soporte enterprise? Estamos aquí para ayudar.",
   "contact.08": "¿Vas a reportar un problema de seguridad?",
-  "contact.09": "Por favor, reporta las vulnerabilidades en privado a <a href=\"mailto:security@corabase.dev\" class=\"text-primary-light font-semibold hover:underline\">security@corabase.dev</a> en vez de abrir una incidencia pública. Consulta nuestra <a href=\"https://github.com/rebasepro/rebase/blob/main/SECURITY.md\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-primary-light hover:underline\">política de seguridad</a> y la <a href=\"/security\" class=\"text-primary-light hover:underline\">página de seguridad</a> para los detalles.",
+  "contact.09": "Por favor, reporta las vulnerabilidades en privado a <a href=\"mailto:security@corabase.dev\" class=\"text-primary-light font-semibold hover:underline\">security@corabase.dev</a> en vez de abrir una incidencia pública. Consulta nuestra <a href=\"https://github.com/corabase/corabase/blob/main/SECURITY.md\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-primary-light hover:underline\">política de seguridad</a> y la <a href=\"/security\" class=\"text-primary-light hover:underline\">página de seguridad</a> para los detalles.",
   "contact.10": "Síguenos en redes",
   "contact.11": "Comunidad de Discord",
   "contact.12": "Repositorio de GitHub",

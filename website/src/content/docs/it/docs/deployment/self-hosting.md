@@ -1,5 +1,5 @@
 ---
-sourceHash: 951a0d0992f76699
+sourceHash: d9e0c8319d65254c
 title: Self-Hosting
 sidebar_label: Self-Hosting
 description: Esegui Corabase ovunque con l'immagine di runtime ufficiale e il bundle del tuo progetto — Docker Compose, Fly, Railway o un semplice VPS.
@@ -20,7 +20,7 @@ cora build
 docker compose up -d
 ```
 
-Il resto di questa pagina riguarda lo stesso deployment senza uno scaffold di base — il progetto di qualcun altro, un bundle compilato in CI o le due cose che il file generato omette deliberatamente: un connection pooler e le configurazioni a processi separati. Quel file si trova nel repository, su [`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml). Usa quello invece di copiare uno snippet da questa pagina: entrambi i file vengono avviati dal gate di accettazione del progetto a ogni push, quindi nessuno dei due può divergere da ciò che funziona realmente.
+Il resto di questa pagina riguarda lo stesso deployment senza uno scaffold di base — il progetto di qualcun altro, un bundle compilato in CI o le due cose che il file generato omette deliberatamente: un connection pooler e le configurazioni a processi separati. Quel file si trova nel repository, su [`infra/docker/docker-compose.selfhost.yml`](https://github.com/corabase/corabase/blob/main/infra/docker/docker-compose.selfhost.yml). Usa quello invece di copiare uno snippet da questa pagina: entrambi i file vengono avviati dal gate di accettazione del progetto a ogni push, quindi nessuno dei due può divergere da ciò che funziona realmente.
 
 I due file concordano su ogni variabile d'ambiente tranne la password del database, e questo perché ciascuno è pensato per il proprio autore: questo legge `POSTGRES_PASSWORD`, generata da `quickstart.sh`; quello generato legge `DATABASE_PASSWORD`, che `cora init` include anche nella `DATABASE_URL` scritta nel tuo `.env`.
 

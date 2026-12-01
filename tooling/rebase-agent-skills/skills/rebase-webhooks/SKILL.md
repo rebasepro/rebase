@@ -727,4 +727,4 @@ const webhookHooks: TableHooks = {
 ## References
 
 - **Documentation:** [corabase.dev/docs/recipes/webhooks](https://corabase.dev/docs/recipes/webhooks)
-- **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
+- **GitHub:** [github.com/corabase/corabase](https://github.com/corabase/corabase)

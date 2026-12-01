@@ -1094,6 +1094,23 @@ async function regenerateSdk(projectRoot: string, backendPort: number | null): P
 }
 
 /**
+ * The box dev prints when a schema file is saved, before regenerating.
+ *
+ * Drawn at a fixed width, so a name longer than its cell is cut from the left.
+ * The cell is 32 columns, not 31: the 🔄 before it takes two terminal columns,
+ * and counting it as one put the right border a column inside the corners.
+ */
+export function schemaChangedBox(changed: string): string[] {
+    const shown = changed.length > 32 ? `…${changed.slice(-31)}` : changed.padEnd(32);
+    return [
+        chalk.yellow("  ┌──────────────────────────────────────────────────────────────┐"),
+        chalk.yellow("  │  🔄 Schema file changed:     ") + chalk.white(shown) + chalk.yellow("│"),
+        chalk.yellow("  │     Regenerating the schema and the SDK types…               │"),
+        chalk.yellow("  └──────────────────────────────────────────────────────────────┘")
+    ];
+}
+
+/**
  * What dev prints once a schema edit's regeneration is done.
  *
  * The green "regenerated" box only when neither half failed. It used to be
@@ -2167,16 +2184,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
                             restartBackend();
                             return;
                         }
-                        // The box is drawn at a fixed width, so a name longer
-                        // than the cell would push the right border off.
-                        const shown = changed.length > 31 ? `…${changed.slice(-30)}` : changed.padEnd(31);
-                        console.log([
-                            "",
-                            chalk.yellow("  ┌──────────────────────────────────────────────────────────────┐"),
-                            chalk.yellow("  │  🔄 Schema file changed:     ") + chalk.white(shown) + chalk.yellow("│"),
-                            chalk.yellow("  │     Regenerating the schema and the SDK types…               │"),
-                            chalk.yellow("  └──────────────────────────────────────────────────────────────┘")
-                        ].join("\n"));
+                        console.log(["", ...schemaChangedBox(changed)].join("\n"));
 
                         const schemaBefore = generatedSchemaStamp();
                         const [schemaResult, sdkResult] = await Promise.all([ensureGeneratedSchema(projectRoot), regenerateSdkFor(resolvedBackendPort ?? startPort)]);

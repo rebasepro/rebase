@@ -36,7 +36,7 @@ it. There is no application image to build.
 
 [Self-Hosting](/docs/deployment/self-hosting) covers the same deployment without
 a scaffold behind it, using
-[`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml)
+[`infra/docker/docker-compose.selfhost.yml`](https://github.com/corabase/corabase/blob/main/infra/docker/docker-compose.selfhost.yml)
 from the Corabase repository — and the two things this file deliberately leaves
 out: a connection pooler, and running functions and the job worker as their own
 processes.

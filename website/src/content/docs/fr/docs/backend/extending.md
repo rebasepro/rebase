@@ -1,5 +1,5 @@
 ---
-sourceHash: 73ece67f7e3f1295
+sourceHash: d29a30e656470766
 title: Corabase ne fait pas X
 sidebar_label: Étendre le serveur
 description: L'échelle d'extension côté serveur — déclaration, hook de table, fonction personnalisée, vos propres routes, votre propre serveur, eject — avec ce que chacun peut et ne peut pas atteindre.
@@ -309,7 +309,7 @@ tous les appelants.
 **Une fonctionnalité que le framework devrait gérer et ne gère pas.** Si vous en venez à
 devoir patcher `@corabase/server-postgres`, ou à vous éjecter pour un seul comportement, cela
 mérite l'ouverture d'une issue plutôt qu'un fork —
-[github.com/rebasepro/rebase/issues](https://github.com/rebasepro/rebase/issues).
+[github.com/corabase/corabase/issues](https://github.com/corabase/corabase/issues).
 `beforeQuery` et `search.mode: "hybrid"` existent tous deux parce qu'un driver patché
 était la seule autre solution.
 

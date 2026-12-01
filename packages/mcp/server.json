@@ -1,11 +1,11 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.rebasepro/rebase",
+  "name": "io.github.corabase/corabase",
   "title": "Corabase",
   "description": "Schema, database, document, user and dev-server tools for a Corabase backend project.",
   "websiteUrl": "https://corabase.dev",
   "repository": {
-    "url": "https://github.com/rebasepro/rebase",
+    "url": "https://github.com/corabase/corabase",
     "source": "github",
     "subfolder": "packages/mcp"
   },

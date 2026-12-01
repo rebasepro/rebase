@@ -94,7 +94,7 @@ class Analytics {
                         destination_url: url,
                     });
 
-                    if (url.includes("github.com/rebasepro/rebase") || url.includes("github.com/rebasepro")) {
+                    if (url.includes("github.com/corabase/corabase") || url.includes("github.com/rebasepro")) {
                         this.trackAllExperimentConversions("github_click");
                     }
                 }

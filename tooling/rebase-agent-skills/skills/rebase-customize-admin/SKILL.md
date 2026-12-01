@@ -184,7 +184,7 @@ import only package entry points, so they compile as copied.
 ## Copying a built-in part
 
 The npm packages ship `dist`, not source. The source of a part, at the version
-the project has, is in https://github.com/rebasepro/rebase at tag
+the project has, is in https://github.com/corabase/corabase at tag
 `v<installed version>` (read the version from `node_modules/@corabase/cms/package.json`).
 The table and the copyability below are 0.26+; at an older tag most parts
 import internals, and a file may sit elsewhere — find it by its

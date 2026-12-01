@@ -1,5 +1,5 @@
 ---
-sourceHash: 7febd0099ae65dfb
+sourceHash: a8afdb7ca2dd6a1f
 title: Despliegue
 sidebar_label: Despliegue
 description: Despliega tu proyecto Corabase en producción usando Docker, plataformas en la nube o configuraciones manuales.
@@ -37,7 +37,7 @@ Postgres y el runtime publicado de Corabase con tu bundle compilado montado en
 
 [Autohospedaje](/docs/deployment/self-hosting) cubre el mismo despliegue sin
 un scaffolding detrás, usando
-[`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml)
+[`infra/docker/docker-compose.selfhost.yml`](https://github.com/corabase/corabase/blob/main/infra/docker/docker-compose.selfhost.yml)
 del repositorio de Corabase — y las dos cosas que este archivo omite deliberadamente:
 un agrupador de conexiones (connection pooler) y la ejecución de funciones y el worker de tareas como
 procesos independientes.

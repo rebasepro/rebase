@@ -1,5 +1,5 @@
 ---
-sourceHash: 7febd0099ae65dfb
+sourceHash: a8afdb7ca2dd6a1f
 title: Déploiement
 sidebar_label: Déploiement
 description: Déployez votre projet Corabase en production à l'aide de Docker, de plateformes cloud ou d'installations manuelles.
@@ -37,7 +37,7 @@ Postgres et le runtime Corabase publié avec votre bundle compilé monté
 
 La section [Auto-hébergement](/docs/deployment/self-hosting) couvre le même déploiement sans
 structure générée préalable, en utilisant
-[`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml)
+[`infra/docker/docker-compose.selfhost.yml`](https://github.com/corabase/corabase/blob/main/infra/docker/docker-compose.selfhost.yml)
 issu du dépôt Corabase — ainsi que les deux éléments que ce fichier omet délibérément :
 un pooler de connexions, et l'exécution des fonctions ainsi que du worker de jobs en tant que processus distincts.
 

@@ -5,4 +5,4 @@ Contact: mailto:security@corabase.dev
 Expires: 2027-07-22T00:00:00.000Z
 Preferred-Languages: en, es
 Canonical: https://corabase.dev/.well-known/security.txt
-Policy: https://github.com/rebasepro/rebase/blob/main/SECURITY.md
+Policy: https://github.com/corabase/corabase/blob/main/SECURITY.md

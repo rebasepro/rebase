@@ -495,4 +495,4 @@ SELECT pg_size_pretty(pg_total_relation_size('cora.entity_history'));
 ## References
 
 - **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
-- **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
+- **GitHub:** [github.com/corabase/corabase](https://github.com/corabase/corabase)

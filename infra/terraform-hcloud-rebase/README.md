@@ -6,7 +6,7 @@ Caddy, and state on a volume that outlives the host.
 
 ```hcl
 module "rebase" {
-  source = "git::https://github.com/rebasepro/rebase.git//infra/terraform-hcloud-rebase?ref=v0.39.0"
+  source = "git::https://github.com/corabase/corabase.git//infra/terraform-hcloud-rebase?ref=v0.39.0"
 
   domain          = "api.example.com"
   cors_origins    = ["https://app.example.com"]

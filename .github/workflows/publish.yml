@@ -1076,7 +1076,7 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
           if [ "${{ inputs.dry_run }}" != "true" ]; then
             echo "**📦 npm:** [@corabase packages](https://www.npmjs.com/org/rebasepro)" >> $GITHUB_STEP_SUMMARY
-            echo "**🏷 Release:** [v${VERSION}](https://github.com/rebasepro/rebase/releases/tag/v${VERSION})" >> $GITHUB_STEP_SUMMARY
+            echo "**🏷 Release:** [v${VERSION}](https://github.com/corabase/corabase/releases/tag/v${VERSION})" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "Install with:" >> $GITHUB_STEP_SUMMARY
             echo "\`\`\`bash" >> $GITHUB_STEP_SUMMARY
@@ -1110,7 +1110,7 @@ jobs:
 
       # ── MCP Registry ────────────────────────────────────────
       #
-      # `@corabase/mcp` has carried `"mcpName": "io.github.rebasepro/rebase"`
+      # `@corabase/mcp` has carried `"mcpName": "io.github.corabase/corabase"`
       # since it was written — the ownership marker the MCP Registry reads out
       # of a published npm tarball. Nothing ever published a `server.json`
       # against it, so the name was reserved on npm and claimed nowhere: the
@@ -1174,4 +1174,4 @@ jobs:
           ./mcp-publisher login github-oidc
           ./mcp-publisher publish
 
-          echo "**🔌 MCP Registry:** \`io.github.rebasepro/rebase\` at \`${VERSION}\`" >> $GITHUB_STEP_SUMMARY
+          echo "**🔌 MCP Registry:** \`io.github.corabase/corabase\` at \`${VERSION}\`" >> $GITHUB_STEP_SUMMARY

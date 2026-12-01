@@ -196,6 +196,6 @@ The project's other scripts are `pnpm run build`, `pnpm run start`,
 ## References
 
 - **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
-- **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
+- **GitHub:** [github.com/corabase/corabase](https://github.com/corabase/corabase)
 - **Env reference:** the project's own `.env.example`, written by `cora init`
 - **CLI reference:** `cora --help`, and the tables in the `rebase-basics` skill

@@ -308,7 +308,7 @@ every caller.
 **Something the framework should do and does not.** If you find yourself
 patching `@corabase/server-postgres`, or ejecting for one behaviour, that is
 worth an issue rather than a fork —
-[github.com/rebasepro/rebase/issues](https://github.com/rebasepro/rebase/issues).
+[github.com/corabase/corabase/issues](https://github.com/corabase/corabase/issues).
 `beforeQuery` and `search.mode: "hybrid"` both exist because a patched driver
 was the only alternative.
 

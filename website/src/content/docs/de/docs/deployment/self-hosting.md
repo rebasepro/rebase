@@ -1,5 +1,5 @@
 ---
-sourceHash: 951a0d0992f76699
+sourceHash: d9e0c8319d65254c
 title: Self-Hosting
 sidebar_label: Self-Hosting
 description: Führen Sie Corabase überall mit dem offiziellen Runtime-Image und Ihrem Projekt-Bundle aus – Docker Compose, Fly, Railway oder auf einem einfachen VPS.
@@ -22,7 +22,7 @@ docker compose up -d
 ```
 
 Der Rest dieser Seite beschreibt dieselbe Bereitstellung ohne ein Scaffold im Hintergrund – das Projekt einer anderen Person, ein in der CI erstelltes Bundle oder die beiden Dinge, die in der generierten Datei bewusst weggelassen wurden: ein Connection Pooler und die Split-Process-Architekturen.
-Diese Variante liegt im Repository unter [`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml).
+Diese Variante liegt im Repository unter [`infra/docker/docker-compose.selfhost.yml`](https://github.com/corabase/corabase/blob/main/infra/docker/docker-compose.selfhost.yml).
 Verwenden Sie diese Datei, anstatt einen Schnipsel von dieser Seite zu kopieren: Beide Dateien werden bei jedem Push vom projekteigenen Acceptance Gate gestartet, sodass keine der beiden von dem abweichen kann, was tatsächlich funktioniert.
 
 Beide stimmen bei jeder Umgebungsvariable überein, mit Ausnahme des Datenbankpassworts. Das liegt daran, dass jede Datei für ihren jeweiligen Ersteller geschrieben wurde: Diese Datei liest `POSTGRES_PASSWORD`, das von `quickstart.sh` generiert wird; die generierte Datei liest `DATABASE_PASSWORD`, das `cora init` auch in die `DATABASE_URL` einbettet, die es in Ihre `.env` schreibt.

@@ -1,5 +1,5 @@
 ---
-sourceHash: 73ece67f7e3f1295
+sourceHash: d29a30e656470766
 title: Corabase non supporta X
 sidebar_label: Estendere il server
 description: La scala di estensione lato server — dichiarazione, hook di tabella, funzione personalizzata, rotte personalizzate, server personalizzato, eject — con ciò che ciascun livello può e non può raggiungere.
@@ -309,7 +309,7 @@ ciascun chiamante.
 **Una funzionalità che il framework dovrebbe avere e non ha.** Se ti trovi a dover applicare
 delle patch a `@corabase/server-postgres`, o a eseguire l'eject per un singolo comportamento, è preferibile
 aprire una issue anziché creare un fork —
-[github.com/rebasepro/rebase/issues](https://github.com/rebasepro/rebase/issues).
+[github.com/corabase/corabase/issues](https://github.com/corabase/corabase/issues).
 Sia `beforeQuery` che `search.mode: "hybrid"` esistono perché un driver con patch era l'unica alternativa possibile.
 
 ## Risorse correlate

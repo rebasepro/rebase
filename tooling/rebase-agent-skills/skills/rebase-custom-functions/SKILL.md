@@ -661,4 +661,4 @@ out.
 ## References
 
 - **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
-- **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
+- **GitHub:** [github.com/corabase/corabase](https://github.com/corabase/corabase)

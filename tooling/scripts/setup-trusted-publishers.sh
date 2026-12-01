@@ -19,7 +19,7 @@ if [ "$MAJOR" -lt 11 ] || { [ "$MAJOR" -eq 11 ] && [ "$MINOR" -lt 10 ]; }; then
   exit 1
 fi
 
-REPO="rebasepro/rebase"
+REPO="corabase/corabase"
 # npm allows exactly one trusted publisher per package, and `npm trust github`
 # takes exactly one --file. Stable and canary therefore live as two jobs in one
 # workflow: trusting two files was never possible, and asking for it made npm

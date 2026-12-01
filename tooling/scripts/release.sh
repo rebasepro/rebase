@@ -444,7 +444,7 @@ echo -e "${GREEN}${BOLD}🚀 Release v${NEW_VERSION} complete!${RESET}"
 echo ""
 echo "  📦 npm:    https://www.npmjs.com/org/corabase"
 echo "  🏷  tag:    v${NEW_VERSION}"
-echo "  📝 release: https://github.com/rebasepro/rebase/releases/tag/v${NEW_VERSION}"
+echo "  📝 release: https://github.com/corabase/corabase/releases/tag/v${NEW_VERSION}"
 echo ""
 
 # The publish workflow pushes the MCP Registry entry itself, on an OIDC token it

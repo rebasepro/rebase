@@ -1104,7 +1104,7 @@ export async function runCli(argv: readonly string[], io: CliIo = defaultIo()): 
             formatFriendlyError(
                 {
                     headline: "rls-check failed before it could report.",
-                    hint: "This is a bug — please open an issue at https://github.com/rebasepro/rebase/issues.",
+                    hint: "This is a bug — please open an issue at https://github.com/corabase/corabase/issues.",
                     detail: redactSecrets(errorMessage(error), connectionString)
                 },
                 false

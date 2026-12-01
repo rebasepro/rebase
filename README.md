@@ -28,8 +28,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rebasepro/rebase/stargazers"><img src="https://img.shields.io/github/stars/rebasepro/rebase?style=flat-square&logo=github&label=Stars&color=yellow" alt="GitHub stars" /></a>
-  <a href="https://github.com/rebasepro/rebase/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/rebasepro/rebase/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" /></a>
+  <a href="https://github.com/corabase/corabase/stargazers"><img src="https://img.shields.io/github/stars/corabase/corabase?style=flat-square&logo=github&label=Stars&color=yellow" alt="GitHub stars" /></a>
+  <a href="https://github.com/corabase/corabase/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/corabase/corabase/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" /></a>
   <a href="https://www.npmjs.com/package/@corabase/app"><img src="https://img.shields.io/npm/v/@corabase/app.svg?style=flat-square&color=orange" alt="NPM Version" /></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-purple.svg?style=flat-square" alt="License: MIT" /></a>
   <a href="https://www.npmjs.com/package/@corabase/app"><img src="https://img.shields.io/npm/dw/@corabase/app?style=flat-square&color=blue" alt="NPM Downloads" /></a>
@@ -42,7 +42,7 @@
   <img src="website/public/img/demo_products.png" width="800px" alt="The Corabase admin panel: a products table over Postgres" />
 </p>
 
-> ⭐ **If Corabase saves you time, please [star this repo](https://github.com/rebasepro/rebase)** — it helps other developers find it.
+> ⭐ **If Corabase saves you time, please [star this repo](https://github.com/corabase/corabase)** — it helps other developers find it.
 
 ---
 
@@ -398,7 +398,7 @@ Built and maintained by [Camberi](https://camberi.com?utm_source=rebase&utm_medi
 
 - 📖 [Documentation](https://corabase.dev/docs)
 - 💬 [Discord Community](https://discord.gg/fxy7xsQm3m)
-- 🐛 [GitHub Issues](https://github.com/rebasepro/rebase/issues)
+- 🐛 [GitHub Issues](https://github.com/corabase/corabase/issues)
 - 📝 [Changelog](CHANGELOG.md)
 
 ---
@@ -412,4 +412,4 @@ If you find Corabase useful, please consider giving us a star on GitHub — it h
 ## License
 
 Corabase is open-source and licensed under the **MIT License**.
-See the full [License](https://github.com/rebasepro/rebase/blob/main/LICENSE) for details.
+See the full [License](https://github.com/corabase/corabase/blob/main/LICENSE) for details.

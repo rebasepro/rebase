@@ -788,4 +788,4 @@ await client.cron.toggleJob("cleanup-sessions", true);
 ## References
 
 - **Documentation:** [corabase.dev/docs/backend/cron-jobs](https://corabase.dev/docs/backend/cron-jobs)
-- **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
+- **GitHub:** [github.com/corabase/corabase](https://github.com/corabase/corabase)

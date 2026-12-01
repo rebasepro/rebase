@@ -1074,7 +1074,7 @@ export const en = {
   "contact.06": "View on GitHub →",
   "contact.07": "Questions about Corabase, custom integrations, or enterprise support? We're here to help.",
   "contact.08": "Reporting a security issue?",
-  "contact.09": "Please report vulnerabilities privately to <a href=\"mailto:security@corabase.dev\" class=\"text-primary-light font-semibold hover:underline\">security@corabase.dev</a> rather than opening a public issue. See our <a href=\"https://github.com/rebasepro/rebase/blob/main/SECURITY.md\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-primary-light hover:underline\">security policy</a> and the <a href=\"/security\" class=\"text-primary-light hover:underline\">security page</a> for details.",
+  "contact.09": "Please report vulnerabilities privately to <a href=\"mailto:security@corabase.dev\" class=\"text-primary-light font-semibold hover:underline\">security@corabase.dev</a> rather than opening a public issue. See our <a href=\"https://github.com/corabase/corabase/blob/main/SECURITY.md\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-primary-light hover:underline\">security policy</a> and the <a href=\"/security\" class=\"text-primary-light hover:underline\">security page</a> for details.",
   "contact.10": "Follow us on social media",
   "contact.11": "Discord community",
   "contact.12": "GitHub repository",

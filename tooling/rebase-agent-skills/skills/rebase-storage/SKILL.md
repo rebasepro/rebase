@@ -1104,6 +1104,6 @@ For local storage, every uploaded file has a companion `.metadata.json` file sav
 ## References
 
 - **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
-- **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
+- **GitHub:** [github.com/corabase/corabase](https://github.com/corabase/corabase)
 - **TUS Protocol:** [tus.io/protocols/resumable-upload](https://tus.io/protocols/resumable-upload)
 - **Sharp (image transforms):** [sharp.pixelplumbing.com](https://sharp.pixelplumbing.com)

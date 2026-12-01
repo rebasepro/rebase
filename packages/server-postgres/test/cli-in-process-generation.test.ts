@@ -106,6 +106,33 @@ describe("schema generate", () => {
         expect(generatorSpawns()).toEqual([]);
     }, 60_000);
 
+    // `cora build` runs this on every build, and `cora dev`'s backend runs
+    // under `tsx watch`, which imports the file: a rewrite of identical bytes
+    // still fires a change event, so every build restarted the running dev
+    // backend (dropping its realtime sockets) though no table had changed
+    // (loop-fresh-init, 2026-12-01).
+    it("leaves an unchanged schema file untouched, and rewrites one that differs", () => {
+        const output = path.join(work, "schema.generated.ts");
+        const args = [
+            "schema", "generate",
+            `--schema-dir=${path.join(fixtures, "broken-resources", "schema")}`,
+            `--output=${output}`
+        ];
+        expect(runDriver(args).status).toBe(0);
+        const generated = fs.readFileSync(output, "utf8");
+        const past = new Date("2020-01-01T00:00:00Z");
+        fs.utimesSync(output, past, past);
+
+        const again = runDriver(args);
+        expect(again.status).toBe(0);
+        expect(again.stdout).toContain(`Drizzle schema generated successfully at ${output}`);
+        expect(fs.statSync(output).mtimeMs).toBe(past.getTime());
+
+        fs.writeFileSync(output, generated + "\n// edited by hand\n");
+        expect(runDriver(args).status).toBe(0);
+        expect(fs.readFileSync(output, "utf8")).toBe(generated);
+    }, 90_000);
+
     it("fails as the child did: its error, the verdict, exit 1, nothing written", () => {
         const output = path.join(work, "schema.generated.ts");
         const result = runDriver([

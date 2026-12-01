@@ -10,7 +10,7 @@ admin`, `db push --prune-policies`, the admin's defaults (title, JSON summary,
 `listFields`, `hidden`, computed fields, kanban hint), `KpiTile` links, and the
 cloud CLI items (linked org, `env set --prompt`, domains and certificates,
 platform-rebuild drift, member invites). Item 5 (rest) and item 2's `db push`
-half are in rebasepro/rebase#88.
+half are in corabase/corabase#88.
 
 Still open, and why:
 

@@ -16,6 +16,11 @@
 
   In your code, nothing has to change at once. `schema: "rebase"` on a table (every scaffold's users table) reads as `cora`, and raw SQL in a rule that calls `rebase.uid()` and friends is rewritten on compile, with a warning naming the rule. An unnamed rule's policy is re-created under a new name when you change its SQL; a rule with a `name` keeps it.
 
+### Fixed
+
+- **`pnpm dlx @corabase/cli` and `pnpm dlx @corabase/mcp` run again.** 0.39.0 gave each package several binaries and none named after it, so pnpm refused with `ERR_PNPM_DLX_MULTIPLE_BINS` and the quickstart's first command, `pnpm dlx @corabase/cli init`, failed. `@corabase/cli` adds a `cli` binary and `@corabase/mcp` an `mcp` one, which are the names pnpm runs; `npx` was not affected.
+
+
 ## [0.39.0] - 2026-11-30
 
 ### Breaking

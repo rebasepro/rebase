@@ -478,7 +478,7 @@ ${cleanHtml(tr("pricing.ent.desc"))} Contact: hello@corabase.dev
 Get in touch for enterprise support, dedicated hosting plans, or custom database integrations.
 
 - **Email**: hello@corabase.dev
-- **GitHub**: https://github.com/rebasepro/rebase
+- **GitHub**: https://github.com/corabase/corabase
 - **Discord Community**: Join our developer community on Discord.
 `;
   }

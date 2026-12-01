@@ -15,7 +15,7 @@ import path from "path";
  * or CI. That way a scripted scaffold does not use up the one showing.
  */
 
-export const REPO_URL = "https://github.com/rebasepro/rebase";
+export const REPO_URL = "https://github.com/corabase/corabase";
 
 export function starNudgePath(home: string = os.homedir()): string {
     return path.join(home, ".rebase", "star-nudge.json");

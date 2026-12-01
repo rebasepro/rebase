@@ -1,5 +1,5 @@
 ---
-sourceHash: 951a0d0992f76699
+sourceHash: d9e0c8319d65254c
 title: Auto-hospedagem
 sidebar_label: Auto-hospedagem
 description: Execute o Corabase em qualquer lugar com a imagem oficial de runtime e o bundle do seu projeto — Docker Compose, Fly, Railway ou uma VPS comum.
@@ -32,7 +32,7 @@ O restante desta página trata da mesma implantação sem um scaffold por trás 
 o projeto de outra pessoa, um bundle construído em CI, ou as duas coisas que o arquivo gerado
 deliberadamente deixa de fora: um pooler de conexões e os formatos de processos divididos.
 Esse arquivo reside no repositório, em
-[`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml).
+[`infra/docker/docker-compose.selfhost.yml`](https://github.com/corabase/corabase/blob/main/infra/docker/docker-compose.selfhost.yml).
 Use-o em vez de copiar um trecho desta página: ambos os arquivos são inicializados pelo
 próprio portal de aceitação do projeto a cada push, portanto nenhum deles pode divergir do que
 realmente funciona.

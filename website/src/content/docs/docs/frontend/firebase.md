@@ -234,7 +234,7 @@ export default function App() {
 ```
 
 A working example lives in
-[`examples/firebase`](https://github.com/rebasepro/rebase/tree/main/examples/firebase).
+[`examples/firebase`](https://github.com/corabase/corabase/tree/main/examples/firebase).
 In that arrangement nothing on the backend pages of this site applies: Firebase
 Security Rules replace row-level security, the Firebase SDK replaces the REST
 API and the generated SDK, Cloud Functions replace functions and crons, and the

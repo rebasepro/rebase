@@ -80,7 +80,7 @@ describe("classifySpec", () => {
     it.each([
         ["workspace:*", /workspace/],
         ["workspace:^0.19.1", /workspace/],
-        ["git+https://github.com/rebasepro/rebase.git", /git or URL/],
+        ["git+https://github.com/corabase/corabase.git", /git or URL/],
         ["github:rebasepro/rebase", /git or URL/],
         ["https://example.com/cms.tgz", /git or URL/],
         ["*", /wildcard/],

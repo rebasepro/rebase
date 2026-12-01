@@ -43,7 +43,7 @@
 set -euo pipefail
 
 PROJECT="${PROJECT:-rebase-578f2}"
-REPO="${REPO:-rebasepro/rebase}"
+REPO="${REPO:-corabase/corabase}"
 POOL="${POOL:-github-actions}"
 PROVIDER="${PROVIDER:-rebasepro-rebase}"
 SA_NAME="${SA_NAME:-github-release}"
@@ -103,7 +103,7 @@ else
     echo "→ create provider $PROVIDER, restricted to $REPO"
     run gcloud iam workload-identity-pools providers create-oidc "$PROVIDER" \
         --workload-identity-pool="$POOL" --location=global --project="$PROJECT" \
-        --display-name="rebasepro/rebase releases" \
+        --display-name="corabase/corabase releases" \
         --issuer-uri="https://token.actions.githubusercontent.com" \
         --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.repository_owner=assertion.repository_owner" \
         --attribute-condition="assertion.repository == '${REPO}'"

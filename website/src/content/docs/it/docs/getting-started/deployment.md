@@ -1,5 +1,5 @@
 ---
-sourceHash: 7febd0099ae65dfb
+sourceHash: a8afdb7ca2dd6a1f
 title: Deployment
 sidebar_label: Deployment
 description: Distribuisci il tuo progetto Corabase in produzione utilizzando Docker, piattaforme cloud o configurazioni manuali.
@@ -29,7 +29,7 @@ Un nuovo deployment di **produzione** non offre una schermata di bootstrap e la 
 
 Il progetto generato include già un file `docker-compose.yml` funzionante — **questo file è quello da utilizzare per un progetto basato su scaffold**, così com'è anziché scritto a mano o copiato da altrove. `cora init` ha configurato i relativi segreti, il suo primo account amministratore e la versione bloccata del runtime, e viene avviato dal gate di accettazione del framework stesso a ogni push. Esegue **due** container: Postgres e il runtime di Corabase pubblicato con il bundle compilato montato al suo interno. Non c'è alcuna immagine dell'applicazione da compilare.
 
-[Self-Hosting](/docs/deployment/self-hosting) illustra lo stesso deployment senza uno scaffold alle spalle, utilizzando [`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml) dal repository di Corabase — e le due cose che questo file tralascia deliberatamente: un connection pooler e l'esecuzione di funzioni e job worker come processi indipendenti.
+[Self-Hosting](/docs/deployment/self-hosting) illustra lo stesso deployment senza uno scaffold alle spalle, utilizzando [`infra/docker/docker-compose.selfhost.yml`](https://github.com/corabase/corabase/blob/main/infra/docker/docker-compose.selfhost.yml) dal repository di Corabase — e le due cose che questo file tralascia deliberatamente: un connection pooler e l'esecuzione di funzioni e job worker come processi indipendenti.
 
 ```bash
 cora build          # produces ./dist-bundle

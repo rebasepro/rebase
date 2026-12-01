@@ -16,11 +16,11 @@
   ],
   "homepage": "https://corabase.dev",
   "bugs": {
-    "url": "https://github.com/rebasepro/rebase/issues"
+    "url": "https://github.com/corabase/corabase/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/rebasepro/rebase.git",
+    "url": "https://github.com/corabase/corabase.git",
     "directory": "packages/cli"
   },
   "license": "MIT",
@@ -33,6 +33,7 @@
   "types": "./dist/index.d.ts",
   "type": "module",
   "bin": {
+    "cli": "bin/rebase.js",
     "cora": "bin/rebase.js",
     "corabase": "bin/rebase.js",
     "rebase": "bin/rebase.js"

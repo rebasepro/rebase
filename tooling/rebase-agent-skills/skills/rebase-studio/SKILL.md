@@ -837,5 +837,5 @@ This starts both frontend and backend. The Studio is at the frontend URL `cora d
 ## References
 
 - **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
-- **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
+- **GitHub:** [github.com/corabase/corabase](https://github.com/corabase/corabase)
 - **Icons:** [corabase.dev/docs/ui/icons](https://corabase.dev/docs/ui/icons) (Lucide-based)

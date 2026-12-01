@@ -74,7 +74,7 @@ function overlay(from: string): void {
  * Turn a fresh scaffold back into a project on the collections layout: no
  * `backend/schema`, no `frontend/src/cms`, a `config` workspace holding the
  * fixture's collections, and the fixture's legacy `App.tsx` (the virtual
- * collections module) and `corabase.json` (`apps.backend.config`).
+ * collections module) and manifest (`apps.backend.config`), as a pre-0.31 project had them.
  */
 function onTheLegacyLayout(): void {
     for (const gone of ["backend/schema", "backend/storage.ts", "backend/resources.ts", "frontend/src/cms"]) {
@@ -83,7 +83,8 @@ function onTheLegacyLayout(): void {
     overlay("config");
     overlay("frontend/src");
     fs.copyFileSync(path.join(FIXTURE, "frontend", "vite.config.ts.txt"), path.join(projectDir, "frontend", "vite.config.ts"));
-    fs.copyFileSync(path.join(FIXTURE, "corabase.json.txt"), path.join(projectDir, "corabase.json"));
+    // The fixture keeps its pre-rename file name; its content replaces the scaffold's manifest.
+    fs.copyFileSync(path.join(FIXTURE, "rebase.json.txt"), path.join(projectDir, "corabase.json"));
 
     // The config workspace resolves its imports from the working tree, like
     // the rest of the project.

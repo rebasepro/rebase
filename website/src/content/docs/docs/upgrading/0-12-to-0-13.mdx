@@ -366,7 +366,7 @@ Every affected suite fails at **module load, with zero tests run**, so the
 output reads as a broken Jest config rather than as a dependency-format problem.
 The fix is a transformer that strips the HMR guard after ts-jest runs and
 transpiles `.mjs` under a `.js` filename; Corabase's own is
-[`scripts/jest/react-router-esm-transform.cjs`](https://github.com/rebasepro/rebase/blob/main/scripts/jest/react-router-esm-transform.cjs)
+[`scripts/jest/react-router-esm-transform.cjs`](https://github.com/corabase/corabase/blob/main/scripts/jest/react-router-esm-transform.cjs)
 and is meant to be copied. You will also need react-router and `cookie-es`
 lifted out of the blanket `node_modules` exclusion in
 `transformIgnorePatterns`, and `mjs` added to `moduleFileExtensions`.

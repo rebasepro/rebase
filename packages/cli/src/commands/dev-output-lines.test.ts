@@ -10,7 +10,7 @@
 import { PassThrough } from "stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { schemaChangeSummary, forEachOutputLine } from "./dev";
+import { schemaChangeSummary, schemaChangedBox, forEachOutputLine } from "./dev";
 
 function collect(idleFlushMs?: number) {
     const stream = new PassThrough();
@@ -91,4 +91,28 @@ describe("schemaChangeSummary: what dev says after a schema edit", () => {
         expect(both).toContain("the database schema and the SDK types");
         expect(plain(schemaChangeSummary("generated", "failed"))).toContain("Not regenerated: the SDK types");
     });
+});
+
+/** Terminal columns: 🔄 and other emoji take two. */
+function columns(line: string): number {
+    // eslint-disable-next-line no-control-regex
+    const plain = line.replace(/\x1b\[[0-9;]*m/g, "");
+    let width = 0;
+    for (const ch of plain) width += /\p{Extended_Pictographic}/u.test(ch) ? 2 : 1;
+    return width;
+}
+
+describe("schemaChangedBox", () => {
+    // The 🔄 is two columns wide and the padding counted it as one, so the
+    // right border of the box every schema save prints sat one column left of
+    // its corners (loop-fresh-init, 2026-12-01).
+    it.each(["index.ts", "products.ts", "a-very-long-directory/with/a/table-file-name.ts", "x".repeat(32)])(
+        "draws every line of the box to the same width (%s)",
+        (file) => {
+            const lines = schemaChangedBox(file);
+            const widths = lines.map(columns);
+            expect(new Set(widths).size).toBe(1);
+            expect(lines.join("\n")).toContain(file.length > 31 ? file.slice(-20) : file);
+        }
+    );
 });

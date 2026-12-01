@@ -576,7 +576,7 @@ isId: true },
 });
 
 /**
- * Regression tests for https://github.com/rebasepro/rebase/issues/XXX
+ * Regression tests for https://github.com/corabase/corabase/issues/XXX
  * Ensures both sides of an owning/inverse relation emit the same `relationName`.
  */
 describe("Shared relationName regression", () => {

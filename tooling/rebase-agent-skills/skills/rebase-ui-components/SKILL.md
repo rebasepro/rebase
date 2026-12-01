@@ -1648,5 +1648,5 @@ hardcode the brand: `bg-primary` with `text-on-primary` for a filled control.
 ## References
 
 - **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
-- **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
+- **GitHub:** [github.com/corabase/corabase](https://github.com/corabase/corabase)
 - **UI Source:** `packages/ui/src/` in the monorepo
