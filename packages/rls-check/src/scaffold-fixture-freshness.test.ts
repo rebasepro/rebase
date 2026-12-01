@@ -68,7 +68,14 @@ const TEMPLATE = path.join(__dirname, "../../cli/templates/template/backend/sche
 // and two comments naming the `cora` command instead of `rebase`. No table,
 // column, relation or rule changed, so `scaffold.sql` and `EXPECTED_BASELINE`
 // still describe this template.
-const RECORDED = "4b78a65224192bdf";
+// Moved 2026-12-01, re-recorded: the 0.40 cora rename. users.ts declares
+// `schema: "cora"` (was "rebase") and its comment names `cora.users`.
+// `scaffold.sql` was dumped again from a boot of these tables: the schema and
+// roles are `cora` / `cora_*`, and boot now also makes the `rebase`
+// compatibility schema. rls-check reports EXPECTED_BASELINE exactly (only its
+// sort order moved, `cora.users` for `rebase.users`); the scan covers three
+// schemas instead of two, with the table and policy counts unchanged.
+const RECORDED = "d45419f966c3ab87";
 
 describe("the recorded scaffold fixture", () => {
     it("was recorded from the template the CLI still ships", () => {

@@ -59,11 +59,11 @@ if (!dockerAvailable) {
 const EXPECTED_BASELINE = [
     "critical policy-always-true public.authors",
     "critical policy-always-true public.tags",
+    "medium rls-enabled-not-forced cora.users",
     "medium rls-enabled-not-forced public.authors",
     "medium rls-enabled-not-forced public.posts",
     "medium rls-enabled-not-forced public.posts_tags",
-    "medium rls-enabled-not-forced public.tags",
-    "medium rls-enabled-not-forced cora.users"
+    "medium rls-enabled-not-forced public.tags"
 ];
 
 const describeFinding = (f: Finding): string =>
@@ -91,7 +91,10 @@ describe.skipIf(!dockerAvailable)("rls-check against a freshly provisioned scaff
     });
 
     it("reads the whole provisioned schema", () => {
-        expect(result.stats.schemas).toBe(2);
+        // 3 since the 2026-12-01 recording (0.40): `public`, `cora`, and the
+        // `rebase` compatibility schema, whose wrappers and one view add no
+        // table, policy or finding.
+        expect(result.stats.schemas).toBe(3);
         // 20 since the 2026-11-12 recording: boot also provisions the cron
         // and UI-preference tables in `rebase`, which grant cora_user nothing.
         // 25 since the 2026-11-22 recording: the zero-code catalog
