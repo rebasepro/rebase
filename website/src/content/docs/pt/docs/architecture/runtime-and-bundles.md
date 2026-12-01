@@ -1,5 +1,5 @@
 ---
-sourceHash: 4ae53a084f37a640
+sourceHash: 64b7c39d3b79d33a
 title: Runtime e Bundles
 sidebar_label: Runtime & Bundles
 description: Como um projeto Corabase se divide em um bundle de projeto e um runtime versionado, e por que essa separação é o que torna possíveis atualizações, aplicativos multi-repo e hospedagem gerenciada.
@@ -58,7 +58,7 @@ antes de aceitar inicializar:
 ```jsonc
 {
   "bundleFormat": 3,
-  "runtime": { "range": "^1", "builtAgainst": "0.40.0", "contract": 2 },
+  "runtime": { "range": "^1", "builtAgainst": "0.40.0", "contract": 1 },
   "schemaVersion": "v2:3f0c9a1e7d2b5c48",
   "kind": "backend",
   "entry": {
@@ -76,7 +76,7 @@ antes de aceitar inicializar:
 ```
 
 `bundleFormat`
-3 e contrato de runtime 2: o schema é `entry.tables`, o diretório compilado
+3 e contrato de runtime 1: o schema é `entry.tables`, o diretório compilado
 `backend/schema`, ao lado de `entry.resources`, `entry.storage` e
 `entry.hooks`. `schemaVersion` começa com `v2:` — ele é calculado a partir das
 tabelas compiladas.
@@ -115,8 +115,11 @@ recusa informa a correção: execute
 [`cora migrate collections-to-tables`](/docs/cli/schema/#cora-migrate) no
 código-fonte do projeto e, em seguida, recompile o bundle.
 
-**`runtime.contract`** é a interface entre um bundle e o motor; o 0.31
-a alterou para `2`. Dentro de uma mesma versão principal (major) do contrato, qualquer
+**`runtime.contract`** é a interface entre um bundle e o motor. Ele é `1`: a
+numeração do Corabase recomeçou ali com a 0.40.1. A 0.40.0 chamava esse mesmo
+contrato de `3`, então um bundle que diz `3` é lido como `1`; um bundle do contrato
+`2` (da 0.31 à 0.39) é recusado com a indicação de reconstruí-lo com `cora build`.
+Dentro de uma mesma versão principal (major) do contrato, qualquer
 bundle validado continua sendo válido. Versões de patch e minor são compatíveis
 diretamente (drop-in); uma versão major não é, e o runtime recusará um bundle de
 uma versão diferente em vez de iniciar e apresentar comportamento incorreto depois.

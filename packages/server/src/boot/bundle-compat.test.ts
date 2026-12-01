@@ -1,7 +1,7 @@
 /**
  * Which bundles this runtime boots.
  *
- * Format 3 / runtime contract 2 is where tables begin: the schema is
+ * Format 3 is where tables begin: the schema is
  * `entry.tables` (a compiled `backend/schema`). Every earlier bundle carries
  * `config/collections`, which this runtime does not read — booting one would
  * introspect the database instead of serving the declared tables, a different
@@ -11,7 +11,14 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { BUNDLE_FORMAT_VERSION, LEGACY_LAYOUT_REMEDY, RUNTIME_CONTRACT_VERSION } from "@corabase/types";
+import {
+    BUNDLE_FORMAT_VERSION,
+    LEGACY_LAYOUT_REMEDY,
+    PRE_CORA_RUNTIME_CONTRACT,
+    RUNTIME_CONTRACT_ALIAS_040,
+    RUNTIME_CONTRACT_VERSION,
+    normalizeRuntimeContract
+} from "@corabase/types";
 import { loadBundle, readBundleManifest, BundleError } from "./bundle";
 
 let scratch: string;
@@ -28,7 +35,7 @@ function writeBundle(manifest: Record<string, unknown>, files: string[] = []): s
 }
 
 const runtime = {
-    range: "^2",
+    range: "^1",
     builtAgainst: "1.0.0",
     contract: RUNTIME_CONTRACT_VERSION
 };
@@ -159,20 +166,67 @@ describe("a format-3 bundle without a runtime contract this runtime implements",
         entry: {}, hooks: { native: false }, deps: { declared: {} }
     };
 
+    /** The BundleError reading `dir` throws; fails the test when it boots or throws anything else. */
+    function refusalOf(dir: string): BundleError {
+        try {
+            readBundleManifest(dir);
+        } catch (error) {
+            if (error instanceof BundleError) return error;
+            throw error;
+        }
+        throw new Error(`${dir} was accepted`);
+    }
+
     it.each([
         ["no runtime block", {}, /declares no runtime contract/],
-        ["a runtime block with no contract", { runtime: { range: "^1", builtAgainst: "0.40.0" } }, /declares no runtime contract/],
-        ["a contract written as a string", { runtime: { range: "^1", builtAgainst: "0.40.0", contract: String(RUNTIME_CONTRACT_VERSION) } }, /declares no runtime contract/],
-        ["the previous contract", { runtime: { range: "^1", builtAgainst: "0.38.1", contract: RUNTIME_CONTRACT_VERSION - 1 } }, new RegExp(`targets runtime contract v${RUNTIME_CONTRACT_VERSION - 1}`)]
+        ["a runtime block with no contract", { runtime: { range: "^1", builtAgainst: "0.40.1" } }, /declares no runtime contract/],
+        ["a contract written as a string", { runtime: { range: "^1", builtAgainst: "0.40.1", contract: String(RUNTIME_CONTRACT_VERSION) } }, /declares no runtime contract/],
+        ["a contract that is not a whole number", { runtime: { range: "^1", builtAgainst: "0.40.1", contract: 1.5 } }, /declares no runtime contract/]
     ])("refuses %s", (_label, fields, message) => {
         const dir = writeBundle({ ...base, ...fields });
         expect(() => readBundleManifest(dir)).toThrow(BundleError);
         expect(() => readBundleManifest(dir)).toThrow(message);
     });
 
+    // 0.31 through 0.39: tables, but a pre-0.40 driver whose database side is
+    // still `rebase`. The way out is a rebuild, not another image.
+    it("refuses contract 2, saying it was built before 0.40 and to rebuild with `cora build`", () => {
+        const dir = writeBundle({ ...base, runtime: { range: "^1", builtAgainst: "0.38.1", contract: PRE_CORA_RUNTIME_CONTRACT } });
+        const error = refusalOf(dir);
+        expect(error.message).toMatch(/targets runtime contract v2: it was built before 0\.40/);
+        expect(error.message).toContain(`this runtime implements v${RUNTIME_CONTRACT_VERSION}`);
+        expect(error.hint).toBe("Rebuild the bundle with `cora build` (0.40 or later).");
+    });
+
+    it.each([4, 0, -1])("refuses contract %i, saying to upgrade the runtime image", (contract) => {
+        const dir = writeBundle({ ...base, runtime: { range: "^1", builtAgainst: "9.0.0", contract } });
+        const error = refusalOf(dir);
+        expect(error.message).toContain(`targets runtime contract v${contract}, but this runtime implements v${RUNTIME_CONTRACT_VERSION}`);
+        expect(error.hint).toBe("Upgrade the runtime image to a version that implements the newer contract.");
+    });
+
     it("boots the one that names this runtime's contract", () => {
-        const dir = writeBundle({ ...base, runtime: { range: "^1", builtAgainst: "0.40.0", contract: RUNTIME_CONTRACT_VERSION } });
+        const dir = writeBundle({ ...base, runtime: { range: "^1", builtAgainst: "0.40.1", contract: RUNTIME_CONTRACT_VERSION } });
         expect(readBundleManifest(dir).runtime.contract).toBe(RUNTIME_CONTRACT_VERSION);
+    });
+
+    // 0.40.0 called Corabase's first contract 3; its bundles boot, read as 1.
+    it("boots a 0.40.0 bundle declaring contract 3, read as 1", () => {
+        const dir = writeBundle({ ...base, runtime: { range: "^1", builtAgainst: "0.40.0", contract: RUNTIME_CONTRACT_ALIAS_040 } });
+        const manifest = readBundleManifest(dir);
+        expect(manifest.runtime.contract).toBe(1);
+        expect(manifest.runtime.builtAgainst).toBe("0.40.0");
+        expect(manifest.schemaVersion).toBe("abc");
+    });
+});
+
+describe("normalizeRuntimeContract", () => {
+    it("reads 1 and 3 as 1, and nothing else as anything", () => {
+        expect(normalizeRuntimeContract(1)).toBe(1);
+        expect(normalizeRuntimeContract(3)).toBe(1);
+        for (const other of [2, 4, 0, -1, 1.5, "1", "3", null, undefined]) {
+            expect(normalizeRuntimeContract(other)).toBeUndefined();
+        }
     });
 });
 
@@ -264,16 +318,17 @@ spa: true });
  *   4. Then release the CLI and the runtime image.
  *
  * Raising RUNTIME_CONTRACT_VERSION additionally invalidates every project's
- * `rebase` range, so it is a major of the whole product, not a format tweak.
- * It went to 2 with tables (0.31): a contract-1 bundle carries collections,
- * and there is no in-runtime adapter from collections to tables. It went to 3
- * with the database side's move to `cora` (0.40): a contract-2 bundle carries
- * a pre-0.40 driver, which cannot move a database and would provision an empty
- * `cora.users` beside the real `rebase.users`.
+ * `corabase` range, so it is a major of the whole product, not a format tweak.
+ * Corabase's line starts at 1 (0.40.1). 0.40.0 called the same contract 3, so
+ * 3 is read as 1; contract 2 (0.31 through 0.39) carries a pre-0.40 driver,
+ * which cannot move a database and would provision an empty `cora.users`
+ * beside the real `rebase.users`, so it is refused with a rebuild.
  */
 describe("the version constants", () => {
     it("are what every current consumer was written against", () => {
         expect(BUNDLE_FORMAT_VERSION).toBe(3);
-        expect(RUNTIME_CONTRACT_VERSION).toBe(3);
+        expect(RUNTIME_CONTRACT_VERSION).toBe(1);
+        expect(RUNTIME_CONTRACT_ALIAS_040).toBe(3);
+        expect(PRE_CORA_RUNTIME_CONTRACT).toBe(2);
     });
 });

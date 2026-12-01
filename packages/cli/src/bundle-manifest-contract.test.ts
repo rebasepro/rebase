@@ -30,7 +30,7 @@ export const CONTRACT_FILE = path.resolve(HERE, "../../../tooling/contracts/bund
 /** A representative project: one of every kind, every option a host reads. */
 export function exampleManifest() {
     return composeBundleManifest({
-        runtimeRange: "^2",
+        runtimeRange: "^1",
         builtAgainst: "1.0.0",
         schemaVersion: "v1:example",
         appName: "backend",
@@ -101,10 +101,10 @@ describe("the bundle manifest contract", () => {
         ).toEqual([...registered].sort());
     });
 
-    it("is format 3 / contract 3: the schema is entry.tables, and there is no config package", () => {
+    it("is format 3 / contract 1: the schema is entry.tables, and there is no config package", () => {
         const manifest = exampleManifest();
         expect(manifest.bundleFormat).toBe(3);
-        expect(manifest.runtime.contract).toBe(3);
+        expect(manifest.runtime.contract).toBe(1);
         expect(manifest.entry).toMatchObject({
             tables: "backend/schema",
             resources: "backend/resources.js",

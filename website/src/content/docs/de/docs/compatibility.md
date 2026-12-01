@@ -1,5 +1,5 @@
 ---
-sourceHash: d4a851799e2047c3
+sourceHash: ea4dba9bb393aa74
 slug: de/docs/compatibility
 title: Kompatibilität
 description: Was Corabase über Versionen hinweg verspricht und was nicht – die sechs versionierten Verträge, wie jeder einzelne fehlschlägt und was sich in einem Minor-Release noch ändern kann.
@@ -173,7 +173,7 @@ umstellen, ohne dass jemand sein Projekt neu bauen muss.
 neueres Bundle falsch interpretieren würde. Die Erhöhung verwandelt ein „startet
 und liefert nichts aus“ in eine explizite Startverweigerung.
 
-### 3 — `RUNTIME_CONTRACT_VERSION` (aktuell 2)
+### 3 — `RUNTIME_CONTRACT_VERSION` (aktuell 1)
 
 Die Major-Version des Bundle↔Runtime-Vertrags. Sie unterscheidet sich von der
 Version des `@corabase/server`-Pakets, das beliebig viele Minor- und Patch-Releases
@@ -194,7 +194,11 @@ Wenn eine Änderung *additiv* ist und alte Bundles weiterhin korrekt funktionier
 würden, betrifft dies `BUNDLE_FORMAT_VERSION` (oder gar nichts) und nicht diese
 Konstante. Version 0.31 hat sie auf 2 erhöht, zusammen mit Bundle-Format 3: Das
 Schema-Modell hat sich geändert, und das Bundle jedes Mandanten wird aus dem
-migrierten Quellcode neu gebaut.
+migrierten Quellcode neu gebaut. Version 0.40.0 hat sie auf 3 erhöht, als die
+Datenbankseite nach `cora` umzog. Version 0.40.1 hat die Zählung von Corabase für
+denselben Vertrag bei 1 neu begonnen: Ein Bundle, das 3 angibt, wird daher als 1
+gelesen – die einzige Ausnahme von `!==` –, und ein Bundle mit Vertrag 2 wird
+abgelehnt, mit dem Hinweis, es mit `cora build` neu zu bauen.
 
 ### 4 — `AUTH_SCHEMA_VERSION` (aktuell 2)
 

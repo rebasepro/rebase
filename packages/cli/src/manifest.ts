@@ -23,6 +23,7 @@ import {
     parseAppAddress,
     parseFrameAncestor,
     reservedPrefixFor,
+    RUNTIME_CONTRACT_VERSION,
     validateStaticRedirect,
     validateStaticRoute,
     type AppAddress,
@@ -38,14 +39,12 @@ import { MANIFEST_FILENAME, manifestFileIn } from "./utils/project";
 import { detectPackageManager, getPMCommands } from "./utils/package-manager";
 
 /**
- * Runtime range written into new manifests.
- *
- * Still `^1` while `RUNTIME_CONTRACT_VERSION` is 2: nothing enforces the range
- * today, and it moves to `^2` together with every shipped manifest (the init
- * template, the headless overlay, the reference app) — one change, so a
+ * Runtime range written into new manifests: `^1`, the contract Corabase's line
+ * starts at (`RUNTIME_CONTRACT_VERSION`), and what every shipped manifest says
+ * (the init template, the headless overlay, the reference app) — so a
  * synthesized manifest and a scaffolded one never disagree.
  */
-export const CURRENT_RUNTIME_RANGE = "^1";
+export const CURRENT_RUNTIME_RANGE = `^${RUNTIME_CONTRACT_VERSION}`;
 
 /**
  * Conventional locations, matching what `cora init` scaffolds. This one is

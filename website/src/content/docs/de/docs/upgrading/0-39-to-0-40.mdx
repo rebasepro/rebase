@@ -1,5 +1,5 @@
 ---
-sourceHash: 387d351542d808cf
+sourceHash: 830209545dfb480d
 slug: de/docs/upgrading/0-39-to-0-40
 title: Upgrade von 0.39 auf 0.40
 sidebar_label: 0.39 → 0.40
@@ -144,8 +144,9 @@ in Ruhe gelassen werden. Ein Backup enthält es: `cora db backup --exclude-schem
 **Wen das betrifft:** ein Projekt, das als Bundle deployt wird – auf Corabase Cloud oder
 selbst gehostet mit dem Runtime-Image –, dessen Bundle vor 0.40 gebaut wurde.
 
-**Was sich geändert hat:** Der Runtime-Vertrag ist 3. Ein Bundle bringt seinen eigenen
-Treiber mit (`@corabase/server-postgres` wird aus den Abhängigkeiten des Bundles
+**Was sich geändert hat:** Der Runtime-Vertrag hat sich geändert. Ab 0.40.1 ist er 1,
+wo die Zählung von Corabase beginnt (0.40.0 nannte denselben Vertrag 3, und eine Runtime
+liest ein Bundle, das 3 angibt, als 1). Ein Bundle bringt seinen eigenen Treiber mit (`@corabase/server-postgres` wird aus den Abhängigkeiten des Bundles
 installiert), die Framework-Pakete, aus denen der Treiber seine Namen liest, stammen
 aber aus dem Runtime-Image. Ein Treiber von 0.39 unter einem Image von 0.40 bekäme
 gesagt, das Schema heiße `cora`, ohne zu wissen, wie man eine Datenbank dorthin
@@ -154,8 +155,9 @@ echten eine leere `cora.users` an. Nur ein Treiber von 0.40 verschiebt eine Date
 
 **Das Symptom, das Sie sehen würden:** Auf einem selbst gehosteten Image von 0.40 bootet
 ein Bundle von 0.39 oder älter nicht. Die Runtime lehnt es beim Lesen des Manifests ab,
-bevor sie die Datenbank anrührt: „This bundle targets runtime contract v2, but this
-runtime implements v3“, und der Hinweis sagt, es mit `cora build` neu zu bauen. Auf
+bevor sie die Datenbank anrührt: „This bundle targets runtime contract v2: it was built
+before 0.40, with a driver whose database side is still `rebase`, and this runtime
+implements v1“, und der Hinweis sagt, es mit `cora build` neu zu bauen. Auf
 Corabase Cloud sehen Sie nichts: Ein Projekt bleibt auf seiner aktuellen Runtime, bis
 Sie es erneut deployen.
 

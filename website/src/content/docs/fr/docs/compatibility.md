@@ -1,5 +1,5 @@
 ---
-sourceHash: d4a851799e2047c3
+sourceHash: ea4dba9bb393aa74
 slug: fr/docs/compatibility
 title: Compatibilité
 description: Ce que Corabase garantit d'une version à l'autre et ce qu'il ne garantit pas — les six contrats versionnés, la façon dont chacun échoue et ce qui peut encore changer dans une version mineure.
@@ -175,7 +175,7 @@ une nouvelle image sans obliger quiconque à recompiler son projet.
 ancien interpréterait incorrectement un bundle plus récent. Cette incrémentation
 est ce qui transforme un « démarre et ne sert rien » en un refus net de démarrage.
 
-### 3 — `RUNTIME_CONTRACT_VERSION` (actuellement 2)
+### 3 — `RUNTIME_CONTRACT_VERSION` (actuellement 1)
 
 La version majeure du contrat bundle↔runtime. Distincte de la version du paquet
 `@corabase/server`, qui peut publier de nombreuses versions mineures et correctifs
@@ -195,7 +195,11 @@ avec une recompilation du bundle de chaque tenant.
 Si une modification est *additive* et que les anciens bundles restent valides, elle
 relève de `BUNDLE_FORMAT_VERSION` (ou de rien du tout), pas de celle-ci. La version 0.31
 l'a passée à 2, avec le format de bundle 3 : le modèle de schéma a changé, et le bundle
-de chaque tenant est recompilé à partir des sources migrées.
+de chaque tenant est recompilé à partir des sources migrées. La 0.40.0 l'a passée à 3,
+quand le côté base de données est passé à `cora`. La 0.40.1 a fait recommencer la
+numérotation de Corabase à 1 pour ce même contrat : un bundle qui indique 3 est donc
+lu comme 1 — la seule exception au `!==` — et un bundle du contrat 2 est refusé, avec
+l'indication de le reconstruire avec `cora build`.
 
 ### 4 — `AUTH_SCHEMA_VERSION` (actuellement 2)
 

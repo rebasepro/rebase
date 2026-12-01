@@ -139,7 +139,9 @@ alone. A backup includes it: `cora db backup --exclude-schema` refuses to leave 
 **Who this hits:** a project deployed as a bundle — on Corabase Cloud, or self-hosted
 with the runtime image — whose bundle was built before 0.40.
 
-**What changed:** the runtime contract is 3. A bundle carries its own driver
+**What changed:** the runtime contract changed. From 0.40.1 it is 1, where Corabase's
+line starts (0.40.0 called the same contract 3, and a runtime reads a bundle that says 3
+as 1). A bundle carries its own driver
 (`@corabase/server-postgres` is installed from the bundle's dependencies), but the
 framework packages the driver reads its names from come from the runtime image. A 0.39
 driver under a 0.40 image would be told the schema is `cora` without knowing how to move
@@ -148,8 +150,9 @@ a database there, so against a database still on `rebase` it would create an emp
 
 **The symptom you would see:** on a self-hosted image of 0.40, a bundle of 0.39 or
 earlier does not boot. The runtime refuses it when it reads the manifest, before it
-touches the database: "This bundle targets runtime contract v2, but this runtime
-implements v3", and the hint says to rebuild it with `cora build`. On Corabase Cloud
+touches the database: "This bundle targets runtime contract v2: it was built before
+0.40, with a driver whose database side is still `rebase`, and this runtime implements
+v1", and the hint says to rebuild it with `cora build`. On Corabase Cloud
 you see nothing: a project stays on its current runtime until you deploy it again.
 
 **What to do:** upgrade the project's packages to 0.40, rebuild and deploy — `cora cloud

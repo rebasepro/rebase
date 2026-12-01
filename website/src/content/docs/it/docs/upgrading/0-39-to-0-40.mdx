@@ -1,5 +1,5 @@
 ---
-sourceHash: 387d351542d808cf
+sourceHash: 830209545dfb480d
 slug: it/docs/upgrading/0-39-to-0-40
 title: Aggiornare dalla 0.39 alla 0.40
 sidebar_label: 0.39 → 0.40
@@ -143,8 +143,9 @@ lasciarlo com'è. Un backup lo include: `cora db backup --exclude-schema` si rif
 **Chi riguarda:** un progetto distribuito come bundle — su Corabase Cloud, o self-hosted
 con l'immagine del runtime — il cui bundle è stato costruito prima della 0.40.
 
-**Cosa è cambiato:** il contratto del runtime è il 3. Un bundle porta con sé il proprio
-driver (`@corabase/server-postgres` viene installato dalle dipendenze del bundle), ma i
+**Cosa è cambiato:** il contratto del runtime è cambiato. Dalla 0.40.1 è l'1, da cui
+parte la numerazione di Corabase (la 0.40.0 chiamava 3 lo stesso contratto, e un runtime
+legge come 1 un bundle che dichiara 3). Un bundle porta con sé il proprio driver (`@corabase/server-postgres` viene installato dalle dipendenze del bundle), ma i
 pacchetti del framework da cui il driver legge i suoi nomi vengono dall'immagine del
 runtime. A un driver della 0.39 sotto un'immagine della 0.40 verrebbe detto che lo schema
 si chiama `cora` senza che sappia spostarci un database, quindi su un database ancora su
@@ -153,8 +154,9 @@ si chiama `cora` senza che sappia spostarci un database, quindi su un database a
 
 **Il sintomo che vedresti:** su un'immagine self-hosted della 0.40, un bundle della 0.39 o
 precedente non si avvia. Il runtime lo rifiuta quando legge il manifest, prima di toccare
-il database: «This bundle targets runtime contract v2, but this runtime implements v3», e
-il suggerimento dice di ricostruirlo con `cora build`. Su Corabase Cloud non vedi nulla:
+il database: «This bundle targets runtime contract v2: it was built before 0.40, with a
+driver whose database side is still `rebase`, and this runtime implements v1», e il
+suggerimento dice di ricostruirlo con `cora build`. Su Corabase Cloud non vedi nulla:
 un progetto resta sul suo runtime attuale finché non lo distribuisci di nuovo.
 
 **Cosa fare:** porta i pacchetti del progetto alla 0.40, ricostruisci e distribuisci —

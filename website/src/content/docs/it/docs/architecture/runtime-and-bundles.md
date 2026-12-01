@@ -1,5 +1,5 @@
 ---
-sourceHash: 4ae53a084f37a640
+sourceHash: 64b7c39d3b79d33a
 title: Runtime e bundle
 sidebar_label: Runtime & Bundle
 description: Come un progetto Corabase si suddivide in un bundle di progetto e un runtime con versione, e perché questa separazione rende possibili aggiornamenti, app multi-repo e hosting gestito.
@@ -60,7 +60,7 @@ prima di consentire l'avvio:
 ```jsonc
 {
   "bundleFormat": 3,
-  "runtime": { "range": "^1", "builtAgainst": "0.40.0", "contract": 2 },
+  "runtime": { "range": "^1", "builtAgainst": "0.40.0", "contract": 1 },
   "schemaVersion": "v2:3f0c9a1e7d2b5c48",
   "kind": "backend",
   "entry": {
@@ -78,7 +78,7 @@ prima di consentire l'avvio:
 ```
 
 `bundleFormat`
-3 e runtime contract 2: lo schema è `entry.tables`, la directory compilata
+3 e runtime contract 1: lo schema è `entry.tables`, la directory compilata
 `backend/schema`, accanto a `entry.resources`, `entry.storage` ed
 `entry.hooks`. `schemaVersion` inizia con `v2:` — viene calcolato a partire
 dalle tabelle compilate.
@@ -118,8 +118,11 @@ invece di servire le tabelle dichiarate. Il rifiuto indica la soluzione: eseguir
 [`cora migrate collections-to-tables`](/docs/cli/schema/#cora-migrate) sul
 codice sorgente del progetto, quindi ricompilare il bundle.
 
-**`runtime.contract`** è l'interfaccia tra un bundle e il motore; la versione
-0.31 lo ha portato a `2`. All'interno della stessa versione major del contratto,
+**`runtime.contract`** è l'interfaccia tra un bundle e il motore. È `1`: la
+numerazione di Corabase è ripartita da lì con la 0.40.1. La 0.40.0 chiamava `3` lo
+stesso contratto, quindi un bundle che dichiara `3` viene letto come `1`; un bundle
+del contratto `2` (dalla 0.31 alla 0.39) viene rifiutato con l'indicazione di
+ricostruirlo con `cora build`. All'interno della stessa versione major del contratto,
 qualsiasi bundle convalidato continua a superare la convalida. Patch e versioni
 minor sono intercambiabili senza modifiche; una major no, e un runtime rifiuterà
 un bundle appartenente a una major diversa piuttosto che avviarsi e comportarsi in

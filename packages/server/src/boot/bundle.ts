@@ -4,7 +4,10 @@ import { pathToFileURL } from "url";
 import {
     BUNDLE_FORMAT_VERSION,
     LEGACY_LAYOUT_REMEDY,
+    PRE_CORA_RUNTIME_CONTRACT,
+    RUNTIME_CONTRACT_ALIAS_040,
     RUNTIME_CONTRACT_VERSION,
+    normalizeRuntimeContract,
     isValidAppHost,
     parseAppAddress,
     parseFrameAncestor,
@@ -176,6 +179,23 @@ function refuseLegacyLayout(manifest: CorabaseBundleManifest, manifestPath: stri
     );
 }
 
+let contractAliasNoted = false;
+
+/**
+ * Say, once per process, that a bundle declaring contract 3 was read as 1:
+ * 0.40.0 called Corabase's first contract 3 before the line restarted at 1.
+ * Nothing is wrong with the bundle, so it is a note, not a warning.
+ */
+function noteContractAlias(manifestPath: string): void {
+    if (contractAliasNoted) return;
+    contractAliasNoted = true;
+    logger.info(
+        `${manifestPath} declares runtime contract v${RUNTIME_CONTRACT_ALIAS_040}, 0.40.0's name for ` +
+        `v${RUNTIME_CONTRACT_VERSION}; read as v${RUNTIME_CONTRACT_VERSION}. A rebuild with \`cora build\` writes v${RUNTIME_CONTRACT_VERSION}.`,
+        { component: "boot" }
+    );
+}
+
 /**
  * Read and validate a bundle's manifest.
  *
@@ -221,7 +241,7 @@ export function readBundleManifest(bundleDir: string): CorabaseBundleManifest {
     refuseLegacyLayout(manifest, manifestPath);
 
     // Required, and a whole number: a manifest with no runtime block, no
-    // contract, or one written as "3" says nothing this runtime can check,
+    // contract, or one written as "1" says nothing this runtime can check,
     // and a bundle that cannot be shown to target this contract is not booted
     // on the chance that it does.
     const contract: unknown = manifest.runtime?.contract;
@@ -232,13 +252,26 @@ export function readBundleManifest(bundleDir: string): CorabaseBundleManifest {
             "Rebuild the bundle with `cora build`."
         );
     }
-    if (contract !== RUNTIME_CONTRACT_VERSION) {
+    const normalized = normalizeRuntimeContract(contract);
+    if (normalized === undefined) {
+        // Contract 2 is every bundle 0.31 through 0.39 built: a pre-0.40 driver,
+        // whose database side is still `rebase`. Anything else is a contract
+        // this runtime has never heard of, so it is newer than this image.
         throw new BundleError(
-            `This bundle targets runtime contract v${contract}, but this runtime implements v${RUNTIME_CONTRACT_VERSION}.`,
-            contract > RUNTIME_CONTRACT_VERSION
-                ? "Upgrade the runtime image to a version that implements the newer contract."
-                : "Rebuild the bundle against the current runtime (`cora build`), or run a runtime image from the previous major."
+            contract === PRE_CORA_RUNTIME_CONTRACT
+                ? `This bundle targets runtime contract v${contract}: it was built before 0.40, with a driver ` +
+                  `whose database side is still \`rebase\`, and this runtime implements v${RUNTIME_CONTRACT_VERSION}.`
+                : `This bundle targets runtime contract v${contract}, but this runtime implements v${RUNTIME_CONTRACT_VERSION}.`,
+            contract === PRE_CORA_RUNTIME_CONTRACT
+                ? "Rebuild the bundle with `cora build` (0.40 or later)."
+                : "Upgrade the runtime image to a version that implements the newer contract."
         );
+    }
+    if (contract === RUNTIME_CONTRACT_ALIAS_040) {
+        noteContractAlias(manifestPath);
+        // Read as what it means, so everything downstream (the boot log line,
+        // `GET /api/meta/contract`) sees one number.
+        return { ...manifest, runtime: { ...manifest.runtime, contract: normalized } };
     }
 
     return manifest;

@@ -1,9 +1,9 @@
 {
   "bundleFormat": 3,
   "runtime": {
-    "range": "^2",
+    "range": "^1",
     "builtAgainst": "1.0.0",
-    "contract": 3
+    "contract": 1
   },
   "schemaVersion": "v1:example",
   "app": "backend",

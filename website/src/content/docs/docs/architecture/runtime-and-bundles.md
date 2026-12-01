@@ -57,7 +57,7 @@ before it agrees to boot:
 ```jsonc
 {
   "bundleFormat": 3,
-  "runtime": { "range": "^1", "builtAgainst": "0.40.0", "contract": 2 },
+  "runtime": { "range": "^1", "builtAgainst": "0.40.0", "contract": 1 },
   "schemaVersion": "v2:3f0c9a1e7d2b5c48",
   "kind": "backend",
   "entry": {
@@ -75,7 +75,7 @@ before it agrees to boot:
 ```
 
 `bundleFormat`
-3 and runtime contract 2: the schema is `entry.tables`, the compiled
+3 and runtime contract 1: the schema is `entry.tables`, the compiled
 `backend/schema` directory, beside `entry.resources`, `entry.storage` and
 `entry.hooks`. `schemaVersion` starts with `v2:` — it is computed from the
 compiled tables.
@@ -114,8 +114,10 @@ refusal names the fix: run
 [`cora migrate collections-to-tables`](/docs/cli/schema/#cora-migrate) on the
 project's source, then rebuild the bundle.
 
-**`runtime.contract`** is the interface between a bundle and the engine; 0.31
-moved it to `2`. Within
+**`runtime.contract`** is the interface between a bundle and the engine. It is
+`1`: Corabase's line restarted there with 0.40.1. 0.40.0 called the same contract
+`3`, so a bundle that says `3` is read as `1`; a bundle of contract `2` (0.31
+through 0.39) is refused and told to rebuild with `cora build`. Within
 one contract major, any bundle that validated keeps validating. Patches and
 minors are drop-in; a major is not, and a runtime will refuse a bundle from a
 different one rather than start and misbehave later.

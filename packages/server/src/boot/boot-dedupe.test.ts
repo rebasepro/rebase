@@ -156,7 +156,7 @@ describe("bootFromBundle refuses an incompatible bundle before rewriting it", ()
         imageWith("@corabase/server", "0.40.0");
         const { dir, vendored } = contractBundle({ range: "^1", builtAgainst: "0.38.1", contract: 2 });
 
-        await expect(bootFromBundle({ bundleDir: dir })).rejects.toThrow(/runtime contract v2.*implements v3/);
+        await expect(bootFromBundle({ bundleDir: dir })).rejects.toThrow(/runtime contract v2: it was built before 0\.40.*implements v1/);
 
         const stat = fs.lstatSync(vendored);
         expect(stat.isSymbolicLink()).toBe(false);

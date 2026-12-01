@@ -28,7 +28,7 @@ function writeManifest(overrides: Record<string, unknown> = {}): void {
         path.join(scratch, "manifest.json"),
         JSON.stringify({
             bundleFormat: BUNDLE_FORMAT_VERSION,
-            runtime: { range: "^2", builtAgainst: "0.31.0", contract: RUNTIME_CONTRACT_VERSION },
+            runtime: { range: "^1", builtAgainst: "0.40.1", contract: RUNTIME_CONTRACT_VERSION },
             schemaVersion: "v2:0000000000000000",
             app: "backend",
             kind: "backend",
@@ -47,7 +47,7 @@ function loadedBundle(entry: CorabaseBundleEntrypoints, modules: Partial<Pick<Lo
         dir: scratch,
         manifest: {
             bundleFormat: BUNDLE_FORMAT_VERSION,
-            runtime: { range: "^2", builtAgainst: "0.31.0", contract: RUNTIME_CONTRACT_VERSION },
+            runtime: { range: "^1", builtAgainst: "0.40.1", contract: RUNTIME_CONTRACT_VERSION },
             schemaVersion: "v2:0000000000000000",
             app: "backend",
             kind: "backend",
@@ -98,9 +98,10 @@ describe("readBundleManifest", () => {
         }
     });
 
-    it("refuses a bundle targeting a different runtime contract major", () => {
+    it("refuses a bundle targeting a newer runtime contract major", () => {
+        // 1 is this contract and 3 is 0.40.0's name for it; 4 is one this runtime has never heard of.
         writeManifest({
-            runtime: { range: "^2", builtAgainst: "2.0.0", contract: RUNTIME_CONTRACT_VERSION + 1 }
+            runtime: { range: "^4", builtAgainst: "2.0.0", contract: 4 }
         });
         expect(() => readBundleManifest(scratch)).toThrow(/runtime contract/);
     });
@@ -152,7 +153,7 @@ describe("loadBundle", () => {
         // `boot.ts` decides whether the schema editor may rewrite collection
         // files from this flag. A manifest is written by a builder and can say
         // anything; the flag says which of the two loaders produced the bundle.
-        writeManifest({ runtime: { range: "^2",
+        writeManifest({ runtime: { range: "^1",
 builtAgainst: "source",
 contract: RUNTIME_CONTRACT_VERSION } });
 

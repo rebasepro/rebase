@@ -1,5 +1,5 @@
 ---
-sourceHash: 4ae53a084f37a640
+sourceHash: 64b7c39d3b79d33a
 title: Runtime et bundles
 sidebar_label: Runtime & Bundles
 description: Comment un projet Corabase se divise en un bundle de projet et un runtime versionné, et pourquoi cette séparation est ce qui rend possibles les mises à niveau, les applications multi-dépôts et l'hébergement infogéré.
@@ -58,7 +58,7 @@ d'accepter de démarrer :
 ```jsonc
 {
   "bundleFormat": 3,
-  "runtime": { "range": "^1", "builtAgainst": "0.40.0", "contract": 2 },
+  "runtime": { "range": "^1", "builtAgainst": "0.40.0", "contract": 1 },
   "schemaVersion": "v2:3f0c9a1e7d2b5c48",
   "kind": "backend",
   "entry": {
@@ -76,7 +76,7 @@ d'accepter de démarrer :
 ```
 
 `bundleFormat`
-3 et contrat de runtime 2 : le schéma correspond à `entry.tables`, le répertoire
+3 et contrat de runtime 1 : le schéma correspond à `entry.tables`, le répertoire
 compilé `backend/schema`, aux côtés de `entry.resources`, `entry.storage` et
 `entry.hooks`. `schemaVersion` commence par `v2:` — il est calculé à partir des
 tables compilées.
@@ -117,8 +117,11 @@ déclarées. Le refus indique la solution : exécutez
 [`cora migrate collections-to-tables`](/docs/cli/schema/#cora-migrate) sur le
 code source du projet, puis recompilez le bundle.
 
-**`runtime.contract`** est l'interface entre un bundle et le moteur ; 0.31
-l'a fait passer à `2`. Au sein d'une même version majeure de contrat, tout
+**`runtime.contract`** est l'interface entre un bundle et le moteur. C'est le
+`1` : la numérotation de Corabase y a recommencé avec la 0.40.1. La 0.40.0 appelait
+ce même contrat `3`, donc un bundle qui indique `3` est lu comme `1` ; un bundle du
+contrat `2` (de la 0.31 à la 0.39) est refusé, avec l'indication de le reconstruire
+avec `cora build`. Au sein d'une même version majeure de contrat, tout
 bundle qui était valide continue de l'être. Les correctifs (patches) et versions
 mineures sont interchangeables sans modification (drop-in) ; ce n'est pas le cas
 d'une version majeure, et un runtime refusera un bundle issu d'une version majeure

@@ -1,5 +1,5 @@
 ---
-sourceHash: 387d351542d808cf
+sourceHash: 830209545dfb480d
 slug: fr/docs/upgrading/0-39-to-0-40
 title: Passer de la 0.39 à la 0.40
 sidebar_label: 0.39 → 0.40
@@ -146,8 +146,9 @@ d'omettre `cora` ou `rebase`.
 **Qui est concerné :** un projet déployé sous forme de bundle — sur Corabase Cloud, ou
 auto-hébergé avec l'image du runtime — dont le bundle a été construit avant la 0.40.
 
-**Ce qui a changé :** le contrat du runtime est le 3. Un bundle embarque son propre
-driver (`@corabase/server-postgres` est installé à partir des dépendances du bundle),
+**Ce qui a changé :** le contrat du runtime a changé. Depuis la 0.40.1, c'est le 1, là
+où commence la numérotation de Corabase (la 0.40.0 appelait ce même contrat 3, et un
+runtime lit comme 1 un bundle qui indique 3). Un bundle embarque son propre driver (`@corabase/server-postgres` est installé à partir des dépendances du bundle),
 mais les paquets du framework dans lesquels le driver lit ses noms viennent de l'image
 du runtime. Un driver de la 0.39 sous une image de la 0.40 se verrait dire que le schéma
 s'appelle `cora` sans savoir y déplacer une base de données : face à une base encore sur
@@ -156,8 +157,9 @@ la 0.40 déplace une base de données.
 
 **Le symptôme que vous verriez :** sur une image auto-hébergée de la 0.40, un bundle de la
 0.39 ou antérieur ne démarre pas. Le runtime le refuse à la lecture du manifeste, avant
-de toucher à la base : « This bundle targets runtime contract v2, but this runtime
-implements v3 », et l'indication dit de le reconstruire avec `cora build`. Sur Corabase
+de toucher à la base : « This bundle targets runtime contract v2: it was built before
+0.40, with a driver whose database side is still `rebase`, and this runtime implements
+v1 », et l'indication dit de le reconstruire avec `cora build`. Sur Corabase
 Cloud, vous ne voyez rien : un projet reste sur son runtime actuel jusqu'à ce que vous le
 redéployiez.
 

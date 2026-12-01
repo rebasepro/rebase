@@ -190,9 +190,18 @@ if (ZERO_CODE_MODE) {
 // So the manifest's contract is checked here, against the one this image's
 // `@corabase/types` implements, and a bundle that does not match is refused
 // with its tree as it arrived. `readBundleManifest` makes the same checks at
-// boot; these are the ones that decide whether the stitch is safe at all.
+// boot; these are the ones that decide whether the stitch is safe at all. The
+// rule is `normalizeRuntimeContract`, the one the runtime and the control plane
+// apply: 1 is this contract, 3 is 0.40.0's name for it, 2 (0.31 through 0.39)
+// is refused with a rebuild, and anything else is newer than this image.
 if (!FETCH_MODE && !ZERO_CODE_MODE) {
-    const { RUNTIME_CONTRACT_VERSION, BUNDLE_FORMAT_VERSION, LEGACY_LAYOUT_REMEDY } = await import("@corabase/types");
+    const {
+        RUNTIME_CONTRACT_VERSION,
+        PRE_CORA_RUNTIME_CONTRACT,
+        BUNDLE_FORMAT_VERSION,
+        LEGACY_LAYOUT_REMEDY,
+        normalizeRuntimeContract
+    } = await import("@corabase/types");
     const manifestPath = path.join(BUNDLE, "manifest.json");
     let manifest;
     try {
@@ -222,13 +231,17 @@ if (!FETCH_MODE && !ZERO_CODE_MODE) {
             "Rebuild the bundle with `cora build`."
         );
     }
-    if (contract !== RUNTIME_CONTRACT_VERSION) {
+    if (normalizeRuntimeContract(contract) === undefined) {
+        const preCora = contract === PRE_CORA_RUNTIME_CONTRACT;
         fail(
-            `This bundle targets runtime contract v${contract}, but this runtime implements v${RUNTIME_CONTRACT_VERSION}. ` +
+            (preCora
+                ? `This bundle targets runtime contract v${contract}: it was built before 0.40, with a driver ` +
+                  `whose database side is still \`rebase\`, and this runtime implements v${RUNTIME_CONTRACT_VERSION}. `
+                : `This bundle targets runtime contract v${contract}, but this runtime implements v${RUNTIME_CONTRACT_VERSION}. `) +
             "Nothing in the bundle was changed.",
-            contract > RUNTIME_CONTRACT_VERSION
-                ? "Upgrade the runtime image to a version that implements the newer contract."
-                : "Rebuild the bundle against the current runtime (`cora build`), or run a runtime image from the previous major."
+            preCora
+                ? "Rebuild the bundle with `cora build` (0.40 or later)."
+                : "Upgrade the runtime image to a version that implements the newer contract."
         );
     }
 }

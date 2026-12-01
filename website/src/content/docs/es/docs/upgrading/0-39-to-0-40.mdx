@@ -1,5 +1,5 @@
 ---
-sourceHash: 387d351542d808cf
+sourceHash: 830209545dfb480d
 slug: es/docs/upgrading/0-39-to-0-40
 title: Actualizar de 0.39 a 0.40
 sidebar_label: 0.39 → 0.40
@@ -143,7 +143,9 @@ fuera `cora` o `rebase`.
 **A quién afecta:** a un proyecto que se despliega como bundle —en Corabase Cloud, o
 autoalojado con la imagen del runtime— cuyo bundle se construyó antes de la 0.40.
 
-**Qué cambió:** el contrato del runtime es el 3. Un bundle lleva su propio driver
+**Qué cambió:** cambió el contrato del runtime. Desde la 0.40.1 es el 1, donde empieza
+la numeración de Corabase (la 0.40.0 llamaba 3 a ese mismo contrato, y un runtime lee
+como 1 un bundle que dice 3). Un bundle lleva su propio driver
 (`@corabase/server-postgres` se instala a partir de las dependencias del bundle), pero
 los paquetes del framework de los que el driver lee sus nombres vienen de la imagen del
 runtime. A un driver de la 0.39 bajo una imagen de la 0.40 se le diría que el esquema se
@@ -153,7 +155,8 @@ de la 0.40 mueve una base de datos.
 
 **El síntoma que verías:** en una imagen autoalojada de la 0.40, un bundle de la 0.39 o
 anterior no arranca. El runtime lo rechaza al leer el manifiesto, antes de tocar la base
-de datos: «This bundle targets runtime contract v2, but this runtime implements v3», y la
+de datos: «This bundle targets runtime contract v2: it was built before 0.40, with a
+driver whose database side is still `rebase`, and this runtime implements v1», y la
 pista dice que lo vuelvas a construir con `cora build`. En Corabase Cloud no ves nada: un
 proyecto se queda en su runtime actual hasta que lo vuelvas a desplegar.
 

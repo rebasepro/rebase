@@ -1,5 +1,5 @@
 ---
-sourceHash: 4ae53a084f37a640
+sourceHash: 64b7c39d3b79d33a
 title: Runtime y bundles
 sidebar_label: Runtime y bundles
 description: Cómo un proyecto Corabase se divide en un bundle de proyecto y un runtime con versiones, y por qué esa separación es lo que hace posibles las actualizaciones, las aplicaciones multi-repo y el hosting gestionado.
@@ -58,7 +58,7 @@ de aceptar iniciar:
 ```jsonc
 {
   "bundleFormat": 3,
-  "runtime": { "range": "^1", "builtAgainst": "0.40.0", "contract": 2 },
+  "runtime": { "range": "^1", "builtAgainst": "0.40.0", "contract": 1 },
   "schemaVersion": "v2:3f0c9a1e7d2b5c48",
   "kind": "backend",
   "entry": {
@@ -76,7 +76,7 @@ de aceptar iniciar:
 ```
 
 `bundleFormat`
-3 y contrato de runtime 2: el esquema es `entry.tables`, el directorio compilado
+3 y contrato de runtime 1: el esquema es `entry.tables`, el directorio compilado
 `backend/schema`, junto a `entry.resources`, `entry.storage` y
 `entry.hooks`. `schemaVersion` comienza con `v2:` — se calcula a partir de las
 tablas compiladas.
@@ -115,8 +115,11 @@ servir las tablas declaradas. El rechazo indica la solución: ejecuta
 [`cora migrate collections-to-tables`](/docs/cli/schema/#cora-migrate) en el
 código fuente del proyecto y luego vuelve a compilar el bundle.
 
-**`runtime.contract`** es la interfaz entre un bundle y el motor; 0.31 lo
-subió a `2`. Dentro de una versión principal del contrato, cualquier bundle
+**`runtime.contract`** es la interfaz entre un bundle y el motor. Es el `1`:
+la numeración de Corabase volvió a empezar ahí con la 0.40.1. La 0.40.0 llamaba
+`3` a ese mismo contrato, así que un bundle que dice `3` se lee como `1`; un bundle
+del contrato `2` (de la 0.31 a la 0.39) se rechaza con la indicación de volver a
+construirlo con `cora build`. Dentro de una versión principal del contrato, cualquier bundle
 que haya validado seguirá validando. Los parches y versiones menores son
 reemplazos directos (drop-in); una versión principal no lo es, y un runtime
 rechazará un bundle de una versión principal diferente en lugar de iniciarse

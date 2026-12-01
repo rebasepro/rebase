@@ -163,7 +163,7 @@ rebuilding their project.
 newer bundle. The bump is what converts "boots and serves nothing" into a
 refusal to start.
 
-### 3 — `RUNTIME_CONTRACT_VERSION` (currently 2)
+### 3 — `RUNTIME_CONTRACT_VERSION` (currently 1)
 
 The bundle↔runtime contract major. Distinct from the `@corabase/server` package
 version, which may release any number of minors and patches while this stays put.
@@ -180,7 +180,10 @@ the managed tier it must be sequenced with a rebuild of every tenant's bundle.
 If a change is *additive* and old bundles would still be correct, it wants
 `BUNDLE_FORMAT_VERSION` (or nothing at all), not this. 0.31 bumped it to 2,
 with bundle format 3: the schema model changed, and every tenant's bundle is
-rebuilt from migrated source.
+rebuilt from migrated source. 0.40.0 bumped it to 3, when the database side
+moved to `cora`. 0.40.1 restarted Corabase's line at 1 for the same contract, so
+a bundle that says 3 is read as 1 — the one exception to `!==` — and a bundle of
+contract 2 is refused and told to rebuild with `cora build`.
 
 ### 4 — `AUTH_SCHEMA_VERSION` (currently 2)
 

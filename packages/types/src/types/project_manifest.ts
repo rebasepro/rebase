@@ -1164,7 +1164,7 @@ export const BUNDLE_FORMAT_VERSION = 3;
  *
  * Shared because two parties refuse it and must say the same thing: the CLI,
  * for a `corabase.json` that still names `config` or `usersCollection`, and the
- * runtime, for a format-2 / contract-1 bundle built from `config/collections`.
+ * runtime, for a format-1 or format-2 bundle built from `config/collections`.
  */
 export const LEGACY_LAYOUT_REMEDY =
     "run `cora migrate collections-to-tables` (in the Corabase repository: " +
@@ -1181,63 +1181,87 @@ export const LEGACY_LAYOUT_REMEDY =
  * the bundle/runtime contract breaks compatibility, and a project's
  * `manifest.runtime` range is matched against *this*.
  *
- * ## v2 — tables, not collections
+ * ## Corabase's line starts at 1 (0.40.1)
  *
- * The runtime reads the project's schema from `backend/schema` (bundle format
- * 3, `entry.tables`): `defineTable` / `defineAuthTable` / `defineView` exports
- * and `defaultRls`. It no longer loads `config/collections`, and it no longer
- * reads a config package's `collections` / `callbacks` exports or a
- * `usersCollection` module; global table hooks come from `backend/hooks.ts`,
- * `storageAuthorize` from `backend/storage.ts`, declared resources from
- * `backend/resources.ts`.
+ * The number was restarted for Corabase: the contract 0.40.1 implements is 1.
+ * What it covers:
  *
- * So, plainly: **a format-2 / contract-1 bundle — one built from
- * `config/collections` — is refused by a contract-2 runtime**, at boot, with
- * {@link LEGACY_LAYOUT_REMEDY} in the message. There is no in-runtime adapter
- * from collections to tables; the project's source is migrated once with the
- * codemod and rebuilt. On the managed tier that means the platform keeps such a
- * tenant on a contract-1 image until it is rebuilt — the release order below
- * applies unchanged.
+ * - **Tables, not collections.** The runtime reads the project's schema from
+ *   `backend/schema` (bundle format 3, `entry.tables`): `defineTable` /
+ *   `defineAuthTable` / `defineView` exports and `defaultRls`. Global table
+ *   hooks come from `backend/hooks.ts`, `storageAuthorize` from
+ *   `backend/storage.ts`, declared resources (`database()` / `bucket()`) from
+ *   `backend/resources.ts`. A format-1 or format-2 bundle — one built from
+ *   `config/collections` — is refused by the format gate, with
+ *   {@link LEGACY_LAYOUT_REMEDY} in the message; there is no in-runtime adapter
+ *   from collections to tables.
+ * - **The database side is `cora`.** The runtime's own names in the database —
+ *   the schema it owns, the RLS helpers, the request roles, the auth schema
+ *   stamp — are `cora`, not `rebase`.
+ *
+ * **0.40.0 called this same contract 3**, and its bundles say so. A manifest
+ * declaring 3 is therefore read as 1 ({@link normalizeRuntimeContract}) and
+ * boots, with a one-time note in the logs.
+ *
+ * **Contract 2 is refused** — the bundles 0.31 through 0.39 build. A bundle
+ * carries its driver (`@corabase/server-postgres` is installed from the
+ * bundle's dependencies, never supplied by the image), while the framework
+ * packages it reads its names from (`@corabase/types` among them) are the
+ * image's. So a contract-2 bundle on this runtime runs a pre-0.40 driver told by
+ * the image's packages that the schema is `cora`: against a database still on
+ * `rebase` it provisions an empty `cora.users` beside the real one (every user
+ * gone from sign-in), and against one already moved it meets a stamp it does not
+ * know. Only a 0.40 driver moves a database. The refusal says to rebuild with
+ * `cora build`, and on the managed tier such a project stays on an image of its
+ * own contract until it is rebuilt.
  *
  * This has to be a major, and the reason is the managed tier: it moves projects
- * onto new images WITHOUT rebuilding them. Without the bump, one image rollout
- * would crash-loop every tenant whose bundle predates the change, in a wave,
- * with the cause in a container log nobody is watching. With it, an older
- * bundle on a newer runtime is refused by `readBundleManifest` with the remedy
- * in the message, and the platform keeps it on an image of its own major until
- * it is rebuilt. That is the whole purpose of this number.
- *
- * (Declared resources — `database()` / `bucket()` replacing
- * `CorabaseBackendConfig.dataSources` / `.storageSources` — once took this number
- * to 2 and were taken back to 1 before launch, when there was no fleet for the
- * major to protect. They are part of v1.)
- *
- * ## v3 — the database side is `cora` (0.40)
- *
- * The runtime's own names in the database moved from `rebase` to `cora`: the
- * schema it owns, the RLS helpers, the request roles, and the auth schema stamp
- * (3). A bundle carries its driver — `@corabase/server-postgres` is installed
- * from the bundle's dependencies, never supplied by the image — while the
- * framework packages it reads its names from (`@corabase/types` among them) are
- * the image's. So a contract-2 bundle on a contract-3 runtime runs a pre-0.40
- * driver told by the image's packages that the schema is `cora`: against a
- * database still on `rebase` it provisions an empty `cora.users` beside the real
- * one (every user gone from sign-in), and against one already moved it meets a
- * stamp it does not know. Only a 0.40 driver moves a database, so the move
- * cannot happen under an older bundle either.
- *
- * So a contract-2 bundle is refused, and on the managed tier it stays on a
- * contract-2 image until the project is rebuilt with 0.40 — the release order
- * below, unchanged.
+ * onto new images WITHOUT rebuilding them. Without the number, one image rollout
+ * would crash-loop every tenant whose bundle predates a break, in a wave, with
+ * the cause in a container log nobody is watching. With it, an older bundle on a
+ * newer runtime is refused by `readBundleManifest` (and, before anything is
+ * written into the bundle, by the image's entrypoint) with the remedy in the
+ * message, and the platform keeps it on an image of its own major until it is
+ * rebuilt. That is the whole purpose of this number.
  *
  * **Release order matters and is not optional.** The control plane is the side
- * that rejects, so it ships FIRST: raise `SUPPORTED_RUNTIME_CONTRACT` in the
- * saas repo (it rejects only `contract >` its own, so it then accepts both),
- * deploy that, and only then release a runtime implementing v2. Shipping the
+ * that rejects, so it ships FIRST: teach `SUPPORTED_RUNTIME_CONTRACT` in the
+ * saas repo the new number (and {@link normalizeRuntimeContract}'s alias),
+ * deploy that, and only then release a runtime implementing it. Shipping the
  * runtime first turns every deploy into a rejected intake blaming the tenant's
  * bundle.
  */
-export const RUNTIME_CONTRACT_VERSION = 3;
+export const RUNTIME_CONTRACT_VERSION = 1;
+
+/**
+ * The number 0.40.0 wrote for {@link RUNTIME_CONTRACT_VERSION} before
+ * Corabase's line restarted at 1. A manifest declaring it is read as 1.
+ */
+export const RUNTIME_CONTRACT_ALIAS_040 = 3;
+
+/**
+ * The contract the bundles 0.31 through 0.39 declare: tables, but a pre-0.40
+ * driver whose database side is still `rebase`. Refused; the remedy is a
+ * rebuild with `cora build`.
+ */
+export const PRE_CORA_RUNTIME_CONTRACT = 2;
+
+/**
+ * The contract a bundle's `runtime.contract` means, in this runtime's
+ * numbering: {@link RUNTIME_CONTRACT_VERSION} for 1, and for 3 (0.40.0's name
+ * for the same contract); `undefined` for anything this runtime does not
+ * implement, which the caller refuses.
+ *
+ * One rule shared by every party that checks a bundle — `readBundleManifest`,
+ * the image's entrypoint and the control plane — so none of them can accept a
+ * number another refuses. Pure, with no imports: the entrypoint loads it before
+ * anything else in the image.
+ */
+export function normalizeRuntimeContract(contract: unknown): typeof RUNTIME_CONTRACT_VERSION | undefined {
+    return contract === RUNTIME_CONTRACT_VERSION || contract === RUNTIME_CONTRACT_ALIAS_040
+        ? RUNTIME_CONTRACT_VERSION
+        : undefined;
+}
 
 /** Where the runtime finds each part of the bundle. Paths are bundle-relative. */
 export interface CorabaseBundleEntrypoints {

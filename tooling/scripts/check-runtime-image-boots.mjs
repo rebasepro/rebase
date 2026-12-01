@@ -97,7 +97,7 @@ fs.mkdirSync(bundleDir, { recursive: true });
 // Bundle format 3, on the runtime contract a current CLI writes — read from the
 // manifest shape the CLI pins in tooling/contracts, so this follows a contract
 // bump instead of booting a bundle the image refuses (a contract-2 bundle is
-// refused by the contract-3 runtime). The schema is `backend/schema`, one
+// refused by a contract-1 runtime). The schema is `backend/schema`, one
 // table. A format-2 manifest (`entry.server`) is refused at manifest read by a
 // 0.31 runtime, which is the corpus's assertion, not this gate's.
 const pinnedManifest = JSON.parse(fs.readFileSync(path.join(ROOT, "tooling", "contracts", "bundle-manifest.json"), "utf8"));

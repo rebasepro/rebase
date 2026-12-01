@@ -34,10 +34,11 @@
  * would mean introspecting the database instead of serving the declared tables.
  * So the format-1 and format-2 fixtures are kept as specimens of that refusal —
  * the contract for a deployed project that was never migrated is now "refused,
- * loudly, with the way out", and that is what they assert. The fleet-upgrade
- * promise for tables rests on `format3-tables`, the reference app's backend as
- * 0.31 built it; without a booting format-3 fixture the corpus says so and fails,
- * rather than passing on refusals alone.
+ * loudly, with the way out", and that is what they assert. `format3-tables`
+ * (0.31, runtime contract 2) joined them at 0.40. The fleet-upgrade promise for
+ * tables rests on `format3-contract3`, the reference app's backend as 0.40.0
+ * built it (contract 3, 0.40.0's name for 1); without a booting format-3 fixture
+ * the corpus says so and fails, rather than passing on refusals alone.
  *
  * Like `verify-selfhost.mts`, this imports runtime source BY PATH rather than by
  * package name: in a git worktree `@corabase/*` resolves through node_modules
@@ -71,9 +72,9 @@ interface CorpusEntry {
      *
      * - `"layout"`: formats 1 and 2, built from `config/collections`; the
      *   refusal names the codemod.
-     * - `"contract"`: a format-3 bundle of an earlier runtime contract (v2,
-     *   before 0.40 moved the database side to `cora`); the refusal says to
-     *   rebuild. On the managed tier such a bundle stays on an image of its
+     * - `"contract"`: a format-3 bundle of runtime contract 2 (0.31 through
+     *   0.39, before 0.40 moved the database side to `cora`); the refusal says
+     *   to rebuild. On the managed tier such a bundle stays on an image of its
      *   own contract until it is.
      */
     refused?: "layout" | "contract";
@@ -113,14 +114,14 @@ const CORPUS: CorpusEntry[] = [
     {
         dir: "format3-tables",
         describe: "bundle format 3 — runtime contract 2, the reference app's backend as 0.31 builds it; " +
-            "refused since contract 3 (0.40), whose database side is `cora`",
+            "refused since 0.40, whose database side is `cora`",
         kind: "backend",
         refused: "contract"
     },
     {
         dir: "format3-contract3",
         describe: "bundle format 3 — runtime contract 3, `backend/schema` at entry.tables, entry.uiConfig; " +
-            "the reference app's backend as 0.40 builds it",
+            "the reference app's backend as 0.40.0 builds it; contract 3 is 0.40.0's name for 1, read as 1",
         kind: "backend",
         // No slug (NOT NULL, unique): the `beforeSave` hook frozen in the
         // bundle derives it from the title, so the write proves the bundle's
@@ -247,12 +248,13 @@ const staged: string[] = [];
  * on loading: they import `loadCollectionsFromDirectory`, which the runtime no
  * longer exports.) 0.31.0 is the first published driver that builds format 3.
  *
- * Restarted at 0.40.0 by runtime contract 3, for the same reason: 0.31.0
- * through 0.39.x build contract-2 bundles, which this runtime refuses at
- * manifest read (`format3-tables` asserts it), so no accepted bundle carries
- * one. Run here they would provision an empty `cora.users` beside a database's
- * real `rebase.users` — the reason for the contract. 0.40.0 is the first
- * published driver that builds a contract-3 bundle.
+ * Restarted at 0.40.0 by the database side's move to `cora`, for the same
+ * reason: 0.31.0 through 0.39.x build contract-2 bundles, which this runtime
+ * refuses at manifest read (`format3-tables` asserts it), so no accepted bundle
+ * carries one. Run here they would provision an empty `cora.users` beside a
+ * database's real `rebase.users` — the reason for the refusal. 0.40.0 is the
+ * first published driver that builds an accepted bundle: it calls the contract
+ * 3, which this runtime reads as 1 (Corabase's line restarted at 1 with 0.40.1).
  */
 const DRIVER_SKEW: string[] = ["0.40.0"];
 
@@ -651,6 +653,14 @@ async function verifyBundle(entry: CorpusEntry, bundleDir: string): Promise<void
     // — a renamed field simply reads as absent, and every gate keyed on it skips
     // in silence. Nothing else in the suite proves the normalisation ran.
     check(`normalises to kind: ${entry.kind}`, manifest.kind === entry.kind, String(manifest.kind));
+
+    // One number downstream: a 0.40.0 bundle says 3, its name for contract 1,
+    // and is read as 1 — what the boot log line and `GET /api/meta/contract` say.
+    const runtimeBlock = manifest.runtime;
+    const contract = typeof runtimeBlock === "object" && runtimeBlock !== null && "contract" in runtimeBlock
+        ? runtimeBlock.contract
+        : undefined;
+    check(`reads as runtime contract v${RUNTIME_CONTRACT_VERSION}`, contract === RUNTIME_CONTRACT_VERSION, String(contract));
 
     let booted: any;
     try {
