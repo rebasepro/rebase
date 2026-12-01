@@ -2514,7 +2514,8 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
                 refreshTokens: asCorabasePgTable(schema.refreshTokens),
                 passwordResetTokens: asCorabasePgTable(schema.passwordResetTokens),
                 appConfig: asCorabasePgTable(schema.appConfig),
-                userIdentities: asCorabasePgTable(schema.userIdentities)
+                userIdentities: asCorabasePgTable(schema.userIdentities),
+                magicLinkTokens: asCorabasePgTable(schema.magicLinkTokens)
             };
             if (usersTable) {
                 authTables.users = usersTable as CorabasePgTable;

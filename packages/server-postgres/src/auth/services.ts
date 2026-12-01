@@ -1,7 +1,7 @@
-import { eq, getTableName, sql, type SQL } from "drizzle-orm";
-import { getTableConfig, type AnyPgColumn } from "drizzle-orm/pg-core";
+import { eq, getTableName, is, sql, type SQL } from "drizzle-orm";
+import { getTableConfig, PgTable, type AnyPgColumn } from "drizzle-orm/pg-core";
 import { asCorabasePgTable, type CorabasePgTable } from "../types";
-import { users, refreshTokens, passwordResetTokens, userIdentities, magicLinkTokens } from "../schema/auth-schema";
+import { users, refreshTokens, passwordResetTokens, userIdentities, magicLinkTokens, createAuthSchema } from "../schema/auth-schema";
 import {
     UserRepository,
     TokenRepository,
@@ -35,6 +35,29 @@ export interface AuthSchemaTables {
     passwordResetTokens: CorabasePgTable;
     appConfig: CorabasePgTable;
     userIdentities: CorabasePgTable;
+    /**
+     * Optional so a caller that builds the five above keeps compiling; when
+     * absent, the schema of `refreshTokens` decides where the magic-link
+     * tokens are (they live beside it — see `ensureAuthTablesExist`).
+     */
+    magicLinkTokens?: CorabasePgTable;
+}
+
+/**
+ * The schema the auth tables live in, read off the tables a service was given:
+ * `cora` by default, the users table's own schema for a `defineAuthTable` with a
+ * `schema` of its own (`ensureAuthTablesExist` puts every auth table there).
+ */
+function authSchemaOf(tableOrTables?: CorabasePgTable | Partial<AuthSchemaTables>): string {
+    const tables = authTablesOf(tableOrTables);
+    if (!tables?.refreshTokens) return "cora";
+    return getTableConfig(tables.refreshTokens).schema ?? "public";
+}
+
+/** The tables object a service was given, or `undefined` when it was handed one table (or nothing). */
+function authTablesOf(tableOrTables?: CorabasePgTable | Partial<AuthSchemaTables>): Partial<AuthSchemaTables> | undefined {
+    if (!tableOrTables || is(tableOrTables, PgTable)) return undefined;
+    return tableOrTables;
 }
 
 function getColumnKey(table: CorabasePgTable | undefined, ...keys: string[]): string | undefined {
@@ -1372,7 +1395,13 @@ export class MagicLinkTokenService {
         private db: PgSqlDatabase,
         tableOrTables?: CorabasePgTable | Partial<AuthSchemaTables>
     ) {
-        this.magicLinkTokensTable = asCorabasePgTable(magicLinkTokens);
+        // It ignored its tables and always used the default `cora` one, so with
+        // users in a schema of their own every magic-link sign-in failed with
+        // 42P01 — the table had been created beside the other auth tables.
+        const given = authTablesOf(tableOrTables)?.magicLinkTokens;
+        const schema = authSchemaOf(tableOrTables);
+        this.magicLinkTokensTable = given
+            ?? asCorabasePgTable(schema === "cora" ? magicLinkTokens : createAuthSchema(schema).magicLinkTokens);
     }
 
     private getQualifiedTableName(): string {
@@ -1568,12 +1597,15 @@ export class PostgresAuthRepository implements AuthRepository {
     private userService: UserService;
     private tokenRepository: PostgresTokenRepository;
 
+    private authSchema: string;
+
     constructor(
         private db: PgSqlDatabase,
         tableOrTables?: CorabasePgTable | Partial<AuthSchemaTables>
     ) {
         this.userService = new UserService(db, tableOrTables);
         this.tokenRepository = new PostgresTokenRepository(db, tableOrTables);
+        this.authSchema = authSchemaOf(tableOrTables);
     }
 
     // User operations (delegate to UserService)
@@ -1784,7 +1816,9 @@ export class PostgresAuthRepository implements AuthRepository {
     private _mfaService: MfaService | null = null;
     private getMfaService(): MfaService {
         if (!this._mfaService) {
-            this._mfaService = new MfaService(this.db);
+            // In the auth tables' own schema: the default `cora` made every MFA
+            // call fail (42P01) for users declared in a schema of their own.
+            this._mfaService = new MfaService(this.db, this.authSchema);
         }
         return this._mfaService;
     }
