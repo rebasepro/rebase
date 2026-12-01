@@ -595,16 +595,19 @@ export async function spawnDriverCli(
 
     const [command, ...prefix] = tsxLoader ? [process.execPath, "--import", tsxLoader] : [tsxBin ?? "node"];
     const serve = options.atlasDevDatabase;
-    if (!serve) {
-        await execa(command, [...prefix, pluginCli, ...childArgs], { cwd: backendDir, stdio, env });
-        return;
-    }
+    // One spawn: the interpreter rule above must not be copied (see the
+    // driver-cli-surface gate). Offering Atlas a dev database only adds the
+    // IPC channel and the variable that tells the driver to ask on it.
     const driver = execa(command, [...prefix, pluginCli, ...childArgs], {
         cwd: backendDir,
         stdio,
-        env: { ...env, [ATLAS_DEV_DATABASE_REQUEST_ENV]: "1" },
-        ipc: true
+        env: serve ? { ...env, [ATLAS_DEV_DATABASE_REQUEST_ENV]: "1" } : env,
+        ipc: Boolean(serve)
     });
+    if (!serve) {
+        await driver;
+        return;
+    }
     const answering = answerAtlasDevDatabaseRequests(driver, serve);
     try {
         await driver;

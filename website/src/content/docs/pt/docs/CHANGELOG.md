@@ -19,6 +19,11 @@ A tradução está pendente. O conteúdo abaixo está em inglês.
 
 #### The 0.40 move to `cora`
 
+- **The MCP OAuth tables are withheld from the request role on every boot.** A boot with MCP off granted `cora_user` read and write, with RLS off, on `cora.oauth_clients`, `oauth_authorization_codes`, `oauth_refresh_tokens`, `oauth_consents` and `mcp_confirmations`: client secrets and tokens. They are now never granted, and a grant an earlier boot left is taken back.
+- **A role that does not own a leftover pre-0.40 `rebase` schema is refused once, with the right remedy.** A boot or `cora db schema-rename` by such a role (a DML-only app user) blamed `rebase_user` and printed grants to run, or failed with a bare "must be owner of schema rebase"; it now says the schema's owner must run `cora db schema-rename --database-url <owner url>` once, and changes nothing.
+- **`cora db schema-rename [--revert] --database-url <url>` runs from any directory**, so the rollback works outside a project checkout.
+- **The boot warns again about `rebase.` and `auth.uid()` in raw SQL nested in a structured `condition` or `check`**, not only in `using` / `withCheck`.
+- **No spurious "change-capture triggers … could not be removed" line** when there is no capture to remove, as under a role that may not look inside `cora`; the `[baas]` catalog warning names the `cora` schema.
 - **`cora db push` manages the app's tables in `cora`.** A table declared `schema: "cora"` or `"rebase"` was skipped entirely: a retyped or dropped column, a new index or a changed default never landed while the push said "Schema is synced", and on a fresh database the table was not created at all. The framework's own tables, types and functions there, the `rebase` compatibility schema and the auth users table are still left alone (a pending users-table change is named, with what applies it), and a project with no table in `public` can push again.
 - **A database a 0.11 or 0.12 runtime left finishes its auth migrations after the move.** It is stamped 2 and still has VARCHAR string columns; the move raised the stamp to 3 and left `rebase.users` as a view, so the VARCHAR → TEXT step failed on every boot and every auth migration after it was skipped — no MFA tables, and a mixed-case email address could never sign in.
 - **Application SQL that says `rebase.` runs against `cora`.** `SELECT … FROM rebase.users` through `rebase.sql()`, `getSql(c)` or `openCorabase().sql()` failed with 42P01 on a database 0.40 created (a preview, a branch, a new project); it is rewritten as rule SQL is, with one warning per statement.
@@ -40,6 +45,15 @@ A tradução está pendente. O conteúdo abaixo está em inglês.
 - **Every `REBASE_*` name keeps working where it is read late.** `loadEnv()` and the bundle boot alias a `REBASE_*` that `dotenv` loads after the import (a pre-rename `.env`'s service key was undefined in production), the backend re-reads a `REBASE_*` the app sets in its own module code, the CLI and `@corabase/mcp` read a project `.env` written with the old names, `cora dev` honours `REBASE_MCP_ENABLED=false`, and `cora start` keeps `REBASE_DB_POOL_MAX`. The `CORABASE_*` name wins wherever both are set, and the boot names any variable set under both names to different values.
 - **`cora upgrade` moves everything a pre-rename project names.** A 0.38 scaffold failed its first `cora build` after an upgrade that reported success: stylesheets and HTML were not rewritten (`@import "@rebasepro/ui/index.css"`). It also renames `@rebasepro/*` in pnpm catalogs and their `catalog:` references, overrides, resolutions and peerDependencies, and rewrites hidden source folders and `jsconfig.json`.
 - **The Helm chart starts pods from an `existingSecret` with pre-rename keys** (`REBASE_SERVICE_KEY`, …), instead of leaving them in CreateContainerConfigError, and refuses `REBASE_ROLE` / `REBASE_PROVISION_ONLY` in `config.env` as it refuses their `CORABASE_` names.
+
+#### Upgrading an app
+
+- **`cora db push`, `db generate` and `db migrate` work with a role that may not create databases**, such as a Corabase Cloud tenant or a small managed host: when `<db>_dev_diff` cannot be created they plan against a throwaway in-memory database, and run outside `cora` they stop with the environment variable and the SQL that fix it instead of Atlas's `3D000`.
+- **`cora upgrade` moves `@rebasepro/*` to `@corabase/*` in the project's agent instruction files** (CLAUDE.md, AGENTS.md, `.cursorrules`, `.windsurfrules`, `ai-instructions.md`, `.github/copilot-instructions.md`), so an assistant no longer writes imports of packages the upgrade removed.
+- **Running `cora upgrade` again after its install failed installs and refreshes the agent skills**, instead of saying the project is already on the release.
+- **`cora upgrade` suggests `cora cloud deploy` only for a project linked to Corabase Cloud**; a self-hosted project is told to build and deploy the way it does.
+- **`cora` no longer tells a self-hosted app to delete `backend/src/index.ts`** when a Dockerfile of another name, a compose build, a start script or `runtime: custom` runs it; when nothing does, the warning asks instead.
+- **The Vite plugin's build messages start with `[corabase]`.**
 
 #### Runtime image and bundles
 
