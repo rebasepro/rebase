@@ -18,8 +18,8 @@ means agreeing to our [Code of Conduct](CODE_OF_CONDUCT.md).
 1. **Fork & clone** the repository:
 
 ```bash
-git clone --filter=blob:none https://github.com/<your-username>/rebase.git
-cd rebase
+git clone --filter=blob:none https://github.com/<your-username>/corabase.git
+cd corabase
 ```
 
    `--filter=blob:none` is worth typing. The repository is about 890 MB on the
@@ -128,8 +128,8 @@ see, and a worktree's `pnpm-workspace.yaml` names packages whose directories the
 So a worktree borrows the primary's install instead:
 
 ```bash
-git worktree add ../rebase-feature -b feat/my-branch
-cd ../rebase-feature
+git worktree add ../corabase-feature -b feat/my-branch
+cd ../corabase-feature
 bash tooling/scripts/link-worktree-modules.sh /path/to/primary/checkout
 ```
 

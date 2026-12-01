@@ -75,6 +75,10 @@ report.**.json
 # Directory-wide, so a differently-named site cache cannot slip through again.
 /website/.firebase/
 app/frontend/debug_trace**
+.corabase-dev-port
+.corabase-dev-secrets.json
+.corabase/
+# The names a CLI before the Corabase rename writes.
 .rebase-dev-port
 .rebase-dev-secrets.json
 .rebase/
@@ -125,6 +129,7 @@ packages/forms/.yarn/
 yarn.lock
 package-lock.json
 app/uploads/
+.corabase-dev-url
 .rebase-dev-url
 
 *.d.ts
@@ -207,7 +212,7 @@ tsc_output*.txt
 # Playwright signed-in session, captured per run by tests/e2e/global-setup.ts
 tests/e2e/.auth/
 
-# Built project bundles (`corabase build`) and the generated tsconfig it uses.
+# Built project bundles (`cora build`) and the generated tsconfig it uses.
 dist-bundle/
 # Produced by scripts/verify-selfhost.mts
 dist-bundle-acceptance/

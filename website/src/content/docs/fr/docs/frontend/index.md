@@ -124,7 +124,7 @@ La manière dont le panneau attend les tables et ce qu'il affiche lorsqu'elles n
 L'ensemble des vingt-trois props au complet — le tableau n'en listait auparavant que dix, et deux d'entre
 elles n'étaient même jamais lues par le composant :
 
-<!-- rebase-props:start -->
+<!-- corabase-props:start -->
 | Prop | Description |
 |------|-------------|
 | `children` | Les composants racines de l'administration — `<CorabaseCMS>`, `<CorabaseStudio>`, `<CorabaseShell>`. Une fonction de rendu sert d'échappatoire pour une mise en page manuelle. |
@@ -152,7 +152,7 @@ elles n'étaient même jamais lues par le composant :
 | `theme` | Le thème de l'admin à partir de trois valeurs : `accent`, `background` et `contrast` ; le reste de la palette en est dérivé — voir [Theming](/docs/frontend/theming/#from-three-values-the-theme-prop) |
 | `translations` | Surcharger ou étendre n'importe quelle chaîne de l'interface, indexée par locale — voir [Traductions](/docs/frontend/i18n) |
 | `components` | Remplacer les composants intégrés — voir [Surcharges de composants](/docs/frontend/component-overrides) |
-<!-- rebase-props:end -->
+<!-- corabase-props:end -->
 
 Les contrôleurs de navigation, d'URL et de registre de collections ne sont **pas** des props
 de `<Corabase>` — ils sont construits par les hooks ci-dessous et consommés à l'intérieur de l'arbre d'administration

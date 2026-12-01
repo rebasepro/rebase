@@ -80,8 +80,8 @@ Three modes, same packages, wired differently — see [MODULAR-ARCHITECTURE.md](
 Scaffold a complete, self-hosted Corabase application connected to your database:
 
 ```bash
-pnpm dlx @corabase/cli init my-rebase-app
-cd my-rebase-app
+pnpm dlx @corabase/cli init my-corabase-app
+cd my-corabase-app
 pnpm install
 pnpm run dev
 ```
@@ -390,7 +390,7 @@ Two more worth knowing before a first pull request:
 
 ## Who builds Corabase?
 
-Built and maintained by [Camberi](https://camberi.com?utm_source=rebase&utm_medium=referral&utm_campaign=built-by), a product engineering studio in Madrid and Munich that also builds for clients.
+Built and maintained by [Camberi](https://camberi.com?utm_source=corabase&utm_medium=referral&utm_campaign=built-by), a product engineering studio in Madrid and Munich that also builds for clients.
 
 ---
 

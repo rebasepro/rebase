@@ -366,7 +366,7 @@ Since 0.31 the hand-authored surface is the table builder (\`col.*\`, \`rel.*\`,
 explanation is on its methods, so methods count.`
     },
     {
-        run: "check:rebase-props",
+        run: "check:corabase-props",
         why: `The \`<Corabase>\` props table documented ten of twenty-four props, and two
 of the ten were declared on CorabaseProps and never read by Corabase.tsx. A
 hand-written table drifts the moment a prop is added. \`<CorabaseCMS>\` has its own
@@ -377,7 +377,7 @@ table since 0.31 (\`CorabaseCMSConfig\`), held the same way.`
         why: `The properties page listed 30 of the 36 keys the \`Admin*Options\`
 interfaces declare, and four of the six it missed — \`locale\`,
 \`minimumFractionDigits\`, \`maximumFractionDigits\`, \`notation\` — were in
-no English page at all. The sibling of check:rebase-props, same reason.
+no English page at all. The sibling of check:corabase-props, same reason.
 Since 0.31 those options are what \`customizeTable\` takes, so it reads that
 call's option interfaces against the customization reference.`
     },

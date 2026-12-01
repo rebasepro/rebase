@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 
 import { declaredOptions } from "../check-property-options-table.mjs";
-import { TARGETS, declaredProps, documentedProps } from "../check-rebase-props-table.mjs";
+import { TARGETS, declaredProps, documentedProps } from "../check-corabase-props-table.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
 

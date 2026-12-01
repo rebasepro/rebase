@@ -102,7 +102,7 @@ Il modo in cui il pannello attende il caricamento delle tabelle e ciò che mostr
 
 Tutte e ventitré le proprietà complete — la tabella in precedenza ne elencava dieci, e due di esse erano proprietà che il componente non leggeva mai:
 
-<!-- rebase-props:start -->
+<!-- corabase-props:start -->
 | Proprietà | Descrizione |
 |------|-------------|
 | `children` | I componenti radice dell'admin — `<CorabaseCMS>`, `<CorabaseStudio>`, `<CorabaseShell>`. Una render function funge da via di fuga per il layout manuale. |
@@ -130,7 +130,7 @@ Tutte e ventitré le proprietà complete — la tabella in precedenza ne elencav
 | `theme` | Il tema dell'admin da tre valori: `accent`, `background` e `contrast`; il resto della palette viene derivato — vedi [Theming](/docs/frontend/theming/#from-three-values-the-theme-prop) |
 | `translations` | Sovrascrivi o estendi qualsiasi stringa dell'interfaccia utente, indicizzata per locale — vedi [Traduzioni](/docs/frontend/i18n) |
 | `components` | Sostituisci i componenti predefiniti — vedi [Sovrascrittura dei Componenti](/docs/frontend/component-overrides) |
-<!-- rebase-props:end -->
+<!-- corabase-props:end -->
 
 I controller di navigazione, URL e del registro delle collezioni **non** sono proprietà di `<Corabase>`: vengono costruiti dagli hook sottostanti e consumati all'interno dell'albero dell'admin (`<CorabaseShell>` li collega per te nello scaffold predefinito).
 

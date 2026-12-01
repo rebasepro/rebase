@@ -123,7 +123,7 @@ loaded, is on [Tables in the CMS](/docs/collections/#loading-and-errors).
 All twenty-three of them, in full — the table used to list ten, and two of those
 were props the component never read:
 
-<!-- rebase-props:start -->
+<!-- corabase-props:start -->
 | Prop | Description |
 |------|-------------|
 | `children` | The admin's root components — `<CorabaseCMS>`, `<CorabaseStudio>`, `<CorabaseShell>`. A render function is the manual-layout escape hatch. |
@@ -151,7 +151,7 @@ were props the component never read:
 | `theme` | Theme the admin from three values: `accent`, `background` and `contrast`; the rest of the palette is derived — see [Theming](/docs/frontend/theming/#from-three-values-the-theme-prop) |
 | `translations` | Override or extend any UI string, keyed by locale — see [Translations](/docs/frontend/i18n) |
 | `components` | Replace built-in components — see [Component Overrides](/docs/frontend/component-overrides) |
-<!-- rebase-props:end -->
+<!-- corabase-props:end -->
 
 The navigation, URL and collection-registry controllers are **not** `<Corabase>`
 props — they are built by the hooks below and consumed inside the admin tree

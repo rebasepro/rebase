@@ -2,7 +2,7 @@
 /**
  * Every key `customizeTable` accepts is on the customization reference.
  *
- * The sibling of `check:rebase-props`, pointed at the other hand-written table
+ * The sibling of `check:corabase-props`, pointed at the other hand-written table
  * of a declared type: the option interfaces of `customizeTable` against
  * `frontend/customize-table.md`. When it read the per-property `admin` options
  * of the collection model it found the reference listing 30 of 36 keys, and

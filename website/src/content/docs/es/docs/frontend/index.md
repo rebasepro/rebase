@@ -123,7 +123,7 @@ encuentra en [Tablas en el CMS](/docs/collections/#loading-and-errors).
 Las veintitrés en su totalidad: la tabla solía listar diez, y dos de ellas eran
 props que el componente nunca leía:
 
-<!-- rebase-props:start -->
+<!-- corabase-props:start -->
 | Prop | Descripción |
 |------|-------------|
 | `children` | Los componentes raíz del panel de administración: `<CorabaseCMS>`, `<CorabaseStudio>`, `<CorabaseShell>`. Una función de renderizado es la vía de escape para el diseño manual. |
@@ -151,7 +151,7 @@ props que el componente nunca leía:
 | `theme` | El tema del admin a partir de tres valores: `accent`, `background` y `contrast`; el resto de la paleta se deriva — consulta [Theming](/docs/frontend/theming/#from-three-values-the-theme-prop) |
 | `translations` | Anula o amplía cualquier cadena de texto de la UI, indexada por configuración regional; consulta [Traducciones](/docs/frontend/i18n) |
 | `components` | Reemplaza componentes integrados; consulta [Reemplazo de componentes](/docs/frontend/component-overrides) |
-<!-- rebase-props:end -->
+<!-- corabase-props:end -->
 
 Los controladores de navegación, URL y registro de colecciones **no** son props de
 `<Corabase>`; se construyen mediante los hooks que se indican a continuación y se

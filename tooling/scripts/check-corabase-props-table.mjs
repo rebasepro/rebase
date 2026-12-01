@@ -20,7 +20,7 @@
  * projection of the type — but it does hold the *set* of rows to the set of
  * declared props, in both directions.
  *
- *     pnpm check:rebase-props
+ *     pnpm check:corabase-props
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -41,7 +41,7 @@ export const TARGETS = [
         component: "<Corabase>",
         source: "packages/app/src/core/CorabaseProps.tsx",
         opener: /^export type CorabaseProps\b[^{]*\{/m,
-        marker: "rebase-props"
+        marker: "corabase-props"
     },
     {
         component: "<CorabaseCMS>",

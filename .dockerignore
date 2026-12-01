@@ -15,6 +15,10 @@
 # scripts/mirror-seed-assets.mjs), keeping the image reproducible from git.
 app/uploads
 
+.corabase-dev-port
+.corabase/
+.corabase-dev-url
+# The names a CLI before the Corabase rename writes.
 .rebase-dev-port
 .rebase/
 .rebase-dev-url

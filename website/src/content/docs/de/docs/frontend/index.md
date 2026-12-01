@@ -124,7 +124,7 @@ geladen werden können, finden Sie unter [Tables in the CMS](/docs/collections/#
 Alle dreiundzwanzig Props im Detail — die Tabelle listete zuvor zehn auf, und zwei davon
 waren Props, die die Komponente nie gelesen hat:
 
-<!-- rebase-props:start -->
+<!-- corabase-props:start -->
 | Prop | Beschreibung |
 |------|-------------|
 | `children` | Die Root-Komponenten des Admins — `<CorabaseCMS>`, `<CorabaseStudio>`, `<CorabaseShell>`. Eine Render-Funktion dient als Ausstiegspunkt für manuelles Layout. |
@@ -152,7 +152,7 @@ waren Props, die die Komponente nie gelesen hat:
 | `theme` | Das Admin-Theme aus drei Werten: `accent`, `background` und `contrast`; der Rest der Palette wird daraus abgeleitet — siehe [Theming](/docs/frontend/theming/#from-three-values-the-theme-prop) |
 | `translations` | Überschreibt oder erweitert beliebige UI-Strings, zugeordnet nach Locale — siehe [Translations](/docs/frontend/i18n) |
 | `components` | Ersetzt integrierte Komponenten — siehe [Component Overrides](/docs/frontend/component-overrides) |
-<!-- rebase-props:end -->
+<!-- corabase-props:end -->
 
 Die Controller für Navigation, URL und Collection-Registry sind **keine** `<Corabase>`-Props —
 sie werden von den folgenden Hooks erstellt und innerhalb des Admin-Baums verwendet
