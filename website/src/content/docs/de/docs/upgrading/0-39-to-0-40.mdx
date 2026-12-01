@@ -1,5 +1,5 @@
 ---
-sourceHash: ba93cf250974a27e
+sourceHash: 387d351542d808cf
 slug: de/docs/upgrading/0-39-to-0-40
 title: Upgrade von 0.39 auf 0.40
 sidebar_label: 0.39 → 0.40
@@ -88,6 +88,8 @@ er etwas umbenennt – und gibt das SQL unten aus.
   Warnung, die die Regel oder die Datei nennt. Ändern Sie sie in `schema: "cora"` und
   `cora.`. Die Richtlinie einer unbenannten Regel wird unter neuem Namen neu angelegt, wenn
   sich ihr SQL ändert; eine Regel mit `name` behält ihn.
+  Ab 0.40.1 gilt dasselbe für SQL, das Ihre Funktionen und Crons über
+  `rebase.sql()`, `getSql(c)` oder `openCorabase().sql()` ausführen, mit einer Warnung pro Anweisung.
 - **SQL, das Sie selbst ausführen, wird nicht umgeschrieben** – ein `psql`-Skript, ein
   Migrationswerkzeug, eine von Hand angelegte Funktion. Stellen Sie es auf `cora.` um, bevor
   Sie 0.40 deployen. Auf einer umgezogenen Datenbank beantwortet das Kompatibilitätsschema

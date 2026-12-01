@@ -1,5 +1,5 @@
 ---
-sourceHash: ba93cf250974a27e
+sourceHash: 387d351542d808cf
 slug: pt/docs/upgrading/0-39-to-0-40
 title: Atualizando da 0.39 para a 0.40
 sidebar_label: 0.39 → 0.40
@@ -86,6 +86,8 @@ imprime o SQL abaixo.
   reescrito para `cora.<nome>` na compilação ou na execução, com um aviso que nomeia a regra
   ou o arquivo. Troque por `schema: "cora"` e `cora.`. A política de uma regra sem nome é
   recriada com um nome novo quando o seu SQL muda; uma regra com `name` o mantém.
+  A partir da 0.40.1, o mesmo vale para o SQL que suas funções e crons executam via
+  `rebase.sql()`, `getSql(c)` ou `openCorabase().sql()`, com um aviso por instrução.
 - **O SQL que você executa por conta própria não é reescrito** — um script `psql`, uma
   ferramenta de migração, uma função criada à mão. Faça-o usar `cora.` antes de implantar a
   0.40. Num banco já movido, o schema de compatibilidade ainda responde a `rebase.` pelo que

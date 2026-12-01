@@ -1,1 +1,4 @@
-{}
+{
+    "cora db request-role migrate": "Shipped in 0.39 as `rebase db request-role migrate` (the command was renamed, not added); the 0.40.1 entry fixes how it treats a database still on the rebase schema.",
+    "existingSecret": "A Helm chart value since the chart shipped; the 0.40.1 entry fixes which Secret keys it references."
+}

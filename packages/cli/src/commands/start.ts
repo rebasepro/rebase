@@ -21,6 +21,7 @@ import type { CorabaseBundleStatic } from "@corabase/types";
 import type { DevDatabase } from "../dev-db/resolve";
 import type { DaemonState } from "../dev-db/state";
 import { MANAGED_POOL_MAX } from "../dev-db/constraints";
+import { withLegacyEnvNames } from "../utils/legacy-env";
 
 /**
  * The help's line that runs `start` on the database `cora dev` uses, spelled
@@ -180,14 +181,14 @@ export function missingDatabaseUrl(
  *
  * Recognised by the running daemon's ports, which is what `cora db url`
  * prints from. A ceiling set by hand is kept, under either name
- * (`REBASE_DB_POOL_MAX` before the rename).
+ * (its `REBASE_` spelling from before the rename).
  */
 export function managedDatabaseRuntimeEnv(
     databaseUrl: string | undefined,
     daemon: DaemonState | null,
     env: Record<string, string | undefined>
 ): Record<string, string> {
-    if (!databaseUrl || !daemon || env.CORABASE_DB_POOL_MAX !== undefined || env.REBASE_DB_POOL_MAX !== undefined) return {};
+    if (!databaseUrl || !daemon || withLegacyEnvNames(env).CORABASE_DB_POOL_MAX !== undefined) return {};
     let url: URL;
     try {
         url = new URL(databaseUrl);

@@ -11,6 +11,45 @@ La traduzione è in arrivo. Il contenuto qui sotto è in inglese.
 
 ## [Unreleased]
 
+### Fixed
+
+#### The 0.40 move to `cora`
+
+- **A database a 0.11 or 0.12 runtime left finishes its auth migrations after the move.** It is stamped 2 and still has VARCHAR string columns; the move raised the stamp to 3 and left `rebase.users` as a view, so the VARCHAR → TEXT step failed on every boot and every auth migration after it was skipped — no MFA tables, and a mixed-case email address could never sign in.
+- **Application SQL that says `rebase.` runs against `cora`.** `SELECT … FROM rebase.users` through `rebase.sql()`, `getSql(c)` or `openCorabase().sql()` failed with 42P01 on a database 0.40 created (a preview, a branch, a new project); it is rewritten as rule SQL is, with one warning per statement.
+- **A column type change, a dropped column or a dropped table on a moved table works again** in live schema editing, `cora db migrate` and a `db push` that widens a vector column: the compatibility views are set aside for the change and put back afterwards.
+- **The move to `cora_user` copies what it may.** A table owned by another role that `rebase_user` was granted made every boot fail on PostgreSQL 16 (and lost the grant silently on 15); the boot completes and logs the exact `GRANT` or `ALTER POLICY` the owner must run.
+- **Two processes moving the same database at once both finish**, instead of the second crashing with "schema cora already exists" (likewise two reverts).
+- **A database moved by an admin or superuser boots as the app role.** The compatibility schema and its objects belong to the owners of what they mirror, so a later boot no longer fails with "permission denied for schema rebase".
+- **`cora db request-role migrate` on a database still on `rebase` moves it first** and copies what `rebase_user` held, instead of creating a `cora` schema beside `rebase` that every boot then refused.
+- **`cora db restore --clean` of a backup taken before 0.40 onto a moved database** drops the stale `cora` too, so the database is the backup's own and the next boot moves it again; without `--clean` the restore is refused, saying why.
+- **With users declared in a schema of their own**, MFA and magic-link sign-in use that schema; both failed with 42P01.
+- **With users in `public`**, the move raises the auth stamp, so a 0.39 runtime refuses the moved database instead of provisioning beside it.
+- **The compatibility schema keeps itself in step:** an extension's functions are no longer wrapped (pg_trgm warned on every boot), a renamed parameter no longer wedges a wrapper, wrappers whose original is gone are pruned, `rebase.enqueue_job` and `rebase.record_history` exist from the first boot, and views a crashed migration took down are rebuilt.
+- **`cora db push --dry-run` on a database still on `rebase`** no longer lists policy changes the push will not make.
+- **The SQL printed for an administrator to create the `cora_*` roles runs on PostgreSQL 15.**
+- **The old-names boot warnings name the rule they mean**, and fire: they read each rule's parsed form, which was already rewritten.
+
+#### The rename to Corabase
+
+- **Every `REBASE_*` name keeps working where it is read late.** `loadEnv()` and the bundle boot alias a `REBASE_*` that `dotenv` loads after the import (a pre-rename `.env`'s service key was undefined in production), the backend re-reads a `REBASE_*` the app sets in its own module code, the CLI and `@corabase/mcp` read a project `.env` written with the old names, `cora dev` honours `REBASE_MCP_ENABLED=false`, and `cora start` keeps `REBASE_DB_POOL_MAX`. The `CORABASE_*` name wins wherever both are set, and the boot names any variable set under both names to different values.
+- **`cora upgrade` moves everything a pre-rename project names.** A 0.38 scaffold failed its first `cora build` after an upgrade that reported success: stylesheets and HTML were not rewritten (`@import "@rebasepro/ui/index.css"`). It also renames `@rebasepro/*` in pnpm catalogs and their `catalog:` references, overrides, resolutions and peerDependencies, and rewrites hidden source folders and `jsconfig.json`.
+- **The Helm chart starts pods from an `existingSecret` with pre-rename keys** (`REBASE_SERVICE_KEY`, …), instead of leaving them in CreateContainerConfigError, and refuses `REBASE_ROLE` / `REBASE_PROVISION_ONLY` in `config.env` as it refuses their `CORABASE_` names.
+
+#### Runtime image and bundles
+
+- **The runtime image refuses a bundle of another contract before touching it**, so rolling back to the previous image, as the refusal advises, works; a dangling framework link in a bundle is relinked.
+- **A bundle with no runtime contract, or a non-numeric one, is refused** instead of booted.
+- **`cora init` makes the scaffold's shell scripts executable**, so on Docker Desktop for macOS the local Postgres creates the app role instead of failing with "Permission denied" and leaving the API crash-looping.
+
+#### Admin panel
+
+- **A record opened as a dialog on a short window scrolls its form** instead of clipping it under Create and Create and close.
+- **Clearable select and date fields in the form rail have a clear button again**, and a rail field's description reaches screen readers and keyboards, not only a hover tooltip.
+- **On touch screens, card actions, card selection checkboxes and Studio row actions are visible** instead of invisible but tappable.
+- **The command palette's CMS/Studio switch stays under the app's base path.**
+- **Group header actions in the collapsed navigation rail are no longer invisible tab stops**, and a filled upload field's replace hint is translated and hidden when disabled.
+
 ## [0.40.0] - 2026-12-01
 
 ### Breaking

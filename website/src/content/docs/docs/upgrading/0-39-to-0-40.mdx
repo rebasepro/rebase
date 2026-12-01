@@ -85,6 +85,8 @@ prints the SQL below.
   `cora.<name>` when it compiles or runs, with a warning naming the rule or the file.
   Change them to `schema: "cora"` and `cora.`. An unnamed rule's policy is re-created
   under a new name when its SQL changes; a rule with a `name` keeps it.
+  From 0.40.1 the same holds for SQL your functions and crons run through
+  `rebase.sql()`, `getSql(c)` or `openCorabase().sql()`, with one warning per statement.
 - **SQL you run yourself is not rewritten** — a `psql` script, a migration tool, a
   function you created by hand. Make it say `cora.` before you deploy 0.40. On a moved
   database the compatibility schema still answers `rebase.` for what existed at the
