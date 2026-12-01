@@ -94,12 +94,16 @@ if (!KEEP) cleanup.push(() => fs.rmSync(scratch, { recursive: true, force: true 
 
 const bundleDir = path.join(scratch, "dist-bundle");
 fs.mkdirSync(bundleDir, { recursive: true });
-// Bundle format 3, runtime contract 2: the schema is `backend/schema`, one
+// Bundle format 3, on the runtime contract a current CLI writes — read from the
+// manifest shape the CLI pins in tooling/contracts, so this follows a contract
+// bump instead of booting a bundle the image refuses (a contract-2 bundle is
+// refused by the contract-3 runtime). The schema is `backend/schema`, one
 // table. A format-2 manifest (`entry.server`) is refused at manifest read by a
 // 0.31 runtime, which is the corpus's assertion, not this gate's.
+const pinnedManifest = JSON.parse(fs.readFileSync(path.join(ROOT, "tooling", "contracts", "bundle-manifest.json"), "utf8"));
 fs.writeFileSync(path.join(bundleDir, "manifest.json"), JSON.stringify({
     bundleFormat: 3,
-    runtime: { range: "^1", contract: 2 },
+    runtime: { range: "^1", contract: pinnedManifest.runtime.contract },
     kind: "backend",
     app: "backend",
     entry: { tables: "backend/schema" },
