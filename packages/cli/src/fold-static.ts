@@ -238,10 +238,18 @@ export function assertBuiltForPath(
  * here really was set by the caller.
  */
 export function staticBuildEnv(appPath: string, appName: string): Record<string, string> {
+    const base = appPath === "/" ? "/" : `${appPath}/`;
     return {
         CORABASE_APP_PATH: appPath,
-        CORABASE_APP_BASE: appPath === "/" ? "/" : `${appPath}/`,
+        CORABASE_APP_BASE: base,
         CORABASE_APP_NAME: appName,
+        // The names before the rename (0.39). Every app scaffolded through 0.38
+        // reads `process.env.REBASE_APP_BASE` in its own vite.config.ts, which
+        // `cora upgrade` does not rewrite, so without these an app declared at
+        // /admin builds rooted at / and fails assertBuiltForPath.
+        REBASE_APP_PATH: appPath,
+        REBASE_APP_BASE: base,
+        REBASE_APP_NAME: appName,
         NODE_ENV: "production",
         VITE_API_URL: process.env.VITE_API_URL ?? ""
     };
