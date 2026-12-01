@@ -4,10 +4,10 @@
  *
  * `publish.yml` used to name the set twice, as literal paths:
  *
- *     pnpm --filter './packages/…' --filter './rebase-agent-skills' -r exec …  # bump
- *     for pkg_dir in packages/…/ rebase-agent-skills/; do …                    # pack + validate
+ *     pnpm --filter './packages/…' --filter './corabase-agent-skills' -r exec …  # bump
+ *     for pkg_dir in packages/…/ corabase-agent-skills/; do …                    # pack + validate
  *
- * On 2026-08-24 `rebase-agent-skills/` moved to `tooling/rebase-agent-skills/`.
+ * On 2026-08-24 `corabase-agent-skills/` moved to `tooling/corabase-agent-skills/`.
  * The two shell loops were updated; the four `--filter` paths were not. **pnpm
  * treats a filter that matches nothing as a warning and exits 0** — it prints
  * `No projects matched the filters "…"`, then carries on and does the work for

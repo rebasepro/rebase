@@ -143,8 +143,8 @@ const CAPABILITIES: Capability[] = [
                 {line(0, <span className="text-primary">~ </span>, <span className="text-tone-200">cora skills</span>)}
                 {line(0, <span className="text-tone-500">detected .claude/ — installing to .claude/skills/</span>)}
                 <div className="mt-2 space-y-1">
-                    {line(0, <span className="text-emerald-400">✔ </span>, <span className="text-tone-400">rebase-tables, rebase-security, rebase-auth</span>)}
-                    {line(0, <span className="text-emerald-400">✔ </span>, <span className="text-tone-400">rebase-realtime, rebase-sdk, rebase-storage …</span>)}
+                    {line(0, <span className="text-emerald-400">✔ </span>, <span className="text-tone-400">corabase-tables, corabase-security, corabase-auth</span>)}
+                    {line(0, <span className="text-emerald-400">✔ </span>, <span className="text-tone-400">corabase-realtime, corabase-sdk, corabase-storage …</span>)}
                     {line(0, <span className="text-tone-300">24 skills installed</span>)}
                 </div>
             </>

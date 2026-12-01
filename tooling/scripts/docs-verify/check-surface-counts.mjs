@@ -25,8 +25,8 @@ export const COUNT_FILES = [
     "website/src/content/docs/docs/ai/skills.md",
     "docs/compatibility.md",
     "packages/mcp/README.md",
-    "tooling/rebase-agent-skills/README.md",
-    "tooling/rebase-agent-skills/skills/rebase-basics/references/mcp-tools.md"
+    "tooling/corabase-agent-skills/README.md",
+    "tooling/corabase-agent-skills/skills/corabase-basics/references/mcp-tools.md"
 ];
 
 const UNITS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
@@ -54,7 +54,7 @@ const GROUPS = new RegExp(String.raw`\b${NUMBER} tools, in ${NUMBER} groups\b`, 
 const SKILLS = new RegExp(String.raw`\b${NUMBER} skills\b`, "gi");
 
 function skillCount(root) {
-    const dir = path.join(root, "tooling/rebase-agent-skills/skills");
+    const dir = path.join(root, "tooling/corabase-agent-skills/skills");
     return readdirSync(dir, { withFileTypes: true })
         .filter(d => d.isDirectory() && existsSync(path.join(dir, d.name, "SKILL.md")))
         .length;
@@ -111,7 +111,7 @@ export function checkSurfaceCounts(root, { files = COUNT_FILES, docsRoot = root 
                 if (n === null || n < 10 || n === skills) continue;
                 findings.push({
                     ...at,
-                    message: `"${m[0]}" — tooling/rebase-agent-skills/skills/ ships ${skills} skills.`
+                    message: `"${m[0]}" — tooling/corabase-agent-skills/skills/ ships ${skills} skills.`
                 });
             }
         });

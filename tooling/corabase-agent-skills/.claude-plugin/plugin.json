@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "corabase",
+  "displayName": "Corabase",
+  "version": "0.41.0",
+  "description": "Skills for building on Corabase, the open-source Postgres backend and admin panel: tables and schema-as-code, auth and row-level security, the REST API and SDK, realtime, storage, email, webhooks, cron jobs, custom functions and deployment.",
+  "author": {
+    "name": "Corabase",
+    "url": "https://corabase.dev"
+  },
+  "homepage": "https://corabase.dev",
+  "repository": "https://github.com/corabase/corabase",
+  "license": "MIT",
+  "keywords": [
+    "corabase",
+    "postgres",
+    "backend",
+    "admin-panel",
+    "cms",
+    "drizzle"
+  ]
+}

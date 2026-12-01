@@ -23,7 +23,7 @@ framework will not catch for it. For tools that act on your data, see the
 The same skills reach Claude over MCP. The [Corabase connector](/docs/ai/corabase-connector/#skills)
 and the [local MCP server](/docs/ai/mcp/#skills) both serve all 24, and a
 client on protocol revision 2026-07-28 or later loads one when it needs it.
-Claude Code names them `<server>:rebase-tables` and so on. Installing them into
+Claude Code names them `<server>:corabase-tables` and so on. Installing them into
 the repo, as below, is still what makes them reach every assistant, pinned to
 the release the project runs.
 
@@ -180,33 +180,33 @@ directory — useful for a separate frontend repo that talks to a Corabase backe
 
 | Skill | Covers |
 |---|---|
-| `rebase-basics` | Core principles, workflow and maintenance — the entry point the others assume |
-| `rebase-tables` | Authoring tables: columns, relations, `rls`, hooks, and the CMS layer on top (`customizeTable`) |
-| `rebase-backend-postgres` | The Postgres backend: setup, schema generation, migrations, pooling, read replicas |
-| `rebase-api` | The generated REST API — endpoints, filtering, sorting, pagination |
-| `rebase-sdk` | The generated TypeScript SDK: CRUD, filtering, search, auth, realtime, offline, storage |
-| `rebase-auth` | Authentication, roles, RLS policies, MFA, API keys, OAuth, custom adapters |
-| `rebase-security` | Access control, interception, fail-closed design, PII masking, tenant isolation |
-| `rebase-realtime` | The WebSocket engine: sync, broadcast channels, presence, table change broadcasts |
-| `rebase-storage` | S3/GCS/local storage, uploads, TUS resumable uploads, image transformations |
-| `rebase-custom-functions` | Custom API endpoints via file-based function discovery |
-| `rebase-cron-jobs` | Scheduling recurring background tasks |
-| `rebase-webhooks` | Outbound HTTP webhooks, HMAC signatures, retry and backoff |
-| `rebase-email` | SMTP, templates, custom providers, the `rebase.email` singleton |
-| `rebase-entity-history` | Entity versioning, change tracking, audit logs, reverting |
-| `rebase-admin` | Navigating the admin panel, side drawers, URLs, embedding collection panels |
-| `rebase-customize-admin` | Customizing the admin with React components — singletons, settings pages, bulk actions, view modes, custom fields, replacing built-in parts |
-| `rebase-custom-views` | Custom screens inside the admin — `cora generate view`, top-level views, record tabs, field widgets |
-| `rebase-dashboards` | KPIs, charts and dashboards — numbers computed in SQL, drawn with `@corabase/ui`, placed in slots or a page |
-| `rebase-ui-components` | The `@corabase/ui` component library |
-| `rebase-design-language` | The UI design language: tokens, color, typography, spacing, anti-patterns |
-| `rebase-studio` | The Studio developer tools layer — SQL, RLS, storage, cron, schema visualizer, logs |
-| `rebase-cloud` | Deploying and operating on Corabase Cloud — projects, managed databases, env vars, domains, logs, rollbacks |
-| `rebase-deployment` | Self-hosting: Docker, Kubernetes, AWS, GCP, Azure, Hetzner, Railway and Render |
-| `rebase-local-env-setup` | First-time setup: Node.js, pnpm, PostgreSQL, Docker |
+| `corabase-basics` | Core principles, workflow and maintenance — the entry point the others assume |
+| `corabase-tables` | Authoring tables: columns, relations, `rls`, hooks, and the CMS layer on top (`customizeTable`) |
+| `corabase-backend-postgres` | The Postgres backend: setup, schema generation, migrations, pooling, read replicas |
+| `corabase-api` | The generated REST API — endpoints, filtering, sorting, pagination |
+| `corabase-sdk` | The generated TypeScript SDK: CRUD, filtering, search, auth, realtime, offline, storage |
+| `corabase-auth` | Authentication, roles, RLS policies, MFA, API keys, OAuth, custom adapters |
+| `corabase-security` | Access control, interception, fail-closed design, PII masking, tenant isolation |
+| `corabase-realtime` | The WebSocket engine: sync, broadcast channels, presence, table change broadcasts |
+| `corabase-storage` | S3/GCS/local storage, uploads, TUS resumable uploads, image transformations |
+| `corabase-custom-functions` | Custom API endpoints via file-based function discovery |
+| `corabase-cron-jobs` | Scheduling recurring background tasks |
+| `corabase-webhooks` | Outbound HTTP webhooks, HMAC signatures, retry and backoff |
+| `corabase-email` | SMTP, templates, custom providers, the `rebase.email` singleton |
+| `corabase-entity-history` | Entity versioning, change tracking, audit logs, reverting |
+| `corabase-admin` | Navigating the admin panel, side drawers, URLs, embedding collection panels |
+| `corabase-customize-admin` | Customizing the admin with React components — singletons, settings pages, bulk actions, view modes, custom fields, replacing built-in parts |
+| `corabase-custom-views` | Custom screens inside the admin — `cora generate view`, top-level views, record tabs, field widgets |
+| `corabase-dashboards` | KPIs, charts and dashboards — numbers computed in SQL, drawn with `@corabase/ui`, placed in slots or a page |
+| `corabase-ui-components` | The `@corabase/ui` component library |
+| `corabase-design-language` | The UI design language: tokens, color, typography, spacing, anti-patterns |
+| `corabase-studio` | The Studio developer tools layer — SQL, RLS, storage, cron, schema visualizer, logs |
+| `corabase-cloud` | Deploying and operating on Corabase Cloud — projects, managed databases, env vars, domains, logs, rollbacks |
+| `corabase-deployment` | Self-hosting: Docker, Kubernetes, AWS, GCP, Azure, Hetzner, Railway and Render |
+| `corabase-local-env-setup` | First-time setup: Node.js, pnpm, PostgreSQL, Docker |
 
-Two of these ask to be read unprompted. `rebase-basics` says it should be used
-whenever an assistant touches Corabase at all, and `rebase-design-language` says an
+Two of these ask to be read unprompted. `corabase-basics` says it should be used
+whenever an assistant touches Corabase at all, and `corabase-design-language` says an
 agent must read it before creating or modifying any visual UI — that one exists
 because generated UI drifts from a design system faster than anything else in a
 codebase.

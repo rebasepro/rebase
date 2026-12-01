@@ -1918,7 +1918,7 @@ thing next to it?"** Both fixes were three lines. Finding them was the work.
 `verify-docs.mjs` is thorough about what it covers: every locale grepped for
 unknown identifiers, every English fence compiled against workspace source, 930
 snippets, 2405 fences. That number is reassuring, and it is the problem — it
-describes coverage of `website/src/content/docs/**` and `tooling/rebase-agent-skills/**`
+describes coverage of `website/src/content/docs/**` and `tooling/corabase-agent-skills/**`
 and says nothing at all about the pages a reader actually lands on first.
 
 Marketing snippets are not fenced code. They are syntax-highlighted HTML, kept

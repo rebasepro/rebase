@@ -11,12 +11,12 @@
  *
  * It had two live instances on 2026-08-27:
  *
- *  - `rebase-backend-postgres`'s SKILL.md told people to
+ *  - `corabase-backend-postgres`'s SKILL.md told people to
  *    `import { initializeCorabaseBackend, configureJwt } from "@corabase/server"`
  *    as the FIX for a confusing dual-package error — and `configureJwt` was
  *    internal, so the remedy for a hard-to-diagnose failure was itself a failure.
  *    (Fixed by exporting it: the advice was right.)
- *  - `rebase-cron-jobs`'s SKILL.md declared `client` on `CronJobContext` in its
+ *  - `corabase-cron-jobs`'s SKILL.md declared `client` on `CronJobContext` in its
  *    type block while its own prose, eight lines up, said the name had been
  *    removed. A reader copying the type got the deleted property.
  *
@@ -46,7 +46,7 @@ const COVERED = new Set([
     "@corabase/client"
 ]);
 
-const DOC_ROOTS = ["tooling/rebase-agent-skills/skills", "docs", "website/src/content/docs"];
+const DOC_ROOTS = ["tooling/corabase-agent-skills/skills", "docs", "website/src/content/docs"];
 
 /**
  * Files that describe the API's HISTORY rather than its present.

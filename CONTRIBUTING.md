@@ -97,7 +97,7 @@ between checkouts, and `PORT` / `VITE_API_URL` apply to `cora start`, not here.
 | `tests/e2e/` | End-to-end tests (Playwright) |
 | `tooling/scripts/` | Build, release, and utility scripts |
 | `examples/` | Standalone example apps |
-| `tooling/rebase-agent-skills/` | Agent skills installed by `cora skills install` |
+| `tooling/corabase-agent-skills/` | Agent skills installed by `cora skills install` |
 | `tooling/videos/` | Remotion project for the product videos on the website (a workspace package, not part of the library) |
 | `contracts/` | The banked baselines the gates compare against — `derived-names.txt`, `portable-core.txt`, `server.api.txt`. Every "Bank / fix" column in [docs/gates.md](docs/gates.md) writes here |
 | `infra/` | Helm charts, Terraform, the runtime Dockerfile and its entrypoint, Cloud Build configs |

@@ -46,7 +46,7 @@
  * Scanned: every .ts/.tsx/.mts under packages/, app/, examples/, tests/, tooling/,
  * saas/ (minus node_modules/dist), and the TypeScript code fences of the English
  * docs (`website/src/content/docs/docs/**`) and the agent skills
- * (`tooling/rebase-agent-skills/**`), so published examples keep compiling.
+ * (`tooling/corabase-agent-skills/**`), so published examples keep compiling.
  *
  * Run: node --import tsx tooling/scripts/move-kernel-symbols.mts <map.json> [--dry-run] [--only <path-prefix>]… [--test-files] [--skip-dirty]
  *
@@ -171,7 +171,7 @@ export function recordMoves(map: MoveMap): MovedSymbolRecord[] {
 const SOURCE_EXT = /\.(ts|tsx|mts|cts)$/;
 const SKIP_DIRS = new Set(["node_modules", "dist", ".astro", ".git", "coverage", ".turbo", "build", ".vite", ".claude"]);
 const SCAN_DIRS = ["packages", "app", "examples", "tests", "tooling", "saas"];
-const DOC_DIRS = ["website/src/content/docs/docs", "tooling/rebase-agent-skills"];
+const DOC_DIRS = ["website/src/content/docs/docs", "tooling/corabase-agent-skills"];
 
 const posix = (p: string) => p.split(path.sep).join("/");
 const rel = (abs: string) => posix(path.relative(ROOT, abs));

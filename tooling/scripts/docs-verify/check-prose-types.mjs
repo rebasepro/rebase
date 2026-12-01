@@ -34,7 +34,7 @@ import { AGENT_INSTRUCTION_GLOBS, PACKAGE_README_GLOBS } from "./extract.mjs";
 const DOC_GLOBS = [
     "website/src/content/docs/**/*.md",
     "website/src/content/docs/**/*.mdx",
-    "tooling/rebase-agent-skills/**/*.md",
+    "tooling/corabase-agent-skills/**/*.md",
     "examples/*/*.md",
     ...PACKAGE_README_GLOBS,
     ...AGENT_INSTRUCTION_GLOBS

@@ -1,5 +1,5 @@
 ---
-sourceHash: 1804f2d879aca23e
+sourceHash: 709ec64be5e229ab
 title: Claude mit Corabase verbinden
 sidebar_label: Corabase-Connector
 description: Ein MCP-Connector für alle Ihre Corabase-Projekte, auf Corabase Cloud oder selbst gehostet – fügen Sie ihn einmal in Claude hinzu, melden Sie sich mit Ihrem Corabase-Konto an und lesen, deployen und ändern Sie Ihre Projekte mit denselben Zugriffsrechten, die Sie in der Konsole haben, wobei jede Änderung zuerst bestätigt wird.
@@ -104,7 +104,7 @@ Datenbank-Branches abdeckt.
 
 ## Skills
 
-Der Connector stellt außerdem die 24 [Corabase-Agent-Skills](/docs/ai/skills/) bereit – dieselben, die `cora skills install` in ein Projekt kopiert. Claude lädt einen Skill, wenn die Aufgabe es erfordert: wie man eine Tabelle definiert, einen Hook schreibt, Authentifizierung einrichtet, deployt. Es muss nichts installiert werden. Claude Code listet sie als `<connector>:rebase-tables` usw. unter dem Namen auf, den Sie dem Connector gegeben haben. Skills über MCP erfordern einen Client mit der Protokollversion 2026-07-28 oder neuer und befinden sich in Claude Code in der Public Beta.
+Der Connector stellt außerdem die 24 [Corabase-Agent-Skills](/docs/ai/skills/) bereit – dieselben, die `cora skills install` in ein Projekt kopiert. Claude lädt einen Skill, wenn die Aufgabe es erfordert: wie man eine Tabelle definiert, einen Hook schreibt, Authentifizierung einrichtet, deployt. Es muss nichts installiert werden. Claude Code listet sie als `<connector>:corabase-tables` usw. unter dem Namen auf, den Sie dem Connector gegeben haben. Skills über MCP erfordern einen Client mit der Protokollversion 2026-07-28 oder neuer und befinden sich in Claude Code in der Public Beta.
 
 ## Jede Änderung wird bestätigt
 

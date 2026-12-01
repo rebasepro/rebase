@@ -1,5 +1,5 @@
 ---
-sourceHash: 07afb5f0333930b2
+sourceHash: 619e2f1b6d7050e6
 title: Compétences d'agent
 sidebar_label: Compétences d'agent
 description: cora skills install écrit 24 compétences de référence Corabase dans votre dépôt, selon la structure attendue par votre assistant IA — Cursor, Claude Code, Windsurf, Gemini CLI et Antigravity.
@@ -24,7 +24,7 @@ vos données, consultez le [serveur MCP](/docs/ai/mcp).
 Les mêmes compétences parviennent à Claude via MCP. Le [connecteur Corabase](/docs/ai/corabase-connector/#skills)
 et le [serveur MCP local](/docs/ai/mcp/#skills) les fournissent tous les 24, et un
 client utilisant la révision 2026-07-28 du protocole ou une version ultérieure en charge une lorsqu'il en a besoin.
-Claude Code les nomme `<server>:rebase-tables` et ainsi de suite. Les installer dans
+Claude Code les nomme `<server>:corabase-tables` et ainsi de suite. Les installer dans
 le dépôt, comme décrit ci-dessous, reste ce qui permet de les rendre accessibles à tous les assistants,
 associées à la version exacte exécutée par le projet.
 
@@ -180,33 +180,33 @@ de travail — ce qui est utile pour un dépôt frontend distinct qui communique
 
 | Compétence | Description |
 |---|---|
-| `rebase-basics` | Principes fondamentaux, workflow et maintenance — le point d'entrée prérequis pour les autres |
-| `rebase-tables` | Création de tables : colonnes, relations, `rls`, hooks, et la couche CMS supérieure (`customizeTable`) |
-| `rebase-backend-postgres` | Le backend Postgres : configuration, génération de schéma, migrations, pooling, réplicas en lecture |
-| `rebase-api` | L'API REST générée — points de terminaison, filtrage, tri, pagination |
-| `rebase-sdk` | Le SDK TypeScript généré : CRUD, filtrage, recherche, authentification, temps réel, hors ligne, stockage |
-| `rebase-auth` | Authentification, rôles, politiques RLS, MFA, clés d'API, OAuth, adaptateurs personnalisés |
-| `rebase-security` | Contrôle d'accès, interception, conception fail-closed, masquage des PII, isolation des locataires |
-| `rebase-realtime` | Le moteur WebSocket : synchronisation, canaux de diffusion, présence, diffusion des modifications de tables |
-| `rebase-storage` | Stockage S3/GCS/local, téléversements, téléversements avec reprise TUS, transformations d'images |
-| `rebase-custom-functions` | Points de terminaison d'API personnalisés via la découverte de fonctions basée sur les fichiers |
-| `rebase-cron-jobs` | Planification de tâches d'arrière-plan récurrentes |
-| `rebase-webhooks` | Webhooks HTTP sortants, signatures HMAC, nouvelles tentatives et backoff |
-| `rebase-email` | SMTP, modèles, fournisseurs personnalisés, le singleton `rebase.email` |
-| `rebase-entity-history` | Gestion des versions d'entités, suivi des modifications, journaux d'audit, restauration |
-| `rebase-admin` | Navigation dans le panneau d'administration, tiroirs latéraux, URLs, intégration de panneaux de collections |
-| `rebase-customize-admin` | Personnalisation de l'administration avec des composants React — singletons, pages de paramètres, actions groupées, modes de vue, champs personnalisés, remplacement d'éléments intégrés |
-| `rebase-custom-views` | Écrans personnalisés dans l'administration — `cora generate view`, vues de premier niveau, onglets d'enregistrements, widgets de champs |
-| `rebase-dashboards` | KPIs, graphiques et tableaux de bord — indicateurs calculés en SQL, tracés avec `@corabase/ui`, placés dans des emplacements ou sur une page |
-| `rebase-ui-components` | La bibliothèque de composants `@corabase/ui` |
-| `rebase-design-language` | Le langage de conception de l'interface utilisateur : tokens, couleur, typographie, espacement, anti-patterns |
-| `rebase-studio` | La couche d'outils de développement Studio — SQL, RLS, stockage, cron, visualiseur de schéma, journaux |
-| `rebase-cloud` | Déploiement et exploitation sur Corabase Cloud — projets, bases de données gérées, variables d'environnement, domaines, journaux, retours en arrière |
-| `rebase-deployment` | Auto-hébergement : Docker, Kubernetes, AWS, GCP, Azure, Hetzner, Railway et Render |
-| `rebase-local-env-setup` | Configuration initiale : Node.js, pnpm, PostgreSQL, Docker |
+| `corabase-basics` | Principes fondamentaux, workflow et maintenance — le point d'entrée prérequis pour les autres |
+| `corabase-tables` | Création de tables : colonnes, relations, `rls`, hooks, et la couche CMS supérieure (`customizeTable`) |
+| `corabase-backend-postgres` | Le backend Postgres : configuration, génération de schéma, migrations, pooling, réplicas en lecture |
+| `corabase-api` | L'API REST générée — points de terminaison, filtrage, tri, pagination |
+| `corabase-sdk` | Le SDK TypeScript généré : CRUD, filtrage, recherche, authentification, temps réel, hors ligne, stockage |
+| `corabase-auth` | Authentification, rôles, politiques RLS, MFA, clés d'API, OAuth, adaptateurs personnalisés |
+| `corabase-security` | Contrôle d'accès, interception, conception fail-closed, masquage des PII, isolation des locataires |
+| `corabase-realtime` | Le moteur WebSocket : synchronisation, canaux de diffusion, présence, diffusion des modifications de tables |
+| `corabase-storage` | Stockage S3/GCS/local, téléversements, téléversements avec reprise TUS, transformations d'images |
+| `corabase-custom-functions` | Points de terminaison d'API personnalisés via la découverte de fonctions basée sur les fichiers |
+| `corabase-cron-jobs` | Planification de tâches d'arrière-plan récurrentes |
+| `corabase-webhooks` | Webhooks HTTP sortants, signatures HMAC, nouvelles tentatives et backoff |
+| `corabase-email` | SMTP, modèles, fournisseurs personnalisés, le singleton `rebase.email` |
+| `corabase-entity-history` | Gestion des versions d'entités, suivi des modifications, journaux d'audit, restauration |
+| `corabase-admin` | Navigation dans le panneau d'administration, tiroirs latéraux, URLs, intégration de panneaux de collections |
+| `corabase-customize-admin` | Personnalisation de l'administration avec des composants React — singletons, pages de paramètres, actions groupées, modes de vue, champs personnalisés, remplacement d'éléments intégrés |
+| `corabase-custom-views` | Écrans personnalisés dans l'administration — `cora generate view`, vues de premier niveau, onglets d'enregistrements, widgets de champs |
+| `corabase-dashboards` | KPIs, graphiques et tableaux de bord — indicateurs calculés en SQL, tracés avec `@corabase/ui`, placés dans des emplacements ou sur une page |
+| `corabase-ui-components` | La bibliothèque de composants `@corabase/ui` |
+| `corabase-design-language` | Le langage de conception de l'interface utilisateur : tokens, couleur, typographie, espacement, anti-patterns |
+| `corabase-studio` | La couche d'outils de développement Studio — SQL, RLS, stockage, cron, visualiseur de schéma, journaux |
+| `corabase-cloud` | Déploiement et exploitation sur Corabase Cloud — projets, bases de données gérées, variables d'environnement, domaines, journaux, retours en arrière |
+| `corabase-deployment` | Auto-hébergement : Docker, Kubernetes, AWS, GCP, Azure, Hetzner, Railway et Render |
+| `corabase-local-env-setup` | Configuration initiale : Node.js, pnpm, PostgreSQL, Docker |
 
-Deux d'entre elles demandent à être lues spontanément. `rebase-basics` indique qu'elle doit être utilisée
-dès qu'un assistant touche de près ou de loin à Corabase, et `rebase-design-language` indique qu'un
+Deux d'entre elles demandent à être lues spontanément. `corabase-basics` indique qu'elle doit être utilisée
+dès qu'un assistant touche de près ou de loin à Corabase, et `corabase-design-language` indique qu'un
 agent doit la lire avant de créer ou modifier toute interface visuelle — celle-ci existe
 car l'interface utilisateur générée dérive d'un design system plus vite que n'importe quel autre élément dans une
 base de code.

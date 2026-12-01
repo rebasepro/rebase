@@ -308,7 +308,7 @@ function walkDocs(dir: string): void {
     }
 }
 walkDocs(path.join(ROOT, "website", "src", "content", "docs", "docs"));
-walkDocs(path.join(ROOT, "tooling", "rebase-agent-skills"));
+walkDocs(path.join(ROOT, "tooling", "corabase-agent-skills"));
 for (const full of docFiles) {
     const file = rel(full);
     const text = fs.readFileSync(full, "utf8");

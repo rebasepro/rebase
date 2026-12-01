@@ -21,7 +21,7 @@ quality sweep both invoke.
 ## The two stages
 
 **1. `api-names` — every locale, cheap.** Extracts code fences from all six
-locales plus `tooling/rebase-agent-skills/`, then checks three things textually against
+locales plus `tooling/corabase-agent-skills/`, then checks three things textually against
 the real export surface (resolved with the TypeScript API, so re-exports across
 barrels are handled):
 
@@ -58,7 +58,7 @@ before that sweep, it reports six invented or mis-optional members, all real.
 
 Next to it, `check-surface-counts.mjs` reads the pages that say how big the
 MCP server and the skills bundle are ("44 tools, in ten groups", "23 skills")
-and checks those numbers against `ALL_TOOLS` and `tooling/rebase-agent-skills/skills/`.
+and checks those numbers against `ALL_TOOLS` and `tooling/corabase-agent-skills/skills/`.
 The tables are generated; the sentences around them were not, and stayed a
 release behind.
 
@@ -161,7 +161,7 @@ made ("a project scaffolded on 0.24") is not a note and stays.
 
 ## What is globbed
 
-`website/`, `tooling/rebase-agent-skills/`, `examples/*/`, `packages/*/README.md`,
+`website/`, `tooling/corabase-agent-skills/`, `examples/*/`, `packages/*/README.md`,
 the marketing components, the MCP manifests — and the repository's own agent
 instructions: `AGENTS.md` and `.agent/workflows/*.md`
 (`AGENT_INSTRUCTION_GLOBS` in `extract.mjs`).
@@ -182,7 +182,7 @@ deleted months before, on the page npm shows for the package.
 tables are generated from `ALL_TOOLS` by `pnpm generate:mcp-readme` and diffed
 here, because a hand-maintained table of forty tools is a table that says six.
 The same block is generated into the agent skill's MCP reference
-(`tooling/rebase-agent-skills/skills/rebase-basics/references/mcp-tools.md`),
+(`tooling/corabase-agent-skills/skills/corabase-basics/references/mcp-tools.md`),
 which listed 20 of 42 tools while it was hand-written. The website's
 `ai/mcp-tool-reference.md` stays hand-written (it carries notes between the
 tables) and is held to `ALL_TOOLS` by content instead: every registered tool

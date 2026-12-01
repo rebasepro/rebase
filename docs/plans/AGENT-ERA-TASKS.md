@@ -278,7 +278,7 @@ Instead, Corabase should make it effortless for a coding agent to drop a **100-l
 #### Files to Modify
 - `packages/cli/src/commands/generate-view.ts` (new)
 - `packages/cli/src/index.ts`
-- `tooling/rebase-agent-skills/rebase-custom-views/SKILL.md` (new skill)
+- `tooling/corabase-agent-skills/rebase-custom-views/SKILL.md` (new skill)
 - `packages/cms-types/src/types.ts`
 
 #### Specification
@@ -287,10 +287,10 @@ Instead, Corabase should make it effortless for a coding agent to drop a **100-l
      - `@corabase/ui` imports (`Card`, `Button`, `Badge`, `DataTable`, `Tabs`, `Sheet`).
      - `@corabase/cms` hooks (`useDataSource`, `useAuthController`, `useSnackbarController`).
      - Automatic registration in the app's `views: AppView[]` or collection's `admin.entityViews`.
-2. **Dedicated Agent Skill (`tooling/rebase-agent-skills/rebase-custom-views/SKILL.md`)**:
+2. **Dedicated Agent Skill (`tooling/corabase-agent-skills/rebase-custom-views/SKILL.md`)**:
    - Document the exact contract for authoring custom top-level `AppView` screens, custom collection `admin.entityViews` (rendered inside the side drawer or collection tab), and custom field widgets (`admin.widget`).
    - Provide copy-pasteable, compiler-verified examples using `@corabase/ui` tokens (`bg-surface-card`, `bg-surface-sheet`, `border-hairline`) so any view Claude writes looks native to the Corabase panel on the first try.
-   - Remember: every TypeScript code fence in `tooling/rebase-agent-skills/**/*.md` is compiled by `pnpm verify:docs:strict`! Make sure every example in the skill compiles cleanly against workspace types.
+   - Remember: every TypeScript code fence in `tooling/corabase-agent-skills/**/*.md` is compiled by `pnpm verify:docs:strict`! Make sure every example in the skill compiles cleanly against workspace types.
 
 #### Verification
 - Run `pnpm verify:docs:strict && pnpm check:doc-examples` to verify all code fences in the new skill compile and pass collection validation.

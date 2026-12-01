@@ -1,7 +1,7 @@
 /**
  * The agent bundle's own manifests, against the packages they name.
  *
- * `tooling/rebase-agent-skills/` used to ship four launch configs — `.mcp.json`
+ * `tooling/corabase-agent-skills/` used to ship four launch configs — `.mcp.json`
  * for Cursor, `kiro/mcp.json`, `gemini-extension.json`, and two plugin
  * manifests. Three of them launched:
  *
@@ -137,7 +137,7 @@ export function checkAgentBundle(root) {
     let scanned = 0;
 
     const manifests = globSync(
-        ["tooling/rebase-agent-skills/*.json", "tooling/rebase-agent-skills/.mcp.json", "tooling/rebase-agent-skills/*/*.json"],
+        ["tooling/corabase-agent-skills/*.json", "tooling/corabase-agent-skills/.mcp.json", "tooling/corabase-agent-skills/*/*.json"],
         { cwd: root }
     );
 
@@ -166,7 +166,7 @@ export function checkAgentBundle(root) {
  * GitHub URLs that claim to be *this* project, against the repository its
  * package.json declares.
  *
- * `tooling/rebase-agent-skills/README.md` offered six ways to install, and five of them
+ * `tooling/corabase-agent-skills/README.md` offered six ways to install, and five of them
  * routed through `github.com/rebaseco/agent-skills` — a standalone mirror that
  * does not exist. `npx skills add`, `gemini extensions install`, `claude plugin
  * marketplace add` and a `git clone` all resolved to a 404, and the two plugin
@@ -191,7 +191,7 @@ export function checkAgentBundle(root) {
 function checkRepositoryUrls(root, findings) {
     let declared;
     try {
-        const pkg = JSON.parse(readFileSync(path.join(root, "tooling/rebase-agent-skills/package.json"), "utf8"));
+        const pkg = JSON.parse(readFileSync(path.join(root, "tooling/corabase-agent-skills/package.json"), "utf8"));
         const url = typeof pkg.repository === "string" ? pkg.repository : pkg.repository?.url;
         declared = /github\.com[/:]([\w.-]+\/[\w.-]+?)(?:\.git)?(?:$|[/#?])/.exec(url ?? "")?.[1];
     } catch { /* no package.json is a different problem */ }
@@ -214,7 +214,7 @@ function checkRepositoryUrls(root, findings) {
         return prev[b.length] <= 2;
     };
 
-    for (const rel of globSync(["tooling/rebase-agent-skills/**/*.md", "tooling/rebase-agent-skills/**/*.json"], { cwd: root })) {
+    for (const rel of globSync(["tooling/corabase-agent-skills/**/*.md", "tooling/corabase-agent-skills/**/*.json"], { cwd: root })) {
         if (rel.split(path.sep).some(part => part === "node_modules")) continue;
         const lines = readFileSync(path.join(root, rel), "utf8").split("\n");
 
@@ -295,7 +295,7 @@ function checkToolNames(root, findings) {
     }
     const known = knownRebaseIdentifiers(root);
 
-    for (const rel of globSync(["tooling/rebase-agent-skills/**/*.md", "tooling/rebase-agent-skills/**/*.json"], { cwd: root })) {
+    for (const rel of globSync(["tooling/corabase-agent-skills/**/*.md", "tooling/corabase-agent-skills/**/*.json"], { cwd: root })) {
         if (rel.split(path.sep).some(part => part === "node_modules")) continue;
         const lines = readFileSync(path.join(root, rel), "utf8").split("\n");
         const reported = new Set();

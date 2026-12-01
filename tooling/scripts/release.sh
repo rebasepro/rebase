@@ -272,7 +272,7 @@ step "Bumping versions to $NEW_VERSION"
 #
 # This used to be two `--filter` paths with a comment saying they MUST match the
 # publish filter below — which is the tell: an invariant a comment asks two call
-# sites to hold is one nothing holds. `rebase-agent-skills/` moved under
+# sites to hold is one nothing holds. `corabase-agent-skills/` moved under
 # `tooling/` on 2026-08-24, pnpm matched nothing, EXITED 0, and the package fell
 # out of four releases while every job stayed green. There is one derivation now,
 # and the publish below takes no filter at all, so there is nothing left to match.

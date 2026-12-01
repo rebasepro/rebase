@@ -39,7 +39,7 @@ import { AGENT_INSTRUCTION_GLOBS, PACKAGE_README_GLOBS } from "./extract.mjs";
  * allowlist.
  */
 const DOC_GLOBS = [
-    "tooling/rebase-agent-skills/**/*.md",
+    "tooling/corabase-agent-skills/**/*.md",
     "examples/*/*.md",
     "examples/*.md",
     // The published documentation, every locale.
@@ -115,7 +115,7 @@ function lineAt(text, index) {
  * follows it (up to the next blank line).
  *
  * A doc that warns *against* a command has to spell the command out — the best
- * thing `rebase-deployment` does is say there is no bare `corabase deploy`, and
+ * thing `corabase-deployment` does is say there is no bare `corabase deploy`, and
  * the tables here now say there is no `cora db studio`. Without an opt-out
  * this check would punish exactly the sentences that fix the problem. The
  * marker is the spelling `extract.mjs` already uses, so there is one convention

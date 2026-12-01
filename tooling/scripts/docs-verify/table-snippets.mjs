@@ -110,7 +110,7 @@ const EXCLUDED = [/(^|\/)CHANGELOG\.md$/, /\/upgrading\//];
 export const TABLE_DOC_GLOBS = [
     "website/src/content/docs/docs/**/*.md",
     "website/src/content/docs/docs/**/*.mdx",
-    "tooling/rebase-agent-skills/skills/**/SKILL.md"
+    "tooling/corabase-agent-skills/skills/**/SKILL.md"
 ];
 
 const STUB = Symbol("docs-stub");

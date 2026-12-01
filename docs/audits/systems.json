@@ -538,7 +538,7 @@
         "website/src/content/docs/docs/**",
         "packages/*/README.md",
         "examples/**",
-        "tooling/rebase-agent-skills/**",
+        "tooling/corabase-agent-skills/**",
         "app/**"
       ],
       "focus": "Everything `pnpm verify:docs` cannot see: prose claims, stated defaults and limits, described behaviour, the getting-started path followed literally with the real CLI, examples building against the current version, agent skills describing removed or renamed APIs, pages that contradict each other. For each false claim decide whether the doc or the code is wrong. English pages only.",

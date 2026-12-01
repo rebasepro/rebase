@@ -16,7 +16,7 @@ import { At, checkFilm, Headline, Label, useBody, useCue, useStage, type FilmSpe
  * not touch a remote backend by default, and skills that teach the agent the
  * framework. Every string on screen is the product's own (packages/mcp,
  * packages/server/src/api/rest/api-generator.ts, docs/ai/mcp.md,
- * packages/types/src/types/scopes.ts, tooling/rebase-agent-skills).
+ * packages/types/src/types/scopes.ts, tooling/corabase-agent-skills).
  *
  * Its look: a terminal on the deep violet field — the agent's world is text.
  */
@@ -62,11 +62,11 @@ const REFUSAL = `{ "error": {
       "requiredScope": "data:write:articles" } } }`;
 
 const SKILLS = [
-    "rebase-basics", "rebase-tables", "rebase-security", "rebase-sdk", "rebase-api", "rebase-auth",
-    "rebase-realtime", "corabase-storage", "rebase-custom-functions", "rebase-cron-jobs", "rebase-webhooks",
-    "rebase-email", "rebase-entity-history", "rebase-studio", "rebase-admin", "rebase-custom-views",
-    "rebase-customize-admin", "rebase-ui-components", "rebase-design-language", "rebase-deployment",
-    "rebase-backend-postgres", "rebase-local-env-setup", "rebase-cloud",
+    "corabase-basics", "corabase-tables", "corabase-security", "corabase-sdk", "corabase-api", "corabase-auth",
+    "corabase-realtime", "corabase-storage", "corabase-custom-functions", "corabase-cron-jobs", "corabase-webhooks",
+    "corabase-email", "corabase-entity-history", "corabase-studio", "corabase-admin", "corabase-custom-views",
+    "corabase-customize-admin", "corabase-ui-components", "corabase-design-language", "corabase-deployment",
+    "corabase-backend-postgres", "corabase-local-env-setup", "corabase-cloud",
 ];
 
 /* ── scenes ─────────────────────────────────────────────────────────── */

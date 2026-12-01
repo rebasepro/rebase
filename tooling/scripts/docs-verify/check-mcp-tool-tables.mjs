@@ -27,7 +27,7 @@ import {
  */
 export const MCP_TOOL_TABLE_FILES = [
     "packages/mcp/README.md",
-    "tooling/rebase-agent-skills/skills/rebase-basics/references/mcp-tools.md"
+    "tooling/corabase-agent-skills/skills/corabase-basics/references/mcp-tools.md"
 ];
 
 export function checkMcpToolTables(root) {

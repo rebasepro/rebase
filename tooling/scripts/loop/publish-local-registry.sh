@@ -26,7 +26,7 @@ esac
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 cd "$ROOT"
 
-if ! git diff --quiet -- 'packages/*/package.json' tooling/rebase-agent-skills/package.json; then
+if ! git diff --quiet -- 'packages/*/package.json' tooling/corabase-agent-skills/package.json; then
     echo "package.json files have uncommitted changes; refusing (the revert would discard them)" >&2
     exit 2
 fi
@@ -37,7 +37,7 @@ NEXT="$(node -p "const [a,b,c]='${BASE}'.split('-')[0].split('.').map(Number); [
 VERSION="${NEXT}-loop.$(date +%Y%m%d%H%M%S)"
 
 MANIFESTS=()
-for f in packages/*/package.json tooling/rebase-agent-skills/package.json; do
+for f in packages/*/package.json tooling/corabase-agent-skills/package.json; do
     if node -e "const p=require('./$f'); process.exit(p.private ? 1 : 0)"; then
         MANIFESTS+=("$f")
     fi

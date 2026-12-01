@@ -77,7 +77,7 @@ const GLOBS = [
     // the version. Anchored patterns only — see ANCHORED_ONLY.
     "tooling/scripts/**/*.sh",
     "tooling/scripts/**/*.mts",
-    "tooling/rebase-agent-skills/**/*.md",
+    "tooling/corabase-agent-skills/**/*.md",
     // MCP-registry manifests. `packages/mcp/server.json` sat on `0.16.0` two
     // releases after that stopped being the version, and nothing referenced it
     // — not `files` in its own package.json, not a workflow, not a script — so

@@ -35,7 +35,7 @@ const dim = (s) => `\x1b[2m${s}\x1b[0m`;
  * `name -> Set of exported subpaths`, `*` kept as a wildcard segment.
  *
  * Read from every workspace member rather than from `packages/` alone, so the
- * one publishable package outside that directory — `tooling/rebase-agent-skills`,
+ * one publishable package outside that directory — `tooling/corabase-agent-skills`,
  * whose `exports` map is `./skills/*` — is checkable like the rest.
  */
 function exportMaps() {
@@ -96,7 +96,7 @@ const REFERENCE =
  * Every directory in this repository that writes `@corabase/<pkg>/<subpath>`.
  *
  * It scanned three, and four more contained such specifiers. The riskiest is
- * `tooling/rebase-agent-skills`, whose files are COPIED INTO USER PROJECTS —
+ * `tooling/corabase-agent-skills`, whose files are COPIED INTO USER PROJECTS —
  * `@corabase/cms/editor`, `@corabase/server/functions`,
  * `@corabase/ui/index.css` — so an unexported subpath there is shipped advice,
  * followed on a machine this repository never sees. `app/` is the dogfood
@@ -104,7 +104,7 @@ const REFERENCE =
  */
 const SCAN_DIRS = [
     "packages",
-    "tooling/rebase-agent-skills",
+    "tooling/corabase-agent-skills",
     "app",
     "examples",
     "website/src/content/docs",

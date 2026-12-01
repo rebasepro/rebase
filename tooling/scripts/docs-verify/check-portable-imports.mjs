@@ -60,7 +60,7 @@ function docFiles(root) {
         ...globSync("docs/**/*.md", { cwd: root }),
         ...globSync("website/src/content/docs/**/*.md", { cwd: root }),
         ...globSync("website/src/content/docs/**/*.mdx", { cwd: root }),
-        ...globSync("tooling/rebase-agent-skills/**/*.md", { cwd: root }),
+        ...globSync("tooling/corabase-agent-skills/**/*.md", { cwd: root }),
         ...globSync("examples/*/*.md", { cwd: root }),
         ...globSync("AGENTS.md", { cwd: root }),
         ...globSync(".agent/workflows/*.md", { cwd: root }),

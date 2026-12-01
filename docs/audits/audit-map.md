@@ -264,7 +264,7 @@ sweep log and the changelog as usual.
     prose claims, untranslated pages, missing sidebar entries (absent from llms.txt),
     the missing AI/agents section. **partial**
 85. **Website** — `website/`, marketing claims vs. shipped features, Lighthouse, legal TODOs. **partial**
-86. **Examples & agent skills** — `examples/*`, `tooling/rebase-agent-skills/`. Do they run against
+86. **Examples & agent skills** — `examples/*`, `tooling/corabase-agent-skills/`. Do they run against
     the current version, and do the skills describe the current API? **done 2026-08-08**.
 
 ---

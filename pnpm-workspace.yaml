@@ -55,7 +55,7 @@ hoist: true
 minimumReleaseAge: 4320
 packages:
   - packages/*
-  - tooling/rebase-agent-skills
+  - tooling/corabase-agent-skills
   - app
   - app/*
   # Not `cora build`'s output, which carries a package.json of its own:

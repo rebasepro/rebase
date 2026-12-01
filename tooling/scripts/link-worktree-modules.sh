@@ -54,7 +54,7 @@ link_importer() {
             local name
             name="$(basename "$entry")"
             # Where the primary's link really lands. A workspace package
-            # outside packages/ (tooling/rebase-agent-skills is
+            # outside packages/ (tooling/corabase-agent-skills is
             # @corabase/agent-skills) resolves into the primary checkout too,
             # and must be swapped for the worktree's copy the same way.
             local real
@@ -80,7 +80,7 @@ done
 # Keep this list in step with `packages:` in pnpm-workspace.yaml. `e2e` used to
 # be here and is gone — it moved under tests/ and is no longer an importer.
 # `saas/*` is deliberately absent: it is gitignored, so a worktree never has it.
-for p in app app/frontend app/backend website tooling/videos tooling/rebase-agent-skills \
+for p in app app/frontend app/backend website tooling/videos tooling/corabase-agent-skills \
     infra/stock-bundle infra/stock-bundle/backend infra/stock-bundle/admin; do
     link_importer "$p"
 done

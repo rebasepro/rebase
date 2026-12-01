@@ -150,7 +150,7 @@ export const DEFAULT_GLOBS = [
     // covered by the cheaper identifier check instead.
     "website/src/content/docs/docs/**/*.md",
     "website/src/content/docs/docs/**/*.mdx",
-    "tooling/rebase-agent-skills/**/*.md",
+    "tooling/corabase-agent-skills/**/*.md",
     // One level deep: every example has its own `node_modules` here, and a
     // `**` glob would walk into it.
     "examples/*/*.md",

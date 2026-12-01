@@ -1,5 +1,5 @@
 ---
-sourceHash: 6de9cc33a093b757
+sourceHash: 6674ae16d97326a8
 title: Servidor MCP
 sidebar_label: Servidor MCP
 description: Conecte o Claude Code, Cursor, Gemini CLI ou qualquer cliente MCP a um projeto Corabase — as 53 ferramentas que ele expõe, a credencial com a qual ele se autentica e o gate de loopback que fica entre um agente e a produção.
@@ -576,7 +576,7 @@ verá o recurso ser oferecido.
 
 O servidor também fornece as 24 [skills de agentes do Corabase](/docs/ai/skills/) por meio
 da extensão de skills do MCP. Um cliente na revisão de protocolo 2026-07-28 ou superior
-carrega uma skill quando precisa dela. No Claude Code, elas aparecem como `/rebase:rebase-tables` e
+carrega uma skill quando precisa dela. No Claude Code, elas aparecem como `/corabase:corabase-tables` e
 assim por diante. Sem o pacote `@corabase/agent-skills`, o servidor inicia sem elas e
 informa isso no stderr.
 

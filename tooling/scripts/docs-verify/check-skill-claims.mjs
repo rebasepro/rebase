@@ -7,26 +7,26 @@
  * a route that moved under `/api/admin`, a signature that stopped returning
  * `void`, a warning about an operator that had since been implemented:
  *
- *   - `rebase-api` documented the list default as 20 and the ceiling as 100.
+ *   - `corabase-api` documented the list default as 20 and the ceiling as 100.
  *     They are `DEFAULT_LIST_LIMIT` 50 and `MAX_LIST_LIMIT` 1000, and asking
  *     for more is a 400 rather than a clamp — so an agent that paged by 100
  *     silently got 50 and reported a short table as the whole one.
- *   - `rebase-api` and `rebase-sdk` both said "there is NO `like` operator".
+ *   - `corabase-api` and `corabase-sdk` both said "there is NO `like` operator".
  *     `like`, `ilike`, `not-like` and `not-ilike` are all in
  *     `WhereFilterOp`, and have been for as long as the REST alias table has
  *     had `nlike` in it.
- *   - `rebase-cron-jobs` mounted the cron API at `/api/cron`. The canonical
+ *   - `corabase-cron-jobs` mounted the cron API at `/api/cron`. The canonical
  *     path has been `/api/admin/cron` since the admin-surface convention; the
  *     old one answers with a `Deprecation` header.
- *   - `rebase-email` typed `send()` as `Promise<void>`. It has returned
+ *   - `corabase-email` typed `send()` as `Promise<void>`. It has returned
  *     `EmailSendResult` since 0.17 — the change that made a message id
  *     reachable at all.
- *   - `rebase-admin` named a `<SideEntityProvider>`; the component is
+ *   - `corabase-admin` named a `<SideEntityProvider>`; the component is
  *     `SidePanelProvider`.
- *   - `rebase-studio` claimed 9 built-in tools over 11.
- *   - `rebase-basics` and `rebase-local-env-setup` asked for Node 20 while a
+ *   - `corabase-studio` claimed 9 built-in tools over 11.
+ *   - `corabase-basics` and `corabase-local-env-setup` asked for Node 20 while a
  *     scaffolded project declares `>=22.22.0` and fails at install below it,
- *     and `rebase-local-env-setup` started a stock `postgres:17` container, on
+ *     and `corabase-local-env-setup` started a stock `postgres:17` container, on
  *     which a `{ type: "vector" }` property fails with `type "vector" does not
  *     exist`.
  *
@@ -37,7 +37,7 @@
 import { readFileSync, globSync, existsSync } from "node:fs";
 import path from "node:path";
 
-const SKILLS = "tooling/rebase-agent-skills/skills";
+const SKILLS = "tooling/corabase-agent-skills/skills";
 
 /**
  * `<!-- docs-verify: ignore -->` on its own line, exempting the block that
@@ -121,7 +121,7 @@ function rules(root) {
     // ── Admin surfaces live under /api/admin ───────────────────────────────
     //
     // Every spelling of the legacy path, not just "mounted at": the narrow
-    // version was green while `rebase-cron-jobs` still told an agent to mount
+    // version was green while `corabase-cron-jobs` still told an agent to mount
     // routes at `/api/cron` in one place and issue `POST /api/cron/:id/trigger`
     // in twelve others. The one sentence that has to name the legacy path — the
     // one calling it legacy — opts out with `<!-- docs-verify: ignore -->`.
@@ -186,7 +186,7 @@ function rules(root) {
 
     // ── PUT on the data API was kept, not removed ─────────────────────────
     //
-    // `rebase-api` said "There is no `PUT`; it was an alias for the same
+    // `corabase-api` said "There is no `PUT`; it was an alias for the same
     // handler and has been removed." The alias is still registered — it
     // forwards to the same `updateEntity` and answers `Deprecation: true`, a
     // decision the code comments at length about. So the skill inverted the one
@@ -205,7 +205,7 @@ function rules(root) {
 
     // ── The built-in email templates are English ──────────────────────────
     //
-    // `rebase-email` told agents, twice, that the welcome template is Spanish
+    // `corabase-email` told agents, twice, that the welcome template is Spanish
     // and quoted a subject line to prove it. Every template is English now, so
     // the skill's advice — "override this template if you need a different
     // language" — sent an agent to solve a problem that no longer exists.
@@ -227,8 +227,8 @@ function rules(root) {
 /**
  * A skill that claims to list every `cora db` subcommand has to list them all.
  *
- * Two skills carried the enumeration — `rebase-backend-postgres` as a sentence,
- * `rebase-basics/references/cli-commands.md` as a table plus "the driver accepts
+ * Two skills carried the enumeration — `corabase-backend-postgres` as a sentence,
+ * `corabase-basics/references/cli-commands.md` as a table plus "the driver accepts
  * exactly the subcommands above" — and both stopped at seven while the CLI grew
  * to eleven. `url`, `pull`, `stop` and `reset` were missing from both, so an
  * agent told these are "the whole list" reads `cora db url` as a typo and
@@ -284,7 +284,7 @@ function checkDbSubcommandCoverage(root, findings) {
 /**
  * Admin-mode values a skill names, against the union the panel actually has.
  *
- * `rebase-studio` opened with "The Studio uses a **tri-state** mode system:
+ * `corabase-studio` opened with "The Studio uses a **tri-state** mode system:
  * `"cms"` | `"studio"` | `"settings"` … These are the only valid values" — an
  * emphatic, agent-directed claim about a union that has two members. The third
  * was removed precisely because nothing set it and nothing read it, and the
@@ -391,7 +391,7 @@ function checkComponentNames(root, findings) {
 /**
  * Paths a skill tells an agent to `cd` into or `cp` from, against the scaffold.
  *
- * `rebase-local-env-setup` opened with the *framework's* monorepo — `app/`,
+ * `corabase-local-env-setup` opened with the *framework's* monorepo — `app/`,
  * `packages/`, `app/generated/` — and told the agent to `cp app/.env.example
  * app/.env`. None of those exists in a project `cora init` writes, which is
  * the only project an agent following that skill is ever standing in. The
@@ -520,7 +520,7 @@ function checkCounts(root, findings) {
     const studio = read(root, "packages/studio/src/components/CorabaseStudio.tsx");
     const tools = [...studio.matchAll(/view:\s*suspense\(</g)].length;
     if (!tools) return;
-    for (const rel of globSync(`${SKILLS}/rebase-studio/**/*.md`, { cwd: root })) {
+    for (const rel of globSync(`${SKILLS}/corabase-studio/**/*.md`, { cwd: root })) {
         const lines = read(root, rel).split("\n");
         const skip = ignoredLines(lines);
         lines.forEach((line, i) => {

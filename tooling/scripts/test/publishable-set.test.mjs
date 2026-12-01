@@ -227,7 +227,7 @@ test("a path filter in the workflow is a finding even when versions agree", () =
     // failed on the commit that moved the directory.
     const root = workspace({ "packages/cli": ok("@corabase/cli") });
     const found = messages(root, `
-        run: pnpm --filter './packages/*' --filter './rebase-agent-skills' -r publish
+        run: pnpm --filter './packages/*' --filter './corabase-agent-skills' -r publish
         run: node tooling/scripts/publishable-packages.mjs --set-version "$V"
     `);
     assert.equal(found.length, 1);
@@ -243,7 +243,7 @@ test("a path filter is a finding however it is quoted or joined", () => {
         "--filter ./packages/cli",
         "--filter=./packages/cli",
         "--filter='./packages/cli'",
-        "--filter  './rebase-agent-skills'"
+        "--filter  './corabase-agent-skills'"
     ]) {
         const found = messages(root, `
         run: pnpm ${filter} -r publish
@@ -261,7 +261,7 @@ test("a hand-written loop is a finding whatever the variable is called", () => {
     for (const variable of ["pkg_dir", "pkg_json", "p"]) {
         const found = messages(root, `
         run: |
-          for ${variable} in packages/*/package.json tooling/rebase-agent-skills/package.json; do :; done
+          for ${variable} in packages/*/package.json tooling/corabase-agent-skills/package.json; do :; done
           node tooling/scripts/publishable-packages.mjs --dirs
     `);
         assert.deepEqual(found, [`${WORKFLOW} iterates a hand-written list of packages.`],
@@ -408,11 +408,11 @@ test("a stale repository.directory is a finding", () => {
     // The same move left this pointing at a directory that no longer existed.
     const root = workspace({
         "tooling/thing": ok("@corabase/agent-skills", "1.0.0", {
-            repository: { type: "git", url: "…", directory: "rebase-agent-skills" }
+            repository: { type: "git", url: "…", directory: "corabase-agent-skills" }
         })
     });
     const found = messages(root);
-    assert.deepEqual(found, ['@corabase/agent-skills declares repository.directory "rebase-agent-skills"']);
+    assert.deepEqual(found, ['@corabase/agent-skills declares repository.directory "corabase-agent-skills"']);
 });
 
 test("a correct repository.directory passes", () => {

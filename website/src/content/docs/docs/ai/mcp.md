@@ -577,7 +577,7 @@ see the resource offered.
 
 The server also serves the 24 [Corabase agent skills](/docs/ai/skills/) through
 the MCP skills extension. A client on protocol revision 2026-07-28 or later
-loads one when it needs it. In Claude Code they are `/rebase:rebase-tables` and
+loads one when it needs it. In Claude Code they are `/corabase:corabase-tables` and
 so on. Without `@corabase/agent-skills`, the server starts without them and
 says so on stderr.
 

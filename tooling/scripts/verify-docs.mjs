@@ -557,7 +557,7 @@ if (only === "both" || only === "names") {
 if (only === "both" || only === "names") {
     console.log(`\n${YELLOW}━━━ Agent bundle: manifests, tool names, repository URLs ━━━${NC}`);
     const { findings: bad, scanned } = checkAgentBundle(ROOT);
-    console.log(`${DIM}Scanned ${scanned} MCP manifest(s), plus every tool name and first-party URL in tooling/rebase-agent-skills/.${NC}`);
+    console.log(`${DIM}Scanned ${scanned} MCP manifest(s), plus every tool name and first-party URL in tooling/corabase-agent-skills/.${NC}`);
     if (!bad.length) {
         console.log(`${GREEN}✓ Every launcher, tool name and repository URL in the bundle names something that exists.${NC}`);
     } else {

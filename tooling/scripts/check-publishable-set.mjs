@@ -1,9 +1,9 @@
 /**
  * The release ships every package it should, and no package it should not.
  *
- * On 2026-08-24 `rebase-agent-skills/` moved under `tooling/`. `publish.yml`
+ * On 2026-08-24 `corabase-agent-skills/` moved under `tooling/`. `publish.yml`
  * named its publishable set twice as literal paths; the two shell loops were
- * updated and the four `pnpm --filter './rebase-agent-skills'` were not. pnpm
+ * updated and the four `pnpm --filter './corabase-agent-skills'` were not. pnpm
  * treats an unmatched filter as a **warning and exits 0** — it prints `No
  * projects matched the filters "…"`, then does the work for the filters that
  * did match. So the release went green while doing less than it said.

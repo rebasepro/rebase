@@ -64,7 +64,7 @@ const DOC_GLOBS = [
     "website/src/content/docs/it/docs/**/*.mdx",
     "website/src/content/docs/pt/docs/**/*.md",
     "website/src/content/docs/pt/docs/**/*.mdx",
-    "tooling/rebase-agent-skills/**/*.md"
+    "tooling/corabase-agent-skills/**/*.md"
 ];
 
 /**

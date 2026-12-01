@@ -135,7 +135,7 @@ for (const file of found) {
     //
     // Derived from `publishablePackages()` rather than from the path, which
     // used to be `rel.startsWith("packages/")`. That exempted the one
-    // publishable package outside that directory — `tooling/rebase-agent-skills`,
+    // publishable package outside that directory — `tooling/corabase-agent-skills`,
     // the package `check:publishable-set` exists BECAUSE it kept falling out of
     // things — so it shipped promising nothing at all.
     if (publishableDirs.has(path.dirname(rel)) && manifest.private !== true && declared === undefined) {

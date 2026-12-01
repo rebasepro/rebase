@@ -256,7 +256,7 @@ Full            studio → app, client, cms-types, common, types, ui, utils
 ```
 
 `agent-skills` is the one published package outside `packages/`: it lives in
-`tooling/rebase-agent-skills/` and holds the skills `cora skills install` copies.
+`tooling/corabase-agent-skills/` and holds the skills `cora skills install` copies.
 
 Names describe **role**, not position or framework. `server` pairs with `client`;
 `app` is the runtime that `cms`, `studio` and the plugins register into. React is a

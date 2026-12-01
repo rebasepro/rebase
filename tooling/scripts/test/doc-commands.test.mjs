@@ -118,7 +118,7 @@ function fixture(doc) {
         "packages/cli/src/commands/telemetry.ts": TELEMETRY,
         "packages/cli/src/commands/dev.ts": DEV,
         "packages/mcp/package.json": JSON.stringify({ name: "@corabase/mcp", bin: { "rebase-mcp": "bin/rebase-mcp.js" } }),
-        "tooling/rebase-agent-skills/guide.md": doc
+        "tooling/corabase-agent-skills/guide.md": doc
     };
     for (const [file, contents] of Object.entries(files)) {
         fs.mkdirSync(path.join(root, path.dirname(file)), { recursive: true });
@@ -129,7 +129,7 @@ function fixture(doc) {
 
 const findingsFor = (doc) =>
     checkDocCommands(fixture(doc)).findings
-        .filter(f => f.file === "tooling/rebase-agent-skills/guide.md")
+        .filter(f => f.file === "tooling/corabase-agent-skills/guide.md")
         .map(f => `${f.line}: ${f.message.split(" — ")[0]}`);
 
 test("commands the CLI dispatches pass", () => {
