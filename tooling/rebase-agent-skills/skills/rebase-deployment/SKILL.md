@@ -480,7 +480,7 @@ NODE_ENV=production
 CORABASE_ADMIN_EMAIL=you@yourdomain.com
 CORABASE_ADMIN_PASSWORD=<at-least-12-chars>
 STORAGE_TYPE=s3
-S3_BUCKET=your-rebase-uploads
+S3_BUCKET=your-corabase-uploads
 S3_REGION=us-east-1
 S3_ACCESS_KEY_ID=<iam-access-key>
 S3_SECRET_ACCESS_KEY=<iam-secret>
@@ -508,21 +508,21 @@ Internet → Cloud Run (HTTPS, auto-scaling) → Cloud SQL PostgreSQL
    ```bash
    # Build and tag
    cora build && docker build -t rebase-backend .
-   docker tag rebase-backend:latest <region>-docker.pkg.dev/<project-id>/rebase/backend:latest
+   docker tag rebase-backend:latest <region>-docker.pkg.dev/<project-id>/corabase/backend:latest
 
    # Push
    gcloud auth configure-docker <region>-docker.pkg.dev
-   docker push <region>-docker.pkg.dev/<project-id>/rebase/backend:latest
+   docker push <region>-docker.pkg.dev/<project-id>/corabase/backend:latest
    ```
 3. **Cloud Run Service** — Deploy with the Cloud SQL connection:
    ```bash
-   gcloud run deploy rebase-backend \
-     --image <region>-docker.pkg.dev/<project-id>/rebase/backend:latest \
+   gcloud run deploy corabase-backend \
+     --image <region>-docker.pkg.dev/<project-id>/corabase/backend:latest \
      --region <region> \
      --port 8080 \
      --add-cloudsql-instances <project-id>:<region>:<instance-name> \
      --set-env-vars "NODE_ENV=production,CORS_ORIGINS=https://yourdomain.com,FRONTEND_URL=https://yourdomain.com,DISABLE_SELF_REGISTRATION=true,CORABASE_ADMIN_EMAIL=you@yourdomain.com" \
-     --set-secrets "DATABASE_URL=rebase-db-url:latest,JWT_SECRET=rebase-jwt-secret:latest,CORABASE_SERVICE_KEY=rebase-service-key:latest,CORABASE_ADMIN_PASSWORD=rebase-admin-password:latest" \
+     --set-secrets "DATABASE_URL=corabase-db-url:latest,JWT_SECRET=corabase-jwt-secret:latest,CORABASE_SERVICE_KEY=corabase-service-key:latest,CORABASE_ADMIN_PASSWORD=corabase-admin-password:latest" \
      --min-instances 1 \
      --memory 512Mi \
      --allow-unauthenticated
@@ -531,7 +531,7 @@ Internet → Cloud Run (HTTPS, auto-scaling) → Cloud SQL PostgreSQL
 5. **File Storage** — Reach the GCS bucket through its S3-compatible endpoint, with an HMAC key for a service account that can use it (**Cloud Storage → Settings → Interoperability**):
    ```bash
    STORAGE_TYPE=s3
-   S3_BUCKET=your-rebase-uploads
+   S3_BUCKET=your-corabase-uploads
    S3_ENDPOINT=https://storage.googleapis.com
    S3_REGION=auto
    S3_ACCESS_KEY_ID=<hmac-access-key>
@@ -618,8 +618,8 @@ Internet → Scaleway Serverless Container (HTTPS) → Managed PostgreSQL
 2. **Docker Image** — Push to Scaleway Container Registry:
    ```bash
    # Build and push
-   cora build && docker build -t rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest .
-   docker push rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest
+   cora build && docker build -t rg.fr-par.scw.cloud/corabase-apps/corabase-backend:latest .
+   docker push rg.fr-par.scw.cloud/corabase-apps/corabase-backend:latest
    ```
 3. **Serverless Container** — Deploy from the Scaleway Console or CLI:
    - Select your image from the Container Registry
@@ -628,7 +628,7 @@ Internet → Scaleway Serverless Container (HTTPS) → Managed PostgreSQL
 4. **File Storage** — Use `STORAGE_TYPE=s3` with Scaleway Object Storage (natively S3-compatible):
    ```bash
    S3_ENDPOINT=https://s3.fr-par.scw.cloud
-   S3_BUCKET=your-rebase-uploads
+   S3_BUCKET=your-corabase-uploads
    S3_REGION=fr-par
    S3_FORCE_PATH_STYLE=true
    S3_ACCESS_KEY_ID=<scaleway-access-key>
@@ -649,7 +649,7 @@ CORABASE_ADMIN_EMAIL=you@yourdomain.com
 CORABASE_ADMIN_PASSWORD=<at-least-12-chars>
 STORAGE_TYPE=s3
 S3_ENDPOINT=https://s3.fr-par.scw.cloud
-S3_BUCKET=your-rebase-uploads
+S3_BUCKET=your-corabase-uploads
 S3_REGION=fr-par
 S3_FORCE_PATH_STYLE=true
 S3_ACCESS_KEY_ID=<scaleway-access-key>
@@ -732,8 +732,8 @@ Internet → Caddy (HTTPS, auto-TLS) → Corabase container (port 3001)
 Schedule automated PostgreSQL backups via cron on the host:
 
 ```bash
-# /etc/cron.d/rebase-backup
-0 3 * * * root docker compose -f /path/to/docker-compose.yml exec -T db pg_dump -U rebase_app rebase | gzip > /backups/rebase-$(date +\%Y\%m\%d).sql.gz
+# /etc/cron.d/corabase-backup
+0 3 * * * root docker compose -f /path/to/docker-compose.yml exec -T db pg_dump -U rebase_app rebase | gzip > /backups/corabase-$(date +\%Y\%m\%d).sql.gz
 ```
 
 > **TIP:** Hetzner also offers managed entities (server-level) and the option to attach a Hetzner Volume for data that survives server rebuilds. For production, strongly consider both.

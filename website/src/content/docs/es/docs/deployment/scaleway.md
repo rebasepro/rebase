@@ -17,9 +17,9 @@ Nada en esta página es específico de Scaleway con respecto a su proyecto. Un d
 2. Haga clic en **Create a Database Instance**.
 3. Elija una región (p. ej., París — `PAR1`).
 4. Seleccione un tipo de nodo (**Play2-Pico** o **Pro2-XXS** funcionan bien).
-5. Agregue un nombre de base de datos (`rebase_db`) y una contraseña de usuario segura.
+5. Agregue un nombre de base de datos (`corabase_db`) y una contraseña de usuario segura.
 6. Una vez desplegada, anote la **Cadena de conexión** (URI) del panel de control:
-   `postgres://user:password@ip:port/rebase_db`
+   `postgres://user:password@ip:port/corabase_db`
 
 Si sus tablas declaran una columna `col.vector()`, habilite la extensión una vez: `CREATE EXTENSION vector;` en la base de datos.
 
@@ -38,13 +38,13 @@ FROM rebasepro/server:0.41.0
 COPY dist-bundle /bundle
 ```
 
-1. Vaya a **Container Registry** en la consola de Scaleway y cree un namespace (p. ej., `rebase-apps`).
+1. Vaya a **Container Registry** en la consola de Scaleway y cree un namespace (p. ej., `corabase-apps`).
 2. Inicie sesión en el registro desde su terminal siguiendo las instrucciones que se muestran.
 3. Compile y suba (push), desde la raíz del proyecto:
 
 ```bash
-docker build -t rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest .
-docker push rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest
+docker build -t rg.fr-par.scw.cloud/corabase-apps/corabase-backend:latest .
+docker push rg.fr-par.scw.cloud/corabase-apps/corabase-backend:latest
 ```
 
 Actualizar Corabase más adelante es solo cambiar esa línea `FROM`. Su bundle no se modifica.
@@ -74,7 +74,7 @@ Las últimas tres son la forma en que este despliegue obtiene un administrador: 
 6. Apunte el health check a `/livez`. No a `/health`: ese realiza un viaje de ida y vuelta a la base de datos, por lo que una prueba de liveness sobre él reiniciaría un contenedor en buen estado durante una breve interrupción de la base de datos.
 7. Haga clic en **Deploy Container**.
 
-Scaleway aprovisiona el contenedor y le proporciona un endpoint público (p. ej., `https://rebase-backend-xxxx.functions.fnc.fr-par.scw.cloud`).
+Scaleway aprovisiona el contenedor y le proporciona un endpoint público (p. ej., `https://corabase-backend-xxxx.functions.fnc.fr-par.scw.cloud`).
 
 *Para un cumplimiento estricto de los datos, verifique que los detalles de su Organización en Scaleway reflejen su entidad corporativa europea.*
 

@@ -17,9 +17,9 @@ Nichts auf dieser Seite bezüglich Ihres Projekts ist Scaleway-spezifisch. Ein C
 2. Klicken Sie auf **Create a Database Instance**.
 3. Wählen Sie eine Region (z. B. Paris – `PAR1`).
 4. Wählen Sie einen Node-Typ (**Play2-Pico** oder **Pro2-XXS** eignen sich gut).
-5. Geben Sie einen Datenbanknamen (`rebase_db`) und ein starkes Benutzerpasswort ein.
+5. Geben Sie einen Datenbanknamen (`corabase_db`) und ein starkes Benutzerpasswort ein.
 6. Notieren Sie sich nach der Bereitstellung den **Connection string** (URI) aus dem Dashboard:
-   `postgres://user:password@ip:port/rebase_db`
+   `postgres://user:password@ip:port/corabase_db`
 
 Wenn Ihre Tabellen eine `col.vector()`-Spalte deklarieren, aktivieren Sie die Extension einmalig in der Datenbank: `CREATE EXTENSION vector;`.
 
@@ -38,13 +38,13 @@ FROM rebasepro/server:0.41.0
 COPY dist-bundle /bundle
 ```
 
-1. Gehen Sie in der Scaleway-Konsole zu **Container Registry** und erstellen Sie einen Namespace (z. B. `rebase-apps`).
+1. Gehen Sie in der Scaleway-Konsole zu **Container Registry** und erstellen Sie einen Namespace (z. B. `corabase-apps`).
 2. Melden Sie sich anhand der angezeigten Anweisungen über Ihr Terminal bei der Registry an.
 3. Bauen und pushen Sie das Image aus dem Projekt-Root-Verzeichnis:
 
 ```bash
-docker build -t rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest .
-docker push rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest
+docker build -t rg.fr-par.scw.cloud/corabase-apps/corabase-backend:latest .
+docker push rg.fr-par.scw.cloud/corabase-apps/corabase-backend:latest
 ```
 
 Ein späteres Upgrade von Corabase erfordert lediglich eine Änderung dieser `FROM`-Zeile. Ihr Bundle bleibt unberührt.
@@ -74,7 +74,7 @@ Ein späteres Upgrade von Corabase erfordert lediglich eine Änderung dieser `FR
 6. Richten Sie den Health Check auf `/livez` aus. Nicht auf `/health`: Letzterer führt einen Datenbank-Roundtrip durch, sodass ein Liveness-Probe darauf einen fehlerfreien Container bei einem kurzen Schluckauf der Datenbank neu starten würde.
 7. Klicken Sie auf **Deploy Container**.
 
-Scaleway stellt den Container bereit und stellt einen öffentlichen Endpunkt zur Verfügung (z. B. `https://rebase-backend-xxxx.functions.fnc.fr-par.scw.cloud`).
+Scaleway stellt den Container bereit und stellt einen öffentlichen Endpunkt zur Verfügung (z. B. `https://corabase-backend-xxxx.functions.fnc.fr-par.scw.cloud`).
 
 *Überprüfen Sie für eine strikte Daten-Compliance, ob die Angaben zu Ihrer Scaleway-Organisation Ihre europäische Unternehmenseinheit widerspiegeln.*
 

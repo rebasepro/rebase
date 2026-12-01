@@ -123,7 +123,7 @@ Le module `terraform-hcloud-rebase` provisionne le serveur, un pare-feu, une IP 
 Le module n'est pas publié sur le registre Terraform. Utilisez-le depuis le dépôt Corabase, épinglé sur une version :
 
 ```hcl
-module "rebase" {
+module "corabase" {
   source = "git::https://github.com/corabase/corabase.git//infra/terraform-hcloud-rebase?ref=v0.41.0"
 
   domain          = "api.example.com"

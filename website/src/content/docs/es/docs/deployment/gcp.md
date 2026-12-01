@@ -43,14 +43,14 @@ COPY dist-bundle /bundle
 gcloud config set project YOUR_PROJECT_ID
 
 # Create an Artifact Registry repository (one-time)
-gcloud artifacts repositories create rebase --repository-format=docker --location=europe-west3
+gcloud artifacts repositories create corabase --repository-format=docker --location=europe-west3
 
 # Authenticate Docker to Artifact Registry (one-time)
 gcloud auth configure-docker europe-west3-docker.pkg.dev
 
 # Build from the project root and push
-docker build -t europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:latest .
-docker push europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:latest
+docker build -t europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/corabase/backend:latest .
+docker push europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/corabase/backend:latest
 ```
 
 Actualizar Corabase más adelante es tan simple como cambiar esa línea `FROM`. Tu bundle no se modifica.
@@ -58,11 +58,11 @@ Actualizar Corabase más adelante es tan simple como cambiar esa línea `FROM`. 
 ## 3. Desplegar en Cloud Run
 
 ```bash
-gcloud run deploy rebase-backend \
-  --image europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:latest \
+gcloud run deploy corabase-backend \
+  --image europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/corabase/backend:latest \
   --region europe-west3 \
   --set-env-vars NODE_ENV="production",CORS_ORIGINS="https://yourdomain.com",FRONTEND_URL="https://yourdomain.com",DISABLE_SELF_REGISTRATION="true",CORABASE_ADMIN_EMAIL="you@yourdomain.com" \
-  --set-secrets DATABASE_URL=rebase-database-url:latest,JWT_SECRET=rebase-jwt-secret:latest,CORABASE_SERVICE_KEY=rebase-service-key:latest,CORABASE_ADMIN_PASSWORD=rebase-admin-password:latest \
+  --set-secrets DATABASE_URL=corabase-database-url:latest,JWT_SECRET=corabase-jwt-secret:latest,CORABASE_SERVICE_KEY=corabase-service-key:latest,CORABASE_ADMIN_PASSWORD=corabase-admin-password:latest \
   --allow-unauthenticated
 ```
 

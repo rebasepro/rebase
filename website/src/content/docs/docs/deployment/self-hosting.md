@@ -225,7 +225,7 @@ docker run --rm \
   -e JWT_SECRET="…" \
   -e CORS_ORIGINS="https://app.example.com" \
   -e CORABASE_PROVISION_ONLY=true \
-  -e CORABASE_PROVISION_SQL_OUT=/out/rebase.sql \
+  -e CORABASE_PROVISION_SQL_OUT=/out/corabase.sql \
   -v "$PWD/out:/out" \
   -v "$PWD/dist-bundle:/bundle" \
   "rebasepro/server:$CORABASE_VERSION"
@@ -241,7 +241,7 @@ needs. Recorded against a restored copy of production, it is exactly the upgrade
 Rows the run wrote are not in it. Review it, then apply it to the real database:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f out/rebase.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f out/corabase.sql
 ```
 
 Do it again for every Corabase upgrade, before the serving processes roll. A
@@ -364,7 +364,7 @@ rebase-server /srv/myapp/dist-bundle
 
 `rebase-server --help` lists the variables it reads. Under systemd:
 
-```ini title="/etc/systemd/system/rebase.service"
+```ini title="/etc/systemd/system/corabase.service"
 [Service]
 ExecStart=/usr/bin/rebase-server /srv/myapp/dist-bundle
 Restart=always
@@ -392,7 +392,7 @@ localhost — in a container, loopback is the container itself, so that address 
 always a mistake — and this line tells it the address is meant. Drop it when the
 database runs elsewhere.
 
-Prefer `EnvironmentFile=/etc/rebase.env` with the file at mode 0600 over
+Prefer `EnvironmentFile=/etc/corabase.env` with the file at mode 0600 over
 `Environment=` lines for the secrets: a unit file is world-readable, and
 `systemctl show` prints every `Environment=` value.
 

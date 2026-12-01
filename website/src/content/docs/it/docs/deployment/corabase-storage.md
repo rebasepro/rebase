@@ -1,5 +1,5 @@
 ---
-sourceHash: d44c22a4ea114036
+sourceHash: 645812ceeb4f7d17
 title: Corabase Storage
 sidebar_label: Corabase Storage
 description: "Object storage compatibile con S3 in Corabase Cloud: l'endpoint, bucket e chiavi, le operazioni S3 supportate, limiti, prezzi, dove sono archiviati i dati e come connettere aws-cli, rclone, boto3 e l'SDK AWS per JavaScript."
@@ -208,7 +208,7 @@ Gli esempi seguenti utilizzano una chiave creata con `cora cloud storage keys cr
 Memorizza la chiave in un profilo:
 
 ```bash
-aws configure --profile rebase
+aws configure --profile corabase
 # AWS Access Key ID:     <your access key>
 # AWS Secret Access Key: <your secret>
 # Default region name:   eu-central-1
@@ -217,8 +217,8 @@ aws configure --profile rebase
 Quindi passa l'endpoint a ogni comando:
 
 ```bash
-aws s3 ls s3://my-bucket --profile rebase --endpoint-url https://s3.eu-central-1.rebase.pro
-aws s3 cp ./report.pdf s3://my-bucket/reports/ --profile rebase --endpoint-url https://s3.eu-central-1.rebase.pro
+aws s3 ls s3://my-bucket --profile corabase --endpoint-url https://s3.eu-central-1.rebase.pro
+aws s3 cp ./report.pdf s3://my-bucket/reports/ --profile corabase --endpoint-url https://s3.eu-central-1.rebase.pro
 ```
 
 ### rclone

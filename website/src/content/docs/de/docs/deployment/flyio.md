@@ -17,7 +17,7 @@ Führen Sie bei installiertem `flyctl` aus Ihrem Projekt heraus Folgendes aus:
 fly launch --no-deploy
 ```
 
-1. **App-Name:** `my-rebase-app`
+1. **App-Name:** `my-corabase-app`
 2. **Organisation:** persönlich oder die Organisation Ihres Unternehmens.
 3. **Region:** Wählen Sie ein europäisches Rechenzentrum – Frankfurt (`fra`) oder Paris (`cdg`).
 4. **Datenbank:** Wählen Sie **Yes** für einen Postgres-Cluster. Fly erstellt diesen in derselben Region und injiziert `DATABASE_URL`.
@@ -45,7 +45,7 @@ COPY dist-bundle /bundle
 Und verweisen Sie in `fly.toml` darauf:
 
 ```toml title="fly.toml"
-app = "my-rebase-app"
+app = "my-corabase-app"
 primary_region = "fra"
 
 [build]
@@ -76,11 +76,11 @@ Ein späteres Corabase-Upgrade erfordert lediglich eine Änderung dieser `FROM`-
 fly secrets set \
   JWT_SECRET=your_super_long_randomly_generated_secure_string \
   CORABASE_SERVICE_KEY=another_super_long_randomly_generated_secure_string \
-  CORS_ORIGINS=https://my-rebase-app.fly.dev \
-  FRONTEND_URL=https://my-rebase-app.fly.dev \
+  CORS_ORIGINS=https://my-corabase-app.fly.dev \
+  FRONTEND_URL=https://my-corabase-app.fly.dev \
   CORABASE_ADMIN_EMAIL=you@example.com \
   CORABASE_ADMIN_PASSWORD=$(openssl rand -hex 12) \
-  -a my-rebase-app
+  -a my-corabase-app
 ```
 
 Die letzten beiden sind neu und ermöglichen es der App überhaupt, einen Administrator zu erhalten: In der Produktionsumgebung wird der erste registrierte Account nicht heraufgestuft, sodass sonst kein erster authentifizierter Benutzer zustande kommt. Setzen Sie diese, bevor das erste Deploy Traffic bedient – siehe [Ihr erster Administrator](/docs/getting-started/deployment/#your-first-admin). `fly secrets list` zeigt nur Prüfsummen (Digests) an, bewahren Sie das generierte Passwort aus diesem Befehl also gut auf; es kann nachträglich nicht wieder ausgelesen werden.

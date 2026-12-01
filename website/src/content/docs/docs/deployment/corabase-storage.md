@@ -198,7 +198,7 @@ The examples below use a key created with `cora cloud storage keys create`.
 Store the key in a profile:
 
 ```bash
-aws configure --profile rebase
+aws configure --profile corabase
 # AWS Access Key ID:     <your access key>
 # AWS Secret Access Key: <your secret>
 # Default region name:   eu-central-1
@@ -207,8 +207,8 @@ aws configure --profile rebase
 Then pass the endpoint on each command:
 
 ```bash
-aws s3 ls s3://my-bucket --profile rebase --endpoint-url https://s3.eu-central-1.rebase.pro
-aws s3 cp ./report.pdf s3://my-bucket/reports/ --profile rebase --endpoint-url https://s3.eu-central-1.rebase.pro
+aws s3 ls s3://my-bucket --profile corabase --endpoint-url https://s3.eu-central-1.rebase.pro
+aws s3 cp ./report.pdf s3://my-bucket/reports/ --profile corabase --endpoint-url https://s3.eu-central-1.rebase.pro
 ```
 
 ### rclone

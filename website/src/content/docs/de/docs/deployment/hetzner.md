@@ -123,7 +123,7 @@ Das Modul `terraform-hcloud-rebase` provisioniert den Server, eine Firewall, ein
 Das Modul befindet sich nicht in der Terraform Registry. Verwenden Sie es direkt aus dem Corabase-Repository, fixiert auf ein Release:
 
 ```hcl
-module "rebase" {
+module "corabase" {
   source = "git::https://github.com/corabase/corabase.git//infra/terraform-hcloud-rebase?ref=v0.41.0"
 
   domain          = "api.example.com"

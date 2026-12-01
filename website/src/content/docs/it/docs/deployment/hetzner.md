@@ -123,7 +123,7 @@ Il modulo `terraform-hcloud-rebase` effettua il provisioning del server, di un f
 Il modulo non è pubblicato sul Terraform Registry. È possibile utilizzarlo direttamente dal repository di Corabase, fissando la versione con un tag di release:
 
 ```hcl
-module "rebase" {
+module "corabase" {
   source = "git::https://github.com/corabase/corabase.git//infra/terraform-hcloud-rebase?ref=v0.41.0"
 
   domain          = "api.example.com"

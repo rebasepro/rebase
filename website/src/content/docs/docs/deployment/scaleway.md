@@ -16,9 +16,9 @@ Nothing on this page is Scaleway-specific about your project. A Corabase deploym
 2. Click **Create a Database Instance**.
 3. Choose a Region (e.g. Paris — `PAR1`).
 4. Select a Node Type (**Play2-Pico** or **Pro2-XXS** works well).
-5. Add a database name (`rebase_db`) and a strong user password.
+5. Add a database name (`corabase_db`) and a strong user password.
 6. Once deployed, note the **Connection string** (URI) from the dashboard:
-   `postgres://user:password@ip:port/rebase_db`
+   `postgres://user:password@ip:port/corabase_db`
 
 If your tables declare a `col.vector()` column, enable the extension once: `CREATE EXTENSION vector;` against the database.
 
@@ -37,13 +37,13 @@ FROM rebasepro/server:0.41.0
 COPY dist-bundle /bundle
 ```
 
-1. Go to **Container Registry** in the Scaleway Console and create a namespace (e.g. `rebase-apps`).
+1. Go to **Container Registry** in the Scaleway Console and create a namespace (e.g. `corabase-apps`).
 2. Log in to the registry from your terminal using the instructions it shows.
 3. Build and push, from the project root:
 
 ```bash
-docker build -t rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest .
-docker push rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest
+docker build -t rg.fr-par.scw.cloud/corabase-apps/corabase-backend:latest .
+docker push rg.fr-par.scw.cloud/corabase-apps/corabase-backend:latest
 ```
 
 Upgrading Corabase later is a change to that `FROM` line. Your bundle is untouched.
@@ -73,7 +73,7 @@ The last three are how this deployment gets an administrator at all: in producti
 6. Point the health check at `/livez`. Not `/health`: that one performs a database round-trip, so a liveness probe on it restarts a healthy container during a brief database hiccup.
 7. Click **Deploy Container**.
 
-Scaleway provisions the container and gives you a public endpoint (e.g. `https://rebase-backend-xxxx.functions.fnc.fr-par.scw.cloud`).
+Scaleway provisions the container and gives you a public endpoint (e.g. `https://corabase-backend-xxxx.functions.fnc.fr-par.scw.cloud`).
 
 *For strict data compliance, verify that your Scaleway Organization details reflect your European corporate entity.*
 
