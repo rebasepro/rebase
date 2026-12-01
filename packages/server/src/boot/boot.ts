@@ -52,6 +52,8 @@ import {
     loadBundle,
     loadBundleProjectExports,
     loadBundleSchema,
+    MANIFEST_FILENAME,
+    readBundleManifest,
     type LoadedBundle
 } from "./bundle";
 import { resolveDataSources, resolveStorageSources, type EnvBag } from "./sources";
@@ -249,6 +251,15 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     // A no-op outside a container image, where there is no second copy to
     // collapse, and a no-op on a bundle the entrypoint already stitched.
     if (!useZeroCode) {
+        // The manifest first: a bundle this runtime refuses (another runtime
+        // contract, a format it does not read) is refused with its tree as it
+        // arrived. The dedupe replaces a vendored `@rebasepro/server` with a
+        // link into this image, and a contract-2 bundle rewritten that way no
+        // longer runs on the contract-2 image the refusal sends it back to.
+        // `loadBundle` reports a directory with no manifest, below.
+        if (!options.bundle && fs.existsSync(path.join(bundleDir, MANIFEST_FILENAME))) {
+            readBundleManifest(bundleDir);
+        }
         dedupeRuntimePackages(bundleDir, imageModulesDir());
         // drizzle-orm: the bundle's imports load the image's copy when it is a
         // version the bundle could have installed, so a pod holds one copy.

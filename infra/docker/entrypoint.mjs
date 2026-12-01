@@ -178,6 +178,61 @@ if (ZERO_CODE_MODE) {
     );
 }
 
+// ── 1a. A bundle this image can run, before anything is written into it ──────
+//
+// The stitch in step 2b rewrites the bundle's `node_modules`: a vendored
+// `@rebasepro/server` is deleted and replaced with a link into this image. The
+// runtime refuses a bundle built for another runtime contract, but only once
+// it reads the manifest, after the stitch. A contract-2 bundle on a writable
+// mount was therefore refused with "run a runtime image from the previous
+// major", and that image then met links into an `/app` that is not there.
+//
+// So the manifest's contract is checked here, against the one this image's
+// `@corabase/types` implements, and a bundle that does not match is refused
+// with its tree as it arrived. `readBundleManifest` makes the same checks at
+// boot; these are the ones that decide whether the stitch is safe at all.
+if (!FETCH_MODE && !ZERO_CODE_MODE) {
+    const { RUNTIME_CONTRACT_VERSION, BUNDLE_FORMAT_VERSION, LEGACY_LAYOUT_REMEDY } = await import("@corabase/types");
+    const manifestPath = path.join(BUNDLE, "manifest.json");
+    let manifest;
+    try {
+        manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    } catch (err) {
+        fail(`${manifestPath} is not valid JSON: ${err.message}`, "Rebuild the bundle with `cora build`.");
+    }
+    const format = manifest?.bundleFormat;
+    const contract = manifest?.runtime?.contract;
+    if (typeof format === "number" && format > BUNDLE_FORMAT_VERSION) {
+        fail(
+            `This bundle uses format ${format}, but this runtime understands up to ${BUNDLE_FORMAT_VERSION}.`,
+            "Upgrade the runtime image, or rebuild the bundle with a matching CLI."
+        );
+    }
+    if (typeof format === "number" && format < BUNDLE_FORMAT_VERSION) {
+        fail(
+            `${manifestPath} is bundle format ${format}: it was built from config/collections, which this runtime ` +
+            `(bundle format ${BUNDLE_FORMAT_VERSION}, runtime contract v${RUNTIME_CONTRACT_VERSION}) no longer reads.`,
+            `To migrate: ${LEGACY_LAYOUT_REMEDY}.`
+        );
+    }
+    if (!Number.isInteger(contract)) {
+        fail(
+            `${manifestPath} declares no runtime contract (runtime.contract is ${JSON.stringify(contract ?? null)}); ` +
+            `this runtime implements v${RUNTIME_CONTRACT_VERSION}.`,
+            "Rebuild the bundle with `cora build`."
+        );
+    }
+    if (contract !== RUNTIME_CONTRACT_VERSION) {
+        fail(
+            `This bundle targets runtime contract v${contract}, but this runtime implements v${RUNTIME_CONTRACT_VERSION}. ` +
+            "Nothing in the bundle was changed.",
+            contract > RUNTIME_CONTRACT_VERSION
+                ? "Upgrade the runtime image to a version that implements the newer contract."
+                : "Rebuild the bundle against the current runtime (`cora build`), or run a runtime image from the previous major."
+        );
+    }
+}
+
 // ── 1b. A bundle this process can write to ───────────────────────────────────
 //
 // Two steps below write *into* the bundle: the dependency install, and the
@@ -408,6 +463,15 @@ const RUNTIME_LINKS = RUNTIME_PROVIDED.flatMap((pkg) => pkg.startsWith("@corabas
     ? [[pkg, pkg], [pkg, LEGACY_SCOPE + pkg.slice("@corabase/".length)]]
     : [[pkg, pkg]]);
 
+/** Whether the link at `link` resolves to `target`'s real path. False when it dangles. */
+function linksTo(link, target) {
+    try {
+        return fs.realpathSync(link) === fs.realpathSync(target);
+    } catch {
+        return false;
+    }
+}
+
 for (const [providedName, pkg] of (FETCH_MODE || ZERO_CODE_MODE) ? [] : RUNTIME_LINKS) {
     const provided = path.join(imageModules, providedName);
     const inBundle = path.join(bundleDir, "node_modules", pkg);
@@ -422,11 +486,17 @@ for (const [providedName, pkg] of (FETCH_MODE || ZERO_CODE_MODE) ? [] : RUNTIME_
         // Absent. Not "nothing to do" — this is the case that breaks functions.
     }
 
-    // Already a symlink: this fix, re-applied on a restart.
-    if (stat?.isSymbolicLink()) continue;
+    // Already a symlink to this image's copy: this fix, re-applied on a
+    // restart. A link that resolves anywhere else is stale — dangling, because
+    // another image left it, or into another tree — and is relinked: skipping
+    // it would leave every import of the package failing, or loading a second
+    // copy.
+    if (stat?.isSymbolicLink() && linksTo(inBundle, provided)) continue;
 
     try {
-        if (stat) {
+        if (stat?.isSymbolicLink()) {
+            fs.unlinkSync(inBundle);
+        } else if (stat) {
             fs.rmSync(inBundle, { recursive: true, force: true });
         } else {
             // The scope directory may not exist either, on a bundle that
@@ -434,9 +504,11 @@ for (const [providedName, pkg] of (FETCH_MODE || ZERO_CODE_MODE) ? [] : RUNTIME_
             fs.mkdirSync(path.dirname(inBundle), { recursive: true });
         }
         fs.symlinkSync(provided, inBundle, "dir");
-        log(stat
-            ? `deduped ${pkg} → the runtime's own copy`
-            : `linked ${pkg} → the runtime's own copy, so functions can import it`, { package: pkg });
+        log(stat?.isSymbolicLink()
+            ? `relinked ${pkg} → the runtime's own copy (the link there resolved elsewhere)`
+            : stat
+                ? `deduped ${pkg} → the runtime's own copy`
+                : `linked ${pkg} → the runtime's own copy, so functions can import it`, { package: pkg });
     } catch (err) {
         // Non-fatal on purpose: a project with no custom functions and no crons
         // is unaffected, and refusing to boot over it would turn a degraded

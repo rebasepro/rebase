@@ -116,20 +116,28 @@ on the single pod produces a deployment that serves no HTTP, and because
 readiness probes all pass and the rollout reports success. Every request 404s.
 The cloud shipped exactly this failure before pinning the same list.
 
+Each is refused under its `REBASE_` spelling too: the runtime copies
+`REBASE_X` to `CORABASE_X` when the new name is unset, so unsplit
+`REBASE_ROLE=worker` is the same pod that serves nothing.
+
 Kept in step with `TOPOLOGY_ENV_VARS` in
 `packages/server/src/deploy/pod-contract.ts` by `scripts/check-chart.mjs`,
 which cannot import TypeScript and so compares the two lists as text.
 */}}
 {{- $topologyEnv := list "CORABASE_ROLE" "CORABASE_FUNCTIONS_ONLY" "CORABASE_FUNCTIONS_EXCLUDE" "CORABASE_FUNCTIONS_UPSTREAM" "CORABASE_CRON_SCHEDULER" "CORABASE_JOB_WORKERS" "CORABASE_RLS_AUDIT" "CORABASE_MCP_ENABLED" "CORABASE_MIGRATE_ON_BOOT" "CORABASE_PROVISION" "CORABASE_PROVISION_ONLY" "TRUSTED_PROXY_HOPS" "CORABASE_RATE_LIMIT_STORE" "CORABASE_REQUIRE_SCHEMA_MATCH" -}}
 {{- range $name, $value := .Values.config.env }}
+  {{- $current := $name }}
+  {{- if hasPrefix "REBASE_" $name }}
+    {{- $current = printf "CORABASE_%s" (trimPrefix "REBASE_" $name) }}
+  {{- end }}
   {{/* `config.env` reaches every unit, so this one turns each Deployment into
        a run that provisions and exits 0. The migration Job sets it in its own
        env, which is the chart deciding. Its own message, because the one below
        points at `split`, and the step this asks for is the Job's. */}}
-  {{- if eq $name "CORABASE_PROVISION_ONLY" }}
-    {{- fail "config.env sets CORABASE_PROVISION_ONLY, which reaches every unit in this release: each pod would provision, exit 0 and be restarted, and the rollout would never become ready. The chart already runs that step as its migration Job (migrationJob.enabled). With provision=false, run the image with CORABASE_PROVISION_ONLY=true under your own change process, outside this release." }}
+  {{- if eq $current "CORABASE_PROVISION_ONLY" }}
+    {{- fail (printf "config.env sets the provision-only switch (%s), which reaches every unit in this release: each pod would provision, exit 0 and be restarted, and the rollout would never become ready. The chart already runs that step as its migration Job (migrationJob.enabled). With provision=false, run the image with CORABASE_PROVISION_ONLY=true under your own change process, outside this release." $name) }}
   {{- end }}
-  {{- if has $name $topologyEnv }}
+  {{- if has $current $topologyEnv }}
     {{- fail (printf "config.env sets %s, which decides this release's topology and is the chart's to own. Set here it either does nothing (under split, the chart's value is written last and wins) or takes effect unsupervised (unsplit, where nothing overrides it) — and a wrong topology passes every probe, because /livez and /health answer on every role. Use `split` and the api/functions/worker blocks instead." $name) }}
   {{- end }}
 {{- end }}

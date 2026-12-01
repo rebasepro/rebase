@@ -126,3 +126,51 @@ describe("bootFromBundle collapses duplicated runtime packages", () => {
         expect(fs.lstatSync(duplicate).isSymbolicLink()).toBe(false);
     });
 });
+
+/**
+ * A bundle this runtime refuses is refused with its tree as it arrived.
+ *
+ * The dedupe deletes a vendored `@rebasepro/server` and links the image's copy
+ * in its place. Done to a contract-2 bundle the runtime then refuses, the
+ * rollback the refusal advises — a contract-2 image — finds links into an
+ * image that is not there, and fails too.
+ */
+describe("bootFromBundle refuses an incompatible bundle before rewriting it", () => {
+    function contractBundle(runtime: object | undefined): { dir: string; vendored: string } {
+        const dir = path.join(scratch, "dist-bundle");
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({
+            bundleFormat: 3,
+            ...(runtime ? { runtime } : {}),
+            app: "backend",
+            kind: "backend",
+            entry: {}
+        }));
+        const vendored = path.join(dir, "node_modules", "@rebasepro", "server");
+        fs.mkdirSync(vendored, { recursive: true });
+        fs.writeFileSync(path.join(vendored, "package.json"), JSON.stringify({ name: "@rebasepro/server", version: "0.38.1" }));
+        return { dir, vendored };
+    }
+
+    it("leaves a contract-2 bundle's vendored @rebasepro/server alone and throws the refusal", async () => {
+        imageWith("@corabase/server", "0.40.0");
+        const { dir, vendored } = contractBundle({ range: "^1", builtAgainst: "0.38.1", contract: 2 });
+
+        await expect(bootFromBundle({ bundleDir: dir })).rejects.toThrow(/runtime contract v2.*implements v3/);
+
+        const stat = fs.lstatSync(vendored);
+        expect(stat.isSymbolicLink()).toBe(false);
+        expect(stat.isDirectory()).toBe(true);
+        expect(JSON.parse(fs.readFileSync(path.join(vendored, "package.json"), "utf8")).version).toBe("0.38.1");
+        expect(fs.existsSync(path.join(dir, "node_modules", "@corabase"))).toBe(false);
+    });
+
+    it("leaves a bundle that declares no runtime contract alone", async () => {
+        imageWith("@corabase/server", "0.40.0");
+        const { dir, vendored } = contractBundle(undefined);
+
+        await expect(bootFromBundle({ bundleDir: dir })).rejects.toThrow(/runtime contract/);
+
+        expect(fs.lstatSync(vendored).isSymbolicLink()).toBe(false);
+    });
+});

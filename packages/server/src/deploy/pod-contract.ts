@@ -84,7 +84,11 @@ export const RUNTIME_PROBE_PATHS = {
  * neutralising one of these means naming it explicitly. An empty value is read
  * by the runtime as unset, which is why the cloud pins most of them to `""`
  * rather than to a value: the entry exists to take the decision away from the
- * project, not to make it here.
+ * project, not to make it here. A pinned `CORABASE_X` also takes the decision
+ * from the project's `REBASE_X`: the runtime copies `REBASE_X` only while
+ * `CORABASE_X` is unset, and an entry pinned to `""` is set. What reads a
+ * project's environment without pinning it — the chart's `config.env` —
+ * refuses both spellings ({@link isTopologyEnvVar}).
  */
 export const TOPOLOGY_ENV_VARS = [
     "CORABASE_ROLE",
@@ -118,9 +122,22 @@ export const TOPOLOGY_ENV_VARS = [
 
 export type TopologyEnvVar = (typeof TOPOLOGY_ENV_VARS)[number];
 
-/** Whether a variable name is one the deployer owns rather than the project. */
-export function isTopologyEnvVar(name: string): name is TopologyEnvVar {
-    return (TOPOLOGY_ENV_VARS as readonly string[]).includes(name);
+/**
+ * A topology variable under its name before the rename to Corabase: the
+ * runtime copies each `REBASE_X` to `CORABASE_X` when the new name is unset,
+ * so `REBASE_ROLE=worker` decides the topology as surely as `CORABASE_ROLE`.
+ */
+export type LegacyTopologyEnvVar = TopologyEnvVar extends infer Name
+    ? Name extends `CORABASE_${infer Rest}` ? `REBASE_${Rest}` : never
+    : never;
+
+/**
+ * Whether a variable name is one the deployer owns rather than the project,
+ * under either spelling.
+ */
+export function isTopologyEnvVar(name: string): name is TopologyEnvVar | LegacyTopologyEnvVar {
+    const current = name.startsWith("REBASE_") ? `CORABASE_${name.slice("REBASE_".length)}` : name;
+    return (TOPOLOGY_ENV_VARS as readonly string[]).includes(current);
 }
 
 /**

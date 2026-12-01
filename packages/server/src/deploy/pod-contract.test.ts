@@ -97,6 +97,23 @@ describe("pod contract", () => {
         });
     });
 
+    describe("a topology variable under its REBASE_ name", () => {
+        // The runtime copies REBASE_X to CORABASE_X when the new name is unset
+        // (legacy-env.ts), so REBASE_ROLE=worker is the pod that serves no HTTP
+        // as surely as CORABASE_ROLE=worker is.
+        const prefixed = TOPOLOGY_ENV_VARS.filter(name => name.startsWith("CORABASE_"));
+
+        it.each(prefixed)("%s is a topology variable spelled REBASE_ too", (name) => {
+            expect(isTopologyEnvVar(`REBASE_${name.slice("CORABASE_".length)}`)).toBe(true);
+        });
+
+        it("does not claim a REBASE_ name that is not one of them", () => {
+            expect(isTopologyEnvVar("REBASE_BUNDLE")).toBe(false);
+            expect(isTopologyEnvVar("REBASE_TRUSTED_PROXY_HOPS")).toBe(false);
+            expect(isTopologyEnvVar("REBASE_")).toBe(false);
+        });
+    });
+
     describe("the shutdown numbers leave room for the drain", () => {
         it("gives the pod longer to die than preStop plus the drain", () => {
             expect(RUNTIME_MIN_TERMINATION_GRACE_SECONDS)

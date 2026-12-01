@@ -57,8 +57,8 @@ the schema is `cora`, so against a database still on `rebase` it would create an
 empty `cora.users` beside the real one. It is refused at manifest read and told
 to rebuild, and the managed tier keeps such a project on a contract-2 image until
 it is. `format3-contract3` is the one that boots, and the one the version-skew
-pass stages with each published driver in `DRIVER_SKEW` (empty until 0.40.0, the
-first driver that builds contract 3, is published).
+pass stages with each published driver in `DRIVER_SKEW` (0.40.0 onward, the first
+driver that builds contract 3).
 
 `format1-cms` is the one carrying the most weight. New-bundle-on-old-runtime
 is caught for free by the `bundleFormat` gate; **old-bundle-on-new-runtime is

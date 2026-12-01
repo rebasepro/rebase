@@ -57,15 +57,27 @@ export function templatesPath(...segments: string[]): string {
 /**
  * Copy a template tree into a project, leaving out what a checkout of the CLI
  * may hold beside the template files: `node_modules` and `.DS_Store`.
+ *
+ * Every `.sh` it copies is made executable. The published tarball holds every
+ * file as 0644 (`pnpm pack` keeps no exec bit), and Postgres's entrypoint
+ * runs a `/docker-entrypoint-initdb.d/*.sh` it finds executable: on Docker
+ * Desktop for macOS a bind-mounted 0644 file answers `[ -x ]` all the same,
+ * so `init-roles.sh` is exec'd, refused, and the app role is never created.
  */
 export async function copyTemplateTree(from: string, to: string): Promise<void> {
+    const scripts: string[] = [];
     await cp(from, to, {
         recursive: true,
         filter: (source: string) => {
             const basename = path.basename(source);
-            return basename !== "node_modules" && basename !== ".DS_Store";
+            if (basename === "node_modules" || basename === ".DS_Store") return false;
+            if (basename.endsWith(".sh")) scripts.push(path.join(to, path.relative(from, source)));
+            return true;
         }
     });
+    for (const script of scripts) {
+        if (fs.statSync(script).isFile()) fs.chmodSync(script, 0o755);
+    }
 }
 
 /**

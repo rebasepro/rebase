@@ -153,6 +153,29 @@ describe("a format-3 bundle", () => {
     });
 });
 
+describe("a format-3 bundle without a runtime contract this runtime implements", () => {
+    const base = {
+        bundleFormat: BUNDLE_FORMAT_VERSION, schemaVersion: "abc", app: "backend", kind: "backend",
+        entry: {}, hooks: { native: false }, deps: { declared: {} }
+    };
+
+    it.each([
+        ["no runtime block", {}, /declares no runtime contract/],
+        ["a runtime block with no contract", { runtime: { range: "^1", builtAgainst: "0.40.0" } }, /declares no runtime contract/],
+        ["a contract written as a string", { runtime: { range: "^1", builtAgainst: "0.40.0", contract: String(RUNTIME_CONTRACT_VERSION) } }, /declares no runtime contract/],
+        ["the previous contract", { runtime: { range: "^1", builtAgainst: "0.38.1", contract: RUNTIME_CONTRACT_VERSION - 1 } }, new RegExp(`targets runtime contract v${RUNTIME_CONTRACT_VERSION - 1}`)]
+    ])("refuses %s", (_label, fields, message) => {
+        const dir = writeBundle({ ...base, ...fields });
+        expect(() => readBundleManifest(dir)).toThrow(BundleError);
+        expect(() => readBundleManifest(dir)).toThrow(message);
+    });
+
+    it("boots the one that names this runtime's contract", () => {
+        const dir = writeBundle({ ...base, runtime: { range: "^1", builtAgainst: "0.40.0", contract: RUNTIME_CONTRACT_VERSION } });
+        expect(readBundleManifest(dir).runtime.contract).toBe(RUNTIME_CONTRACT_VERSION);
+    });
+});
+
 describe("a newer format than this runtime understands", () => {
     it("refuses to boot rather than half-loading it", () => {
         const dir = writeBundle({

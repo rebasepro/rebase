@@ -463,6 +463,15 @@ export function runtimeLinks(): [string, string][] {
         : [[pkg, pkg]]);
 }
 
+/** Whether the link at `link` resolves to `target`'s real path. False when it dangles. */
+function linksTo(link: string, target: string): boolean {
+    try {
+        return fs.realpathSync(link) === fs.realpathSync(target);
+    } catch {
+        return false;
+    }
+}
+
 /**
  * Collapse a duplicate framework copy in the bundle onto the image's.
  *
@@ -486,8 +495,9 @@ export function runtimeLinks(): [string, string][] {
  * calls for kind `database` disagreed, so importing the driver threw at boot and
  * the pod crash-looped reporting a driver that was installed all along.
  *
- * Safe to repeat: an entry that is already a symlink is left alone, so the
- * container entrypoint having done this first costs one `lstat` per package.
+ * Safe to repeat: an entry that is already a symlink to the image's copy is
+ * left alone, so the container entrypoint having done this first costs one
+ * `lstat` and one `realpath` per package.
  *
  * @param imageModules the runtime image's own `node_modules`. Absent, there is
  *   nothing to dedupe against and this is a no-op — which is the case in every
@@ -529,17 +539,23 @@ export function dedupeRuntimePackages(bundleRoot: string, imageModules: string |
             // So the link is CREATED when it is missing, not only repaired when
             // it is duplicated. Same one-instance outcome, both ways in.
         }
-        // An existing symlink is this fix, already applied.
-        if (stat?.isSymbolicLink()) continue;
+        // An existing symlink to the image's copy is this fix, already
+        // applied. One that resolves anywhere else is stale — dangling,
+        // because another image left it, or into another tree — and is
+        // relinked: skipped, the package would fail to resolve, or load twice.
+        if (stat?.isSymbolicLink() && linksTo(inBundle, provided)) continue;
 
         try {
             fs.mkdirSync(path.dirname(inBundle), { recursive: true });
-            if (stat) fs.rmSync(inBundle, { recursive: true, force: true });
+            if (stat?.isSymbolicLink()) fs.unlinkSync(inBundle);
+            else if (stat) fs.rmSync(inBundle, { recursive: true, force: true });
             fs.symlinkSync(provided, inBundle, "dir");
             deduped.push(pkg);
-            logger.info(stat
-                ? "Deduped a bundle package onto the runtime's own copy"
-                : "Linked the runtime's own copy into the bundle", { package: pkg });
+            logger.info(stat?.isSymbolicLink()
+                ? "Relinked a bundle package whose link resolved elsewhere onto the runtime's own copy"
+                : stat
+                    ? "Deduped a bundle package onto the runtime's own copy"
+                    : "Linked the runtime's own copy into the bundle", { package: pkg });
         } catch (error: unknown) {
             logger.warn("Could not link a bundle package; custom functions may not see the runtime", {
                 package: pkg,

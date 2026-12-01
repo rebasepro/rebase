@@ -220,8 +220,19 @@ export function readBundleManifest(bundleDir: string): CorabaseBundleManifest {
     // collections, and format 3 is where tables begin.
     refuseLegacyLayout(manifest, manifestPath);
 
-    const contract = manifest.runtime?.contract;
-    if (typeof contract === "number" && contract !== RUNTIME_CONTRACT_VERSION) {
+    // Required, and a whole number: a manifest with no runtime block, no
+    // contract, or one written as "3" says nothing this runtime can check,
+    // and a bundle that cannot be shown to target this contract is not booted
+    // on the chance that it does.
+    const contract: unknown = manifest.runtime?.contract;
+    if (typeof contract !== "number" || !Number.isInteger(contract)) {
+        throw new BundleError(
+            `${manifestPath} declares no runtime contract (runtime.contract is ${JSON.stringify(contract ?? null)}); ` +
+            `this runtime implements v${RUNTIME_CONTRACT_VERSION}.`,
+            "Rebuild the bundle with `cora build`."
+        );
+    }
+    if (contract !== RUNTIME_CONTRACT_VERSION) {
         throw new BundleError(
             `This bundle targets runtime contract v${contract}, but this runtime implements v${RUNTIME_CONTRACT_VERSION}.`,
             contract > RUNTIME_CONTRACT_VERSION

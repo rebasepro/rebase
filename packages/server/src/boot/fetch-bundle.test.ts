@@ -785,6 +785,31 @@ describe("dedupeRuntimePackages", () => {
         expect(dedupeRuntimePackages(bundle, image)).toEqual([]);
     });
 
+    /**
+     * A link counts only when it resolves to the image's copy. One left by
+     * another image dangles once that image's `/app` is gone; one into another
+     * tree loads a second copy. Skipping either left the package unresolvable,
+     * or duplicated, behind a container that reported itself healthy.
+     */
+    it("relinks a dangling link, and one that resolves into another tree", () => {
+        const image = imageWith("@corabase/server");
+        const bundle = path.join(scratch, "bundle");
+        const dangling = path.join(bundle, "node_modules", "@rebasepro", "server");
+        fs.mkdirSync(path.dirname(dangling), { recursive: true });
+        fs.symlinkSync(path.join(scratch, "gone", "@corabase", "server"), dangling, "dir");
+        const foreign = path.join(bundle, "node_modules", "@corabase", "server");
+        const elsewhere = path.join(scratch, "elsewhere", "server");
+        fs.mkdirSync(elsewhere, { recursive: true });
+        fs.mkdirSync(path.dirname(foreign), { recursive: true });
+        fs.symlinkSync(elsewhere, foreign, "dir");
+
+        expect(dedupeRuntimePackages(bundle, image)).toEqual(["@corabase/server", "@rebasepro/server"]);
+        for (const link of [dangling, foreign]) {
+            expect(fs.lstatSync(link).isSymbolicLink()).toBe(true);
+            expect(fs.realpathSync(link)).toBe(fs.realpathSync(path.join(image, "@corabase/server")));
+        }
+    });
+
     it("links hono, which the bundler strips, so a plain Hono function can import it", () => {
         // `import { Hono } from "hono"` in /bundle/backend/functions/x.js walks
         // up through /bundle and never reaches the image's /app/node_modules.

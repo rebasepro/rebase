@@ -247,14 +247,14 @@ const staged: string[] = [];
  * on loading: they import `loadCollectionsFromDirectory`, which the runtime no
  * longer exports.) 0.31.0 is the first published driver that builds format 3.
  *
- * Empty again since runtime contract 3 (0.40), for the same reason: 0.31.0
+ * Restarted at 0.40.0 by runtime contract 3, for the same reason: 0.31.0
  * through 0.39.x build contract-2 bundles, which this runtime refuses at
  * manifest read (`format3-tables` asserts it), so no accepted bundle carries
  * one. Run here they would provision an empty `cora.users` beside a database's
- * real `rebase.users` — the reason for the contract. 0.40.0 is the first entry
- * once it is published.
+ * real `rebase.users` — the reason for the contract. 0.40.0 is the first
+ * published driver that builds a contract-3 bundle.
  */
-const DRIVER_SKEW: string[] = [];
+const DRIVER_SKEW: string[] = ["0.40.0"];
 
 /**
  * The fixture the skew pass exercises — current format, real tables, real
