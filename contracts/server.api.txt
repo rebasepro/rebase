@@ -689,6 +689,10 @@ const INCLUDE_COUNT_KEY
 const JSON_FIELD_BRAND
 const JUNCTION_PIVOT_KEY
 const KEY_MANAGEMENT_SCOPES
+const LEGACY_CORABASE_ADMIN_REQUEST_ROLE
+const LEGACY_CORABASE_ADMIN_ROLE
+const LEGACY_CORABASE_SCHEMA
+const LEGACY_CORABASE_USER_ROLE
 const LEGACY_LAYOUT_REMEDY
 const LEGACY_RLS_JWT_SQL
 const LEGACY_RLS_ROLES_SQL
@@ -860,6 +864,7 @@ function resourceKinds
 function resourceToDataSource
 function resourceToStorageSource
 function rewriteLegacyRlsFunctions
+function rewriteRebaseRlsFunctions
 function roleNameProblem
 function rulePatches
 function scopeAcceptsTarget
@@ -890,6 +895,7 @@ function topic
 function uiTablePreferencesProblems
 function unsupportedMethod
 function usesLegacyRlsFunctions
+function usesRebaseRlsFunctions
 function validateScopes
 function validateStaticRedirect
 function validateStaticRoute

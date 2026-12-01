@@ -328,9 +328,15 @@ async function syncCompatFunctions(session: RawSqlRunner): Promise<void> {
         // Recreated only when the function it mirrors changed: the digest of
         // that function's definition rides on the compatibility one's comment.
         const stamp = `${COMPAT_SCHEMA_MARKER} ${String(fn.digest)}`;
+        // Looked up in the catalog, not with to_regprocedure: the identity
+        // arguments carry parameter names (`p_queue text`), which a
+        // regprocedure literal refuses as a syntax error.
         const [existing] = await session(`
-            SELECT to_regprocedure(${literal(target)}) IS NOT NULL AS present,
-                   obj_description(to_regprocedure(${literal(target)}), 'pg_proc') AS note
+            SELECT true AS present, obj_description(p.oid, 'pg_proc') AS note
+            FROM pg_proc p
+            WHERE p.pronamespace = to_regnamespace('${LEGACY_CORABASE_SCHEMA}')
+              AND p.proname = ${literal(name)}
+              AND pg_get_function_identity_arguments(p.oid) = ${literal(identity)}
         `);
         if (existing?.present === true && existing.note === stamp) continue;
         const modes = (Array.isArray(fn.modes) ? fn.modes : []).map(String);

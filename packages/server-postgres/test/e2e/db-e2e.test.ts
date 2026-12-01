@@ -178,7 +178,7 @@ describe("Database migration E2E", () => {
         const tablesAfterMigrate = await dbClient.query(`
             SELECT table_schema, table_name
             FROM information_schema.tables
-            WHERE table_schema IN ('public', 'rebase')
+            WHERE table_schema IN ('public', 'cora')
             ORDER BY table_schema, table_name
         `);
         const tableList = tablesAfterMigrate.rows.map(
@@ -188,7 +188,7 @@ describe("Database migration E2E", () => {
         console.log("[e2e] Tables after migrate:", tableList);
         expect(tableList).toContain("public.tasks");
 
-        // Verify atlas_schema_revisions is in the rebase schema, NOT public
+        // Verify atlas_schema_revisions is in the cora schema, NOT public
         expect(tableList).toContain("cora.atlas_schema_revisions");
         expect(tableList.filter(t => t === "public.atlas_schema_revisions")).toHaveLength(0);
 
@@ -373,12 +373,12 @@ describe("Database migration E2E", () => {
      * The day-one path on a server of your own: boot (or `db push`) has made
      * the tables, `db generate` writes a baseline migration that creates them,
      * and `db migrate` stops before Atlas runs, naming the tables already there.
-     * The refused run must leave no revisions table outside `rebase` — on the
+     * The refused run must leave no revisions table outside `cora` — on the
      * managed database a failed one left one in `public` that failed every
      * later run, `--baseline` included — and the `--baseline` it names must
      * then work.
      */
-    it("on a database boot provisioned, names --baseline, leaves nothing outside `rebase`, and the baseline works", async () => {
+    it("on a database boot provisioned, names --baseline, leaves nothing outside `cora`, and the baseline works", async () => {
         const cliScript = resolveCliScript();
         const tsxBin = path.join(monorepoRoot, "node_modules", ".bin", "tsx");
         await dbClient.query("CREATE DATABASE booted");
@@ -416,13 +416,13 @@ describe("Database migration E2E", () => {
             expect(failed.all).toContain("records no migration as applied. Nothing was run.");
             expect(failed.all).toContain("\"tasks\"");
             expect(failed.all).toContain(`cora db migrate --baseline ${version}`);
-            expect((await revisionTables()).filter(schema => schema !== "rebase")).toEqual([]);
+            expect((await revisionTables()).filter(schema => schema !== "cora")).toEqual([]);
 
             const baselined = await run("db", "migrate", "--baseline", version);
             expect(baselined.exitCode).toBe(0);
             expect((await booted.query("SELECT version FROM cora.atlas_schema_revisions")).rows
                 .map((row: { version: string }) => row.version)).toEqual([version]);
-            expect(await revisionTables()).toEqual(["rebase"]);
+            expect(await revisionTables()).toEqual(["cora"]);
         } finally {
             await booted.end();
         }

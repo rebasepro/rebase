@@ -11,6 +11,20 @@ La traducción está pendiente. El contenido siguiente está en inglés.
 
 ## [Unreleased]
 
+### Breaking
+
+- **The database side is renamed to cora as well: the schema, the RLS helpers and the roles.** The schema Corabase owns is `cora` (`cora.users`, `cora.api_keys`, `cora.schema_meta`, …), policies call `cora.uid()`, `cora.roles()`, `cora.jwt()` and `cora.is_anonymous()`, and requests run as `cora_user`, with `cora_admin`, `cora_admin_request` and `cora_user_admin` behind them. `CORABASE_SCHEMA`, `CORABASE_USER_ROLE`, `CORABASE_ADMIN_ROLE` and `CORABASE_ADMIN_REQUEST_ROLE` carry the new values, and their `REBASE_*` aliases follow them; `LEGACY_CORABASE_*` name the old ones. See [Upgrading 0.39 → 0.40](https://corabase.dev/docs/upgrading/0-39-to-0-40/).
+
+  An existing database moves in place, at the first boot that provisions, `cora db push` or `cora db migrate`: `ALTER SCHEMA rebase RENAME TO cora`, in one transaction under an advisory lock. A rename keeps every object's OID, and Postgres stores a policy, a view, a default and a trigger by the OIDs of what they call, so a policy compiled as `rebase.uid() IS NULL` reads back as `cora.uid() IS NULL` with nothing rewritten. Policy names do not move either: they hash a rule's source, never the schema it compiles to.
+
+  What a rename cannot reach is SQL kept as text — a function whose body is a string, a file in `backend/sql`, a migration, a process of the previous release still serving during a rolling deploy. For those the database keeps `rebase` as a compatibility schema: a wrapper for every function in `cora` (`rebase.uid()` is `SELECT cora.uid()`, which the planner inlines, so a policy calling it plans as one calling `cora.uid()`) and a copy of every trigger function, with the same `EXECUTE` grants; a view `rebase.schema_meta`, always; and, at the move, a view over every table that moved (`security_invoker` from PostgreSQL 15, with the table's grants; before 15 owner-only). A later release removes it.
+
+  The auth schema stamp is 3. A runtime of 0.39 or earlier reads it through `rebase.schema_meta`, and refuses to boot before it creates anything, rather than finding no stamp and provisioning a second, empty `rebase.users` beside the real one. To roll back, run `cora db schema-rename --revert` with 0.40 first (it drops the compatibility schema, `RESTRICT`, renames `cora` back and lowers the stamp to 2), then deploy 0.39.
+
+  The roles belong to the cluster, so nothing drops, renames or alters an old one. A database whose requests ran as `rebase_user`, with no `rls.requestRole` set, moves to `cora_user`: every grant `rebase_user` holds in it is copied, a policy whose `TO` list names it gets `cora_user` beside it, and `rebase_user` keeps its grants for processes of the previous release. From PostgreSQL 16, `rebase_admin` and `rebase_admin_request` are made to inherit `cora_admin` and `cora_admin_request`, so those processes' admin requests still pass the new policies. When the connection cannot create `cora_user` and it does not exist, the boot refuses before renaming anything and prints the SQL that creates the roles; `CORABASE_RLS_REQUEST_ROLE=rebase_user` keeps the old role instead. On Corabase Cloud, the control plane creates the `cora_*` roles on every cluster before the 0.40 runtime reaches it.
+
+  In your code, nothing has to change at once. `schema: "rebase"` on a table (every scaffold's users table) reads as `cora`, and raw SQL in a rule that calls `rebase.uid()` and friends is rewritten on compile, with a warning naming the rule. An unnamed rule's policy is re-created under a new name when you change its SQL; a rule with a `name` keeps it.
+
 ## [0.39.0] - 2026-11-30
 
 ### Breaking

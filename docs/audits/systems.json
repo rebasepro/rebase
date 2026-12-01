@@ -71,6 +71,7 @@
         "packages/server-postgres/src/process-entry.ts",
         "packages/server-postgres/src/database-target.ts",
         "packages/server-postgres/src/db-subcommands.ts",
+        "packages/server-postgres/src/schema-rename-cli.ts",
         "packages/server-postgres/src/tsx-loader.ts",
         "packages/server-postgres/src/generated-sql.ts",
         "packages/server-postgres/src/branch-*.ts",
