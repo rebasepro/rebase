@@ -7,7 +7,7 @@ import fs from "fs";
 import inquirer from "inquirer";
 import os from "os";
 import path from "path";
-import { execa } from "execa";
+import { execa, type Options } from "execa";
 import {
     requireProjectRoot,
     requireBackendDir,
@@ -598,16 +598,18 @@ export async function spawnDriverCli(
     // One spawn: the interpreter rule above must not be copied (see the
     // driver-cli-surface gate). Offering Atlas a dev database only adds the
     // IPC channel and the variable that tells the driver to ask on it.
-    const driver = execa(command, [...prefix, pluginCli, ...childArgs], {
-        cwd: backendDir,
-        stdio,
-        env: serve ? { ...env, [ATLAS_DEV_DATABASE_REQUEST_ENV]: "1" } : env,
-        ipc: Boolean(serve)
-    });
+    const spawnDriver = <O extends Options>(spawnOptions: O) =>
+        execa(command, [...prefix, pluginCli, ...childArgs], spawnOptions);
     if (!serve) {
-        await driver;
+        await spawnDriver({ cwd: backendDir, stdio, env });
         return;
     }
+    const driver = spawnDriver({
+        cwd: backendDir,
+        stdio,
+        env: { ...env, [ATLAS_DEV_DATABASE_REQUEST_ENV]: "1" },
+        ipc: true
+    });
     const answering = answerAtlasDevDatabaseRequests(driver, serve);
     try {
         await driver;
