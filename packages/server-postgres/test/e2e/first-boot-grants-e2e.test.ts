@@ -137,7 +137,7 @@ describe("first boot on an empty database (E2E)", () => {
         expect(saved).toMatchObject({ title: "first order" });
 
         const { rows } = await observer.query(
-            "SELECT action FROM cora.entity_history WHERE table_name = 'orders'"
+            "SELECT action FROM corabase.entity_history WHERE table_name = 'orders'"
         );
         expect(rows.map(r => r.action)).toEqual(["create"]);
     });

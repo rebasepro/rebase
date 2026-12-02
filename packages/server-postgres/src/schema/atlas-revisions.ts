@@ -1,14 +1,14 @@
 /**
  * Atlas's revisions table on the managed development database, made by Corabase.
  *
- * `cora db migrate` passes `--revisions-schema cora`, so Atlas keeps its
- * history in `cora.atlas_schema_revisions`. Atlas finds that table by
+ * `cora db migrate` passes `--revisions-schema corabase`, so Atlas keeps its
+ * history in `corabase.atlas_schema_revisions`. Atlas finds that table by
  * qualified name, but creates it through a second connection whose startup
- * message sets `search_path=cora`, with an unqualified `CREATE TABLE`. The
+ * message sets `search_path=corabase`, with an unqualified `CREATE TABLE`. The
  * managed database is one PGlite session that every connection shares, so a
  * connection's own `search_path` is never applied: the table landed in
  * `public`, the read that followed failed on `relation
- * "cora.atlas_schema_revisions" does not exist (42P01)`, and every later run
+ * "corabase.atlas_schema_revisions" does not exist (42P01)`, and every later run
  * failed on `relation "atlas_schema_revisions" already exists (42P07)`, with or
  * without `--baseline`.
  *
@@ -24,9 +24,9 @@
  */
 import { withAppClient } from "../cli-helpers";
 
-/** Atlas's revisions table, in the schema `--revisions-schema cora` names. */
-export const ATLAS_REVISIONS_TABLE_SQL = `CREATE SCHEMA IF NOT EXISTS "cora";
-CREATE TABLE IF NOT EXISTS "cora"."atlas_schema_revisions" (
+/** Atlas's revisions table, in the schema `--revisions-schema corabase` names. */
+export const ATLAS_REVISIONS_TABLE_SQL = `CREATE SCHEMA IF NOT EXISTS "corabase";
+CREATE TABLE IF NOT EXISTS "corabase"."atlas_schema_revisions" (
     "version" character varying NOT NULL,
     "description" character varying NOT NULL,
     "type" bigint NOT NULL DEFAULT 2,
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS "cora"."atlas_schema_revisions" (
     PRIMARY KEY ("version")
 );`;
 
-/** Create `cora.atlas_schema_revisions` if it is not there yet. */
+/** Create `corabase.atlas_schema_revisions` if it is not there yet. */
 export async function ensureAtlasRevisionsTable(databaseUrl: string): Promise<void> {
     await withAppClient(databaseUrl, client => client.query(ATLAS_REVISIONS_TABLE_SQL));
 }

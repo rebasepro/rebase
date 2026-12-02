@@ -96,7 +96,7 @@ describe("the connection flags each subcommand needs", () => {
         const argv = build("migrate", ["apply", "--dir", "file://drizzle/migrations"], []);
         expect(argv).toEqual([
             "migrate", "apply", "--dir", "file://drizzle/migrations",
-            "--url", URL, "--revisions-schema", "cora", "--allow-dirty"
+            "--url", URL, "--revisions-schema", "corabase", "--allow-dirty"
         ]);
     });
 
@@ -108,14 +108,14 @@ describe("the connection flags each subcommand needs", () => {
         const argv = build("migrate", ["apply", "--dir", "file://drizzle/migrations", "--baseline", "20260101000000"], []);
         expect(argv).toEqual([
             "migrate", "apply", "--dir", "file://drizzle/migrations", "--baseline", "20260101000000",
-            "--url", URL, "--revisions-schema", "cora"
+            "--url", URL, "--revisions-schema", "corabase"
         ]);
         expect(argv).not.toContain("--allow-dirty");
     });
 
     it("`migrate status` gets the revisions schema but not --allow-dirty", () => {
         const argv = build("migrate", ["status"], []);
-        expect(argv).toEqual(["migrate", "status", "--url", URL, "--revisions-schema", "cora"]);
+        expect(argv).toEqual(["migrate", "status", "--url", URL, "--revisions-schema", "corabase"]);
     });
 
     it("`migrate set` gets the target and the revisions schema, so it edits the history `migrate apply` reads", () => {
@@ -124,7 +124,7 @@ describe("the connection flags each subcommand needs", () => {
         const argv = build("migrate", ["set", "20261013201353", "--dir", "file://drizzle/migrations"], []);
         expect(argv).toEqual([
             "migrate", "set", "20261013201353", "--dir", "file://drizzle/migrations",
-            "--url", URL, "--revisions-schema", "cora"
+            "--url", URL, "--revisions-schema", "corabase"
         ]);
     });
 
@@ -162,7 +162,7 @@ describe("migrate on a single-session database", () => {
     it("`migrate apply` skips the advisory lock, which one shared session cannot hold against anyone", () => {
         expect(managed("migrate", ["apply", "--dir", "file://drizzle/migrations"])).toEqual([
             "migrate", "apply", "--dir", "file://drizzle/migrations",
-            "--url", URL, "--revisions-schema", "cora", "--allow-dirty", "--skip-lock"
+            "--url", URL, "--revisions-schema", "corabase", "--allow-dirty", "--skip-lock"
         ]);
         expect(managed("migrate", ["apply", "--dir", "file://d", "--baseline", "20260101000000"])).toContain("--skip-lock");
         expect(managed("migrate", ["apply", "--dir", "file://d", "--dry-run"])).toContain("--skip-lock");
@@ -175,22 +175,22 @@ describe("migrate on a single-session database", () => {
     // `migrate set` takes no `--skip-lock`, and opened three connections: its
     // own, the lock's, and a second client for `--revisions-schema`. Beside a
     // dev server's two, the third was closed unanswered — `EOF`, five times
-    // out of five, on every second `--baseline`. Bound to the `cora` schema
+    // out of five, on every second `--baseline`. Bound to the `corabase` schema
     // the revisions table is in, it needs no second client: two connections.
     it("`migrate set` is bound to the revisions schema instead of opening a second client for it", () => {
         expect(managed("migrate", ["set", "20260101000000", "--dir", "file://d"])).toEqual([
-            "migrate", "set", "20260101000000", "--dir", "file://d", "--url", `${URL}?search_path=cora`
+            "migrate", "set", "20260101000000", "--dir", "file://d", "--url", `${URL}?search_path=corabase`
         ]);
         expect(managed("migrate", ["set", "1", "--dir", "file://d"])).not.toContain("--revisions-schema");
         // Whatever the URL already carries is kept, and a search_path it names is replaced.
         expect(buildAtlasArgs({
             domain: "migrate", args: ["set", "1"], url: `${URL}?sslmode=disable&search_path=public`, devUrl: DEV_URL, singleSession: true
-        })).toContain(`${URL}?sslmode=disable&search_path=cora`);
+        })).toContain(`${URL}?sslmode=disable&search_path=corabase`);
     });
 
     it("a real server's `migrate set` keeps its URL and names the revisions schema", () => {
         expect(build("migrate", ["set", "1", "--dir", "file://d"], [])).toEqual([
-            "migrate", "set", "1", "--dir", "file://d", "--url", URL, "--revisions-schema", "cora"
+            "migrate", "set", "1", "--dir", "file://d", "--url", URL, "--revisions-schema", "corabase"
         ]);
     });
 

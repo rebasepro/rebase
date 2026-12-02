@@ -164,7 +164,7 @@ owner: "rebase" });
             process.exitCode = exitCode;
         }
         const text = printed.join("\n");
-        expect(text).toMatch(/cannot move it to "cora": the schema belongs to "rebase"/);
+        expect(text).toMatch(/cannot move it: the schema belongs to "rebase"/);
         expect(text).toMatch(/cora db schema-rename --database-url/);
         expect(await schemas(url)).toEqual({ cora: false,
 legacy: true,

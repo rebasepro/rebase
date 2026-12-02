@@ -11,7 +11,7 @@ export function createPostgresAdapter(pgConfig: PostgresDriverConfig): DatabaseA
     return {
         type: bootstrapper.type,
 
-        // Built-in auth's own table (`cora.users`), served when the project
+        // Built-in auth's own table (`corabase.users`), served when the project
         // declares no auth table. A value, not a method, so the forwarding
         // sweep does not see it: forwarded by hand, and tested by name.
         defaultAuthTable: bootstrapper.defaultAuthTable,

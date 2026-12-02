@@ -104,14 +104,14 @@ describe("Cron slot claiming across instances (E2E)", () => {
 
     const countClaims = async (jobId: string) => {
         const { rows } = await inspector.query(
-            "SELECT count(*)::int AS n FROM cora.cron_claims WHERE job_id = $1", [jobId]
+            "SELECT count(*)::int AS n FROM corabase.cron_claims WHERE job_id = $1", [jobId]
         );
         return rows[0].n as number;
     };
 
     const countLogs = async (jobId: string) => {
         const { rows } = await inspector.query(
-            "SELECT count(*)::int AS n FROM cora.cron_logs WHERE job_id = $1", [jobId]
+            "SELECT count(*)::int AS n FROM corabase.cron_logs WHERE job_id = $1", [jobId]
         );
         return rows[0].n as number;
     };
@@ -136,8 +136,8 @@ describe("Cron slot claiming across instances (E2E)", () => {
             await Promise.all(instances.map(i => i.store.ensureTable()));
 
             const { rows } = await inspector.query(
-                `SELECT to_regclass('cora.cron_logs')   IS NOT NULL AS logs,
-                        to_regclass('cora.cron_claims') IS NOT NULL AS claims`
+                `SELECT to_regclass('corabase.cron_logs')   IS NOT NULL AS logs,
+                        to_regclass('corabase.cron_claims') IS NOT NULL AS claims`
             );
             expect(rows[0].logs).toBe(true);
             expect(rows[0].claims).toBe(true);
@@ -169,8 +169,8 @@ describe("Cron slot claiming across instances (E2E)", () => {
             await Promise.all(instances.map(i => i.store.ensureTable()));
 
             const { rows } = await inspector.query(
-                `SELECT has_table_privilege($1, 'cora.cron_claims', 'INSERT') AS can_claim,
-                        has_table_privilege($1, 'cora.cron_logs',   'SELECT') AS can_read_logs`,
+                `SELECT has_table_privilege($1, 'corabase.cron_claims', 'INSERT') AS can_claim,
+                        has_table_privilege($1, 'corabase.cron_logs',   'SELECT') AS can_read_logs`,
                 [CORABASE_USER_ROLE]
             );
             expect(rows[0].can_claim).toBe(false);
@@ -247,7 +247,7 @@ describe("Cron slot claiming across instances (E2E)", () => {
             const legitimate = nextJobId("near-future");
 
             await inspector.query(
-                `INSERT INTO cora.cron_claims (job_id, slot) VALUES
+                `INSERT INTO corabase.cron_claims (job_id, slot) VALUES
                  ($1, now() + interval '10 minutes'),
                  ($2, now() + interval '1 minute')`,
                 [stranded, legitimate]
@@ -276,7 +276,7 @@ describe("Cron slot claiming across instances (E2E)", () => {
             const recent = nextJobId("retained");
 
             await inspector.query(
-                `INSERT INTO cora.cron_claims (job_id, slot, claimed_at) VALUES
+                `INSERT INTO corabase.cron_claims (job_id, slot, claimed_at) VALUES
                  ($1, now() - interval '9 days', now() - interval '9 days'),
                  ($1, now() - interval '8 days', now() - interval '8 days'),
                  ($2, now() - interval '1 day',  now() - interval '1 day')`,
@@ -304,13 +304,13 @@ describe("Cron slot claiming across instances (E2E)", () => {
             await inspector.query(
                 `ALTER DEFAULT PRIVILEGES IN SCHEMA cora GRANT ALL ON TABLES TO ${CORABASE_USER_ROLE}`
             );
-            await inspector.query("DROP TABLE IF EXISTS cora.cron_claims, cora.cron_logs");
+            await inspector.query("DROP TABLE IF EXISTS corabase.cron_claims, corabase.cron_logs");
 
             await instances[0].store.ensureTable();
 
             const { rows } = await inspector.query(
-                `SELECT has_table_privilege($1, 'cora.cron_claims', 'INSERT') AS can_claim,
-                        has_table_privilege($1, 'cora.cron_logs',   'SELECT') AS can_read_logs`,
+                `SELECT has_table_privilege($1, 'corabase.cron_claims', 'INSERT') AS can_claim,
+                        has_table_privilege($1, 'corabase.cron_logs',   'SELECT') AS can_read_logs`,
                 [CORABASE_USER_ROLE]
             );
             expect(rows[0].can_claim).toBe(false);
@@ -426,7 +426,7 @@ describe("Cron slot claiming across instances (E2E)", () => {
                         jobId === uncoordinated
                             ? true
                             : instance.store.tryClaimRun!(jobId, slot),
-                    // The run lease (`cora.cron_job_state`) is the second
+                    // The run lease (`corabase.cron_job_state`) is the second
                     // cross-process guard: a scheduled run takes it too, so a
                     // control that neutralised only the slot claim still ran
                     // once per lease window — 1 to 5 times, by timing.
@@ -483,7 +483,7 @@ describe("Cron slot claiming across instances (E2E)", () => {
             expect(await countLogs(uncoordinated)).toBe(INSTANCES);
 
             const { rows } = await inspector.query(
-                "SELECT slot FROM cora.cron_claims WHERE job_id = $1", [coordinated]
+                "SELECT slot FROM corabase.cron_claims WHERE job_id = $1", [coordinated]
             );
             expect(rows).toHaveLength(1);
             expect(new Date(rows[0].slot).toISOString()).toBe(slot.toISOString());

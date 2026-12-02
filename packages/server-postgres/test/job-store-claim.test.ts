@@ -3,7 +3,7 @@
  * has handlers for.
  *
  * A claim spends an attempt. During a rolling deploy the instances still on
- * older code poll the same `cora.jobs` as the updated ones, and when their
+ * older code poll the same `corabase.jobs` as the updated ones, and when their
  * claim took every runnable row, a job whose task only the new code
  * implements was dead-lettered by the old pods — "No handler registered" —
  * before an updated peer got to it. The worker's unit tests use an in-memory

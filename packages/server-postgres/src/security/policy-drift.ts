@@ -350,7 +350,7 @@ function adminRequestCompanions(compiledTables: readonly CompiledTable[]): Map<s
  * from the framework's own definition (`BackendBootstrapper.defaultAuthTable`).
  * Not the project's to describe, so never reported as orphans of it.
  */
-const BUILT_IN_AUTH_TABLES = new Set(["cora.users"]);
+const BUILT_IN_AUTH_TABLES = new Set(["corabase.users"]);
 
 const sameRoles = (a: string[], b: string[]) =>
     a.length === b.length && [...a].sort().join(",") === [...b].sort().join(",");

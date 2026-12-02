@@ -111,7 +111,7 @@ describe("the 0.40 request-role move over objects another role owns", () => {
 });
 
 describe("recordRequestRoles on a database still on the rebase schema", () => {
-    it("refuses to create cora beside it, and creates nothing", async () => {
+    it("refuses to create corabase beside it, and creates nothing", async () => {
         const pg = new PGlite();
         await pg.waitReady;
         try {
@@ -119,8 +119,26 @@ describe("recordRequestRoles on a database still on the rebase schema", () => {
                 CREATE SCHEMA rebase;
                 CREATE TABLE rebase.schema_meta (key text PRIMARY KEY, value text NOT NULL, updated_at timestamptz DEFAULT now() NOT NULL);
             `);
-            await expect(recordRequestRoles(run(pg), ["acme_user"])).rejects.toThrow(/still has the pre-0\.40 "rebase" schema/);
-            const { rows } = await pg.query<{ present: boolean }>("SELECT to_regnamespace('cora') IS NOT NULL AS present");
+            await expect(recordRequestRoles(run(pg), ["acme_user"])).rejects.toThrow(/still keeps Corabase's tables in the "rebase" or "cora" schema/);
+            const { rows } = await pg.query<{ cora: boolean; corabase: boolean }>(
+                "SELECT to_regnamespace('cora') IS NOT NULL AS cora, to_regnamespace('corabase') IS NOT NULL AS corabase"
+            );
+            expect(rows[0]).toEqual({ cora: false, corabase: false });
+        } finally {
+            await pg.close();
+        }
+    });
+
+    it("refuses to create corabase beside the tables 0.40 and 0.41 keep in cora, and creates nothing", async () => {
+        const pg = new PGlite();
+        await pg.waitReady;
+        try {
+            await pg.exec(`
+                CREATE SCHEMA cora;
+                CREATE TABLE cora.schema_meta (key text PRIMARY KEY, value text NOT NULL, updated_at timestamptz DEFAULT now() NOT NULL);
+            `);
+            await expect(recordRequestRoles(run(pg), ["acme_user"])).rejects.toThrow(/still keeps Corabase's tables in the "rebase" or "cora" schema/);
+            const { rows } = await pg.query<{ present: boolean }>("SELECT to_regnamespace('corabase') IS NOT NULL AS present");
             expect(rows[0].present).toBe(false);
         } finally {
             await pg.close();

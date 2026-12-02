@@ -116,7 +116,7 @@ describe("doctor and boot agree about schema drift", () => {
         warnSpy = jest.spyOn(console, "warn").mockImplementation(() => undefined);
         mockDb = new PGlite();
         await mockDb.waitReady;
-        await mockDb.exec('CREATE SCHEMA IF NOT EXISTS "cora";');
+        await mockDb.exec('CREATE SCHEMA IF NOT EXISTS "cora"; CREATE SCHEMA IF NOT EXISTS "corabase";');
         // The table as it was, with a row in it, then boot's additive ensure
         // for the renamed property — which adds `contact_email` and leaves
         // `email` alone, as the boot of `cora dev` does.

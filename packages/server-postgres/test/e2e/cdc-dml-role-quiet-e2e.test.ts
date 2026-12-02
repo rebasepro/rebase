@@ -92,9 +92,9 @@ describe("a DML-only role, capture off, on a moved database (E2E)", () => {
             CREATE ROLE app LOGIN PASSWORD 'pw' NOSUPERUSER NOCREATEROLE NOCREATEDB;
             GRANT cora_user TO app;
             GRANT CREATE ON DATABASE rebase TO app;
-            GRANT USAGE ON SCHEMA cora, public TO app;
-            GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA cora, public TO app;
-            GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA cora, public TO app;
+            GRANT USAGE ON SCHEMA cora, corabase, public TO app;
+            GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA cora, corabase, public TO app;
+            GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA cora, corabase, public TO app;
         `);
         app = urlAs(container, "app", "pw");
     }, 240_000);

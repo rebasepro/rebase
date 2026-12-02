@@ -13,6 +13,6 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS "users_updated_at_touch" ON "cora"."users";
-CREATE TRIGGER "users_updated_at_touch" BEFORE UPDATE ON "cora"."users" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
+DROP TRIGGER IF EXISTS "users_updated_at_touch" ON "corabase"."users";
+CREATE TRIGGER "users_updated_at_touch" BEFORE UPDATE ON "corabase"."users" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 

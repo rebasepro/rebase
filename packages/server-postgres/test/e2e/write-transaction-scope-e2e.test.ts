@@ -13,7 +13,7 @@
  *
  * The fix routes both through the write's own transaction (see
  * `write-transaction-scope.ts`), which runs as the restricted request role —
- * revoked from `cora.jobs` and `cora.entity_history` on purpose — so each
+ * revoked from `corabase.jobs` and `corabase.entity_history` on purpose — so each
  * goes through a narrow `SECURITY DEFINER` function. This suite runs the way
  * production runs: a superuser connection, `ensureAppRole`, `rlsUserRole` set,
  * so every write here is `SET LOCAL ROLE cora_user`.
@@ -70,7 +70,7 @@ const widgetCallbacks: LegacyCollectionCallbacks = {
             seen.enqueued = await queue.enqueue(plan.enqueue.task, { hello: 1 }, { idempotencyKey: plan.enqueue.idempotencyKey });
             // A worker is only another connection.
             seen.jobsVisibleToAnotherConnection = await count(
-                "SELECT count(*)::int AS c FROM cora.jobs WHERE task = $1", [plan.enqueue.task]
+                "SELECT count(*)::int AS c FROM corabase.jobs WHERE task = $1", [plan.enqueue.task]
             );
             seen.role = (await currentWriteScope()?.exec("SELECT current_user AS u"))?.[0]?.u;
         }
@@ -96,7 +96,7 @@ describe("a write's hand-offs share its transaction (E2E)", () => {
             }
         }
         await observer.query(`
-            CREATE SCHEMA IF NOT EXISTS cora;
+            CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;
             CREATE TABLE public.widgets (id varchar PRIMARY KEY, name varchar);
             CREATE TABLE public.notes (id varchar PRIMARY KEY, body varchar);
         `);
@@ -147,13 +147,13 @@ describe("a write's hand-offs share its transaction (E2E)", () => {
             .then(() => null, (e: unknown) => e);
     }
 
-    it("runs the write as the request role, which has no access to cora.jobs", async () => {
+    it("runs the write as the request role, which has no access to corabase.jobs", async () => {
         plan = { enqueue: { task: "role-check" } };
         expect(await saveWidget("w-role")).toBeNull();
 
         expect(seen.role).toBe(CORABASE_USER_ROLE);
         expect(await count(
-            `SELECT count(*)::int AS c WHERE has_table_privilege('${CORABASE_USER_ROLE}', 'cora.jobs', 'INSERT')`
+            `SELECT count(*)::int AS c WHERE has_table_privilege('${CORABASE_USER_ROLE}', 'corabase.jobs', 'INSERT')`
         )).toBe(0);
     });
 
@@ -162,7 +162,7 @@ describe("a write's hand-offs share its transaction (E2E)", () => {
         expect(await saveWidget("w-rollback")).toBeTruthy();
 
         expect(await count("SELECT count(*)::int AS c FROM public.widgets WHERE id = 'w-rollback'")).toBe(0);
-        expect(await count("SELECT count(*)::int AS c FROM cora.jobs WHERE task = 'rolled-back'")).toBe(0);
+        expect(await count("SELECT count(*)::int AS c FROM corabase.jobs WHERE task = 'rolled-back'")).toBe(0);
     });
 
     it("queues it once the write commits, and not a moment before", async () => {
@@ -171,7 +171,7 @@ describe("a write's hand-offs share its transaction (E2E)", () => {
 
         expect(typeof seen.enqueued).toBe("string");
         expect(seen.jobsVisibleToAnotherConnection).toBe(0);
-        expect(await count("SELECT count(*)::int AS c FROM cora.jobs WHERE task = 'committed'")).toBe(1);
+        expect(await count("SELECT count(*)::int AS c FROM corabase.jobs WHERE task = 'committed'")).toBe(1);
     });
 
     it("answers an idempotency clash with null and still commits the write", async () => {
@@ -183,12 +183,12 @@ describe("a write's hand-offs share its transaction (E2E)", () => {
 
         expect(seen.enqueued).toBeNull();
         expect(await count("SELECT count(*)::int AS c FROM public.widgets WHERE id = 'w-idem'")).toBe(1);
-        expect(await count("SELECT count(*)::int AS c FROM cora.jobs WHERE idempotency_key = 'digest:u7'")).toBe(1);
+        expect(await count("SELECT count(*)::int AS c FROM corabase.jobs WHERE idempotency_key = 'digest:u7'")).toBe(1);
     });
 
     it("leaves an enqueue outside any write committing at once", async () => {
         await queue.enqueue("cron-work", {});
-        expect(await count("SELECT count(*)::int AS c FROM cora.jobs WHERE task = 'cron-work'")).toBe(1);
+        expect(await count("SELECT count(*)::int AS c FROM corabase.jobs WHERE task = 'cron-work'")).toBe(1);
     });
 
     it("does not take a read for a write: an afterRead's enqueue commits on its own", async () => {
@@ -197,14 +197,14 @@ describe("a write's hand-offs share its transaction (E2E)", () => {
         const scoped = await driver.withAuth(testUser("u1", ["editor"]));
         // A READ ONLY transaction would refuse the insert with 25006.
         await scoped.fetchCollection({ path: "widgets" });
-        expect(await count("SELECT count(*)::int AS c FROM cora.jobs WHERE task = 'read-notify'")).toBeGreaterThan(0);
+        expect(await count("SELECT count(*)::int AS c FROM corabase.jobs WHERE task = 'read-notify'")).toBeGreaterThan(0);
     });
 
     it("records history once for a committed write", async () => {
         const scoped = await driver.withAuth(testUser("u1", ["editor"]));
         await scoped.save({ path: "notes", values: { id: "n-ok", body: "a" }, status: "new" });
 
-        expect(await count("SELECT count(*)::int AS c FROM cora.entity_history WHERE entity_id = 'n-ok'")).toBe(1);
+        expect(await count("SELECT count(*)::int AS c FROM corabase.entity_history WHERE entity_id = 'n-ok'")).toBe(1);
     });
 
     it("keeps no history for a batch that rolled back after its first row", async () => {
@@ -214,6 +214,6 @@ describe("a write's hand-offs share its transaction (E2E)", () => {
         expect(err).toBeTruthy();
 
         expect(await count("SELECT count(*)::int AS c FROM public.notes WHERE id = 'n-dup'")).toBe(0);
-        expect(await count("SELECT count(*)::int AS c FROM cora.entity_history WHERE entity_id = 'n-dup'")).toBe(0);
+        expect(await count("SELECT count(*)::int AS c FROM corabase.entity_history WHERE entity_id = 'n-dup'")).toBe(0);
     });
 });

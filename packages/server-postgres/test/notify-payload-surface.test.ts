@@ -35,7 +35,7 @@ const NOTIFY_SITES: Record<string, string> = {
         "cora_channel_bus — channel broadcast and presence frames, which clients put on the channel to share",
     "services/channel-history.ts":
         "cora_channel_bus — a retained message's address { kind: broadcast_ref, sid, channel, seq }, never its event, " +
-        "body or sender, whatever its size: the body stays in cora.channel_messages and receivers read it back (pinned below)"
+        "body or sender, whatever its size: the body stays in corabase.channel_messages and receivers read it back (pinned below)"
 };
 
 function sourceFiles(dir: string): string[] {

@@ -135,7 +135,7 @@ export async function preflightDatabase(
         FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
         WHERE n.nspname = ANY(${textArray(schemas)}) AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
           AND (n.nspname, c.relname::text) NOT IN ${managedPairs(options.managedTables)}
-          AND n.nspname <> 'cora'
+          AND n.nspname NOT IN ('corabase', 'cora')
     `);
     const unmanagedCount = Number(unmanaged?.count ?? 0);
     if (unmanagedCount > 0 && settings.grants === "schema") {

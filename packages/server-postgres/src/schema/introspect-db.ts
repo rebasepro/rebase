@@ -45,7 +45,7 @@ async function main() {
             "--data-inference": Boolean,
             "--no-data-inference": Boolean,
             "--from": String,
-            // Also write `backend/schema/users.ts` for `cora.users`.
+            // Also write `backend/schema/users.ts` for `corabase.users`.
             "--users": Boolean,
             "-f": "--force"
         },
@@ -244,11 +244,11 @@ async function main() {
             }
         }
 
-        // The users table auth created (`cora.users`), written as the
+        // The users table auth created (`corabase.users`), written as the
         // project's `defineAuthTable` — only when asked (`--users`). Without
-        // the file the server already serves `cora.users` as the auth table,
+        // the file the server already serves `corabase.users` as the auth table,
         // so Users is a table in the admin either way; the file is how a
-        // project adds columns, roles and hooks to it. Never `cora` itself:
+        // project adds columns, roles and hooks to it. Never `corabase` itself:
         // that schema is auth's.
         if (pgSchema !== DEFAULT_AUTH_TABLE.schema && !generatedFiles.some((file) => file.table === DEFAULT_AUTH_TABLE.table)) {
             const usersPath = path.join(outDir, `${DEFAULT_AUTH_TABLE.table}.ts`);
@@ -261,7 +261,7 @@ async function main() {
             } else if (!writeUsers) {
                 const authMetadata = await readSchemaMetadata(client, DEFAULT_AUTH_TABLE.schema, { forGeneration: true });
                 if (authMetadata.tables.some((row) => row.table_name === DEFAULT_AUTH_TABLE.table)) {
-                    out(chalk.gray("  cora.users is not written: it is served as the users table as it is."));
+                    out(chalk.gray("  corabase.users is not written: it is served as the users table as it is."));
                     out(chalk.gray("  To add columns to it, or roles and hooks, run again with --users."));
                 }
             } else if (fs.existsSync(usersPath) && !force) {
@@ -274,7 +274,7 @@ async function main() {
                     generatedFiles.push({ identifier: usersModule.identifier, table: usersModule.table });
                     out(chalk.green(`  ✓ ${usersPath}`));
                 } else {
-                    outWarn(chalk.yellow("⚠ --users: this database has no cora.users, so there is no users table to write."));
+                    outWarn(chalk.yellow("⚠ --users: this database has no corabase.users, so there is no users table to write."));
                 }
             }
         }

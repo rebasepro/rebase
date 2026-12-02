@@ -364,7 +364,7 @@ describe("door parity: one operation, one answer (E2E)", () => {
     async function observe(id: string, answer: DoorAnswer): Promise<Observed> {
         const stored = await observer.query("SELECT title, deleted_at FROM public.docs WHERE id = $1", [id]);
         const history = await observer.query(
-            `SELECT action, "values" FROM cora.entity_history
+            `SELECT action, "values" FROM corabase.entity_history
              WHERE table_name = 'docs' AND entity_id = $1 ORDER BY updated_at`,
             [id]
         );
@@ -533,7 +533,7 @@ describe("door parity: one operation, one answer (E2E)", () => {
             // reads its date envelopes rather than handing them to Postgres.
             await http("POST", "/docs", { id: "h-3", title: "now", due: "2030-01-01T00:00:00.000Z" });
             const legacy = await observer.query(
-                `INSERT INTO cora.entity_history (table_name, entity_id, action, "values")
+                `INSERT INTO corabase.entity_history (table_name, entity_id, action, "values")
                  VALUES ('docs', 'h-3', 'delete', $1::jsonb) RETURNING id`,
                 [JSON.stringify({ id: "h-3", title: "then", due: { __type: "date", value: DUE }, deletedAt: null })]
             );

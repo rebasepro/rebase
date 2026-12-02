@@ -61,7 +61,7 @@ import {
 } from "./cli-errors";
 import { forAtlas, redactConnectionPasswords } from "./utils/connection-string";
 import { ADMIN_POLICY_ROLE_SQL, dropLegacyAuthSchema, RLS_BOOTSTRAP_SQL, REQUEST_ROLE_FUNCTION_SQL } from "./schema/rls-bootstrap-sql";
-import { declaredRlsPolicyShape, CORABASE_ADMIN_ROLE } from "@corabase/types";
+import { declaredRlsPolicyShape, CORABASE_ADMIN_ROLE, CORABASE_FUNCTION_SCHEMA, CORABASE_TABLE_SCHEMA } from "@corabase/types";
 
 import { describeDestructiveFindings, detectDestructiveStatements, decidePushSafety, destructiveOptInFlag, extractPlanStatements, warnIfYesApprovedDestructive, type DestructiveStatement, type ExistingColumnType } from "./schema/destructive-sql";
 import type { LegacyRename } from "./schema/push-legacy-renames";
@@ -572,25 +572,32 @@ const DB_FLAGS = {
 } satisfies arg.Spec;
 
 /**
- * The 0.40 move from the `rebase` schema to `cora`, for `db push` and
- * `db migrate` — which reach the database without the server's boot, and
- * would otherwise plan against a schema that is about to be renamed. Under
- * `dryRun` it only says what the real run would do first.
+ * The moves to the current layout — the pre-0.40 `rebase` schema to `cora`,
+ * and the tables from `cora` to `corabase` — for `db push` and `db migrate`,
+ * which reach the database without the server's boot, and would otherwise
+ * plan against schemas that are about to change. Under `dryRun` it only says
+ * what the real run would do first.
  *
- * @returns whether the database is still on the `rebase` schema, which is only
- * ever the case under `dryRun`: the plan read from it is not the plan the real
- * push runs after the move.
+ * @returns whether the database still has to move, which is only ever the case
+ * under `dryRun`: the plan read from it is not the plan the real push runs
+ * after the move.
  */
 async function moveToCoraSchemaForCli(databaseUrl: string, options: { dryRun: boolean }): Promise<boolean> {
     const { prepareCoraSchema } = await import("./schema/cora-schema-boot");
-    const { readCoraSchemaState } = await import("./schema/legacy-schema");
+    const { readCoraSchemaState, readTableSchemaState } = await import("./schema/legacy-schema");
     const { cliRlsSettings } = await import("./security/rls-settings");
     try {
         return await withAppClient(databaseUrl, async (client) => {
             if (options.dryRun) {
-                const facts = await readCoraSchemaState(async (text) => (await client.query(text)).rows as Record<string, unknown>[]);
+                const run = async (text: string) => (await client.query(text)).rows as Record<string, unknown>[];
+                const facts = await readCoraSchemaState(run);
                 if (facts.state === "legacy") {
-                    out(chalk.yellow("  This database is still on the pre-0.40 rebase schema: the real push moves it to cora first."));
+                    out(chalk.yellow("  This database is still on the pre-0.40 rebase schema: the real push moves it to cora, and its tables to corabase, first."));
+                    out("");
+                    return true;
+                }
+                if ((await readTableSchemaState(run)).state === "pending") {
+                    out(chalk.yellow("  This database still keeps its tables in the cora schema: the real push moves them to corabase first."));
                     out("");
                     return true;
                 }
@@ -963,8 +970,9 @@ async function dbSchemaCommand(
             out("");
             const databaseUrl = target.url;
             if (databaseUrl) await noteMigratedDatabase(databaseUrl);
-            // 0.40: a database still on the `rebase` schema moves to `cora`
-            // before Atlas reads it — or, under --dry-run, is said to.
+            // A database still on `rebase`, or with its tables in `cora`, moves
+            // to the current layout before Atlas reads it — or, under
+            // --dry-run, is said to.
             const pendingSchemaMove = databaseUrl ? await moveToCoraSchemaForCli(databaseUrl, { dryRun }) : false;
             // Skipped under --dry-run: this creates the auth schema and its
             // functions, which is a write. "Show me what would happen" that
@@ -1071,7 +1079,7 @@ async function dbSchemaCommand(
             // cannot show: it has no model for a policy. Read once, here, for
             // the dry run to list and the push to summarize — see
             // `schema/push-policy-plan.ts`. Not read on a database the dry run
-            // has not moved to `cora`: that plan is not the one the push runs
+            // has not moved: that plan is not the one the push runs
             // (`dryRunPolicyPlan`).
             const { plan: policyPlan, deferred: policyPlanDeferred } = databaseUrl
                 ? await dryRunPolicyPlan(pendingSchemaMove, () => readPolicyPushPlan(databaseUrl, schemaDir, { prunePolicies: argsList["--prune-policies"] === true }))
@@ -1249,11 +1257,11 @@ async function dbSchemaCommand(
                 // rebuild below entirely, so a failed apply left the search
                 // columns it had just dropped dropped.
                 //
-                // With the compatibility views over the tables that moved to
-                // `cora` lifted: Atlas manages the app's tables there, and a
-                // `rebase.<table>` view of `SELECT *` refuses every retype and
-                // dropped column on it. A no-op wrapper on a database that
-                // never moved.
+                // With the compatibility views over the framework's tables
+                // lifted: Atlas manages the app's tables in `corabase`, and a
+                // `cora.<table>` or `rebase.<table>` view of `SELECT *` refuses
+                // every retype and dropped column on it. A no-op wrapper on a
+                // database that never moved.
                 atlasApply: async () => {
                     const apply = async (): Promise<void> => {
                         if (databaseUrl && policyBlocked.length > 0) {
@@ -1289,7 +1297,7 @@ async function dbSchemaCommand(
                     // search columns are `ALTER TABLE ... ADD COLUMN`, and a policy
                     // may reference the table they are added to.
                     // A changed `dimensions` retypes the column, which the
-                    // compatibility view over a table moved to `cora` pins.
+                    // compatibility view over a moved table pins.
                     // (Atlas never sees a vector column: excluded.)
                     if (readVectorDdl()) await withCompatViewsLiftedAt(databaseUrl, () => applyVectorDdl(databaseUrl));
                     await applySearchDdl(databaseUrl);
@@ -1319,8 +1327,8 @@ async function dbSchemaCommand(
             });
         } else if (subcommand === "migrate") {
             const databaseUrl = target.url;
-            // 0.40: move a database still on the `rebase` schema first; the
-            // revisions table and every migration after this one live in `cora`.
+            // Move a database to the current layout first; the revisions table
+            // and every migration after this one live in `corabase`.
             if (databaseUrl) await moveToCoraSchemaForCli(databaseUrl, { dryRun: false });
             // `--baseline <version>` records the version as already applied and
             // starts from the next one. The database a Corabase boot has
@@ -1380,8 +1388,8 @@ async function dbSchemaCommand(
                     await runAtlas("migrate", ["set", baseline, "--dir", migrationsDirArg()], schemaDir);
                 }
             }
-            // A migration may retype or drop a column of a table that moved
-            // to `cora`: the compatibility views that pin them are lifted
+            // A migration may retype or drop a column of a table that moved:
+            // the compatibility views that pin them are lifted
             // around it, and put back even when it fails (thrown, not exited,
             // so the restore runs; the failure is already reported).
             const applyMigrations = () => runAtlas(
@@ -1604,9 +1612,9 @@ async function prebuildForeignKeyIndexes(databaseUrl: string, schemaDir: string,
 async function ensureAuthSchemaAndFunctions(databaseUrl: string): Promise<void> {
     try {
         await withAppClient(databaseUrl, async client => {
-            // Creates the `cora` schema as its first statement, which also
-            // covers the schema Atlas puts its revision table in
-            // (`--revisions-schema cora`). That used to need a separate,
+            // Creates the `cora` and `corabase` schemas as its first
+            // statements, which also covers the schema Atlas puts its revision
+            // table in (`--revisions-schema corabase`). That used to need a separate,
             // deliberately migration-stream-excluded statement here, because the
             // helper functions lived in `auth` and creating the framework's schema
             // from the preamble would have made Atlas plan a DROP for it. The
@@ -1693,7 +1701,7 @@ async function lockManagedTables(databaseUrl: string, schemaDir: string): Promis
 }
 
 /**
- * Create the framework auth tables (e.g. `cora.users`) that the generated RLS
+ * Create the framework auth tables (e.g. `corabase.users`) that the generated RLS
  * policies reference, before `applyPolicies` runs. Mirrors what the server does
  * at boot (`PostgresBootstrapper.initializeAuth` → `ensureAuthTablesExist`).
  *
@@ -1705,7 +1713,7 @@ async function lockManagedTables(databaseUrl: string, schemaDir: string): Promis
  */
 /**
  * Record the schema version this push applied, as a provisioning boot does
- * (`cora.schema_meta`, key `collections_schema_version`), computed the way
+ * (`corabase.schema_meta`, key `collections_schema_version`), computed the way
  * the server computes it (`defaultDatabaseSchemaVersion`). Without it a
  * database a push provisioned read as unstamped to every process, and one a
  * pre-0.31 runtime stamped kept its `v1:` version, which every boot reports
@@ -1758,10 +1766,11 @@ async function ensureRlsUserRole(databaseUrl: string, schemaDir: string): Promis
     // change has already landed at this point, so failing the command implies a
     // rollback that did not happen. What is actually lost is the role
     // provisioning, and the message says so and how to finish it by hand.
-    // No `auth`: the RLS helpers live in `cora` now, and a schema the
+    // No `auth`: the RLS helpers live in `cora` now (the tables in
+    // `corabase`), and a schema the
     // framework no longer creates must not be granted on — on a Supabase
     // database that would hand the end-user role USAGE on their auth schema.
-    const schemas = ["public", "cora"];
+    const schemas = ["public", CORABASE_TABLE_SCHEMA, CORABASE_FUNCTION_SCHEMA];
     let rls: typeof import("./security/rls-enforcement");
     try {
         rls = await import("./security/rls-enforcement");
@@ -2917,7 +2926,7 @@ async function runAtlas(
     // The managed database is one session every connection shares, so the
     // `search_path` Atlas gives the connection it creates its revisions table
     // on is never applied, and the table lands in `public` while Atlas reads it
-    // from `cora`. Made here, qualified, Atlas finds it where it looks — see
+    // from `corabase`. Made here, qualified, Atlas finds it where it looks — see
     // `schema/atlas-revisions.ts`.
     if (managedDatabase() && readsRevisions(domain, args)) await ensureAtlasRevisionsTable(databaseUrl);
 

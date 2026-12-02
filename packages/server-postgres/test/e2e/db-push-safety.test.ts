@@ -472,7 +472,7 @@ export const memos = defineTable("memos", {
 
     /**
      * `backend/sql/*.sql` is applied by the push, in name order, recorded by
-     * hash in `cora.sql_files`, and run again only when it changes. Before
+     * hash in `corabase.sql_files`, and run again only when it changes. Before
      * this, nothing applied it: a migrated project kept a note to run its
      * functions and triggers by hand after every push (2026-11-18).
      */
@@ -508,7 +508,7 @@ CREATE TRIGGER memos_shout BEFORE INSERT ON public.memos FOR EACH ROW EXECUTE FU
         expect(first.all ?? "").toMatch(/Applied 2 file\(s\) from backend\/sql/);
         await dbClient.query(`INSERT INTO memos (body) VALUES ('hi')`);
         expect((await dbClient.query(`SELECT body FROM memos`)).rows[0].body).toBe("HI!");
-        const ledger = async () => (await dbClient.query(`SELECT name, hash FROM cora.sql_files ORDER BY name`)).rows as { name: string; hash: string }[];
+        const ledger = async () => (await dbClient.query(`SELECT name, hash FROM corabase.sql_files ORDER BY name`)).rows as { name: string; hash: string }[];
         const recorded = await ledger();
         expect(recorded.map((r) => r.name)).toEqual(["010-functions.sql", "020-trigger.sql"]);
 

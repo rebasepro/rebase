@@ -25,7 +25,7 @@ import {
 let pglite: PGlite;
 let db: NodePgDatabase;
 
-const schema = createAuthSchema("cora");
+const schema = createAuthSchema("corabase");
 const authTables = [
     schema.refreshTokens, schema.passwordResetTokens, schema.appConfig,
     schema.userIdentities, schema.mfaFactors, schema.mfaChallenges,
@@ -47,13 +47,13 @@ afterAll(async () => {
 
 describe("findUnusableAuthTables, on a real database", () => {
     it("finds nothing wrong with the tables a provisioning run creates", async () => {
-        expect(await findUnusableAuthTables(db, [usersExpectation("\"cora\".\"users\""), ...authTables])).toEqual([]);
+        expect(await findUnusableAuthTables(db, [usersExpectation("\"corabase\".\"users\""), ...authTables])).toEqual([]);
     });
 
     it("names a table that is not there", async () => {
-        const problems = await findUnusableAuthTables(db, [{ table: "\"cora\".\"no_such_table\"", columns: ["id"] }]);
+        const problems = await findUnusableAuthTables(db, [{ table: "\"corabase\".\"no_such_table\"", columns: ["id"] }]);
         expect(problems).toHaveLength(1);
-        expect(problems[0]).toMatch(/^"cora"\."no_such_table": .*no_such_table/);
+        expect(problems[0]).toMatch(/^"corabase"\."no_such_table": .*no_such_table/);
     });
 
     it("names a table from an older release that lacks a column auth reads", async () => {
@@ -64,13 +64,13 @@ describe("findUnusableAuthTables, on a real database", () => {
     });
 
     it("reads no rows, so a populated table costs nothing to check", async () => {
-        await pglite.exec("INSERT INTO cora.users (email) VALUES ('verify@example.test')");
-        expect(await findUnusableAuthTables(db, [usersExpectation("\"cora\".\"users\"")])).toEqual([]);
+        await pglite.exec("INSERT INTO corabase.users (email) VALUES ('verify@example.test')");
+        expect(await findUnusableAuthTables(db, [usersExpectation("\"corabase\".\"users\"")])).toEqual([]);
     });
 
     it("phrases every problem into one refusal that says how to create the tables", () => {
-        const error = unusableAuthTablesError(["\"cora\".\"a\": missing", "\"cora\".\"b\": missing"]);
-        expect(error.message).toContain("  - \"cora\".\"a\": missing\n  - \"cora\".\"b\": missing");
+        const error = unusableAuthTablesError(["\"corabase\".\"a\": missing", "\"corabase\".\"b\": missing"]);
+        expect(error.message).toContain("  - \"corabase\".\"a\": missing\n  - \"corabase\".\"b\": missing");
         expect(error.message).toContain("CORABASE_PROVISION_ONLY=true");
     });
 });

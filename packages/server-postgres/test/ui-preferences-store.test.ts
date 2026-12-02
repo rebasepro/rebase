@@ -31,7 +31,7 @@ let store: UiPreferencesStore;
 beforeEach(async () => {
     db = new PGlite();
     await db.exec(`CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN`);
-    await db.exec("CREATE SCHEMA IF NOT EXISTS cora");
+    await db.exec("CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase");
     await db.exec(`GRANT USAGE ON SCHEMA cora TO ${CORABASE_USER_ROLE}; ALTER DEFAULT PRIVILEGES IN SCHEMA cora GRANT SELECT ON TABLES TO ${CORABASE_USER_ROLE}`);
     const created = createUiPreferencesStore(pgliteDriver(db));
     if (!created) throw new Error("createUiPreferencesStore returned null for a SQL-capable driver");
@@ -45,10 +45,10 @@ afterEach(async () => {
 
 describe("the UI preferences store", () => {
     it("makes its table, closed to the role RLS scopes, and makes it again harmlessly", async () => {
-        const present = await db.query<{ present: string | null }>("SELECT to_regclass('cora.ui_preferences')::text AS present");
-        expect(present.rows[0].present).toBe("cora.ui_preferences");
+        const present = await db.query<{ present: string | null }>("SELECT to_regclass('corabase.ui_preferences')::text AS present");
+        expect(present.rows[0].present).toBe("corabase.ui_preferences");
         const readable = await db.query<{ holds: boolean }>(
-            `SELECT has_table_privilege('${CORABASE_USER_ROLE}', 'cora.ui_preferences', 'SELECT') AS holds`
+            `SELECT has_table_privilege('${CORABASE_USER_ROLE}', 'corabase.ui_preferences', 'SELECT') AS holds`
         );
         expect(readable.rows[0].holds).toBe(false);
         await store.ensureTables();
@@ -59,7 +59,7 @@ describe("the UI preferences store", () => {
         const merged = await store.save({ scope: "workspace" }, "posts", { icon: "Article", fields: { title: { hidden: true } } }, { updatedBy: "u_admin" });
         expect(merged).toEqual({ name: "Articles", icon: "Article", fields: { title: { columnWidth: 320, hidden: true } } });
         expect(await store.list({ scope: "workspace" })).toEqual({ tables: { posts: merged } });
-        const row = await db.query<{ updated_by: string }>("SELECT updated_by FROM cora.ui_preferences WHERE table_slug = 'posts'");
+        const row = await db.query<{ updated_by: string }>("SELECT updated_by FROM corabase.ui_preferences WHERE table_slug = 'posts'");
         expect(row.rows[0].updated_by).toBe("u_admin");
     });
 
@@ -80,17 +80,17 @@ describe("the UI preferences store", () => {
     });
 
     it("skips a stored row that is no longer a valid preference", async () => {
-        await db.query("INSERT INTO cora.ui_preferences (scope, owner, table_slug, preferences) VALUES ('workspace', '', 'posts', $1::jsonb)",
+        await db.query("INSERT INTO corabase.ui_preferences (scope, owner, table_slug, preferences) VALUES ('workspace', '', 'posts', $1::jsonb)",
             [JSON.stringify({ columns: { title: { type: "text" } } })]);
         expect(await store.list({ scope: "workspace" })).toEqual({ tables: {} });
     });
 
     it("on a backend that provisions nothing, creates nothing and says the table is missing", async () => {
         const fresh = new PGlite();
-        await fresh.exec("CREATE SCHEMA IF NOT EXISTS cora");
+        await fresh.exec("CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase");
         const off = createUiPreferencesStore(pgliteDriver(fresh), { provision: false });
         await expect(off!.ensureTables()).rejects.toThrow(/changes nothing in its database/);
-        const present = await fresh.query<{ present: string | null }>("SELECT to_regclass('cora.ui_preferences')::text AS present");
+        const present = await fresh.query<{ present: string | null }>("SELECT to_regclass('corabase.ui_preferences')::text AS present");
         expect(present.rows[0].present).toBeNull();
         await fresh.close();
     });

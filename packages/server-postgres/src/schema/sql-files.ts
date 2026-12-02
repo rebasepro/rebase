@@ -13,7 +13,7 @@
  * applies them: `cora build` carries the files in the bundle (`entry.sql`),
  * and the bootstrapper's `ensureSqlFiles` runs them after auth and before the
  * policies. Each file is recorded by name and SHA-256
- * in `cora.sql_files` and runs again only when its content changes, each in
+ * in `corabase.sql_files` and runs again only when its content changes, each in
  * its own transaction: a file that fails rolls back alone and stops the push,
  * naming it. Files must therefore be safe to run again (`CREATE OR REPLACE
  * FUNCTION`, `DROP TRIGGER IF EXISTS` then `CREATE TRIGGER`, `ADD CONSTRAINT`
@@ -71,7 +71,7 @@ export function readSqlFiles(dir: string): SqlFile[] {
         });
 }
 
-/** What a push does with the files, given what `cora.sql_files` records. */
+/** What a push does with the files, given what `corabase.sql_files` records. */
 export interface SqlFilesPlan {
     /** New, or changed since they were applied: run, in this order. */
     apply: (SqlFile & { changed: boolean })[];
@@ -93,10 +93,16 @@ export function planSqlFiles(files: SqlFile[], applied: ReadonlyMap<string, stri
     return { apply, unchanged, removed };
 }
 
-/** The ledger. In `cora`, which every Atlas plan excludes. */
+/**
+ * The ledger. In `corabase`, which every Atlas plan excludes but for a
+ * project's declared tables. `cora` is made beside it: a file names its
+ * functions there (`cora.<function>()`, and a `rebase.<function>()` runs as
+ * one), on a database nothing has provisioned yet too.
+ */
 export const SQL_FILES_LEDGER_SQL = [
+    "CREATE SCHEMA IF NOT EXISTS corabase",
     "CREATE SCHEMA IF NOT EXISTS cora",
-    `CREATE TABLE IF NOT EXISTS cora.sql_files (
+    `CREATE TABLE IF NOT EXISTS corabase.sql_files (
         name text PRIMARY KEY,
         hash text NOT NULL,
         applied_at timestamptz NOT NULL DEFAULT now()

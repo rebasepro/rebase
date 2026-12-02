@@ -44,13 +44,13 @@ describe("the API-key store's boot settles", () => {
         return statements;
     };
 
-    /** The transaction that last wrote `cora.api_keys`'s `pg_class` row. */
+    /** The transaction that last wrote `corabase.api_keys`'s `pg_class` row. */
     const rowVersion = async (): Promise<string> =>
-        (await db.query<{ xmin: string }>("SELECT xmin::text AS xmin FROM pg_class WHERE oid = 'cora.api_keys'::regclass")).rows[0].xmin;
+        (await db.query<{ xmin: string }>("SELECT xmin::text AS xmin FROM pg_class WHERE oid = 'corabase.api_keys'::regclass")).rows[0].xmin;
 
     const userRoleCanRead = async (): Promise<boolean> =>
         (await db.query<{ holds: boolean }>(
-            `SELECT has_table_privilege('${CORABASE_USER_ROLE}', 'cora.api_keys', 'SELECT') AS holds`
+            `SELECT has_table_privilege('${CORABASE_USER_ROLE}', 'corabase.api_keys', 'SELECT') AS holds`
         )).rows[0].holds;
 
     const indexNames = async (): Promise<string[]> =>
@@ -75,7 +75,7 @@ describe("the API-key store's boot settles", () => {
 
     it("takes back a privilege granted by hand", async () => {
         await boot();
-        await db.exec(`GRANT SELECT ON cora.api_keys TO ${CORABASE_USER_ROLE}`);
+        await db.exec(`GRANT SELECT ON corabase.api_keys TO ${CORABASE_USER_ROLE}`);
         expect(await userRoleCanRead()).toBe(true);
 
         await boot();
@@ -86,7 +86,7 @@ describe("the API-key store's boot settles", () => {
     it("puts back a dropped index", async () => {
         await boot();
         const indexes = await indexNames();
-        await db.exec("DROP INDEX cora.idx_api_keys_prefix");
+        await db.exec("DROP INDEX corabase.idx_api_keys_prefix");
 
         await boot();
 
@@ -96,7 +96,7 @@ describe("the API-key store's boot settles", () => {
 
     it("puts back a dropped column", async () => {
         await boot();
-        await db.exec("ALTER TABLE cora.api_keys DROP COLUMN kind");
+        await db.exec("ALTER TABLE corabase.api_keys DROP COLUMN kind");
 
         const repair = await boot();
 
@@ -106,7 +106,7 @@ describe("the API-key store's boot settles", () => {
 
     it("drops the duplicate hash index an older release built", async () => {
         await boot();
-        await db.exec("CREATE INDEX idx_api_keys_hash ON cora.api_keys (key_hash)");
+        await db.exec("CREATE INDEX idx_api_keys_hash ON corabase.api_keys (key_hash)");
 
         await boot();
 
@@ -116,14 +116,14 @@ describe("the API-key store's boot settles", () => {
     it("still backfills scopes while the pre-scopes columns are there", async () => {
         await boot();
         await db.exec(
-            "ALTER TABLE cora.api_keys ADD COLUMN permissions JSONB, ADD COLUMN admin BOOLEAN DEFAULT false;" +
-            "INSERT INTO cora.api_keys (id, name, key_prefix, key_hash, scopes, created_by, permissions, admin) VALUES " +
+            "ALTER TABLE corabase.api_keys ADD COLUMN permissions JSONB, ADD COLUMN admin BOOLEAN DEFAULT false;" +
+            "INSERT INTO corabase.api_keys (id, name, key_prefix, key_hash, scopes, created_by, permissions, admin) VALUES " +
             "('k1', 'old', 'rk_live_0000', 'h1', NULL, 'u', '[{\"collection\":\"posts\",\"operations\":[\"read\"]}]', false)"
         );
 
         await boot();
 
-        const { rows } = await db.query<{ scopes: string[] }>("SELECT scopes FROM cora.api_keys WHERE id = 'k1'");
+        const { rows } = await db.query<{ scopes: string[] }>("SELECT scopes FROM corabase.api_keys WHERE id = 'k1'");
         expect(rows[0].scopes).toEqual(["data:read:posts"]);
     });
 });

@@ -59,7 +59,7 @@ export async function applyPushPlan(
 
 /**
  * What a `db push --dry-run` says in place of the row-level security plan on
- * a database the push still has to move from `rebase` to `cora`.
+ * a database the push still has to move (from `rebase`, or its tables from `cora`).
  */
 const PENDING_MOVE_POLICY_NOTE = [
     "  Row-level security changes are not listed: the real push moves this database to cora first",
@@ -71,8 +71,8 @@ const PENDING_MOVE_POLICY_NOTE = [
  * The row-level security plan a `db push --dry-run` lists, read by `read` —
  * or, on a database still on the pre-0.40 `rebase` schema, not read at all.
  *
- * The real push moves such a database to `cora` before it plans anything, and
- * the move rebinds every policy to the `cora` helpers and roles. Read before
+ * The real push moves such a database before it plans anything, and the
+ * move rebinds every policy to the `cora` helpers and roles and the `corabase` tables. Read before
  * the move, the database has no `cora_admin` yet and its policies name
  * `rebase_admin`, so the plan replaces every one of them `TO public`: a plan
  * the push never runs. Planning as the moved database would mean predicting

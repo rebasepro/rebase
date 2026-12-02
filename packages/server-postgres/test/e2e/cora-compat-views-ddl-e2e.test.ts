@@ -1,13 +1,14 @@
 /**
- * E2E: schema changes on a database moved from `rebase` to `cora` (0.40).
+ * E2E: schema changes on a database moved from `rebase` to `cora` (0.40), and
+ * its tables on to `corabase`.
  *
- * The move leaves `rebase.<table> AS SELECT * FROM cora.<table>` over every
- * table that moved, and a view of `SELECT *` pins every column it shows:
- * `ALTER COLUMN … TYPE`, `DROP COLUMN` and a plain `DROP TABLE` are refused
- * while it exists. `withCompatViewsLifted` takes them out of the way of the
- * framework's own DDL and puts them back. Asserted here:
+ * The moves leave `rebase.<table>` and `cora.<table>`, each `SELECT * FROM
+ * corabase.<table>`, over every table that moved, and a view of `SELECT *`
+ * pins every column it shows: `ALTER COLUMN … TYPE`, `DROP COLUMN` and a plain
+ * `DROP TABLE` are refused while it exists. `withCompatViewsLifted` takes them
+ * out of the way of the framework's own DDL and puts them back. Asserted here:
  *
- * - a retype of `cora.users`, a dropped column and a dropped table through the
+ * - a retype of `corabase.users`, a dropped column and a dropped table through the
  *   driver's `aroundSchemaChange` (live schema editing's apply), the views
  *   back afterwards, over the new shape, and put back when the change fails;
  * - `cora db push` widening a vector column of an app table declared
@@ -31,7 +32,7 @@ import pg from "pg";
 import { Hono } from "hono";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { PGVECTOR_IMAGE, startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
-import { moveLegacySchema, syncCompatSchema, withCompatViewsLifted } from "../../src/schema/legacy-schema.js";
+import { moveLegacySchema, moveTablesToCorabase, syncCompatSchema, withCompatViewsLifted } from "../../src/schema/legacy-schema.js";
 import type { RawSqlRunner } from "../../src/security/rls-enforcement.js";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 import { RealtimeService } from "../../src/services/realtimeService.js";
@@ -93,9 +94,9 @@ async function failureOf(promise: Promise<unknown>): Promise<string> {
     return "resolved";
 }
 
-/** The views the compatibility schema holds, by name. */
-async function views(url: string): Promise<string[]> {
-    return (await query(url, "SELECT relname FROM pg_class WHERE relnamespace = 'rebase'::regnamespace AND relkind = 'v' ORDER BY 1"))
+/** The views a compatibility schema holds (`rebase`, or `cora` for the table move's), by name. */
+async function views(url: string, schema: "rebase" | "cora" = "rebase"): Promise<string[]> {
+    return (await query(url, `SELECT relname FROM pg_class WHERE relnamespace = '${schema}'::regnamespace AND relkind = 'v' ORDER BY 1`))
         .map((row) => String(row.relname));
 }
 
@@ -137,7 +138,10 @@ describe("schema changes under the compatibility views (E2E)", () => {
         await query(container.connectionString, `CREATE DATABASE ${name}`);
         const url = urlFor(name);
         await query(url, LEGACY);
-        await onSession(url, (run) => moveLegacySchema(run, { authSchemaVersion: 3 }));
+        await onSession(url, async (run) => {
+            await moveLegacySchema(run);
+            await moveTablesToCorabase(run);
+        });
         return url;
     }
 
@@ -164,52 +168,59 @@ describe("schema changes under the compatibility views (E2E)", () => {
 
         it("a retype is refused while the views stand: the hazard this covers", async () => {
             expect(await views(url)).toEqual(["notes", "refresh_tokens", "schema_meta", "users"]);
-            expect(await failureOf(exec("ALTER TABLE cora.users ALTER COLUMN display_name TYPE varchar(200)")))
+            expect(await views(url, "cora")).toEqual(["notes", "refresh_tokens", "schema_meta", "users"]);
+            expect(await failureOf(exec("ALTER TABLE corabase.users ALTER COLUMN display_name TYPE varchar(200)")))
                 .toMatch(/cannot alter type of a column used by a view or rule/);
-            expect(await failureOf(exec("ALTER TABLE cora.users DROP COLUMN nickname"))).toMatch(/other objects depend on it/);
+            expect(await failureOf(exec("ALTER TABLE corabase.users DROP COLUMN nickname"))).toMatch(/other objects depend on it/);
         });
 
-        it("retypes cora.users, holding the lock, and rebase.users is a view over the new type afterwards", async () => {
+        it("retypes corabase.users, holding the lock, and rebase.users is a view over the new type afterwards", async () => {
             let lockedDuring: boolean | undefined;
             await driver.admin.aroundSchemaChange!(async () => {
                 lockedDuring = !(await lockIsFree(url));
-                await exec("ALTER TABLE cora.users ALTER COLUMN display_name TYPE varchar(200)");
+                await exec("ALTER TABLE corabase.users ALTER COLUMN display_name TYPE varchar(200)");
             });
             expect(lockedDuring).toBe(true);
             expect(await lockIsFree(url)).toBe(true);
-            expect(await views(url)).toEqual(["notes", "refresh_tokens", "schema_meta", "users"]);
-            const [column] = await query(url, `SELECT character_maximum_length AS width FROM information_schema.columns
-                WHERE table_schema = 'rebase' AND table_name = 'users' AND column_name = 'display_name'`);
-            expect(column.width).toBe(200);
-            const [user] = await query(url, "SELECT display_name FROM rebase.users");
-            expect(user.display_name).toBe("Ada");
-            // With the table's grants, as the sync gives them.
-            const [granted] = await query(url, "SELECT has_table_privilege('public', 'rebase.users', 'SELECT') AS ok");
-            expect(granted.ok).toBe(true);
+            for (const schema of ["rebase", "cora"] as const) {
+                expect(await views(url, schema), schema).toEqual(["notes", "refresh_tokens", "schema_meta", "users"]);
+                const [column] = await query(url, `SELECT character_maximum_length AS width FROM information_schema.columns
+                    WHERE table_schema = '${schema}' AND table_name = 'users' AND column_name = 'display_name'`);
+                expect(column.width, schema).toBe(200);
+                const [user] = await query(url, `SELECT display_name FROM ${schema}.users`);
+                expect(user.display_name, schema).toBe("Ada");
+                // With the table's grants, as the sync gives them.
+                const [granted] = await query(url, `SELECT has_table_privilege('public', '${schema}.users', 'SELECT') AS ok`);
+                expect(granted.ok, schema).toBe(true);
+            }
         });
 
         it("drops a column and a table, and brings back no view for the table that is gone", async () => {
             await driver.admin.aroundSchemaChange!(async () => {
-                await exec("ALTER TABLE cora.users DROP COLUMN nickname");
-                await exec("DROP TABLE cora.refresh_tokens");
+                await exec("ALTER TABLE corabase.users DROP COLUMN nickname");
+                await exec("DROP TABLE corabase.refresh_tokens");
             });
-            expect(await views(url)).toEqual(["notes", "schema_meta", "users"]);
-            const columns = await query(url, `SELECT column_name FROM information_schema.columns
-                WHERE table_schema = 'rebase' AND table_name = 'users' ORDER BY ordinal_position`);
-            expect(columns.map((row) => row.column_name)).toEqual(["id", "email", "display_name"]);
+            for (const schema of ["rebase", "cora"] as const) {
+                expect(await views(url, schema), schema).toEqual(["notes", "schema_meta", "users"]);
+                const columns = await query(url, `SELECT column_name FROM information_schema.columns
+                    WHERE table_schema = '${schema}' AND table_name = 'users' ORDER BY ordinal_position`);
+                expect(columns.map((row) => row.column_name), schema).toEqual(["id", "email", "display_name"]);
+            }
         });
 
         it("puts the views back when the change fails, and the failure is the change's", async () => {
             expect(await failureOf(driver.admin.aroundSchemaChange!(async () => {
-                await exec("ALTER TABLE cora.users ALTER COLUMN email TYPE integer");
+                await exec("ALTER TABLE corabase.users ALTER COLUMN email TYPE integer");
             }))).toMatch(/cannot be cast automatically/);
             expect(await views(url)).toEqual(["notes", "schema_meta", "users"]);
+            expect(await views(url, "cora")).toEqual(["notes", "schema_meta", "users"]);
             expect(await lockIsFree(url)).toBe(true);
         });
 
         it("syncs without a change afterwards", async () => {
             await onSession(url, syncCompatSchema);
             expect(await views(url)).toEqual(["notes", "schema_meta", "users"]);
+            expect(await views(url, "cora")).toEqual(["notes", "schema_meta", "users"]);
         });
     });
 
@@ -217,14 +228,18 @@ describe("schema changes under the compatibility views (E2E)", () => {
         // Atlas never sees a `vector` column (`getVectorExcludes`); the push
         // retypes one whose `dimensions` changed while it holds no values
         // (`vectorDimensionGuard`, in vector.sql). Atlas's own changes to an
-        // app table in `cora`: `push-framework-schema-tables-e2e.test.ts`.
+        // app table in `corabase`: `push-framework-schema-tables-e2e.test.ts`.
         await query(container.connectionString, "CREATE DATABASE push_moved");
         const url = urlFor("push_moved");
         await query(url, `CREATE EXTENSION vector; ${LEGACY}
             CREATE TABLE rebase.docs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), title text, embedding vector(3));
             INSERT INTO rebase.docs (title) VALUES ('first');`);
-        await onSession(url, (run) => moveLegacySchema(run, { authSchemaVersion: 3 }));
+        await onSession(url, async (run) => {
+            await moveLegacySchema(run);
+            await moveTablesToCorabase(run);
+        });
         expect(await views(url)).toContain("docs");
+        expect(await views(url, "cora")).toContain("docs");
 
         const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "cora-compat-push-"));
         const backendDir = path.join(workDir, "backend");
@@ -259,11 +274,13 @@ export const docs = defineTable("docs", {
             fs.rmSync(workDir, { recursive: true, force: true });
         }
         const [embedding] = await query(url, `SELECT format_type(atttypid, atttypmod) AS type FROM pg_attribute
-            WHERE attrelid = 'cora.docs'::regclass AND attname = 'embedding'`);
+            WHERE attrelid = 'corabase.docs'::regclass AND attname = 'embedding'`);
         expect(embedding.type).toBe("vector(4)");
-        expect(await views(url)).toContain("docs");
-        const [row] = await query(url, "SELECT title, format_type(atttypid, atttypmod) AS type FROM rebase.docs, pg_attribute WHERE attrelid = 'rebase.docs'::regclass AND attname = 'embedding'");
-        expect(row).toEqual({ title: "first", type: "vector(4)" });
+        for (const schema of ["rebase", "cora"] as const) {
+            expect(await views(url, schema), schema).toContain("docs");
+            const [row] = await query(url, `SELECT title, format_type(atttypid, atttypmod) AS type FROM ${schema}.docs, pg_attribute WHERE attrelid = '${schema}.docs'::regclass AND attname = 'embedding'`);
+            expect(row, schema).toEqual({ title: "first", type: "vector(4)" });
+        }
     }, 240_000);
 
     it("on a database that never moved, runs the change as it is: one catalogue read, no lock", async () => {
@@ -271,9 +288,9 @@ export const docs = defineTable("docs", {
         const url = urlFor("never_moved");
         // The shape a fresh 0.40 boot leaves: `cora`, and the compatibility
         // schema holding only the `schema_meta` view.
-        await query(url, `CREATE SCHEMA cora;
-            CREATE TABLE cora.schema_meta (key text PRIMARY KEY, value text NOT NULL, updated_at timestamptz DEFAULT now() NOT NULL);
-            CREATE TABLE cora.users (id uuid PRIMARY KEY, display_name varchar(100));`);
+        await query(url, `CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
+            CREATE TABLE corabase.schema_meta (key text PRIMARY KEY, value text NOT NULL, updated_at timestamptz DEFAULT now() NOT NULL);
+            CREATE TABLE corabase.users (id uuid PRIMARY KEY, display_name varchar(100));`);
         await onSession(url, syncCompatSchema);
         expect(await views(url)).toEqual(["schema_meta"]);
         for (const shape of ["with the compatibility schema", "without it"]) {
@@ -285,7 +302,7 @@ export const docs = defineTable("docs", {
                 return run(text);
             }, async () => {
                 lockedDuring = !(await lockIsFree(url));
-                await query(url, "ALTER TABLE cora.users ALTER COLUMN display_name TYPE varchar(200)");
+                await query(url, "ALTER TABLE corabase.users ALTER COLUMN display_name TYPE varchar(200)");
             }));
             expect(issued, shape).toHaveLength(1);
             expect(lockedDuring, shape).toBe(false);

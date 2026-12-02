@@ -15,7 +15,7 @@
  *     release that was supposed to stop signing people out.
  *
  * Each file in `schema-snapshots/` is one such starting point. This restores it,
- * moves it to `cora` and runs the current `ensureAuthTablesExist` over it, and asserts the *result*.
+ * moves its tables to `corabase` and runs the current `ensureAuthTablesExist` over it, and asserts the *result*.
  *
  * That emphasis is load-bearing. The migration block in `ensure-tables.ts` is
  * wrapped in `try { … } catch { logger.warn(); }` and continues by design — a
@@ -46,8 +46,8 @@ import {
 const SNAPSHOT_DIR = fileURLToPath(new URL("./schema-snapshots", import.meta.url));
 
 /**
- * What a boot does to one of these databases: move it from `rebase` to `cora`
- * first (0.40), then bring the auth tables up to date.
+ * What a boot does to one of these databases: move it from `rebase` to `cora`,
+ * its tables on to `corabase`, then bring the auth tables up to date.
  */
 async function upgrade(pool: pg.Pool): Promise<void> {
     await prepareCoraSchema(pool, { provision: true, rls: cliRlsSettings(undefined) });
@@ -146,7 +146,7 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
 
     const columnsOf = async (table: string): Promise<Set<string>> => {
         const result = await client.query<{ column_name: string }>(
-            "SELECT column_name FROM information_schema.columns WHERE table_schema = 'cora' AND table_name = $1",
+            "SELECT column_name FROM information_schema.columns WHERE table_schema = 'corabase' AND table_name = $1",
             [table]
         );
         return new Set(result.rows.map(r => r.column_name));
@@ -165,7 +165,7 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
             `SELECT 1 FROM pg_constraint c
              JOIN pg_class t ON t.oid = c.conrelid
              JOIN pg_namespace n ON n.oid = t.relnamespace
-             WHERE n.nspname = 'cora' AND t.relname = 'refresh_tokens'
+             WHERE n.nspname = 'corabase' AND t.relname = 'refresh_tokens'
                AND c.conname = 'unique_device_session'`
         );
         expect(result.rows).toEqual([]);
@@ -185,7 +185,7 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
             // Expand, not rename: a legacy user_id must survive alongside it,
             // because a rolling deploy still has old pods reading it.
             const orphans = await client.query(
-                `SELECT count(*)::int AS n FROM cora.${table} WHERE uid IS NULL`
+                `SELECT count(*)::int AS n FROM corabase.${table} WHERE uid IS NULL`
             );
             expect(orphans.rows[0].n, `${table} rows with a null uid`).toBe(0);
         }
@@ -198,7 +198,7 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
         // photo_url(500) rejected the long signed URLs OAuth providers return.
         const result = await client.query<{ column_name: string; data_type: string }>(
             `SELECT column_name, data_type FROM information_schema.columns
-             WHERE table_schema = 'cora' AND table_name = 'users'
+             WHERE table_schema = 'corabase' AND table_name = 'users'
                AND column_name = ANY($1)`,
             [["email", "display_name", "photo_url", "password_hash", "email_verification_token"]]
         );
@@ -213,15 +213,15 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
         const index = await client.query(
             `SELECT 1 FROM pg_class c
              JOIN pg_namespace n ON n.oid = c.relnamespace
-             WHERE n.nspname = 'cora' AND c.relname = 'users_email_lower_key' AND c.relkind = 'i'`
+             WHERE n.nspname = 'corabase' AND c.relname = 'users_email_lower_key' AND c.relkind = 'i'`
         );
         expect(index.rows.length).toBe(1);
 
         const { rows: [user] } = await client.query<{ email: string }>(
-            "SELECT email FROM cora.users LIMIT 1"
+            "SELECT email FROM corabase.users LIMIT 1"
         );
         await expect(
-            client.query("INSERT INTO cora.users (id, email) VALUES ($1, $2)", [
+            client.query("INSERT INTO corabase.users (id, email) VALUES ($1, $2)", [
                 "case-collision-probe",
                 user.email.toUpperCase()
             ])
@@ -232,7 +232,7 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
         const index = await client.query(
             `SELECT 1 FROM pg_class c
              JOIN pg_namespace n ON n.oid = c.relnamespace
-             WHERE n.nspname = 'cora' AND c.relname = 'users_email_verification_token_idx'
+             WHERE n.nspname = 'corabase' AND c.relname = 'users_email_verification_token_idx'
                AND c.relkind = 'i'`
         );
         expect(index.rows.length).toBe(1);
@@ -243,13 +243,13 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
             `SELECT 1 FROM pg_constraint c
              JOIN pg_class t ON t.oid = c.conrelid
              JOIN pg_namespace n ON n.oid = t.relnamespace
-             WHERE n.nspname = 'cora' AND t.relname = 'users'
+             WHERE n.nspname = 'corabase' AND t.relname = 'users'
                AND c.conname = 'users_email_length_check'`
         );
         expect(constraint.rows.length).toBe(1);
 
         await expect(
-            client.query("INSERT INTO cora.users (id, email) VALUES ($1, $2)", [
+            client.query("INSERT INTO corabase.users (id, email) VALUES ($1, $2)", [
                 "long-email-probe",
                 `${"a".repeat(320)}@example.test`
             ])
@@ -271,7 +271,7 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
         // runtime cannot tell an era-1 database from a migrated one.
         const pool = new pg.Pool({ connectionString: dbUrl });
         try {
-            expect(await readAuthSchemaVersion(drizzle(pool), "cora")).toBe(AUTH_SCHEMA_VERSION);
+            expect(await readAuthSchemaVersion(drizzle(pool), "corabase")).toBe(AUTH_SCHEMA_VERSION);
         } finally {
             await pool.end();
         }
@@ -280,13 +280,13 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
     // ── Data survival ────────────────────────────────────────────────────────
 
     it("keeps every user", async () => {
-        const users = await client.query<{ id: string }>("SELECT id FROM cora.users ORDER BY id");
+        const users = await client.query<{ id: string }>("SELECT id FROM corabase.users ORDER BY id");
         expect(users.rows.map(r => r.id)).toEqual(before.userIds);
     });
 
     it("keeps every live session, unrevoked", async () => {
         const tokens = await client.query<{ id: string; revoked: boolean }>(
-            "SELECT id, revoked FROM cora.refresh_tokens ORDER BY id"
+            "SELECT id, revoked FROM corabase.refresh_tokens ORDER BY id"
         );
         expect(tokens.rows.map(r => r.id)).toEqual(before.tokenIds);
         expect(tokens.rows.every(r => r.revoked === false)).toBe(true);
@@ -298,7 +298,7 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
         // some Postgres versions — merging every live session into one that a
         // single logout then wipes. This is the assertion that tells them apart.
         const result = await client.query<{ session_id: string }>(
-            "SELECT session_id FROM cora.refresh_tokens"
+            "SELECT session_id FROM corabase.refresh_tokens"
         );
         const distinct = new Set(result.rows.map(r => r.session_id));
         expect(result.rows.every(r => Boolean(r.session_id))).toBe(true);
@@ -310,7 +310,7 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
         // the back-fill stamped NOW(), every pre-existing session silently
         // outruns a password-reset invalidation issued before the upgrade.
         const result = await client.query<{ id: string; session_started_at: Date }>(
-            "SELECT id, session_started_at FROM cora.refresh_tokens"
+            "SELECT id, session_started_at FROM corabase.refresh_tokens"
         );
         for (const row of result.rows) {
             const original = before.tokenCreatedAt.get(row.id);
@@ -323,10 +323,10 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
 
     it("accepts two live tokens for one session — the write 42P10 used to reject", async () => {
         const { rows: [user] } = await client.query<{ id: string }>(
-            "SELECT id FROM cora.users LIMIT 1"
+            "SELECT id FROM corabase.users LIMIT 1"
         );
         const insert = (hash: string) => client.query(
-            `INSERT INTO cora.refresh_tokens (uid, session_id, token_hash, expires_at, user_agent, ip_address)
+            `INSERT INTO corabase.refresh_tokens (uid, session_id, token_hash, expires_at, user_agent, ip_address)
              VALUES ($1, 'rotation-probe-session', $2, NOW() + INTERVAL '1 day', 'probe/1.0', '192.0.2.1')`,
             [user.id, hash]
         );
@@ -354,14 +354,14 @@ describe.each(snapshots)("upgrading a database left by %s", (snapshotFile) => {
         expect(warnings.filter(w => /reconcile failed|migration skipped/.test(w))).toEqual([]);
 
         const db = drizzle(pool);
-        expect(await readAuthSchemaVersion(db, "cora")).toBe(AUTH_SCHEMA_VERSION);
+        expect(await readAuthSchemaVersion(db, "corabase")).toBe(AUTH_SCHEMA_VERSION);
 
-        const probe = await probeAuthSchema(db, "cora");
+        const probe = await probeAuthSchema(db, "corabase");
         expect(probe.problems).toEqual([]);
         expect(probe.healthy).toBe(true);
 
         const tokens = await client.query<{ id: string }>(
-            "SELECT id FROM cora.refresh_tokens WHERE id = ANY($1) ORDER BY id",
+            "SELECT id FROM corabase.refresh_tokens WHERE id = ANY($1) ORDER BY id",
             [before.tokenIds]
         );
         expect(tokens.rows.map(r => r.id)).toEqual(before.tokenIds);
@@ -396,7 +396,7 @@ describe("era-1a — the legacy roles junction", () => {
 
     it("moves roles onto the inline column, per user", async () => {
         const result = await client.query<{ id: string; roles: string[] }>(
-            "SELECT id, roles FROM cora.users ORDER BY id"
+            "SELECT id, roles FROM corabase.users ORDER BY id"
         );
         const byId = new Map(result.rows.map(r => [r.id, r.roles]));
         // Sorted: array_agg has no ordering guarantee, and the ordering is not
@@ -410,7 +410,7 @@ describe("era-1a — the legacy roles junction", () => {
     it("drops the junction tables once their contents are inline", async () => {
         const result = await client.query<{ table_name: string }>(
             `SELECT table_name FROM information_schema.tables
-             WHERE table_schema = 'cora' AND table_name IN ('user_roles', 'roles')`
+             WHERE table_schema = 'corabase' AND table_name IN ('user_roles', 'roles')`
         );
         expect(result.rows).toEqual([]);
     });
@@ -421,7 +421,7 @@ describe("era-1a — the legacy roles junction", () => {
         // contract phase, run by hand once no old pod remains.
         const columns = await client.query<{ column_name: string; is_nullable: string }>(
             `SELECT column_name, is_nullable FROM information_schema.columns
-             WHERE table_schema = 'cora' AND table_name = 'refresh_tokens'
+             WHERE table_schema = 'corabase' AND table_name = 'refresh_tokens'
                AND column_name IN ('uid', 'user_id')`
         );
         const byName = new Map(columns.rows.map(r => [r.column_name, r.is_nullable]));
@@ -434,22 +434,22 @@ describe("era-1a — the legacy roles junction", () => {
 
     it("keeps the two columns in sync both ways, for either era of pod", async () => {
         const { rows: [user] } = await client.query<{ id: string }>(
-            "SELECT id FROM cora.users LIMIT 1"
+            "SELECT id FROM corabase.users LIMIT 1"
         );
         // A new pod writes uid; an old pod reading user_id must still see it.
         await client.query(
-            `INSERT INTO cora.refresh_tokens (uid, token_hash, expires_at)
+            `INSERT INTO corabase.refresh_tokens (uid, token_hash, expires_at)
              VALUES ($1, 'sync-probe-new-pod', NOW() + INTERVAL '1 day')`,
             [user.id]
         );
         // An old pod writes user_id; a new pod reading uid must still see it.
         await client.query(
-            `INSERT INTO cora.refresh_tokens (user_id, token_hash, expires_at)
+            `INSERT INTO corabase.refresh_tokens (user_id, token_hash, expires_at)
              VALUES ($1, 'sync-probe-old-pod', NOW() + INTERVAL '1 day')`,
             [user.id]
         );
         const result = await client.query<{ token_hash: string; uid: string; user_id: string }>(
-            `SELECT token_hash, uid, user_id FROM cora.refresh_tokens
+            `SELECT token_hash, uid, user_id FROM corabase.refresh_tokens
              WHERE token_hash IN ('sync-probe-new-pod', 'sync-probe-old-pod')`
         );
         expect(result.rows).toHaveLength(2);
@@ -495,7 +495,7 @@ describe("a database carrying mixed-case emails", () => {
 
     it("folds the existing rows rather than leaving them unreachable", async () => {
         const { rows: [user] } = await client.query<{ email: string }>(
-            "SELECT email FROM cora.users WHERE id = 'user-mixed-case'"
+            "SELECT email FROM corabase.users WHERE id = 'user-mixed-case'"
         );
         expect(user.email).toBe("mixed.case@era1a.test");
     });
@@ -504,7 +504,7 @@ describe("a database carrying mixed-case emails", () => {
         const index = await client.query(
             `SELECT 1 FROM pg_class c
              JOIN pg_namespace n ON n.oid = c.relnamespace
-             WHERE n.nspname = 'cora' AND c.relname = 'users_email_lower_key' AND c.relkind = 'i'`
+             WHERE n.nspname = 'corabase' AND c.relname = 'users_email_lower_key' AND c.relkind = 'i'`
         );
         expect(index.rows.length).toBe(1);
     });
@@ -543,7 +543,7 @@ describe("a database whose emails already collide", () => {
         // The whole migration block is best-effort by design. What must not
         // happen is a half-applied fold that silently merges two accounts.
         const result = await client.query<{ id: string; email: string }>(
-            "SELECT id, email FROM cora.users WHERE id LIKE 'user-dup-%' ORDER BY id"
+            "SELECT id, email FROM corabase.users WHERE id LIKE 'user-dup-%' ORDER BY id"
         );
         expect(result.rows).toEqual([
             { id: "user-dup-lower", email: "dup@era1a.test" },
@@ -555,7 +555,7 @@ describe("a database whose emails already collide", () => {
         const index = await client.query(
             `SELECT 1 FROM pg_class c
              JOIN pg_namespace n ON n.oid = c.relnamespace
-             WHERE n.nspname = 'cora' AND c.relname = 'users_email_lower_key' AND c.relkind = 'i'`
+             WHERE n.nspname = 'corabase' AND c.relname = 'users_email_lower_key' AND c.relkind = 'i'`
         );
         expect(index.rows.length).toBe(0);
     });
@@ -565,7 +565,7 @@ describe("a database whose emails already collide", () => {
         // failure mode the surrounding try/catch makes invisible.
         const columns = await client.query<{ column_name: string }>(
             `SELECT column_name FROM information_schema.columns
-             WHERE table_schema = 'cora' AND table_name = 'refresh_tokens'`
+             WHERE table_schema = 'corabase' AND table_name = 'refresh_tokens'`
         );
         const names = new Set(columns.rows.map(r => r.column_name));
         for (const required of REQUIRED_REFRESH_TOKEN_COLUMNS) {

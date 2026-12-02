@@ -46,7 +46,7 @@ function createDb(): PgSqlDatabase {
     let seq = 0;
     const { db, execute } = spiedDrizzle();
     answerStatements(execute, async (query) => {
-        if (sqlTextOf(query).includes("INSERT INTO cora.channel_cursors")) {
+        if (sqlTextOf(query).includes("INSERT INTO corabase.channel_cursors")) {
             seq += 1;
             return queryResult([{ seq, created_at: new Date("2026-07-20T00:00:00Z") }], "INSERT");
         }
@@ -227,7 +227,7 @@ describe("ChannelHistoryStore — gating", () => {
         // First: the race actually happened. Without this the test passes for
         // the wrong reason if the statement text ever changes shape — nothing
         // throws, and "the revokes ran" proves nothing.
-        expect(statements.some(s => /CREATE TABLE IF NOT EXISTS cora\.channel_messages/.test(s))).toBe(true);
+        expect(statements.some(s => /CREATE TABLE IF NOT EXISTS corabase\.channel_messages/.test(s))).toBe(true);
 
         // The point of the test: the statements *after* the losing one ran.
         expect(statements.some(s => /REVOKE/i.test(s) && s.includes("channel_messages"))).toBe(true);

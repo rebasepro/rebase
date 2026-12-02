@@ -31,7 +31,7 @@ import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.
 import { createPostgresAdapter, createPostgresDatabaseConnection, openCorabase } from "../../src/index.js";
 import { initializeCorabaseBackend, _resetCorabaseMock } from "../../../server/src/index.js";
 import { coraRolesSetupSql } from "../../src/security/legacy-roles.js";
-import { revertCoraSchema, COMPAT_SCHEMA_MARKER } from "../../src/schema/legacy-schema.js";
+import { revertCoraSchema, revertTablesToCora, COMPAT_SCHEMA_MARKER } from "../../src/schema/legacy-schema.js";
 import { prepareCoraSchema } from "../../src/schema/cora-schema-boot.js";
 import { ensureAuthTablesExist } from "../../src/auth/ensure-tables.js";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -147,9 +147,9 @@ describe("a 0.39 database meets the 0.40 boot (E2E)", () => {
 
         it("renamed the schema, kept every row, and built the compatibility schema", async () => {
             expect(await schemas(url())).toEqual({ cora: true, legacy: true, compat: true });
-            const [users] = await query(url(), "SELECT count(*)::int AS n FROM cora.users");
+            const [users] = await query(url(), "SELECT count(*)::int AS n FROM corabase.users");
             expect(users.n).toBe(3);
-            const [token] = await query(url(), "SELECT count(*)::int AS n FROM cora.refresh_tokens WHERE token_hash = 'baseline-token-hash'");
+            const [token] = await query(url(), "SELECT count(*)::int AS n FROM corabase.refresh_tokens WHERE token_hash = 'baseline-token-hash'");
             expect(token.n).toBe(1);
             const views = await query(url(), "SELECT relname FROM pg_class WHERE relnamespace = 'rebase'::regnamespace AND relkind = 'v' ORDER BY 1");
             expect(views.map(v => v.relname)).toEqual(expect.arrayContaining(["users", "refresh_tokens", "schema_meta", "api_keys"]));
@@ -157,11 +157,11 @@ describe("a 0.39 database meets the 0.40 boot (E2E)", () => {
             expect(tables).toEqual([]);
         });
 
-        it("stamps 3 where a 0.39 runtime reads it, and records cora_user, so that runtime refuses", async () => {
+        it("stamps 4 where a 0.39 runtime reads it, and records cora_user, so that runtime refuses", async () => {
             // Through the compatibility view, as 0.39's `readAuthSchemaVersion("rebase")` reads it.
             const meta = await query(url(), "SELECT key, value FROM rebase.schema_meta WHERE key IN ('auth_schema_version', 'request_roles', 'legacy_request_roles') ORDER BY key");
             expect(Object.fromEntries(meta.map(r => [r.key, r.value]))).toEqual({
-                auth_schema_version: "3",
+                auth_schema_version: "4",
                 legacy_request_roles: "rebase_user",
                 request_roles: "cora_user"
             });
@@ -169,7 +169,7 @@ describe("a 0.39 database meets the 0.40 boot (E2E)", () => {
 
         it("renamed no policy, and every policy reads the cora helpers and roles", async () => {
             const live = await query(url(), `SELECT tablename, policyname, qual, with_check, roles::text[] AS roles FROM pg_policies
-                WHERE schemaname IN ('public', 'cora') ORDER BY tablename, policyname`);
+                WHERE schemaname IN ('public', 'corabase') ORDER BY tablename, policyname`);
             const names = live.map(p => `${p.tablename}.${p.policyname}`).sort();
             expect(names).toEqual(BASELINE_POLICIES);
             for (const p of live) {
@@ -240,7 +240,7 @@ describe("a 0.39 database meets the 0.40 boot (E2E)", () => {
 
         it("keeps the internal tables off both request roles", async () => {
             for (const role of ["cora_user", "rebase_user"]) {
-                const [row] = await query(url(), `SELECT has_table_privilege('${role}', 'cora.refresh_tokens', 'SELECT') AS t,
+                const [row] = await query(url(), `SELECT has_table_privilege('${role}', 'corabase.refresh_tokens', 'SELECT') AS t,
                     has_table_privilege('${role}', 'rebase.refresh_tokens', 'SELECT') AS v`);
                 expect(row).toEqual({ t: false, v: false });
             }
@@ -260,7 +260,9 @@ describe("a 0.39 database meets the 0.40 boot (E2E)", () => {
             const client = new pg.Client({ connectionString: url() });
             await client.connect();
             try {
-                const result = await revertCoraSchema(async (text) => (await client.query(text)).rows);
+                const run = async (text: string) => (await client.query(text)).rows;
+                expect((await revertTablesToCora(run)).reverted).toBe(true);
+                const result = await revertCoraSchema(run);
                 expect(result.reverted).toBe(true);
             } finally {
                 await client.end();
@@ -280,7 +282,7 @@ describe("a 0.39 database meets the 0.40 boot (E2E)", () => {
         it("moves forward again on the next 0.40 boot", async () => {
             await boot(url());
             expect(await schemas(url())).toEqual({ cora: true, legacy: true, compat: true });
-            const [users] = await query(url(), "SELECT count(*)::int AS n FROM cora.users");
+            const [users] = await query(url(), "SELECT count(*)::int AS n FROM corabase.users");
             expect(users.n).toBe(3);
         }, 180_000);
     });
@@ -370,12 +372,12 @@ async function policiesOnTheOldSchema(url: string): Promise<string[]> {
 /** Ada sees the team she belongs to, through the rule that reads team_members. */
 async function adaSeesHerTeam(url: string): Promise<void> {
     await query(url.replace("app:app@", "rebase:rebase@"), `
-        INSERT INTO cora.teams (id, name) VALUES ('t-ada', 'Ada''s'), ('t-other', 'Other') ON CONFLICT DO NOTHING;
-        INSERT INTO cora.team_members (team_id, user_id) VALUES ('t-ada', '${ADA}')`);
+        INSERT INTO corabase.teams (id, name) VALUES ('t-ada', 'Ada''s'), ('t-other', 'Other') ON CONFLICT DO NOTHING;
+        INSERT INTO corabase.team_members (team_id, user_id) VALUES ('t-ada', '${ADA}')`);
     const opened = await openCorabase({ databaseUrl: url, tables: compileSchema(WITH_TEAMS as typeof BASELINE_TABLES) });
     try {
         const ada = await opened.withAuth({ uid: ADA, roles: ["user"] });
-        const rows = await ada.sql("SELECT id FROM cora.teams ORDER BY id");
+        const rows = await ada.sql("SELECT id FROM corabase.teams ORDER BY id");
         expect(rows.map(r => r.id)).toEqual(["t-ada"]);
     } finally {
         await opened.close();
@@ -401,7 +403,7 @@ describe("raw rule SQL naming rebase.<table> (E2E)", () => {
         const url = urlFor(container, "fresh");
         await boot(url, WITH_TEAMS);
         const [policy] = await query(url, "SELECT pg_get_expr(polqual, polrelid) AS qual FROM pg_policy WHERE polname = 'teams_member_read'");
-        expect(String(policy?.qual)).toContain("cora.team_members");
+        expect(String(policy?.qual)).toContain("corabase.team_members");
         expect(await policiesOnTheOldSchema(url)).toEqual([]);
         await adaSeesHerTeam(url);
     }, 180_000);
@@ -432,7 +434,9 @@ describe("raw rule SQL naming rebase.<table> (E2E)", () => {
         const client = new pg.Client({ connectionString: url });
         await client.connect();
         try {
-            const result = await revertCoraSchema(async (text) => (await client.query(text)).rows);
+            const run = async (text: string) => (await client.query(text)).rows;
+            expect((await revertTablesToCora(run)).reverted).toBe(true);
+            const result = await revertCoraSchema(run);
             expect(result.reverted).toBe(true);
         } finally {
             await client.end();
@@ -444,7 +448,7 @@ describe("raw rule SQL naming rebase.<table> (E2E)", () => {
 /**
  * A database a 0.11 or 0.12 runtime left: auth stamp 2, string columns still
  * VARCHAR(n). The move raises the stamp to 3 and leaves `rebase.users` as a view
- * over `cora.users`; the auth provisioning lifted the views only for a stamp
+ * over `corabase.users`; the auth provisioning lifted the views only for a stamp
  * below 3, so the VARCHAR → TEXT retype hit the view on every boot and every
  * auth migration after it was skipped — no MFA tables, no email fold, so a
  * mixed-case address could never sign in.
@@ -484,11 +488,11 @@ describe("a stamp-2 database with VARCHAR columns, moved to cora (E2E)", () => {
             await pool.end();
         }
 
-        const types = await query(url, "SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = 'cora' AND table_name = 'users' AND column_name IN ('email', 'display_name') ORDER BY 1");
+        const types = await query(url, "SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = 'corabase' AND table_name = 'users' AND column_name IN ('email', 'display_name') ORDER BY 1");
         expect(types.map(r => r.data_type)).toEqual(["text", "text"]);
-        const [made] = await query(url, "SELECT to_regclass('cora.mfa_factors') IS NOT NULL AS mfa, to_regclass('cora.users_email_lower_key') IS NOT NULL AS fold");
+        const [made] = await query(url, "SELECT to_regclass('corabase.mfa_factors') IS NOT NULL AS mfa, to_regclass('corabase.users_email_lower_key') IS NOT NULL AS fold");
         expect(made).toEqual({ mfa: true, fold: true });
-        const [user] = await query(url, "SELECT email FROM cora.users");
+        const [user] = await query(url, "SELECT email FROM corabase.users");
         expect(user.email).toBe("mixed@example.com");
         // And the compatibility view is back for processes of the previous release.
         const [view] = await query(url, "SELECT relkind FROM pg_class WHERE oid = 'rebase.users'::regclass");

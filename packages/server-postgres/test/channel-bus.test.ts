@@ -119,7 +119,7 @@ function createService(state: FakeDbState) {
     answerStatements(execute, async (query) => {
         const { text, params } = readQuery(query);
 
-        if (text.includes("INSERT INTO cora.channel_presence")) {
+        if (text.includes("INSERT INTO corabase.channel_presence")) {
             const [channel, clientId, instanceId, presenceState] = params as [string, string, string, string];
             state.presence.set(`${channel}::${clientId}`, {
                 channel, clientId, instanceId,
@@ -129,7 +129,7 @@ function createService(state: FakeDbState) {
             return queryResult();
         }
 
-        if (text.includes("DELETE FROM cora.channel_presence")) {
+        if (text.includes("DELETE FROM corabase.channel_presence")) {
             // The sweep: other instances' rows, older than the TTL, returned.
             if (text.includes("RETURNING")) {
                 const [instanceId, ttlSeconds] = params as [string, number];
@@ -162,14 +162,14 @@ function createService(state: FakeDbState) {
             return queryResult();
         }
 
-        if (text.includes("SELECT client_id, state FROM cora.channel_presence")) {
+        if (text.includes("SELECT client_id, state FROM corabase.channel_presence")) {
             const [channel] = params as [string];
             return queryResult([...state.presence.values()]
                 .filter(row => row.channel === channel)
                 .map(row => ({ client_id: row.clientId, state: row.state })));
         }
 
-        if (text.includes("FROM cora.channel_messages") && text.includes("seq =")) {
+        if (text.includes("FROM corabase.channel_messages") && text.includes("seq =")) {
             const [channel, seq] = params as [string, number];
             const row = state.messages.get(`${channel}::${seq}`);
             return queryResult(
@@ -404,7 +404,7 @@ describe("Channel bus — cross-instance broadcast & presence", () => {
         await service.configureChannelBus(new FakeBus(wire));
         const rosterDeletes = () => execute.mock.calls
             .map(([query]) => readQuery(query).text)
-            .filter(text => text.includes("DELETE FROM cora.channel_presence") && text.includes("client_id"));
+            .filter(text => text.includes("DELETE FROM corabase.channel_presence") && text.includes("client_id"));
         try {
             connect(service, "reader", "room:1");
             connect(service, "tracker", "room:1");

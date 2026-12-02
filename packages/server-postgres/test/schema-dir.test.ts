@@ -4,7 +4,7 @@
  * A directory that does not exist stops the command before anything is
  * written. The flag it replaced (`--collections`) once warned and continued,
  * four times over, and then both generators wrote an *empty* schema:
- * `drizzle/schema.sql` truncated to `CREATE SCHEMA IF NOT EXISTS "cora";`
+ * `drizzle/schema.sql` truncated to `CREATE SCHEMA IF NOT EXISTS "cora"; CREATE SCHEMA IF NOT EXISTS "corabase";`
  * and `src/schema.generated.ts` to ten lines. The push that followed planned a
  * `DROP TABLE` for every table in the database; only the destructive gate
  * stood between a typo and that.

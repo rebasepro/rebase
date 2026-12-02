@@ -1,4 +1,4 @@
-import { LEGACY_RLS_SCHEMA, CORABASE_ADMIN_REQUEST_ROLE, CORABASE_ADMIN_ROLE, CORABASE_SCHEMA } from "@corabase/types";
+import { LEGACY_RLS_SCHEMA, CORABASE_ADMIN_REQUEST_ROLE, CORABASE_ADMIN_ROLE, CORABASE_FUNCTION_SCHEMA, CORABASE_TABLE_SCHEMA } from "@corabase/types";
 import { sqlRows } from "@corabase/common";
 
 /**
@@ -17,19 +17,20 @@ import { sqlRows } from "@corabase/common";
  * (`auth/ensure-tables.ts`) creates the same functions under an advisory lock
  * for HMR-safety; keep the definitions in sync.
  *
- * ## Creating the `cora` schema here is now safe, and required
+ * ## Creating the `cora` and `corabase` schemas here is now safe, and required
  *
  * It deliberately did not, once. These functions lived in a schema called
  * `auth`, and the note here read: creating `rebase` would leak it into Atlas's
  * replayed migration state, and — absent from the desired `schema.sql` — Atlas
  * would then plan `DROP SCHEMA "cora" CASCADE`, taking the auth tables with
  * it. That reasoning still holds; what changed is the second half of it. The
- * DDL generator now emits `CREATE SCHEMA IF NOT EXISTS "cora"`
- * unconditionally, so the schema is always in the desired state and the diff is
- * empty. (It used to appear only when some collection happened to declare
+ * DDL generator now emits `CREATE SCHEMA IF NOT EXISTS` for `"cora"` and
+ * `"corabase"` unconditionally, so both are always in the desired state and the
+ * diff is empty. (It used to appear only when some collection happened to declare
  * `schema: "rebase"` — true for the scaffold's users collection, and not a
- * property anything guaranteed.) `db push` additionally excludes the whole
- * schema from the declarative apply.
+ * property anything guaranteed.) `db push` additionally excludes `cora` whole
+ * from the declarative apply, and `corabase` but for the tables a project
+ * declares there.
  *
  * See `@corabase/types`' `rls-functions` for why the functions moved out of
  * `auth` at all: the short version is that the name was Supabase's, and
@@ -65,26 +66,30 @@ export const RLS_RUNTIME_LOCK_SQL =
  * twice what the same read took as the table's owner.
  */
 export const RLS_BOOTSTRAP_STATEMENTS: readonly string[] = [
-    `CREATE SCHEMA IF NOT EXISTS ${CORABASE_SCHEMA}`,
+    `CREATE SCHEMA IF NOT EXISTS ${CORABASE_FUNCTION_SCHEMA}`,
+    // The tables' schema, beside it: Atlas keeps its revision table there
+    // (`--revisions-schema corabase`), and a migration replays this preamble
+    // before anything else could create it.
+    `CREATE SCHEMA IF NOT EXISTS ${CORABASE_TABLE_SCHEMA}`,
 
     // Falls back to the pre-rename `app.user_id` so a database that has taken
     // the new schema but is still served by an older backend keeps resolving
     // the principal. Drop the COALESCE once no such deployment remains.
-    `CREATE OR REPLACE FUNCTION ${CORABASE_SCHEMA}.uid() RETURNS text AS $$
+    `CREATE OR REPLACE FUNCTION ${CORABASE_FUNCTION_SCHEMA}.uid() RETURNS text AS $$
     SELECT COALESCE(
         NULLIF(current_setting('app.uid', true), ''),
         NULLIF(current_setting('app.user_id', true), '')
     );
 $$ LANGUAGE sql STABLE PARALLEL SAFE`,
 
-    `CREATE OR REPLACE FUNCTION ${CORABASE_SCHEMA}.jwt() RETURNS jsonb AS $$
+    `CREATE OR REPLACE FUNCTION ${CORABASE_FUNCTION_SCHEMA}.jwt() RETURNS jsonb AS $$
     SELECT COALESCE(
         NULLIF(current_setting('app.jwt', true), ''),
         '{}'
     )::jsonb;
 $$ LANGUAGE sql STABLE PARALLEL SAFE`,
 
-    `CREATE OR REPLACE FUNCTION ${CORABASE_SCHEMA}.roles() RETURNS text AS $$
+    `CREATE OR REPLACE FUNCTION ${CORABASE_FUNCTION_SCHEMA}.roles() RETURNS text AS $$
     SELECT COALESCE(NULLIF(current_setting('app.user_roles', true), ''), '');
 $$ LANGUAGE sql STABLE PARALLEL SAFE`,
 
@@ -107,7 +112,7 @@ $$ LANGUAGE sql STABLE PARALLEL SAFE`,
     // an older backend against a newer database leaves it unset, and reading
     // that as "not a guest" preserves exactly the behaviour that deployment
     // already had rather than locking its users out.
-    `CREATE OR REPLACE FUNCTION ${CORABASE_SCHEMA}.is_anonymous() RETURNS boolean AS $$
+    `CREATE OR REPLACE FUNCTION ${CORABASE_FUNCTION_SCHEMA}.is_anonymous() RETURNS boolean AS $$
     SELECT COALESCE(NULLIF(current_setting('app.is_anonymous', true), ''), 'false')::boolean;
 $$ LANGUAGE sql STABLE PARALLEL SAFE`
 ];
@@ -482,7 +487,7 @@ export async function dropLegacyAuthSchema(
             `\`${LEGACY_RLS_SCHEMA}.uid()\` and friends, and Postgres will not drop a function a policy ` +
             `depends on. Corabase's own policies are ` +
             `rewritten automatically — anything listed here is hand-written SQL that has to be updated to ` +
-            `\`${CORABASE_SCHEMA}.uid()\` by hand, after which the schema goes on its own:\n` +
+            `\`${CORABASE_FUNCTION_SCHEMA}.uid()\` by hand, after which the schema goes on its own:\n` +
             blockers.map(b => `  • ${b.schema}.${b.table} → "${b.policy}"`).join("\n")
         );
         return;
@@ -506,7 +511,7 @@ export async function dropLegacyAuthSchema(
             `\`${LEGACY_RLS_SCHEMA}.uid()\` and friends from its own body. Postgres records no dependency ` +
             `for that — a SQL body written as a string literal is never parsed — so dropping the helpers ` +
             `would leave these pointing at nothing, and they would fail when a query reached them rather ` +
-            `than now. Repoint them at \`${CORABASE_SCHEMA}.uid()\`, after which the schema goes on its own:\n` +
+            `than now. Repoint them at \`${CORABASE_FUNCTION_SCHEMA}.uid()\`, after which the schema goes on its own:\n` +
             borrowers.map(b => `  • ${b.schema}.${b.function}()`).join("\n")
         );
         return;
@@ -583,7 +588,7 @@ function describeLegacyAuthLeftovers(left: LegacyAuthSchemaObject[], failure: st
  * every permissive policy (`RLS_IS_REQUEST_ROLE_SQL`), called with
  * `current_user`.
  *
- * SECURITY DEFINER because the recorded roles live in `cora.schema_meta`,
+ * SECURITY DEFINER because the recorded roles live in `corabase.schema_meta`,
  * which the request roles cannot read. That is also why the caller's role is
  * an argument: inside the function `current_user` is its owner. The body is
  * dynamic SQL so the function can be created before the table exists — in
@@ -594,12 +599,12 @@ function describeLegacyAuthLeftovers(left: LegacyAuthSchemaObject[], failure: st
  * Created only for a project that asks for `policyTarget: "requestRole"`, so
  * every other project's migrations and boot are exactly what they were.
  */
-export const REQUEST_ROLE_FUNCTION_SQL = `CREATE OR REPLACE FUNCTION ${CORABASE_SCHEMA}.is_request_role(role_name text) RETURNS boolean AS $$
+export const REQUEST_ROLE_FUNCTION_SQL = `CREATE OR REPLACE FUNCTION ${CORABASE_FUNCTION_SCHEMA}.is_request_role(role_name text) RETURNS boolean AS $$
 DECLARE
     request_roles text[];
 BEGIN
-    IF to_regclass('"${CORABASE_SCHEMA}"."schema_meta"') IS NOT NULL THEN
-        EXECUTE 'SELECT string_to_array(value, '','') FROM "${CORABASE_SCHEMA}"."schema_meta" WHERE key = ''request_roles'''
+    IF to_regclass('"${CORABASE_TABLE_SCHEMA}"."schema_meta"') IS NOT NULL THEN
+        EXECUTE 'SELECT string_to_array(value, '','') FROM "${CORABASE_TABLE_SCHEMA}"."schema_meta" WHERE key = ''request_roles'''
             INTO request_roles;
     END IF;
     request_roles := COALESCE(request_roles, ARRAY['cora_user']);
@@ -618,12 +623,12 @@ export async function ensureRequestRoleFunction(run: (sql: string) => Promise<Re
     const body = /AS \$\$([\s\S]*)\$\$ LANGUAGE/.exec(REQUEST_ROLE_FUNCTION_SQL)?.[1];
     const [live] = await run(
         `SELECT p.prosrc AS body FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-         WHERE n.nspname = '${CORABASE_SCHEMA}' AND p.proname = 'is_request_role'`
+         WHERE n.nspname = '${CORABASE_FUNCTION_SCHEMA}' AND p.proname = 'is_request_role'`
     );
     if (live && String(live.body) === body) return;
     // `IF NOT EXISTS` still asks for CREATE on the database before it looks.
-    const [schema] = await run(`SELECT to_regnamespace('${CORABASE_SCHEMA}') IS NOT NULL AS present`);
-    if (schema?.present !== true) await run(`CREATE SCHEMA IF NOT EXISTS ${CORABASE_SCHEMA}`);
+    const [schema] = await run(`SELECT to_regnamespace('${CORABASE_FUNCTION_SCHEMA}') IS NOT NULL AS present`);
+    if (schema?.present !== true) await run(`CREATE SCHEMA IF NOT EXISTS ${CORABASE_FUNCTION_SCHEMA}`);
     await run(REQUEST_ROLE_FUNCTION_SQL);
 }
 

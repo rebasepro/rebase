@@ -7,6 +7,7 @@ import { RLS_BOOTSTRAP_STATEMENTS, RLS_RUNTIME_LOCK_SQL, rlsRuntimeIsCurrent } f
 import { internalTablesGrantedToUserRole } from "../security/rls-enforcement";
 import { BOOT_LOCK_TIMEOUT_MS } from "../schema/boot-ddl";
 import type { PgSqlDatabase } from "../interfaces";
+import { CORABASE_FUNCTION_SCHEMA, CORABASE_TABLE_SCHEMA } from "@corabase/types";
 import { liftCompatViews } from "../schema/legacy-schema";
 import {
     AUTH_SCHEMA_VERSION,
@@ -123,7 +124,7 @@ export function authUidSqlType(table: TableDescriptor | undefined): "UUID" | "IN
  *
  * @param db    — Drizzle database instance
  * @param table — The descriptor of the table defined with `defineAuthTable`.
- *                When omitted, a default `cora.users` table is created.
+ *                When omitted, a default `corabase.users` table is created.
  */
 export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDescriptor): Promise<void> {
     logger.debug("🔍 Checking auth tables...");
@@ -141,7 +142,7 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
     try {
         // The users table's name and key type, from its descriptor.
         const resolvedTable = table ? table.table : "users";
-        const usersSchema = table ? table.schema : "cora";
+        const usersSchema = table ? table.schema : CORABASE_TABLE_SCHEMA;
         const usersTableName = usersSchema === "public"
             ? `"${resolvedTable}"`
             : `"${usersSchema}"."${resolvedTable}"`;
@@ -177,16 +178,18 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
         if (usersSchema !== "public") {
             await db.execute(sql`CREATE SCHEMA IF NOT EXISTS ${sql.raw(usersSchema)}`);
         }
-        await db.execute(sql`CREATE SCHEMA IF NOT EXISTS cora`);
-
-        const authSchema = usersSchema === "public" ? "cora" : usersSchema;
+        const authSchema = usersSchema === "public" ? CORABASE_TABLE_SCHEMA : usersSchema;
+        if (authSchema !== usersSchema) await db.execute(sql`CREATE SCHEMA IF NOT EXISTS ${sql.raw(authSchema)}`);
+        // The helper functions' schema, created below.
+        await db.execute(sql`CREATE SCHEMA IF NOT EXISTS ${sql.raw(CORABASE_FUNCTION_SCHEMA)}`);
         const indexNames = await readIndexNames(db, [usersSchema, authSchema]);
         const runRaw = async (text: string): Promise<Record<string, unknown>[]> =>
             (await db.execute(sql.raw(text))).rows as Record<string, unknown>[];
-        // A database moved from `rebase` (0.40) carries views over these
-        // tables, and a view pins the columns a migration below may retype.
-        // Only when migrations are pending, which a database 0.39 left is not.
-        if (authSchema === "cora") {
+        // A moved database carries views over these tables (`rebase.<table>`,
+        // `cora.<table>`), and a view pins the columns a migration below may
+        // retype. Only when migrations are pending, which a database 0.39 left
+        // is not.
+        if (authSchema === CORABASE_TABLE_SCHEMA) {
             const stamped = await readAuthSchemaVersion(db, authSchema).catch(() => null);
             if (stamped === null || stamped < AUTH_SCHEMA_VERSION) restoreCompatViews = await liftCompatViews(runRaw);
         }
@@ -472,8 +475,8 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
         `);
 
         // The RLS helper functions every generated policy calls. They live in
-        // `cora`, alongside the tables above — Corabase creates exactly one
-        // schema in a user's database. Advisory-locked so concurrent HMR
+        // `cora`, beside `corabase` and its tables — the two schemas Corabase
+        // creates in a user's database. Advisory-locked so concurrent HMR
         // reloads cannot race on `CREATE OR REPLACE`.
         //
         // The same statements the migration preamble carries, from the same
@@ -604,11 +607,11 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
             .filter(column => usersColumnTypes.get(column) === "character varying");
         // A retype is refused while a view selects the column, and a database
         // moved from `rebase` (0.40) carries `rebase.users AS SELECT * FROM
-        // cora.users`. The lift above keys on the stamp, which the move raises
+        // corabase.users`. The lift above keys on the stamp, which the move raises
         // to 3 for a database stamped 2 — one 0.11/0.12 left, still VARCHAR —
         // so it never ran and every boot failed here, skipping every auth
         // migration after this one. Lift for what is pending, here.
-        if (widen.length > 0 && authSchema === "cora" && !restoreCompatViews) {
+        if (widen.length > 0 && authSchema === CORABASE_TABLE_SCHEMA && !restoreCompatViews) {
             restoreCompatViews = await liftCompatViews(runRaw);
         }
         for (const column of widen) {
@@ -747,7 +750,7 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
         // everyone being signed out by the fix for being signed out.
         try {
             // Base tables only: since 0.40 the `rebase` compatibility schema
-            // holds a VIEW named refresh_tokens over `cora.refresh_tokens`, and
+            // holds a VIEW named refresh_tokens over `corabase.refresh_tokens`, and
             // reading it as a table to reconcile tried ALTER TABLE on a view
             // and warned on every boot of every moved database.
             const rtTables = await db.execute(sql`
@@ -864,13 +867,13 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
         }
 
         // ── Migration: Copy roles from legacy junction table to inline column ──
-        // If the old cora.user_roles and cora.roles tables exist, migrate
+        // If the old corabase.user_roles and corabase.roles tables exist, migrate
         // the data into the new TEXT[] column then drop the legacy tables.
         try {
             const legacyCheck = await db.execute(sql`
                 SELECT EXISTS (
                     SELECT 1 FROM information_schema.tables
-                    WHERE table_schema = 'cora' AND table_name = 'user_roles'
+                    WHERE table_schema = ${CORABASE_TABLE_SCHEMA} AND table_name = 'user_roles'
                 ) AS has_user_roles
             `);
             const hasLegacyTables = (legacyCheck.rows[0] as { has_user_roles: boolean }).has_user_roles;
@@ -882,15 +885,15 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
                     UPDATE ${sql.raw(usersTableName)} u
                     SET roles = COALESCE((
                         SELECT array_agg(ur.role_id)
-                        FROM "cora"."user_roles" ur
+                        FROM "corabase"."user_roles" ur
                         WHERE ur.user_id = u.id
                     ), '{}')
                     WHERE u.roles = '{}' OR u.roles IS NULL
                 `);
 
                 // Drop legacy tables (junction first due to FK)
-                await db.execute(sql`DROP TABLE IF EXISTS "cora"."user_roles" CASCADE`);
-                await db.execute(sql`DROP TABLE IF EXISTS "cora"."roles" CASCADE`);
+                await db.execute(sql`DROP TABLE IF EXISTS "corabase"."user_roles" CASCADE`);
+                await db.execute(sql`DROP TABLE IF EXISTS "corabase"."roles" CASCADE`);
                 logger.info("✅ Legacy roles tables migrated and dropped");
             }
         } catch (migrationError: unknown) {

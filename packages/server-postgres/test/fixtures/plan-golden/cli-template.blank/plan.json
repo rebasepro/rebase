@@ -1,17 +1,18 @@
 {
   "schemas": [
-    "cora"
+    "cora",
+    "corabase"
   ],
   "declaredSchemas": [
-    "cora"
+    "corabase"
   ],
   "enums": [],
   "tables": [
     {
-      "schema": "cora",
+      "schema": "corabase",
       "table": "users",
-      "qualified": "cora.users",
-      "declaredSchema": "cora",
+      "qualified": "corabase.users",
+      "declaredSchema": "corabase",
       "varName": "users",
       "kind": "collection",
       "slug": "users",
@@ -482,7 +483,7 @@
       ],
       "triggers": [
         {
-          "schema": "cora",
+          "schema": "corabase",
           "table": "users",
           "column": "updated_at",
           "name": "users_updated_at_touch"

@@ -115,7 +115,7 @@ beforeEach(async () => {
     // The helper the generated policies call, exactly as the auth boot step
     // creates it in a real database.
     await db.exec(`
-        CREATE SCHEMA IF NOT EXISTS cora;
+        CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;
         CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;
         CREATE OR REPLACE FUNCTION cora.uid() RETURNS text
             LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('app.uid', true), '') $$;

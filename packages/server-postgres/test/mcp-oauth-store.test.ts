@@ -42,7 +42,7 @@ let store: OAuthStore;
 
 beforeEach(async () => {
     db = new PGlite();
-    await db.exec("CREATE SCHEMA IF NOT EXISTS cora");
+    await db.exec("CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase");
     const created = createOAuthStore(pgliteDriver(db));
     if (!created) throw new Error("createOAuthStore returned null for a SQL-capable driver");
     store = created;
@@ -114,7 +114,7 @@ describe("ensureTables", () => {
 
     it("creates the refresh-family index the replay path needs", async () => {
         const res = await db.query(
-            `SELECT indexname FROM pg_indexes WHERE schemaname = 'cora' AND indexname = 'oauth_refresh_family_idx'`
+            `SELECT indexname FROM pg_indexes WHERE schemaname = 'corabase' AND indexname = 'oauth_refresh_family_idx'`
         );
         expect(res.rows).toHaveLength(1);
     });
@@ -125,13 +125,13 @@ describe("ensureTables", () => {
     // scan of the whole table without this index.
     it("creates the (uid, client_id) index the grant list and revocation read through", async () => {
         const res = await db.query(
-            `SELECT indexname FROM pg_indexes WHERE schemaname = 'cora' AND indexname = 'oauth_refresh_uid_client_idx'`
+            `SELECT indexname FROM pg_indexes WHERE schemaname = 'corabase' AND indexname = 'oauth_refresh_uid_client_idx'`
         );
         expect(res.rows).toHaveLength(1);
 
         await db.exec("SET enable_seqscan = off");
         const plan = await db.query<{ "QUERY PLAN": string }>(
-            `EXPLAIN UPDATE cora.oauth_refresh_tokens SET revoked_at = now()
+            `EXPLAIN UPDATE corabase.oauth_refresh_tokens SET revoked_at = now()
               WHERE uid = 'user-1' AND client_id = 'mcp_abc' AND revoked_at IS NULL`
         );
         expect(plan.rows.map(r => r["QUERY PLAN"]).join("\n")).toContain("oauth_refresh_uid_client_idx");
@@ -147,21 +147,21 @@ describe("expired rows", () => {
         const longAgo = new Date(Date.now() - 31 * 24 * 3_600_000);
         await store.saveRefreshToken("old", { ...REFRESH_RECORD, family: "fam-old" }, longAgo);
         await store.saveAuthorizationCode("old-code", CODE_RECORD, new Date(Date.now() - 2 * 3_600_000));
-        expect(await count("cora.oauth_refresh_tokens")).toBe(1);
+        expect(await count("corabase.oauth_refresh_tokens")).toBe(1);
 
         // Two hours on, a token is issued: the sweep is due, and runs.
         const later = Date.now() + 2 * 3_600_000;
         const now = jest.spyOn(Date, "now").mockReturnValue(later);
         try {
             await store.saveRefreshToken("new", REFRESH_RECORD, new Date(later + 60_000));
-            for (let i = 0; i < 50 && await count("cora.oauth_refresh_tokens") > 1; i++) {
+            for (let i = 0; i < 50 && await count("corabase.oauth_refresh_tokens") > 1; i++) {
                 await new Promise(resolve => setTimeout(resolve, 10));
             }
         } finally {
             now.mockRestore();
         }
-        expect(await count("cora.oauth_refresh_tokens")).toBe(1);
-        expect(await count("cora.oauth_authorization_codes")).toBe(0);
+        expect(await count("corabase.oauth_refresh_tokens")).toBe(1);
+        expect(await count("corabase.oauth_authorization_codes")).toBe(0);
     });
 });
 
@@ -225,7 +225,7 @@ describe("authorization codes", () => {
 
     it("stores only a hash — the code itself is not recoverable from the table", async () => {
         await store.saveAuthorizationCode("code-secret", CODE_RECORD, soon());
-        const res = await db.query(`SELECT code_hash FROM cora.oauth_authorization_codes`);
+        const res = await db.query(`SELECT code_hash FROM corabase.oauth_authorization_codes`);
         const stored = String((res.rows[0] as { code_hash: string }).code_hash);
         expect(stored).not.toBe("code-secret");
         expect(stored).toMatch(/^[0-9a-f]{64}$/);
@@ -290,7 +290,7 @@ describe("refresh tokens", () => {
 
     it("stores only a hash", async () => {
         await store.saveRefreshToken("rt-secret", REFRESH_RECORD, soon());
-        const res = await db.query(`SELECT token_hash FROM cora.oauth_refresh_tokens`);
+        const res = await db.query(`SELECT token_hash FROM corabase.oauth_refresh_tokens`);
         expect(String((res.rows[0] as { token_hash: string }).token_hash)).toMatch(/^[0-9a-f]{64}$/);
     });
 
@@ -441,8 +441,8 @@ describe("hostile input reaches the database as data", () => {
     // Every value below goes through a bound parameter. If any of them were
     // interpolated, one of these would either throw or return the wrong row.
     const NASTY = [
-        "'; DROP TABLE cora.oauth_clients; --",
-        "\\'; DELETE FROM cora.oauth_refresh_tokens WHERE 't'='t",
+        "'; DROP TABLE corabase.oauth_clients; --",
+        "\\'; DELETE FROM corabase.oauth_refresh_tokens WHERE 't'='t",
         "$$; SELECT 1; $$",
         "line\nbreak\ttab",
         "unicode ☃ and emoji 🔐",
@@ -453,7 +453,7 @@ describe("hostile input reaches the database as data", () => {
         await store.registerClient({ ...CLIENT, clientId: `c_${name.length}`, clientName: name });
         expect((await store.getClient(`c_${name.length}`))?.clientName).toBe(name);
         // And the table is still there.
-        expect(await tableExists("cora.oauth_clients")).toBe(true);
+        expect(await tableExists("corabase.oauth_clients")).toBe(true);
     });
 
     it.each(NASTY)("survives %j as an authorization code", async (code) => {
@@ -489,7 +489,7 @@ describe("ensureTables refuses to report success it did not have", () => {
         // clean `ensureTables()`, a mounted authorization server, and a 500 on
         // the first request — with one line in a boot log as the only evidence.
         const empty = new PGlite();
-        await empty.exec("CREATE SCHEMA IF NOT EXISTS cora");
+        await empty.exec("CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase");
 
         const broken = createOAuthStore(swallowingDriver(empty));
         await expect(broken!.ensureTables()).rejects.toThrow(/tables were not created/);
@@ -498,7 +498,7 @@ describe("ensureTables refuses to report success it did not have", () => {
 
     it("names every missing table, so the log says what to fix", async () => {
         const empty = new PGlite();
-        await empty.exec("CREATE SCHEMA IF NOT EXISTS cora");
+        await empty.exec("CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase");
         const broken = createOAuthStore(swallowingDriver(empty));
 
         const error = await broken!.ensureTables().catch((e: Error) => e);
@@ -563,7 +563,7 @@ describe("revokeTokenForClient (RFC 7009)", () => {
 
     it("looks the token up by hash, not by value", async () => {
         await store.saveRefreshToken("rt-secret", REFRESH_RECORD, soon());
-        const res = await db.query(`SELECT token_hash FROM cora.oauth_refresh_tokens`);
+        const res = await db.query(`SELECT token_hash FROM corabase.oauth_refresh_tokens`);
         expect(String((res.rows[0] as { token_hash: string }).token_hash)).not.toBe("rt-secret");
         expect(await store.revokeTokenForClient("rt-secret", "mcp_abc")).toBe(true);
     });
@@ -582,7 +582,7 @@ describe("confirmations", () => {
         await store.consumeConfirmation("trigger-sweep", soon());
         // The sweep is not awaited by the call that starts it.
         await new Promise(resolve => setTimeout(resolve, 50));
-        const res = await db.query(`SELECT jti FROM cora.mcp_confirmations ORDER BY jti`);
+        const res = await db.query(`SELECT jti FROM corabase.mcp_confirmations ORDER BY jti`);
         expect((res.rows as { jti: string }[]).map(row => row.jti)).toEqual(["trigger-sweep"]);
     });
 });

@@ -30,7 +30,7 @@ import { tablesFromCollections } from "../helpers/tables.js";
 
 /** The trigger function as versions up to 0.23 installed it, verbatim. */
 const LEGACY_CDC_FUNCTION_SQL = `
-CREATE SCHEMA IF NOT EXISTS cora;
+CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;
 CREATE OR REPLACE FUNCTION cora.rebase_cdc_notify() RETURNS trigger
 LANGUAGE plpgsql AS $rebase_cdc$
 DECLARE
@@ -69,8 +69,8 @@ const SCHEMA_SQL = `
     CREATE TABLE public.posts (id text PRIMARY KEY, title text, secret_note text);
     CREATE TABLE public.tags (id text PRIMARY KEY, label text);
     CREATE TABLE public.posts_tags (id serial PRIMARY KEY, post_id text, tag_id text, note text);
-    CREATE SCHEMA IF NOT EXISTS cora;
-    CREATE TABLE cora.legacy_users (id uuid PRIMARY KEY, email text, password_hash text, email_verification_token text);
+    CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;
+    CREATE TABLE corabase.legacy_users (id uuid PRIMARY KEY, email text, password_hash text, email_verification_token text);
 `;
 
 /** Every value written below that is not a key. None may reach a listener. */
@@ -82,8 +82,8 @@ const WRITES = [
     "INSERT INTO public.tags VALUES ('t1', 'pg')",
     "INSERT INTO public.posts_tags (post_id, tag_id, note) VALUES ('p1', 't1', 'linked by mallory')",
     "DELETE FROM public.posts_tags WHERE post_id = 'p1'",
-    "INSERT INTO cora.legacy_users VALUES ('00000000-0000-0000-0000-000000000001', 'alice@example.com', 'scrypt$N=16384$deadbeef$hash', 'verify-token-123')",
-    "DELETE FROM cora.legacy_users",
+    "INSERT INTO corabase.legacy_users VALUES ('00000000-0000-0000-0000-000000000001', 'alice@example.com', 'scrypt$N=16384$deadbeef$hash', 'verify-token-123')",
+    "DELETE FROM corabase.legacy_users",
     "DELETE FROM public.posts WHERE id = 'p1'",
     "DELETE FROM public.tags WHERE id = 't1'"
 ];
@@ -93,7 +93,7 @@ const ALLOWED: Record<string, string[]> = {
     "public.posts": ["id"],
     "public.tags": ["id"],
     "public.posts_tags": ["id", "post_id", "tag_id"],
-    "cora.legacy_users": ["id"]
+    "corabase.legacy_users": ["id"]
 };
 
 const postsCollection: LegacyCollectionConfig = {
@@ -173,7 +173,7 @@ describe("A database instrumented by an older version (E2E)", () => {
             spy.on("notification", (msg) => { if (msg.payload) heard.push(msg.payload); });
             for (const channel of channels) await spy.query(`LISTEN ${channel}`);
             // It may read none of this.
-            await expect(spy.query("SELECT * FROM cora.legacy_users")).rejects.toThrow(/permission denied/);
+            await expect(spy.query("SELECT * FROM corabase.legacy_users")).rejects.toThrow(/permission denied/);
 
             await owner.connect();
             for (const write of WRITES) await owner.query(write);

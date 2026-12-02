@@ -32,19 +32,19 @@ async function insertUser(email: string, age: number, options: { anonymous?: boo
         isAnonymous: options.anonymous ?? false,
         passwordHash: options.password
     });
-    await pglite.query("UPDATE cora.users SET created_at = $1 WHERE id = $2", [daysAgo(age).toISOString(), user.id]);
+    await pglite.query("UPDATE corabase.users SET created_at = $1 WHERE id = $2", [daysAgo(age).toISOString(), user.id]);
     return user.id;
 }
 
 async function insertToken(uid: string, age: number): Promise<void> {
     await pglite.query(
-        "INSERT INTO cora.refresh_tokens (uid, token_hash, expires_at, created_at) VALUES ($1, $2, $3, $4)",
+        "INSERT INTO corabase.refresh_tokens (uid, token_hash, expires_at, created_at) VALUES ($1, $2, $3, $4)",
         [uid, `hash-${uid}-${age}`, new Date(Date.now() + DAY).toISOString(), daysAgo(age).toISOString()]
     );
 }
 
 async function remainingEmails(): Promise<string[]> {
-    const { rows } = await pglite.query<{ email: string }>("SELECT email FROM cora.users ORDER BY email");
+    const { rows } = await pglite.query<{ email: string }>("SELECT email FROM corabase.users ORDER BY email");
     return rows.map(row => row.email);
 }
 
@@ -64,7 +64,7 @@ beforeAll(async () => {
 beforeEach(async () => {
     await pglite.exec(`
         DROP TABLE IF EXISTS public.scores, public.profiles, public.posts, public.notes;
-        DELETE FROM cora.users;
+        DELETE FROM corabase.users;
     `);
 });
 
@@ -180,7 +180,7 @@ describe("DELETE /guests", () => {
         await bulkDelete(daysAgo(30));
 
         const { rows } = await pglite.query<{ count: number }>(
-            "SELECT count(*)::int AS count FROM cora.refresh_tokens WHERE uid = $1", [guest]
+            "SELECT count(*)::int AS count FROM corabase.refresh_tokens WHERE uid = $1", [guest]
         );
         expect(rows[0].count).toBe(0);
     });
@@ -195,9 +195,9 @@ describe("DELETE /guests", () => {
         const nulled = await insertUser("nulled@anonymous.local", 42, { anonymous: true });
         const dangling = await insertUser("dangling@anonymous.local", 43, { anonymous: true });
         await pglite.exec(`
-            CREATE TABLE public.scores (owner text NOT NULL REFERENCES cora.users(id) ON DELETE RESTRICT);
-            CREATE TABLE public.profiles (owner text NOT NULL REFERENCES cora.users(id) ON DELETE CASCADE);
-            CREATE TABLE public.posts (owner text REFERENCES cora.users(id) ON DELETE SET NULL);
+            CREATE TABLE public.scores (owner text NOT NULL REFERENCES corabase.users(id) ON DELETE RESTRICT);
+            CREATE TABLE public.profiles (owner text NOT NULL REFERENCES corabase.users(id) ON DELETE CASCADE);
+            CREATE TABLE public.posts (owner text REFERENCES corabase.users(id) ON DELETE SET NULL);
             CREATE TABLE public.notes (owner text);
         `);
         await pglite.query("INSERT INTO public.scores VALUES ($1)", [held]);
@@ -221,7 +221,7 @@ describe("DELETE /guests", () => {
 
     it.each(["ON DELETE RESTRICT", "ON DELETE NO ACTION"])("answers GUEST_REFERENCED by id too, for %s", async (rule) => {
         const held = await insertUser("held@anonymous.local", 40, { anonymous: true });
-        await pglite.exec(`CREATE TABLE public.scores (owner text NOT NULL REFERENCES cora.users(id) ${rule})`);
+        await pglite.exec(`CREATE TABLE public.scores (owner text NOT NULL REFERENCES corabase.users(id) ${rule})`);
         await pglite.query("INSERT INTO public.scores VALUES ($1)", [held]);
 
         const res = await app.request(`/guests/${held}`, { method: "DELETE", headers });

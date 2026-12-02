@@ -36,7 +36,7 @@
  * run in a transaction (`CREATE INDEX CONCURRENTLY`, `VACUUM`): it already runs
  * in one.
  */
-import { CORABASE_SCHEMA, legacySchemaReferences, rewriteLegacySchemaReferences } from "@corabase/types";
+import { CORABASE_FUNCTION_SCHEMA, CORABASE_TABLE_SCHEMA, legacySchemaReferences, rewriteLegacySchemaReferences } from "@corabase/types";
 import { planSqlFiles, SQL_FILES_LEDGER_SQL, type SqlFile, type SqlFilesPlan } from "./sql-files";
 
 /** One connection, simple query protocol: a multi-statement string runs whole. */
@@ -81,7 +81,7 @@ const SQL_FILE_READ_TIMEOUT_MS = 16 * 60 * 1000;
 const quote = (value: string): string => `'${value.replace(/'/g, "''")}'`;
 
 const recordSql = (file: SqlFile): string =>
-    "INSERT INTO cora.sql_files (name, hash, applied_at) " +
+    "INSERT INTO corabase.sql_files (name, hash, applied_at) " +
     `VALUES (${quote(file.name)}, ${quote(file.hash)}, now()) ` +
     "ON CONFLICT (name) DO UPDATE SET hash = EXCLUDED.hash, applied_at = EXCLUDED.applied_at";
 
@@ -97,10 +97,10 @@ export class SqlFileError extends Error {
 }
 
 async function readLedger(session: SqlFilesSession): Promise<Map<string, string> | undefined> {
-    const { rows } = await session.query("SELECT to_regclass('cora.sql_files') IS NOT NULL AS present");
+    const { rows } = await session.query("SELECT to_regclass('corabase.sql_files') IS NOT NULL AS present");
     if (rows[0]?.present !== true) return undefined;
     const ledger = new Map<string, string>();
-    for (const row of (await session.query("SELECT name, hash FROM cora.sql_files")).rows) {
+    for (const row of (await session.query("SELECT name, hash FROM corabase.sql_files")).rows) {
         if (typeof row.name === "string" && typeof row.hash === "string") ledger.set(row.name, row.hash);
     }
     return ledger;
@@ -109,7 +109,7 @@ async function readLedger(session: SqlFilesSession): Promise<Map<string, string>
 /**
  * Apply `files` (already read and filtered, in order) through `session`: each
  * new or changed one in its own transaction, under {@link SQL_FILES_LOCK_KEY},
- * recorded in `cora.sql_files`. Throws a {@link SqlFileError} for the first
+ * recorded in `corabase.sql_files`. Throws a {@link SqlFileError} for the first
  * file that fails, which was rolled back; nothing after it runs.
  *
  * Returns what THIS call did: `apply` lists the files it ran, and a file
@@ -123,8 +123,8 @@ export async function applySqlFilesOn(
     options: {
         dryRun?: boolean;
         /**
-         * Told when a file still names the pre-0.40 schema (it runs with `cora.`
-         * in its place). The boot passes its logger, the CLI prints it; this
+         * Told when a file still names an old schema (it runs with the current
+         * names in their place). The boot passes its logger, the CLI prints it; this
          * module takes no logger of its own because the driver CLI loads it at
          * startup and must not load `@corabase/server` (cli-import-graph.test).
          * Defaults to `console.warn`.
@@ -154,7 +154,7 @@ export async function applySqlFilesOn(
                 for (const statement of SQL_FILES_LEDGER_SQL) await session.query(statement);
                 ledgerExists = true;
             }
-            const { rows } = await session.query(`SELECT hash FROM cora.sql_files WHERE name = ${quote(file.name)}`);
+            const { rows } = await session.query(`SELECT hash FROM corabase.sql_files WHERE name = ${quote(file.name)}`);
             if (rows[0]?.hash === file.hash) {
                 // Another instance applied this content while we waited.
                 await session.query("COMMIT");
@@ -244,20 +244,23 @@ export async function openSqlFilesSession(client: unknown): Promise<OpenedSqlFil
 }
 
 /**
- * The text a file runs as: its own, with every pre-0.40 schema reference
- * (`rebase.<name>`) moved to `cora`, and a warning naming the file when there
- * was one. Since 0.40 the `rebase` schema is Corabase's (absent, or the
- * compatibility schema), so a file creating `rebase.owns_team` on a fresh
- * database failed, and on a moved one replaced a compatibility wrapper the next
- * boot puts back. The ledger keeps the file's own hash: a file applied before
- * the move does not run again because of this.
+ * The text a file runs as: its own, with every reference to an old schema
+ * moved where it lives now (`rebase.<function>()` to `cora`, a table named
+ * through `rebase.` or `cora.` to `corabase`), and a warning naming the file
+ * when there was one. The `rebase` schema is Corabase's (absent, or the
+ * compatibility schema), and `cora.<table>` is a compatibility view or
+ * nothing, so a file creating `rebase.owns_team` on a fresh database failed,
+ * and one adding a column to `cora.users` would alter a view. The ledger keeps
+ * the file's own hash: a file applied before a move does not run again
+ * because of this.
  */
 function sqlToRun(file: SqlFile, warn: (message: string) => void): string {
     const names = legacySchemaReferences(file.sql);
     if (names.length === 0) return file.sql;
     warn(
-        `backend/sql/${file.name} names ${names.join(", ")} — the schema that is \`${CORABASE_SCHEMA}\` since 0.40. ` +
-        `It runs with \`${CORABASE_SCHEMA}.\` in their place; change the file to say \`${CORABASE_SCHEMA}.\`.`
+        `backend/sql/${file.name} names ${names.join(", ")}. The framework's tables are in \`${CORABASE_TABLE_SCHEMA}\` and ` +
+        `its SQL functions in \`${CORABASE_FUNCTION_SCHEMA}\`; the file runs with each name where it lives now. Change it to say ` +
+        `\`${CORABASE_TABLE_SCHEMA}.<table>\` and \`${CORABASE_FUNCTION_SCHEMA}.<function>()\`.`
     );
     return rewriteLegacySchemaReferences(file.sql);
 }

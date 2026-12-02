@@ -49,23 +49,23 @@ describe("the auth ensure settles", () => {
         // with no default and a NULL in it, the device-session constraint, no
         // session index. And a users table missing a column.
         await pglite.exec(`
-            ALTER TABLE cora.refresh_tokens DROP COLUMN aal;
-            ALTER TABLE cora.refresh_tokens ALTER COLUMN session_id DROP NOT NULL;
-            ALTER TABLE cora.refresh_tokens ALTER COLUMN session_id DROP DEFAULT;
-            ALTER TABLE cora.refresh_tokens ADD CONSTRAINT unique_device_session UNIQUE (uid, user_agent, ip_address);
-            DROP INDEX cora.idx_refresh_tokens_session;
-            ALTER TABLE cora.users DROP COLUMN photo_url;
-            INSERT INTO cora.users (id, email) VALUES ('u1', 'a@b.c');
-            INSERT INTO cora.refresh_tokens (uid, token_hash, expires_at, session_id) VALUES ('u1', 'h', now(), NULL);
+            ALTER TABLE corabase.refresh_tokens DROP COLUMN aal;
+            ALTER TABLE corabase.refresh_tokens ALTER COLUMN session_id DROP NOT NULL;
+            ALTER TABLE corabase.refresh_tokens ALTER COLUMN session_id DROP DEFAULT;
+            ALTER TABLE corabase.refresh_tokens ADD CONSTRAINT unique_device_session UNIQUE (uid, user_agent, ip_address);
+            DROP INDEX corabase.idx_refresh_tokens_session;
+            ALTER TABLE corabase.users DROP COLUMN photo_url;
+            INSERT INTO corabase.users (id, email) VALUES ('u1', 'a@b.c');
+            INSERT INTO corabase.refresh_tokens (uid, token_hash, expires_at, session_id) VALUES ('u1', 'h', now(), NULL);
         `);
 
         statements.length = 0;
         await ensureAuthTablesExist(db);
         const issued = changes().map(s => s.replace(/\s+/g, " "));
         expect(issued).toEqual(expect.arrayContaining([
-            expect.stringMatching(/ALTER TABLE "cora"."users" ADD COLUMN IF NOT EXISTS photo_url/),
+            expect.stringMatching(/ALTER TABLE "corabase"."users" ADD COLUMN IF NOT EXISTS photo_url/),
             expect.stringMatching(/ADD COLUMN IF NOT EXISTS aal TEXT/),
-            expect.stringMatching(/UPDATE "cora"."refresh_tokens" SET session_id = gen_random_uuid\(\)::text WHERE session_id IS NULL/),
+            expect.stringMatching(/UPDATE "corabase"."refresh_tokens" SET session_id = gen_random_uuid\(\)::text WHERE session_id IS NULL/),
             expect.stringMatching(/ALTER COLUMN session_id SET DEFAULT gen_random_uuid\(\)::text/),
             expect.stringMatching(/ALTER COLUMN session_id SET NOT NULL/),
             expect.stringMatching(/CREATE INDEX IF NOT EXISTS idx_refresh_tokens_session/),
@@ -76,7 +76,7 @@ describe("the auth ensure settles", () => {
 
         const { rows } = await pglite.query<{ column_name: string; is_nullable: string; column_default: string | null }>(
             `SELECT column_name, is_nullable, column_default FROM information_schema.columns
-              WHERE table_schema = 'cora' AND table_name = 'refresh_tokens' AND column_name IN ('aal', 'session_id')
+              WHERE table_schema = 'corabase' AND table_name = 'refresh_tokens' AND column_name IN ('aal', 'session_id')
               ORDER BY column_name`
         );
         expect(rows.map(r => [r.column_name, r.is_nullable, r.column_default !== null])).toEqual([

@@ -38,8 +38,8 @@ describe("auth's ensure on a settled database", () => {
         // (which the default privileges hand to the user role) and takes them back.
         await pglite.exec(`
             ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO cora_user;
-            CREATE SCHEMA IF NOT EXISTS cora;
-            ALTER DEFAULT PRIVILEGES IN SCHEMA cora GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO cora_user;
+            CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;
+            ALTER DEFAULT PRIVILEGES IN SCHEMA corabase GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO cora_user;
         `);
         await ensureAuthTablesExist(db);
         expect(functionsReplaced()).toHaveLength(4);
@@ -49,7 +49,7 @@ describe("auth's ensure on a settled database", () => {
         // policies step, and the final schema grant gives it back
         // (sql-as-admin-e2e).
         const { rows: reachable } = await pglite.query<{ name: string }>(
-            "SELECT c.relname AS name FROM pg_class c WHERE c.relnamespace = 'cora'::regnamespace AND c.relkind = 'r' " +
+            "SELECT c.relname AS name FROM pg_class c WHERE c.relnamespace = 'corabase'::regnamespace AND c.relkind = 'r' " +
             "AND has_table_privilege('cora_user', c.oid, 'SELECT') AND NOT c.relrowsecurity"
         );
         expect(reachable.map(row => row.name)).toEqual([]);
@@ -66,17 +66,17 @@ describe("auth's ensure on a settled database", () => {
         await pglite.exec(`
             CREATE OR REPLACE FUNCTION cora.roles() RETURNS text AS $$ SELECT 'admin' $$ LANGUAGE sql STABLE;
             ALTER FUNCTION cora.uid() VOLATILE;
-            GRANT SELECT ON cora.refresh_tokens TO cora_user;
+            GRANT SELECT ON corabase.refresh_tokens TO cora_user;
         `);
         expect(await rlsRuntimeIsCurrent(async text => (await pglite.query<Record<string, unknown>>(text)).rows)).toBe(false);
 
         statements.length = 0;
         await ensureAuthTablesExist(db);
         expect(functionsReplaced()).toHaveLength(4);
-        expect(revokes()).toEqual([expect.stringMatching(/REVOKE ALL ON "cora"\."refresh_tokens"/)]);
+        expect(revokes()).toEqual([expect.stringMatching(/REVOKE ALL ON "corabase"\."refresh_tokens"/)]);
         expect(await rlsRuntimeIsCurrent(async text => (await pglite.query<Record<string, unknown>>(text)).rows)).toBe(true);
         const { rows } = await pglite.query<{ ok: boolean }>(
-            "SELECT has_table_privilege('cora_user', 'cora.refresh_tokens', 'SELECT') AS ok"
+            "SELECT has_table_privilege('cora_user', 'corabase.refresh_tokens', 'SELECT') AS ok"
         );
         expect(rows[0].ok).toBe(false);
     });

@@ -323,52 +323,52 @@ DO $corabase_companion$ BEGIN IF EXISTS (SELECT 1 FROM pg_policies p WHERE p.sch
 DROP POLICY IF EXISTS "tickets_default_admin_write_delete" ON "public"."tickets";
 CREATE POLICY "tickets_default_admin_write_delete" ON "public"."tickets" AS PERMISSIVE FOR DELETE TO "cora_admin" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
 
-ALTER TABLE "cora"."users" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "corabase"."users" ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "users_read_policy_ar_2bf6e92a" ON "cora"."users";
-DROP POLICY IF EXISTS "users_read_policy" ON "cora"."users";
-CREATE POLICY "users_read_policy" ON "cora"."users" AS PERMISSIVE FOR SELECT TO "public" USING ((cora.uid() IS NULL) OR (id = cora.uid()::uuid) OR ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])));
-DROP POLICY IF EXISTS "users_write_policy_insert_ar_325c3c8a" ON "cora"."users";
-DROP POLICY IF EXISTS "users_write_policy_insert" ON "cora"."users";
-CREATE POLICY "users_write_policy_insert" ON "cora"."users" AS PERMISSIVE FOR INSERT TO "public" WITH CHECK ((cora.uid() IS NULL) OR ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])));
-DROP POLICY IF EXISTS "users_write_policy_update_ar_30abb477" ON "cora"."users";
-DROP POLICY IF EXISTS "users_write_policy_update" ON "cora"."users";
-CREATE POLICY "users_write_policy_update" ON "cora"."users" AS PERMISSIVE FOR UPDATE TO "public" USING ((cora.uid() IS NULL) OR ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((cora.uid() IS NULL) OR ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])));
-DROP POLICY IF EXISTS "users_write_policy_delete_ar_0091f552" ON "cora"."users";
-DROP POLICY IF EXISTS "users_write_policy_delete" ON "cora"."users";
-CREATE POLICY "users_write_policy_delete" ON "cora"."users" AS PERMISSIVE FOR DELETE TO "public" USING ((cora.uid() IS NULL) OR ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])));
+DROP POLICY IF EXISTS "users_read_policy_ar_2bf6e92a" ON "corabase"."users";
+DROP POLICY IF EXISTS "users_read_policy" ON "corabase"."users";
+CREATE POLICY "users_read_policy" ON "corabase"."users" AS PERMISSIVE FOR SELECT TO "public" USING ((cora.uid() IS NULL) OR (id = cora.uid()::uuid) OR ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])));
+DROP POLICY IF EXISTS "users_write_policy_insert_ar_325c3c8a" ON "corabase"."users";
+DROP POLICY IF EXISTS "users_write_policy_insert" ON "corabase"."users";
+CREATE POLICY "users_write_policy_insert" ON "corabase"."users" AS PERMISSIVE FOR INSERT TO "public" WITH CHECK ((cora.uid() IS NULL) OR ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])));
+DROP POLICY IF EXISTS "users_write_policy_update_ar_30abb477" ON "corabase"."users";
+DROP POLICY IF EXISTS "users_write_policy_update" ON "corabase"."users";
+CREATE POLICY "users_write_policy_update" ON "corabase"."users" AS PERMISSIVE FOR UPDATE TO "public" USING ((cora.uid() IS NULL) OR ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((cora.uid() IS NULL) OR ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])));
+DROP POLICY IF EXISTS "users_write_policy_delete_ar_0091f552" ON "corabase"."users";
+DROP POLICY IF EXISTS "users_write_policy_delete" ON "corabase"."users";
+CREATE POLICY "users_write_policy_delete" ON "corabase"."users" AS PERMISSIVE FOR DELETE TO "public" USING ((cora.uid() IS NULL) OR ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])));
 -- Injected by Corabase (not from this collection's securityRules).
 -- Set `disableDefaultPolicies: true` on "users" to drop these and own its RLS outright.
-DROP POLICY IF EXISTS "users_default_admin_read_ar_b3a52ae4" ON "cora"."users";
-DROP POLICY IF EXISTS "users_default_admin_read" ON "cora"."users";
-CREATE POLICY "users_default_admin_read" ON "cora"."users" AS PERMISSIVE FOR SELECT TO "public" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
+DROP POLICY IF EXISTS "users_default_admin_read_ar_b3a52ae4" ON "corabase"."users";
+DROP POLICY IF EXISTS "users_default_admin_read" ON "corabase"."users";
+CREATE POLICY "users_default_admin_read" ON "corabase"."users" AS PERMISSIVE FOR SELECT TO "public" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
 -- Injected by Corabase (not from this collection's securityRules).
 -- Set `disableDefaultPolicies: true` on "users" to drop these and own its RLS outright.
-DROP POLICY IF EXISTS "users_default_admin_write_insert_ar_f5b0fae5" ON "cora"."users";
-DROP POLICY IF EXISTS "users_default_admin_write_insert" ON "cora"."users";
-CREATE POLICY "users_default_admin_write_insert" ON "cora"."users" AS PERMISSIVE FOR INSERT TO "public" WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
-DROP POLICY IF EXISTS "users_default_admin_write_update_ar_687e5ca3" ON "cora"."users";
-DROP POLICY IF EXISTS "users_default_admin_write_update" ON "cora"."users";
-CREATE POLICY "users_default_admin_write_update" ON "cora"."users" AS PERMISSIVE FOR UPDATE TO "public" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
-DROP POLICY IF EXISTS "users_default_admin_write_delete_ar_7e609e9b" ON "cora"."users";
-DROP POLICY IF EXISTS "users_default_admin_write_delete" ON "cora"."users";
-CREATE POLICY "users_default_admin_write_delete" ON "cora"."users" AS PERMISSIVE FOR DELETE TO "public" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
+DROP POLICY IF EXISTS "users_default_admin_write_insert_ar_f5b0fae5" ON "corabase"."users";
+DROP POLICY IF EXISTS "users_default_admin_write_insert" ON "corabase"."users";
+CREATE POLICY "users_default_admin_write_insert" ON "corabase"."users" AS PERMISSIVE FOR INSERT TO "public" WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
+DROP POLICY IF EXISTS "users_default_admin_write_update_ar_687e5ca3" ON "corabase"."users";
+DROP POLICY IF EXISTS "users_default_admin_write_update" ON "corabase"."users";
+CREATE POLICY "users_default_admin_write_update" ON "corabase"."users" AS PERMISSIVE FOR UPDATE TO "public" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
+DROP POLICY IF EXISTS "users_default_admin_write_delete_ar_7e609e9b" ON "corabase"."users";
+DROP POLICY IF EXISTS "users_default_admin_write_delete" ON "corabase"."users";
+CREATE POLICY "users_default_admin_write_delete" ON "corabase"."users" AS PERMISSIVE FOR DELETE TO "public" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
 -- Injected by Corabase (not from this collection's securityRules).
 -- Set `disableDefaultPolicies: true` on "users" to drop these and own its RLS outright.
-DROP POLICY IF EXISTS "users_default_self_read_ar_28580e2e" ON "cora"."users";
-DROP POLICY IF EXISTS "users_default_self_read" ON "cora"."users";
-CREATE POLICY "users_default_self_read" ON "cora"."users" AS PERMISSIVE FOR SELECT TO "public" USING ((id)::text = (SELECT cora.uid()));
+DROP POLICY IF EXISTS "users_default_self_read_ar_28580e2e" ON "corabase"."users";
+DROP POLICY IF EXISTS "users_default_self_read" ON "corabase"."users";
+CREATE POLICY "users_default_self_read" ON "corabase"."users" AS PERMISSIVE FOR SELECT TO "public" USING ((id)::text = (SELECT cora.uid()));
 -- Injected by Corabase (not from this collection's securityRules).
 -- Set `disableDefaultPolicies: true` on "users" to drop these and own its RLS outright.
-DROP POLICY IF EXISTS "users_require_admin_write_insert_ar_aca793c0" ON "cora"."users";
-DROP POLICY IF EXISTS "users_require_admin_write_insert" ON "cora"."users";
-CREATE POLICY "users_require_admin_write_insert" ON "cora"."users" AS RESTRICTIVE FOR INSERT TO "public" WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
-DROP POLICY IF EXISTS "users_require_admin_write_update_ar_34881a30" ON "cora"."users";
-DROP POLICY IF EXISTS "users_require_admin_write_update" ON "cora"."users";
-CREATE POLICY "users_require_admin_write_update" ON "cora"."users" AS RESTRICTIVE FOR UPDATE TO "public" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
-DROP POLICY IF EXISTS "users_require_admin_write_delete_ar_8591c9fe" ON "cora"."users";
-DROP POLICY IF EXISTS "users_require_admin_write_delete" ON "cora"."users";
-CREATE POLICY "users_require_admin_write_delete" ON "cora"."users" AS RESTRICTIVE FOR DELETE TO "public" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
+DROP POLICY IF EXISTS "users_require_admin_write_insert_ar_aca793c0" ON "corabase"."users";
+DROP POLICY IF EXISTS "users_require_admin_write_insert" ON "corabase"."users";
+CREATE POLICY "users_require_admin_write_insert" ON "corabase"."users" AS RESTRICTIVE FOR INSERT TO "public" WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
+DROP POLICY IF EXISTS "users_require_admin_write_update_ar_34881a30" ON "corabase"."users";
+DROP POLICY IF EXISTS "users_require_admin_write_update" ON "corabase"."users";
+CREATE POLICY "users_require_admin_write_update" ON "corabase"."users" AS RESTRICTIVE FOR UPDATE TO "public" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
+DROP POLICY IF EXISTS "users_require_admin_write_delete_ar_8591c9fe" ON "corabase"."users";
+DROP POLICY IF EXISTS "users_require_admin_write_delete" ON "corabase"."users";
+CREATE POLICY "users_require_admin_write_delete" ON "corabase"."users" AS RESTRICTIVE FOR DELETE TO "public" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));
 
 ALTER TABLE "public"."posts_tags" ENABLE ROW LEVEL SECURITY;
 

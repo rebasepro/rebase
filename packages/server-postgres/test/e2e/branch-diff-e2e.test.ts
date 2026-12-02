@@ -304,18 +304,18 @@ describe("database branch diff and merge", () => {
 
     it("never shows a password hash or a token in a sample, and caps how many rows it samples", async () => {
         await freshBranch("secrets", `
-            CREATE SCHEMA cora;
-            CREATE TABLE cora.users (id int PRIMARY KEY, email text, password_hash text, email_verification_token text);
-            INSERT INTO cora.users VALUES (1, 'a@x', 'scrypt$old', 'tok-old'), (2, 'b@x', 'scrypt$b', NULL);
+            CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
+            CREATE TABLE corabase.users (id int PRIMARY KEY, email text, password_hash text, email_verification_token text);
+            INSERT INTO corabase.users VALUES (1, 'a@x', 'scrypt$old', 'tok-old'), (2, 'b@x', 'scrypt$b', NULL);
         `);
         await branch("secrets", `
-            UPDATE cora.users SET email = 'a2@x', password_hash = 'scrypt$new' WHERE id = 1;
-            INSERT INTO cora.users VALUES (3, 'c@x', 'scrypt$c', 'tok-c');
-            DELETE FROM cora.users WHERE id = 2;
+            UPDATE corabase.users SET email = 'a2@x', password_hash = 'scrypt$new' WHERE id = 1;
+            INSERT INTO corabase.users VALUES (3, 'c@x', 'scrypt$c', 'tok-c');
+            DELETE FROM corabase.users WHERE id = 2;
         `);
         const diff = await diffDatabaseBranch(admin, "secrets", { sampleLimit: 1_000_000 });
         expect(diff.sampleLimit).toBe(1000);
-        const users = diff.data.find((entry) => entry.schema === "cora" && entry.table === "users");
+        const users = diff.data.find((entry) => entry.schema === "corabase" && entry.table === "users");
         expect(users).toMatchObject({ inserted: 1, updated: 1, deleted: 1 });
         const text = JSON.stringify(users?.samples);
         expect(text).not.toMatch(/scrypt|tok-/);

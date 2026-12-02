@@ -43,7 +43,7 @@ describe("the app's own database", () => {
         answerStatements(appExecute, (statement) => {
             const sql = textOf(statement);
             if (sql.includes("current_database()")) return queryResult([{ name: "leadgen" }]);
-            if (sql.includes("cora.branches")) return queryResult();
+            if (sql.includes("corabase.branches")) return queryResult();
             if (sql.includes("pg_database")) return queryResult([{ datname: "leadgen" }, { datname: "rb_feature" }]);
             return queryResult([{ ran: "on the app connection" }]);
         });

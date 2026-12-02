@@ -182,7 +182,7 @@ describe("Unified RLS enforcement (E2E)", () => {
 
         await adminClient.query(`
             CREATE SCHEMA IF NOT EXISTS auth;
-            CREATE SCHEMA IF NOT EXISTS cora;
+            CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;
             CREATE OR REPLACE FUNCTION auth.uid() RETURNS text AS $$
                 SELECT NULLIF(current_setting('app.user_id', true), '');
             $$ LANGUAGE sql STABLE;

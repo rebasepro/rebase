@@ -56,7 +56,7 @@ afterEach(async () => {
 
 async function hits(key: string): Promise<number> {
     const { rows } = await db.query<{ hits: number }>(
-        "SELECT COALESCE(SUM(hits), 0)::int AS hits FROM cora.rate_limit_hits WHERE key = $1",
+        "SELECT COALESCE(SUM(hits), 0)::int AS hits FROM corabase.rate_limit_hits WHERE key = $1",
         [key]
     );
     return rows[0].hits;

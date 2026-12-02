@@ -2,7 +2,7 @@ import {
     adminRequestRoleFor,
     CORABASE_ADMIN_REQUEST_ROLE,
     CORABASE_ADMIN_ROLE,
-    CORABASE_SCHEMA,
+    CORABASE_TABLE_SCHEMA,
     LEGACY_CORABASE_ADMIN_REQUEST_ROLE,
     LEGACY_CORABASE_ADMIN_ROLE,
     LEGACY_CORABASE_SCHEMA,
@@ -47,7 +47,7 @@ import type { RlsSettings } from "./rls-settings";
  * deployment of 0.39 or earlier remains.
  */
 
-/** The `cora.schema_meta` key recording the request roles a database moved off. */
+/** The `corabase.schema_meta` key recording the request roles a database moved off. */
 export const LEGACY_REQUEST_ROLES_KEY = "legacy_request_roles";
 
 export { LEGACY_ADMIN_REQUEST_HOLDERS } from "./rls-enforcement";
@@ -222,7 +222,7 @@ export async function moveLegacyDefaultRequestRole(
 /** Record the request roles this database moved off, beside `request_roles`. */
 export async function recordLegacyRequestRoles(run: RawSqlRunner, roles: readonly string[]): Promise<void> {
     await run(`
-        INSERT INTO "${CORABASE_SCHEMA}"."schema_meta" (key, value)
+        INSERT INTO "${CORABASE_TABLE_SCHEMA}"."schema_meta" (key, value)
         VALUES (${sqlLiteral(LEGACY_REQUEST_ROLES_KEY)}, ${sqlLiteral(roles.join(","))})
         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
         WHERE "schema_meta".value IS DISTINCT FROM EXCLUDED.value

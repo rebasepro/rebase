@@ -55,7 +55,7 @@ describe("createPostgresAdapter forwards the bootstrapper's capabilities", () =>
     });
 
     it("forwards defaultAuthTable, which the method sweep cannot see", () => {
-        // `cora.users`, served as the auth table of a project on built-in
+        // `corabase.users`, served as the auth table of a project on built-in
         // auth that declares none. A value: dropped by this wrapper, users
         // would not be served on the `database: createPostgresAdapter(…)` path.
         const bootstrapper = createPostgresBootstrapper(CONFIG);

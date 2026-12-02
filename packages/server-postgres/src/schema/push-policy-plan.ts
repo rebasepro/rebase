@@ -51,7 +51,7 @@ export interface PolicyPushPlan {
     drop: PolicyRef[];
     /** Policies no table describes, which the push leaves in force. */
     keep: PolicyRef[];
-    /** Of {@link keep}, the ones `--prune-policies` would drop: on declared tables, outside the `cora` schema. */
+    /** Of {@link keep}, the ones `--prune-policies` would drop: on declared tables, outside the `corabase` schema. */
     prunable: PolicyRef[];
     /** Policies on declared tables that no table describes, which `--prune-policies` makes the push drop. */
     prune: PolicyRef[];

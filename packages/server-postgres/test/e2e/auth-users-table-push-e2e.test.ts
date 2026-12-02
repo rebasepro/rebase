@@ -1,5 +1,5 @@
 /**
- * `cora db push` leaves the `cora.users` auth created exactly as it was.
+ * `cora db push` leaves the `corabase.users` auth created exactly as it was.
  *
  * Two projects, each against a database where auth has already made its
  * users table (a project that booted once, or adopted from a headless one):
@@ -47,7 +47,7 @@ export const posts = defineTable("posts", {
 });
 `;
 
-/** Everything about `cora.users` a push could change: columns, constraints, indexes. */
+/** Everything about `corabase.users` a push could change: columns, constraints, indexes. */
 async function usersShape(connectionString: string): Promise<unknown> {
     const client = new pg.Client({ connectionString });
     await client.connect();
@@ -58,7 +58,7 @@ async function usersShape(connectionString: string): Promise<unknown> {
         );
         const constraints = await client.query(
             "SELECT conname, pg_get_constraintdef(oid) AS def FROM pg_constraint " +
-            "WHERE conrelid = 'cora.users'::regclass ORDER BY conname"
+            "WHERE conrelid = 'corabase.users'::regclass ORDER BY conname"
         );
         const indexes = await client.query(
             "SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = 'cora' AND tablename = 'users' ORDER BY indexname"
@@ -69,7 +69,7 @@ async function usersShape(connectionString: string): Promise<unknown> {
     }
 }
 
-describe("the cora.users auth created, and the tools that declare it", () => {
+describe("the corabase.users auth created, and the tools that declare it", () => {
     let container: PgContainer;
     let base: string;
     const cliScript = path.join(pkgRoot, "src", "cli.ts");
@@ -85,7 +85,7 @@ describe("the cora.users auth created, and the tools that declare it", () => {
         if (base) fs.rmSync(base, { recursive: true, force: true });
     }, 30_000);
 
-    /** A fresh database in the container, with `cora.users` made by auth. */
+    /** A fresh database in the container, with `corabase.users` made by auth. */
     async function databaseWithAuthUsers(name: string): Promise<string> {
         const admin = new pg.Client({ connectionString: container.connectionString });
         await admin.connect();
@@ -143,7 +143,7 @@ describe("the cora.users auth created, and the tools that declare it", () => {
 
         const plan = await push(workDir, databaseUrl, ["--dry-run"]);
         expect(plan.exitCode, plan.all).toBe(0);
-        // Atlas's plan, the table DDL: nothing on cora.users. (The policy
+        // Atlas's plan, the table DDL: nothing on corabase.users. (The policy
         // step after it does name the table — it gets its declared policies
         // and RLS, like every declared users table; that is not the table.)
         const atlasPlan = (plan.all ?? "").split("Planned row-level security changes:")[0];
@@ -194,7 +194,7 @@ describe("the cora.users auth created, and the tools that declare it", () => {
         const written = fs.readdirSync(migrations).filter(file => file.endsWith(".sql"));
         expect(written).toHaveLength(1);
         const migration = fs.readFileSync(path.join(migrations, written[0]), "utf8");
-        expect(migration).toContain('CREATE TABLE IF NOT EXISTS "cora"."users" (');
+        expect(migration).toContain('CREATE TABLE IF NOT EXISTS "corabase"."users" (');
 
         const migrated = await db(workDir, databaseUrl, ["migrate"]);
         expect(migrated.exitCode, migrated.all).toBe(0);

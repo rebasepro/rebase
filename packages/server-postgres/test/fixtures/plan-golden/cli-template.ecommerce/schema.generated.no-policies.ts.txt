@@ -3,7 +3,7 @@
 import { type AnyPgColumn, boolean, index, integer, jsonb, numeric, pgEnum, pgSchema, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { relations as drizzleRelations, sql } from 'drizzle-orm';
 
-export const coraSchema = pgSchema("cora");
+export const corabaseSchema = pgSchema("corabase");
 
 export const ordersStatus = pgEnum("orders_status", ["pending", "processing", "shipped", "delivered", "cancelled"]);
 export const productsStatus = pgEnum("products_status", ["draft", "active", "archived"]);
@@ -37,7 +37,7 @@ export const products = pgTable("products", {
     index("products_category_id_ix_066548f").on(table.categoryId.asc().nullsLast()),
 ])).enableRLS();
 
-export const users = coraSchema.table("users", {
+export const users = corabaseSchema.table("users", {
     id: uuid("id").primaryKey().defaultRandom(),
     email: text("email").unique().notNull(),
     displayName: text("display_name"),

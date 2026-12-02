@@ -1,13 +1,15 @@
 /**
- * `cora db schema-rename [--revert]`: the move from the pre-0.40 `rebase`
- * schema to `cora`, on its own — and back, for a rollback to 0.39.
+ * `cora db schema-rename [--revert]`: the moves that bring a database to the
+ * current layout, on their own — the pre-0.40 `rebase` schema to `cora`, and
+ * the tables from `cora` to `corabase` — and back, one step per run, for a
+ * rollback to 0.41 or 0.39.
  *
  * A provisioning boot, `cora db push` and `cora db migrate` already move a
  * database forward the first time they meet it; this is the same move for a
  * deployment whose servers do not provision (`CORABASE_MIGRATE_ON_BOOT=none`,
- * `provision: false`), and the only way back. The line parser is pure, because
- * `db-command-line.ts` judges every `cora db …` line before the CLI starts a
- * database; the command loads the schema modules only when it runs.
+ * `provision: false`), or whose connection role may not, and the only way back.
+ * The line parser is pure, because `db-command-line.ts` judges every
+ * `cora db …` line before the CLI starts a database; the command loads the schema modules only when it runs.
  */
 import type arg from "arg";
 import chalk from "chalk";
@@ -68,13 +70,18 @@ async function runSchemaRename(line: SchemaRenameLine): Promise<void> {
     const { withAppClient } = await import("./cli-helpers");
     const {
         assertLegacySchemaMovable,
+        assertTablesMovable,
         LegacySchemaOwnerRequiredError,
-        readCoraSchemaState,
-        revertCoraSchema,
         moveLegacySchema,
-        syncCompatSchema
+        moveTablesToCorabase,
+        readCoraSchemaState,
+        readTableSchemaState,
+        revertCoraSchema,
+        revertTablesToCora,
+        syncCompatSchema,
+        TableMoveRightsError,
+        TableSchemaConflictError
     } = await import("./schema/legacy-schema");
-    const { AUTH_SCHEMA_VERSION } = await import("./auth/schema-version");
     const { assertCoraRequestRoleReachable } = await import("./security/legacy-roles");
     const { AppRoleSetupError } = await import("./security/rls-enforcement");
     const { cliRlsSettings } = await import("./security/rls-settings");
@@ -86,20 +93,25 @@ async function runSchemaRename(line: SchemaRenameLine): Promise<void> {
     await withAppClient(databaseUrl, async (client) => {
         const run = async (text: string) => (await client.query(text)).rows as Record<string, unknown>[];
         const facts = await readCoraSchemaState(run);
+        const tables = facts.state === "legacy" ? undefined : await readTableSchemaState(run);
 
         if (!line.revert) {
-            if (facts.state !== "legacy") {
-                out(chalk.green(`  ✓ This database is already on the cora schema${facts.state === "fresh" ? " (or has none yet)" : ""}. Nothing to do.`));
+            if (facts.state !== "legacy" && tables?.state !== "pending") {
+                out(chalk.green(`  ✓ This database is already on the corabase and cora schemas${facts.state === "fresh" ? " (or has neither yet)" : ""}. Nothing to do.`));
                 if (facts.state === "current") await syncCompatSchema(run);
                 return;
             }
             try {
-                await assertLegacySchemaMovable(run);
-                // The declared and environment settings only: what the database
-                // recorded is the old default, which is what is moving.
-                await assertCoraRequestRoleReachable(run, cliRlsSettings(undefined));
+                if (facts.state === "legacy") {
+                    await assertLegacySchemaMovable(run);
+                    // The declared and environment settings only: what the database
+                    // recorded is the old default, which is what is moving.
+                    await assertCoraRequestRoleReachable(run, cliRlsSettings(undefined));
+                } else {
+                    await assertTablesMovable(run);
+                }
             } catch (err) {
-                if (err instanceof LegacySchemaOwnerRequiredError) {
+                if (err instanceof LegacySchemaOwnerRequiredError || err instanceof TableMoveRightsError || err instanceof TableSchemaConflictError) {
                     const [headline, ...rest] = err.message.split("\n");
                     outError(chalk.red(`  ✗ ${headline}`));
                     outError(chalk.gray(rest.join("\n").trim().replace(/^/gm, "    ")));
@@ -112,9 +124,27 @@ async function runSchemaRename(line: SchemaRenameLine): Promise<void> {
                 process.exitCode = 1;
                 return;
             }
-            const moved = await moveLegacySchema(run, { authSchemaVersion: AUTH_SCHEMA_VERSION });
-            out(chalk.green(`  ✓ Moved the rebase schema to cora. ${moved.views.length} compatibility view(s) keep the old names working.`));
-            out(chalk.gray("    The next boot moves the request role and writes the policies against cora."));
+            if (facts.state === "legacy") {
+                const moved = await moveLegacySchema(run);
+                out(chalk.green(`  ✓ Moved the rebase schema to cora. ${moved.views.length} compatibility view(s) keep the rebase names working.`));
+                try {
+                    await assertTablesMovable(run);
+                } catch (err) {
+                    if (!(err instanceof TableMoveRightsError || err instanceof TableSchemaConflictError)) throw err;
+                    const [headline, ...rest] = err.message.split("\n");
+                    outError(chalk.red(`  ✗ ${headline}`));
+                    outError(chalk.gray(rest.join("\n").trim().replace(/^/gm, "    ")));
+                    process.exitCode = 1;
+                    return;
+                }
+            }
+            const result = await moveTablesToCorabase(run);
+            out(chalk.green(
+                `  ✓ Moved ${result.objects.length} table(s) and other data objects from cora to corabase; the SQL functions stay in cora. ` +
+                `${result.rewritten.length} function bod${result.rewritten.length === 1 ? "y" : "ies"} rewritten, ` +
+                `${result.views.length} compatibility view(s) keep cora.<table> working.`
+            ));
+            out(chalk.gray("    The next boot moves the request role and writes the policies against corabase."));
             return;
         }
 
@@ -122,11 +152,26 @@ async function runSchemaRename(line: SchemaRenameLine): Promise<void> {
             out(chalk.green("  ✓ This database is not on the cora schema. Nothing to revert."));
             return;
         }
-        out("  This moves the database back to the rebase schema, for a runtime of 0.39 or earlier:");
-        out(chalk.gray("    • drops the rebase compatibility schema (refused, naming them, if anything of yours depends on it)"));
-        out(chalk.gray("    • renames cora to rebase, lowers the auth schema stamp to 2"));
-        out(chalk.gray("    • puts back the request roles the previous release recorded"));
-        out(chalk.gray("  A 0.40 runtime started afterwards moves it forward again: stop them first."));
+        // One step back per run: from the corabase layout to 0.41's, and from
+        // there to 0.39's.
+        const toCora = await (async () => {
+            const [row] = await run("SELECT to_regnamespace('corabase') IS NOT NULL AS present");
+            return row?.present === true;
+        })();
+        if (toCora) {
+            out("  This moves the tables back to the cora schema, for a runtime of 0.40 or 0.41:");
+            out(chalk.gray("    • drops the cora.<table> compatibility views (refused, naming them, if anything of yours depends on one)"));
+            out(chalk.gray("    • moves every table and other data object from corabase back to cora, rewrites the function bodies that name them"));
+            out(chalk.gray("    • lowers the auth schema stamp to 3 and drops the corabase schema"));
+            out(chalk.gray("  A runtime of this release started afterwards moves it forward again: stop them first."));
+            out(chalk.gray("  Run it again afterwards to go on back to the rebase schema of 0.39."));
+        } else {
+            out("  This moves the database back to the rebase schema, for a runtime of 0.39 or earlier:");
+            out(chalk.gray("    • drops the rebase compatibility schema (refused, naming them, if anything of yours depends on it)"));
+            out(chalk.gray("    • renames cora to rebase, lowers the auth schema stamp to 2"));
+            out(chalk.gray("    • puts back the request roles the previous release recorded"));
+            out(chalk.gray("  A runtime of 0.40 or later started afterwards moves it forward again: stop them first."));
+        }
         out("");
         if (!line.yes) {
             if (!process.stdin.isTTY) {
@@ -134,15 +179,21 @@ async function runSchemaRename(line: SchemaRenameLine): Promise<void> {
                 process.exitCode = 1;
                 return;
             }
-            if (!(await promptConfirm(chalk.yellow("  Type 'yes' to move this database back to rebase: ")))) {
+            const prompt = toCora ? "  Type 'yes' to move the tables back to cora: " : "  Type 'yes' to move this database back to rebase: ";
+            if (!(await promptConfirm(chalk.yellow(prompt)))) {
                 out(chalk.gray("  Aborted. No changes were made."));
                 return;
             }
         }
         try {
-            const result = await revertCoraSchema(run);
-            if (result.reverted) out(chalk.green("  ✓ This database is on the rebase schema again. Deploy the previous release now."));
-            else out(chalk.green(`  ✓ Nothing to revert: ${result.reason ?? "no change needed"}.`));
+            const result = toCora ? await revertTablesToCora(run) : await revertCoraSchema(run);
+            if (result.reverted) {
+                out(chalk.green(toCora
+                    ? "  ✓ The tables are in the cora schema again. Deploy 0.41 now, or run --revert again for 0.39."
+                    : "  ✓ This database is on the rebase schema again. Deploy the previous release now."));
+            } else {
+                out(chalk.green(`  ✓ Nothing to revert: ${result.reason ?? "no change needed"}.`));
+            }
         } catch (err) {
             outError(chalk.red(`  ✗ Nothing was changed: ${err instanceof Error ? err.message : String(err)}`));
             const detail = err instanceof Error && "detail" in err && typeof err.detail === "string" ? err.detail : undefined;

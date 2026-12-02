@@ -53,10 +53,11 @@ describe("backend/sql on PGlite", () => {
         expect((await pglite.query<{ n: number }>("SELECT count(*)::int AS n FROM public.runs")).rows[0].n).toBe(1);
     });
 
-    it("runs a file that still says rebase. against cora, and keeps the file's own hash", async () => {
-        // A helper file written before 0.40: on a database 0.40 creates there is
-        // no `rebase` schema to create it in, and on a moved one `rebase` is the
-        // compatibility schema. It runs with `cora.` instead; a literal is left alone.
+    it("runs a file that still says rebase. with its tables in corabase and its functions in cora, and keeps the file's own hash", async () => {
+        // A helper file written before 0.40: on a database created since there
+        // is no `rebase` schema to create it in, and on a moved one `rebase` is
+        // the compatibility schema. It runs with `corabase.` for a table and
+        // `cora.` for a function instead; a literal is left alone.
         const pglite = new PGlite();
         open.push(pglite);
         const sql = `
@@ -72,7 +73,7 @@ describe("backend/sql on PGlite", () => {
         const first = await adapter.ensureSqlFiles!(undefined);
         expect(first.applied).toEqual(["010_helpers.sql"]);
         expect((await pglite.query<{ present: boolean }>("SELECT to_regnamespace('rebase') IS NOT NULL AS present")).rows[0].present).toBe(false);
-        await pglite.query("INSERT INTO cora.team_members VALUES ('t1', 'u1'), ('t1', 'u2')");
+        await pglite.query("INSERT INTO corabase.team_members VALUES ('t1', 'u1'), ('t1', 'u2')");
         expect((await pglite.query<{ n: string }>("SELECT cora.member_count('t1')::text AS n")).rows[0].n).toBe("2");
         expect((await pglite.query<{ c: string }>("SELECT obj_description('cora.member_count(text)'::regprocedure) AS c")).rows[0].c)
             .toBe("see https://api.rebase.pro");

@@ -115,7 +115,7 @@ export function isRoleSwitchingOptedOut(): boolean {
  * names the database it was branched from in `CORABASE_BRANCH_PARENT_DATABASE`.
  * Branches are kept there — the registry, and the default source of a new
  * one — as they are when the main database itself is served: a branch's own
- * `cora.branches` is a snapshot, taken before its row was written.
+ * `corabase.branches` is a snapshot, taken before its row was written.
  */
 export function branchParentDatabase(): string | undefined {
     return process.env.CORABASE_BRANCH_PARENT_DATABASE?.trim() || undefined;
@@ -3006,7 +3006,7 @@ export class PostgresBackendDriver implements DataDriver {
 
     /**
      * `SQLAdmin.aroundSchemaChange`: `work` with the compatibility views over
-     * the tables that moved to `cora` lifted (`withCompatViewsLifted`), the
+     * the framework's tables lifted (`withCompatViewsLifted`), the
      * lock held on a connection of its own while `work` runs on the pool.
      */
     async aroundSchemaChange<T>(work: () => Promise<T>): Promise<T> {
@@ -3019,7 +3019,7 @@ export class PostgresBackendDriver implements DataDriver {
         }
     }
 
-    /** `SQLAdmin.syncCompatibilitySchema`: the `rebase` compatibility schema brought in step with `cora` (`syncCompatSchema`). */
+    /** `SQLAdmin.syncCompatibilitySchema`: the compatibility names (`rebase.*`, `cora.<table>`) brought in step (`syncCompatSchema`). */
     async syncCompatibilitySchema(): Promise<void> {
         const session = await openSqlFilesSession("$client" in this.db ? this.db.$client : undefined);
         if (!session) return;
@@ -3339,13 +3339,13 @@ export class PostgresBackendDriver implements DataDriver {
      * satisfy, so the two must not be conflated.
      *
      * Roles have no registry table — they were migrated out of
-     * `cora.user_roles` onto an inline `roles TEXT[]` column — so the live
+     * `corabase.user_roles` onto an inline `roles TEXT[]` column — so the live
      * set is derived from what is assigned. A role that is declared in a policy
      * but held by nobody yet cannot be discovered here; callers that need it
      * should union in the roles they already know about.
      */
     async fetchApplicationRoles(): Promise<string[]> {
-        // The users table lives in `cora` for a default (public) setup, but
+        // The users table lives in `corabase` for a default (public) setup, but
         // follows the configured schema otherwise — locate it rather than
         // assuming. The `roles` ARRAY column is what makes it the auth table.
         const located = await this.executeSql(`
@@ -3355,7 +3355,7 @@ export class PostgresBackendDriver implements DataDriver {
               AND data_type = 'ARRAY'
               AND table_name = 'users'
               AND table_schema NOT IN ('information_schema', 'pg_catalog')
-            ORDER BY (table_schema = 'cora') DESC, table_schema
+            ORDER BY (table_schema = 'corabase') DESC, table_schema
             LIMIT 1;
         `);
         if (located.length === 0) return [];

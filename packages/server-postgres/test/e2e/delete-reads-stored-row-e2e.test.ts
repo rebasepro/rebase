@@ -127,7 +127,7 @@ describe("a delete reads the row it deletes (E2E)", () => {
     /** The `values` of every `delete` entry the trail holds for this row. */
     async function deletionRecords(id: string): Promise<Record<string, unknown>[]> {
         const r = await observer.query(
-            `SELECT "values" FROM cora.entity_history
+            `SELECT "values" FROM corabase.entity_history
              WHERE table_name = 'contracts' AND entity_id = $1 AND action = 'delete'`,
             [id]
         );
@@ -150,7 +150,7 @@ describe("a delete reads the row it deletes (E2E)", () => {
         // Owner-scoped for every command, keyed on the uid the request
         // transaction sets. `observer` is the superuser and sees everything.
         await observer.query(`
-            CREATE SCHEMA IF NOT EXISTS cora;
+            CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;
             CREATE TABLE public.contracts (
                 id varchar PRIMARY KEY,
                 title varchar,
@@ -203,7 +203,7 @@ describe("a delete reads the row it deletes (E2E)", () => {
     beforeEach(async () => {
         seen = [];
         await observer.query("DELETE FROM public.contracts");
-        await observer.query("DELETE FROM cora.entity_history");
+        await observer.query("DELETE FROM corabase.entity_history");
         await observer.query(`
             INSERT INTO public.contracts (id, title, locked, owner_id) VALUES
                 ('c-open',   'Supply agreement',  false, 'anonymous'),

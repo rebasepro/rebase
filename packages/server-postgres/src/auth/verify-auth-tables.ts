@@ -4,7 +4,7 @@
  *
  * A driver opened without provisioning skips `ensureAuthTablesExist` — the
  * tables are another process's to make — and before this nothing took its
- * place. A database that lacked `cora.refresh_tokens`, or had a users table
+ * place. A database that lacked `corabase.refresh_tokens`, or had a users table
  * from a release before `disabled_at`, booted green and then failed every
  * sign-in with a 500 whose cause was one missing relation. Auth cannot run on
  * part of its schema, so this is a refusal at boot, naming each table.

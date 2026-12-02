@@ -407,11 +407,11 @@ export async function schemaStampIssues(
         // `to_regclass` so a missing schema or table is a null rather than a
         // thrown 42P01 — the commonest state on a fresh database is neither.
         const present = await pool.query<{ present: boolean }>(
-            `SELECT to_regclass('"cora"."schema_meta"') IS NOT NULL AS present`
+            `SELECT to_regclass('"corabase"."schema_meta"') IS NOT NULL AS present`
         );
         if (!present.rows[0]?.present) return [];
         const row = await pool.query<{ value: string }>(
-            `SELECT value FROM "cora"."schema_meta" WHERE key = 'collections_schema_version' LIMIT 1`
+            `SELECT value FROM "corabase"."schema_meta" WHERE key = 'collections_schema_version' LIMIT 1`
         );
         stamped = row.rows[0]?.value ?? null;
     } catch {
@@ -662,7 +662,7 @@ export async function checkTablesVsDatabase(
     const pool = new Pool({ connectionString: databaseUrl });
 
     // Every schema a table is declared in, plus public and cora
-    const schemas = Array.from(new Set(["public", "cora", ...descriptors.map(d => d.schema)]));
+    const schemas = Array.from(new Set(["public", "corabase", ...descriptors.map(d => d.schema)]));
 
     try {
         // Fetch all tables in the defined schemas

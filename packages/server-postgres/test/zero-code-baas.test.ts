@@ -3,7 +3,7 @@
  *  - `createZeroCodeBundle()` produces a valid bundle with no manifest/code
  *  - `ensureBaasCatalogTables()` provisions `cora.{table_meta,storage_policies,webhooks,cron_jobs,roles}`
  *  - `/api/admin/db/*` creates, alters, adds columns/indexes/policies, previews SQL via `dryRun`,
- *    persists `cora.table_meta`, and triggers `reloadSchema()`
+ *    persists `corabase.table_meta`, and triggers `reloadSchema()`
  *  - `readTableMetaOverlays()` + `applyTableMetaOverlays()` overlay zero-code metadata onto
  *    introspected `TableDescriptor`s (`description`, `softDelete`, `history`, `exposed: false`, `columnAccess`)
  *  - `createStoragePoliciesStore()` evaluates declarative owner/roles/public/claim rules deny-by-default
@@ -420,14 +420,14 @@ describe("Zero-code BaaS foundation (PGlite)", () => {
                 Authorization: `Bearer ${adminAuth.tokens.accessToken}`
             };
 
-            // 2b. Users are a table like any other: `cora.users`, described as
+            // 2b. Users are a table like any other: `corabase.users`, described as
             //     the auth table, and readable by an admin through the data API.
             const bootSchemaRes = await app.request("/api/schema/tables", { headers: authHeaders });
             expect(bootSchemaRes.status).toBe(200);
             const bootSchema = await bootSchemaRes.json() as TableDescriptor[];
             const usersDesc = bootSchema.find(t => t.slug === "users");
             expect(usersDesc?.auth).toBeDefined();
-            expect(usersDesc?.schema).toBe("cora");
+            expect(usersDesc?.schema).toBe("corabase");
             const usersRes = await app.request("/api/data/users", { headers: authHeaders });
             expect(usersRes.status).toBe(200);
             const usersBody = await usersRes.json() as { data: Array<{ email: string }> };
@@ -507,7 +507,7 @@ describe("Zero-code BaaS foundation (PGlite)", () => {
             const patchedRow = await patchRowRes.json() as { priority: number };
             expect(patchedRow.priority).toBe(9);
 
-            // 6b. Per-table history enabled via `cora.table_meta` records create + update automatically
+            // 6b. Per-table history enabled via `corabase.table_meta` records create + update automatically
             const historyRes = await app.request(`/api/data/tasks/${rowId}/history`, {
                 headers: authHeaders
             });
@@ -515,7 +515,7 @@ describe("Zero-code BaaS foundation (PGlite)", () => {
             const historyBody = await historyRes.json() as { data: Array<{ action: string }> };
             expect(historyBody.data.map(h => h.action)).toEqual(expect.arrayContaining(["create", "update"]));
 
-            // 7. Create a default signup role in `cora.roles` via POST /api/admin/roles and verify GET /api/admin/roles is not shadowed
+            // 7. Create a default signup role in `corabase.roles` via POST /api/admin/roles and verify GET /api/admin/roles is not shadowed
             const createRoleRes = await app.request("/api/admin/roles", {
                 method: "POST",
                 headers: authHeaders,

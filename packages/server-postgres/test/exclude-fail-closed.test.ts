@@ -68,6 +68,6 @@ describe("getTableExcludes fail-closed behaviour", () => {
             queryExistingTables: async () => [],
             queryExistingSchemas: async () => []
         });
-        expect(excludes).toEqual(["atlas_schema_revisions.*", "auth", "auth.*", "cora", "cora.*", "rebase", "rebase.*"]);
+        expect(excludes).toEqual(["atlas_schema_revisions.*", "auth", "auth.*", "corabase", "corabase.*", "cora", "cora.*", "rebase", "rebase.*"]);
     });
 });

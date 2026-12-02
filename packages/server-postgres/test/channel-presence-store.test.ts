@@ -33,7 +33,7 @@ describe("the presence roster table", () => {
     it("finds a closing socket's rows by an index, not by reading the roster", async () => {
         await pglite.exec("SET enable_seqscan = off");
         const { rows } = await pglite.query<{ "QUERY PLAN": string }>(
-            "EXPLAIN DELETE FROM cora.channel_presence WHERE client_id = 'c1'"
+            "EXPLAIN DELETE FROM corabase.channel_presence WHERE client_id = 'c1'"
         );
         const plan = rows.map(row => row["QUERY PLAN"]).join("\n");
         expect(plan).toContain("idx_channel_presence_client");
@@ -80,7 +80,7 @@ describe("the presence roster table, on a backend that changes nothing in its da
         await expect(storeOn(pglite, sent).ensureTables({ provision: false })).resolves.toBe(true);
 
         // The capture sees the probe, so an empty list below means something.
-        expect(sent.some(statement => statement.includes("cora.channel_presence"))).toBe(true);
+        expect(sent.some(statement => statement.includes("corabase.channel_presence"))).toBe(true);
         expect(sent.filter(statement => /^\s*(CREATE|ALTER|DO|REVOKE|GRANT)\b/i.test(statement))).toEqual([]);
     });
 
@@ -89,7 +89,7 @@ describe("the presence roster table, on a backend that changes nothing in its da
 
         await expect(storeOn(pglite, sent).ensureTables({ provision: false })).resolves.toBe(false);
 
-        const { rows } = await pglite.query<{ present: boolean }>("SELECT to_regclass('cora.channel_presence') IS NOT NULL AS present");
+        const { rows } = await pglite.query<{ present: boolean }>("SELECT to_regclass('corabase.channel_presence') IS NOT NULL AS present");
         expect(rows[0].present).toBe(false);
     });
 });

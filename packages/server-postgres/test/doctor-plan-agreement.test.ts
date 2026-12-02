@@ -87,7 +87,7 @@ describe("the doctor against the database the planner built", () => {
     beforeEach(async () => {
         mockDb = new PGlite();
         await mockDb.waitReady;
-        await mockDb.exec('CREATE SCHEMA IF NOT EXISTS "cora";');
+        await mockDb.exec('CREATE SCHEMA IF NOT EXISTS "cora"; CREATE SCHEMA IF NOT EXISTS "corabase";');
     });
 
     afterEach(async () => {

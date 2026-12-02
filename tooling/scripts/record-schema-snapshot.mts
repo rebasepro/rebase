@@ -166,7 +166,7 @@ if (!/CREATE TABLE/i.test(dump)) {
 const stamp = outName.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
 
 /**
- * The seeded user's id, in a form the recorded `cora.users.id` will accept.
+ * The seeded user's id, in a form the recorded `corabase.users.id` will accept.
  *
  * This used to be `'user-<stamp>'` unconditionally, which is a perfectly good
  * primary key while that column is `text` — and 0.16 recorded it as `text`. It
@@ -199,7 +199,7 @@ const seed = `
 -- sessions on one device tuple, which is the shape every rotation migration has
 -- to preserve.
 
-INSERT INTO cora.users (id, email, display_name, roles, email_verified)
+INSERT INTO corabase.users (id, email, display_name, roles, email_verified)
 VALUES ('${seedUid}', 'recorded@${stamp}.test', 'Recorded User', ARRAY['admin'], TRUE);
 
 -- session_started_at is set explicitly, and to the same instant as created_at,
@@ -210,7 +210,7 @@ VALUES ('${seedUid}', 'recorded@${stamp}.test', 'Recorded User', ARRAY['admin'],
 -- read that as the migration having back-filled from NOW(). Setting it turns
 -- that assertion into the one worth making about a modern era: an existing
 -- session start survives the upgrade untouched.
-INSERT INTO cora.refresh_tokens (uid, token_hash, expires_at, user_agent, ip_address, created_at, session_started_at)
+INSERT INTO corabase.refresh_tokens (uid, token_hash, expires_at, user_agent, ip_address, created_at, session_started_at)
 VALUES
     ('${seedUid}', '${stamp}-token-a', NOW() + INTERVAL '30 days',
      'Mozilla/5.0 (recorded)', '203.0.113.20', NOW() - INTERVAL '2 days', NOW() - INTERVAL '2 days'),

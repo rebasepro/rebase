@@ -58,13 +58,13 @@ describe("resolveAuthSchema", () => {
     // Drift between this and the derivation inside `ensureAuthTablesExist` would
     // write the stamp to one schema and read it from another — which reads as
     // "never stamped" forever, silently disabling the guard.
-    it("defaults to cora when there is no auth table", () => {
-        expect(resolveAuthSchema()).toBe("cora");
+    it("defaults to corabase when there is no auth table", () => {
+        expect(resolveAuthSchema()).toBe("corabase");
     });
 
-    it("puts auth tables in cora when the users table is in public", () => {
-        expect(resolveAuthSchema(usersTable(col.uuid().primaryKey(), "public"))).toBe("cora");
-        expect(resolveAuthSchema(usersTable(col.uuid().primaryKey()))).toBe("cora");
+    it("puts auth tables in corabase when the users table is in public", () => {
+        expect(resolveAuthSchema(usersTable(col.uuid().primaryKey(), "public"))).toBe("corabase");
+        expect(resolveAuthSchema(usersTable(col.uuid().primaryKey()))).toBe("corabase");
     });
 
     it("follows the users table into a custom schema", () => {
@@ -173,7 +173,7 @@ describe("ensureAuthTablesExist — where the guard sits", () => {
         const db = answering(async () => {
             call++;
             if (call === 1) return present(false);
-            throw new Error("permission denied for schema cora");
+            throw new Error("permission denied for schema corabase");
         });
 
         await expect(ensureAuthTablesExist(db)).resolves.toBeUndefined();

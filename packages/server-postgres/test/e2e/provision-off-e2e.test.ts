@@ -277,9 +277,9 @@ describe("the provisioning run's recording", () => {
     it("is a script of the schema changes the run made, and nothing else", () => {
         expect(recorded).toMatch(/^-- Schema changes made by a Corabase provisioning run/);
         // The framework's own tables, the project's collection, its policies.
-        expect(recorded).toMatch(/CREATE TABLE IF NOT EXISTS cora\.api_keys/);
-        expect(recorded).toMatch(/CREATE TABLE IF NOT EXISTS "cora"\."idempotency_keys"/);
-        expect(recorded).toMatch(/CREATE TABLE IF NOT EXISTS cora\.rate_limit_hits/);
+        expect(recorded).toMatch(/CREATE TABLE IF NOT EXISTS corabase\.api_keys/);
+        expect(recorded).toMatch(/CREATE TABLE IF NOT EXISTS "corabase"\."idempotency_keys"/);
+        expect(recorded).toMatch(/CREATE TABLE IF NOT EXISTS corabase\.rate_limit_hits/);
         expect(recorded).toMatch(/refresh_tokens/);
         expect(recorded).toMatch(/split_notes/);
         expect(recorded).toMatch(/CREATE POLICY/);
@@ -294,9 +294,10 @@ describe("the provisioning run's recording", () => {
             SELECT has_database_privilege($1, 'managed', 'CREATE') AS database,
                    has_database_privilege($1, 'managed', 'TEMP') AS temp,
                    has_schema_privilege($1, 'public', 'CREATE') AS public,
-                   has_schema_privilege($1, 'cora', 'CREATE') AS cora
+                   has_schema_privilege($1, 'cora', 'CREATE') AS cora,
+                   has_schema_privilege($1, 'corabase', 'CREATE') AS corabase
         `, [CONSOLE_ROLE]);
-        expect(privileges).toEqual({ database: false, temp: false, public: false, cora: false });
+        expect(privileges).toEqual({ database: false, temp: false, public: false, cora: false, corabase: false });
     });
 });
 
@@ -336,7 +337,7 @@ describe("CORABASE_PROVISION=false, serving", () => {
             expect(replay.status).toBeLessThan(300);
             const [notes] = await admin<{ n: number }>("managed", "SELECT count(*)::int AS n FROM split_notes");
             expect(notes.n).toBe(1);
-            const [keys] = await admin<{ n: number }>("managed", "SELECT count(*)::int AS n FROM cora.idempotency_keys");
+            const [keys] = await admin<{ n: number }>("managed", "SELECT count(*)::int AS n FROM corabase.idempotency_keys");
             expect(keys.n).toBe(1);
 
             const apiKeys = await fetch(`${serving.origin}/api/admin/api-keys`, {
@@ -353,8 +354,8 @@ describe("CORABASE_PROVISION=false, serving", () => {
 
         const logged = await statementsLoggedForConsole();
         // The measurement is live: boot and requests left a trail…
-        expect(logged.some(statement => /cora\.api_keys|"cora"\."idempotency_keys"/.test(statement))).toBe(true);
-        expect(logged.some(statement => /^\s*INSERT INTO "cora"\."idempotency_keys"/.test(statement))).toBe(true);
+        expect(logged.some(statement => /corabase\.api_keys|"corabase"\."idempotency_keys"/.test(statement))).toBe(true);
+        expect(logged.some(statement => /^\s*INSERT INTO "corabase"\."idempotency_keys"/.test(statement))).toBe(true);
         // …and not one statement on it changed the schema.
         expect(logged.filter(statement => SCHEMA_CHANGE.test(statement))).toEqual([]);
     }, 180_000);
@@ -366,15 +367,15 @@ describe("CORABASE_PROVISION=false, refusing by name", () => {
 
         expect(refused.code).not.toBe(0);
         expect(refused.output).toContain("Auth cannot run on this database");
-        expect(refused.output).toContain("\"cora\".\"refresh_tokens\"");
+        expect(refused.output).toContain("\"corabase\".\"refresh_tokens\"");
         expect(refused.output).toContain("CORABASE_PROVISION_ONLY=true");
         const [tables] = await admin<{ n: number }>("bare",
-            "SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname IN ('public', 'cora')");
+            "SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname IN ('public', 'cora', 'corabase')");
         expect(tables.n).toBe(0);
     }, 120_000);
 
     it("refuses to serve while the request role can read session tokens, with the REVOKE to run", async () => {
-        await admin("managed", "GRANT SELECT ON cora.refresh_tokens TO cora_user");
+        await admin("managed", "GRANT SELECT ON corabase.refresh_tokens TO cora_user");
         try {
             // As the superuser: requests then run as `cora_user`, which is the
             // role whose reach a provisioning boot would have cut back.
@@ -383,10 +384,10 @@ describe("CORABASE_PROVISION=false, refusing by name", () => {
             expect(refused.code).not.toBe(0);
             // That table and no other: the recorded provisioning left nothing
             // else within the request role's reach.
-            expect(refused.output).toContain("job payloads: cora.refresh_tokens.\n");
-            expect(refused.output).toContain("REVOKE ALL ON \"cora\".\"refresh_tokens\" FROM cora_user;");
+            expect(refused.output).toContain("job payloads: corabase.refresh_tokens.\n");
+            expect(refused.output).toContain("REVOKE ALL ON \"corabase\".\"refresh_tokens\" FROM cora_user;");
         } finally {
-            await admin("managed", "REVOKE ALL ON cora.refresh_tokens FROM cora_user");
+            await admin("managed", "REVOKE ALL ON corabase.refresh_tokens FROM cora_user");
         }
     }, 120_000);
 

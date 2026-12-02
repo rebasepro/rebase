@@ -155,7 +155,7 @@ tags: [{ id: 2 }] }
             // recorded.
             const { text, values: params } = queries[0];
 
-            expect(text).toContain("INSERT INTO cora.entity_history");
+            expect(text).toContain("INSERT INTO corabase.entity_history");
             // A create has no previous row to diff, so `changed_fields` is the
             // literal NULL rather than an empty ARRAY[] — an empty array would
             // read back as "nothing changed" and hide the row's own creation.

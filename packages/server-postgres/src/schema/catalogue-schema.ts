@@ -118,7 +118,7 @@ export interface CatalogueSchema {
  * and a many-to-many is unreadable without them.
  *
  * Every schema the tables name is read, not just `public`. The users table
- * lives in `cora`, and a run restricted to `public` would leave the registry
+ * lives in `corabase`, and a run restricted to `public` would leave the registry
  * with no table for it at all. A table that declares no schema is read from
  * `defaultSchema`.
  */

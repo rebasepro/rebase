@@ -64,9 +64,9 @@ describe("managedTablesOf", () => {
 });
 
 describe("preflightSchemasOf", () => {
-    it("is public, rebase and every schema a table names", () => {
-        expect(preflightSchemasOf(described([posts, tags]))).toEqual(["public", "cora", "content"]);
-        expect(preflightSchemasOf([])).toEqual(["public", "cora"]);
+    it("is public, corabase and every schema a table names", () => {
+        expect(preflightSchemasOf(described([posts, tags]))).toEqual(["public", "corabase", "content"]);
+        expect(preflightSchemasOf([])).toEqual(["public", "corabase"]);
     });
 });
 

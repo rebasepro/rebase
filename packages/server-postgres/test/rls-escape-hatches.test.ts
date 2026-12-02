@@ -24,7 +24,7 @@ import {
 import { resolveRlsSettings, rlsConfigFromEnv } from "../src/security/rls-settings";
 import { migrateRequestRoles } from "../src/security/request-role-migration";
 import { preflightDatabase } from "../src/security/database-preflight";
-import { REQUEST_ROLE_FUNCTION_SQL, RLS_BOOTSTRAP_STATEMENTS } from "../src/schema/rls-bootstrap-sql";
+import { ensureRequestRoleFunction, RLS_BOOTSTRAP_STATEMENTS } from "../src/schema/rls-bootstrap-sql";
 import { ensureTablePolicies, readPolicyStamps } from "../src/schema/ensure-policies";
 import { moveMigratedAdminPoliciesToPublic, stampPoliciesStoredAsRendered } from "../src/schema/migrate-policy-stamps";
 import { planPolicyPush } from "../src/schema/push-policy-plan";
@@ -270,12 +270,12 @@ describe("provisioning a role of the project's own", () => {
     });
 
     it("takes framework tables back from the recorded role, not only from cora_user", async () => {
-        await pg.exec("CREATE SCHEMA cora; CREATE TABLE cora.api_keys (id text);");
+        await pg.exec("CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase; CREATE TABLE corabase.api_keys (id text);");
         await recordRequestRoles(run(pg), ["acme_user"]);
-        await ensureAppRole(run(pg), ["public", "cora"], { role: "acme_user" });
-        await pg.exec("GRANT SELECT ON cora.api_keys TO acme_user");
-        await pg.exec(revokeInternalTableSql("cora", "api_keys"));
-        expect(await privileged(pg, "acme_user", "cora.api_keys")).toBe(false);
+        await ensureAppRole(run(pg), ["public", "corabase"], { role: "acme_user" });
+        await pg.exec("GRANT SELECT ON corabase.api_keys TO acme_user");
+        await pg.exec(revokeInternalTableSql("corabase", "api_keys"));
+        expect(await privileged(pg, "acme_user", "corabase.api_keys")).toBe(false);
         expect(await readRecordedRequestRoles(run(pg))).toEqual(["acme_user"]);
     });
 });
@@ -417,7 +417,7 @@ describe("the policy settings, declared on the database", () => {
             await pg.exec("RESET ROLE; CREATE ROLE other_app NOLOGIN; SET ROLE app;");
             await ensureAppRole(run(pg), ["public"]);
             await recordRequestRoles(run(pg), ["cora_user"]);
-            await pg.exec(REQUEST_ROLE_FUNCTION_SQL);
+            await ensureRequestRoleFunction(run(pg));
             database({ rls: { policyTarget: "requestRole" } });
             const [policy] = compileRulePolicies(posts, { operation: "select", access: "public" });
             await pg.exec(`
@@ -565,7 +565,7 @@ describe("the server-or-admin policies (rls.adminPolicies)", () => {
                 ALTER SCHEMA public OWNER TO app;
                 DO $$ BEGIN EXECUTE format('GRANT CREATE ON DATABASE %I TO app', current_database()); END $$;
                 SET ROLE app;
-                CREATE SCHEMA cora;
+                CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
                 CREATE FUNCTION cora.uid() RETURNS text AS $f$ SELECT NULLIF(current_setting('app.uid', true), '') $f$ LANGUAGE sql STABLE;
                 CREATE FUNCTION cora.roles() RETURNS text AS $f$ SELECT COALESCE(current_setting('app.user_roles', true), '') $f$ LANGUAGE sql STABLE;
                 CREATE TABLE public.tasks (id serial PRIMARY KEY, owner_id text);
@@ -614,7 +614,7 @@ describe("the server-or-admin policies (rls.adminPolicies)", () => {
                 ALTER SCHEMA public OWNER TO app;
                 DO $$ BEGIN EXECUTE format('GRANT CREATE ON DATABASE %I TO app', current_database()); END $$;
                 SET ROLE app;
-                CREATE SCHEMA cora;
+                CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
                 GRANT USAGE ON SCHEMA cora TO cora_user;
                 CREATE FUNCTION cora.uid() RETURNS text AS $f$ SELECT NULLIF(current_setting('app.uid', true), '') $f$ LANGUAGE sql STABLE;
                 CREATE FUNCTION cora.roles() RETURNS text AS $f$ SELECT COALESCE(current_setting('app.user_roles', true), '') $f$ LANGUAGE sql STABLE;
@@ -671,7 +671,7 @@ describe("the server-or-admin policies (rls.adminPolicies)", () => {
                 await pg.exec(setup);
                 await pg.exec(`
                     SET ROLE app;
-                    CREATE SCHEMA cora;
+                    CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
                     GRANT USAGE ON SCHEMA cora TO cora_user;
                     CREATE FUNCTION cora.uid() RETURNS text AS $f$ SELECT NULLIF(current_setting('app.uid', true), '') $f$ LANGUAGE sql STABLE;
                     CREATE FUNCTION cora.roles() RETURNS text AS $f$ SELECT COALESCE(current_setting('app.user_roles', true), '') $f$ LANGUAGE sql STABLE;
@@ -755,7 +755,7 @@ describe("the server-or-admin policies (rls.adminPolicies)", () => {
                     ALTER SCHEMA public OWNER TO app;
                     DO $$ BEGIN EXECUTE format('GRANT CREATE ON DATABASE %I TO app', current_database()); END $$;
                     SET ROLE app;
-                    CREATE SCHEMA cora;
+                    CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
                     GRANT USAGE ON SCHEMA cora TO cora_user;
                     CREATE FUNCTION cora.uid() RETURNS text AS $f$ SELECT NULLIF(current_setting('app.uid', true), '') $f$ LANGUAGE sql STABLE;
                     CREATE FUNCTION cora.roles() RETURNS text AS $f$ SELECT COALESCE(current_setting('app.user_roles', true), '') $f$ LANGUAGE sql STABLE;

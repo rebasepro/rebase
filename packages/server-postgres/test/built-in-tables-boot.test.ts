@@ -2,13 +2,13 @@
  * Built-in auth serves its users as a table, and keeps its roles as slugs.
  *
  * Users: a project that declares tables but no `defineAuthTable` is served
- * built-in auth's own `cora.users` as its auth table, so users are a
+ * built-in auth's own `corabase.users` as its auth table, so users are a
  * collection like any other table — the same table `cora schema introspect
  * --users` writes out for a project that wants to customise it.
  *
  * Roles: a role is a name a user holds. One declared in code (`auth.roles`)
  * grants what the code says and is read-only at runtime; one made at runtime
- * (`cora.roles`, through `/api/admin/roles`) grants its scopes beside them.
+ * (`corabase.roles`, through `/api/admin/roles`) grants its scopes beside them.
  * Defining a role is granting its scopes, so nobody defines one beyond what
  * they hold, and a role lists only scopes that exist.
  *
@@ -127,14 +127,14 @@ async function servedTables(app: Hono<HonoEnv>, headers: Record<string, string>)
 }
 
 describe("the implicit auth table", () => {
-    it("serves cora.users as the auth table of a project that declares none", async () => {
+    it("serves corabase.users as the auth table of a project that declares none", async () => {
         const app = await boot({ tables: [notes], auth: { allowRegistration: true, jwtSecret: JWT_SECRET } });
         const headers = await signUpAdmin(app);
 
         const tables = await servedTables(app, headers);
         const users = tables.find(table => table.slug === "users");
         expect(users?.auth).toBeDefined();
-        expect(users?.schema).toBe("cora");
+        expect(users?.schema).toBe("corabase");
         expect(tables.filter(table => table.auth !== undefined)).toHaveLength(1);
         expect(tables.map(table => table.slug)).toContain("notes");
 
@@ -293,11 +293,11 @@ describe("roles", () => {
         const app = await boot({
             tables: [notes, members],
             auth: { allowRegistration: true, jwtSecret: JWT_SECRET },
-            seed: `CREATE SCHEMA cora;
-                CREATE TABLE cora.roles (name text PRIMARY KEY, description text, scopes text[] NOT NULL DEFAULT ARRAY[]::text[],
+            seed: `CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
+                CREATE TABLE corabase.roles (name text PRIMARY KEY, description text, scopes text[] NOT NULL DEFAULT ARRAY[]::text[],
                     is_default boolean NOT NULL DEFAULT false, assignable boolean NOT NULL DEFAULT true,
                     created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
-                INSERT INTO cora.roles (name, scopes) VALUES ('support', ARRAY['database:write']);`
+                INSERT INTO corabase.roles (name, scopes) VALUES ('support', ARRAY['database:write']);`
         });
         const admin = await signUpAdmin(app);
         expect((await adminRoles(app, admin)).find(role => role.name === "support")).toMatchObject({ source: "code", scopes: ["users:read", "users:write"] });

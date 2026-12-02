@@ -18,8 +18,8 @@ beforeAll(async () => {
     pglite = new PGlite();
     await pglite.waitReady;
     await pglite.exec(`
-        CREATE SCHEMA cora;
-        CREATE TABLE cora.users (
+        CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
+        CREATE TABLE corabase.users (
             id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
             email text NOT NULL UNIQUE,
             roles text[] NOT NULL DEFAULT '{}',
@@ -29,7 +29,7 @@ beforeAll(async () => {
         );
     `);
     const { rows } = await pglite.query<{ id: string }>(
-        `INSERT INTO cora.users (email, metadata) VALUES ('owner@example.test', '{"plan":"pro"}') RETURNING id`
+        `INSERT INTO corabase.users (email, metadata) VALUES ('owner@example.test', '{"plan":"pro"}') RETURNING id`
     );
     uid = rows[0].id;
     service = new UserService(drizzle(pglite));
@@ -40,7 +40,7 @@ afterAll(async () => {
 });
 
 const stored = async () => (await pglite.query<{ metadata: Record<string, unknown> }>(
-    "SELECT metadata FROM cora.users WHERE id = $1", [uid]
+    "SELECT metadata FROM corabase.users WHERE id = $1", [uid]
 )).rows[0].metadata;
 
 describe("mergeUserMetadata", () => {

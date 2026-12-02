@@ -73,7 +73,7 @@ const notesCollection: LegacyCollectionConfig = {
     }
 };
 
-/** An audited collection: every write leaves an entry in `cora.entity_history`. */
+/** An audited collection: every write leaves an entry in `corabase.entity_history`. */
 const ledgerCollection: LegacyCollectionConfig = {
     name: "Ledger",
     slug: "ledger",
@@ -238,14 +238,14 @@ describe("openCorabase (E2E)", () => {
                 // none of it the hook refuses, naming the tables — it does not
                 // make them, and it does not come up to fail every sign-in.
                 await expect(bootstrapper.initializeAuth!({}, driverResult))
-                    .rejects.toThrow(/Auth cannot run on this database[\s\S]*"cora"\."refresh_tokens"/);
+                    .rejects.toThrow(/Auth cannot run on this database[\s\S]*"corabase"\."refresh_tokens"/);
                 const history = await bootstrapper.initializeHistory!(true, driverResult);
                 // Attached, and refusing writes to audited collections up
                 // front: there is no table to record into, and none is made.
                 const service = history?.historyService;
                 expect(service).toBeInstanceOf(HistoryService);
                 if (service instanceof HistoryService) {
-                    expect(() => service.assertRecordable("notes")).toThrow(/cora\.entity_history table/);
+                    expect(() => service.assertRecordable("notes")).toThrow(/corabase\.entity_history table/);
                 }
                 await bootstrapper.finalizeSecurityPosture!(driverResult);
             } finally {
@@ -330,7 +330,7 @@ describe("openCorabase (E2E)", () => {
 
         it("records history for dataAsAdmin and withAuth writes, as a server write would, with who made them", async () => {
             const entries = async () => (await observer.query<{ entity_id: string; action: string; updated_by: string }>(
-                "SELECT entity_id, action, updated_by FROM cora.entity_history WHERE table_name = 'ledger' ORDER BY updated_at, action"
+                "SELECT entity_id, action, updated_by FROM corabase.entity_history WHERE table_name = 'ledger' ORDER BY updated_at, action"
             )).rows;
 
             const byAdmin = await corabase.dataAsAdmin.ledger.create({ ownerId: "bob", amount: 10 });
@@ -365,14 +365,14 @@ describe("openCorabase (E2E)", () => {
             // server configured to keep a year of history still holds.
             const row = await corabase.dataAsAdmin.ledger.create({ ownerId: "bob", amount: 1 });
             await observer.query(
-                "UPDATE cora.entity_history SET updated_at = now() - interval '200 days' WHERE table_name = 'ledger' AND entity_id = $1",
+                "UPDATE corabase.entity_history SET updated_at = now() - interval '200 days' WHERE table_name = 'ledger' AND entity_id = $1",
                 [String(row.id)]
             );
             await corabase.dataAsAdmin.ledger.update(String(row.id), { amount: 2 });
             // A prune runs after the write returns, unawaited: give one the time to land.
             await new Promise(resolve => setTimeout(resolve, 500));
             const { rows } = await observer.query<{ action: string }>(
-                "SELECT action FROM cora.entity_history WHERE table_name = 'ledger' AND entity_id = $1 ORDER BY updated_at",
+                "SELECT action FROM corabase.entity_history WHERE table_name = 'ledger' AND entity_id = $1 ORDER BY updated_at",
                 [String(row.id)]
             );
             expect(rows.map(entry => entry.action)).toEqual(["create", "update"]);
@@ -523,7 +523,7 @@ describe("openCorabase (E2E)", () => {
                 );
                 expect(result).toMatchObject({ code: 0 });
                 const { rows } = await observer.query<{ action: string; updated_by: string }>(
-                    "SELECT action, updated_by FROM cora.entity_history WHERE table_name = 'ledger' AND entity_id = $1",
+                    "SELECT action, updated_by FROM corabase.entity_history WHERE table_name = 'ledger' AND entity_id = $1",
                     [String(JSON.parse(result.stdout))]
                 );
                 expect(rows).toEqual([{ action: "create", updated_by: "service" }]);
@@ -828,7 +828,7 @@ describe("openCorabase (E2E)", () => {
         });
 
         it("refuses a write to an audited collection with HISTORY_UNAVAILABLE, naming what is missing, and writes nothing", async () => {
-            const refused = { code: "HISTORY_UNAVAILABLE", message: expect.stringMatching(/history: true[\s\S]*cora\.entity_history table[\s\S]*provision: true/) };
+            const refused = { code: "HISTORY_UNAVAILABLE", message: expect.stringMatching(/history: true[\s\S]*corabase\.entity_history table[\s\S]*provision: true/) };
             await expect(corabase.dataAsAdmin.ledger.create({ ownerId: "bob", amount: 3 })).rejects.toMatchObject(refused);
             const ada = await corabase.withAuth({ uid: "ada", roles: ["user"] });
             const [row] = (await ada.data.ledger.find()).data;
@@ -849,7 +849,7 @@ describe("openCorabase (E2E)", () => {
 
         it("has created nothing — no history table, no function", async () => {
             expect(await catalogue(unaudited)).toEqual(before);
-            expect(before.tables).not.toContain("cora.entity_history");
+            expect(before.tables).not.toContain("corabase.entity_history");
         });
     });
 });

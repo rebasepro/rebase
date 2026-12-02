@@ -125,7 +125,7 @@ describe("non-managed RLS postures (external & unmanaged)", () => {
             db = new PGlite();
             await db.waitReady;
             await db.exec(`
-                CREATE SCHEMA IF NOT EXISTS cora;
+                CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;
                 CREATE OR REPLACE FUNCTION cora.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULLIF(current_setting('app.uid', true), '') $$;
                 CREATE OR REPLACE FUNCTION cora.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT COALESCE(current_setting('app.user_roles', true), '') $$;
                 CREATE TABLE managed_items (id serial PRIMARY KEY, title text);

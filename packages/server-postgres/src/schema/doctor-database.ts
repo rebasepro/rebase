@@ -27,9 +27,9 @@ export function managedTablesOf(descriptors: readonly TableDescriptor[]): Manage
     return [...tables.values()];
 }
 
-/** The schemas Corabase writes to: `public`, `cora`, and every schema a table names. */
+/** The schemas Corabase writes to: `public`, `corabase`, and every schema a table names. */
 export function preflightSchemasOf(descriptors: readonly TableDescriptor[]): string[] {
-    return Array.from(new Set(["public", "cora", ...descriptors.map((d) => d.schema)]));
+    return Array.from(new Set(["public", "corabase", ...descriptors.map((d) => d.schema)]));
 }
 
 const LEVEL_ORDER: PreflightFinding["level"][] = ["fail", "warn", "ok"];
@@ -81,11 +81,11 @@ export function preflightStatus(findings: readonly PreflightFinding[]): PolicyCh
 }
 
 /**
- * Every table in `schemas` but `cora`: what a project with no declared
+ * Every table in `schemas` but `corabase`: what a project with no declared
  * tables serves, since its API is introspected from the database.
  */
 async function everyTableIn(run: RawSqlRunner, schemas: readonly string[]): Promise<ManagedTable[]> {
-    const names = schemas.filter((s) => s !== "cora").map((s) => `'${s.replace(/'/g, "''")}'`);
+    const names = schemas.filter((s) => s !== "corabase").map((s) => `'${s.replace(/'/g, "''")}'`);
     if (names.length === 0) return [];
     const rows = await run(`
         SELECT n.nspname AS schema, c.relname AS name

@@ -48,7 +48,7 @@ import {
     type IdempotencyStore
 } from "../../../server/src/api/rest/idempotency.js";
 
-const TABLE = "cora.idempotency_keys";
+const TABLE = "corabase.idempotency_keys";
 
 /** A caller with a principal to scope keys to; anonymous ones get no keys. */
 const UID = "user-1";
@@ -243,7 +243,7 @@ describe("Idempotency key store (E2E)", () => {
 
         const { rows } = await inspector.query(
             `SELECT column_name FROM information_schema.columns
-             WHERE table_schema = 'cora' AND table_name = 'idempotency_keys' AND column_name = 'fingerprint'`
+             WHERE table_schema = 'corabase' AND table_name = 'idempotency_keys' AND column_name = 'fingerprint'`
         );
         expect(rows).toHaveLength(1);
     });

@@ -125,7 +125,7 @@ const asQueryable = (db: PGlite) => ({
 /** The RLS helpers the default policies call; the auth boot creates them in a real database. */
 const bootstrapRls = async (db: PGlite): Promise<void> => {
     await db.exec(
-        "CREATE SCHEMA IF NOT EXISTS cora;" +
+        "CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;" +
         "CREATE OR REPLACE FUNCTION cora.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
         "CREATE OR REPLACE FUNCTION cora.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
     );

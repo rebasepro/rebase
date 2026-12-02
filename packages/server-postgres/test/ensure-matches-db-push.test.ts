@@ -391,7 +391,7 @@ describe("boot-ensure agrees with db push", () => {
             const fromEnsure = plannedColumnDefs(planTableSchemaEnsure(compileSet(collections), emptyDb()));
 
             for (const source of [fromPush, fromEnsure]) {
-                const columns = source.get("cora.users")!;
+                const columns = source.get("corabase.users")!;
                 // Auth owns these, whatever the collection file says.
                 expect(columns.get("email")).toBe("TEXT NOT NULL");
                 expect(columns.get("roles")).toBe("TEXT[] DEFAULT '{}' NOT NULL");
@@ -478,7 +478,7 @@ describe("boot-ensure agrees with db push", () => {
          */
         const bootstrapRls = async (db: PGlite): Promise<void> => {
             await db.exec(
-                "CREATE SCHEMA IF NOT EXISTS cora;" +
+                "CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;" +
                 "CREATE OR REPLACE FUNCTION cora.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
                 "CREATE OR REPLACE FUNCTION cora.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
             );
@@ -620,7 +620,7 @@ describe("a composite primary key, applied to a live database", () => {
 
     const withRlsHelpers = async (db: PGlite): Promise<void> => {
         await db.exec(
-            "CREATE SCHEMA IF NOT EXISTS cora;" +
+            "CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;" +
             "CREATE OR REPLACE FUNCTION cora.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
             "CREATE OR REPLACE FUNCTION cora.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
         );
@@ -663,7 +663,7 @@ describe("foreign-key indexes, applied to a live database", () => {
 
     const withRlsHelpers = async (db: PGlite): Promise<void> => {
         await db.exec(
-            "CREATE SCHEMA IF NOT EXISTS cora;" +
+            "CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;" +
             "CREATE OR REPLACE FUNCTION cora.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
             "CREATE OR REPLACE FUNCTION cora.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
         );

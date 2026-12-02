@@ -37,7 +37,7 @@ describe("db push on a database whose relation columns carry the pre-0.13 names"
         expect(LEGACY).not.toBe(CURRENT);
         const db = new PGlite();
         const client: Queryable = { query: async <T,>(text: string) => ({ rows: (await db.query<T>(text)).rows }) };
-        await db.exec('CREATE SCHEMA IF NOT EXISTS "cora";');
+        await db.exec('CREATE SCHEMA IF NOT EXISTS "cora"; CREATE SCHEMA IF NOT EXISTS "corabase";');
         await ensureTables(db, compileSet([products, categories]));
         const junction = (await db.query<{ table_name: string }>(
             `SELECT table_name FROM information_schema.columns WHERE column_name = '${CURRENT}' AND table_schema = 'public'`

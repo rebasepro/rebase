@@ -21,11 +21,11 @@
  * `bypassRoles` re-creates the binding rather than leaving the old list in
  * force.
  */
-import { CORABASE_SCHEMA } from "@corabase/types";
+import { CORABASE_FUNCTION_SCHEMA } from "@corabase/types";
 import type { TriggerPlan } from "./types";
 
 /** The one trigger function, qualified. A frozen derived name. */
-export const KEEP_TENANT_FN = `${CORABASE_SCHEMA}.keep_tenant`;
+export const KEEP_TENANT_FN = `${CORABASE_FUNCTION_SCHEMA}.keep_tenant`;
 
 /** The trigger's name on `table`. A frozen derived name. */
 export const keepTenantTriggerName = (table: string): string => `${table}_keep_tenant`;

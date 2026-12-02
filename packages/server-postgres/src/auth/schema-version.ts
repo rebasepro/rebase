@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import type { TableDescriptor } from "@corabase/types";
+import { CORABASE_TABLE_SCHEMA, type TableDescriptor } from "@corabase/types";
 import type { PgSqlDatabase } from "../interfaces";
 
 /**
@@ -30,6 +30,13 @@ import type { PgSqlDatabase } from "../interfaces";
  *       through `rebase.schema_meta` (a view there) and refuses, before it
  *       could create a second, empty `rebase.users` beside the real one.
  *       Written with the rename itself, in the same transaction.
+ *   4 — The tables are in `corabase`, the SQL functions stay in `cora`
+ *       (`schema/legacy-schema.ts`, the table move). The tables are
+ *       unchanged, but a version-3 runtime looks for them in `cora`, where
+ *       a view per table now stands. It reads this stamp through
+ *       `cora.schema_meta` (one of those views) and refuses, before its
+ *       provisioning could run DDL against a view. Written with the move
+ *       itself, in the same transaction.
  *
  * The 1 → 2 migration is why this file exists. Dropping the constraint is
  * one-way: a version-1 runtime deployed afterwards boots perfectly, logs
@@ -40,7 +47,7 @@ import type { PgSqlDatabase } from "../interfaces";
  * total auth outage behind a green health check. The stamp below turns that
  * into a boot refusal.
  */
-export const AUTH_SCHEMA_VERSION = 3;
+export const AUTH_SCHEMA_VERSION = 4;
 
 /** Key under which the version is stored in the auth schema's meta table. */
 const VERSION_KEY = "auth_schema_version";
@@ -94,8 +101,8 @@ export class AuthSchemaVersionError extends Error {
  * read from another would read as "never stamped" forever.
  */
 export function resolveAuthSchema(table?: TableDescriptor): string {
-    if (!table) return "cora";
-    return table.schema === "public" ? "cora" : table.schema;
+    if (!table) return CORABASE_TABLE_SCHEMA;
+    return table.schema === "public" ? CORABASE_TABLE_SCHEMA : table.schema;
 }
 
 /**

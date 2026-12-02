@@ -94,14 +94,14 @@ describe("BranchService", () => {
             // authenticated role out of it.
             expect(execute).toHaveBeenCalledTimes(3);
 
-            expect(statementAt(execute, 0).sql).toBe("CREATE SCHEMA IF NOT EXISTS cora");
+            expect(statementAt(execute, 0).sql).toBe("CREATE SCHEMA IF NOT EXISTS corabase");
 
-            // The metadata table has to land in the `cora` schema, and every
+            // The metadata table has to land in the `corabase` schema, and every
             // column `createBranch`/`listBranches` later read or write has to
             // exist — an unqualified or under-specified CREATE TABLE only fails
             // at the next statement, on a real database.
             const table = statementAt(execute, 1).sql;
-            expect(table).toContain("CREATE TABLE IF NOT EXISTS cora.branches");
+            expect(table).toContain("CREATE TABLE IF NOT EXISTS corabase.branches");
             expect(table).toContain("name TEXT PRIMARY KEY");
             expect(table).toContain("db_name TEXT NOT NULL UNIQUE");
             expect(table).toContain("parent_db TEXT NOT NULL");
@@ -109,15 +109,15 @@ describe("BranchService", () => {
         });
 
         it("takes the authenticated role's grant back off the table it just made", async () => {
-            // `cora.branches` is not a collection, so it has no RLS — and the
-            // driver grants `cora_user` DML on every table in `rebase`,
+            // `corabase.branches` is not a collection, so it has no RLS — and the
+            // driver grants `cora_user` DML on every table in `corabase`,
             // including ones (like this) created after that grant ran. Without
             // this statement the branch list is readable and writable by every
             // signed-in user.
             await service.ensureBranchMetadataTable();
 
             const revoke = statementAt(execute, 2).sql;
-            expect(revoke).toContain("format('REVOKE ALL ON \"cora\".\"branches\" FROM %I', request_role)");
+            expect(revoke).toContain("format('REVOKE ALL ON \"corabase\".\"branches\" FROM %I', request_role)");
             // Guarded both ways: the role may not exist (unprivileged
             // connections never provision it) and a bare REVOKE would then error
             // rather than no-op.
@@ -229,12 +229,12 @@ describe("BranchService", () => {
 
         it("names the missing registry instead of a raw 'relation does not exist'", async () => {
             // With CORABASE_PROVISION=false the server never creates
-            // cora.branches, and the first statement that reads it failed
+            // corabase.branches, and the first statement that reads it failed
             // with Postgres's own words.
             execute.mockRejectedValueOnce(
-                Object.assign(new Error('relation "cora.branches" does not exist'), { code: "42P01" })
+                Object.assign(new Error('relation "corabase.branches" does not exist'), { code: "42P01" })
             );
-            await expect(service.createBranch("staging")).rejects.toThrow(/cora\.branches.*CORABASE_PROVISION/s);
+            await expect(service.createBranch("staging")).rejects.toThrow(/corabase\.branches.*CORABASE_PROVISION/s);
         });
 
         it("refuses a name it cannot represent rather than quietly changing it", async () => {

@@ -7,7 +7,8 @@
  *   `rebase`, the dump recreated a real one, and the stale `cora` stayed. The
  *   next boot then refused with CoraSchemaConflictError, whose advice — drop
  *   `rebase` — would have thrown the restored backup away. `--clean` now drops
- *   `cora` too, so the database is the backup's own and the next boot moves it.
+ *   `cora` and `corabase` too, so the database is the backup's own and the
+ *   next boot moves it.
  * - Without `--clean`, that restore is refused before anything runs, in words
  *   that name the move and the `--clean` way round it.
  * - The reverse: a 0.40 backup restored over a database still on `rebase`
@@ -92,7 +93,7 @@ describe("cora db restore across the 0.40 schema move (E2E)", () => {
         }
     };
 
-    const usersIn = async (database: string, schema: "cora" | "rebase"): Promise<number> =>
+    const usersIn = async (database: string, schema: "corabase" | "rebase"): Promise<number> =>
         Number((await query(urlFor(database), `SELECT count(*)::int AS n FROM "${schema}".users`))[0].n);
 
     /** `prepareCoraSchema`, as the 0.40 boot runs it first, connected as the database's owner. */
@@ -148,7 +149,7 @@ describe("cora db restore across the 0.40 schema move (E2E)", () => {
         // A database 0.40 moved, holding a user the 0.39 backup does not.
         await restoreBaseline("moved");
         await moveAsBoot("moved");
-        await query(urlFor("moved"), "INSERT INTO cora.users (email) VALUES ('after-the-move@example.com')");
+        await query(urlFor("moved"), "INSERT INTO corabase.users (email) VALUES ('after-the-move@example.com')");
         expect(await stateOf("moved")).toBe("current");
         dump040 = await backupOf("moved", path.join(base, "backups-040"));
 
@@ -168,12 +169,12 @@ describe("cora db restore across the 0.40 schema move (E2E)", () => {
 
         expect(restored.exitCode, said).toBe(1);
         expect(said).toMatch(/taken before 0\.40/);
-        expect(said).toMatch(/"moved" has been moved to "cora"/);
+        expect(said).toMatch(/"moved" has been moved since/);
         expect(said).toMatch(/Nothing was restored or changed/);
         expect(said).toContain(`cora db restore ${dump039} --clean --yes`);
         expect(said).not.toMatch(/Roles: \d+ applied/);
         expect(await stateOf("moved")).toBe("current");
-        expect(await usersIn("moved", "cora")).toBe(BASELINE_USERS + 1);
+        expect(await usersIn("moved", "corabase")).toBe(BASELINE_USERS + 1);
     }, 120_000);
 
     it("refuses --clean --continue-on-error for it, since pg_restore's own --clean leaves cora behind", async () => {
@@ -199,9 +200,9 @@ describe("cora db restore across the 0.40 schema move (E2E)", () => {
         // And the 0.40 boot moves it, as it moves any 0.39 database.
         await moveAsBoot("moved");
         expect(await stateOf("moved")).toBe("current");
-        expect(await usersIn("moved", "cora")).toBe(BASELINE_USERS);
-        const [stamp] = await query(urlFor("moved"), "SELECT value FROM cora.schema_meta WHERE key = 'auth_schema_version'");
-        expect(stamp.value).toBe("3");
+        expect(await usersIn("moved", "corabase")).toBe(BASELINE_USERS);
+        const [stamp] = await query(urlFor("moved"), "SELECT value FROM corabase.schema_meta WHERE key = 'auth_schema_version'");
+        expect(stamp.value).toBe("4");
     }, 180_000);
 
     it("refuses a 0.40 backup over a database still on rebase without --clean, naming the move", async () => {
@@ -222,7 +223,7 @@ describe("cora db restore across the 0.40 schema move (E2E)", () => {
 
         expect(restored.exitCode, said).toBe(0);
         expect(await stateOf("still039")).toBe("current");
-        expect(await usersIn("still039", "cora")).toBe(BASELINE_USERS + 1);
+        expect(await usersIn("still039", "corabase")).toBe(BASELINE_USERS + 1);
         // The boot finds nothing to refuse.
         await expect(moveAsBoot("still039")).resolves.toBeUndefined();
     }, 180_000);

@@ -74,7 +74,7 @@ describe("boot provisions related tables from compiled tables", () => {
         await pg.waitReady;
         await pg.exec(`
             CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-            CREATE SCHEMA cora;
+            CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
         `);
     });
 

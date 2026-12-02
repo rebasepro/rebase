@@ -12,13 +12,13 @@ import {
     revokeInternalTableSql,
     securityRuleToConditions
 } from "@corabase/common";
-import { adminRequestRoleFor, holdsAdminRole, CORABASE_ADMIN_REQUEST_ROLE, CORABASE_ADMIN_ROLE, CORABASE_SCHEMA, LEGACY_CORABASE_ADMIN_REQUEST_ROLE, LEGACY_CORABASE_USER_ROLE, legacySchemaReferences, usesLegacyRlsFunctions } from "@corabase/types";
+import { adminRequestRoleFor, holdsAdminRole, CORABASE_ADMIN_REQUEST_ROLE, CORABASE_ADMIN_ROLE, CORABASE_FUNCTION_SCHEMA, CORABASE_TABLE_SCHEMA, LEGACY_CORABASE_ADMIN_REQUEST_ROLE, LEGACY_CORABASE_USER_ROLE, legacySchemaReferences, usesLegacyRlsFunctions } from "@corabase/types";
 import { logger } from "@corabase/server";
 import { extractCauseMessage } from "../utils/error-cause";
 import { cliRlsSettings, type GrantsMode, type ProvisionRoleMode, type RequestIdentity, type RlsSettings } from "./rls-settings";
 import { VIEW_ROWS_COMMENT_PREFIX } from "../schema/plan/view-names";
 import { ADMIN_POLICY_ROLE_SQL, ADMIN_REQUEST_ROLE_SQL } from "../schema/rls-bootstrap-sql";
-import { readCoraSchemaState } from "../schema/legacy-schema";
+import { readCoraSchemaState, readTableSchemaState, TABLE_COMPAT_MARKER } from "../schema/legacy-schema";
 
 /**
  * Unified RLS enforcement — the "user context vs server context" model.
@@ -558,7 +558,7 @@ export async function proveRoleSwitch(
     }
 }
 
-/** The `cora.schema_meta` key that records which roles requests run as. */
+/** The `corabase.schema_meta` key that records which roles requests run as. */
 export const REQUEST_ROLES_KEY = "request_roles";
 
 /**
@@ -572,51 +572,53 @@ export const REQUEST_ROLES_KEY = "request_roles";
  * grant. Reading the record is how that boot notices.
  */
 export async function readRecordedRequestRoles(run: RawSqlRunner): Promise<string[] | undefined> {
-    const [present] = await run(`SELECT to_regclass('"${CORABASE_SCHEMA}"."schema_meta"') IS NOT NULL AS present`);
+    const [present] = await run(`SELECT to_regclass('"${CORABASE_TABLE_SCHEMA}"."schema_meta"') IS NOT NULL AS present`);
     if (present?.present !== true) return undefined;
-    const [row] = await run(`SELECT value FROM "${CORABASE_SCHEMA}"."schema_meta" WHERE key = ${sqlLiteral(REQUEST_ROLES_KEY)}`);
+    const [row] = await run(`SELECT value FROM "${CORABASE_TABLE_SCHEMA}"."schema_meta" WHERE key = ${sqlLiteral(REQUEST_ROLES_KEY)}`);
     const value = row?.value === undefined ? "" : String(row.value).trim();
     return value === "" ? undefined : value.split(",").map((r) => r.trim()).filter(Boolean);
 }
 
 /**
- * Record `roles` as this database's request roles, creating `cora.schema_meta`
+ * Record `roles` as this database's request roles, creating `corabase.schema_meta`
  * if nothing has yet. The table is one of Corabase's internal tables, so it is
  * taken back from the request roles here, as its every creator does.
  *
- * Refuses a database still on the pre-0.40 `rebase` schema: `cora` created
- * beside it is a database every boot refuses (both schemas, neither the
- * compatibility one). It has to move first.
+ * Refuses a database whose tables have not moved to `corabase` yet (still on
+ * the pre-0.40 `rebase` schema, or on `cora` as 0.40 and 0.41 left it): a
+ * `corabase.schema_meta` created beside the real one is a database every boot
+ * refuses. It has to move first.
  */
 export async function recordRequestRoles(run: RawSqlRunner, roles: readonly string[]): Promise<void> {
     // Checked first: `CREATE SCHEMA IF NOT EXISTS` asks for CREATE on the
     // database before it looks, and a connection without it would fail here
     // on a schema that is already there.
-    const [schema] = await run(`SELECT to_regnamespace('${CORABASE_SCHEMA}') IS NOT NULL AS present`);
+    const [schema] = await run(`SELECT to_regnamespace('${CORABASE_TABLE_SCHEMA}') IS NOT NULL AS present`);
     if (schema?.present !== true) {
-        if ((await readCoraSchemaState(run)).state === "legacy") {
+        if ((await readCoraSchemaState(run)).state === "legacy" || (await readTableSchemaState(run)).state === "pending") {
             throw new Error(
-                `Cannot record the request roles: this database still has the pre-0.40 "rebase" schema, and creating ` +
-                `"${CORABASE_SCHEMA}" beside it would leave a database every boot refuses. Move it first — a boot with ` +
-                "provisioning on, `cora db push`, `cora db migrate` or `cora db schema-rename` — then run this again. Nothing was changed."
+                "Cannot record the request roles: this database still keeps Corabase's tables in the " +
+                `"rebase" or "${CORABASE_FUNCTION_SCHEMA}" schema, and creating "${CORABASE_TABLE_SCHEMA}" beside them would leave a ` +
+                "database every boot refuses. Move it first — a boot with provisioning on, `cora db push`, `cora db migrate` or " +
+                "`cora db schema-rename` — then run this again. Nothing was changed."
             );
         }
-        await run(`CREATE SCHEMA IF NOT EXISTS "${CORABASE_SCHEMA}"`);
+        await run(`CREATE SCHEMA IF NOT EXISTS "${CORABASE_TABLE_SCHEMA}"`);
     }
     await run(`
-        CREATE TABLE IF NOT EXISTS "${CORABASE_SCHEMA}"."schema_meta" (
+        CREATE TABLE IF NOT EXISTS "${CORABASE_TABLE_SCHEMA}"."schema_meta" (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL,
             updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
         )
     `);
     await run(`
-        INSERT INTO "${CORABASE_SCHEMA}"."schema_meta" (key, value)
+        INSERT INTO "${CORABASE_TABLE_SCHEMA}"."schema_meta" (key, value)
         VALUES (${sqlLiteral(REQUEST_ROLES_KEY)}, ${sqlLiteral(roles.join(","))})
         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
         WHERE "schema_meta".value IS DISTINCT FROM EXCLUDED.value
     `);
-    await run(revokeInternalTableSql(CORABASE_SCHEMA, "schema_meta"));
+    await run(revokeInternalTableSql(CORABASE_TABLE_SCHEMA, "schema_meta"));
 }
 
 /**
@@ -829,12 +831,12 @@ export async function ensureAppRole(run: RawSqlRunner, schemas: string[], option
  * be what told it apart, but `rls: "unmanaged"` and `rlsRequired: false` serve
  * a declared table with RLS off by design, and withholding it then failed every
  * request to it with 42501 on every boot. So a table in `declared` is the
- * project's, never withheld — outside `cora`, whose tables of these names
+ * project's, never withheld — outside `corabase`, whose tables of these names
  * are Corabase's whatever a declaration says.
  */
 const isWithheldTable = (c: string, n: string, declared: readonly ManagedTable[] = []): string => {
     const internal = `(${c}.relname = ANY(${textArray(CORABASE_INTERNAL_TABLES)}) OR (${n}.nspname = ${sqlLiteral(AUTH_USERS_TABLE.schema)} AND ${c}.relname = ANY(${textArray(CORA_SCHEMA_WITHHELD_TABLES)})))`;
-    const projects = declared.filter((t) => t.schema !== CORABASE_SCHEMA);
+    const projects = declared.filter((t) => t.schema !== CORABASE_TABLE_SCHEMA);
     if (projects.length === 0) return internal;
     return `(${internal} AND (${n}.nspname::text, ${c}.relname::text) NOT IN ` +
         `(SELECT * FROM unnest(${textArray(projects.map((t) => t.schema))}, ${textArray(projects.map((t) => t.table))})))`;
@@ -1021,6 +1023,7 @@ async function readSchemaGrants(
                      AND ${mayGrant("table", "c.oid", "c.relowner", DML)}
                      ${onlyManagedTables}
                      AND NOT ${viewRows("c")}
+                     AND NOT (c.relkind = 'v' AND starts_with(COALESCE(obj_description(c.oid, 'pg_class'), ''), '${TABLE_COMPAT_MARKER}'))
                      AND ${held("c.relacl", DML, "c.relowner")} < ${DML.length}
                    ORDER BY 1
                ) AS tables,
@@ -1098,7 +1101,7 @@ export interface AppRoleGrantOptions {
     /**
      * The caller could not tell which tables the project declares — `cora db
      * pull` before the project's schema loads, or one that declares none yet.
-     * Outside `cora`, a table named like a Corabase table may then be the
+     * Outside `corabase`, a table named like a Corabase table may then be the
      * project's, so the internal-table sweep takes nothing back there. It is
      * not granted on that guess either (in a custom auth schema the same names
      * ARE Corabase's tokens); the next boot, which knows, settles it.
@@ -1590,7 +1593,7 @@ export async function ensureAppRoleGrants(run: RawSqlRunner, schemas: string[], 
         }
 
         // The grants above deliberately cover the whole schema — a project's own
-        // tables may live in `cora`, and future tables must be reachable
+        // tables may live in `corabase`, and future tables must be reachable
         // or a migration strands the role. Corabase's OWN tables are the exception:
         // refresh tokens, MFA secrets, API keys and the rest carry no RLS and no
         // row an end user should ever address. The grant above leaves them out;
@@ -1598,7 +1601,7 @@ export async function ensureAppRoleGrants(run: RawSqlRunner, schemas: string[], 
         // already exists, and each creator revokes on the table it just made,
         // for the boot that creates them for the first time.
         if (state.internalGranted.length === 0) continue;
-        if (options.declaredTablesUnknown && schema !== CORABASE_SCHEMA) continue;
+        if (options.declaredTablesUnknown && schema !== CORABASE_TABLE_SCHEMA) continue;
         await revokeInternalTableAccess(async (text) => { await run(text); }, schema, {
             tables: state.internalGranted,
             onError: (table, error) => logger.warn(
@@ -1894,12 +1897,14 @@ export function warnOnLegacyRlsFunctions(tables: readonly TableRules[]): void {
     if (sites.length === 0) return;
 
     logger.warn(
-        `These security rules name things by an old schema (\`rebase.\` before 0.40, \`auth.uid()\` before 1.0). ` +
-        `They still work — the compiler rewrites every \`rebase.<name>\` to \`${CORABASE_SCHEMA}.<name>\`, since 0.40 ` +
-        `the framework's schema and everything declared \`schema: "rebase"\` live in \`${CORABASE_SCHEMA}\` (and \`auth\` is Supabase's). ` +
-        `Update the raw SQL in these rules to \`${CORABASE_SCHEMA}.\`, or use the structured helpers (\`policy.authUid()\`, ` +
+        `These security rules name things by an old schema (\`rebase.\` before 0.40, a table as \`${CORABASE_FUNCTION_SCHEMA}.<table>\` ` +
+        `in 0.40 and 0.41, \`auth.uid()\` before 1.0). They still work — the compiler rewrites every \`rebase.<function>()\` to ` +
+        `\`${CORABASE_FUNCTION_SCHEMA}.<function>()\` and every table named through \`rebase.\` or \`${CORABASE_FUNCTION_SCHEMA}.\` to ` +
+        `\`${CORABASE_TABLE_SCHEMA}.<table>\`: the framework's tables and everything declared in its schema live in ` +
+        `\`${CORABASE_TABLE_SCHEMA}\`, its SQL functions in \`${CORABASE_FUNCTION_SCHEMA}\` (and \`auth\` is Supabase's). ` +
+        `Update the raw SQL in these rules to those names, or use the structured helpers (\`policy.authUid()\`, ` +
         `\`policy.rolesOverlap()\`) for the helper calls. SQL you run yourself (a psql script, a migration) is not rewritten: ` +
-        `it has to say \`${CORABASE_SCHEMA}.\` too. An unnamed rule's policy is re-created under a new name when its SQL ` +
+        `it has to say them too. An unnamed rule's policy is re-created under a new name when its SQL ` +
         `changes; a rule with a \`name\` keeps it:\n\n` +
         sites.map(s => `  • ${s}`).join("\n") + "\n"
     );

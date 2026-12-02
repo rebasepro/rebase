@@ -14,7 +14,7 @@
  * cron's real handler against a real Postgres, reads the dump's table of
  * contents, then restores it into a fresh database with the restore's own
  * `--exit-on-error` default. The fixture includes what made the old dump
- * unrestorable: a `public` table with a foreign key into `cora.users`, a
+ * unrestorable: a `public` table with a foreign key into `corabase.users`, a
  * policy calling `cora.uid()`, and the CDC trigger.
  *
  * `pg_dump` must be at least as new as the server it reads, and CI's runner
@@ -57,12 +57,12 @@ describe("createBackupCron with its default configuration", () => {
 
         const pool = new pg.Pool({ connectionString: container.connectionString });
         try {
-            // The real auth provisioning: `cora.users` and its satellites,
-            // plus the RLS helper functions, all in the `cora` schema.
+            // The real auth provisioning: `corabase.users` and its satellites,
+            // and the RLS helper functions, in the `cora` schema.
             await ensureAuthTablesExist(drizzle(pool));
 
             const user = await pool.query<{ id: string }>(
-                "INSERT INTO cora.users (email, password_hash, roles) VALUES ($1, 'x', '{admin}') RETURNING id",
+                "INSERT INTO corabase.users (email, password_hash, roles) VALUES ($1, 'x', '{admin}') RETURNING id",
                 [SEEDED_EMAIL]
             );
             seededUserId = user.rows[0].id;
@@ -74,7 +74,7 @@ describe("createBackupCron with its default configuration", () => {
                 CREATE TABLE public.posts (
                     id SERIAL PRIMARY KEY,
                     title TEXT NOT NULL,
-                    author_id TEXT NOT NULL REFERENCES cora.users(id)
+                    author_id TEXT NOT NULL REFERENCES corabase.users(id)
                 )
             `);
             await pool.query("ALTER TABLE public.posts ENABLE ROW LEVEL SECURITY");
@@ -114,12 +114,12 @@ describe("createBackupCron with its default configuration", () => {
         expect(fs.existsSync(globalsFileForDump(dumpFile))).toBe(true);
     });
 
-    it("dumps the rows of cora.users", async () => {
+    it("dumps the rows of corabase.users", async () => {
         const bin = resolvePgBinary("pg_restore");
         expect(bin).not.toBeNull();
         const { stdout } = await execa(bin!, buildPgRestoreListArgs(dumpFile));
         // A TOC line reads `<id>; <oid> <oid> TABLE DATA <schema> <table> <owner>`.
-        expect(stdout).toMatch(/\bTABLE DATA cora users\b/);
+        expect(stdout).toMatch(/\bTABLE DATA corabase users\b/);
         expect(stdout).toMatch(/\bFUNCTION cora uid\(\)/);
     });
 
@@ -139,7 +139,7 @@ describe("createBackupCron with its default configuration", () => {
         const client = new pg.Client({ connectionString: targetUrl });
         await client.connect();
         try {
-            const users = await client.query<{ id: string; email: string }>("SELECT id, email FROM cora.users");
+            const users = await client.query<{ id: string; email: string }>("SELECT id, email FROM corabase.users");
             expect(users.rows).toEqual([{ id: seededUserId, email: SEEDED_EMAIL }]);
 
             const posts = await client.query<{ author_id: string }>("SELECT author_id FROM public.posts");

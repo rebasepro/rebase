@@ -89,7 +89,7 @@ describe("saved apps", () => {
     it("treats an unknown or malformed id as no app", async () => {
         expect(await store.get("not-a-uuid", ADA)).toBeUndefined();
         expect(await store.get("00000000-0000-4000-8000-000000000000", ADA)).toBeUndefined();
-        expect(await store.remove("'; DROP TABLE cora.saved_apps; --", ADA)).toBe(false);
+        expect(await store.remove("'; DROP TABLE corabase.saved_apps; --", ADA)).toBe(false);
         await expect(store.save({ ...APP, id: "nope", title: "x", visibility: "personal" }, ADA)).rejects.toThrow('No saved app with id "nope"');
     });
 });

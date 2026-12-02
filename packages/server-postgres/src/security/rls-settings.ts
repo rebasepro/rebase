@@ -458,7 +458,7 @@ export function cliRlsSettings(
     const declared = declaredDatabaseRls();
     const settings = resolveRlsSettings(rlsConfigFromEnv(declared, read));
     if (read("CORABASE_RLS_REQUEST_ROLE") || declared.requestRole !== undefined || !recordedRoles?.length) return settings;
-    const roles = recordedRoles.map((r) => checkRoleName(r, "cora.schema_meta request_roles"));
+    const roles = recordedRoles.map((r) => checkRoleName(r, "corabase.schema_meta request_roles"));
     // Which recorded role is an anonymous one is not recorded, so each gets
     // its admin counterpart: a superset of what the boot provisions.
     const adminRoles = settings.adminPolicies === "adminRole"

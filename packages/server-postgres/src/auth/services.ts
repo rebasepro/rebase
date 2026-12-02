@@ -45,12 +45,12 @@ export interface AuthSchemaTables {
 
 /**
  * The schema the auth tables live in, read off the tables a service was given:
- * `cora` by default, the users table's own schema for a `defineAuthTable` with a
+ * `corabase` by default, the users table's own schema for a `defineAuthTable` with a
  * `schema` of its own (`ensureAuthTablesExist` puts every auth table there).
  */
 function authSchemaOf(tableOrTables?: CorabasePgTable | Partial<AuthSchemaTables>): string {
     const tables = authTablesOf(tableOrTables);
-    if (!tables?.refreshTokens) return "cora";
+    if (!tables?.refreshTokens) return "corabase";
     return getTableConfig(tables.refreshTokens).schema ?? "public";
 }
 
@@ -1395,13 +1395,13 @@ export class MagicLinkTokenService {
         private db: PgSqlDatabase,
         tableOrTables?: CorabasePgTable | Partial<AuthSchemaTables>
     ) {
-        // It ignored its tables and always used the default `cora` one, so with
+        // It ignored its tables and always used the default `corabase` one, so with
         // users in a schema of their own every magic-link sign-in failed with
         // 42P01 — the table had been created beside the other auth tables.
         const given = authTablesOf(tableOrTables)?.magicLinkTokens;
         const schema = authSchemaOf(tableOrTables);
         this.magicLinkTokensTable = given
-            ?? asCorabasePgTable(schema === "cora" ? magicLinkTokens : createAuthSchema(schema).magicLinkTokens);
+            ?? asCorabasePgTable(schema === "corabase" ? magicLinkTokens : createAuthSchema(schema).magicLinkTokens);
     }
 
     private getQualifiedTableName(): string {
@@ -1816,7 +1816,7 @@ export class PostgresAuthRepository implements AuthRepository {
     private _mfaService: MfaService | null = null;
     private getMfaService(): MfaService {
         if (!this._mfaService) {
-            // In the auth tables' own schema: the default `cora` made every MFA
+            // In the auth tables' own schema: the default `corabase` made every MFA
             // call fail (42P01) for users declared in a schema of their own.
             this._mfaService = new MfaService(this.db, this.authSchema);
         }
@@ -1897,7 +1897,7 @@ export class PostgresAuthRepository implements AuthRepository {
  * Handles all MFA-related database operations.
  */
 export class MfaService implements MfaRepository {
-    constructor(private db: PgSqlDatabase, private schemaName = "cora") {}
+    constructor(private db: PgSqlDatabase, private schemaName = "corabase") {}
 
     private qualify(tableName: string): string {
         return `"${this.schemaName}"."${tableName}"`;

@@ -29,14 +29,14 @@ async function database(): Promise<PGlite> {
         CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
         GRANT cora_user TO app;
         ALTER SCHEMA public OWNER TO app;
-        CREATE SCHEMA cora AUTHORIZATION app;
+        CREATE SCHEMA cora AUTHORIZATION app; CREATE SCHEMA IF NOT EXISTS corabase AUTHORIZATION app;
         SET ROLE app;
         CREATE TABLE public.tiers (id text PRIMARY KEY, label text);
         ALTER TABLE public.tiers ENABLE ROW LEVEL SECURITY;
         CREATE TABLE public.notes (id serial PRIMARY KEY, body text);
         ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY;
-        CREATE TABLE cora.refresh_tokens (id text PRIMARY KEY, token_hash text);
-        CREATE TABLE cora.jobs (id text PRIMARY KEY);
+        CREATE TABLE corabase.refresh_tokens (id text PRIMARY KEY, token_hash text);
+        CREATE TABLE corabase.jobs (id text PRIMARY KEY);
     `);
     return pg;
 }
@@ -46,8 +46,8 @@ async function grants(pg: PGlite): Promise<string[]> {
     const { rows } = await pg.query<{ x: string }>(`
         SELECT n.nspname || '.' || c.relname || ' ' || c.relkind::text || ' ' || coalesce(c.relacl::text, '-') AS x
           FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-         WHERE n.nspname IN ('public', 'cora') AND c.relkind IN ('r', 'v', 'm', 'f', 'p', 'S')
-        UNION ALL SELECT nspname || ' ' || coalesce(nspacl::text, '-') FROM pg_namespace WHERE nspname IN ('public', 'cora')
+         WHERE n.nspname IN ('public', 'corabase', 'cora') AND c.relkind IN ('r', 'v', 'm', 'f', 'p', 'S')
+        UNION ALL SELECT nspname || ' ' || coalesce(nspacl::text, '-') FROM pg_namespace WHERE nspname IN ('public', 'corabase', 'cora')
         UNION ALL SELECT coalesce(defaclnamespace::regnamespace::text, '*') || ' ' || defaclobjtype::text || ' ' || defaclacl::text FROM pg_default_acl
         ORDER BY 1`);
     return rows.map(row => row.x);
@@ -55,7 +55,7 @@ async function grants(pg: PGlite): Promise<string[]> {
 
 /** The grant tier's statements, unconditional — what every boot ran before. */
 async function grantEverything(pg: PGlite): Promise<void> {
-    for (const s of ["public", "cora"]) {
+    for (const s of ["public", "corabase", "cora"]) {
         await pg.exec(`
             GRANT USAGE ON SCHEMA "${s}" TO cora_user;
             GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA "${s}" TO cora_user;
@@ -88,15 +88,15 @@ describe("the user role's grants", () => {
 
     it("are not re-issued when they already hold", async () => {
         const { ran, run, writes } = recorder(pg);
-        await ensureAppRole(run, ["public", "cora"]);
+        await ensureAppRole(run, ["public", "corabase", "cora"]);
         expect(writes().length).toBeGreaterThan(0);
         const settled = await grants(pg);
 
         ran.length = 0;
-        await ensureAppRole(run, ["public", "cora"]);
+        await ensureAppRole(run, ["public", "corabase", "cora"]);
         expect(writes()).toEqual([]);
         ran.length = 0;
-        await ensureAppRoleGrants(run, ["public", "cora"]);
+        await ensureAppRoleGrants(run, ["public", "corabase", "cora"]);
         expect(writes()).toEqual([]);
         expect(ran).toHaveLength(1);
         expect(await grants(pg)).toEqual(settled);
@@ -104,7 +104,7 @@ describe("the user role's grants", () => {
 
     it("end exactly where the unconditional statements end", async () => {
         const { run } = recorder(pg);
-        await ensureAppRole(run, ["public", "cora"]);
+        await ensureAppRole(run, ["public", "corabase", "cora"]);
         const ours = await grants(pg);
         await grantEverything(pg);
         expect(await grants(pg)).toEqual(ours);
@@ -112,28 +112,28 @@ describe("the user role's grants", () => {
 
     it("are issued again for a table that lost them, and the internal tables taken back", async () => {
         const { run, writes, ran } = recorder(pg);
-        await ensureAppRole(run, ["public", "cora"]);
+        await ensureAppRole(run, ["public", "corabase", "cora"]);
         const settled = await grants(pg);
 
         // A table the policies step withheld on an earlier boot, and an
         // internal table someone granted by hand.
-        await pg.exec("REVOKE ALL ON public.notes FROM cora_user; GRANT SELECT ON cora.jobs TO cora_user;");
+        await pg.exec("REVOKE ALL ON public.notes FROM cora_user; GRANT SELECT ON corabase.jobs TO cora_user;");
         ran.length = 0;
-        await ensureAppRoleGrants(run, ["public", "cora"]);
+        await ensureAppRoleGrants(run, ["public", "corabase", "cora"]);
         expect(writes()).toEqual(expect.arrayContaining([
             expect.stringMatching(/^GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "public"\."notes" TO cora_user$/),
-            expect.stringMatching(/REVOKE ALL ON "cora"\."jobs"/)
+            expect.stringMatching(/REVOKE ALL ON "corabase"\."jobs"/)
         ]));
-        // Nothing in `rebase` but the one revoke.
-        expect(writes().filter(text => /"cora"/.test(text) && !/"cora"\."jobs"/.test(text))).toEqual([]);
+        // Nothing in `corabase` but the one revoke.
+        expect(writes().filter(text => /"corabase"/.test(text) && !/"corabase"\."jobs"/.test(text))).toEqual([]);
         expect(await grants(pg)).toEqual(settled);
     });
 
     it("cover a table another role created, which no default privilege reaches", async () => {
         const { run } = recorder(pg);
-        await ensureAppRole(run, ["public", "cora"]);
+        await ensureAppRole(run, ["public", "corabase", "cora"]);
         await pg.exec("RESET ROLE; CREATE TABLE public.adopted (id int); ALTER TABLE public.adopted OWNER TO app; SET ROLE app;");
-        await ensureAppRoleGrants(run, ["public", "cora"]);
+        await ensureAppRoleGrants(run, ["public", "corabase", "cora"]);
         const { rows } = await pg.query<{ ok: boolean }>(
             "SELECT has_table_privilege('cora_user', 'public.adopted', 'SELECT,INSERT,UPDATE,DELETE') AS ok"
         );
@@ -171,7 +171,7 @@ describe("the boot's final posture check", () => {
         const pg = await database();
         try {
             const { run } = recorder(pg);
-            await ensureAppRole(run, ["public", "cora"]);
+            await ensureAppRole(run, ["public", "corabase", "cora"]);
             const ran: string[] = [];
             const db = drizzleOver(pg, ran);
             const bootstrapper = createPostgresBootstrapper({ connection: db });

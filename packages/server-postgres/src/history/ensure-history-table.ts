@@ -73,7 +73,7 @@ const REDUNDANT_ENTITY_INDEX = "idx_history_entity";
  * @internal
  */
 export function historyStampSql(tableName: string, entityId: string): string {
-    return "GREATEST(clock_timestamp(), (SELECT h.updated_at + interval '1 microsecond' FROM cora.entity_history h " +
+    return "GREATEST(clock_timestamp(), (SELECT h.updated_at + interval '1 microsecond' FROM corabase.entity_history h " +
         `WHERE h.table_name = ${tableName} AND h.entity_id = ${entityId} ORDER BY h.updated_at DESC LIMIT 1))`;
 }
 
@@ -89,11 +89,13 @@ export async function ensureHistoryTableExists(db: HistoryDb, options: BootLockO
     let entryFormat: 1 | 2;
 
     try {
-        // Create the cora schema (idempotent — may already exist from auth init)
+        // The table's schema, and the function schema `cora.record_history`
+        // lives in (idempotent — both may already exist from auth init).
+        await db.execute(sql`CREATE SCHEMA IF NOT EXISTS corabase`);
         await db.execute(sql`CREATE SCHEMA IF NOT EXISTS cora`);
 
         await db.execute(sql`
-            CREATE TABLE IF NOT EXISTS cora.entity_history (
+            CREATE TABLE IF NOT EXISTS corabase.entity_history (
                 id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
                 table_name TEXT NOT NULL,
                 entity_id TEXT NOT NULL,
@@ -114,7 +116,7 @@ export async function ensureHistoryTableExists(db: HistoryDb, options: BootLockO
         entryFormat = await formatColumnExists(db) || await underLockBudget(db, ADD_FORMAT_COLUMN, options) ? 2 : 1;
         if (entryFormat === 1) {
             logger.warn(
-                "⚠️ cora.entity_history could not gain its `format` column this boot: another session held the " +
+                "⚠️ corabase.entity_history could not gain its `format` column this boot: another session held the " +
                 "table for the whole lock budget. History entries keep storing the whole previous row until a boot adds it."
             );
         }
@@ -124,14 +126,14 @@ export async function ensureHistoryTableExists(db: HistoryDb, options: BootLockO
         // sweep reads is built in the background — see `ensureHistoryIndexes`.
         await db.execute(sql.raw(`
             CREATE INDEX IF NOT EXISTS ${HISTORY_TIME_INDEX}
-            ON cora.entity_history(table_name, entity_id, updated_at DESC)
+            ON corabase.entity_history(table_name, entity_id, updated_at DESC)
         `));
 
         // Every previous value of every audited row, in one table with no RLS
         // and no tenant scoping — so a readable copy defeats the row policies on
         // the tables it shadows. The driver's schema-wide grant reaches it
         // (created here, after that grant ran), so take it back.
-        await db.execute(sql.raw(revokeInternalTableSql("cora", "entity_history")));
+        await db.execute(sql.raw(revokeInternalTableSql("corabase", "entity_history")));
 
         logger.debug("✅ Entity history table ready");
     } catch (error) {
@@ -161,7 +163,7 @@ export async function ensureHistoryTableExists(db: HistoryDb, options: BootLockO
             SECURITY DEFINER
             SET search_path = pg_catalog, pg_temp
             AS $fn$
-                INSERT INTO cora.entity_history
+                INSERT INTO corabase.entity_history
                     (table_name, entity_id, action, changed_fields, "values", previous_values, updated_by, format, updated_at)
                 VALUES (p_table_name, p_entity_id, p_action, p_changed_fields, p_values, p_previous_values, p_updated_by, p_format, ${historyStampSql("p_table_name", "p_entity_id")})
             $fn$
@@ -175,7 +177,7 @@ export async function ensureHistoryTableExists(db: HistoryDb, options: BootLockO
             SECURITY DEFINER
             SET search_path = pg_catalog, pg_temp
             AS $fn$
-                INSERT INTO cora.entity_history
+                INSERT INTO corabase.entity_history
                     (table_name, entity_id, action, changed_fields, "values", previous_values, updated_by, updated_at)
                 VALUES (p_table_name, p_entity_id, p_action, p_changed_fields, p_values, p_previous_values, p_updated_by, ${historyStampSql("p_table_name", "p_entity_id")})
             $fn$
@@ -204,7 +206,7 @@ export async function readHistoryTableState(db: HistoryDb): Promise<HistoryTable
     const entryFormat: 1 | 2 = await formatColumnExists(db) ? 2 : 1;
     const signature = entryFormat === 2 ? RECORD_HISTORY_SIGNATURE : LEGACY_RECORD_HISTORY_SIGNATURE;
     const rows = sqlRows<{ table: boolean; fn: boolean }>(await db.execute(sql`
-        SELECT to_regclass('cora.entity_history') IS NOT NULL AS "table",
+        SELECT to_regclass('corabase.entity_history') IS NOT NULL AS "table",
                to_regprocedure(${signature}) IS NOT NULL AS fn
     `));
     return { inTransaction: rows[0]?.fn === true, entryFormat, tableExists: rows[0]?.table === true };
@@ -220,19 +222,19 @@ export function historyUnavailableReason(
     state: HistoryTableState & { tableExists: boolean },
     options: { requireTransaction: boolean }
 ): string | undefined {
-    if (!state.tableExists) return "the cora.entity_history table";
+    if (!state.tableExists) return "the corabase.entity_history table";
     if (options.requireTransaction && !state.inTransaction) return `the ${RECORD_HISTORY_FUNCTION} function`;
     return undefined;
 }
 
-const ADD_FORMAT_COLUMN = "ALTER TABLE cora.entity_history ADD COLUMN IF NOT EXISTS format SMALLINT NOT NULL DEFAULT 1";
+const ADD_FORMAT_COLUMN = "ALTER TABLE corabase.entity_history ADD COLUMN IF NOT EXISTS format SMALLINT NOT NULL DEFAULT 1";
 
-/** Whether `cora.entity_history` has its `format` column — a catalogue read, no lock. */
+/** Whether `corabase.entity_history` has its `format` column — a catalogue read, no lock. */
 async function formatColumnExists(db: HistoryDb): Promise<boolean> {
     const rows = sqlRows<{ present: boolean }>(await db.execute(sql`
         SELECT EXISTS (
             SELECT 1 FROM pg_attribute
-            WHERE attrelid = to_regclass('cora.entity_history') AND attname = 'format' AND NOT attisdropped
+            WHERE attrelid = to_regclass('corabase.entity_history') AND attname = 'format' AND NOT attisdropped
         ) AS present
     `));
     return rows[0]?.present === true;
@@ -267,11 +269,11 @@ export async function ensureHistoryIndexes(db: HistoryDb, options: BootLockOptio
     }
 
     if (states.has(REDUNDANT_ENTITY_INDEX) && states.get(HISTORY_TIME_INDEX) === true) {
-        if (await underLockBudget(db, `DROP INDEX IF EXISTS cora.${REDUNDANT_ENTITY_INDEX}`, options)) {
+        if (await underLockBudget(db, `DROP INDEX IF EXISTS corabase.${REDUNDANT_ENTITY_INDEX}`, options)) {
             logger.info(`[history] Dropped corabase.${REDUNDANT_ENTITY_INDEX}: corabase.${HISTORY_TIME_INDEX} serves every read it did.`);
         } else {
             logger.warn(
-                `⚠️ corabase.${REDUNDANT_ENTITY_INDEX} was not dropped this boot: another session held cora.entity_history ` +
+                `⚠️ corabase.${REDUNDANT_ENTITY_INDEX} was not dropped this boot: another session held corabase.entity_history ` +
                 "for the whole lock budget. It only costs a little on each recorded change; the next boot tries again."
             );
         }
@@ -279,10 +281,10 @@ export async function ensureHistoryIndexes(db: HistoryDb, options: BootLockOptio
 
     if (states.get(HISTORY_SWEEP_INDEX) === true) return [];
     return [{
-        schema: "cora",
+        schema: "corabase",
         table: "entity_history",
         indexName: HISTORY_SWEEP_INDEX,
-        sql: `CREATE INDEX CONCURRENTLY IF NOT EXISTS "${HISTORY_SWEEP_INDEX}" ON "cora"."entity_history" (updated_at);`,
+        sql: `CREATE INDEX CONCURRENTLY IF NOT EXISTS "${HISTORY_SWEEP_INDEX}" ON "corabase"."entity_history" (updated_at);`,
         invalid: states.get(HISTORY_SWEEP_INDEX) === false
     }];
 }
@@ -294,7 +296,7 @@ async function readHistoryIndexStates(db: HistoryDb): Promise<Map<string, boolea
         FROM pg_index i
         JOIN pg_class c ON c.oid = i.indexrelid
         JOIN pg_namespace n ON n.oid = c.relnamespace
-        WHERE n.nspname = 'cora'
+        WHERE n.nspname = 'corabase'
           AND c.relname IN (${REDUNDANT_ENTITY_INDEX}, ${HISTORY_TIME_INDEX}, ${HISTORY_SWEEP_INDEX})
     `));
     return new Map(rows.map(row => [row.name, row.valid === true]));

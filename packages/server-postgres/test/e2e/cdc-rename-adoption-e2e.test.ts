@@ -44,7 +44,7 @@ import { ensureSchemaChangeEventTrigger } from "../../../server/src/baas/catalog
 
 /** The 0.41 statement function, in the shape that matters here: it announces on `rebase_cdc` alone. */
 const LEGACY_FUNCTIONS_SQL = `
-CREATE SCHEMA IF NOT EXISTS cora;
+CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;
 CREATE OR REPLACE FUNCTION cora.rebase_cdc_notify_statement() RETURNS trigger LANGUAGE plpgsql AS $fn$
 BEGIN
     IF TG_OP = 'TRUNCATE' THEN

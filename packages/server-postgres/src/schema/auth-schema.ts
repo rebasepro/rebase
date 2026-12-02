@@ -15,7 +15,7 @@ import { relations } from "drizzle-orm";
  * schema module that describes columns that do not exist is worse than no
  * schema module. They are `text` here now because they are TEXT there.
  */
-export function createAuthSchema(usersSchemaName = "cora") {
+export function createAuthSchema(usersSchemaName = "corabase") {
     const usersSchema = usersSchemaName === "public" ? null : pgSchema(usersSchemaName);
 
     const tableCreator = (usersSchema ? usersSchema.table.bind(usersSchema) : pgTable) as typeof pgTable;
@@ -226,8 +226,8 @@ export function createAuthSchema(usersSchemaName = "cora") {
     };
 }
 
-// Instantiate default schema and tables using the default "cora" schema
-const defaultAuthSchema = createAuthSchema("cora");
+// Instantiate default schema and tables using the default "corabase" schema
+const defaultAuthSchema = createAuthSchema("corabase");
 
 export const usersSchema = defaultAuthSchema.usersSchema;
 

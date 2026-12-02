@@ -62,7 +62,7 @@ async function requestRoleAccess(url: string): Promise<Record<string, string[]>>
                ARRAY(SELECT p FROM unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) p
                      WHERE has_table_privilege('cora_user', c.oid, p)) AS privileges
         FROM pg_class c
-        WHERE c.relnamespace = 'cora'::regnamespace AND c.relname = ANY(ARRAY[${OAUTH_TABLES.map((t) => `'${t}'`).join(", ")}])
+        WHERE c.relnamespace = 'corabase'::regnamespace AND c.relname = ANY(ARRAY[${OAUTH_TABLES.map((t) => `'${t}'`).join(", ")}])
         ORDER BY 1
     `);
     return Object.fromEntries(rows.map((row) => [String(row.name), row.privileges as string[]]));
@@ -108,7 +108,7 @@ privileges: [] });
     }, 120_000);
 
     it("takes back a grant someone made by hand, on the next boot with MCP off", async () => {
-        await query(url, `GRANT SELECT, INSERT, UPDATE, DELETE ON ${OAUTH_TABLES.map((t) => `cora.${t}`).join(", ")} TO cora_user`);
+        await query(url, `GRANT SELECT, INSERT, UPDATE, DELETE ON ${OAUTH_TABLES.map((t) => `corabase.${t}`).join(", ")} TO cora_user`);
         await boot(url, false);
         const access = await requestRoleAccess(url);
         for (const table of OAUTH_TABLES) expect({ table,
@@ -118,7 +118,7 @@ privileges: [] });
 
     it("leaves rls-check nothing to report on them", async () => {
         const result = await scan({ connectionString: url,
-schemas: ["cora"] });
+schemas: ["corabase"] });
         const onOauth = result.findings.filter((f) => OAUTH_TABLES.some((table) => JSON.stringify(f.target).includes(table)));
         expect(onOauth.map((f) => `${f.id}: ${f.title}`)).toEqual([]);
     }, 120_000);

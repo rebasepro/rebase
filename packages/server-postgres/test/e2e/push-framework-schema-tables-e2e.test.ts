@@ -1,17 +1,18 @@
 /**
  * E2E: `cora db push` manages the app's tables in the framework schema.
  *
- * An app table declared `schema: "rebase"` (read as `cora` since 0.40) or
- * `schema: "cora"` lives beside the framework's own tables. Atlas used to be
- * told to leave `cora` alone wholesale, so a changed column type, a dropped
- * column or a changed default on such a table was skipped while the push
- * reported "Schema is synced". Asserted here, with the real Atlas binary on a
- * real Postgres:
+ * An app table declared `schema: "rebase"` or `schema: "cora"` (both read as
+ * `corabase`) lives beside the framework's own tables. Atlas used to be told
+ * to leave the framework schema alone wholesale, so a changed column type, a
+ * dropped column or a changed default on such a table was skipped while the
+ * push reported "Schema is synced". Asserted here, with the real Atlas binary
+ * on a real Postgres:
  *
- * - a fresh database: the push creates the table in `cora`; a retype, a
+ * - a fresh database: the push creates the table in `corabase`; a retype, a
  *   dropped column and a changed default are applied; a second push is synced;
- * - every framework object in `cora` (tables and their rows, columns, types,
- *   functions, triggers, sequences, views) is exactly what it was;
+ * - every framework object in `corabase` (tables and their rows, columns,
+ *   types, triggers, sequences, views) and in `cora` (functions, compatibility
+ *   views) is exactly what it was;
  * - a database moved from `rebase` (the compatibility views around the
  *   table), and one the push itself moves: the change lands, the views come
  *   back over the new shape, and nothing else in the compatibility schema
@@ -95,27 +96,28 @@ const LEGACY = `
 `;
 
 /**
- * Framework objects of every kind a push could reach in `cora`, made by hand
- * beside the ones auth makes: a table off the internal list with its own enum
- * and sequence, a table on it with rows, a function, a trigger on a framework
- * table, an enum nothing uses, a view.
+ * Framework objects of every kind a push could reach in `corabase` and `cora`,
+ * made by hand beside the ones auth makes: a table off the internal list with
+ * its own enum and sequence, a table on it with rows, a function (in `cora`,
+ * where the functions live), a trigger on a framework table, an enum nothing
+ * uses, a view.
  */
 const FRAMEWORK_EXTRAS = `
-    CREATE TYPE cora.delivery_state AS ENUM ('queued', 'sent');
-    CREATE TYPE cora.retired_kind AS ENUM ('a', 'b');
-    CREATE SEQUENCE cora.delivery_numbers START 100;
-    CREATE TABLE cora.webhook_deliveries (
-        id bigint PRIMARY KEY DEFAULT nextval('cora.delivery_numbers'),
-        state cora.delivery_state NOT NULL DEFAULT 'queued',
+    CREATE TYPE corabase.delivery_state AS ENUM ('queued', 'sent');
+    CREATE TYPE corabase.retired_kind AS ENUM ('a', 'b');
+    CREATE SEQUENCE corabase.delivery_numbers START 100;
+    CREATE TABLE corabase.webhook_deliveries (
+        id bigint PRIMARY KEY DEFAULT nextval('corabase.delivery_numbers'),
+        state corabase.delivery_state NOT NULL DEFAULT 'queued',
         body varchar(20)
     );
-    CREATE INDEX webhook_deliveries_state ON cora.webhook_deliveries (state);
-    INSERT INTO cora.webhook_deliveries (body) VALUES ('one'), ('two');
-    CREATE TABLE IF NOT EXISTS cora.cron_logs (id serial PRIMARY KEY, job text, note varchar(10));
-    INSERT INTO cora.cron_logs (job, note) VALUES ('nightly', 'ok');
+    CREATE INDEX webhook_deliveries_state ON corabase.webhook_deliveries (state);
+    INSERT INTO corabase.webhook_deliveries (body) VALUES ('one'), ('two');
+    CREATE TABLE IF NOT EXISTS corabase.cron_logs (id serial PRIMARY KEY, job text, note varchar(10));
+    INSERT INTO corabase.cron_logs (job, note) VALUES ('nightly', 'ok');
     CREATE FUNCTION cora.delivery_touch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN NEW.body := lower(NEW.body); RETURN NEW; END $$;
-    CREATE TRIGGER webhook_deliveries_touch BEFORE INSERT ON cora.webhook_deliveries FOR EACH ROW EXECUTE FUNCTION cora.delivery_touch();
-    CREATE VIEW cora.recent_deliveries AS SELECT id, state FROM cora.webhook_deliveries;
+    CREATE TRIGGER webhook_deliveries_touch BEFORE INSERT ON corabase.webhook_deliveries FOR EACH ROW EXECUTE FUNCTION cora.delivery_touch();
+    CREATE VIEW corabase.recent_deliveries AS SELECT id, state FROM corabase.webhook_deliveries;
 `;
 
 async function query(url: string, text: string): Promise<Record<string, unknown>[]> {
@@ -181,11 +183,19 @@ types,
 functions };
 }
 
+/** The framework's two schemas, the app's own tables aside: `corabase` (the tables) and `cora` (the functions and compatibility views). */
+async function frameworkSnapshot(url: string): Promise<unknown> {
+    return {
+        corabase: await schemaSnapshot(url, "corabase", ["notes", "links"]),
+        cora: await schemaSnapshot(url, "cora", ["notes", "links"])
+    };
+}
+
 async function notesShape(url: string): Promise<Record<string, unknown>> {
     const rows = await query(url, `
         SELECT a.attname AS column, format_type(a.atttypid, a.atttypmod) AS type, pg_get_expr(d.adbin, d.adrelid) AS "default"
         FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
-        WHERE a.attrelid = 'cora.notes'::regclass AND a.attnum > 0 AND NOT a.attisdropped ORDER BY a.attnum`);
+        WHERE a.attrelid = 'corabase.notes'::regclass AND a.attnum > 0 AND NOT a.attisdropped ORDER BY a.attnum`);
     return Object.fromEntries(rows.map((row) => [String(row.column), { type: row.type,
 default: row.default }]));
 }
@@ -256,7 +266,7 @@ all: true }
         return run.all ?? "";
     }
 
-    it("a fresh database: creates the tables in cora, applies a retype, a dropped column and a changed default, and leaves every framework object alone", async () => {
+    it("a fresh database: creates the tables in corabase, applies a retype, a dropped column and a changed default, and leaves every framework object alone", async () => {
         const url = await database("fresh");
         const schemaDir = project("fresh", { "notes.ts": NOTES_V1,
 "links.ts": LINKS,
@@ -264,32 +274,33 @@ all: true }
 
         await push(schemaDir, url);
         expect(Object.keys(await notesShape(url))).toEqual(["id", "title", "gone", "status"]);
-        const [links] = await query(url, "SELECT to_regclass('cora.links') IS NOT NULL AS made");
+        const [links] = await query(url, "SELECT to_regclass('corabase.links') IS NOT NULL AS made");
         expect(links.made).toBe(true);
-        await query(url, `INSERT INTO cora.notes (title, gone) VALUES ('first', 'bye'); ${FRAMEWORK_EXTRAS}`);
-        const framework = await schemaSnapshot(url, "cora", ["notes", "links"]);
+        await query(url, `INSERT INTO corabase.notes (title, gone) VALUES ('first', 'bye'); ${FRAMEWORK_EXTRAS}`);
+        const framework = await frameworkSnapshot(url);
 
         writeSchema(schemaDir, { "notes.ts": NOTES_V2 });
         const plan = await push(schemaDir, url, ["--dry-run"]);
-        expect(plan).toMatch(/ALTER TABLE "cora"\."notes"/);
-        expect(plan).not.toMatch(/"cora"\."(?!notes)\w+"/);
+        expect(plan).toMatch(/ALTER TABLE "corabase"\."notes"/);
+        expect(plan).not.toMatch(/"corabase"\."(?!notes)\w+"/);
+        expect(plan).not.toMatch(/"cora"\./);
 
         const applied = await push(schemaDir, url, ["--allow-destructive"]);
         expect(applied).not.toContain("Schema is synced");
         expect(await notesShape(url)).toEqual(NOTES_AFTER);
-        const [note] = await query(url, "SELECT title, status FROM cora.notes");
+        const [note] = await query(url, "SELECT title, status FROM corabase.notes");
         expect(note).toEqual({ title: "first",
 status: "draft" });
-        expect(await schemaSnapshot(url, "cora", ["notes", "links"])).toEqual(framework);
+        expect(await frameworkSnapshot(url)).toEqual(framework);
 
         const again = await push(schemaDir, url);
         expect(again).toContain("Schema is synced");
-        expect(await schemaSnapshot(url, "cora", ["notes", "links"])).toEqual(framework);
+        expect(await frameworkSnapshot(url)).toEqual(framework);
     }, 300_000);
 
     it("a moved database: the change lands under the compatibility views, which come back over the new shape, and the compatibility schema is otherwise untouched", async () => {
         const url = await database("moved", LEGACY);
-        await onSession(url, (run) => moveLegacySchema(run, { authSchemaVersion: 3 }));
+        await onSession(url, (run) => moveLegacySchema(run));
         const schemaDir = project("moved", { "notes.ts": NOTES_V1,
 "links.ts": LINKS,
 "index.ts": INDEX });
@@ -300,7 +311,7 @@ status: "draft" });
             CREATE TABLE rebase.kept (id int PRIMARY KEY, note varchar(10));
             INSERT INTO rebase.kept VALUES (1, 'mine');
             CREATE FUNCTION rebase.mine() RETURNS int LANGUAGE sql AS 'SELECT 1';`);
-        const framework = await schemaSnapshot(url, "cora", ["notes", "links"]);
+        const framework = await frameworkSnapshot(url);
         const compat = await schemaSnapshot(url, "rebase", ["notes"]);
 
         writeSchema(schemaDir, { "notes.ts": NOTES_V2 });
@@ -309,10 +320,12 @@ status: "draft" });
         const [view] = await query(url, "SELECT title, status FROM rebase.notes");
         expect(view).toEqual({ title: "first",
 status: "draft" });
-        const viewColumns = await query(url, `SELECT column_name FROM information_schema.columns
-            WHERE table_schema = 'rebase' AND table_name = 'notes' ORDER BY ordinal_position`);
-        expect(viewColumns.map((row) => row.column_name)).toEqual(["id", "title", "status"]);
-        expect(await schemaSnapshot(url, "cora", ["notes", "links"])).toEqual(framework);
+        for (const schema of ["rebase", "cora"]) {
+            const viewColumns = await query(url, `SELECT column_name FROM information_schema.columns
+                WHERE table_schema = '${schema}' AND table_name = 'notes' ORDER BY ordinal_position`);
+            expect(viewColumns.map((row) => row.column_name), schema).toEqual(["id", "title", "status"]);
+        }
+        expect(await frameworkSnapshot(url)).toEqual(framework);
         expect(await schemaSnapshot(url, "rebase", ["notes"])).toEqual(compat);
 
         expect(await push(schemaDir, url)).toContain("Schema is synced");
@@ -327,7 +340,7 @@ status: "draft" });
         // Planned against the database as it is: nothing in the compatibility
         // schema, and the plan for `cora` is the moved database's to show.
         const plan = await push(schemaDir, url, ["--dry-run"]);
-        expect(plan).toContain("the real push moves it to cora first");
+        expect(plan).toContain("the real push moves it to cora, and its tables to corabase, first");
         expect(plan).not.toMatch(/DROP (?:TABLE|SCHEMA|TYPE)/);
 
         await push(schemaDir, url, ["--allow-destructive"]);
@@ -335,7 +348,7 @@ status: "draft" });
         const [view] = await query(url, "SELECT title, status FROM rebase.notes");
         expect(view).toEqual({ title: "first",
 status: "draft" });
-        const [user] = await query(url, "SELECT email FROM cora.users");
+        const [user] = await query(url, "SELECT email FROM corabase.users");
         expect(user.email).toBe("ada@example.com");
         expect(await push(schemaDir, url)).toContain("Schema is synced");
     }, 300_000);
@@ -352,20 +365,20 @@ status: "draft" });
 
         // A fresh database: auth creates the table after Atlas, so there is
         // nothing to say yet. Then the column the app added, as a boot adds it.
-        expect(await push(schemaDir, url)).not.toMatch(/cora\.users\.nickname/);
-        expect(await push(schemaDir, url)).toMatch(/cora\.users\.nickname: declared, not in the database yet/);
-        await query(url, "ALTER TABLE cora.users ADD COLUMN nickname text");
-        expect(await push(schemaDir, url)).not.toMatch(/cora\.users\.nickname/);
-        const before = await schemaSnapshot(url, "cora", ["notes", "links"]);
+        expect(await push(schemaDir, url)).not.toMatch(/corabase\.users\.nickname/);
+        expect(await push(schemaDir, url)).toMatch(/corabase\.users\.nickname: declared, not in the database yet/);
+        await query(url, "ALTER TABLE corabase.users ADD COLUMN nickname text");
+        expect(await push(schemaDir, url)).not.toMatch(/corabase\.users\.nickname/);
+        const before = await frameworkSnapshot(url);
 
         // Retyped, and another added: neither is the push's to apply.
         writeSchema(schemaDir, { "users.ts": withColumns("nickname: col.integer(),\n        bio: col.text(),") });
         const plan = await push(schemaDir, url, ["--dry-run"]);
-        expect(plan).not.toMatch(/"cora"\."users"/);
-        expect(plan).toMatch(/cora\.users\.nickname: declared INTEGER, text in the database/);
+        expect(plan).not.toMatch(/"corabase"\."users"/);
+        expect(plan).toMatch(/corabase\.users\.nickname: declared INTEGER, text in the database/);
         const output = await push(schemaDir, url);
-        expect(output).toMatch(/cora\.users\.nickname: declared INTEGER, text in the database/);
-        expect(output).toMatch(/cora\.users\.bio: declared, not in the database yet/);
-        expect(await schemaSnapshot(url, "cora", ["notes", "links"])).toEqual(before);
+        expect(output).toMatch(/corabase\.users\.nickname: declared INTEGER, text in the database/);
+        expect(output).toMatch(/corabase\.users\.bio: declared, not in the database yet/);
+        expect(await frameworkSnapshot(url)).toEqual(before);
     }, 300_000);
 });

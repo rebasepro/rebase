@@ -298,7 +298,7 @@ describe("appRoleSetupInstructions", () => {
         const pg = new PGlite();
         try {
             await pg.waitReady;
-            await pg.exec("CREATE ROLE gen_user NOLOGIN; CREATE SCHEMA cora;");
+            await pg.exec("CREATE ROLE gen_user NOLOGIN; CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;");
             await pg.exec(text.slice(text.indexOf("DO $cora_role$")));
             const { rows } = await pg.query("SELECT pg_has_role('gen_user', 'cora_user', 'SET') AS can_set");
             expect(rows).toEqual([{ can_set: true }]);

@@ -310,7 +310,7 @@ describe("the reads it is for", () => {
         const db = new PGlite();
         try {
             await db.exec(
-                "CREATE SCHEMA IF NOT EXISTS cora;" +
+                "CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;" +
                 "CREATE OR REPLACE FUNCTION cora.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
                 "CREATE OR REPLACE FUNCTION cora.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
             );

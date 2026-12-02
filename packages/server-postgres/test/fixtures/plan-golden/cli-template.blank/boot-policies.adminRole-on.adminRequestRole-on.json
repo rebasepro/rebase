@@ -1,46 +1,46 @@
 [
   {
-    "schema": "cora",
+    "schema": "corabase",
     "table": "users",
-    "qualified": "cora.users",
-    "enableRls": "ALTER TABLE \"cora\".\"users\" ENABLE ROW LEVEL SECURITY;",
+    "qualified": "corabase.users",
+    "enableRls": "ALTER TABLE \"corabase\".\"users\" ENABLE ROW LEVEL SECURITY;",
     "policyStatements": [
-      "DROP POLICY IF EXISTS \"users_select_5f32f06_ar_c118f1a5\" ON \"cora\".\"users\";",
-      "DROP POLICY IF EXISTS \"users_select_5f32f06\" ON \"cora\".\"users\";",
-      "CREATE POLICY \"users_select_5f32f06\" ON \"cora\".\"users\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));",
-      "DROP POLICY IF EXISTS \"users_insert_3561e70_0_ar_256f49d5\" ON \"cora\".\"users\";",
-      "DROP POLICY IF EXISTS \"users_insert_3561e70_0\" ON \"cora\".\"users\";",
-      "CREATE POLICY \"users_insert_3561e70_0\" ON \"cora\".\"users\" AS PERMISSIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));",
-      "DROP POLICY IF EXISTS \"users_update_3561e70_1_ar_5be2f8fb\" ON \"cora\".\"users\";",
-      "DROP POLICY IF EXISTS \"users_update_3561e70_1\" ON \"cora\".\"users\";",
-      "CREATE POLICY \"users_update_3561e70_1\" ON \"cora\".\"users\" AS PERMISSIVE FOR UPDATE TO \"public\" USING ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])) WITH CHECK ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));",
-      "DROP POLICY IF EXISTS \"users_delete_3561e70_2_ar_40c56324\" ON \"cora\".\"users\";",
-      "DROP POLICY IF EXISTS \"users_delete_3561e70_2\" ON \"cora\".\"users\";",
-      "CREATE POLICY \"users_delete_3561e70_2\" ON \"cora\".\"users\" AS PERMISSIVE FOR DELETE TO \"public\" USING ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));",
-      "DROP POLICY IF EXISTS \"users_default_admin_read_ar_b3a52ae4\" ON \"cora\".\"users\";",
-      "DROP POLICY IF EXISTS \"users_default_admin_read\" ON \"cora\".\"users\";",
-      "CREATE POLICY \"users_default_admin_read\" ON \"cora\".\"users\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
-      "DROP POLICY IF EXISTS \"users_default_admin_write_insert_ar_f5b0fae5\" ON \"cora\".\"users\";",
-      "DROP POLICY IF EXISTS \"users_default_admin_write_insert\" ON \"cora\".\"users\";",
-      "CREATE POLICY \"users_default_admin_write_insert\" ON \"cora\".\"users\" AS PERMISSIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
-      "DROP POLICY IF EXISTS \"users_default_admin_write_update_ar_687e5ca3\" ON \"cora\".\"users\";",
-      "DROP POLICY IF EXISTS \"users_default_admin_write_update\" ON \"cora\".\"users\";",
-      "CREATE POLICY \"users_default_admin_write_update\" ON \"cora\".\"users\" AS PERMISSIVE FOR UPDATE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
-      "DROP POLICY IF EXISTS \"users_default_admin_write_delete_ar_7e609e9b\" ON \"cora\".\"users\";",
-      "DROP POLICY IF EXISTS \"users_default_admin_write_delete\" ON \"cora\".\"users\";",
-      "CREATE POLICY \"users_default_admin_write_delete\" ON \"cora\".\"users\" AS PERMISSIVE FOR DELETE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
-      "DROP POLICY IF EXISTS \"users_default_self_read_ar_28580e2e\" ON \"cora\".\"users\";",
-      "DROP POLICY IF EXISTS \"users_default_self_read\" ON \"cora\".\"users\";",
-      "CREATE POLICY \"users_default_self_read\" ON \"cora\".\"users\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((id)::text = (SELECT cora.uid()));",
-      "DROP POLICY IF EXISTS \"users_require_admin_write_insert_ar_aca793c0\" ON \"cora\".\"users\";",
-      "DROP POLICY IF EXISTS \"users_require_admin_write_insert\" ON \"cora\".\"users\";",
-      "CREATE POLICY \"users_require_admin_write_insert\" ON \"cora\".\"users\" AS RESTRICTIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
-      "DROP POLICY IF EXISTS \"users_require_admin_write_update_ar_34881a30\" ON \"cora\".\"users\";",
-      "DROP POLICY IF EXISTS \"users_require_admin_write_update\" ON \"cora\".\"users\";",
-      "CREATE POLICY \"users_require_admin_write_update\" ON \"cora\".\"users\" AS RESTRICTIVE FOR UPDATE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
-      "DROP POLICY IF EXISTS \"users_require_admin_write_delete_ar_8591c9fe\" ON \"cora\".\"users\";",
-      "DROP POLICY IF EXISTS \"users_require_admin_write_delete\" ON \"cora\".\"users\";",
-      "CREATE POLICY \"users_require_admin_write_delete\" ON \"cora\".\"users\" AS RESTRICTIVE FOR DELETE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
+      "DROP POLICY IF EXISTS \"users_select_5f32f06_ar_c118f1a5\" ON \"corabase\".\"users\";",
+      "DROP POLICY IF EXISTS \"users_select_5f32f06\" ON \"corabase\".\"users\";",
+      "CREATE POLICY \"users_select_5f32f06\" ON \"corabase\".\"users\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));",
+      "DROP POLICY IF EXISTS \"users_insert_3561e70_0_ar_256f49d5\" ON \"corabase\".\"users\";",
+      "DROP POLICY IF EXISTS \"users_insert_3561e70_0\" ON \"corabase\".\"users\";",
+      "CREATE POLICY \"users_insert_3561e70_0\" ON \"corabase\".\"users\" AS PERMISSIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));",
+      "DROP POLICY IF EXISTS \"users_update_3561e70_1_ar_5be2f8fb\" ON \"corabase\".\"users\";",
+      "DROP POLICY IF EXISTS \"users_update_3561e70_1\" ON \"corabase\".\"users\";",
+      "CREATE POLICY \"users_update_3561e70_1\" ON \"corabase\".\"users\" AS PERMISSIVE FOR UPDATE TO \"public\" USING ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])) WITH CHECK ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));",
+      "DROP POLICY IF EXISTS \"users_delete_3561e70_2_ar_40c56324\" ON \"corabase\".\"users\";",
+      "DROP POLICY IF EXISTS \"users_delete_3561e70_2\" ON \"corabase\".\"users\";",
+      "CREATE POLICY \"users_delete_3561e70_2\" ON \"corabase\".\"users\" AS PERMISSIVE FOR DELETE TO \"public\" USING ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));",
+      "DROP POLICY IF EXISTS \"users_default_admin_read_ar_b3a52ae4\" ON \"corabase\".\"users\";",
+      "DROP POLICY IF EXISTS \"users_default_admin_read\" ON \"corabase\".\"users\";",
+      "CREATE POLICY \"users_default_admin_read\" ON \"corabase\".\"users\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
+      "DROP POLICY IF EXISTS \"users_default_admin_write_insert_ar_f5b0fae5\" ON \"corabase\".\"users\";",
+      "DROP POLICY IF EXISTS \"users_default_admin_write_insert\" ON \"corabase\".\"users\";",
+      "CREATE POLICY \"users_default_admin_write_insert\" ON \"corabase\".\"users\" AS PERMISSIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
+      "DROP POLICY IF EXISTS \"users_default_admin_write_update_ar_687e5ca3\" ON \"corabase\".\"users\";",
+      "DROP POLICY IF EXISTS \"users_default_admin_write_update\" ON \"corabase\".\"users\";",
+      "CREATE POLICY \"users_default_admin_write_update\" ON \"corabase\".\"users\" AS PERMISSIVE FOR UPDATE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
+      "DROP POLICY IF EXISTS \"users_default_admin_write_delete_ar_7e609e9b\" ON \"corabase\".\"users\";",
+      "DROP POLICY IF EXISTS \"users_default_admin_write_delete\" ON \"corabase\".\"users\";",
+      "CREATE POLICY \"users_default_admin_write_delete\" ON \"corabase\".\"users\" AS PERMISSIVE FOR DELETE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
+      "DROP POLICY IF EXISTS \"users_default_self_read_ar_28580e2e\" ON \"corabase\".\"users\";",
+      "DROP POLICY IF EXISTS \"users_default_self_read\" ON \"corabase\".\"users\";",
+      "CREATE POLICY \"users_default_self_read\" ON \"corabase\".\"users\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((id)::text = (SELECT cora.uid()));",
+      "DROP POLICY IF EXISTS \"users_require_admin_write_insert_ar_aca793c0\" ON \"corabase\".\"users\";",
+      "DROP POLICY IF EXISTS \"users_require_admin_write_insert\" ON \"corabase\".\"users\";",
+      "CREATE POLICY \"users_require_admin_write_insert\" ON \"corabase\".\"users\" AS RESTRICTIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
+      "DROP POLICY IF EXISTS \"users_require_admin_write_update_ar_34881a30\" ON \"corabase\".\"users\";",
+      "DROP POLICY IF EXISTS \"users_require_admin_write_update\" ON \"corabase\".\"users\";",
+      "CREATE POLICY \"users_require_admin_write_update\" ON \"corabase\".\"users\" AS RESTRICTIVE FOR UPDATE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));",
+      "DROP POLICY IF EXISTS \"users_require_admin_write_delete_ar_8591c9fe\" ON \"corabase\".\"users\";",
+      "DROP POLICY IF EXISTS \"users_require_admin_write_delete\" ON \"corabase\".\"users\";",
+      "CREATE POLICY \"users_require_admin_write_delete\" ON \"corabase\".\"users\" AS RESTRICTIVE FOR DELETE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
     ],
     "policies": [
       {
@@ -48,9 +48,9 @@
         "adminTarget": false,
         "restrictive": false,
         "statements": [
-          "DROP POLICY IF EXISTS \"users_select_5f32f06_ar_c118f1a5\" ON \"cora\".\"users\";",
-          "DROP POLICY IF EXISTS \"users_select_5f32f06\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_select_5f32f06\" ON \"cora\".\"users\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));"
+          "DROP POLICY IF EXISTS \"users_select_5f32f06_ar_c118f1a5\" ON \"corabase\".\"users\";",
+          "DROP POLICY IF EXISTS \"users_select_5f32f06\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_select_5f32f06\" ON \"corabase\".\"users\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));"
         ]
       },
       {
@@ -58,9 +58,9 @@
         "adminTarget": false,
         "restrictive": false,
         "statements": [
-          "DROP POLICY IF EXISTS \"users_insert_3561e70_0_ar_256f49d5\" ON \"cora\".\"users\";",
-          "DROP POLICY IF EXISTS \"users_insert_3561e70_0\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_insert_3561e70_0\" ON \"cora\".\"users\" AS PERMISSIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));"
+          "DROP POLICY IF EXISTS \"users_insert_3561e70_0_ar_256f49d5\" ON \"corabase\".\"users\";",
+          "DROP POLICY IF EXISTS \"users_insert_3561e70_0\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_insert_3561e70_0\" ON \"corabase\".\"users\" AS PERMISSIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));"
         ]
       },
       {
@@ -68,9 +68,9 @@
         "adminTarget": false,
         "restrictive": false,
         "statements": [
-          "DROP POLICY IF EXISTS \"users_update_3561e70_1_ar_5be2f8fb\" ON \"cora\".\"users\";",
-          "DROP POLICY IF EXISTS \"users_update_3561e70_1\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_update_3561e70_1\" ON \"cora\".\"users\" AS PERMISSIVE FOR UPDATE TO \"public\" USING ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])) WITH CHECK ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));"
+          "DROP POLICY IF EXISTS \"users_update_3561e70_1_ar_5be2f8fb\" ON \"corabase\".\"users\";",
+          "DROP POLICY IF EXISTS \"users_update_3561e70_1\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_update_3561e70_1\" ON \"corabase\".\"users\" AS PERMISSIVE FOR UPDATE TO \"public\" USING ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])) WITH CHECK ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));"
         ]
       },
       {
@@ -78,9 +78,9 @@
         "adminTarget": false,
         "restrictive": false,
         "statements": [
-          "DROP POLICY IF EXISTS \"users_delete_3561e70_2_ar_40c56324\" ON \"cora\".\"users\";",
-          "DROP POLICY IF EXISTS \"users_delete_3561e70_2\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_delete_3561e70_2\" ON \"cora\".\"users\" AS PERMISSIVE FOR DELETE TO \"public\" USING ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));"
+          "DROP POLICY IF EXISTS \"users_delete_3561e70_2_ar_40c56324\" ON \"corabase\".\"users\";",
+          "DROP POLICY IF EXISTS \"users_delete_3561e70_2\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_delete_3561e70_2\" ON \"corabase\".\"users\" AS PERMISSIVE FOR DELETE TO \"public\" USING ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin']));"
         ]
       },
       {
@@ -88,9 +88,9 @@
         "adminTarget": false,
         "restrictive": false,
         "statements": [
-          "DROP POLICY IF EXISTS \"users_default_admin_read_ar_b3a52ae4\" ON \"cora\".\"users\";",
-          "DROP POLICY IF EXISTS \"users_default_admin_read\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_default_admin_read\" ON \"cora\".\"users\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
+          "DROP POLICY IF EXISTS \"users_default_admin_read_ar_b3a52ae4\" ON \"corabase\".\"users\";",
+          "DROP POLICY IF EXISTS \"users_default_admin_read\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_default_admin_read\" ON \"corabase\".\"users\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
         ]
       },
       {
@@ -98,9 +98,9 @@
         "adminTarget": false,
         "restrictive": false,
         "statements": [
-          "DROP POLICY IF EXISTS \"users_default_admin_write_insert_ar_f5b0fae5\" ON \"cora\".\"users\";",
-          "DROP POLICY IF EXISTS \"users_default_admin_write_insert\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_default_admin_write_insert\" ON \"cora\".\"users\" AS PERMISSIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
+          "DROP POLICY IF EXISTS \"users_default_admin_write_insert_ar_f5b0fae5\" ON \"corabase\".\"users\";",
+          "DROP POLICY IF EXISTS \"users_default_admin_write_insert\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_default_admin_write_insert\" ON \"corabase\".\"users\" AS PERMISSIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
         ]
       },
       {
@@ -108,9 +108,9 @@
         "adminTarget": false,
         "restrictive": false,
         "statements": [
-          "DROP POLICY IF EXISTS \"users_default_admin_write_update_ar_687e5ca3\" ON \"cora\".\"users\";",
-          "DROP POLICY IF EXISTS \"users_default_admin_write_update\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_default_admin_write_update\" ON \"cora\".\"users\" AS PERMISSIVE FOR UPDATE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
+          "DROP POLICY IF EXISTS \"users_default_admin_write_update_ar_687e5ca3\" ON \"corabase\".\"users\";",
+          "DROP POLICY IF EXISTS \"users_default_admin_write_update\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_default_admin_write_update\" ON \"corabase\".\"users\" AS PERMISSIVE FOR UPDATE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
         ]
       },
       {
@@ -118,9 +118,9 @@
         "adminTarget": false,
         "restrictive": false,
         "statements": [
-          "DROP POLICY IF EXISTS \"users_default_admin_write_delete_ar_7e609e9b\" ON \"cora\".\"users\";",
-          "DROP POLICY IF EXISTS \"users_default_admin_write_delete\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_default_admin_write_delete\" ON \"cora\".\"users\" AS PERMISSIVE FOR DELETE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
+          "DROP POLICY IF EXISTS \"users_default_admin_write_delete_ar_7e609e9b\" ON \"corabase\".\"users\";",
+          "DROP POLICY IF EXISTS \"users_default_admin_write_delete\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_default_admin_write_delete\" ON \"corabase\".\"users\" AS PERMISSIVE FOR DELETE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
         ]
       },
       {
@@ -128,9 +128,9 @@
         "adminTarget": false,
         "restrictive": false,
         "statements": [
-          "DROP POLICY IF EXISTS \"users_default_self_read_ar_28580e2e\" ON \"cora\".\"users\";",
-          "DROP POLICY IF EXISTS \"users_default_self_read\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_default_self_read\" ON \"cora\".\"users\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((id)::text = (SELECT cora.uid()));"
+          "DROP POLICY IF EXISTS \"users_default_self_read_ar_28580e2e\" ON \"corabase\".\"users\";",
+          "DROP POLICY IF EXISTS \"users_default_self_read\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_default_self_read\" ON \"corabase\".\"users\" AS PERMISSIVE FOR SELECT TO \"public\" USING ((id)::text = (SELECT cora.uid()));"
         ]
       },
       {
@@ -138,13 +138,13 @@
         "adminTarget": false,
         "restrictive": true,
         "statements": [
-          "DROP POLICY IF EXISTS \"users_require_admin_write_insert_ar_aca793c0\" ON \"cora\".\"users\";",
-          "DROP POLICY IF EXISTS \"users_require_admin_write_insert\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_require_admin_write_insert\" ON \"cora\".\"users\" AS RESTRICTIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
+          "DROP POLICY IF EXISTS \"users_require_admin_write_insert_ar_aca793c0\" ON \"corabase\".\"users\";",
+          "DROP POLICY IF EXISTS \"users_require_admin_write_insert\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_require_admin_write_insert\" ON \"corabase\".\"users\" AS RESTRICTIVE FOR INSERT TO \"public\" WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
         ],
         "denying": [
-          "DROP POLICY IF EXISTS \"users_require_admin_write_insert\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_require_admin_write_insert\" ON \"cora\".\"users\" AS RESTRICTIVE FOR INSERT TO \"public\" WITH CHECK (false);"
+          "DROP POLICY IF EXISTS \"users_require_admin_write_insert\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_require_admin_write_insert\" ON \"corabase\".\"users\" AS RESTRICTIVE FOR INSERT TO \"public\" WITH CHECK (false);"
         ]
       },
       {
@@ -152,13 +152,13 @@
         "adminTarget": false,
         "restrictive": true,
         "statements": [
-          "DROP POLICY IF EXISTS \"users_require_admin_write_update_ar_34881a30\" ON \"cora\".\"users\";",
-          "DROP POLICY IF EXISTS \"users_require_admin_write_update\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_require_admin_write_update\" ON \"cora\".\"users\" AS RESTRICTIVE FOR UPDATE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
+          "DROP POLICY IF EXISTS \"users_require_admin_write_update_ar_34881a30\" ON \"corabase\".\"users\";",
+          "DROP POLICY IF EXISTS \"users_require_admin_write_update\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_require_admin_write_update\" ON \"corabase\".\"users\" AS RESTRICTIVE FOR UPDATE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))) WITH CHECK ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
         ],
         "denying": [
-          "DROP POLICY IF EXISTS \"users_require_admin_write_update\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_require_admin_write_update\" ON \"cora\".\"users\" AS RESTRICTIVE FOR UPDATE TO \"public\" USING (false) WITH CHECK (false);"
+          "DROP POLICY IF EXISTS \"users_require_admin_write_update\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_require_admin_write_update\" ON \"corabase\".\"users\" AS RESTRICTIVE FOR UPDATE TO \"public\" USING (false) WITH CHECK (false);"
         ]
       },
       {
@@ -166,13 +166,13 @@
         "adminTarget": false,
         "restrictive": true,
         "statements": [
-          "DROP POLICY IF EXISTS \"users_require_admin_write_delete_ar_8591c9fe\" ON \"cora\".\"users\";",
-          "DROP POLICY IF EXISTS \"users_require_admin_write_delete\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_require_admin_write_delete\" ON \"cora\".\"users\" AS RESTRICTIVE FOR DELETE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
+          "DROP POLICY IF EXISTS \"users_require_admin_write_delete_ar_8591c9fe\" ON \"corabase\".\"users\";",
+          "DROP POLICY IF EXISTS \"users_require_admin_write_delete\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_require_admin_write_delete\" ON \"corabase\".\"users\" AS RESTRICTIVE FOR DELETE TO \"public\" USING ((SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])));"
         ],
         "denying": [
-          "DROP POLICY IF EXISTS \"users_require_admin_write_delete\" ON \"cora\".\"users\";",
-          "CREATE POLICY \"users_require_admin_write_delete\" ON \"cora\".\"users\" AS RESTRICTIVE FOR DELETE TO \"public\" USING (false);"
+          "DROP POLICY IF EXISTS \"users_require_admin_write_delete\" ON \"corabase\".\"users\";",
+          "CREATE POLICY \"users_require_admin_write_delete\" ON \"corabase\".\"users\" AS RESTRICTIVE FOR DELETE TO \"public\" USING (false);"
         ]
       }
     ]

@@ -250,7 +250,7 @@ export function trackPoolDemand(
  *
  * Postgres defaults `search_path` to `"$user", public`: the *first* candidate
  * is a schema named after the connecting role. Corabase creates a schema of its
- * own (`cora` now, `rebase` before 0.40: auth, history, api keys), and every
+ * own (`corabase` and `cora` now, `rebase` before 0.40: auth, history, api keys), and every
  * template, compose file and deployment doc once named the database role
  * after it — so `$user` resolved to a schema that exists, and every
  * unqualified statement landed there instead of in `public`. The generated Drizzle schema emits bare `pgTable("posts", …)`

@@ -245,7 +245,7 @@ export const planJunctionTables = (tables: readonly CompiledTable[]): JunctionTa
         }));
 
 export interface TablePolicyPlan {
-    /** The table's schema (e.g. `public`, `cora`). */
+    /** The table's schema (e.g. `public`, `corabase`). */
     schema: string;
     /** The bare table name, no schema prefix. */
     table: string;

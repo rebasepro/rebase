@@ -70,7 +70,7 @@ export type { UnmigratedChange } from "./schema/migration-freshness";
 
 /**
  * Atlas's version order and the version a migration file records, for a
- * caller that reads `cora.atlas_schema_revisions` itself — `cora verify
+ * caller that reads `corabase.atlas_schema_revisions` itself — `cora verify
  * --live` counts a baselined database's earlier migrations as applied.
  */
 export { compareMigrationVersions, migrationVersionOf } from "./schema/migrate-baseline";
@@ -139,3 +139,13 @@ export {
     type RlsSettings,
     type SharedRoleMode
 } from "./security/rls-settings";
+
+/**
+ * Where this driver keeps Corabase's tables: `corabase`. A literal, not
+ * `CORABASE_TABLE_SCHEMA`: on the managed runtime `@corabase/types` is the
+ * image's copy, so only a constant of the driver's own says what the driver
+ * itself does. The runtime refuses a driver that does not export it — one
+ * that keeps the tables in `cora` (0.41 and earlier) — before it opens a
+ * connection (`@corabase/server`'s `boot/driver.ts`).
+ */
+export const DRIVER_TABLE_SCHEMA = "corabase";

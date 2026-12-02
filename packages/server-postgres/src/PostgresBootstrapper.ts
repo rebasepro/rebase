@@ -61,7 +61,7 @@ import { collectJunctionLinks } from "./services/cdc/junction-tables";
 import { tableKeyColumns } from "./services/cdc/identity-columns";
 import type { RuntimeTable } from "./model/runtime-table";
 import { createChannelBus, resolveChannelBusSetting } from "./services/channel-bus";
-import { CORABASE_SCHEMA, declaredDatabaseRls, declaredRlsPolicyShape, isChannelBusInstance } from "@corabase/types";
+import { CORABASE_FUNCTION_SCHEMA, CORABASE_TABLE_SCHEMA, declaredDatabaseRls, declaredRlsPolicyShape, isChannelBusInstance } from "@corabase/types";
 import { configureUnknownFilterFields, type UnknownFilterFieldsMode } from "./utils/drizzle-conditions";
 import { isPooledPool, closeWithPool } from "./connection";
 import { labelConnectionDemand, readConnectionLimits, watchConnectionBudget } from "./connection-budget";
@@ -76,7 +76,7 @@ export interface PostgresDriverConfig {
      * The project's own SQL — `backend/sql`, the functions, triggers and
      * CHECKs a table declaration cannot say — for a provisioning boot to apply
      * as `cora db push` does (each new or changed file once, in name order,
-     * recorded in `cora.sql_files`). For an application that builds this
+     * recorded in `corabase.sql_files`). For an application that builds this
      * adapter itself; a bundle boot hands the directory the bundle carries,
      * which wins. Unset, and with no bundle, no files are applied.
      */
@@ -437,11 +437,11 @@ export function isScaffoldedLocalDatabase(connectionString: string | undefined):
  * Where the collections schema stamp lives.
  *
  * The runtime's own internal schema, always — unlike the auth stamp, which
- * follows the users collection. `cora` and `auth` sit outside
+ * follows the users collection. `corabase`, `cora` and `auth` sit outside
  * `introspectionSchema` by construction, so nothing here is ever served as a
  * collection.
  */
-const SCHEMA_META_SCHEMA = "cora";
+const SCHEMA_META_SCHEMA = CORABASE_TABLE_SCHEMA;
 
 /**
  * One line about a statement the ensure could not apply and chose to survive.
@@ -776,10 +776,11 @@ export async function openPostgresDriver(
         ? (connection as Record<string, unknown>).$client
         : connection) as import("pg").Pool;
 
-    // ── 0.40: the `rebase` schema becomes `cora` ──────────────────────
-    // Before anything reads either schema: a database provisioned by 0.39 or
-    // earlier is renamed in place, and the old names kept working through a
-    // compatibility schema. See schema/legacy-schema.ts.
+    // ── The current layout: tables in `corabase`, functions in `cora` ──
+    // Before anything reads a schema: a database provisioned by 0.39 or
+    // earlier is renamed from `rebase` to `cora`, and the tables of one on
+    // `cora` (0.40, 0.41) move to `corabase`, in place, with the old names
+    // kept working through compatibility views. See schema/legacy-schema.ts.
     await prepareCoraSchema(rawClient, {
         provision,
         rls: resolveRlsSettings({ ...declaredDatabaseRls(config.dataSourceKey ?? DEFAULT_DATA_SOURCE_KEY), ...pgConfig.rls })
@@ -864,7 +865,7 @@ export async function openPostgresDriver(
             );
         }
 
-        // Overlay any BaaS-level table metadata stored in `cora.table_meta`
+        // Overlay any BaaS-level table metadata stored in `corabase.table_meta`
         // (description, softDelete, history, tenant, search, column access, exposed).
         const metaOverlays = await readTableMetaOverlays(rawClient, pgSchemaName);
         const overlaidDescriptors = applyTableMetaOverlays(introspected.tables, metaOverlays);
@@ -1228,10 +1229,10 @@ export async function openPostgresDriver(
             .map(({ descriptor }) => declaredSchemaOf(descriptor))
             .filter((s): s is string => typeof s === "string");
         // `auth` is deliberately absent: the RLS helpers moved into
-        // `cora`, and granting USAGE on a schema Corabase does not
-        // own would, on a Supabase database, hand the end-user role
-        // access to theirs.
-        const managedSchemas = ["public", "cora", ...collectionSchemas];
+        // `cora` (the tables into `corabase`), and granting USAGE on a
+        // schema Corabase does not own would, on a Supabase database,
+        // hand the end-user role access to theirs.
+        const managedSchemas = ["public", CORABASE_TABLE_SCHEMA, CORABASE_FUNCTION_SCHEMA, ...collectionSchemas];
 
         const posture = await detectConnectionPosture(runSql, managedSchemas);
         if (posture.privileged) {
@@ -1318,13 +1319,13 @@ export async function openPostgresDriver(
                     // to take them back from.
                     const recorded = await readRecordedRequestRoles(runSql);
                     assertRecordedRequestRoles(rls.roles, recorded, await roleHoldsTableGrants(runSql, managedSchemas));
-                    // Written once the `cora` schema exists — never at connect
+                    // Written once the `corabase` schema exists — never at connect
                     // on a fresh database, which would create the schema before
                     // provisioning owns it. Always written then, the default
                     // too: a runtime of 0.39 or earlier, which reads it through
                     // the compatibility schema, must find `cora_user` and refuse
                     // rather than grant on whole schemas as `rebase_user`.
-                    const [coraSchema] = await runSql(`SELECT to_regnamespace('${CORABASE_SCHEMA}') IS NOT NULL AS present`);
+                    const [coraSchema] = await runSql(`SELECT to_regnamespace('${CORABASE_TABLE_SCHEMA}') IS NOT NULL AS present`);
                     const differs = recorded
                         ? recorded.join(",") !== rls.roles.join(",")
                         : coraSchema?.present === true || rls.roles.join(",") !== CORABASE_USER_ROLE;
@@ -2031,7 +2032,7 @@ foundIn: (tablesByName.get(checkName) ?? []).filter(s => s !== schemaName) });
             if (driver.rlsUserRole) {
                 // A table in a schema the role had no usage on, or any new
                 // table under `grants: "managed"`, is unreachable until granted.
-                const schemas = ["public", "cora", ...next.tables()
+                const schemas = ["public", CORABASE_TABLE_SCHEMA, CORABASE_FUNCTION_SCHEMA, ...next.tables()
                     .map(({ descriptor }) => declaredSchemaOf(descriptor))
                     .filter((s): s is string => typeof s === "string")];
                 try {
@@ -2120,7 +2121,7 @@ foundIn: (tablesByName.get(checkName) ?? []).filter(s => s !== schemaName) });
                 return (res.rows ?? []) as Record<string, unknown>[];
             };
             if (driver.rlsUserRole) {
-                const schemas = ["public", "cora", pgSchemaName];
+                const schemas = ["public", CORABASE_TABLE_SCHEMA, CORABASE_FUNCTION_SCHEMA, pgSchemaName];
                 try {
                     for (const role of rls.roles) {
                         await ensureAppRoleGrants(runSql, schemas, { role, mode: rls.grants, managedTables: managedTablesOf(next) });
@@ -2266,7 +2267,8 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
     };
 
     /**
-     * 0.40: move a pre-0.40 database from `rebase` to `cora` before a schema
+     * Move a database to the current layout (`rebase` → `cora`, the tables
+     * `cora` → `corabase`) before a schema
      * or policy hook touches either. Both hooks can run BEFORE
      * `initializeDriver` (the boot's provision-first step), which makes the
      * same move; whichever comes first does it, the rest find nothing to do.
@@ -2321,7 +2323,7 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
     let pendingIndexBuild: ScheduledIndexBuild | undefined;
 
     /**
-     * Create the `cora` schema and the helper functions every generated
+     * Create the `cora` and `corabase` schemas and the helper functions every generated
      * policy calls — `cora.uid()`, `cora.roles()` and their siblings — on
      * whichever database the queryable points at.
      *
@@ -2401,7 +2403,7 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
     return {
         type: "postgres",
 
-        // `cora.users`, which `initializeAuth` creates: the auth table of a
+        // `corabase.users`, which `initializeAuth` creates: the auth table of a
         // project on built-in auth that declares none.
         defaultAuthTable,
 
@@ -2437,7 +2439,7 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
             // The auth table: the one this driver serves that `defineAuthTable`
             // declared (`descriptor.auth`), read off the registry — never off a
             // collection the server hands over. Its descriptor says its name,
-            // schema and key type; none means the default `cora.users`.
+            // schema and key type; none means the default `corabase.users`.
             const authRuntime = registry.tables().find(table => table.descriptor.auth !== undefined);
             const authDescriptor = authRuntime?.descriptor;
 
@@ -2452,9 +2454,9 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
                 // And the tables themselves, with every column auth reads: a
                 // missing one would otherwise be met as a 500 on the first
                 // sign-in. Placed where `ensureAuthTablesExist` puts them.
-                const usersSchema = authDescriptor ? authDescriptor.schema : "cora";
+                const usersSchema = authDescriptor ? authDescriptor.schema : CORABASE_TABLE_SCHEMA;
                 const usersTableName = authDescriptor ? authDescriptor.table : "users";
-                const authTablesSchema = usersSchema === "public" ? "cora" : usersSchema;
+                const authTablesSchema = usersSchema === "public" ? CORABASE_TABLE_SCHEMA : usersSchema;
                 const expected = createAuthSchema(authTablesSchema);
                 const problems = await findUnusableAuthTables(db, [
                     usersExpectation(usersSchema === "public" ? `"${usersTableName}"` : `"${usersSchema}"."${usersTableName}"`),
@@ -2509,10 +2511,10 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
                 : undefined;
 
             // Where auth's own tables live — the schema `ensureAuthTablesExist`
-            // created them in (`resolveAuthSchema`): "cora" beside a public
+            // created them in (`resolveAuthSchema`): "corabase" beside a public
             // users table, else the users table's schema. The objects of an
             // existing project stay where they are: a schema-less (public)
-            // auth collection read "cora" here too.
+            // auth collection read "corabase" here too.
             const usersSchemaName = resolveAuthSchema(authDescriptor);
 
             // Named field by field through `asCorabasePgTable`, not asserted
@@ -2906,7 +2908,7 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
         /**
          * Read what the last provisioning boot recorded, or `null`.
          *
-         * The meta schema is `cora` rather than the auth stamp's — see
+         * The meta schema is `corabase` rather than the auth stamp's — see
          * `schema/tables-schema-version.ts` for why the two can differ.
          */
         async readTablesSchemaVersion(driverResult?: InitializedDriver): Promise<string | null> {
@@ -2959,8 +2961,8 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
             // and granting is DDL this process was told not to run.
             if (internals.provisioned === false) return;
 
-            // The compatibility schema, kept in step with `cora` now that
-            // provisioning has made every function it mirrors.
+            // The compatibility names, kept in step now that provisioning has
+            // made every table and function they mirror.
             if ("$client" in db) await syncCompatSchemaOn(db.$client);
 
             const runSql: RawSqlRunner = async (text) => {
@@ -2971,12 +2973,12 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
             const collectionSchemas = registry.tables()
                 .map(({ descriptor }) => declaredSchemaOf(descriptor))
                 .filter((s): s is string => typeof s === "string");
-            const managedSchemas = ["public", "cora", ...collectionSchemas];
+            const managedSchemas = ["public", CORABASE_TABLE_SCHEMA, CORABASE_FUNCTION_SCHEMA, ...collectionSchemas];
 
             // The switch was configured at connect — and its grants were made
             // then, on the schemas that existed then. On a fresh database that
-            // is `public` alone: `cora` (the RLS helpers, the history table,
-            // `cora.record_history`, the job store) and a collection's own
+            // is `public` alone: `corabase` (the history table, the job store),
+            // `cora` (the RLS helpers, `cora.record_history`) and a collection's own
             // schema are created by provisioning, after. The grant skipped for
             // a missing schema was never made, so every write to a
             // `history: true` collection answered "permission denied for schema

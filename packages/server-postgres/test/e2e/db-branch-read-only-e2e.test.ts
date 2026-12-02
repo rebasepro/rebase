@@ -2,7 +2,7 @@
  * `cora db branch list` and `info` read, and write nothing; `prune` writes
  * nothing it was not told to.
  *
- * Both ran `CREATE SCHEMA IF NOT EXISTS cora` and created the branch
+ * Both ran `CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase` and created the branch
  * registry before reading it, so a read-only command needed DDL rights, and
  * against a stopped database its first words were that DDL's Drizzle wrapper.
  * A database no branch was ever made on has no registry, and no branches.
@@ -93,15 +93,15 @@ describe("db branch list and info on a database with no branches", () => {
 
     it("refuses to prune without a terminal or --yes, instead of exiting 0 having done nothing", async () => {
         // A registry entry whose database is gone: something prune would remove.
-        await admin.query(`CREATE SCHEMA IF NOT EXISTS cora;
-            CREATE TABLE IF NOT EXISTS cora.branches (name text PRIMARY KEY, db_name text NOT NULL UNIQUE,
+        await admin.query(`CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;
+            CREATE TABLE IF NOT EXISTS corabase.branches (name text PRIMARY KEY, db_name text NOT NULL UNIQUE,
                 parent_db text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), metadata jsonb DEFAULT '{}');
-            INSERT INTO cora.branches (name, db_name, parent_db) VALUES ('gone', 'rb_gone', 'rebase')`);
+            INSERT INTO corabase.branches (name, db_name, parent_db) VALUES ('gone', 'rb_gone', 'rebase')`);
         try {
             expect(await run(["db", "branch", "prune"])).toBe(1);
             expect(stderr.join("\n")).toContain("no terminal to confirm on");
             expect(stderr.join("\n")).toContain("--yes");
-            expect((await admin.query("SELECT 1 FROM cora.branches WHERE name = 'gone'")).rows).toHaveLength(1);
+            expect((await admin.query("SELECT 1 FROM corabase.branches WHERE name = 'gone'")).rows).toHaveLength(1);
         } finally {
             await admin.query("DROP SCHEMA cora CASCADE");
         }

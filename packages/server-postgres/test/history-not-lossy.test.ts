@@ -29,7 +29,7 @@ describe("history is not lossy", () => {
     describe("HistoryService.recordHistory", () => {
         it("throws when the entry cannot be written, naming the trail", async () => {
             const { db } = recordingDb(() => {
-                throw new Error("relation \"cora.entity_history\" does not exist");
+                throw new Error("relation \"corabase.entity_history\" does not exist");
             });
             const service = new HistoryService(db);
 
@@ -66,10 +66,10 @@ describe("history is not lossy", () => {
         it("refuses the entry up front, naming what is missing and how to provision it, and writes nothing", async () => {
             const { db, queries } = recordingDb();
             const service = new HistoryService(db, undefined, {
-                unavailable: "the cora.entity_history table"
+                unavailable: "the corabase.entity_history table"
             });
 
-            expect(() => service.assertRecordable("ledger")).toThrow(/"ledger"[\s\S]*cora\.entity_history table[\s\S]*provision: true/);
+            expect(() => service.assertRecordable("ledger")).toThrow(/"ledger"[\s\S]*corabase\.entity_history table[\s\S]*provision: true/);
             await expect(service.recordHistory({ tableName: "ledger", id: "1", action: "create", values: { amount: 1 } }))
                 .rejects.toMatchObject({ code: "HISTORY_UNAVAILABLE" });
             expect(queries).toEqual([]);
@@ -100,7 +100,7 @@ describe("history is not lossy", () => {
                 }
                 return "";
             });
-            expect(messages[0]).toMatch(/but this database is missing the cora\.entity_history table —/);
+            expect(messages[0]).toMatch(/but this database is missing the corabase\.entity_history table —/);
             expect(messages[1]).toMatch(/but this database is missing the cora\.record_history function —/);
             for (const message of messages) expect(message).not.toMatch(/has no the/);
         });
@@ -109,7 +109,7 @@ describe("history is not lossy", () => {
             const table = { tableExists: false, inTransaction: false, entryFormat: 1 as const };
             const noFunction = { tableExists: true, inTransaction: false, entryFormat: 2 as const };
             const ready = { tableExists: true, inTransaction: true, entryFormat: 2 as const };
-            expect(historyUnavailableReason(table, { requireTransaction: false })).toBe("the cora.entity_history table");
+            expect(historyUnavailableReason(table, { requireTransaction: false })).toBe("the corabase.entity_history table");
             expect(historyUnavailableReason(noFunction, { requireTransaction: true })).toBe("the cora.record_history function");
             expect(historyUnavailableReason(noFunction, { requireTransaction: false })).toBeUndefined();
             expect(historyUnavailableReason(ready, { requireTransaction: true })).toBeUndefined();

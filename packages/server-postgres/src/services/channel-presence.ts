@@ -71,18 +71,18 @@ export class ChannelPresenceStore {
         // if an earlier provisioning run made it, and neither creates it nor
         // revokes on it.
         if (options.provision === false) {
-            this.tablesReady = await ddl.isReadable("cora.channel_presence");
+            this.tablesReady = await ddl.isReadable("corabase.channel_presence");
             return this.tablesReady;
         }
 
-        await ddl.ensureObject("cora schema", "CREATE SCHEMA IF NOT EXISTS cora");
+        await ddl.ensureObject("corabase schema", "CREATE SCHEMA IF NOT EXISTS corabase");
 
         // Keyed by (channel, client_id): a client id is globally unique, so the
         // instance is a column rather than part of the identity — a client that
         // reconnects onto another replica replaces its own row instead of
         // appearing twice in the roster.
         await ddl.ensureObject("channel_presence table", `
-            CREATE TABLE IF NOT EXISTS cora.channel_presence (
+            CREATE TABLE IF NOT EXISTS corabase.channel_presence (
                 channel TEXT NOT NULL,
                 client_id TEXT NOT NULL,
                 instance_id TEXT NOT NULL,
@@ -95,7 +95,7 @@ export class ChannelPresenceStore {
         // The sweep's access path; the roster read rides the primary key.
         await ddl.ensureObject("channel_presence last_seen index", `
             CREATE INDEX IF NOT EXISTS idx_channel_presence_last_seen
-            ON cora.channel_presence (last_seen)
+            ON corabase.channel_presence (last_seen)
         `);
 
         // A socket's close removes its rows by client alone, which the primary
@@ -103,7 +103,7 @@ export class ChannelPresenceStore {
         // roster, and a deploy closes every socket at once.
         await ddl.ensureObject("channel_presence client index", `
             CREATE INDEX IF NOT EXISTS idx_channel_presence_client
-            ON cora.channel_presence (client_id)
+            ON corabase.channel_presence (client_id)
         `);
 
         // The roster of every client on every channel, with no RLS — a row
@@ -119,9 +119,9 @@ export class ChannelPresenceStore {
         //
         // Driven off the probe, not off who won the create: the privilege has to
         // come off whether this instance created the table or found it.
-        if (await ddl.isReadable("cora.channel_presence")) {
+        if (await ddl.isReadable("corabase.channel_presence")) {
             await ddl.step("channel_presence revoke", () =>
-                this.db.execute(sql.raw(revokeInternalTableSql("cora", "channel_presence")))
+                this.db.execute(sql.raw(revokeInternalTableSql("corabase", "channel_presence")))
             );
             this.tablesReady = true;
         }
@@ -131,7 +131,7 @@ export class ChannelPresenceStore {
     /** Record (or refresh) a client's presence. */
     async track(channel: string, clientId: string, state: Record<string, unknown>): Promise<void> {
         await this.db.execute(sql`
-            INSERT INTO cora.channel_presence (channel, client_id, instance_id, state, last_seen)
+            INSERT INTO corabase.channel_presence (channel, client_id, instance_id, state, last_seen)
             VALUES (${channel}, ${clientId}, ${this.instanceId}, ${JSON.stringify(state ?? {})}::jsonb, NOW())
             ON CONFLICT (channel, client_id) DO UPDATE
             SET state = EXCLUDED.state,
@@ -143,7 +143,7 @@ export class ChannelPresenceStore {
     /** Drop one client's presence in one channel. */
     async remove(channel: string, clientId: string): Promise<void> {
         await this.db.execute(sql`
-            DELETE FROM cora.channel_presence
+            DELETE FROM corabase.channel_presence
             WHERE channel = ${channel} AND client_id = ${clientId}
         `);
     }
@@ -151,14 +151,14 @@ export class ChannelPresenceStore {
     /** Drop a client from every channel — used when its socket closes. */
     async removeClient(clientId: string): Promise<void> {
         await this.db.execute(sql`
-            DELETE FROM cora.channel_presence WHERE client_id = ${clientId}
+            DELETE FROM corabase.channel_presence WHERE client_id = ${clientId}
         `);
     }
 
     /** The global roster for a channel. */
     async roster(channel: string): Promise<Record<string, Record<string, unknown>>> {
         const result = await this.db.execute(sql`
-            SELECT client_id, state FROM cora.channel_presence WHERE channel = ${channel}
+            SELECT client_id, state FROM corabase.channel_presence WHERE channel = ${channel}
         `);
 
         const presences: Record<string, Record<string, unknown>> = {};
@@ -180,7 +180,7 @@ export class ChannelPresenceStore {
      */
     async sweepStale(ttlMs: number): Promise<PresenceRow[]> {
         const result = await this.db.execute(sql`
-            DELETE FROM cora.channel_presence
+            DELETE FROM corabase.channel_presence
             WHERE instance_id <> ${this.instanceId}
               AND last_seen < NOW() - MAKE_INTERVAL(secs => ${ttlMs / 1000})
             RETURNING channel, client_id, state
@@ -196,7 +196,7 @@ export class ChannelPresenceStore {
      */
     async removeInstance(): Promise<void> {
         await this.db.execute(sql`
-            DELETE FROM cora.channel_presence WHERE instance_id = ${this.instanceId}
+            DELETE FROM corabase.channel_presence WHERE instance_id = ${this.instanceId}
         `);
     }
 }

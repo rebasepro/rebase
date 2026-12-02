@@ -3,7 +3,7 @@
  *
  * A claim is the only record that a slot already ran, and the catch-up path at
  * boot re-runs the most recent slot in its window unless a claim says
- * otherwise. So the sweep that keeps `cora.cron_claims` small must never
+ * otherwise. So the sweep that keeps `corabase.cron_claims` small must never
  * delete the claim a catch-up could still ask about: a monthly job with a
  * 31-day catch-up window, run on the 1st, redeployed on the 10th, used to have
  * its claim swept (older than seven days) and then re-run by the very boot that
@@ -58,14 +58,14 @@ function slotDaysAgo(days: number): Date {
 
 async function claim(jobId: string, slot: Date): Promise<void> {
     await db.query(
-        "INSERT INTO cora.cron_claims (job_id, slot, claimed_at) VALUES ($1, $2, $3)",
+        "INSERT INTO corabase.cron_claims (job_id, slot, claimed_at) VALUES ($1, $2, $3)",
         [jobId, slot.toISOString(), new Date(slot.getTime() + 1_000).toISOString()]
     );
 }
 
 async function claimedSlots(jobId: string): Promise<string[]> {
     const { rows } = await db.query<{ slot: Date }>(
-        "SELECT slot FROM cora.cron_claims WHERE job_id = $1 ORDER BY slot",
+        "SELECT slot FROM corabase.cron_claims WHERE job_id = $1 ORDER BY slot",
         [jobId]
     );
     return rows.map(r => new Date(r.slot).toISOString());
@@ -145,7 +145,7 @@ describe("the claim retention sweep", () => {
         // A per-minute job whose scheduler was never restarted: two weeks of
         // claims, more than one 5,000-row batch past retention.
         await db.query(
-            `INSERT INTO cora.cron_claims (job_id, slot, claimed_at)
+            `INSERT INTO corabase.cron_claims (job_id, slot, claimed_at)
              SELECT 'every-minute', s, s FROM generate_series(
                  date_trunc('minute', now()) - interval '14 days', date_trunc('minute', now()), interval '1 minute') AS s`
         );

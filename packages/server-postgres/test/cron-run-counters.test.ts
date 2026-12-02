@@ -2,11 +2,11 @@
  * Cron's run counters and run-history retention, against a real Postgres
  * (PGlite).
  *
- * Nothing ever deleted from `cora.cron_logs`, and the Studio Cron panel's
+ * Nothing ever deleted from `corabase.cron_logs`, and the Studio Cron panel's
  * run and failure counts were two `count(*)` over each job's whole history,
  * on every 15-second poll: twelve ordinary jobs wrote 1.5M rows a year, and
  * the listing took 64–132 ms and doubled every year. The counts are kept on
- * `cora.cron_job_state` now, in the statement that logs each run, and the
+ * `corabase.cron_job_state` now, in the statement that logs each run, and the
  * history keeps 30 days.
  *
  * What has to hold, and is the database's answer rather than the SQL text's:
@@ -42,8 +42,8 @@ function pgliteDriver(db: PGlite, statements: string[] = []): DataDriver {
 
 /** `cron_logs` as the store created it before the counters, with its old indexes. */
 const OLD_SCHEMA = `
-    CREATE SCHEMA cora;
-    CREATE TABLE cora.cron_logs (
+    CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
+    CREATE TABLE corabase.cron_logs (
         id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
         job_id TEXT NOT NULL,
         started_at TIMESTAMPTZ NOT NULL,
@@ -55,9 +55,9 @@ const OLD_SCHEMA = `
         logs JSONB,
         manual BOOLEAN NOT NULL DEFAULT false
     );
-    CREATE INDEX idx_cron_logs_job ON cora.cron_logs(job_id, started_at DESC);
-    CREATE INDEX idx_cron_logs_job_failures ON cora.cron_logs(job_id) WHERE NOT success;
-    CREATE TABLE cora.cron_job_state (
+    CREATE INDEX idx_cron_logs_job ON corabase.cron_logs(job_id, started_at DESC);
+    CREATE INDEX idx_cron_logs_job_failures ON corabase.cron_logs(job_id) WHERE NOT success;
+    CREATE TABLE corabase.cron_job_state (
         job_id TEXT PRIMARY KEY,
         enabled BOOLEAN,
         updated_at TIMESTAMPTZ,
@@ -74,7 +74,7 @@ const OLD_SCHEMA = `
  * `cron_job_state` already. Most of it is past the 30-day retention.
  */
 const OLD_HISTORY = `
-    INSERT INTO cora.cron_logs (job_id, started_at, finished_at, duration_ms, success, error, result, logs)
+    INSERT INTO corabase.cron_logs (job_id, started_at, finished_at, duration_ms, success, error, result, logs)
     SELECT j.job_id, t, t + interval '1 second', (n % 900)::int,
            n % 13 <> 0,
            CASE WHEN n % 13 = 0 THEN 'boom ' || n END,
@@ -85,7 +85,7 @@ const OLD_HISTORY = `
         SELECT t, row_number() OVER (ORDER BY t) AS n
         FROM generate_series(date_trunc('hour', now()) - interval '90 days', date_trunc('hour', now()) - interval '1 hour', interval '1 hour') AS t
     ) AS series;
-    INSERT INTO cora.cron_job_state (job_id, enabled, updated_at, updated_by) VALUES ('paused-job', false, now(), 'ops');
+    INSERT INTO corabase.cron_job_state (job_id, enabled, updated_at, updated_by) VALUES ('paused-job', false, now(), 'ops');
 `;
 
 /** The listing as the store answered it before the counters, verbatim. */
@@ -95,13 +95,13 @@ async function oldListing(db: PGlite, jobIds: string[]): Promise<Map<string, Cro
         started_at: Date | null; duration_ms: number | null; success: boolean | null; error: string | null;
     }>(
         `SELECT j.job_id,
-                (SELECT count(*)::int FROM cora.cron_logs l WHERE l.job_id = j.job_id) AS total_runs,
-                (SELECT count(*)::int FROM cora.cron_logs l WHERE l.job_id = j.job_id AND NOT l.success) AS total_failures,
+                (SELECT count(*)::int FROM corabase.cron_logs l WHERE l.job_id = j.job_id) AS total_runs,
+                (SELECT count(*)::int FROM corabase.cron_logs l WHERE l.job_id = j.job_id AND NOT l.success) AS total_failures,
                 last.started_at, last.duration_ms, last.success, last.error
          FROM (VALUES ${jobIds.map((_, i) => `($${i + 1}::text)`).join(", ")}) AS j(job_id)
          LEFT JOIN LATERAL (
              SELECT l.started_at, l.duration_ms, l.success, l.error
-             FROM cora.cron_logs l WHERE l.job_id = j.job_id
+             FROM corabase.cron_logs l WHERE l.job_id = j.job_id
              ORDER BY l.started_at DESC LIMIT 1
          ) AS last ON true`,
         jobIds
@@ -119,7 +119,7 @@ async function oldListing(db: PGlite, jobIds: string[]): Promise<Map<string, Cro
 }
 
 async function historyRows(db: PGlite, where = "true"): Promise<number> {
-    const { rows } = await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM cora.cron_logs WHERE ${where}`);
+    const { rows } = await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM corabase.cron_logs WHERE ${where}`);
     return rows[0].n;
 }
 
@@ -173,7 +173,7 @@ describe("a history written before the counters", () => {
 
         // The pause made before the upgrade is still there.
         const { rows } = await db.query<{ enabled: boolean | null }>(
-            "SELECT enabled FROM cora.cron_job_state WHERE job_id = 'paused-job'"
+            "SELECT enabled FROM corabase.cron_job_state WHERE job_id = 'paused-job'"
         );
         expect(rows[0].enabled).toBe(false);
     });
@@ -187,7 +187,7 @@ describe("a history written before the counters", () => {
 
         // A server still on the previous version writes the row, not the count.
         const { rows } = await db.query<{ started_at: Date }>(
-            `INSERT INTO cora.cron_logs (job_id, started_at, finished_at, duration_ms, success, error)
+            `INSERT INTO corabase.cron_logs (job_id, started_at, finished_at, duration_ms, success, error)
              VALUES ('report', now(), now(), 7, false, 'from the old pod')
              RETURNING started_at`
         );
@@ -234,7 +234,7 @@ describe("the counters", () => {
 
         // Moved by hand, the counter is the answer. Counting the history
         // would still say 3.
-        await db.exec("UPDATE cora.cron_job_state SET total_runs = 999 WHERE job_id = 'nightly'");
+        await db.exec("UPDATE corabase.cron_job_state SET total_runs = 999 WHERE job_id = 'nightly'");
         expect((await store.fetchRunSummaries(["nightly"])).get("nightly")?.totalRuns).toBe(999);
     });
 
@@ -270,10 +270,10 @@ describe("the retention sweep", () => {
         await store.ensureTable();
         // 12,000 counted runs past retention: more than two batches.
         await db.exec(`
-            INSERT INTO cora.cron_logs (job_id, started_at, finished_at, duration_ms, success, counted)
+            INSERT INTO corabase.cron_logs (job_id, started_at, finished_at, duration_ms, success, counted)
             SELECT 'every-minute', t, t, 1, true, true
             FROM generate_series(now() - interval '40 days', now() - interval '40 days' + interval '11999 minutes', interval '1 minute') AS t;
-            INSERT INTO cora.cron_job_state (job_id, total_runs, total_failures, last_run_at, last_duration_ms, last_success)
+            INSERT INTO corabase.cron_job_state (job_id, total_runs, total_failures, last_run_at, last_duration_ms, last_success)
             VALUES ('every-minute', 12000, 0, now() - interval '32 days', 1, true);
         `);
 
@@ -281,7 +281,7 @@ describe("the retention sweep", () => {
         const swept = await store.sweepLogs();
 
         expect(swept).toEqual({ deleted: 12_000, counted: 0 });
-        const deletes = statements.filter(s => s.includes("DELETE FROM cora.cron_logs"));
+        const deletes = statements.filter(s => s.includes("DELETE FROM corabase.cron_logs"));
         expect(deletes).toHaveLength(3);
         for (const sql of deletes) expect(sql).toMatch(/LIMIT \$2/);
         expect(await historyRows(db)).toBe(0);
@@ -292,7 +292,7 @@ describe("the retention sweep", () => {
         const store = createCronStore(pgliteDriver(db))!;
         await store.ensureTable();
         await db.exec(`
-            INSERT INTO cora.cron_logs (job_id, started_at, finished_at, duration_ms, success, counted)
+            INSERT INTO corabase.cron_logs (job_id, started_at, finished_at, duration_ms, success, counted)
             VALUES ('daily', now() - interval '29 days', now(), 1, true, true),
                    ('daily', now() - interval '31 days', now(), 1, true, true);
         `);
@@ -326,15 +326,15 @@ describe("booting", () => {
     it("takes back a privilege granted by hand, and puts back a dropped index", async () => {
         await createCronStore(pgliteDriver(db))!.ensureTable();
         await db.exec(`
-            GRANT SELECT, UPDATE ON cora.cron_job_state TO ${CORABASE_USER_ROLE};
-            DROP INDEX cora.idx_cron_logs_uncounted;
+            GRANT SELECT, UPDATE ON corabase.cron_job_state TO ${CORABASE_USER_ROLE};
+            DROP INDEX corabase.idx_cron_logs_uncounted;
         `);
 
         await createCronStore(pgliteDriver(db))!.ensureTable();
 
         const { rows } = await db.query<{ can_read: boolean; indexed: boolean }>(
-            `SELECT has_table_privilege('${CORABASE_USER_ROLE}', 'cora.cron_job_state', 'SELECT') AS can_read,
-                    to_regclass('cora.idx_cron_logs_uncounted') IS NOT NULL AS indexed`
+            `SELECT has_table_privilege('${CORABASE_USER_ROLE}', 'corabase.cron_job_state', 'SELECT') AS can_read,
+                    to_regclass('corabase.idx_cron_logs_uncounted') IS NOT NULL AS indexed`
         );
         expect(rows[0]).toEqual({ can_read: false, indexed: true });
     });

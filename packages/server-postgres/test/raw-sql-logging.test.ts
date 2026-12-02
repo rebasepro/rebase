@@ -15,7 +15,7 @@ import { recordingDb } from "./helpers/spg-c-db";
  *
  *   - the scaffold sets `LOG_LEVEL=info`, and a 60-second idle backend still
  *     emitted 478 lines — 18 of them the job poller's
- *     `UPDATE cora.jobs … FOR UPDATE SKIP LOCKED`;
+ *     `UPDATE corabase.jobs … FOR UPDATE SKIP LOCKED`;
  *   - it went to stdout through `console`, which is not the logger, and the
  *     logger is the one place redaction lives. A statement with an email or a
  *     bcrypt hash bound into it was written out verbatim.
@@ -85,7 +85,7 @@ describe("raw SQL is only printed when asked for", () => {
     it("says nothing at LOG_LEVEL=info in development", async () => {
         const capture = captureConsole();
         try {
-            await makeService().executeSql("UPDATE cora.jobs SET x = 1 FOR UPDATE SKIP LOCKED");
+            await makeService().executeSql("UPDATE corabase.jobs SET x = 1 FOR UPDATE SKIP LOCKED");
         } finally {
             capture.restore();
         }

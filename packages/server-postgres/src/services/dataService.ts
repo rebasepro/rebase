@@ -272,7 +272,7 @@ export class DataService implements DataRepository {
         // `Failed query:` redaction. A `console.debug` gated on `NODE_ENV`
         // alone put every statement on stdout whatever `LOG_LEVEL` said — a
         // 60-second idle backend emitted 478 lines, 18 of them the job
-        // poller's `UPDATE cora.jobs … FOR UPDATE SKIP LOCKED` — and it
+        // poller's `UPDATE corabase.jobs … FOR UPDATE SKIP LOCKED` — and it
         // bypassed the one function where redaction lives.
         if (rawQueryLoggingEnabled()) {
             logger.debug(`Executing raw SQL: ${sqlText}${params?.length ? ` with ${params.length} params` : ""}`);

@@ -10,7 +10,7 @@ import {
 import type { QueryableClient } from "./introspect-db-queries";
 
 /**
- * Row shape of `cora.table_meta`: BaaS-level metadata stored in PostgreSQL
+ * Row shape of `corabase.table_meta`: BaaS-level metadata stored in PostgreSQL
  * for tables that are served without custom `defineTable(...)` code.
  */
 export interface TableMetaRow {
@@ -99,9 +99,9 @@ function isTenantSource(value: unknown): value is TenantSource {
 }
 
 /**
- * Read `cora.table_meta` rows for a Postgres schema.
+ * Read `corabase.table_meta` rows for a Postgres schema.
  *
- * Returns an empty map if `cora.table_meta` does not exist yet (e.g. a
+ * Returns an empty map if `corabase.table_meta` does not exist yet (e.g. a
  * database provisioned with `CORABASE_PROVISION=false` or before catalog tables
  * are initialized), so introspection never fails on an older database.
  */
@@ -116,7 +116,7 @@ export async function readTableMetaOverlays(
                     soft_delete_column, history_enabled, tenant_column,
                     tenant_source, tenant_bypass_roles, search_config,
                     column_access, column_storage, private_columns, readonly_columns
-               FROM cora.table_meta
+               FROM corabase.table_meta
               WHERE schema_name = $1`,
             [schemaName]
         );
@@ -161,7 +161,7 @@ export async function readTableMetaOverlays(
 }
 
 /**
- * Overlay `cora.table_meta` configuration onto introspected {@link TableDescriptor}s.
+ * Overlay `corabase.table_meta` configuration onto introspected {@link TableDescriptor}s.
  *
  * - Tables marked `exposed: false` are omitted from the returned list.
  * - All remaining overlays (description, softDelete, history, tenant, search,

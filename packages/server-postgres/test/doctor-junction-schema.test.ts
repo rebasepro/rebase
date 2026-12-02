@@ -55,7 +55,7 @@ describe("the doctor on a collection outside public with a many-to-many", () => 
     beforeEach(async () => {
         mockDb = new PGlite();
         await mockDb.waitReady;
-        await mockDb.exec('CREATE SCHEMA IF NOT EXISTS "cora";');
+        await mockDb.exec('CREATE SCHEMA IF NOT EXISTS "cora"; CREATE SCHEMA IF NOT EXISTS "corabase";');
     });
 
     afterEach(async () => {

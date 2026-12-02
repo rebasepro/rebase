@@ -83,14 +83,14 @@ describe("the snippet store", () => {
         await expect(store.create({ name: " ", sql: "SELECT 1" }, BOB)).rejects.toThrow("has a name");
         await expect(store.create({ name: "x", sql: "" }, BOB)).rejects.toThrow("holds some SQL");
         await expect(store.create({ name: "x", sql: "x".repeat(MAX_SQL_SNIPPET_LENGTH + 1) }, BOB)).rejects.toThrow("at most");
-        await expect(store.update("'; DROP TABLE cora.sql_snippets; --", { name: "x" }, BOB)).rejects.toThrow("No saved snippet");
+        await expect(store.update("'; DROP TABLE corabase.sql_snippets; --", { name: "x" }, BOB)).rejects.toThrow("No saved snippet");
         expect(await store.remove("not-a-uuid", BOB)).toBe(false);
     });
 
     it("keeps at most MAX_SQL_SNIPPETS_PER_OWNER snippets per person", async () => {
         await store.list(BOB);
         await db.query(
-            "INSERT INTO cora.sql_snippets (name, sql, visibility, owner_id) SELECT 'n' || g, 'SELECT 1', 'personal', 'bob' FROM generate_series(1, $1) g",
+            "INSERT INTO corabase.sql_snippets (name, sql, visibility, owner_id) SELECT 'n' || g, 'SELECT 1', 'personal', 'bob' FROM generate_series(1, $1) g",
             [MAX_SQL_SNIPPETS_PER_OWNER]
         );
         await expect(store.create({ name: "one more", sql: "SELECT 1" }, BOB)).rejects.toThrow("the most one person keeps");

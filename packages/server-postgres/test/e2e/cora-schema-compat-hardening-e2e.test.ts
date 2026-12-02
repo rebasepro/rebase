@@ -1,6 +1,7 @@
 /**
- * E2E: the move from `rebase` to `cora` (0.40) and the compatibility schema it
- * keeps, at the edges the upgrade suite does not reach.
+ * E2E: the move from `rebase` to `cora` (0.40), the table move on to
+ * `corabase` after it, and the compatibility names they keep, at the edges
+ * the upgrade suite does not reach.
  *
  * - two processes moving the same database at once;
  * - a move run by a superuser (`cora db schema-rename --database-url <admin>`),
@@ -21,7 +22,9 @@ import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.
 import {
     liftCompatViews,
     moveLegacySchema,
+    moveTablesToCorabase,
     revertCoraSchema,
+    revertTablesToCora,
     syncCompatSchema
 } from "../../src/schema/legacy-schema.js";
 import type { RawSqlRunner } from "../../src/security/rls-enforcement.js";
@@ -64,6 +67,13 @@ async function onSession<T>(url: string, work: (run: RawSqlRunner) => Promise<T>
     } finally {
         await client.end();
     }
+}
+
+/** Both moves, as a provisioning boot runs them: `rebase` → `cora`, then the tables on to `corabase`. */
+async function moveAll(run: RawSqlRunner): Promise<{ renamed: boolean; moved: boolean }> {
+    const { renamed } = await moveLegacySchema(run);
+    const { moved } = await moveTablesToCorabase(run);
+    return { renamed, moved };
 }
 
 /** The smallest database 0.39 leaves: the stamp, and a users table. */
@@ -144,23 +154,28 @@ describe("the move to cora at its edges (E2E)", () => {
 
     it("two processes moving at once: both finish, exactly one renames", async () => {
         const url = await legacyDatabase("race_move");
-        const results = await race(url, (run) => moveLegacySchema(run, { authSchemaVersion: 3 }));
+        const results = await race(url, (run) => moveAll(run));
         const failures = results.filter((r): r is PromiseRejectedResult => r.status === "rejected").map((r) => String(r.reason));
         expect(failures).toEqual([]);
         const renamed = results.map((r) => r.status === "fulfilled" && r.value.renamed);
         expect(renamed.filter(Boolean)).toHaveLength(1);
-        const [users] = await query(url, "SELECT count(*)::int AS n FROM cora.users");
+        const moved = results.map((r) => r.status === "fulfilled" && r.value.moved);
+        expect(moved.filter(Boolean)).toHaveLength(1);
+        const [users] = await query(url, "SELECT count(*)::int AS n FROM corabase.users");
         expect(users.n).toBe(1);
     }, 60_000);
 
     it("two processes reverting at once: both finish, exactly one reverts", async () => {
         const url = await legacyDatabase("race_revert");
-        await onSession(url, (run) => moveLegacySchema(run, { authSchemaVersion: 3 }));
-        const results = await race(url, revertCoraSchema);
-        const failures = results.filter((r): r is PromiseRejectedResult => r.status === "rejected").map((r) => String(r.reason));
-        expect(failures).toEqual([]);
-        const reverted = results.map((r) => r.status === "fulfilled" && r.value.reverted);
-        expect(reverted.filter(Boolean)).toHaveLength(1);
+        await onSession(url, (run) => moveAll(run));
+        // One step at a time, as `cora db schema-rename --revert` takes them.
+        for (const revert of [revertTablesToCora, revertCoraSchema]) {
+            const results = await race(url, revert);
+            const failures = results.filter((r): r is PromiseRejectedResult => r.status === "rejected").map((r) => String(r.reason));
+            expect(failures, revert.name).toEqual([]);
+            const reverted = results.map((r) => r.status === "fulfilled" && r.value.reverted);
+            expect(reverted.filter(Boolean), revert.name).toHaveLength(1);
+        }
         const [users] = await query(url, "SELECT count(*)::int AS n FROM rebase.users");
         expect(users.n).toBe(1);
     }, 60_000);
@@ -171,7 +186,7 @@ describe("the move to cora at its edges (E2E)", () => {
         beforeAll(async () => {
             await psql(container, "rebase", "CREATE DATABASE admin_moved OWNER app");
             await psql(container, "admin_moved", DATABASE_SQL);
-            await onSession(urlFor(container, "admin_moved", "rebase", "rebase"), (run) => moveLegacySchema(run, { authSchemaVersion: 3 }));
+            await onSession(urlFor(container, "admin_moved", "rebase", "rebase"), (run) => moveAll(run));
         }, 120_000);
 
         it("gives the compatibility schema and its objects to the owners of what they mirror", async () => {
@@ -192,7 +207,7 @@ describe("the move to cora at its edges (E2E)", () => {
             const [users] = await query(url(), "SELECT count(*)::int AS n FROM rebase.users");
             expect(users.n).toBe(3);
             const [meta] = await query(url(), "SELECT value FROM rebase.schema_meta WHERE key = 'auth_schema_version'");
-            expect(meta.value).toBe("3");
+            expect(meta.value).toBe("4");
         });
 
         it("syncs as the app role over a compatibility schema it cannot touch: one warning naming it, no failure", async () => {
@@ -229,7 +244,7 @@ describe("the move to cora at its edges (E2E)", () => {
 
     it("leaves an extension's functions out of the compatibility schema", async () => {
         const url = await legacyDatabase("with_trgm", "CREATE EXTENSION pg_trgm SCHEMA rebase;");
-        const warnings = await warningsOf(() => onSession(url, (run) => moveLegacySchema(run, { authSchemaVersion: 3 })));
+        const warnings = await warningsOf(() => onSession(url, (run) => moveAll(run)));
         expect(warnings).toEqual([]);
         const [mirrored] = await query(url, `SELECT count(*)::int AS n FROM pg_proc
             WHERE pronamespace = 'rebase'::regnamespace AND proname IN ('similarity', 'gtrgm_in', 'show_trgm')`);
@@ -243,7 +258,7 @@ describe("the move to cora at its edges (E2E)", () => {
     it("follows a cora function whose parameter was renamed", async () => {
         const url = await legacyDatabase("renamed_param",
             "CREATE FUNCTION rebase.greet(p_name text) RETURNS text LANGUAGE sql IMMUTABLE AS 'SELECT ''hi '' || p_name';");
-        await onSession(url, (run) => moveLegacySchema(run, { authSchemaVersion: 3 }));
+        await onSession(url, (run) => moveAll(run));
         const [before] = await query(url, "SELECT pg_get_function_identity_arguments('rebase.greet'::regproc) AS args");
         expect(before.args).toBe("p_name text");
         await query(url, `DROP FUNCTION cora.greet(text);
@@ -263,29 +278,39 @@ describe("the move to cora at its edges (E2E)", () => {
             INSERT INTO rebase.schema_meta (key, value) VALUES ('auth_schema_version', '2');
             CREATE TABLE rebase.refresh_tokens (id text PRIMARY KEY);
             CREATE TABLE public.users (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL);`);
-        await onSession(url, (run) => moveLegacySchema(run, { authSchemaVersion: 3 }));
-        const [stamp] = await query(url, "SELECT value FROM cora.schema_meta WHERE key = 'auth_schema_version'");
-        expect(stamp.value).toBe("3");
+        await onSession(url, (run) => moveAll(run));
+        const [stamp] = await query(url, "SELECT value FROM corabase.schema_meta WHERE key = 'auth_schema_version'");
+        expect(stamp.value).toBe("4");
     }, 60_000);
 
     it("puts back compatibility views a migration lifted and never restored", async () => {
         const url = await legacyDatabase("lifted");
-        await onSession(url, (run) => moveLegacySchema(run, { authSchemaVersion: 3 }));
-        const views = async () => (await query(url, `SELECT relname FROM pg_class
-            WHERE relnamespace = 'rebase'::regnamespace AND relkind = 'v' ORDER BY 1`)).map((r) => r.relname);
-        expect(await views()).toEqual(["refresh_tokens", "schema_meta", "users"]);
+        await onSession(url, (run) => moveAll(run));
+        // Both sets: `rebase.<table>` (the 0.40 move's) and `cora.<table>` (the table move's).
+        const views = async () => {
+            const rows = await query(url, `SELECT n.nspname AS schema, c.relname AS name FROM pg_class c
+                JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname IN ('rebase', 'cora') AND c.relkind = 'v' ORDER BY 1, 2`);
+            return rows.map((r) => `${String(r.schema)}.${String(r.name)}`);
+        };
+        expect(await views()).toEqual([
+            "cora.refresh_tokens", "cora.schema_meta", "cora.users",
+            "rebase.refresh_tokens", "rebase.schema_meta", "rebase.users"
+        ]);
         // The migration crashed between the lift and the restore.
         await onSession(url, async (run) => {
             await liftCompatViews(run);
         });
-        expect(await views()).toEqual(["schema_meta"]);
+        expect(await views()).toEqual(["cora.schema_meta", "rebase.schema_meta"]);
         // A table dropped since is not brought back as a view.
-        await query(url, "DROP TABLE cora.refresh_tokens");
+        await query(url, "DROP TABLE corabase.refresh_tokens");
         await onSession(url, syncCompatSchema);
-        expect(await views()).toEqual(["schema_meta", "users"]);
+        expect(await views()).toEqual(["cora.schema_meta", "cora.users", "rebase.schema_meta", "rebase.users"]);
         await onSession(url, syncCompatSchema);
-        expect(await views()).toEqual(["schema_meta", "users"]);
-        const [users] = await query(url, "SELECT count(*)::int AS n FROM rebase.users");
-        expect(users.n).toBe(1);
+        expect(await views()).toEqual(["cora.schema_meta", "cora.users", "rebase.schema_meta", "rebase.users"]);
+        for (const schema of ["rebase", "cora"]) {
+            const [users] = await query(url, `SELECT count(*)::int AS n FROM ${schema}.users`);
+            expect(users.n, schema).toBe(1);
+        }
     }, 60_000);
 });

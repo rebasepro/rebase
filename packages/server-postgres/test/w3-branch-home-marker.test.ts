@@ -2,7 +2,7 @@
  * Prune leaves alone a branch database another project on the same server
  * registered.
  *
- * Two projects on one Postgres server each keep `cora.branches` in their own
+ * Two projects on one Postgres server each keep `corabase.branches` in their own
  * main database. Prune read every `rb_*` database without a row in *its*
  * registry as an orphan, so project A's prune listed — and with `--yes`
  * dropped — every branch of project B. A branch database now carries, as its
@@ -37,7 +37,7 @@ describe("a branch database says which registry it belongs to", () => {
 
         const created = statements.findIndex(text => text.startsWith("CREATE DATABASE"));
         const commented = statements.findIndex(text => text.startsWith("COMMENT ON DATABASE"));
-        const recorded = statements.findIndex(text => text.startsWith("INSERT INTO cora.branches"));
+        const recorded = statements.findIndex(text => text.startsWith("INSERT INTO corabase.branches"));
         expect(statements[commented]).toBe(`COMMENT ON DATABASE "rb_feat" IS 'rebase:branch-of:shop''s_app'`);
         expect(created).toBeLessThan(commented);
         expect(commented).toBeLessThan(recorded);
@@ -58,7 +58,7 @@ describe("prune on a server two projects share", () => {
     function serviceOn(main: string, databases: { datname: string; comment: string | null }[], rows: { name: string; db_name: string }[]) {
         const { db } = recordingDb((statement) => {
             const text = textOf(statement);
-            if (text.includes("FROM cora.branches")) return rows.map(row => ({ ...row, created_at: "2026-01-01T00:00:00Z" }));
+            if (text.includes("FROM corabase.branches")) return rows.map(row => ({ ...row, created_at: "2026-01-01T00:00:00Z" }));
             if (text.includes("FROM pg_database")) return databases;
             return [];
         });

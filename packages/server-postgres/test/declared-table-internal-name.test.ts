@@ -23,7 +23,7 @@ describe("a declared table named like one of Corabase's own", () => {
     const canSelect = async (qualified: string): Promise<boolean> =>
         (await pg.query<{ ok: boolean }>(`SELECT has_table_privilege('cora_user', '${qualified}', 'SELECT') AS ok`)).rows[0].ok;
 
-    /** `public.jobs` is the project's (RLS off: `rls: "unmanaged"`); `cora.jobs` is Corabase's queue. */
+    /** `public.jobs` is the project's (RLS off: `rls: "unmanaged"`); `corabase.jobs` is Corabase's queue. */
     const declared: ManagedTable[] = [{ schema: "public", table: "jobs" }, { schema: "public", table: "notes" }];
 
     beforeEach(async () => {
@@ -31,11 +31,11 @@ describe("a declared table named like one of Corabase's own", () => {
         await pg.waitReady;
         await pg.exec(`
             CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-            CREATE SCHEMA cora;
+            CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
             CREATE TABLE public.jobs (id serial PRIMARY KEY, title text);
             CREATE TABLE public.notes (id serial PRIMARY KEY, body text);
             CREATE TABLE public.branches (id serial PRIMARY KEY, name text);
-            CREATE TABLE cora.jobs (id serial PRIMARY KEY, payload jsonb);
+            CREATE TABLE corabase.jobs (id serial PRIMARY KEY, payload jsonb);
         `);
     });
 
@@ -44,42 +44,42 @@ describe("a declared table named like one of Corabase's own", () => {
     });
 
     it("is granted by the boot's grant tier, and stays granted on the next boot", async () => {
-        await ensureAppRole(run, ["public", "cora"], { managedTables: declared });
+        await ensureAppRole(run, ["public", "corabase"], { managedTables: declared });
         expect(await canSelect("public.jobs")).toBe(true);
         expect(await canSelect("public.notes")).toBe(true);
 
-        await ensureAppRoleGrants(run, ["public", "cora"], { managedTables: declared });
+        await ensureAppRoleGrants(run, ["public", "corabase"], { managedTables: declared });
         expect(await canSelect("public.jobs")).toBe(true);
     });
 
     it("keeps a grant the operator made", async () => {
         await pg.exec("GRANT SELECT, INSERT, UPDATE, DELETE ON public.jobs TO cora_user");
-        await ensureAppRoleGrants(run, ["public", "cora"], { declaredTables: declared });
+        await ensureAppRoleGrants(run, ["public", "corabase"], { declaredTables: declared });
         expect(await canSelect("public.jobs")).toBe(true);
     });
 
     it("still withholds Corabase's own table of that name, and an undeclared one", async () => {
-        await pg.exec("GRANT SELECT ON cora.jobs, public.branches TO cora_user");
-        // Even were `cora.jobs` named as served: Corabase's schema is Corabase's.
-        await ensureAppRoleGrants(run, ["public", "cora"], {
+        await pg.exec("GRANT SELECT ON corabase.jobs, public.branches TO cora_user");
+        // Even were `corabase.jobs` named as served: Corabase's schema is Corabase's.
+        await ensureAppRoleGrants(run, ["public", "corabase"], {
             declaredTables: [...declared, { schema: "rebase", table: "jobs" }]
         });
-        expect(await canSelect("cora.jobs")).toBe(false);
+        expect(await canSelect("corabase.jobs")).toBe(false);
         expect(await canSelect("public.branches")).toBe(false);
         expect(await canSelect("public.jobs")).toBe(true);
     });
 
     it("is never revoked when the declared tables are unknown (a pulled copy before its schema loads)", async () => {
-        await pg.exec("GRANT SELECT ON public.jobs, cora.jobs TO cora_user");
-        await ensureAppRole(run, ["public", "cora"], { declaredTablesUnknown: true });
+        await pg.exec("GRANT SELECT ON public.jobs, corabase.jobs TO cora_user");
+        await ensureAppRole(run, ["public", "corabase"], { declaredTablesUnknown: true });
         // Maybe the project's: left as the restore found it rather than taken away.
         expect(await canSelect("public.jobs")).toBe(true);
         // Corabase's own schema is Corabase's, known or not.
-        expect(await canSelect("cora.jobs")).toBe(false);
+        expect(await canSelect("corabase.jobs")).toBe(false);
     });
 
     it("is not reported as an exposed framework table", async () => {
-        await pg.exec("GRANT SELECT ON public.jobs, cora.jobs TO cora_user");
-        expect(await findExposedInternalTables(run, ["public", "cora"], "cora_user", declared)).toEqual(["cora.jobs"]);
+        await pg.exec("GRANT SELECT ON public.jobs, corabase.jobs TO cora_user");
+        expect(await findExposedInternalTables(run, ["public", "corabase"], "cora_user", declared)).toEqual(["corabase.jobs"]);
     });
 });

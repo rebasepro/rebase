@@ -2,7 +2,7 @@
  * What `cora db push` leaves undone on the auth users table, said rather than
  * skipped silently.
  *
- * The users table (`defineAuthTable`, `cora.users` by default) is the app's
+ * The users table (`defineAuthTable`, `corabase.users` by default) is the app's
  * and the framework's at once: auth provisions its columns, and the app may
  * add its own. Atlas is kept off it (`frameworkSchemaExcludes`), because a
  * plan against the declaration would drop or retype what auth relies on. So
@@ -10,7 +10,7 @@
  * declared columns and never retypes one, and a column the app retypes there
  * is changed by nothing. The push names both.
  */
-import { CORABASE_SCHEMA } from "@corabase/types";
+import { CORABASE_TABLE_SCHEMA } from "@corabase/types";
 import { AUTH_USERS_COLUMNS } from "./auth-users-columns";
 import { typesAgree } from "./column-type-drift";
 import { renderPgType } from "./plan/render-ddl";
@@ -26,14 +26,14 @@ const FRAMEWORK_COLUMNS: ReadonlySet<string> = new Set(["id", ...AUTH_USERS_COLU
 
 /**
  * The lines to print for the auth table `table` against the columns the
- * database has for it, or none: when it lives outside `cora` (Atlas manages
+ * database has for it, or none: when it lives outside `corabase` (Atlas manages
  * it there), when the database has no such table yet (auth creates it), and
  * when every column the app added is there with a type of the same family.
  * Columns auth owns are left out: their definition is auth's, whatever the
  * declaration says.
  */
 export function authTableNotes(table: Pick<TablePlan, "schema" | "table" | "columns">, live: readonly LiveColumn[]): string[] {
-    if (table.schema !== CORABASE_SCHEMA || live.length === 0) return [];
+    if (table.schema !== CORABASE_TABLE_SCHEMA || live.length === 0) return [];
     const actual = new Map(live.map((column) => [column.column, column.type]));
     const qualified = `${table.schema}.${table.table}`;
     const lines: string[] = [];

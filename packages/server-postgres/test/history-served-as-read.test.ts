@@ -136,7 +136,7 @@ beforeEach(async () => {
     db = new PGlite();
     await db.waitReady;
     await db.exec(`
-        CREATE SCHEMA IF NOT EXISTS cora;
+        CREATE SCHEMA IF NOT EXISTS cora; CREATE SCHEMA IF NOT EXISTS corabase;
         CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;
         CREATE OR REPLACE FUNCTION cora.uid() RETURNS text
             LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('app.uid', true), '') $$;
@@ -178,7 +178,7 @@ beforeEach(async () => {
     // An entry recorded while the table still had a column it has since
     // dropped (`ssn`), and a key an old `afterRead` once added (`displayName`).
     await db.query(`
-        INSERT INTO cora.entity_history (table_name, entity_id, action, changed_fields, "values", previous_values, updated_by, updated_at)
+        INSERT INTO corabase.entity_history (table_name, entity_id, action, changed_fields, "values", previous_values, updated_by, updated_at)
         VALUES ('contacts', '1', 'update', ARRAY['ssn','name'],
             '{"id":1,"name":"Ann","ssn":"123-45-6789","displayName":"Ann (owner)"}',
             '{"name":"A.","ssn":"000-00-0000"}', 'u-legacy', now() - interval '1 day')

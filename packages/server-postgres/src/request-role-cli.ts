@@ -25,7 +25,7 @@ import type { RawSqlRunner } from "./security/rls-enforcement";
  * The schemas both commands provision in: the ones `db push` and `db migrate`
  * provision the request role in after a schema change.
  */
-export const REQUEST_ROLE_SCHEMAS = ["public", "cora"] as const;
+export const REQUEST_ROLE_SCHEMAS = ["public", "corabase", "cora"] as const;
 
 /** The actions `cora db request-role` answers. */
 export const REQUEST_ROLE_ACTIONS = ["migrate"] as const;
@@ -164,7 +164,7 @@ export function renderMigrationPlan(
         lines.push(chalk.gray(`    -- ${quoted(roles.from)} holds no grants here: nothing to copy`));
     }
     for (const statement of plan.statements) lines.push(`    ${statement};`);
-    lines.push(chalk.gray(`    -- record ${quoted(roles.to)} in cora.schema_meta (request_roles)`));
+    lines.push(chalk.gray(`    -- record ${quoted(roles.to)} in corabase.schema_meta (request_roles)`));
     if (plan.skipped.length > 0) {
         lines.push("");
         lines.push(...renderSkipped(plan));
@@ -260,7 +260,7 @@ export async function provisionCommand(rawArgs: string[]): Promise<void> {
         const connectionRole = String(who?.role ?? "");
         const settings = cliRlsSettings(await readRecordedRequestRoles(run));
         // Only the schemas that exist: a GRANT on a missing schema fails the
-        // script, and a boot grants on `cora` itself when it creates it.
+        // script, and a boot grants on `corabase` and `cora` itself when it creates them.
         const present = await run(
             `SELECT nspname FROM pg_namespace WHERE nspname IN (${REQUEST_ROLE_SCHEMAS.map((s) => `'${s}'`).join(", ")})`
         );
@@ -320,9 +320,9 @@ export async function requestRoleCommand(rawArgs: string[]): Promise<void> {
     await withAppClient(databaseUrl, async (client) => {
         const run: RawSqlRunner = async (text) => (await client.query(text)).rows as Record<string, unknown>[];
 
-        // 0.40: a database still on the `rebase` schema moves to `cora` first,
+        // A database still on `rebase`, or with its tables in `cora`, moves first,
         // as `db push` and `db migrate` move it — its recorded roles and
-        // `cora.schema_meta` are only there afterwards.
+        // `corabase.schema_meta` are only there afterwards.
         if ((await readCoraSchemaState(run)).state === "legacy") {
             out(chalk.yellow(
                 "  This database is still on the pre-0.40 rebase schema. It moves to cora first, as `cora db push` and " +

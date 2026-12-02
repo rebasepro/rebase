@@ -3,8 +3,8 @@
  *
  * Manages database branching by creating/deleting PostgreSQL databases
  * using `CREATE DATABASE ... TEMPLATE`. Branch metadata is stored in the
- * `cora.branches` table in the default (main) database, following the
- * same `cora` schema convention used by entity_history, auth, etc.
+ * `corabase.branches` table in the default (main) database, following the
+ * same `corabase` schema convention used by entity_history, auth, etc.
  */
 
 import { logger } from "@corabase/server";
@@ -205,18 +205,18 @@ function describeBranchDdlError(err: unknown, fallbackContext: string): Error {
 function missingRegistryError(err: unknown): Error | undefined {
     if (extractPgError(err)?.code !== PG_UNDEFINED_TABLE) return undefined;
     return new Error(
-        "Branching needs the cora.branches registry, and this database has none. A server with " +
+        "Branching needs the corabase.branches registry, and this database has none. A server with " +
         "CORABASE_PROVISION=false does not create it: boot once with provisioning on, or create it with " +
         "`cora db branch create` from the CLI, which makes it."
     );
 }
 
 /** Fully-qualified metadata table in the cora schema. */
-const BRANCHES_TABLE = "cora.branches";
+const BRANCHES_TABLE = "corabase.branches";
 
 /**
  * What a branch database's comment starts with: the rest is the main database
- * whose `cora.branches` registers it. Written between `CREATE DATABASE` and
+ * whose `corabase.branches` registers it. Written between `CREATE DATABASE` and
  * the registry row, so a database a crash left without its row still says
  * whose it is. Frozen: existing branch databases carry it, and it is how they
  * are found again.
@@ -312,7 +312,7 @@ function toBranchDbName(name: string): string {
 /**
  * Where a server's branches are kept: the main database — what a branch is
  * copied from unless told otherwise, and what may never be dropped — and the
- * connection whose `cora.branches` records them.
+ * connection whose `corabase.branches` records them.
  */
 export interface BranchHome {
     /** The main database's name. */
@@ -363,27 +363,27 @@ export class BranchService {
     }
 
     /**
-     * Whether the `cora.branches` registry exists. A database that has never
+     * Whether the `corabase.branches` registry exists. A database that has never
      * had a branch made on it may not have it, and reading it there is an
      * empty answer, not an error — nor a reason to create it. The CLI's `list`
      * and `info` ask this rather than running the DDL that creates it.
      */
     async hasBranchRegistry(): Promise<boolean> {
         const result = await (await this.home.registry()).execute(
-            sql`SELECT to_regclass('cora.branches') IS NOT NULL AS present`
+            sql`SELECT to_regclass('corabase.branches') IS NOT NULL AS present`
         );
         const [row] = result.rows;
         return row !== undefined && Reflect.get(row, "present") === true;
     }
 
     /**
-     * Ensure the `cora.branches` metadata table exists in the default database.
+     * Ensure the `corabase.branches` metadata table exists in the default database.
      * Idempotent — safe to call on every startup.
      */
     async ensureBranchMetadataTable(): Promise<void> {
         // Create the cora schema (idempotent — may already exist from auth/history init)
         const registry = await this.home.registry();
-        await registry.execute(sql`CREATE SCHEMA IF NOT EXISTS cora`);
+        await registry.execute(sql`CREATE SCHEMA IF NOT EXISTS corabase`);
 
         await registry.execute(sql.raw(`
             CREATE TABLE IF NOT EXISTS ${BRANCHES_TABLE} (
@@ -397,7 +397,7 @@ export class BranchService {
 
         // Not a collection, so no RLS — and it names every branch database on
         // this server. The driver's schema-wide grant reaches it, so revoke.
-        await registry.execute(sql.raw(revokeInternalTableSql("cora", "branches")));
+        await registry.execute(sql.raw(revokeInternalTableSql("corabase", "branches")));
     }
 
     /**
@@ -424,7 +424,7 @@ export class BranchService {
 
         // Check if branch already exists
         const existing = await (await this.home.registry()).execute(
-            sql`SELECT name FROM cora.branches WHERE name = ${name} OR db_name = ${dbName}`
+            sql`SELECT name FROM corabase.branches WHERE name = ${name} OR db_name = ${dbName}`
         ).catch((err: unknown) => {
             throw missingRegistryError(err) ?? err;
         });
@@ -492,7 +492,7 @@ export class BranchService {
         const now = new Date();
         const metadata = typeof forkXid === "string" ? { forkXid } : {};
         await (await this.home.registry()).execute(
-            sql`INSERT INTO cora.branches (name, db_name, parent_db, created_at, metadata)
+            sql`INSERT INTO corabase.branches (name, db_name, parent_db, created_at, metadata)
                 VALUES (${name}, ${dbName}, ${sourceDb}, ${now.toISOString()}, ${JSON.stringify(metadata)}::jsonb)`
         );
 
@@ -529,7 +529,7 @@ export class BranchService {
         // never named — or, if that name happened to exist, somebody else's.
         // The stored value is the only one that is true by construction.
         const existing = await (await this.home.registry()).execute(
-            sql`SELECT db_name FROM cora.branches WHERE name = ${name}`
+            sql`SELECT db_name FROM corabase.branches WHERE name = ${name}`
         );
         const existingRows = existing.rows as Record<string, unknown>[];
         if (existingRows.length === 0) {
@@ -571,7 +571,7 @@ export class BranchService {
 
         // Remove metadata
         await (await this.home.registry()).execute(
-            sql`DELETE FROM cora.branches WHERE name = ${name}`
+            sql`DELETE FROM corabase.branches WHERE name = ${name}`
         );
     }
 
@@ -866,7 +866,7 @@ export class BranchService {
 
     /** Remove a metadata row whose database is already gone. */
     async forgetBranchRow(name: string): Promise<void> {
-        await (await this.home.registry()).execute(sql`DELETE FROM cora.branches WHERE name = ${name}`);
+        await (await this.home.registry()).execute(sql`DELETE FROM corabase.branches WHERE name = ${name}`);
     }
 
     /**
@@ -931,7 +931,7 @@ export class BranchService {
                 b.parent_db,
                 b.created_at,
                 b.metadata->>'forkXid' AS fork_xid
-            FROM cora.branches b
+            FROM corabase.branches b
             WHERE b.name = ${name}
         `);
 

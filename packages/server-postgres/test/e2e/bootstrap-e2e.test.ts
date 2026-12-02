@@ -269,7 +269,7 @@ describe("the users table a first boot creates", () => {
     it("declares its string columns as TEXT, not as inherited widths", async () => {
         const result = await pool.query<{ column_name: string; data_type: string }>(
             `SELECT column_name, data_type FROM information_schema.columns
-             WHERE table_schema = 'cora' AND table_name = 'users'
+             WHERE table_schema = 'corabase' AND table_name = 'users'
                AND column_name = ANY($1)`,
             [["email", "display_name", "photo_url", "password_hash", "email_verification_token"]]
         );
@@ -286,7 +286,7 @@ describe("the users table a first boot creates", () => {
         const index = await pool.query(
             `SELECT 1 FROM pg_class c
              JOIN pg_namespace n ON n.oid = c.relnamespace
-             WHERE n.nspname = 'cora' AND c.relname = 'users_email_lower_key' AND c.relkind = 'i'`
+             WHERE n.nspname = 'corabase' AND c.relname = 'users_email_lower_key' AND c.relkind = 'i'`
         );
         expect(index.rows.length).toBe(1);
     });

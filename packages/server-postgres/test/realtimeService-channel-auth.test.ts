@@ -1,7 +1,7 @@
 /**
  * The channel gate.
  *
- * Two internal tables — `cora.channel_presence` and `cora.channel_messages` —
+ * Two internal tables — `corabase.channel_presence` and `corabase.channel_messages` —
  * are held outside the RLS model on the stated grounds that "the server evaluates
  * channel rules before it reads". No such evaluation existed: `channel_history`
  * and `presence_state` answered any socket about any channel, and `broadcast`

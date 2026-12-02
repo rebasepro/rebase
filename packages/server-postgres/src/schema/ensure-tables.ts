@@ -23,7 +23,7 @@
  */
 import {
     declaredDatabaseExtensions,
-    CORABASE_SCHEMA,
+    CORABASE_FUNCTION_SCHEMA,
     type CompiledTable,
     type TableDescriptor
 } from "@corabase/types";
@@ -614,7 +614,7 @@ export async function ensureTables(
     // so a project with no trigger issues no statement — and not added to the
     // read set: what is *in* `cora` is auth's business, not this planner's.
     if (schema.tables.some(table => table.triggers.length > 0)) {
-        await client.query(`CREATE SCHEMA IF NOT EXISTS "${CORABASE_SCHEMA}";`);
+        await client.query(`CREATE SCHEMA IF NOT EXISTS "${CORABASE_FUNCTION_SCHEMA}";`);
     }
 
     const existing = await readExistingSchema(client, schemas, {

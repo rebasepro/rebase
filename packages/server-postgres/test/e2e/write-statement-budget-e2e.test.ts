@@ -636,7 +636,7 @@ describe("a write's statements (E2E)", () => {
             expect(reads(statements, "posts")).toHaveLength(1);
 
             const { rows } = await admin.query<{ entity_id: string; previous_values: Record<string, unknown> }>(
-                `SELECT entity_id, previous_values FROM cora.entity_history
+                `SELECT entity_id, previous_values FROM corabase.entity_history
                   WHERE table_name = 'posts' AND entity_id = ANY($1) AND action = 'update'`,
                 [[String(patched), String(upserted)]]
             );
@@ -651,16 +651,16 @@ describe("a write's statements (E2E)", () => {
     });
 
     describe("history pruning after a write", () => {
-        const prunes = (statements: string[]) => statements.filter(s => /^delete from cora\.entity_history/i.test(s));
+        const prunes = (statements: string[]) => statements.filter(s => /^delete from corabase\.entity_history/i.test(s));
 
         async function seedHistory(entityId: string, expired: number, fresh: number): Promise<string[]> {
             await admin.query(
-                `INSERT INTO cora.entity_history (table_name, entity_id, action, updated_at)
+                `INSERT INTO corabase.entity_history (table_name, entity_id, action, updated_at)
                  SELECT 'pruned', $1, 'update', NOW() - INTERVAL '3 days' - g * INTERVAL '1 minute' FROM generate_series(1, $2) g`,
                 [entityId, expired]
             );
             const { rows } = await admin.query<{ id: string }>(
-                `INSERT INTO cora.entity_history (table_name, entity_id, action, updated_at)
+                `INSERT INTO corabase.entity_history (table_name, entity_id, action, updated_at)
                  SELECT 'pruned', $1, 'update', NOW() - g * INTERVAL '1 minute' FROM generate_series(1, $2) g
                  RETURNING id`,
                 [entityId, fresh]
@@ -668,7 +668,7 @@ describe("a write's statements (E2E)", () => {
             return rows.map(row => row.id);
         }
         const remaining = async (entityId: string) => (await admin.query<{ id: string }>(
-            "SELECT id FROM cora.entity_history WHERE table_name = 'pruned' AND entity_id = $1", [entityId]
+            "SELECT id FROM corabase.entity_history WHERE table_name = 'pruned' AND entity_id = $1", [entityId]
         )).rows.map(row => row.id).sort();
 
         it("is one statement, and keeps exactly the newest entries inside the retention period", async () => {
@@ -732,7 +732,7 @@ describe("a write's statements (E2E)", () => {
         const updateEntries = async (id: number) => (await admin.query<Stored>(
             `SELECT id, format, changed_fields, "values", previous_values,
                     pg_column_size(previous_values) AS previous_bytes, pg_column_size("values") AS values_bytes
-             FROM cora.entity_history WHERE table_name = 'posts' AND entity_id = $1 AND action = 'update'
+             FROM corabase.entity_history WHERE table_name = 'posts' AND entity_id = $1 AND action = 'update'
              ORDER BY updated_at`,
             [String(id)]
         )).rows;
@@ -763,7 +763,7 @@ describe("a write's statements (E2E)", () => {
             const id = await newPost("kept");
             const before = (await http("GET", `/posts/${id}`)).json;
             await admin.query(
-                `INSERT INTO cora.entity_history (table_name, entity_id, action, changed_fields, "values", previous_values, updated_by, updated_at)
+                `INSERT INTO corabase.entity_history (table_name, entity_id, action, changed_fields, "values", previous_values, updated_by, updated_at)
                  VALUES ('posts', $1, 'update', ARRAY['title'], $2::jsonb, $3::jsonb, 'someone', NOW() - INTERVAL '1 hour')`,
                 [String(id), JSON.stringify({ ...before, title: "old title" }), JSON.stringify({ ...before, title: "older title" })]
             );
@@ -788,7 +788,7 @@ describe("a write's statements (E2E)", () => {
 
     describe("history retention without a write", () => {
         const historyIndexes = async () => (await admin.query<{ indexname: string }>(
-            "SELECT indexname FROM pg_indexes WHERE schemaname = 'cora' AND tablename = 'entity_history' ORDER BY indexname"
+            "SELECT indexname FROM pg_indexes WHERE schemaname = 'corabase' AND tablename = 'entity_history' ORDER BY indexname"
         )).rows.map(row => row.indexname);
 
         it("the sweep deletes every expired entry of every row, in batches, and nothing else", async () => {
@@ -796,12 +796,12 @@ describe("a write's statements (E2E)", () => {
             // Rows nobody writes again: 12,000 entries past retention, over
             // 4,000 rows, and a few that are not.
             await admin.query(
-                `INSERT INTO cora.entity_history (table_name, entity_id, action, updated_at)
+                `INSERT INTO corabase.entity_history (table_name, entity_id, action, updated_at)
                  SELECT 'abandoned', (g % 4000)::text, 'delete', NOW() - INTERVAL '2 days' - g * INTERVAL '1 second'
                  FROM generate_series(1, 12000) g`
             );
             const { rows: kept } = await admin.query<{ id: string }>(
-                `INSERT INTO cora.entity_history (table_name, entity_id, action, updated_at)
+                `INSERT INTO corabase.entity_history (table_name, entity_id, action, updated_at)
                  SELECT 'abandoned', g::text, 'delete', NOW() - INTERVAL '1 hour' FROM generate_series(1, 5) g RETURNING id`
             );
 
@@ -809,8 +809,8 @@ describe("a write's statements (E2E)", () => {
 
             expect(sweep.result).toBe(12_000);
             // 5,000 + 5,000 + 2,000: one statement per batch, the last one short.
-            expect(sweep.statements.filter(s => /^delete from cora\.entity_history/i.test(s))).toHaveLength(3);
-            const { rows } = await admin.query<{ id: string }>("SELECT id FROM cora.entity_history WHERE table_name = 'abandoned'");
+            expect(sweep.statements.filter(s => /^delete from corabase\.entity_history/i.test(s))).toHaveLength(3);
+            const { rows } = await admin.query<{ id: string }>("SELECT id FROM corabase.entity_history WHERE table_name = 'abandoned'");
             expect(rows.map(row => row.id).sort()).toEqual(kept.map(row => row.id).sort());
             expect(await service.pruneExpired()).toBe(0);
         });
@@ -818,7 +818,7 @@ describe("a write's statements (E2E)", () => {
         it("a sweep asked to stop ends after the batch in flight, and the next one takes the rest", async () => {
             const service = new HistoryService(connection.db, { maxEntries: 200, ttlDays: 1 });
             await admin.query(
-                `INSERT INTO cora.entity_history (table_name, entity_id, action, updated_at)
+                `INSERT INTO corabase.entity_history (table_name, entity_id, action, updated_at)
                  SELECT 'interrupted', g::text, 'delete', NOW() - INTERVAL '2 days' FROM generate_series(1, 12000) g`
             );
             const stopping = new AbortController();
@@ -829,7 +829,7 @@ describe("a write's statements (E2E)", () => {
         });
 
         it("is started by the boot: its first hour is claimed", async () => {
-            const { rows } = await admin.query("SELECT job_id FROM cora.cron_claims WHERE job_id = 'corabase:history:retention'");
+            const { rows } = await admin.query("SELECT job_id FROM corabase.cron_claims WHERE job_id = 'corabase:history:retention'");
             expect(rows).toHaveLength(1);
         });
 
@@ -840,19 +840,19 @@ describe("a write's statements (E2E)", () => {
             }
             expect(await historyIndexes()).toEqual(["entity_history_pkey", "idx_history_time", "idx_history_updated_at"]);
             const { rows } = await admin.query<{ valid: boolean }>(
-                "SELECT indisvalid AS valid FROM pg_index WHERE indexrelid = 'cora.idx_history_updated_at'::regclass"
+                "SELECT indisvalid AS valid FROM pg_index WHERE indexrelid = 'corabase.idx_history_updated_at'::regclass"
             );
             expect(rows).toEqual([{ valid: true }]);
         });
 
         it("a database from before drops the redundant index, and a held table keeps it for the next boot", async () => {
-            await admin.query("CREATE INDEX IF NOT EXISTS idx_history_entity ON cora.entity_history (table_name, entity_id)");
+            await admin.query("CREATE INDEX IF NOT EXISTS idx_history_entity ON corabase.entity_history (table_name, entity_id)");
 
             // Something holds the table for longer than the lock budget.
             const holder = new pg.Client({ connectionString: container.connectionString });
             await holder.connect();
             await holder.query("BEGIN");
-            await holder.query("LOCK TABLE cora.entity_history IN ACCESS SHARE MODE");
+            await holder.query("LOCK TABLE corabase.entity_history IN ACCESS SHARE MODE");
             try {
                 const started = Date.now();
                 await ensureHistoryIndexes(connection.db, { lockTimeoutMs: 100, attempts: 2, retryBudgetMs: 500, backoffMs: () => 50 });

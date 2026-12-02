@@ -73,7 +73,7 @@ describe("boot keeps a table it could not lock withheld from the user role", () 
             CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
             GRANT cora_user TO app;
             ALTER SCHEMA public OWNER TO app;
-            CREATE SCHEMA cora AUTHORIZATION app;
+            CREATE SCHEMA cora AUTHORIZATION app; CREATE SCHEMA IF NOT EXISTS corabase AUTHORIZATION app;
             DO $$ BEGIN EXECUTE format('GRANT CREATE ON DATABASE %I TO app', current_database()); END $$;
             CREATE TABLE public.customers (id text PRIMARY KEY, name text);
             ALTER TABLE public.customers OWNER TO other;

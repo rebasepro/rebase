@@ -11,7 +11,7 @@
  *
  * Exactly those, and only those: a policy the dry run lists as left in force,
  * on a table `backend/schema` declares (or a junction one of its relations
- * declares), outside the `cora` schema, whose policies are the framework's.
+ * declares), outside the `corabase` schema, whose policies are the framework's.
  * A table the project does not declare is never touched — the database may be
  * shared with something else. Dropping one changes who can read and write
  * rows — a RESTRICTIVE one dropped widens access — so the push lists each and
@@ -23,7 +23,7 @@ import type { PolicyRef } from "../security/policy-drift";
 import { planTablePolicies } from "./generate-postgres-ddl-logic";
 
 /** The schema whose tables and policies are the framework's. */
-export const FRAMEWORK_SCHEMA = "cora";
+export const FRAMEWORK_SCHEMA = "corabase";
 
 /** Of the policies the push leaves in force, the ones `--prune-policies` drops. */
 export function prunablePolicies(kept: readonly PolicyRef[], compiledTables: readonly CompiledTable[]): PolicyRef[] {

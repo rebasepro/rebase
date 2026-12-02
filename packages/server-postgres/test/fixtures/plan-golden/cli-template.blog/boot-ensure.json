@@ -42,13 +42,13 @@
     },
     {
       "kind": "create-table",
-      "target": "cora.users",
-      "sql": "CREATE TABLE IF NOT EXISTS \"cora\".\"users\" (\"id\" UUID PRIMARY KEY DEFAULT gen_random_uuid());"
+      "target": "corabase.users",
+      "sql": "CREATE TABLE IF NOT EXISTS \"corabase\".\"users\" (\"id\" UUID PRIMARY KEY DEFAULT gen_random_uuid());"
     },
     {
       "kind": "enable-rls",
-      "target": "cora.users",
-      "sql": "ALTER TABLE \"cora\".\"users\" ENABLE ROW LEVEL SECURITY;"
+      "target": "corabase.users",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ENABLE ROW LEVEL SECURITY;"
     },
     {
       "kind": "create-table",
@@ -97,88 +97,88 @@
     },
     {
       "kind": "add-column",
-      "target": "cora.users.email",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email\" TEXT NOT NULL;"
+      "target": "corabase.users.email",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"email\" TEXT NOT NULL;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.display_name",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"display_name\" TEXT;"
+      "target": "corabase.users.display_name",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"display_name\" TEXT;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.photo_url",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"photo_url\" TEXT;"
+      "target": "corabase.users.photo_url",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"photo_url\" TEXT;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.roles",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"roles\" TEXT[] DEFAULT '{}' NOT NULL;"
+      "target": "corabase.users.roles",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"roles\" TEXT[] DEFAULT '{}' NOT NULL;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.password_hash",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"password_hash\" TEXT;"
+      "target": "corabase.users.password_hash",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"password_hash\" TEXT;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.email_verified",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verified\" BOOLEAN DEFAULT FALSE NOT NULL;"
+      "target": "corabase.users.email_verified",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verified\" BOOLEAN DEFAULT FALSE NOT NULL;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.email_verification_token",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_token\" TEXT;"
+      "target": "corabase.users.email_verification_token",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_token\" TEXT;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.email_verification_sent_at",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_sent_at\" TIMESTAMP WITH TIME ZONE;"
+      "target": "corabase.users.email_verification_sent_at",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_sent_at\" TIMESTAMP WITH TIME ZONE;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.metadata",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"metadata\" JSONB DEFAULT '{}' NOT NULL;"
+      "target": "corabase.users.metadata",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"metadata\" JSONB DEFAULT '{}' NOT NULL;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.created_at",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"created_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;"
+      "target": "corabase.users.created_at",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"created_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.updated_at",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"updated_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;"
+      "target": "corabase.users.updated_at",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"updated_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.is_anonymous",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"is_anonymous\" BOOLEAN DEFAULT FALSE NOT NULL;"
+      "target": "corabase.users.is_anonymous",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"is_anonymous\" BOOLEAN DEFAULT FALSE NOT NULL;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.tokens_valid_after",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"tokens_valid_after\" TIMESTAMP WITH TIME ZONE;"
+      "target": "corabase.users.tokens_valid_after",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"tokens_valid_after\" TIMESTAMP WITH TIME ZONE;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.disabled_at",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"disabled_at\" TIMESTAMP WITH TIME ZONE;"
+      "target": "corabase.users.disabled_at",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"disabled_at\" TIMESTAMP WITH TIME ZONE;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.pending_email",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"pending_email\" TEXT;"
+      "target": "corabase.users.pending_email",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"pending_email\" TEXT;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.email_change_token",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_token\" TEXT;"
+      "target": "corabase.users.email_change_token",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_token\" TEXT;"
     },
     {
       "kind": "add-column",
-      "target": "cora.users.email_change_sent_at",
-      "sql": "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_sent_at\" TIMESTAMP WITH TIME ZONE;"
+      "target": "corabase.users.email_change_sent_at",
+      "sql": "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_sent_at\" TIMESTAMP WITH TIME ZONE;"
     },
     {
       "kind": "add-column",
@@ -212,13 +212,13 @@
     },
     {
       "kind": "create-trigger",
-      "target": "cora.users.users_updated_at_touch",
-      "sql": "DROP TRIGGER IF EXISTS \"users_updated_at_touch\" ON \"cora\".\"users\";"
+      "target": "corabase.users.users_updated_at_touch",
+      "sql": "DROP TRIGGER IF EXISTS \"users_updated_at_touch\" ON \"corabase\".\"users\";"
     },
     {
       "kind": "create-trigger",
-      "target": "cora.users.users_updated_at_touch",
-      "sql": "CREATE TRIGGER \"users_updated_at_touch\" BEFORE UPDATE ON \"cora\".\"users\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "target": "corabase.users.users_updated_at_touch",
+      "sql": "CREATE TRIGGER \"users_updated_at_touch\" BEFORE UPDATE ON \"corabase\".\"users\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
     }
   ],
   "statements": [
@@ -230,8 +230,8 @@
     "ALTER TABLE \"public\".\"posts\" ENABLE ROW LEVEL SECURITY;",
     "CREATE TABLE IF NOT EXISTS \"public\".\"tags\" (\"id\" INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY);",
     "ALTER TABLE \"public\".\"tags\" ENABLE ROW LEVEL SECURITY;",
-    "CREATE TABLE IF NOT EXISTS \"cora\".\"users\" (\"id\" UUID PRIMARY KEY DEFAULT gen_random_uuid());",
-    "ALTER TABLE \"cora\".\"users\" ENABLE ROW LEVEL SECURITY;",
+    "CREATE TABLE IF NOT EXISTS \"corabase\".\"users\" (\"id\" UUID PRIMARY KEY DEFAULT gen_random_uuid());",
+    "ALTER TABLE \"corabase\".\"users\" ENABLE ROW LEVEL SECURITY;",
     "CREATE TABLE IF NOT EXISTS \"public\".\"posts_tags\" (\"post_id\" INTEGER NOT NULL, \"tag_id\" INTEGER NOT NULL, PRIMARY KEY (\"post_id\", \"tag_id\"));",
     "ALTER TABLE \"public\".\"posts_tags\" ENABLE ROW LEVEL SECURITY;",
     "ALTER TABLE \"public\".\"authors\" ADD COLUMN IF NOT EXISTS \"name\" TEXT NOT NULL;",
@@ -241,31 +241,31 @@
     "ALTER TABLE \"public\".\"posts\" ADD COLUMN IF NOT EXISTS \"content\" TEXT;",
     "ALTER TABLE \"public\".\"posts\" ADD COLUMN IF NOT EXISTS \"status\" \"public\".\"posts_status\";",
     "ALTER TABLE \"public\".\"tags\" ADD COLUMN IF NOT EXISTS \"name\" TEXT NOT NULL;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email\" TEXT NOT NULL;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"display_name\" TEXT;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"photo_url\" TEXT;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"roles\" TEXT[] DEFAULT '{}' NOT NULL;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"password_hash\" TEXT;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verified\" BOOLEAN DEFAULT FALSE NOT NULL;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_token\" TEXT;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_sent_at\" TIMESTAMP WITH TIME ZONE;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"metadata\" JSONB DEFAULT '{}' NOT NULL;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"created_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"updated_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"is_anonymous\" BOOLEAN DEFAULT FALSE NOT NULL;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"tokens_valid_after\" TIMESTAMP WITH TIME ZONE;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"disabled_at\" TIMESTAMP WITH TIME ZONE;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"pending_email\" TEXT;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_token\" TEXT;",
-    "ALTER TABLE \"cora\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_sent_at\" TIMESTAMP WITH TIME ZONE;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"email\" TEXT NOT NULL;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"display_name\" TEXT;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"photo_url\" TEXT;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"roles\" TEXT[] DEFAULT '{}' NOT NULL;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"password_hash\" TEXT;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verified\" BOOLEAN DEFAULT FALSE NOT NULL;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_token\" TEXT;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_verification_sent_at\" TIMESTAMP WITH TIME ZONE;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"metadata\" JSONB DEFAULT '{}' NOT NULL;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"created_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"updated_at\" TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"is_anonymous\" BOOLEAN DEFAULT FALSE NOT NULL;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"tokens_valid_after\" TIMESTAMP WITH TIME ZONE;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"disabled_at\" TIMESTAMP WITH TIME ZONE;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"pending_email\" TEXT;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_token\" TEXT;",
+    "ALTER TABLE \"corabase\".\"users\" ADD COLUMN IF NOT EXISTS \"email_change_sent_at\" TIMESTAMP WITH TIME ZONE;",
     "ALTER TABLE \"public\".\"posts\" ADD COLUMN IF NOT EXISTS \"author_id\" INTEGER;",
     "ALTER TABLE \"public\".\"posts\" ADD CONSTRAINT \"posts_author_id_fkey\" FOREIGN KEY (\"author_id\") REFERENCES \"public\".\"authors\" (\"id\") ON DELETE SET NULL;",
     "ALTER TABLE \"public\".\"posts_tags\" ADD CONSTRAINT \"posts_tags_post_id_fkey\" FOREIGN KEY (\"post_id\") REFERENCES \"public\".\"posts\" (\"id\") ON DELETE CASCADE;",
     "ALTER TABLE \"public\".\"posts_tags\" ADD CONSTRAINT \"posts_tags_tag_id_fkey\" FOREIGN KEY (\"tag_id\") REFERENCES \"public\".\"tags\" (\"id\") ON DELETE CASCADE;",
     "CREATE INDEX IF NOT EXISTS \"posts_author_id_ix_00ad191\" ON \"public\".\"posts\" (\"author_id\");",
     "CREATE INDEX IF NOT EXISTS \"posts_tags_tag_id_ix_d4456f1\" ON \"public\".\"posts_tags\" (\"tag_id\");",
-    "DROP TRIGGER IF EXISTS \"users_updated_at_touch\" ON \"cora\".\"users\";",
-    "CREATE TRIGGER \"users_updated_at_touch\" BEFORE UPDATE ON \"cora\".\"users\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+    "DROP TRIGGER IF EXISTS \"users_updated_at_touch\" ON \"corabase\".\"users\";",
+    "CREATE TRIGGER \"users_updated_at_touch\" BEFORE UPDATE ON \"corabase\".\"users\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
   ],
   "legacyForeignKeys": [],
   "searchDrift": [],

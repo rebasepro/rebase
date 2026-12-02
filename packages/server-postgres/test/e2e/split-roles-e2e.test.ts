@@ -217,7 +217,7 @@ async function cdcTriggers(): Promise<string[]> {
 /** The schema version this database currently carries. */
 async function stampedSchemaVersion(): Promise<string | null> {
     const rows = await query<{ value: string }>(
-        `SELECT value FROM cora.schema_meta WHERE key = 'collections_schema_version'`
+        `SELECT value FROM corabase.schema_meta WHERE key = 'collections_schema_version'`
     ).catch(() => [] as { value: string }[]);
     return rows[0]?.value ?? null;
 }
@@ -225,7 +225,7 @@ async function stampedSchemaVersion(): Promise<string | null> {
 /** Overwrite the stamp, to stand in for a database provisioned by a different build. */
 async function setStampedSchemaVersion(value: string): Promise<void> {
     await query(
-        `INSERT INTO cora.schema_meta (key, value) VALUES ('collections_schema_version', $1)
+        `INSERT INTO corabase.schema_meta (key, value) VALUES ('collections_schema_version', $1)
          ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
         [value]
     );

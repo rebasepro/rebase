@@ -61,7 +61,7 @@ describe("`autoValue: \"on_update\"` is a database trigger", () => {
     });
 
     it("bumps the column on a raw UPDATE nothing in Corabase issued", async () => {
-        await db.exec('CREATE SCHEMA IF NOT EXISTS "cora";');
+        await db.exec('CREATE SCHEMA IF NOT EXISTS "cora"; CREATE SCHEMA IF NOT EXISTS "corabase";');
         await db.exec(generatePostgresDdl(compileSet([posts]), { includePolicies: false }));
         await db.exec(generatePostgresTriggersDdl(compileSet([posts])));
 
@@ -82,7 +82,7 @@ describe("`autoValue: \"on_update\"` is a database trigger", () => {
     });
 
     it("leaves a column with no `on_update` alone", async () => {
-        await db.exec('CREATE SCHEMA IF NOT EXISTS "cora";');
+        await db.exec('CREATE SCHEMA IF NOT EXISTS "cora"; CREATE SCHEMA IF NOT EXISTS "corabase";');
         await db.exec(generatePostgresDdl(compileSet([posts]), { includePolicies: false }));
         await db.exec(generatePostgresTriggersDdl(compileSet([posts])));
 

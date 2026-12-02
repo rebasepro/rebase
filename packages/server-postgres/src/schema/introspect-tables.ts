@@ -626,7 +626,7 @@ function describeColumn(col: TableColumn, key: string, meta: TableMeta, context:
  */
 function applyGeneratedFacts(out: ColumnDescriptor, col: TableColumn, meta: TableMeta, context: TableContext): void {
     const name = col.column_name.toLowerCase();
-    // Supabase's user ids. `cora.users.id` is text and `cora.uid()`
+    // Supabase's user ids. `corabase.users.id` is text and `cora.uid()`
     // returns text, so a uuid column compared with it in a policy fails
     // (`uuid = text`); the column becomes text, which holds the same ids.
     const authRef = (context.metadata.externalFks ?? []).find(fk =>
@@ -636,7 +636,7 @@ function applyGeneratedFacts(out: ColumnDescriptor, col: TableColumn, meta: Tabl
         out.semantic = "user";
         if (out.type.kind === "uuid") {
             out.type = { kind: "text" };
-            context.note(meta.name, `"${col.column_name}" held a Supabase user id as uuid; it is text, as \`cora.users.id\` and \`cora.uid()\` are, so policies compare like with like.`, "remark");
+            context.note(meta.name, `"${col.column_name}" held a Supabase user id as uuid; it is text, as \`corabase.users.id\` and \`cora.uid()\` are, so policies compare like with like.`, "remark");
         }
         if (callerDefault) {
             out.stamp = { on: "create", value: "user" };

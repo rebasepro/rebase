@@ -2,6 +2,6 @@
   "search": [],
   "vector": [],
   "triggers": [
-    "cora.users.users_updated_at_touch"
+    "corabase.users.users_updated_at_touch"
   ]
 }

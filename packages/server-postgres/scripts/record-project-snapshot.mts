@@ -137,7 +137,7 @@ function serializable(collections: Record<string, unknown>[]): Record<string, un
 
 /** Schemas the reference project uses. Read from it, not hard-coded. */
 const schemasOf = (collections: Record<string, unknown>[]): string[] =>
-    Array.from(new Set(["public", "cora", ...collections.map(c => (c.schema as string) ?? "public")]));
+    Array.from(new Set(["public", "corabase", ...collections.map(c => (c.schema as string) ?? "public")]));
 
 // pgvector's image, not the suites' Alpine default: the reference fixture
 // declares a vector property. Scoped to this script — pointing the shared
@@ -233,7 +233,7 @@ try {
         FROM information_schema.table_constraints tc
         JOIN information_schema.key_column_usage kcu ON kcu.constraint_name = tc.constraint_name
         JOIN information_schema.constraint_column_usage ccu ON ccu.constraint_name = tc.constraint_name
-        WHERE tc.constraint_type = 'FOREIGN KEY' AND tc.table_schema <> 'cora'
+        WHERE tc.constraint_type = 'FOREIGN KEY' AND tc.table_schema <> 'corabase'
     `);
     for (const fk of ownedKeys.rows) {
         // Junctions are populated below, as whole rows.

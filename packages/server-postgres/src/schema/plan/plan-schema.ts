@@ -19,7 +19,8 @@
  * lands once, with the table and the column named.
  */
 import {
-    CORABASE_SCHEMA,
+    CORABASE_FUNCTION_SCHEMA,
+    CORABASE_TABLE_SCHEMA,
     type SecurityRule,
     type ColumnType,
     type CompiledTable,
@@ -636,7 +637,7 @@ export function planSchema(compiledTables: readonly CompiledTable[], options: Pl
         const declared = declaredSchemaOf(descriptor);
         return declared === undefined ? [] : [declared];
     })));
-    const schemas = Array.from(new Set([CORABASE_SCHEMA, ...declaredSchemas]));
+    const schemas = Array.from(new Set([CORABASE_FUNCTION_SCHEMA, CORABASE_TABLE_SCHEMA, ...declaredSchemas]));
 
     // ── Enum types ───────────────────────────────────────────────────────────
     // The name is derived from table + column, so two tables mapped onto the
@@ -1509,7 +1510,7 @@ function planJunctionTable(
     // Junctions live in `public`, full stop — `resolveTableJunctions` says so,
     // so it is where the tables are created and where the derived RLS
     // policies are applied. Inheriting the endpoint's schema put the junction
-    // of any m2m onto `users` in `cora` while its policies were still created
+    // of any m2m onto `users` in `corabase` while its policies were still created
     // against `public.<junction>`: RLS enabled on one table, rows in another.
     const schema = junction.schema;
     const target = targetOf(relation.target);

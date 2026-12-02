@@ -3,7 +3,7 @@
  *
  * ## Why this exists
  *
- * Three different code paths create `cora.users`, and before this module they
+ * Three different code paths create `corabase.users`, and before this module they
  * disagreed about it:
  *
  * | column           | `db push` (generator) | `ensureAuthTablesExist` | `ensureTables` |

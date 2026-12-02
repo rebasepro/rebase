@@ -1,7 +1,7 @@
 /**
  * An account imported with its old id signs in, as that id.
  *
- * The Triptelier migration inserted its Supabase users into `cora.users` by
+ * The Triptelier migration inserted its Supabase users into `corabase.users` by
  * SQL, keeping their uuids so every `owner_id` still matched; whether such a
  * row could sign in was never tried. Here the import goes through
  * `POST /admin/users/import`, and the account then completes a magic link and
@@ -93,7 +93,7 @@ describe("an imported account signs in under its imported id", () => {
         expect(status).toBe(200);
         expect(json).toMatchObject({ created: 2, skipped: 0, failed: 0 });
         const { rows } = await pglite.query<{ id: string; email: string; password_hash: string | null; email_verified: boolean; roles: string[]; created_at: Date }>(
-            "SELECT id, email, password_hash, email_verified, roles, created_at FROM cora.users WHERE id = $1", [SUPABASE_ID]
+            "SELECT id, email, password_hash, email_verified, roles, created_at FROM corabase.users WHERE id = $1", [SUPABASE_ID]
         );
         expect(rows).toHaveLength(1);
         expect(rows[0]).toMatchObject({ email: "agency@triptelier.test", password_hash: null, email_verified: true, roles: ["agency"] });
@@ -105,7 +105,7 @@ describe("an imported account signs in under its imported id", () => {
             users: [{ id: SUPABASE_ID, email: "agency@triptelier.test", displayName: "Changed" }]
         }, SERVICE_KEY);
         expect(again.json).toMatchObject({ created: 0, skipped: 1 });
-        const { rows: after } = await pglite.query<{ display_name: string | null }>("SELECT display_name FROM cora.users WHERE id = $1", [SUPABASE_ID]);
+        const { rows: after } = await pglite.query<{ display_name: string | null }>("SELECT display_name FROM corabase.users WHERE id = $1", [SUPABASE_ID]);
         expect(after[0].display_name).toBeNull();
     });
 
@@ -117,7 +117,7 @@ describe("an imported account signs in under its imported id", () => {
         expect(signedIn.status).toBe(200);
         expect(signedIn.json.user).toMatchObject({ uid: SUPABASE_ID, email: "agency@triptelier.test", emailVerified: true });
         expect(signedIn.json.user && "roles" in signedIn.json.user ? signedIn.json.user.roles : undefined).toEqual(["agency"]);
-        const { rows } = await pglite.query<{ n: number }>("SELECT count(*)::int AS n FROM cora.refresh_tokens WHERE uid = $1", [SUPABASE_ID]);
+        const { rows } = await pglite.query<{ n: number }>("SELECT count(*)::int AS n FROM corabase.refresh_tokens WHERE uid = $1", [SUPABASE_ID]);
         expect(rows[0].n).toBe(1);
     });
 
@@ -143,7 +143,7 @@ describe("an imported account signs in under its imported id", () => {
             users: [{ id, email, emailVerified: true, passwordHash: encrypted }]
         }, SERVICE_KEY);
         expect(imported.json).toMatchObject({ created: 1, failed: 0 });
-        const stored = async () => (await pglite.query<{ password_hash: string | null }>("SELECT password_hash FROM cora.users WHERE id = $1", [id])).rows[0].password_hash;
+        const stored = async () => (await pglite.query<{ password_hash: string | null }>("SELECT password_hash FROM corabase.users WHERE id = $1", [id])).rows[0].password_hash;
         expect(await stored()).toBe(encrypted);
 
         expect((await post<Session>("/auth/login", { email, password: "wrong-Passw0rd" })).status).toBe(401);
@@ -169,8 +169,8 @@ describe("a users table keyed by uuid", () => {
         // A project's own users table, keyed by uuid; the boot adds the
         // columns auth needs and keys every auth table's `uid` the same way.
         await pglite.exec(`
-            CREATE SCHEMA cora;
-            CREATE TABLE cora.users (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL UNIQUE);
+            CREATE SCHEMA cora; CREATE SCHEMA IF NOT EXISTS corabase;
+            CREATE TABLE corabase.users (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL UNIQUE);
         `);
         const db = pgliteNodePg(pglite);
         await ensureAuthTablesExist(db);

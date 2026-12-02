@@ -1,7 +1,7 @@
 /**
  * `cora db push` and server boot stamp the same schema version.
  *
- * Both record which tables provisioned a database (`cora.schema_meta`,
+ * Both record which tables provisioned a database (`corabase.schema_meta`,
  * `collections_schema_version`), and every process compares itself against
  * that row. The server computes it from the compiled descriptors of the
  * tables it provisions in the default database; a push that computed it any

@@ -210,7 +210,7 @@ export interface ColumnPlan {
      *
      * Two producers. `auth-users-columns` is the single description of what an
      * auth user table's columns must be — three code paths create
-     * `cora.users` and they disagreed about `email`'s nullability and
+     * `corabase.users` and they disagreed about `email`'s nullability and
      * `roles`'s default until that module existed. And the generated search
      * columns, whose `tsvector GENERATED ALWAYS AS (…) STORED` is one string in
      * `search-column`, shared with the `ADD COLUMN` in `search.sql`.
@@ -453,13 +453,13 @@ export interface ViewPlan {
  * their committed copies and a reordering reads as a change.
  */
 export interface SchemaPlan {
-    /** `CREATE SCHEMA IF NOT EXISTS` targets, `cora` first. */
+    /** `CREATE SCHEMA IF NOT EXISTS` targets, `cora` and `corabase` first. */
     schemas: string[];
     /**
-     * The schemas collections declared, without `cora`.
+     * The schemas tables declared (`corabase` when one is declared there).
      *
-     * The SQL file creates `cora` unconditionally — the RLS helpers live in
-     * it, and a schema in Atlas's replayed state but absent from the desired one
+     * The SQL file creates `cora` and `corabase` unconditionally — the RLS
+     * helpers live in one, Atlas's revision table in the other, and a schema in Atlas's replayed state but absent from the desired one
      * gets a `DROP SCHEMA … CASCADE` planned against it, which would take the
      * auth tables. The Drizzle file declares only what a collection asked for,
      * because a `pgSchema` variable nothing uses is dead code.
