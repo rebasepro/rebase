@@ -1,5 +1,5 @@
 ---
-sourceHash: 6287e313209f8143
+sourceHash: c0532969a0e52f15
 title: Notifiche push
 sidebar_label: Notifiche push
 description: Web Push per i browser dei tuoi utenti — Chrome, Firefox, Edge e Safari su iPhone, iPad e Mac — inviate da funzioni e cron job con corabase.push.
@@ -54,7 +54,7 @@ Genera una coppia una sola volta con `npx web-push generate-vapid-keys` e conser
 
 `CORABASE_VAPID_SUBJECT` è un indirizzo `mailto:` o un URL `https://`. Apple rifiuta i messaggi senza un valore valido. Se non è impostato, viene utilizzata l'origine di `CORABASE_PUBLIC_URL` quando questa è `https`.
 
-**In fase di sviluppo** puoi saltare tutto questo. Senza chiavi impostate, il server genera una coppia, la mantiene in `.rebase-dev-secrets.json` in modo che le sottoscrizioni sopravvivano al riavvio, e registra una riga di log indicandolo. **In produzione** non viene generato nulla. Il push rimane disattivato, il log di avvio indica le variabili da impostare, `/api/push/*` risponde `503 PUSH_NOT_CONFIGURED`, e ogni tentativo di invio genera lo stesso messaggio di errore.
+**In fase di sviluppo** puoi saltare tutto questo. Senza chiavi impostate, il server genera una coppia, la mantiene in `.corabase-dev-secrets.json` in modo che le sottoscrizioni sopravvivano al riavvio, e registra una riga di log indicandolo. **In produzione** non viene generato nulla. Il push rimane disattivato, il log di avvio indica le variabili da impostare, `/api/push/*` risponde `503 PUSH_NOT_CONFIGURED`, e ogni tentativo di invio genera lo stesso messaggio di errore.
 
 ## Nel browser
 

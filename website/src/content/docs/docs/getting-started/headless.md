@@ -136,7 +136,7 @@ already:
 import { createCorabaseClient } from "@corabase/client";
 
 // The URL `cora dev` printed, or your deployment's. `pnpm example` reads it
-// from `.rebase-dev-url` when the variable is unset.
+// from `.corabase-dev-url` when the variable is unset.
 const corabase = createCorabaseClient({ baseUrl: process.env.CORABASE_URL! });
 
 const { data: posts } = await corabase.data.table("posts").find({

@@ -1,5 +1,5 @@
 ---
-sourceHash: f05136abfa36c75f
+sourceHash: f1e6259032c5f3f8
 slug: fr/docs/troubleshooting
 title: Dépannage
 description: Les erreurs qui empêchent un backend Corabase de démarrer ou de répondre — base de données inaccessible, mauvais identifiants, extension manquante, refus RLS, dérive de schéma, port occupé, fonction qui ne se charge pas — et à quoi ressemble chacune d'entre elles.
@@ -176,7 +176,7 @@ qui a été modifié sans régénération : exécutez `cora schema generate` et 
 
 ```
 Error: EOF
-✗ atlas schema apply --to file://.rebase/sql/schema.sql --dry-run failed.
+✗ atlas schema apply --to file://.corabase/sql/schema.sql --dry-run failed.
 ```
 
 La base de données de développement gérée accepte un nombre limité de connexions simultanées, et

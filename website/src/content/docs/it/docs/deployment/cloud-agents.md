@@ -1,5 +1,5 @@
 ---
-sourceHash: 76627faf221cf018
+sourceHash: 571c919cdc1afd0d
 title: CI, agenti e backend riscattabili
 sidebar_label: CI e agenti
 description: Esegui il deploy su Corabase Cloud da CI o da un agente con un token limitato invece di una password, e consenti a un agente di effettuare il provisioning di un backend live senza account che una persona potrà riscattare in seguito.
@@ -133,7 +133,7 @@ a quel singolo progetto: esegue deploy, legge log e metriche, imposta variabili 
 ed esegue `db info`. Non legge alcun dato segreto in risposta: né il valore di una variabile (inclusa
 la service key), né la password del database, e non può aprire
 `db connect` o una preview. Viene conservato in
-`~/.rebase/credentials.json`, mai nel repository, e i comandi `cora cloud`
+`~/.corabase/credentials.json`, mai nel repository, e i comandi `cora cloud`
 nella directory collegata lo utilizzano autonomamente. `CORABASE_TOKEN`, se impostato,
 ha comunque la precedenza se detiene uno scope su quel progetto, e tali comandi avviseranno
 che è stato utilizzato; se non ne detiene alcuno (un token di CI creato per altri progetti), viene utilizzato il token

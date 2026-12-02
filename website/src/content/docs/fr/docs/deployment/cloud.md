@@ -1,5 +1,5 @@
 ---
-sourceHash: 906a15e30482b1ab
+sourceHash: 45a6524db2d99aac
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: Corabase Cloud est le même Corabase, opéré pour vous. Présentation, association et déploiement d'un projet, et ce que la bêta privée n'inclut pas encore.
@@ -47,7 +47,7 @@ cora cloud projects create --name "My app" --subdomain my-app --link
 
 `login` ouvre la console dans votre navigateur et affiche un code court. Vérifiez que
 la console affiche le même code et approuvez-y la connexion : le terminal
-récupère la session et l'enregistre dans `~/.rebase/credentials.json`. Si vous n'êtes
+récupère la session et l'enregistre dans `~/.corabase/credentials.json`. Si vous n'êtes
 pas connecté à la console, connectez-vous-y d'abord avec le moyen de votre choix,
 y compris Google et GitHub. Via SSH, `cora cloud login --no-browser` affiche le lien
 à ouvrir sur votre propre machine.
@@ -59,9 +59,9 @@ un. **Le sous-domaine n'est pas modifiable par la suite :** c'est l'hôte
 `<slug>.corabase.net` sur lequel le projet répond, choisissez-le donc avec soin.
 
 `--link` associe ce répertoire au projet au sein du même appel, évitant ainsi une
-étape `link` séparée. Elle génère le fichier `.rebase/cloud.json`, qui enregistre l'identifiant du projet
+étape `link` séparée. Elle génère le fichier `.corabase/cloud.json`, qui enregistre l'identifiant du projet
 et son slug. Ce fichier n'est pas un secret et ne constitue pas vos identifiants — ceux-ci
-résident dans `~/.rebase/credentials.json`, écrit par `login`.
+résident dans `~/.corabase/credentials.json`, écrit par `login`.
 
 Il est toutefois commité avec le code, de sorte qu'un dépôt cloné peut désigner n'importe quel
 plan de contrôle. Lorsque l'hôte provient uniquement de ce fichier et qu'il ne s'agit ni de celui

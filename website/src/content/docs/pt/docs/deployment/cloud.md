@@ -1,5 +1,5 @@
 ---
-sourceHash: 906a15e30482b1ab
+sourceHash: 45a6524db2d99aac
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: O Corabase Cloud é o mesmo Corabase, operado para você. O que é, como um projeto se conecta e faz deploy, e o que o beta privado ainda não inclui.
@@ -37,11 +37,11 @@ cora cloud billing setup
 cora cloud projects create --name "My app" --subdomain my-app --link
 ```
 
-O comando `login` abre o console no seu navegador e imprime um código curto. Verifique se o console exibe o mesmo código e aprove o login por lá: o terminal captura a sessão e a grava em `~/.rebase/credentials.json`. Se você não estiver conectado ao console, faça login lá primeiro usando o método de sua preferência, incluindo Google e GitHub. Via SSH, `cora cloud login --no-browser` imprime o link para abrir em sua própria máquina.
+O comando `login` abre o console no seu navegador e imprime um código curto. Verifique se o console exibe o mesmo código e aprove o login por lá: o terminal captura a sessão e a grava em `~/.corabase/credentials.json`. Se você não estiver conectado ao console, faça login lá primeiro usando o método de sua preferência, incluindo Google e GitHub. Via SSH, `cora cloud login --no-browser` imprime o link para abrir em sua própria máquina.
 
 `projects create` não recebe argumentos posicionais. O nome e o subdomínio são flags, e ambos são obrigatórios — no terminal, eles serão solicitados interativamente, e uma execução headless que omita qualquer um deles sairá com `input_required` em vez de inventar um. **O subdomínio não pode ser editado posteriormente:** é o host `<slug>.corabase.net` no qual o projeto responde, portanto escolha-o com atenção.
 
-`--link` vincula este diretório ao projeto na mesma chamada, de modo que não há uma etapa de `link` separada. Ele grava o arquivo `.rebase/cloud.json`, que registra o id e o slug do projeto. Esse arquivo não é um segredo e não contém suas credenciais — elas ficam em `~/.rebase/credentials.json`, gravadas pelo `login`.
+`--link` vincula este diretório ao projeto na mesma chamada, de modo que não há uma etapa de `link` separada. Ele grava o arquivo `.corabase/cloud.json`, que registra o id e o slug do projeto. Esse arquivo não é um segredo e não contém suas credenciais — elas ficam em `~/.corabase/credentials.json`, gravadas pelo `login`.
 
 No entanto, ele é commitado com o código, de forma que um repositório clonado pode apontar para qualquer control plane. Quando o host provém apenas desse arquivo, e não é o da própria plataforma nem um no qual você já tenha feito login anteriormente, o `login` o identifica e solicita confirmação antes de enviar seu e-mail e senha para lá. Sem um terminal, ou com `--json`, ele recusa a operação com `unknown_control_plane`; passe `--url <host>` (ou defina `CORABASE_CLOUD_URL`) para fazer login deliberadamente nesse destino.
 

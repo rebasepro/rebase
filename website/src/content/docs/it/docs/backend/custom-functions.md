@@ -1,5 +1,5 @@
 ---
-sourceHash: 4d39d684171078d4
+sourceHash: 21102c5140115074
 title: Custom Functions
 sidebar_label: Custom Functions
 description: Aggiungi endpoint API Hono personalizzati insieme alle tue route CRUD di Corabase. Individuazione automatica da una directory, con accesso completo all'istanza backend.
@@ -241,7 +241,7 @@ export default defineFunction((app) => {
 
 La lettura è aggiornata a ogni richiesta: un provider collegato dal chiamante pochi istanti prima sarà visibile nella sua richiesta successiva, senza dover attendere il rinnovo del token. La prima chiamata all'interno di una richiesta richiede due ricerche con chiave, eseguite contestualmente. Le chiamate successive nella stessa richiesta riutilizzano il risultato, mentre una richiesta che non lo chiama mai non comporta alcun costo.
 
-Restituisce `undefined` per un chiamante anonimo, per un chiamante tramite chiave di servizio o chiave API che non agisce per conto di alcun account e per un account non più esistente. Restituisce inoltre `undefined` su un backend i cui account risiedono presso un [auth adapter](/docs/backend/auth-adapters/) esterno: in tal caso, interroga direttamente quel provider. Quando un amministratore invia l'intestazione `x-rebase-impersonate`, restituisce l'account impersonato.
+Restituisce `undefined` per un chiamante anonimo, per un chiamante tramite chiave di servizio o chiave API che non agisce per conto di alcun account e per un account non più esistente. Restituisce inoltre `undefined` su un backend i cui account risiedono presso un [auth adapter](/docs/backend/auth-adapters/) esterno: in tal caso, interroga direttamente quel provider. Quando un amministratore invia l'intestazione `x-corabase-impersonate`, restituisce l'account impersonato.
 
 ### Proteggere le route
 

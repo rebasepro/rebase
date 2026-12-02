@@ -1,5 +1,5 @@
 ---
-sourceHash: 4f6313b3831eb55f
+sourceHash: 829431fd577df0f1
 title: Une application en cours d'exécution
 sidebar_label: Une application en cours d'exécution
 description: Commandes CLI qui interagissent avec une application Corabase en cours d'exécution via son API — lignes, utilisateurs, tâches cron, journaux, fonctions, fichiers, le simulateur RLS — sur cora dev, un serveur spécifié ou un projet Corabase Cloud.
@@ -19,7 +19,7 @@ Ces commandes communiquent avec une application en cours d'exécution via sa pro
 | `--session` | Envoyer la session utilisateur enregistrée par `cora auth login` pour ce serveur |
 | `--anon` | N'envoyer rien : ce qu'obtient un visiteur |
 
-Rien d'autre n'est deviné : sans `CORABASE_BASE_URL` ni `cora dev` en cours d'exécution, une commande refuse d'agir plutôt que d'envoyer la clé de service à n'importe quel processus écoutant sur un port. Le `cora dev` actif est celui dont le processus est vivant, sur le port annoncé par son backend (`.rebase/dev.json`, sinon le fichier propre au backend `.rebase/state.json`) ; `.rebase-dev-url` est réservé à vos scripts, et une exécution interrompue le laisse sur place, aucune commande ne le lit donc. Chaque commande accepte `--json` (et produit du JSON dès que stdout n'est pas un terminal, tout comme `cora cloud`) ainsi que `--yes`, qui valide la confirmation demandée par toute action destructrice ; en l'absence de terminal, elle refuse d'agir avec `confirmation_required` au lieu d'afficher une invite.
+Rien d'autre n'est deviné : sans `CORABASE_BASE_URL` ni `cora dev` en cours d'exécution, une commande refuse d'agir plutôt que d'envoyer la clé de service à n'importe quel processus écoutant sur un port. Le `cora dev` actif est celui dont le processus est vivant, sur le port annoncé par son backend (`.corabase/dev.json`, sinon le fichier propre au backend `.corabase/state.json`) ; `.corabase-dev-url` est réservé à vos scripts, et une exécution interrompue le laisse sur place, aucune commande ne le lit donc. Chaque commande accepte `--json` (et produit du JSON dès que stdout n'est pas un terminal, tout comme `cora cloud`) ainsi que `--yes`, qui valide la confirmation demandée par toute action destructrice ; en l'absence de terminal, elle refuse d'agir avec `confirmation_required` au lieu d'afficher une invite.
 
 `cora api-keys`, `cora storage orphans|move` et `cora schema reconcile` acceptent les mêmes options.
 
@@ -192,7 +192,7 @@ Le simulateur ne répond qu'à la session propre d'un administrateur et jamais �
 
 ## `cora auth login`, `emails` et `keys`
 
-Certaines routes ne répondent qu'à une personne et jamais à une machine : le simulateur RLS, les clés personnelles, l'application de schéma en direct. `cora auth login` permet de se connecter à une application en cours d'exécution — via le navigateur lorsque le serveur propose l'authentification par appareil, sinon avec `--email` et un mot de passe (`--code` pour un second facteur) — et conserve la session dans `~/.rebase/sessions.json`, par serveur, jamais dans le projet. `auth whoami` indique l'identité sous laquelle le serveur vous reconnaît et les portées dont vous disposez ; `auth logout` met également fin à la session.
+Certaines routes ne répondent qu'à une personne et jamais à une machine : le simulateur RLS, les clés personnelles, l'application de schéma en direct. `cora auth login` permet de se connecter à une application en cours d'exécution — via le navigateur lorsque le serveur propose l'authentification par appareil, sinon avec `--email` et un mot de passe (`--code` pour un second facteur) — et conserve la session dans `~/.corabase/sessions.json`, par serveur, jamais dans le projet. `auth whoami` indique l'identité sous laquelle le serveur vous reconnaît et les portées dont vous disposez ; `auth logout` met également fin à la session.
 
 ```bash
 cora auth login --email you@example.com

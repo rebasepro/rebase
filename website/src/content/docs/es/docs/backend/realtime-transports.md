@@ -1,5 +1,5 @@
 ---
-sourceHash: 7c058d1e9d8e796f
+sourceHash: 95d959d8becea7d5
 title: Tiempo real entre instancias
 sidebar_label: Tiempo real entre instancias
 description: "Cómo los canales de broadcast y presencia sobreviven a más de un proceso de servidor: el bus LISTEN/NOTIFY, qué posee cada instancia y cómo escribir tu propio transporte."
@@ -17,7 +17,7 @@ Debido a que los gestores de pools de conexiones (connection poolers) como **pgB
 
 ### Mecánica de notificaciones y estructura del payload
 
-Con la [captura de cambios en la base de datos](/docs/backend/realtime-cdc/) activa (el valor predeterminado siempre que el rol de la base de datos pueda crear triggers), cada instancia escucha cada commit en el canal `rebase_cdc` y no se envía nada de lo que se describe a continuación. Sin ella, cuando se modifica un registro en la Instancia A, esta transmite una notificación en el canal `rebase_entity_changes`. Para minimizar la sobrecarga en la base de datos y el ancho de banda de la red, el payload de la notificación se mantiene extremadamente compacto:
+Con la [captura de cambios en la base de datos](/docs/backend/realtime-cdc/) activa (el valor predeterminado siempre que el rol de la base de datos pueda crear triggers), cada instancia escucha cada commit en el canal `cora_cdc` y no se envía nada de lo que se describe a continuación. Sin ella, cuando se modifica un registro en la Instancia A, esta transmite una notificación en el canal `cora_entity_changes`. Para minimizar la sobrecarga en la base de datos y el ancho de banda de la red, el payload de la notificación se mantiene extremadamente compacto:
 
 ```json
 {

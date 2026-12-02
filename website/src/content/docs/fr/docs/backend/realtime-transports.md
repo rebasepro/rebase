@@ -1,5 +1,5 @@
 ---
-sourceHash: 7c058d1e9d8e796f
+sourceHash: 95d959d8becea7d5
 title: Le temps réel entre instances
 sidebar_label: Temps réel entre instances
 description: "Comment les canaux de diffusion et la présence fonctionnent à travers plusieurs processus serveur : le bus LISTEN/NOTIFY, les responsabilités de chaque instance et l'écriture de votre propre transport."
@@ -17,7 +17,7 @@ Comme les gestionnaires de pools de connexions tels que **pgBouncer** ne prennen
 
 ### Mécanique des notifications et structure de la charge utile (payload)
 
-Lorsque la [capture des modifications de base de données (CDC)](/docs/backend/realtime-cdc/) est active — ce qui est le cas par défaut dès que le rôle de la base de données peut créer des déclencheurs (triggers) —, chaque instance écoute chaque commit sur le canal `rebase_cdc`, et rien de ce qui suit n'est envoyé. Sans cela, lorsqu'un enregistrement est modifié sur l'Instance A, elle diffuse une notification sur le canal `rebase_entity_changes`. Pour minimiser la charge sur la base de données et la bande passante réseau, la charge utile de la notification est maintenue extrêmement compacte :
+Lorsque la [capture des modifications de base de données (CDC)](/docs/backend/realtime-cdc/) est active — ce qui est le cas par défaut dès que le rôle de la base de données peut créer des déclencheurs (triggers) —, chaque instance écoute chaque commit sur le canal `cora_cdc`, et rien de ce qui suit n'est envoyé. Sans cela, lorsqu'un enregistrement est modifié sur l'Instance A, elle diffuse une notification sur le canal `cora_entity_changes`. Pour minimiser la charge sur la base de données et la bande passante réseau, la charge utile de la notification est maintenue extrêmement compacte :
 
 ```json
 {

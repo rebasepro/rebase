@@ -1,5 +1,5 @@
 ---
-sourceHash: 1fd80fed12c9084f
+sourceHash: a8616cf359e8bd07
 title: Autenticação
 sidebar_label: Autenticação
 description: Configure a autenticação JWT, provedores OAuth, e-mail SMTP, proteção contra bots e a tabela de usuários no backend do Corabase.
@@ -356,7 +356,7 @@ Na primeira inicialização, o Corabase provisiona automaticamente o schema `cor
 - **`cora.recovery_codes`** — Códigos de backup/recuperação de multifator com hash.
 - **`cora.app_config`** — Armazenamento chave-valor para configurações do sistema.
 
-Tokens que expiram — links de redefinição, magic links e códigos de e-mail, refresh tokens, desafios MFA — são excluídos uma vez por hora após expirarem. A limpeza (sweep) é executada nos processos que detêm os temporizadores (todas as roles, exceto `functions`, em uma implantação dividida, a menos que `CORABASE_CRON_SCHEDULER=false` os remova da `api`) e em uma única instância do cluster: cada hora é reivindicada em `cora.cron_claims` sob o ID de tarefa `rebase:auth:expired-tokens`, assim como um slot de cron. Com `cronPersistence: false`, não há tabela de reivindicações (claims), e todas essas instâncias executam a limpeza. Um token expirado é recusado quando apresentado, independentemente de a limpeza ter sido executada ou não; a limpeza serve apenas para evitar o crescimento das tabelas.
+Tokens que expiram — links de redefinição, magic links e códigos de e-mail, refresh tokens, desafios MFA — são excluídos uma vez por hora após expirarem. A limpeza (sweep) é executada nos processos que detêm os temporizadores (todas as roles, exceto `functions`, em uma implantação dividida, a menos que `CORABASE_CRON_SCHEDULER=false` os remova da `api`) e em uma única instância do cluster: cada hora é reivindicada em `cora.cron_claims` sob o ID de tarefa `corabase:auth:expired-tokens`, assim como um slot de cron. Com `cronPersistence: false`, não há tabela de reivindicações (claims), e todas essas instâncias executam a limpeza. Um token expirado é recusado quando apresentado, independentemente de a limpeza ter sido executada ou não; a limpeza serve apenas para evitar o crescimento das tabelas.
 
 ## Inicialização do primeiro usuário (Bootstrap)
 

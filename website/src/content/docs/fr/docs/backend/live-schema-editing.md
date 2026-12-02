@@ -1,5 +1,5 @@
 ---
-sourceHash: e4f3ce0f05ce3f4a
+sourceHash: 05f4c58f92b20282
 title: Modification de schéma en direct
 description: Créez et modifiez des tables sur un backend en cours d'exécution — la modification est écrite dans backend/schema, d'abord commitée dans votre dépôt, puis appliquée.
 ---
@@ -222,7 +222,7 @@ répertoire schema jusqu'au `corabase.json` le plus proche. Un projet sans
 `corabase.json` conserve les chemins simples.
 
 Aucun SQL n'est inclus dans le commit. `cora db push` et `cora db generate` écrivent le
-leur à partir des tables à chaque exécution, dans `.rebase/sql/`, qui est ignoré par git (gitignored).
+leur à partir des tables à chaque exécution, dans `.corabase/sql/`, qui est ignoré par git (gitignored).
 
 Le message de commit décrit le changement plutôt que de simplement l'annoncer, et il est
 attribué à la personne qui l'a effectué, via le nom d'affichage et l'adresse e-mail du compte

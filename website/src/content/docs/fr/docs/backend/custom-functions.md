@@ -1,5 +1,5 @@
 ---
-sourceHash: 4d39d684171078d4
+sourceHash: 21102c5140115074
 title: Fonctions personnalisées
 sidebar_label: Fonctions personnalisées
 description: Ajoutez des points de terminaison d'API Hono personnalisés aux côtés de vos routes CRUD Corabase. Détectés automatiquement à partir d'un répertoire, avec un accès complet à l'instance backend.
@@ -233,7 +233,7 @@ export default defineFunction((app) => {
 
 La lecture est actualisée pour chaque requête : un fournisseur lié par l'appelant un instant auparavant apparaît dès sa requête suivante, sans attendre le renouvellement du jeton. Le premier appel dans une requête nécessite deux recherches par clé, effectuées simultanément. Les appels ultérieurs dans la même requête réutilisent le résultat, et une requête qui ne l'appelle jamais ne coûte rien.
 
-Elle renvoie `undefined` pour un appelant anonyme, pour un appelant utilisant une clé de service ou une clé d'API n'agissant en tant qu'aucun compte, ainsi que pour un compte qui n'existe plus. Elle renvoie également `undefined` sur un backend dont les comptes résident auprès d'un [adaptateur d'authentification](/docs/backend/auth-adapters/) externe : interrogez ce fournisseur à la place. Lorsqu'un administrateur transmet `x-rebase-impersonate`, elle renvoie le compte usurpé.
+Elle renvoie `undefined` pour un appelant anonyme, pour un appelant utilisant une clé de service ou une clé d'API n'agissant en tant qu'aucun compte, ainsi que pour un compte qui n'existe plus. Elle renvoie également `undefined` sur un backend dont les comptes résident auprès d'un [adaptateur d'authentification](/docs/backend/auth-adapters/) externe : interrogez ce fournisseur à la place. Lorsqu'un administrateur transmet `x-corabase-impersonate`, elle renvoie le compte usurpé.
 
 ### Protéger les routes
 

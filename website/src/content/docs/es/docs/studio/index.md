@@ -1,5 +1,5 @@
 ---
-sourceHash: 5a7d54276118533b
+sourceHash: 4ad6e9020dfc62c3
 title: Herramientas de Studio
 sidebar_label: Studio
 description: Corabase Studio proporciona herramientas para desarrolladores para consultas SQL, scripts en JavaScript, gestión de directivas RLS, un diagrama de esquema y exploración de almacenamiento.
@@ -30,7 +30,7 @@ El panel tiene dos modos — `"cms" | "studio"`:
 
 Alterne entre ellos con el controlador de modo de administración o el interruptor
 del menú lateral. El modo elegido se guarda en `localStorage` bajo
-`rebase-admin-mode`; un navegador que haya usado el panel antes de la versión
+`corabase-admin-mode`; un navegador que haya usado el panel antes de la versión
 0.17.0 conservará el valor antiguo `"content"` y se migrará a `"cms"` al leerlo.
 
 ## Herramientas integradas de Studio

@@ -1,5 +1,5 @@
 ---
-sourceHash: 76627faf221cf018
+sourceHash: 571c919cdc1afd0d
 title: CI, agents et backends revendiquables
 sidebar_label: CI et agents
 description: Déployez sur Corabase Cloud depuis une CI ou un agent avec un jeton restreint plutôt qu'un mot de passe, et laissez un agent provisionner un backend actif sans compte qu'une personne pourra revendiquer plus tard.
@@ -133,7 +133,7 @@ ce seul projet : il permet de déployer, de lire les logs et les métriques, de 
 et d'exécuter `db info`. Il ne peut rien lire de secret en retour : ni la valeur d'une variable (clé de
 service incluse), ni le mot de passe de la base de données, et il ne peut pas ouvrir
 `db connect` ni une preview. Il est conservé dans
-`~/.rebase/credentials.json`, jamais dans le dépôt, et les commandes `cora cloud`
+`~/.corabase/credentials.json`, jamais dans le dépôt, et les commandes `cora cloud`
 exécutées dans le répertoire associé l'utilisent automatiquement. `CORABASE_TOKEN`, lorsqu'il est défini,
 reste prioritaire s'il détient un scope sur ce projet, et ces commandes avertissent de son utilisation ;
 s'il n'en détient aucun (comme un jeton de CI créé pour d'autres projets), le jeton propre au projet

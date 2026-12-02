@@ -1,5 +1,5 @@
 ---
-sourceHash: 7126782547d8c2d3
+sourceHash: 69468c95f1ab107f
 title: Arquivos de Instruções de IA
 sidebar_label: Arquivos de Instruções de IA
 description: Todo projeto Corabase estruturado inclui o ai-instructions.md mais arquivos de ponteiro para Claude, Cursor, Windsurf, Copilot e AGENTS.md que contêm as cinco regras que os assistentes mais quebram — uma única fonte da verdade, muitos nomes de arquivo.
@@ -74,7 +74,7 @@ do próprio projeto, uma devDependency fixada com a CLI (`npx --no corabase-mcp`
 
 `CORABASE_PROJECT_DIR` é `"."`, não um caminho absoluto: o cliente inicia o servidor
 na raiz do projeto, e um caminho absoluto é a única linha desse arquivo que
-não pode ser commitada. Ele está lá porque `~/.rebase/projects.json` tem escopo em nível de máquina — um projeto que não especifica seu próprio diretório recorre a
+não pode ser commitada. Ele está lá porque `~/.corabase/projects.json` tem escopo em nível de máquina — um projeto que não especifica seu próprio diretório recorre a
 qualquer que tenha sido o último projeto persistido nessa máquina. Consulte
 [a ordem de precedência](/docs/ai/mcp#which-directory-it-acts-on).
 

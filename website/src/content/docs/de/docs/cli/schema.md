@@ -1,5 +1,5 @@
 ---
-sourceHash: 3033f785f4aa84fe
+sourceHash: 0a5bae5c2045b81e
 title: Schema-Generierung
 sidebar_label: Schema-Generierung
 description: Generieren Sie Drizzle-ORM-Schemas aus den Tabellen in backend/schema, erstellen Sie SQL-Migrationen, introspektieren Sie eine bestehende Datenbank in defineTable-Dateien und halten Sie Ihre Datenbank mit der Corabase-CLI synchron.
@@ -233,7 +233,7 @@ cora db push
   `<db>_dev_diff`-Datenbank
 - `--dry-run` schreibt nichts im Projekt: `src/schema.generated.ts` bleibt unberührt, und die Kopien in
   `drizzle/*.sql`, die eine ältere Version committet hat, werden benannt, nicht gelöscht. Nur die Eingabe des Plans
-  wandert nach `.rebase/sql/`, was nicht committet wird
+  wandert nach `.corabase/sql/`, was nicht committet wird
 - Erstellt **keine** Migrationsdateien
 
 **Dauer der Ausführung.** Der Großteil der Zeit eines Pushs entfällt darauf, dass Atlas den Plan berechnet: Es
@@ -246,7 +246,7 @@ noch länger. Diese Zeit beansprucht Atlas, nicht Ihre Datenbank: Die umliegende
 RLS-Sperre, Suche, Trigger, Policies, Rolle — dauern bei dieser Größe über eine einzige Verbindung zu Ihrer
 Datenbank nur wenige Sekunden.
 
-**Dateien, die unterwegs generiert werden**, alle unter `.rebase/sql/` im Backend-Verzeichnis.
+**Dateien, die unterwegs generiert werden**, alle unter `.corabase/sql/` im Backend-Verzeichnis.
 `db push` und `db generate` schreiben bei jedem Durchlauf alle fünf Dateien aus Ihren Tabellen neu,
 bevor sie eine davon einlesen; eine committete Kopie würde also von nichts gelesen. Das Verzeichnis
 enthält eine eigene `.gitignore` und wird niemals committet.

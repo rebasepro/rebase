@@ -1,5 +1,5 @@
 ---
-sourceHash: 5f3e7ed06e242c1d
+sourceHash: 94574fe8e169da80
 title: Apenas backend (headless)
 sidebar_label: Apenas backend
 description: Execute o Corabase como um Backend-as-a-Service headless sobre o seu próprio PostgreSQL — uma API REST, autenticação, armazenamento e tempo real, sem painel de administração e sem backend/schema.
@@ -136,7 +136,7 @@ Ou com o cliente type-safe, que já é uma dependência do scaffold headless:
 import { createCorabaseClient } from "@corabase/client";
 
 // The URL `cora dev` printed, or your deployment's. `pnpm example` reads it
-// from `.rebase-dev-url` when the variable is unset.
+// from `.corabase-dev-url` when the variable is unset.
 const corabase = createCorabaseClient({ baseUrl: process.env.CORABASE_URL! });
 
 const { data: posts } = await corabase.data.table("posts").find({

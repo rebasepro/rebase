@@ -1,5 +1,5 @@
 ---
-sourceHash: 97fa1cd78b50cd31
+sourceHash: e67486f824f18b3f
 title: Realtime & WebSocket
 sidebar_label: Realtime
 description: Sincronizzazione dei dati in tempo reale, canali di broadcast e tracciamento della presenza tramite WebSocket.
@@ -23,7 +23,7 @@ La pipeline realtime si compone di tre fasi:
 └──────────────┘      └────────────────────┘      └──────────────┘
 ```
 
-Per i deployment multi-istanza, Corabase utilizza `LISTEN/NOTIFY` di PostgreSQL per propagare le modifiche tra le varie istanze del server. Questa operazione viene gestita automaticamente. Con l'[acquisizione delle modifiche a livello di database (CDC)](/docs/backend/realtime-cdc/) abilitata (impostazione predefinita ovunque il ruolo del database possa creare trigger), ogni istanza ascolta sul canale `rebase_cdc` su cui pubblicano i trigger di acquisizione, garantendo che una scrittura venga rilevata indipendentemente dal processo o dallo strumento che l'ha eseguita. Senza acquisizione, ogni istanza annuncia le proprie scritture sul canale `rebase_entity_changes`, e una connessione dedicata su ogni altra istanza le inoltra ai propri sottoscrittori locali.
+Per i deployment multi-istanza, Corabase utilizza `LISTEN/NOTIFY` di PostgreSQL per propagare le modifiche tra le varie istanze del server. Questa operazione viene gestita automaticamente. Con l'[acquisizione delle modifiche a livello di database (CDC)](/docs/backend/realtime-cdc/) abilitata (impostazione predefinita ovunque il ruolo del database possa creare trigger), ogni istanza ascolta sul canale `cora_cdc` su cui pubblicano i trigger di acquisizione, garantendo che una scrittura venga rilevata indipendentemente dal processo o dallo strumento che l'ha eseguita. Senza acquisizione, ogni istanza annuncia le proprie scritture sul canale `cora_entity_changes`, e una connessione dedicata su ogni altra istanza le inoltra ai propri sottoscrittori locali.
 
 ### Configurazione zero
 
@@ -224,7 +224,7 @@ L'ID di una sottoscrizione appartiene al socket: due client che denominano entra
 
 Un client può scomparire senza chiudere il proprio socket: un telefono perde il segnale, un laptop va in sospensione, un NAT dimentica la connessione. Non arrivando alcun frame di chiusura, nulla avvisa il server. Di conseguenza, il server invia un ping a ogni socket ogni 30 secondi e termina quelli che non hanno risposto entro il ping successivo, rilasciando così un client scomparso entro un minuto. I browser e l'SDK rispondono ai ping in autonomia; anche un client che interagisce direttamente con il protocollo deve rispondere, come fa la maggior parte delle librerie WebSocket.
 
-**Lato browser.** Un browser non può inviare un ping né rilevarne uno, quindi un socket semiaperto gli apparirà connesso all'infinito. L'SDK apre il socket con `?rebase_caps=heartbeat,channel_seq,cancel_sql`; un server che li riconosce risponde con `{"type":"hello","capabilities":[…],"heartbeatMs":30000}`, elencando le funzionalità supportate (`cancel_sql`: accetta il frame `CANCEL_SQL` della console SQL), e invia `{"type":"heartbeat"}` ogni 30 secondi; l'SDK chiude il socket e [si riconnette](#riconnessione-automatica) dopo due heartbeat mancati. A un client che non specifica nulla non viene inviato nessuno dei due, e un server precedente ignora il parametro, quindi un SDK che comunica con esso si comporta come prima.
+**Lato browser.** Un browser non può inviare un ping né rilevarne uno, quindi un socket semiaperto gli apparirà connesso all'infinito. L'SDK apre il socket con `?corabase_caps=heartbeat,channel_seq,cancel_sql`; un server che li riconosce risponde con `{"type":"hello","capabilities":[…],"heartbeatMs":30000}`, elencando le funzionalità supportate (`cancel_sql`: accetta il frame `CANCEL_SQL` della console SQL), e invia `{"type":"heartbeat"}` ogni 30 secondi; l'SDK chiude il socket e [si riconnette](#riconnessione-automatica) dopo due heartbeat mancati. A un client che non specifica nulla non viene inviato nessuno dei due, e un server precedente ignora il parametro, quindi un SDK che comunica con esso si comporta come prima.
 
 Un socket viene terminato anche quando più di 16&nbsp;MiB di frame inviati risultano ancora non letti. Questo accade con un client che non legge ciò che riceve, o che è talmente in ritardo che quanto leggerebbe sarebbe ormai obsoleto. Inoltre, quando i socket del server accumulano complessivamente più di 256&nbsp;MiB non letti (o un quarto del limite di memoria con cui opera il server, se inferiore), i socket con la maggiore quantità di dati non letti vengono terminati per primi, finché i restanti non rientrano nei limiti.
 

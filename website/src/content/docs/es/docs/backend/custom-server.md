@@ -1,5 +1,5 @@
 ---
-sourceHash: 775dad1d4f2bccc2
+sourceHash: 69d4e516d5972419
 title: Integración de servidor personalizado
 sidebar_label: Servidor personalizado
 description: Construya el backend de Corabase a partir de piezas públicas en su propio servidor — createCorabaseBackend, sus grupos de rutas, mount, attachRealtime y start — o embeba el controlador de Postgres en Express.
@@ -63,7 +63,7 @@ que utiliza `@corabase/server`, por lo que se instala una sola copia: mantenga a
 :::
 
 **Comportamientos clave:**
-- Genera `JWT_SECRET` y `CORABASE_SERVICE_KEY` en desarrollo cuando no están definidos, lo que le permite comenzar sin configuración manual, y los almacena en caché en `.rebase-dev-secrets.json` para que un reinicio no cierre la sesión de nadie.
+- Genera `JWT_SECRET` y `CORABASE_SERVICE_KEY` en desarrollo cuando no están definidos, lo que le permite comenzar sin configuración manual, y los almacena en caché en `.corabase-dev-secrets.json` para que un reinicio no cierre la sesión de nadie.
 - Bloquea los secretos generados automáticamente en producción; debe definirlos explícitamente.
 - Valida que `CORS_ORIGINS` o `FRONTEND_URL` esté configurado en producción.
 - Rechaza un valor de `extend` que no sea un esquema de zod.
@@ -297,7 +297,7 @@ bajo una ruta parametrizada como `/:tenant/data`. Un grupo también identifica d
 montado, de modo que la API de datos sigue enrutando cada tabla a su base de datos y
 el listado de funciones indica las rutas en las que realmente se sirve.
 
-Un grupo también rechaza `x-rebase-impersonate` y `x-rebase-simulate-*` por sí mismo
+Un grupo también rechaza `x-corabase-impersonate` y `x-corabase-simulate-*` por sí mismo
 (`400 IMPERSONATION_UNSUPPORTED` / `SIMULATION_UNSUPPORTED`), a menos que sea el grupo
 de datos o de funciones, que sí los respetan. `refuseUnhonouredImpersonation(honouredMounts)`
 de `@corabase/server` hace lo mismo para sus propias rutas.
@@ -465,8 +465,8 @@ app.use(cors({
 encabezado que el SDK comience a leer en una versión posterior llegará a su frontend sin
 necesidad de hacer cambios aquí. Incluye `ETag`, `Retry-After`, `X-Request-ID`, los tres
 encabezados `X-RateLimit-*` y `Preference-Applied`, además de `Location`,
-`Upload-Offset` y `Rebase-Upload-Result`, con los cuales responde una subida reanudable (archivos de más de
-8 MiB), y `X-Rebase-Simulated-Context`, que indica con qué identidad se ejecutó la solicitud simulada de un
+`Upload-Offset` y `Corabase-Upload-Result`, con los cuales responde una subida reanudable (archivos de más de
+8 MiB), y `X-Corabase-Simulated-Context`, que indica con qué identidad se ejecutó la solicitud simulada de un
 administrador. Sin los tres encabezados de subida, el SDK no puede dar seguimiento a una subida desde otro origen
 y envía cada archivo como una única solicitud multipart en su lugar.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 297bcb2e3eb6983c
+sourceHash: d2ee2226398604bd
 title: Comandos de Base de Datos
 sidebar_label: Comandos de Base de Datos
 description: Los comandos cora db — push, generate y migrate, copias de seguridad y restauraciones, obtención de copias, la cadena de conexión, la base de datos de desarrollo administrada y ramas.
@@ -215,7 +215,7 @@ de datos administrada si aún no se está ejecutando.
 
 Después de `cora dev --docker`, `db url` y los demás comandos usan esa base de datos
 de Docker (e informan de ello en stderr) hasta que se ejecute un `cora dev` sin el flag.
-La preferencia se guarda en `.rebase/dev-database.json` y tiene la misma prioridad que
+La preferencia se guarda en `.corabase/dev-database.json` y tiene la misma prioridad que
 `--docker`, por debajo de cualquier cadena de conexión. Si escribe `--docker` pero una
 cadena de conexión tiene mayor prioridad, no se inicia ningún contenedor: una línea en
 stderr indica que fue ignorado, nombra la opción predominante e indica cómo acceder a
@@ -359,7 +359,7 @@ ambos modificaron se consideran conflictos. `--json` imprime el diff completo, c
 ninguna; la fusión se realiza en Studio; consulte
 [Reviewing and merging a branch](/docs/backend/branching/#reviewing-and-merging-a-branch).
 
-`switch` registra la rama en `.rebase/branch.json` y nunca edita `.env`. Tiene prioridad
+`switch` registra la rama en `.corabase/branch.json` y nunca edita `.env`. Tiene prioridad
 sobre `DATABASE_URL` en `.env` y es anulado por `--database-url` o un `DATABASE_URL` en
 la terminal, de modo que un flag en la línea de comandos siempre prevalece sobre un
 cambio realizado anteriormente. `delete` rechaza eliminar la rama en la que se encuentra

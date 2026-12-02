@@ -1,5 +1,5 @@
 ---
-sourceHash: 7c058d1e9d8e796f
+sourceHash: 95d959d8becea7d5
 title: Realtime über mehrere Instanzen
 sidebar_label: Realtime über mehrere Instanzen
 description: "Wie Broadcast-Channels und Presence über mehr als einen Server-Prozess hinweg funktionieren: der LISTEN/NOTIFY-Bus, was jede Instanz besitzt und wie Sie Ihren eigenen Transport schreiben."
@@ -17,7 +17,7 @@ Da Connection-Pooler wie **pgBouncer** das persistente Verbindungsmodell, das f�
 
 ### Benachrichtigungsmechanik & Payload-Layout
 
-Wenn [Database Change Capture](/docs/backend/realtime-cdc/) aktiv ist — der Standard, sofern die Datenbankrolle Trigger erstellen kann —, empfängt jede Instanz jeden Commit auf dem `rebase_cdc`-Kanal, und nichts von dem Nachfolgenden wird gesendet. Ohne dies sendet eine Instanz A beim Modifizieren eines Datensatzes eine Benachrichtigung auf dem Kanal `rebase_entity_changes`. Um den Datenbank-Overhead und die Netzwerkbandbreite zu minimieren, wird der Benachrichtigungs-Payload extrem kompakt gehalten:
+Wenn [Database Change Capture](/docs/backend/realtime-cdc/) aktiv ist — der Standard, sofern die Datenbankrolle Trigger erstellen kann —, empfängt jede Instanz jeden Commit auf dem `cora_cdc`-Kanal, und nichts von dem Nachfolgenden wird gesendet. Ohne dies sendet eine Instanz A beim Modifizieren eines Datensatzes eine Benachrichtigung auf dem Kanal `cora_entity_changes`. Um den Datenbank-Overhead und die Netzwerkbandbreite zu minimieren, wird der Benachrichtigungs-Payload extrem kompakt gehalten:
 
 ```json
 {

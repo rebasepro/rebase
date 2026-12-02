@@ -220,7 +220,7 @@ cora db branch delete dev_sandbox
 ```
 
  `switch` is what makes a branch usable. It records the branch in
-`.rebase/branch.json` — a name, never a connection string, so your credentials
+`.corabase/branch.json` — a name, never a connection string, so your credentials
 stay in `.env` alone — and every `cora` command in that checkout then resolves
 the branch's database instead: `dev`, `db push`, `db migrate`, `db backup`.
 A `cora dev` that is already running keeps the database it started on until
@@ -249,7 +249,7 @@ A branch has to outrank `.env` or switching would do nothing on any project that
 sets `DATABASE_URL`; it must not outrank the two above it, because a flag on this
 command line is a more immediate instruction than a switch made yesterday.
 
-`.rebase/` is gitignored, so the branch you are on is a fact about your machine
+`.corabase/` is gitignored, so the branch you are on is a fact about your machine
 and never about the project.
 
 On a switched

@@ -316,7 +316,7 @@ const client = createCorabaseClient({
 Cookie mode needs `auth.cookieAuth` on the backend: the Corabase runtime (and so
 Corabase Cloud) always turns it on, and since 0.30 so does `initializeCorabaseBackend`
 unless it sets `cookieAuth: false`. Json mode works against either: its auth
-requests carry `x-rebase-auth-flow: json`, answered with the refresh token in the
+requests carry `x-corabase-auth-flow: json`, answered with the refresh token in the
 body. A backend older than 0.29 hands a json client none, so its session ends
 about an hour in, and the client logs which mode to use (unless it passed `storage`).
 

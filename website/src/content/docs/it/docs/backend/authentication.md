@@ -1,5 +1,5 @@
 ---
-sourceHash: 1fd80fed12c9084f
+sourceHash: a8616cf359e8bd07
 title: Autenticazione
 sidebar_label: Autenticazione
 description: Configura l'autenticazione JWT, i provider OAuth, le email SMTP, la protezione dai bot e la tabella degli utenti sul backend di Corabase.
@@ -117,7 +117,7 @@ Il refresh token è la credenziale a lungo termine: se inserito nel corpo, quals
 sulla pagina potrebbe leggerlo. `cookieAuth` lo memorizza in un cookie non accessibile agli script di pagina: è
 attivo a meno che non venga disabilitato, sempre nel runtime e a partire dalla versione 0.30 in `initializeCorabaseBackend`.
 L'**access** token rimane nel corpo, per l'header `Authorization`. Una richiesta
-con `x-rebase-auth-flow: json` riceve il refresh token nel corpo; con
+con `x-corabase-auth-flow: json` riceve il refresh token nel corpo; con
 `cookieAuth: false` ogni richiesta lo riceve nel corpo, e un client browser richiede `authFlowMode: "json"`.
 
 Devono essere rispettate due condizioni, altrimenti l'accesso fallisce completamente anziché degradare normalmente: le chiamate `fetch` del client
@@ -508,7 +508,7 @@ I token soggetti a scadenza — link di reset, magic link, codici email, refresh
 challenge MFA — vengono rimossi una volta all'ora a seguito del loro termine di validità. La pulizia viene eseguita
 dai processi responsabili della gestione dei timer (tutti i ruoli ad eccezione di `functions` nelle architetture distribuite, salvo che `CORABASE_CRON_SCHEDULER=false` non li escluda da `api`) e
 su una singola istanza del pool: ciascuna finestra oraria viene acquisita nella tabella `cora.cron_claims`
-con l'identificativo di job `rebase:auth:expired-tokens`, analogamente a un task cron. In presenza di
+con l'identificativo di job `corabase:auth:expired-tokens`, analogamente a un task cron. In presenza di
 `cronPersistence: false` la tabella delle acquisizioni non viene utilizzata, determinando l'esecuzione della pulizia
 su ciascuna istanza idonea. Qualsiasi token scaduto viene rigettato al momento dell'utilizzo a prescindere dall'avvenuta
 pulizia; l'operazione periodica ha il solo scopo di prevenire l'eccessiva crescita dimensionale delle tabelle.

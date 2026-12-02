@@ -1,5 +1,5 @@
 ---
-sourceHash: f3a055c6685b0ebb
+sourceHash: 798e5e5e76b1d092
 title: Schnellstart
 sidebar_label: Schnellstart
 description: Erstelle ein neues Corabase-Projekt und führe es lokal in unter 2 Minuten aus.
@@ -26,7 +26,7 @@ Dies richtet ein Projekt mit zwei Packages ein (Scaffolding). Falls Begriffe wie
 - **pnpm** (empfohlen) oder npm
 - **Unter Windows** lies zuerst [Windows](/docs/getting-started/windows/): ein Werkzeug, Atlas, braucht dort ein eigenes Windows-Binary
 
-Keine Datenbankinstallation und kein Docker erforderlich. `cora dev` führt ein verwaltetes PostgreSQL für das Projekt aus, dessen Daten unter `.rebase/` liegen. Siehe [Variante: Eigene PostgreSQL-Datenbank verwenden](#variante-eigene-postgresql-datenbank-verwenden), wenn du lieber eine eigene bereitstellen möchtest – eine lokale Installation, Neon, Supabase oder den Container, der mit diesem Scaffold mitgeliefert wird.
+Keine Datenbankinstallation und kein Docker erforderlich. `cora dev` führt ein verwaltetes PostgreSQL für das Projekt aus, dessen Daten unter `.corabase/` liegen. Siehe [Variante: Eigene PostgreSQL-Datenbank verwenden](#variante-eigene-postgresql-datenbank-verwenden), wenn du lieber eine eigene bereitstellen möchtest – eine lokale Installation, Neon, Supabase oder den Container, der mit diesem Scaffold mitgeliefert wird.
 
 ## Deine Umgebung ist bereits konfiguriert
 

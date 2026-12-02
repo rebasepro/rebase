@@ -1,5 +1,5 @@
 ---
-sourceHash: 7c058d1e9d8e796f
+sourceHash: 95d959d8becea7d5
 title: Tempo real entre instâncias
 sidebar_label: Tempo real entre instâncias
 description: "Como canais de broadcast e presença sobrevivem a mais de um processo de servidor: o barramento LISTEN/NOTIFY, o que cada instância possui e como escrever seu próprio transporte."
@@ -17,7 +17,7 @@ Como os pools de conexão como o **pgBouncer** não suportam o modelo de conexã
 
 ### Mecânica de notificação e estrutura do payload
 
-Com a [captura de alterações no banco de dados](/docs/backend/realtime-cdc/) ativa — o padrão onde quer que a role do banco de dados possa criar gatilhos (triggers) — cada instância escuta cada commit no canal `rebase_cdc`, e nada abaixo é enviado. Sem ela, quando um registro é modificado na Instância A, ele transmite uma notificação no canal `rebase_entity_changes`. Para minimizar a sobrecarga do banco de dados e a largura de banda da rede, o payload de notificação é mantido extremamente compacto:
+Com a [captura de alterações no banco de dados](/docs/backend/realtime-cdc/) ativa — o padrão onde quer que a role do banco de dados possa criar gatilhos (triggers) — cada instância escuta cada commit no canal `cora_cdc`, e nada abaixo é enviado. Sem ela, quando um registro é modificado na Instância A, ele transmite uma notificação no canal `cora_entity_changes`. Para minimizar a sobrecarga do banco de dados e a largura de banda da rede, o payload de notificação é mantido extremamente compacto:
 
 ```json
 {

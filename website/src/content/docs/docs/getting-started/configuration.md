@@ -23,7 +23,7 @@ All configuration is done via environment variables in your `.env` file at the p
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `DATABASE_URL` | PostgreSQL connection string. **Optional in development** — unset, `cora dev` runs a managed PostgreSQL for the project, with its data under `.rebase/`. Required everywhere else. | `postgresql://user:pass@localhost:5432/mydb` |
+| `DATABASE_URL` | PostgreSQL connection string. **Optional in development** — unset, `cora dev` runs a managed PostgreSQL for the project, with its data under `.corabase/`. Required everywhere else. | `postgresql://user:pass@localhost:5432/mydb` |
 | `JWT_SECRET` | Secret key for signing JWT tokens. Use a strong random string (min 32 chars). **Required in production** (auto-generated in development). | `a1b2c3d4e5...` |
 
 > **On a managed database, `sslmode=require` may not mean what it says.**
@@ -255,7 +255,7 @@ image. A project that has ejected owns these decisions in its own code instead.
 | `CORABASE_HISTORY` | Record [entity change history](/docs/backend/history). | `true` |
 | `CORABASE_COMPRESSION` | gzip/brotli responses. | `true` |
 | `CORABASE_PUSH` | `true` turns on [push notifications](/docs/backend/push-notifications/): the `/api/push` routes, the `cora.push_subscriptions` table and `corabase.push`. | `false` |
-| `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` | The VAPID key pair push messages are signed with. Outside production a pair is generated and kept in `.rebase-dev-secrets.json` when unset; in production push stays off without them. | — |
+| `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` | The VAPID key pair push messages are signed with. Outside production a pair is generated and kept in `.corabase-dev-secrets.json` when unset; in production push stays off without them. | — |
 | `CORABASE_VAPID_SUBJECT` | A `mailto:` address or `https://` URL the push services can contact. Defaults to the origin of an `https` `CORABASE_PUBLIC_URL`. | — |
 | `CORABASE_MAX_BODY_SIZE` | Maximum request body, **in bytes** (`10485760`, not `10MB` — a value that is not a number refuses to boot rather than silently removing the limit). `0` turns the limit off. | `10485760` (10 MiB) |
 | `CORABASE_ENABLE_SWAGGER` | The OpenAPI surface. Tri-state. Unset, in every environment: `/api/docs` is served to the callers `GET /api/schema/tables` describes tables to, each the document of the tables they are described, and there is no Swagger UI. `true` publishes the whole document to everyone, with the Swagger **UI** at `/api/swagger` outside production (never in production). `false` keeps the document behind the admin gate. | — |
@@ -334,7 +334,7 @@ Nothing else does either: a production process needs both variables.
 | `CORABASE_MCP_ENABLED` | Mount the MCP surface. Requires `CORABASE_PUBLIC_URL`; without it the surface declines to mount and says so in the boot log. | `false` |
 | `CORABASE_PUBLIC_URL` | This deployment's externally reachable origin, e.g. `https://app.example.com`. The MCP surface cannot derive it — taking the origin from the `Host` header would make the issuer identity, and the audience its own tokens are checked against, a value the caller supplies. | — |
 | `CORABASE_PUBLIC_URL_ALIASES` | The deployment's other public origins, comma-separated, e.g. `https://app.example.org`. A request to one of them gets MCP documents, an issuer and a challenge naming it, and a token minted under any of them is accepted, so a client connected under an old domain keeps working. An entry that is not an origin is skipped with a warning. | — |
-| `CORABASE_MCP_VIEW` | Path to the project's own MCP App view (`rebase-view.html`, written by `corabaseMcpViewPlugin()`), served to Claude in place of the generic view so your custom views, fields and actions are what it draws. Without it the backend looks beside the frontend it serves. | — |
+| `CORABASE_MCP_VIEW` | Path to the project's own MCP App view (`corabase-view.html`, written by `corabaseMcpViewPlugin()`), served to Claude in place of the generic view so your custom views, fields and actions are what it draws. Without it the backend looks beside the frontend it serves. | — |
 | `CORABASE_MCP_OPEN_REGISTRATION` | Allow OAuth dynamic client registration (RFC 7591), so a client can enrol itself. Set to `false` to require clients be registered ahead of time. | `true` |
 
 ### Live schema editing from a bundle
@@ -430,7 +430,7 @@ Read by `cora`, not by the server. Nothing here affects a deployment.
 | `DO_NOT_TRACK` | The cross-tool convention. Set to anything but `0` and the CLI sends no telemetry. | — |
 | `CORABASE_TELEMETRY_DISABLED` | The same, for Corabase specifically. Needs no file, which is why it is the one to use in CI and in an image. | — |
 | `CORABASE_TELEMETRY_ENDPOINT` | Where telemetry is sent, for a self-hosted collector. | — |
-| `CORABASE_NO_UPDATE_CHECK` | `1` stops the CLI asking the npm registry (or `npm_config_registry`), once a day in a background process, for `@corabase/cli`'s dist-tags, and hides the "Corabase X is out; this CLI is Y" line every command but `cora upgrade` ends with on stderr. The answer is kept in `~/.rebase/release-check.json`, and the request sends nothing else. Off in CI already; `NO_UPDATE_NOTIFIER` does the same. | — |
+| `CORABASE_NO_UPDATE_CHECK` | `1` stops the CLI asking the npm registry (or `npm_config_registry`), once a day in a background process, for `@corabase/cli`'s dist-tags, and hides the "Corabase X is out; this CLI is Y" line every command but `cora upgrade` ends with on stderr. The answer is kept in `~/.corabase/release-check.json`, and the request sends nothing else. Off in CI already; `NO_UPDATE_NOTIFIER` does the same. | — |
 | `CORABASE_RELEASE_NOTICE_SHOWN` | Set by the CLI for the processes it starts, so a command that runs the CLI again prints the "Corabase X is out" line once. Setting it yourself hides the line for that process, as `CORABASE_NO_UPDATE_CHECK` does. | — |
 
 ## Secrets in development
@@ -438,8 +438,8 @@ Read by `cora`, not by the server. Nothing here affects a deployment.
 `JWT_SECRET` is required in production. It and `CORABASE_SERVICE_KEY` are
 generated for you outside it, so you can start without setting anything up.
 
-Those generated values are cached in `.rebase-dev-secrets.json`, beside
-`.rebase-dev-port` and `.rebase-dev-url` and gitignored with them. Before, they
+Those generated values are cached in `.corabase-dev-secrets.json`, beside
+`.corabase-dev-port` and `.corabase-dev-url` and gitignored with them. Before, they
 were regenerated on every boot — so restarting the dev server logged you out of
 your own app and invalidated any API key you had just created.
 

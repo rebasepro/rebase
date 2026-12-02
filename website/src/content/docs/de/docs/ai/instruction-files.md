@@ -1,5 +1,5 @@
 ---
-sourceHash: 7126782547d8c2d3
+sourceHash: 69468c95f1ab107f
 title: KI-Anweisungsdateien
 sidebar_label: KI-Anweisungsdateien
 description: Jedes gerüstete Corabase-Projekt enthält ai-instructions.md sowie Pointer-Dateien für Claude, Cursor, Windsurf, Copilot und AGENTS.md, die die fünf Regeln enthalten, gegen die Assistenten am häufigsten verstoßen – eine Single Source of Truth, viele Dateinamen.
@@ -73,7 +73,7 @@ Kopie, eine devDependency, die mit der CLI fixiert ist (`npx --no corabase-mcp` 
 
 `CORABASE_PROJECT_DIR` ist `"."`, kein absoluter Pfad: Der Client startet den Server
 im Projekt-Root, und ein absoluter Pfad ist die eine Zeile dieser Datei, die
-nicht comittet werden kann. Sie existiert dort, weil `~/.rebase/projects.json`
+nicht comittet werden kann. Sie existiert dort, weil `~/.corabase/projects.json`
 rechnerweit gilt – ein Projekt, das kein eigenes Verzeichnis angibt, greift auf das zurück,
 was das letzte Projekt auf diesem Rechner persistiert hat. Siehe
 [die Rangfolge](/docs/ai/mcp#which-directory-it-acts-on).

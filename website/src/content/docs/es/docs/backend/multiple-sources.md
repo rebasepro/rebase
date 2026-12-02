@@ -1,5 +1,5 @@
 ---
-sourceHash: 1a673b4570bc69bf
+sourceHash: 055b86ee42752221
 title: Múltiples bases de datos y buckets
 sidebar_label: Múltiples fuentes
 description: Enruta tablas a diferentes bases de datos y columnas de almacenamiento a diferentes buckets, y configura cada una desde el entorno.
@@ -81,11 +81,11 @@ export default defineFunction((app, { corabase }) => {
 
 ```bash
 cora resources            # list them
-cora resources --write    # regenerate rebase.resources.json
+cora resources --write    # regenerate corabase.resources.json
 cora resources --check    # fail if that file is stale
 ```
 
-`rebase.resources.json` se **genera** y se incluye en el control de versiones. Es lo que lee un host para decidir qué aprovisionar *antes* de ejecutar nada — que es como una consola puede decir «este proyecto requiere un bucket `media` y no tiene ninguno» en un primer despliegue. Edita las declaraciones, nunca el archivo; `--check` hace fallar la compilación si los dos no coinciden.
+`corabase.resources.json` se **genera** y se incluye en el control de versiones. Es lo que lee un host para decidir qué aprovisionar *antes* de ejecutar nada — que es como una consola puede decir «este proyecto requiere un bucket `media` y no tiene ninguno» en un primer despliegue. Edita las declaraciones, nunca el archivo; `--check` hace fallar la compilación si los dos no coinciden.
 
 Cada entrada también registra **quién la usa** — `table:page_views` en una base de datos, `column:posts.cover` en un bucket, `function:report` en lo que sea que la función importe de `resources.ts`. Ese es el mapa que necesita una consola para responder «qué se rompe si elimino esto».
 

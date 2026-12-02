@@ -1,5 +1,5 @@
 ---
-sourceHash: 54d461b48f0ca5dc
+sourceHash: 0572835531c19dfc
 title: Référence de la CLI
 sidebar_label: CLI
 description: Commandes de la CLI Corabase pour l'initialisation de projet, la génération de schéma, les migrations de base de données et la génération de SDK.
@@ -226,11 +226,11 @@ cora status --json        # format lisible par une machine
 ```
 
 Trois fichiers déterminent ce qu'un backend peut atteindre, et cette commande affiche les trois ensemble :
-`corabase.json` indique où se trouve votre code et qui exécute le serveur, `backend/resources.ts` précise ce dont le projet a besoin, et l'environnement définit comment atteindre chaque élément. Tout le reste — `rebase.resources.json`, le manifeste du bundle — est généré à partir du fichier intermédiaire pour les lecteurs incapables d'exécuter votre code, et vous ne l'écrivez jamais vous-même.
+`corabase.json` indique où se trouve votre code et qui exécute le serveur, `backend/resources.ts` précise ce dont le projet a besoin, et l'environnement définit comment atteindre chaque élément. Tout le reste — `corabase.resources.json`, le manifeste du bundle — est généré à partir du fichier intermédiaire pour les lecteurs incapables d'exécuter votre code, et vous ne l'écrivez jamais vous-même.
 
 Un `○` représente l'état qu'il vaut mieux connaître avant un déploiement plutôt qu'après : déclaré, mais non configuré. Un `✗` signifie que l'environnement configure quelque chose de façon *incorrecte*, ce qui empêche le démarrage plutôt que de dégrader le fonctionnement.
 
-Un fichier `rebase.resources.json` qui ne correspond plus aux déclarations obtient une ligne `○`. Un fichier qui n'a pas encore été écrit n'en reçoit pas : `cora build` l'écrit à chaque compilation, donc un projet qui n'a jamais été compilé, tel qu'un échafaudage tout juste créé, n'a rien à corriger.
+Un fichier `corabase.resources.json` qui ne correspond plus aux déclarations obtient une ligne `○`. Un fichier qui n'a pas encore été écrit n'en reçoit pas : `cora build` l'écrit à chaque compilation, donc un projet qui n'a jamais été compilé, tel qu'un échafaudage tout juste créé, n'a rien à corriger.
 
 ### `cora resources`
 
@@ -238,17 +238,17 @@ Ce que ce projet déclare comme prérequis — les bases de données, buckets, t
 
 ```bash
 cora resources            # les lister
-cora resources --write    # régénérer rebase.resources.json
+cora resources --write    # régénérer corabase.resources.json
 cora resources --check    # échouer si le graphe commité est obsolète
 cora resources --json     # lisible par une machine
 ```
 
-`cora resources --check` est l'option qu'un job CI utilise pour échouer face à un `rebase.resources.json` qui ne correspond plus à `backend/resources.ts`.
+`cora resources --check` est l'option qu'un job CI utilise pour échouer face à un `corabase.resources.json` qui ne correspond plus à `backend/resources.ts`.
 `--json` se combine avec elle : en cas de dérive, `cora resources --check --json` quitte avec le code 1 et une enveloppe d'erreur (`resource_graph_missing` ou `resource_graph_stale`), et en cas de succès, le graphe inclut `check.status`. `--write --json` écrit le fichier et renvoie `written.changed`.
 
-Une ressource est déclarée dans `backend/resources.ts` — `database("analytics")`, `bucket("media")`, `topic("signups")`, `queue("thumbnails")` — ou correspond à un fichier sous `backend/crons` ou `backend/functions`, et n'est jamais écrite manuellement dans `rebase.resources.json`, qui est généré à partir de ces déclarations afin qu'un hôte puisse lire les besoins d'un projet sans avoir à le compiler. Chaque entrée consigne qui l'utilise (`table:events`, `column:posts.cover`, `function:report`).
+Une ressource est déclarée dans `backend/resources.ts` — `database("analytics")`, `bucket("media")`, `topic("signups")`, `queue("thumbnails")` — ou correspond à un fichier sous `backend/crons` ou `backend/functions`, et n'est jamais écrite manuellement dans `corabase.resources.json`, qui est généré à partir de ces déclarations afin qu'un hôte puisse lire les besoins d'un projet sans avoir à le compiler. Chaque entrée consigne qui l'utilise (`table:events`, `column:posts.cover`, `function:report`).
 
-Un backend possède également une base de données par défaut et une source de stockage par défaut que personne ne déclare. Les deux sont listées ici avec la mention `implicit`, et aucune n'est écrite dans `rebase.resources.json` — l'hôte les fournit, donc les consigner reviendrait à demander le provisionnement d'éléments que personne n'a sollicités.
+Un backend possède également une base de données par défaut et une source de stockage par défaut que personne ne déclare. Les deux sont listées ici avec la mention `implicit`, et aucune n'est écrite dans `corabase.resources.json` — l'hôte les fournit, donc les consigner reviendrait à demander le provisionnement d'éléments que personne n'a sollicités.
 Déclarer une ressource nommée, telle que `bucket("media")`, laisse la ressource par défaut à sa place, de sorte que les deux sont listées. Seule la déclaration explicite de la ressource par défaut, ou le marquage d'un bucket avec `default: true`, la remplace.
 
 Pour voir ce que la plateforme détient pour un projet par rapport à ce que son code déclare, et pour supprimer une base de données provisionnée que le code ne mentionne plus, consultez [`cora cloud resources`](/docs/cli/cloud#resources).
@@ -392,7 +392,7 @@ Consultez [Agent Skills](/docs/ai/skills) pour la liste complète et l'emplaceme
 
 ### `cora telemetry`
 
-Partage anonyme de données d'utilisation, désactivé jusqu'à ce que vous donniez votre accord. Une exécution interactive de `cora init` pose la question à la fin, et l'invite est réglée sur « non » par défaut, de sorte que rien n'est partagé à moins que vous ne répondiez « oui ». La réponse est conservée par machine (`~/.rebase/telemetry.json`) : après un oui, `init` ne redemande plus jamais, et après un non, le prochain `init` posera à nouveau la question. Chaque copie locale du projet reçoit un identifiant de projet aléatoire, conservé dans son fichier ignoré par git `.rebase/telemetry-project.json`.
+Partage anonyme de données d'utilisation, désactivé jusqu'à ce que vous donniez votre accord. Une exécution interactive de `cora init` pose la question à la fin, et l'invite est réglée sur « non » par défaut, de sorte que rien n'est partagé à moins que vous ne répondiez « oui ». La réponse est conservée par machine (`~/.corabase/telemetry.json`) : après un oui, `init` ne redemande plus jamais, et après un non, le prochain `init` posera à nouveau la question. Chaque copie locale du projet reçoit un identifiant de projet aléatoire, conservé dans son fichier ignoré par git `.corabase/telemetry-project.json`.
 
 ```bash
 cora telemetry status

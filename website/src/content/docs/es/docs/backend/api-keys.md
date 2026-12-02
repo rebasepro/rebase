@@ -1,5 +1,5 @@
 ---
-sourceHash: c7d31df73543796c
+sourceHash: 258d704091864ce7
 title: Claves de API
 sidebar_label: Claves de API
 description: "Claves de larga duración para scripts, CI, agentes e integraciones: claves de servicio y claves personales, los scopes que poseen, cómo se combinan con la seguridad a nivel de fila y las rutas que las gestionan."
@@ -130,7 +130,7 @@ Sin un `rate_limit`, el bucket adopta el valor predeterminado del servidor para 
 
 Las rutas de administración bajo `/api/admin`, y los mensajes de administración del socket como los del editor SQL, no tienen límite de peticiones.
 
-Un administrador que simule una clave ("Simulate access", `x-rebase-simulate-api-key-id`) consume su propia cuota, no la de la clave: la integración que opera con esa clave mantiene todo su cupo intacto. Simular o suplantar a un usuario se carga al administrador de la misma manera.
+Un administrador que simule una clave ("Simulate access", `x-corabase-simulate-api-key-id`) consume su propia cuota, no la de la clave: la integración que opera con esa clave mantiene todo su cupo intacto. Simular o suplantar a un usuario se carga al administrador de la misma manera.
 
 ## Claves personales
 

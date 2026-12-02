@@ -1,5 +1,5 @@
 ---
-sourceHash: f14d9b17622da29a
+sourceHash: ceea6da45de1d651
 title: cora cloud
 sidebar_label: cora cloud
 description: Die Befehlsgruppen für Corabase Cloud in der CLI – Auth, Projektverknüpfung, Deploys, Benachrichtigungen, Konfiguration, Organisationen, Datenbanken, Ressourcen, Compute, Storage, Cluster, Abrechnung und Nutzung.
@@ -10,7 +10,7 @@ Alles rund um Corabase Cloud, das sich in der privaten Beta befindet. Siehe den
 nicht enthält.
 
 Jede Gruppe unterstützt `--help`, und `--help` führt den Befehl niemals aus. Die meisten Befehle
-wirken sich auf das verknüpfte Projekt in `.rebase/cloud.json` aus; `--project <id>` agiert auf
+wirken sich auf das verknüpfte Projekt in `.corabase/cloud.json` aus; `--project <id>` agiert auf
 ein Projekt ohne Verknüpfung.
 
 Drei Optionen gelten überall: `--json` für maschinenlesbare Ausgabe (auch der
@@ -105,7 +105,7 @@ cora cloud projects delete [id]
 `claim` gibt den Claim-Link des Projekts aus, das `init --claim` in diesem
 Verzeichnis bereitgestellt hat, sowie die verbleibende Zeit, bevor es unbeansprucht gelöscht
 wird (`Unclaimed: deleted in 41h`). `--open` öffnet ihn zusätzlich im Browser. Der Link wird nur auf dem
-Rechner gespeichert, auf dem `init --claim` ausgeführt wurde, und zwar in `~/.rebase/credentials.json`; die Control-Plane
+Rechner gespeichert, auf dem `init --claim` ausgeführt wurde, und zwar in `~/.corabase/credentials.json`; die Control-Plane
 speichert einen Hash davon und kann ihn nicht erneut ausgeben. Vor der Antwort fragt `claim`
 die Control-Plane, ob das projekteigene Token noch funktioniert. Ein Claim
 widerruft dieses Token; sobald also jemand das Projekt beansprucht hat, verweigert `claim`

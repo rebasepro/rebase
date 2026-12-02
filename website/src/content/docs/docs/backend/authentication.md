@@ -116,7 +116,7 @@ The refresh token is the long-lived credential, and in the body any XSS on the
 page can read it. `cookieAuth` keeps it in a cookie page script cannot touch: on
 unless you set it, always in the runtime and since 0.30 in `initializeCorabaseBackend`.
 The **access** token stays in the body, for the `Authorization` header. A request
-with `x-rebase-auth-flow: json` gets the refresh token in the body; with
+with `x-corabase-auth-flow: json` gets the refresh token in the body; with
 `cookieAuth: false` every request does, and a browser client needs `authFlowMode: "json"`.
 
 Two things have to follow, or sign-in breaks rather than degrades: client fetches
@@ -512,7 +512,7 @@ Tokens that expire — reset links, magic links and email codes, refresh tokens,
 MFA challenges — are deleted once an hour after they expire. The sweep runs on
 the processes that own the timers (every role but `functions` in a split deployment, unless `CORABASE_CRON_SCHEDULER=false` takes them off the `api`) and
 on one instance of the fleet: each hour is claimed in `cora.cron_claims`
-under the job id `rebase:auth:expired-tokens`, as a cron slot is. With
+under the job id `corabase:auth:expired-tokens`, as a cron slot is. With
 `cronPersistence: false` there is no claims table, and every such instance
 sweeps. An expired token is refused when presented whether or not the sweep has
 run; the sweep only keeps the tables from growing.

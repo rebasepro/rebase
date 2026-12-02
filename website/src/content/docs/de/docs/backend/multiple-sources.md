@@ -1,5 +1,5 @@
 ---
-sourceHash: 1a673b4570bc69bf
+sourceHash: 055b86ee42752221
 title: Mehrere Datenbanken und Buckets
 sidebar_label: Mehrere Quellen
 description: Tabellen an verschiedene Datenbanken und Storage-Spalten an verschiedene Buckets weiterleiten und jede einzelne über die Umgebung konfigurieren.
@@ -94,11 +94,11 @@ benennt, wird mit einem Fehler abgelehnt, der die vorhandenen Quellen auflistet.
 
 ```bash
 cora resources            # list them
-cora resources --write    # regenerate rebase.resources.json
+cora resources --write    # regenerate corabase.resources.json
 cora resources --check    # fail if that file is stale
 ```
 
-`rebase.resources.json` wird **generiert** und committet. Ein Host liest diese Datei,
+`corabase.resources.json` wird **generiert** und committet. Ein Host liest diese Datei,
 um zu entscheiden, was bereitgestellt werden soll, *bevor* er etwas ausführt – so kann
 eine Konsole bei einem ersten Deployment melden: „Dieses Projekt benötigt ein `media`-Bucket und hat keines“.
 Bearbeiten Sie die Deklarationen, niemals die Datei; `--check` lässt einen Build fehlschlagen,

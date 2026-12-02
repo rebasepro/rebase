@@ -1,5 +1,5 @@
 ---
-sourceHash: c58c7b0fe66341bf
+sourceHash: b3bb3de6f99555dd
 title: Trabajos en segundo plano
 sidebar_label: Trabajos en segundo plano
 description: Una cola de trabajos duradera respaldada por Postgres — trabajo que sobrevive a un reinicio, se reintenta con backoff y conserva los fallos en lugar de descartarlos.
@@ -58,7 +58,7 @@ pueda ejecutar SQL; en uno que no pueda, la cola no estará disponible y se te n
 al arrancar en lugar de al realizar el primer encolado.
 
 Un worker inactivo no realiza sondeos (polling) cada dos segundos. Cada encolado envía un
-`NOTIFY` en el canal `rebase_jobs` cuando se confirma la transacción (commit), y un worker que mantenga un
+`NOTIFY` en el canal `cora_jobs` cuando se confirma la transacción (commit), y un worker que mantenga un
 `LISTEN` sobre él lo reclama de inmediato: un trabajo encolado por otro proceso (el rol `api`,
 otra réplica) comienza en cuestión de milisegundos, y uno diferido, cuando llegue su
 vencimiento. Además de eso, comprueba cada 30 segundos de todos modos. Un trabajo que este proceso

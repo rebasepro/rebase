@@ -221,7 +221,7 @@ schema directory to the nearest `corabase.json`. A project with no
 `corabase.json` keeps the plain paths.
 
 No SQL goes in the commit. `cora db push` and `cora db generate` write theirs
-from the tables on every run, into `.rebase/sql/`, which is gitignored.
+from the tables on every run, into `.corabase/sql/`, which is gitignored.
 
 The commit message describes the change rather than announcing one, and is
 attributed to the person who made it, by the account's display name and email

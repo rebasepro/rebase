@@ -1,5 +1,5 @@
 ---
-sourceHash: c7d31df73543796c
+sourceHash: 258d704091864ce7
 title: API-Schlüssel
 sidebar_label: API-Schlüssel
 description: "Langlebige Schlüssel für Skripte, CI, Agenten und Integrationen: Service-Schlüssel und persönliche Schlüssel, die Scopes, die sie besitzen, wie sie mit Row-Level Security zusammenspielen und die Routen, die sie verwalten."
@@ -179,7 +179,7 @@ Die Admin-Routen unter `/api/admin` und die Admin-Nachrichten des Sockets, wie e
 die des SQL-Editors, unterliegen keiner Ratenbegrenzung.
 
 Ein Administrator, der einen Schlüssel simuliert („Zugriff simulieren“,
-`x-rebase-simulate-api-key-id`), verbraucht sein eigenes Kontingent, nicht das
+`x-corabase-simulate-api-key-id`), verbraucht sein eigenes Kontingent, nicht das
 des Schlüssels: Die Integration, die mit diesem Schlüssel läuft, behält ihr gesamtes
 Budget. Das Simulieren oder Nachahmen eines Benutzers wird dem Administrator auf
 dieselbe Weise angerechnet.

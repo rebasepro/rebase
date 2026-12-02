@@ -1,5 +1,5 @@
 ---
-sourceHash: f14d9b17622da29a
+sourceHash: ceea6da45de1d651
 title: cora cloud
 sidebar_label: cora cloud
 description: Os grupos de comandos para o Corabase Cloud na CLI — autenticação, link de projetos, deploys, notificações, configuração, organizações, bancos de dados, recursos, computação, armazenamento, clusters, faturamento e uso.
@@ -10,7 +10,7 @@ Tudo relacionado ao Corabase Cloud, que está em beta privado. Consulte o
 não inclui.
 
 Cada grupo responde a `--help`, e `--help` nunca executa o comando. A maioria dos comandos
-atua no projeto vinculado em `.rebase/cloud.json`; `--project <id>` opera em
+atua no projeto vinculado em `.corabase/cloud.json`; `--project <id>` opera em
 um sem vinculação.
 
 Três opções se aplicam a todos os lugares: `--json` para saída legível por máquina (também o
@@ -105,7 +105,7 @@ cora cloud projects delete [id]
 `claim` exibe o link de reivindicação do projeto provisionado por `init --claim` neste
 diretório, e o tempo restante antes que ele seja excluído sem reivindicação (`Unclaimed: deleted
 in 41h`). `--open` também o abre em um navegador. O link é mantido apenas na
-máquina que executou `init --claim`, em `~/.rebase/credentials.json`; o control
+máquina que executou `init --claim`, em `~/.corabase/credentials.json`; o control
 plane armazena um hash dele e não pode exibi-lo novamente. Antes de responder, `claim`
 pergunta ao control plane se o próprio token do projeto ainda funciona. Uma reivindicação
 revoga esse token, portanto, assim que alguém reivindica o projeto, `claim` recusa

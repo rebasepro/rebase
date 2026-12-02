@@ -1,5 +1,5 @@
 ---
-sourceHash: 5a7d54276118533b
+sourceHash: 4ad6e9020dfc62c3
 title: Studio-Werkzeuge
 sidebar_label: Studio
 description: Corabase Studio bietet Entwicklerwerkzeuge für SQL-Abfragen, JavaScript-Scripting, RLS-Policy-Management, ein Schema-Diagramm und einen Storage-Browser.
@@ -29,7 +29,7 @@ Das Panel verfügt über zwei Modi – `"cms" | "studio"`:
 - **Studio** (`"studio"`) – Für Entwickler. Schaltet die unten aufgeführten Werkzeuge frei.
 
 Wechseln Sie zwischen ihnen über den Admin-Modus-Controller oder den Umschalter im Drawer.
-Der gewählte Modus wird im `localStorage` unter `rebase-admin-mode` gespeichert; ein
+Der gewählte Modus wird im `localStorage` unter `corabase-admin-mode` gespeichert; ein
 Browser, der das Panel vor Version 0.17.0 verwendet hat, behält den alten Wert `"content"`
 und wird beim Lesen auf `"cms"` migriert.
 

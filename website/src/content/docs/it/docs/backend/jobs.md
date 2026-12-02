@@ -1,5 +1,5 @@
 ---
-sourceHash: c58c7b0fe66341bf
+sourceHash: b3bb3de6f99555dd
 title: Job in background
 sidebar_label: Job in background
 description: "Una coda di job persistente basata su Postgres: lavoro che sopravvive a un riavvio, ritentato con backoff, con i fallimenti conservati anziché scartati."
@@ -44,7 +44,7 @@ await initializeCorabaseBackend({
 
 Disabilitato a meno che non venga richiesto: un worker continua a cercare lavoro per tutta la durata del processo, il che non è un comportamento predefinito scelto a priori. Richiede un driver in grado di eseguire SQL — su uno che non può, la coda non è disponibile e la notifica avviene all'avvio anziché al primo accodamento.
 
-Un worker inattivo non effettua il polling ogni due secondi. Ogni accodamento invia un `NOTIFY` sul canale `rebase_jobs` al momento del commit, e un worker con un `LISTEN` attivo su di esso prende subito in carico il job — un'attività accodata da un altro processo (il ruolo `api`, un'altra replica) si avvia entro pochi millisecondi, e una ritardata al momento della scadenza. Oltre a questo, controlla comunque ogni 30 secondi. Un job accodato da questo processo, un retry pianificato o un job recuperato lo risvegliano senza necessità di notifiche.
+Un worker inattivo non effettua il polling ogni due secondi. Ogni accodamento invia un `NOTIFY` sul canale `cora_jobs` al momento del commit, e un worker con un `LISTEN` attivo su di esso prende subito in carico il job — un'attività accodata da un altro processo (il ruolo `api`, un'altra replica) si avvia entro pochi millisecondi, e una ritardata al momento della scadenza. Oltre a questo, controlla comunque ogni 30 secondi. Un job accodato da questo processo, un retry pianificato o un job recuperato lo risvegliano senza necessità di notifiche.
 
 Il comando `LISTEN` necessita di una connessione dedicata, individuata nello stesso modo in cui il realtime ne trova una: `DATABASE_DIRECT_URL` se impostata, altrimenti `DATABASE_URL`. Dietro a un pooler in modalità transazione come PgBouncer, imposta `DATABASE_DIRECT_URL`: un pooler non mantiene un `LISTEN`, e i job provenienti da altri processi dovrebbero altrimenti attendere il controllo periodico ogni 30 secondi. Dove non è presente alcuna connessione di questo tipo (il database di sviluppo in-process), un worker inattivo applica invece un backoff: controlla dopo `pollIntervalMs` (2 secondi), poi attende il doppio del tempo dopo ogni controllo andato a vuoto, fino a 30 secondi, e ricomincia da capo ogni volta che trova lavoro. Un worker inattivo effettua circa 2.900 tentativi di presa in carico al giorno anziché 43.200.
 

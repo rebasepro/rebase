@@ -1,5 +1,5 @@
 ---
-sourceHash: 4d39d684171078d4
+sourceHash: 21102c5140115074
 title: Funções Personalizadas
 sidebar_label: Funções Personalizadas
 description: Adicione endpoints de API Hono personalizados junto às suas rotas CRUD do Corabase. Descoberta automática a partir de um diretório, com acesso total à instância do backend.
@@ -241,7 +241,7 @@ export default defineFunction((app) => {
 
 A leitura é recente para cada requisição: um provedor que o chamador vinculou há pouco tempo é exibido na sua próxima requisição, sem esperar que o token seja atualizado. A primeira chamada em uma requisição custa duas buscas por chave, feitas juntas. Chamadas posteriores na mesma requisição reutilizam o resultado, e uma requisição que nunca o chama não tem custo algum.
 
-Ele retorna `undefined` para um chamador anônimo, para um chamador via chave de serviço ou chave de API que não atua como conta alguma, e para uma conta que não existe mais. Ele também retorna `undefined` em um backend cujas contas residem em um [adaptador de autenticação](/docs/backend/auth-adapters/) externo: consulte esse provedor em vez disso. Quando um administrador envia `x-rebase-impersonate`, ele retorna a conta personificada.
+Ele retorna `undefined` para um chamador anônimo, para um chamador via chave de serviço ou chave de API que não atua como conta alguma, e para uma conta que não existe mais. Ele também retorna `undefined` em um backend cujas contas residem em um [adaptador de autenticação](/docs/backend/auth-adapters/) externo: consulte esse provedor em vez disso. Quando um administrador envia `x-corabase-impersonate`, ele retorna a conta personificada.
 
 ### Protegendo Rotas
 

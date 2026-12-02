@@ -1,5 +1,5 @@
 ---
-sourceHash: f2c6818053ec9da8
+sourceHash: dee35a2a83fbe9bb
 title: App e repository
 sidebar_label: App e repository
 description: Un progetto è un backend insieme alle app che comunicano con esso, ciascuna delle quali può risiedere nel proprio repository.
@@ -29,7 +29,7 @@ separato:
 | `custom` | Tu fornisci il server: il tuo Dockerfile ed entrypoint personalizzati. `cora eject` lo configura. |
 
 Questo è indipendente da *dove* viene eseguito. Entrambi girano su Corabase Cloud ed
-entrambi sono self-hosted — la destinazione risiede in `.rebase/cloud.json`, non nel manifest.
+entrambi sono self-hosted — la destinazione risiede in `.corabase/cloud.json`, non nel manifest.
 
 La parte importante è chi *possiede* l'elenco. Un repository dichiara solo le app
 che contiene; il progetto possiede l'insieme delle app esistenti. Due repository non
@@ -460,7 +460,7 @@ cora cloud link https://api.example.com   # a self-hosted project
 cora cloud link                           # or pick a Corabase Cloud project
 ```
 
-Il collegamento viene scritto in `.rebase/cloud.json` e **non viene committato** —
+Il collegamento viene scritto in `.corabase/cloud.json` e **non viene committato** —
 è specifico per checkout, come un remote git. Il manifest viene committato; il
 collegamento no.
 

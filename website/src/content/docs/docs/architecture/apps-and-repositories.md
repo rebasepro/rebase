@@ -27,7 +27,7 @@ type:
 | `custom` | You supply the server: your own Dockerfile and entrypoint. `cora eject` sets this up. |
 
 This is independent of *where* it runs. Both run on Corabase Cloud and both
-self-host — the destination lives in `.rebase/cloud.json`, not in the manifest.
+self-host — the destination lives in `.corabase/cloud.json`, not in the manifest.
 
 The important part is what *owns* the list. A repository declares only the apps
 it contains; the project owns the set of apps that exist. Two repositories never
@@ -450,7 +450,7 @@ cora cloud link https://api.example.com   # a self-hosted project
 cora cloud link                           # or pick a Corabase Cloud project
 ```
 
-The link is written to `.rebase/cloud.json` and is **not committed** — it is
+The link is written to `.corabase/cloud.json` and is **not committed** — it is
 per-checkout, like a git remote. The manifest is committed; the link is not.
 
 ## Typed clients without the tables

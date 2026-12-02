@@ -1,5 +1,5 @@
 ---
-sourceHash: 25bf0b739168bc80
+sourceHash: 3eac0dd8afc0b91b
 title: Speicher-Konfiguration
 sidebar_label: Speicher-Konfiguration
 description: Konfigurieren Sie lokales Dateisystem, S3-kompatible oder GCS/Firebase Storage-Backends für Datei-Uploads, Bilder und Medien.
@@ -236,7 +236,7 @@ export const uploads = bucket({ engine: "s3" });    // the default one
 export const media = bucket("media", { engine: "s3", label: "Media" });
 ```
 
-Führen Sie dann `cora resources --write` aus, wodurch `rebase.resources.json` neu generiert wird, sodass ein Host Ihre Topologie ohne Build auslesen kann. Siehe [Mehrere Quellen](/docs/backend/multiple-sources) für Datenbanken, Buckets und Topics zusammen.
+Führen Sie dann `cora resources --write` aus, wodurch `corabase.resources.json` neu generiert wird, sodass ein Host Ihre Topologie ohne Build auslesen kann. Siehe [Mehrere Quellen](/docs/backend/multiple-sources) für Datenbanken, Buckets und Topics zusammen.
 
 Jede Quelle wird über **dieselben Variablennamen konfiguriert, die ihr eigenes Suffix tragen**. Die Standardquelle erhält kein Suffix, sodass ein Projekt mit nur einem Bucket weiterhin die einfachen obigen Namen verwendet und gar nichts deklarieren muss. Das Deklarieren benannter Buckets daneben ändert daran nichts ([Details](/docs/backend/multiple-sources/#which-bucket-receives-an-unqualified-upload)):
 

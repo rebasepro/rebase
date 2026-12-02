@@ -1,5 +1,5 @@
 ---
-sourceHash: a345cb3a03352d10
+sourceHash: 78b2d66e65921eb5
 title: Scripts et la console
 sidebar_label: Scripts et la console
 description: Ouvrez les données d'un projet depuis un script, un test ou un REPL avec openCorabase, ou depuis le terminal avec cora console. Aucun serveur, aucune modification de schéma.
@@ -56,7 +56,7 @@ Elle charge également les `hooks` globaux depuis `backend/hooks.ts`, afin que s
 écritures exécutent les mêmes hooks qu'une écriture côté serveur. Pour un projet
 utilisant la base de données de développement managée, celle-ci est d'abord
 démarrée si nécessaire. L'historique de ce que vous avez saisi est conservé dans
-`.rebase/console_history`, que le `.gitignore` du scaffold exclut déjà.
+`.corabase/console_history`, que le `.gitignore` du scaffold exclut déjà.
 
 L'entrée transmise par un pipe s'exécute ligne par ligne, chacune après la
 résolution du `await` de la ligne précédente, de sorte que la transcription

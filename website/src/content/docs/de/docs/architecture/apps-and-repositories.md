@@ -1,5 +1,5 @@
 ---
-sourceHash: f2c6818053ec9da8
+sourceHash: dee35a2a83fbe9bb
 title: Apps und Repositories
 sidebar_label: Apps & Repositories
 description: Ein Projekt besteht aus einem Backend und den damit kommunizierenden Apps, die jeweils in einem eigenen Repository liegen können.
@@ -30,7 +30,7 @@ separater App-Typ:
 
 Dies ist unabhängig davon, *wo* es läuft. Beide laufen auf Corabase Cloud und
 beide lassen sich selbst hosten – das Ziel befindet sich in
-`.rebase/cloud.json`, nicht im Manifest.
+`.corabase/cloud.json`, nicht im Manifest.
 
 Der wichtige Punkt ist, was die Liste *besitzt*. Ein Repository deklariert nur
 die Apps, die es enthält; das Projekt besitzt die Menge der existierenden Apps.
@@ -496,7 +496,7 @@ cora cloud link https://api.example.com   # a self-hosted project
 cora cloud link                           # or pick a Corabase Cloud project
 ```
 
-Die Verknüpfung wird in `.rebase/cloud.json` geschrieben und wird **nicht
+Die Verknüpfung wird in `.corabase/cloud.json` geschrieben und wird **nicht
 committet** – sie gilt pro Checkout, ähnlich wie ein Git-Remote. Das Manifest
 wird committet; der Link nicht.
 

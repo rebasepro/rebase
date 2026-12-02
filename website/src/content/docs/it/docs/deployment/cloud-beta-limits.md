@@ -1,5 +1,5 @@
 ---
-sourceHash: 5ac3c705bb488728
+sourceHash: 5a7fb24684d96191
 title: Cosa non include la beta di Corabase Cloud
 sidebar_label: Limiti della beta di Cloud
 description: Cosa non fa ancora la beta privata di Corabase Cloud — regioni, accesso self-service, uno SLA, deploy dei branch, identità macchina, un endpoint di database pubblico — e cosa comporta il deploy con i segreti di produzione.

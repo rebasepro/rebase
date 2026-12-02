@@ -74,7 +74,7 @@ project):
 
 `CORABASE_PROJECT_DIR` is `"."`, not an absolute path: the client spawns the server
 at the project root, and an absolute path is the one line of that file that
-cannot be committed. It is there because `~/.rebase/projects.json` is
+cannot be committed. It is there because `~/.corabase/projects.json` is
 machine-wide — a project that names no directory of its own falls through to
 whatever the last project on that machine persisted. See
 [the precedence](/docs/ai/mcp#which-directory-it-acts-on).

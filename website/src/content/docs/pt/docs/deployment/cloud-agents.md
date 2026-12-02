@@ -1,5 +1,5 @@
 ---
-sourceHash: 76627faf221cf018
+sourceHash: 571c919cdc1afd0d
 title: CI, Agentes e Backends Reivindicáveis
 sidebar_label: CI e Agentes
 description: Faça deploy no Corabase Cloud a partir de CI ou de um agente com um token com escopo definido em vez de uma senha, e deixe um agente provisionar um backend ativo sem conta para que uma pessoa o reivindique mais tarde.
@@ -133,7 +133,7 @@ a esse único projeto: ele faz deploy, lê logs e métricas, define variáveis d
 e executa `db info`. Ele não lê nada secreto de volta: nem o valor de uma variável (incluindo
 a chave de serviço), nem a senha do banco de dados, e não pode abrir
 `db connect` ou um preview. Ele é armazenado em
-`~/.rebase/credentials.json`, nunca no repositório, e os comandos `cora cloud`
+`~/.corabase/credentials.json`, nunca no repositório, e os comandos `cora cloud`
 no diretório vinculado o utilizam automaticamente. O `CORABASE_TOKEN`, quando definido,
 ainda tem precedência se possuir escopo nesse projeto, e esses comandos avisarão sobre isso;
 quando não possuir nenhum (um token de CI criado para outros projetos), o token próprio do

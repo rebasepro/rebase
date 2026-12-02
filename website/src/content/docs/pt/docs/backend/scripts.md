@@ -1,5 +1,5 @@
 ---
-sourceHash: a345cb3a03352d10
+sourceHash: 78b2d66e65921eb5
 title: Scripts e o Console
 sidebar_label: Scripts e o Console
 description: Abra os dados de um projeto a partir de um script, um teste ou um REPL com openCorabase, ou do terminal com cora console. Sem servidor, sem alterações de schema.
@@ -53,7 +53,7 @@ o mesmo banco de dados e as mesmas tabelas, a partir de `backend/schema`. Ele ta
 os `hooks` globais de `backend/hooks.ts`, garantindo que suas operações de escrita executem os mesmos hooks que
 uma escrita no servidor. Um projeto no
 banco de dados de desenvolvimento gerenciado o iniciará primeiro. O histórico do que você digitou é
-mantido em `.rebase/console_history`, que o `.gitignore` do scaffold já
+mantido em `.corabase/console_history`, que o `.gitignore` do scaffold já
 ignora por padrão.
 
 A entrada canalizada (piped) é executada uma linha de cada vez, cada uma após o `await` da linha anterior

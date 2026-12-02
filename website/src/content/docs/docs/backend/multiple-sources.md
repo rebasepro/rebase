@@ -93,11 +93,11 @@ refused with an error that lists the ones there are.
 
 ```bash
 cora resources            # list them
-cora resources --write    # regenerate rebase.resources.json
+cora resources --write    # regenerate corabase.resources.json
 cora resources --check    # fail if that file is stale
 ```
 
-`rebase.resources.json` is **generated** and committed. It is what a host reads
+`corabase.resources.json` is **generated** and committed. It is what a host reads
 to decide what to provision *before* it runs anything — which is how a console
 can say "this project wants a `media` bucket and has none" on a first deploy.
 Edit the declarations, never the file; `--check` fails a build if the two

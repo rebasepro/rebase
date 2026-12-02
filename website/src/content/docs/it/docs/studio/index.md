@@ -1,5 +1,5 @@
 ---
-sourceHash: 5a7d54276118533b
+sourceHash: 4ad6e9020dfc62c3
 title: Strumenti Studio
 sidebar_label: Studio
 description: Corabase Studio fornisce strumenti per sviluppatori per query SQL, scripting JavaScript, gestione delle policy RLS, un diagramma dello schema e l'esplorazione dello storage.
@@ -30,7 +30,7 @@ Il pannello ha due modalità — `"cms" | "studio"`:
 
 Passa dall'una all'altra con il controller della modalità di amministrazione o
 con il toggle nel drawer. La modalità scelta viene mantenuta in `localStorage`
-sotto la chiave `rebase-admin-mode`; un browser che ha utilizzato il pannello
+sotto la chiave `corabase-admin-mode`; un browser che ha utilizzato il pannello
 prima della versione 0.17.0 conterrà il vecchio valore `"content"` e verrà
 migrato a `"cms"` durante la lettura.
 

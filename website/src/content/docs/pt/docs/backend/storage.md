@@ -1,5 +1,5 @@
 ---
-sourceHash: 25bf0b739168bc80
+sourceHash: 3eac0dd8afc0b91b
 title: Configuração de Storage
 sidebar_label: Configuração de Storage
 description: Configure backends de sistema de arquivos local, compatíveis com S3 ou GCS/Firebase Storage para uploads de arquivos, imagens e mídia.
@@ -334,7 +334,7 @@ export const uploads = bucket({ engine: "s3" });    // the default one
 export const media = bucket("media", { engine: "s3", label: "Media" });
 ```
 
-Em seguida, execute `cora resources --write`, que regenera `rebase.resources.json`
+Em seguida, execute `cora resources --write`, que regenera `corabase.resources.json`
 para que um host possa ler sua topologia sem precisar executar um build. Consulte
 [Múltiplas Fontes](/docs/backend/multiple-sources) para bancos de dados, buckets e
 tópicos juntos.

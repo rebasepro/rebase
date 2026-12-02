@@ -1,5 +1,5 @@
 ---
-sourceHash: 5ac3c705bb488728
+sourceHash: 5a7fb24684d96191
 title: Lo que la beta de Corabase Cloud no incluye
 sidebar_label: Límites de Cloud Beta
 description: Lo que la beta privada de Corabase Cloud aún no ofrece — regiones, acceso de autoservicio, un SLA, despliegues por rama, identidades de máquina, un endpoint público de base de datos — y qué significa desplegar con secretos de producción.
@@ -24,7 +24,7 @@ description: Lo que la beta privada de Corabase Cloud aún no ofrece — regione
   en su lugar inicias sesión desde CI, pasa `CORABASE_CLOUD_EMAIL` y `CORABASE_CLOUD_PASSWORD`
   desde un gestor de secretos; `--password` coloca la contraseña en el historial de tu shell y
   en la tabla de procesos, y así te lo advierte antes de iniciar sesión. Si el archivo
-  `.rebase/cloud.json` del repositorio nombra un plano de control distinto al de la propia plataforma,
+  `.corabase/cloud.json` del repositorio nombra un plano de control distinto al de la propia plataforma,
   pásalo también como `--url`: sin una terminal, `login` se niega a enviar una contraseña a un
   host especificado únicamente en el archivo descargado.
 - **Sin endpoint público de base de datos.** Una base de datos administrada no está expuesta a

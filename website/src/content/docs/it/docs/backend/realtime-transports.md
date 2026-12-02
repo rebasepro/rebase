@@ -1,5 +1,5 @@
 ---
-sourceHash: 7c058d1e9d8e796f
+sourceHash: 95d959d8becea7d5
 title: Realtime su più istanze
 sidebar_label: Realtime su più istanze
 description: "Come i canali broadcast e la presence sopravvivono a più di un processo server: il bus LISTEN/NOTIFY, cosa appartiene a ciascuna istanza e come scrivere il proprio transport."
@@ -17,7 +17,7 @@ Poiché i connection pooler come **pgBouncer** non supportano il modello di conn
 
 ### Meccaniche di notifica e struttura del payload
 
-Con il [database change capture](/docs/backend/realtime-cdc/) attivo — l'impostazione predefinita ovunque il ruolo del database possa creare trigger — ogni istanza riceve ogni commit sul canale `rebase_cdc` e nulla di quanto segue viene inviato. Senza di esso, quando un record viene modificato sull'Istanza A, trasmette una notifica sul canale `rebase_entity_changes`. Per ridurre al minimo l'overhead del database e la larghezza di banda di rete, il payload della notifica viene mantenuto estremamente compatto:
+Con il [database change capture](/docs/backend/realtime-cdc/) attivo — l'impostazione predefinita ovunque il ruolo del database possa creare trigger — ogni istanza riceve ogni commit sul canale `cora_cdc` e nulla di quanto segue viene inviato. Senza di esso, quando un record viene modificato sull'Istanza A, trasmette una notifica sul canale `cora_entity_changes`. Per ridurre al minimo l'overhead del database e la larghezza di banda di rete, il payload della notifica viene mantenuto estremamente compatto:
 
 ```json
 {

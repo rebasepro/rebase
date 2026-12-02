@@ -62,7 +62,7 @@ provides `zod`, and the scaffold's `backend/package.json` lists it at the range
 :::
 
 **Key behaviors:**
-- Generates `JWT_SECRET` and `CORABASE_SERVICE_KEY` in development when they are unset, so you can start without manual setup, and caches them in `.rebase-dev-secrets.json` so a restart does not sign anyone out.
+- Generates `JWT_SECRET` and `CORABASE_SERVICE_KEY` in development when they are unset, so you can start without manual setup, and caches them in `.corabase-dev-secrets.json` so a restart does not sign anyone out.
 - Blocks auto-generated secrets in production — you must set them explicitly.
 - Validates that `CORS_ORIGINS` or `FRONTEND_URL` is set in production.
 - Refuses an `extend` value that is not a zod schema.
@@ -296,7 +296,7 @@ parameterised path such as `/:tenant/data` too. A group also reads where it was
 mounted, so the data API still routes each table to its database and
 the functions listing names the paths it is really served at.
 
-A group also refuses `x-rebase-impersonate` and `x-rebase-simulate-*` itself
+A group also refuses `x-corabase-impersonate` and `x-corabase-simulate-*` itself
 (`400 IMPERSONATION_UNSUPPORTED` / `SIMULATION_UNSUPPORTED`), unless it is the
 data or functions group, which honour them. `refuseUnhonouredImpersonation(honouredMounts)`
 from `@corabase/server` does the same for routes of your own.
@@ -464,8 +464,8 @@ app.use(cors({
 header the SDK starts reading in a later version reaches your frontend without
 a change here. It is `ETag`, `Retry-After`, `X-Request-ID`, the three
 `X-RateLimit-*` headers and `Preference-Applied`, plus `Location`,
-`Upload-Offset` and `Rebase-Upload-Result`, which a resumable upload (files over
-8 MiB) answers in, and `X-Rebase-Simulated-Context`, which names what an
+`Upload-Offset` and `Corabase-Upload-Result`, which a resumable upload (files over
+8 MiB) answers in, and `X-Corabase-Simulated-Context`, which names what an
 administrator's simulated request ran as. Without the three upload headers the
 SDK cannot follow an upload from another origin, and sends every file as one
 multipart request instead.

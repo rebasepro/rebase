@@ -1,5 +1,5 @@
 ---
-sourceHash: 6b06b38f72cfb3b1
+sourceHash: ea07ceb395c19d88
 title: Servidor MCP
 sidebar_label: Servidor MCP
 description: Conecte o Claude Code, Cursor, Gemini CLI ou qualquer cliente MCP a um projeto Corabase — as 53 ferramentas que ele expõe, a credencial com a qual ele se autentica e o gate de loopback que fica entre um agente e a produção.
@@ -151,11 +151,11 @@ ordem de precedência, e ela é a mesma em todos os clientes:
    `CORABASE_API_TOKEN`. Se algum deles estiver definido, o projeto `default` é reconstruído
    a partir deles a cada inicialização.
 2. **O diretório de trabalho do servidor**, quando contém um `corabase.json`. O projeto
-   no qual você está atualmente tem precedência sobre qualquer coisa lembrada em `~/.rebase/projects.json`.
-3. **O `default` persistido** em `~/.rebase/projects.json`, quando nenhum dos
+   no qual você está atualmente tem precedência sobre qualquer coisa lembrada em `~/.corabase/projects.json`.
+3. **O `default` persistido** em `~/.corabase/projects.json`, quando nenhum dos
    dois primeiros define algo.
 
-A descoberta automática a partir de `.rebase/state.json` preenche lacunas em todos os três casos e nunca
+A descoberta automática a partir de `.corabase/state.json` preenche lacunas em todos os três casos e nunca
 substitui um valor fornecido por um deles.
 
 Os blocos em nível de projeto nomeiam o projeto — `"."`, o diretório de trabalho
@@ -178,7 +178,7 @@ Qual credencial é essa, em ordem de prioridade:
    servidor informa isso uma vez no stderr quando ele é o único definido). As ferramentas de nuvem
    ainda o passam para a CLI que geram, que por sua vez o envia ao plano de controle.
 2. `CORABASE_SERVICE_KEY` lido do `.env` do projeto.
-3. A chave de serviço descoberta automaticamente a partir de `.rebase/state.json` enquanto `cora dev`
+3. A chave de serviço descoberta automaticamente a partir de `.corabase/state.json` enquanto `cora dev`
    estiver em execução.
 
 Os itens 2 e 3 correspondem à chave do backend de desenvolvimento desta máquina, usada somente quando o destino está em
@@ -401,10 +401,10 @@ quanto o conteúdo que você permite que ele leia.
 
 ## Múltiplos projetos
 
-As configurações de projetos são armazenadas em `~/.rebase/projects.json`, e o servidor
+As configurações de projetos são armazenadas em `~/.corabase/projects.json`, e o servidor
 pode manter várias ao mesmo tempo — útil quando você trabalha entre ambientes locais
 e remotos. Enquanto o `cora dev` estiver em execução, o servidor lê a porta ativa e a
-chave de serviço de `.rebase/state.json` no diretório do projeto, o que torna
+chave de serviço de `.corabase/state.json` no diretório do projeto, o que torna
 o caso local livre de configurações adicionais (zero-config).
 
 :::note[O registro é a última palavra, não a primeira]
@@ -416,7 +416,7 @@ projeto `default` **a cada inicialização**, não apenas na primeira. A reconst
 completa: um token registrado para o `projectDir` antigo é descartado em vez
 de ser levado para um diretório para o qual nunca foi emitido. Um `default` derivado dessa
 forma — ou a partir do diretório de trabalho — nunca é regravado em
-`~/.rebase/projects.json`, para que a chave de serviço de desenvolvimento de um projeto não se torne
+`~/.corabase/projects.json`, para que a chave de serviço de desenvolvimento de um projeto não se torne
 a de outro.
 
 `activeProject` é persistente, portanto, se uma sessão anterior chamou
@@ -429,7 +429,7 @@ um aviso. Se um assistente parecer estar lendo o banco de dados errado, chame
 
 ### Em qual projeto uma chamada atua
 
-`activeProject` afeta a máquina inteira, e frequentemente um servidor é instalado apenas uma vez para toda a máquina. Portanto, cada ferramenta que atua sobre um projeto (todas, exceto as ferramentas de registro `corabase_project_*`, `corabase_cloud_projects_list`, `corabase_cloud_provision` e `corabase_dev_logs`) resolve seu projeto **a cada chamada**, e aceita um parâmetro opcional `project`: o nome de um projeto registrado, ou um slug ou ID do Corabase Cloud. A chamada é verificada contra o vínculo com o Cloud (`.rebase/cloud.json`) do diretório em que a sessão trabalha: o primeiro [root](https://modelcontextprotocol.io/specification/latest/client/roots) do cliente, ou o diretório de trabalho do servidor.
+`activeProject` afeta a máquina inteira, e frequentemente um servidor é instalado apenas uma vez para toda a máquina. Portanto, cada ferramenta que atua sobre um projeto (todas, exceto as ferramentas de registro `corabase_project_*`, `corabase_cloud_projects_list`, `corabase_cloud_provision` e `corabase_dev_logs`) resolve seu projeto **a cada chamada**, e aceita um parâmetro opcional `project`: o nome de um projeto registrado, ou um slug ou ID do Corabase Cloud. A chamada é verificada contra o vínculo com o Cloud (`.corabase/cloud.json`) do diretório em que a sessão trabalha: o primeiro [root](https://modelcontextprotocol.io/specification/latest/client/roots) do cliente, ou o diretório de trabalho do servidor.
 
 | A chamada | Diretório da sessão | Resultado |
 |---|---|---|
@@ -595,4 +595,4 @@ a nível de linha (RLS). Esse tema tem sua própria página:
   que a descoberta forneça uma chave de serviço.
 - Verifique `corabase_project_current` quando a saída parecer incorreta. O projeto ativo é
   persistente e reside fora do seu repositório.
-- Trate o arquivo `~/.rebase/projects.json` como um arquivo de segredos.
+- Trate o arquivo `~/.corabase/projects.json` como um arquivo de segredos.

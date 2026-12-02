@@ -1,5 +1,5 @@
 ---
-sourceHash: 775dad1d4f2bccc2
+sourceHash: 69d4e516d5972419
 title: Intégration d'un serveur personnalisé
 sidebar_label: Serveur personnalisé
 description: Construisez le backend Corabase à partir de composants publics dans votre propre serveur — createCorabaseBackend, ses groupes de routes, mount, attachRealtime et start — ou intégrez le pilote Postgres dans Express.
@@ -63,7 +63,7 @@ utilisée par `@corabase/server`, garantissant qu'une seule copie est installée
 :::
 
 **Comportements clés :**
-- Génère `JWT_SECRET` et `CORABASE_SERVICE_KEY` en développement lorsqu'ils ne sont pas définis, afin que vous puissiez démarrer sans configuration manuelle, et les met en cache dans `.rebase-dev-secrets.json` pour qu'un redémarrage ne déconnecte personne.
+- Génère `JWT_SECRET` et `CORABASE_SERVICE_KEY` en développement lorsqu'ils ne sont pas définis, afin que vous puissiez démarrer sans configuration manuelle, et les met en cache dans `.corabase-dev-secrets.json` pour qu'un redémarrage ne déconnecte personne.
 - Bloque les secrets générés automatiquement en production — vous devez les définir explicitement.
 - Valide que `CORS_ORIGINS` ou `FRONTEND_URL` est défini en production.
 - Refuse toute valeur pour `extend` qui n'est pas un schéma zod.
@@ -299,7 +299,7 @@ où il est monté, y compris sous un chemin paramétré comme `/:tenant/data`. U
 chaque table vers sa base de données et que la liste des fonctions mentionne les chemins
 sur lesquels elle est réellement servie.
 
-Un groupe refuse également `x-rebase-impersonate` et `x-rebase-simulate-*` de lui-même
+Un groupe refuse également `x-corabase-impersonate` et `x-corabase-simulate-*` de lui-même
 (`400 IMPERSONATION_UNSUPPORTED` / `SIMULATION_UNSUPPORTED`), sauf s'il s'agit du
 groupe data ou functions, qui les honorent. `refuseUnhonouredImpersonation(honouredMounts)`
 issu de `@corabase/server` fait de même pour vos propres routes.
@@ -472,8 +472,8 @@ app.use(cors({
 qu'un en-tête que le SDK commence à lire dans une version ultérieure parvienne
 à votre frontend sans modification ici. Elle comprend `ETag`, `Retry-After`,
 `X-Request-ID`, les trois en-têtes `X-RateLimit-*` et `Preference-Applied`, ainsi
-que `Location`, `Upload-Offset` et `Rebase-Upload-Result`, avec lesquels répond un
-téléversement avec reprise (fichiers de plus de 8 Mio), et `X-Rebase-Simulated-Context`,
+que `Location`, `Upload-Offset` et `Corabase-Upload-Result`, avec lesquels répond un
+téléversement avec reprise (fichiers de plus de 8 Mio), et `X-Corabase-Simulated-Context`,
 qui indique sous quelle identité s'est exécutée la requête simulée d'un administrateur.
 Sans les trois en-têtes de téléversement, le SDK ne peut pas suivre un téléversement
 depuis une autre origine et envoie chaque fichier sous la forme d'une requête multipart

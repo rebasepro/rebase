@@ -1,5 +1,5 @@
 ---
-sourceHash: 1fd80fed12c9084f
+sourceHash: a8616cf359e8bd07
 title: Autenticación
 sidebar_label: Autenticación
 description: Configura autenticación JWT, proveedores OAuth, correo SMTP, protección contra bots y la tabla de usuarios en el backend de Corabase.
@@ -356,7 +356,7 @@ En el primer arranque, Corabase aprovisiona automáticamente el esquema `cora` y
 - **`cora.recovery_codes`** — Códigos de respaldo/recuperación multifactor hasheados.
 - **`cora.app_config`** — Almacén clave-valor para configuraciones del sistema.
 
-Los tokens que expiran — enlaces de restablecimiento, magic links y códigos de correo, tokens de actualización, desafíos MFA — se eliminan una vez por hora tras haber expirado. La limpieza (sweep) se ejecuta en los procesos que gestionan los temporizadores (cada rol excepto `functions` en un despliegue dividido, a menos que `CORABASE_CRON_SCHEDULER=false` los retire de `api`) y en una sola instancia del clúster (fleet): cada hora se reclama en `cora.cron_claims` bajo el identificador de tarea `rebase:auth:expired-tokens`, al igual que un intervalo cron. Con `cronPersistence: false` no hay tabla de reclamaciones y cada una de esas instancias realiza la limpieza. Un token expirado se rechaza al ser presentado independientemente de si la limpieza se ha ejecutado o no; la limpieza solo evita que las tablas crezcan indefinidamente.
+Los tokens que expiran — enlaces de restablecimiento, magic links y códigos de correo, tokens de actualización, desafíos MFA — se eliminan una vez por hora tras haber expirado. La limpieza (sweep) se ejecuta en los procesos que gestionan los temporizadores (cada rol excepto `functions` en un despliegue dividido, a menos que `CORABASE_CRON_SCHEDULER=false` los retire de `api`) y en una sola instancia del clúster (fleet): cada hora se reclama en `cora.cron_claims` bajo el identificador de tarea `corabase:auth:expired-tokens`, al igual que un intervalo cron. Con `cronPersistence: false` no hay tabla de reclamaciones y cada una de esas instancias realiza la limpieza. Un token expirado se rechaza al ser presentado independientemente de si la limpieza se ha ejecutado o no; la limpieza solo evita que las tablas crezcan indefinidamente.
 
 ## Inicialización del primer usuario (Bootstrap)
 

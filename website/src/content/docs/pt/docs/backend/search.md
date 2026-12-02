@@ -1,5 +1,5 @@
 ---
-sourceHash: b20db15d42dc2e04
+sourceHash: a6732905e4831965
 title: Busca
 sidebar_label: Busca
 description: Como o .search() se comporta por padrão e como uma tabela adota a busca de texto completo ranqueada sobre as colunas que você especificar — incluindo conteúdo JSONB e de arrays.
@@ -97,7 +97,7 @@ O Postgres recalcula a coluna a cada gravação de um campo de origem e recusa q
 tentativa de escrevê-la diretamente, garantindo que o índice não fique desalinhado da linha. A coluna
 nunca é retornada pela API.
 
-Eles são gerados em `.rebase/sql/search.sql`, junto de `schema.sql` e
+Eles são gerados em `.corabase/sql/search.sql`, junto de `schema.sql` e
 `policies.sql`, e o `cora db push` os aplica para você — nada a mais para
 executar. Eles recebem um arquivo próprio porque uma coluna `tsvector` gerada precisa que uma
 função auxiliar `IMMUTABLE` exista previamente (`unaccent` é apenas `STABLE`, e
@@ -108,7 +108,7 @@ Uma consequência importante caso você faça deploy por migração em vez de pu
 adicionar um bloco `search` isoladamente não gera nenhuma migração, pois o esquema
 que o Atlas compara não mudou. O `cora db generate` avisa quando isso acontece.
 O bloco ainda é aplicado pelo `cora db push` e pela verificação do esquema na inicialização;
-para incluí-lo explicitamente em uma migração, anexe o `.rebase/sql/search.sql`,
+para incluí-lo explicitamente em uma migração, anexe o `.corabase/sql/search.sql`,
 que o `cora db generate` acabou de gravar, a ela.
 
 ### Alterando o bloco posteriormente

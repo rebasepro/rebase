@@ -132,7 +132,7 @@ that one project: it deploys, reads logs and metrics, sets environment variables
 and runs `db info`. It reads nothing secret back: not a variable's value (the
 service key included), not the database password, and it cannot open
 `db connect` or a preview. It is kept in
-`~/.rebase/credentials.json`, never in the repository, and `cora cloud`
+`~/.corabase/credentials.json`, never in the repository, and `cora cloud`
 commands in the linked directory use it on their own. `CORABASE_TOKEN`, when set,
 still wins if it holds a scope on that project, and those commands warn that it
 did; when it holds none (a CI token made for other projects), the project's own

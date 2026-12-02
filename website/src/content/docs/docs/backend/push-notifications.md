@@ -67,7 +67,7 @@ messages without a valid one. If it is unset, the origin of `CORABASE_PUBLIC_URL
 used when that is `https`.
 
 **In development** you can skip all of this. With no keys set, the server
-generates a pair, keeps it in `.rebase-dev-secrets.json` so subscriptions survive
+generates a pair, keeps it in `.corabase-dev-secrets.json` so subscriptions survive
 a restart, and logs one line saying so. **In production** nothing is generated.
 Push stays off, the boot log names the variables to set, `/api/push/*` answers
 `503 PUSH_NOT_CONFIGURED`, and every send throws the same message.

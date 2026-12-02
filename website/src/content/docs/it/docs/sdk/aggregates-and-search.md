@@ -1,5 +1,5 @@
 ---
-sourceHash: 936c4264b9b065b6
+sourceHash: 94d8da3a93467955
 title: Aggregati e ricerca
 sidebar_label: Aggregati e ricerca
 description: "Conta, somma e raggruppa con l'SDK, filtra all'interno delle colonne JSON ed esegui ricerche full-text e vettoriali dal client."
@@ -334,7 +334,7 @@ per ogni riga della tabella. Esegui la paginazione con `meta.hasMore`, che riman
   entrambe le soluzioni possibili.
 
 La colonna, il suo indice ANN e il comando `CREATE EXTENSION` vengono generati in
-`.rebase/sql/vector.sql`, accanto a `schema.sql` e `policies.sql`, e `cora db
+`.corabase/sql/vector.sql`, accanto a `schema.sql` e `policies.sql`, e `cora db
 push` li applica automaticamente. Risiedono in un file a parte perché Atlas — il
 motore alla base di `db push` — calcola le differenze materializzando `schema.sql` in un
 database temporaneo (scratch database) che viene azzerato all'inizio di ogni esecuzione; di conseguenza, un `VECTOR(n)` ivi contenuto

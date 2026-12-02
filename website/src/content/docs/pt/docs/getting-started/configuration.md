@@ -1,5 +1,5 @@
 ---
-sourceHash: 8e35578a2d8b7d5e
+sourceHash: 2cacb152c4e032c3
 title: Ambiente & Configuração
 sidebar_label: Configuração
 description: Todas as variáveis de ambiente e opções de configuração para projetos Corabase.
@@ -24,7 +24,7 @@ Toda a configuração é feita por meio de variáveis de ambiente no seu arquivo
 
 | Variável | Descrição | Exemplo |
 |----------|-----------|---------|
-| `DATABASE_URL` | String de conexão do PostgreSQL. **Opcional em desenvolvimento** — se não definida, o `cora dev` executa um PostgreSQL gerenciado para o projeto, com seus dados sob `.rebase/`. Obrigatória em qualquer outro ambiente. | `postgresql://user:pass@localhost:5432/mydb` |
+| `DATABASE_URL` | String de conexão do PostgreSQL. **Opcional em desenvolvimento** — se não definida, o `cora dev` executa um PostgreSQL gerenciado para o projeto, com seus dados sob `.corabase/`. Obrigatória em qualquer outro ambiente. | `postgresql://user:pass@localhost:5432/mydb` |
 | `JWT_SECRET` | Chave secreta para assinar tokens JWT. Use uma string aleatória forte (mínimo de 32 caracteres). **Obrigatória em produção** (gerada automaticamente em desenvolvimento). | `a1b2c3d4e5...` |
 
 > **Em um banco de dados gerenciado, `sslmode=require` pode não significar o que diz.**
@@ -256,7 +256,7 @@ Um projeto que passou por eject gerencia essas decisões diretamente em seu pró
 | `CORABASE_HISTORY` | Registra o [histórico de alterações de entidades](/docs/backend/history). | `true` |
 | `CORABASE_COMPRESSION` | Ativa a compactação gzip/brotli nas respostas. | `true` |
 | `CORABASE_PUSH` | `true` ativa o envio de [notificações push](/docs/backend/push-notifications/): as rotas `/api/push`, a tabela `cora.push_subscriptions` e `corabase.push`. | `false` |
-| `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` | Par de chaves VAPID com as quais mensagens push são assinadas. Fora de produção, um par é gerado e mantido em `.rebase-dev-secrets.json` caso não informado; em produção, o push permanece desativado sem elas. | — |
+| `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` | Par de chaves VAPID com as quais mensagens push são assinadas. Fora de produção, um par é gerado e mantido em `.corabase-dev-secrets.json` caso não informado; em produção, o push permanece desativado sem elas. | — |
 | `CORABASE_VAPID_SUBJECT` | Um endereço `mailto:` ou URL `https://` para contato pelos serviços de push. O padrão é a origem de uma `CORABASE_PUBLIC_URL` sob `https`. | — |
 | `CORABASE_MAX_BODY_SIZE` | Tamanho máximo do corpo da requisição, **em bytes** (`10485760`, não `10MB` — um valor que não seja um número recusa o boot em vez de desativar o limite silenciosamente). `0` remove o limite. | `10485760` (10 MiB) |
 | `CORABASE_ENABLE_SWAGGER` | Superfície OpenAPI. Estado triplo. Se não definido, em qualquer ambiente: `/api/docs` é disponibilizado para os chamadores para os quais `GET /api/schema/tables` descreve tabelas, contendo o documento das tabelas às quais têm acesso, e não há interface Swagger UI. `true` publica o documento completo publicamente, com a **Swagger UI** em `/api/swagger` fora de produção (nunca em produção). `false` mantém o documento protegido sob a barreira de admin. | — |
@@ -335,7 +335,7 @@ Nenhum outro comando faz isso: processos de produção exigem a definição de a
 | `CORABASE_MCP_ENABLED` | Habilita a superfície MCP. Requer `CORABASE_PUBLIC_URL`; sem ela, o endpoint não é montado e um alerta é emitido no log de inicialização. | `false` |
 | `CORABASE_PUBLIC_URL` | A origem acessível externamente deste deploy, por exemplo, `https://app.example.com`. A superfície MCP não consegue derivá-la — obter a origem do cabeçalho `Host` tornaria a identidade do emissor, bem como o público (audience) contra o qual seus tokens são verificados, um valor fornecido pelo chamador. | — |
 | `CORABASE_PUBLIC_URL_ALIASES` | As demais origens públicas da implantação, separadas por vírgulas, por exemplo `https://app.example.org`. Uma requisição a uma delas recebe documentos MCP, um emissor e um desafio que a nomeiam, e um token emitido sob qualquer uma delas é aceito, de modo que um cliente conectado por um domínio antigo continua funcionando. Uma entrada que não é uma origem é ignorada com um aviso. | — |
-| `CORABASE_MCP_VIEW` | Caminho para a visualização do próprio MCP App do projeto (`rebase-view.html`, gerado por `corabaseMcpViewPlugin()`), servido ao Claude no lugar da visualização genérica, exibindo suas views, campos e ações customizadas. Sem ela, o backend busca o arquivo junto ao frontend que serve. | — |
+| `CORABASE_MCP_VIEW` | Caminho para a visualização do próprio MCP App do projeto (`corabase-view.html`, gerado por `corabaseMcpViewPlugin()`), servido ao Claude no lugar da visualização genérica, exibindo suas views, campos e ações customizadas. Sem ela, o backend busca o arquivo junto ao frontend que serve. | — |
 | `CORABASE_MCP_OPEN_REGISTRATION` | Permite o registro dinâmico de clientes OAuth (RFC 7591), permitindo que um cliente se registre automaticamente. Defina como `false` para exigir o registro prévio de clientes. | `true` |
 
 ### Edição de esquema em tempo real a partir de um bundle
@@ -431,7 +431,7 @@ Lido pelo comando `cora`, e não pelo servidor. Nada nesta seção afeta uma imp
 | `DO_NOT_TRACK` | Convenção comum entre ferramentas. Se definido para qualquer valor diferente de `0`, a CLI não envia telemetria. | — |
 | `CORABASE_TELEMETRY_DISABLED` | O mesmo efeito, especificamente para o Corabase. Não requer arquivo físico, sendo o indicado para ambientes de CI e imagens Docker. | — |
 | `CORABASE_TELEMETRY_ENDPOINT` | Para onde a telemetria é enviada, para o caso de coletores auto-hospedados (self-hosted). | — |
-| `CORABASE_NO_UPDATE_CHECK` | `1` impede que a CLI consulte o registro npm (ou `npm_config_registry`), uma vez ao dia em segundo plano, pelas dist-tags do `@corabase/cli`, ocultando o aviso "Corabase X is out; this CLI is Y" exibido no stderr ao final de qualquer comando que não seja `cora upgrade`. A resposta é armazenada em `~/.rebase/release-check.json`, e a requisição não trafega nenhum outro dado. Já vem desativado em ambientes de CI; `NO_UPDATE_NOTIFIER` produz o mesmo efeito. | — |
+| `CORABASE_NO_UPDATE_CHECK` | `1` impede que a CLI consulte o registro npm (ou `npm_config_registry`), uma vez ao dia em segundo plano, pelas dist-tags do `@corabase/cli`, ocultando o aviso "Corabase X is out; this CLI is Y" exibido no stderr ao final de qualquer comando que não seja `cora upgrade`. A resposta é armazenada em `~/.corabase/release-check.json`, e a requisição não trafega nenhum outro dado. Já vem desativado em ambientes de CI; `NO_UPDATE_NOTIFIER` produz o mesmo efeito. | — |
 | `CORABASE_RELEASE_NOTICE_SHOWN` | Definido pela CLI para os processos iniciados por ela, de forma que comandos subsequentes exibam o aviso "Corabase X is out" apenas uma vez. Definir manualmente oculta a linha para aquele processo, assim como faz `CORABASE_NO_UPDATE_CHECK`. | — |
 
 ## Segredos em desenvolvimento
@@ -439,8 +439,8 @@ Lido pelo comando `cora`, e não pelo servidor. Nada nesta seção afeta uma imp
 O `JWT_SECRET` é obrigatório em produção. Ele e o `CORABASE_SERVICE_KEY` são
 gerados automaticamente fora dela, para que você possa iniciar o desenvolvimento sem nenhuma configuração prévia.
 
-Esses valores gerados ficam salvos em cache no arquivo `.rebase-dev-secrets.json`, ao lado de
-`.rebase-dev-port` e `.rebase-dev-url`, ignorados pelo git juntamente com eles. Anteriormente, eram
+Esses valores gerados ficam salvos em cache no arquivo `.corabase-dev-secrets.json`, ao lado de
+`.corabase-dev-port` e `.corabase-dev-url`, ignorados pelo git juntamente com eles. Anteriormente, eram
 recriados a cada inicialização — o que fazia com que reiniciar o servidor de desenvolvimento desconectasse você
 da sua própria aplicação e invalidasse qualquer chave de API recém-criada.
 

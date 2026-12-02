@@ -1,5 +1,5 @@
 ---
-sourceHash: c7d31df73543796c
+sourceHash: 258d704091864ce7
 title: Chaves de API
 sidebar_label: Chaves de API
 description: "Chaves de longa duração para scripts, CI, agentes e integrações: chaves de serviço e chaves pessoais, os escopos que elas possuem, como elas se compõem com a segurança em nível de linha (RLS) e as rotas que as gerenciam."
@@ -178,7 +178,7 @@ retorna `429` e um frame de socket retorna `RATE_LIMITED`.
 As rotas de administração em `/api/admin` e as mensagens de administração do socket,
 como as do editor SQL, não têm limite de taxa.
 
-Um administrador que simula uma chave ("Simulate access", `x-rebase-simulate-api-key-id`)
+Um administrador que simula uma chave ("Simulate access", `x-corabase-simulate-api-key-id`)
 consome sua própria cota, não a da chave: a integração executada com essa chave
 mantém todo o seu orçamento de requisições. A simulação ou personificação de um
 usuário é cobrada do administrador da mesma forma.

@@ -1,5 +1,5 @@
 ---
-sourceHash: 1fd80fed12c9084f
+sourceHash: a8616cf359e8bd07
 title: Authentification
 sidebar_label: Authentification
 description: Configurez l'authentification JWT, les fournisseurs OAuth, l'e-mail SMTP, la protection contre les bots et la table des utilisateurs sur le backend Corabase.
@@ -114,7 +114,7 @@ auth: { cookieAuth: { sameSite: "Lax" } }
 ```
 
 Le jeton de rafraîchissement est l'identifiant à longue durée de vie, et lorsqu'il est présent dans le corps de réponse, toute faille XSS sur la page peut le lire. `cookieAuth` le conserve dans un cookie auquel les scripts de la page ne peuvent accéder : actif par défaut à moins d'être configuré autrement, toujours dans le runtime et depuis la version 0.30 dans `initializeCorabaseBackend`.
-Le jeton d'**accès** reste dans le corps, destiné à l'en-tête `Authorization`. Une requête avec `x-rebase-auth-flow: json` reçoit le jeton de rafraîchissement dans le corps ; avec `cookieAuth: false`, c'est le cas pour toutes les requêtes, et un client de navigateur nécessite `authFlowMode: "json"`.
+Le jeton d'**accès** reste dans le corps, destiné à l'en-tête `Authorization`. Une requête avec `x-corabase-auth-flow: json` reçoit le jeton de rafraîchissement dans le corps ; avec `cookieAuth: false`, c'est le cas pour toutes les requêtes, et un client de navigateur nécessite `authFlowMode: "json"`.
 
 Deux éléments doivent impérativement suivre, sous peine de bloquer la connexion plutôt que de fonctionner en mode dégradé : les requêtes `fetch` du client vers les endpoints d'authentification doivent inclure `credentials: "include"`, et CORS doit autoriser les informations d'authentification (credentials) — ce qui implique une liste explicite d'origines, jamais `origin: "*"`. `AUTH_COOKIE_SAME_SITE` est la variable d'environnement correspondant à `sameSite`, et `AUTH_COOKIE_SECURE` à `secure`.
 
@@ -357,7 +357,7 @@ Lors du premier démarrage, Corabase provisionne automatiquement le schéma `cor
 - **`cora.recovery_codes`** — Codes de secours/récupération multifacteur hachés.
 - **`cora.app_config`** — Magasin clé-valeur pour les configurations système.
 
-Les jetons qui expirent — liens de réinitialisation, liens magiques et codes par e-mail, jetons de rafraîchissement, challenges MFA — sont supprimés une fois par heure après leur expiration. Ce nettoyage s'exécute sur les processus détenteurs des timers (chaque rôle sauf `functions` dans un déploiement scindé, à moins que `CORABASE_CRON_SCHEDULER=false` ne les retire de `api`) et sur une seule instance du parc : chaque heure est revendiquée dans `cora.cron_claims` sous l'identifiant de tâche `rebase:auth:expired-tokens`, comme pour un créneau cron. Avec `cronPersistence: false`, il n'y a pas de table de revendications, et chaque instance de ce type effectue le nettoyage. Un jeton expiré est rejeté lors de sa présentation, que le nettoyage ait tourné ou non ; le nettoyage sert uniquement à empêcher les tables de grossir.
+Les jetons qui expirent — liens de réinitialisation, liens magiques et codes par e-mail, jetons de rafraîchissement, challenges MFA — sont supprimés une fois par heure après leur expiration. Ce nettoyage s'exécute sur les processus détenteurs des timers (chaque rôle sauf `functions` dans un déploiement scindé, à moins que `CORABASE_CRON_SCHEDULER=false` ne les retire de `api`) et sur une seule instance du parc : chaque heure est revendiquée dans `cora.cron_claims` sous l'identifiant de tâche `corabase:auth:expired-tokens`, comme pour un créneau cron. Avec `cronPersistence: false`, il n'y a pas de table de revendications, et chaque instance de ce type effectue le nettoyage. Un jeton expiré est rejeté lors de sa présentation, que le nettoyage ait tourné ou non ; le nettoyage sert uniquement à empêcher les tables de grossir.
 
 ## Amorçage du premier utilisateur (Bootstrap)
 

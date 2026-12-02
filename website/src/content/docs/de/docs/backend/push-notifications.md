@@ -1,5 +1,5 @@
 ---
-sourceHash: 6287e313209f8143
+sourceHash: c0532969a0e52f15
 title: Push-Benachrichtigungen
 sidebar_label: Push-Benachrichtigungen
 description: Web Push an die Browser Ihrer Benutzer – Chrome, Firefox, Edge und Safari auf iPhone, iPad und Mac – gesendet aus Funktionen und Cron-Jobs mit corabase.push.
@@ -68,7 +68,7 @@ Nachrichten ohne eine gültige Angabe ab. Wenn die Variable nicht gesetzt ist, w
 verwendet, sofern es sich um `https` handelt.
 
 **In der Entwicklungsumgebung** können Sie all dies überspringen. Wenn keine Schlüssel gesetzt sind, generiert
-der Server ein Schlüsselpaar, speichert es in `.rebase-dev-secrets.json`, damit Abonnements
+der Server ein Schlüsselpaar, speichert es in `.corabase-dev-secrets.json`, damit Abonnements
 einen Neustart überstehen, und gibt eine entsprechende Protokollzeile aus. **In der Produktionsumgebung** wird nichts generiert.
 Push bleibt deaktiviert, das Boot-Protokoll nennt die zu setzenden Variablen, `/api/push/*` antwortet
 mit `503 PUSH_NOT_CONFIGURED`, und jeder Sendeversuch schlägt mit derselben Fehlermeldung fehl.

@@ -1,5 +1,5 @@
 ---
-sourceHash: 42cb4e56e700d198
+sourceHash: e655e231f7cb898d
 title: Datenbank-Branching
 sidebar_label: Branching
 description: Erstellen Sie isolierte Datenbank-Branches für Entwicklung, Staging und Tests mithilfe von PostgreSQLs CREATE DATABASE ... TEMPLATE – sofortige, originalgetreue Kopien ohne Ausfallzeiten.
@@ -192,7 +192,7 @@ cora db branch diff dev_sandbox
 cora db branch delete dev_sandbox
 ```
 
-`switch` macht einen Branch nutzbar. Es hinterlegt den Branch in `.rebase/branch.json` – einen Namen, niemals eine Verbindungszeichenfolge, sodass Ihre Zugangsdaten ausschließlich in `.env` verbleiben – und jeder `cora`-Befehl in diesem Checkout löst daraufhin stattdessen die Datenbank des Branches auf: `dev`, `db push`, `db migrate`, `db backup`. Ein bereits laufendes `cora dev` behält die Datenbank bei, mit der es gestartet wurde, bis Sie es neu starten; `switch` weist darauf hin.
+`switch` macht einen Branch nutzbar. Es hinterlegt den Branch in `.corabase/branch.json` – einen Namen, niemals eine Verbindungszeichenfolge, sodass Ihre Zugangsdaten ausschließlich in `.env` verbleiben – und jeder `cora`-Befehl in diesem Checkout löst daraufhin stattdessen die Datenbank des Branches auf: `dev`, `db push`, `db migrate`, `db backup`. Ein bereits laufendes `cora dev` behält die Datenbank bei, mit der es gestartet wurde, bis Sie es neu starten; `switch` weist darauf hin.
 
 `cora db branch list` markiert den Branch, auf dem sich dieser Checkout befindet, und `prune` entfernt ihn niemals, so wie sich auch `delete` weigert: Der Ausführungsplan führt ihn als beibehalten auf und weist darauf hin, ihn zuerst mit `cora db branch switch --off` zu verlassen.
 
@@ -209,7 +209,7 @@ Stufe 5 folgt dem letzten `cora dev --docker`, sodass ein nachfolgender Branch-B
 
 Ein Branch muss Vorrang vor `.env` haben, da das Wechseln sonst bei keinem Projekt Wirkung zeigen würde, das `DATABASE_URL` setzt; er darf jedoch nicht die beiden darüber liegenden Stufen überstimmen, da ein Flag auf der Befehlszeile eine unmittelbarere Anweisung ist als ein gestern vorgenommener Wechsel.
 
-`.rebase/` wird von git ignoriert (`.gitignore`), sodass der Branch, auf dem Sie sich befinden, eine Eigenschaft Ihres Rechners ist und niemals des Projekts.
+`.corabase/` wird von git ignoriert (`.gitignore`), sodass der Branch, auf dem Sie sich befinden, eine Eigenschaft Ihres Rechners ist und niemals des Projekts.
 
 Bei einem gewechselten Checkout operieren `cora db branch create`, `list`, `info`, `delete` und `prune` auf der Hauptdatenbank, wo sich die Registry befindet, und weisen darauf hin. `create` kopiert weiterhin den Branch, auf dem Sie sich befinden, sofern Sie nicht `--from` übergeben; er wird in der Hauptdatenbank registriert, sodass `list` ihn von jedem Checkout aus anzeigt.
 

@@ -215,7 +215,7 @@ already running.
 After
 `cora dev --docker`, `db url` and the other commands use that Docker database
 (and say so on stderr) until a `cora dev` runs without the flag. The choice is
-kept in `.rebase/dev-database.json` and ranks where `--docker` does, below every
+kept in `.corabase/dev-database.json` and ranks where `--docker` does, below every
 connection string. A `--docker` you type that a connection string outranks
 starts no container: one line on stderr says it was ignored, names what won,
 and says how to reach Docker instead. A `cora dev --docker` outranked that
@@ -355,7 +355,7 @@ whole diff, with up to `--sample-limit` rows a table (default 100). It reads
 both databases and changes neither; merging is in Studio — see
 [Reviewing and merging a branch](/docs/backend/branching/#reviewing-and-merging-a-branch).
 
-`switch` records the branch in `.rebase/branch.json` and never edits `.env`. It
+`switch` records the branch in `.corabase/branch.json` and never edits `.env`. It
 takes precedence over `DATABASE_URL` in `.env` and loses to `--database-url` or a
 `DATABASE_URL` in the shell, so a flag on the command line always outranks a
 switch made earlier. `delete` refuses the branch you are on, since every command

@@ -1,5 +1,5 @@
 ---
-sourceHash: c7d31df73543796c
+sourceHash: 258d704091864ce7
 title: Chiavi API
 sidebar_label: Chiavi API
 description: "Chiavi a lunga durata per script, CI, agenti e integrazioni: chiavi di servizio e chiavi personali, gli scope che detengono, come si integrano con la row-level security e le route che le gestiscono."
@@ -130,7 +130,7 @@ Senza un `rate_limit`, il bucket adotta il valore predefinito del server per le 
 
 Le route di amministrazione sotto `/api/admin` e i messaggi di amministrazione del socket, come quelli dell'editor SQL, non sono soggetti a rate limit.
 
-Un amministratore che simula una chiave ("Simulate access", `x-rebase-simulate-api-key-id`) consuma la propria quota, non quella della chiave: l'integrazione che opera con quella chiave conserva l'intero budget a sua disposizione. La simulazione o l'impersonificazione di un utente viene addebitata all'amministratore allo stesso modo.
+Un amministratore che simula una chiave ("Simulate access", `x-corabase-simulate-api-key-id`) consuma la propria quota, non quella della chiave: l'integrazione che opera con quella chiave conserva l'intero budget a sua disposizione. La simulazione o l'impersonificazione di un utente viene addebitata all'amministratore allo stesso modo.
 
 ## Chiavi personali
 

@@ -9,7 +9,7 @@ Everything to do with Corabase Cloud, which is in private beta. See the
 does not include.
 
 Every group answers `--help`, and `--help` never runs the command. Most commands
-act on the linked project in `.rebase/cloud.json`; `--project <id>` operates on
+act on the linked project in `.corabase/cloud.json`; `--project <id>` operates on
 one without linking.
 
 Three options apply everywhere: `--json` for machine-readable output (also the
@@ -104,7 +104,7 @@ cora cloud projects delete [id]
 `claim` prints the claim link of the project `init --claim` provisioned in this
 directory, and the time left before it is deleted unclaimed (`Unclaimed: deleted
 in 41h`). `--open` also opens it in a browser. The link is kept only on the
-machine that ran `init --claim`, in `~/.rebase/credentials.json`; the control
+machine that ran `init --claim`, in `~/.corabase/credentials.json`; the control
 plane stores a hash of it and cannot print it again. Before answering, `claim`
 asks the control plane whether the project's own token still works. A claim
 revokes that token, so once someone has claimed the project, `claim` refuses

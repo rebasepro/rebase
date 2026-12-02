@@ -52,7 +52,7 @@ the same database, and the same tables, from `backend/schema`. It also loads
 the global `hooks` from `backend/hooks.ts`, so its writes run the same hooks as
 a server write. A project on the managed
 development database gets it started first. The history of what you typed is
-kept in `.rebase/console_history`, which the scaffold's `.gitignore` already
+kept in `.corabase/console_history`, which the scaffold's `.gitignore` already
 leaves out.
 
 Input piped in runs one line at a time, each after the previous line's `await`

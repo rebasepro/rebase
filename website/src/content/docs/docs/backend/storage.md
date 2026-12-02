@@ -335,7 +335,7 @@ export const uploads = bucket({ engine: "s3" });    // the default one
 export const media = bucket("media", { engine: "s3", label: "Media" });
 ```
 
-Then run `cora resources --write`, which regenerates `rebase.resources.json`
+Then run `cora resources --write`, which regenerates `corabase.resources.json`
 so a host can read your topology without running a build. See
 [Multiple Sources](/docs/backend/multiple-sources) for databases, buckets and
 topics together.

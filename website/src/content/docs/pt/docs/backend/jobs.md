@@ -1,5 +1,5 @@
 ---
-sourceHash: c58c7b0fe66341bf
+sourceHash: b3bb3de6f99555dd
 title: Jobs em Segundo Plano
 sidebar_label: Jobs em Segundo Plano
 description: Uma fila de jobs durável, baseada em Postgres — trabalho que sobrevive a reinicializações, com novas tentativas com backoff e falhas mantidas em vez de descartadas.
@@ -44,7 +44,7 @@ await initializeCorabaseBackend({
 
 Desativado a menos que você solicite: um worker continua procurando por trabalho enquanto o processo estiver ativo, o que não é um padrão que qualquer pessoa escolheria. Ele precisa de um driver capaz de executar SQL — em um que não seja capaz, a fila fica indisponível e você é avisado na inicialização em vez de no primeiro enfileiramento.
 
-Um worker ocioso não faz polling a cada dois segundos. Cada enfileiramento envia um `NOTIFY` no canal `rebase_jobs` quando realiza o commit, e um worker mantendo um `LISTEN` nele faz a reivindicação imediatamente — um job enfileirado por outro processo (a role `api`, outra réplica) inicia em milissegundos, e um com atraso quando seu prazo chegar. Por trás disso, ele faz uma verificação a cada 30 segundos de qualquer forma. Um job que este processo enfileira, uma nova tentativa que ele agendou e um job que ele recuperou o acordam sem precisar de notificação.
+Um worker ocioso não faz polling a cada dois segundos. Cada enfileiramento envia um `NOTIFY` no canal `cora_jobs` quando realiza o commit, e um worker mantendo um `LISTEN` nele faz a reivindicação imediatamente — um job enfileirado por outro processo (a role `api`, outra réplica) inicia em milissegundos, e um com atraso quando seu prazo chegar. Por trás disso, ele faz uma verificação a cada 30 segundos de qualquer forma. Um job que este processo enfileira, uma nova tentativa que ele agendou e um job que ele recuperou o acordam sem precisar de notificação.
 
 O `LISTEN` precisa de uma conexão própria, encontrada da mesma forma que o realtime encontra uma: `DATABASE_DIRECT_URL` quando definido, caso contrário `DATABASE_URL`. Atrás de um pooler em modo de transação como o PgBouncer, defina `DATABASE_DIRECT_URL`: um pooler não mantém um `LISTEN`, e os jobs de outros processos teriam que aguardar pela verificação de 30 segundos. Onde não houver nenhuma conexão desse tipo (o banco de dados de desenvolvimento em processo), um worker ocioso aplica um backoff: ele verifica após `pollIntervalMs` (2 segundos), e depois o dobro do tempo após cada verificação que não encontrou nada, até 30 segundos, reiniciando o ciclo sempre que encontrar trabalho. Um worker ocioso faz cerca de 2.900 tentativas de reivindicação por dia em vez de 43.200.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: f05136abfa36c75f
+sourceHash: f1e6259032c5f3f8
 slug: es/docs/troubleshooting
 title: Solución de problemas
 description: Los fallos que impiden que un backend de Corabase se inicie o preste servicio — una base de datos inaccesible, credenciales incorrectas, una extensión faltante, un rechazo de RLS, desfase de esquema (schema drift), un puerto ocupado, una función que no carga — y el aspecto de cada uno de ellos.
@@ -121,7 +121,7 @@ Si una tabla existe pero una columna no, la causa habitual es un archivo de tabl
 
 ```
 Error: EOF
-✗ atlas schema apply --to file://.rebase/sql/schema.sql --dry-run failed.
+✗ atlas schema apply --to file://.corabase/sql/schema.sql --dry-run failed.
 ```
 
 La base de datos de desarrollo administrada admite pocas conexiones a la vez, y una instancia en ejecución de `cora dev` retiene algunas de ellas. Atlas, que planifica el push, abre dos más, y una se cerró repentinamente. No se aplicó nada, por lo que es seguro volver a ejecutar el comando; el servidor de desarrollo cierra las conexiones inactivas tras 30 segundos. Si sigue fallando, detén `cora dev` mientras haces el push.

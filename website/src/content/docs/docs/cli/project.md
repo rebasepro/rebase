@@ -18,7 +18,7 @@ These commands talk to a running app over its own API, so row-level security, fi
 | `--session` | Send the person session `cora auth login` stored for that server |
 | `--anon` | Send nothing: what a visitor gets |
 
-Nothing else is guessed: with no `CORABASE_BASE_URL` and no running `cora dev`, a command refuses rather than send the service key to whatever listens on a port. The running `cora dev` is the one whose process is alive, at the port its backend announced (`.rebase/dev.json`, else the backend's own `.rebase/state.json`); `.rebase-dev-url` is for your scripts, and a killed run leaves it behind, so no command reads it. Every command takes `--json` (and is JSON whenever stdout is not a terminal, as `cora cloud` is) and `--yes`, which answers the confirmation that every destructive one asks; with no terminal it refuses with `confirmation_required` instead of prompting.
+Nothing else is guessed: with no `CORABASE_BASE_URL` and no running `cora dev`, a command refuses rather than send the service key to whatever listens on a port. The running `cora dev` is the one whose process is alive, at the port its backend announced (`.corabase/dev.json`, else the backend's own `.corabase/state.json`); `.corabase-dev-url` is for your scripts, and a killed run leaves it behind, so no command reads it. Every command takes `--json` (and is JSON whenever stdout is not a terminal, as `cora cloud` is) and `--yes`, which answers the confirmation that every destructive one asks; with no terminal it refuses with `confirmation_required` instead of prompting.
 
 `cora api-keys`, `cora storage orphans|move` and `cora schema reconcile` take the same flags.
 
@@ -191,7 +191,7 @@ The simulator answers an administrator's own session and never a key, so this se
 
 ## `cora auth login`, `emails` and `keys`
 
-Some routes answer a person and never a machine: the RLS simulator, personal keys, live schema apply. `cora auth login` signs in to a running app — through the browser when the server offers device sign-in, else with `--email` and a password (`--code` for a second factor) — and keeps the session in `~/.rebase/sessions.json`, by server, never in the project. `auth whoami` says who the server takes you to be and the scopes you hold; `auth logout` ends the session there too.
+Some routes answer a person and never a machine: the RLS simulator, personal keys, live schema apply. `cora auth login` signs in to a running app — through the browser when the server offers device sign-in, else with `--email` and a password (`--code` for a second factor) — and keeps the session in `~/.corabase/sessions.json`, by server, never in the project. `auth whoami` says who the server takes you to be and the scopes you hold; `auth logout` ends the session there too.
 
 ```bash
 cora auth login --email you@example.com

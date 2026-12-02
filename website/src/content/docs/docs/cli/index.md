@@ -308,7 +308,7 @@ cora status --json        # machine-readable
 Three files decide what a backend can reach, and this prints all three together:
 `corabase.json` says where your code is and who runs the server,
 `backend/resources.ts` says what the project needs, and the environment says how
-to reach each thing. Everything else — `rebase.resources.json`, the bundle
+to reach each thing. Everything else — `corabase.resources.json`, the bundle
 manifest — is generated from the middle one for readers that cannot run your
 code, and you never write it.
 
@@ -317,7 +317,7 @@ declared, not configured. A `✗` means the environment sets something *wrongly*
 which refuses the boot rather than degrading.
 
 A
-`rebase.resources.json` that no longer matches the declarations gets a `○` line.
+`corabase.resources.json` that no longer matches the declarations gets a `○` line.
 One that has not been written yet does not: `cora build` writes it on every
 build, so a project that has never been built, such as a fresh scaffold, has
 nothing to fix.
@@ -329,13 +329,13 @@ queues `backend/resources.ts` asks for, and the crons and functions its files de
 
 ```bash
 cora resources            # list them
-cora resources --write    # regenerate rebase.resources.json
+cora resources --write    # regenerate corabase.resources.json
 cora resources --check    # fail if the committed graph is stale
 cora resources --json     # machine-readable
 ```
 
 `cora resources --check` is the flag a CI job uses to fail on a
-`rebase.resources.json` that no longer matches `backend/resources.ts`.
+`corabase.resources.json` that no longer matches `backend/resources.ts`.
 `--json` combines
 with it: on drift, `cora resources --check --json` exits 1 with an error
 envelope (`resource_graph_missing` or `resource_graph_stale`), and on success
@@ -345,13 +345,13 @@ the graph carries `check.status`. `--write --json` writes the file and reports
 A resource is declared in `backend/resources.ts` — `database("analytics")`,
 `bucket("media")`, `topic("signups")`, `queue("thumbnails")` — or is a file
 under `backend/crons` or `backend/functions`, and never written by hand in
-`rebase.resources.json`, which is generated from those declarations so a host can
+`corabase.resources.json`, which is generated from those declarations so a host can
 read what a project needs without building it. Each entry records who uses it
 (`table:events`, `column:posts.cover`, `function:report`).
 
 A backend also has a default database and a default storage source that nobody
 declares. Both are listed here, marked `implicit`, and neither is written to
-`rebase.resources.json` — the host supplies them, so recording them would ask
+`corabase.resources.json` — the host supplies them, so recording them would ask
 for something to be provisioned that nobody asked for.
 Declaring a named
 one, such as `bucket("media")`, leaves the default where it is, so both are
@@ -576,10 +576,10 @@ settings and hooks are kept. `cora skills --hooks` installs the hook alone.
 
 Anonymous usage sharing, off until you say yes. An interactive `cora init`
 asks at the end, and the prompt defaults to no, so nothing is shared unless you
-answer yes. The answer is per machine (`~/.rebase/telemetry.json`): after a yes
+answer yes. The answer is per machine (`~/.corabase/telemetry.json`): after a yes
 `init` never asks again, and after a no the next `init` asks again. Each
 checkout gets a random project id, kept in its gitignored
-`.rebase/telemetry-project.json`.
+`.corabase/telemetry-project.json`.
 
 ```bash
 cora telemetry status

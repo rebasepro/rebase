@@ -1,5 +1,5 @@
 ---
-sourceHash: f2c6818053ec9da8
+sourceHash: dee35a2a83fbe9bb
 title: Applications et dépôts
 sidebar_label: Applications & Dépôts
 description: Un projet est un backend plus les applications qui communiquent avec lui, chacune pouvant vivre dans son propre dépôt.
@@ -28,7 +28,7 @@ d'application distinct :
 | `custom` | Vous fournissez le serveur : votre propre Dockerfile et point d'entrée. `cora eject` configure cela. |
 
 Cela est indépendant de l'endroit *où* il s'exécute. Les deux fonctionnent sur Corabase Cloud et les deux
-s'auto-hébergent — la destination réside dans `.rebase/cloud.json`, pas dans le manifeste.
+s'auto-hébergent — la destination réside dans `.corabase/cloud.json`, pas dans le manifeste.
 
 L'élément important est ce qui *possède* la liste. Un dépôt ne déclare que les applications
 qu'il contient ; le projet possède l'ensemble des applications existantes. Deux dépôts n'ont
@@ -451,7 +451,7 @@ cora cloud link https://api.example.com   # a self-hosted project
 cora cloud link                           # or pick a Corabase Cloud project
 ```
 
-Le lien est écrit dans `.rebase/cloud.json` et n'est **pas commité** — il est
+Le lien est écrit dans `.corabase/cloud.json` et n'est **pas commité** — il est
 propre à chaque copie locale, comme un remote git. Le manifeste est commité ; le lien ne l'est pas.
 
 ## Clients typés sans les tables

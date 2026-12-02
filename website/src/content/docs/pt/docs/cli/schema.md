@@ -1,5 +1,5 @@
 ---
-sourceHash: 3033f785f4aa84fe
+sourceHash: 0a5bae5c2045b81e
 title: Geração de Schema
 sidebar_label: Geração de Schema
 description: Gere schemas Drizzle ORM a partir das tabelas em backend/schema, crie migrações SQL, faça introspecção de um banco de dados existente em arquivos defineTable e mantenha seu banco de dados sincronizado com a Corabase CLI.
@@ -250,7 +250,7 @@ cora db push
 - A flag `--dry-run`
   não grava nada no projeto: `src/schema.generated.ts` é mantido inalterado,
   e eventuais cópias de `drizzle/*.sql` versionadas em releases antigos são apontadas,
-  mas não excluídas. Apenas as entradas do plano são gravadas em `.rebase/sql/`, diretório ignorado pelo controle de versão
+  mas não excluídas. Apenas as entradas do plano são gravadas em `.corabase/sql/`, diretório ignorado pelo controle de versão
 - **Não** cria arquivos de migração
 
 **Tempo de execução.** Praticamente todo o tempo de um push é consumido pelo Atlas calculando o plano: ele
@@ -264,7 +264,7 @@ Esse tempo pertence ao Atlas, não ao seu banco: etapas complementares — gera�
 SQL, locks de RLS, busca, triggers, políticas e papéis — levam poucos segundos
 nessa escala, utilizando uma única conexão com o banco.
 
-**Arquivos gerados no processo**, armazenados sob `.rebase/sql/` na raiz do backend.
+**Arquivos gerados no processo**, armazenados sob `.corabase/sql/` na raiz do backend.
 O `db push` e o `db generate` geram todos os cinco a partir das suas tabelas a
 cada execução antes de lê-los; portanto, versioná-los seria inútil. O diretório
 possui seu próprio `.gitignore` e nunca deve ser commitado.

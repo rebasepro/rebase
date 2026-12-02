@@ -1,5 +1,5 @@
 ---
-sourceHash: 906a15e30482b1ab
+sourceHash: 45a6524db2d99aac
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: Corabase Cloud è lo stesso Corabase, gestito per te. Cos'è, come collegare ed eseguire il deploy di un progetto, e cosa la beta privata non include ancora.
@@ -47,7 +47,7 @@ cora cloud projects create --name "My app" --subdomain my-app --link
 
 `login` apre la console nel browser e mostra un breve codice. Verifica che
 la console mostri lo stesso codice e approva l'accesso da lì: il terminale
-rileva la sessione e la salva in `~/.rebase/credentials.json`. Se non hai
+rileva la sessione e la salva in `~/.corabase/credentials.json`. Se non hai
 effettuato l'accesso alla console, accedi prima con il metodo che preferisci, inclusi
 Google e GitHub. Tramite SSH, `cora cloud login --no-browser` stampa il link
 da aprire sulla tua macchina.
@@ -59,9 +59,9 @@ uno. **Il sottodominio non è modificabile in seguito:** è l'host
 `<slug>.corabase.net` su cui il progetto risponderà, quindi sceglilo con attenzione.
 
 `--link` collega questa directory al progetto nella stessa chiamata, evitando un
-passaggio `link` separato. Crea il file `.rebase/cloud.json`, che registra l'ID e lo slug
+passaggio `link` separato. Crea il file `.corabase/cloud.json`, che registra l'ID e lo slug
 del progetto. Quel file non è un segreto e non contiene le tue credenziali — queste ultime risiedono
-in `~/.rebase/credentials.json`, scritto da `login`.
+in `~/.corabase/credentials.json`, scritto da `login`.
 
 Viene tuttavia sottoposto a commit insieme al codice, consentendo a un repository clonato di indicare qualsiasi
 control plane. Quando l'host proviene esclusivamente da quel file e non corrisponde né a quello della piattaforma

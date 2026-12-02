@@ -1,5 +1,5 @@
 ---
-sourceHash: 5ac3c705bb488728
+sourceHash: 5a7fb24684d96191
 title: Ce que la version bêta de Corabase Cloud n'inclut pas
 sidebar_label: Limites de la version bêta Cloud
 description: Ce que la version bêta privée de Corabase Cloud ne prend pas encore en charge — régions, accès en libre-service, SLA, déploiements de branches, identités de machine, endpoint public de base de données — et ce qu'implique un déploiement avec des secrets de production.
@@ -23,7 +23,7 @@ description: Ce que la version bêta privée de Corabase Cloud ne prend pas enco
   et agit en son nom ; il n'existe pas encore d'identité machine appartenant à une organisation. Si vous
   vous connectez plutôt depuis un environnement de CI, transmettez `CORABASE_CLOUD_EMAIL` et `CORABASE_CLOUD_PASSWORD`
   à partir d'un gestionnaire de secrets — `--password` place le mot de passe dans l'historique de votre shell et
-  dans la table des processus, et vous en avertit avant la connexion. Si le fichier `.rebase/cloud.json`
+  dans la table des processus, et vous en avertit avant la connexion. Si le fichier `.corabase/cloud.json`
   du dépôt mentionne un plan de contrôle autre que celui de la plateforme, transmettez-le
   également avec `--url` : en l'absence de terminal, `login` refuse d'envoyer un mot de passe à un
   hôte qui n'a été spécifié que par le fichier extrait du dépôt.

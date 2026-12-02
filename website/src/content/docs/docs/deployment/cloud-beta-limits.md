@@ -23,7 +23,7 @@ description: What Corabase Cloud's private beta does not do yet — regions, sel
   sign in from CI instead, pass `CORABASE_CLOUD_EMAIL` and `CORABASE_CLOUD_PASSWORD`
   from a secret store — `--password` puts the password in your shell history and
   in the process table, and says so before it signs you in. If the repository's
-  `.rebase/cloud.json` names a control plane other than the platform's own, pass
+  `.corabase/cloud.json` names a control plane other than the platform's own, pass
   it as `--url` too: without a terminal, `login` refuses to send a password to a
   host that only the checked-out file named.
 - **No public database endpoint.** A managed database is not exposed to the

@@ -1,5 +1,5 @@
 ---
-sourceHash: c58c7b0fe66341bf
+sourceHash: b3bb3de6f99555dd
 title: Tâches en arrière-plan
 sidebar_label: Tâches en arrière-plan
 description: Une file d'attente de tâches durable basée sur Postgres — des traitements qui survivent à un redémarrage, réessayés avec backoff, avec conservation des échecs plutôt que leur abandon.
@@ -44,7 +44,7 @@ await initializeCorabaseBackend({
 
 Désactivé sauf si vous le demandez : un worker continue de chercher du travail tant que le processus est actif, ce qui n'est pas un comportement par défaut souhaité sans configuration explicite. Il nécessite un pilote capable d'exécuter du SQL — sur un pilote qui ne le peut pas, la file d'attente n'est pas disponible et vous en êtes informé au démarrage plutôt qu'à la première mise en file d'attente.
 
-Un worker inactif ne fait pas de scrutation (polling) toutes les deux secondes. Chaque mise en file d'attente envoie un `NOTIFY` sur le canal `rebase_jobs` lors de son commit, et un worker maintenant un `LISTEN` dessus la réserve immédiatement — une tâche mise en file d'attente par un autre processus (le rôle `api`, un autre réplica) démarre en quelques millisecondes, et une tâche différée dès son échéance. En arrière-plan, il effectue de toute façon une vérification toutes les 30 secondes. Une tâche mise en file d'attente par ce processus, une nouvelle tentative qu'il a planifiée et une tâche qu'il a récupérée le réveillent sans notification.
+Un worker inactif ne fait pas de scrutation (polling) toutes les deux secondes. Chaque mise en file d'attente envoie un `NOTIFY` sur le canal `cora_jobs` lors de son commit, et un worker maintenant un `LISTEN` dessus la réserve immédiatement — une tâche mise en file d'attente par un autre processus (le rôle `api`, un autre réplica) démarre en quelques millisecondes, et une tâche différée dès son échéance. En arrière-plan, il effectue de toute façon une vérification toutes les 30 secondes. Une tâche mise en file d'attente par ce processus, une nouvelle tentative qu'il a planifiée et une tâche qu'il a récupérée le réveillent sans notification.
 
 Le `LISTEN` a besoin de sa propre connexion, trouvée de la même manière que pour le temps réel : `DATABASE_DIRECT_URL` s'il est défini, sinon `DATABASE_URL`. Derrière un pooler en mode transaction comme PgBouncer, définissez `DATABASE_DIRECT_URL` : un pooler ne maintient pas de `LISTEN`, et les tâches provenant d'autres processus devraient alors attendre la vérification des 30 secondes. Lorsqu'il n'y a aucune connexion de ce type (la base de données de développement intégrée au processus), un worker inactif applique plutôt un backoff : il vérifie après `pollIntervalMs` (2 secondes), puis deux fois plus longtemps après chaque vérification infructueuse, jusqu'à 30 secondes, et recommence dès qu'il trouve du travail. Un worker inactif effectue environ 2 900 tentatives de réservation par jour au lieu de 43 200.
 

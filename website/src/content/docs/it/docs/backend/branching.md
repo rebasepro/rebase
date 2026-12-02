@@ -1,5 +1,5 @@
 ---
-sourceHash: 42cb4e56e700d198
+sourceHash: e655e231f7cb898d
 title: Database Branching
 sidebar_label: Branching
 description: Crea branch di database isolati per sviluppo, staging e test utilizzando CREATE DATABASE ... TEMPLATE di PostgreSQL — copie istantanee e ad alta fedeltà con zero tempi di inattività.
@@ -192,7 +192,7 @@ cora db branch diff dev_sandbox
 cora db branch delete dev_sandbox
 ```
 
-`switch` è ciò che rende utilizzabile un branch. Registra il branch in `.rebase/branch.json` — un nome, mai una stringa di connessione, in modo che le tue credenziali rimangano unicamente in `.env` — e ogni comando `cora` in quel checkout fa quindi riferimento al database del branch: `dev`, `db push`, `db migrate`, `db backup`. Un'istanza di `cora dev` già in esecuzione mantiene il database con cui è stata avviata finché non viene riavviata, e `switch` lo segnala.
+`switch` è ciò che rende utilizzabile un branch. Registra il branch in `.corabase/branch.json` — un nome, mai una stringa di connessione, in modo che le tue credenziali rimangano unicamente in `.env` — e ogni comando `cora` in quel checkout fa quindi riferimento al database del branch: `dev`, `db push`, `db migrate`, `db backup`. Un'istanza di `cora dev` già in esecuzione mantiene il database con cui è stata avviata finché non viene riavviata, e `switch` lo segnala.
 
 `cora db branch list` contrassegna il branch su cui si trova questo checkout, e `prune` non lo rimuove mai, così come `delete` si rifiuta di farlo: il piano lo elenca come mantenuto e segnala di abbandonarlo prima con `cora db branch switch --off`.
 
@@ -209,7 +209,7 @@ Il livello 5 segue l'ultimo `cora dev --docker`, quindi un comando di branch suc
 
 Un branch deve avere precedenza su `.env`, altrimenti lo switch non avrebbe alcun effetto su qualsiasi progetto che imposta `DATABASE_URL`; non deve invece prevalere sui due livelli superiori, perché un flag su questa riga di comando è un'istruzione più immediata rispetto a uno switch effettuato in precedenza.
 
-`.rebase/` è incluso in .gitignore, quindi il branch su cui ti trovi è un'informazione legata alla tua macchina e mai al progetto.
+`.corabase/` è incluso in .gitignore, quindi il branch su cui ti trovi è un'informazione legata alla tua macchina e mai al progetto.
 
 Su un checkout sottoposto a switch, i comandi `cora db branch create`, `list`, `info`, `delete` e `prune` operano sul database principale, dove risiede il registro, e lo segnalano. `create` continua a copiare il branch su cui ti trovi a meno che non si passi `--from`; viene registrato nel database principale, quindi `list` lo mostra da qualsiasi checkout.
 

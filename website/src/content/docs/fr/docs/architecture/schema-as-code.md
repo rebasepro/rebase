@@ -1,5 +1,5 @@
 ---
-sourceHash: f37d23af829d2ace
+sourceHash: 9a7e32b7039cc78b
 title: Schema as Code
 sidebar_label: Schema as Code
 description: Comment Corabase utilise les tables TypeScript dans backend/schema comme unique source de vérité pour le schéma de votre base de données, l'API, le SDK et le panneau d'administration.
@@ -45,7 +45,7 @@ Vos tables sont lues une seule fois et émises deux fois — sous la forme d'un 
             ▼                                           ▼
    cora schema generate                   (db push and db generate write
             │                               the SQL below on every run, into
-            ▼                               .rebase/sql/, which is not committed)
+            ▼                               .corabase/sql/, which is not committed)
   backend/src/schema.generated.ts                       │
   the Drizzle schema the runtime                        ▼
   reads and writes rows through             schema.sql              ← Atlas's desired state

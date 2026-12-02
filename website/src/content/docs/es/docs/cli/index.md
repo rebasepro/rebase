@@ -1,5 +1,5 @@
 ---
-sourceHash: 54d461b48f0ca5dc
+sourceHash: 0572835531c19dfc
 title: Referencia de la CLI
 sidebar_label: CLI
 description: Comandos de la CLI de Corabase para la inicialización de proyectos, generación de esquemas, migraciones de bases de datos y generación del SDK.
@@ -309,7 +309,7 @@ cora status --json        # machine-readable
 Tres archivos deciden a qué puede acceder un backend, y esto imprime los tres juntos:
 `corabase.json` indica dónde está tu código y quién ejecuta el servidor,
 `backend/resources.ts` indica qué necesita el proyecto, y el entorno indica cómo
-acceder a cada recurso. Todo lo demás —`rebase.resources.json`, el manifiesto
+acceder a cada recurso. Todo lo demás —`corabase.resources.json`, el manifiesto
 del bundle— se genera a partir del segundo para lectores que no pueden ejecutar tu
 código, y nunca lo escribes manualmente.
 
@@ -318,7 +318,7 @@ declarado, no configurado. Una `✗` significa que el entorno define algo *erró
 lo que impide el arranque en lugar de degradar el servicio.
 
 Un
-`rebase.resources.json` que ya no coincida con las declaraciones recibe una línea `○`.
+`corabase.resources.json` que ya no coincida con las declaraciones recibe una línea `○`.
 Uno que aún no se haya escrito no la recibe: `cora build` lo escribe en cada
 compilación, por lo que un proyecto que nunca se ha compilado, como un andamiaje recién creado, no
 tiene nada que corregir.
@@ -330,13 +330,13 @@ queues que solicita `backend/resources.ts`, y los crons y funciones que definen 
 
 ```bash
 cora resources            # list them
-cora resources --write    # regenerate rebase.resources.json
+cora resources --write    # regenerate corabase.resources.json
 cora resources --check    # fail if the committed graph is stale
 cora resources --json     # machine-readable
 ```
 
 `cora resources --check` es la flag que un trabajo de CI utiliza para fallar en caso de que un
-`rebase.resources.json` ya no coincida con `backend/resources.ts`.
+`corabase.resources.json` ya no coincida con `backend/resources.ts`.
 `--json` se combina
 con él: ante una discrepancia, `cora resources --check --json` sale con código 1 con una
 envoltura de error (`resource_graph_missing` o `resource_graph_stale`), y en caso de éxito
@@ -346,13 +346,13 @@ el grafo incluye `check.status`. `--write --json` escribe el archivo y reporta
 Un recurso se declara en `backend/resources.ts` —`database("analytics")`,
 `bucket("media")`, `topic("signups")`, `queue("thumbnails")`— o es un archivo
 bajo `backend/crons` o `backend/functions`, y nunca se escribe a mano en
-`rebase.resources.json`, que se genera a partir de esas declaraciones para que un host pueda
+`corabase.resources.json`, que se genera a partir de esas declaraciones para que un host pueda
 leer lo que un proyecto necesita sin compilarlo. Cada entrada registra quién la usa
 (`table:events`, `column:posts.cover`, `function:report`).
 
 Un backend también tiene una base de datos predeterminada y una fuente de almacenamiento predeterminada que nadie
 declara. Ambas se listan aquí, marcadas como `implicit`, y ninguna se escribe en
-`rebase.resources.json`: el host las suministra, por lo que registrarlas solicitaría
+`corabase.resources.json`: el host las suministra, por lo que registrarlas solicitaría
 el aprovisionamiento de algo que nadie pidió.
 Declarar una con nombre,
 como `bucket("media")`, mantiene la predeterminada donde está, por lo que ambas
@@ -577,10 +577,10 @@ configuraciones y hooks existentes se conservan. `cora skills --hooks` instala �
 
 Uso compartido de telemetría anónima, desactivado hasta que des tu consentimiento. Un `cora init` interactivo
 pregunta al final, y el prompt es 'no' por defecto, por lo que no se comparte nada a menos que
-respondas afirmativamente. La respuesta se guarda por máquina (`~/.rebase/telemetry.json`): tras un sí,
+respondas afirmativamente. La respuesta se guarda por máquina (`~/.corabase/telemetry.json`): tras un sí,
 `init` nunca vuelve a preguntar, y tras un no, el siguiente `init` vuelve a preguntar. Cada
 copia del proyecto obtiene un id aleatorio de proyecto, conservado en su archivo ignorado por git
-`.rebase/telemetry-project.json`.
+`.corabase/telemetry-project.json`.
 
 ```bash
 cora telemetry status

@@ -1,5 +1,5 @@
 ---
-sourceHash: e4f3ce0f05ce3f4a
+sourceHash: 05f4c58f92b20282
 title: Modifica live dello schema
 description: Crea e modifica tabelle su un backend in esecuzione — la modifica viene scritta in backend/schema, prima salvata con commit nel repository, poi applicata.
 ---
@@ -222,7 +222,7 @@ dello schema fino al `corabase.json` più vicino. Un progetto senza
 `corabase.json` mantiene i percorsi semplici.
 
 Nessun file SQL viene incluso nel commit. `cora db push` e `cora db generate` scrivono il proprio SQL
-a partire dalle tabelle a ogni esecuzione, all'interno di `.rebase/sql/`, che è ignorato da git.
+a partire dalle tabelle a ogni esecuzione, all'interno di `.corabase/sql/`, che è ignorato da git.
 
 Il messaggio di commit descrive la modifica invece di annunciarne semplicemente una, ed è
 attribuito alla persona che l'ha effettuata, tramite il nome visualizzato e l'email dell'account

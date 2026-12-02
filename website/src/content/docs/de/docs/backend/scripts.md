@@ -1,5 +1,5 @@
 ---
-sourceHash: a345cb3a03352d10
+sourceHash: 78b2d66e65921eb5
 title: Skripte und die Konsole
 sidebar_label: Skripte und die Konsole
 description: Öffnen Sie die Daten eines Projekts aus einem Skript, einem Test oder einer REPL mit openCorabase oder aus dem Terminal mit cora console. Kein Server, keine Schemaänderungen.
@@ -39,7 +39,7 @@ Zwei Bezeichner befinden sich im Scope, und Top-Level-`await` funktioniert:
 | `corabase` | Was [`openCorabase`](#opencorabase) zurückgibt: `dataAsAdmin`, `sql`, `withAuth(user)` und `close()` |
 | `tables` | Die Deskriptoren der vom Projekt bereitgestellten Tabellen, geladen aus `backend/schema`, genau wie `cora db push` sie lädt (`corabase.tables`) |
 
-Die Konsole öffnet das Projekt so wie `cora db push`: dieselbe `.env`, dieselbe Datenbank und dieselben Tabellen aus `backend/schema`. Sie lädt auch die globalen `hooks` aus `backend/hooks.ts`, sodass Schreibvorgänge dieselben Hooks wie ein Server-Schreibvorgang ausführen. Bei einem Projekt auf der verwalteten Entwicklungsdatenbank wird diese zuerst gestartet. Der Verlauf Ihrer Eingaben wird in `.rebase/console_history` gespeichert, was in der `.gitignore` des Gerüsts bereits ausgeschlossen ist.
+Die Konsole öffnet das Projekt so wie `cora db push`: dieselbe `.env`, dieselbe Datenbank und dieselben Tabellen aus `backend/schema`. Sie lädt auch die globalen `hooks` aus `backend/hooks.ts`, sodass Schreibvorgänge dieselben Hooks wie ein Server-Schreibvorgang ausführen. Bei einem Projekt auf der verwalteten Entwicklungsdatenbank wird diese zuerst gestartet. Der Verlauf Ihrer Eingaben wird in `.corabase/console_history` gespeichert, was in der `.gitignore` des Gerüsts bereits ausgeschlossen ist.
 
 Eingepipter Input wird Zeile für Zeile ausgeführt, jeweils nachdem das `await` der vorherigen Zeile aufgelöst wurde, sodass das obige Transkript als `printf '…\n…\n' | cora console` funktioniert. Alles nach `.exit` wird ignoriert, und Werte werden nur im Terminal farbig dargestellt. Alles, was die Konsole protokolliert, wird an stderr ausgegeben.
 

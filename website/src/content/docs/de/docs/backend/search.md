@@ -1,5 +1,5 @@
 ---
-sourceHash: b20db15d42dc2e04
+sourceHash: a6732905e4831965
 title: Suche
 sidebar_label: Suche
 description: Wie sich .search() standardmäßig verhält und wie eine Tabelle die gerankte Volltextsuche über von Ihnen benannte Spalten aktiviert – einschließlich JSONB- und Array-Inhalten.
@@ -97,7 +97,7 @@ Postgres berechnet die Spalte bei jedem Schreibvorgang in ein Quellfeld neu und 
 Versuch, direkt hineinzuschreiben, sodass der Index nicht von der Zeile abweichen kann. Die Spalte
 wird niemals von der API zurückgegeben.
 
-Sie werden in `.rebase/sql/search.sql` neben `schema.sql` und
+Sie werden in `.corabase/sql/search.sql` neben `schema.sql` und
 `policies.sql` generiert, und `cora db push` wendet sie für Sie an – es muss nichts Zusätzliches
 ausgeführt werden. Sie erhalten eine eigene Datei, da eine generierte `tsvector`-Spalte voraussetzt, dass zuerst eine
 `IMMUTABLE`-Hilfsfunktion existiert (`unaccent` ist nur `STABLE`, und
@@ -108,7 +108,7 @@ Eine beachtenswerte Konsequenz, wenn Sie per Migration statt per Push deployen:
 Das Hinzufügen eines `search`-Blocks allein erzeugt keine Migration, da sich das Schema, das
 Atlas vergleicht, nicht geändert hat. `cora db generate` weist darauf hin, wenn dies geschieht.
 Der Block wird weiterhin durch `cora db push` und durch das Überprüfen des Schemas beim Start
-angewendet; um ihn explizit in eine Migration aufzunehmen, hängen Sie `.rebase/sql/search.sql`,
+angewendet; um ihn explizit in eine Migration aufzunehmen, hängen Sie `.corabase/sql/search.sql`,
 die von `cora db generate` frisch geschrieben wurde, an eine Migration an.
 
 ### Den Block später ändern

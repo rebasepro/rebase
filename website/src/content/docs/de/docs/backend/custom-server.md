@@ -1,5 +1,5 @@
 ---
-sourceHash: 775dad1d4f2bccc2
+sourceHash: 69d4e516d5972419
 title: Eigene Server-Integration
 sidebar_label: Eigener Server
 description: Erstellen Sie das Corabase-Backend aus öffentlichen Bausteinen in Ihrem eigenen Server – createCorabaseBackend, dessen Routengruppen, mount, attachRealtime und start – oder binden Sie den Postgres-Treiber in Express ein.
@@ -63,7 +63,7 @@ den `@corabase/server` verwendet, sodass nur eine Kopie installiert ist: Halten 
 :::
 
 **Wichtigste Verhaltensweisen:**
-- Generiert `JWT_SECRET` und `CORABASE_SERVICE_KEY` in der Entwicklungsumgebung, wenn sie nicht gesetzt sind, sodass Sie ohne manuelle Einrichtung starten können, und speichert sie in `.rebase-dev-secrets.json`, damit ein Neustart niemanden abmeldet.
+- Generiert `JWT_SECRET` und `CORABASE_SERVICE_KEY` in der Entwicklungsumgebung, wenn sie nicht gesetzt sind, sodass Sie ohne manuelle Einrichtung starten können, und speichert sie in `.corabase-dev-secrets.json`, damit ein Neustart niemanden abmeldet.
 - Blockiert automatisch generierte Secrets in der Produktion – Sie müssen sie explizit setzen.
 - Validiert, dass `CORS_ORIGINS` oder `FRONTEND_URL` in der Produktion gesetzt ist.
 - Verweigert einen `extend`-Wert, der kein Zod-Schema ist.
@@ -297,7 +297,7 @@ parametrisierten Pfad wie `/:tenant/data`. Eine Gruppe erkennt auch, wo sie
 eingebunden wurde, sodass die Daten-API jede Tabelle weiterhin an ihre Datenbank weiterleitet und
 die Funktionsauflistung die Pfade nennt, unter denen sie tatsächlich bereitgestellt wird.
 
-Eine Gruppe verweigert `x-rebase-impersonate` und `x-rebase-simulate-*` außerdem selbst
+Eine Gruppe verweigert `x-corabase-impersonate` und `x-corabase-simulate-*` außerdem selbst
 (`400 IMPERSONATION_UNSUPPORTED` / `SIMULATION_UNSUPPORTED`), es sei denn, es handelt sich um die
 Daten- oder Funktionsgruppe, die diese berücksichtigen. `refuseUnhonouredImpersonation(honouredMounts)`
 aus `@corabase/server` tut dasselbe für Ihre eigenen Routen.
@@ -465,8 +465,8 @@ app.use(cors({
 Header, den das SDK in einer späteren Version zu lesen beginnt, Ihr Frontend ohne
 eine Änderung an dieser Stelle erreicht. Dies umfasst `ETag`, `Retry-After`, `X-Request-ID`, die drei
 `X-RateLimit-*`-Header und `Preference-Applied`, plus `Location`,
-`Upload-Offset` und `Rebase-Upload-Result`, mit denen ein fortsetzbarer Upload (Dateien über
-8 MiB) antwortet, sowie `X-Rebase-Simulated-Context`, der angibt, als wer die simulierte Anfrage
+`Upload-Offset` und `Corabase-Upload-Result`, mit denen ein fortsetzbarer Upload (Dateien über
+8 MiB) antwortet, sowie `X-Corabase-Simulated-Context`, der angibt, als wer die simulierte Anfrage
 eines Administrators ausgeführt wurde. Ohne die drei Upload-Header kann das
 SDK einem Upload von einem anderen Origin nicht folgen und sendet jede Datei stattdessen als
 einen einzigen Multipart-Request.

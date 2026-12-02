@@ -150,11 +150,11 @@ precedence, and it is the same in every client:
    `CORABASE_API_TOKEN`. If any of them is set, the `default` project is rebuilt
    from them on every start.
 2. **The server's working directory**, when it holds a `corabase.json`. A project
-   you are standing in outranks anything remembered in `~/.rebase/projects.json`.
-3. **The persisted `default`** in `~/.rebase/projects.json`, when neither of the
+   you are standing in outranks anything remembered in `~/.corabase/projects.json`.
+3. **The persisted `default`** in `~/.corabase/projects.json`, when neither of the
    first two says anything.
 
-Auto-discovery from `.rebase/state.json` fills gaps in all three cases and never
+Auto-discovery from `.corabase/state.json` fills gaps in all three cases and never
 overrules a value one of them supplied.
 
 The project-level blocks name the project — `"."`, the client's working
@@ -178,7 +178,7 @@ Which credential that is, in priority order:
    server says so once on stderr when it is the only one set). The cloud tools
    still pass it to the CLI they spawn, which sends it to the control plane.
 2. `CORABASE_SERVICE_KEY` read out of the project's `.env`
-3. The service key auto-discovered from `.rebase/state.json` while `cora dev`
+3. The service key auto-discovered from `.corabase/state.json` while `cora dev`
    is running
 
 2 and 3 are this machine's dev backend's key, used only when the target is on
@@ -402,10 +402,10 @@ as the content you let it read.
 
 ## Multiple projects
 
-Project configurations are stored in `~/.rebase/projects.json`, and the server
+Project configurations are stored in `~/.corabase/projects.json`, and the server
 can hold several at once — useful when you work across local and remote
 environments. While `cora dev` is running, the server reads the active port and
-service key from `.rebase/state.json` in the project directory, which is what
+service key from `.corabase/state.json` in the project directory, which is what
 makes the local case zero-config.
 
 :::note[The registry is the last word, not the first]
@@ -417,7 +417,7 @@ when it holds a `corabase.json`, then the persisted `default`.
 whole-entry: a token registered against the old `projectDir` is dropped rather
 than carried into a directory it was never issued for. A `default` derived that
 way — or from the working directory — is never written back to
-`~/.rebase/projects.json`, so one project's dev service key cannot become
+`~/.corabase/projects.json`, so one project's dev service key cannot become
 another's.
 
 `activeProject` is sticky, so if a previous session called
@@ -430,7 +430,7 @@ so. If an assistant seems to be reading the wrong database, call
 
 ### Which project a call acts on
 
-`activeProject` is machine-wide, and one server is often installed once for the whole machine. So every tool that acts on a project (all but the `corabase_project_*` registry tools, `corabase_cloud_projects_list`, `corabase_cloud_provision` and `corabase_dev_logs`) resolves its project **per call**, and takes an optional `project`: a registered project's name, or a Corabase Cloud slug or id. The call is checked against the Cloud link (`.rebase/cloud.json`) of the directory the session works in: the client's first [root](https://modelcontextprotocol.io/specification/latest/client/roots), else the server's working directory.
+`activeProject` is machine-wide, and one server is often installed once for the whole machine. So every tool that acts on a project (all but the `corabase_project_*` registry tools, `corabase_cloud_projects_list`, `corabase_cloud_provision` and `corabase_dev_logs`) resolves its project **per call**, and takes an optional `project`: a registered project's name, or a Corabase Cloud slug or id. The call is checked against the Cloud link (`.corabase/cloud.json`) of the directory the session works in: the client's first [root](https://modelcontextprotocol.io/specification/latest/client/roots), else the server's working directory.
 
 | The call | The session's directory | Result |
 |---|---|---|
@@ -596,4 +596,4 @@ security. That has its own page:
   discovery hand over a service key.
 - Check `corabase_project_current` when output looks wrong. The active project is
   sticky and lives outside your repo.
-- Treat `~/.rebase/projects.json` as a secrets file.
+- Treat `~/.corabase/projects.json` as a secrets file.

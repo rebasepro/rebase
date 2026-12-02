@@ -1,5 +1,5 @@
 ---
-sourceHash: f2c6818053ec9da8
+sourceHash: dee35a2a83fbe9bb
 title: Apps e Repositórios
 sidebar_label: Apps & Repositórios
 description: Um projeto é um backend mais os apps que se comunicam com ele, que podem viver, cada um, em seu próprio repositório.
@@ -28,7 +28,7 @@ separado:
 | `custom` | Você fornece o servidor: seu próprio Dockerfile e entrypoint. O comando `cora eject` configura isso. |
 
 Isso independe de *onde* ele é executado. Ambos rodam no Corabase Cloud e ambos podem ser
-auto-hospedados (self-host) — o destino fica em `.rebase/cloud.json`, não no manifesto.
+auto-hospedados (self-host) — o destino fica em `.corabase/cloud.json`, não no manifesto.
 
 A parte importante é quem *possui* a lista. Um repositório declara apenas os apps
 que ele contém; o projeto é o dono do conjunto de apps existentes. Dois repositórios nunca
@@ -450,7 +450,7 @@ cora cloud link https://api.example.com   # a self-hosted project
 cora cloud link                           # or pick a Corabase Cloud project
 ```
 
-O link é gravado em `.rebase/cloud.json` e **não é commitado** — ele é
+O link é gravado em `.corabase/cloud.json` e **não é commitado** — ele é
 por checkout, como um remote do git. O manifesto é commitado; o link não.
 
 ## Clientes tipados sem as tabelas

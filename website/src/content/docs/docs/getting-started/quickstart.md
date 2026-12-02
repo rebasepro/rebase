@@ -25,7 +25,7 @@ This scaffolds a project with two packages. If any of *table*, *collection*,
 - **pnpm** (recommended) or npm
 - **On Windows**, read [Windows](/docs/getting-started/windows/) first: one tool, Atlas, needs its own Windows binary
 
-No database to install, and no Docker. `cora dev` runs a managed PostgreSQL for the project, with its data under `.rebase/`. See [Variant: use your own PostgreSQL](#variant-use-your-own-postgresql) if you would rather supply one — a local install, Neon, Supabase, or the container this scaffold ships.
+No database to install, and no Docker. `cora dev` runs a managed PostgreSQL for the project, with its data under `.corabase/`. See [Variant: use your own PostgreSQL](#variant-use-your-own-postgresql) if you would rather supply one — a local install, Neon, Supabase, or the container this scaffold ships.
 
 ## Your Environment Is Already Configured
 

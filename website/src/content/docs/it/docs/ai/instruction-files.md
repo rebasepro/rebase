@@ -1,5 +1,5 @@
 ---
-sourceHash: 7126782547d8c2d3
+sourceHash: 69468c95f1ab107f
 title: File di istruzioni AI
 sidebar_label: File di istruzioni AI
 description: "Ogni progetto Corabase creato include ai-instructions.md oltre ai file puntatore per Claude, Cursor, Windsurf, Copilot e AGENTS.md che contengono le cinque regole che gli assistenti violano più spesso: un'unica fonte di verità, molti nomi di file."
@@ -75,7 +75,7 @@ progetto npm):
 
 `CORABASE_PROJECT_DIR` è `"."`, non un percorso assoluto: il client avvia il server
 nella root del progetto, e un percorso assoluto è l'unica riga di quel file che
-non può essere sottoposta a commit. Si trova lì perché `~/.rebase/projects.json` è
+non può essere sottoposta a commit. Si trova lì perché `~/.corabase/projects.json` è
 valido a livello di sistema — un progetto che non specifica una propria directory ricade su
 qualunque cosa sia stata memorizzata dall'ultimo progetto su quella macchina. Consulta
 [la precedenza](/docs/ai/mcp#which-directory-it-acts-on).

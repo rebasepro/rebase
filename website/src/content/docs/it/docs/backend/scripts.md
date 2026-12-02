@@ -1,5 +1,5 @@
 ---
-sourceHash: a345cb3a03352d10
+sourceHash: 78b2d66e65921eb5
 title: Script e la console
 sidebar_label: Script e la console
 description: Apri i dati di un progetto da uno script, un test o un REPL con openCorabase, oppure dal terminale con cora console. Nessun server, nessuna modifica allo schema.
@@ -39,7 +39,7 @@ Due nomi sono nello scope e l'`await` di primo livello è supportato:
 | `corabase` | Ciò che restituisce [`openCorabase`](#opencorabase): `dataAsAdmin`, `sql`, `withAuth(user)` e `close()` |
 | `tables` | I descrittori delle tabelle servite dal progetto, caricati da `backend/schema` nello stesso modo in cui li carica `cora db push` (`corabase.tables`) |
 
-La console apre il progetto esattamente come fa `cora db push`: lo stesso `.env`, lo stesso database e le stesse tabelle da `backend/schema`. Carica inoltre gli `hooks` globali da `backend/hooks.ts`, quindi le sue operazioni di scrittura eseguono gli stessi hook di una scrittura sul server. Per un progetto sul database di sviluppo gestito, questo viene prima avviato. La cronologia di ciò che hai digitato viene conservata in `.rebase/console_history`, che è già escluso dal file `.gitignore` dello scaffold.
+La console apre il progetto esattamente come fa `cora db push`: lo stesso `.env`, lo stesso database e le stesse tabelle da `backend/schema`. Carica inoltre gli `hooks` globali da `backend/hooks.ts`, quindi le sue operazioni di scrittura eseguono gli stessi hook di una scrittura sul server. Per un progetto sul database di sviluppo gestito, questo viene prima avviato. La cronologia di ciò che hai digitato viene conservata in `.corabase/console_history`, che è già escluso dal file `.gitignore` dello scaffold.
 
 L'input passato tramite pipe viene eseguito una riga alla volta, ciascuna dopo che l'`await` della riga precedente si è risolto, pertanto la trascrizione riportata sopra funziona anche come `printf '…\n…\n' | cora console`. Tutto ciò che segue `.exit` viene ignorato e i valori sono colorati solo su un terminale. Tutto ciò che la console registra nei log viene inviato a stderr.
 

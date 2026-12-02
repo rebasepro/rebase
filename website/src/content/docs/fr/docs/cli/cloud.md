@@ -1,5 +1,5 @@
 ---
-sourceHash: f14d9b17622da29a
+sourceHash: ceea6da45de1d651
 title: cora cloud
 sidebar_label: cora cloud
 description: Les groupes de commandes pour Corabase Cloud dans la CLI — auth, liaison de projet, déploiements, notifications, configuration, organisations, bases de données, ressources, calcul, stockage, clusters, facturation et utilisation.
@@ -10,7 +10,7 @@ Tout ce qui concerne Corabase Cloud, actuellement en bêta privée. Consultez le
 n'inclut pas.
 
 Chaque groupe répond à `--help`, et `--help` n'exécute jamais la commande. La plupart des commandes
-agissent sur le projet lié dans `.rebase/cloud.json` ; `--project <id>` opère sur
+agissent sur le projet lié dans `.corabase/cloud.json` ; `--project <id>` opère sur
 un projet sans liaison.
 
 Trois options s'appliquent partout : `--json` pour une sortie lisible par machine (également par
@@ -105,7 +105,7 @@ cora cloud projects delete [id]
 `claim` affiche le lien de réclamation du projet provisionné par `init --claim` dans ce
 répertoire, ainsi que le temps restant avant qu'il ne soit supprimé s'il n'est pas réclamé (`Unclaimed: deleted
 in 41h`). `--open` l'ouvre également dans un navigateur. Le lien n'est conservé que sur la
-machine qui a exécuté `init --claim`, dans `~/.rebase/credentials.json` ; le plan de
+machine qui a exécuté `init --claim`, dans `~/.corabase/credentials.json` ; le plan de
 contrôle en stocke un hachage et ne peut pas l'afficher à nouveau. Avant de répondre, `claim`
 demande au plan de contrôle si le propre jeton du projet fonctionne toujours. Une réclamation
 révoque ce jeton ; ainsi, dès que quelqu'un a réclamé le projet, `claim` refuse

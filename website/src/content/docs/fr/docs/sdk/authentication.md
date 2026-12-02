@@ -1,5 +1,5 @@
 ---
-sourceHash: fed7325f9252c2fd
+sourceHash: de14fd7d4802c91b
 title: Authentification
 sidebar_label: Authentification
 description: Authentification côté client avec le SDK Corabase — connexion par e-mail/mot de passe, fournisseurs OAuth, gestion de session et écouteurs d'état d'authentification.
@@ -316,7 +316,7 @@ const client = createCorabaseClient({
 Le mode cookie nécessite `auth.cookieAuth` sur le backend : le runtime Corabase (et donc
 Corabase Cloud) l'active toujours, et depuis la version 0.30, `initializeCorabaseBackend`
 fait de même sauf si `cookieAuth: false` est configuré. Le mode json fonctionne avec l'un ou l'autre : ses
-requêtes d'authentification comportent `x-rebase-auth-flow: json`, auxquelles le backend répond avec le jeton d'actualisation dans le
+requêtes d'authentification comportent `x-corabase-auth-flow: json`, auxquelles le backend répond avec le jeton d'actualisation dans le
 corps. Un backend antérieur à la version 0.29 n'en transmet aucun à un client json, sa session se termine donc
 au bout d'environ une heure, et le client consigne dans les journaux le mode à utiliser (sauf si `storage` a été transmis).
 

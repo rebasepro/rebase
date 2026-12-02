@@ -1,5 +1,5 @@
 ---
-sourceHash: 1a673b4570bc69bf
+sourceHash: 055b86ee42752221
 title: Database e bucket multipli
 sidebar_label: Più sorgenti
 description: Instrada le tabelle verso diversi database e le colonne di archiviazione verso diversi bucket, e configura ciascuno di essi dall'ambiente.
@@ -94,11 +94,11 @@ rifiutata con un errore che elenca quelle esistenti.
 
 ```bash
 cora resources            # list them
-cora resources --write    # regenerate rebase.resources.json
+cora resources --write    # regenerate corabase.resources.json
 cora resources --check    # fail if that file is stale
 ```
 
-`rebase.resources.json` viene **generato** e salvato nel commit. È ciò che un host legge
+`corabase.resources.json` viene **generato** e salvato nel commit. È ciò che un host legge
 per decidere cosa sottoporre a provisioning *prima* di eseguire qualsiasi cosa — ed è così che una console
 può segnalare "questo progetto richiede un bucket `media` e non ne ha nessuno" al primo deploy.
 Modifica le dichiarazioni, mai il file; `--check` fa fallire una build se i due

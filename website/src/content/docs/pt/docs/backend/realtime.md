@@ -1,5 +1,5 @@
 ---
-sourceHash: 97fa1cd78b50cd31
+sourceHash: e67486f824f18b3f
 title: Tempo Real & WebSocket
 sidebar_label: Tempo Real
 description: Sincronização de dados em tempo real, canais de broadcast e rastreamento de presença via WebSocket.
@@ -224,7 +224,7 @@ O ID de uma assinatura pertence ao próprio socket: dois clientes que nomeiem um
 
 Um cliente pode desaparecer sem fechar seu socket: um celular perde o sinal, um notebook entra em repouso, um NAT esquece a conexão. Nenhum frame de encerramento chega, portanto nada avisa o servidor. O servidor, portanto, envia um ping a cada socket a cada 30 segundos e encerra qualquer um que não tenha respondido até o próximo ping, de modo que um cliente desconectado seja liberado em até um minuto. Os navegadores e o SDK respondem aos pings por conta própria; um cliente que se comunique diretamente com o protocolo precisa respondê-los também, como faz a maioria das bibliotecas de WebSocket.
 
-**O lado do navegador.** Um navegador não pode enviar um ping nem ver um, portanto, um socket semiaberto parece conectado a ele para sempre. O SDK abre o socket com `?rebase_caps=heartbeat,channel_seq,cancel_sql`; um servidor compatível responde com `{"type":"hello","capabilities":[…],"heartbeatMs":30000}`, listando os recursos suportados (`cancel_sql`: aceita o frame `CANCEL_SQL` do console SQL), e envia `{"type":"heartbeat"}` a cada 30 segundos, e o SDK fecha o socket e [reconecta-se](#reconexão-automática) após perder dois. Um cliente que não especifique nada não recebe nenhum dos dois, e um servidor mais antigo ignora o parâmetro, fazendo com que um SDK comunicando-se com ele se comporte como antes.
+**O lado do navegador.** Um navegador não pode enviar um ping nem ver um, portanto, um socket semiaberto parece conectado a ele para sempre. O SDK abre o socket com `?corabase_caps=heartbeat,channel_seq,cancel_sql`; um servidor compatível responde com `{"type":"hello","capabilities":[…],"heartbeatMs":30000}`, listando os recursos suportados (`cancel_sql`: aceita o frame `CANCEL_SQL` do console SQL), e envia `{"type":"heartbeat"}` a cada 30 segundos, e o SDK fecha o socket e [reconecta-se](#reconexão-automática) após perder dois. Um cliente que não especifique nada não recebe nenhum dos dois, e um servidor mais antigo ignora o parâmetro, fazendo com que um SDK comunicando-se com ele se comporte como antes.
 
 Um socket também é encerrado quando mais de 16&nbsp;MiB de frames enviados a ele permanecem não lidos. Isso indica um cliente que não lê o que lhe é enviado, ou um tão atrasado que o conteúdo a ser lido já está obsoleto. E quando todos os sockets de um servidor somam mais de 256&nbsp;MiB não lidos (ou um quarto do limite de memória sob o qual o servidor opera, o que for menor), aqueles com a maior quantidade não lida são encerrados primeiro, até que o restante se ajuste ao limite.
 

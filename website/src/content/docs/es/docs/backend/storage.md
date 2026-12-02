@@ -1,5 +1,5 @@
 ---
-sourceHash: 25bf0b739168bc80
+sourceHash: 3eac0dd8afc0b91b
 title: Configuración de almacenamiento
 sidebar_label: Configuración de almacenamiento
 description: Configure backends de almacenamiento en sistema de archivos local, compatibles con S3 o GCS/Firebase Storage para la subida de archivos, imágenes y contenido multimedia.
@@ -236,7 +236,7 @@ export const uploads = bucket({ engine: "s3" });    // the default one
 export const media = bucket("media", { engine: "s3", label: "Media" });
 ```
 
-Luego ejecute `cora resources --write`, lo que regenera `rebase.resources.json` para que un host pueda leer su topología sin ejecutar una compilación. Consulte [Múltiples fuentes](/docs/backend/multiple-sources) para bases de datos, buckets y topics juntos.
+Luego ejecute `cora resources --write`, lo que regenera `corabase.resources.json` para que un host pueda leer su topología sin ejecutar una compilación. Consulte [Múltiples fuentes](/docs/backend/multiple-sources) para bases de datos, buckets y topics juntos.
 
 Cada fuente se configura a partir de los **mismos nombres de variables que llevan su propio sufijo**. La fuente predeterminada no lleva sufijo, por lo que un proyecto de un solo bucket continúa utilizando los nombres simples anteriores y no necesita declarar nada en absoluto, y declarar buckets con nombre junto a ella no los altera ([detalles](/docs/backend/multiple-sources/#which-bucket-receives-an-unqualified-upload)):
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 76627faf221cf018
+sourceHash: 571c919cdc1afd0d
 title: CI, Agenten und beanspruchbare Backends
 sidebar_label: CI und Agenten
 description: Bereitstellung auf Corabase Cloud über CI oder einen Agenten mit einem bereichsbezogenen Token statt eines Passworts, und lassen Sie einen Agenten ein Live-Backend ohne Konto bereitstellen, das später von einer Person beansprucht werden kann.
@@ -145,7 +145,7 @@ dieses eine Projekt beschränkt: Es kann bereitstellen, Logs und Metriken lesen,
 Umgebungsvariablen setzen und `db info` ausführen. Es liest keine geheimen Werte
 zurück: weder den Wert einer Variable (einschließlich des Service-Keys) noch das
 Datenbankpasswort, und es kann weder `db connect` noch ein Preview öffnen. Es wird in
-`~/.rebase/credentials.json` gespeichert, niemals im Repository, und `cora cloud`-Befehle
+`~/.corabase/credentials.json` gespeichert, niemals im Repository, und `cora cloud`-Befehle
 im verknüpften Verzeichnis verwenden es automatisch. Wenn `CORABASE_TOKEN` gesetzt ist,
 hat es immer noch Vorrang, falls es einen Scope für dieses Projekt besitzt, und die
 Befehle warnen davor; besitzt es keinen (z. B. ein für andere Projekte erstelltes

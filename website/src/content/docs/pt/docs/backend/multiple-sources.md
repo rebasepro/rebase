@@ -1,5 +1,5 @@
 ---
-sourceHash: 1a673b4570bc69bf
+sourceHash: 055b86ee42752221
 title: Múltiplos Bancos de Dados e Buckets
 sidebar_label: Múltiplas Fontes
 description: Direcione tabelas para diferentes bancos de dados e colunas de armazenamento para diferentes buckets, e configure cada um a partir do ambiente.
@@ -94,11 +94,11 @@ recusada com um erro que lista as opções disponíveis.
 
 ```bash
 cora resources            # list them
-cora resources --write    # regenerate rebase.resources.json
+cora resources --write    # regenerate corabase.resources.json
 cora resources --check    # fail if that file is stale
 ```
 
-O `rebase.resources.json` é **gerado** e comitado. É o que um host lê
+O `corabase.resources.json` é **gerado** e comitado. É o que um host lê
 para decidir o que provisionar *antes* de executar qualquer coisa — é assim que um console
 pode informar que "este projeto requer um bucket `media` e não possui nenhum" em um primeiro deploy.
 Edite as declarações, nunca o arquivo; `--check` falha uma build se os dois

@@ -46,7 +46,7 @@ cora cloud projects create --name "My app" --subdomain my-app --link
 
 `login` opens the console in your browser and prints a short code. Check that
 the console shows the same code, and approve the sign-in there: the terminal
-picks up the session and writes it to `~/.rebase/credentials.json`. If you are
+picks up the session and writes it to `~/.corabase/credentials.json`. If you are
 not signed in to the console, sign in there first with whatever you use, Google
 and GitHub included. Over SSH, `cora cloud login --no-browser` prints the link
 to open on your own machine.
@@ -58,9 +58,9 @@ one. **The subdomain is not editable afterwards:** it is the
 `<slug>.corabase.net` host the project answers on, so pick it deliberately.
 
 `--link` binds this directory to the project in the same call, so there is no
-separate `link` step. It writes `.rebase/cloud.json`, which records the project id
+separate `link` step. It writes `.corabase/cloud.json`, which records the project id
 and slug. That file is not a secret and it is not your credentials — those live
-in `~/.rebase/credentials.json`, written by `login`.
+in `~/.corabase/credentials.json`, written by `login`.
 
 It is committed with the code, though, so a cloned repository can name any
 control plane. When the host comes only from that file, and it is neither the

@@ -1,5 +1,5 @@
 ---
-sourceHash: e4f3ce0f05ce3f4a
+sourceHash: 05f4c58f92b20282
 title: Live-Schema-Bearbeitung
 description: Erstellen und Ändern von Tabellen auf einem laufenden Backend – die Änderung wird in backend/schema geschrieben, zuerst in Ihr Repository committet und anschließend angewendet.
 ---
@@ -223,7 +223,7 @@ aus nach oben zur nächsten `corabase.json` gesucht wird. Ein Projekt ohne
 `corabase.json` behält die einfachen Pfade bei.
 
 Es wird kein SQL in den Commit aufgenommen. `cora db push` und `cora db generate` schreiben
-ihre Dateien bei jeder Ausführung aus den Tabellen heraus in `.rebase/sql/`, was in der `.gitignore` steht.
+ihre Dateien bei jeder Ausführung aus den Tabellen heraus in `.corabase/sql/`, was in der `.gitignore` steht.
 
 Die Commit-Nachricht beschreibt die Änderung, anstatt sie nur anzukündigen, und wird
 der Person zugeschrieben, die sie vorgenommen hat – anhand des Anzeigenamens und der E-Mail-Adresse

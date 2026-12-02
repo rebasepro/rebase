@@ -1,5 +1,5 @@
 ---
-sourceHash: 4f6313b3831eb55f
+sourceHash: 829431fd577df0f1
 title: Eine laufende App
 sidebar_label: Eine laufende App
 description: CLI-Befehle, die über ihre API auf eine laufende Corabase-App zugreifen – Zeilen, Benutzer, Cron, Protokolle, Funktionen, Dateien, der RLS-Simulator – auf cora dev, einem Server Ihrer Wahl oder einem Corabase-Cloud-Projekt.
@@ -19,7 +19,7 @@ Diese Befehle kommunizieren über die eigene API einer laufenden App mit dieser.
 | `--session` | Die persönliche Sitzung senden, die `cora auth login` für diesen Server gespeichert hat |
 | `--anon` | Nichts senden: das, was ein Besucher erhält |
 
-Nichts sonst wird erraten: Ohne `CORABASE_BASE_URL` und ohne laufendes `cora dev` verweigert ein Befehl die Ausführung, anstatt den Service-Key an irgendeinen Dienst zu senden, der an einem Port lauscht. Das laufende `cora dev` ist dasjenige, dessen Prozess aktiv ist, an dem Port, den sein Backend gemeldet hat (`.rebase/dev.json`, andernfalls das backend-eigene `.rebase/state.json`); `.rebase-dev-url` ist für Ihre Skripte gedacht, und ein abgebrochener Durchlauf hinterlässt sie, sodass kein Befehl sie liest. Jeder Befehl akzeptiert `--json` (und gibt JSON aus, wann immer stdout kein Terminal ist, wie bei `cora cloud`) sowie `--yes`, was die Bestätigung beantwortet, die jeder destruktive Befehl verlangt; ohne Terminal bricht er stattdessen mit `confirmation_required` ab, anstatt nachzufragen.
+Nichts sonst wird erraten: Ohne `CORABASE_BASE_URL` und ohne laufendes `cora dev` verweigert ein Befehl die Ausführung, anstatt den Service-Key an irgendeinen Dienst zu senden, der an einem Port lauscht. Das laufende `cora dev` ist dasjenige, dessen Prozess aktiv ist, an dem Port, den sein Backend gemeldet hat (`.corabase/dev.json`, andernfalls das backend-eigene `.corabase/state.json`); `.corabase-dev-url` ist für Ihre Skripte gedacht, und ein abgebrochener Durchlauf hinterlässt sie, sodass kein Befehl sie liest. Jeder Befehl akzeptiert `--json` (und gibt JSON aus, wann immer stdout kein Terminal ist, wie bei `cora cloud`) sowie `--yes`, was die Bestätigung beantwortet, die jeder destruktive Befehl verlangt; ohne Terminal bricht er stattdessen mit `confirmation_required` ab, anstatt nachzufragen.
 
 `cora api-keys`, `cora storage orphans|move` und `cora schema reconcile` akzeptieren dieselben Flags.
 
@@ -192,7 +192,7 @@ Der Simulator reagiert nur auf die eigene Sitzung eines Administrators und niema
 
 ## `cora auth login`, `emails` and `keys`
 
-Einige Routen antworten einer Person und niemals einer Maschine: der RLS-Simulator, persönliche Schlüssel, die Live-Schema-Anwendung. `cora auth login` meldet Sie bei einer laufenden App an – über den Browser, wenn der Server Geräteanmeldung (Device Sign-In) anbietet, andernfalls mit `--email` und einem Passwort (`--code` für einen zweiten Faktor) – und speichert die Sitzung in `~/.rebase/sessions.json`, aufgeschlüsselt nach Server, niemals im Projekt. `auth whoami` gibt an, für wen der Server Sie hält und welche Scopes Sie besitzen; `auth logout` beendet die Sitzung auch dort.
+Einige Routen antworten einer Person und niemals einer Maschine: der RLS-Simulator, persönliche Schlüssel, die Live-Schema-Anwendung. `cora auth login` meldet Sie bei einer laufenden App an – über den Browser, wenn der Server Geräteanmeldung (Device Sign-In) anbietet, andernfalls mit `--email` und einem Passwort (`--code` für einen zweiten Faktor) – und speichert die Sitzung in `~/.corabase/sessions.json`, aufgeschlüsselt nach Server, niemals im Projekt. `auth whoami` gibt an, für wen der Server Sie hält und welche Scopes Sie besitzen; `auth logout` beendet die Sitzung auch dort.
 
 ```bash
 cora auth login --email you@example.com

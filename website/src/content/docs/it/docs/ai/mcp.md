@@ -1,5 +1,5 @@
 ---
-sourceHash: 6b06b38f72cfb3b1
+sourceHash: ea07ceb395c19d88
 title: MCP Server
 sidebar_label: MCP Server
 description: "Connetti Claude Code, Cursor, Gemini CLI o qualsiasi client MCP a un progetto Corabase: i 53 tool che espone, le credenziali con cui si autentica e il loopback gate posto tra un agente e la produzione."
@@ -151,11 +151,11 @@ ordine di precedenza, ed è lo stesso in ogni client:
    `CORABASE_API_TOKEN`. Se uno qualsiasi di essi è impostato, il progetto `default` viene ricostruito
    a partire da essi a ogni avvio.
 2. **La directory di lavoro del server**, quando contiene un `corabase.json`. Un progetto
-   in cui ti trovi ha la precedenza su qualsiasi cosa memorizzata in `~/.rebase/projects.json`.
-3. **Il `default` persistito** in `~/.rebase/projects.json`, quando nessuno dei
+   in cui ti trovi ha la precedenza su qualsiasi cosa memorizzata in `~/.corabase/projects.json`.
+3. **Il `default` persistito** in `~/.corabase/projects.json`, quando nessuno dei
    primi due specifica alcunché.
 
-Il rilevamento automatico (auto-discovery) da `.rebase/state.json` colma le lacune in tutti e tre i casi e non
+Il rilevamento automatico (auto-discovery) da `.corabase/state.json` colma le lacune in tutti e tre i casi e non
 sovrascrive mai un valore fornito da uno di essi.
 
 I blocchi a livello di progetto specificano il progetto — `"."`, la directory di lavoro
@@ -178,7 +178,7 @@ Di quale credenziale si tratta, in ordine di priorità:
    server lo segnala una volta su stderr se è l'unico impostato). I tool cloud
    lo passano comunque alla CLI che avviano, la quale lo invia al control plane.
 2. `CORABASE_SERVICE_KEY` letto dal file `.env` del progetto
-3. La service key rilevata automaticamente da `.rebase/state.json` mentre `cora dev`
+3. La service key rilevata automaticamente da `.corabase/state.json` mentre `cora dev`
    è in esecuzione
 
 I punti 2 e 3 rappresentano la chiave del backend di sviluppo di questa macchina, utilizzata solo quando la destinazione è su
@@ -402,10 +402,10 @@ lo sono i contenuti che gli permetti di leggere.
 
 ## Progetti multipli
 
-Le configurazioni dei progetti sono salvate in `~/.rebase/projects.json`, e il server
+Le configurazioni dei progetti sono salvate in `~/.corabase/projects.json`, e il server
 può gestirne diverse contemporaneamente — utile quando si lavora tra ambienti locali
 e remoti. Mentre `cora dev` è in esecuzione, il server legge la porta attiva e la
-service key da `.rebase/state.json` nella directory del progetto, ed è ciò che
+service key da `.corabase/state.json` nella directory del progetto, ed è ciò che
 rende il caso locale a configurazione zero.
 
 :::note[Il registro è l'ultima parola, non la prima]
@@ -417,7 +417,7 @@ progetto `default` **a ogni avvio**, non solo al primo. La ricostruzione avviene
 per l'intera voce: un token registrato per il vecchio `projectDir` viene eliminato anziché
 essere trasferito in una directory per cui non è mai stato emesso. Un `default` derivato in
 questo modo — o dalla directory di lavoro — non viene mai riscritto in
-`~/.rebase/projects.json`, evitando così che la dev service key di un progetto possa diventare
+`~/.corabase/projects.json`, evitando così che la dev service key di un progetto possa diventare
 quella di un altro.
 
 `activeProject` è persistente ("sticky"), quindi se una sessione precedente ha chiamato
@@ -596,4 +596,4 @@ security. A questo è dedicata una pagina specifica:
   all'auto-discovery di passare una service key.
 - Verifica `corabase_project_current` quando l'output sembra errato. Il progetto attivo è
   persistente ("sticky") e risiede all'esterno del repository.
-- Tratta `~/.rebase/projects.json` come un file di segreti.
+- Tratta `~/.corabase/projects.json` come un file di segreti.

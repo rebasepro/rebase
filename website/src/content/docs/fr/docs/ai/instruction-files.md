@@ -1,5 +1,5 @@
 ---
-sourceHash: 7126782547d8c2d3
+sourceHash: 69468c95f1ab107f
 title: Fichiers d'instructions pour l'IA
 sidebar_label: Fichiers d'instructions pour l'IA
 description: Chaque projet Corabase initialisé inclut ai-instructions.md ainsi que des fichiers pointeurs pour Claude, Cursor, Windsurf, Copilot et AGENTS.md contenant les cinq règles que les assistants enfreignent le plus — une source unique de vérité, plusieurs noms de fichiers.
@@ -75,7 +75,7 @@ projet npm) :
 
 `CORABASE_PROJECT_DIR` vaut `"."`, et non un chemin absolu : le client lance le serveur
 à la racine du projet, et un chemin absolu est la seule ligne de ce fichier qui
-ne peut pas être commitée. Elle est présente car `~/.rebase/projects.json` est
+ne peut pas être commitée. Elle est présente car `~/.corabase/projects.json` est
 globale à la machine — un projet qui n'indique aucun répertoire qui lui est propre se rabat sur
 ce que le dernier projet sur cette machine a persisté. Consultez
 [l'ordre de priorité](/docs/ai/mcp#which-directory-it-acts-on).

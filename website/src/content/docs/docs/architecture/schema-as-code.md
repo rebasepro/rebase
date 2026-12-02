@@ -58,7 +58,7 @@ and plans the change:
             ▼                                           ▼
    cora schema generate                   (db push and db generate write
             │                               the SQL below on every run, into
-            ▼                               .rebase/sql/, which is not committed)
+            ▼                               .corabase/sql/, which is not committed)
   backend/src/schema.generated.ts                       │
   the Drizzle schema the runtime                        ▼
   reads and writes rows through             schema.sql              ← Atlas's desired state

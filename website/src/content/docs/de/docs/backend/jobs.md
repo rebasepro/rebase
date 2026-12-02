@@ -1,5 +1,5 @@
 ---
-sourceHash: c58c7b0fe66341bf
+sourceHash: b3bb3de6f99555dd
 title: Hintergrund-Jobs
 sidebar_label: Hintergrund-Jobs
 description: Eine dauerhafte, Postgres-gestützte Job-Queue – Arbeit, die einen Neustart übersteht, mit Backoff wiederholt wird und bei Fehlschlägen erhalten bleibt, anstatt verworfen zu werden.
@@ -44,7 +44,7 @@ await initializeCorabaseBackend({
 
 Standardmäßig deaktiviert: Ein Worker sucht solange nach Arbeit, wie der Prozess läuft – ein Verhalten, das nicht ungefragt als Standard gesetzt werden sollte. Er benötigt einen Treiber, der SQL ausführen kann – bei einem Treiber, der dies nicht kann, ist die Queue nicht verfügbar, und Sie werden bereits beim Booten darüber informiert, statt erst beim ersten Einreihen.
 
-Ein untätiger Worker pollt nicht alle zwei Sekunden. Jedes Einreihen sendet ein `NOTIFY` auf dem Kanal `rebase_jobs`, sobald der Commit erfolgt, und ein Worker, der ein `LISTEN` darauf hält, beansprucht den Job sofort – ein Job, der von einem anderen Prozess eingereiht wurde (der `api`-Rolle, einem anderen Replikat), startet innerhalb von Millisekunden, und ein verzögerter Job, sobald er fällig wird. Unabhängig davon prüft er ohnehin alle 30 Sekunden nach. Ein Job, den dieser Prozess selbst einreiht, ein von ihm geplanter Wiederholungsversuch und ein von ihm zurückgeholter Job wecken ihn auch ohne Benachrichtigung auf.
+Ein untätiger Worker pollt nicht alle zwei Sekunden. Jedes Einreihen sendet ein `NOTIFY` auf dem Kanal `cora_jobs`, sobald der Commit erfolgt, und ein Worker, der ein `LISTEN` darauf hält, beansprucht den Job sofort – ein Job, der von einem anderen Prozess eingereiht wurde (der `api`-Rolle, einem anderen Replikat), startet innerhalb von Millisekunden, und ein verzögerter Job, sobald er fällig wird. Unabhängig davon prüft er ohnehin alle 30 Sekunden nach. Ein Job, den dieser Prozess selbst einreiht, ein von ihm geplanter Wiederholungsversuch und ein von ihm zurückgeholter Job wecken ihn auch ohne Benachrichtigung auf.
 
 Das `LISTEN` benötigt eine eigene Verbindung, die so ermittelt wird, wie Realtime eine findet: `DATABASE_DIRECT_URL`, falls gesetzt, andernfalls `DATABASE_URL`. Hinter einem Pooler im Transaction-Modus wie PgBouncer sollte `DATABASE_DIRECT_URL` gesetzt werden: Ein Pooler hält kein `LISTEN` aufrecht, und Jobs von anderen Prozessen würden dann auf die 30-Sekunden-Prüfung warten. Wo es überhaupt keine solche Verbindung gibt (die In-Process-Entwicklungsdatenbank), zieht sich ein untätiger Worker stattdessen per Backoff zurück: Er prüft nach `pollIntervalMs` (2 Sekunden), danach nach jedem erfolglosen Prüfen doppelt so lange bis zu 30 Sekunden, und beginnt von vorn, sobald er Arbeit findet. Ein untätiger Worker führt so etwa 2.900 Abfragen pro Tag statt 43.200 durch.
 

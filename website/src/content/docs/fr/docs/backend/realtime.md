@@ -1,5 +1,5 @@
 ---
-sourceHash: 97fa1cd78b50cd31
+sourceHash: e67486f824f18b3f
 title: Temps réel & WebSocket
 sidebar_label: Temps réel
 description: Synchronisation des données en temps réel, canaux de diffusion et suivi de présence via WebSocket.
@@ -23,7 +23,7 @@ Le pipeline temps réel comporte trois étapes :
 └──────────────┘      └────────────────────┘      └──────────────┘
 ```
 
-Pour les déploiements multi-instances, Corabase utilise le mécanisme `LISTEN/NOTIFY` de PostgreSQL pour transmettre les modifications entre les instances de serveur. Ceci est géré automatiquement. Lorsque la [capture des modifications au niveau base de données](/docs/backend/realtime-cdc/) est activée (par défaut dès que le rôle de la base de données peut créer des déclencheurs), chaque instance écoute sur le canal `rebase_cdc` sur lequel les déclencheurs de capture publient, afin qu'une écriture soit reçue quel que soit le processus ou l'outil qui l'a effectuée. Sans capture, chaque instance annonce ses propres écritures sur le canal `rebase_entity_changes`, et une connexion dédiée sur chaque autre instance les relaie à ses abonnés locaux.
+Pour les déploiements multi-instances, Corabase utilise le mécanisme `LISTEN/NOTIFY` de PostgreSQL pour transmettre les modifications entre les instances de serveur. Ceci est géré automatiquement. Lorsque la [capture des modifications au niveau base de données](/docs/backend/realtime-cdc/) est activée (par défaut dès que le rôle de la base de données peut créer des déclencheurs), chaque instance écoute sur le canal `cora_cdc` sur lequel les déclencheurs de capture publient, afin qu'une écriture soit reçue quel que soit le processus ou l'outil qui l'a effectuée. Sans capture, chaque instance annonce ses propres écritures sur le canal `cora_entity_changes`, et une connexion dédiée sur chaque autre instance les relaie à ses abonnés locaux.
 
 ### Zéro configuration
 
@@ -224,7 +224,7 @@ Un identifiant d'abonnement est propre au socket : deux clients nommant tous deu
 
 Un client peut disparaître sans fermer son socket : perte de signal d'un téléphone, mise en veille d'un ordinateur portable, oubli de la connexion par une passerelle NAT. Aucune trame de fermeture n'arrivant, le serveur n'en est pas informé. Le serveur envoie donc un ping à chaque socket toutes les 30 secondes et met fin à tout socket n'ayant pas répondu avant le ping suivant, de sorte qu'un client déconnecté est libéré en moins d'une minute. Les navigateurs et le SDK répondent automatiquement aux pings ; un client qui utilise directement le protocole doit également y répondre, comme le font la plupart des bibliothèques WebSocket.
 
-**Côté navigateur.** Un navigateur ne peut pas envoyer de ping ni en intercepter un ; un socket semi-ouvert (half-open) lui semble donc connecté indéfiniment. Le SDK ouvre le socket avec `?rebase_caps=heartbeat,channel_seq,cancel_sql` ; un serveur qui les prend en charge répond avec `{"type":"hello","capabilities":[…],"heartbeatMs":30000}`, en listant celles qu'il honore (`cancel_sql` : il accepte la trame `CANCEL_SQL` de la console SQL), et envoie `{"type":"heartbeat"}` toutes les 30 secondes. Le SDK abandonne alors le socket et [se reconnecte](#reconnexion-automatique) après deux signaux manqués. Un client qui ne spécifie rien ne reçoit ni l'un ni l'autre, et un serveur plus ancien ignore ce paramètre, de sorte qu'un SDK communiquant avec ce dernier conserve son comportement antérieur.
+**Côté navigateur.** Un navigateur ne peut pas envoyer de ping ni en intercepter un ; un socket semi-ouvert (half-open) lui semble donc connecté indéfiniment. Le SDK ouvre le socket avec `?corabase_caps=heartbeat,channel_seq,cancel_sql` ; un serveur qui les prend en charge répond avec `{"type":"hello","capabilities":[…],"heartbeatMs":30000}`, en listant celles qu'il honore (`cancel_sql` : il accepte la trame `CANCEL_SQL` de la console SQL), et envoie `{"type":"heartbeat"}` toutes les 30 secondes. Le SDK abandonne alors le socket et [se reconnecte](#reconnexion-automatique) après deux signaux manqués. Un client qui ne spécifie rien ne reçoit ni l'un ni l'autre, et un serveur plus ancien ignore ce paramètre, de sorte qu'un SDK communiquant avec ce dernier conserve son comportement antérieur.
 
 Un socket est également interrompu lorsque plus de 16&nbsp;Mio de trames qui lui ont été envoyées restent non lues. Cela correspond à un client qui ne lit pas ce qu'on lui envoie, ou à un client ayant pris tellement de retard que ce qu'il lirait serait obsolète. Et lorsque l'ensemble des sockets d'un serveur cumule plus de 256&nbsp;Mio non lus (ou un quart de la limite de mémoire allouée au serveur, si celle-ci est inférieure), ceux présentant le plus grand volume non lu sont interrompus en premier, jusqu'à ce que le reste respecte la limite.
 

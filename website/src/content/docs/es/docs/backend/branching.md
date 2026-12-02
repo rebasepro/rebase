@@ -1,5 +1,5 @@
 ---
-sourceHash: 42cb4e56e700d198
+sourceHash: e655e231f7cb898d
 title: Ramificación de bases de datos
 sidebar_label: Branching
 description: Cree ramas de bases de datos aisladas para desarrollo, staging y pruebas utilizando CREATE DATABASE ... TEMPLATE de PostgreSQL — copias instantáneas de fidelidad total sin tiempo de inactividad.
@@ -192,7 +192,7 @@ cora db branch diff dev_sandbox
 cora db branch delete dev_sandbox
 ```
 
-`switch` es lo que hace que una rama sea utilizable. Registra la rama en `.rebase/branch.json` —un nombre, nunca una cadena de conexión, para que sus credenciales permanezcan únicamente en `.env`— y cada comando `cora` en ese checkout resolverá a partir de entonces la base de datos de la rama: `dev`, `db push`, `db migrate`, `db backup`. Un proceso `cora dev` que ya esté en ejecución mantiene la base de datos con la que se inició hasta que lo reinicie, y `switch` así lo indica.
+`switch` es lo que hace que una rama sea utilizable. Registra la rama en `.corabase/branch.json` —un nombre, nunca una cadena de conexión, para que sus credenciales permanezcan únicamente en `.env`— y cada comando `cora` en ese checkout resolverá a partir de entonces la base de datos de la rama: `dev`, `db push`, `db migrate`, `db backup`. Un proceso `cora dev` que ya esté en ejecución mantiene la base de datos con la que se inició hasta que lo reinicie, y `switch` así lo indica.
 
 `cora db branch list` marca la rama en la que se encuentra este checkout, y `prune` nunca la elimina, del mismo modo que `delete` se niega a hacerlo: el plan la lista como conservada y sugiere salir de ella con `cora db branch switch --off` primero.
 
@@ -209,7 +209,7 @@ El nivel 5 sigue al último `cora dev --docker`, por lo que un comando de rama p
 
 Una rama debe tener mayor prioridad que `.env`, o de lo contrario el cambio no haría nada en ningún proyecto que defina `DATABASE_URL`; no debe superar a los dos anteriores porque un flag en esta línea de comandos es una instrucción más inmediata que un cambio realizado ayer.
 
-`.rebase/` se incluye en `.gitignore`, por lo que la rama en la que se encuentra es un dato exclusivo de su máquina y nunca del proyecto.
+`.corabase/` se incluye en `.gitignore`, por lo que la rama en la que se encuentra es un dato exclusivo de su máquina y nunca del proyecto.
 
 En un checkout cambiado, `cora db branch create`, `list`, `info`, `delete` y `prune` funcionan en la base de datos principal, donde está el registro, y así lo indican. `create` sigue copiando la rama en la que se encuentra a menos que pase `--from`; se registra en la base de datos principal, por lo que `list` la muestra desde cualquier checkout.
 

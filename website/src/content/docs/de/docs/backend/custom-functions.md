@@ -1,5 +1,5 @@
 ---
-sourceHash: 4d39d684171078d4
+sourceHash: 21102c5140115074
 title: Custom Functions
 sidebar_label: Custom Functions
 description: Fügen Sie benutzerdefinierte Hono-API-Endpunkte neben Ihren Corabase-CRUD-Routen hinzu. Automatisch aus einem Verzeichnis erkannt, mit vollem Zugriff auf die Backend-Instanz.
@@ -233,7 +233,7 @@ export default defineFunction((app) => {
 
 Der Lesevorgang ist für jede Anfrage aktuell: Ein Anbieter, den der Aufrufer vor Kurzem verknüpft hat, wird bei seiner nächsten Anfrage angezeigt, ohne dass auf die Aktualisierung des Tokens gewartet werden muss. Der erste Aufruf innerhalb einer Anfrage kostet zwei verschlüsselte Lookups, die zusammen ausgeführt werden. Spätere Aufrufe in derselben Anfrage verwenden das Ergebnis wieder, und eine Anfrage, die dies nie aufruft, verursacht keine Kosten.
 
-Es gibt `undefined` für einen anonymen Aufrufer zurück, für einen Aufrufer mit Service- oder API-Key, der für kein Konto agiert, sowie für ein Konto, das nicht mehr existiert. Es gibt ebenfalls `undefined` auf einem Backend zurück, dessen Konten über einen externen [Auth-Adapter](/docs/backend/auth-adapters/) verwaltet werden: Fragen Sie in diesem Fall stattdessen diesen Anbieter an. Wenn ein Administrator `x-rebase-impersonate` sendet, wird das imitierte Konto zurückgegeben.
+Es gibt `undefined` für einen anonymen Aufrufer zurück, für einen Aufrufer mit Service- oder API-Key, der für kein Konto agiert, sowie für ein Konto, das nicht mehr existiert. Es gibt ebenfalls `undefined` auf einem Backend zurück, dessen Konten über einen externen [Auth-Adapter](/docs/backend/auth-adapters/) verwaltet werden: Fragen Sie in diesem Fall stattdessen diesen Anbieter an. Wenn ein Administrator `x-corabase-impersonate` sendet, wird das imitierte Konto zurückgegeben.
 
 ### Routen schützen
 

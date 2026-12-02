@@ -1,5 +1,5 @@
 ---
-sourceHash: 297bcb2e3eb6983c
+sourceHash: d2ee2226398604bd
 title: Comandos de Banco de Dados
 sidebar_label: Comandos de Banco de Dados
 description: Os comandos cora db — push, generate e migrate, backups e restaurações, puxando uma cópia, a string de conexão, o banco de dados de desenvolvimento gerenciado e branches.
@@ -216,7 +216,7 @@ esteja em execução.
 Após
 `cora dev --docker`, `db url` e os outros comandos usam esse banco de dados Docker
 (e informam isso no stderr) até que um `cora dev` seja executado sem a flag. A escolha é
-mantida em `.rebase/dev-database.json` e tem a mesma prioridade que `--docker`, abaixo de qualquer
+mantida em `.corabase/dev-database.json` e tem a mesma prioridade que `--docker`, abaixo de qualquer
 string de conexão. Um `--docker` digitado que for superado por uma string de conexão
 não inicializa nenhum contêiner: uma linha no stderr informa que foi ignorado, indica qual venceu
 e explica como acessar o Docker em vez disso. Um `cora dev --docker` superado dessa
@@ -354,7 +354,7 @@ diff completo, com até `--sample-limit` linhas por tabela (padrão 100). Ele l�
 ambos os bancos de dados e não altera nenhum; o merge é feito no Studio — consulte
 [Reviewing and merging a branch](/docs/backend/branching/#reviewing-and-merging-a-branch).
 
-`switch` registra o branch em `.rebase/branch.json` e nunca edita o `.env`. Ele
+`switch` registra o branch em `.corabase/branch.json` e nunca edita o `.env`. Ele
 tem precedência sobre `DATABASE_URL` no `.env` e perde para `--database-url` ou um
 `DATABASE_URL` no shell, portanto uma flag na linha de comando sempre tem prioridade sobre uma
 alternância feita anteriormente. `delete` recusa o branch em que você está no momento, pois todos os comandos

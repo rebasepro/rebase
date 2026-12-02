@@ -1,5 +1,5 @@
 ---
-sourceHash: 6287e313209f8143
+sourceHash: c0532969a0e52f15
 title: Notificaciones push
 sidebar_label: Notificaciones push
 description: Web Push para los navegadores de tus usuarios — Chrome, Firefox, Edge y Safari en iPhone, iPad y Mac — enviado desde funciones y tareas cron con corabase.push.
@@ -68,7 +68,7 @@ los mensajes que no incluyan una válida. Si no está configurado, se utilizará
 cuando este sea `https`.
 
 **En desarrollo** puedes omitir todo esto. Si no hay claves configuradas, el servidor
-genera un par, lo guarda en `.rebase-dev-secrets.json` para que las suscripciones sobrevivan
+genera un par, lo guarda en `.corabase-dev-secrets.json` para que las suscripciones sobrevivan
 a un reinicio y registra una línea en el log indicándolo. **En producción** no se genera nada.
 Push permanece desactivado, el registro de arranque indica los nombres de las variables que se deben configurar, `/api/push/*` responde
 `503 PUSH_NOT_CONFIGURED` y cada envío arroja el mismo mensaje de error.

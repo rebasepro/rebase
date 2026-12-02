@@ -240,7 +240,7 @@ export default defineFunction((app) => {
 
 The read is fresh for each request: a provider the caller linked a moment ago shows on their next request, without waiting for the token to refresh. The first call in a request costs two keyed lookups, made together. Later calls in the same request reuse the result, and a request that never calls it costs nothing.
 
-It returns `undefined` for an anonymous caller, for a service-key or API-key caller that acts as no account, and for an account that no longer exists. It also returns `undefined` on a backend whose accounts live with an external [auth adapter](/docs/backend/auth-adapters/): ask that provider instead. When an administrator sends `x-rebase-impersonate`, it returns the impersonated account.
+It returns `undefined` for an anonymous caller, for a service-key or API-key caller that acts as no account, and for an account that no longer exists. It also returns `undefined` on a backend whose accounts live with an external [auth adapter](/docs/backend/auth-adapters/): ask that provider instead. When an administrator sends `x-corabase-impersonate`, it returns the impersonated account.
 
 ### Protecting Routes
 

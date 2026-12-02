@@ -1,5 +1,5 @@
 ---
-sourceHash: 1fd80fed12c9084f
+sourceHash: a8616cf359e8bd07
 title: Authentifizierung
 sidebar_label: Authentifizierung
 description: Konfigurieren Sie JWT-Authentifizierung, OAuth-Provider, SMTP-E-Mail, Bot-Schutz und die Users-Tabelle im Corabase-Backend.
@@ -114,7 +114,7 @@ auth: { cookieAuth: { sameSite: "Lax" } }
 ```
 
 Der Refresh-Token ist das langlebige Authentifizierungsmerkmal, und im Body kann jedes XSS auf der Seite ihn auslesen. `cookieAuth` hält ihn in einem Cookie, auf das Page-Skripte keinen Zugriff haben: standardmäßig aktiv, sofern nicht anders konfiguriert, immer in der Runtime und seit Version 0.30 in `initializeCorabaseBackend`.
-Der **Access**-Token verbleibt im Body für den `Authorization`-Header. Eine Anfrage mit `x-rebase-auth-flow: json` erhält den Refresh-Token im Body; bei `cookieAuth: false` gilt dies für jede Anfrage, und ein Browser-Client benötigt `authFlowMode: "json"`.
+Der **Access**-Token verbleibt im Body für den `Authorization`-Header. Eine Anfrage mit `x-corabase-auth-flow: json` erhält den Refresh-Token im Body; bei `cookieAuth: false` gilt dies für jede Anfrage, und ein Browser-Client benötigt `authFlowMode: "json"`.
 
 Zwei Voraussetzungen müssen erfüllt sein, da die Anmeldung sonst fehlschlägt anstatt kontrolliert zurückzufallen: Client-Fetches zu den Auth-Endpunkten benötigen `credentials: "include"`, und CORS muss Credentials erlauben — was eine explizite Origin-Liste bedeutet, niemals `origin: "*"`.
 `AUTH_COOKIE_SAME_SITE` ist die Umgebungsvariablen-Schreibweise von `sameSite` und `AUTH_COOKIE_SECURE` die von `secure`.
@@ -358,7 +358,7 @@ Beim ersten Start richtet Corabase automatisch das `cora`-Schema und die folgend
 - **`cora.recovery_codes`** — Gehashte Multi-Faktor-Backup-/Wiederherstellungscodes.
 - **`cora.app_config`** — Key-Value-Store für Systemkonfigurationen.
 
-Ablaufende Tokens — Reset-Links, Magic Links und E-Mail-Codes, Refresh-Tokens, MFA-Challenges — werden einmal pro Stunde nach ihrem Ablauf gelöscht. Der Bereinigungsprozess läuft auf den Prozessen, die die Timer verwalten (in einem aufgeteilten Deployment jede Rolle außer `functions`, es sei denn, `CORABASE_CRON_SCHEDULER=false` entfernt sie von der `api`) und auf einer Instanz der Flotte: Jede Stunde wird in `cora.cron_claims` unter der Job-ID `rebase:auth:expired-tokens` beansprucht, ähnlich wie ein Cron-Slot. Bei `cronPersistence: false` existiert keine Claims-Tabelle, und jede dieser Instanzen führt die Bereinigung durch. Ein abgelaufenes Token wird bei der Vorlage abgewiesen, unabhängig davon, ob die Bereinigung bereits gelaufen ist; die Bereinigung verhindert lediglich das unbegrenzte Anwachsen der Tabellen.
+Ablaufende Tokens — Reset-Links, Magic Links und E-Mail-Codes, Refresh-Tokens, MFA-Challenges — werden einmal pro Stunde nach ihrem Ablauf gelöscht. Der Bereinigungsprozess läuft auf den Prozessen, die die Timer verwalten (in einem aufgeteilten Deployment jede Rolle außer `functions`, es sei denn, `CORABASE_CRON_SCHEDULER=false` entfernt sie von der `api`) und auf einer Instanz der Flotte: Jede Stunde wird in `cora.cron_claims` unter der Job-ID `corabase:auth:expired-tokens` beansprucht, ähnlich wie ein Cron-Slot. Bei `cronPersistence: false` existiert keine Claims-Tabelle, und jede dieser Instanzen führt die Bereinigung durch. Ein abgelaufenes Token wird bei der Vorlage abgewiesen, unabhängig davon, ob die Bereinigung bereits gelaufen ist; die Bereinigung verhindert lediglich das unbegrenzte Anwachsen der Tabellen.
 
 ## Bootstrapping des ersten Benutzers
 

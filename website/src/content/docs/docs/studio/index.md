@@ -26,7 +26,7 @@ The panel has two modes — `"cms" | "studio"`:
 - **Studio** (`"studio"`) — For developers. Unlocks the tools below.
 
 Toggle between them with the admin mode controller or the drawer toggle. The
-chosen mode is persisted in `localStorage` under `rebase-admin-mode`; a browser
+chosen mode is persisted in `localStorage` under `corabase-admin-mode`; a browser
 that used the panel before 0.17.0 holds the old `"content"` value and is
 migrated to `"cms"` on read.
 

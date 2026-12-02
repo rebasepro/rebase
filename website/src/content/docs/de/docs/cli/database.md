@@ -1,5 +1,5 @@
 ---
-sourceHash: 297bcb2e3eb6983c
+sourceHash: d2ee2226398604bd
 title: Datenbank-Befehle
 sidebar_label: Datenbank-Befehle
 description: Die cora db-Befehle – push, generate und migrate, Backups und Wiederherstellungen, Abrufen einer Kopie, der Connection-String, die verwaltete Entwicklungsdatenbank und Branches.
@@ -215,7 +215,7 @@ bereits läuft.
 Nach
 `cora dev --docker` verwenden `db url` und die anderen Befehle diese Docker-Datenbank
 (und weisen auf stderr darauf hin), bis ein `cora dev` ohne das Flag ausgeführt wird. Die Auswahl wird
-in `.rebase/dev-database.json` gespeichert und rangiert an derselben Stelle wie `--docker`, unterhalb jedes
+in `.corabase/dev-database.json` gespeichert und rangiert an derselben Stelle wie `--docker`, unterhalb jedes
 Connection-Strings. Ein eingegebenes `--docker`, das von einem Connection-String überstimmt wird,
 startet keinen Container: Eine Zeile auf stderr meldet, dass es ignoriert wurde, nennt die vorrangige Option
 und erklärt, wie Docker stattdessen erreicht werden kann. Ein auf diese Weise überstimmtes `cora dev --docker`
@@ -355,7 +355,7 @@ gesamte Diff aus, mit bis zu `--sample-limit` Zeilen pro Tabelle (Standard: 100)
 beide Datenbanken und ändert keine von beiden; das Zusammenführen erfolgt in Studio – siehe
 [Reviewing and merging a branch](/docs/backend/branching/#reviewing-and-merging-a-branch).
 
-`switch` speichert den Branch in `.rebase/branch.json` und verändert niemals `.env`. Es
+`switch` speichert den Branch in `.corabase/branch.json` und verändert niemals `.env`. Es
 hat Vorrang vor `DATABASE_URL` in `.env` und weicht `--database-url` oder einer
 `DATABASE_URL` in der Shell, sodass ein Flag auf der Kommandozeile immer Vorrang vor einem
 zuvor durchgeführten Wechsel hat. `delete` verweigert das Löschen des Branches, auf dem Sie sich gerade befinden, da jeder Befehl

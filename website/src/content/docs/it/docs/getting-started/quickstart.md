@@ -1,5 +1,5 @@
 ---
-sourceHash: f3a055c6685b0ebb
+sourceHash: 798e5e5e76b1d092
 title: Guida rapida
 sidebar_label: Guida rapida
 description: Crea un nuovo progetto Corabase e avvialo localmente in meno di 2 minuti.
@@ -26,7 +26,7 @@ Questo esegue lo scaffold di un progetto con due pacchetti. Se termini come *tab
 - **pnpm** (consigliato) o npm
 - **Su Windows**, leggi prima [Windows](/docs/getting-started/windows/): uno strumento, Atlas, ha bisogno del proprio binario per Windows
 
-Nessun database da installare e niente Docker. `cora dev` esegue un PostgreSQL gestito per il progetto, con i suoi dati in `.rebase/`. Consulta [Variante: usa il tuo PostgreSQL](#variante-usa-il-tuo-postgresql) se preferisci fornirne uno — un'installazione locale, Neon, Supabase, o il container fornito da questo scaffold.
+Nessun database da installare e niente Docker. `cora dev` esegue un PostgreSQL gestito per il progetto, con i suoi dati in `.corabase/`. Consulta [Variante: usa il tuo PostgreSQL](#variante-usa-il-tuo-postgresql) se preferisci fornirne uno — un'installazione locale, Neon, Supabase, o il container fornito da questo scaffold.
 
 ## Il tuo ambiente è già configurato
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 906a15e30482b1ab
+sourceHash: 45a6524db2d99aac
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: Corabase Cloud ist dasselbe Corabase, für Sie betrieben. Was es ist, wie ein Projekt verknüpft und bereitgestellt wird und was die Private Beta noch nicht enthält.
@@ -47,7 +47,7 @@ cora cloud projects create --name "My app" --subdomain my-app --link
 
 `login` öffnet die Konsole in Ihrem Browser und gibt einen kurzen Code aus. Überprüfen Sie, ob
 die Konsole denselben Code anzeigt, und bestätigen Sie die Anmeldung dort: Das Terminal
-übernimmt die Sitzung und speichert sie in `~/.rebase/credentials.json`. Wenn Sie
+übernimmt die Sitzung und speichert sie in `~/.corabase/credentials.json`. Wenn Sie
 noch nicht in der Konsole angemeldet sind, melden Sie sich dort zuerst mit der von Ihnen genutzten Methode an,
 einschließlich Google und GitHub. Über SSH gibt `cora cloud login --no-browser` den Link aus,
 den Sie auf Ihrem eigenen Rechner öffnen können.
@@ -59,9 +59,9 @@ Headless-Lauf, der eines davon auslässt, bricht mit `input_required` ab, anstat
 `<slug>.corabase.net`-Host, unter dem das Projekt antwortet; wählen Sie sie daher mit Bedacht.
 
 `--link` bindet dieses Verzeichnis im selben Aufruf an das Projekt, sodass kein
-separater `link`-Schritt erforderlich ist. Es erstellt `.rebase/cloud.json`, worin die Projekt-ID
+separater `link`-Schritt erforderlich ist. Es erstellt `.corabase/cloud.json`, worin die Projekt-ID
 und der Slug festgehalten werden. Diese Datei ist kein Geheimnis und enthält nicht Ihre Anmeldedaten – diese
-befinden sich in `~/.rebase/credentials.json`, geschrieben von `login`.
+befinden sich in `~/.corabase/credentials.json`, geschrieben von `login`.
 
 Sie wird jedoch zusammen mit dem Code committet, sodass ein geklontes Repository jede beliebige
 Control Plane angeben kann. Wenn der Host nur aus dieser Datei stammt und weder der

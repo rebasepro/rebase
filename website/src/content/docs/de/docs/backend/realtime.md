@@ -1,5 +1,5 @@
 ---
-sourceHash: 97fa1cd78b50cd31
+sourceHash: e67486f824f18b3f
 title: Realtime & WebSocket
 sidebar_label: Realtime
 description: Echtzeit-Datensynchronisierung, Broadcast-Kanäle und Presence-Tracking über WebSocket.
@@ -23,7 +23,7 @@ Die Realtime-Pipeline besteht aus drei Phasen:
 └──────────────┘      └────────────────────┘      └──────────────┘
 ```
 
-Für Multi-Instanz-Deployments verwendet Corabase das `LISTEN/NOTIFY` von PostgreSQL, um Änderungen über Server-Instanzen hinweg zu übertragen. Dies geschieht automatisch. Bei aktivierter [Änderungserfassung auf Datenbankebene (CDC)](/docs/backend/realtime-cdc/) (Standard, sofern die Datenbankrolle Trigger erstellen darf) lauscht jede Instanz auf dem Kanal `rebase_cdc`, auf dem die Erfassungs-Trigger veröffentlichen. So wird jeder Schreibvorgang erfasst, unabhängig davon, welcher Prozess oder welches Tool ihn vorgenommen hat. Ohne Erfassung kündigt jede Instanz ihre eigenen Schreibvorgänge auf dem Kanal `rebase_entity_changes` an, und eine dedizierte Verbindung auf jeder anderen Instanz leitet sie an ihre lokalen Abonnenten weiter.
+Für Multi-Instanz-Deployments verwendet Corabase das `LISTEN/NOTIFY` von PostgreSQL, um Änderungen über Server-Instanzen hinweg zu übertragen. Dies geschieht automatisch. Bei aktivierter [Änderungserfassung auf Datenbankebene (CDC)](/docs/backend/realtime-cdc/) (Standard, sofern die Datenbankrolle Trigger erstellen darf) lauscht jede Instanz auf dem Kanal `cora_cdc`, auf dem die Erfassungs-Trigger veröffentlichen. So wird jeder Schreibvorgang erfasst, unabhängig davon, welcher Prozess oder welches Tool ihn vorgenommen hat. Ohne Erfassung kündigt jede Instanz ihre eigenen Schreibvorgänge auf dem Kanal `cora_entity_changes` an, und eine dedizierte Verbindung auf jeder anderen Instanz leitet sie an ihre lokalen Abonnenten weiter.
 
 ### Zero Configuration
 
@@ -310,7 +310,7 @@ ein verschwundener Client innerhalb einer Minute freigegeben wird. Browser und d
 selbstständig auf Pings; ein Client, der das Protokoll direkt spricht, muss ebenfalls darauf
 antworten, wie es die meisten WebSocket-Bibliotheken handhaben.
 
-**Die Browser-Seite.** Ein Browser kann weder einen Ping senden noch einen sehen; ein halb offener Socket wirkt für ihn daher dauerhaft verbunden. Das SDK öffnet den Socket mit `?rebase_caps=heartbeat,channel_seq,cancel_sql`. Ein Server, der diese Parameter kennt, antwortet mit `{"type":"hello","capabilities":[…],"heartbeatMs":30000}`, listet die unterstützten Fähigkeiten auf (`cancel_sql`: er verarbeitet den `CANCEL_SQL`-Frame der SQL-Konsole) und sendet alle 30 Sekunden `{"type":"heartbeat"}`. Das SDK schließt den Socket und [verbindet sich neu](#auto-reconnect), wenn zwei Heartbeats verpasst wurden. Ein Client, der keine Fähigkeiten angibt, erhält keines von beiden, und ein älterer Server ignoriert den Parameter, sodass sich ein SDK im Zusammenspiel mit ihm wie gewohnt verhält.
+**Die Browser-Seite.** Ein Browser kann weder einen Ping senden noch einen sehen; ein halb offener Socket wirkt für ihn daher dauerhaft verbunden. Das SDK öffnet den Socket mit `?corabase_caps=heartbeat,channel_seq,cancel_sql`. Ein Server, der diese Parameter kennt, antwortet mit `{"type":"hello","capabilities":[…],"heartbeatMs":30000}`, listet die unterstützten Fähigkeiten auf (`cancel_sql`: er verarbeitet den `CANCEL_SQL`-Frame der SQL-Konsole) und sendet alle 30 Sekunden `{"type":"heartbeat"}`. Das SDK schließt den Socket und [verbindet sich neu](#auto-reconnect), wenn zwei Heartbeats verpasst wurden. Ein Client, der keine Fähigkeiten angibt, erhält keines von beiden, und ein älterer Server ignoriert den Parameter, sodass sich ein SDK im Zusammenspiel mit ihm wie gewohnt verhält.
 
 Ein Socket wird auch dann beendet, wenn mehr als 16&nbsp;MiB an an ihn gesendeten Frames noch
 ungelesen sind. Dies betrifft Clients, die empfangene Daten nicht verarbeiten oder so weit

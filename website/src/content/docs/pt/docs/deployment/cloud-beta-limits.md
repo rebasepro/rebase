@@ -1,5 +1,5 @@
 ---
-sourceHash: 5ac3c705bb488728
+sourceHash: 5a7fb24684d96191
 title: O que a versão beta do Corabase Cloud não inclui
 sidebar_label: Limites da Beta do Cloud
 description: O que a versão beta privada do Corabase Cloud ainda não faz — regiões, acesso self-service, um SLA, deploys de branch, identidades de máquina, um endpoint de banco de dados público — e o que significa fazer deploy com segredos de produção.
@@ -27,7 +27,7 @@ O [Corabase Cloud](/docs/deployment/cloud/) está em versão beta privada. Expli
   pertencente à organização. Se você fizer login via CI, passe `CORABASE_CLOUD_EMAIL`
   e `CORABASE_CLOUD_PASSWORD` a partir de um gerenciador de segredos — `--password`
   coloca a senha no histórico do seu shell e na tabela de processos, e avisa sobre
-  isso antes de autenticar. Se o `.rebase/cloud.json` do repositório especificar um
+  isso antes de autenticar. Se o `.corabase/cloud.json` do repositório especificar um
   plano de controle diferente do próprio da plataforma, passe-o como `--url` também:
   sem um terminal, o comando `login` se recusa a enviar uma senha para um host
   nomeado apenas pelo arquivo obtido no checkout.

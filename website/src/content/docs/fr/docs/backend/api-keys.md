@@ -1,5 +1,5 @@
 ---
-sourceHash: c7d31df73543796c
+sourceHash: 258d704091864ce7
 title: Clés API
 sidebar_label: Clés API
 description: "Clés longue durée pour les scripts, la CI, les agents et les intégrations : clés de service et clés personnelles, leurs scopes, leur composition avec la sécurité au niveau des lignes (RLS), et les routes qui les gèrent."
@@ -130,7 +130,7 @@ Sans `rate_limit`, le bucket applique la valeur par défaut du serveur pour les 
 
 Les routes d'administration sous `/api/admin` et les messages d'administration du socket, tels que ceux de l'éditeur SQL, ne sont pas limités en débit.
 
-Un administrateur simulant une clé (« Simulate access », `x-rebase-simulate-api-key-id`) consomme son propre quota, et non celui de la clé : l'intégration utilisant cette clé conserve l'intégralité de son budget. La simulation ou l'usurpation d'un utilisateur est facturée à l'administrateur de la même manière.
+Un administrateur simulant une clé (« Simulate access », `x-corabase-simulate-api-key-id`) consomme son propre quota, et non celui de la clé : l'intégration utilisant cette clé conserve l'intégralité de son budget. La simulation ou l'usurpation d'un utilisateur est facturée à l'administrateur de la même manière.
 
 ## Clés personnelles
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 1a673b4570bc69bf
+sourceHash: 055b86ee42752221
 title: Bases de données et buckets multiples
 sidebar_label: Sources multiples
 description: Acheminez des tables vers différentes bases de données et des colonnes de stockage vers différents buckets, et configurez chacun d'eux depuis l'environnement.
@@ -81,11 +81,11 @@ export default defineFunction((app, { corabase }) => {
 
 ```bash
 cora resources            # list them
-cora resources --write    # regenerate rebase.resources.json
+cora resources --write    # regenerate corabase.resources.json
 cora resources --check    # fail if that file is stale
 ```
 
-`rebase.resources.json` est **généré** et commité. C'est ce qu'un hôte lit pour décider de ce qu'il doit provisionner *avant* d'exécuter quoi que ce soit — c'est ainsi qu'une console peut indiquer « ce projet nécessite un bucket `media` et n'en possède aucun » lors d'un premier déploiement. Modifiez les déclarations, jamais le fichier ; `--check` fait échouer un build si les deux ne concordent pas.
+`corabase.resources.json` est **généré** et commité. C'est ce qu'un hôte lit pour décider de ce qu'il doit provisionner *avant* d'exécuter quoi que ce soit — c'est ainsi qu'une console peut indiquer « ce projet nécessite un bucket `media` et n'en possède aucun » lors d'un premier déploiement. Modifiez les déclarations, jamais le fichier ; `--check` fait échouer un build si les deux ne concordent pas.
 
 Chaque entrée enregistre également **qui l'utilise** — `table:page_views` sur une base de données, `column:posts.cover` sur un bucket, `function:report` sur tout ce que la fonction importe depuis `resources.ts`. C'est la cartographie dont une console a besoin pour répondre à la question : « qu'est-ce qui casse si je supprime ceci ? ».
 

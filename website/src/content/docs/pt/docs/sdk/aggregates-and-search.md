@@ -1,5 +1,5 @@
 ---
-sourceHash: 936c4264b9b065b6
+sourceHash: 94d8da3a93467955
 title: Agregações e busca
 sidebar_label: Agregações e busca
 description: "Conte, some e agrupe com o SDK, filtre dentro de colunas JSON e execute busca textual e vetorial a partir do cliente."
@@ -346,7 +346,7 @@ com `meta.hasMore`, que permanece exato.
   extensão, indicando ambas as saídas.
 
 A coluna, seu índice ANN e esse `CREATE EXTENSION` são gerados em
-`.rebase/sql/vector.sql`, ao lado de `schema.sql` e `policies.sql`, e o comando
+`.corabase/sql/vector.sql`, ao lado de `schema.sql` e `policies.sql`, e o comando
 `cora db push` os aplica para você. Eles têm um arquivo próprio porque o
 Atlas — o mecanismo por trás do `db push` — calcula suas diferenças materializando
 o `schema.sql` em um banco de dados temporário descartado no início de cada

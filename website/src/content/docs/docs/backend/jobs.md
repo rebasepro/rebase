@@ -57,7 +57,7 @@ run SQL — on one that cannot, the queue is unavailable and you are told at
 boot rather than at the first enqueue.
 
 An idle worker does not poll every two seconds. Each enqueue sends a
-`NOTIFY` on the `rebase_jobs` channel when it commits, and a worker holding a
+`NOTIFY` on the `cora_jobs` channel when it commits, and a worker holding a
 `LISTEN` on it claims at once — a job enqueued by another process (the `api`
 role, another replica) starts within milliseconds, and a delayed one when it
 comes due. Behind that it looks every 30 seconds anyway. A job this process

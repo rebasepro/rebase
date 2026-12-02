@@ -1,5 +1,5 @@
 ---
-sourceHash: 297bcb2e3eb6983c
+sourceHash: d2ee2226398604bd
 title: Comandi database
 sidebar_label: Comandi database
 description: I comandi cora db — push, generate e migrate, backup e ripristini, estrazione di una copia, stringa di connessione, database di sviluppo gestito e branch.
@@ -214,7 +214,7 @@ già in esecuzione.
 Dopo aver eseguito
 `cora dev --docker`, `db url` e gli altri comandi useranno quel database Docker
 (segnalandolo su stderr) finché non verrà eseguito un `cora dev` senza tale flag. La preferenza viene
-salvata in `.rebase/dev-database.json` e ha lo stesso livello di priorità di `--docker`, subordinato a qualsiasi
+salvata in `.corabase/dev-database.json` e ha lo stesso livello di priorità di `--docker`, subordinato a qualsiasi
 stringa di connessione. Se digiti `--docker` ma è presente una stringa di connessione di rango superiore,
 non verrà avviato alcun container: un messaggio di una riga su stderr indicherà che il flag è stato ignorato, quale configurazione ha avuto la precedenza,
 e come connettersi invece a Docker. Un `cora dev --docker` scavalcato in questo
@@ -354,7 +354,7 @@ diff completo, fino a un massimo di `--sample-limit` righe per tabella (valore p
 entrambi i database senza modificarne alcuno; l'operazione di merge avviene in Studio — consulta
 [Revisione e merge di un branch](/docs/backend/branching/#reviewing-and-merging-a-branch).
 
-`switch` registra il branch in `.rebase/branch.json` senza mai modificare `.env`. Ha
+`switch` registra il branch in `.corabase/branch.json` senza mai modificare `.env`. Ha
 priorità su `DATABASE_URL` in `.env` ma è subordinato a `--database-url` o a una variabile
 `DATABASE_URL` definita nella shell, quindi un flag sulla riga di comando ha sempre la precedenza rispetto
 a uno switch eseguito in precedenza. `delete` impedisce l'eliminazione del branch su cui ti trovi, poiché ogni comando

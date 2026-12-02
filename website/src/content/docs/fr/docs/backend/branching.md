@@ -1,5 +1,5 @@
 ---
-sourceHash: 42cb4e56e700d198
+sourceHash: e655e231f7cb898d
 title: Branching de base de données
 sidebar_label: Branching
 description: Créez des branches de base de données isolées pour le développement, le staging et les tests à l'aide de CREATE DATABASE ... TEMPLATE de PostgreSQL — des copies instantanées et fidèles à 100 % sans interruption de service.
@@ -220,7 +220,7 @@ cora db branch delete dev_sandbox
 ```
 
 `switch` est ce qui rend une branche utilisable. Il enregistre la branche dans
-`.rebase/branch.json` — un simple nom, jamais une chaîne de connexion, de sorte que vos identifiants
+`.corabase/branch.json` — un simple nom, jamais une chaîne de connexion, de sorte que vos identifiants
 restent uniquement dans `.env` — et chaque commande `cora` dans ce checkout résout
 ensuite la base de données de la branche à la place : `dev`, `db push`, `db migrate`, `db backup`.
 Un `cora dev` déjà en cours d'exécution conserve la base de données sur laquelle il a démarré jusqu'à
@@ -249,7 +249,7 @@ Une branche doit avoir priorité sur `.env`, sinon le basculement n'aurait aucun
 définit `DATABASE_URL` ; elle ne doit pas avoir priorité sur les deux niveaux supérieurs, car une option sur cette
 ligne de commande constitue une instruction plus immédiate qu'un basculement effectué hier.
 
-`.rebase/` est ignoré par git, donc la branche sur laquelle vous vous trouvez est propre à votre machine
+`.corabase/` est ignoré par git, donc la branche sur laquelle vous vous trouvez est propre à votre machine
 et ne concerne jamais le projet dans son ensemble.
 
 Sur un checkout

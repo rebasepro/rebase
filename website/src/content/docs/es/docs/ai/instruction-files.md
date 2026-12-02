@@ -1,5 +1,5 @@
 ---
-sourceHash: 7126782547d8c2d3
+sourceHash: 69468c95f1ab107f
 title: Archivos de instrucciones para IA
 sidebar_label: Archivos de instrucciones para IA
 description: "Cada proyecto creado con Corabase incluye ai-instructions.md junto con archivos de referencia para Claude, Cursor, Windsurf, Copilot y AGENTS.md que contienen las cinco reglas que los asistentes rompen con mayor frecuencia: una única fuente de verdad, múltiples nombres de archivo."
@@ -75,7 +75,7 @@ proyecto npm):
 
 `CORABASE_PROJECT_DIR` es `"."`, no una ruta absoluta: el cliente inicia el servidor
 en la raíz del proyecto, y una ruta absoluta es la única línea de ese archivo que
-no se puede commitear. Está ahí porque `~/.rebase/projects.json` es
+no se puede commitear. Está ahí porque `~/.corabase/projects.json` es
 a nivel de toda la máquina; un proyecto que no especifica un directorio propio recurre a
 lo que haya persistido el último proyecto en esa máquina. Consulta
 [el orden de precedencia](/docs/ai/mcp#which-directory-it-acts-on).

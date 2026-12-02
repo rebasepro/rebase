@@ -1,5 +1,5 @@
 ---
-sourceHash: e4f3ce0f05ce3f4a
+sourceHash: 05f4c58f92b20282
 title: Edición de esquemas en vivo
 description: "Cree y modifique tablas en un backend en ejecución: la edición se escribe en backend/schema, se confirma primero en su repositorio y luego se aplica."
 ---
@@ -222,7 +222,7 @@ esquema hasta el `corabase.json` más cercano. Un proyecto sin
 `corabase.json` conserva las rutas simples.
 
 No se incluye SQL en el commit. `cora db push` y `cora db generate` escriben el suyo
-a partir de las tablas en cada ejecución, en `.rebase/sql/`, que está en el .gitignore.
+a partir de las tablas en cada ejecución, en `.corabase/sql/`, que está en el .gitignore.
 
 El mensaje del commit describe el cambio en lugar de simplemente anunciarlo, y se
 atribuye a la persona que lo realizó mediante el nombre visible y el correo electrónico de la cuenta

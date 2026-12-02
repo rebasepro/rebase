@@ -253,7 +253,7 @@ cora db push
 - `--dry-run`
   writes nothing of the project's: `src/schema.generated.ts` is left as it is,
   and the `drizzle/*.sql` copies an older release committed are named, not
-  deleted. Only the plan's input goes to `.rebase/sql/`, which is not committed
+  deleted. Only the plan's input goes to `.corabase/sql/`, which is not committed
 - Does **not** create migration files
 
 **How long it takes.** Almost all of a push is Atlas computing the plan: it
@@ -267,7 +267,7 @@ That time is Atlas's, not your database's: the steps around it — generating th
 SQL, the RLS lock, search, triggers, policies, the role — take a few seconds at
 that size, over one connection to your database.
 
-**The files it generates on the way**, all under `.rebase/sql/` in the backend
+**The files it generates on the way**, all under `.corabase/sql/` in the backend
 directory. `db push` and `db generate` write all five from your tables on
 every run, before reading any of them, so a committed copy would be read by
 nothing. The directory carries its own `.gitignore` and is never committed.

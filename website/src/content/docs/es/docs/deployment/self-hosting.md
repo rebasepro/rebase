@@ -230,7 +230,7 @@ Hasta la 0.41 el comando es `rebase-server`, que las versiones posteriores sigue
 
 ```ini title="/etc/systemd/system/corabase.service"
 [Service]
-ExecStart=/usr/bin/rebase-server /srv/myapp/dist-bundle
+ExecStart=/usr/bin/corabase-server /srv/myapp/dist-bundle
 Restart=always
 Environment=NODE_ENV=production
 Environment=DATABASE_URL=postgresql://rebase:...@127.0.0.1:5432/rebase

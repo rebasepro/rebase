@@ -1,5 +1,5 @@
 ---
-sourceHash: 54d461b48f0ca5dc
+sourceHash: 0572835531c19dfc
 title: CLI-Referenz
 sidebar_label: CLI
 description: Corabase-CLI-Befehle für Projektinitialisierung, Schemagenerierung, Datenbankmigrationen und SDK-Generierung.
@@ -221,11 +221,11 @@ cora status --json        # machine-readable
       └ declared, not configured — uploads here answer 501 STORAGE_SOURCE_NOT_CONFIGURED
 ```
 
-Drei Dateien bestimmen, worauf ein Backend zugreifen kann, und dieser Befehl gibt alle drei zusammen aus: `corabase.json` gibt an, wo sich Ihr Code befindet und wer den Server ausführt, `backend/resources.ts` gibt an, was das Projekt benötigt, und die Umgebung gibt an, wie jede Ressource erreichbar ist. Alles andere — `rebase.resources.json`, das Bundle-Manifest — wird aus der mittleren Datei für Parser generiert, die Ihren Code nicht ausführen können, und wird niemals manuell geschrieben.
+Drei Dateien bestimmen, worauf ein Backend zugreifen kann, und dieser Befehl gibt alle drei zusammen aus: `corabase.json` gibt an, wo sich Ihr Code befindet und wer den Server ausführt, `backend/resources.ts` gibt an, was das Projekt benötigt, und die Umgebung gibt an, wie jede Ressource erreichbar ist. Alles andere — `corabase.resources.json`, das Bundle-Manifest — wird aus der mittleren Datei für Parser generiert, die Ihren Code nicht ausführen können, und wird niemals manuell geschrieben.
 
 Ein `○` ist der Zustand, über den man lieber vor statt nach einem Deployment Bescheid wissen sollte: deklariert, aber nicht konfiguriert. Ein `✗` bedeutet, dass die Umgebung etwas *falsch* setzt, was das Booten verweigert, anstatt in einen fehlerhaften Zustand zu verfallen.
 
-Eine `rebase.resources.json`, die nicht mehr mit den Deklarationen übereinstimmt, erhält eine `○`-Zeile. Eine Datei, die noch nicht geschrieben wurde, erhält keine: `cora build` schreibt sie bei jedem Build, sodass ein Projekt, das noch nie gebaut wurde (wie ein frisches Scaffold), nichts zu korrigieren hat.
+Eine `corabase.resources.json`, die nicht mehr mit den Deklarationen übereinstimmt, erhält eine `○`-Zeile. Eine Datei, die noch nicht geschrieben wurde, erhält keine: `cora build` schreibt sie bei jedem Build, sodass ein Projekt, das noch nie gebaut wurde (wie ein frisches Scaffold), nichts zu korrigieren hat.
 
 ### `cora resources`
 
@@ -233,16 +233,16 @@ Was dieses Projekt laut Deklaration benötigt — die Datenbanken, Buckets, Topi
 
 ```bash
 cora resources            # list them
-cora resources --write    # regenerate rebase.resources.json
+cora resources --write    # regenerate corabase.resources.json
 cora resources --check    # fail if the committed graph is stale
 cora resources --json     # machine-readable
 ```
 
-`cora resources --check` ist das Flag, das ein CI-Job verwendet, um bei einer `rebase.resources.json` fehlzuschlagen, die nicht mehr mit `backend/resources.ts` übereinstimmt. `--json` lässt sich damit kombinieren: Bei Abweichungen beendet `cora resources --check --json` mit 1 und einem Fehler-Envelope (`resource_graph_missing` oder `resource_graph_stale`), und bei Erfolg enthält der Graph `check.status`. `--write --json` schreibt die Datei und meldet `written.changed`.
+`cora resources --check` ist das Flag, das ein CI-Job verwendet, um bei einer `corabase.resources.json` fehlzuschlagen, die nicht mehr mit `backend/resources.ts` übereinstimmt. `--json` lässt sich damit kombinieren: Bei Abweichungen beendet `cora resources --check --json` mit 1 und einem Fehler-Envelope (`resource_graph_missing` oder `resource_graph_stale`), und bei Erfolg enthält der Graph `check.status`. `--write --json` schreibt die Datei und meldet `written.changed`.
 
-Eine Ressource wird in `backend/resources.ts` deklariert — `database("analytics")`, `bucket("media")`, `topic("signups")`, `queue("thumbnails")` — oder ist eine Datei unter `backend/crons` oder `backend/functions` und wird niemals manuell in `rebase.resources.json` geschrieben, welche aus diesen Deklarationen generiert wird, damit ein Host ohne Build lesen kann, was ein Projekt benötigt. Jeder Eintrag zeichnet auf, wer ihn verwendet (`table:events`, `column:posts.cover`, `function:report`).
+Eine Ressource wird in `backend/resources.ts` deklariert — `database("analytics")`, `bucket("media")`, `topic("signups")`, `queue("thumbnails")` — oder ist eine Datei unter `backend/crons` oder `backend/functions` und wird niemals manuell in `corabase.resources.json` geschrieben, welche aus diesen Deklarationen generiert wird, damit ein Host ohne Build lesen kann, was ein Projekt benötigt. Jeder Eintrag zeichnet auf, wer ihn verwendet (`table:events`, `column:posts.cover`, `function:report`).
 
-Ein Backend hat außerdem eine Standarddatenbank und eine Standard-Storage-Quelle, die niemand deklariert. Beide werden hier aufgeführt, als `implicit` gekennzeichnet und nicht in `rebase.resources.json` geschrieben — der Host stellt sie bereit; ein Eintrag würde also das Bereitstellen von etwas anfordern, das niemand angefordert hat. Das Deklarieren einer benannten Ressource, wie z. B. `bucket("media")`, belässt den Standard unverändert, sodass beide aufgelistet werden. Nur das Deklarieren des Standards selbst oder das Kennzeichnen eines Buckets mit `default: true` ersetzt diesen.
+Ein Backend hat außerdem eine Standarddatenbank und eine Standard-Storage-Quelle, die niemand deklariert. Beide werden hier aufgeführt, als `implicit` gekennzeichnet und nicht in `corabase.resources.json` geschrieben — der Host stellt sie bereit; ein Eintrag würde also das Bereitstellen von etwas anfordern, das niemand angefordert hat. Das Deklarieren einer benannten Ressource, wie z. B. `bucket("media")`, belässt den Standard unverändert, sodass beide aufgelistet werden. Nur das Deklarieren des Standards selbst oder das Kennzeichnen eines Buckets mit `default: true` ersetzt diesen.
 
 Um zu sehen, was die Plattform für ein Projekt im Vergleich zu den Code-Deklarationen bereithält, und um eine bereitgestellte Datenbank zu entfernen, die der Code nicht mehr nennt, siehe [`cora cloud resources`](/docs/cli/cloud#resources).
 
@@ -378,7 +378,7 @@ Siehe [Agent-Skills](/docs/ai/skills) für die vollständige Liste und die Speic
 
 ### `cora telemetry`
 
-Anonyme Weitergabe von Nutzungsdaten, deaktiviert, bis Sie zustimmen. Ein interaktives `cora init` fragt am Ende nach, und die Standardauswahl ist Nein, sodass nichts geteilt wird, es sei denn, Sie antworten mit Ja. Die Antwort gilt pro Rechner (`~/.rebase/telemetry.json`): Nach einem Ja fragt `init` nie wieder, nach einem Nein fragt das nächste `init` erneut. Jeder Checkout erhält eine zufällige Projekt-ID, die in der Git-ignorierten Datei `.rebase/telemetry-project.json` gespeichert wird.
+Anonyme Weitergabe von Nutzungsdaten, deaktiviert, bis Sie zustimmen. Ein interaktives `cora init` fragt am Ende nach, und die Standardauswahl ist Nein, sodass nichts geteilt wird, es sei denn, Sie antworten mit Ja. Die Antwort gilt pro Rechner (`~/.corabase/telemetry.json`): Nach einem Ja fragt `init` nie wieder, nach einem Nein fragt das nächste `init` erneut. Jeder Checkout erhält eine zufällige Projekt-ID, die in der Git-ignorierten Datei `.corabase/telemetry-project.json` gespeichert wird.
 
 ```bash
 cora telemetry status

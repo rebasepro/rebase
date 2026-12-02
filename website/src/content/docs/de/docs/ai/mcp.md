@@ -1,5 +1,5 @@
 ---
-sourceHash: 6b06b38f72cfb3b1
+sourceHash: ea07ceb395c19d88
 title: MCP-Server
 sidebar_label: MCP-Server
 description: Verbinden Sie Claude Code, Cursor, die Gemini-CLI oder einen beliebigen MCP-Client mit einem Corabase-Projekt – die 53 bereitgestellten Tools, die Zugangsdaten für die Authentifizierung und das Loopback-Gate, das zwischen einem Agenten und der Produktionsumgebung steht.
@@ -156,11 +156,11 @@ Rangfolge, und sie ist in jedem Client gleich:
    bei jedem Start daraus neu erstellt.
 2. **Das Arbeitsverzeichnis des Servers**, wenn es eine `corabase.json` enthält. Ein
    Projekt, in dem Sie sich gerade befinden, hat Vorrang vor allem, was in
-   `~/.rebase/projects.json` gespeichert ist.
-3. **Das persistierte `default`** in `~/.rebase/projects.json`, wenn keines der
+   `~/.corabase/projects.json` gespeichert ist.
+3. **Das persistierte `default`** in `~/.corabase/projects.json`, wenn keines der
    ersten beiden Angaben macht.
 
-Die automatische Erkennung (Auto-Discovery) aus `.rebase/state.json` füllt in allen
+Die automatische Erkennung (Auto-Discovery) aus `.corabase/state.json` füllt in allen
 drei Fällen Lücken und überschreibt niemals einen Wert, der von einer dieser Quellen
 bereitgestellt wurde.
 
@@ -187,7 +187,7 @@ Welcher Berechtigungsnachweis das ist, in der Reihenfolge der Priorität:
    Token ist). Die Cloud-Tools übergeben es weiterhin an die von ihnen gestartete
    CLI, die es an die Control Plane sendet.
 2. `CORABASE_SERVICE_KEY`, ausgelesen aus der `.env` des Projekts
-3. Der Service-Key, der automatisch aus `.rebase/state.json` erkannt wird, während
+3. Der Service-Key, der automatisch aus `.corabase/state.json` erkannt wird, während
    `cora dev` läuft
 
 2 und 3 sind der Schlüssel des Entwicklungs-Backends dieser Maschine, der nur
@@ -424,10 +424,10 @@ Werkzeugen ist nur so sicher wie die Inhalte, die Sie ihn lesen lassen.
 
 ## Mehrere Projekte
 
-Projektkonfigurationen werden in `~/.rebase/projects.json` gespeichert, und der
+Projektkonfigurationen werden in `~/.corabase/projects.json` gespeichert, und der
 Server kann mehrere gleichzeitig verwalten – nützlich, wenn Sie über lokale und
 entfernte Umgebungen hinweg arbeiten. Während `cora dev` läuft, liest der Server
-den aktiven Port und den Service-Key aus `.rebase/state.json` im Projektverzeichnis
+den aktiven Port und den Service-Key aus `.corabase/state.json` im Projektverzeichnis
 aus, was den lokalen Fall konfigurationsfrei macht.
 
 :::note[Die Registry hat das letzte Wort, nicht das erste]
@@ -440,7 +440,7 @@ persistierte `default`.
 betrifft den gesamten Eintrag: Ein Token, das für das alte `projectDir` registriert
 war, wird verworfen, anstatt in ein Verzeichnis übernommen zu werden, für das es nie
 ausgestellt wurde. Ein auf diese Weise – oder aus dem Arbeitsverzeichnis –
-abgeleitetes `default` wird niemals zurück in `~/.rebase/projects.json` geschrieben,
+abgeleitetes `default` wird niemals zurück in `~/.corabase/projects.json` geschrieben,
 sodass der Dev-Service-Key eines Projekts nicht zum Schlüssel eines anderen werden kann.
 
 `activeProject` ist persistent („sticky“). Wenn also eine frühere Sitzung
@@ -459,7 +459,7 @@ Rechner installiert. Daher löst jedes Tool, das auf ein Projekt einwirkt (alle 
 den `corabase_project_*`-Registry-Tools, `corabase_cloud_projects_list`, `corabase_cloud_provision`
 und `corabase_dev_logs`), sein Projekt **pro Aufruf** auf und akzeptiert ein optionales
 `project`: den Namen eines registrierten Projekts oder einen Corabase Cloud-Slug oder
-eine -ID. Der Aufruf wird anhand der Cloud-Verknüpfung (`.rebase/cloud.json`) des
+eine -ID. Der Aufruf wird anhand der Cloud-Verknüpfung (`.corabase/cloud.json`) des
 Verzeichnisses geprüft, in dem die Sitzung arbeitet: die erste [Root](https://modelcontextprotocol.io/specification/latest/client/roots)
 des Clients, andernfalls das Arbeitsverzeichnis des Servers.
 
@@ -651,4 +651,4 @@ eigenen Row-Level Security verbindet. Dies wird auf einer eigenen Seite beschrie
 - Prüfen Sie `corabase_project_current`, wenn eine Ausgabe fehlerhaft aussieht. Das
   aktive Projekt bleibt persistent bestehen („sticky“) und befindet sich außerhalb
   Ihres Repositories.
-- Behandeln Sie `~/.rebase/projects.json` wie eine Datei mit vertraulichen Secrets.
+- Behandeln Sie `~/.corabase/projects.json` wie eine Datei mit vertraulichen Secrets.

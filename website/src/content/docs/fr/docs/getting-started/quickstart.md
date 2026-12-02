@@ -1,5 +1,5 @@
 ---
-sourceHash: f3a055c6685b0ebb
+sourceHash: 798e5e5e76b1d092
 title: Démarrage rapide
 sidebar_label: Démarrage rapide
 description: Créez un nouveau projet Corabase et lancez-le localement en moins de 2 minutes.
@@ -26,7 +26,7 @@ la page [Structure du projet](/docs/getting-started/project-structure/) les déf
 - **pnpm** (recommandé) ou npm
 - **Sous Windows**, lisez d'abord [Windows](/docs/getting-started/windows/) : un outil, Atlas, a besoin de son propre binaire Windows
 
-Aucune base de données à installer, et aucun Docker requis. `cora dev` exécute un PostgreSQL managé pour le projet, avec ses données stockées sous `.rebase/`. Consultez [Variante : utiliser votre propre PostgreSQL](#variante--utiliser-votre-propre-postgresql) si vous préférez en fournir une — une installation locale, Neon, Supabase, ou le conteneur fourni avec ce modèle.
+Aucune base de données à installer, et aucun Docker requis. `cora dev` exécute un PostgreSQL managé pour le projet, avec ses données stockées sous `.corabase/`. Consultez [Variante : utiliser votre propre PostgreSQL](#variante--utiliser-votre-propre-postgresql) si vous préférez en fournir une — une installation locale, Neon, Supabase, ou le conteneur fourni avec ce modèle.
 
 ## Votre environnement est déjà configuré
 

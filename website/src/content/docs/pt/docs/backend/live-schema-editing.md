@@ -1,5 +1,5 @@
 ---
-sourceHash: e4f3ce0f05ce3f4a
+sourceHash: 05f4c58f92b20282
 title: Edição de esquema em tempo real
 description: Crie e altere tabelas em um backend em execução — a edição é gravada em backend/schema, commitada no seu repositório primeiro e depois aplicada.
 ---
@@ -222,7 +222,7 @@ de diretórios do esquema até o `corabase.json` mais próximo. Um projeto sem
 `corabase.json` mantém os caminhos simples.
 
 Nenhum SQL entra no commit. `cora db push` e `cora db generate` geram seus arquivos
-a partir das tabelas a cada execução, dentro de `.rebase/sql/`, que está no gitignore.
+a partir das tabelas a cada execução, dentro de `.corabase/sql/`, que está no gitignore.
 
 A mensagem do commit descreve a alteração em vez de simplesmente anunciá-la, e é
 atribuída à pessoa que a realizou, utilizando o nome de exibição e e-mail da conta

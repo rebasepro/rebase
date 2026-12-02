@@ -1,5 +1,5 @@
 ---
-sourceHash: 5f3e7ed06e242c1d
+sourceHash: 94574fe8e169da80
 title: Solo backend (headless)
 sidebar_label: Solo backend
 description: Ejecuta Corabase como un Backend-as-a-Service headless sobre tu propio PostgreSQL — una API REST, autenticación, almacenamiento y tiempo real, sin panel de administración ni backend/schema.
@@ -137,7 +137,7 @@ de la estructura headless:
 import { createCorabaseClient } from "@corabase/client";
 
 // The URL `cora dev` printed, or your deployment's. `pnpm example` reads it
-// from `.rebase-dev-url` when the variable is unset.
+// from `.corabase-dev-url` when the variable is unset.
 const corabase = createCorabaseClient({ baseUrl: process.env.CORABASE_URL! });
 
 const { data: posts } = await corabase.data.table("posts").find({
