@@ -14,7 +14,9 @@ The rest of the rename needs nothing from you, but you can move with it. Run
 `cora upgrade` and commit what it renames: `.rebase/` becomes `.corabase/`,
 `rebase.resources.json` becomes `corabase.resources.json`, and `.rebase-dev-*` and
 `.rebaseignore` become `.corabase-*` (stop `cora dev` first, so the development
-database can move). Scripts of your own that read `.rebase-dev-url` or
+database can move); it also points `rebasepro/server` in your compose file,
+Dockerfile and Helm values at `corabase/server`, the name the runtime image is
+published under. Scripts of your own that read `.rebase-dev-url` or
 `.rebase/state.json` should read the new names. Clients that set identity headers
 by hand should send `x-corabase-*`; a frontend on another origin with its own
 `cors()` should expose `Corabase-Upload-Result` and `X-Corabase-Simulated-Context`.
