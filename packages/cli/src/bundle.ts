@@ -1504,7 +1504,7 @@ export async function buildBundle(options: BuildBundleOptions): Promise<BuildBun
        half of the project was compiled against something the runtime will
        never install. There is no correct bundle to produce. Here rather than
        in a command, because every command that builds a bundle has to refuse
-       it: `cora cloud deploy` builds its own, and shipped what `rebase
+       it: `cora cloud deploy` builds its own, and shipped what `cora
        build` refused. */
     const conflicts = detectDeclaredDepConflicts(projectRoot);
     if (conflicts.length > 0) throw new Error(describeDepConflicts(conflicts));

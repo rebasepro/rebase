@@ -138,7 +138,7 @@ const RUNTIME_ONLY_LOG_ARGS = ["since", "grep", "level", "previous"] as const;
 
 /** One spawn of the CLI, ready to run. */
 export interface CloudCall {
-    /** After `rebase`. Always ends in a `--json` somewhere. */
+    /** After `cora`. Always ends in a `--json` somewhere. */
     argv: string[];
     /** Written to the child's stdin, then closed. Only `env set` uses it, for the value. */
     stdin?: string;
