@@ -37,14 +37,14 @@ describe("compactRecord", () => {
 
 describe("compactLogLines", () => {
     it("names pods by their short name only when several wrote", () => {
-        const one = `${kubelet} [rebase-backend-7d9f-aaaaa] {"severity":"INFO","message":"a","timestamp":"t1"}`;
-        const two = `${kubelet} [rebase-backend-7d9f-bbbbb] {"severity":"INFO","message":"b","timestamp":"t2"}`;
+        const one = `${kubelet} [corabase-backend-7d9f-aaaaa] {"severity":"INFO","message":"a","timestamp":"t1"}`;
+        const two = `${kubelet} [corabase-backend-7d9f-bbbbb] {"severity":"INFO","message":"b","timestamp":"t2"}`;
         expect(compactLogLines(one)).toBe("t1 INFO a");
         expect(compactLogLines(`${one}\n${two}\n`)).toBe("t1 INFO [aaaaa] a\nt2 INFO [bbbbb] b");
     });
 
     it("keeps a plain-text line, with its kubelet time", () => {
-        expect(compactLogLines(`${kubelet} [rebase-backend-a] Server listening on 3000`)).toBe(`${kubelet} Server listening on 3000`);
+        expect(compactLogLines(`${kubelet} [corabase-backend-a] Server listening on 3000`)).toBe(`${kubelet} Server listening on 3000`);
     });
 });
 
@@ -71,6 +71,6 @@ describe("helpers", () => {
         expect(formatFieldValue("a-b")).toBe("a-b");
         expect(formatFieldValue("a b")).toBe('"a b"');
         expect(formatFieldValue(null)).toBe("null");
-        expect(podShortName("rebase-backend-7d9f8c6b5-x2k4p")).toBe("x2k4p");
+        expect(podShortName("corabase-backend-7d9f8c6b5-x2k4p")).toBe("x2k4p");
     });
 });

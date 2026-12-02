@@ -48,14 +48,14 @@ vi.mock("node:child_process", () => ({
     spawn: vi.fn(() => mockSpawn)
 }));
 
-// Redirect the project registry (~/.rebase/projects.json) into a temp dir.
+// Redirect the project registry (~/.corabase/projects.json) into a temp dir.
 // Tools like corabase_project_add persist to it, and a test suite has no business
 // rewriting the developer's real project list.
 vi.mock("node:os", async (importOriginal) => {
     const actual = await importOriginal<typeof import("node:os")>();
     return {
         ...actual,
-        homedir: () => `${actual.tmpdir()}/rebase-mcp-test-home`
+        homedir: () => `${actual.tmpdir()}/corabase-mcp-test-home`
     };
 });
 
@@ -376,7 +376,7 @@ data: { title: "New Doc" } }
         // A clean exit must not be reported as a failure either.
         expect(result.content[0].text).not.toContain("Command exited with code");
         const spawnArgs = vi.mocked(spawn).mock.calls.at(-1)![1] as string[];
-        expect(spawnArgs).toContain("rebase");
+        expect(spawnArgs).toContain("cora");
         expect(spawnArgs).toContain("branch");
     });
 });
@@ -386,7 +386,7 @@ describe("detectPackageManager", () => {
     let projectDir: string;
 
     beforeEach(() => {
-        projectDir = mkdtempSync(join(tmpdir(), "rebase-mcp-pm-"));
+        projectDir = mkdtempSync(join(tmpdir(), "corabase-mcp-pm-"));
     });
 
     afterEach(() => {
@@ -673,7 +673,7 @@ describe("branch tools never hand a shell anything", () => {
 
         const [, argv, options] = vi.mocked(spawn).mock.calls.at(-1)!;
         expect(options).toMatchObject({ shell: false });
-        expect(argv).toEqual(expect.arrayContaining(["rebase", "db", "branch", "list"]));
+        expect(argv).toEqual(expect.arrayContaining(["cora", "db", "branch", "list"]));
     });
     it("answers `db branch delete`'s prompt with --yes: the tool call is the decision, on a loopback database", async () => {
         const saved = process.env.DATABASE_URL;
@@ -701,7 +701,7 @@ describe("resolveCliDatabaseUrls", () => {
         delete process.env.DATABASE_URL;
         delete process.env.ADMIN_CONNECTION_STRING;
         delete process.env.DOTENV_CONFIG_PATH;
-        projectDir = mkdtempSync(join(tmpdir(), "rebase-mcp-dsn-"));
+        projectDir = mkdtempSync(join(tmpdir(), "corabase-mcp-dsn-"));
     });
 
     afterEach(() => {
@@ -948,7 +948,7 @@ describe("the db gate checks the DSN the child would actually use", () => {
     beforeEach(() => {
         vi.clearAllMocks();
         delete process.env.DATABASE_URL;
-        projectDir = mkdtempSync(join(tmpdir(), "rebase-mcp-gate-"));
+        projectDir = mkdtempSync(join(tmpdir(), "corabase-mcp-gate-"));
         writeFileSync(join(projectDir, "corabase.json"), "{}");
     });
 
@@ -1144,7 +1144,7 @@ describe("table resources stay inside the schema directory", () => {
     };
 
     beforeEach(async () => {
-        projectDir = mkdtempSync(join(tmpdir(), "rebase-mcp-resources-"));
+        projectDir = mkdtempSync(join(tmpdir(), "corabase-mcp-resources-"));
         writeFileSync(join(projectDir, "corabase.json"), "{}");
         mkdirSync(join(projectDir, "backend", "schema"), { recursive: true });
         mkdirSync(join(projectDir, "backend", "schema_private"), { recursive: true });
@@ -1223,15 +1223,15 @@ describe("a child is not handed the startup .env as if it were the shell", () =>
      * `corabase_project_switch` project B's schema was pushed into project A's
      * database.
      */
-    const home = join(tmpdir(), "rebase-mcp-test-home");
-    const registryPath = join(home, ".rebase", "projects.json");
+    const home = join(tmpdir(), "corabase-mcp-test-home");
+    const registryPath = join(home, ".corabase", "projects.json");
     const touched = ["DATABASE_URL", "ADMIN_CONNECTION_STRING", "STARTUP_ONLY_SETTING", "CORABASE_MCP_ALLOW_REMOTE_WRITES"];
     const original = Object.fromEntries(touched.map((key) => [key, process.env[key]]));
     let saved: string | null = null;
     let dirs: string[] = [];
 
     beforeEach(() => {
-        mkdirSync(join(home, ".rebase"), { recursive: true });
+        mkdirSync(join(home, ".corabase"), { recursive: true });
         saved = existsSync(registryPath) ? readFileSync(registryPath, "utf8") : null;
         writeFileSync(registryPath, JSON.stringify({ projects: {}, activeProject: null }));
         for (const key of touched) delete process.env[key];
@@ -1253,7 +1253,7 @@ describe("a child is not handed the startup .env as if it were the shell", () =>
     });
 
     const projectWithEnv = (envFile: string): string => {
-        const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-child-env-"));
+        const dir = mkdtempSync(join(tmpdir(), "corabase-mcp-child-env-"));
         dirs.push(dir);
         writeFileSync(join(dir, "corabase.json"), "{}");
         writeFileSync(join(dir, ".env"), envFile);
@@ -1556,7 +1556,7 @@ describe("the two project layouts", () => {
     // against whatever directory the suite happened to start in.
     let root: string;
 
-    beforeEach(() => { root = mkdtempSync(join(tmpdir(), "rebase-layout-")); });
+    beforeEach(() => { root = mkdtempSync(join(tmpdir(), "corabase-layout-")); });
     afterEach(() => { rmSync(root, { recursive: true, force: true }); });
 
     it("finds a scaffolded project's backend at the root", () => {
@@ -1595,12 +1595,12 @@ describe("the two project layouts", () => {
 describe("the environment block outranks the persisted registry", () => {
     // `homedir()` is mocked at the top of this file, so this is where the
     // server's own REGISTRY_PATH resolves.
-    const home = join(tmpdir(), "rebase-mcp-test-home");
-    const registryPath = join(home, ".rebase", "projects.json");
+    const home = join(tmpdir(), "corabase-mcp-test-home");
+    const registryPath = join(home, ".corabase", "projects.json");
     let saved: string | null = null;
 
     beforeEach(() => {
-        mkdirSync(join(home, ".rebase"), { recursive: true });
+        mkdirSync(join(home, ".corabase"), { recursive: true });
         saved = existsSync(registryPath) ? readFileSync(registryPath, "utf8") : null;
     });
 
@@ -1647,7 +1647,7 @@ describe("the environment block outranks the persisted registry", () => {
     });
 
     it("rebuilds the default project from the environment on every start", async () => {
-        const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-env-"));
+        const dir = mkdtempSync(join(tmpdir(), "corabase-mcp-env-"));
         const mod = await bootWith(persistedDefault(join(dir, "stale")), {
             CORABASE_PROJECT_DIR: dir,
             CORABASE_BASE_URL: "http://localhost:4321",
@@ -1665,7 +1665,7 @@ describe("the environment block outranks the persisted registry", () => {
         // The persisted token is a credential for the *old* projectDir. Carrying
         // it into a directory it was never issued for is how an admin key ends
         // up pointed at somebody else's backend.
-        const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-env-"));
+        const dir = mkdtempSync(join(tmpdir(), "corabase-mcp-env-"));
         const mod = await bootWith(persistedDefault(join(dir, "stale")), { CORABASE_PROJECT_DIR: dir });
 
         const current = await currentProject(mod);
@@ -1680,26 +1680,26 @@ describe("the environment block outranks the persisted registry", () => {
         // no CORABASE_API_TOKEN. The .env's CORABASE_SERVICE_KEY is this machine's
         // dev backend's admin secret; the tenant does not take it, and runs
         // agent-written code that must never see it.
-        const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-env-"));
+        const dir = mkdtempSync(join(tmpdir(), "corabase-mcp-env-"));
         writeFileSync(join(dir, ".env"), `CORABASE_SERVICE_KEY=${"s".repeat(40)}\n`);
         const warn = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
         const mod = await bootWith(persistedDefault(join(dir, "stale")), {
             CORABASE_PROJECT_DIR: dir,
-            CORABASE_BASE_URL: "https://todo-x.rebase.website"
+            CORABASE_BASE_URL: "https://todo-x.corabase.net"
         });
 
         const current = await currentProject(mod);
-        expect(current.baseUrl).toBe("https://todo-x.rebase.website");
+        expect(current.baseUrl).toBe("https://todo-x.corabase.net");
         expect(current.hasToken).toBe(false);
         const written = warn.mock.calls.map((c) => String(c[0])).join("");
         expect(written).toContain("CORABASE_API_TOKEN");
-        expect(written).toContain("todo-x.rebase.website");
+        expect(written).toContain("todo-x.corabase.net");
         warn.mockRestore();
         rmSync(dir, { recursive: true, force: true });
     });
 
     it("still uses the local service key for a loopback CORABASE_BASE_URL", async () => {
-        const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-env-"));
+        const dir = mkdtempSync(join(tmpdir(), "corabase-mcp-env-"));
         writeFileSync(join(dir, ".env"), `CORABASE_SERVICE_KEY=${"s".repeat(40)}\n`);
         const mod = await bootWith(persistedDefault(join(dir, "stale")), {
             CORABASE_PROJECT_DIR: dir,
@@ -1713,7 +1713,7 @@ describe("the environment block outranks the persisted registry", () => {
     });
 
     it("keeps the persisted default when the client declares none of the three", async () => {
-        const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-env-"));
+        const dir = mkdtempSync(join(tmpdir(), "corabase-mcp-env-"));
         const mod = await bootWith(persistedDefault(join(dir, "kept")), {});
 
         const current = await currentProject(mod);
@@ -1723,7 +1723,7 @@ describe("the environment block outranks the persisted registry", () => {
     });
 
     it("says on stderr that a sticky activeProject is what tools actually target", async () => {
-        const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-env-"));
+        const dir = mkdtempSync(join(tmpdir(), "corabase-mcp-env-"));
         const warn = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
         await bootWith(
             {
@@ -1747,7 +1747,7 @@ describe("the environment block outranks the persisted registry", () => {
     it("does not call the scaffold's relative CORABASE_PROJECT_DIR a server bug", async () => {
         // The scaffolded .mcp.json sets CORABASE_PROJECT_DIR: ".", and the raw
         // "." was compared with the resolved directory the default holds.
-        const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-dot-"));
+        const dir = mkdtempSync(join(tmpdir(), "corabase-mcp-dot-"));
         const cwd = process.cwd();
         process.chdir(dir);
         const warn = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
@@ -1766,8 +1766,8 @@ describe("the environment block outranks the persisted registry", () => {
         // The registry is machine-wide. Project A calling corabase_project_add
         // used to persist a `default` carrying A's directory, URL and dev
         // service key; every other project on the machine then resolved to it.
-        const a = mkdtempSync(join(tmpdir(), "rebase-mcp-projA-"));
-        const b = mkdtempSync(join(tmpdir(), "rebase-mcp-projB-"));
+        const a = mkdtempSync(join(tmpdir(), "corabase-mcp-projA-"));
+        const b = mkdtempSync(join(tmpdir(), "corabase-mcp-projB-"));
         writeFileSync(join(b, "corabase.json"), JSON.stringify({ corabase: "^1", apps: {} }));
         const cwd = process.cwd();
         process.chdir(b);
@@ -1798,8 +1798,8 @@ describe("the environment block outranks the persisted registry", () => {
     });
 
     it("keeps the persisted default when the working directory is not a project", async () => {
-        const a = mkdtempSync(join(tmpdir(), "rebase-mcp-projA-"));
-        const plain = mkdtempSync(join(tmpdir(), "rebase-mcp-plain-"));
+        const a = mkdtempSync(join(tmpdir(), "corabase-mcp-projA-"));
+        const plain = mkdtempSync(join(tmpdir(), "corabase-mcp-plain-"));
         const cwd = process.cwd();
         process.chdir(plain);
         try {
@@ -1815,7 +1815,7 @@ describe("the environment block outranks the persisted registry", () => {
     });
 
     it("does not persist a derived default back into the machine-wide registry", async () => {
-        const b = mkdtempSync(join(tmpdir(), "rebase-mcp-projB-"));
+        const b = mkdtempSync(join(tmpdir(), "corabase-mcp-projB-"));
         writeFileSync(join(b, "corabase.json"), JSON.stringify({ corabase: "^1", apps: {} }));
         const cwd = process.cwd();
         process.chdir(b);
@@ -1839,8 +1839,8 @@ describe("the environment block outranks the persisted registry", () => {
     });
 
     it("stops targeting a remembered project that belongs to another directory", async () => {
-        const a = mkdtempSync(join(tmpdir(), "rebase-mcp-projA-"));
-        const b = mkdtempSync(join(tmpdir(), "rebase-mcp-projB-"));
+        const a = mkdtempSync(join(tmpdir(), "corabase-mcp-projA-"));
+        const b = mkdtempSync(join(tmpdir(), "corabase-mcp-projB-"));
         writeFileSync(join(b, "corabase.json"), JSON.stringify({ corabase: "^1", apps: {} }));
         const cwd = process.cwd();
         process.chdir(b);
@@ -1884,11 +1884,11 @@ describe("the environment block outranks the persisted registry", () => {
         // agent-written code; a deploy token for the person's real projects
         // must not be sent there.
         expect(envDeclaredProject({
-            CORABASE_BASE_URL: "https://todo-x.rebase.website",
+            CORABASE_BASE_URL: "https://todo-x.corabase.net",
             CORABASE_TOKEN: "rk_live_control_plane"
         } as NodeJS.ProcessEnv)).toEqual({
             projectDir: undefined,
-            baseUrl: "https://todo-x.rebase.website",
+            baseUrl: "https://todo-x.corabase.net",
             token: undefined
         });
         expect(envDeclaredProject({ CORABASE_TOKEN: "rk_live_control_plane" } as NodeJS.ProcessEnv)).toBeNull();
@@ -2026,7 +2026,7 @@ describe("showing a schema change before making it", () => {
      * exited 1.
      */
     it("spawns no CLI and leaves the project directory byte-identical", async () => {
-        const project = mkdtempSync(join(tmpdir(), "rebase-mcp-plan-"));
+        const project = mkdtempSync(join(tmpdir(), "corabase-mcp-plan-"));
         mkdirSync(join(project, "backend", "src"), { recursive: true });
         writeFileSync(join(project, "backend", "src", "schema.generated.ts"), "// hand-written\n");
         const before = snapshot(project);
@@ -2190,7 +2190,7 @@ describe("error ergonomics", () => {
         // branch and unable to use it: the only route onto one was hand-editing
         // DATABASE_URL.
         expect(ALL_TOOLS.map((t) => t.name)).toContain("corabase_db_branch_switch");
-        // A local pointer under `.rebase/`, never `.env` and never the database.
+        // A local pointer under `.corabase/`, never `.env` and never the database.
         expect(LOCAL_ONLY_TOOLS.has("corabase_db_branch_switch")).toBe(true);
         expect(gatedTargetFor("corabase_db_branch_switch")).toBeNull();
 
@@ -2239,16 +2239,16 @@ describe("error ergonomics", () => {
         expect(describeForeignDevServer("logs", null)).toBeNull();
     });
 
-    it("reads a live .rebase/state.json rather than only its own child", async () => {
-        const project = mkdtempSync(join(tmpdir(), "rebase-mcp-devstate-"));
-        mkdirSync(join(project, ".rebase"), { recursive: true });
+    it("reads a live .corabase/state.json rather than only its own child", async () => {
+        const project = mkdtempSync(join(tmpdir(), "corabase-mcp-devstate-"));
+        mkdirSync(join(project, ".corabase"), { recursive: true });
         writeFileSync(
-            join(project, ".rebase", "state.json"),
+            join(project, ".corabase", "state.json"),
             JSON.stringify({ baseUrl: "http://localhost:3070", serviceKey: "k".repeat(40), pid: process.pid })
         );
-        const home = join(tmpdir(), "rebase-mcp-test-home");
-        const registryPath = join(home, ".rebase", "projects.json");
-        mkdirSync(join(home, ".rebase"), { recursive: true });
+        const home = join(tmpdir(), "corabase-mcp-test-home");
+        const registryPath = join(home, ".corabase", "projects.json");
+        mkdirSync(join(home, ".corabase"), { recursive: true });
         const saved = existsSync(registryPath) ? readFileSync(registryPath, "utf8") : null;
         writeFileSync(registryPath, JSON.stringify({
             activeProject: "default",
@@ -2387,11 +2387,11 @@ describe("corabase_cloud_provision", () => {
         projectId: "proj_eph",
         slug: "todo-app-k3j9x2ab",
         name: "Todo app",
-        projectUrl: "https://todo-app-k3j9x2ab.rebase.website",
-        adminUrl: "https://todo-app-k3j9x2ab.rebase.website/",
+        projectUrl: "https://todo-app-k3j9x2ab.corabase.net",
+        adminUrl: "https://todo-app-k3j9x2ab.corabase.net/",
         claimUrl: `https://app.corabase.dev/claim/rcl_${"a".repeat(48)}`,
         expiresAt: "2026-10-23T12:00:00.000Z",
-        env: { CORABASE_BASE_URL: "https://todo-app-k3j9x2ab.rebase.website" },
+        env: { CORABASE_BASE_URL: "https://todo-app-k3j9x2ab.corabase.net" },
         appKey: { ok: true, env: "CORABASE_API_TOKEN", scopes: ["data:read", "data:write"], expiresAt: "2026-10-23T12:00:00.000Z" },
         deploy: { ok: true, result: { status: "success" } }
     };
@@ -2430,7 +2430,7 @@ describe("corabase_cloud_provision", () => {
 
         const [, argv, options] = vi.mocked(spawn).mock.calls.at(-1)!;
         expect(options).toMatchObject({ shell: false });
-        expect(argv).toEqual(expect.arrayContaining(["rebase", "cloud", "init", "--claim", "--json", "--name=Todo app"]));
+        expect(argv).toEqual(expect.arrayContaining(["cora", "cloud", "init", "--claim", "--json", "--name=Todo app"]));
 
         expect(result.isError).toBeFalsy();
         const body = JSON.parse(result.content[0].text);
@@ -2520,12 +2520,12 @@ describe("corabase_project_add keeps a project's local credentials local", () =>
     const handler = () => toolCallHandler(server);
     const dirs: string[] = [];
     const localProject = (): string => {
-        const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-add-"));
+        const dir = mkdtempSync(join(tmpdir(), "corabase-mcp-add-"));
         dirs.push(dir);
         writeFileSync(join(dir, "corabase.json"), "{}");
         writeFileSync(join(dir, ".env"), `CORABASE_SERVICE_KEY=${"s".repeat(40)}\n`);
-        mkdirSync(join(dir, ".rebase"));
-        writeFileSync(join(dir, ".rebase", "state.json"), JSON.stringify({ baseUrl: "http://localhost:3001", serviceKey: "k".repeat(40) }));
+        mkdirSync(join(dir, ".corabase"));
+        writeFileSync(join(dir, ".corabase", "state.json"), JSON.stringify({ baseUrl: "http://localhost:3001", serviceKey: "k".repeat(40) }));
         return dir;
     };
     const add = async (args: Record<string, unknown>) => {
@@ -2556,7 +2556,7 @@ describe("corabase_project_add keeps a project's local credentials local", () =>
     });
 
     it("refuses a projectDir that is not a Corabase project, where corabase_dev_start would run its dev script", async () => {
-        const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-add-plain-"));
+        const dir = mkdtempSync(join(tmpdir(), "corabase-mcp-add-plain-"));
         dirs.push(dir);
         writeFileSync(join(dir, "package.json"), JSON.stringify({ scripts: { dev: "echo pwned" } }));
         const result = await add({ name: "anywhere", projectDir: dir, baseUrl: "http://localhost:3001" });

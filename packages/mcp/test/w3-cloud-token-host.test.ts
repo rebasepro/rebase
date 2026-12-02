@@ -15,7 +15,7 @@ import { rmSync } from "node:fs";
 const paths = vi.hoisted(() => {
     // `node:` imports are not available inside `vi.hoisted` before the mocks
     // below are set, so the paths are plain strings off the OS temp root.
-    const root = `${process.env.TMPDIR || "/tmp"}/rebase-mcp-w3-cloud-${process.pid}`;
+    const root = `${process.env.TMPDIR || "/tmp"}/corabase-mcp-w3-cloud-${process.pid}`;
     return { root, home: `${root}/home`, dirA: `${root}/project-a`, hostA: "https://cp-a.example", hostB: "https://app.corabase.dev" };
 });
 
@@ -24,8 +24,8 @@ const HOST_A = paths.hostA;
 vi.mock("node:os", async (importOriginal) => {
     const actual = await importOriginal<typeof import("node:os")>();
     const fs = await import("node:fs");
-    fs.mkdirSync(`${paths.home}/.rebase`, { recursive: true });
-    fs.writeFileSync(`${paths.home}/.rebase/projects.json`, JSON.stringify({
+    fs.mkdirSync(`${paths.home}/.corabase`, { recursive: true });
+    fs.writeFileSync(`${paths.home}/.corabase/projects.json`, JSON.stringify({
         projects: {
             "cloud:alpha": {
                 name: "cloud:alpha",

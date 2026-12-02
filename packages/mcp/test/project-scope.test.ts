@@ -18,7 +18,7 @@ const mockSpawn = {
 vi.mock("node:child_process", () => ({ spawn: vi.fn(() => mockSpawn) }));
 vi.mock("node:os", async (importOriginal) => {
     const actual = await importOriginal<typeof import("node:os")>();
-    return { ...actual, homedir: () => `${actual.tmpdir()}/rebase-mcp-scope-test-home` };
+    return { ...actual, homedir: () => `${actual.tmpdir()}/corabase-mcp-scope-test-home` };
 });
 vi.mock("@corabase/client", () => ({ createCorabaseClient: () => ({}) }));
 
@@ -32,9 +32,9 @@ const SONG = "3e2b3b47-0000-4000-8000-000000000002";
 const tripLink: CloudLink = { projectId: TRIP, slug: "triptelier", url: "https://app.corabase.dev", root: "/work/triptelier" };
 
 const entries: Record<string, ScopeEntry> = {
-    default: { name: "default", projectDir: "/home/me/.rebase/agent" },
-    "cloud:songbuzz": { name: "cloud:songbuzz", projectDir: "/home/me/.rebase/agent", cloud: { host: "https://app.corabase.dev", projectId: SONG } },
-    "cloud:triptelier": { name: "cloud:triptelier", projectDir: "/home/me/.rebase/agent", cloud: { host: "https://app.corabase.dev", projectId: TRIP } },
+    default: { name: "default", projectDir: "/home/me/.corabase/agent" },
+    "cloud:songbuzz": { name: "cloud:songbuzz", projectDir: "/home/me/.corabase/agent", cloud: { host: "https://app.corabase.dev", projectId: SONG } },
+    "cloud:triptelier": { name: "cloud:triptelier", projectDir: "/home/me/.corabase/agent", cloud: { host: "https://app.corabase.dev", projectId: TRIP } },
     local: { name: "local", projectDir: "/work/triptelier" }
 };
 
@@ -108,14 +108,14 @@ describe("decideProjectScope", () => {
 
 describe("readCloudLink", () => {
     it("reads the link at the project root above a subdirectory, and ignores a self-hosted link", () => {
-        const root = mkdtempSync(join(tmpdir(), "rebase-scope-link-"));
+        const root = mkdtempSync(join(tmpdir(), "corabase-scope-link-"));
         try {
             writeFileSync(join(root, "corabase.json"), "{}");
-            mkdirSync(join(root, ".rebase"));
+            mkdirSync(join(root, ".corabase"));
             mkdirSync(join(root, "backend", "functions"), { recursive: true });
-            writeFileSync(join(root, ".rebase", "cloud.json"), JSON.stringify({ url: "https://app.corabase.dev", projectId: TRIP, slug: "triptelier" }));
+            writeFileSync(join(root, ".corabase", "cloud.json"), JSON.stringify({ url: "https://app.corabase.dev", projectId: TRIP, slug: "triptelier" }));
             expect(readCloudLink(join(root, "backend", "functions"))).toMatchObject({ projectId: TRIP, slug: "triptelier" });
-            writeFileSync(join(root, ".rebase", "cloud.json"), JSON.stringify({ mode: "direct", projectId: "", apiUrl: "https://api.example.com" }));
+            writeFileSync(join(root, ".corabase", "cloud.json"), JSON.stringify({ mode: "direct", projectId: "", apiUrl: "https://api.example.com" }));
             expect(readCloudLink(root)).toBeNull();
         } finally {
             rmSync(root, { recursive: true, force: true });
@@ -124,21 +124,21 @@ describe("readCloudLink", () => {
 });
 
 describe("the server, booted the way a machine-wide install runs", () => {
-    const home = join(tmpdir(), "rebase-mcp-scope-test-home");
-    const registryPath = join(home, ".rebase", "projects.json");
+    const home = join(tmpdir(), "corabase-mcp-scope-test-home");
+    const registryPath = join(home, ".corabase", "projects.json");
     let saved: string | null = null;
     let agentDir = "";
     let tripDir = "";
     const cwd = process.cwd();
 
     beforeEach(() => {
-        mkdirSync(join(home, ".rebase"), { recursive: true });
+        mkdirSync(join(home, ".corabase"), { recursive: true });
         saved = existsSync(registryPath) ? readFileSync(registryPath, "utf8") : null;
-        agentDir = mkdtempSync(join(tmpdir(), "rebase-scope-agent-"));
-        tripDir = realpathSync(mkdtempSync(join(tmpdir(), "rebase-scope-trip-")));
+        agentDir = mkdtempSync(join(tmpdir(), "corabase-scope-agent-"));
+        tripDir = realpathSync(mkdtempSync(join(tmpdir(), "corabase-scope-trip-")));
         writeFileSync(join(tripDir, "corabase.json"), "{}");
-        mkdirSync(join(tripDir, ".rebase"));
-        writeFileSync(join(tripDir, ".rebase", "cloud.json"), JSON.stringify({ url: "https://app.corabase.dev", projectId: TRIP, slug: "triptelier" }));
+        mkdirSync(join(tripDir, ".corabase"));
+        writeFileSync(join(tripDir, ".corabase", "cloud.json"), JSON.stringify({ url: "https://app.corabase.dev", projectId: TRIP, slug: "triptelier" }));
         writeFileSync(registryPath, JSON.stringify({
             activeProject: "cloud:songbuzz",
             projects: {

@@ -4,7 +4,6 @@
   "description": "Model Context Protocol server for Corabase, the open-source Postgres BaaS — schema, database, document and user tools for AI agents.",
   "keywords": [
     "corabase",
-    "rebase",
     "mcp",
     "model-context-protocol",
     "ai",
@@ -39,9 +38,9 @@
   },
   "type": "module",
   "bin": {
-    "mcp": "bin/rebase-mcp.js",
-    "corabase-mcp": "bin/rebase-mcp.js",
-    "rebase-mcp": "bin/rebase-mcp.js"
+    "mcp": "bin/corabase-mcp.js",
+    "corabase-mcp": "bin/corabase-mcp.js",
+    "rebase-mcp": "bin/corabase-mcp.js"
   },
   "scripts": {
     "prepack": "node -e \"const ua=process.env.npm_config_user_agent||'';if(ua.startsWith('pnpm'))process.exit(0);const p=JSON.parse(require('fs').readFileSync('package.json','utf8'));const d=Object.assign({},p.dependencies,p.peerDependencies);const ws=Object.entries(d).filter(([,v])=>String(v).startsWith('workspace:'));if(ws.length){console.error('ERROR: workspace: protocol found — use pnpm publish, not npm publish. Deps:',JSON.stringify(ws));process.exit(1)}\"",

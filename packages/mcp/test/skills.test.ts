@@ -11,7 +11,7 @@ vi.mock("node:os", async (importOriginal) => {
     const actual = await importOriginal<typeof import("node:os")>();
     return {
         ...actual,
-        homedir: () => `${actual.tmpdir()}/rebase-mcp-test-home`
+        homedir: () => `${actual.tmpdir()}/corabase-mcp-test-home`
     };
 });
 
@@ -79,7 +79,7 @@ params: {} });
     it("starts without skills when they cannot be loaded, reporting on stderr only", async () => {
         const stdout = vi.spyOn(process.stdout, "write");
         const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
-        const catalog = await loadCorabaseSkills(join(tmpdir(), "rebase-mcp-no-such-skills-dir"));
+        const catalog = await loadCorabaseSkills(join(tmpdir(), "corabase-mcp-no-such-skills-dir"));
         expect(catalog).toBeUndefined();
         expect(stdout).not.toHaveBeenCalled();
         expect(stderr).toHaveBeenCalledWith(expect.stringContaining("serving without agent skills"));

@@ -73,7 +73,7 @@ params: request.params ?? {} }).catch(reject);
         method: "initialize",
         params: { protocolVersion: LEGACY_PROTOCOL_VERSION,
 capabilities: {},
-clientInfo: { name: "rebase-mcp-test",
+clientInfo: { name: "corabase-mcp-test",
 version: "0" } }
     });
     await clientSide.send({ jsonrpc: "2.0",

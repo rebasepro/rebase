@@ -468,7 +468,7 @@ export function cloudRefusalNext(tool: CloudCommandTool, refusal: { code: string
             break;
     }
     if (tool === "corabase_cloud_env_set" && refusal.code === "usage" && refusal.message.includes("--stdin")) {
-        return "This project's rebase CLI predates `env set --stdin`, so the value was not sent. Upgrade @corabase/cli in the project " +
+        return "This project's cora CLI predates `env set --stdin`, so the value was not sent. Upgrade @corabase/cli in the project " +
             "(this server never puts a value on a command line).";
     }
     if (refusal.status === 403 || refusal.code === "platform_permission_denied") {

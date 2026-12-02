@@ -16,7 +16,7 @@ stderr: { on: vi.fn() },
 on: vi.fn() }))
 }));
 
-// The project registry (~/.rebase/projects.json) goes to a temp dir.
+// The project registry (~/.corabase/projects.json) goes to a temp dir.
 vi.mock("node:os", async (importOriginal) => {
     const actual = await importOriginal<typeof import("node:os")>();
     return { ...actual,
@@ -77,8 +77,8 @@ arguments: {} } });
 describe("corabase_project_add", () => {
     it("discovers a service key the project's .env spells REBASE_SERVICE_KEY", async () => {
         const dir = legacyProject();
-        mkdirSync(join(dir, ".rebase"));
-        writeFileSync(join(dir, ".rebase", "state.json"), JSON.stringify({ baseUrl: "http://localhost:3001" }));
+        mkdirSync(join(dir, ".corabase"));
+        writeFileSync(join(dir, ".corabase", "state.json"), JSON.stringify({ baseUrl: "http://localhost:3001" }));
         const handler = toolCallHandler(mod.server);
         const result = await handler({ method: "tools/call",
 params: { name: "corabase_project_add",

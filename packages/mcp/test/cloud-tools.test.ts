@@ -22,7 +22,7 @@ vi.mock("node:child_process", () => ({
 }));
 vi.mock("node:os", async (importOriginal) => {
     const actual = await importOriginal<typeof import("node:os")>();
-    return { ...actual, homedir: () => `${actual.tmpdir()}/rebase-mcp-cloud-test-home` };
+    return { ...actual, homedir: () => `${actual.tmpdir()}/corabase-mcp-cloud-test-home` };
 });
 vi.mock("@corabase/client", () => ({ createCorabaseClient: () => ({}) }));
 
@@ -364,7 +364,7 @@ describe("running the cloud tools", () => {
         const claimUrl = `https://app.corabase.dev/claim/rcl_${"a".repeat(48)}`;
         cliPrints(JSON.stringify({ projectId: "p1", status: "running", unclaimed: { claimUrl, expiresAt: "2026-10-26T05:00:00.000Z" } }));
         const result = await call("corabase_cloud_status", {});
-        expect(spawnedArgv()).toEqual(expect.arrayContaining(["rebase", "cloud", "status", "--json"]));
+        expect(spawnedArgv()).toEqual(expect.arrayContaining(["cora", "cloud", "status", "--json"]));
         expect(result.isError).toBeFalsy();
         const text: string = result.content[0].text;
         expect(text.indexOf("unclaimed.claimUrl")).toBeLessThan(text.indexOf("UNTRUSTED_DATA"));
@@ -438,7 +438,7 @@ describe("running the cloud tools", () => {
 
     it("logs: a runtime read is a header, then one compact line per record", async () => {
         const record = (pod: string, fields: Record<string, unknown>): string =>
-            `2026-11-24T14:30:32.999999999Z [rebase-backend-7d9f-${pod}] ${JSON.stringify(fields)}`;
+            `2026-11-24T14:30:32.999999999Z [corabase-backend-7d9f-${pod}] ${JSON.stringify(fields)}`;
         cliPrints(JSON.stringify({
             runtime: true,
             preview: null,
@@ -448,11 +448,11 @@ describe("running the cloud tools", () => {
                     method: "GET", path: "/api/x", route: "/api/x", status: 404, latencyMs: 16, requestId: "r-1"
                 }),
                 record("bbbbb", { severity: "INFO", message: "cron ran", timestamp: "2026-11-24T14:30:33.000Z", component: "cron", job: "nightly" }),
-                "2026-11-24T14:30:34.000000000Z [rebase-backend-7d9f-aaaaa] plain words"
+                "2026-11-24T14:30:34.000000000Z [corabase-backend-7d9f-aaaaa] plain words"
             ].join("\n"),
             pods: [
-                { pod: "rebase-backend-7d9f-aaaaa", state: "ok", lines: 2, message: null, hint: null, truncated: false, restarts: 0, container: "app" },
-                { pod: "rebase-backend-7d9f-bbbbb", state: "ok", lines: 1, message: null, hint: null, truncated: false, restarts: 1, container: "app" }
+                { pod: "corabase-backend-7d9f-aaaaa", state: "ok", lines: 2, message: null, hint: null, truncated: false, restarts: 0, container: "app" },
+                { pod: "corabase-backend-7d9f-bbbbb", state: "ok", lines: 1, message: null, hint: null, truncated: false, restarts: 1, container: "app" }
             ],
             state: "ok",
             message: null,
@@ -462,8 +462,8 @@ describe("running the cloud tools", () => {
         const result = await call("corabase_cloud_logs", {});
         const text: string = result.content[0].text;
         expect(text).toContain(
-            '{"runtime":true,"preview":null,"pods":[{"pod":"rebase-backend-7d9f-aaaaa","state":"ok","lines":2,"restarts":0},' +
-            '{"pod":"rebase-backend-7d9f-bbbbb","state":"ok","lines":1,"restarts":1}],"state":"ok","message":null,"truncated":false,' +
+            '{"runtime":true,"preview":null,"pods":[{"pod":"corabase-backend-7d9f-aaaaa","state":"ok","lines":2,"restarts":0},' +
+            '{"pod":"corabase-backend-7d9f-bbbbb","state":"ok","lines":1,"restarts":1}],"state":"ok","message":null,"truncated":false,' +
             '"nextSinceTime":"2026-11-24T14:30:34.000000000Z"}\n\n' +
             "2026-11-24T14:30:32.126Z WARNING [aaaaa] [http] GET /api/x 404 16ms requestId=r-1\n" +
             "2026-11-24T14:30:33.000Z INFO [bbbbb] [cron] cron ran job=nightly\n" +
@@ -475,8 +475,8 @@ describe("running the cloud tools", () => {
     it("logs: a filtered runtime read says what `tail` counted and whether the search was capped", async () => {
         cliPrints(JSON.stringify({
             runtime: true,
-            logs: "2026-11-10T08:00:00Z [rebase-backend-a] POST /api/rooms TRDQ",
-            pods: [{ pod: "rebase-backend-a", state: "ok", lines: 1, scannedLines: 963, matchedLines: 1, scanCapped: false }],
+            logs: "2026-11-10T08:00:00Z [corabase-backend-a] POST /api/rooms TRDQ",
+            pods: [{ pod: "corabase-backend-a", state: "ok", lines: 1, scannedLines: 963, matchedLines: 1, scanCapped: false }],
             filter: { grep: "TRDQ", level: null, tail: 40, scannedLines: 963, matchedLines: 1, returnedLines: 1, scanCapped: false, note: null }
         }));
         const result = await call("corabase_cloud_logs", { since: "6h", tail: 40, grep: "TRDQ" });

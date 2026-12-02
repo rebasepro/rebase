@@ -1,7 +1,7 @@
 /**
  * Which project one tool call acts on.
  *
- * The server keeps a machine-wide registry (`~/.rebase/projects.json`) with a
+ * The server keeps a machine-wide registry (`~/.corabase/projects.json`) with a
  * sticky `activeProject`. That stickiness is what let a session working in a
  * directory linked to one Corabase Cloud project read the status of another
  * customer's project: a server installed once for the whole machine (with
@@ -14,7 +14,7 @@
  * inputs, and refuses rather than picks when they disagree:
  *
  * 1. The `project` argument, when the call names one.
- * 2. The link of the directory the session works in (`.rebase/cloud.json`
+ * 2. The link of the directory the session works in (`.corabase/cloud.json`
  *    under the project root of the client's first root, else this process's
  *    working directory), the place a person decided which Cloud project a
  *    checkout belongs to.
@@ -26,6 +26,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { homedir } from "node:os";
+import { projectStatePath } from "./project-files.js";
 
 /** A directory's Corabase Cloud link, as the CLI writes it. */
 export interface CloudLink {
@@ -48,7 +49,7 @@ export interface ScopeEntry {
 /**
  * Walk up from `startDir` to the project root the way the CLI does
  * (`corabase.json`, or `backend/` beside `config/`). Stops below the home
- * directory: `~/.rebase` is the CLI's own configuration, not a project.
+ * directory: `~/.corabase` is the CLI's own configuration, not a project.
  */
 export function findProjectRoot(startDir: string): string | null {
     let dir = resolve(startDir);
@@ -71,7 +72,7 @@ export function readCloudLink(startDir: string): CloudLink | null {
     const root = findProjectRoot(startDir);
     if (!root) return null;
     try {
-        const raw: unknown = JSON.parse(readFileSync(join(root, ".rebase", "cloud.json"), "utf-8"));
+        const raw: unknown = JSON.parse(readFileSync(projectStatePath(root, "cloud.json"), "utf-8"));
         if (typeof raw !== "object" || raw === null) return null;
         const link = raw as Record<string, unknown>;
         if (link.mode === "direct") return null;

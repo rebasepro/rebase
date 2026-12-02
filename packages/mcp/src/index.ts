@@ -8,6 +8,7 @@ import { config as loadDotenv, parse as parseDotenv } from "dotenv";
 import { resolve, join, dirname, delimiter, sep } from "node:path";
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync, chmodSync } from "node:fs";
 import { homedir } from "node:os";
+import { existingProjectStatePaths, userConfigDir, userConfigPath } from "./project-files.js";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -189,8 +190,10 @@ interface ProjectRegistryFile {
     activeProject: string | null;
 }
 
-/** Path to the project registry file. */
-const REGISTRY_PATH = resolve(homedir(), ".rebase", "projects.json");
+/** Path to the project registry file, `~/.corabase/projects.json` (a legacy `~/.rebase/projects.json` is copied there on first read). */
+function registryPath(): string {
+    return userConfigPath(homedir(), "projects.json");
+}
 
 /** In-memory project registry. */
 let registry: ProjectRegistryFile = { projects: {}, activeProject: null };
@@ -223,8 +226,9 @@ const callScope = new AsyncLocalStorage<ProjectConfig>();
  */
 function loadRegistry(): ProjectRegistryFile {
     try {
-        if (existsSync(REGISTRY_PATH)) {
-            const raw = readFileSync(REGISTRY_PATH, "utf-8");
+        const file = registryPath();
+        if (existsSync(file)) {
+            const raw = readFileSync(file, "utf-8");
             const parsed = JSON.parse(raw) as ProjectRegistryFile;
             return {
                 projects: parsed.projects || {},
@@ -241,7 +245,7 @@ function loadRegistry(): ProjectRegistryFile {
  * Save the project registry to disk.
  *
  * A `default` that this run derived (from the env block or from a `corabase.json`
- * in the working directory) is left out. `~/.rebase/projects.json` is
+ * in the working directory) is left out. `~/.corabase/projects.json` is
  * machine-wide, so persisting a derived `default` writes one project's
  * directory, backend URL and dev service key into the file every other project
  * on the machine reads at startup — which is how project A's admin key became
@@ -249,10 +253,11 @@ function loadRegistry(): ProjectRegistryFile {
  */
 function saveRegistry(): void {
     try {
-        const dir = resolve(homedir(), ".rebase");
+        const dir = userConfigDir(homedir());
         if (!existsSync(dir)) {
             mkdirSync(dir, { recursive: true });
         }
+        const file = resolve(dir, "projects.json");
         // Leaving the derived `default` out is not the same as deleting the
         // key: the file may already hold somebody's registered `default`, and
         // dropping it lost that project's URL and token the first time any
@@ -261,7 +266,7 @@ function saveRegistry(): void {
             ? (() => {
                 let persisted: ProjectConfig | undefined;
                 try {
-                    persisted = (JSON.parse(readFileSync(REGISTRY_PATH, "utf-8")) as ProjectRegistryFile)
+                    persisted = (JSON.parse(readFileSync(registryPath(), "utf-8")) as ProjectRegistryFile)
                         .projects?.["default"];
                 } catch {
                     // No file yet, or unreadable — nothing to preserve.
@@ -280,21 +285,29 @@ function saveRegistry(): void {
             : registry;
         // Owner-only: this file holds bearer tokens (service keys / API keys).
         // `mode` only applies on create, so chmod covers pre-existing files.
-        writeFileSync(REGISTRY_PATH, JSON.stringify(onDisk, null, 2), { encoding: "utf-8", mode: 0o600 });
-        chmodSync(REGISTRY_PATH, 0o600);
+        writeFileSync(file, JSON.stringify(onDisk, null, 2), { encoding: "utf-8", mode: 0o600 });
+        chmodSync(file, 0o600);
     } catch {
         // Non-fatal — registry won't persist across restarts
     }
 }
 
 /**
- * Read `.rebase/state.json` from a project directory to auto-discover
- * a running dev server's URL and service key.
+ * Read `.corabase/state.json` (or a legacy `.rebase/state.json`, which a
+ * backend from an older release still writes) from a project directory to
+ * auto-discover a running dev server's URL and service key. The most recently
+ * written one whose server is still running answers.
  */
 function readDevState(projectDir: string): { baseUrl: string; serviceKey?: string; pid?: number } | null {
+    for (const statePath of existingProjectStatePaths(projectDir, "state.json")) {
+        const state = readDevStateFile(statePath);
+        if (state) return state;
+    }
+    return null;
+}
+
+function readDevStateFile(statePath: string): { baseUrl: string; serviceKey?: string; pid?: number } | null {
     try {
-        const statePath = resolve(projectDir, ".rebase", "state.json");
-        if (!existsSync(statePath)) return null;
         const raw = readFileSync(statePath, "utf-8");
         const state = JSON.parse(raw) as { baseUrl?: string; serviceKey?: string; pid?: number };
         if (!state.baseUrl) return null;
@@ -322,7 +335,7 @@ function readDevState(projectDir: string): { baseUrl: string; serviceKey?: strin
 const warnedBaseUrlMismatch = new Set<string>();
 
 /**
- * Try to auto-discover the backend from `.rebase/state.json` in the project dir.
+ * Try to auto-discover the backend from `.corabase/state.json` in the project dir.
  * Updates the project config in the registry if a running server is found.
  *
  * Discovery fills gaps. It never overrules what the operator wrote down —
@@ -517,7 +530,7 @@ for (const next of aliasLegacyEnv(process.env)) {
  * ranks that above everything but a flag: above the branch this checkout is
  * switched to, and above the `.env` of the project it runs in. Handing the
  * startup file down therefore overruled both. `corabase_db_branch_switch` said
- * "every rebase command in this checkout now uses it" and the next
+ * "every cora command in this checkout now uses it" and the next
  * `corabase_db_push` went to the main database; after `corabase_project_switch`
  * every CLI tool ran project B against project A's `DATABASE_URL`. The child
  * reads its own project's `.env` itself, so leaving these out loses nothing.
@@ -598,10 +611,10 @@ export function envDeclaredProject(
  * 2. The server's working directory, when it holds a `corabase.json`. That is a
  *    project the person is standing in; nothing in a home-directory cache
  *    outranks it.
- * 3. The persisted `default` in `~/.rebase/projects.json`, when neither of the
+ * 3. The persisted `default` in `~/.corabase/projects.json`, when neither of the
  *    first two says anything.
  *
- * Auto-discovery from `.rebase/state.json` fills the gaps in every case; it
+ * Auto-discovery from `.corabase/state.json` fills the gaps in every case; it
  * never overrules a value one of the three supplied.
  *
  * Step 2 exists because the registry is machine-wide and `default` is one
@@ -615,7 +628,7 @@ export function envDeclaredProject(
  * Step 1 used to be `if (!registry.projects["default"])` — the env vars seeded
  * the registry once and were dead ever after. That is the wrong way round:
  * the env block is what the person editing `.mcp.json` just wrote, and
- * `~/.rebase/projects.json` is a cache in their home directory they have
+ * `~/.corabase/projects.json` is a cache in their home directory they have
  * probably forgotten exists. Pointing `CORABASE_PROJECT_DIR` at a second project
  * silently kept talking to the first one, which is the failure this file can
  * least afford: every tool here acts on whatever `default` resolves to.
@@ -842,7 +855,7 @@ async function cloudAccessToken(): Promise<{ accessToken: string; host: string }
     if (refusal || typeof record.accessToken !== "string" || typeof record.host !== "string") {
         const why = refusal ? `${refusal.code}: ${refusal.message}` : combined.trim().slice(0, 300) || "no output";
         throw new Error(
-            "The rebase CLI here holds no usable Corabase Cloud credential (" + why + "). Ask the user to run " +
+            "The Corabase CLI here holds no usable Corabase Cloud credential (" + why + "). Ask the user to run " +
             "`cora cloud login`, or set CORABASE_TOKEN; a CLI older than `cora cloud access-token` needs upgrading."
         );
     }
@@ -872,7 +885,7 @@ async function cloudBearerFor(cloud: { host: string; projectId: string }): Promi
     if (controlPlaneOrigin(host) !== controlPlaneOrigin(cloud.host)) {
         throw new Error(
             `This project is on the control plane ${cloud.host}, and the cora CLI in ${getProjectDir()} holds a ` +
-            `credential for ${host}, which is not sent there. Switch to a project whose rebase CLI targets ${cloud.host} ` +
+            `credential for ${host}, which is not sent there. Switch to a project whose Corabase CLI targets ${cloud.host} ` +
             "and call corabase_project_use_cloud from it."
         );
     }
@@ -992,7 +1005,7 @@ export const READ_ONLY_TOOLS = new Set<string>([
  * Not gated, and not because they are harmless — each one changes a
  * production project. The gate asks whether the app's `baseUrl` or the CLI's
  * `DATABASE_URL` is local, and these use neither: they spawn `cora cloud`,
- * which acts on the project `.rebase/cloud.json` links, with the credential the
+ * which acts on the project `.corabase/cloud.json` links, with the credential the
  * CLI resolves (`CORABASE_TOKEN`, the token `init --claim` stored, or the
  * person's login) and the control plane's own permission checks. Gating them
  * on `baseUrl` would test a value they never read — and after
@@ -1030,7 +1043,7 @@ export const LOCAL_ONLY_TOOLS = new Set<string>([
     // overwriting hand-written table files with generated ones. Local-only
     // is what it is.
     "corabase_schema_introspect",
-    // `corabase_db_branch_switch` writes a branch pointer under `.rebase/` and
+    // `corabase_db_branch_switch` writes a branch pointer under `.corabase/` and
     // never touches `.env` or the database. Like `corabase_project_switch`, it
     // retargets everything else rather than acting on a target itself.
     "corabase_db_branch_switch",
@@ -2398,7 +2411,7 @@ function spawnCorabase(
     const binary = resolvePackageManagerBinary(command, projectDir);
     return new Promise((resolve) => {
         // No `shell: true`: argv stays argv. See `resolvePackageManagerBinary`.
-        const child = spawn(binary, [...execArgs, "rebase", ...commandArgs], {
+        const child = spawn(binary, [...execArgs, "cora", ...commandArgs], {
             cwd: projectDir,
             shell: false,
             env: {
@@ -2464,7 +2477,7 @@ export function lastLines(text: string, count: number): string {
  * running." was what `corabase_dev_logs` and `corabase_dev_stop` answered while one
  * was running in a terminal — in the same session where
  * `corabase_project_current` was reporting that server's URL, discovered from the
- * same `.rebase/state.json` these two never read. The output belongs to the
+ * same `.corabase/state.json` these two never read. The output belongs to the
  * terminal that started it, and so does the decision to stop it.
  *
  * @returns The sentence to answer with, or `null` when nothing is running.
@@ -2983,7 +2996,7 @@ async function handleToolCall(request: CallToolRequest) {
                         `Cannot register "${projectName}": no baseUrl. Pass \`baseUrl\` ` +
                         '(for example "http://localhost:3001"), or pass a `projectDir` ' +
                         "where `cora dev` is running so it can be discovered from " +
-                        "`.rebase/state.json`."
+                        "`.corabase/state.json`."
                     ),
                     isError: true
                 };
@@ -3791,7 +3804,7 @@ export function answerCliFlags(argv: string[] = process.argv.slice(2)): boolean 
     }
     if (argv.includes("--help") || argv.includes("-h")) {
         process.stdout.write(
-            "rebase-mcp — the Corabase MCP server\n\n" +
+            "corabase-mcp — the Corabase MCP server\n\n" +
             "It speaks MCP over stdio and has no other interface: an MCP client\n" +
             "spawns it, and there is nothing to run interactively.\n\n" +
             "  npx -y @corabase/mcp\n\n" +
