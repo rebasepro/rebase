@@ -1,5 +1,5 @@
 ---
-sourceHash: 9327212ea7f28bcd
+sourceHash: 8364bb4812f94de4
 title: Corabase auf Hetzner Cloud bereitstellen
 description: Stellen Sie ein Corabase-Projekt auf einem einzelnen Hetzner-Cloud-Server mit eigener Docker-Compose-Datei und Caddy für HTTPS bereit oder provisionieren Sie es mit Terraform für Hosting in der EU.
 sidebar_label: Hetzner Cloud
@@ -113,7 +113,7 @@ ssh root@<server-ip> 'cd /opt/my-app && docker compose restart api'
 
 Das manuelle Kopieren eines Verzeichnisses auf einen Server ist für eine einzelne Instanz völlig in Ordnung. Darüber hinaus sollten Sie Ansätze wählen, die ohne diesen Schritt auskommen:
 
-- **In ein Image packen:** `FROM rebasepro/server:0.41.0`, danach `COPY --chown=node:node dist-bundle /bundle`, und die Bereitstellung über das Ändern eines Tags durchführen.
+- **In ein Image packen:** `FROM corabase/server:0.41.0`, danach `COPY --chown=node:node dist-bundle /bundle`, und die Bereitstellung über das Ändern eines Tags durchführen.
 - **Über HTTP bereitstellen:** Setzen Sie `CORABASE_BUNDLE_URL`, und die Runtime lädt das Bundle bei jedem Start herunter und entpackt es. Das unten stehende Terraform-Modul verfährt so, und das Helm-Chart nutzt denselben Mechanismus.
 
 ## Terraform

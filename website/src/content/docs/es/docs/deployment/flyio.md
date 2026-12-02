@@ -1,5 +1,5 @@
 ---
-sourceHash: 607086138467aac5
+sourceHash: 8441e41f86c5da4d
 title: Desplegar Corabase en Fly.io
 description: Aprende cómo desplegar Corabase globalmente o restringirlo a centros de datos europeos utilizando Fly.io.
 sidebar_label: Fly.io
@@ -38,7 +38,7 @@ cora build
 Haz commit de un `Dockerfile` de tres líneas en la raíz del proyecto:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.41.0
+FROM corabase/server:0.41.0
 COPY dist-bundle /bundle
 ```
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 92684f3beeb9b1b2
+sourceHash: 48f866c8185c8c37
 title: Aufteilung in mehrere Prozesse
 sidebar_label: Aufgeteilte Prozesse
 description: Führen Sie ein Bundle als mehrere kooperierende Prozesse aus – eine API, eine Functions-Ebene, ein Worker – aus demselben veröffentlichten Runtime-Image, sodass eine ressourcenintensive benutzerdefinierte Funktion nicht mehr mit der Daten-API konkurriert.
@@ -71,7 +71,7 @@ Zwei Services aus einem Image, einem Bundle und einer Datenbank:
 ```yaml
 services:
   api:
-    image: rebasepro/server:latest
+    image: corabase/server:latest
     environment:
       CORABASE_ROLE: api
       CORABASE_FUNCTIONS_UPSTREAM: http://functions:8080
@@ -85,7 +85,7 @@ services:
       - "8080:8080"
 
   functions:
-    image: rebasepro/server:latest
+    image: corabase/server:latest
     environment:
       CORABASE_ROLE: functions
       CORABASE_MIGRATE_ON_BOOT: none

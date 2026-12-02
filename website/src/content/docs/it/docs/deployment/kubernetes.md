@@ -1,5 +1,5 @@
 ---
-sourceHash: 9617f180f21af1c6
+sourceHash: 1e5862b7ed9f4b35
 title: Kubernetes
 sidebar_label: Kubernetes
 description: Distribuisci Corabase su un cluster Kubernetes con il chart Helm ufficiale — un Deployment o più d'uno, un Job di migrazione che gestisce lo schema e app statiche sullo stesso host.
@@ -19,7 +19,7 @@ si ottiene la versione più recente; fissala per un deployment reale, esattament
 come faresti per `image.tag`:
 
 ```bash
-helm install corabase oci://registry-1.docker.io/rebasepro/rebase \
+helm install corabase oci://registry-1.docker.io/corabase/corabase \
   --set config.databaseUrl='postgres://user:pass@host:5432/db' \
   --set config.jwtSecret="$(openssl rand -hex 32)" \
   --set config.serviceKey="$(openssl rand -hex 32)" \
@@ -66,13 +66,13 @@ grande del semplice "eseguire l'applicazione".
 Per lavorare invece da un checkout locale — un chart modificato o un'installazione
 air-gapped — `helm install corabase ./infra/charts/corabase` accetta gli stessi valori.
 
-Quel chart si chiama `corabase`, quello pubblicato `rebase`, e il nome del chart fa parte di ogni oggetto che genera (`<release>-rebase-api`, il selettore `app.kubernetes.io/name`). Per spostare una release dall'uno all'altro senza sostituirne Deployment e Service, mantieni il nome con cui è stata installata: `--set nameOverride=rebase`.
+Fino alla 0.41 il chart si chiamava `rebase` ed era pubblicato su `oci://registry-1.docker.io/rebasepro/rebase`, che non esiste più. Il nome di un chart fa parte di ogni oggetto che genera (`<release>-rebase-api`, il selettore `app.kubernetes.io/name`), quindi per aggiornare una release installata con esso senza sostituirne Deployment e Service, mantieni quel nome: `--set nameOverride=rebase`. Una release che fissa `image.repository=rebasepro/server` passa a `corabase/server`.
 
 ## Inserire il proprio progetto nel pod
 
 | `bundle.mode` | Come | Quando |
 |---|---|---|
-| `image` (predefinito) | Fai il build `FROM rebasepro/server` con `COPY dist-bundle /bundle`, quindi imposta `image.repository` | Quasi sempre. Un unico artefatto, immutabile, nessuna dipendenza a runtime dalla disponibilità continua di un URL |
+| `image` (predefinito) | Fai il build `FROM corabase/server` con `COPY dist-bundle /bundle`, quindi imposta `image.repository` | Quasi sempre. Un unico artefatto, immutabile, nessuna dipendenza a runtime dalla disponibilità continua di un URL |
 | `url` | Immagine standard; il runtime scarica un tarball a ogni avvio del pod | Un piano di controllo (control plane) che rilascia i bundle out-of-band |
 
 ## Un processo, o più d'uno

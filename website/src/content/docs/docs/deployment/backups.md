@@ -165,7 +165,7 @@ only files whose names match the backup pattern; anything else sharing the
 bucket or prefix is left alone.
 
 The cron runs `pg_dump` inside the server process. The official
-runtime image (`rebasepro/server`, see [Self-hosting](/docs/deployment/self-hosting/))
+runtime image (`corabase/server`, see [Self-hosting](/docs/deployment/self-hosting/))
 ships the PostgreSQL 18 client tools for it.
 Anywhere else — a VPS, your own image —
 install the client tools yourself (see the next section).

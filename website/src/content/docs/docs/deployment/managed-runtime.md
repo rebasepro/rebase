@@ -17,7 +17,7 @@ runtime**:
 
 Managed means you ship a bundle, not an image. `cora cloud deploy` builds your
 tables, `backend/functions/` and crons into `dist-bundle`, uploads it, and
-Corabase Cloud boots it on the published `rebasepro/server` image. You never write
+Corabase Cloud boots it on the published `corabase/server` image. You never write
 a Dockerfile, and you also cannot change what is in the image. This page lists
 what that allows, so you can plan a feature before you build it.
 

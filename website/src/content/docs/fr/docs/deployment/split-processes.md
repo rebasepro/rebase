@@ -1,5 +1,5 @@
 ---
-sourceHash: 92684f3beeb9b1b2
+sourceHash: 48f866c8185c8c37
 title: Découpage en plusieurs processus
 sidebar_label: Processus découpés
 description: Exécutez un même bundle sous la forme de plusieurs processus coopérants — une API, une couche de fonctions, un worker — à partir de la même image de runtime publiée, afin qu'une fonction personnalisée lourde ne concurrence plus l'API de données.
@@ -71,7 +71,7 @@ Deux services à partir d'une seule image, d'un seul bundle et d'une seule base 
 ```yaml
 services:
   api:
-    image: rebasepro/server:latest
+    image: corabase/server:latest
     environment:
       CORABASE_ROLE: api
       CORABASE_FUNCTIONS_UPSTREAM: http://functions:8080
@@ -85,7 +85,7 @@ services:
       - "8080:8080"
 
   functions:
-    image: rebasepro/server:latest
+    image: corabase/server:latest
     environment:
       CORABASE_ROLE: functions
       CORABASE_MIGRATE_ON_BOOT: none

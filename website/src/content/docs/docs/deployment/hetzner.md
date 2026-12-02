@@ -112,7 +112,7 @@ ssh root@<server-ip> 'cd /opt/my-app && docker compose restart api'
 
 Copying a directory to a box by hand is fine for one server. Past that, use one of the shapes that do not involve it:
 
-- **Bake it into an image.** `FROM rebasepro/server:0.41.0`, then `COPY --chown=node:node dist-bundle /bundle`, and deploy by changing a tag.
+- **Bake it into an image.** `FROM corabase/server:0.41.0`, then `COPY --chown=node:node dist-bundle /bundle`, and deploy by changing a tag.
 - **Serve it over HTTP.** Set `CORABASE_BUNDLE_URL` and the runtime fetches and unpacks the bundle on every start. The Terraform module below does this, and the Helm chart uses the same mechanism.
 
 ## Terraform

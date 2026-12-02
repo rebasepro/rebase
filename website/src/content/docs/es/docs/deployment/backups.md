@@ -1,5 +1,5 @@
 ---
-sourceHash: 8c0b88b42e355c59
+sourceHash: 0a03080282c7230d
 title: Copias de seguridad y restauración
 sidebar_label: Copias de seguridad
 description: "Realice, programe, liste y restaure copias de seguridad de la base de datos con pg_dump — qué contiene una copia de seguridad, el archivo de roles que la acompaña y lo único que no cubre: sus archivos subidos."
@@ -166,7 +166,7 @@ a los archivos cuyos nombres coincidan con el patrón de copia de seguridad; cua
 el bucket o prefijo se mantiene intacto.
 
 El cron ejecuta `pg_dump` dentro del proceso del servidor. La imagen de
-runtime oficial (`rebasepro/server`, consulte [Autoalojamiento](/docs/deployment/self-hosting/))
+runtime oficial (`corabase/server`, consulte [Autoalojamiento](/docs/deployment/self-hosting/))
 incluye las herramientas de cliente de PostgreSQL 18 para ello.
 En cualquier otro lugar —un VPS, su propia imagen—,
 instale las herramientas de cliente usted mismo (consulte la siguiente sección).

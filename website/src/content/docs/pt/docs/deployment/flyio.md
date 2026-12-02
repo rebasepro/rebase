@@ -1,5 +1,5 @@
 ---
-sourceHash: 607086138467aac5
+sourceHash: 8441e41f86c5da4d
 title: Implantando o Corabase no Fly.io
 description: Saiba como implantar o Corabase globalmente ou restringi-lo a data centers europeus usando o Fly.io.
 sidebar_label: Fly.io
@@ -38,7 +38,7 @@ cora build
 Faça o commit de um `Dockerfile` de três linhas na raiz do projeto:
 
 ```dockerfile title="Dockerfile"
-FROM rebasepro/server:0.41.0
+FROM corabase/server:0.41.0
 COPY dist-bundle /bundle
 ```
 

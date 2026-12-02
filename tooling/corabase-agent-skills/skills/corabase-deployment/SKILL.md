@@ -50,7 +50,7 @@ running the image yourself on a cloud provider.
 ## Docker (Self-Hosted)
 
 **There is no application image to build.** A Corabase project travels as a
-*bundle*; the runtime is the published `rebasepro/server` image. Upgrading
+*bundle*; the runtime is the published `corabase/server` image. Upgrading
 Corabase is a tag change, not a rebuild, and the artifact you self-host is the
 artifact Corabase Cloud runs.
 
@@ -64,7 +64,7 @@ artifact Corabase Cloud runs.
 ### The whole of it
 
 `cora init` writes `docker-compose.yml` at the project root, with two
-services: `pgvector/pgvector:pg18` and `rebasepro/server:${CORABASE_VERSION:-latest}`
+services: `pgvector/pgvector:pg18` and `corabase/server:${CORABASE_VERSION:-latest}`
 with `./dist-bundle` mounted at `/bundle`.
 
 ```bash
@@ -251,7 +251,7 @@ All variables recognized by the base `corabaseEnvSchema`:
 
 > **`STORAGE_TYPE=local` in production boots with file storage off.** Local storage is the container filesystem, so uploads would be destroyed on the next restart — silently, with no error at write or read time. So the backend still starts and serves data, auth and realtime, but the local backend is not registered and uploads answer `501 STORAGE_NOT_CONFIGURED` (logged at boot). Set `STORAGE_TYPE=s3`/`gcs`, or `FORCE_LOCAL_STORAGE=true` if a durable volume really is mounted at `STORAGE_PATH`.
 >
-> `STORAGE_TYPE=gcs` needs `@google-cloud/storage`, which the `rebasepro/server` image does not ship. On the image, reach GCS through its S3-compatible endpoint (`STORAGE_TYPE=s3`, HMAC keys).
+> `STORAGE_TYPE=gcs` needs `@google-cloud/storage`, which the `corabase/server` image does not ship. On the image, reach GCS through its S3-compatible endpoint (`STORAGE_TYPE=s3`, HMAC keys).
 
 ### Zod Type Helpers
 
@@ -420,7 +420,7 @@ than a mounted volume. There is still nothing of yours to compile — the image 
 the published runtime with the bundle copied in, two lines at the project root:
 
 ```dockerfile
-FROM rebasepro/server:0.41.0
+FROM corabase/server:0.41.0
 COPY dist-bundle /bundle
 ```
 
@@ -537,7 +537,7 @@ Internet → Cloud Run (HTTPS, auto-scaling) → Cloud SQL PostgreSQL
    S3_ACCESS_KEY_ID=<hmac-access-key>
    S3_SECRET_ACCESS_KEY=<hmac-secret>
    ```
-   Not `STORAGE_TYPE=gcs`: it loads `@google-cloud/storage`, which the `rebasepro/server` image does not ship, and a copy in your bundle is not on its resolution path.
+   Not `STORAGE_TYPE=gcs`: it loads `@google-cloud/storage`, which the `corabase/server` image does not ship, and a copy in your bundle is not on its resolution path.
 
 ### Cloud SQL Auth Proxy (Connection String)
 
@@ -747,7 +747,7 @@ Docker-based PaaS platforms that deploy directly from your repo or Docker image.
 ### General Pattern
 
 All PaaS platforms follow the same workflow:
-1. Connect your Git repository, or point the platform at an image that bakes `dist-bundle` into `rebasepro/server`
+1. Connect your Git repository, or point the platform at an image that bakes `dist-bundle` into `corabase/server`
 2. Provision a managed PostgreSQL add-on
 3. Set environment variables (see env var reference above)
 4. Deploy — the platform builds and runs the Docker image
@@ -826,7 +826,7 @@ collection subscriptions are unaffected — those travel through Postgres CDC.
 image, same bundle, and upgrading Corabase is a tag change.
 
 ```bash
-helm install corabase oci://registry-1.docker.io/rebasepro/rebase \
+helm install corabase oci://registry-1.docker.io/corabase/corabase \
   --set config.databaseUrl='postgres://user:pass@host:5432/db' \
   --set config.jwtSecret="$(openssl rand -hex 32)" \
   --set config.serviceKey="$(openssl rand -hex 32)" \

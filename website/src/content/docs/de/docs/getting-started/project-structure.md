@@ -1,5 +1,5 @@
 ---
-sourceHash: 70851da4ff7a78d4
+sourceHash: 4379d7f2b27346a2
 title: Projektstruktur
 sidebar_label: Projektstruktur
 description: "Der Aufbau eines Corabase-Projekts – die Tabellen in backend/schema, die vom Backend gelesenen Module und die Anpassungen des Admin-Panels in frontend/src/cms – mit und ohne Panel."
@@ -17,7 +17,7 @@ Jeder dieser Begriffe hat hier eine ganz spezifische Bedeutung, und die meisten 
 - **Studio** — die Entwicklerhälfte des Admin-Panels: SQL-Konsole, RLS-Policies,
   Schemadiagramm, Branches, Logs. Dieselbe App, die Ihr Content-Team verwendet,
   hinter einem Umschalter.
-- **Managed runtime** — das veröffentlichte `rebasepro/server`-Image startet Ihr
+- **Managed runtime** — das veröffentlichte `corabase/server`-Image startet Ihr
   Projekt. Sie schreiben keine Server-Datei und erhalten Runtime-Upgrades ohne
   Rebuild. Die Alternative ist `cora eject`, siehe unten.
 - **Bundle** — was `cora build` erzeugt: Ihre Tabellen, Funktionen und Crons,
@@ -98,7 +98,7 @@ fügen Sie `corabaseBackendGuard()` zu `plugins` in `frontend/vite.config.ts` hi
 
 :::note[Es gibt kein `backend/src/index.ts`]
 Und kein `Dockerfile`. Ein generiertes Projekt deklariert `runtime: "managed"` in
-`corabase.json`, was bedeutet, dass das **veröffentlichte `rebasepro/server`-Image
+`corabase.json`, was bedeutet, dass das **veröffentlichte `corabase/server`-Image
 Ihr Projekt als Bundle startet** – dasselbe Artefakt, unabhängig davon, ob Sie es
 selbst hosten oder in Corabase Cloud deployen. Sie konfigurieren den Server über
 `corabase.json`, die Dateien in `backend/` und Umgebungsvariablen, anstatt einen
@@ -215,7 +215,7 @@ werden muss.
 
 Es gibt keine Server-Datei, die gelesen werden muss – das ist so gewollt: Ein per
 Scaffold erstelltes Projekt deklariert `runtime: "managed"`, sodass das veröffentlichte
-`rebasepro/server`-Image Ihr Projekt startet. `backend/` enthält den Code, den die
+`corabase/server`-Image Ihr Projekt startet. `backend/` enthält den Code, den die
 Runtime einliest:
 
 | Pfad | Beschreibung |

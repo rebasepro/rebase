@@ -1,5 +1,5 @@
 ---
-sourceHash: 6f542bdd9ab97bb5
+sourceHash: 8e35578a2d8b7d5e
 title: Umgebung & Konfiguration
 sidebar_label: Konfiguration
 description: Alle Umgebungsvariablen und Konfigurationsoptionen für Corabase-Projekte.
@@ -345,7 +345,7 @@ Deaktiviert, es sei denn, `CORABASE_LIVE_SCHEMA_REPOSITORY` ist gesetzt. Ein geb
 | `PSQL_PATH` | Überschreibt die `psql`-Binärdatei, die von `cora db restore --clean` ausgeführt wird, um die Wiederherstellung in einer einzigen Transaktion auszuführen. | — |
 | `PG_DUMPALL_PATH` | Speicherort von `pg_dumpall`, wenn es sich nicht im `PATH` befindet. Ohne diese Angabe — und ohne installierte PostgreSQL-Client-Tools — schlägt ein Globals-Backup mit einem Fehler fehl, der diese Variable nennt. | — |
 
-Das offizielle Runtime-Image (`rebasepro/server`) enthält die PostgreSQL-18-Client-Tools, sodass ein geplantes Backup darin gegen jeden Server bis zu Postgres 18 läuft. Außerhalb des Images müssen Sie diese selbst installieren (`apt-get install postgresql-client-18`, `brew install libpq`).
+Das offizielle Runtime-Image (`corabase/server`) enthält die PostgreSQL-18-Client-Tools, sodass ein geplantes Backup darin gegen jeden Server bis zu Postgres 18 läuft. Außerhalb des Images müssen Sie diese selbst installieren (`apt-get install postgresql-client-18`, `brew install libpq`).
 
 Backups enthalten Geheimnisse und personenbezogene Daten (PII). Verwenden Sie ein privates Ziel mit Verschlüsselung im Ruhezustand (Encryption-at-Rest).
 

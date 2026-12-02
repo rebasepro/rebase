@@ -1,12 +1,12 @@
 ---
-sourceHash: 2d385d9de8489796
+sourceHash: 906a15e30482b1ab
 title: Corabase Cloud
 sidebar_label: Corabase Cloud
 description: Corabase Cloud est le même Corabase, opéré pour vous. Présentation, association et déploiement d'un projet, et ce que la bêta privée n'inclut pas encore.
 ---
 
 Corabase Cloud exécute le même Corabase open-source que vous hébergeriez vous-même — la même
-image `rebasepro/server` publiée, le même bundle, le même Postgres. La
+image `corabase/server` publiée, le même bundle, le même Postgres. La
 différence réside dans la personne qui l'opère.
 
 :::note[Private beta]

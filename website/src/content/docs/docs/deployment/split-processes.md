@@ -70,7 +70,7 @@ Two services from one image, one bundle and one database:
 ```yaml
 services:
   api:
-    image: rebasepro/server:latest
+    image: corabase/server:latest
     environment:
       CORABASE_ROLE: api
       CORABASE_FUNCTIONS_UPSTREAM: http://functions:8080
@@ -84,7 +84,7 @@ services:
       - "8080:8080"
 
   functions:
-    image: rebasepro/server:latest
+    image: corabase/server:latest
     environment:
       CORABASE_ROLE: functions
       CORABASE_MIGRATE_ON_BOOT: none

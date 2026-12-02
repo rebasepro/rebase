@@ -1,5 +1,5 @@
 ---
-sourceHash: 8c0b88b42e355c59
+sourceHash: 0a03080282c7230d
 title: Backups e restauração
 sidebar_label: Backups
 description: Crie, agende, liste e restaure backups de banco de dados com pg_dump — o que um backup contém, o arquivo de roles que o acompanha e a única coisa que ele não cobre, seus arquivos enviados.
@@ -163,7 +163,7 @@ apenas arquivos cujos nomes correspondam ao padrão de backup; qualquer outro it
 bucket ou prefixo é mantido intacto.
 
 O cron executa o `pg_dump` dentro do processo do servidor. A imagem de
-runtime oficial (`rebasepro/server`, consulte [Auto-hospedagem](/docs/deployment/self-hosting/))
+runtime oficial (`corabase/server`, consulte [Auto-hospedagem](/docs/deployment/self-hosting/))
 inclui as ferramentas de cliente do PostgreSQL 18 para isso.
 Em qualquer outro lugar — uma VPS, sua própria imagem —
 instale você mesmo as ferramentas de cliente (consulte a próxima seção).

@@ -1,5 +1,5 @@
 ---
-sourceHash: 629e6ac8bc07c38d
+sourceHash: 676a0a688f1c126d
 title: Runtime y bundles
 sidebar_label: Runtime y bundles
 description: Cómo un proyecto Corabase se divide en un bundle de proyecto y un runtime con versiones, y por qué esa separación es lo que hace posibles las actualizaciones, las aplicaciones multi-repo y el hosting gestionado.
@@ -12,7 +12,7 @@ Un despliegue de Corabase consta de dos partes, no de una:
 - **El bundle** — tu proyecto. Tablas compiladas, hooks, funciones y tareas cron,
   más un manifiesto generado que describe lo que necesitan.
 - **El runtime** — el motor. `@corabase/server`, distribuido como la imagen de
-  contenedor publicada `rebasepro/server`.
+  contenedor publicada `corabase/server`.
 
 Se compilan, versionan y distribuyen por separado. De esa única decisión se
 desprende todo lo demás en esta página: dado que el motor no está integrado en la
@@ -23,7 +23,7 @@ sin tener que recompilar nada de lo que hayas escrito.
 ```
   your repository                 built artifact              running container
   ───────────────                 ──────────────              ─────────────────
-  backend/schema/*.ts       ──►   dist-bundle/backend/schema/  ──►  rebasepro/server
+  backend/schema/*.ts       ──►   dist-bundle/backend/schema/  ──►  corabase/server
   backend/functions/*.ts          dist-bundle/backend/             + /bundle mounted
   corabase.json                     dist-bundle/manifest.json
 ```
@@ -91,7 +91,7 @@ depende de si `entry.tables` está presente.
 
 ```bash
 cora start                       # locally
-docker run -v ./dist-bundle:/bundle rebasepro/server   # anywhere
+docker run -v ./dist-bundle:/bundle corabase/server   # anywhere
 ```
 
 `cora start` carga el bundle en el mismo proceso, por lo que las señales y
@@ -129,7 +129,7 @@ Por esto es que actualizar Corabase en un despliegue autoalojado es simplemente
 un cambio de etiqueta:
 
 ```yaml
-image: rebasepro/server:0.41.0   # a newer tag — your bundle is untouched
+image: corabase/server:0.41.0   # a newer tag — your bundle is untouched
 ```
 
 ## El desarrollo utiliza la misma vía

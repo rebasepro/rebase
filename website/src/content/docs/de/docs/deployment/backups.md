@@ -1,5 +1,5 @@
 ---
-sourceHash: 8c0b88b42e355c59
+sourceHash: 0a03080282c7230d
 title: Backups und Wiederherstellung
 sidebar_label: Backups
 description: "Erstellen, planen, auflisten und wiederherstellen von Datenbank-Backups mit pg_dump – was ein Backup enthält, die begleitende Rollendatei und das Einzige, was nicht abgedeckt ist: Ihre hochgeladenen Dateien."
@@ -167,7 +167,7 @@ nur Dateien, deren Namen dem Backup-Muster entsprechen; alles andere im selben
 Bucket oder Prefix bleibt unberührt.
 
 Der Cron führt `pg_dump` innerhalb des Serverprozesses aus. Das offizielle
-Runtime-Image (`rebasepro/server`, siehe [Self-Hosting](/docs/deployment/self-hosting/))
+Runtime-Image (`corabase/server`, siehe [Self-Hosting](/docs/deployment/self-hosting/))
 liefert die PostgreSQL 18-Client-Tools dafür mit.
 Überall sonst – auf einem VPS, in Ihrem eigenen Image –
 installieren Sie die Client-Tools selbst (siehe nächster Abschnitt).

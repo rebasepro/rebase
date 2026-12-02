@@ -11,7 +11,7 @@ A Corabase deployment is two things, not one:
 - **The bundle** — your project. Compiled tables, hooks, functions and cron
   jobs, plus a generated manifest describing what they need.
 - **The runtime** — the engine. `@corabase/server`, shipped as the published
-  `rebasepro/server` container image.
+  `corabase/server` container image.
 
 They are built, versioned and shipped separately. That single decision is what
 everything else on this page follows from: because the engine is not baked into
@@ -22,7 +22,7 @@ anything you wrote.
 ```
   your repository                 built artifact              running container
   ───────────────                 ──────────────              ─────────────────
-  backend/schema/*.ts       ──►   dist-bundle/backend/schema/  ──►  rebasepro/server
+  backend/schema/*.ts       ──►   dist-bundle/backend/schema/  ──►  corabase/server
   backend/functions/*.ts          dist-bundle/backend/             + /bundle mounted
   corabase.json                     dist-bundle/manifest.json
 ```
@@ -90,7 +90,7 @@ whether `entry.tables` is there.
 
 ```bash
 cora start                       # locally
-docker run -v ./dist-bundle:/bundle rebasepro/server   # anywhere
+docker run -v ./dist-bundle:/bundle corabase/server   # anywhere
 ```
 
 `cora start` loads the bundle in-process, so signals and stack traces reach
@@ -125,7 +125,7 @@ different one rather than start and misbehave later.
 This is why upgrading Corabase in a self-hosted deployment is a tag change:
 
 ```yaml
-image: rebasepro/server:0.41.0   # a newer tag — your bundle is untouched
+image: corabase/server:0.41.0   # a newer tag — your bundle is untouched
 ```
 
 ## Development uses the same path

@@ -1,5 +1,5 @@
 ---
-sourceHash: 629e6ac8bc07c38d
+sourceHash: 676a0a688f1c126d
 title: Runtime und Bundles
 sidebar_label: Runtime & Bundles
 description: Wie ein Corabase-Projekt in ein Projekt-Bundle und eine versionierte Runtime aufgeteilt wird und warum diese Trennung Upgrades, Multi-Repo-Apps und Managed Hosting ermöglicht.
@@ -10,14 +10,14 @@ description: Wie ein Corabase-Projekt in ein Projekt-Bundle und eine versioniert
 Ein Corabase-Deployment besteht aus zwei Dingen, nicht nur einem:
 
 - **Das Bundle** — Ihr Projekt. Kompilierte Tabellen, Hooks, Funktionen und Cron-Jobs sowie ein generiertes Manifest, das beschreibt, was diese benötigen.
-- **Die Runtime** — die Engine. `@corabase/server`, ausgeliefert als veröffentlichtes `rebasepro/server`-Container-Image.
+- **Die Runtime** — die Engine. `@corabase/server`, ausgeliefert als veröffentlichtes `corabase/server`-Container-Image.
 
 Sie werden separat gebaut, versioniert und ausgeliefert. Genau aus dieser Entscheidung ergibt sich alles Weitere auf dieser Seite: Da die Engine nicht fest in Ihr Anwendungs-Image integriert ist, kann sie unter Ihrem Projekt ausgetauscht werden – für einen Sicherheits-Fix, eine Leistungsverbesserung oder ein neues Feature –, ohne dass von Ihnen geschriebener Code neu gebaut werden muss.
 
 ```
   your repository                 built artifact              running container
   ───────────────                 ──────────────              ─────────────────
-  backend/schema/*.ts       ──►   dist-bundle/backend/schema/  ──►  rebasepro/server
+  backend/schema/*.ts       ──►   dist-bundle/backend/schema/  ──►  corabase/server
   backend/functions/*.ts          dist-bundle/backend/             + /bundle mounted
   corabase.json                     dist-bundle/manifest.json
 ```
@@ -72,7 +72,7 @@ Es lohnt sich, das Manifest zu verstehen, denn es ist genau das, was eine Runtim
 
 ```bash
 cora start                       # locally
-docker run -v ./dist-bundle:/bundle rebasepro/server   # anywhere
+docker run -v ./dist-bundle:/bundle corabase/server   # anywhere
 ```
 
 `cora start` lädt das Bundle im selben Prozess (in-process), sodass Signale und Stack-Traces Sie direkt erreichen. Lokal verlinkt es Ihre bereits installierten Abhängigkeiten in das Bundle, sodass keine zweite Installation nötig ist; ein Deployment installiert stattdessen die eigene `package.json` des Bundles.
@@ -88,7 +88,7 @@ Zwei Versionsnummern bestimmen, ob ein Bundle und eine Runtime zusammenarbeiten 
 Aus diesem Grund ist ein Upgrade von Corabase in einem selbst gehosteten Deployment lediglich eine Änderung des Tags:
 
 ```yaml
-image: rebasepro/server:0.41.0   # a newer tag — your bundle is untouched
+image: corabase/server:0.41.0   # a newer tag — your bundle is untouched
 ```
 
 ## Die Entwicklung nutzt denselben Pfad

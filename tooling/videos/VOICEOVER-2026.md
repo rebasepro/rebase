@@ -402,7 +402,7 @@ const SCRIPT = lines([
 - **`dials`:** The Corabase Cloud create-project resource dials (`App` · `Database (10 GiB+)` · `Storage`) with live itemized monthly figure + badge `50 CMS seats → +€0.00`.
 - **`signin`:** Corabase Cloud project header showing the **Open CMS** button → mints 1-minute single-use token → lands straight inside Corabase CMS signed in as `admin`.
 - **`region`:** Placement warning callout (`App: Falkenstein · DB: Belgium` → `crossBoundaryWarning`: *"Every query will cross the public internet… expect tens of milliseconds per round trip and egress billed on both sides"*).
-- **`close`:** presenter grows back beside `cora db backup` (`pg_dump`) + `cora eject` (`Dockerfile`, `docker-compose.yml`, `rebasepro/server` MIT image) + `Private beta · Request access at corabase.dev`.
+- **`close`:** presenter grows back beside `cora db backup` (`pg_dump`) + `cora eject` (`Dockerfile`, `docker-compose.yml`, `corabase/server` MIT image) + `Private beta · Request access at corabase.dev`.
 
 ### Proof & Repo Sources
 

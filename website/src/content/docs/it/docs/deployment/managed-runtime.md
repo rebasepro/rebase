@@ -1,5 +1,5 @@
 ---
-sourceHash: 5ac967bcea37d18b
+sourceHash: 4f5c99e7dc7061a1
 title: Runtime backend gestito
 sidebar_label: Runtime gestito
 description: Cosa può e non può fare un backend con runtime "managed" su Corabase Cloud — pacchetti e binari, memoria e CPU, timeout e dimensioni del body, filesystem, stato in memoria, segreti, archiviazione per i file generati e rete in uscita.
@@ -18,7 +18,7 @@ gestito**:
 
 "Gestito" significa che distribuisci un bundle, non un'immagine. `cora cloud deploy` compila le
 tabelle, `backend/functions/` e i cron job in `dist-bundle`, lo carica e
-Corabase Cloud lo avvia sull'immagine pubblicata `rebasepro/server`. Non dovrai mai scrivere
+Corabase Cloud lo avvia sull'immagine pubblicata `corabase/server`. Non dovrai mai scrivere
 un Dockerfile, né potrai modificare ciò che si trova nell'immagine. Questa pagina elenca
 cosa è consentito, in modo da poter pianificare una funzionalità prima di implementarla.
 

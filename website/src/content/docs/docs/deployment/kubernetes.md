@@ -16,7 +16,7 @@ so there is one number to track. Without `--version` you get the newest; pin it
 for a real deployment, the same way you would pin `image.tag`:
 
 ```bash
-helm install corabase oci://registry-1.docker.io/rebasepro/rebase \
+helm install corabase oci://registry-1.docker.io/corabase/corabase \
   --set config.databaseUrl='postgres://user:pass@host:5432/db' \
   --set config.jwtSecret="$(openssl rand -hex 32)" \
   --set config.serviceKey="$(openssl rand -hex 32)" \
@@ -58,17 +58,20 @@ backups and your failover, which is a much larger promise than "run the app".
 > [Self-Hosting](/docs/deployment/self-hosting) for the path that is.
 
 To work from a checkout instead — a modified chart, or an air-gapped install —
-`helm install corabase ./infra/charts/corabase` takes the same values. That chart is named
-corabase and the published one rebase, and the chart's name is part of every object it
-renders (`<release>-rebase-api`, the `app.kubernetes.io/name` selector). To move a release
-from one to the other without replacing its Deployments and Services, keep the name it was
-installed with: `--set nameOverride=rebase`.
+`helm install corabase ./infra/charts/corabase` takes the same values.
+
+Up to 0.41 the chart was named rebase and published at
+`oci://registry-1.docker.io/rebasepro/rebase`, which no longer exists. A chart's name is part
+of every object it renders (`<release>-rebase-api`, the `app.kubernetes.io/name` selector), so to
+upgrade a release installed from it without replacing its Deployments and Services, keep that
+name: `--set nameOverride=rebase`. A release that pins `image.repository=rebasepro/server` moves
+to `corabase/server`.
 
 ## Getting your project into the pod
 
 | `bundle.mode` | How | When |
 |---|---|---|
-| `image` (default) | Build `FROM rebasepro/server` with `COPY dist-bundle /bundle`, then set `image.repository` | Almost always. One artifact, immutable, no runtime dependency on a URL staying up |
+| `image` (default) | Build `FROM corabase/server` with `COPY dist-bundle /bundle`, then set `image.repository` | Almost always. One artifact, immutable, no runtime dependency on a URL staying up |
 | `url` | Stock image; the runtime downloads a tarball at every pod start | A control plane that ships bundles out of band |
 
 ## One process, or several

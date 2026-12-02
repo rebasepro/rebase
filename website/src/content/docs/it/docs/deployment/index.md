@@ -1,5 +1,5 @@
 ---
-sourceHash: 0858126b58fb6873
+sourceHash: 69e8b612110b72b1
 title: Deployment
 sidebar_label: Panoramica
 description: Dove può essere eseguito un progetto Corabase — Corabase Cloud, il tuo server, Kubernetes o una piattaforma di container gestita — e quale guida consultare per ciascuno.
@@ -8,7 +8,7 @@ description: Dove può essere eseguito un progetto Corabase — Corabase Cloud, 
 ## Cosa distribuisci
 
 Un deployment di Corabase è costituito da due parti separabili: l'**immagine di runtime pubblicata**
-(`rebasepro/server`) e il **bundle** generato da `cora build` a partire dal tuo
+(`corabase/server`) e il **bundle** generato da `cora build` a partire dal tuo
 progetto. Non c'è alcuna immagine applicativa da creare e l'aggiornamento di Corabase consiste
 nel modificare un tag anziché eseguire una ricompilazione. Lo stesso bundle viene eseguito su un laptop
 con Docker Compose, su Corabase Cloud e su ciascuna delle piattaforme indicate di seguito.

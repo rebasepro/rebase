@@ -13,6 +13,7 @@ La traducción está pendiente. El contenido siguiente está en inglés.
 
 ### Breaking
 
+- **The runtime image and the Helm chart moved to the corabase Docker Hub account.** The image is `corabase/server` and the chart `oci://registry-1.docker.io/corabase/corabase`. The `rebasepro` Docker Hub namespace (`rebasepro/server`, `rebasepro/rebase`) no longer exists, so a compose file, chart value, Terraform `image` or Dockerfile `FROM` that names it has to name `corabase/server` instead, for any version. New scaffolds, the self-host compose file, the chart and the Hetzner module already do.
 - **The rls-check JSON output names the platform Corabase.** `snapshot.platform` is `"corabase"` (was `"rebase"`), `remediation.apply` is `corabase-config` (was `rebase-config`), and the rule a fix needs is in `remediation.corabase`. `remediation.rebase` is still emitted beside it, with the same value.
 - **Metrics are named with the corabase prefix.** Every series the runtime exposes is `corabase_*` (`corabase_requests_total`, `corabase_db_pool_connections`, …). A scraper whose dashboards or alerts still name `rebase_*` sets `CORABASE_METRICS_LEGACY_NAMES=true`, and every family is repeated under its old name. Corabase Cloud reads either.
 - **The MCP server's tools are named with the corabase prefix.** `corabase_cloud_deploy`, `corabase_db_push`, `corabase_doctor` and the rest: only the new names are listed, and a call by the old `rebase_*` name still reaches the same tool. A permission allowlist that names the old tools asks again until it names the new ones.
@@ -27,6 +28,9 @@ La traducción está pendiente. El contenido siguiente está en inglés.
 - **Exports renamed, old names kept as deprecated aliases:** `replayEdits` (was `rebaseEdits`, the git verb), `CorabaseFirebaseApp` and its props, `rewriteLegacySchemaRlsFunctions` and `usesLegacySchemaRlsFunctions`.
 - **The MCP server's resources use the corabase scheme.** `corabase://tables/{name}` and `corabase://schema` are listed; the `rebase://` URIs still read the same files and are not listed.
 - **Generated policy SQL quotes its admin-request companion block with a new tag.** `$corabase_companion$`; the block runs and is never stored.
+- **`corabase-server` runs a built bundle.** `npm install -g @corabase/server` installs it; `rebase-server` is still installed as the same program, so an existing systemd unit or script keeps working.
+- **The Helm chart is named corabase.** It lives at `infra/charts/corabase`, its objects are named `<release>-corabase-…`, and its pods' container is `corabase` (was `rebase`; `kubectl logs -c` needs the new name). A release installed from the old `rebase` chart upgrades without replacing its Deployments and Services with `--set nameOverride=rebase`.
+- **The Hetzner Terraform module is `infra/terraform-hcloud-corabase`**, and the examples call it `module "corabase"` with a `moved` block from `module.rebase`, so an existing state plans no destroy. A `ref` of `v0.41.0` or earlier still needs the old path. The default `name` prefix is `corabase`: an apply that never set `name` renames the server, firewall, volume, primary IPs and SSH keys in place; set `name = "rebase"` to keep them. The Postgres role, the database and the `/opt/rebase-*` and `/mnt/rebase-data` paths on the host keep their names, because changing the server's cloud-init replaces the server.
 
 ## [0.41.0] - 2026-12-01
 

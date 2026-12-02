@@ -17,7 +17,7 @@ else elsewhere in the industry.
 - **Studio** — the developer half of the admin panel: SQL console, RLS
   policies, schema diagram, branches, logs. The same app your content team uses,
   behind a toggle.
-- **Managed runtime** — the published `rebasepro/server` image boots your
+- **Managed runtime** — the published `corabase/server` image boots your
   project. You write no server file, and you get runtime upgrades without a
   rebuild. The alternative is `cora eject`, below.
 - **Bundle** — what `cora build` produces: your tables, functions and crons,
@@ -97,7 +97,7 @@ to `plugins` in `frontend/vite.config.ts`.
 
 :::note[There is no `backend/src/index.ts`]
 And no `Dockerfile`. A scaffolded project declares `runtime: "managed"` in
-`corabase.json`, which means the **published `rebasepro/server` image boots your
+`corabase.json`, which means the **published `corabase/server` image boots your
 project as a bundle** — the same artifact whether you self-host it or deploy it
 to Corabase Cloud. You configure the server through `corabase.json`, the files in
 `backend/` and environment variables rather than by writing an entry point.
@@ -210,7 +210,7 @@ one value without it being written down three times.
 ## Backend (`backend/`)
 
 There is no server file to read, and that is the design: a scaffolded project
-declares `runtime: "managed"`, so the published `rebasepro/server` image boots
+declares `runtime: "managed"`, so the published `corabase/server` image boots
 your project. What `backend/` holds is the code the runtime picks up:
 
 | Path | What it is |

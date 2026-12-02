@@ -176,7 +176,7 @@ first-class", held per-checkout in `.rebase/cloud.json`.
 ### The axes are already orthogonal in the implementation
 
 `managed` is not a cloud-only concept, and this is load-bearing for self-hosting.
-`infra/cloudbuild-runtime.yaml` describes `rebasepro/server` as:
+`infra/cloudbuild-runtime.yaml` describes `corabase/server` as:
 
 > the image every managed tenant runs and every self-hoster can run: the server
 > package plus an entrypoint that boots a project bundle.
@@ -733,7 +733,7 @@ from the scaffold, which left that compose file not merely inconsistent but
 that no longer existed.
 
 The scaffolded compose runs the managed shape instead — Postgres, plus
-`rebasepro/server` with `./dist-bundle` mounted at `/bundle`:
+`corabase/server` with `./dist-bundle` mounted at `/bundle`:
 
 ```
 cora build              # produces ./dist-bundle

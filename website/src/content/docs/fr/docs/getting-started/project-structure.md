@@ -1,5 +1,5 @@
 ---
-sourceHash: 70851da4ff7a78d4
+sourceHash: 4379d7f2b27346a2
 title: Structure du projet
 sidebar_label: Structure du projet
 description: "L'organisation d'un projet Corabase — les tables dans backend/schema, les modules backend que le runtime lit, et les personnalisations du panneau d'administration dans frontend/src/cms — avec et sans le panneau."
@@ -18,7 +18,7 @@ ailleurs dans le secteur.
 - **Studio** — la partie développeur du panneau d'administration : console SQL,
   politiques RLS, diagramme de schéma, branches, journaux. La même application que celle utilisée par votre équipe de contenu,
   derrière un commutateur.
-- **Managed runtime** — l'image publiée `rebasepro/server` démarre votre
+- **Managed runtime** — l'image publiée `corabase/server` démarre votre
   projet. Vous n'écrivez aucun fichier serveur et vous bénéficiez des mises à niveau du runtime sans
   recompilation. L'alternative est `cora eject`, détaillée ci-dessous.
 - **Bundle** — ce que produit `cora build` : vos tables, fonctions et crons,
@@ -98,7 +98,7 @@ aux `plugins` dans `frontend/vite.config.ts`.
 
 :::note[Il n'y a pas de `backend/src/index.ts`]
 Ni de `Dockerfile`. Un projet généré déclare `runtime: "managed"` dans
-`corabase.json`, ce qui signifie que **l'image publiée `rebasepro/server` démarre votre
+`corabase.json`, ce qui signifie que **l'image publiée `corabase/server` démarre votre
 projet sous la forme d'un bundle** — le même娘artefact, que vous l'auto-hébergiez ou que vous le déployiez
 sur Corabase Cloud. Vous configurez le serveur via `corabase.json`, les fichiers dans
 `backend/` et des variables d'environnement plutôt qu'en écrivant un point d'entrée.
@@ -211,7 +211,7 @@ une seule valeur sans qu'elle ait besoin d'être écrite trois fois.
 ## Backend (`backend/`)
 
 Il n'y a aucun fichier serveur à lire, et c'est voulu : un projet généré
-déclare `runtime: "managed"`, de sorte que l'image publiée `rebasepro/server` démarre
+déclare `runtime: "managed"`, de sorte que l'image publiée `corabase/server` démarre
 votre projet. Ce que contient `backend/`, c'est le code que le runtime charge :
 
 | Chemin | Ce que c'est |

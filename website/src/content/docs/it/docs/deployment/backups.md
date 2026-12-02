@@ -1,5 +1,5 @@
 ---
-sourceHash: 8c0b88b42e355c59
+sourceHash: 0a03080282c7230d
 title: Backup e ripristino
 sidebar_label: Backup
 description: Esegui, pianifica, elenca e ripristina i backup del database con pg_dump — cosa contiene un backup, il file dei ruoli associato e l'unico elemento non coperto, ovvero i file caricati.
@@ -166,7 +166,7 @@ interessa esclusivamente i file i cui nomi corrispondono al pattern dei backup; 
 condivide il bucket o il prefisso rimane intatto.
 
 Il cron esegue `pg_dump` all'interno del processo del server. L'immagine di runtime
-ufficiale (`rebasepro/server`, vedi [Self-hosting](/docs/deployment/self-hosting/))
+ufficiale (`corabase/server`, vedi [Self-hosting](/docs/deployment/self-hosting/))
 include già i client tool di PostgreSQL 18.
 In qualsiasi altro contesto — un VPS, una propria immagine personalizzata —
 è necessario installare i client tool manualmente (vedi la sezione successiva).

@@ -1,5 +1,5 @@
 ---
-sourceHash: 70851da4ff7a78d4
+sourceHash: 4379d7f2b27346a2
 title: Estructura del proyecto
 sidebar_label: Estructura del proyecto
 description: "La estructura de un proyecto de Corabase: las tablas en backend/schema, los módulos de backend que lee el runtime y las personalizaciones del panel de administración en frontend/src/cms, con y sin el panel."
@@ -18,7 +18,7 @@ diferente en otros ámbitos de la industria.
 - **Studio** — la parte para desarrolladores del panel de administración: consola SQL, políticas
   RLS, diagrama de esquema, ramas (branches), registros (logs). La misma aplicación que usa tu equipo de contenido,
   detrás de un selector.
-- **Managed runtime** — la imagen publicada de `rebasepro/server` inicia tu
+- **Managed runtime** — la imagen publicada de `corabase/server` inicia tu
   proyecto. No escribes ningún archivo de servidor y obtienes actualizaciones del runtime sin necesidad de
   reconstruir. La alternativa es `cora eject`, más abajo.
 - **Bundle** — lo que produce `cora build`: tus tablas, funciones y crons,
@@ -98,7 +98,7 @@ a `plugins` en `frontend/vite.config.ts`.
 
 :::note[No hay un backend/src/index.ts]
 Y tampoco un `Dockerfile`. Un proyecto generado declara `runtime: "managed"` en
-`corabase.json`, lo que significa que la **imagen publicada de `rebasepro/server` inicia tu
+`corabase.json`, lo que significa que la **imagen publicada de `corabase/server` inicia tu
 proyecto como un bundle**, el mismo artefacto tanto si lo autoalojas (self-host) como si lo despliegas
 en Corabase Cloud. Configuras el servidor a través de `corabase.json`, los archivos en
 `backend/` y variables de entorno, en lugar de escribir un punto de entrada.
@@ -211,7 +211,7 @@ un único valor sin tener que escribirlo tres veces.
 ## Backend (`backend/`)
 
 No hay ningún archivo de servidor que leer, y ese es el diseño: un proyecto generado
-declara `runtime: "managed"`, por lo que la imagen publicada de `rebasepro/server` inicia
+declara `runtime: "managed"`, por lo que la imagen publicada de `corabase/server` inicia
 tu proyecto. Lo que contiene `backend/` es el código que el runtime utiliza:
 
 | Ruta | Qué es |

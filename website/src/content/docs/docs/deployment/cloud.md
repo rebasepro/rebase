@@ -5,7 +5,7 @@ description: Corabase Cloud is the same Corabase, operated for you. What it is, 
 ---
 
 Corabase Cloud runs the same open-source Corabase you would self-host — the same
-published `rebasepro/server` image, the same bundle, the same Postgres. The
+published `corabase/server` image, the same bundle, the same Postgres. The
 difference is who operates it.
 
 :::note[Private beta]

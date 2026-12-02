@@ -1,5 +1,5 @@
 ---
-sourceHash: 9617f180f21af1c6
+sourceHash: 1e5862b7ed9f4b35
 title: Kubernetes
 sidebar_label: Kubernetes
 description: Bereitstellung von Corabase auf einem Kubernetes-Cluster mit dem offiziellen Helm-Chart – ein Deployment oder mehrere, ein Migrations-Job, der das Schema verwaltet, und statische Apps auf demselben Host.
@@ -12,7 +12,7 @@ Das offizielle Chart ist das Kubernetes-Pendant zum Docker-Compose-Self-Hosting-
 Es wird als OCI-Artefakt neben dem Runtime-Image veröffentlicht, und beide tragen dieselbe Version – das Chart, das die Runtime `0.17.3` bereitstellt, *ist* Chart `0.17.3`, sodass es nur eine Versionsnummer gibt, die Sie im Blick behalten müssen. Ohne `--version` erhalten Sie die neueste Version; pinnen Sie sie für ein echtes Deployment fest, genauso wie Sie `image.tag` festlegen würden:
 
 ```bash
-helm install corabase oci://registry-1.docker.io/rebasepro/rebase \
+helm install corabase oci://registry-1.docker.io/corabase/corabase \
   --set config.databaseUrl='postgres://user:pass@host:5432/db' \
   --set config.jwtSecret="$(openssl rand -hex 32)" \
   --set config.serviceKey="$(openssl rand -hex 32)" \
@@ -32,13 +32,13 @@ Das Chart stellt **ausschließlich die Runtime** bereit. Es stellt kein Postgres
 
 Um stattdessen aus einem Checkout heraus zu arbeiten – für ein modifiziertes Chart oder eine Air-Gapped-Installation – akzeptiert `helm install corabase ./infra/charts/corabase` dieselben Values.
 
-Dieses Chart heißt `corabase`, das veröffentlichte `rebase`, und der Name des Charts steckt in jedem Objekt, das es rendert (`<release>-rebase-api`, der Selector `app.kubernetes.io/name`). Um ein Release vom einen zum anderen zu bewegen, ohne seine Deployments und Services zu ersetzen, behalten Sie den Namen, mit dem es installiert wurde: `--set nameOverride=rebase`.
+Bis 0.41 hieß das Chart `rebase` und lag unter `oci://registry-1.docker.io/rebasepro/rebase`, das es nicht mehr gibt. Der Name eines Charts steckt in jedem Objekt, das es rendert (`<release>-rebase-api`, der Selector `app.kubernetes.io/name`). Um ein damit installiertes Release zu aktualisieren, ohne seine Deployments und Services zu ersetzen, behalten Sie diesen Namen: `--set nameOverride=rebase`. Ein Release, das `image.repository=rebasepro/server` festlegt, wechselt zu `corabase/server`.
 
 ## Das Projekt in den Pod bringen
 
 | `bundle.mode` | Wie | Wann |
 |---|---|---|
-| `image` (Standard) | Bauen Sie `FROM rebasepro/server` mit `COPY dist-bundle /bundle` und setzen Sie dann `image.repository` | Fast immer. Ein Artefakt, unveränderlich, keine Laufzeitabhängigkeit von der ständigen Erreichbarkeit einer URL |
+| `image` (Standard) | Bauen Sie `FROM corabase/server` mit `COPY dist-bundle /bundle` und setzen Sie dann `image.repository` | Fast immer. Ein Artefakt, unveränderlich, keine Laufzeitabhängigkeit von der ständigen Erreichbarkeit einer URL |
 | `url` | Standard-Image; die Runtime lädt bei jedem Pod-Start einen Tarball herunter | Eine Control-Plane, die Bundles Out-of-Band ausliefert |
 
 ## Ein Prozess oder mehrere

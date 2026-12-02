@@ -1,5 +1,5 @@
 ---
-sourceHash: 70851da4ff7a78d4
+sourceHash: 4379d7f2b27346a2
 title: Estrutura do Projeto
 sidebar_label: Estrutura do Projeto
 description: "A estrutura de um projeto Corabase — as tabelas em backend/schema, os módulos de backend que o runtime lê e as personalizações do painel administrativo em frontend/src/cms — com e sem o painel."
@@ -18,7 +18,7 @@ diferente em outros lugares da indústria.
 - **Studio** — a metade do desenvolvedor no painel administrativo: console SQL, políticas
   de RLS, diagrama de schema, branches, logs. O mesmo app que sua equipe de conteúdo usa,
   acessível por um alternador.
-- **Runtime gerenciado (Managed runtime)** — a imagem publicada de `rebasepro/server` inicializa o seu
+- **Runtime gerenciado (Managed runtime)** — a imagem publicada de `corabase/server` inicializa o seu
   projeto. Você não escreve nenhum arquivo de servidor e recebe atualizações de runtime sem
   precisar recompilar. A alternativa é o `cora eject`, descrito abaixo.
 - **Bundle** — o que o `cora build` produz: suas tabelas, funções e crons,
@@ -98,7 +98,7 @@ aos `plugins` em `frontend/vite.config.ts`.
 
 :::note[Não há `backend/src/index.ts`]
 E também não há `Dockerfile`. Um projeto gerado via scaffold declara `runtime: "managed"` no
-`corabase.json`, o que significa que a **imagem publicada de `rebasepro/server` inicializa o seu
+`corabase.json`, o que significa que a **imagem publicada de `corabase/server` inicializa o seu
 projeto como um bundle** — o mesmo artefato, quer você faça auto-hospedagem ou implante
 no Corabase Cloud. Você configura o servidor através do `corabase.json`, dos arquivos em
 `backend/` e de variáveis de ambiente, em vez de escrever um ponto de entrada.
@@ -211,7 +211,7 @@ um único valor sem que ele precise ser escrito três vezes.
 ## Backend (`backend/`)
 
 Não há arquivo de servidor para ler, e esse é o design pretendido: um projeto criado
-via scaffold declara `runtime: "managed"`, portanto a imagem publicada do `rebasepro/server`
+via scaffold declara `runtime: "managed"`, portanto a imagem publicada do `corabase/server`
 inicializa o seu projeto. O que `backend/` armazena é o código que o runtime consome:
 
 | Caminho | O que é |

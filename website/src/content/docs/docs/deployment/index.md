@@ -7,7 +7,7 @@ description: Where a Corabase project can run — Corabase Cloud, your own serve
 ## What you deploy
 
 A Corabase deployment is two separable pieces: the **published runtime image**
-(`rebasepro/server`) and the **bundle** `cora build` produces from your
+(`corabase/server`) and the **bundle** `cora build` produces from your
 project. There is no application image to build, and upgrading Corabase is a tag
 change rather than a rebuild. The same bundle runs on a laptop under Docker
 Compose, on Corabase Cloud, and on every platform below.

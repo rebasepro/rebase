@@ -1,5 +1,5 @@
 ---
-sourceHash: 4e8e67d04352d5c4
+sourceHash: 1f7f860c256ad401
 title: Deployment
 sidebar_label: Deployment
 description: Bereitstellung Ihres Corabase-Projekts für die Produktion mit Docker, Cloud-Plattformen oder manuellen Setups.
@@ -53,7 +53,7 @@ services:
 
   api:
     # The published runtime. Upgrading Corabase is a tag change, not a rebuild.
-    image: rebasepro/server:${CORABASE_VERSION:-latest}
+    image: corabase/server:${CORABASE_VERSION:-latest}
     depends_on:
       db:
         condition: service_healthy

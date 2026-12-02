@@ -1,5 +1,5 @@
 ---
-sourceHash: 8c0b88b42e355c59
+sourceHash: 0a03080282c7230d
 title: Sauvegardes et restauration
 sidebar_label: Sauvegardes
 description: Effectuez, planifiez, listez et restaurez des sauvegardes de base de données avec pg_dump — ce qu'une sauvegarde contient, le fichier de rôles associé, et le seul élément non couvert, vos fichiers téléversés.
@@ -166,7 +166,7 @@ que les fichiers dont les noms correspondent au motif de sauvegarde ; tout autre
 bucket ou le préfixe reste intact.
 
 La tâche cron exécute `pg_dump` au sein du processus serveur. L'image de runtime
-officielle (`rebasepro/server`, voir [Auto-hébergement](/docs/deployment/self-hosting/))
+officielle (`corabase/server`, voir [Auto-hébergement](/docs/deployment/self-hosting/))
 inclut les outils clients de PostgreSQL 18 à cet effet.
 Partout ailleurs — un VPS, votre propre image —
 installez vous-même les outils clients (voir la section suivante).

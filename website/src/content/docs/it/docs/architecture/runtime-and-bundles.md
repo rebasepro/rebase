@@ -1,5 +1,5 @@
 ---
-sourceHash: 629e6ac8bc07c38d
+sourceHash: 676a0a688f1c126d
 title: Runtime e bundle
 sidebar_label: Runtime & Bundle
 description: Come un progetto Corabase si suddivide in un bundle di progetto e un runtime con versione, e perché questa separazione rende possibili aggiornamenti, app multi-repo e hosting gestito.
@@ -12,7 +12,7 @@ Un deployment di Corabase è composto da due elementi distinti:
 - **Il bundle** — il tuo progetto. Tabelle compilate, hook, funzioni e cron
   job, oltre a un manifest generato che descrive ciò di cui hanno bisogno.
 - **Il runtime** — il motore. `@corabase/server`, distribuito come immagine
-  container pubblicata `rebasepro/server`.
+  container pubblicata `corabase/server`.
 
 Vengono compilati, versionati e distribuiti separatamente. Questa singola
 decisione è ciò da cui deriva tutto il resto in questa pagina: poiché il motore
@@ -24,7 +24,7 @@ hai scritto.
 ```
   your repository                 built artifact              running container
   ───────────────                 ──────────────              ─────────────────
-  backend/schema/*.ts       ──►   dist-bundle/backend/schema/  ──►  rebasepro/server
+  backend/schema/*.ts       ──►   dist-bundle/backend/schema/  ──►  corabase/server
   backend/functions/*.ts          dist-bundle/backend/             + /bundle mounted
   corabase.json                     dist-bundle/manifest.json
 ```
@@ -94,7 +94,7 @@ costituisce un terzo tipo; dipende semplicemente dalla presenza o meno di
 
 ```bash
 cora start                       # locally
-docker run -v ./dist-bundle:/bundle rebasepro/server   # anywhere
+docker run -v ./dist-bundle:/bundle corabase/server   # anywhere
 ```
 
 `cora start` carica il bundle in-process, così che segnali e stack trace
@@ -132,7 +132,7 @@ Ecco perché aggiornare Corabase in un deployment self-hosted richiede solo una
 modifica del tag:
 
 ```yaml
-image: rebasepro/server:0.41.0   # a newer tag — your bundle is untouched
+image: corabase/server:0.41.0   # a newer tag — your bundle is untouched
 ```
 
 ## Lo sviluppo utilizza lo stesso percorso

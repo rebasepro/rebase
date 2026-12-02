@@ -1,5 +1,5 @@
 ---
-sourceHash: 9ce66b18ed5c4cbc
+sourceHash: 613a99e6d6b09cdb
 title: Auto-hospedagem
 sidebar_label: Auto-hospedagem
 description: Execute o Corabase em qualquer lugar com a imagem oficial de runtime e o bundle do seu projeto — Docker Compose, Fly, Railway ou uma VPS comum.
@@ -8,7 +8,7 @@ description: Execute o Corabase em qualquer lugar com a imagem oficial de runtim
 ## Visão geral
 
 Fazer auto-hospedagem do Corabase significa executar duas coisas: um banco de dados Postgres e a
-imagem oficial `rebasepro/server` com o bundle do seu projeto montado nela.
+imagem oficial `corabase/server` com o bundle do seu projeto montado nela.
 
 Não há **nenhuma imagem de aplicação para compilar**. Seu projeto viaja como um bundle,
 o runtime é publicado e atualizar o Corabase é uma alteração de tag em vez de uma
@@ -130,7 +130,7 @@ Para uma implantação real, prefira embutir ambos em uma imagem, o que também 
 o que é executado:
 
 ```dockerfile
-FROM rebasepro/server:0.41.0
+FROM corabase/server:0.41.0
 COPY dist-bundle /bundle
 ```
 
@@ -226,7 +226,7 @@ docker run --rm \
   -e CORABASE_PROVISION_SQL_OUT=/out/corabase.sql \
   -v "$PWD/out:/out" \
   -v "$PWD/dist-bundle:/bundle" \
-  "rebasepro/server:$CORABASE_VERSION"
+  "corabase/server:$CORABASE_VERSION"
 ```
 
 A imagem é executada com `NODE_ENV=production`, portanto esta execução é submetida às mesmas
@@ -336,7 +336,7 @@ contêineres funciona. Duas coisas que você deve configurar corretamente em qua
 
 ```toml
 [build]
-  dockerfile = "Dockerfile"   # FROM rebasepro/server:0.41.0 + COPY dist-bundle /bundle
+  dockerfile = "Dockerfile"   # FROM corabase/server:0.41.0 + COPY dist-bundle /bundle
 
 [http_service]
   internal_port = 8080
@@ -538,9 +538,11 @@ processos cooperativos. Consulte [Processos divididos](/docs/deployment/split-pr
 ## Atualização
 
 ```yaml
-image: rebasepro/server:0.41.0
+image: corabase/server:0.41.0
 ```
 
 Reinicie. Seu bundle permanece inalterado. Dentro de uma mesma versão major do contrato de runtime, um bundle que
 foi validado continuará funcionando — consulte
 [Compatibilidade](/docs/architecture/runtime-and-bundles/#compatibility).
+
+Até a 0.41 a imagem era `rebasepro/server`. Esse namespace do Docker Hub não existe mais, então um arquivo compose, um valor do chart ou um `FROM` de Dockerfile que ainda o nomeie precisa dizer `corabase/server`, qualquer que seja a versão.

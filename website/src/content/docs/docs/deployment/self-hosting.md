@@ -7,7 +7,7 @@ description: Run Corabase anywhere with the official runtime image and your proj
 ## Overview
 
 Self-hosting Corabase means running two things: a Postgres database, and the
-official `rebasepro/server` image with your project's bundle mounted into it.
+official `corabase/server` image with your project's bundle mounted into it.
 
 There is **no application image to build**. Your project travels as a bundle,
 the runtime is published, and upgrading Corabase is a tag change rather than a
@@ -130,7 +130,7 @@ For a real deployment, prefer baking both into an image, which also pins exactly
 what runs:
 
 ```dockerfile
-FROM rebasepro/server:0.41.0
+FROM corabase/server:0.41.0
 COPY dist-bundle /bundle
 ```
 
@@ -228,7 +228,7 @@ docker run --rm \
   -e CORABASE_PROVISION_SQL_OUT=/out/corabase.sql \
   -v "$PWD/out:/out" \
   -v "$PWD/dist-bundle:/bundle" \
-  "rebasepro/server:$CORABASE_VERSION"
+  "corabase/server:$CORABASE_VERSION"
 ```
 
 The image runs with `NODE_ENV=production`, so this run is held to the same
@@ -338,7 +338,7 @@ containers works. Two things to get right everywhere:
 
 ```toml
 [build]
-  dockerfile = "Dockerfile"   # FROM rebasepro/server:0.41.0 + COPY dist-bundle /bundle
+  dockerfile = "Dockerfile"   # FROM corabase/server:0.41.0 + COPY dist-bundle /bundle
 
 [http_service]
   internal_port = 8080
@@ -539,9 +539,13 @@ processes. See [Split processes](/docs/deployment/split-processes/).
 ## Upgrading
 
 ```yaml
-image: rebasepro/server:0.41.0
+image: corabase/server:0.41.0
 ```
 
 Restart. Your bundle is unchanged. Within a runtime contract major, a bundle that
 validated keeps working — see
 [Compatibility](/docs/architecture/runtime-and-bundles/#compatibility).
+
+Up to 0.41 the image was `rebasepro/server`. That Docker Hub namespace no longer exists, so a
+compose file, chart value or Dockerfile `FROM` that still names it has to say `corabase/server`,
+whatever the version.

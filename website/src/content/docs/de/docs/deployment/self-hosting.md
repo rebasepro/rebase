@@ -1,5 +1,5 @@
 ---
-sourceHash: 9ce66b18ed5c4cbc
+sourceHash: 613a99e6d6b09cdb
 title: Self-Hosting
 sidebar_label: Self-Hosting
 description: Führen Sie Corabase überall mit dem offiziellen Runtime-Image und Ihrem Projekt-Bundle aus – Docker Compose, Fly, Railway oder auf einem einfachen VPS.
@@ -7,7 +7,7 @@ description: Führen Sie Corabase überall mit dem offiziellen Runtime-Image und
 
 ## Übersicht
 
-Das Self-Hosting von Corabase bedeutet, dass zwei Dinge ausgeführt werden: eine Postgres-Datenbank und das offizielle `rebasepro/server`-Image, in das das Bundle Ihres Projekts eingebunden ist.
+Das Self-Hosting von Corabase bedeutet, dass zwei Dinge ausgeführt werden: eine Postgres-Datenbank und das offizielle `corabase/server`-Image, in das das Bundle Ihres Projekts eingebunden ist.
 
 Es muss **kein Anwendungs-Image gebaut werden**. Ihr Projekt wird als Bundle übertragen, die Runtime ist veröffentlicht, und ein Upgrade von Corabase ist lediglich eine Änderung des Tags statt eines Rebuilds. Siehe [Runtime und Bundles](/docs/architecture/runtime-and-bundles/) für die Gründe dieser Aufteilung.
 
@@ -84,7 +84,7 @@ Da sie bereits vorhanden sind, können Sie das Bundle schreibgeschützt (read-on
 Für einen echten Produktiveinsatz empfiehlt es sich, beides in ein Image zu packen, was zudem exakt festlegt, was ausgeführt wird:
 
 ```dockerfile
-FROM rebasepro/server:0.41.0
+FROM corabase/server:0.41.0
 COPY dist-bundle /bundle
 ```
 
@@ -137,7 +137,7 @@ docker run --rm \
   -e CORABASE_PROVISION_SQL_OUT=/out/corabase.sql \
   -v "$PWD/out:/out" \
   -v "$PWD/dist-bundle:/bundle" \
-  "rebasepro/server:$CORABASE_VERSION"
+  "corabase/server:$CORABASE_VERSION"
 ```
 
 Das Image läuft mit `NODE_ENV=production`, sodass dieser Lauf denselben Umgebungsprüfungen unterliegt wie der Server – einschließlich `CORS_ORIGINS` oder `FRONTEND_URL` –, auch wenn er keine Anfragen bedient.
@@ -200,7 +200,7 @@ Die Runtime ist ein gewöhnlicher Container, der auf `$PORT` lauscht, sodass all
 
 ```toml
 [build]
-  dockerfile = "Dockerfile"   # FROM rebasepro/server:0.41.0 + COPY dist-bundle /bundle
+  dockerfile = "Dockerfile"   # FROM corabase/server:0.41.0 + COPY dist-bundle /bundle
 
 [http_service]
   internal_port = 8080
@@ -331,7 +331,9 @@ Alles oben Beschriebene läuft in einem einzigen Container, der das gesamte Proj
 ## Upgrade durchführen
 
 ```yaml
-image: rebasepro/server:0.41.0
+image: corabase/server:0.41.0
 ```
 
 Starten Sie den Container neu. Ihr Bundle bleibt unverändert. Innerhalb einer Major-Version des Runtime-Contracts funktioniert ein zuvor validiertes Bundle weiterhin – siehe [Kompatibilität](/docs/architecture/runtime-and-bundles/#compatibility).
+
+Bis 0.41 hieß das Image `rebasepro/server`. Diesen Docker-Hub-Namespace gibt es nicht mehr: Eine Compose-Datei, ein Chart-Wert oder ein `FROM` im Dockerfile, das ihn noch nennt, muss `corabase/server` angeben, unabhängig von der Version.

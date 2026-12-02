@@ -370,7 +370,7 @@ no usable credential refuses to boot. See
 | `PSQL_PATH` | Override the `psql` binary that `cora db restore --clean` runs to make the restore one transaction. | — |
 | `PG_DUMPALL_PATH` | Where `pg_dumpall` lives, when it is not on `PATH`. Without it — and without the PostgreSQL client tools installed — a globals backup fails with an error naming this variable. | — |
 
-The official runtime image (`rebasepro/server`) ships the PostgreSQL 18 client
+The official runtime image (`corabase/server`) ships the PostgreSQL 18 client
 tools, so a scheduled backup runs in it against any server up to Postgres 18.
 Outside the image, install them yourself (`apt-get install postgresql-client-18`,
 `brew install libpq`).

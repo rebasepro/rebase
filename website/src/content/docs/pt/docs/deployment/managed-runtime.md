@@ -1,5 +1,5 @@
 ---
-sourceHash: 5ac967bcea37d18b
+sourceHash: 4f5c99e7dc7061a1
 title: Runtime de backend gerenciado
 sidebar_label: Runtime Gerenciado
 description: O que um backend com runtime "managed" pode e não pode fazer no Corabase Cloud — pacotes e binários, memória e CPU, limites de tempo e tamanhos de corpo, o sistema de arquivos, estado em memória, segredos, armazenamento para arquivos gerados e rede de saída.
@@ -15,7 +15,7 @@ Um aplicativo de backend declarado desta forma no `corabase.json` é executado n
 }
 ```
 
-Gerenciado significa que você envia um bundle, não uma imagem. O comando `cora cloud deploy` compila suas tabelas, `backend/functions/` e crons no `dist-bundle`, faz o upload dele e o Corabase Cloud o inicializa na imagem publicada `rebasepro/server`. Você nunca precisa escrever um Dockerfile e também não pode alterar o conteúdo da imagem. Esta página lista o que isso permite, para que você possa planejar uma funcionalidade antes de desenvolvê-la.
+Gerenciado significa que você envia um bundle, não uma imagem. O comando `cora cloud deploy` compila suas tabelas, `backend/functions/` e crons no `dist-bundle`, faz o upload dele e o Corabase Cloud o inicializa na imagem publicada `corabase/server`. Você nunca precisa escrever um Dockerfile e também não pode alterar o conteúdo da imagem. Esta página lista o que isso permite, para que você possa planejar uma funcionalidade antes de desenvolvê-la.
 
 Os números aqui apresentados provêm do runtime e da plataforma como são hoje. Alguns são ajustes que você pode alterar, e a página indica quais são. As poucas coisas que ainda não estão garantidas estão reunidas [ao final](#ainda-não-prometido).
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 6f542bdd9ab97bb5
+sourceHash: 8e35578a2d8b7d5e
 title: Entorno y Configuración
 sidebar_label: Configuración
 description: Todas las variables de entorno y opciones de configuración para proyectos de Corabase.
@@ -369,7 +369,7 @@ credenciales válidas impedirá el arranque. Consulta
 | `PSQL_PATH` | Sobrescribe la ruta al binario `psql` que ejecuta `cora db restore --clean` para realizar la restauración en una sola transacción. | — |
 | `PG_DUMPALL_PATH` | Ubicación de `pg_dumpall`, si no se encuentra en el `PATH`. Sin él —y sin las herramientas de cliente de PostgreSQL instaladas— una copia de seguridad de variables globales fallará indicando esta variable. | — |
 
-La imagen de runtime oficial (`rebasepro/server`) incluye las herramientas de cliente
+La imagen de runtime oficial (`corabase/server`) incluye las herramientas de cliente
 de PostgreSQL 18, por lo que una copia de seguridad programada puede ejecutarse en ella contra cualquier servidor hasta Postgres 18.
 Fuera de dicha imagen, debes instalarlas manualmente (`apt-get install postgresql-client-18`,
 `brew install libpq`).

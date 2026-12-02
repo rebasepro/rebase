@@ -1,5 +1,5 @@
 ---
-sourceHash: 5ac967bcea37d18b
+sourceHash: 4f5c99e7dc7061a1
 title: Verwaltete Backend-Runtime
 sidebar_label: Managed Runtime
 description: Was ein Backend mit der Runtime "managed" auf Corabase Cloud tun kann und was nicht — Pakete und Binärdateien, Arbeitsspeicher und CPU, Timeouts und Body-Größen, das Dateisystem, Zustand im Speicher, Secrets, Speicher für generierte Dateien und ausgehender Netzwerkverkehr.
@@ -15,7 +15,7 @@ Eine Backend-App, die in `corabase.json` wie folgt deklariert ist, läuft auf de
 }
 ```
 
-Managed bedeutet, dass Sie ein Bundle ausliefern, kein Image. `cora cloud deploy` baut Ihre Tabellen, `backend/functions/` und Crons in `dist-bundle`, lädt es hoch, und Corabase Cloud startet es auf dem veröffentlichten `rebasepro/server`-Image. Sie schreiben niemals ein Dockerfile und können auch nicht ändern, was sich im Image befindet. Diese Seite listet auf, was dadurch möglich ist, damit Sie ein Feature planen können, bevor Sie es erstellen.
+Managed bedeutet, dass Sie ein Bundle ausliefern, kein Image. `cora cloud deploy` baut Ihre Tabellen, `backend/functions/` und Crons in `dist-bundle`, lädt es hoch, und Corabase Cloud startet es auf dem veröffentlichten `corabase/server`-Image. Sie schreiben niemals ein Dockerfile und können auch nicht ändern, was sich im Image befindet. Diese Seite listet auf, was dadurch möglich ist, damit Sie ein Feature planen können, bevor Sie es erstellen.
 
 Die Zahlen hier stammen aus dem aktuellen Stand der Runtime und der Plattform. Einige sind Stellschrauben, die Sie anpassen können, und diese Seite gibt an, welche das sind. Die wenigen Dinge, die derzeit noch nicht zugesichert werden, sind [am Ende](#bislang-noch-nicht-zugesichert) aufgeführt.
 

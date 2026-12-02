@@ -1,5 +1,5 @@
 ---
-sourceHash: 629e6ac8bc07c38d
+sourceHash: 676a0a688f1c126d
 title: Runtime et bundles
 sidebar_label: Runtime & Bundles
 description: Comment un projet Corabase se divise en un bundle de projet et un runtime versionné, et pourquoi cette séparation est ce qui rend possibles les mises à niveau, les applications multi-dépôts et l'hébergement infogéré.
@@ -12,7 +12,7 @@ Un déploiement Corabase est composé de deux éléments, et non d'un seul :
 - **Le bundle** — votre projet. Les tables compilées, hooks, fonctions et tâches
   cron, accompagnés d'un manifeste généré décrivant leurs besoins.
 - **Le runtime** — le moteur. `@corabase/server`, distribué sous la forme de
-  l'image de conteneur publiée `rebasepro/server`.
+  l'image de conteneur publiée `corabase/server`.
 
 Ils sont construits, versionnés et livrés séparément. C'est de cette unique décision
 que découle tout le reste de cette page : le moteur n'étant pas intégré directement
@@ -23,7 +23,7 @@ sans avoir à recompiler quoi que ce soit de ce que vous avez écrit.
 ```
   your repository                 built artifact              running container
   ───────────────                 ──────────────              ─────────────────
-  backend/schema/*.ts       ──►   dist-bundle/backend/schema/  ──►  rebasepro/server
+  backend/schema/*.ts       ──►   dist-bundle/backend/schema/  ──►  corabase/server
   backend/functions/*.ts          dist-bundle/backend/             + /bundle mounted
   corabase.json                     dist-bundle/manifest.json
 ```
@@ -92,7 +92,7 @@ ou non de `entry.tables`.
 
 ```bash
 cora start                       # locally
-docker run -v ./dist-bundle:/bundle rebasepro/server   # anywhere
+docker run -v ./dist-bundle:/bundle corabase/server   # anywhere
 ```
 
 `cora start` charge le bundle in-process, de sorte que les signaux et les
@@ -131,7 +131,7 @@ C'est pourquoi la mise à niveau de Corabase dans un déploiement auto-hébergé
 à un simple changement de tag :
 
 ```yaml
-image: rebasepro/server:0.41.0   # a newer tag — your bundle is untouched
+image: corabase/server:0.41.0   # a newer tag — your bundle is untouched
 ```
 
 ## Le développement utilise le même chemin

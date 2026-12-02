@@ -1,5 +1,5 @@
 ---
-sourceHash: 92684f3beeb9b1b2
+sourceHash: 48f866c8185c8c37
 title: Divisão em vários processos
 sidebar_label: Dividir Processos
 description: Execute um bundle como vários processos cooperantes — uma API, uma camada de funções, um worker — a partir da mesma imagem de runtime publicada, para que uma função customizada pesada deixe de competir com a API de dados.
@@ -71,7 +71,7 @@ Dois serviços a partir de uma imagem, um bundle e um banco de dados:
 ```yaml
 services:
   api:
-    image: rebasepro/server:latest
+    image: corabase/server:latest
     environment:
       CORABASE_ROLE: api
       CORABASE_FUNCTIONS_UPSTREAM: http://functions:8080
@@ -85,7 +85,7 @@ services:
       - "8080:8080"
 
   functions:
-    image: rebasepro/server:latest
+    image: corabase/server:latest
     environment:
       CORABASE_ROLE: functions
       CORABASE_MIGRATE_ON_BOOT: none

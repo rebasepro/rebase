@@ -1,5 +1,5 @@
 ---
-sourceHash: 9327212ea7f28bcd
+sourceHash: 8364bb4812f94de4
 title: Fazendo deploy do Corabase na Hetzner Cloud
 description: Faça o deploy de um projeto Corabase em um servidor Hetzner Cloud com seu próprio arquivo Docker Compose e Caddy para HTTPS, ou provisione-o com Terraform, para hospedagem baseada na UE.
 sidebar_label: Hetzner Cloud
@@ -113,7 +113,7 @@ ssh root@<server-ip> 'cd /opt/my-app && docker compose restart api'
 
 Copiar um diretório manualmente para a máquina funciona bem para um único servidor. Além disso, use uma das abordagens que não dependem desse processo:
 
-- **Gere uma imagem com ele integrado.** `FROM rebasepro/server:0.41.0`, depois `COPY --chown=node:node dist-bundle /bundle`, e faça o deploy alterando a tag.
+- **Gere uma imagem com ele integrado.** `FROM corabase/server:0.41.0`, depois `COPY --chown=node:node dist-bundle /bundle`, e faça o deploy alterando a tag.
 - **Disponibilize-o via HTTP.** Defina `CORABASE_BUNDLE_URL` e o runtime buscará e descompactará o bundle a cada inicialização. O módulo Terraform abaixo faz isso, e o Helm chart utiliza o mesmo mecanismo.
 
 ## Terraform

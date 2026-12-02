@@ -1,5 +1,5 @@
 ---
-sourceHash: 6f542bdd9ab97bb5
+sourceHash: 8e35578a2d8b7d5e
 title: Environnement & Configuration
 sidebar_label: Configuration
 description: Toutes les variables d'environnement et options de configuration pour les projets Corabase.
@@ -371,7 +371,7 @@ identifiant exploitable refuse de démarrer. Voir
 | `PSQL_PATH` | Remplace le binaire `psql` exécuté par `cora db restore --clean` pour faire de la restauration une transaction unique. | — |
 | `PG_DUMPALL_PATH` | Emplacement de `pg_dumpall`, lorsqu'il n'est pas dans le `PATH`. Sans cela — et sans les outils clients PostgreSQL installés —, une sauvegarde des données globales échoue avec une erreur mentionnant cette variable. | — |
 
-L'image de runtime officielle (`rebasepro/server`) intègre les outils clients
+L'image de runtime officielle (`corabase/server`) intègre les outils clients
 PostgreSQL 18, une sauvegarde planifiée y tourne donc contre tout serveur jusqu'à Postgres 18.
 Hors de l'image, installez-les vous-même (`apt-get install postgresql-client-18`,
 `brew install libpq`).

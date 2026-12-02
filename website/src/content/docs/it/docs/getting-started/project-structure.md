@@ -1,5 +1,5 @@
 ---
-sourceHash: 70851da4ff7a78d4
+sourceHash: 4379d7f2b27346a2
 title: Struttura del progetto
 sidebar_label: Struttura del progetto
 description: "Il layout di un progetto Corabase — le tabelle in backend/schema, i moduli di backend letti dal runtime e le personalizzazioni del pannello di amministrazione in frontend/src/cms — con e senza il pannello."
@@ -17,7 +17,7 @@ Ciascuno di essi ha un significato specifico qui, e la maggior parte ha un signi
 - **Studio** — la metà per sviluppatori del pannello di amministrazione: console SQL, policy
   RLS, diagramma dello schema, branch, log. La stessa app utilizzata dal team editoriale,
   accessibile tramite un selettore.
-- **Runtime gestito** — l'immagine pubblicata `rebasepro/server` avvia il tuo
+- **Runtime gestito** — l'immagine pubblicata `corabase/server` avvia il tuo
   progetto. Non scrivi alcun file server e ottieni gli aggiornamenti del runtime senza
   dover ricompilare. L'alternativa è `cora eject`, descritta di seguito.
 - **Bundle** — ciò che produce `cora build`: le tue tabelle, funzioni e cron job,
@@ -97,7 +97,7 @@ a `plugins` in `frontend/vite.config.ts`.
 
 :::note[Non esiste un `backend/src/index.ts`]
 E nessun `Dockerfile`. Un progetto generato tramite scaffolding dichiara `runtime: "managed"` in
-`corabase.json`, il che significa che l'**immagine pubblicata `rebasepro/server` avvia il tuo
+`corabase.json`, il che significa che l'**immagine pubblicata `corabase/server` avvia il tuo
 progetto come un bundle** — lo stesso artefatto sia in caso di self-hosting sia di deploy
 su Corabase Cloud. La configurazione del server avviene tramite `corabase.json`, i file in
 `backend/` e le variabili d'ambiente, invece di scrivere un punto di ingresso (entry point).
@@ -210,7 +210,7 @@ un unico valore senza doverlo scrivere tre volte.
 ## Backend (`backend/`)
 
 Non c'è alcun file server da leggere, ed è così per progettazione: un progetto generato
-tramite scaffolding dichiara `runtime: "managed"`, quindi l'immagine pubblicata `rebasepro/server` avvia
+tramite scaffolding dichiara `runtime: "managed"`, quindi l'immagine pubblicata `corabase/server` avvia
 il progetto. La directory `backend/` contiene il codice che il runtime rileva:
 
 | Percorso | Descrizione |
