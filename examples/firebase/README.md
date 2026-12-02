@@ -1,6 +1,6 @@
 # Firebase example
 
-A React app exercising the `@corabase/firebase` adapter — `RebaseFirebaseApp`,
+A React app exercising the `@corabase/firebase` adapter — `CorabaseFirebaseApp`,
 a `FirebaseAccessGate`, and four collections (`blog`, `demo`, `products`,
 `users`).
 
@@ -32,7 +32,7 @@ example through the workspace filter:
 ```bash
 # From the repo root
 pnpm install
-pnpm --filter rebase-firebase-example dev
+pnpm --filter corabase-firebase-example dev
 ```
 
 Or from this folder, after the root install:

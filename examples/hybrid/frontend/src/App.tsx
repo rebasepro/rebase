@@ -11,13 +11,13 @@ import uiConfig from "./cms/ui-config.json";
 
 // One client for the page: the default data source, the Postgres tables the
 // backend serves at /api/schema/tables.
-const rebaseClient = createCorabaseClient({
+const corabaseClient = createCorabaseClient({
     baseUrl: import.meta.env.VITE_API_URL,
     auth: { authFlowMode: "cookie" }
 });
 
 export function App() {
-    const authController = useCorabaseAuthController({ client: rebaseClient });
+    const authController = useCorabaseAuthController({ client: corabaseClient });
 
     // The second data source: Firestore, straight from the browser. Its key
     // is what `dataSource: "firestore"` in cms/events.ts names.
@@ -26,7 +26,7 @@ export function App() {
     return (
         <ErrorBoundary fullPage>
             <Corabase
-                client={rebaseClient}
+                client={corabaseClient}
                 dataSources={[firestoreSource]}
                 authController={authController}
             >

@@ -4,7 +4,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/instrument-sans";
 import "@fontsource/jetbrains-mono";
 
-import { FirebaseAccessGate, FirebaseUserWrapper, RebaseFirebaseApp } from "@corabase/firebase";
+import { FirebaseAccessGate, FirebaseUserWrapper, CorabaseFirebaseApp } from "@corabase/firebase";
 import { demoCollection } from "./collections/demo";
 import { productsCollection } from "./collections/products";
 import { blogCollection } from "./collections/blog";
@@ -39,7 +39,7 @@ function App() {
         demoCollection
     ], []);
 
-    return <RebaseFirebaseApp
+    return <CorabaseFirebaseApp
         name={"My demo app"}
         collections={collections}
         firebaseConfig={firebaseConfig}

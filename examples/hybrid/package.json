@@ -1,5 +1,5 @@
 {
-    "name": "rebase-hybrid-example",
+    "name": "corabase-hybrid-example",
     "version": "0.0.1",
     "private": true,
     "description": "Postgres tables and a Firestore collection in one Corabase admin, referencing each other.",
