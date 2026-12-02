@@ -666,8 +666,10 @@ const CANONICAL_TO_REST
 const COLUMN_BRAND
 const CORABASE_ADMIN_REQUEST_ROLE
 const CORABASE_ADMIN_ROLE
+const CORABASE_FUNCTION_SCHEMA
 const CORABASE_SCHEMA
 const CORABASE_STORAGE_REFERENCE_SCHEME
+const CORABASE_TABLE_SCHEMA
 const DATA_PLANE_SCOPES
 const DEFAULT_CAPABILITIES { filterOperators, filterableRelationKinds, key, label, relationAggregateSorts, supportsColumnTypes, supportsRLS, supportsRealtime, supportsReferences, supportsRelationFieldFilters, supportsRelations, supportsSQLAdmin, supportsSchemaAdmin, supportsSubcollections, supportsVectors }
 const DEFAULT_COMMIT_PATHS { schemaFile }
@@ -723,6 +725,7 @@ const NULL_OPS
 const POLICY_EXPRESSION_KINDS
 const POSTGRES_CAPABILITIES { filterOperators, filterableRelationKinds, key, label, relationAggregateSorts, supportsColumnTypes, supportsRLS, supportsRealtime, supportsReferences, supportsRelationFieldFilters, supportsRelations, supportsSQLAdmin, supportsSchemaAdmin, supportsSubcollections, supportsVectors }
 const PRECOMPRESS_MIN_BYTES
+const PREVIOUS_CORABASE_TABLE_SCHEMA
 const PRE_CORA_RUNTIME_CONTRACT
 const PUBLIC_STORAGE_PREFIX
 const REBASE_ADMIN_REQUEST_ROLE
@@ -870,6 +873,8 @@ function pgEnum
 function queue
 function registerDataSourceCapabilities
 function registerResourceKind
+function replaceSchemaReferences
+function requalifySchemaReferences
 function reservedPrefixFor
 function resetDeclaredQueueConsumers
 function resetDeclaredResources
@@ -890,6 +895,7 @@ function rewriteLegacySchemaRlsFunctions
 function rewriteRebaseRlsFunctions
 function roleNameProblem
 function rulePatches
+function scanSchemaReferences
 function scopeAcceptsTarget
 function scopeGrants
 function scopeGrantsAny
@@ -1247,6 +1253,7 @@ interface SchemaCommitPaths { schemaFile }
 interface SchemaEditingAdmin { describeUnmappedTables, planSchemaChange, planSchemaReconcile }
 interface SchemaReconcileColumn { blocksInserts, collection, column, rowsWithValue, table }
 interface SchemaReconcilePlan { digest, dropped, problems, relaxed, statements, undeclared }
+interface SchemaReference { call, name, quoted, schema, start }
 interface SchemaTablesOptions { signal }
 interface ScopeDefinition { description, label, target }
 interface ScopeDescription { description, label }

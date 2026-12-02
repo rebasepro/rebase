@@ -125,7 +125,7 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 | 1 | `corabase` range in `corabase.json` | the user's project | CLI at build | project states which runtimes it accepts |
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **backward compatible** where the layout allows — format 3 refuses formats 1 and 2 |
 | 3 | `RUNTIME_CONTRACT_VERSION` | same file | same file | **exact match, both directions** |
-| 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | at boot, against `cora.schema_meta` | **forward only** — new runtime migrates old databases |
+| 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | at boot, against `corabase.schema_meta` | **forward only** — new runtime migrates old databases |
 | 5 | `manifest.schemaVersion` | emitted by `cora build` | sent by the SDK as `x-corabase-schema` when configured | advisory — identifies which schema a client was built against |
 | 6 | Derived database identifiers | `contracts/derived-names.txt` | `pnpm check:derived-names` | **frozen** — a name a release emitted is never re-derived |
 
@@ -185,7 +185,7 @@ contract 2 is refused and told to rebuild with `cora build`.
 
 ### 4 — `AUTH_SCHEMA_VERSION` (currently 2)
 
-Stamped into `cora.schema_meta` and compared at boot. A runtime **refuses to
+Stamped into `corabase.schema_meta` and compared at boot. A runtime **refuses to
 start** against a database migrated by a newer framework version, rather than
 operating on a shape it does not understand — during a rolling deploy that is
 the difference between half the fleet erroring and half the fleet corrupting.
@@ -337,7 +337,7 @@ later must not end up with two schemas.
 
 ## What is *not* frozen
 
-Said plainly, so nobody infers a promise that was never made:
+<span class="since-badge" data-since="0.42">Since 0.42</span> Said plainly, so nobody infers a promise that was never made:
 
 - The authored TypeScript API — `defineTable` and `customizeTable`, `initializeCorabaseBackend`
   options, admin props, SDK method names. 0.31 replaced collections with tables in a
@@ -349,8 +349,10 @@ Said plainly, so nobody infers a promise that was never made:
   `packages/client/src/index.ts` carries a note explaining that its export list
   is curated precisely so an internal export cannot become public by accident.
 - The database schema of *your* tables. That is yours; Corabase only owns the
-  `cora` schema, with `rebase` beside it once a database has moved from that
-  name (0.40) — the compatibility schema holding the old names — and, on a
+  `corabase` schema (its tables) and the `cora` schema (its SQL helper
+  functions, and the views that keep `cora.<table>` answering), with `rebase`
+  beside them once a database has moved from that name (0.40) — the
+  compatibility schema holding the old names — and, on a
   database provisioned before 0.13, the old `auth` schema until boot retires it.
 
 ## The gates that hold these
