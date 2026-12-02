@@ -79,7 +79,7 @@ beforeAll(async () => {
         "    environment:",
         "      POSTGRES_USER: cora_app",
         "      POSTGRES_PASSWORD: changeme",
-        "      POSTGRES_DB: rebase",
+        "      POSTGRES_DB: corabase",
         "    ports:",
         `      - "${port}:5432"`,
         ""
@@ -140,7 +140,7 @@ describe("with the remembered container stopped", () => {
 
         await expectStartedOnStderr(stderr);
         expect(stdout).toHaveLength(1);
-        expect(stdout[0]).toMatch(new RegExp(`^postgresql://cora_app:changeme@127\\.0\\.0\\.1:${port}/rebase\\?`));
+        expect(stdout[0]).toMatch(new RegExp(`^postgresql://cora_app:changeme@127\\.0\\.0\\.1:${port}/corabase\\?`));
     }, 120_000);
 
     // The driver refuses `--dry-rn`, and used to be asked only after the

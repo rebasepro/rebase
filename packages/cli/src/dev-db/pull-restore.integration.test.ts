@@ -38,7 +38,7 @@ let base = "";
 let work = "";
 
 /** A database's URL on the container, by name. */
-const url = (database: string, user = "rebase", password = "rebase") =>
+const url = (database: string, user = "corabase", password = "corabase") =>
     `postgresql://${user}:${password}@127.0.0.1:${new URL(base).port}/${database}?sslmode=disable`;
 
 /** The same server's URL for another database on it. */
@@ -78,7 +78,7 @@ async function imageForLocalClient(): Promise<string> {
     return major >= 18 ? "postgres:18-alpine" : `postgres:${major}-alpine`;
 }
 
-/** Run `image` as `name` on a random local port: the URL of its `rebase` database, once a query answers there. */
+/** Run `image` as `name` on a random local port: the URL of its `corabase` database, once a query answers there. */
 async function startPostgres(name: string, image: string): Promise<string> {
     process.once("exit", () => spawnSync("docker", ["rm", "-f", "-v", name], { stdio: "ignore" }));
     await execa("docker", [
@@ -134,8 +134,8 @@ beforeEach(async () => {
     const tag = crypto.randomUUID().slice(0, 8);
     const source = `src_${tag}`;
     const target = `dst_${tag}`;
-    await sql("rebase", `CREATE DATABASE ${source}`);
-    await sql("rebase", `CREATE DATABASE ${target}`);
+    await sql("corabase", `CREATE DATABASE ${source}`);
+    await sql("corabase", `CREATE DATABASE ${target}`);
     await sql(source, SOURCE);
 
     // The local database: an older copy of the same project, then the things a
@@ -205,7 +205,7 @@ describe("restoreCopy", () => {
     it("leaves the local database as it was when it cannot be emptied, and does not send you round again", async () => {
         // A role that may connect but owns nothing it would have to drop.
         const target = new URL(plan.target).pathname.slice(1);
-        await sql("rebase", "DO $$ BEGIN CREATE ROLE pull_reader LOGIN PASSWORD 'reader'; EXCEPTION WHEN duplicate_object THEN NULL; END $$");
+        await sql("corabase", "DO $$ BEGIN CREATE ROLE pull_reader LOGIN PASSWORD 'reader'; EXCEPTION WHEN duplicate_object THEN NULL; END $$");
         await sql(target, "GRANT USAGE ON SCHEMA public, cora, scratch TO pull_reader");
 
         const outcome = await restoreCopy({ ...plan, target: url(target, "pull_reader", "reader") }, dumpFile);
