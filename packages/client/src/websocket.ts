@@ -186,12 +186,12 @@ const OUTAGE_REPORT_AFTER_MS = 14_000;
 
 /**
  * What this client opts into when it opens the socket, named on the URL as
- * `?rebase_caps=` — the server's `socket-opt-ins.ts` says what each one does.
+ * `?corabase_caps=` — the server's `socket-opt-ins.ts` says what each one does.
  * A server that knows them answers with a `hello` listing the ones it will
  * honour; an older one ignores the parameter, sends no `hello`, and the
  * client goes on as it did before there were any.
  */
-const SOCKET_OPT_IN_PARAM = "rebase_caps";
+const SOCKET_OPT_IN_PARAM = "corabase_caps";
 const SOCKET_OPT_INS = ["heartbeat", "channel_seq", "cancel_sql", "ping"];
 
 /**

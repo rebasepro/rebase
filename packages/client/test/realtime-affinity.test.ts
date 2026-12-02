@@ -60,7 +60,7 @@ describe("realtime affinity", () => {
 
         expect(dialled[0]).toMatch(/^ws:\/\/localhost:3000\?/);
         expect(affinityOf(dialled[0])).toEqual(["ROOM-1"]);
-        expect(new URL(dialled[0]).searchParams.get("rebase_caps")).toContain("heartbeat");
+        expect(new URL(dialled[0]).searchParams.get("corabase_caps")).toContain("heartbeat");
         client.close();
     });
 
@@ -123,7 +123,7 @@ describe("realtime affinity", () => {
         });
 
         client.ws?.ensureConnected();
-        expect(dialled[0]).toMatch(/^wss:\/\/host\.example\/\?affinity=HAND&other=1&rebase_caps=/);
+        expect(dialled[0]).toMatch(/^wss:\/\/host\.example\/\?affinity=HAND&other=1&corabase_caps=/);
 
         client.ws?.disconnect();
         client.realtime.setAffinity("ROOM-1");

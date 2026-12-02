@@ -55,7 +55,7 @@ describe("heartbeats", () => {
         await jest.advanceTimersByTimeAsync(20);
         const url = new URL(server.current!.url);
         expect(url.pathname).toBe("/ws");
-        expect(url.searchParams.get("rebase_caps")?.split(",")).toEqual(expect.arrayContaining(["heartbeat", "channel_seq"]));
+        expect(url.searchParams.get("corabase_caps")?.split(",")).toEqual(expect.arrayContaining(["heartbeat", "channel_seq"]));
     });
 
     it("redials after two missed beats, and the subscription is sent again", async () => {

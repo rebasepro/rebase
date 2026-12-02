@@ -30,7 +30,7 @@ export interface WsRealtimeService extends RealtimeProvider {
      */
     rescopeClient(clientId: string, authContext: unknown): Promise<void>;
     /**
-     * What the client opted into when it opened the socket (`?rebase_caps=`).
+     * What the client opted into when it opened the socket (`?corabase_caps=`, or the old `?rebase_caps=`).
      * Optional: a provider that sends nothing depending on one ignores them.
      */
     setClientOptIns?(clientId: string, optIns: ReadonlySet<string>): void;

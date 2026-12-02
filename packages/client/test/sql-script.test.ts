@@ -182,7 +182,7 @@ describe("readSqlScriptResult", () => {
 
 /**
  * Cancelling a console run. The client asks for `cancel_sql` when it opens the
- * socket (`?rebase_caps=…,cancel_sql`), and a server that takes `CANCEL_SQL`
+ * socket (`?corabase_caps=…,cancel_sql`), and a server that takes `CANCEL_SQL`
  * lists it in its `hello`; only to such a server does an aborted run send one,
  * naming the run by its `requestId`. Against any server the run's promise
  * rejects at once with the signal's reason, so the console is never left
@@ -226,7 +226,7 @@ describe("runSqlScript with a signal", () => {
 
     it("asks for cancel_sql on the socket URL, beside the other opt-ins", async () => {
         const ws = await connected();
-        const asked = new URL(ws.url).searchParams.get("rebase_caps")?.split(",");
+        const asked = new URL(ws.url).searchParams.get("corabase_caps")?.split(",");
         expect(asked).toEqual(expect.arrayContaining(["heartbeat", "channel_seq", "cancel_sql"]));
     });
 
