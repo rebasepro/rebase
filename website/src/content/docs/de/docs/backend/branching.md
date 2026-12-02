@@ -1,5 +1,5 @@
 ---
-sourceHash: 848d90fff78f92f8
+sourceHash: 42cb4e56e700d198
 title: Datenbank-Branching
 sidebar_label: Branching
 description: Erstellen Sie isolierte Datenbank-Branches für Entwicklung, Staging und Tests mithilfe von PostgreSQLs CREATE DATABASE ... TEMPLATE – sofortige, originalgetreue Kopien ohne Ausfallzeiten.
@@ -224,6 +224,7 @@ postgresql://user:pass@localhost:5432/rb_dev_sandbox
 ---
 
 ## Einen Branch überprüfen und mergen
+<span class="since-badge" data-since="0.42">Seit 0.42</span>
 
 Auf einem Branch kann ein Agent oder eine Migration, bei der Sie sich nicht sicher sind, eine Datenbank ändern, ohne die tatsächliche Datenbank zu berühren. Bevor irgendetwas davon die Datenbank erreicht, aus der der Branch erstellt wurde, können Sie in [Studio](/docs/studio/) sehen, was geändert wurde, und es mergen: Öffnen Sie **Branches** und wählen Sie einen aus.
 
@@ -232,7 +233,7 @@ Auf einem Branch kann ein Agent oder eine Migration, bei der Sie sich nicht sich
 
 Das Überprüfen eines Branches erfordert den Scope `database:write`, der SQL als Datenbankeigentümer ausführt: Die Stichproben sind Zeilen beider Datenbanken, die außerhalb der Row-Level Security gelesen werden. `database:read` listet Branches auf, liest jedoch nicht deren Zeilen.
 
-Derselbe Diff ist über `cora db branch diff <name>` im Terminal, `GET /api/admin/branches/<name>/diff` über HTTP, das MCP-Tool <span class="since-badge" data-since="0.42">Seit 0.42</span> `corabase_db_branch_diff` sowie `admin.diffBranch(name)` im Code abrufbar. Corabase-eigene Tabellen (Sessions, History, die Branch-Registry) werden dabei ausgelassen.
+Derselbe Diff ist über `cora db branch diff <name>` im Terminal, `GET /api/admin/branches/<name>/diff` über HTTP, das MCP-Tool `corabase_db_branch_diff` sowie `admin.diffBranch(name)` im Code abrufbar. Corabase-eigene Tabellen (Sessions, History, die Branch-Registry) werden dabei ausgelassen.
 
 ### Welche Seite eine Zeile geändert hat
 

@@ -260,7 +260,7 @@ database, so `list` shows it from any checkout.
 
 Branches are ordinary PostgreSQL databases named after the branch with an `rb_` prefix, so `dev_sandbox` above is the database `rb_dev_sandbox` on the same server.
 
-Creating a branch does **not** change which database your project talks to. `cora db branch create` makes the copy and stops there; nothing writes to `.env`, and the next `cora dev` still uses the database it used before. To work against a branch, switch to it with `cora db branch switch <name>`, as above. To reach it from anything that is not a `corabase` command, its connection string is the one you already have with the database name swapped:
+Creating a branch does **not** change which database your project talks to. `cora db branch create` makes the copy and stops there; nothing writes to `.env`, and the next `cora dev` still uses the database it used before. To work against a branch, switch to it with `cora db branch switch <name>`, as above. To reach it from anything that is not a `cora` command, its connection string is the one you already have with the database name swapped:
 
 ```bash
 postgresql://user:pass@localhost:5432/rb_dev_sandbox
@@ -269,6 +269,7 @@ postgresql://user:pass@localhost:5432/rb_dev_sandbox
 ---
 
 ## Reviewing and merging a branch
+<span class="since-badge" data-since="0.42">Since 0.42</span>
 
 A branch is where an agent, or a migration you are not sure of, can change a
 database without touching the real one. Before any of it reaches the database
@@ -291,7 +292,7 @@ row-level security. `database:read` lists branches but does not read their
 rows.
 
 The same diff is `cora db branch diff <name>` in a terminal, `GET
-/api/admin/branches/<name>/diff` over HTTP, the <span class="since-badge" data-since="0.42">Since 0.42</span> `corabase_db_branch_diff` MCP
+/api/admin/branches/<name>/diff` over HTTP, the `corabase_db_branch_diff` MCP
 tool, and `admin.diffBranch(name)` in code. Corabase's own tables (sessions,
 history, the branch registry) are left out.
 
