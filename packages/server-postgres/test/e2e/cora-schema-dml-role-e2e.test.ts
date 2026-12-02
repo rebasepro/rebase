@@ -76,11 +76,11 @@ async function bootError(url: string): Promise<Error> {
     throw new Error("the boot was expected to refuse, and it did not");
 }
 
-async function schemas(url: string): Promise<{ cora: boolean; corabase: boolean; owner: string }> {
-    const [row] = await query(url, `SELECT to_regnamespace('cora') IS NOT NULL AS cora, to_regnamespace('rebase') IS NOT NULL AS rebase,
+async function schemas(url: string): Promise<{ cora: boolean; legacy: boolean; owner: string }> {
+    const [row] = await query(url, `SELECT to_regnamespace('cora') IS NOT NULL AS cora, to_regnamespace('rebase') IS NOT NULL AS legacy,
         (SELECT pg_get_userbyid(nspowner) FROM pg_namespace WHERE nspname = 'rebase') AS owner`);
     return { cora: row.cora === true,
-corabase: row.corabase === true,
+legacy: row.legacy === true,
 owner: String(row.owner) };
 }
 
@@ -132,7 +132,7 @@ describe("a DML-only role meets a database still on the rebase schema (E2E)", ()
             expect(err.message).not.toMatch(/requests run as/);
             expect(err.message).not.toMatch(/GRANT /);
             expect(await schemas(url)).toEqual({ cora: false,
-corabase: true,
+legacy: true,
 owner: "rebase" });
         } finally {
             await query(superuser, "DROP ROLE rebase_user");
@@ -147,7 +147,7 @@ owner: "rebase" });
         expect(err.message).not.toMatch(/must be owner of schema/);
         expect(err.message).toMatch(/cora db schema-rename --database-url/);
         expect(await schemas(url)).toEqual({ cora: false,
-corabase: true,
+legacy: true,
 owner: "rebase" });
     }, 120_000);
 
@@ -167,7 +167,7 @@ owner: "rebase" });
         expect(text).toMatch(/cannot move it to "cora": the schema belongs to "rebase"/);
         expect(text).toMatch(/cora db schema-rename --database-url/);
         expect(await schemas(url)).toEqual({ cora: false,
-corabase: true,
+legacy: true,
 owner: "rebase" });
     }, 120_000);
 
@@ -186,7 +186,7 @@ provisionRole: "auto" } });
             }
             const after = await schemas(url);
             expect(after.cora).toBe(true);
-            expect(after.corabase).toBe(true); // the compatibility schema
+            expect(after.legacy).toBe(true); // the compatibility schema
         } finally {
             await query(superuser, "DROP ROLE rebase_user");
         }

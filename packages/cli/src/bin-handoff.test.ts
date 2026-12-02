@@ -41,7 +41,7 @@ function plantCli(dir: string, label: string, { version = "0.0.0", code = 0 } = 
         name: "@corabase/cli",
         version,
         type: "module",
-        bin: { corabase: "bin/rebase.js" }
+        bin: { rebase: "bin/rebase.js" }
     }));
     fs.mkdirSync(path.join(dir, "dist"), { recursive: true });
     fs.writeFileSync(

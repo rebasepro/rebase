@@ -81,7 +81,7 @@ type FakeIo = UpgradeIo & {
 
 /** node_modules as an install of `version` leaves it, for every package `project()` pins. */
 function installedPackages(version: string): void {
-    write("node_modules/@corabase/cli/package.json", JSON.stringify({ name: "@corabase/cli", version, bin: { corabase: "bin/rebase.js" } }));
+    write("node_modules/@corabase/cli/package.json", JSON.stringify({ name: "@corabase/cli", version, bin: { rebase: "bin/rebase.js" } }));
     write("node_modules/@corabase/cli/bin/rebase.js", "");
     write("node_modules/@corabase/server/package.json", JSON.stringify({ name: "@corabase/server", version }));
 }
@@ -720,7 +720,7 @@ describe("cora upgrade refreshes the project's agent skills", () => {
 
     /** The project's own `@corabase/cli`, as an install leaves it in node_modules. */
     function projectCli(version = "0.21.0"): string {
-        write("node_modules/@corabase/cli/package.json", JSON.stringify({ name: "@corabase/cli", version, bin: { corabase: "bin/rebase.js" } }));
+        write("node_modules/@corabase/cli/package.json", JSON.stringify({ name: "@corabase/cli", version, bin: { rebase: "bin/rebase.js" } }));
         write("node_modules/@corabase/cli/bin/rebase.js", "");
         return path.join(root, "node_modules/@corabase/cli/bin/rebase.js");
     }

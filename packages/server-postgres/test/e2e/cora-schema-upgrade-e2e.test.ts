@@ -96,10 +96,10 @@ async function boot(url: string, tables: readonly unknown[] = BASELINE_TABLES): 
 }
 
 /** What the database says about the two schemas. */
-async function schemas(url: string): Promise<{ cora: boolean; corabase: boolean; compat: boolean }> {
-    const [row] = await query(url, `SELECT to_regnamespace('cora') IS NOT NULL AS cora, to_regnamespace('rebase') IS NOT NULL AS rebase,
+async function schemas(url: string): Promise<{ cora: boolean; legacy: boolean; compat: boolean }> {
+    const [row] = await query(url, `SELECT to_regnamespace('cora') IS NOT NULL AS cora, to_regnamespace('rebase') IS NOT NULL AS legacy,
         COALESCE(obj_description(to_regnamespace('rebase'), 'pg_namespace'), '') LIKE '${COMPAT_SCHEMA_MARKER}%' AS compat`);
-    return { cora: row.cora === true, corabase: row.corabase === true, compat: row.compat === true };
+    return { cora: row.cora === true, legacy: row.legacy === true, compat: row.compat === true };
 }
 
 describe("a 0.39 database meets the 0.40 boot (E2E)", () => {
@@ -130,7 +130,7 @@ describe("a 0.39 database meets the 0.40 boot (E2E)", () => {
     it("refuses before the rename when cora_user does not exist and app cannot create it, and changes nothing", async () => {
         const url = urlFor(container, "refused");
         await expect(boot(url)).rejects.toThrow(/cora_user[\s\S]*CREATE ROLE cora_user/);
-        expect(await schemas(url)).toEqual({ cora: false, corabase: true, compat: false });
+        expect(await schemas(url)).toEqual({ cora: false, legacy: true, compat: false });
         const [stamp] = await query(url, "SELECT value FROM rebase.schema_meta WHERE key = 'auth_schema_version'");
         expect(stamp.value).toBe("2");
         const [users] = await query(url, "SELECT count(*)::int AS n FROM rebase.users");
@@ -146,7 +146,7 @@ describe("a 0.39 database meets the 0.40 boot (E2E)", () => {
         }, 180_000);
 
         it("renamed the schema, kept every row, and built the compatibility schema", async () => {
-            expect(await schemas(url())).toEqual({ cora: true, corabase: true, compat: true });
+            expect(await schemas(url())).toEqual({ cora: true, legacy: true, compat: true });
             const [users] = await query(url(), "SELECT count(*)::int AS n FROM cora.users");
             expect(users.n).toBe(3);
             const [token] = await query(url(), "SELECT count(*)::int AS n FROM cora.refresh_tokens WHERE token_hash = 'baseline-token-hash'");
@@ -253,7 +253,7 @@ describe("a 0.39 database meets the 0.40 boot (E2E)", () => {
             const after = await query(url(), `SELECT p.proname, obj_description(p.oid, 'pg_proc') AS note FROM pg_proc p
                 WHERE p.pronamespace = 'rebase'::regnamespace ORDER BY 1, 2`);
             expect(after).toEqual(before);
-            expect(await schemas(url())).toEqual({ cora: true, corabase: true, compat: true });
+            expect(await schemas(url())).toEqual({ cora: true, legacy: true, compat: true });
         }, 180_000);
 
         it("moves back to rebase for a rollback, in the shape 0.39 provisioned", async () => {
@@ -265,7 +265,7 @@ describe("a 0.39 database meets the 0.40 boot (E2E)", () => {
             } finally {
                 await client.end();
             }
-            expect(await schemas(url())).toEqual({ cora: false, corabase: true, compat: false });
+            expect(await schemas(url())).toEqual({ cora: false, legacy: true, compat: false });
             const meta = await query(url(), "SELECT key, value FROM rebase.schema_meta WHERE key IN ('auth_schema_version', 'request_roles', 'legacy_request_roles') ORDER BY key");
             expect(Object.fromEntries(meta.map(r => [r.key, r.value]))).toEqual({ auth_schema_version: "2", request_roles: "rebase_user" });
             const [users] = await query(url(), "SELECT count(*)::int AS n FROM rebase.users");
@@ -279,7 +279,7 @@ describe("a 0.39 database meets the 0.40 boot (E2E)", () => {
 
         it("moves forward again on the next 0.40 boot", async () => {
             await boot(url());
-            expect(await schemas(url())).toEqual({ cora: true, corabase: true, compat: true });
+            expect(await schemas(url())).toEqual({ cora: true, legacy: true, compat: true });
             const [users] = await query(url(), "SELECT count(*)::int AS n FROM cora.users");
             expect(users.n).toBe(3);
         }, 180_000);
@@ -303,7 +303,7 @@ describe("a 0.39 database whose owner may create roles (E2E)", () => {
     it("creates the cora roles itself, moves the database, and serves as cora_user", async () => {
         const url = urlFor(container, "tenant");
         await boot(url);
-        expect(await schemas(url)).toEqual({ cora: true, corabase: true, compat: true });
+        expect(await schemas(url)).toEqual({ cora: true, legacy: true, compat: true });
         const [roles] = await query(url, "SELECT ARRAY(SELECT rolname::text FROM pg_roles WHERE rolname LIKE 'cora\\_%' ORDER BY 1) AS names");
         expect(roles.names).toEqual(expect.arrayContaining(["cora_user", "cora_admin", "cora_user_admin"]));
         const opened = await openCorabase({ databaseUrl: url, tables: compileSchema(BASELINE_TABLES) });
@@ -425,7 +425,7 @@ describe("raw rule SQL naming rebase.<table> (E2E)", () => {
     it("on a moved database, binds no policy to the compatibility schema, so --revert can run", async () => {
         const url = urlFor(container, "moved");
         await boot(url, WITH_TEAMS);
-        expect(await schemas(url)).toEqual({ cora: true, corabase: true, compat: true });
+        expect(await schemas(url)).toEqual({ cora: true, legacy: true, compat: true });
         expect(await policiesOnTheOldSchema(url)).toEqual([]);
         await adaSeesHerTeam(url);
 
@@ -437,7 +437,7 @@ describe("raw rule SQL naming rebase.<table> (E2E)", () => {
         } finally {
             await client.end();
         }
-        expect(await schemas(url)).toEqual({ cora: false, corabase: true, compat: false });
+        expect(await schemas(url)).toEqual({ cora: false, legacy: true, compat: false });
     }, 180_000);
 });
 
