@@ -18,7 +18,7 @@ const CHUNK = "export const value = 1;\n".repeat(200);
 
 const made: string[] = [];
 function dirWith(files: Record<string, string | Buffer>): string {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-precompress-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-precompress-"));
     made.push(dir);
     for (const [name, contents] of Object.entries(files)) {
         const full = path.join(dir, name);

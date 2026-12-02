@@ -31,7 +31,7 @@ const MCP_MANIFEST = path.resolve(HERE, "../../../mcp/package.json");
 let scratch: string;
 
 beforeEach(() => {
-    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-agent-setup-")));
+    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-agent-setup-")));
 });
 
 afterEach(() => {
@@ -227,7 +227,7 @@ describe("configureAgents", () => {
             { agent: "cursor", skills: 1, sharedWith: undefined, mcp: { file: ".cursor/mcp.json", status: "added" } }
         ]);
         expect(fs.existsSync(path.join(scratch, ".claude/skills/demo/SKILL.md"))).toBe(true);
-        expect(fs.existsSync(path.join(scratch, ".cursor/rules/rebase.mdc"))).toBe(true);
+        expect(fs.existsSync(path.join(scratch, ".cursor/rules/corabase.mdc"))).toBe(true);
     });
 
     it("writes a skills directory two agents share once", () => {

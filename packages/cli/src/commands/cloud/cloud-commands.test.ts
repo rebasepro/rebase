@@ -730,7 +730,7 @@ connectionString: "postgres://u:s3cr3t@h/app" };
     /**
      * The host `db info` reports is a Service inside the platform's cluster, so
      * the page has to say what to do about that. It used to print `kubectl -n
-     * rebase-tenant-… port-forward`, which needs a kubeconfig for OUR cluster —
+     * corabase-tenant-… port-forward`, which needs a kubeconfig for OUR cluster —
      * something no customer has and nothing issues. The remedy must be a
      * command the reader can actually run.
      */
@@ -755,7 +755,7 @@ connectionString: "postgres://u:s3cr3t@h/app" };
                     directAccess: {
                         via: "tunnel",
                         kubectl: {
-                            namespace: "rebase-tenant-1",
+                            namespace: "corabase-tenant-1",
                             service: "postgres-rw",
                             localPort: 5432,
                             remotePort: 5432
@@ -772,7 +772,7 @@ connectionString: "postgres://u:s3cr3t@h/app" };
         // Their cluster, their credentials — and the tunnel still works there,
         // so it is offered first rather than replaced.
         expect(cap.text()).toContain("cora cloud db connect");
-        expect(cap.text()).toContain("kubectl -n rebase-tenant-1 port-forward svc/postgres-rw 5432:5432");
+        expect(cap.text()).toContain("kubectl -n corabase-tenant-1 port-forward svc/postgres-rw 5432:5432");
     });
 });
 
@@ -1028,7 +1028,7 @@ describe("cloud subcommand dispatch", () => {
      * whatever the first two happen to be called.
      */
     it("reads past the runtime and script names, whatever they are", () => {
-        expect(positionals(["/usr/bin/node", "/x/y/rebase.js", "cloud", "db", "list"]))
+        expect(positionals(["/usr/bin/node", "/x/y/cora.js", "cloud", "db", "list"]))
             .toEqual(["db", "list"]);
     });
 

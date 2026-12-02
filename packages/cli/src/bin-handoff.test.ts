@@ -1,5 +1,5 @@
 /**
- * `bin/rebase.js`, run from a checkout, hands off to the CLI the project pinned.
+ * `bin/cora.js`, run from a checkout, hands off to the CLI the project pinned.
  *
  * The global `rebase` on a CLI developer's machine is linked to the checkout,
  * so a bare `cora cloud deploy` in a customer project ran the checkout's
@@ -20,12 +20,12 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const run = promisify(execFile);
 const here = path.dirname(fileURLToPath(import.meta.url));
-const realBin = path.resolve(here, "..", "bin", "rebase.js");
+const realBin = path.resolve(here, "..", "bin", "cora.js");
 
 let scratch: string;
 
 beforeEach(() => {
-    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-bin-handoff-")));
+    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-bin-handoff-")));
 });
 
 afterEach(() => {
@@ -36,12 +36,12 @@ force: true });
 /** A CLI package at `dir` whose bundle prints `ran <label>: <argv>` and exits with `code`. */
 function plantCli(dir: string, label: string, { version = "0.0.0", code = 0 } = {}) {
     fs.mkdirSync(path.join(dir, "bin"), { recursive: true });
-    fs.copyFileSync(realBin, path.join(dir, "bin", "rebase.js"));
+    fs.copyFileSync(realBin, path.join(dir, "bin", "cora.js"));
     fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({
         name: "@corabase/cli",
         version,
         type: "module",
-        bin: { rebase: "bin/rebase.js" }
+        bin: { cora: "bin/cora.js" }
     }));
     fs.mkdirSync(path.join(dir, "dist"), { recursive: true });
     fs.writeFileSync(
@@ -49,7 +49,7 @@ function plantCli(dir: string, label: string, { version = "0.0.0", code = 0 } = 
         `process.stdout.write(${JSON.stringify(`ran ${label}: `)} + process.argv.slice(2).join(" ") + "\\n");\n` +
         `process.exit(${code});\n`
     );
-    return path.join(dir, "bin", "rebase.js");
+    return path.join(dir, "bin", "cora.js");
 }
 
 /** A monorepo checkout: a pnpm workspace with the CLI at `packages/cli`. */

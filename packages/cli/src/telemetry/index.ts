@@ -38,7 +38,7 @@ export type SuppressionReason =
     | "not_asked"
     | "declined"
     | "do_not_track"
-    | "rebase_telemetry_disabled"
+    | "corabase_telemetry_disabled"
     | "ci"
     | "project_opt_out";
 
@@ -66,7 +66,7 @@ export function suppressionReason(
     cwd: string = process.cwd()
 ): SuppressionReason | null {
     if (setAndNotNo(env.DO_NOT_TRACK)) return "do_not_track";
-    if (setAndNotNo(env.CORABASE_TELEMETRY_DISABLED)) return "rebase_telemetry_disabled";
+    if (setAndNotNo(env.CORABASE_TELEMETRY_DISABLED)) return "corabase_telemetry_disabled";
     if (setAndNotNo(env.CI)) return "ci";
     if (readProjectPolicy(cwd) === "opt_out") return "project_opt_out";
 

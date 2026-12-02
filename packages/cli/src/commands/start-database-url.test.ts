@@ -60,7 +60,7 @@ describe("cora start without a DATABASE_URL", () => {
     };
 
     beforeEach(() => {
-        state.root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-start-db-"));
+        state.root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-start-db-"));
         state.booted = 0;
         state.poolMaxAtBoot = undefined;
         state.daemonPort = null;
@@ -71,7 +71,7 @@ describe("cora start without a DATABASE_URL", () => {
         fs.writeFileSync(path.join(state.root, ".env"), [
             "NODE_ENV=development",
             "PORT=3001",
-            "# DATABASE_URL=postgresql://rebase:changeme@127.0.0.1:5436/rebase",
+            "# DATABASE_URL=postgresql://corabase:changeme@127.0.0.1:5436/corabase",
             ""
         ].join("\n"));
         delete process.env.DATABASE_URL;
@@ -104,7 +104,7 @@ describe("cora start without a DATABASE_URL", () => {
     });
 
     /**
-     * A scaffold has `rebase` in `node_modules/.bin`, not on PATH: the README
+     * A scaffold has `cora` in `node_modules/.bin`, not on PATH: the README
      * runs it through scripts (`pnpm dev`), and the CLI's other hints spell a
      * bare command the package manager's way. The bare `cora db url` printed
      * here answered `command not found`.

@@ -31,7 +31,7 @@ import {
 let root: string;
 
 beforeEach(() => {
-    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-upgrade-")));
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-upgrade-")));
 });
 
 afterEach(() => {
@@ -82,7 +82,7 @@ describe("classifySpec", () => {
         ["workspace:*", /workspace/],
         ["workspace:^0.19.1", /workspace/],
         ["git+https://github.com/corabase/corabase.git", /git or URL/],
-        ["github:rebasepro/rebase", /git or URL/],
+        ["github:corabase/corabase", /git or URL/],
         ["https://example.com/cms.tgz", /git or URL/],
         ["*", /wildcard/],
         ["", /wildcard/],
@@ -202,7 +202,7 @@ describe("the pin rewrite", () => {
                 "@corabase/cms": "latest",
                 "@corabase/client": ">=0.19.0",
                 "@corabase/ui": "^0.19.0 || ^0.20.0",
-                "@corabase/app": "github:rebasepro/rebase"
+                "@corabase/app": "github:corabase/corabase"
             }
         }, null, 2);
         write("package.json", original);
@@ -217,7 +217,7 @@ describe("the pin rewrite", () => {
             ["@corabase/cms", "latest"],
             ["@corabase/client", ">=0.19.0"],
             ["@corabase/ui", "^0.19.0 || ^0.20.0"],
-            ["@corabase/app", "github:rebasepro/rebase"]
+            ["@corabase/app", "github:corabase/corabase"]
         ]);
         for (const skip of plan.skipped) {
             expect(skip.file).toBe("package.json");
@@ -271,7 +271,7 @@ describe("finding the package.json files", () => {
             "dist-bundle/package.json",
             "dist-bundle-admin/package.json",
             ".git/package.json",
-            ".rebase/package.json",
+            ".corabase/package.json",
             ".claude/worktrees/copy/package.json"
         ]) write(file, pin);
 
@@ -390,7 +390,7 @@ describe("finding the package.json files outside a git repository", () => {
             // Never entered, repository or not:
             "node_modules/@corabase/types/package.json",
             "dist-bundle/package.json",
-            ".rebase/package.json"
+            ".corabase/package.json"
         ]) write(file, pin);
 
         const found = discoverProjectFiles(root, notARepository).packageJsons
@@ -1087,7 +1087,7 @@ describe("overrides, peers and config files from before the rename", () => {
         write(".config/vitest.setup.ts", source);
         // Never entered:
         write(".git/hooks/x.js", source);
-        write(".rebase/cache/x.js", source);
+        write(".corabase/cache/x.js", source);
         write(".corabase/cache/x.js", source);
         write(".next/server/x.js", source);
         write(".svelte-kit/output/x.js", source);
@@ -1118,7 +1118,7 @@ describe("overrides, peers and config files from before the rename", () => {
             "import { defineTable } from \"@rebasepro/server/schema\";",
             "```",
             "",
-            "Run `rebase dev` to start.",
+            "Run `cora dev` to start.",
             ""
         ].join("\n");
         const after = [
@@ -1131,7 +1131,7 @@ describe("overrides, peers and config files from before the rename", () => {
             "import { defineTable } from \"@corabase/server/schema\";",
             "```",
             "",
-            "Run `rebase dev` to start.",
+            "Run `cora dev` to start.",
             ""
         ].join("\n");
         const files = ["CLAUDE.md", "AGENTS.md", ".cursorrules", ".windsurfrules", ".github/copilot-instructions.md", "ai-instructions.md", "frontend/CLAUDE.md"];

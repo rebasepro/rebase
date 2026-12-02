@@ -24,7 +24,7 @@ async function init(args: string[], cwd = tempDir): Promise<string> {
 }
 
 beforeAll(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-init-ux-"));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-init-ux-"));
 });
 
 afterAll(() => {

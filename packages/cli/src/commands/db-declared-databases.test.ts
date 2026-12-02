@@ -11,11 +11,11 @@ import os from "os";
 import path from "path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-db-declared-"));
+const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-db-declared-"));
 
 const { prepareDatabaseEnv, declaredAdditionalDatabases } = vi.hoisted(() => ({
     prepareDatabaseEnv: vi.fn(async (_root: string, _options: { additionalKeys?: unknown }) => ({
-        env: { DATABASE_URL: "postgres://rebase@127.0.0.1:55001/rebase" },
+        env: { DATABASE_URL: "postgres://corabase@127.0.0.1:55001/corabase" },
         database: { kind: "managed" as const, source: "managed" as const },
         description: "the managed development database (PGlite)"
     })),
@@ -31,7 +31,7 @@ vi.mock("../utils/project", async importOriginal => ({
     readEnvFile: () => ({}),
     resolveTsx: () => "/bin/true",
     getActiveBackendPlugin: () => "@corabase/server-postgres",
-    resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.js"
+    resolvePluginCliScript: () => "/tmp/corabase-test-plugin-cli.js"
 }));
 
 vi.mock("execa", () => ({ execa: vi.fn(async () => ({ exitCode: 0 })) }));
@@ -55,7 +55,7 @@ vi.mock("../dev-db/atlas-dev-database", () => ({ startAtlasDevDatabase: vi.fn(as
 
 import { runDriverDbCommand } from "./db";
 
-const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
+const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/cora", ...line];
 
 beforeEach(() => {
     vi.clearAllMocks();

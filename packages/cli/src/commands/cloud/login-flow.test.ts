@@ -44,7 +44,7 @@ function questionList(questions: unknown): Array<{ name: string; message: string
 let originalIsTTY: boolean | undefined;
 
 function argv(...words: string[]): string[] {
-    return ["/usr/bin/node", "/x/y/rebase.js", "cloud", ...words, "--url", HOST];
+    return ["/usr/bin/node", "/x/y/cora.js", "cloud", ...words, "--url", HOST];
 }
 
 function session(email: string): Reply {
@@ -102,7 +102,7 @@ beforeEach(() => {
         "GET /api/auth/config": [{ status: 200, body: { emailOtp: true, emailPasswordLogin: true } }]
     };
 
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-login-flow-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-login-flow-"));
     fs.mkdirSync(path.join(root, "home"), { recursive: true });
     vi.spyOn(process, "cwd").mockReturnValue(root);
     vi.spyOn(os, "homedir").mockReturnValue(path.join(root, "home"));
@@ -213,7 +213,7 @@ describe("cora cloud login through the browser", () => {
         expect(slept).toEqual([5000, 5000]);
         expect(printedErrors()).toContain("BCDF-GHJK");
         expect(printedErrors()).toContain("Logged in as");
-        const stored = JSON.parse(fs.readFileSync(path.join(os.homedir(), ".rebase", "credentials.json"), "utf8"));
+        const stored = JSON.parse(fs.readFileSync(path.join(os.homedir(), ".corabase", "credentials.json"), "utf8"));
         expect(JSON.stringify(stored)).toContain(HOST);
         expect(JSON.stringify(stored)).toContain("refresh");
     });
@@ -353,7 +353,7 @@ describe("cora cloud login --code", () => {
         expect(requests[0].body).toEqual({ email: "ada@example.com" });
         expect(requests[1].body).toEqual({ email: "ada@example.com", code: "123456" });
         expect(stderr.join("")).toContain("Logged in as");
-        const stored = JSON.parse(fs.readFileSync(path.join(os.homedir(), ".rebase", "credentials.json"), "utf8"));
+        const stored = JSON.parse(fs.readFileSync(path.join(os.homedir(), ".corabase", "credentials.json"), "utf8"));
         expect(JSON.stringify(stored)).toContain(HOST);
     });
 

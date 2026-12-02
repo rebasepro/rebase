@@ -8,7 +8,7 @@
  * 3001, for a project whose dev server had been on 3732.
  */
 import fs from "fs";
-import path from "path";
+import { freshestProjectPath, type ProjectFileKind } from "./project-files";
 
 import { findProjectRoot } from "./project";
 import { isOwnProcessAlive, readRunningDev } from "./dev-run";
@@ -18,7 +18,7 @@ import { isOwnProcessAlive, readRunningDev } from "./dev-run";
  * `generate-sdk` child it runs.
  *
  * Dev regenerates the SDK at boot, beside the database start and before the
- * backend binds — so before the backend writes `.rebase/state.json`, which is
+ * backend binds — so before the backend writes `.corabase/state.json`, which is
  * where `generate-sdk` otherwise reads the address for the README's example.
  * Dev knows the port it hands the backend, and the child's environment is the
  * only channel between them.
@@ -53,15 +53,24 @@ function readText(file: string): string | null {
 }
 
 /**
+ * The text of the most recently written of a runtime file's two names: a
+ * backend from an older release still writes the legacy one.
+ */
+function readFreshest(projectRoot: string, kind: ProjectFileKind, ...inner: string[]): string | null {
+    const file = freshestProjectPath(projectRoot, kind, ...inner);
+    return file ? readText(file) : null;
+}
+
+/**
  * This project's backend while it runs — where it answers, and which record
  * says so — or `null`.
  *
  * One answer for every command that looks for the local backend. First the
- * running `cora dev`'s own record (`.rebase/dev.json`, see `dev-run.ts`):
+ * running `cora dev`'s own record (`.corabase/dev.json`, see `dev-run.ts`):
  * the port its backend announced, while that `cora dev` is alive. Then the
- * `.rebase/state.json` the server writes when it binds — under `cora dev`
+ * `.corabase/state.json` the server writes when it binds — under `cora dev`
  * and `cora start` alike — while the pid it names is alive: a backend that
- * was killed leaves the file behind. `.rebase-dev-url` is never one of them:
+ * was killed leaves the file behind. `.corabase-dev-url` is never one of them:
  * it is for scripts, and it outlives a killed `cora dev` with nothing in it
  * to say so.
  */
@@ -69,7 +78,7 @@ export function runningBackend(projectRoot: string): { url: string; pid: number;
     const dev = readRunningDev(projectRoot);
     if (dev?.backendUrl) return { url: dev.backendUrl, pid: dev.pid, source: "cora dev" };
 
-    const state = readText(path.join(projectRoot, ".rebase", "state.json"));
+    const state = readFreshest(projectRoot, "stateDir", "state.json");
     if (!state) return null;
     try {
         const parsed: unknown = JSON.parse(state);
@@ -96,8 +105,8 @@ export function runningBackendUrl(projectRoot: string): string | null {
  *
  *   - `running` — this project's backend is up there ({@link runningBackend});
  *   - `recorded` — the address the last run left behind: the URL it printed
- *     into `.rebase-dev-url`, the port in `.rebase/state.json` or
- *     `.rebase-dev-port` (all three outlive a dev that did not shut down
+ *     into `.corabase-dev-url`, the port in `.corabase/state.json` or
+ *     `.corabase-dev-port` (all three outlive a dev that did not shut down
  *     cleanly, so none of them is proof that anything is serving);
  *   - `derived` — nothing is recorded, so the port it derives for this path.
  *
@@ -108,10 +117,10 @@ export function devServerUrl(projectRoot: string): { url: string; source: "runni
     const running = runningBackend(projectRoot);
     if (running) return { url: running.url, source: "running" };
 
-    const printed = readText(path.join(projectRoot, ".rebase-dev-url"));
+    const printed = readFreshest(projectRoot, "devUrl");
     if (printed) return { url: printed, source: "recorded" };
 
-    const state = readText(path.join(projectRoot, ".rebase", "state.json"));
+    const state = readFreshest(projectRoot, "stateDir", "state.json");
     if (state) {
         try {
             const parsed: unknown = JSON.parse(state);
@@ -120,7 +129,7 @@ export function devServerUrl(projectRoot: string): { url: string; source: "runni
         } catch { /* fall through to the port file */ }
     }
 
-    const portFile = portOf(readText(path.join(projectRoot, ".rebase-dev-port"))?.split(/\s+/)[0]);
+    const portFile = portOf(readFreshest(projectRoot, "devPort")?.split(/\s+/)[0]);
     if (portFile !== null) return { url: `http://localhost:${portFile}`, source: "recorded" };
 
     return { url: `http://localhost:${getProjectPort(projectRoot)}`, source: "derived" };

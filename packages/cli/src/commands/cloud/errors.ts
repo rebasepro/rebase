@@ -204,7 +204,7 @@ function truncate(text: string): string {
 /**
  * Whether the caller asked for the untouched body.
  *
- * `--debug` is already what `bin/rebase.js` prints after every failure as the
+ * `--debug` is already what `bin/cora.js` prints after every failure as the
  * thing to add, so the raw payload hangs off the flag people are told to reach
  * for rather than off one invented here.
  *

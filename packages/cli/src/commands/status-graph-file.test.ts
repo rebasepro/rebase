@@ -1,12 +1,12 @@
 /**
- * What `cora status` says about `rebase.resources.json`.
+ * What `cora status` says about `corabase.resources.json`.
  *
  * A fresh scaffold's `status` ended with
  *
- *     ○ rebase.resources.json is missing — cora resources --write
+ *     ○ corabase.resources.json is missing — cora resources --write
  *
  * on a project nothing was wrong with. The file is written by `cora build`,
- * every build, which says "commit it" when it changes, and by `rebase
+ * every build, which says "commit it" when it changes, and by `cora
  * resources --write`; the bundle carries the graph to a host either way. A
  * project that has never been built has simply not written it yet, and a status
  * view that flags that on every new project teaches its reader to skim past
@@ -58,20 +58,20 @@ afterEach(() => {
     fs.rmSync(root, { recursive: true, force: true });
 });
 
-describe("cora status and rebase.resources.json", () => {
+describe("cora status and corabase.resources.json", () => {
     it("does not flag a project that has never written it", async () => {
         await statusCommand(["node", "cora", "status"]);
 
         const text = printed.join("\n");
         expect(text).toContain("databases");
-        expect(text).not.toContain("rebase.resources.json is missing");
+        expect(text).not.toContain("corabase.resources.json is missing");
     });
 
     it("still flags one that disagrees with the declarations", async () => {
-        fs.writeFileSync(path.join(root, "rebase.resources.json"), JSON.stringify({ version: 1, resources: [] }));
+        fs.writeFileSync(path.join(root, "corabase.resources.json"), JSON.stringify({ version: 1, resources: [] }));
 
         await statusCommand(["node", "cora", "status"]);
 
-        expect(printed.join("\n")).toContain("rebase.resources.json is stale");
+        expect(printed.join("\n")).toContain("corabase.resources.json is stale");
     });
 });

@@ -12,7 +12,7 @@
  *
  * So the graph is derived by evaluating `backend/resources.ts` and the tables
  * in `backend/schema`, and written to
- * `rebase.resources.json`, which is committed. Same arrangement as
+ * `corabase.resources.json`, which is committed. Same arrangement as
  * `schema.generated.ts`: authored in one place, generated into another, and a
  * gate fails if the two disagree. The file is an *output*, never an input —
  * which is what removes the old silent merge, because there is no longer a
@@ -28,6 +28,7 @@
  */
 import fs from "fs";
 import path from "path";
+import { PROJECT_FILES, projectPath, projectWritePath } from "../utils/project-files";
 import { createRequire } from "module";
 import { fileURLToPath } from "url";
 import {
@@ -58,7 +59,7 @@ import type { SchemaModuleImporter } from "@corabase/server";
 import { cliVersion } from "../utils/version";
 
 /** The committed, generated record of what a project needs. */
-export const RESOURCE_GRAPH_FILENAME = "rebase.resources.json";
+export const RESOURCE_GRAPH_FILENAME = PROJECT_FILES.resourceGraph.name;
 
 /** A problem found while deriving, reported with the rest rather than thrown one at a time. */
 export interface ResourceIssue {
@@ -566,9 +567,9 @@ export function serializeResourceGraph(graph: ResourceGraph): string {
     }, null, 4) + "\n";
 }
 
-/** Read the committed graph, or null when a project has none yet. */
+/** Read the committed graph (or a legacy `rebase.resources.json`), or null when a project has none yet. */
 export function readResourceGraphFile(projectRoot: string): string | null {
-    const file = path.join(projectRoot, RESOURCE_GRAPH_FILENAME);
+    const file = projectPath(projectRoot, "resourceGraph");
     return fs.existsSync(file) ? fs.readFileSync(file, "utf-8") : null;
 }
 
@@ -580,7 +581,7 @@ export function readResourceGraphFile(projectRoot: string): string | null {
  * doing another.
  */
 export function writeResourceGraphFile(projectRoot: string, graph: ResourceGraph): { changed: boolean; file: string } {
-    const file = path.join(projectRoot, RESOURCE_GRAPH_FILENAME);
+    const file = projectWritePath(projectRoot, "resourceGraph");
     const next = serializeResourceGraph(graph);
     const previous = fs.existsSync(file) ? fs.readFileSync(file, "utf-8") : null;
     if (previous === next) return { changed: false, file };
@@ -619,7 +620,7 @@ export function parseResourceGraph(contents: string): ResourceGraph {
  * so both are listed. The default is displaced only by declaring it — or, for a
  * bucket, by marking exactly one server-side bucket `default: true`, which then
  * serves the uploads that name no `storageSource`. This used to drop the
- * default once a bucket was declared, and `cora status` and `rebase
+ * default once a bucket was declared, and `cora status` and `cora
  * resources` stopped listing a source the server was still serving.
  */
 export function withImplicitDefaults(graph: ResourceGraph): {
@@ -679,7 +680,7 @@ export function withImplicitDefaults(graph: ResourceGraph): {
  *
  * The implicit entries are marked rather than hidden, because the distinction
  * is real and load-bearing: a declared resource is recorded in
- * `rebase.resources.json` for a host to provision, and an implicit one is a
+ * `corabase.resources.json` for a host to provision, and an implicit one is a
  * default the runtime supplies whether or not anyone wrote it down. That file
  * still holds declarations only — it is a wire contract a host reads, and
  * putting defaults in it would ask for something to be provisioned that

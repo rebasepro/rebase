@@ -7,7 +7,7 @@
  *   backend/resources.ts  what the project needs
  *   the environment       how to reach each of them
  *
- * Everything else — `rebase.resources.json`, the bundle manifest — is a
+ * Everything else — `corabase.resources.json`, the bundle manifest — is a
  * generated copy of the middle one, for readers that cannot run the code. A
  * developer never writes them and should not have to think about them.
  *

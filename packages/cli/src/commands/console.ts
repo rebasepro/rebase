@@ -13,6 +13,7 @@
  */
 import chalk from "chalk";
 import path from "path";
+import { projectStatePath } from "../utils/project-files";
 import { parseCommandArgs, wantsHelp } from "../utils/args";
 import { argsFromCommand } from "../utils/command-words";
 import { SCHEMA_DIR_FLAG_HELP, refuseMissingSchemaDir, refuseRemovedCollectionsFlag } from "../utils/path-flags";
@@ -38,9 +39,9 @@ const CONSOLE_FLAG_HELP: Record<string, string> = {
     "--docker": "Use the database from docker compose, starting it if needed"
 };
 
-/** Where the REPL keeps its history: the project's own `.rebase/`, which the scaffold ignores. */
+/** Where the REPL keeps its history: the project's own `.corabase/`, which the scaffold ignores. */
 export function consoleHistoryPath(projectRoot: string): string {
-    return path.join(projectRoot, ".rebase", "console_history");
+    return projectStatePath(projectRoot, "console_history");
 }
 
 function flagLabel(flag: string): string {

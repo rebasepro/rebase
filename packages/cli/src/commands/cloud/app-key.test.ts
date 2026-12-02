@@ -35,7 +35,7 @@ const ROTATED = { apiKey: NEW_KEY, keyId: "key_new", scopes: ["data:read", "data
 const LISTING = { keys: [{ id: "key_agent", prefix: "rk_live_ab12", createdAt: "2026-10-20T12:00:00.000Z", expiresAt: null }] };
 
 function argv(...words: string[]): string[] {
-    return ["/usr/bin/node", "/x/y/rebase.js", "cloud", ...words];
+    return ["/usr/bin/node", "/x/y/cora.js", "cloud", ...words];
 }
 
 const invoke = vi.fn(async (_name: string, _body: unknown, opts?: { method?: string; path?: string }) => {
@@ -112,11 +112,11 @@ describe("cora cloud app-key", () => {
 
     it("writes the new key into a .env that set CORABASE_API_TOKEN, keeps other lines, and keeps the key out of --json", async () => {
         const dotenv = path.join(projectRoot, ".env");
-        fs.writeFileSync(dotenv, "CORABASE_BASE_URL=https://acme.rebase.website\nCORABASE_API_TOKEN=rk_live_old\n");
+        fs.writeFileSync(dotenv, "CORABASE_BASE_URL=https://acme.corabase.net\nCORABASE_API_TOKEN=rk_live_old\n");
         const { out } = await stdoutOf(() => appKeyCommand(argv("app-key", "rotate", "--yes", "--json")));
         const written = fs.readFileSync(dotenv, "utf-8");
         expect(written).toContain(`CORABASE_API_TOKEN=${NEW_KEY}`);
-        expect(written).toContain("CORABASE_BASE_URL=https://acme.rebase.website");
+        expect(written).toContain("CORABASE_BASE_URL=https://acme.corabase.net");
         expect(written).not.toContain("rk_live_old");
         expect(out).not.toContain(NEW_KEY);
         expect(JSON.parse(out)).toEqual({ keyId: "key_new", scopes: ROTATED.scopes, expiresAt: null, revoked: ["key_agent"], dotenv });

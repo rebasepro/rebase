@@ -17,7 +17,7 @@ import { stoppedManagedDatabaseLines } from "./daemon";
 let root: string;
 
 beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-stop-message-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-stop-message-"));
 });
 
 afterEach(() => {
@@ -25,8 +25,8 @@ afterEach(() => {
 });
 
 function backendState(pid: number): void {
-    fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
-    fs.writeFileSync(path.join(root, ".rebase", "state.json"), JSON.stringify({ port: 3755, baseUrl: "http://localhost:3755", pid }));
+    fs.mkdirSync(path.join(root, ".corabase"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".corabase", "state.json"), JSON.stringify({ port: 3755, baseUrl: "http://localhost:3755", pid }));
 }
 
 describe("stoppedManagedDatabaseLines", () => {

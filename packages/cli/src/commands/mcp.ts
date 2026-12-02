@@ -25,6 +25,7 @@ import { spawn, spawnSync } from "child_process";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { projectStatePath } from "../utils/project-files";
 
 import {
     CLAUDE_CONNECTORS_URL,
@@ -137,10 +138,10 @@ function projectName(projectRoot: string | null): string | undefined {
     return path.basename(projectRoot);
 }
 
-/** The app address of the cloud project `.rebase/cloud.json` links, if any. */
+/** The app address of the cloud project `.corabase/cloud.json` links, if any. */
 function linkedCloudUrl(projectRoot: string): string | undefined {
     try {
-        const link: unknown = JSON.parse(fs.readFileSync(path.join(projectRoot, ".rebase", "cloud.json"), "utf-8"));
+        const link: unknown = JSON.parse(fs.readFileSync(projectStatePath(projectRoot, "cloud.json"), "utf-8"));
         if (typeof link !== "object" || link === null) return undefined;
         const apiUrl: unknown = Reflect.get(link, "apiUrl");
         return typeof apiUrl === "string" && apiUrl.trim() ? apiUrl.trim() : undefined;

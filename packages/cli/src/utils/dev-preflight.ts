@@ -672,7 +672,7 @@ async function refuseForeignListener(options: {
         log(`    ${chalk.gray(line)}`);
     }
 
-    // Said in full above, so a `Refusal`: `bin/rebase.js` adds no stack hint.
+    // Said in full above, so a `Refusal`: `bin/cora.js` adds no stack hint.
     throw new Refusal(
         holder.kind === "container"
             ? `Port ${port} belongs to ${holder.name}, not to this project's db service. Nothing was started.`

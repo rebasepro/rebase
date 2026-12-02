@@ -47,9 +47,9 @@ function signIn(): void {
         expiresAt: Date.now() + 60 * 60_000,
         user: { uid: "user_1", email: "me@example.com", roles: [] }
     };
-    fs.mkdirSync(path.join(home, ".rebase"), { recursive: true });
+    fs.mkdirSync(path.join(home, ".corabase"), { recursive: true });
     fs.writeFileSync(
-        path.join(home, ".rebase", "credentials.json"),
+        path.join(home, ".corabase", "credentials.json"),
         JSON.stringify({ current: CP, contexts: { [CP]: { auth: JSON.stringify(session) } } })
     );
 }
@@ -84,7 +84,7 @@ function refusal(): { code: string; message: string; hint?: string } {
 }
 
 beforeEach(() => {
-    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-tokens-home-")));
+    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-tokens-home-")));
     savedEnv = { HOME: process.env.HOME, CORABASE_TOKEN: process.env.CORABASE_TOKEN, CORABASE_JSON: process.env.CORABASE_JSON };
     process.env.HOME = home;
     delete process.env.CORABASE_TOKEN;
@@ -126,7 +126,7 @@ describe("CORABASE_TOKEN", () => {
     it("is the bearer of every request, in place of the stored login", async () => {
         signIn();
         process.env.CORABASE_TOKEN = "rk_live_token";
-        const before = fs.readFileSync(path.join(home, ".rebase", "credentials.json"), "utf8");
+        const before = fs.readFileSync(path.join(home, ".corabase", "credentials.json"), "utf8");
         respond = request => request.path === "/api/data/projects"
             ? json(200, { data: [{ id: "proj_1", subdomain: "shop" }] })
             : json(200, { data: [] });
@@ -135,7 +135,7 @@ describe("CORABASE_TOKEN", () => {
 
         expect(sent.length).toBeGreaterThan(0);
         expect(sent.every(request => request.authorization === "Bearer rk_live_token")).toBe(true);
-        expect(fs.readFileSync(path.join(home, ".rebase", "credentials.json"), "utf8")).toBe(before);
+        expect(fs.readFileSync(path.join(home, ".corabase", "credentials.json"), "utf8")).toBe(before);
     });
 
     it("is what a raw upload or the tunnel is handed", async () => {

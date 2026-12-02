@@ -18,10 +18,10 @@ import { describe, expect, it } from "vitest";
 import { pgliteLogTail } from "./daemon";
 
 function project(logContents?: string): string {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-tail-"));
-    fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-tail-"));
+    fs.mkdirSync(path.join(root, ".corabase"), { recursive: true });
     if (logContents !== undefined) {
-        fs.writeFileSync(path.join(root, ".rebase", "pglite.log"), logContents);
+        fs.writeFileSync(path.join(root, ".corabase", "pglite.log"), logContents);
     }
     return root;
 }

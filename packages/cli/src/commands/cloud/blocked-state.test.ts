@@ -155,7 +155,7 @@ describe("which log a failed deploy sends you to", () => {
 
     it("sends a boot failure to the runtime log", () => {
         const state = failedWith(
-            "rebase-backend did not become ready within 300s (1/1 updated, 0 available, " +
+            "corabase-backend did not become ready within 300s (1/1 updated, 0 available, " +
             "1 old pod(s) still up). Rolled back to the previous version, which is serving again."
         );
         expect(state.blockedOn).toBe("last_deploy_failed");

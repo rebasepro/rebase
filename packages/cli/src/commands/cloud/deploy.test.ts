@@ -443,16 +443,16 @@ describe("deployedUrl", () => {
 
     it("joins the subdomain to the base domain the control plane reports", async () => {
         await expect(
-            deployedUrl(client({ subdomain: "shop" }, "rebase.website"), {
+            deployedUrl(client({ subdomain: "shop" }, "corabase.net"), {
                 projectId: "p1",
                 url: "https://cp-deployedurl-1.example"
             })
-        ).resolves.toBe("shop.rebase.website");
+        ).resolves.toBe("shop.corabase.net");
     });
 
     it("says nothing rather than guessing when the project cannot be read", async () => {
         await expect(
-            deployedUrl(client(undefined, "rebase.website"), {
+            deployedUrl(client(undefined, "corabase.net"), {
                 projectId: "p1",
                 url: "https://cp-deployedurl-2.example"
             })
@@ -462,7 +462,7 @@ describe("deployedUrl", () => {
     it("says nothing when there is no project to resolve", async () => {
         // `logs` without a follow, and any caller that did not pass one: a
         // missing URL must never be a failed deploy.
-        await expect(deployedUrl(client({ subdomain: "shop" }, "rebase.website"), {})).resolves.toBeUndefined();
+        await expect(deployedUrl(client({ subdomain: "shop" }, "corabase.net"), {})).resolves.toBeUndefined();
     });
 });
 

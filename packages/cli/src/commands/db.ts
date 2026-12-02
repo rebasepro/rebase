@@ -312,7 +312,7 @@ export function printManagedDatabaseRefusal(refusal: ManagedDatabaseRefusal): vo
 export const ATLAS_DEV_URL_ENV = "CORABASE_ATLAS_DEV_URL";
 
 /**
- * The variable that tells the driver where `rebase` was run
+ * The variable that tells the driver where `cora` was run
  * (`INVOCATION_CWD_ENV` in `@corabase/server-postgres`). The driver runs in
  * `backend/`, so a path it resolves itself, such as `db backup`'s default
  * `./backups`, needs to know the directory the developer meant.
@@ -567,7 +567,7 @@ export async function resolveDriverCli(): Promise<{
  *
  * tsx's loader in one Node (`node --import`) rather than the `tsx` binary,
  * which is a shell shim and a relay Node in front of the same loader: one Node
- * start instead of two, ~50–100 ms on each of the driver runs every `rebase
+ * start instead of two, ~50–100 ms on each of the driver runs every `cora
  * dev` start and every schema save makes. The binary stays the fallback for
  * a tsx whose loader does not resolve as a package — a global install.
  */
@@ -935,7 +935,7 @@ async function refuseDriverLineBeforeStarting(projectRoot: string, rawArgs: read
  *
  * The managed database is the one case where nothing on disk names it: `.env`
  * ships `DATABASE_URL` commented out on purpose, the port is derived from the
- * project path, and the data lives under `.rebase/`. A headless project has no
+ * project path, and the data lives under `.corabase/`. A headless project has no
  * admin panel to open either, so before this there was no way to point `psql`,
  * a GUI client or a seeding script at the database `cora dev` had just
  * created — short of reading the CLI's source.
@@ -1208,7 +1208,7 @@ async function pullIntoLocal(projectRoot: string, rawArgs: readonly string[]): P
         }
     }
 
-    const dumpFile = path.join(os.tmpdir(), `rebase-pull-${process.pid}.dump`);
+    const dumpFile = path.join(os.tmpdir(), `corabase-pull-${process.pid}.dump`);
     console.log(chalk.gray("  Dumping…"));
     // In the form the local database can restore: the managed one takes the
     // rows as INSERTs, because PGlite cannot receive COPY data. A source it
@@ -2007,7 +2007,7 @@ ${dbExamples(devDatabaseKind())}
   cora db backup --out s3://my-private-bucket/backups
 
   ${chalk.gray("# Restore into a fresh database (safe: does not touch the live one)")}
-  cora db restore ./backups/rebase-app-20260714T030000Z.dump --create-db --target-db app_restored
+  cora db restore ./backups/corabase-app-20260714T030000Z.dump --create-db --target-db app_restored
 `);
 }
 

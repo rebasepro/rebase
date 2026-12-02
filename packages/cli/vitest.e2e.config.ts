@@ -20,7 +20,7 @@ export default defineConfig({
         fileParallelism: false
     },
     // See vitest.config.ts. What this reaches is only what the suite imports
-    // itself; the CLI it drives is `bin/rebase.js`, which runs `dist` — and the
+    // itself; the CLI it drives is `bin/cora.js`, which runs `dist` — and the
     // scaffolds it installs consume every package as built output. Build first.
     resolve: { alias: workspaceSourceAliases() }
 });

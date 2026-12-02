@@ -69,7 +69,7 @@ import { notificationsCommand } from "./notifications";
 
 /** `cora <words…>` as `process.argv` — what every command is handed. */
 function argv(...words: string[]): string[] {
-    return ["/usr/bin/node", "/x/y/rebase.js", "cloud", ...words];
+    return ["/usr/bin/node", "/x/y/cora.js", "cloud", ...words];
 }
 
 /**
@@ -235,7 +235,7 @@ describe("an undeclared flag", () => {
     });
 
     /**
-     * `--debug` is what `bin/rebase.js` prints after EVERY failure as the thing
+     * `--debug` is what `bin/cora.js` prints after EVERY failure as the thing
      * to re-run with, so it must be consumed rather than become the argument —
      * the same reasoning that put it in `GLOBAL_COMMAND_FLAGS`.
      */
@@ -252,7 +252,7 @@ describe("a parse refusal in JSON mode", () => {
     /**
      * This is why the cloud family cannot call `parseCommandArgs` directly, the
      * way the non-cloud commands do. That helper THROWS, and a throw reaches
-     * `bin/rebase.js`, which prints `✗ …` to stderr and exits 1 — right for
+     * `bin/cora.js`, which prints `✗ …` to stderr and exits 1 — right for
      * every other command, wrong here. `cora cloud` enters JSON mode whenever
      * stdout is not a TTY, i.e. always for the agents this family exists for,
      * and it promises them exactly one JSON value on stdout. A throw would give
@@ -315,7 +315,7 @@ describe("cloud deploy", () => {
     });
 
     it("is unshifted by a flag written before the group", () => {
-        const line = ["/usr/bin/node", "/x/y/rebase.js", "--debug", "cloud", "deploy", "web"];
+        const line = ["/usr/bin/node", "/x/y/cora.js", "--debug", "cloud", "deploy", "web"];
         expect(resolveDeployArgs(line).appName).toBe("web");
     });
 
@@ -512,10 +512,10 @@ describe("a mistyped action word refuses instead of running the default", () => 
 describe("cloud clusters add", () => {
     it("registers the four required columns and nothing it was not told", () => {
         const args = resolveClusterAddArgs(argv(
-            "clusters", "add", "--name", "rebase-fsn1", "--provider", "hetzner", "--region", "fsn1", "--kubeconfig", "./cp.kubeconfig"
+            "clusters", "add", "--name", "corabase-fsn1", "--provider", "hetzner", "--region", "fsn1", "--kubeconfig", "./cp.kubeconfig"
         ));
         expect(args).toEqual({
-            name: "rebase-fsn1", provider: "hetzner", region: "fsn1", kubeconfigPath: "./cp.kubeconfig",
+            name: "corabase-fsn1", provider: "hetzner", region: "fsn1", kubeconfigPath: "./cp.kubeconfig",
             baseDomain: undefined, ingressAddress: undefined, platformCapacity: false
         });
         // `toEqual` reads an absent key and an `undefined` one alike; absent is the point.
@@ -524,15 +524,15 @@ describe("cloud clusters add", () => {
 
     it("carries the placement, address and backup store the baseline reads at insert", () => {
         const args = resolveClusterAddArgs(argv(
-            "clusters", "add", "--name", "rebase-fsn1", "--provider", "hetzner", "--region", "fsn1", "--kubeconfig", "./cp.kubeconfig",
-            "--base-domain", "fsn1.rebase.website", "--ingress-address", "49.13.1.1", "--platform-capacity",
-            "--backup-bucket", "rebase-fsn1-db-backups", "--backup-endpoint", "https://fsn1.your-objectstorage.com",
+            "clusters", "add", "--name", "corabase-fsn1", "--provider", "hetzner", "--region", "fsn1", "--kubeconfig", "./cp.kubeconfig",
+            "--base-domain", "fsn1.corabase.net", "--ingress-address", "49.13.1.1", "--platform-capacity",
+            "--backup-bucket", "corabase-fsn1-db-backups", "--backup-endpoint", "https://fsn1.your-objectstorage.com",
             "--backup-access-key-id", "AK", "--backup-secret-access-key", "SK"
         ));
         expect(args.platformCapacity).toBe(true);
-        expect(args.baseDomain).toBe("fsn1.rebase.website");
+        expect(args.baseDomain).toBe("fsn1.corabase.net");
         expect(args.ingressAddress).toBe("49.13.1.1");
-        expect(args.backupBucket).toBe("rebase-fsn1-db-backups");
+        expect(args.backupBucket).toBe("corabase-fsn1-db-backups");
         expect(args.backupEndpoint).toBe("https://fsn1.your-objectstorage.com");
         expect(args.backupAccessKeyId).toBe("AK");
         expect(args.backupSecretAccessKey).toBe("SK");
@@ -540,7 +540,7 @@ describe("cloud clusters add", () => {
 
     it("carries broker storage, the egress address and the IPv6 ingress address at insert", () => {
         const args = resolveClusterAddArgs(argv(
-            "clusters", "add", "--name", "rebase-fsn1", "--provider", "hetzner", "--region", "fsn1", "--kubeconfig", "./cp.kubeconfig",
+            "clusters", "add", "--name", "corabase-fsn1", "--provider", "hetzner", "--region", "fsn1", "--kubeconfig", "./cp.kubeconfig",
             "--managed-storage", "broker", "--egress-address", "5.75.215.67", "--ingress-address-v6", "2a01:4f8:c016:1e59::1"
         ));
         expect(args.managedStorage).toBe("broker");
@@ -599,7 +599,7 @@ describe("cloud clusters add", () => {
 
 describe("cloud clusters open|close", () => {
     it("reads the id or name after the action", () => {
-        expect(resolveClusterOpenArgs(argv("clusters", "open", "rebase-fsn1"), "open").ref).toBe("rebase-fsn1");
+        expect(resolveClusterOpenArgs(argv("clusters", "open", "corabase-fsn1"), "open").ref).toBe("corabase-fsn1");
         expect(resolveClusterOpenArgs(argv("clusters", "close", "c_1"), "close").ref).toBe("c_1");
         expect(resolveClusterOpenArgs(argv("clusters", "open"), "open").ref).toBeUndefined();
     });
@@ -611,7 +611,7 @@ describe("cloud clusters open|close", () => {
 });
 
 describe("clusterAddHint", () => {
-    const ARGS = { region: "fsn1", baseDomain: "rebase.website", ingressAddress: "49.13.1.1" };
+    const ARGS = { region: "fsn1", baseDomain: "corabase.net", ingressAddress: "49.13.1.1" };
     const FIRST =
         "Projects placed in fsn1 deploy here once the baseline is ready; customers are offered the region only after " +
         "--open-to-customers (or `cora cloud clusters open c_9`).";
@@ -619,13 +619,13 @@ describe("clusterAddHint", () => {
     it("says to add explicit records and leave the wildcard alone when the domain is shared", () => {
         expect(clusterAddHint(ARGS, "c_9", true)).toEqual([
             FIRST,
-            "Another cluster already serves rebase.website, so add explicit records for ingress.rebase.website, " +
-                "s3.rebase.website and each project, and leave *.rebase.website alone until the last project has moved."
+            "Another cluster already serves corabase.net, so add explicit records for ingress.corabase.net, " +
+                "s3.corabase.net and each project, and leave *.corabase.net alone until the last project has moved."
         ]);
     });
 
     it("says to point the wildcard at the ingress when nobody else serves the domain", () => {
-        expect(clusterAddHint(ARGS, "c_9", false)).toEqual([FIRST, "Point *.rebase.website at 49.13.1.1."]);
+        expect(clusterAddHint(ARGS, "c_9", false)).toEqual([FIRST, "Point *.corabase.net at 49.13.1.1."]);
     });
 
     it("prints both when it cannot tell", () => {

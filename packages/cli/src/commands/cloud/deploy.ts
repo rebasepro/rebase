@@ -153,7 +153,7 @@ function sleep(ms: number): Promise<void> {
  * Package `sourceDir` into a gzipped tarball at `tarPath`.
  *
  * What goes in is {@link listContextFiles}: `.gitignore` read the way git reads
- * it, `.rebaseignore` beside it, and never an env file, a database dump or the
+ * it, `.corabaseignore` beside it, and never an env file, a database dump or the
  * CLI's local state, whatever either says. The control plane keeps the archive
  * as the project's source, so this is the last point anything can be kept back.
  */
@@ -244,7 +244,7 @@ async function uploadSource(url: string, token: string, projectId: string, tarPa
     if (bytes.length > MAX_SOURCE_UPLOAD_BYTES) {
         fail(
             `Source context is ${sizeMb} MB — the upload cap is ${Math.round(MAX_SOURCE_UPLOAD_BYTES / 1024 / 1024)} MB.`,
-            "Trim the build context: exclude sourcemaps (*.map), build output and large assets via .rebaseignore or .gitignore."
+            "Trim the build context: exclude sourcemaps (*.map), build output and large assets via .corabaseignore or .gitignore."
         );
     }
     progress(chalk.gray(`  Uploading source (${sizeMb} MB)...`));
@@ -643,7 +643,7 @@ async function uploadAndTrigger(opts: {
     // Pack + upload, into a directory of this run's own: see `withTempArchive`.
     let bundleId: string;
     try {
-        bundleId = await withTempArchive("rebase-bundle", async (tarPath) => {
+        bundleId = await withTempArchive("corabase-bundle", async (tarPath) => {
             const packed = await packBundleForUpload(bundleDir, tarPath, manifest);
             opts.onPacked?.();
             if (packed.modulesLeftOut) {
@@ -1915,7 +1915,7 @@ export async function deployCommand(rawArgs: string[], target: string | (() => P
     let source: string | undefined;
     if (args["--source"]) {
         const sourceDir = args["--source"];
-        source = await withTempArchive("rebase-src", async (tarPath) => {
+        source = await withTempArchive("corabase-src", async (tarPath) => {
             await createSourceTarball(sourceDir, tarPath);
             return uploadSource(url, await uploadToken(client, url), projectId, tarPath);
         });

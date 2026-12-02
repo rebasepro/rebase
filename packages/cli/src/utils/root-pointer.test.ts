@@ -38,7 +38,7 @@ describe("root pointer", () => {
     beforeEach(() => {
         // TEST_ENV turns the writer off for every other suite.
         vi.stubEnv("CORABASE_ROOT_RULES", "1");
-        repo = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-root-pointer-"));
+        repo = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-root-pointer-"));
         gitInit(repo);
         project = path.join(repo, "cloud");
         fs.mkdirSync(project);
@@ -150,7 +150,7 @@ describe("root pointer", () => {
 
     it("does nothing outside a repository, and a nested repository still gets it at the outer root", () => {
         gitInit(project);
-        const lone = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-root-pointer-lone-"));
+        const lone = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-root-pointer-lone-"));
         try {
             expect(writeRootPointers(lone, TEMPLATE).changed).toEqual([]);
         } finally {

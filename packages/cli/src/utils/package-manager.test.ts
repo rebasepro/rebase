@@ -31,7 +31,7 @@ import type { PackageManager, PMCommands } from "./package-manager";
 let tmpDir: string;
 
 beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-pm-test-"));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-pm-test-"));
 });
 
 afterEach(() => {
@@ -173,8 +173,8 @@ describe("getPMCommands", () => {
         });
 
         it("produces correct exec command", () => {
-            expect(cmds.exec("rebase", ["schema", "generate"])).toEqual([
-                "pnpm", "exec", "rebase", "schema", "generate"
+            expect(cmds.exec("cora", ["schema", "generate"])).toEqual([
+                "pnpm", "exec", "cora", "schema", "generate"
             ]);
         });
 
@@ -221,8 +221,8 @@ describe("getPMCommands", () => {
         });
 
         it("produces correct exec command", () => {
-            expect(cmds.exec("rebase", ["schema", "generate"])).toEqual([
-                "npx", "rebase", "schema", "generate"
+            expect(cmds.exec("cora", ["schema", "generate"])).toEqual([
+                "npx", "cora", "schema", "generate"
             ]);
         });
 
@@ -273,8 +273,8 @@ describe("type contracts", () => {
     it("PMCommands.exec returns a new array each time", () => {
         const cmds = getPMCommands("npm");
         const args = ["schema", "generate"];
-        const a = cmds.exec("rebase", args);
-        const b = cmds.exec("rebase", args);
+        const a = cmds.exec("cora", args);
+        const b = cmds.exec("cora", args);
         expect(a).toEqual(b);
         expect(a).not.toBe(b);
     });

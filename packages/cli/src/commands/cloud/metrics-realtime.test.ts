@@ -22,8 +22,8 @@ const { metricsCommand, realtimeTable } = await import("./resources");
 
 const realtime = {
     instances: [
-        { name: "rebase-backend-a", realtime: { sockets: 12, channels: 3, busFramesPublished: 40, busFramesSkipped: 900 } },
-        { name: "rebase-backend-b", realtime: null }
+        { name: "corabase-backend-a", realtime: { sockets: 12, channels: 3, busFramesPublished: 40, busFramesSkipped: 900 } },
+        { name: "corabase-backend-b", realtime: null }
     ]
 };
 
@@ -75,7 +75,7 @@ describe("cora cloud metrics, realtime", () => {
         const [header, reporting, silent] = realtimeTable(realtime.instances);
 
         expect(header).toMatch(/sockets\s+channels\s+to bus\s+skipped$/);
-        expect(reporting).toMatch(/^rebase-backend-a\s+12\s+3\s+40\s+900$/);
-        expect(silent).toMatch(/^rebase-backend-b\s+—\s+—\s+—\s+—$/);
+        expect(reporting).toMatch(/^corabase-backend-a\s+12\s+3\s+40\s+900$/);
+        expect(silent).toMatch(/^corabase-backend-b\s+—\s+—\s+—\s+—$/);
     });
 });

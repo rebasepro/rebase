@@ -38,7 +38,7 @@ export interface SourceEdit {
 export interface HelperHooks {
     /** Edits to apply to each defining file (absolute path), so its functions take table-hook props. */
     edits: Map<string, SourceEdit[]>;
-    /** Lines a carried hook left marked `TODO(rebase-migrate)`, with the file. */
+    /** Lines a carried hook left marked `TODO(corabase-migrate)`, with the file. */
     todos: { file: string; hook: string; todo: string }[];
     /** The defining files outside `config/collections` (edited in place). */
     files: Set<string>;

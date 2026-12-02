@@ -124,7 +124,7 @@ let adminClient: pg.Client;
 
 /** A connection string for a dedicated database on the shared container. */
 function urlFor(database: string): string {
-    return `postgresql://rebase:rebase@localhost:${pgContainer.port}/${database}` +
+    return `postgresql://corabase:corabase@localhost:${pgContainer.port}/${database}` +
         "?options=-c%20search_path%3Dpublic&sslmode=disable";
 }
 
@@ -165,7 +165,7 @@ beforeAll(async () => {
     assertPackagesBuilt();
 
     pgContainer = await startPgContainer();
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-templates-e2e-"));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-templates-e2e-"));
     adminClient = new pg.Client({ connectionString: pgContainer.connectionString });
     await adminClient.connect();
 }, 240_000);
@@ -350,7 +350,7 @@ describe.each(BAAS_PRESETS)("baas template: %s", (preset) => {
     }, 60_000);
 
     it("refuses to serve a table that has no row-level security", async () => {
-        // Schema-qualified on purpose. The scaffold's role is `rebase_app`
+        // Schema-qualified on purpose. The scaffold's role is `cora_app`
         // now, so `"$user"` no longer resolves to the `cora` schema for a new
         // project — but this suite may run against a database whose role does
         // collide, and naming the schema costs nothing and depends on neither.

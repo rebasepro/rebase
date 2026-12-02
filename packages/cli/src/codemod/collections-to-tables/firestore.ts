@@ -206,7 +206,7 @@ function literalEdits(plan: PlanContext, sf: SourceFile, entry: CollectionEntry,
  */
 export function planFirestoreCollection(plan: PlanContext, entry: CollectionEntry, cmsDir: string, destination = path.join(cmsDir, path.basename(entry.file))): { file: string; identifier: string } | undefined {
     const text = entry.sourceFile.getFullText();
-    const sf = plan.ast.project.createSourceFile(`/__rebase_migrate__/firestore-${path.basename(entry.file)}`, text, { overwrite: true });
+    const sf = plan.ast.project.createSourceFile(`/__corabase_migrate__/firestore-${path.basename(entry.file)}`, text, { overwrite: true });
     try {
         const edits = literalEdits(plan, sf, entry, destination);
         if (!edits) return undefined;

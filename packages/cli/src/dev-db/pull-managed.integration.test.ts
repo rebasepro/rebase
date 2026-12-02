@@ -35,17 +35,17 @@ import { dumpArgs, dumpEnv, dumpSource, findPgTool, restoreCopy, type PullPlan }
 import { findFreePort } from "./state";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-/** Stands in for `bin/rebase.js`, which the daemon re-invokes: see `daemon.integration.test.ts`. */
+/** Stands in for `bin/cora.js`, which the daemon re-invokes: see `daemon.integration.test.ts`. */
 const CLI_ENTRY = path.join(HERE, "__fixtures__", "cli-entry.ts");
 
-const container = `${process.env.CORABASE_E2E_CONTAINER_PREFIX || "rebase-pull-managed-it-"}${crypto.randomUUID().slice(0, 8)}`;
+const container = `${process.env.CORABASE_E2E_CONTAINER_PREFIX || "corabase-pull-managed-it-"}${crypto.randomUUID().slice(0, 8)}`;
 let port = "";
 let work = "";
 let project = "";
 let managed = "";
 
 /** A database's URL on the container, by name. */
-const url = (database: string) => `postgresql://rebase:rebase@127.0.0.1:${port}/${database}?sslmode=disable`;
+const url = (database: string) => `postgresql://corabase:corabase@127.0.0.1:${port}/${database}?sslmode=disable`;
 
 /**
  * One query on its own connection, with a deadline: a wedged PGlite does not
@@ -238,7 +238,7 @@ beforeAll(async () => {
     process.once("exit", () => spawnSync("docker", ["rm", "-f", "-v", container], { stdio: "ignore" }));
     await execa("docker", [
         "run", "--rm", "-d", "--name", container,
-        "-e", "POSTGRES_USER=rebase", "-e", "POSTGRES_PASSWORD=rebase", "-e", "POSTGRES_DB=rebase",
+        "-e", "POSTGRES_USER=corabase", "-e", "POSTGRES_PASSWORD=corabase", "-e", "POSTGRES_DB=corabase",
         "-p", "127.0.0.1::5432", image
     ]);
     const { stdout } = await execa("docker", ["port", container, "5432"]);
@@ -249,18 +249,18 @@ beforeAll(async () => {
     // restarts once during initialisation.
     for (let attempt = 0; ; attempt += 1) {
         try {
-            await sql(url("rebase"), "SELECT 1");
+            await sql(url("corabase"), "SELECT 1");
             break;
         } catch (error) {
             if (attempt > 60) throw error;
             await new Promise(resolve => setTimeout(resolve, 500));
         }
     }
-    await sql(url("rebase"), "CREATE DATABASE source");
+    await sql(url("corabase"), "CREATE DATABASE source");
     await sql(url("source"), SOURCE);
 
-    work = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-pull-managed-it-"));
-    project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-pull-managed-project-")));
+    work = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-pull-managed-it-"));
+    project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-pull-managed-project-")));
     managed = (await ensureManagedDatabase(project, { entry: CLI_ENTRY, quiet: true })).url;
 }, 180_000);
 
@@ -288,7 +288,7 @@ let latin1Created = false;
 /** A LATIN1 database on the container, `latin`, holding {@link LATIN1_ROWS}. Created once. */
 async function createLatin1Source(): Promise<void> {
     if (latin1Created) return;
-    await sql(url("rebase"), "CREATE DATABASE latin ENCODING 'LATIN1' LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0");
+    await sql(url("corabase"), "CREATE DATABASE latin ENCODING 'LATIN1' LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0");
     await sql(url("latin"), `
         CREATE TABLE public."cafés" (id serial PRIMARY KEY, "propriétaire" text NOT NULL, note text);
         INSERT INTO public."cafés" ("propriétaire", note) VALUES ${LATIN1_ROWS.map(row => `('${row.owner}', '${row.note}')`).join(", ")};
@@ -298,7 +298,7 @@ async function createLatin1Source(): Promise<void> {
 
 describe("cora db pull into the managed database", () => {
     it("makes the copy a pull into Postgres makes", async () => {
-        await sql(url("rebase"), "CREATE DATABASE postgres_copy");
+        await sql(url("corabase"), "CREATE DATABASE postgres_copy");
         await sql(url("postgres_copy"), LOCAL);
         await sql(managed, LOCAL);
 
@@ -371,7 +371,7 @@ describe("cora db pull into the managed database", () => {
 
     it("copies the same database into Postgres, which converts it to its own encoding", async () => {
         await createLatin1Source();
-        await sql(url("rebase"), "CREATE DATABASE latin1_copy");
+        await sql(url("corabase"), "CREATE DATABASE latin1_copy");
 
         const outcome = await pullInto(url("latin1_copy"), "latin1-postgres", url("latin"));
 
@@ -387,7 +387,7 @@ describe("dumpSource", () => {
         const dumpFile = path.join(work, "unreachable.dump");
 
         const outcome = await dumpSource({
-            source: `postgresql://rebase:s3cret@127.0.0.1:${closed}/rebase?sslmode=disable`,
+            source: `postgresql://corabase:s3cret@127.0.0.1:${closed}/corabase?sslmode=disable`,
             target: managed, anonymize: false, schemas: []
         }, dumpFile);
 
@@ -403,12 +403,12 @@ describe("dumpSource", () => {
 
     it("says so when the source refuses the credentials", async () => {
         const outcome = await dumpSource({
-            source: `postgresql://rebase:wrong@127.0.0.1:${port}/source?sslmode=disable`,
+            source: `postgresql://corabase:wrong@127.0.0.1:${port}/source?sslmode=disable`,
             target: managed, anonymize: false, schemas: []
         }, path.join(work, "refused.dump"));
 
         const text = outcome.ok ? "" : outcome.lines.join("\n");
-        expect(text).toContain(`Authentication failed for user "rebase" at 127.0.0.1:${port}`);
+        expect(text).toContain(`Authentication failed for user "corabase" at 127.0.0.1:${port}`);
         expect(text).not.toContain("wrong");
     });
 

@@ -6,7 +6,7 @@
  * never a machine: the RLS simulator, the impersonation and simulation
  * headers, live schema apply (a commit needs an author), personal API keys.
  * The service key will never reach them, by design. `cora auth login`
- * stores a session for one server in `~/.rebase/sessions.json` (keyed by its
+ * stores a session for one server in `~/.corabase/sessions.json` (keyed by its
  * origin, never in the project directory), and every project command sends
  * it on `--session`; `cora rls simulate` and `cora auth keys` send it by
  * default.

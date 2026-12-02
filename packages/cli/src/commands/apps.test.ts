@@ -47,7 +47,7 @@ describe("describeApp", () => {
  * `cora apps config <app>` prints a VITE_API_URL that is right for the app.
  *
  * On a stock scaffold it printed `VITE_API_URL=http://localhost:3401` for the
- * admin, read from a `.rebase/state.json` a `cora dev` long since stopped
+ * admin, read from a `.corabase/state.json` a `cora dev` long since stopped
  * had left behind — for an app `cora build` folds into the backend bundle and
  * serves on the API's own origin, where the right value is empty, and the
  * value the scaffold's `.env` warns "will follow the bundle into production".
@@ -59,7 +59,7 @@ describe("cora apps config", () => {
 
     beforeEach(() => {
         cwd = process.cwd();
-        root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-apps-config-")));
+        root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-apps-config-")));
         process.chdir(root);
         out = [];
         vi.spyOn(console, "log").mockImplementation((...args: unknown[]) => { out.push(args.map(String).join(" ")); });
@@ -73,8 +73,8 @@ describe("cora apps config", () => {
     const manifest = (apps: Record<string, unknown>) =>
         fs.writeFileSync(path.join(root, "corabase.json"), JSON.stringify({ corabase: "^1", apps }));
     const devState = (pid: number) => {
-        fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
-        fs.writeFileSync(path.join(root, ".rebase", "state.json"), JSON.stringify({ port: 3401, baseUrl: "http://localhost:3401", pid }));
+        fs.mkdirSync(path.join(root, ".corabase"), { recursive: true });
+        fs.writeFileSync(path.join(root, ".corabase", "state.json"), JSON.stringify({ port: 3401, baseUrl: "http://localhost:3401", pid }));
     };
     const json = async (app: string) => {
         await appsCommand("config", ["node", "cora", "apps", "config", app, "--json"]);

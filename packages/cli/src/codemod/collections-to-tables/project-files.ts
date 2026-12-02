@@ -7,7 +7,7 @@
  * Arbitrary code is never rewritten. A file in the scaffold's known shape —
  * the `App.tsx`, `vite.config.ts` and `virtual.d.ts` `cora init` writes — is
  * rewritten exactly; anything else is reported as a manual step with the
- * snippet to apply. The Vite config gains `rebaseBackendGuard()` either way.
+ * snippet to apply. The Vite config gains `corabaseBackendGuard()` either way.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -354,7 +354,7 @@ export function planFrontendWiring(plan: PlanContext, frontendDir: string, hasEx
         title: "Mount the table customizations",
         detail: "The admin panel no longer takes `collections`: it projects every table from the backend and layers the customizations over it. Replace the `virtual:rebase-collections` import and the `collections` prop of `<RebaseCMS>`." +
             (wireUiConfig ? " Pass `uiConfig` too: in development the collection editor saves presentation to src/cms/ui-config.json, and without the prop it is lost on reload and never ships." : ""),
-        snippet: `${importLine}\n\n<RebaseCMS\n    ${props.join("\n    ")}\n    {/* …the other props you pass */}\n/>`,
+        snippet: `${importLine}\n\n<CorabaseCMS\n    ${props.join("\n    ")}\n    {/* …the other props you pass */}\n/>`,
         file: relativeToRoot(plan, file)
     });
     const mountsCollections = (text: string) => text.includes("virtual:rebase-collections") || /<RebaseCMS[\s\S]*?collections=/.test(text);
@@ -439,7 +439,7 @@ function frontendSourceFiles(dir: string): string[] {
  * `rebaseCollectionsPlugin` built the panel's collections from
  * config/collections and kept their server half out of the browser bundle.
  * Tables now live in backend/ with their hooks, and the frontend references
- * them as types; `rebaseBackendGuard()` is what refuses a value import of
+ * them as types; `corabaseBackendGuard()` is what refuses a value import of
  * backend/ in the build (and `cora build` refuses a frontend without it).
  * In the scaffold's shape — the plugin on a line of its own, imported from
  * `@corabase/app/vitePlugin` — the one becomes the other in place; any other
@@ -447,7 +447,8 @@ function frontendSourceFiles(dir: string): string[] {
  */
 function planViteConfig(plan: PlanContext, viteFile: string): void {
     const text = fs.readFileSync(viteFile, "utf8");
-    const guarded = /\brebaseBackendGuard\s*\(/.test(text);
+    // `rebaseBackendGuard` is the guard's name in a config from before the rename.
+    const guarded = /\b(?:corabase|rebase)BackendGuard\s*\(/.test(text);
     const pluginLine = /^([ \t]*)rebaseCollectionsPlugin\(\{\s*collectionsDir:\s*["'][^"']*["']\s*\}\)(,?)[ \t]*(\r?\n)/m;
     const importLine = /(import\s*\{[^}]*?)\brebaseCollectionsPlugin\b([^}]*\}\s*from\s*["']@(?:corabase|rebasepro)\/app\/vitePlugin["'])/;
     const scaffoldShape = pluginLine.test(text) && importLine.test(text) && (text.match(/rebaseCollectionsPlugin/g) ?? []).length === 2;
@@ -460,7 +461,7 @@ function planViteConfig(plan: PlanContext, viteFile: string): void {
             : text
                 .replace(pluginLine, (_line, indent: string, comma: string, eol: string) => `${indent}${BACKEND_GUARD_EXPORT}()${comma}${eol}`)
                 .replace(importLine, `$1${BACKEND_GUARD_EXPORT}$2`);
-        planFile(plan, viteFile, next, guarded ? "vite config (drop the collections plugin)" : "vite config (the collections plugin → rebaseBackendGuard)");
+        planFile(plan, viteFile, next, guarded ? "vite config (drop the collections plugin)" : "vite config (the collections plugin → corabaseBackendGuard)");
         return;
     }
     if (text.includes("rebaseCollectionsPlugin")) {
@@ -474,7 +475,7 @@ function planViteConfig(plan: PlanContext, viteFile: string): void {
         plan.manualSteps.push({
             title: "Add the backend guard to the Vite config",
             detail: "The frontend imports the tables in backend/ as types only; a value import would ship their server hooks, and every module and secret they reach, to every visitor. " +
-                "`rebaseBackendGuard()` fails the build and the dev server when anything in the frontend resolves to a file under backend/, and `cora build` refuses a frontend whose Vite config does not use it.",
+                "`corabaseBackendGuard()` fails the build and the dev server when anything in the frontend resolves to a file under backend/, and `cora build` refuses a frontend whose Vite config does not use it.",
             snippet: BACKEND_GUARD_SNIPPET,
             file: relativeToRoot(plan, viteFile)
         });
@@ -484,7 +485,7 @@ function planViteConfig(plan: PlanContext, viteFile: string): void {
 /**
  * The other static apps `corabase.json` declares (a public site beside the
  * panel): `cora build` refuses every one whose Vite config lacks
- * `rebaseBackendGuard()`, not only `frontend/`. Each without it is a manual
+ * `corabaseBackendGuard()`, not only `frontend/`. Each without it is a manual
  * step — the codemod does not add a dependency on `@corabase/app` to an app
  * that may not have one.
  */
@@ -496,12 +497,12 @@ export function planStaticAppGuards(plan: PlanContext, frontendDir: string | und
     for (const root of new Set(roots)) {
         if (root === plan.root || (frontendDir && root === path.resolve(frontendDir))) continue;
         const viteFile = ["vite.config.ts", "vite.config.mts", "vite.config.js"].map(name => path.join(root, name)).find(file => fs.existsSync(file));
-        if (!viteFile || /\brebaseBackendGuard\s*\(/.test(fs.readFileSync(viteFile, "utf8"))) continue;
+        if (!viteFile || /\b(?:corabase|rebase)BackendGuard\s*\(/.test(fs.readFileSync(viteFile, "utf8"))) continue;
         const pkgFile = path.join(root, "package.json");
         const hasApp = fs.existsSync(pkgFile) && fs.readFileSync(pkgFile, "utf8").includes('"@corabase/app"');
         plan.manualSteps.push({
             title: "Add the backend guard to the Vite config",
-            detail: `${relativeToRoot(plan, root)}/ is a static app of corabase.json, and \`cora build\` refuses a static app whose Vite config does not use \`rebaseBackendGuard()\`` +
+            detail: `${relativeToRoot(plan, root)}/ is a static app of corabase.json, and \`cora build\` refuses a static app whose Vite config does not use \`corabaseBackendGuard()\`` +
                 (hasApp ? "." : `. Add \`@corabase/app\` to its devDependencies (${relativeToRoot(plan, pkgFile)}) for \`@corabase/app/vitePlugin\`.`),
             snippet: BACKEND_GUARD_SNIPPET,
             file: relativeToRoot(plan, viteFile)
@@ -932,7 +933,7 @@ function specifierStem(fromFile: string, specifier: string): string {
  */
 export function withoutRebaseReexports(ctx: AstContext, indexFile: string, collectionsDir: string, moved: readonly string[]): string | undefined {
     const text = fs.readFileSync(indexFile, "utf8");
-    const sf = ctx.project.createSourceFile(`/__rebase_migrate__/config-index-${path.basename(indexFile)}`, text, { overwrite: true });
+    const sf = ctx.project.createSourceFile(`/__corabase_migrate__/config-index-${path.basename(indexFile)}`, text, { overwrite: true });
     try {
         const movedStems = moved.map(file => file.replace(/\.(tsx?|mts|jsx?|mjs)$/, ""));
         const isRebases = (specifier: string | undefined): boolean => {
@@ -948,7 +949,7 @@ export function withoutRebaseReexports(ctx: AstContext, indexFile: string, colle
             const end = out[declaration.getEnd()] === "\n" ? declaration.getEnd() + 1 : declaration.getEnd();
             out = out.slice(0, declaration.getFullStart() === 0 ? 0 : declaration.getStart()) + out.slice(end);
         }
-        const remaining = ctx.project.createSourceFile(`/__rebase_migrate__/config-index-rest-${path.basename(indexFile)}`, out, { overwrite: true });
+        const remaining = ctx.project.createSourceFile(`/__corabase_migrate__/config-index-rest-${path.basename(indexFile)}`, out, { overwrite: true });
         const empty = remaining.getStatements().length === 0;
         ctx.project.removeSourceFile(remaining);
         return empty ? undefined : out;

@@ -100,8 +100,8 @@ force: true });
 
     it("gives the README the address this project's backend last bound", async () => {
         const schemaDir = schemaWith([table("posts")]);
-        fs.mkdirSync(path.join(tmpDir, ".rebase"));
-        fs.writeFileSync(path.join(tmpDir, ".rebase", "state.json"), JSON.stringify({ port: 3755 }));
+        fs.mkdirSync(path.join(tmpDir, ".corabase"));
+        fs.writeFileSync(path.join(tmpDir, ".corabase", "state.json"), JSON.stringify({ port: 3755 }));
 
         await run(schemaDir);
 
@@ -114,8 +114,8 @@ force: true });
         // so before `state.json` holds this run's port, and while it may still
         // hold another run's.
         const schemaDir = schemaWith([table("posts")]);
-        fs.mkdirSync(path.join(tmpDir, ".rebase"));
-        fs.writeFileSync(path.join(tmpDir, ".rebase", "state.json"), JSON.stringify({ port: 3755 }));
+        fs.mkdirSync(path.join(tmpDir, ".corabase"));
+        fs.writeFileSync(path.join(tmpDir, ".corabase", "state.json"), JSON.stringify({ port: 3755 }));
         vi.stubEnv("CORABASE_DEV_BACKEND_URL", "http://localhost:3918");
         try {
             await run(schemaDir);

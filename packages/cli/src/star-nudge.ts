@@ -1,6 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { userConfigPath } from "./utils/project-files";
 
 /**
  * The one-time "a star helps" line `cora init` closes on.
@@ -8,7 +9,7 @@ import path from "path";
  * Shown once per machine, at the moment a project has just been created and
  * worked — never on every run, never from any other command. After the first
  * time, init prints the plain GitHub link it always printed. The record lives
- * beside the other per-machine state in `~/.rebase/` and holds nothing but the
+ * beside the other per-machine state in `~/.corabase/` and holds nothing but the
  * date it was shown.
  *
  * Not shown, and not recorded, when nobody is there to read it: a non-TTY run
@@ -18,7 +19,7 @@ import path from "path";
 export const REPO_URL = "https://github.com/corabase/corabase";
 
 export function starNudgePath(home: string = os.homedir()): string {
-    return path.join(home, ".rebase", "star-nudge.json");
+    return userConfigPath("star-nudge.json", home);
 }
 
 export function hasSeenStarNudge(file: string = starNudgePath()): boolean {

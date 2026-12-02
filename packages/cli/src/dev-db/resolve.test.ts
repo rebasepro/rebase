@@ -84,7 +84,7 @@ describe("resolveDevDatabase", () => {
     });
 
     describe("docker", () => {
-        const COMPOSE_URL = "postgresql://rebase_app:pw@127.0.0.1:5435/rebase?sslmode=disable";
+        const COMPOSE_URL = "postgresql://cora_app:pw@127.0.0.1:5435/corabase?sslmode=disable";
 
         it("is chosen by the flag when no connection string exists", () => {
             expect(resolveDevDatabase({ flagDocker: true, composeUrl: COMPOSE_URL })).toEqual({
@@ -126,7 +126,7 @@ describe("resolveDevDatabase", () => {
  * the `.env` URL, and neither mentioned the flag at all.
  */
 describe("outrankedDockerFlagNotice", () => {
-    const COMPOSE_URL = "postgresql://rebase_app:pw@127.0.0.1:5435/rebase?sslmode=disable";
+    const COMPOSE_URL = "postgresql://cora_app:pw@127.0.0.1:5435/corabase?sslmode=disable";
     const notice = (input: Parameters<typeof resolveDevDatabase>[0]) =>
         outrankedDockerFlagNotice(resolveDevDatabase(input), input?.flagDocker);
 
@@ -171,7 +171,7 @@ describe("the database the last `cora dev` ran on", () => {
      * printed — and started — a managed PGlite, and `db push` and `console`
      * would have used that empty database too.
      */
-    const COMPOSE_URL = "postgresql://rebase_app:pw@127.0.0.1:5435/rebase?sslmode=disable";
+    const COMPOSE_URL = "postgresql://cora_app:pw@127.0.0.1:5435/corabase?sslmode=disable";
 
     it("is followed when nothing on this command line or in .env names a database", () => {
         expect(resolveDevDatabase({ lastDevDocker: true, composeUrl: COMPOSE_URL })).toEqual({

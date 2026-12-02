@@ -95,7 +95,7 @@ describe("cora db pull --anonymize, when the pass does not succeed", () => {
     let printed: string[];
 
     beforeEach(() => {
-        state.root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-db-pull-anon-"));
+        state.root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-db-pull-anon-"));
         state.connect = "accept";
         state.connections = 0;
         state.outcome = null;

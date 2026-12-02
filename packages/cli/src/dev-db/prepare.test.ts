@@ -24,7 +24,7 @@ let root: string;
 const originalEnv = { ...process.env };
 
 beforeEach(() => {
-    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-prepare-")));
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-prepare-")));
     delete process.env.DATABASE_URL;
 });
 
@@ -47,7 +47,7 @@ function writeComposeFile(hostPort = "5435"): void {
         "  db:",
         "    image: pgvector/pgvector:pg18",
         "    environment:",
-        "      POSTGRES_USER: rebase_app",
+        "      POSTGRES_USER: cora_app",
         "      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-changeme}",
         "      POSTGRES_DB: rebase",
         "    ports:",
@@ -95,7 +95,7 @@ describe("an explicit database", () => {
 
         expect(prepared.database).toMatchObject({ kind: "external", source: "flag" });
         expect(prepared.env.DATABASE_URL).toBe("postgresql://u:pw@from-flag/app");
-        expect(fs.existsSync(path.join(root, ".rebase"))).toBe(false);
+        expect(fs.existsSync(path.join(root, ".corabase"))).toBe(false);
     });
 
     it("exports the flag even when a different DATABASE_URL is already in the environment", async () => {
@@ -115,7 +115,7 @@ describe("an explicit database", () => {
 
         await prepareDatabaseEnv(root);
 
-        expect(fs.existsSync(path.join(root, ".rebase"))).toBe(false);
+        expect(fs.existsSync(path.join(root, ".corabase"))).toBe(false);
     });
 
     it("hands --docker the compose service's own URL", async () => {
@@ -130,9 +130,9 @@ describe("an explicit database", () => {
 
         expect(prepared.database.kind).toBe("docker");
         expect(prepared.env.DATABASE_URL).toBe(
-            "postgresql://rebase_app:s3cret@127.0.0.1:5435/rebase?options=-c%20search_path%3Dpublic&sslmode=disable"
+            "postgresql://cora_app:s3cret@127.0.0.1:5435/corabase?options=-c%20search_path%3Dpublic&sslmode=disable"
         );
-        expect(fs.existsSync(path.join(root, ".rebase"))).toBe(false);
+        expect(fs.existsSync(path.join(root, ".corabase"))).toBe(false);
     });
 
     it("says --docker is ignored when DATABASE_URL in .env outranks it, and uses that one", async () => {
@@ -162,7 +162,7 @@ describe("an explicit database", () => {
     it("refuses --docker when there is no compose db service to reach", async () => {
         await expect(prepareDatabaseEnv(root, { flagDocker: true }))
             .rejects.toThrow(/--docker needs a docker-compose\.yml/);
-        // A refusal the CLI raised itself, which `bin/rebase.js` prints
+        // A refusal the CLI raised itself, which `bin/cora.js` prints
         // without "Re-run with --debug for the stack trace."
         await expect(prepareDatabaseEnv(root, { flagDocker: true })).rejects.toMatchObject({ isRefusal: true });
     });
@@ -202,8 +202,8 @@ describe("after `cora dev --docker`", () => {
         const prepared = await prepareDatabaseEnv(root, { onProgress: line => progress.push(line) });
 
         expect(prepared.database).toMatchObject({ kind: "docker", source: "last-dev" });
-        expect(prepared.env.DATABASE_URL).toContain("@127.0.0.1:5435/rebase");
-        expect(fs.existsSync(path.join(root, ".rebase", "pgdata"))).toBe(false);
+        expect(prepared.env.DATABASE_URL).toContain("@127.0.0.1:5435/corabase");
+        expect(fs.existsSync(path.join(root, ".corabase", "pgdata"))).toBe(false);
         expect(progress.join("\n")).toContain("cora dev --docker");
     });
 
@@ -232,11 +232,11 @@ describe("managedNotices", () => {
             database: { kind: "managed", source: "managed" },
             env: {},
             description: "the managed development database (PGlite)",
-            dataDir: "/tmp/project/.rebase/pgdata"
+            dataDir: "/tmp/project/.corabase/pgdata"
         });
 
         expect(notices.join("\n")).toContain("one at a time");
-        expect(notices.join("\n")).toContain("/tmp/project/.rebase/pgdata");
+        expect(notices.join("\n")).toContain("/tmp/project/.corabase/pgdata");
         // …and always how to opt out, since that is the whole promise.
         expect(notices.join("\n")).toContain("DATABASE_URL");
     });

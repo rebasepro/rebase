@@ -31,7 +31,7 @@ class Exited extends Error {
 const CP = "https://cp.example";
 const CP_TOKEN = "rk_live_token";
 const KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEexample+key/with==";
-const AUDIENCE = "rebase-connector:li_1";
+const AUDIENCE = "corabase-connector:li_1";
 const ORGS = [{ id: "org_a", name: "Acme" }, { id: "org_b", name: "Beta" }];
 
 interface Sent { method: string; path: string; bearer: string | null; body: unknown }
@@ -104,7 +104,7 @@ function respond(method: string, url: URL, body: unknown): Response {
 }
 
 beforeEach(() => {
-    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-connect-home-")));
+    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-connect-home-")));
     cwd = process.cwd();
     process.chdir(home);
     savedEnv = { HOME: process.env.HOME, CORABASE_TOKEN: process.env.CORABASE_TOKEN, CORABASE_JSON: process.env.CORABASE_JSON };

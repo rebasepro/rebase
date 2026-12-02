@@ -34,7 +34,7 @@ import {
 let root: string;
 
 beforeEach(() => {
-    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-state-")));
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-state-")));
 });
 
 afterEach(() => {
@@ -45,7 +45,7 @@ function state(overrides: Partial<DaemonState> = {}): DaemonState {
     return {
         port: 55432,
         pid: 4242,
-        dataDir: path.join(root, ".rebase", "pgdata"),
+        dataDir: path.join(root, ".corabase", "pgdata"),
         startedAt: "2026-08-23T00:00:00.000Z",
         token: "0123456789abcdef",
         identityPort: 55433,
@@ -55,9 +55,9 @@ function state(overrides: Partial<DaemonState> = {}): DaemonState {
 
 describe("paths", () => {
     it("keeps everything under a single generated directory", () => {
-        expect(devDbDir(root)).toBe(path.join(root, ".rebase"));
-        expect(dataDir(root)).toBe(path.join(root, ".rebase", "pgdata"));
-        expect(stateFile(root)).toBe(path.join(root, ".rebase", "pglite.json"));
+        expect(devDbDir(root)).toBe(path.join(root, ".corabase"));
+        expect(dataDir(root)).toBe(path.join(root, ".corabase", "pgdata"));
+        expect(stateFile(root)).toBe(path.join(root, ".corabase", "pglite.json"));
     });
 });
 

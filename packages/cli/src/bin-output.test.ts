@@ -1,5 +1,5 @@
 /**
- * `bin/rebase.js` writes to stderr before the bundle is even imported, so those
+ * `bin/cora.js` writes to stderr before the bundle is even imported, so those
  * lines never went through chalk — they hard-coded `\x1b[31m`. stderr is
  * exactly where that costs something:
  *
@@ -28,7 +28,7 @@ const binPath = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     "..",
     "bin",
-    "rebase.js"
+    "cora.js"
 );
 
 /** ANSI CSI sequences — what a pipe must never receive. */
@@ -50,7 +50,7 @@ async function runCli(args: string[], env: NodeJS.ProcessEnv = {}, cwd = path.di
     }
 }
 
-describe("bin/rebase.js writes plain text to a pipe", () => {
+describe("bin/cora.js writes plain text to a pipe", () => {
     it("puts no escape codes in a redirected stderr", async () => {
         const { code, stderr } = await runCli(["status", "extra"]);
 
@@ -80,7 +80,7 @@ describe("bin/rebase.js writes plain text to a pipe", () => {
      * The stack points at the line that decided to refuse.
      */
     it("does not offer a stack trace for a refusal the CLI raised itself", async () => {
-        const project = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-bin-refusal-"));
+        const project = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-bin-refusal-"));
         fs.writeFileSync(path.join(project, "corabase.json"), "{}\n");
         try {
             const { code, stderr } = await runCli(["db", "url", "--docker"], {}, project);
@@ -101,7 +101,7 @@ describe("bin/rebase.js writes plain text to a pipe", () => {
         // Not "the directory is missing" any more: that is the headless project,
         // where `generate-sdk` says there is nothing to generate and exits 0
         // rather than failing at all.
-        const project = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-bin-"));
+        const project = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-bin-"));
         fs.writeFileSync(path.join(project, "corabase.json"), "{}\n");
         const schema = path.join(project, "backend", "schema");
         fs.mkdirSync(schema, { recursive: true });
@@ -137,7 +137,7 @@ describe("bin/rebase.js writes plain text to a pipe", () => {
  */
 describe("--json refusals are JSON", () => {
     it("puts a parseable envelope on stdout when there is no project", async () => {
-        const empty = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-nojson-"));
+        const empty = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-nojson-"));
         try {
             const { code, stdout } = await runCli(["status", "--json"], {}, empty);
 
@@ -154,7 +154,7 @@ describe("--json refusals are JSON", () => {
     });
 
     it("keeps the human sentence when JSON was not asked for", async () => {
-        const empty = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-nojson-"));
+        const empty = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-nojson-"));
         try {
             const { stdout, stderr } = await runCli(["status"], {}, empty);
             expect(stdout).toBe("");

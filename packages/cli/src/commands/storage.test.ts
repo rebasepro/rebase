@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /** The `.env` the commands see. A test that needs another one swaps it and puts it back. */
 const project = vi.hoisted(() => ({
-    env: { CORABASE_SERVICE_KEY: "svc_test_key", CORABASE_BASE_URL: "http://rebase.test" } as Record<string, string>
+    env: { CORABASE_SERVICE_KEY: "svc_test_key", CORABASE_BASE_URL: "http://corabase.test" } as Record<string, string>
 }));
 
 vi.mock("../utils/project", async importOriginal => {
@@ -25,7 +25,7 @@ vi.mock("../utils/project", async importOriginal => {
 import { describeOrphanReport, orphanScanPolling, storageCommand, type OrphanReport } from "./storage";
 
 function argv(...line: string[]): string[] {
-    return ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
+    return ["/usr/bin/node", "/usr/local/bin/cora", ...line];
 }
 
 // eslint-disable-next-line no-control-regex
@@ -95,9 +95,9 @@ describe("cora storage orphans", () => {
         await storageCommand("orphans", argv("storage", "orphans", "--source", "media", "--older-than", "48"));
 
         expect(calls.map(({ method, url, auth }) => ({ method, url, auth }))).toEqual([
-            { method: "POST", url: "http://rebase.test/api/admin/storage/orphans/scans?olderThanHours=48&storageId=media", auth: "Bearer svc_test_key" },
-            { method: "GET", url: `http://rebase.test/api/admin/storage/orphans/scans/${SCAN}?storageId=media`, auth: "Bearer svc_test_key" },
-            { method: "GET", url: `http://rebase.test/api/admin/storage/orphans/scans/${SCAN}?storageId=media`, auth: "Bearer svc_test_key" }
+            { method: "POST", url: "http://corabase.test/api/admin/storage/orphans/scans?olderThanHours=48&storageId=media", auth: "Bearer svc_test_key" },
+            { method: "GET", url: `http://corabase.test/api/admin/storage/orphans/scans/${SCAN}?storageId=media`, auth: "Bearer svc_test_key" },
+            { method: "GET", url: `http://corabase.test/api/admin/storage/orphans/scans/${SCAN}?storageId=media`, auth: "Bearer svc_test_key" }
         ]);
         const text = printed.join("\n").replace(ANSI, "");
         expect(text).toContain("avatars/old.png");
@@ -141,7 +141,7 @@ describe("cora storage orphans", () => {
         const deletionQueued = { ...scan.completed, deletion: { status: "queued", progress: { ...progress, candidates: 2, deleted: 0 } } };
         answers.push(scan.queued, scan.completed, deletionQueued, deletionQueued, scan.deleted);
         await storageCommand("orphans", argv("storage", "orphans", "--delete", "--yes"));
-        expect(calls.map(call => `${call.method} ${call.url.replace("http://rebase.test/api/admin/storage", "")}`)).toEqual([
+        expect(calls.map(call => `${call.method} ${call.url.replace("http://corabase.test/api/admin/storage", "")}`)).toEqual([
             "POST /orphans/scans?olderThanHours=24",
             `GET /orphans/scans/${SCAN}`,
             `DELETE /orphans?scan=${SCAN}`,
@@ -176,7 +176,7 @@ describe("cora storage orphans", () => {
             return new Response(JSON.stringify({ data: legacy.shift() }), { status: 200 });
         }));
         await storageCommand("orphans", argv("storage", "orphans", "--delete", "--yes"));
-        expect(calls.map(call => `${call.method} ${call.url.replace("http://rebase.test/api/admin/storage", "")}`)).toEqual([
+        expect(calls.map(call => `${call.method} ${call.url.replace("http://corabase.test/api/admin/storage", "")}`)).toEqual([
             "POST /orphans/scans?olderThanHours=24",
             "GET /orphans?olderThanHours=24",
             "DELETE /orphans?olderThanHours=24"
@@ -240,7 +240,7 @@ describe("cora storage move", () => {
         );
         await storageCommand("move", argv("storage", "move", "--to", "media", "--delete-source", "--yes"));
 
-        expect(calls.map(call => call.url.replace("http://rebase.test/api/admin/storage", ""))).toEqual(["/move", "/move/verify", "/move/verify"]);
+        expect(calls.map(call => call.url.replace("http://corabase.test/api/admin/storage", ""))).toEqual(["/move", "/move/verify", "/move/verify"]);
         expect(calls[2].body).toMatchObject({ to: "media", cursor: "v1", deleteSource: true });
         const text = printed.join("\n").replace(ANSI, "");
         expect(text).toContain("1 copied");

@@ -308,7 +308,7 @@ export async function cloudCommand(subcommand: string | undefined, rawArgs: stri
     //
     // Routing it as an action instead only worked for the groups that happened
     // to have a `case "--help"`. The others took `rawArgs` and ignored the
-    // action entirely, so the flag did nothing and the command ran: `rebase
+    // action entirely, so the flag did nothing and the command ran: `cora
     // cloud env --help` tried to list variables and failed on "No project
     // specified", `cora cloud deploy --help` started resolving a project, and
     // `cora cloud link --help` opened an *interactive project picker* — a
@@ -319,7 +319,7 @@ export async function cloudCommand(subcommand: string | undefined, rawArgs: stri
     // project. A group without its own page falls back to the index rather than
     // to running something.
     //
-    // Resolved most-specific-first. Group-level was all there was, so `rebase
+    // Resolved most-specific-first. Group-level was all there was, so `cora
     // cloud projects create --help` and `cora cloud deploy --help` printed the
     // index — a list of groups, no flags — and `--name`, `--subdomain` and
     // `--type` had no discoverable spelling anywhere in the CLI. They were found
@@ -671,7 +671,7 @@ function printCloudHelp(): void {
         title: "Manage your apps on Corabase Cloud",
         actions: CLOUD_GROUPS,
         notes: [
-            "Most commands act on the linked project (.rebase/cloud.json) unless --project is given.",
+            "Most commands act on the linked project (.corabase/cloud.json) unless --project is given.",
             "With CORABASE_TOKEN set (a token from `cora cloud tokens create`), commands use it instead of your login.",
             "Every group answers `--help` with its own page: actions, arguments and flags.",
             "Docs: https://corabase.dev/docs"

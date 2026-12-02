@@ -28,11 +28,11 @@ class Exited extends Error {
 }
 
 const T = (s: number): string => `2026-10-24T10:00:${String(s).padStart(2, "0")}.000000000Z`;
-const line = (s: number, text: string, pod = "rebase-backend-a"): string => `${T(s)} [${pod}] ${text}`;
+const line = (s: number, text: string, pod = "corabase-backend-a"): string => `${T(s)} [${pod}] ${text}`;
 const page = (lines: string[], extra: Record<string, unknown> = {}): Record<string, unknown> => ({
     logs: lines.join("\n"),
     state: "ok",
-    pods: [{ pod: "rebase-backend-a", state: "ok", lines: lines.length, message: null, hint: null, restarts: 0 }],
+    pods: [{ pod: "corabase-backend-a", state: "ok", lines: lines.length, message: null, hint: null, restarts: 0 }],
     ...extra
 });
 
@@ -179,8 +179,8 @@ describe("cora cloud logs", () => {
 
             const records = stdout.join("").trim().split("\n").map((l) => JSON.parse(l) as Record<string, unknown>);
             expect(records).toEqual([
-                { type: "line", ts: T(1), pod: "rebase-backend-a", text: '{"severity":"ERROR","message":"boom"}', level: "error" },
-                { type: "line", ts: T(2), pod: "rebase-backend-a", text: "b", level: "unknown" }
+                { type: "line", ts: T(1), pod: "corabase-backend-a", text: '{"severity":"ERROR","message":"boom"}', level: "error" },
+                { type: "line", ts: T(2), pod: "corabase-backend-a", text: "b", level: "unknown" }
             ]);
         });
 
@@ -189,10 +189,10 @@ describe("cora cloud logs", () => {
                 line(1, JSON.stringify({ severity: "INFO", message, timestamp: T(1), component: "cron" }), pod);
             fakeControlPlane({
                 pages: [{
-                    ...page([record("rebase-backend-7f-aaaaa", "tick"), record("rebase-backend-7f-bbbbb", "tock")]),
+                    ...page([record("corabase-backend-7f-aaaaa", "tick"), record("corabase-backend-7f-bbbbb", "tock")]),
                     pods: [
-                        { pod: "rebase-backend-7f-aaaaa", state: "ok", lines: 1, message: null, hint: null, restarts: 0 },
-                        { pod: "rebase-backend-7f-bbbbb", state: "ok", lines: 1, message: null, hint: null, restarts: 0 }
+                        { pod: "corabase-backend-7f-aaaaa", state: "ok", lines: 1, message: null, hint: null, restarts: 0 },
+                        { pod: "corabase-backend-7f-bbbbb", state: "ok", lines: 1, message: null, hint: null, restarts: 0 }
                     ]
                 }]
             });
@@ -290,7 +290,7 @@ describe("cora cloud logs", () => {
             expect(sent.get("sinceSeconds")).toBe("21600");
             const result = JSON.parse(stdout.join("")) as Record<string, unknown>;
             expect(result.logs).toBe(line(3, "POST /api/rooms TRDQ"));
-            expect(result.pods).toEqual([expect.objectContaining({ pod: "rebase-backend-a", lines: 1, scannedLines: 50, matchedLines: 1, scanCapped: false })]);
+            expect(result.pods).toEqual([expect.objectContaining({ pod: "corabase-backend-a", lines: 1, scannedLines: 50, matchedLines: 1, scanCapped: false })]);
             expect(result.filter).toEqual({
                 grep: "TRDQ", level: null, tail: 40, scannedLines: 50, matchedLines: 1, returnedLines: 1, scanCapped: false, note: null
             });
@@ -331,7 +331,7 @@ describe("cora cloud logs", () => {
             const read = stripVTControlCharacters(stdout.join(""));
             expect(read).toMatch(/\d\d:\d\d:05\.000 WARN {3}\[http\] GET \/api\/x 404 16ms {2}requestId=r-1\n/);
             // One pod: no pod name. A plain line: as it came.
-            expect(read).not.toContain("rebase-backend-a] {");
+            expect(read).not.toContain("corabase-backend-a] {");
             expect(read).toContain(line(6, "Server listening on 3000"));
 
             stdout.length = 0;
@@ -396,7 +396,7 @@ describe("cora cloud logs", () => {
     describe("--preview", () => {
         const PREVIEW = {
             name: "new-quiz",
-            url: "https://shop--new-quiz.rebase.website",
+            url: "https://shop--new-quiz.corabase.net",
             backend: "preview",
             status: "failed",
             deploymentId: "pd_9"
@@ -462,7 +462,7 @@ describe("cora cloud logs", () => {
         });
 
         it("reads the preview's own pod for --runtime", async () => {
-            const f = fakeControlPlane({ previews: [PREVIEW], pages: [page([line(1, "preview up", "rebase-preview-new-quiz-x")])] });
+            const f = fakeControlPlane({ previews: [PREVIEW], pages: [page([line(1, "preview up", "corabase-preview-new-quiz-x")])] });
 
             await logsCommand(argv("--runtime", "--preview", "new-quiz"), "shop");
 

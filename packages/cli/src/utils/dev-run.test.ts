@@ -1,9 +1,9 @@
 /**
- * The record a running `cora dev` keeps of itself (`.rebase/dev.json`), and
+ * The record a running `cora dev` keeps of itself (`.corabase/dev.json`), and
  * the two questions it answers for the commands beside it: where its backend
  * is, and whether it is on the database a `db push` just planned against.
  *
- * From a migration report: a `cora db push --dry-run` run beside `rebase
+ * From a migration report: a `cora db push --dry-run` run beside `cora
  * dev` said "No changes" for columns that were not there a minute earlier —
  * correct, because dev had applied them on save, and read as a planner bug
  * until the dev server was found.
@@ -31,7 +31,7 @@ const GONE = 2 ** 30;
 let root: string;
 
 beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-dev-run-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-dev-run-"));
 });
 
 afterEach(() => {
@@ -49,10 +49,10 @@ describe("databaseAddress", () => {
     });
 
     it("reads every loopback spelling and the default port as one address", () => {
-        const one = databaseAddress("postgres://u:p@127.0.0.1/rebase");
-        expect(one).toBe("localhost:5432/rebase");
-        expect(databaseAddress("postgresql://u:p@localhost:5432/rebase")).toBe(one);
-        expect(databaseAddress("postgresql://u:p@[::1]:5432/rebase")).toBe(one);
+        const one = databaseAddress("postgres://u:p@127.0.0.1/corabase");
+        expect(one).toBe("localhost:5432/corabase");
+        expect(databaseAddress("postgresql://u:p@localhost:5432/corabase")).toBe(one);
+        expect(databaseAddress("postgresql://u:p@[::1]:5432/corabase")).toBe(one);
     });
 
     it("is null for anything that is not a Postgres connection string", () => {
@@ -77,7 +77,7 @@ describe("preparedDatabaseUrl", () => {
 
 describe("the record of a running `cora dev`", () => {
     it("names this process, its database without credentials, and its backend once it has bound", () => {
-        recordDevRun(root, "postgresql://rebase:pw@127.0.0.1:54329/postgres");
+        recordDevRun(root, "postgresql://corabase:pw@127.0.0.1:54329/postgres");
         expect(readRunningDev(root)).toMatchObject({ pid: process.pid, database: "localhost:54329/postgres", backendUrl: null });
         expect(fs.readFileSync(devRunPath(root), "utf-8")).not.toContain("pw");
 
@@ -105,7 +105,7 @@ describe("the record of a running `cora dev`", () => {
 
 describe("runningDevOnDatabase", () => {
     it("finds the `cora dev` on the database a push planned against, however it was spelled", () => {
-        recordDevRun(root, "postgresql://rebase:pw@127.0.0.1:54329/postgres");
+        recordDevRun(root, "postgresql://corabase:pw@127.0.0.1:54329/postgres");
         recordDevBackendUrl(root, "http://localhost:3082");
 
         const dev = runningDevOnDatabase(root, "postgresql://other:creds@localhost:54329/postgres");

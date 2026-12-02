@@ -135,7 +135,7 @@ describe("cora schema show", () => {
 describe("person sessions", () => {
     let file: string;
     beforeEach(() => {
-        file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-sessions-")), "sessions.json");
+        file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-sessions-")), "sessions.json");
         process.env.CORABASE_SESSIONS_FILE = file;
     });
     afterEach(() => {
@@ -163,7 +163,7 @@ describe("where a project command's request goes", () => {
     const saved = { cwd: process.cwd(), base: process.env.CORABASE_BASE_URL, key: process.env.CORABASE_SERVICE_KEY };
     let root: string;
     beforeEach(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-target-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-target-"));
         fs.writeFileSync(path.join(root, "corabase.json"), "{}");
         process.chdir(root);
         delete process.env.CORABASE_BASE_URL;
@@ -218,7 +218,7 @@ describe("cora data delete", () => {
     let root: string;
     let exits: number[];
     beforeEach(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-data-delete-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-data-delete-"));
         fs.writeFileSync(path.join(root, "corabase.json"), "{}");
         fs.writeFileSync(path.join(root, ".env"), "CORABASE_SERVICE_KEY=svc\nCORABASE_BASE_URL=http://api.test\n");
         process.chdir(root);

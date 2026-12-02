@@ -299,9 +299,9 @@ fn: "health" });
 
 describe("parseLogLine", () => {
     it("splits the timestamp and pod prefix runtime-logs renders", () => {
-        expect(parseLogLine("2026-07-20T10:00:00.123Z [rebase-backend-abc] hello world")).toEqual({
+        expect(parseLogLine("2026-07-20T10:00:00.123Z [corabase-backend-abc] hello world")).toEqual({
             ts: "2026-07-20T10:00:00.123Z",
-            pod: "rebase-backend-abc",
+            pod: "corabase-backend-abc",
             text: "hello world"
         });
     });
@@ -463,10 +463,10 @@ describe("assessCoverage", () => {
      * full 2000 lines the control plane allows, which is the tell.
      */
     it("marks a pod that filled the line limit short of the window as truncated, and says by how much", () => {
-        const lines = podLog("rebase-backend-a", 2000, NOW - 20_000, 1050);
+        const lines = podLog("corabase-backend-a", 2000, NOW - 20_000, 1050);
         const tail = resolveTail(200000, true);
         const cov = assessCoverage({
-            res: answer(lines, [okPod("rebase-backend-a", 2000)]),
+            res: answer(lines, [okPod("corabase-backend-a", 2000)]),
             lines: lines.map(parseLogLine),
             sinceSeconds: 30 * DAY,
             tail,
@@ -491,9 +491,9 @@ describe("assessCoverage", () => {
     it("does not call a young pod truncated: fewer lines than the limit is its whole log", () => {
         // Started an hour ago, asked for 30 days. Nothing older exists, and
         // nothing was cut.
-        const lines = podLog("rebase-backend-a", 120, NOW - 1000, 30_000);
+        const lines = podLog("corabase-backend-a", 120, NOW - 1000, 30_000);
         const cov = assessCoverage({
-            res: answer(lines, [okPod("rebase-backend-a", 120)]),
+            res: answer(lines, [okPod("corabase-backend-a", 120)]),
             lines: lines.map(parseLogLine),
             sinceSeconds: 30 * DAY,
             tail: resolveTail(500, false),
@@ -976,7 +976,7 @@ describe("debug is read-only", () => {
                     cluster: "prod",
 provider: "gcp",
 region: "eu",
-namespace: "rebase-tenant-proj_1",
+namespace: "corabase-tenant-proj_1",
                     host: "proj-one.apps.example",
 image: "img:1",
 replicas: { available: 1,
@@ -1021,10 +1021,10 @@ describe("debug logs / boot --json report the window they covered", () => {
 
     it("clamps --tail to the server's ceiling out loud, and marks a cut window truncated", async () => {
         const now = Date.now();
-        const lines = podLog("rebase-backend-a", 2000, now - 60_000, 1050);
+        const lines = podLog("corabase-backend-a", 2000, now - 60_000, 1050);
         const queries = useLogsClient((q) => {
             const n = Number(q.get("tailLines"));
-            return answer(lines.slice(-n), [okPod("rebase-backend-a", Math.min(n, 2000))]);
+            return answer(lines.slice(-n), [okPod("corabase-backend-a", Math.min(n, 2000))]);
         });
 
         const out = await run("logs", "--since", "30d", "--tail", "200000");
@@ -1038,7 +1038,7 @@ applied: 2000,
 serverMax: 2000 });
         expect(out.tail.note).toMatch(/lowered to 2000/);
         expect(out.truncated).toBe(true);
-        expect(out.truncatedReasons[0]).toMatch(/rebase-backend-a: returned 2000 lines/);
+        expect(out.truncatedReasons[0]).toMatch(/corabase-backend-a: returned 2000 lines/);
         expect(out.window.firstTimestamp).toBe(parseLogLine(lines[0]).ts);
         expect(out.window.lastTimestamp).toBe(parseLogLine(lines[1999]).ts);
         expect(Date.parse(out.window.requestedFrom)).toBeLessThan(Date.parse(out.window.firstTimestamp));
@@ -1063,10 +1063,10 @@ truncatedBy: "tail" });
     it("boot reads each pod from its start, with the most lines the server returns", async () => {
         const now = Date.now();
         const lines = [
-            ...podLog("rebase-backend-a", 1, now - 600_000, 1000, "Server running on port 8080"),
-            ...podLog("rebase-backend-a", 99, now - 1000)
+            ...podLog("corabase-backend-a", 1, now - 600_000, 1000, "Server running on port 8080"),
+            ...podLog("corabase-backend-a", 99, now - 1000)
         ];
-        const queries = useLogsClient(() => answer(lines, [okPod("rebase-backend-a", 100)]));
+        const queries = useLogsClient(() => answer(lines, [okPod("corabase-backend-a", 100)]));
 
         const out = await run("boot");
 
@@ -1081,14 +1081,14 @@ truncatedBy: "tail" });
 
     it("boot says so when a pod's start was out of reach, instead of reporting nothing found", async () => {
         const now = Date.now();
-        const lines = podLog("rebase-backend-a", 2000, now - 1000);
-        useLogsClient(() => answer(lines, [okPod("rebase-backend-a", 2000)]));
+        const lines = podLog("corabase-backend-a", 2000, now - 1000);
+        useLogsClient(() => answer(lines, [okPod("corabase-backend-a", 2000)]));
 
         const out = await run("boot");
 
         expect(out.state).toBe("ok"); // the fetch worked…
         expect(out.reachedStart).toBe(false); // …and did not get to the startup
-        expect(out.unreachedPods).toEqual(["rebase-backend-a"]);
+        expect(out.unreachedPods).toEqual(["corabase-backend-a"]);
         expect(out.truncated).toBe(true);
         expect(out.matched).toBe(0);
     });
@@ -1171,7 +1171,7 @@ describe("debug subcommand dispatch", () => {
         // This used to declare a local `positionals` and assert against that, so
         // the dispatcher's own parser was never called — the exact shape of
         // mistake the docblock above is about.
-        expect(positionals(["/usr/bin/node", "/path/rebase.js", "cloud", "debug", "health"]))
+        expect(positionals(["/usr/bin/node", "/path/cora.js", "cloud", "debug", "health"]))
             .toEqual(["debug", "health"]);
         expect(positionals(["node", "cli", "cloud", "debug", "logs", "--since", "1h"])[1]).toBe("logs");
         // Bare `cora cloud debug` has no action — that is the health path.

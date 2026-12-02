@@ -46,7 +46,7 @@ afterAll(() => { chalk.level = colourLevel; });
 
 beforeEach(() => {
     cwd = process.cwd();
-    projectRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-build-once-")));
+    projectRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-build-once-")));
     vi.spyOn(console, "log").mockImplementation(() => {});
 });
 

@@ -43,7 +43,7 @@ function isIgnored(relativePath: string): boolean {
 }
 
 beforeAll(() => {
-    repo = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-gitignore-"));
+    repo = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-gitignore-"));
     execFileSync("git", ["init", "-q"], { cwd: repo });
     // `cora init` renames it; the template ships it without the leading dot
     // so npm does not eat it on publish.
@@ -56,9 +56,9 @@ afterAll(() => {
 
 describe("the scaffold's .gitignore", () => {
     it.each([
-        ["backend/backups/rebase-app-20260714T030000Z.dump", "the default destination, run through the CLI"],
-        ["backups/rebase-app-20260714T030000Z.dump", "`cora db backup --out ./backups`, the help's own example"],
-        ["backups/rebase-app-20260714T030000Z.globals.sql", "the roles sidecar written beside it"],
+        ["backend/backups/corabase-app-20260714T030000Z.dump", "the default destination, run through the CLI"],
+        ["backups/corabase-app-20260714T030000Z.dump", "`cora db backup --out ./backups`, the help's own example"],
+        ["backups/corabase-app-20260714T030000Z.globals.sql", "the roles sidecar written beside it"],
         ["dumps/snapshot.dump", "a dump written anywhere else"]
     ])("ignores %s (%s)", (file) => {
         expect(isIgnored(file)).toBe(true);
@@ -77,11 +77,11 @@ describe("the scaffold's .gitignore", () => {
     });
 
     it("ignores the SQL `db push` renders, which is regenerated before every read", () => {
-        // `.rebase/sql/` beside the backend, where `db push` and `db generate`
+        // `.corabase/sql/` beside the backend, where `db push` and `db generate`
         // write `schema.sql`, `policies.sql` and the rest. The directory also
         // ignores itself, for projects scaffolded before this rule existed.
-        expect(isIgnored("backend/.rebase/sql/schema.sql")).toBe(true);
-        expect(isIgnored("backend/.rebase/sql/policies.sql")).toBe(true);
+        expect(isIgnored("backend/.corabase/sql/schema.sql")).toBe(true);
+        expect(isIgnored("backend/.corabase/sql/policies.sql")).toBe(true);
     });
 
     it("tracks every agent config `cora init --agent` writes, and no other editor settings", () => {

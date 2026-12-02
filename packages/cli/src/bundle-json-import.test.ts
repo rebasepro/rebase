@@ -37,7 +37,7 @@ const build = () => buildBundle({
 });
 
 beforeEach(() => {
-    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-bundle-json-")));
+    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-bundle-json-")));
     write("backend/functions/greet.ts",
         "import lines from \"./lines.json\";\n" +
         "export const hello: string = lines.hello;\n" +

@@ -83,7 +83,7 @@ describe("cora db pull, when the restore fails", () => {
     let printed: string[];
 
     beforeEach(() => {
-        state.root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-db-pull-"));
+        state.root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-db-pull-"));
         state.installed = new Set(["pg_dump", "pg_restore"]);
         state.restore = { exitCode: 0, stderr: "" };
         state.dump = { exitCode: 0, stderr: "" };

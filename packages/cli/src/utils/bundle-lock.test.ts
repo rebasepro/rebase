@@ -13,7 +13,7 @@ import { buildBundle } from "../bundle";
 import { lockBundleBuild } from "./bundle-lock";
 
 let scratch: string;
-const lockFile = (): string => path.join(scratch, ".rebase", "bundle-build.lock");
+const lockFile = (): string => path.join(scratch, ".corabase", "bundle-build.lock");
 
 /** A process that is certainly alive, and is not this one. */
 const anotherProcess = process.ppid;
@@ -26,7 +26,7 @@ function holdLock(pid: number): void {
 }
 
 beforeEach(() => {
-    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-bundle-lock-")));
+    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-bundle-lock-")));
 });
 
 afterEach(() => {

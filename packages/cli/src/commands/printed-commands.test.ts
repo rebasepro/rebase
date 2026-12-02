@@ -200,7 +200,7 @@ describe("flags the CLI prints", () => {
     it("the launcher's own hints name the package manager this repository uses", () => {
         // `dist/ is stale — Rebuild with: npm run build`, two blocks above a
         // not-built hint that said `pnpm --filter @corabase/cli build`.
-        const launcher = fs.readFileSync(path.join(SRC, "..", "bin", "rebase.js"), "utf8");
+        const launcher = fs.readFileSync(path.join(SRC, "..", "bin", "cora.js"), "utf8");
         expect(launcher).not.toMatch(/npm run build/);
     });
 });

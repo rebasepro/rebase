@@ -3,7 +3,7 @@
  * previews` to list and delete them.
  *
  * A preview is a build served on an address of its own —
- * `https://<project>--<name>.rebase.website` — while production keeps serving
+ * `https://<project>--<name>.corabase.net` — while production keeps serving
  * whatever it served before. It exists because the only way to see a change on
  * the real platform was to ship it to the people using the app.
  *
@@ -85,7 +85,7 @@ export type PreviewBackend = "preview" | "production";
 /** A preview as the control plane describes it. */
 export interface Preview {
     name: string;
-    /** `https://shop--new-quiz.rebase.website`. */
+    /** `https://shop--new-quiz.corabase.net`. */
     url: string;
     /** The app it serves: a static app's name, or the backend. */
     app: string | null;

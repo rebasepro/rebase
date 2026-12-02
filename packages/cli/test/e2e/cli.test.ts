@@ -19,7 +19,7 @@ describe("Corabase CLI E2E Integration Suite", () => {
         pgContainer = await startPgContainer();
 
         // Create temporary directory for project scaffolding
-        tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-cli-e2e-"));
+        tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-cli-e2e-"));
         scaffoldedDir = path.join(tempDir, "my-app");
 
         let connectAttempts = 0;
@@ -319,15 +319,15 @@ env: cleanEnv });
         // This used to look for any `*.sql` directly in backend/drizzle. What it
         // was finding there was the five files rendered from the collections
         // (schema.sql, policies.sql, …), not a migration — and a59bf5c59 moved
-        // those out of the repository into backend/.rebase/sql. From then on
+        // those out of the repository into backend/.corabase/sql. From then on
         // this line failed every run, and steps 15b–17 (migrate from scratch,
         // branches) never executed in CI.
         const newMigrations = sqlIn(migrationsDir).filter(f => !migrationsBefore.includes(f));
         expect(newMigrations).toHaveLength(1);
 
-        // The rendered SQL lives in .rebase/sql, which ignores itself, and none of
+        // The rendered SQL lives in .corabase/sql, which ignores itself, and none of
         // it is left beside the migrations to be committed.
-        const generatedSqlDir = path.join(backendDir, ".rebase", "sql");
+        const generatedSqlDir = path.join(backendDir, ".corabase", "sql");
         expect(fs.existsSync(path.join(generatedSqlDir, "schema.sql"))).toBe(true);
         expect(fs.existsSync(path.join(generatedSqlDir, ".gitignore"))).toBe(true);
         expect(sqlIn(path.join(backendDir, "drizzle"))).toEqual([]);

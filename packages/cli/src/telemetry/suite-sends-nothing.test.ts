@@ -1,11 +1,11 @@
 /**
  * This test suite must not appear in our own telemetry.
  *
- * Several tests spawn the real `bin/rebase.js`: `bin-output.test.ts` runs
+ * Several tests spawn the real `bin/cora.js`: `bin-output.test.ts` runs
  * `cora status extra` five times to prove a redirected stderr carries no
  * ANSI escapes, and the e2e suite scaffolds and runs whole projects. A spawned
  * CLI inherits the environment, reads the developer's own
- * `~/.rebase/telemetry.json`, and posts to the production collector — so on a
+ * `~/.corabase/telemetry.json`, and posts to the production collector — so on a
  * machine that had opted in, one `pnpm test` filed five `cli.error` events for
  * a command nobody typed, and an e2e run filed `cli.init` events with real
  * project ids. `suppressionReason` refuses `CI`, which covers the build
@@ -58,7 +58,7 @@ describe("no runner lets a spawned CLI phone home", () => {
         // reason has to be our variable and not, say, this machine having
         // never opted in — which would make the test pass for the wrong
         // reason on CI and fail on the one machine that matters.
-        const bin = path.join(packageRoot, "bin", "rebase.js");
+        const bin = path.join(packageRoot, "bin", "cora.js");
         const { stdout, stderr } = await run(process.execPath, [bin, "telemetry", "status"], {
             env: process.env,
             cwd: packageRoot

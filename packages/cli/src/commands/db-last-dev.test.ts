@@ -36,20 +36,20 @@ const { ensureDevDatabase } = await import("../utils/dev-preflight");
 const { recordLastDevDatabase } = await import("../dev-db/last-dev-database");
 
 const ensureSpy = vi.mocked(ensureDevDatabase);
-const COMPOSE_URL = "postgresql://rebase_app:s3cret@127.0.0.1:5435/rebase?options=-c%20search_path%3Dpublic&sslmode=disable";
+const COMPOSE_URL = "postgresql://cora_app:s3cret@127.0.0.1:5435/corabase?options=-c%20search_path%3Dpublic&sslmode=disable";
 
 describe("cora db url, after cora dev --docker", () => {
     let stdout: string[];
     let stderr: string[];
 
     beforeEach(() => {
-        state.root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-db-last-dev-"));
+        state.root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-db-last-dev-"));
         fs.writeFileSync(path.join(state.root, "docker-compose.yml"), [
             "services:",
             "  db:",
             "    image: pgvector/pgvector:pg18",
             "    environment:",
-            "      POSTGRES_USER: rebase_app",
+            "      POSTGRES_USER: cora_app",
             "      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-changeme}",
             "      POSTGRES_DB: rebase",
             "    ports:",

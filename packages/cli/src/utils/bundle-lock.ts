@@ -8,12 +8,13 @@
  * what is left, so a bundle ships with `songs.js` and without the `songs.json`
  * beside it, and the failure appears at boot on a machine far from the cause.
  *
- * The file lives in `.rebase/`, beside the generated tsconfig the runs also
+ * The file lives in `.corabase/`, beside the generated tsconfig the runs also
  * share, which no upload carries. It records the holder's pid so that a run
  * killed part way leaves nothing to clean up by hand.
  */
 import fs from "fs";
 import path from "path";
+import { projectStateWritePath } from "./project-files";
 
 /** Whether `pid` is a process. EPERM is one that belongs to somebody else. */
 function isRunning(pid: number): boolean {
@@ -34,7 +35,7 @@ function isRunning(pid: number): boolean {
  * lock with a caller that may build again.
  */
 export function lockBundleBuild(projectRoot: string): () => void {
-    const lockPath = path.join(projectRoot, ".rebase", "bundle-build.lock");
+    const lockPath = projectStateWritePath(projectRoot, "bundle-build.lock");
     fs.mkdirSync(path.dirname(lockPath), { recursive: true });
 
     for (;;) {

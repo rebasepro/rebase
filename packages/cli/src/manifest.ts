@@ -78,7 +78,7 @@ export const TABLES_INDEX_FILES = ["index.ts", "index.mts", "index.js", "index.m
  * The config package of the layout before `backend/schema`.
  *
  * @deprecated — read only by the commands not yet moved onto the tables
- * directory (`cora build`, `cora resources`, `cora status`, `rebase
+ * directory (`cora build`, `cora resources`, `cora status`, `cora
  * eject`, dev's runtime environment), so they keep building what they built
  * until their own migration; deleted with the last of them. Nothing new reads
  * it: a `corabase.json` naming `config` is refused.
@@ -144,7 +144,7 @@ const REMOVED_BACKEND_FIELDS: Record<string, string> = {
 };
 
 /** Reserved because they name things in URLs and CLI output. */
-const RESERVED_APP_NAMES = new Set(["api", "health", "metrics", "livez", "_rebase"]);
+const RESERVED_APP_NAMES = new Set(["api", "health", "metrics", "livez", "_corabase", "_rebase"]);
 
 /**
  * Validate a URL path an app is served at: a static app's `path`, or the path
@@ -1003,7 +1003,7 @@ message: "name is reserved" });
  * Refuse a hand-written `storage` block.
  *
  * Buckets are declared in `backend/resources.ts` now — `bucket("media")` — and the graph
- * is generated from those declarations into `rebase.resources.json`. Two homes
+ * is generated from those declarations into `corabase.resources.json`. Two homes
  * for one concept is what this replaced, and the reason it had to go is that
  * the runtime *merged* them: a bucket declared in both had one engine kept and
  * the other silently discarded.
@@ -1019,7 +1019,7 @@ function refuseStorageBlock(raw: unknown, issues: ManifestValidationIssue[]): un
         message:
             "is no longer read. Declare each bucket in backend/resources.ts — " +
             'bucket("media", { engine: "s3" }) — then run `cora resources --write`, ' +
-            "which generates rebase.resources.json. Refused rather than ignored: this " +
+            "which generates corabase.resources.json. Refused rather than ignored: this " +
             "block used to be merged with the code's declarations and silently win."
     });
     return undefined;

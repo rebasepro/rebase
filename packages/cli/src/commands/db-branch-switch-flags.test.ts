@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 
 import { assertSwitchFlags } from "./db";
 
-const line = (...words: string[]) => ["/usr/bin/node", "/usr/local/bin/rebase", "db", "branch", "switch", ...words];
+const line = (...words: string[]) => ["/usr/bin/node", "/usr/local/bin/cora", "db", "branch", "switch", ...words];
 
 describe("assertSwitchFlags", () => {
     it("names the flag a typo was one edit from", () => {
@@ -28,7 +28,7 @@ describe("assertSwitchFlags", () => {
         expect(() => assertSwitchFlags(line("feature", "--docker"))).not.toThrow();
         expect(() => assertSwitchFlags(line("feature", "--database-url", "postgres://u@h/app"))).not.toThrow();
         expect(() => assertSwitchFlags(line("feature", "--database-url=postgres://u@h/app"))).not.toThrow();
-        expect(() => assertSwitchFlags(["/usr/bin/node", "/usr/local/bin/rebase", "--debug", "db", "branch", "switch", "x"])).not.toThrow();
+        expect(() => assertSwitchFlags(["/usr/bin/node", "/usr/local/bin/cora", "--debug", "db", "branch", "switch", "x"])).not.toThrow();
     });
 
     // A switch's value is read, true/1 or false/0, and nothing else is.

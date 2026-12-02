@@ -2,7 +2,7 @@
  * The tables a schema directory declares, read as text — never imported.
  *
  * For the commands that must not run a project's code to answer a question
- * about its files: `cora doctor` (two tables claiming one slug) and `rebase
+ * about its files: `cora doctor` (two tables claiming one slug) and `cora
  * generate view --collection` (does that table exist, before writing a view
  * for it). A schema file may import anything the project depends on; reading
  * it is enough to see each `defineTable("name", …)`.

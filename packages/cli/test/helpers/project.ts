@@ -109,7 +109,7 @@ export function writeTableModules(
 
 /** Write a project from `spec`, and return its root. */
 export function scaffoldProject(spec: ProjectSpec = {}): string {
-    const root = spec.root ?? fs.mkdtempSync(path.join(os.tmpdir(), "rebase-cli-project-"));
+    const root = spec.root ?? fs.mkdtempSync(path.join(os.tmpdir(), "corabase-cli-project-"));
     fs.mkdirSync(root, { recursive: true });
 
     if (spec.manifest !== false) {

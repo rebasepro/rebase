@@ -29,8 +29,8 @@ let fetchMock: ReturnType<typeof vi.fn>;
 let previousE2E: string | undefined;
 
 beforeEach(() => {
-    home = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-init-home-"));
-    workdir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-init-work-"));
+    home = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-init-home-"));
+    workdir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-init-work-"));
     previousHome = process.env.HOME;
     previousCwd = process.cwd();
     process.env.HOME = home;
@@ -130,7 +130,7 @@ configurable: true });
         expect(body.event).toBe("cli.init");
         expect(body.properties.preset).toBe("blank");
         expect(body.properties.installed_deps).toBe(false);
-        // The scaffold created `.rebase/`, so the checkout is identified too —
+        // The scaffold created `.corabase/`, so the checkout is identified too —
         // this is what makes init → dev → deploy a funnel.
         expect(body.projectId).toMatch(/^[0-9a-f-]{36}$/);
     }, 60_000);

@@ -21,7 +21,7 @@ const SCHEMA_IN_CODE = fs.readFileSync(path.join(TEMPLATES, "overlays", "headles
 let root: string;
 
 beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-introspected-instructions-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-introspected-instructions-"));
 });
 
 afterEach(() => {

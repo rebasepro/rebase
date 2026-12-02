@@ -255,7 +255,7 @@ function planTableModule(plan: PlanContext, entry: CollectionEntry, def: AnyTabl
         for (const { file, hook, todo } of helper.todos) {
             plan.manualSteps.push({
                 title: `Check hooks.${hook} of ${name.table}`,
-                detail: `hooks.${hook} (in ${relativeToRoot(plan, file)}, which \`${callbacksValue.getText().split("\n")[0]}\` returns) ${todo} The line is marked \`TODO(rebase-migrate)\`.`,
+                detail: `hooks.${hook} (in ${relativeToRoot(plan, file)}, which \`${callbacksValue.getText().split("\n")[0]}\` returns) ${todo} The line is marked \`TODO(corabase-migrate)\`.`,
                 file: relativeToRoot(plan, file)
             });
         }
@@ -317,7 +317,7 @@ function planTableModule(plan: PlanContext, entry: CollectionEntry, def: AnyTabl
         for (const todo of site.carried.todos) {
             plan.manualSteps.push({
                 title: `Check ${site.label} of ${name.table}`,
-                detail: `${site.label} ${todo} The line is marked \`TODO(rebase-migrate)\`.`,
+                detail: `${site.label} ${todo} The line is marked \`TODO(corabase-migrate)\`.`,
                 file: relativeToRoot(plan, name.file)
             });
         }
@@ -416,7 +416,7 @@ function planTableModule(plan: PlanContext, entry: CollectionEntry, def: AnyTabl
         return;
     }
     if (carried.some(site_ => site_.carried.todos.length > 0)) {
-        note(plan, entry, `${name.table}: carried code has TODO(rebase-migrate) lines to check.`);
+        note(plan, entry, `${name.table}: carried code has TODO(corabase-migrate) lines to check.`);
     }
 
     const parts = [

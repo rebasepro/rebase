@@ -1,6 +1,6 @@
 /**
  * The project's `backend/schema`, imported in this process — for the commands
- * that read the tables themselves rather than through the driver: `rebase
+ * that read the tables themselves rather than through the driver: `cora
  * verify`, `cora build`, `cora resources`, `cora generate-sdk`.
  *
  * Through `loadBackendSchema` from `@corabase/server`, the one definition of

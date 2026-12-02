@@ -1,7 +1,7 @@
 /**
  * What `cora cloud deploy` ends on.
  *
- * A successful deploy of a project live at `songbuzz.rebase.website` printed
+ * A successful deploy of a project live at `songbuzz.corabase.net` printed
  * `{"success":true,…,"following":true,"status":"success","hosts":[]}` — no URL,
  * an empty `hosts` for a project with a live host, and nothing that said the new
  * version was being served, so its developer checked with `curl` after every
@@ -42,15 +42,15 @@ spa: true }] }
 
 describe("bundleApps", () => {
     it("lists the site at the project's root first, then the API", () => {
-        expect(bundleApps(SONGBUZZ, "songbuzz.rebase.website")).toEqual([
+        expect(bundleApps(SONGBUZZ, "songbuzz.corabase.net")).toEqual([
             { name: "game",
 type: "static",
-host: "songbuzz.rebase.website",
-url: "https://songbuzz.rebase.website" },
+host: "songbuzz.corabase.net",
+url: "https://songbuzz.corabase.net" },
             { name: "backend",
 type: "backend",
-host: "songbuzz.rebase.website",
-url: "https://songbuzz.rebase.website/api" }
+host: "songbuzz.corabase.net",
+url: "https://songbuzz.corabase.net/api" }
         ]);
     });
 
@@ -63,7 +63,7 @@ path: "/",
 host: "admin.example.com",
 dir: "static/admin",
 spa: true }] }
-        }, "shop.rebase.website");
+        }, "shop.corabase.net");
         expect(apps.find(a => a.name === "admin")?.url).toBe("https://admin.example.com");
     });
 
@@ -72,11 +72,11 @@ spa: true }] }
 kind: "static",
 entry: { static: [{ path: "/docs",
 dir: "static/x",
-spa: false }] } }, "p.rebase.website");
+spa: false }] } }, "p.corabase.net");
         expect(apps).toEqual([{ name: "web",
 type: "static",
-host: "p.rebase.website",
-url: "https://p.rebase.website/docs" }]);
+host: "p.corabase.net",
+url: "https://p.corabase.net/docs" }]);
     });
 
     it("gives no URL rather than a guessed one when the project host is unknown", () => {
@@ -84,11 +84,11 @@ url: "https://p.rebase.website/docs" }]);
     });
 
     it("describes a source build as one app on the project's host", () => {
-        expect(sourceBuildApps("api", "p.rebase.website")).toEqual([
+        expect(sourceBuildApps("api", "p.corabase.net")).toEqual([
             { name: "api",
 type: "backend",
-host: "p.rebase.website",
-url: "https://p.rebase.website" }
+host: "p.corabase.net",
+url: "https://p.corabase.net" }
         ]);
     });
 });
@@ -97,8 +97,8 @@ describe("deployHosts", () => {
     it("lists the project's own host when the control plane registered none", () => {
         // The bug: the control plane's `hosts` names only hostnames an app
         // declares, so the ordinary project got `[]`.
-        expect(deployHosts([], "songbuzz.rebase.website")).toEqual([
-            { host: "songbuzz.rebase.website",
+        expect(deployHosts([], "songbuzz.corabase.net")).toEqual([
+            { host: "songbuzz.corabase.net",
 status: "verified" }
         ]);
     });
@@ -107,10 +107,10 @@ status: "verified" }
         expect(deployHosts([
             { host: "admin.example.com",
 status: "pending" },
-            { host: "songbuzz.rebase.website",
+            { host: "songbuzz.corabase.net",
 status: "verified" }
-        ], "songbuzz.rebase.website")).toEqual([
-            { host: "songbuzz.rebase.website",
+        ], "songbuzz.corabase.net")).toEqual([
+            { host: "songbuzz.corabase.net",
 status: "verified" },
             { host: "admin.example.com",
 status: "pending" }
@@ -144,32 +144,32 @@ headers });
 
 const backend: DeployedApp = { name: "backend",
 type: "backend",
-host: "p.rebase.website",
-url: "https://p.rebase.website/api" };
+host: "p.corabase.net",
+url: "https://p.corabase.net/api" };
 const site: DeployedApp = { name: "game",
 type: "static",
-host: "p.rebase.website",
-url: "https://p.rebase.website" };
+host: "p.corabase.net",
+url: "https://p.corabase.net" };
 
 describe("probeOnce", () => {
     it("probes a backend's health route, not its API root", () => {
         // The bare `/health`: every rebase-server registers it whatever its
         // CORABASE_BASE_PATH, and the platform routes it to the backend ahead of
         // any static app.
-        expect(probeUrl(backend)).toBe("https://p.rebase.website/health");
-        expect(probeUrl(site)).toBe("https://p.rebase.website");
+        expect(probeUrl(backend)).toBe("https://p.corabase.net/health");
+        expect(probeUrl(site)).toBe("https://p.corabase.net");
     });
 
     it("finds a backend live when its API is not under /api", async () => {
         // CORABASE_BASE_PATH=/v1 with a site folded in: `/api/health` is the
         // site's index.html, and the deploy used to be reported as not live.
         const { impl } = fakeFetch((url) => url.endsWith("/api/health") ? html(200) : json({ status: "ok" }));
-        await expect(probeOnce(backend, "d1", impl)).resolves.toMatchObject({ live: true, url: "https://p.rebase.website/health" });
+        await expect(probeOnce(backend, "d1", impl)).resolves.toMatchObject({ live: true, url: "https://p.corabase.net/health" });
     });
 
     it("still reads `/api/health` from a server that has only that", async () => {
         const { impl } = fakeFetch((url) => url.endsWith("/api/health") ? json({ status: "ok" }) : html(404));
-        await expect(probeOnce(backend, "d1", impl)).resolves.toMatchObject({ live: true, url: "https://p.rebase.website/api/health" });
+        await expect(probeOnce(backend, "d1", impl)).resolves.toMatchObject({ live: true, url: "https://p.corabase.net/api/health" });
     });
 
     it("calls a backend live on 200 {status: ok}", async () => {
@@ -224,7 +224,7 @@ describe("checkLive", () => {
         return { now: () => t,
 sleep: async (ms: number) => { t += ms; } };
     };
-    const verified = [{ host: "p.rebase.website",
+    const verified = [{ host: "p.corabase.net",
 status: "verified" as const }];
 
     it("polls until every app answers", async () => {
@@ -241,10 +241,10 @@ fetchImpl: impl,
         });
         expect(result.map(r => [r.app, r.live])).toEqual([["game", true], ["backend", true]]);
         // The site was live on the first round and is not asked again.
-        expect(calls.get("https://p.rebase.website")).toBe(1);
-        expect(calls.get("https://p.rebase.website/health")).toBe(3);
+        expect(calls.get("https://p.corabase.net")).toBe(1);
+        expect(calls.get("https://p.corabase.net/health")).toBe(3);
         // A backend that answered "degraded" has answered: not asked again elsewhere.
-        expect(calls.get("https://p.rebase.website/api/health")).toBeUndefined();
+        expect(calls.get("https://p.corabase.net/api/health")).toBeUndefined();
     });
 
     it("gives up at the timeout with the last reason", async () => {
@@ -284,7 +284,7 @@ reason: "DNS for admin.example.com is not verified yet" })]);
 
 describe("the summary", () => {
     it("says where each app answers and that the new version is live", () => {
-        const apps = bundleApps(SONGBUZZ, "songbuzz.rebase.website");
+        const apps = bundleApps(SONGBUZZ, "songbuzz.corabase.net");
         const text = plain(deploySummaryLines({
             projectRef: "songbuzz",
             deploymentId: "fb3c7442",
@@ -292,19 +292,19 @@ describe("the summary", () => {
             apps,
             live: [
                 { app: "game",
-url: "https://songbuzz.rebase.website",
+url: "https://songbuzz.corabase.net",
 live: true,
 httpStatus: 200 },
                 { app: "backend",
-url: "https://songbuzz.rebase.website/api/health",
+url: "https://songbuzz.corabase.net/api/health",
 live: true,
 httpStatus: 200 }
             ],
             liveTimeoutMs: 60_000
         }).join("\n"));
         expect(text).toContain("✓ Deployed songbuzz in 1m 12s  (deployment fb3c7442)");
-        expect(text).toMatch(/game\s+static\s+https:\/\/songbuzz\.rebase\.website\s+live/);
-        expect(text).toMatch(/backend\s+backend\s+https:\/\/songbuzz\.rebase\.website\/api\s+live/);
+        expect(text).toMatch(/game\s+static\s+https:\/\/songbuzz\.corabase\.net\s+live/);
+        expect(text).toMatch(/backend\s+backend\s+https:\/\/songbuzz\.corabase\.net\/api\s+live/);
         expect(text).toContain("✓ Live: the new version answers on every address above.");
     });
 
@@ -369,8 +369,8 @@ logs: log }))
  * log's "File storage is OFF" line scrolled past above the summary.
  */
 describe("what the summary says about signing in and storage", () => {
-    const backend = { name: "backend", type: "backend" as const, url: "https://shop.rebase.website/api" };
-    const site = { name: "web", type: "static" as const, url: "https://shop.rebase.website/" };
+    const backend = { name: "backend", type: "backend" as const, url: "https://shop.corabase.net/api" };
+    const site = { name: "web", type: "static" as const, url: "https://shop.corabase.net/" };
 
     it("links the project's console page, opened onto the admin", () => {
         expect(consoleSignInUrl("https://app.corabase.dev/", "35e08cdc-1"))

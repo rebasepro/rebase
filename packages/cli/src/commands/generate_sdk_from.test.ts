@@ -50,8 +50,8 @@ describe("generate-sdk --from", () => {
     function project(apiUrl?: string): string {
         fs.writeFileSync(path.join(tmpDir, "corabase.json"), JSON.stringify({ name: "t" }));
         if (apiUrl) {
-            fs.mkdirSync(path.join(tmpDir, ".rebase"), { recursive: true });
-            fs.writeFileSync(path.join(tmpDir, ".rebase", "cloud.json"), JSON.stringify({ apiUrl }));
+            fs.mkdirSync(path.join(tmpDir, ".corabase"), { recursive: true });
+            fs.writeFileSync(path.join(tmpDir, ".corabase", "cloud.json"), JSON.stringify({ apiUrl }));
         }
         return tmpDir;
     }

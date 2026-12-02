@@ -50,7 +50,7 @@ describe("startNodeEnv", () => {
     let scratch: string;
     const saved = process.env.NODE_ENV;
     beforeEach(() => {
-        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-start-env-"));
+        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-start-env-"));
         fs.writeFileSync(path.join(scratch, "corabase.json"), "{}");
     });
     afterEach(() => {
@@ -93,7 +93,7 @@ describe("cora start --help", () => {
 
     /**
      * The help's run line said `DATABASE_URL="$(cora db url)" cora start`,
-     * and a scaffold has `rebase` in `node_modules/.bin`, not on PATH: copied
+     * and a scaffold has `cora` in `node_modules/.bin`, not on PATH: copied
      * as printed, it was "command not found". The runtime's own refusal
      * already spelled it the project's way.
      */
@@ -103,7 +103,7 @@ describe("cora start --help", () => {
 
         beforeEach(() => {
             cwd = process.cwd();
-            dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-start-help-")));
+            dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-start-help-")));
         });
 
         afterEach(() => {

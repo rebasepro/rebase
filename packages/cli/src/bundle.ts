@@ -15,6 +15,7 @@
  */
 import fs from "fs";
 import path from "path";
+import { projectStateWritePath } from "./utils/project-files";
 import { createRequire } from "module";
 import { spawnSync } from "child_process";
 import chalk from "chalk";
@@ -168,7 +169,7 @@ function say(options: BuildBundleOptions, line: string): void {
  * Every `node_modules/@types` directory the project can see.
  *
  * Type roots normally resolve by walking up from the tsconfig's own directory,
- * which breaks here for two reasons: the generated config lives in `.rebase/`,
+ * which breaks here for two reasons: the generated config lives in `.corabase/`,
  * and a pnpm workspace puts `@types/node` inside the *package* that depends on
  * it (`backend/node_modules/@types`) rather than at the project root. Listing them
  * explicitly, as absolute paths, sidesteps both.
@@ -299,7 +300,7 @@ async function writeBundleTsconfig(
     const skipTypeCheck = options.skipTypeCheck === true;
     // Paths written *here* resolve against this file's directory. Posix
     // separators, because tsconfig wants them on every platform.
-    const tsconfigDir = path.join(projectRoot, ".rebase");
+    const tsconfigDir = projectStateWritePath(projectRoot);
     const fromTsconfig = (target: string): string => {
         const relative = path.relative(tsconfigDir, path.resolve(projectRoot, target));
         return relative.split(path.sep).join("/");
@@ -1241,7 +1242,7 @@ force: true });
 /**
  * Regenerate the Drizzle schema from the tables.
  *
- * Delegated to the database driver's own CLI — the same code `rebase schema
+ * Delegated to the database driver's own CLI — the same code `cora schema
  * generate` runs — so there is one implementation of what a schema is. When no
  * driver is resolvable the build continues with a warning rather than failing:
  * a `baas` project has no schema to generate, and a project mid-install should
@@ -1271,7 +1272,7 @@ async function regenerateSchema(
     // tables names them, as every other driver command line does.
     const driverArgs = ["schema", "generate"];
     // Imported here, not at the top: this module is part of the package's
-    // entry, which every `rebase` invocation loads, and execa is ~100 modules.
+    // entry, which every `cora` invocation loads, and execa is ~100 modules.
     const { execa } = await import("execa");
     try {
         await execa(
@@ -1783,7 +1784,7 @@ stdio: toolStdio(options.quietStdout) });
     fs.writeFileSync(
         path.join(outDir, "package.json"),
         `${JSON.stringify({
-            name: "rebase-bundle",
+            name: "corabase-bundle",
             private: true,
             type: "module",
             dependencies: declared
@@ -2320,7 +2321,7 @@ name: appName,
     // An empty package.json keeps the runtime's boot-time install a clean no-op.
     fs.writeFileSync(
         path.join(outDir, "package.json"),
-        `${JSON.stringify({ name: "rebase-bundle",
+        `${JSON.stringify({ name: "corabase-bundle",
 private: true,
 type: "module",
 dependencies: {} }, null, 2)}\n`,

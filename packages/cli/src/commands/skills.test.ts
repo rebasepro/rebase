@@ -35,11 +35,11 @@ const BUNDLE_SKILLS = path.join(BUNDLE_ROOT, "skills");
 const LAYOUTS = {
     claude: { dir: ".claude/skills", index: null },
     gemini: { dir: ".agents/skills", index: null },
-    cursor: { dir: ".cursor/rules", index: "rebase.mdc" },
-    windsurf: { dir: ".windsurf/rules", index: "rebase.md" },
+    cursor: { dir: ".cursor/rules", index: "corabase.mdc" },
+    windsurf: { dir: ".windsurf/rules", index: "corabase.md" },
     codex: { dir: ".agents/skills", index: null },
-    kiro: { dir: ".kiro/steering", index: "rebase.md" },
-    copilot: { dir: ".github/instructions", index: "rebase.instructions.md" }
+    kiro: { dir: ".kiro/steering", index: "corabase.md" },
+    copilot: { dir: ".github/instructions", index: "corabase.instructions.md" }
 } as const;
 
 /** Every layout writes the body at `<skill>/SKILL.md` under its target dir. */
@@ -48,7 +48,7 @@ const bodyOf = (s: string) => `${s}/SKILL.md`;
 let scratch: string;
 
 beforeEach(() => {
-    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-skills-")));
+    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-skills-")));
 });
 
 afterEach(() => {
@@ -290,13 +290,13 @@ describe("renderSkillIndex", () => {
         const index = renderSkillIndex(skills, "cursor");
         for (const line of index.split("\n")) {
             const cells = line.split("|");
-            if (cells.length < 4 || !/^\s*`rebase-/.test(cells[1] ?? "")) continue;
+            if (cells.length < 4 || !/^\s*`corabase-/.test(cells[1] ?? "")) continue;
             const covers = (cells[2] ?? "").trim();
             const name = (cells[1] ?? "").trim().replace(/`/g, "");
             // The `fallback` branch is the shortest legitimate cell: the skill
-            // name with `rebase-` stripped and hyphens turned into spaces.
+            // name with `corabase-` stripped and hyphens turned into spaces.
             expect(covers.length, `empty "Covers" for ${name}`).toBeGreaterThanOrEqual(
-                name.replace(/^rebase-/, "").replace(/-/g, " ").length
+                name.replace(/^corabase-/, "").replace(/-/g, " ").length
             );
         }
     });
@@ -306,7 +306,7 @@ describe("renderSkillIndex", () => {
  * Detection guesses, and a wrong guess installs 21 files and reports success.
  *
  * `.github/` was Copilot's `detectDir`, and `cora init` writes
- * `.github/copilot-instructions.md` into every scaffold — so bare `rebase
+ * `.github/copilot-instructions.md` into every scaffold — so bare `cora
  * skills install` resolved to `[copilot]` in every project, and a Claude Code
  * user got a green tick and nothing in `.claude/skills`. The rule is that a
  * `detectDir` has to be evidence the *user* created.

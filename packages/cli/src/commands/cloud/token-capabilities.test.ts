@@ -61,7 +61,7 @@ const PROJECT_ID = "proj_1";
  * the control plane mints — so those requests are not control-plane traffic,
  * need no scope of the CLI's token, and must not carry it.
  */
-const APP = "https://shop.rebase.website";
+const APP = "https://shop.corabase.net";
 const RUNTIME_TOKEN = "rpt_minted.for.cron";
 
 /**
@@ -117,7 +117,7 @@ const project = () => ({
     subdomain: "shop",
     organization: "org_1",
     runtimeMode: "custom",
-    host: "shop.rebase.website",
+    host: "shop.corabase.net",
     status: "active"
 });
 
@@ -151,7 +151,7 @@ const DB_INFO = {
 /** A backend preview, as the `previews` function describes one. */
 const PREVIEW = {
     name: "pr-12",
-    url: "https://shop--pr-12.rebase.website",
+    url: "https://shop--pr-12.corabase.net",
     app: "backend",
     backend: "preview",
     status: "deploying",
@@ -207,7 +207,7 @@ function answer(method: string, url: URL): unknown {
         [p === "/api/data/deployments", () => ({ data: [deployment("d1", latestStatus), deployment("d0", "success")] })],
         [p.startsWith("/api/data/deployments/"), () => deployment(p.split("/").pop() ?? "", "success")],
         [p === "/api/data/databases", () => ({ data: [{ id: "db_1", project: PROJECT_ID, type: "managed", connectionStatus: "connected" }] })],
-        [p === "/api/functions/platform-config", () => ({ tenantBaseDomain: "rebase.website", deployTargets: [] })],
+        [p === "/api/functions/platform-config", () => ({ tenantBaseDomain: "corabase.net", deployTargets: [] })],
         [p.startsWith("/api/functions/stripe-billing/payment-method/"), () => ({ hasPaymentMethod: true })],
         [p === "/api/functions/deploy/bundle/upload", () => ({ bundleId: "b1" })],
         [p === "/api/functions/deploy/source/upload", () => ({ sourceId: "0123456789abcdef0123456789abcdef" })],
@@ -318,9 +318,9 @@ function write(root: string, relative: string, content: string): void {
 }
 
 beforeEach(() => {
-    project_ = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-token-cap-")));
-    bundleDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-token-cap-bundle-")));
-    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-token-cap-home-")));
+    project_ = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-token-cap-")));
+    bundleDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-token-cap-bundle-")));
+    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-token-cap-home-")));
     write(project_, "corabase.json", JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }));
     write(project_, "backend/src/index.ts", "export {};\n");
     write(bundleDir, "manifest.json", JSON.stringify({
@@ -506,7 +506,7 @@ describe("each capability covers its commands", () => {
 
     it("never touches the login a person keeps on this machine", async () => {
         await run(prepare(COMMANDS.deploy[0]), "deploy", true);
-        expect(fs.existsSync(path.join(home, ".rebase"))).toBe(false);
+        expect(fs.existsSync(path.join(home, ".corabase"))).toBe(false);
     });
 });
 

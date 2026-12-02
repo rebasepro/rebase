@@ -89,7 +89,7 @@ async function postsPolicyQuals(): Promise<string[]> {
 
 beforeAll(async () => {
     assertPackagesBuilt();
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-live-rules-e2e-"));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-live-rules-e2e-"));
     await execa("node", [cliBin, "init", "myapp", "--yes", "--template", "blog"], { cwd: tempDir, env });
     projectDir = path.join(tempDir, "myapp");
     linkLocalPackages(projectDir);

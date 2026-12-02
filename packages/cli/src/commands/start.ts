@@ -27,8 +27,8 @@ import { withLegacyEnvNames } from "../utils/legacy-env";
  * The help's line that runs `start` on the database `cora dev` uses, spelled
  * as the reader can type it.
  *
- * In a project, the project's package manager: a scaffold has `rebase` in
- * `node_modules/.bin`, not on PATH, so a bare `rebase` is "command not found" —
+ * In a project, the project's package manager: a scaffold has `cora` in
+ * `node_modules/.bin`, not on PATH, so a bare `cora` is "command not found" —
  * `pnpm exec cora …`, as `missingDatabaseUrl` and the CLI's other hints say
  * it. Outside one, the way this CLI was started (`invokedCorabaseCommand`).
  */
@@ -137,7 +137,7 @@ export function hostRoutedNotice(staticApps: readonly CorabaseBundleStatic[], po
  *
  * `kind` is what `cora dev` runs this project on, so the line can say which
  * database `cora db url` will print. A blank value is unset, as the runtime
- * reads it. `pm` spells the command: a scaffold has `rebase` in
+ * reads it. `pm` spells the command: a scaffold has `cora` in
  * `node_modules/.bin`, not on PATH, so it is `pnpm exec cora …` or
  * `npx cora …`, as in the CLI's other hints.
  */

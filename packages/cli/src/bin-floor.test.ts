@@ -1,5 +1,5 @@
 /**
- * `bin/rebase.js` refuses a Node older than the CLI's own `engines.node`.
+ * `bin/cora.js` refuses a Node older than the CLI's own `engines.node`.
  *
  * `engines` is declared on all 22 packages and `check:floors` keeps the numbers
  * in step, on the reasoning that "npm and pnpm check `engines` on install, so
@@ -26,12 +26,12 @@ import { checkNodeVersion } from "./doctor-environment";
 
 const run = promisify(execFile);
 const here = path.dirname(fileURLToPath(import.meta.url));
-const realBin = path.resolve(here, "..", "bin", "rebase.js");
+const realBin = path.resolve(here, "..", "bin", "cora.js");
 
 let scratch: string;
 
 beforeEach(() => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-bin-floor-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-bin-floor-"));
 });
 
 afterEach(() => {
@@ -42,7 +42,7 @@ force: true });
 /** A copy of the shipped bin, beside a manifest declaring `floor`. */
 async function runWithFloor(floor: string) {
     fs.mkdirSync(path.join(scratch, "bin"), { recursive: true });
-    fs.copyFileSync(realBin, path.join(scratch, "bin", "rebase.js"));
+    fs.copyFileSync(realBin, path.join(scratch, "bin", "cora.js"));
     fs.writeFileSync(
         path.join(scratch, "package.json"),
         JSON.stringify({ name: "@corabase/cli",
@@ -50,7 +50,7 @@ version: "0.0.0",
 engines: { node: floor } })
     );
     try {
-        const { stdout, stderr } = await run(process.execPath, [path.join(scratch, "bin", "rebase.js")]);
+        const { stdout, stderr } = await run(process.execPath, [path.join(scratch, "bin", "cora.js")]);
         return { code: 0,
 stdout,
 stderr };
@@ -96,7 +96,7 @@ describe("the CLI's Node floor", () => {
     });
 
     it("agrees with `cora doctor` about which versions are below a floor", async () => {
-        // Two implementations of one rule: `bin/rebase.js` cannot import the
+        // Two implementations of one rule: `bin/cora.js` cannot import the
         // bundle it is guarding, so the comparison is written twice. This is
         // what stops them drifting.
         for (const [version, floor, below] of [

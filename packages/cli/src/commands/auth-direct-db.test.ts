@@ -193,18 +193,18 @@ describe("the direct-database reset", () => {
 
     /**
      * The API path sends the project's service key — the `admin` role, every
-     * scope — to the address it finds. It took `.rebase/state.json`'s `baseUrl`
+     * scope — to the address it finds. It took `.corabase/state.json`'s `baseUrl`
      * without asking whether the backend that wrote it was still running, and
-     * then `.rebase-dev-url`, which a killed `cora dev` leaves behind: the key
+     * then `.corabase-dev-url`, which a killed `cora dev` leaves behind: the key
      * went to whatever had taken that port since. It asks
      * `resolveBackendAddress` now, as `api-keys` and `storage` do.
      */
     it("sends the service key nowhere when the backend that recorded its address has stopped", async () => {
         const exited = spawnSync(process.execPath, ["-e", ""]);
-        fs.mkdirSync(path.join(state.root, ".rebase"));
-        fs.writeFileSync(path.join(state.root, ".rebase", "state.json"),
+        fs.mkdirSync(path.join(state.root, ".corabase"));
+        fs.writeFileSync(path.join(state.root, ".corabase", "state.json"),
             JSON.stringify({ baseUrl: "http://127.0.0.1:1", port: 1, pid: exited.pid }));
-        fs.writeFileSync(path.join(state.root, ".rebase-dev-url"), "http://127.0.0.1:2");
+        fs.writeFileSync(path.join(state.root, ".corabase-dev-url"), "http://127.0.0.1:2");
         process.env.CORABASE_SERVICE_KEY = "service-key-that-is-long-enough-0123456789";
         const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
         vi.stubGlobal("fetch", fetchMock);
@@ -219,8 +219,8 @@ describe("the direct-database reset", () => {
     });
 
     it("sends it to the backend that recorded its address while that backend runs", async () => {
-        fs.mkdirSync(path.join(state.root, ".rebase"));
-        fs.writeFileSync(path.join(state.root, ".rebase", "state.json"),
+        fs.mkdirSync(path.join(state.root, ".corabase"));
+        fs.writeFileSync(path.join(state.root, ".corabase", "state.json"),
             JSON.stringify({ baseUrl: "http://127.0.0.1:1", port: 1, pid: process.pid }));
         process.env.CORABASE_SERVICE_KEY = "service-key-that-is-long-enough-0123456789";
         const fetchMock = vi.fn(async (url: string) => String(url).includes("/reset-password")

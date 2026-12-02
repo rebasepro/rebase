@@ -39,7 +39,7 @@ const NOTES = "import { defineTable, col } from \"@corabase/server/schema\";\n" 
     "columns: { id: col.text().primaryKey(), body: col.text().notNull() }, rls: \"admin-only\" });\n";
 
 beforeEach(() => {
-    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-bundle-register-")));
+    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-bundle-register-")));
     write("backend/schema/index.js", "export { notes } from \"./notes.js\";\n");
     write("backend/schema/notes.js", NOTES);
     // The registration augments `@corabase/types`, so the compile needs one

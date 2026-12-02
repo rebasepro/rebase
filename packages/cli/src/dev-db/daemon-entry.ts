@@ -1,7 +1,7 @@
 /**
  * The managed database process: one PGlite instance behind a Postgres socket.
  *
- * Runs as `rebase __dev-db-daemon`, a hidden subcommand rather than a separate
+ * Runs as `cora __dev-db-daemon`, a hidden subcommand rather than a separate
  * build entry point, so the same resolution works from `src` under tsx and from
  * the bundled `dist` a published CLI ships — there is no second file for a
  * build config to forget.
@@ -30,7 +30,7 @@ import {
 } from "./constraints";
 import { cliVersion } from "../utils/version";
 import { NotificationProxy } from "./notification-proxy";
-import { additionalDataDir, chooseManagedPort, clearState, dataDir, findFreePort, recordManagedPorts, writeState } from "./state";
+import { additionalDataDir, chooseManagedPort, clearState, DAEMON_GREETING, dataDir, findFreePort, recordManagedPorts, writeState } from "./state";
 
 
 /** How often to check for idleness. */
@@ -148,7 +148,7 @@ function startIdentityServer(token: string, onConnection: () => void, onCommand:
     return new Promise((resolve, reject) => {
         const server = net.createServer((socket) => {
             onConnection();
-            socket.write(`rebase-dev-db ${token}\n`);
+            socket.write(`${DAEMON_GREETING} ${token}\n`);
             let buffered = "";
             const timer = setTimeout(() => socket.end(), COMMAND_TIMEOUT_MS);
             socket.on("data", (chunk) => {

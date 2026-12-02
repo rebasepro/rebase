@@ -382,7 +382,7 @@ describe("a mistyped subcommand", () => {
  *
  * `arg(..., { permissive: true })` — and the hand-rolled `filter(a =>
  * !a.startsWith("-"))` that `telemetry` used — do not relax parsing: they turn
- * an undeclared flag into a positional, or drop it entirely. So `rebase
+ * an undeclared flag into a positional, or drop it entirely. So `cora
  * telemetry --frobnicate` exited 0 with the status page, and `cora skills
  * install --frobnicate --agent claude` exited 0 after writing 21 skill files.
  * `utils/args.ts` states the rule the whole CLI is supposed to follow, and this

@@ -5,7 +5,7 @@
  *  - A URL opens through a program's argv, never a shell: `cmd.exe` reads `&`
  *    as "run the rest as a second command", and a URL with a query has one.
  *  - `CORABASE_TOKEN` goes only to a control plane the user chose. A cloned
- *    repository's `.rebase/cloud.json` names a host; the token is not its to
+ *    repository's `.corabase/cloud.json` names a host; the token is not its to
  *    receive, exactly as the password is not at `login`.
  *  - `env pull` leaves its `.env` owner-only even when it replaces one that
  *    was world-readable.
@@ -81,18 +81,18 @@ describe("openUrl", () => {
 
 /** A checkout linked to `url`, with HOME holding `contexts` as the user's own. Returns its root. */
 function linkedTo(url: string, contexts: Record<string, unknown> = {}): string {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-w3-cloud-"));
-    fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
-    fs.writeFileSync(path.join(root, ".rebase", "cloud.json"), JSON.stringify({ url, projectId: PROJECT_ID }));
-    fs.mkdirSync(path.join(root, "home", ".rebase"), { recursive: true });
-    fs.writeFileSync(path.join(root, "home", ".rebase", "credentials.json"), JSON.stringify({ contexts }));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-w3-cloud-"));
+    fs.mkdirSync(path.join(root, ".corabase"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".corabase", "cloud.json"), JSON.stringify({ url, projectId: PROJECT_ID }));
+    fs.mkdirSync(path.join(root, "home", ".corabase"), { recursive: true });
+    fs.writeFileSync(path.join(root, "home", ".corabase", "credentials.json"), JSON.stringify({ contexts }));
     vi.spyOn(process, "cwd").mockReturnValue(root);
     vi.spyOn(os, "homedir").mockReturnValue(path.join(root, "home"));
     return root;
 }
 
 function argv(...words: string[]): string[] {
-    return ["/usr/bin/node", "/x/y/rebase.js", "cloud", ...words];
+    return ["/usr/bin/node", "/x/y/cora.js", "cloud", ...words];
 }
 
 describe("CORABASE_TOKEN and a linked control plane", () => {

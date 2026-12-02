@@ -52,7 +52,7 @@ export const AGENTS = {
         homeMarkers: [".cursor"],
         targetDir: ".cursor/rules",
         flatLayout: true,
-        indexFile: "rebase.mdc",
+        indexFile: "corabase.mdc",
         mcp: {
             file: ".cursor/mcp.json",
             format: "mcpServers",
@@ -92,7 +92,7 @@ export const AGENTS = {
         homeMarkers: [".codeium/windsurf", ".windsurf"],
         targetDir: ".windsurf/rules",
         flatLayout: true,
-        indexFile: "rebase.md",
+        indexFile: "corabase.md",
         mcp: null,
         /** The body is not a rule file here — `indexFile` is. */
         transformFile: (skillName: string, content: string) => ({
@@ -147,7 +147,7 @@ export const AGENTS = {
         homeMarkers: [".kiro"],
         targetDir: ".kiro/steering",
         flatLayout: true,
-        indexFile: "rebase.md",
+        indexFile: "corabase.md",
         mcp: {
             file: ".kiro/settings/mcp.json",
             format: "mcpServers",
@@ -175,7 +175,7 @@ export const AGENTS = {
         homeMarkers: [],
         targetDir: ".github/instructions",
         flatLayout: true,
-        indexFile: "rebase.instructions.md",
+        indexFile: "corabase.instructions.md",
         mcp: {
             file: ".vscode/mcp.json",
             format: "vscode",
@@ -232,7 +232,7 @@ export interface LoadedSkill {
  * Agent Skills format uses for progressive disclosure.
  *
  * These used to be dropped on install, because the installer read exactly
- * `<skill>/SKILL.md` and nothing else. That left `rebase-design-language`
+ * `<skill>/SKILL.md` and nothing else. That left `corabase-design-language`
  * telling the agent three separate times to read `references/view-patterns.md`
  * — 379 lines of view skeletons — in a project where the file had never
  * landed, and the instruction it carries is "extend an existing pattern; do not
@@ -361,14 +361,14 @@ function describe(skill: LoadedSkill): string {
     const described = /^description:[ \t]*(.*)$/m.exec(frontMatter);
     // `description: |` (or `>`) is a YAML block scalar: the value is the
     // indented lines that follow, and capturing the line itself captured the
-    // `|`. That rendered an empty "Covers" cell for `rebase-design-language`,
+    // `|`. That rendered an empty "Covers" cell for `corabase-design-language`,
     // the one skill whose description says agents MUST read it.
     const raw = /^[|>][-+]?$/.test((described?.[1] ?? "").trim())
         ? blockScalarBody(frontMatter, described?.index ?? 0)
         : (described?.[1] ?? "");
     const text = raw.trim().replace(/\s+/g, " ").replace(/\|/g, "\\|");
     const firstSentence = /^.*?\.(?:\s|$)/.exec(text)?.[0]?.trim() ?? text;
-    const fallback = skill.name.replace(/^rebase-/, "").replace(/-/g, " ");
+    const fallback = skill.name.replace(/^corabase-/, "").replace(/-/g, " ");
     if (!firstSentence) return fallback;
     if (firstSentence.length <= 140) return firstSentence;
     // Cut at a word boundary. A description sliced mid-word ("using the collect")

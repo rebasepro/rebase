@@ -46,7 +46,7 @@ function useClient(): void {
     vi.mocked(context.requireClient).mockResolvedValue({
         client: fakeCloudClient({
             invoke: (name, _body, opts) => {
-                if (name === "domains" && opts?.method === "GET") return { tenantHost: "shop.rebase.website", domains };
+                if (name === "domains" && opts?.method === "GET") return { tenantHost: "shop.corabase.net", domains };
                 return undefined;
             },
             collection: (slug) => slug === "projects" ? { findById: () => project } : {}
@@ -122,7 +122,7 @@ describe("frameworkDrift", () => {
 describe("the local version", () => {
     let root: string;
     beforeEach(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-drift-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-drift-"));
     });
     afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 

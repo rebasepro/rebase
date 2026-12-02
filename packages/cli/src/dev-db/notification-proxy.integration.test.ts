@@ -33,7 +33,7 @@ describe("realtime against the managed database", () => {
     const clients: pg.Client[] = [];
 
     beforeEach(() => {
-        root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-rt-")));
+        root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-rt-")));
     });
 
     afterEach(async () => {

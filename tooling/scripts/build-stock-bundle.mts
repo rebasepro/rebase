@@ -152,7 +152,7 @@ manifest.deps.declared = { ...manifest.deps.declared,
 manifest.stock = { version };
 fs.writeFileSync(
     path.join(bundleDir, "package.json"),
-    `${JSON.stringify({ name: "rebase-bundle",
+    `${JSON.stringify({ name: "corabase-bundle",
 private: true,
 type: "module",
 dependencies: manifest.deps.declared }, null, 2)}\n`

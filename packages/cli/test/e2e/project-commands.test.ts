@@ -50,7 +50,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 beforeAll(async () => {
     assertPackagesBuilt(["server", "server-postgres", "types", "client", "cli"]);
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-project-commands-e2e-"));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-project-commands-e2e-"));
     env = {
         ...getCleanEnv(),
         // Sessions `cora auth login` stores, kept out of the home directory.

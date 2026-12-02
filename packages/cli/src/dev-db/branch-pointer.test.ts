@@ -25,11 +25,11 @@ import {
 } from "./branch-pointer";
 
 describe("branchUrl", () => {
-    const base = "postgresql://rebase:s3cret@localhost:5434/leadgen?sslmode=disable";
+    const base = "postgresql://corabase:s3cret@localhost:5434/leadgen?sslmode=disable";
 
     it("swaps only the database name", () => {
         expect(branchUrl(base, "rb_feature_auth"))
-            .toBe("postgresql://rebase:s3cret@localhost:5434/rb_feature_auth?sslmode=disable");
+            .toBe("postgresql://corabase:s3cret@localhost:5434/rb_feature_auth?sslmode=disable");
     });
 
     it("keeps the query string, which is load-bearing", () => {
@@ -88,7 +88,7 @@ describe("the pointer file", () => {
     let root: string;
 
     beforeEach(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-branch-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-branch-"));
     });
     afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
@@ -101,10 +101,10 @@ describe("the pointer file", () => {
         expect(readActiveBranch(root)).toEqual({ name: "feature_auth", database: "rb_feature_auth" });
     });
 
-    it("lives in .rebase/, which is gitignored — a branch is a fact about one machine", () => {
+    it("lives in .corabase/, which is gitignored — a branch is a fact about one machine", () => {
         writeActiveBranch(root, { name: "x", database: "rb_x" });
-        expect(branchPointerPath(root)).toBe(path.join(root, ".rebase", "branch.json"));
-        expect(fs.existsSync(path.join(root, ".rebase", "branch.json"))).toBe(true);
+        expect(branchPointerPath(root)).toBe(path.join(root, ".corabase", "branch.json"));
+        expect(fs.existsSync(path.join(root, ".corabase", "branch.json"))).toBe(true);
     });
 
     it("never stores a connection string", () => {
@@ -113,18 +113,18 @@ describe("the pointer file", () => {
         expect(raw).not.toMatch(/postgres(ql)?:\/\//);
     });
 
-    it("creates .rebase/ when the project has none yet", () => {
+    it("creates .corabase/ when the project has none yet", () => {
         expect(() => writeActiveBranch(root, { name: "x", database: "rb_x" })).not.toThrow();
     });
 
     it("reads a corrupt file as no branch rather than throwing", () => {
-        fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
+        fs.mkdirSync(path.join(root, ".corabase"), { recursive: true });
         fs.writeFileSync(branchPointerPath(root), "{ not json");
         expect(readActiveBranch(root)).toBeNull();
     });
 
     it("reads a file missing its fields as no branch", () => {
-        fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
+        fs.mkdirSync(path.join(root, ".corabase"), { recursive: true });
         fs.writeFileSync(branchPointerPath(root), JSON.stringify({ name: "x" }));
         expect(readActiveBranch(root)).toBeNull();
     });

@@ -72,7 +72,7 @@ export function planRowShapedHands(plan: PlanContext, frontendDir: string): void
         const planned = plan.files.get(file);
         const text = planned ? planned.content : fs.readFileSync(file, "utf8");
         if (!/\bentity\b/.test(text)) continue;
-        const sf = plan.ast.project.createSourceFile(`/__rebase_migrate__/row-hands-${path.basename(file)}`, text, { overwrite: true });
+        const sf = plan.ast.project.createSourceFile(`/__corabase_migrate__/row-hands-${path.basename(file)}`, text, { overwrite: true });
         const edits: { start: number; end: number; text: string }[] = [];
         try {
             for (const pattern of sf.getDescendantsOfKind(SyntaxKind.ObjectBindingPattern)) {

@@ -144,7 +144,7 @@ function readJsonc(filePath: string): Record<string, unknown> {
 
 beforeEach(() => {
     cwd = process.cwd();
-    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-eject-")));
+    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-eject-")));
     // `findProjectRoot` looks for these.
     scaffold();
 
@@ -429,7 +429,7 @@ describe("the ejected payload", () => {
         new Function("exports", "fs", "path", outputText)(exported, fs, path);
         const findProjectRoot = exported.findProjectRoot!;
 
-        const project = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-eject-root-"));
+        const project = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-eject-root-"));
         fs.writeFileSync(path.join(project, "corabase.json"), "{}");
         const sourceDir = path.join(project, "backend", "src");
         const compiledDir = path.join(project, "backend", "dist", "backend", "src");

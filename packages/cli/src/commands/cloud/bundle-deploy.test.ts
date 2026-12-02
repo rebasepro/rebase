@@ -18,7 +18,7 @@ import type { CorabaseBundleManifest } from "@corabase/types";
 let scratch: string;
 
 beforeEach(() => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-bundle-deploy-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-bundle-deploy-"));
 });
 
 afterEach(() => {

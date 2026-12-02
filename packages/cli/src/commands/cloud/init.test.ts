@@ -47,7 +47,7 @@ const PROVISIONED: ProvisionedProject = {
     projectId: "proj_eph",
     slug: "todo-app-k3j9x2ab",
     name: "Todo app",
-    projectUrl: "https://todo-app-k3j9x2ab.rebase.website",
+    projectUrl: "https://todo-app-k3j9x2ab.corabase.net",
     apiKey: "rk_live_project_token",
     claimUrl: `${CP}/claim/rcl_${"a".repeat(48)}`,
     expiresAt: new Date(Date.now() + 72 * 3600_000).toISOString()
@@ -100,12 +100,12 @@ function scaffold(dir: string): void {
 }
 
 function credentials(): Record<string, unknown> {
-    return JSON.parse(fs.readFileSync(path.join(home, ".rebase", "credentials.json"), "utf-8"));
+    return JSON.parse(fs.readFileSync(path.join(home, ".corabase", "credentials.json"), "utf-8"));
 }
 
 beforeEach(() => {
-    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-init-home-")));
-    project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-init-project-")));
+    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-init-home-")));
+    project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-init-project-")));
     scaffold(project);
     cwd = process.cwd();
     process.chdir(project);
@@ -197,7 +197,7 @@ describe("cora cloud init --claim", () => {
         await init(["--claim"]);
         const link = readLink(project);
         expect(link).toMatchObject({ url: CP, projectId: PROVISIONED.projectId, slug: PROVISIONED.slug, apiUrl: PROVISIONED.projectUrl });
-        const linkFile = fs.readFileSync(path.join(project, ".rebase", "cloud.json"), "utf-8");
+        const linkFile = fs.readFileSync(path.join(project, ".corabase", "cloud.json"), "utf-8");
         expect(linkFile).not.toContain(PROVISIONED.apiKey);
         expect(linkFile).not.toContain("rcl_");
 
@@ -206,7 +206,7 @@ describe("cora cloud init --claim", () => {
             claimUrl: PROVISIONED.claimUrl,
             expiresAt: PROVISIONED.expiresAt
         });
-        const mode = fs.statSync(path.join(home, ".rebase", "credentials.json")).mode & 0o777;
+        const mode = fs.statSync(path.join(home, ".corabase", "credentials.json")).mode & 0o777;
         expect(mode).toBe(0o600);
     });
 
@@ -240,7 +240,7 @@ describe("cora cloud init --claim", () => {
 
     it("asks for no key when nothing was deployed", async () => {
         await init(["--claim", "--no-deploy"]);
-        fs.rmSync(path.join(project, ".rebase"), { recursive: true });
+        fs.rmSync(path.join(project, ".corabase"), { recursive: true });
         await init(["--claim"], async () => ({ ok: false }));
         expect(sent.filter(r => r.path === "/api/functions/ephemeral/provision")).toHaveLength(2);
         expect(sent.filter(r => r.path === "/api/functions/ephemeral/app-key")).toEqual([]);
@@ -301,8 +301,8 @@ describe("cora cloud init --claim", () => {
     });
 
     it("refuses in a directory already linked to a project", async () => {
-        fs.mkdirSync(path.join(project, ".rebase"), { recursive: true });
-        fs.writeFileSync(path.join(project, ".rebase", "cloud.json"), JSON.stringify({ url: CP, projectId: "other", slug: "shop" }));
+        fs.mkdirSync(path.join(project, ".corabase"), { recursive: true });
+        fs.writeFileSync(path.join(project, ".corabase", "cloud.json"), JSON.stringify({ url: CP, projectId: "other", slug: "shop" }));
         await expect(init(["--claim"])).rejects.toBeInstanceOf(Exited);
         expect(refusal().code).toBe("already_linked");
         expect(sent).toEqual([]);
@@ -316,7 +316,7 @@ describe("cora cloud init --claim", () => {
         respond = () => json(status, body);
         await expect(init(["--claim"])).rejects.toBeInstanceOf(Exited);
         expect(refusal().code).toBe(code);
-        expect(fs.existsSync(path.join(project, ".rebase", "cloud.json"))).toBe(false);
+        expect(fs.existsSync(path.join(project, ".corabase", "cloud.json"))).toBe(false);
         expect(fs.readFileSync(path.join(project, ".env"), "utf-8")).not.toContain("CORABASE_BASE_URL");
     });
 });
@@ -333,7 +333,7 @@ describe("the stored token afterwards", () => {
 
     it("is not used once it has expired", async () => {
         await init(["--claim", "--no-deploy"]);
-        const file = path.join(home, ".rebase", "credentials.json");
+        const file = path.join(home, ".corabase", "credentials.json");
         const creds = credentials() as { contexts: Record<string, { ephemeral: Record<string, { expiresAt: string }> }> };
         creds.contexts[CP].ephemeral[PROVISIONED.projectId].expiresAt = new Date(Date.now() - 1000).toISOString();
         fs.writeFileSync(file, JSON.stringify(creds));
@@ -358,7 +358,7 @@ describe("the stored token afterwards", () => {
     it("says to run the command again when the person who claimed it is already signed in", async () => {
         await init(["--claim", "--no-deploy"]);
         // What `cora cloud login` leaves for this host.
-        const file = path.join(home, ".rebase", "credentials.json");
+        const file = path.join(home, ".corabase", "credentials.json");
         const creds = credentials() as { contexts: Record<string, Record<string, unknown>> };
         creds.contexts[CP].auth = JSON.stringify({ accessToken: "a", refreshToken: "r", expiresAt: Date.now() + 3600_000 });
         fs.writeFileSync(file, JSON.stringify(creds));
@@ -770,8 +770,8 @@ describe("the helpers", () => {
     it("replaces a variable already in .env, including an exported one", () => {
         const file = path.join(project, "x.env");
         fs.writeFileSync(file, "A=1\nexport CORABASE_BASE_URL=http://localhost:3001\nB=2");
-        upsertDotenv(file, "CORABASE_BASE_URL", "https://x.rebase.website");
-        expect(fs.readFileSync(file, "utf-8")).toBe("A=1\nCORABASE_BASE_URL=https://x.rebase.website\nB=2\n");
+        upsertDotenv(file, "CORABASE_BASE_URL", "https://x.corabase.net");
+        expect(fs.readFileSync(file, "utf-8")).toBe("A=1\nCORABASE_BASE_URL=https://x.corabase.net\nB=2\n");
         upsertDotenv(path.join(project, "new.env"), "K", "v");
         expect(fs.readFileSync(path.join(project, "new.env"), "utf-8")).toBe("K=v\n");
     });
@@ -791,12 +791,12 @@ describe("the helpers", () => {
     });
 
     it("finds the admin panel where corabase.json mounts the CMS, and nowhere when it mounts none", () => {
-        expect(adminPanelUrl(project, "https://a.rebase.website")).toBe("https://a.rebase.website/");
+        expect(adminPanelUrl(project, "https://a.corabase.net")).toBe("https://a.corabase.net/");
         fs.writeFileSync(path.join(project, "corabase.json"), JSON.stringify({
             corabase: "^1",
             apps: { backend: { type: "backend", runtime: "managed" } }
         }));
-        expect(adminPanelUrl(project, "https://a.rebase.website")).toBeUndefined();
-        expect(adminPanelUrl(null, "https://a.rebase.website")).toBeUndefined();
+        expect(adminPanelUrl(project, "https://a.corabase.net")).toBeUndefined();
+        expect(adminPanelUrl(null, "https://a.corabase.net")).toBeUndefined();
     });
 });

@@ -13,13 +13,13 @@ import path from "path";
 import { declaredTableSlugs } from "../utils/schema-text";
 import { findLibpqUrlProblems, hasDeclaredTables } from "./doctor.js";
 
-const BROKEN = "postgresql://rebase_app:pw@127.0.0.1:5435/rebase?options=-c%20search_path=public&sslmode=disable";
-const FIXED = "postgresql://rebase_app:pw@127.0.0.1:5435/rebase?options=-c%20search_path%3Dpublic&sslmode=disable";
+const BROKEN = "postgresql://cora_app:pw@127.0.0.1:5435/corabase?options=-c%20search_path=public&sslmode=disable";
+const FIXED = "postgresql://cora_app:pw@127.0.0.1:5435/corabase?options=-c%20search_path%3Dpublic&sslmode=disable";
 
 let root: string;
 
 beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-doctor-test-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-doctor-test-"));
 });
 
 afterEach(() => {

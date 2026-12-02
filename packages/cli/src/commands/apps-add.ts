@@ -561,7 +561,7 @@ async function stageFrontend(stagingDir: string, plan: AdminAdditionPlan): Promi
 export async function applyAdminAddition(plan: AdminAdditionPlan): Promise<void> {
     const { projectRoot } = plan;
     const target = path.join(projectRoot, plan.app.root);
-    const staging = fs.mkdtempSync(path.join(projectRoot, ".rebase-apps-add-"));
+    const staging = fs.mkdtempSync(path.join(projectRoot, ".corabase-apps-add-"));
     const touched: Array<{ file: string; before: string | null }> = [];
     let moved = false;
     try {

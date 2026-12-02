@@ -24,7 +24,7 @@ vi.mock("../utils/project", async importOriginal => ({
     findEnvFile: () => path.join(SCRATCH, ".env"),
     readEnvFile: () => ({}),
     getActiveBackendPlugin: () => "@corabase/server-postgres",
-    resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.js"
+    resolvePluginCliScript: () => "/tmp/corabase-test-plugin-cli.js"
 }));
 
 vi.mock("../dev-db/prepare", () => ({
@@ -45,13 +45,13 @@ vi.mock("../dev-db/daemon", () => ({
 
 vi.mock("../dev-db/state", () => ({
     // Nothing on disk: the "nothing here" branch is what is under test.
-    dataDir: () => path.join(SCRATCH, ".rebase", "pglite")
+    dataDir: () => path.join(SCRATCH, ".corabase", "pglite")
 }));
 
 import { dbCommand } from "./db";
 import { stopManagedDatabase } from "../dev-db/daemon";
 
-const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
+const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/cora", ...line];
 
 function printed(): string {
     const calls = vi.mocked(console.log).mock.calls;

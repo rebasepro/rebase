@@ -272,11 +272,11 @@ describe("a project on the managed development database", () => {
 describe("a project on Postgres in Docker", () => {
     beforeEach(() => resetDeclaredResources());
 
-    const COMPOSE = "postgresql://rebase_app:s3cret@127.0.0.1:5433/rebase?sslmode=disable";
+    const COMPOSE = "postgresql://cora_app:s3cret@127.0.0.1:5433/corabase?sslmode=disable";
     const docker = (env: Record<string, string | undefined> = {}) =>
         computeStatus(buildResourceGraph(), env, {
             ...resolvers(false),
-            dockerDatabase: { url: COMPOSE, detail: "Postgres in Docker (docker-compose.yml) · 127.0.0.1:5433/rebase" }
+            dockerDatabase: { url: COMPOSE, detail: "Postgres in Docker (docker-compose.yml) · 127.0.0.1:5433/corabase" }
         });
 
     it("reports the default database as the container's, not as unconfigured", () => {

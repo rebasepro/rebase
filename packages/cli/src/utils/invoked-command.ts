@@ -1,10 +1,10 @@
 /**
- * `rebase`, spelled the way the reader started this process.
+ * `cora`, spelled the way the reader started this process.
  *
  * A hint that tells someone to run the CLI again — `init`'s "re-run it with
- * --yes" above all — used to print a bare `rebase …`. The quickstart's first
+ * --yes" above all — used to print a bare `cora …`. The quickstart's first
  * command is `pnpm dlx @corabase/cli init my-app`, and a reader who typed that
- * has no `rebase` on PATH: the one command the refusal offered was "command not
+ * has no `cora` on PATH: the one command the refusal offered was "command not
  * found". So the hint repeats the runner the reader used, at this CLI's exact
  * version, which is the version that printed it.
  *
@@ -18,7 +18,7 @@
  *   PATH.
  *
  * Anything else — a global install, `pnpm exec cora` in a project, a shell
- * alias — is answered with `rebase`, which is what those readers type.
+ * alias — is answered with `cora`, which is what those readers type.
  */
 import path from "path";
 
@@ -31,8 +31,8 @@ const PNPM_DLX_BIN = /[\\/]dlx[\\/][^\\/]+[\\/][^\\/]+[\\/]node_modules[\\/]\.bi
 const NPX_BIN = /[\\/]_npx[\\/][^\\/]+[\\/]node_modules[\\/]\.bin[\\/]?$/;
 
 /**
- * The words to print in place of `rebase`: `["pnpm", "dlx", "@corabase/cli@0.25.0"]`,
- * `["npx", "-y", "@corabase/cli@0.25.0"]` or `["rebase"]`.
+ * The words to print in place of `cora`: `["pnpm", "dlx", "@corabase/cli@0.25.0"]`,
+ * `["npx", "-y", "@corabase/cli@0.25.0"]` or `["cora"]`.
  *
  * `env` and `version` are parameters for the tests; a caller passes neither.
  */

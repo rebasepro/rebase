@@ -22,7 +22,7 @@
  * with no cleverness in between. The managed database is what fills the vacuum
  * when nobody has said anything, and it is the only case where the CLI picks.
  *
- * The second half of (5) is `cora dev --docker` remembered, so that `rebase
+ * The second half of (5) is `cora dev --docker` remembered, so that `cora
  * db url`, `db push` and the rest reach the database a dev server is on rather
  * than start an empty PGlite beside it (`last-dev-database.ts`). It is exactly
  * as strong as the flag it stands in for, and no stronger.

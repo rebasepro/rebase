@@ -106,7 +106,7 @@ describe("cora db pull, when the local database stops answering", () => {
     let server: UnansweringPostgres | null = null;
 
     beforeEach(() => {
-        state.root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-db-pull-unanswering-"));
+        state.root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-db-pull-unanswering-"));
         state.restored = EVERY_STATEMENT_FAILED;
         state.anonymized = 0;
         printed = [];

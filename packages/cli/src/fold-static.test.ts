@@ -229,7 +229,7 @@ describe("the environment every static app is built with", () => {
         /*
          * The scaffold's `.env` carries `NODE_ENV=development` for the dev
          * backend, and Vite's `loadEnv` promotes a NODE_ENV found in an env file
-         * into the build unless the environment already sets one. So `rebase
+         * into the build unless the environment already sets one. So `cora
          * build` and `cora cloud deploy` shipped a *development* bundle —
          * `import.meta.env.DEV === true`, development React, dev-only branches
          * live — from commands whose whole purpose is to produce something
@@ -315,7 +315,7 @@ describe("a caller whose stdout carries a JSON result", () => {
     });
 
     it("gets the static builds' output on stderr, and nothing but its result on stdout", () => {
-        root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-quiet-stdout-")));
+        root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-quiet-stdout-")));
         fs.mkdirSync(path.join(root, "dist-bundle"));
         fs.writeFileSync(path.join(root, "dist-bundle", "manifest.json"), JSON.stringify({ bundleFormat: 2, entry: {} }));
         const build = "mkdir -p frontend/dist && echo '<html></html>' > frontend/dist/index.html"
@@ -371,7 +371,7 @@ describe("an app declared at a URL", () => {
     }
 
     it("folds the hostname into entry.static and builds for the path part", async () => {
-        root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-fold-host-")));
+        root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-fold-host-")));
         fs.mkdirSync(path.join(root, "dist-bundle"));
         fs.writeFileSync(path.join(root, "dist-bundle", "manifest.json"), JSON.stringify({ bundleFormat: 2, entry: {} }));
 
@@ -404,7 +404,7 @@ describe("an app declared at a URL", () => {
         // `cora cloud deploy admin` ships the app on its own, through
         // `buildAssetApp` — the path most likely to be the one a hostname
         // app actually deploys through.
-        root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-static-host-")));
+        root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-static-host-")));
         const app = {
             type: "static" as const,
             root: "admin",

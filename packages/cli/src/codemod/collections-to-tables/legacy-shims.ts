@@ -38,7 +38,7 @@ export interface ShimDir {
 
 /** A private directory for one run's shims. */
 export function createShimDir(): ShimDir {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-legacy-shims-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-legacy-shims-"));
     // `mkdtemp` already creates it 0700 on POSIX; said again for an umask or
     // platform that does not.
     fs.chmodSync(dir, 0o700);

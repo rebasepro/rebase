@@ -2,7 +2,7 @@
  * `cora cloud` context subcommands: link, unlink, use, open.
  *
  * `link` associates the current directory with a cloud project by writing
- * `.rebase/cloud.json`; deploy/logs/status then operate on it with no flags.
+ * `.corabase/cloud.json`; deploy/logs/status then operate on it with no flags.
  */
 import arg from "arg";
 import chalk from "chalk";

@@ -46,7 +46,7 @@ const TEMPLATE_DECLARES_CMS_TYPES = (() => {
  * the blog tables and their customizations.
  */
 function scaffold(): string {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-generate-view-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-generate-view-"));
     const copy = (relative: string) => {
         fs.mkdirSync(path.dirname(path.join(root, relative)), { recursive: true });
         fs.copyFileSync(path.join(templateDir, relative), path.join(root, relative));

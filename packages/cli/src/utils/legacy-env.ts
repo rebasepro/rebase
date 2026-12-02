@@ -5,7 +5,7 @@
  * the CLI reads itself — a project's `.env`, an environment it hands to a
  * child — without loading the server package to get it: each `REBASE_X` fills
  * `CORABASE_X` when that is unset, and the new name wins when both are set.
- * The shell environment is already copied by `bin/rebase.js`.
+ * The shell environment is already copied by `bin/cora.js`.
  */
 
 export const LEGACY_ENV_PREFIX = "REBASE_";

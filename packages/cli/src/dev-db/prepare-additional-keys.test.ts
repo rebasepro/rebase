@@ -16,12 +16,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { ensureManagedDatabase } = vi.hoisted(() => ({
     ensureManagedDatabase: vi.fn(async (_root: string, options: { additionalKeys?: readonly string[] }) => ({
-        url: "postgres://rebase@127.0.0.1:55001/rebase",
+        url: "postgres://corabase@127.0.0.1:55001/corabase",
         dataDir: "/tmp/pgdata",
         port: 55001,
         pid: 1,
         started: false,
-        additional: Object.fromEntries((options.additionalKeys ?? []).map((key, i) => [key, `postgres://rebase@127.0.0.1:${55100 + i}/rebase`]))
+        additional: Object.fromEntries((options.additionalKeys ?? []).map((key, i) => [key, `postgres://corabase@127.0.0.1:${55100 + i}/corabase`]))
     }))
 }));
 
@@ -36,7 +36,7 @@ let root: string;
 const originalEnv = { ...process.env };
 
 beforeEach(() => {
-    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-prepare-keys-")));
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-prepare-keys-")));
     delete process.env.DATABASE_URL;
     delete process.env.DATABASE_URL__ANALYTICS;
     delete process.env.DATABASE_URL__WAREHOUSE;
@@ -56,8 +56,8 @@ describe("the declared databases, handed over as a function", () => {
 
         expect(keys).toHaveBeenCalledTimes(1);
         expect(prepared.database.kind).toBe("managed");
-        expect(prepared.env.DATABASE_URL__ANALYTICS).toBe("postgres://rebase@127.0.0.1:55100/rebase");
-        expect(prepared.env.DATABASE_URL__WAREHOUSE).toBe("postgres://rebase@127.0.0.1:55101/rebase");
+        expect(prepared.env.DATABASE_URL__ANALYTICS).toBe("postgres://corabase@127.0.0.1:55100/corabase");
+        expect(prepared.env.DATABASE_URL__WAREHOUSE).toBe("postgres://corabase@127.0.0.1:55101/corabase");
     });
 
     it("leave a variable the developer set alone", async () => {
@@ -83,6 +83,6 @@ describe("the declared databases, handed over as a function", () => {
     it("still work as a plain list", async () => {
         const prepared = await prepareDatabaseEnv(root, { followLastDev: false, additionalKeys: ["analytics"] });
 
-        expect(prepared.env.DATABASE_URL__ANALYTICS).toBe("postgres://rebase@127.0.0.1:55100/rebase");
+        expect(prepared.env.DATABASE_URL__ANALYTICS).toBe("postgres://corabase@127.0.0.1:55100/corabase");
     });
 });

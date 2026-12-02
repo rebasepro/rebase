@@ -124,7 +124,7 @@ describe("renderLine: a structured record as a person reads it", () => {
     const at = (h: number, m: number, sec: number, ms: number): string => new Date(2026, 10, 24, h, m, sec, ms).toISOString();
     const now = new Date(2026, 10, 24, 18, 0, 0);
     const kubelet = "2026-11-24T14:30:32.999999999Z";
-    const rec = (text: string, pod = "rebase-backend-7d9f8c6b5-x2k4p"): LogRecord => parseRecords(line(kubelet, pod, text))[0];
+    const rec = (text: string, pod = "corabase-backend-7d9f8c6b5-x2k4p"): LogRecord => parseRecords(line(kubelet, pod, text))[0];
     const plain = (r: LogRecord, opts: Parameters<typeof renderLine>[1] = {}): string =>
         stripVTControlCharacters(renderLine(r, { now, ...opts }));
 
@@ -151,8 +151,8 @@ describe("renderLine: a structured record as a person reads it", () => {
         const text = JSON.stringify({ severity: "INFO", message: "ready", timestamp: at(1, 2, 3, 4) });
         expect(plain(rec(text), { showPod: true })).toBe("01:02:03.004 x2k4p INFO   ready");
         expect(plain(rec(text))).toBe("01:02:03.004 INFO   ready");
-        expect(podShortName("rebase-backend-7d9f8c6b5-x2k4p")).toBe("x2k4p");
-        expect(podShortName("rebase-app-p1")).toBe("p1");
+        expect(podShortName("corabase-backend-7d9f8c6b5-x2k4p")).toBe("x2k4p");
+        expect(podShortName("corabase-app-p1")).toBe("p1");
         expect(podShortName("single")).toBe("single");
     });
 

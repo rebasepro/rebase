@@ -2,7 +2,7 @@
  * What a followed `cora cloud deploy` prints at the end, end to end.
  *
  * SongBuzz — a managed backend with a static "game" at `/`, live at
- * `songbuzz.rebase.website` — deployed many times and every run ended on
+ * `songbuzz.corabase.net` — deployed many times and every run ended on
  * `{"success":true,…,"following":true,"status":"success","hosts":[]}`. Its
  * developer then checked each deploy with `curl`. These drive the real command
  * against a stood-in control plane and app, and read what a person would.
@@ -56,8 +56,8 @@ function write(root: string, relative: string, content: string): void {
 }
 
 beforeEach(() => {
-    project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-deploy-report-")));
-    bundleDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-deploy-report-bundle-")));
+    project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-deploy-report-")));
+    bundleDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-deploy-report-bundle-")));
     write(project, "corabase.json", JSON.stringify({
         corabase: "^1",
         apps: {
@@ -116,8 +116,8 @@ logs: "[10:00:00] 📦 Managed deploy\n✅ Live\n" };
         if (url.includes("/deploy/bundle/upload")) return new Response(JSON.stringify({ bundleId: "b1" }));
         if (url.includes("/deploy/source/upload")) return new Response(JSON.stringify({ sourceId: "0".repeat(32) }));
         probes.push(url);
-        if (url === "https://songbuzz.rebase.website/api/health") return health();
-        if (url === "https://songbuzz.rebase.website") return new Response("<html></html>", { status: 200 });
+        if (url === "https://songbuzz.corabase.net/api/health") return health();
+        if (url === "https://songbuzz.corabase.net") return new Response("<html></html>", { status: 200 });
         return new Response("not found", { status: 404 });
     }));
 
@@ -130,7 +130,7 @@ expiresAt: Date.now() + 60 * 60_000 }),
                     find: async () => ({ data: [] })
                 }),
             invoke: vi.fn(async (name: string) => name === "platform-config"
-                    ? { tenantBaseDomain: "rebase.website" }
+                    ? { tenantBaseDomain: "corabase.net" }
                     : { success: true,
 deployment: { id: deployment.id },
 managed: true,
@@ -161,12 +161,12 @@ describe("a followed deploy that succeeded", () => {
 
         const out = plain(stdout.join("\n"));
         expect(out).toMatch(/✓ Deployed songbuzz in \d+s {2}\(deployment fb3c7442\)/);
-        expect(out).toMatch(/game\s+static\s+https:\/\/songbuzz\.rebase\.website\s+live/);
-        expect(out).toMatch(/backend\s+backend\s+https:\/\/songbuzz\.rebase\.website\/api\s+live/);
+        expect(out).toMatch(/game\s+static\s+https:\/\/songbuzz\.corabase\.net\s+live/);
+        expect(out).toMatch(/backend\s+backend\s+https:\/\/songbuzz\.corabase\.net\/api\s+live/);
         expect(out).toContain("✓ Live: the new version answers on every address above.");
         expect(probes).toEqual(expect.arrayContaining([
-            "https://songbuzz.rebase.website",
-            "https://songbuzz.rebase.website/api/health"
+            "https://songbuzz.corabase.net",
+            "https://songbuzz.corabase.net/api/health"
         ]));
     });
 
@@ -174,7 +174,7 @@ describe("a followed deploy that succeeded", () => {
     // resolves in any organization. A person reads the slug: a first deploy
     // from a fresh scaffold ended on "✓ Deployed 657f9e9b-1991-…".
     it("names a linked project by its slug, not by the id the link resolves with", async () => {
-        write(project, ".rebase/cloud.json", JSON.stringify({ url: "https://cp.example",
+        write(project, ".corabase/cloud.json", JSON.stringify({ url: "https://cp.example",
 projectId: "657f9e9b-1991-4e28-83d8-cc2e8e033cf2",
 slug: "songbuzz" }));
 
@@ -190,7 +190,7 @@ slug: "songbuzz" }));
     });
 
     it("keeps the id in --json, where a script reads it", async () => {
-        write(project, ".rebase/cloud.json", JSON.stringify({ url: "https://cp.example",
+        write(project, ".corabase/cloud.json", JSON.stringify({ url: "https://cp.example",
 projectId: "657f9e9b-1991-4e28-83d8-cc2e8e033cf2",
 slug: "songbuzz" }));
         context.setJsonModeForTest(true);
@@ -210,7 +210,7 @@ slug: "songbuzz" }));
         await deploy("--live-timeout", "0.01");
 
         const out = plain(stdout.join("\n"));
-        expect(out).toMatch(/backend\s+backend\s+https:\/\/songbuzz\.rebase\.website\/api\s+not live: health check answered 503/);
+        expect(out).toMatch(/backend\s+backend\s+https:\/\/songbuzz\.corabase\.net\/api\s+not live: health check answered 503/);
         expect(out).toContain("⚠ Not confirmed live after 0s: backend (health check answered 503).");
     });
 
@@ -258,15 +258,15 @@ slug: "songbuzz" }));
             following: true,
             status: "success",
             project: "songbuzz",
-            hosts: [{ host: "songbuzz.rebase.website",
+            hosts: [{ host: "songbuzz.corabase.net",
 status: "verified" }],
             apps: [
                 { name: "game",
 type: "static",
-url: "https://songbuzz.rebase.website" },
+url: "https://songbuzz.corabase.net" },
                 { name: "backend",
 type: "backend",
-url: "https://songbuzz.rebase.website/api" }
+url: "https://songbuzz.corabase.net/api" }
             ],
             live: true
         });

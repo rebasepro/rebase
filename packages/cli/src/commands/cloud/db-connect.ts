@@ -102,6 +102,9 @@ export function tunnelUrl(cloudUrl: string, projectId: string): string {
     return url.toString();
 }
 
+/** The database Corabase Cloud creates in each project's cluster, named so on every live tenant. */
+const CLOUD_TENANT_DATABASE = "rebase";
+
 /**
  * A local DSN for the tunnel, with the password only if the caller asked.
  *
@@ -117,7 +120,7 @@ export function localDsn(opts: {
 }): string {
     const user = opts.username ? encodeURIComponent(opts.username) : "postgres";
     const auth = opts.password ? `${user}:${encodeURIComponent(opts.password)}` : user;
-    const database = opts.database ?? "rebase";
+    const database = opts.database ?? CLOUD_TENANT_DATABASE;
     return `postgresql://${auth}@127.0.0.1:${opts.port}/${database}`;
 }
 

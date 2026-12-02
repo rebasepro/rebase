@@ -121,7 +121,7 @@ export function repointConfigImports(plan: PlanContext, ctx: RepointContext, imp
     for (const file of files) {
         const side: Side = plan.frontendDir && isUnder(plan.frontendDir, file) ? "frontend" : "backend";
         const text = plan.files.get(file)?.content ?? fs.readFileSync(file, "utf8");
-        const sf = plan.ast.project.createSourceFile(`/__rebase_migrate__/repoint-${files.indexOf(file)}-${path.basename(file)}`, text, { overwrite: true });
+        const sf = plan.ast.project.createSourceFile(`/__corabase_migrate__/repoint-${files.indexOf(file)}-${path.basename(file)}`, text, { overwrite: true });
         const edits: { start: number; end: number; text: string }[] = [];
         const left: string[] = [];
         try {
@@ -229,7 +229,7 @@ export function tableUseSteps(plan: PlanContext, bindings: readonly TableBinding
     for (const binding of bindings) byFile.set(binding.file, [...(byFile.get(binding.file) ?? []), binding]);
     for (const [file, list] of byFile) {
         const text = read(file);
-        const sf = plan.ast.project.createSourceFile(`/__rebase_migrate__/table-uses-${path.basename(file)}`, text, { overwrite: true });
+        const sf = plan.ast.project.createSourceFile(`/__corabase_migrate__/table-uses-${path.basename(file)}`, text, { overwrite: true });
         const lines: string[] = [];
         try {
             for (const binding of list) {

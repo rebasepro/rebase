@@ -33,7 +33,7 @@ describe("init with no terminal", () => {
 
     beforeEach(() => {
         cwd = process.cwd();
-        tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-init-no-tty-")));
+        tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-init-no-tty-")));
         process.chdir(tmp);
         err = [];
         vi.spyOn(console, "log").mockImplementation(() => undefined);

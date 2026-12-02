@@ -46,10 +46,10 @@ describe("classifyHandshake", () => {
     it("is pending for a trusted certificate for another name", () => {
         expect(classifyHandshake("shop.example.com", {
             authorized: true,
-            subjectCN: "shop.rebase.website",
-            subjectAltName: "DNS:*.rebase.website",
+            subjectCN: "shop.corabase.net",
+            subjectAltName: "DNS:*.corabase.net",
             nameMismatch: true
-        })).toEqual({ state: "pending", reason: "the certificate it serves is for *.rebase.website, not shop.example.com" });
+        })).toEqual({ state: "pending", reason: "the certificate it serves is for *.corabase.net, not shop.example.com" });
     });
 });
 

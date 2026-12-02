@@ -28,9 +28,9 @@ vi.mock("execa", () => ({ execa: vi.fn(async () => ({ exitCode: 0 })) }));
 vi.mock("../dev-db/prepare", async importOriginal => ({
     ...await importOriginal<typeof import("../dev-db/prepare")>(),
     prepareDatabaseEnv: async () => ({
-        database: { kind: "docker", source: "last-dev", url: "postgresql://rebase:rebase@127.0.0.1:5433/rebase" },
+        database: { kind: "docker", source: "last-dev", url: "postgresql://corabase:corabase@127.0.0.1:5433/corabase" },
         description: "Postgres in Docker (remembered from your last `cora dev --docker`)",
-        env: { DATABASE_URL: "postgresql://rebase:rebase@127.0.0.1:5433/rebase" }
+        env: { DATABASE_URL: "postgresql://corabase:corabase@127.0.0.1:5433/corabase" }
     })
 }));
 
@@ -45,7 +45,7 @@ class Exit extends Error {
 
 describe("what cora doctor tells the driver about its database", () => {
     beforeEach(() => {
-        state.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-doctor-source-")));
+        state.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-doctor-source-")));
         fs.mkdirSync(path.join(state.root, "backend"));
         // Tables declared in code: doctor hands its drift phases to the driver.
         fs.mkdirSync(path.join(state.root, "backend", "schema"), { recursive: true });
@@ -80,7 +80,7 @@ describe("what cora doctor tells the driver about its database", () => {
         const env = typeof options === "object" && options !== null && "env" in options ? options.env : undefined;
         expect(env).toMatchObject({
             CORABASE_DATABASE_SOURCE: "last-dev",
-            DATABASE_URL: "postgresql://rebase:rebase@127.0.0.1:5433/rebase"
+            DATABASE_URL: "postgresql://corabase:corabase@127.0.0.1:5433/corabase"
         });
     });
 });

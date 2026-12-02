@@ -17,10 +17,10 @@ const CP = "https://app.corabase.dev";
 
 /** A home directory whose credentials file holds `contexts`. */
 function homeWith(contexts: Record<string, { auth?: string }>): void {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-not-linked-"));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-not-linked-"));
     vi.spyOn(os, "homedir").mockReturnValue(home);
-    fs.mkdirSync(path.join(home, ".rebase"), { recursive: true });
-    fs.writeFileSync(path.join(home, ".rebase", "credentials.json"), JSON.stringify({ contexts }));
+    fs.mkdirSync(path.join(home, ".corabase"), { recursive: true });
+    fs.writeFileSync(path.join(home, ".corabase", "credentials.json"), JSON.stringify({ contexts }));
 }
 
 describe("a directory that is not linked", () => {

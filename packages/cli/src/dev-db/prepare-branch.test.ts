@@ -27,10 +27,10 @@ import type { DevDatabase } from "./resolve";
 
 describe("prepareDatabaseEnv with a branch active", () => {
     let root: string;
-    const base = "postgresql://rebase:s3cret@localhost:5434/leadgen?sslmode=disable";
+    const base = "postgresql://corabase:s3cret@localhost:5434/leadgen?sslmode=disable";
 
     beforeEach(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-prepare-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-prepare-"));
         fs.writeFileSync(path.join(root, ".env"), `DATABASE_URL=${base}\n`);
         delete process.env.DATABASE_URL;
     });
@@ -42,7 +42,7 @@ describe("prepareDatabaseEnv with a branch active", () => {
         const prepared = await prepareDatabaseEnv(root);
 
         expect(prepared.env.DATABASE_URL)
-            .toBe("postgresql://rebase:s3cret@localhost:5434/rb_feat_x?sslmode=disable");
+            .toBe("postgresql://corabase:s3cret@localhost:5434/rb_feat_x?sslmode=disable");
     });
 
     it("names the main database the branch was taken from, where the server keeps its branches", async () => {
@@ -90,7 +90,7 @@ describe("prepareDatabaseEnv with a branch active", () => {
         writeActiveBranch(root, { name: "feat_x", database: "rb_feat_x" });
 
         expect(resolveActiveBranch(root, { DATABASE_URL: base }))
-            .toEqual({ name: "feat_x", url: "postgresql://rebase:s3cret@localhost:5434/rb_feat_x?sslmode=disable" });
+            .toEqual({ name: "feat_x", url: "postgresql://corabase:s3cret@localhost:5434/rb_feat_x?sslmode=disable" });
     });
 
     it("does not export a branch URL when --database-url was given", async () => {
@@ -120,13 +120,13 @@ describe("a branch on Postgres in Docker", () => {
     let root: string;
 
     beforeEach(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-prepare-docker-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-prepare-docker-"));
         fs.writeFileSync(path.join(root, "docker-compose.yml"), [
             "services:",
             "  db:",
             "    image: pgvector/pgvector:pg18",
             "    environment:",
-            "      POSTGRES_USER: rebase_app",
+            "      POSTGRES_USER: cora_app",
             "      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-changeme}",
             "      POSTGRES_DB: rebase",
             "    ports:",

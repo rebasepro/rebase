@@ -48,7 +48,7 @@ export function printProjectHelp(page: Omit<GroupHelp, "globalFlags">): void {
 
 /**
  * Run a parse, and report its refusal through {@link fail} — one JSON value
- * when piped — rather than as a throw, which `bin/rebase.js` prints as text.
+ * when piped — rather than as a throw, which `bin/cora.js` prints as text.
  */
 export function parsedLine<T>(parse: () => T): T {
     try {

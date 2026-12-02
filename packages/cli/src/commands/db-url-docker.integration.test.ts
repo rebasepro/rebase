@@ -9,7 +9,7 @@
  *     $ cora db url 2>/dev/null
  *       Database not running — starting it…
  *       ✓ Database ready on port 5508
- *     postgresql://rebase_app:…@127.0.0.1:5508/rebase?…
+ *     postgresql://cora_app:…@127.0.0.1:5508/corabase?…
  *
  * so `psql "$(cora db url)"` failed on `missing "=" after "Database"`, and
  * `DATABASE_URL="$(cora db url)"` held three lines — the line `cora start`
@@ -56,13 +56,13 @@ vi.mock("./db", async importOriginal => ({
 const { dbCommand } = await import("./db");
 const { consoleCommand } = await import("./console");
 
-const composeProject = `${process.env.CORABASE_E2E_CONTAINER_PREFIX || "rebase-db-url-it-"}${crypto.randomUUID().slice(0, 8)}`;
+const composeProject = `${process.env.CORABASE_E2E_CONTAINER_PREFIX || "corabase-db-url-it-"}${crypto.randomUUID().slice(0, 8)}`;
 let port = 0;
 
 const compose = (...args: string[]) => execa("docker", ["compose", ...args], { cwd: state.root });
 
 beforeAll(async () => {
-    state.root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-db-url-docker-"));
+    state.root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-db-url-docker-"));
     port = await findFreePort();
     fs.writeFileSync(path.join(state.root, "corabase.json"), "{}\n");
     // On server-postgres, so `db push` is the driver's and its flags are judged by its check.
@@ -77,7 +77,7 @@ beforeAll(async () => {
         "  db:",
         "    image: postgres:16-alpine",
         "    environment:",
-        "      POSTGRES_USER: rebase_app",
+        "      POSTGRES_USER: cora_app",
         "      POSTGRES_PASSWORD: changeme",
         "      POSTGRES_DB: rebase",
         "    ports:",
@@ -85,8 +85,8 @@ beforeAll(async () => {
         ""
     ].join("\n"));
     // What `cora dev --docker` leaves behind: the remembered choice.
-    fs.mkdirSync(path.join(state.root, ".rebase"));
-    fs.writeFileSync(path.join(state.root, ".rebase", "dev-database.json"), JSON.stringify({ kind: "docker" }));
+    fs.mkdirSync(path.join(state.root, ".corabase"));
+    fs.writeFileSync(path.join(state.root, ".corabase", "dev-database.json"), JSON.stringify({ kind: "docker" }));
 
     // Up once, then stopped: the state a reboot leaves it in.
     await compose("up", "-d", "--wait", "db");
@@ -140,7 +140,7 @@ describe("with the remembered container stopped", () => {
 
         await expectStartedOnStderr(stderr);
         expect(stdout).toHaveLength(1);
-        expect(stdout[0]).toMatch(new RegExp(`^postgresql://rebase_app:changeme@127\\.0\\.0\\.1:${port}/rebase\\?`));
+        expect(stdout[0]).toMatch(new RegExp(`^postgresql://cora_app:changeme@127\\.0\\.0\\.1:${port}/rebase\\?`));
     }, 120_000);
 
     // The driver refuses `--dry-rn`, and used to be asked only after the

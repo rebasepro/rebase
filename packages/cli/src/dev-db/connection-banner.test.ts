@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { connectionFailureBanner, connectionRefusedFixes } from "./connection-banner";
 
-const URL = "postgresql://rebase_app:s3cret@127.0.0.1:5508/rebase?sslmode=disable";
+const URL = "postgresql://cora_app:s3cret@127.0.0.1:5508/corabase?sslmode=disable";
 const options = { consequence: "The password was not reset.", fixes: connectionRefusedFixes("last-dev") };
 const pgError = (message: string, code: string) => Object.assign(new Error(message), { code });
 
@@ -28,22 +28,22 @@ describe("connectionFailureBanner", () => {
     });
 
     it("names refused credentials and the user", () => {
-        const text = connectionFailureBanner(URL, pgError("password authentication failed for user \"rebase_app\"", "28P01"), options)!.join("\n");
-        expect(text).toContain("Authentication failed for user \"rebase_app\" at 127.0.0.1:5508");
+        const text = connectionFailureBanner(URL, pgError("password authentication failed for user \"cora_app\"", "28P01"), options)!.join("\n");
+        expect(text).toContain("Authentication failed for user \"cora_app\" at 127.0.0.1:5508");
     });
 
     it("names a database the server does not have", () => {
-        const text = connectionFailureBanner(URL, pgError("database \"rebase\" does not exist", "3D000"), options)!.join("\n");
-        expect(text).toContain("Database \"rebase\" does not exist at 127.0.0.1:5508");
+        const text = connectionFailureBanner(URL, pgError("database \"corabase\" does not exist", "3D000"), options)!.join("\n");
+        expect(text).toContain("Database \"corabase\" does not exist at 127.0.0.1:5508");
     });
 
     it("names a database closed to new connections, and the command and statement that open it", () => {
-        const text = connectionFailureBanner(URL, pgError("database \"rebase\" is not currently accepting connections", "55000"), options)!.join("\n");
-        expect(text).toContain("Database \"rebase\" at 127.0.0.1:5508 is closed to new connections");
+        const text = connectionFailureBanner(URL, pgError("database \"corabase\" is not currently accepting connections", "55000"), options)!.join("\n");
+        expect(text).toContain("Database \"corabase\" at 127.0.0.1:5508 is closed to new connections");
         expect(text).toContain("cora db branch create --force");
         expect(text).toContain("The password was not reset.");
         expect(text).toContain("cora db branch list");
-        expect(text).toContain("ALTER DATABASE \"rebase\" ALLOW_CONNECTIONS true;");
+        expect(text).toContain("ALTER DATABASE \"corabase\" ALLOW_CONNECTIONS true;");
         expect(text).not.toContain("s3cret");
     });
 

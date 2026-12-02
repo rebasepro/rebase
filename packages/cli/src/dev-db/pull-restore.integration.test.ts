@@ -33,7 +33,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { dumpArgs, dumpEnv, findPgTool, restoreCopy, type PullPlan } from "./pull";
 
-const container = `${process.env.CORABASE_E2E_CONTAINER_PREFIX || "rebase-pull-it-"}${crypto.randomUUID().slice(0, 8)}`;
+const container = `${process.env.CORABASE_E2E_CONTAINER_PREFIX || "corabase-pull-it-"}${crypto.randomUUID().slice(0, 8)}`;
 let base = "";
 let work = "";
 
@@ -83,13 +83,13 @@ async function startPostgres(name: string, image: string): Promise<string> {
     process.once("exit", () => spawnSync("docker", ["rm", "-f", "-v", name], { stdio: "ignore" }));
     await execa("docker", [
         "run", "--rm", "-d", "--name", name,
-        "-e", "POSTGRES_USER=rebase", "-e", "POSTGRES_PASSWORD=rebase", "-e", "POSTGRES_DB=rebase",
+        "-e", "POSTGRES_USER=corabase", "-e", "POSTGRES_PASSWORD=corabase", "-e", "POSTGRES_DB=corabase",
         "-p", "127.0.0.1::5432", image
     ]);
     const { stdout } = await execa("docker", ["port", name, "5432"]);
     const port = /:(\d+)\s*$/m.exec(stdout)?.[1];
     if (!port) throw new Error(`No published port in: ${stdout}`);
-    const started = `postgresql://rebase:rebase@127.0.0.1:${port}/rebase?sslmode=disable`;
+    const started = `postgresql://corabase:corabase@127.0.0.1:${port}/corabase?sslmode=disable`;
 
     // Ready means a query answers, not that the port listens: the image
     // restarts once during initialisation.
@@ -106,7 +106,7 @@ async function startPostgres(name: string, image: string): Promise<string> {
 
 beforeAll(async () => {
     base = await startPostgres(container, await imageForLocalClient());
-    work = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-pull-it-"));
+    work = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-pull-it-"));
 }, 120_000);
 
 afterAll(async () => {

@@ -3,7 +3,7 @@
  *
  * Six families each did it differently, and the differences were not stylistic:
  *
- *   rebase statsu       "Unknown command: statsu" + the whole top-level help
+ *   cora statsu         "Unknown command: statsu" + the whole top-level help
  *   cora auth foo     "Unknown auth command: foo" + the whole auth help
  *   cora apps foo     "Unknown subcommand: foo"   — which command's?
  *   cora skills foo   "Unknown skills subcommand: foo" + the whole help
@@ -108,7 +108,7 @@ function familyCommand(typed: string, families: Readonly<Record<string, readonly
  * (the cloud family, whose `fail()` writes a machine-readable envelope) use the
  * same words as the ones that print.
  *
- * `family` is empty for the top level: `cora --help`, not `rebase  --help`.
+ * `family` is empty for the top level: `cora --help`, not `cora  --help`.
  * `families` are the command families below this level, by name, whose
  * commands a word may be one of.
  *

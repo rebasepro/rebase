@@ -36,8 +36,8 @@ class Exited extends Error {
 type Invoke = (name: string, body: unknown, opts?: { method?: string; path?: string }) => Promise<unknown>;
 
 const instructions = {
-    pointing: { type: "CNAME", name: "www.example.com", values: ["shop.rebase.website"] },
-    ownership: { type: "TXT", name: "_rebase-challenge.www.example.com", values: ["rebase-verify=abc"] }
+    pointing: { type: "CNAME", name: "www.example.com", values: ["shop.corabase.net"] },
+    ownership: { type: "TXT", name: "_rebase-challenge.www.example.com", values: ["corabase-verify=abc"] }
 };
 
 const shop = {
@@ -47,7 +47,7 @@ const shop = {
     status: "verified",
     verifiedAt: "2026-09-12T10:00:00.000Z",
     isApex: false,
-    tenantHost: "shop.rebase.website",
+    tenantHost: "shop.corabase.net",
     instructions
 };
 
@@ -76,7 +76,7 @@ function controlPlane(opts: {
             if (opts.rows === "no-function") {
                 throw Object.assign(new Error("No function named 'domains'."), { status: 404, code: "FUNCTION_NOT_FOUND" });
             }
-            return { tenantHost: "shop.rebase.website", domains: opts.rows ?? [] };
+            return { tenantHost: "shop.corabase.net", domains: opts.rows ?? [] };
         }
         if (name === "verify-domain" && o?.method === "GET") return column;
         throw new Error(`unexpected call ${name} ${o?.method ?? "POST"} ${o?.path ?? ""}`);
@@ -174,8 +174,8 @@ describe("domains on a project with host rows", () => {
                         status: "verified",
                         verified: true,
                         checks: {
-                            ownership: { ok: true, expected: ["rebase-verify=abc"], observed: ["rebase-verify=abc"] },
-                            pointing: { ok: true, expected: ["shop.rebase.website"], observed: ["shop.rebase.website"] }
+                            ownership: { ok: true, expected: ["corabase-verify=abc"], observed: ["corabase-verify=abc"] },
+                            pointing: { ok: true, expected: ["shop.corabase.net"], observed: ["shop.corabase.net"] }
                         }
                     }
                     : undefined
@@ -194,7 +194,7 @@ describe("domains on a project with host rows", () => {
 
         expect(json()).toMatchObject({
             projectId: "proj_1",
-            tenantHost: "shop.rebase.website",
+            tenantHost: "shop.corabase.net",
             domains: [
                 { host: "shop.example.com", status: "verified", primary: true },
                 { host: "www.example.com", status: "pending", primary: false }
@@ -228,7 +228,7 @@ describe("domains on a project with host rows", () => {
  * the way it was set.
  */
 describe("domains on a project whose one domain predates host rows", () => {
-    const column = { domain: "legacy.example.com", status: "verified", tenantHost: "shop.rebase.website", instructions };
+    const column = { domain: "legacy.example.com", status: "verified", tenantHost: "shop.corabase.net", instructions };
 
     it("list shows the column's domain", async () => {
         controlPlane({ rows: [], column });
@@ -323,7 +323,7 @@ describe("domains add for a host the project already has", () => {
         let rows: unknown[] = [shop];
         controlPlane({
             handle: async (name, _body, o) => {
-                if (name === "domains" && o?.method === "GET") return { tenantHost: "shop.rebase.website", domains: rows };
+                if (name === "domains" && o?.method === "GET") return { tenantHost: "shop.corabase.net", domains: rows };
                 if (name === "domains" && o?.path === "proj_1") {
                     rows = [shop, www];
                     throw Object.assign(new Error("www.example.com is already on this project."), { status: 409, code: "conflict" });

@@ -26,7 +26,7 @@ describe("BootRetry", () => {
     });
 
     it.each([
-        "  caused by: database \"rebase\" is not currently accepting connections (55000)",
+        "  caused by: database \"corabase\" is not currently accepting connections (55000)",
         "  caused by: the database system is starting up (57P03)",
         "  caused by: the database system is shutting down",
         "  caused by: terminating connection due to administrator command (57P01)",
@@ -40,7 +40,7 @@ describe("BootRetry", () => {
     });
 
     it.each([
-        "  caused by: password authentication failed for user \"rebase_app\" (28P01)",
+        "  caused by: password authentication failed for user \"cora_app\" (28P01)",
         "  caused by: connect ECONNREFUSED 127.0.0.1:5461",
         "  caused by: relation \"cora.users\" does not exist (42P01)",
         "Two collections claim the slug \"posts\""

@@ -101,7 +101,7 @@ function order(app: DeployedApp): number {
  *
  * The control plane's `hosts` lists only the second kind — hostnames an app's
  * `path` names, which a deploy has to register — so for the ordinary project,
- * served on its own `<slug>.rebase.website`, it was always empty. That read as
+ * served on its own `<slug>.corabase.net`, it was always empty. That read as
  * "this deploy is served nowhere". The project's host is served by the platform
  * from the moment the project exists, so it goes first, as verified.
  */
@@ -137,7 +137,7 @@ export interface LiveCheck {
 /**
  * The URL that proves an app is up.
  *
- * For a backend, the bare `/health`: every rebase-server registers it, beside
+ * For a backend, the bare `/health`: every Corabase runtime registers it, beside
  * `<CORABASE_BASE_PATH>/health`, and the platform routes it to the backend ahead
  * of any static app. `/api/health` is only where it lives when the base path is
  * the default — a project with `CORABASE_BASE_PATH=/v1` and a site at `/` answers

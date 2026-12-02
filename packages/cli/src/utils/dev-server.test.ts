@@ -4,7 +4,7 @@
  * With the backend stopped, `cora api-keys list` and `cora storage orphans`
  * said `Is the Corabase server running at http://localhost:3001?` — the PORT in
  * `.env`, which `cora dev` overrides with a port of its own. The tester's dev
- * had used 3732, and `.rebase/state.json` still said so.
+ * had used 3732, and `.corabase/state.json` still said so.
  */
 import fs from "fs";
 import os from "os";
@@ -16,7 +16,7 @@ import { devServerUrl, getProjectPort, runningBackendUrl, serverUnreachableHint 
 let root: string;
 
 beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-dev-server-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-dev-server-"));
 });
 
 afterEach(() => {
@@ -24,13 +24,13 @@ afterEach(() => {
 });
 
 function writeState(contents: unknown): void {
-    fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
-    fs.writeFileSync(path.join(root, ".rebase", "state.json"), JSON.stringify(contents));
+    fs.mkdirSync(path.join(root, ".corabase"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".corabase", "state.json"), JSON.stringify(contents));
 }
 
 function writeDevRun(contents: unknown): void {
-    fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
-    fs.writeFileSync(path.join(root, ".rebase", "dev.json"), JSON.stringify(contents));
+    fs.mkdirSync(path.join(root, ".corabase"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".corabase", "dev.json"), JSON.stringify(contents));
 }
 
 describe("devServerUrl", () => {
@@ -39,9 +39,9 @@ describe("devServerUrl", () => {
         expect(devServerUrl(root)).toEqual({ url: "http://localhost:3732", source: "running" });
     });
 
-    it("reads `.rebase-dev-url` as the URL the last run printed, never as proof that it runs", () => {
+    it("reads `.corabase-dev-url` as the URL the last run printed, never as proof that it runs", () => {
         // A killed `cora dev` leaves the file behind, naming a port that may be another server's by now.
-        fs.writeFileSync(path.join(root, ".rebase-dev-url"), "http://localhost:3555\n");
+        fs.writeFileSync(path.join(root, ".corabase-dev-url"), "http://localhost:3555\n");
         writeState({ port: 3732 });
         expect(devServerUrl(root)).toEqual({ url: "http://localhost:3555", source: "recorded" });
     });
@@ -52,7 +52,7 @@ describe("devServerUrl", () => {
     });
 
     it("reads the port file when there is no state file", () => {
-        fs.writeFileSync(path.join(root, ".rebase-dev-port"), "3733 3733");
+        fs.writeFileSync(path.join(root, ".corabase-dev-port"), "3733 3733");
         expect(devServerUrl(root)).toEqual({ url: "http://localhost:3733", source: "recorded" });
     });
 
@@ -89,8 +89,8 @@ describe("serverUnreachableHint", () => {
     });
 
     it("keeps to the one line outside a project", () => {
-        expect(serverUnreachableHint("http://rebase.test", null)).toEqual([
-            "  Is the Corabase server running at http://rebase.test? Start it with `cora dev`, or set CORABASE_BASE_URL in .env."
+        expect(serverUnreachableHint("http://corabase.test", null)).toEqual([
+            "  Is the Corabase server running at http://corabase.test? Start it with `cora dev`, or set CORABASE_BASE_URL in .env."
         ]);
     });
 });

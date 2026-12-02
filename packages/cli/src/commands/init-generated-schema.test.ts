@@ -55,7 +55,7 @@ function git(cwd: string, args: string[]): string {
 let tmp: string;
 
 beforeEach(() => {
-    tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-init-schema-")));
+    tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-init-schema-")));
     // The release probe asks npm whether this version is published; the
     // scaffold under test does not need the answer.
     vi.stubEnv("CORABASE_E2E", "1");

@@ -59,7 +59,7 @@ last gate.`
     },
     {
         run: "check:resource-graphs",
-        why: `\`rebase.resources.json\` is generated from \`backend/resources.ts\` and
+        why: `\`corabase.resources.json\` is generated from \`backend/resources.ts\` and
 committed, because a host reads it to decide what to provision before it
 runs anything. \`cora build\` rewrites it — but a \`runtime: "custom"\`
 project never runs \`cora build\`, it builds its own image. So for exactly

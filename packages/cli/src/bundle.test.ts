@@ -26,7 +26,7 @@ import {
 let scratch: string;
 
 beforeEach(() => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-bundle-build-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-bundle-build-"));
 });
 
 afterEach(() => {
@@ -503,7 +503,7 @@ describe("storage access-control detection", () => {
     });
 
     it("reports false when there is no storage module at all", () => {
-        expect(detectStorageAuthorize(path.join(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-empty-")), "storage"))).toBe(false);
+        expect(detectStorageAuthorize(path.join(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-empty-")), "storage"))).toBe(false);
     });
 });
 
@@ -542,13 +542,13 @@ describe("a storageAuthorize left in config/index.ts", () => {
 
 describe("folding a frontend into the backend bundle", () => {
     function bundleWith(manifest: Record<string, unknown>): string {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-fold-bundle-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-fold-bundle-"));
         fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(manifest));
         return dir;
     }
 
     function assets(files: Record<string, string>): string {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-fold-assets-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-fold-assets-"));
         for (const [name, contents] of Object.entries(files)) {
             const full = path.join(dir, name);
             fs.mkdirSync(path.dirname(full), { recursive: true });
@@ -695,7 +695,7 @@ spa: false });
     });
 
     it("refuses a bundle that has not been built", () => {
-        const empty = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-fold-empty-"));
+        const empty = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-fold-empty-"));
         expect(() => fold(empty, assets({ "a.html": "a" })))
             .toThrow(/build the backend bundle first/i);
     });
@@ -778,7 +778,7 @@ entry: {} });
     });
 
     it("records them on a static app built on its own, too", () => {
-        const projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-static-bundle-"));
+        const projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-static-bundle-"));
         fs.writeFileSync(path.join(projectRoot, "package.json"), "{}");
         const { manifest } = buildStaticBundle({
             projectRoot,
@@ -1294,7 +1294,7 @@ describe("vendorDependencies", () => {
 
 describe("bundledNpmrc", () => {
     let root: string;
-    beforeEach(() => { root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-npmrc-")); });
+    beforeEach(() => { root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-npmrc-")); });
     afterEach(() => { fs.rmSync(root, { recursive: true, force: true }); });
 
     it("returns null when the project has no .npmrc", () => {

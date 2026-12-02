@@ -41,7 +41,7 @@ const dim = (text) => paint(90, text);
 /**
  * Run the project's own CLI when this one is a checkout and the project has one.
  *
- * The global `rebase` on a CLI developer's machine is a link to a checkout of
+ * The global `cora` on a CLI developer's machine is a link to a checkout of
  * this repo, so a bare `cora cloud deploy` typed in a customer project ran
  * the checkout's `dist/` — 280h older than its source, on the machine it was
  * found on — and not the `@corabase/cli` 0.25.1 that project had pinned. Only
@@ -113,7 +113,7 @@ function handOff({ bin, version, packageDir, scopeName }) {
 
     return new Promise(() => {
         child.on("error", (error) => {
-            process.stderr.write(`${red(`✗ rebase CLI: could not start ${bin}: ${error.message}`)}\n`);
+            process.stderr.write(`${red(`✗ cora CLI: could not start ${bin}: ${error.message}`)}\n`);
             process.exit(1);
         });
         child.on("exit", (code, signal) => {
@@ -184,7 +184,7 @@ function assertNodeFloor() {
         if (now > min) return;
         if (now < min) {
             process.stderr.write(
-                `${red(`✗ rebase CLI: Node ${process.versions.node} is running, and Corabase needs ${required}.`)}\n` +
+                `${red(`✗ cora CLI: Node ${process.versions.node} is running, and Corabase needs ${required}.`)}\n` +
                 `  Install Node ${declared[1]} or newer (nvm install ${declared[1]}), then reinstall dependencies.\n`
             );
             process.exit(1);
@@ -197,7 +197,7 @@ assertNodeFloor();
 /**
  * Warn when the built CLI is older than the source it was built from.
  *
- * `rebase` runs `dist/`, and a global install of this package is usually a
+ * `cora` runs `dist/`, and a global install of this package is usually a
  * symlink to a working checkout — so every agent and shell on the machine runs
  * whatever was last built, not what is in the code. A stale build is invisible:
  * the command works, it just silently lacks the subcommand you added, which
@@ -231,7 +231,7 @@ function newestMtimeMs(dir, deadline) {
  * person a stale build means anything to.
  *
  * `src/` alone did not say so. A published install has none — `files` leaves it
- * out — but the global `rebase` on a CLI developer's machine is usually linked
+ * out — but the global `cora` on a CLI developer's machine is usually linked
  * to the checkout, so a bare `cora cloud deploy` typed in a customer project
  * resolved to the monorepo's `bin/` and printed "dist/ is 159h older than src/"
  * on every run. That project had pinned its own `@corabase/cli` 0.25.1, did not
@@ -298,7 +298,7 @@ try {
 
 /**
  * `dist/` is gitignored, so in a fresh clone it does not exist until someone
- * runs a build — and `rebase` is reached long before that: CONTRIBUTING's
+ * runs a build — and `cora` is reached long before that: CONTRIBUTING's
  * getting-started steps call `db push` and `dev` through it. Importing a
  * missing module raises a bare ERR_MODULE_NOT_FOUND stack trace naming an
  * internal path, which reads as a broken repository rather than a missing step.
@@ -308,7 +308,7 @@ try {
 if (!existsSync(distEntry)) {
     const dev = existsSync(srcDir);
     process.stderr.write(
-        `${red(`✗ rebase CLI: not built yet — ${distEntry} is missing.`)}\n` +
+        `${red(`✗ cora CLI: not built yet — ${distEntry} is missing.`)}\n` +
         (dev
             ? "  Build it with: pnpm --filter @corabase/cli build\n" +
               "  (or `pnpm build` from the repo root to build every package)\n"

@@ -73,7 +73,7 @@ beforeEach(() => {
 
 describe("db branch switch <name> on a closed database", () => {
     it("opens it again before it connects, and says so", async () => {
-        await dbCommand("branch", ["/usr/bin/node", "/usr/local/bin/rebase", "db", "branch", "switch", "other"]);
+        await dbCommand("branch", ["/usr/bin/node", "/usr/local/bin/cora", "db", "branch", "switch", "other"]);
 
         expect(events).toEqual([`reopen ${MAIN} shop_branch_feature`, "connect", "pointer written"]);
         // eslint-disable-next-line no-control-regex

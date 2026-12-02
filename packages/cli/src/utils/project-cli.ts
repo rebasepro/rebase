@@ -10,7 +10,7 @@ import path from "path";
  * old release — its code is loaded, and the skills it would copy are the ones
  * it shipped with. The project's install is the new one.
  *
- * `bin/rebase.js` does the same lookup for its own hand-off from a checkout;
+ * `bin/cora.js` does the same lookup for its own hand-off from a checkout;
  * that file runs before the bundle loads and cannot import this.
  */
 export function projectCli(projectRoot: string): { bin: string; version: string } | null {

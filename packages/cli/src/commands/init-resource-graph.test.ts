@@ -3,7 +3,7 @@
  *
  * Every CMS preset ships `config/resources.ts` with `export const main =
  * database()` and a `backend/functions/hello.ts`, so the graph declares
- * resources from the first second — and nothing wrote `rebase.resources.json`
+ * resources from the first second — and nothing wrote `corabase.resources.json`
  * until the first `cora build`. The documented CI gate failed with
  * `resource_graph_missing` on a project nobody had touched. So `init` writes
  * each shape's graph, and this file holds it to two things, per shape:
@@ -95,12 +95,12 @@ describe.each(SHAPES)("the %s scaffold", (shape) => {
             return;
         }
 
-        expect(fs.readFileSync(path.join(project, "rebase.resources.json"), "utf8"))
+        expect(fs.readFileSync(path.join(project, "corabase.resources.json"), "utf8"))
             .toBe(fs.readFileSync(shippedResourceGraphPath(shape), "utf8"));
 
         process.chdir(project);
         await resourcesCommand(["node", "cora", "resources", "--check"]);
-        expect(printed.join("\n")).toContain("rebase.resources.json matches the declarations");
+        expect(printed.join("\n")).toContain("corabase.resources.json matches the declarations");
         expect(process.exitCode ?? 0).toBe(0);
     });
 });

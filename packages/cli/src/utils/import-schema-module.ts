@@ -33,7 +33,7 @@ export async function createSchemaModuleImporter(root: string, aliases: Record<s
     const prefix = path.resolve(root) + path.sep;
     for (const key of Object.keys(cache)) if (key.startsWith(prefix)) delete cache[key];
     const { createJiti } = await import("jiti");
-    const jiti = createJiti(pathToFileURL(path.join(root, "__rebase_import__.ts")).href, {
+    const jiti = createJiti(pathToFileURL(path.join(root, "__corabase_import__.ts")).href, {
         alias: aliases,
         interopDefault: true,
         moduleCache: true,

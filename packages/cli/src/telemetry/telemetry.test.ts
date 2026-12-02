@@ -28,7 +28,7 @@ let previousHome: string | undefined;
 let previousUserProfile: string | undefined;
 
 beforeEach(() => {
-    home = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-telemetry-"));
+    home = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-telemetry-"));
     previousHome = process.env.HOME;
     previousUserProfile = process.env.USERPROFILE;
     process.env.HOME = home;
@@ -145,7 +145,7 @@ describe("consent gate", () => {
         const telemetry = await load();
         telemetry.setConsent(true);
         process.env.CORABASE_TELEMETRY_DISABLED = "1";
-        expect(telemetry.suppressionReason()).toBe("rebase_telemetry_disabled");
+        expect(telemetry.suppressionReason()).toBe("corabase_telemetry_disabled");
     });
 
     it("never counts CI", async () => {
@@ -164,7 +164,7 @@ describe("consent gate", () => {
 
     it("treats an unreadable config as no consent", async () => {
         const telemetry = await load();
-        fs.mkdirSync(path.join(home, ".rebase"), { recursive: true });
+        fs.mkdirSync(path.join(home, ".corabase"), { recursive: true });
         fs.writeFileSync(telemetry.configPath(), "{ not json", "utf-8");
         expect(telemetry.suppressionReason()).toBe("not_asked");
     });
@@ -277,7 +277,7 @@ describe("project-level policy", () => {
 
     /** A scratch project with a corabase.json carrying the given telemetry value. */
     function project(value: boolean | undefined): string {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-project-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-project-"));
         const manifest: Record<string, unknown> = { corabase: "^1",
 apps: {} };
         if (value !== undefined) manifest.telemetry = value;
@@ -326,7 +326,7 @@ apps: {} };
         // "your JSON has a trailing comma" is not a reason to start sending.
         const telemetry = await load();
         telemetry.setConsent(true);
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-project-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-project-"));
         fs.writeFileSync(path.join(dir, "corabase.json"), '{ "corabase": "^1", "telemetry": false, }', "utf-8");
         expect(telemetry.suppressionReason(process.env, dir)).toBe("project_opt_out");
     });
@@ -343,20 +343,20 @@ apps: {} };
 
     it("reports no policy outside a project", async () => {
         const telemetry = await load();
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-not-a-project-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-not-a-project-"));
         expect(telemetry.readProjectPolicy(dir)).toBe("unset");
     });
 });
 
 describe("ensureProjectId", () => {
 
-    /** A real project root: what makes it one is the manifest, not `.rebase/`. */
+    /** A real project root: what makes it one is the manifest, not `.corabase/`. */
     function projectDir(files: Record<string, string> = {}): string {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-pid-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-pid-"));
         fs.writeFileSync(path.join(dir, "corabase.json"), '{"corabase":"^1","apps":{}}', "utf-8");
         for (const [name, content] of Object.entries(files)) {
-            fs.mkdirSync(path.join(dir, ".rebase"), { recursive: true });
-            fs.writeFileSync(path.join(dir, ".rebase", name), content, "utf-8");
+            fs.mkdirSync(path.join(dir, ".corabase"), { recursive: true });
+            fs.writeFileSync(path.join(dir, ".corabase", name), content, "utf-8");
         }
         return dir;
     }
@@ -364,7 +364,7 @@ describe("ensureProjectId", () => {
     const sentProjectId = (fetchMock: ReturnType<typeof vi.fn>, call = 0): unknown =>
         JSON.parse(fetchMock.mock.calls[call][1].body).projectId;
 
-    it("creates .rebase/ in a project that has none yet", async () => {
+    it("creates .corabase/ in a project that has none yet", async () => {
         // `cora init` does not create it — that only happens when a scaffold
         // is linked to Corabase Cloud. Requiring it meant every self-hosted
         // project reported no projectId for ever, which broke the funnel this
@@ -377,12 +377,12 @@ describe("ensureProjectId", () => {
 
         await telemetry.recordEvent("cli.init", {}, { projectRoot: dir });
 
-        expect(fs.existsSync(path.join(dir, ".rebase", "telemetry-project.json"))).toBe(true);
+        expect(fs.existsSync(path.join(dir, ".corabase", "telemetry-project.json"))).toBe(true);
         expect(sentProjectId(fetchMock)).toMatch(/^[0-9a-f-]{36}$/);
     });
 
     it("keeps one id across dev-server restarts", async () => {
-        // The id lived in `.rebase/state.json`, which is the dev server's
+        // The id lived in `.corabase/state.json`, which is the dev server's
         // runtime file: it is rewritten on every start and deleted on every
         // shutdown. So each restart minted a new id, and one checkout read as
         // a new project every time `cora dev` came back up.
@@ -396,7 +396,7 @@ describe("ensureProjectId", () => {
         await telemetry.recordEvent("cli.dev", {}, { projectRoot: dir });
         // What a stop and a start do to the dev server's own state.
         cleanupDevPortFile(dir);
-        fs.writeFileSync(path.join(dir, ".rebase", "state.json"), '{"port":3101}', "utf-8");
+        fs.writeFileSync(path.join(dir, ".corabase", "state.json"), '{"port":3101}', "utf-8");
         await telemetry.recordEvent("cli.dev", {}, { projectRoot: dir });
 
         expect(sentProjectId(fetchMock, 1)).toBe(sentProjectId(fetchMock, 0));
@@ -411,7 +411,7 @@ describe("ensureProjectId", () => {
 
         await telemetry.recordEvent("cli.dev", {}, { projectRoot: dir });
 
-        expect(fs.readFileSync(path.join(dir, ".rebase", "state.json"), "utf-8")).toBe(state);
+        expect(fs.readFileSync(path.join(dir, ".corabase", "state.json"), "utf-8")).toBe(state);
     });
 
     it("reuses the id it already stored", async () => {
@@ -436,23 +436,23 @@ describe("ensureProjectId", () => {
 
         await telemetry.recordEvent("cli.dev", {}, { projectRoot: dir });
 
-        expect(fs.readFileSync(path.join(dir, ".rebase", "telemetry-project.json"), "utf-8")).toBe("{ this is not json");
+        expect(fs.readFileSync(path.join(dir, ".corabase", "telemetry-project.json"), "utf-8")).toBe("{ this is not json");
         expect(sentProjectId(fetchMock)).toBeUndefined();
     });
 
     it("reports no project, and creates nothing, outside a project", async () => {
         // The manifest is what proves this is a project root. Without it a
-        // command run anywhere would scatter `.rebase/` across the filesystem
+        // command run anywhere would scatter `.corabase/` across the filesystem
         // just to have something to count.
         const telemetry = await load();
         telemetry.setConsent(true);
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-bare-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-bare-"));
         const fetchMock = vi.fn().mockResolvedValue({ ok: true });
         vi.stubGlobal("fetch", fetchMock);
 
         await telemetry.recordEvent("cli.dev", {}, { projectRoot: dir });
 
-        expect(fs.existsSync(path.join(dir, ".rebase"))).toBe(false);
+        expect(fs.existsSync(path.join(dir, ".corabase"))).toBe(false);
         expect(JSON.parse(fetchMock.mock.calls[0][1].body).projectId).toBeUndefined();
     });
 });

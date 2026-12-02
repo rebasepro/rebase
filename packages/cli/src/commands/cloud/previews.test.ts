@@ -45,19 +45,19 @@ const json = (status: number, body: unknown) =>
 const PREVIEWS = [
     {
         name: "new-quiz",
-        url: "https://songbuzz--new-quiz.rebase.website",
+        url: "https://songbuzz--new-quiz.corabase.net",
         app: "backend",
         backend: "preview",
         status: "success",
         expiresAt: "2026-10-27T10:00:00.000Z"
     },
-    { name: "k3x9", url: "songbuzz--k3x9.rebase.website", app: "game", backend: "production", status: "success" }
+    { name: "k3x9", url: "songbuzz--k3x9.corabase.net", app: "game", backend: "production", status: "success" }
 ];
 
 /** A preview the control plane paused because its database outgrew the limit. */
 const PAUSED = {
     name: "big-import",
-    url: "https://songbuzz--big-import.rebase.website",
+    url: "https://songbuzz--big-import.corabase.net",
     app: "backend",
     backend: "preview",
     status: "paused",
@@ -79,7 +79,7 @@ function respond(method: string, p: string): Response {
 }
 
 beforeEach(() => {
-    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-previews-home-")));
+    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-previews-home-")));
     cwd = process.cwd();
     process.chdir(home);
     savedEnv = { HOME: process.env.HOME, CORABASE_TOKEN: process.env.CORABASE_TOKEN, CORABASE_JSON: process.env.CORABASE_JSON };
@@ -136,7 +136,7 @@ describe("cora cloud previews list", () => {
         expect(out.previews).toEqual([
             expect.objectContaining({ name: "new-quiz", backend: "preview", expiresAt: "2026-10-27T10:00:00.000Z" }),
             // A bare host is given its scheme, so the address is one a browser opens.
-            expect.objectContaining({ name: "k3x9", url: "https://songbuzz--k3x9.rebase.website", backend: "production" })
+            expect.objectContaining({ name: "k3x9", url: "https://songbuzz--k3x9.corabase.net", backend: "production" })
         ]);
     });
 

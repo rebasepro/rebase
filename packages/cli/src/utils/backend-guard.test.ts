@@ -55,7 +55,7 @@ describe("backendGuardStates / assertBackendGuarded", () => {
     afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
     function project(files: Record<string, string>): string {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-backend-guard-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-backend-guard-"));
         for (const [rel, text] of Object.entries(files)) {
             fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
             fs.writeFileSync(path.join(root, rel), text);

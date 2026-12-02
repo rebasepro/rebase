@@ -27,7 +27,7 @@ let stdout: string[];
 let stderr: string[];
 
 beforeEach(() => {
-    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-upgrade-cmd-")));
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-upgrade-cmd-")));
     cwd = process.cwd();
     argv = process.argv;
     stdout = [];
@@ -81,8 +81,8 @@ type FakeIo = UpgradeIo & {
 
 /** node_modules as an install of `version` leaves it, for every package `project()` pins. */
 function installedPackages(version: string): void {
-    write("node_modules/@corabase/cli/package.json", JSON.stringify({ name: "@corabase/cli", version, bin: { rebase: "bin/rebase.js" } }));
-    write("node_modules/@corabase/cli/bin/rebase.js", "");
+    write("node_modules/@corabase/cli/package.json", JSON.stringify({ name: "@corabase/cli", version, bin: { rebase: "bin/cora.js" } }));
+    write("node_modules/@corabase/cli/bin/cora.js", "");
     write("node_modules/@corabase/server/package.json", JSON.stringify({ name: "@corabase/server", version }));
 }
 
@@ -116,7 +116,7 @@ describe("cora upgrade --json", () => {
         expect(await run(["--to", "0.21.0", "--no-install", "--json"], fake)).toBe(0);
 
         const doc = JSON.parse(stdout.join("\n"));
-        expect(Object.keys(doc)).toEqual(["target", "changed", "skipped", "overrides", "unreadable", "installed", "dryRun", "wouldRefuse", "skills"]);
+        expect(Object.keys(doc)).toEqual(["target", "changed", "skipped", "overrides", "unreadable", "installed", "dryRun", "wouldRefuse", "skills", "projectFiles"]);
         expect(doc).toMatchObject({ target: "0.21.0", installed: false, dryRun: false, wouldRefuse: null });
         expect(doc.changed).toEqual([
             { file: "backend/package.json", name: "@corabase/server", field: "dependencies", from: "^0.19.1", to: "^0.21.0" },
@@ -280,7 +280,7 @@ describe("cora upgrade --json", () => {
 
         expect(online.install).toHaveBeenCalledWith(["pnpm", ["install"]], root, true);
         expect(online.install.mock.invocationCallOrder[0]).toBeLessThan(online.runProjectCli.mock.invocationCallOrder[0]);
-        expect(online.runProjectCli.mock.calls[0][0]).toBe(path.join(root, "node_modules/@corabase/cli/bin/rebase.js"));
+        expect(online.runProjectCli.mock.calls[0][0]).toBe(path.join(root, "node_modules/@corabase/cli/bin/cora.js"));
         expect(JSON.parse(stdout.join("\n"))).toMatchObject({
             changed: [],
             installed: true,
@@ -307,7 +307,7 @@ describe("cora upgrade --json", () => {
 describe("cora upgrade, for a person", () => {
     it("groups the changes by file and names the next step", async () => {
         project();
-        write(".rebase/cloud.json", JSON.stringify({ projectId: "p1" }));
+        write(".corabase/cloud.json", JSON.stringify({ projectId: "p1" }));
         const fake = io();
 
         expect(await run(["--to", "0.21.0"], fake)).toBe(0);
@@ -324,7 +324,7 @@ describe("cora upgrade, for a person", () => {
 
     it("names the collections codemod as the next step for a project still on config/collections", async () => {
         project();
-        write(".rebase/cloud.json", JSON.stringify({ projectId: "p1" }));
+        write(".corabase/cloud.json", JSON.stringify({ projectId: "p1" }));
         write("config/collections/index.ts", "export const collections = [];\n");
 
         expect(await run(["--to", "0.32.0"], io())).toBe(0);
@@ -436,7 +436,9 @@ describe("the next step cora upgrade names", () => {
             stdout = [];
             expect(await run(["--to", "0.21.0"], io())).toBe(0);
             expect(stdout.join("\n")).toContain("Run `cora build`, then `cora cloud deploy`.");
-            fs.rmSync(path.join(root, link));
+            // The upgrade moves a legacy `.rebase/` to `.corabase/`.
+            fs.rmSync(path.join(root, ".corabase", "cloud.json"), { force: true });
+            fs.rmSync(path.join(root, link), { force: true });
         }
     });
 
@@ -475,7 +477,7 @@ describe("the next step cora upgrade names", () => {
     });
 
     it("takes only a link file that holds a JSON object as a link", () => {
-        write(".rebase/cloud.json", "not json");
+        write(".corabase/cloud.json", "not json");
         expect(cloudLinked(root)).toBe(false);
         write(".corabase/cloud.json", JSON.stringify({ projectId: "p1" }));
         expect(cloudLinked(root)).toBe(true);
@@ -641,13 +643,13 @@ describe("cora upgrade with the development database running", () => {
     /** A daemon record whose identity check this process answers, as a live daemon's would. */
     async function daemonRunning(cliVersion?: string): Promise<void> {
         const token = "0123456789abcdef";
-        const identity = net.createServer(socket => socket.end(`rebase-dev-db ${token}\n`));
+        const identity = net.createServer(socket => socket.end(`corabase-dev-db ${token}\n`));
         servers.push(identity);
         await new Promise<void>(resolve => identity.listen(0, "127.0.0.1", resolve));
-        write(".rebase/pglite.json", JSON.stringify({
+        write(".corabase/pglite.json", JSON.stringify({
             port: 25999,
             pid: process.pid,
-            dataDir: path.join(root, ".rebase", "pgdata"),
+            dataDir: path.join(root, ".corabase", "pgdata"),
             startedAt: new Date().toISOString(),
             token,
             identityPort: (identity.address() as net.AddressInfo).port,
@@ -720,9 +722,9 @@ describe("cora upgrade refreshes the project's agent skills", () => {
 
     /** The project's own `@corabase/cli`, as an install leaves it in node_modules. */
     function projectCli(version = "0.21.0"): string {
-        write("node_modules/@corabase/cli/package.json", JSON.stringify({ name: "@corabase/cli", version, bin: { rebase: "bin/rebase.js" } }));
-        write("node_modules/@corabase/cli/bin/rebase.js", "");
-        return path.join(root, "node_modules/@corabase/cli/bin/rebase.js");
+        write("node_modules/@corabase/cli/package.json", JSON.stringify({ name: "@corabase/cli", version, bin: { rebase: "bin/cora.js" } }));
+        write("node_modules/@corabase/cli/bin/cora.js", "");
+        return path.join(root, "node_modules/@corabase/cli/bin/cora.js");
     }
 
     it("runs the newly installed CLI's `skills install` for every assistant with skills, and reports it", async () => {

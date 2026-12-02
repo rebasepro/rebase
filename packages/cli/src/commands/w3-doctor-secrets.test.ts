@@ -19,7 +19,7 @@ let root: string;
 let printed: string[];
 
 beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-w3-doctor-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-w3-doctor-"));
     printed = [];
     vi.spyOn(console, "log").mockImplementation((...args: unknown[]) => {
         printed.push(args.map(String).join(" "));
@@ -35,7 +35,7 @@ describe("the unparseable connection-string report", () => {
     it("prints the parameter to change, and not the password", () => {
         fs.writeFileSync(
             path.join(root, ".env"),
-            `DATABASE_URL=postgresql://rebase_app:${PASSWORD}@db.internal:5432/rebase?options=-c%20search_path=public&sslmode=disable\n`
+            `DATABASE_URL=postgresql://cora_app:${PASSWORD}@db.internal:5432/corabase?options=-c%20search_path=public&sslmode=disable\n`
         );
 
         expect(reportLibpqUrlProblems(findLibpqUrlProblems(root))).toBe(true);
@@ -49,7 +49,7 @@ describe("the unparseable connection-string report", () => {
     it("masks a password carried as a query parameter", () => {
         fs.writeFileSync(
             path.join(root, ".env"),
-            `DATABASE_URL=postgresql://rebase_app@db.internal:5432/rebase?password=${PASSWORD}=x&sslmode=disable\n`
+            `DATABASE_URL=postgresql://cora_app@db.internal:5432/corabase?password=${PASSWORD}=x&sslmode=disable\n`
         );
 
         expect(reportLibpqUrlProblems(findLibpqUrlProblems(root))).toBe(true);

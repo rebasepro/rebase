@@ -1,4 +1,4 @@
-// Test-only executable entry, mirroring `bin/rebase.js` for a source checkout.
+// Test-only executable entry, mirroring `bin/cora.js` for a source checkout.
 // `entry` takes the full process.argv, not a sliced one.
 import { entry } from "../../cli";
 

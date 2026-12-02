@@ -31,7 +31,7 @@ let err: string[];
 beforeEach(() => {
     cwd = process.cwd();
     argv = process.argv;
-    tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-apps-add-")));
+    tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-apps-add-")));
     // The release probe asks npm whether this version is published; the
     // scaffolds under test do not need the answer.
     vi.stubEnv("CORABASE_E2E", "1");
@@ -180,7 +180,7 @@ describe("cora apps add admin on a scaffold", () => {
             .toMatch(/^packages:\n {2}- "frontend"\n {2}- "backend"\n/);
 
         // Nothing staged is left behind.
-        expect(fs.readdirSync(headless).filter(entry => entry.startsWith(".rebase-apps-add-"))).toEqual([]);
+        expect(fs.readdirSync(headless).filter(entry => entry.startsWith(".corabase-apps-add-"))).toEqual([]);
 
         const printed = plain(out.join("\n"));
         expect(printed).toContain("Added the admin panel: app \"admin\" at /");
@@ -394,7 +394,7 @@ describe("cora apps add refuses, and changes nothing", () => {
         expect(plain(err.join("\n"))).toMatch(/Adding the admin failed, and nothing was kept/);
         expect(tree(project)).toEqual(before);
         // No empty frontend/ and no staging directory either, which `tree` would not show.
-        expect(fs.readdirSync(project).filter(entry => entry === "frontend" || entry.startsWith(".rebase-apps-add-"))).toEqual([]);
+        expect(fs.readdirSync(project).filter(entry => entry === "frontend" || entry.startsWith(".corabase-apps-add-"))).toEqual([]);
     });
 });
 

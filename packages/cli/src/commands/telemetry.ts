@@ -19,7 +19,7 @@ export const TELEMETRY_SUBCOMMANDS = ["status", "show", "enable", "disable"] as 
 export async function telemetryCommand(rawArgs: string[]): Promise<void> {
     // Checked before parsing, because `--help` is answered by the dispatcher
     // and never by a handler. It used to be checked after a `filter(a =>
-    // !a.startsWith("-"))` that stripped every flag off the line, so `rebase
+    // !a.startsWith("-"))` that stripped every flag off the line, so `cora
     // telemetry --help` reached `case undefined` and printed the status page.
     if (wantsHelp(rawArgs)) {
         printHelp();

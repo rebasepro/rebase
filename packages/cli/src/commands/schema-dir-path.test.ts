@@ -122,7 +122,7 @@ describe("a typed --collections", () => {
 describe("a --schema-dir path that is not there", () => {
     let scratch: string;
     beforeEach(() => {
-        scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-schema-dir-path-")));
+        scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-schema-dir-path-")));
         fs.mkdirSync(path.join(scratch, "app", "backend", "schema"), { recursive: true });
     });
     afterEach(() => fs.rmSync(scratch, { recursive: true, force: true }));

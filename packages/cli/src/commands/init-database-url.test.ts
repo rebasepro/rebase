@@ -75,7 +75,7 @@ describe("cora init", () => {
 
     beforeEach(() => {
         cwd = process.cwd();
-        tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-init-db-url-")));
+        tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-init-db-url-")));
         process.chdir(tmp);
         vi.stubEnv("CORABASE_E2E", "1");
         err = [];

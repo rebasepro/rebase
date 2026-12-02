@@ -5,8 +5,7 @@
   "keywords": [
     "corabase",
     "cli",
-    "create-rebase-app",
-    "rebase",
+    "create-corabase-app",
     "cms",
     "react",
     "typescript",
@@ -33,10 +32,10 @@
   "types": "./dist/index.d.ts",
   "type": "module",
   "bin": {
-    "cli": "bin/rebase.js",
-    "cora": "bin/rebase.js",
-    "corabase": "bin/rebase.js",
-    "rebase": "bin/rebase.js"
+    "cli": "bin/cora.js",
+    "cora": "bin/cora.js",
+    "corabase": "bin/cora.js",
+    "rebase": "bin/cora.js"
   },
   "publishConfig": {
     "access": "public"

@@ -24,7 +24,7 @@ export const tickets = defineTable("tickets", {
             await notifyOwner(props.context, props.id);
         },
         beforeDelete: ({ table: collection }) => {
-            // TODO(rebase-migrate): `collection` is now the table's descriptor, not the collection: check every use but `.slug` (line 2 of the hook).
+            // TODO(corabase-migrate): `collection` is now the table's descriptor, not the collection: check every use but `.slug` (line 2 of the hook).
             if (collection.properties.subject) return true;
             return false;
         },

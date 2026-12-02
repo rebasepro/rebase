@@ -9,6 +9,7 @@
  */
 import chalk from "chalk";
 import path from "path";
+import { freshestProjectPath } from "../utils/project-files";
 import fs from "fs";
 import { spawn } from "child_process";
 import { randomBytes } from "node:crypto";
@@ -262,8 +263,8 @@ async function resetPassword(rawArgs: string[]): Promise<void> {
 
     let serviceKey = process.env.CORABASE_SERVICE_KEY || envServiceKey;
 
-    const statePath = path.join(projectRoot, ".rebase", "state.json");
-    if (fs.existsSync(statePath)) {
+    const statePath = freshestProjectPath(projectRoot, "stateDir", "state.json");
+    if (statePath) {
         try {
             const state = JSON.parse(fs.readFileSync(statePath, "utf8")) as Record<string, unknown>;
             if (state && typeof state === "object" && typeof state.serviceKey === "string" && !serviceKey) {
@@ -276,8 +277,8 @@ async function resetPassword(rawArgs: string[]): Promise<void> {
 
     // Where the service key may go: a CORABASE_BASE_URL the developer named, or
     // this project's backend while the pid that recorded it is alive — see
-    // `resolveBackendAddress`. `.rebase/state.json`'s address on its own, and
-    // `.rebase-dev-url`, outlive a killed `cora dev`, and the port they name
+    // `resolveBackendAddress`. `.corabase/state.json`'s address on its own, and
+    // `.corabase-dev-url`, outlive a killed `cora dev`, and the port they name
     // may be another server's by now. With neither, the reset goes to the
     // database directly.
     const address = resolveBackendAddress(readEnvFile(projectRoot), projectRoot);
@@ -552,7 +553,7 @@ async function resetPassword() {
     const emailColumn = quote(usersTable.email.name);
     const passwordColumn = quote((usersTable.passwordHash ?? usersTable.password_hash).name);
     // Where \`ensureAuthTablesExist\` puts the tables that hang off the users
-    // table: beside it, or in \`rebase\` when it lives in \`public\`.
+    // table: beside it, or in \`cora\` when it lives in \`public\`.
     const authSchema = usersSchema === "public" ? "cora" : usersSchema;
 
     const client = await pool.connect();
@@ -637,7 +638,7 @@ ${chalk.green.bold("Usage")}
 
 ${chalk.green.bold("Commands")}
   ${chalk.blue.bold("reset-password")}    Reset a user's password ${chalk.gray("(the running server, else the database directly)")}
-  ${chalk.blue.bold("login")}             Sign in to a running app as a person; the session is kept in ~/.rebase/sessions.json
+  ${chalk.blue.bold("login")}             Sign in to a running app as a person; the session is kept in ~/.corabase/sessions.json
   ${chalk.blue.bold("logout")}            End that session, here and on the server
   ${chalk.blue.bold("whoami")}            Who the server takes you to be, and the scopes you hold
   ${chalk.blue.bold("emails")}            The development mailbox: the auth mail a server with no SMTP_HOST captured

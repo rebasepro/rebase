@@ -2,6 +2,7 @@ import { spawn } from "child_process";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { userConfigWritePath } from "./utils/project-files";
 
 /**
  * "Corabase X is out" — one line on stderr when this CLI is behind the release
@@ -14,7 +15,7 @@ import path from "path";
  * (and its agent skills) to it.
  *
  * Nothing waits on the network. The answer is read from
- * `~/.rebase/release-check.json`; when that is a day old, a detached process
+ * `~/.corabase/release-check.json`; when that is a day old, a detached process
  * asks the registry for `@corabase/cli`'s dist-tags and rewrites it, and the
  * line shows from the next command on. The request carries nothing about the
  * project or the person: it is the same GET `npm view` makes.
@@ -30,7 +31,7 @@ export const RELEASE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 export const RELEASE_NOTICE_SHOWN_ENV = "CORABASE_RELEASE_NOTICE_SHOWN";
 
 export function releaseCheckPath(home: string = os.homedir()): string {
-    return path.join(home, ".rebase", "release-check.json");
+    return userConfigWritePath("release-check.json", home);
 }
 
 /** What the background check last heard from the registry. */

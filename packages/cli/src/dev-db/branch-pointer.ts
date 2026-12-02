@@ -15,7 +15,7 @@
  * 1. **It does not touch `.env`.** That file holds secrets, comments and the
  *    developer's own ordering, and a command that rewrites it in place will
  *    eventually lose something that was not its business. The branch is
- *    recorded beside the other per-checkout state in `.rebase/`, which is
+ *    recorded beside the other per-checkout state in `.corabase/`, which is
  *    already gitignored — a branch is a fact about one machine, never about
  *    the project.
  *
@@ -35,10 +35,11 @@
 
 import fs from "fs";
 import path from "path";
+import { projectStatePath, projectStateWritePath, removeProjectFile } from "../utils/project-files";
 
 /** Where the pointer lives, next to the rest of the per-checkout state. */
 export function branchPointerPath(projectRoot: string): string {
-    return path.join(projectRoot, ".rebase", "branch.json");
+    return projectStatePath(projectRoot, "branch.json");
 }
 
 export interface ActiveBranch {
@@ -80,14 +81,14 @@ export function readActiveBranch(projectRoot: string): ActiveBranch | null {
 }
 
 export function writeActiveBranch(projectRoot: string, branch: ActiveBranch): void {
-    const file = branchPointerPath(projectRoot);
+    const file = projectStateWritePath(projectRoot, "branch.json");
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, `${JSON.stringify(branch, null, 2)}\n`, "utf-8");
 }
 
 /** Return to the main database. Absent is success — this is idempotent. */
 export function clearActiveBranch(projectRoot: string): void {
-    fs.rmSync(branchPointerPath(projectRoot), { force: true });
+    removeProjectFile(projectRoot, "stateDir", "branch.json");
 }
 
 /**

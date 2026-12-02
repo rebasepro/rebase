@@ -41,7 +41,7 @@ import { cliVersion } from "../utils/version";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /**
- * A source entry that calls `entry()`, standing in for `bin/rebase.js`.
+ * A source entry that calls `entry()`, standing in for `bin/cora.js`.
  *
  * The daemon is started by re-invoking the CLI, and in this repository the CLI
  * is TypeScript. Under a test runner `process.argv[1]` is the runner itself,
@@ -66,7 +66,7 @@ function connect(url: string): pg.Pool {
 }
 
 beforeEach(() => {
-    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-daemon-")));
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-daemon-")));
 });
 
 afterEach(async () => {
@@ -87,7 +87,7 @@ afterEach(async () => {
 
 describe("resolveSpawn", () => {
     it("runs a published JavaScript entry with node directly", () => {
-        expect(resolveSpawn("/app/node_modules/@corabase/cli/bin/rebase.js")).toEqual({
+        expect(resolveSpawn("/app/node_modules/@corabase/cli/bin/cora.js")).toEqual({
             execPath: process.execPath,
             prefixArgs: []
         });
@@ -135,7 +135,7 @@ describe("the managed database", () => {
     it("writes a gitignore beside the data, which must never be committed", { timeout: BOOT_TIMEOUT }, async () => {
         await ensureManagedDatabase(root, { entry: CLI_ENTRY, quiet: true });
 
-        expect(fs.readFileSync(path.join(root, ".rebase", ".gitignore"), "utf8")).toContain("*");
+        expect(fs.readFileSync(path.join(root, ".corabase", ".gitignore"), "utf8")).toContain("*");
     });
 
     it("can install the extensions search collections need", { timeout: BOOT_TIMEOUT }, async () => {
@@ -322,7 +322,7 @@ describe("one daemon per project", () => {
     it("breaks a start lock left behind by a process that died", { timeout: BOOT_TIMEOUT }, async () => {
         // A developer must never have to know this file exists to unstick their
         // project, so a lock with nothing behind it is broken by age.
-        fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
+        fs.mkdirSync(path.join(root, ".corabase"), { recursive: true });
         expect(acquireStartLock(root, 60_000)).toBe(true);
 
         // Zero staleness: any existing lock is expired, which is what a caller
@@ -351,7 +351,7 @@ describe("one daemon per project", () => {
         // Same live process, same ports, wrong token — which is what a recycled
         // port looks like. It must not be adopted.
         fs.writeFileSync(
-            path.join(root, ".rebase", "pglite.json"),
+            path.join(root, ".corabase", "pglite.json"),
             JSON.stringify({ ...state, token: "not-the-right-token" }),
             "utf8"
         );

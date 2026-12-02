@@ -24,6 +24,7 @@ import { parseEnvBoolean } from "@corabase/types";
 import { AGENT_KEYS, AGENTS, type AgentKey, reportRootPointers, resolveAgentNames } from "./skills";
 import { writeRootPointers } from "../utils/root-pointer";
 import { configureAgents, printAgentSetup, promptForAgents, retargetScaffoldMcpConfig } from "./agent-setup";
+import { RESOURCE_GRAPH_FILENAME } from "../resources/derive";
 
 const access = promisify(fs.access);
 
@@ -630,7 +631,7 @@ async function promptForOptions(rawArgs: string[], pm: PackageManager): Promise<
  * It used to be one fixed example, `cora init <name> --yes --template blog`,
  * whatever had been passed — so `init intro-app --headless --database-url …
  * --introspect --install` was told to scaffold a blog. Every word after `init`
- * is repeated in its place, and `invocation` is `rebase` as the reader started
+ * is repeated in its place, and `invocation` is `cora` as the reader started
  * it (see `invokedCorabaseCommand`).
  *
  * Two values are never repeated, because a hint is printed to logs: the
@@ -696,7 +697,7 @@ function capitalize(text: string): string {
 
 /**
  * Redeem the one-time setup key from the console's setup page and write the
- * `.rebase/cloud.json` link into the scaffold, so `cora cloud deploy` etc.
+ * `.corabase/cloud.json` link into the scaffold, so `cora cloud deploy` etc.
  * work in the new directory with no further flags. `--project` carries the
  * project's slug (its subdomain, as shown in console URLs); the control plane
  * also accepts a raw id for old copies of the command.
@@ -1004,7 +1005,7 @@ export function agentNextSteps(agents: readonly AgentKey[], interactive: boolean
 }
 
 /**
- * The closing lines about the app's own MCP server (`/mcp`), which `rebase
+ * The closing lines about the app's own MCP server (`/mcp`), which `cora
  * dev` switches on: the second half of "AI agents", after the skills.
  *
  * Init cannot connect anything itself — there is no server running yet, and
@@ -1051,7 +1052,7 @@ export function scaffoldDirectoryConflicts(dir: string): string[] {
 /**
  * The refusal for a directory that already holds files, with the two ways forward.
  *
- * `invocation` is `rebase` as the reader started it, so the command offered is
+ * `invocation` is `cora` as the reader started it, so the command offered is
  * one they can run.
  */
 export function scaffoldConflictMessage(
@@ -1493,7 +1494,7 @@ function writeShippedSchema(targetDirectory: string, preset: TemplatePreset): vo
 export type ScaffoldShape = TemplatePreset | "headless";
 
 /**
- * Where each scaffold shape's `rebase.resources.json` ships, beside the template.
+ * Where each scaffold shape's `corabase.resources.json` ships, beside the template.
  *
  * `cora resources --check` is the CI gate for that file, and a fresh
  * scaffold failed it before anything had changed: `backend/resources.ts`
@@ -1513,9 +1514,9 @@ export function shippedResourceGraphPath(shape: ScaffoldShape): string {
     return path.resolve(cliRoot!, "templates", "resource-graphs", `${shape}.json`);
 }
 
-/** Write the shape's resource graph to `rebase.resources.json`. */
+/** Write the shape's resource graph to `corabase.resources.json`. */
 function writeShippedResourceGraph(targetDirectory: string, shape: ScaffoldShape): void {
-    fs.copyFileSync(shippedResourceGraphPath(shape), path.join(targetDirectory, "rebase.resources.json"));
+    fs.copyFileSync(shippedResourceGraphPath(shape), path.join(targetDirectory, RESOURCE_GRAPH_FILENAME));
 }
 
 /**
@@ -1836,7 +1837,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
         // CORABASE_SERVICE_KEY was world-readable for the whole of `init` — on a
         // shared build box or a multi-user machine, any local account could read
         // another project's service key, which the API treats as a full admin
-        // credential. `.rebase/state.json` (dev-port.ts) and `telemetry.json`
+        // credential. `.corabase/state.json` (dev-port.ts) and `telemetry.json`
         // are both 0600 for the same reason; this file holds strictly more.
         fs.chmodSync(envPath, 0o600);
 
@@ -1993,10 +1994,9 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
             // dropped the `search_path=public` pin the generated URL below has
             // always carried. Postgres defaults `search_path` to `"$user",
             // public`, and this project creates a `cora` schema — so on any
-            // database whose role happens to be named `rebase` (the name every
-            // template, compose file and deployment doc uses), unqualified SQL
+            // database whose role happens to be named `cora`, unqualified SQL
             // resolves to `$user` and the project's tables get created in
-            // `rebase` instead of `public`. Pinning here makes the two branches
+            // `cora` instead of `public`. Pinning here makes the two branches
             // agree; a URL that already pins something keeps it.
             // Imported lazily: this is the only line in `init` that needs the
             // Postgres package, and a static import would load pg + drizzle on
@@ -2057,14 +2057,14 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
                     "# Commented out on purpose — that is what selects the managed database.",
                     "# To use the docker-compose Postgres this project ships instead:",
                     "#   docker compose up -d db, then uncomment the line below.",
-                    `# DATABASE_URL=postgresql://rebase_app:${dbPassword}@127.0.0.1:${dbPort}/rebase?options=-c%20search_path%3Dpublic&sslmode=disable`,
+                    `# DATABASE_URL=postgresql://cora_app:${dbPassword}@127.0.0.1:${dbPort}/corabase?options=-c%20search_path%3Dpublic&sslmode=disable`,
                     `DATABASE_PASSWORD=${dbPassword}`
                 ].join("\n")
             );
             // The SSL note further down illustrates `sslmode=disable` with a
             // full URL, and this file was copied from `.env.example` before the
             // rewrite below gives that one this project's port.
-            envContent = envContent.replaceAll("@localhost:5432/rebase", `@127.0.0.1:${dbPort}/rebase`);
+            envContent = envContent.replaceAll("@localhost:5432/corabase", `@127.0.0.1:${dbPort}/corabase`);
 
             // `.env.example` is copied to `.env` and then kept, as the reference
             // that gets committed — so it is the one file in the project that
@@ -2093,7 +2093,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
                         "# To use the docker-compose Postgres this project ships instead:",
                         "#   docker compose up -d db, then uncomment the line below in .env",
                         "#   (with DATABASE_PASSWORD from that file, not the placeholder here).",
-                        `# DATABASE_URL=postgresql://rebase_app:changeme@127.0.0.1:${dbPort}/rebase?options=-c%20search_path%3Dpublic&sslmode=disable`
+                        `# DATABASE_URL=postgresql://cora_app:changeme@127.0.0.1:${dbPort}/corabase?options=-c%20search_path%3Dpublic&sslmode=disable`
                     ].join("\n")
                 );
                 // The prose further down illustrates `sslmode=disable` with a
@@ -2101,8 +2101,8 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
                 // but a file that names two different ports for one database
                 // teaches the reader to distrust both.
                 exampleContent = exampleContent.replaceAll(
-                    "@localhost:5432/rebase",
-                    `@127.0.0.1:${dbPort}/rebase`
+                    "@localhost:5432/corabase",
+                    `@127.0.0.1:${dbPort}/corabase`
                 );
                 fs.writeFileSync(envExampleReference, exampleContent, "utf-8");
             }

@@ -41,7 +41,7 @@ function writeFile(filePath: string, content: string): void {
 }
 
 beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-cli-test-"));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-cli-test-"));
 });
 
 afterEach(() => {
@@ -313,7 +313,7 @@ describe("getActiveBackendPlugin", () => {
  */
 describe("readEnvFile", () => {
     function writeEnv(contents: string): string {
-        const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-env-"));
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-env-"));
         fs.writeFileSync(path.join(root, ".env"), contents, "utf-8");
         return root;
     }
@@ -345,7 +345,7 @@ describe("readEnvFile", () => {
     });
 
     it("returns an empty object when there is no env file", () => {
-        expect(readEnvFile(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-env-")))).toEqual({});
+        expect(readEnvFile(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-env-")))).toEqual({});
     });
 });
 

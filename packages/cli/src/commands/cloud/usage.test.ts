@@ -56,7 +56,7 @@ const ORG = {
 };
 
 function argv(...words: string[]): string[] {
-    return ["/usr/bin/node", "/x/y/rebase.js", "cloud", ...words];
+    return ["/usr/bin/node", "/x/y/cora.js", "cloud", ...words];
 }
 
 const invoke = vi.fn(async (_name: string, _body: unknown, opts?: { method?: string; path?: string }) => {

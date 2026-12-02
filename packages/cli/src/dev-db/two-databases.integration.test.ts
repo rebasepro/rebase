@@ -62,7 +62,7 @@ const table = (name: string, databaseKey?: string) => defineTable(name, {
 });
 
 beforeEach(() => {
-    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-two-dbs-")));
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-two-dbs-")));
     resetDeclaredResources();
 });
 

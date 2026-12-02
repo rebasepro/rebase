@@ -72,7 +72,7 @@ export function mcpLaunch(pm: PackageManager): McpLaunch {
 export type McpWriteStatus =
     /** The file was created, or the server was added beside the ones in it. */
     | "added"
-    /** A `rebase` server was already there. It is left exactly as it was. */
+    /** A `corabase` (or legacy `rebase`) server was already there. It is left exactly as it was. */
     | "present"
     /** The file exists but is not something this can edit without losing data. */
     | "unreadable";
@@ -221,7 +221,7 @@ export function ensureMcpDependency(projectDir: string): McpDependencyStatus {
 /**
  * Point the scaffold's `.mcp.json` at the project's package manager.
  *
- * The template ships the pnpm spelling (`pnpm exec rebase-mcp`); an npm project
+ * The template ships the pnpm spelling (`pnpm exec corabase-mcp`); an npm project
  * has no pnpm to run it with. Only the entry the template wrote is rewritten.
  */
 export function retargetScaffoldMcpConfig(projectDir: string, pm: PackageManager): void {
@@ -521,7 +521,8 @@ export const SHIPPED_HOOK_SCRIPT_SHA256S: readonly string[] = [
     "dbdbfcec9c4c4e1d2643900a615585594869f6ba9fc19b5652013526367363f6", // 08a7cd9ec8 — skip when not installed
     "beda0ca36c3700933aab02162bca47b582a6c231bf94e494bbe84131d5e72fa8", // backend/schema and frontend/src/cms, not config/collections
     "15b3066983649f11a982f7096b432b82c47a02eec267f77cedb032100e5e5c1a", // the product name is Corabase
-    "04b7b6d70bc843c2619326573c269f779d08123ecde99cf607ad7e91b4b5fad4" // 0.39: the cora command (rebase as fallback), corabase.json, CORABASE_* names
+    "04b7b6d70bc843c2619326573c269f779d08123ecde99cf607ad7e91b4b5fad4", // 0.39: the cora command (rebase as fallback), corabase.json, CORABASE_* names
+    "14b3f8d58702929a6ee10afb0d59909c37d21a6b9dd5c1f5ee9b5b7265684c02" // 0.42: "this project's Corabase CLI could not be run"
 ];
 
 /** The hash {@link SHIPPED_HOOK_SCRIPT_SHA256S} records for a script's text. */

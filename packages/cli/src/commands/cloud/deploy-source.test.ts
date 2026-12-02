@@ -119,8 +119,8 @@ function controlPlane(sourceStatus = 200): void {
 
 beforeEach(() => {
     vi.clearAllMocks();
-    project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-deploy-src-")));
-    bundleDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-deploy-bundle-")));
+    project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-deploy-src-")));
+    bundleDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-deploy-bundle-")));
     write(project, "corabase.json", JSON.stringify({
         corabase: "^1",
         apps: {
@@ -265,7 +265,7 @@ describe("a backend bundle deploy", () => {
 
 /**
  * Two deploys started in the same millisecond — parallel CI jobs, or two vitest
- * workers — once packed into the same `rebase-bundle-<ms>.tar.gz`, and the
+ * workers — once packed into the same `corabase-bundle-<ms>.tar.gz`, and the
  * first to finish removed the archive the other was about to stat or send.
  */
 describe("two bundle deploys started in the same millisecond", () => {
@@ -821,7 +821,7 @@ describe("a --source deploy", () => {
     it("carries no env file and nothing the ignore files name", async () => {
         write(project, ".gitignore", ".env\n.env.local\n!.env.example\nuploads/\nbackups/\n");
         write(project, "backend/.gitignore", "fixtures/\n");
-        write(project, ".rebaseignore", "docs/private/\n");
+        write(project, ".corabaseignore", "docs/private/\n");
         write(project, ".env.production", "DATABASE_URL=postgres://prod\n");
         write(project, "backend/.env.production", "STRIPE_KEY=sk_live_x\n");
         write(project, ".env.example", "DATABASE_URL=\n");
@@ -829,7 +829,7 @@ describe("a --source deploy", () => {
         write(project, "backups/prod.dump", "PGDMP");
         write(project, "uploads/avatar.png", "png");
         write(project, "backend/fixtures/customers.csv", "a,b");
-        write(project, "backend/.rebase-dev-secrets.json", "{}");
+        write(project, "backend/.corabase-dev-secrets.json", "{}");
         write(project, "docs/private/notes.md", "# private");
         write(project, "docs/public.md", "# public");
         write(project, "node_modules/hono/index.js", "x");
@@ -839,11 +839,11 @@ describe("a --source deploy", () => {
 
         expect(uploadedContext()).toEqual([
 
+            ".corabaseignore",
+
             ".env.example",
 
             ".gitignore",
-
-            ".rebaseignore",
 
             "Dockerfile",
 
@@ -1167,7 +1167,7 @@ describe("a deploy that declares a hostname", () => {
             status: "pending",
             records: [
                 { type: "CNAME", name: "admin.dadaki.com", values: ["shop.rebase.app"] },
-                { type: "TXT", name: "_rebase.admin.dadaki.com", values: ["rebase-verify=abc123"] }
+                { type: "TXT", name: "_rebase.admin.dadaki.com", values: ["corabase-verify=abc123"] }
             ]
         },
         { host: "docs.dadaki.com", status: "verified" }
@@ -1186,7 +1186,7 @@ describe("a deploy that declares a hostname", () => {
         const out = said.join("\n");
         expect(out).toContain("admin.dadaki.com is registered on this project, but not served until its DNS is verified.");
         expect(out).toContain("CNAME  admin.dadaki.com  →  shop.rebase.app");
-        expect(out).toContain("TXT  _rebase.admin.dadaki.com  →  rebase-verify=abc123");
+        expect(out).toContain("TXT  _rebase.admin.dadaki.com  →  corabase-verify=abc123");
         expect(out).toContain("cora cloud domains verify admin.dadaki.com");
         // A verified hostname is live; it is not a problem to report.
         expect(out).not.toContain("docs.dadaki.com is registered");
@@ -1223,7 +1223,7 @@ describe("a deploy that declares a hostname", () => {
 
     /**
      * The control plane's `hosts` names only hostnames an app declares, so a
-     * project served on its own `<slug>.rebase.website` came back `hosts: []` —
+     * project served on its own `<slug>.corabase.net` came back `hosts: []` —
      * a deploy served nowhere, by its own account.
      */
     it("lists the project's own host, and where each app answers", async () => {
@@ -1232,7 +1232,7 @@ describe("a deploy that declares a hostname", () => {
                 session: () => ({ accessToken: "tok", expiresAt: Date.now() + 60 * 60_000 }),
                 collection: () => ({ findById: async () => ({ subdomain: "shop" }), find: async () => ({ data: [] }) }),
                 invoke: vi.fn(async (name: string) => name === "platform-config"
-                        ? { tenantBaseDomain: "rebase.website" }
+                        ? { tenantBaseDomain: "corabase.net" }
                         : { success: true, deployment: { id: "d1" }, managed: true, hosts: [] })
             }),
             // Its own URL: the platform config is cached per control plane.
@@ -1252,9 +1252,9 @@ describe("a deploy that declares a hostname", () => {
         }
 
         const result = JSON.parse(stdout.join(""));
-        expect(result.hosts).toEqual([{ host: "shop.rebase.website", status: "verified" }]);
+        expect(result.hosts).toEqual([{ host: "shop.corabase.net", status: "verified" }]);
         expect(result.apps).toEqual([
-            { name: "web", type: "static", host: "shop.rebase.website", url: "https://shop.rebase.website" }
+            { name: "web", type: "static", host: "shop.corabase.net", url: "https://shop.corabase.net" }
         ]);
     });
 
@@ -1434,7 +1434,7 @@ describe("a successful deploy to an unclaimed project", () => {
     let stdout: string[];
 
     beforeEach(() => {
-        home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-deploy-home-")));
+        home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-deploy-home-")));
         savedHome = process.env.HOME;
         process.env.HOME = home;
         context.writeLink({ url: "https://cp.example", projectId: "proj_1", slug: "shop" }, project);

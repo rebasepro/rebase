@@ -17,7 +17,7 @@ let previousHome: string | undefined;
 let out: string[];
 
 beforeEach(() => {
-    home = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-tel-cmd-"));
+    home = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-tel-cmd-"));
     previousHome = process.env.HOME;
     process.env.HOME = home;
     vi.spyOn(os, "homedir").mockReturnValue(home);
@@ -128,7 +128,7 @@ describe("cora telemetry", () => {
         const { setConsent } = await import("../telemetry");
         setConsent(true);
 
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-proj-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-proj-"));
         fs.writeFileSync(path.join(dir, "corabase.json"), '{"corabase":"^1","apps":{},"telemetry":true}', "utf-8");
         const previousCwd = process.cwd();
         try {

@@ -2,7 +2,7 @@
  * Tests for tenant hostname rendering in the `cora cloud` commands.
  *
  * The CLI used to hardcode `<subdomain>.corabase.dev`, which stopped being true
- * when tenants moved to `rebase.website` — `projects create` then printed a URL
+ * when tenants moved to `corabase.net` — `projects create` then printed a URL
  * that resolves nowhere near the user's app. The host is per-deployment config,
  * so it can only come from the control plane (`platform-config`).
  */
@@ -47,7 +47,7 @@ function invokeOf(client: CloudClient): Mock<(name: string) => Promise<unknown>>
 
 describe("formatTenantHost", () => {
     it("joins the subdomain to the base domain the control plane reports", () => {
-        expect(formatTenantHost("acme", "rebase.website")).toBe("acme.rebase.website");
+        expect(formatTenantHost("acme", "corabase.net")).toBe("acme.corabase.net");
     });
 
     it("does not assume a domain when the base domain is unknown", () => {
@@ -57,7 +57,7 @@ describe("formatTenantHost", () => {
     });
 
     it("renders nothing for a project with no subdomain", () => {
-        expect(formatTenantHost(undefined, "rebase.website")).toBeUndefined();
+        expect(formatTenantHost(undefined, "corabase.net")).toBeUndefined();
     });
 });
 
@@ -67,14 +67,14 @@ describe("projectHost", () => {
         // CLI cannot) and resolves the host the ingress actually serves.
         expect(projectHost(
             { subdomain: "acme",
-host: "acme.europe-west1.rebase.website" },
-            "rebase.website"
-        )).toBe("acme.europe-west1.rebase.website");
+host: "acme.europe-west1.corabase.net" },
+            "corabase.net"
+        )).toBe("acme.europe-west1.corabase.net");
     });
 
     it("falls back to the base domain against a control plane without the hook", () => {
         // Verified against production, which does not yet send `host`.
-        expect(projectHost({ subdomain: "acme" }, "rebase.website")).toBe("acme.rebase.website");
+        expect(projectHost({ subdomain: "acme" }, "corabase.net")).toBe("acme.corabase.net");
     });
 
     it("falls back to the bare subdomain when neither is known", () => {
@@ -84,13 +84,13 @@ host: "acme.europe-west1.rebase.website" },
 
 describe("fetchTenantBaseDomain", () => {
     it("reads the base domain from platform-config", async () => {
-        const client = fakeClient(async () => ({ tenantBaseDomain: "rebase.website" }));
-        await expect(fetchTenantBaseDomain(client, "https://a.example")).resolves.toBe("rebase.website");
+        const client = fakeClient(async () => ({ tenantBaseDomain: "corabase.net" }));
+        await expect(fetchTenantBaseDomain(client, "https://a.example")).resolves.toBe("corabase.net");
         expect(invokeOf(client)).toHaveBeenCalledWith("platform-config", undefined, { method: "GET" });
     });
 
     it("caches per host, so a 100-row project list costs one request", async () => {
-        const client = fakeClient(async () => ({ tenantBaseDomain: "rebase.website" }));
+        const client = fakeClient(async () => ({ tenantBaseDomain: "corabase.net" }));
         const url = "https://cached.example";
         await Promise.all([fetchTenantBaseDomain(client, url), fetchTenantBaseDomain(client, url)]);
         await fetchTenantBaseDomain(client, url);
@@ -114,7 +114,7 @@ describe("fetchTenantBaseDomain", () => {
 describe("fetchDeployTargets", () => {
     it("reads the infrastructure the control plane says exists", async () => {
         const client = fakeClient(async () => ({
-            tenantBaseDomain: "rebase.website",
+            tenantBaseDomain: "corabase.net",
             deployTargets: [{ clusterId: null,
 provider: "gcp",
 region: "europe-west1" }]
@@ -129,7 +129,7 @@ region: "europe-west1" }
     it("shares one request with the base-domain lookup", async () => {
         // Both read the same `platform-config` document, and `projects create`
         // needs both. Two round trips for one document would be one too many.
-        const client = fakeClient(async () => ({ tenantBaseDomain: "rebase.website",
+        const client = fakeClient(async () => ({ tenantBaseDomain: "corabase.net",
 deployTargets: [] }));
         const url = "https://shared.example";
         await Promise.all([fetchTenantBaseDomain(client, url), fetchDeployTargets(client, url)]);
@@ -291,20 +291,20 @@ describe("printGroupHelp", () => {
 describe("a direct link never becomes the control plane", () => {
     /** `cora cloud <words…>` as `process.argv`. */
     function argv(...words: string[]): string[] {
-        return ["/usr/bin/node", "/x/y/rebase.js", "cloud", ...words];
+        return ["/usr/bin/node", "/x/y/cora.js", "cloud", ...words];
     }
 
     /**
-     * A scratch directory holding `.rebase/cloud.json`, with `HOME` inside it.
+     * A scratch directory holding `.corabase/cloud.json`, with `HOME` inside it.
      *
      * The home redirect matters: a stored `current` context would answer before
      * the default control plane does, and what is under test is what happens
      * with nothing but the link file.
      */
     function linkedDirectory(link: Record<string, unknown>): string {
-        const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-link-"));
-        fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
-        fs.writeFileSync(path.join(root, ".rebase", "cloud.json"), JSON.stringify(link));
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-link-"));
+        fs.mkdirSync(path.join(root, ".corabase"), { recursive: true });
+        fs.writeFileSync(path.join(root, ".corabase", "cloud.json"), JSON.stringify(link));
         vi.spyOn(process, "cwd").mockReturnValue(root);
         vi.spyOn(os, "homedir").mockReturnValue(path.join(root, "home"));
         return root;
@@ -413,7 +413,7 @@ describe("billingAccountIdOf", () => {
 });
 
 /**
- * `~/.rebase/credentials.json` holds the login for every host, and every
+ * `~/.corabase/credentials.json` holds the login for every host, and every
  * command rewrites the whole file. Written in place, a reader in another
  * process — MCP runs cloud tools concurrently, and `init` stores a grant while
  * another command refreshes a session — could read it between the truncate
@@ -425,9 +425,9 @@ describe("the credentials file is replaced, never rewritten in place", () => {
     afterEach(() => vi.restoreAllMocks());
 
     it("keeps the stored login when a write fails partway", () => {
-        const home = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-creds-"));
+        const home = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-creds-"));
         vi.spyOn(os, "homedir").mockReturnValue(home);
-        const file = path.join(home, ".rebase", "credentials.json");
+        const file = path.join(home, ".corabase", "credentials.json");
         fs.mkdirSync(path.dirname(file), { recursive: true });
         const stored = { current: "https://app.corabase.dev",
             contexts: { "https://app.corabase.dev": { auth: "{\"refreshToken\":\"kept\"}", org: "1" } } };

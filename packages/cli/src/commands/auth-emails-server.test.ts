@@ -26,13 +26,13 @@ describe("cora auth emails", () => {
         root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-auth-emails-"));
         fs.writeFileSync(path.join(root, "corabase.json"), "{}");
         fs.writeFileSync(path.join(root, ".env"), "CORABASE_SERVICE_KEY=svc\n");
-        fs.mkdirSync(path.join(root, ".rebase"));
+        fs.mkdirSync(path.join(root, ".corabase"));
         // The backend an earlier `cora dev` left running: alive, and the last to write state.json.
-        fs.writeFileSync(path.join(root, ".rebase", "state.json"), JSON.stringify({ port: 3083, baseUrl: "http://localhost:3083", pid: process.pid }));
-        // A stale `.rebase-dev-url` from that run.
-        fs.writeFileSync(path.join(root, ".rebase-dev-url"), "http://localhost:3083");
+        fs.writeFileSync(path.join(root, ".corabase", "state.json"), JSON.stringify({ port: 3083, baseUrl: "http://localhost:3083", pid: process.pid }));
+        // A stale `.corabase-dev-url` from that run.
+        fs.writeFileSync(path.join(root, ".corabase-dev-url"), "http://localhost:3083");
         // The `cora dev` running now, and the port its backend announced.
-        fs.writeFileSync(path.join(root, ".rebase", "dev.json"), JSON.stringify({ pid: process.pid, database: null, backendUrl: "http://localhost:3082" }));
+        fs.writeFileSync(path.join(root, ".corabase", "dev.json"), JSON.stringify({ pid: process.pid, database: null, backendUrl: "http://localhost:3082" }));
         process.chdir(root);
         delete process.env.CORABASE_BASE_URL;
         delete process.env.CORABASE_SERVICE_KEY;

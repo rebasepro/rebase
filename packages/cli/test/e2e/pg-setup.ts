@@ -15,7 +15,7 @@ export interface PgContainer {
  * Teardown lives in an `afterAll`, which does not run when the runner is killed
  * — Ctrl-C, a cancelled CI job, an OOM. The container is detached, so it
  * outlives the process that started it and keeps its port and memory. Two
- * `rebase-test-postgres-*` containers were found still up ten hours after the
+ * `corabase-test-postgres-*` containers were found still up ten hours after the
  * run that made them.
  */
 const running = new Set<string>();
@@ -59,7 +59,7 @@ function installCleanup(): void {
  * Checks for readiness using `pg_isready`.
  */
 export async function startPgContainer(): Promise<PgContainer> {
-    const containerName = `rebase-test-postgres-${crypto.randomUUID()}`;
+    const containerName = `corabase-test-postgres-${crypto.randomUUID()}`;
 
     console.log(`Starting PostgreSQL container: ${containerName}...`);
 
@@ -73,11 +73,11 @@ export async function startPgContainer(): Promise<PgContainer> {
         "--name",
         containerName,
         "-e",
-        "POSTGRES_DB=rebase",
+        "POSTGRES_DB=corabase",
         "-e",
-        "POSTGRES_USER=rebase",
+        "POSTGRES_USER=corabase",
         "-e",
-        "POSTGRES_PASSWORD=rebase",
+        "POSTGRES_PASSWORD=corabase",
         "-p",
         "5432",
         "-d",
@@ -95,7 +95,7 @@ export async function startPgContainer(): Promise<PgContainer> {
     const port = parseInt(portMatch[1], 10);
     // sslmode=disable: the container has no TLS and atlas (cora db push)
     // defaults to requiring SSL when the URL doesn't say otherwise.
-    const connectionString = `postgresql://rebase:rebase@localhost:${port}/rebase?options=-c%20search_path%3Dpublic&sslmode=disable`;
+    const connectionString = `postgresql://corabase:corabase@localhost:${port}/corabase?options=-c%20search_path%3Dpublic&sslmode=disable`;
 
     console.log(`Container started on port ${port}. Waiting for database readiness...`);
 

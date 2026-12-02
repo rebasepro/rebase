@@ -20,7 +20,7 @@ const RBAC_403 =
     "Failed to reconcile tenant workloads: HTTP request failed "
     + '{"kind":"Status","apiVersion":"v1","metadata":{},"status":"Failure",'
     + '"message":"cronjobs.batch is forbidden: User '
-    + '\\"system:serviceaccount:rebase-control-plane:control-plane\\" cannot create resource '
+    + '\\"system:serviceaccount:corabase-control-plane:control-plane\\" cannot create resource '
     + '\\"cronjobs\\" in API group \\"batch\\" in the namespace \\"tenant-mexico-inmo\\"",'
     + '"reason":"Forbidden","details":{"group":"batch","kind":"cronjobs"},"code":403} '
     + "headers: { 'audit-id': '9f2c1e77-2b5a-4a1c-9a0f-6f5f6b1f2f2b', "

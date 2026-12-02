@@ -1,7 +1,7 @@
 /**
  * The port file `cora dev` leaves, read by the next server in the project.
  *
- * `cora dev` wrote `.rebase-dev-port` as a bare `<bound>`, over the server's
+ * `cora dev` wrote `.corabase-dev-port` as a bare `<bound>`, over the server's
  * own `<bound> <requested>`. The requested half is what tells a later server
  * whether the saved port is meant for it; without it, any server in the
  * project tried dev's port first. So `DATABASE_URL="$(cora db url)" rebase
@@ -24,7 +24,7 @@ describe("the port file cora dev writes", () => {
     const servers: http.Server[] = [];
 
     beforeEach(() => {
-        projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-dev-port-file-"));
+        projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-dev-port-file-"));
     });
 
     afterEach(async () => {

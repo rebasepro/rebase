@@ -3,7 +3,7 @@
  *
  * `rawArgs` is the whole of `process.argv`, and reading the command's words at
  * fixed indices off it assumes nothing precedes them. Something routinely does:
- * `--debug` is what `bin/rebase.js` prints after every failure as the thing to
+ * `--debug` is what `bin/cora.js` prints after every failure as the thing to
  * re-run with, so it is the single most likely token to appear before a command
  * word, and it shifted every index by one.
  *
@@ -40,7 +40,7 @@ export function commandWords(rawArgs: readonly string[], command: string): strin
  *
  * Tokens written *before* the command word are moved after it rather than
  * dropped. Dropping them would be the same class of bug in the other direction:
- * `rebase --database-url postgres://… db push` would silently lose the flag that
+ * `cora --database-url postgres://… db push` would silently lose the flag that
  * says which database to touch. Appending keeps each flag next to its value, and
  * `arg` reads flags wherever they appear.
  *

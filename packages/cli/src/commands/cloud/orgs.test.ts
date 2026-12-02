@@ -27,7 +27,7 @@ import { fakeCloudClient } from "../../../test/helpers/cloud-client";
 import { orgsCommand } from "./orgs";
 
 function argv(...words: string[]): string[] {
-    return ["/usr/bin/node", "/x/y/rebase.js", "cloud", "orgs", ...words];
+    return ["/usr/bin/node", "/x/y/cora.js", "cloud", "orgs", ...words];
 }
 
 const LINK = "https://app.example/invite/rin_" + "a".repeat(48);

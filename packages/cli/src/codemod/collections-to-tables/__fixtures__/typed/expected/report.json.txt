@@ -56,7 +56,7 @@
     {
       "file": "config/collections/tickets.ts",
       "collection": "support-tickets",
-      "message": "tickets: carried code has TODO(rebase-migrate) lines to check."
+      "message": "tickets: carried code has TODO(corabase-migrate) lines to check."
     },
     {
       "file": "config",
@@ -70,7 +70,7 @@
   "manualSteps": [
     {
       "title": "Check hooks.beforeDelete of tickets",
-      "detail": "hooks.beforeDelete `collection` is now the table's descriptor, not the collection: check every use but `.slug` (line 2 of the hook). The line is marked `TODO(rebase-migrate)`.",
+      "detail": "hooks.beforeDelete `collection` is now the table's descriptor, not the collection: check every use but `.slug` (line 2 of the hook). The line is marked `TODO(corabase-migrate)`.",
       "file": "backend/schema/tickets.ts"
     },
     {

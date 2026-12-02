@@ -6,8 +6,8 @@
 import { describe, it, expect } from "vitest";
 import { findUnparseableParams, encodeExtraEquals, scanTextForLibpqUrls } from "./libpq-url.js";
 
-const BROKEN = "postgresql://rebase_app:pw@127.0.0.1:5435/rebase?options=-c%20search_path=public&sslmode=disable";
-const FIXED = "postgresql://rebase_app:pw@127.0.0.1:5435/rebase?options=-c%20search_path%3Dpublic&sslmode=disable";
+const BROKEN = "postgresql://cora_app:pw@127.0.0.1:5435/corabase?options=-c%20search_path=public&sslmode=disable";
+const FIXED = "postgresql://cora_app:pw@127.0.0.1:5435/corabase?options=-c%20search_path%3Dpublic&sslmode=disable";
 
 describe("findUnparseableParams", () => {
     it("flags the options parameter cora init used to generate", () => {

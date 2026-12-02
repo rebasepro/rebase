@@ -43,7 +43,7 @@ class Exit extends Error {
 
 describe("cora doctor's exit code", () => {
     beforeEach(() => {
-        state.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-doctor-exit-")));
+        state.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-doctor-exit-")));
         fs.mkdirSync(path.join(state.root, "backend"));
         fs.mkdirSync(path.join(state.root, "config"));
         fs.writeFileSync(path.join(state.root, "package.json"), JSON.stringify({ name: "app", private: true }));

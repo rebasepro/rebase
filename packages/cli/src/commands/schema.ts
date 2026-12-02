@@ -241,7 +241,7 @@ function printSchemaHelp(action?: string) {
     const entry = action ? SCHEMA_ACTION_HELP[action] : undefined;
     if (entry) {
         console.log(`
-${chalk.bold(`rebase schema ${action}`)}
+${chalk.bold(`cora schema ${action}`)}
 
   ${entry.summary}
 
@@ -254,10 +254,10 @@ ${chalk.gray("Run `cora schema --help` for every subcommand.")}
     }
 
     console.log(`
-${chalk.bold("rebase schema")} — Schema management commands
+${chalk.bold("cora schema")} — Schema management commands
 
 ${chalk.green.bold("Usage")}
-  rebase schema ${chalk.blue("<command>")} [options]
+  cora schema ${chalk.blue("<command>")} [options]
 
 ${chalk.green.bold("Commands")}
   ${chalk.gray("(Commands are provided by your active database driver plugin)")}

@@ -26,7 +26,7 @@ function check(dir = "web") {
 }
 
 beforeEach(() => {
-    project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-syntax-")));
+    project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-syntax-")));
 });
 
 afterEach(() => {

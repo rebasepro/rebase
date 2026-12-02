@@ -1,5 +1,5 @@
 /**
- * `--debug` is what `bin/rebase.js` prints after every failure as the thing to
+ * `--debug` is what `bin/cora.js` prints after every failure as the thing to
  * re-run with, so it is the single most likely token to appear before a command
  * word — and every reader of `rawArgs` at a fixed index was shifted by it.
  *
@@ -15,8 +15,8 @@
 import { describe, expect, it } from "vitest";
 import { argsFromCommand, commandWords } from "./command-words";
 
-/** A full process.argv, the way bin/rebase.js hands it over. */
-const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
+/** A full process.argv, the way bin/cora.js hands it over. */
+const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/cora", ...line];
 
 describe("commandWords", () => {
     it("names the words with no flag in the way", () => {

@@ -86,14 +86,14 @@ describe("selectUserForEmail", () => {
  * The parser ran `arg` permissively and read `_[1]`, so an undeclared flag was
  * pushed into the positionals as a bare token and became the new password. Both
  * ways in were things the product tells you to type: `--debug` is what
- * `bin/rebase.js` prints after every failure ("Re-run with --debug for the stack
+ * `bin/cora.js` prints after every failure ("Re-run with --debug for the stack
  * trace"), and `-p` was advertised in this command's own help while never being
  * declared — so following the help set the account's password to `-p`.
  */
 describe("resolveResetPasswordArgs", () => {
     /** A full `process.argv`, the way `cli.ts` hands it to a command. */
     const line = (...rest: string[]): string[] =>
-        ["/usr/bin/node", "/usr/local/bin/rebase", "auth", "reset-password", ...rest];
+        ["/usr/bin/node", "/usr/local/bin/cora", "auth", "reset-password", ...rest];
 
     it("reads the email and the password as positionals", () => {
         expect(resolveResetPasswordArgs(line("bob@example.com", "S3cret!"))).toEqual({
@@ -128,7 +128,7 @@ describe("resolveResetPasswordArgs", () => {
     it("is not shifted by a flag placed before the command", () => {
         expect(resolveResetPasswordArgs([
             "/usr/bin/node",
-            "/usr/local/bin/rebase",
+            "/usr/local/bin/cora",
             "--debug",
             "auth",
             "reset-password",

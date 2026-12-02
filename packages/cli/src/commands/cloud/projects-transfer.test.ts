@@ -31,7 +31,7 @@ const FROM = "a1fc3437-add1-4172-9968-dc6a0a1afb75";
 const TO = "0b6f2a4e-1111-4222-8333-944455556666";
 
 function argv(...words: string[]): string[] {
-    return ["/usr/bin/node", "/x/y/rebase.js", "cloud", "projects", "transfer", ...words];
+    return ["/usr/bin/node", "/x/y/cora.js", "cloud", "projects", "transfer", ...words];
 }
 
 let invoke = vi.fn(async (_name: string, _body?: unknown, _opts?: { method?: string; path?: string }): Promise<unknown> => ({

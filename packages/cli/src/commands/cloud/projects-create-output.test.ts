@@ -18,7 +18,7 @@ vi.mock("./context", async (importOriginal) => {
         requireClient: vi.fn(),
         confirmDestructive: vi.fn(async () => undefined),
         getContextOrg: vi.fn(() => "c2926495-805c-4c1e-9d55-0b1a2c3d4e5f"),
-        fetchTenantBaseDomain: vi.fn(async () => "rebase.website"),
+        fetchTenantBaseDomain: vi.fn(async () => "corabase.net"),
         fetchDeployTargets: vi.fn(async () => [{ clusterId: null, provider: "gcp", region: "europe-west1" }]),
         writeLink: vi.fn()
     };
@@ -31,7 +31,7 @@ import { createProject, deployHint } from "./projects";
 const ORG_ID = "c2926495-805c-4c1e-9d55-0b1a2c3d4e5f";
 
 function argv(...words: string[]): string[] {
-    return ["/usr/bin/node", "/x/y/rebase.js", "cloud", "projects", "create", ...words];
+    return ["/usr/bin/node", "/x/y/cora.js", "cloud", "projects", "create", ...words];
 }
 
 let said: string[];
@@ -53,7 +53,7 @@ function client(orgRow: Record<string, unknown> | undefined) {
 
 beforeEach(() => {
     vi.clearAllMocks();
-    dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-projects-create-")));
+    dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-projects-create-")));
     process.chdir(dir);
     said = [];
     const capture = (...args: unknown[]) => { said.push(args.map(String).join(" ")); };

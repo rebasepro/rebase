@@ -26,7 +26,7 @@ import * as context from "./context";
 import { fakeCloudClient } from "../../../test/helpers/cloud-client";
 import { guestsCommand, parseAge } from "./guests";
 
-const ORIGIN = "https://shop.rebase.test";
+const ORIGIN = "https://shop.corabase.test";
 const SERVICE_KEY = "rsk_guests_test_key";
 const GUEST = {
     uid: "3f0c9a7e-1f3b-4c55-9d1e-7a2f4d6b8c10",
@@ -35,7 +35,7 @@ const GUEST = {
 };
 
 function argv(...words: string[]): string[] {
-    return ["/usr/bin/node", "/x/y/rebase.js", "cloud", "guests", ...words];
+    return ["/usr/bin/node", "/x/y/cora.js", "cloud", "guests", ...words];
 }
 
 const invoke = vi.fn(async () => ({ key: "CORABASE_SERVICE_KEY", value: SERVICE_KEY }));

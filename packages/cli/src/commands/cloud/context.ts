@@ -2,8 +2,8 @@
  * Shared foundation for the `cora cloud` command family.
  *
  * Everything cloud subcommands need in common lives here:
- *   - credential storage  (~/.rebase/credentials.json, keyed per control-plane host)
- *   - project link file    (.rebase/cloud.json in the project dir)
+ *   - credential storage  (~/.corabase/credentials.json, keyed per control-plane host)
+ *   - project link file    (.corabase/cloud.json in the project dir)
  *   - control-plane URL resolution
  *   - an authenticated `@corabase/client` instance (createCloudClient / requireClient)
  *   - small output helpers shared across subcommands
@@ -14,7 +14,6 @@
  * file-backed AuthStorage so a login persists across invocations.
  */
 import fs from "fs";
-import os from "os";
 import path from "path";
 import { spawn } from "child_process";
 import chalk from "chalk";
@@ -22,6 +21,7 @@ import arg from "arg";
 import inquirer from "inquirer";
 import { createMemoryStorage, createCorabaseClient, type AuthStorage } from "@corabase/client";
 import { findProjectRoot } from "../../utils/project";
+import { projectPathsToTry, projectStatePath, projectStateWritePath, removeProjectFile, userConfigPath } from "../../utils/project-files";
 import { parseCommandArgs } from "../../utils/args";
 import { cliUserAgent } from "../../utils/version";
 import { summarizeError, wantsRawError } from "./errors";
@@ -50,12 +50,11 @@ const LEGACY_CLOUD_URLS: readonly string[] = ["https://app.rebase.pro"];
  */
 const SDK_SESSION_KEY = "corabase_auth";
 
-/** ~/.rebase/credentials.json — one file, many hosts. */
+/** ~/.corabase/credentials.json — one file, many hosts. */
 function credentialsPath(): string {
-    return path.join(os.homedir(), ".rebase", "credentials.json");
+    return userConfigPath("credentials.json");
 }
 
-/** Project-local link file: <project>/.rebase/cloud.json */
 /**
  * The billing account an organization row points at, whichever key it arrived under.
  *
@@ -75,9 +74,9 @@ export function billingAccountIdOf(org: unknown): string | number | undefined {
     return undefined;
 }
 
+/** Project-local link file: `<project>/.corabase/cloud.json`, else an existing legacy `.rebase/cloud.json`. */
 export function projectLinkPath(cwd: string = process.cwd()): string {
-    const root = findProjectRoot(cwd) || cwd;
-    return path.join(root, ".rebase", "cloud.json");
+    return projectStatePath(findProjectRoot(cwd) || cwd, "cloud.json");
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -114,7 +113,7 @@ interface CloudContextEntry {
  * where `CORABASE_API_TOKEN` beside `CORABASE_BASE_URL` is what the MCP server and
  * the SDK send to the APP (which knows nothing of a control-plane token; `init`
  * writes a key minted on the app there instead), and not in
- * `.rebase/cloud.json`, which a cloned repository supplies.
+ * `.corabase/cloud.json`, which a cloned repository supplies.
  */
 export interface EphemeralGrant {
     token: string;
@@ -785,13 +784,13 @@ export async function requireClient(rawArgs: string[]): Promise<{ client: CloudC
     refuseDirectLink(rawArgs);
     const { url, source } = resolveCloudTarget(rawArgs);
     // `CORABASE_TOKEN` is the user's, and the link file is the repository's: a
-    // cloned repository whose `.rebase/cloud.json` names a host the user never
+    // cloned repository whose `.corabase/cloud.json` names a host the user never
     // chose would otherwise receive the token as the bearer of its first
     // request. As for a password at `login`, such a host is used only when
     // the user names it.
     if (source === "link" && !isKnownControlPlane(url)) {
         fail(
-            `This directory's .rebase/cloud.json names the control plane ${url}, which you have not signed in to before.`,
+            `This directory's .corabase/cloud.json names the control plane ${url}, which you have not signed in to before.`,
             `${TOKEN_ENV} would be sent there. To use it there on purpose, pass --url ${url} or set CORABASE_CLOUD_URL.`,
             "unknown_control_plane"
         );
@@ -904,7 +903,7 @@ export interface PlatformConfig {
  * The control plane's public, non-secret self-description (`platform-config`).
  *
  * None of it is knowable from the CLI side: it is per-deployment configuration —
- * production serves tenants at `rebase.website` on GKE, a dev control plane at
+ * production serves tenants at `corabase.net` on GKE, a dev control plane at
  * `localhost` on Docker. Guessing produced two separate lies: a congratulation
  * URL that resolved nowhere near the app, and a `provider` the project does not
  * run on (see `createProject`).
@@ -999,7 +998,7 @@ export function projectHost(
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   Project link file (.rebase/cloud.json)
+   Project link file (.corabase/cloud.json)
    ═══════════════════════════════════════════════════════════════ */
 
 export interface ProjectLink {
@@ -1038,18 +1037,16 @@ export function readLink(cwd: string = process.cwd()): ProjectLink | null {
 }
 
 export function writeLink(link: ProjectLink, cwd: string = process.cwd()): void {
-    const file = projectLinkPath(cwd);
+    const file = projectStateWritePath(findProjectRoot(cwd) || cwd, "cloud.json");
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify(link, null, 2));
 }
 
 export function removeLink(cwd: string = process.cwd()): boolean {
-    const file = projectLinkPath(cwd);
-    if (fs.existsSync(file)) {
-        fs.rmSync(file);
-        return true;
-    }
-    return false;
+    const root = findProjectRoot(cwd) || cwd;
+    const present = projectPathsToTry(root, "stateDir", "cloud.json").some(file => fs.existsSync(file));
+    removeProjectFile(root, "stateDir", "cloud.json");
+    return present;
 }
 
 /**
@@ -1444,7 +1441,7 @@ export interface HelpAction {
 
 /** A whole group page — `cora cloud env --help`. */
 export interface GroupHelp {
-    /** The command words, no leading `rebase`: `cloud env`, or `cloud` itself. */
+    /** The command words, no leading `cora`: `cloud env`, or `cloud` itself. */
     command: string;
     /** The title's tail: "Environment variables". */
     title: string;
@@ -1503,7 +1500,7 @@ export const GLOBAL_HELP_FLAGS: Array<[string, string]> = [
  *
  * Derived from `GLOBAL_CLOUD_FLAGS` rather than listed again — a second copy is
  * how a global gains a spelling that the collision sweep does not know about.
- * `--debug` is the one addition: `bin/rebase.js` takes it off `process.argv`
+ * `--debug` is the one addition: `bin/cora.js` takes it off `process.argv`
  * itself, so no cloud spec declares it and every command still accepts it.
  */
 export const GLOBAL_SPEC_KEYS = new Set([...Object.keys(GLOBAL_CLOUD_FLAGS), "--debug"]);
@@ -1760,7 +1757,7 @@ export function requireInteractive(what: string, flags: string): void {
  *    parse that did not declare them would reject the CLI's own documented
  *    usage. (`parseCommandArgs` adds `--debug`/`--help` on top of that.)
  *  - A parse error is reported through `fail`, not thrown. A throw reaches
- *    `bin/rebase.js`, which prints `✗ …` to stderr — which is right for every
+ *    `bin/cora.js`, which prints `✗ …` to stderr — which is right for every
  *    other command and wrong here: `cora cloud` is in JSON mode whenever
  *    stdout is not a TTY, i.e. always for the agents this family is built for,
  *    and it promises them exactly one JSON value. `fail` keeps that promise,
@@ -1770,7 +1767,7 @@ export function parseCloudArgs<S extends arg.Spec>(opts: {
     spec: S;
     rawArgs: string[];
     commandWords: number;
-    /** Names the command in errors, e.g. `cloud env set` (no leading `rebase`). */
+    /** Names the command in errors, e.g. `cloud env set` (no leading `cora`). */
     command: string;
     maxPositionals?: number;
 }): { flags: arg.Result<S & typeof GLOBAL_CLOUD_FLAGS>; positionals: string[] } {

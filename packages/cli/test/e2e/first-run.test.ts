@@ -54,7 +54,7 @@ beforeAll(async () => {
     // The scaffold consumes these as built output; an unbuilt tree tests old code.
     assertPackagesBuilt();
 
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-first-run-e2e-"));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-first-run-e2e-"));
 
     // No --database-url. That single omission is what puts this on the managed
     // path, and it is the whole point of the file — a `--database-url` added
@@ -104,7 +104,7 @@ describe("the documented first run", () => {
         // Pins the path under test. If the default ever becomes a container
         // again, this says so here rather than letting the rest of the file
         // quietly re-test what templates.test.ts already covers.
-        expect(fs.existsSync(path.join(projectDir, ".rebase", "pgdata"))).toBe(true);
+        expect(fs.existsSync(path.join(projectDir, ".corabase", "pgdata"))).toBe(true);
         expect(backend?.output()).toContain("managed development database");
     });
 

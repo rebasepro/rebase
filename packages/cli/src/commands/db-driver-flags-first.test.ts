@@ -77,20 +77,20 @@ function project(remembered: "docker" | "managed"): void {
             "  db:",
             "    image: postgres:16-alpine",
             "    environment:",
-            "      POSTGRES_USER: rebase_app",
+            "      POSTGRES_USER: cora_app",
             "      POSTGRES_PASSWORD: changeme",
             "      POSTGRES_DB: rebase",
             "    ports:",
             "      - \"5461:5432\"",
             ""
         ].join("\n"));
-        fs.mkdirSync(path.join(state.root, ".rebase"));
-        fs.writeFileSync(path.join(state.root, ".rebase", "dev-database.json"), JSON.stringify({ kind: "docker" }));
+        fs.mkdirSync(path.join(state.root, ".corabase"));
+        fs.writeFileSync(path.join(state.root, ".corabase", "dev-database.json"), JSON.stringify({ kind: "docker" }));
     }
 }
 
 beforeEach(() => {
-    state.root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-db-driver-flags-"));
+    state.root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-db-driver-flags-"));
     state.ensured = 0;
     state.prepared = 0;
     printed = [];

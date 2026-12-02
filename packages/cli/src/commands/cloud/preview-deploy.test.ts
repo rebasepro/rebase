@@ -42,7 +42,7 @@ class Exited extends Error {
 
 const PREVIEW = {
     name: "new-quiz",
-    url: "https://songbuzz--new-quiz.rebase.website",
+    url: "https://songbuzz--new-quiz.corabase.net",
     app: "backend",
     backend: "preview",
     status: "deploying",
@@ -91,8 +91,8 @@ function bundle(kind: "backend" | "static"): void {
 
 beforeEach(() => {
     vi.clearAllMocks();
-    project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-preview-src-")));
-    bundleDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-preview-bundle-")));
+    project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-preview-src-")));
+    bundleDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-preview-bundle-")));
     // SongBuzz's shape: a managed backend, and a static game at the root.
     write(project, "corabase.json", JSON.stringify({
         corabase: "^1",
@@ -244,7 +244,7 @@ describe("a --preview deploy", () => {
         await deploy("--preview", "--no-follow");
 
         const out = said.join("\n");
-        expect(out).toContain("https://songbuzz--new-quiz.rebase.website");
+        expect(out).toContain("https://songbuzz--new-quiz.corabase.net");
         expect(out).toContain("Production is unchanged");
         expect(out).not.toContain("Triggering managed deployment");
     });
@@ -259,7 +259,7 @@ describe("a --preview deploy", () => {
         expect(readsFrom).not.toContain("deployments");
         const out = said.join("\n");
         expect(out).toContain("Preview deployed");
-        expect(out).toContain("https://songbuzz--new-quiz.rebase.website");
+        expect(out).toContain("https://songbuzz--new-quiz.corabase.net");
         // The production verdict, and the production address under it, are
         // the other branch.
         expect(out).not.toContain("Deployment succeeded");
@@ -343,7 +343,7 @@ describe("what a preview costs", () => {
 
     it("adds what all the project's backend previews cost together when it runs more than one", async () => {
         bundle("backend");
-        listed = [PREVIEW, { ...PREVIEW, name: "old-quiz", url: "https://songbuzz--old-quiz.rebase.website" }];
+        listed = [PREVIEW, { ...PREVIEW, name: "old-quiz", url: "https://songbuzz--old-quiz.corabase.net" }];
 
         await deploy("--preview", "--no-follow");
 
@@ -562,13 +562,13 @@ describe("normalizePreviewName", () => {
 
 describe("previewFrom", () => {
     it("reads camel or snake columns and puts a scheme on a bare host", () => {
-        expect(previewFrom({ name: "x", url: "shop--x.rebase.website", deployment_id: 7, expires_at: "2026-10-27" }))
-            .toMatchObject({ url: "https://shop--x.rebase.website", deploymentId: "7", expiresAt: "2026-10-27" });
+        expect(previewFrom({ name: "x", url: "shop--x.corabase.net", deployment_id: 7, expires_at: "2026-10-27" }))
+            .toMatchObject({ url: "https://shop--x.corabase.net", deploymentId: "7", expiresAt: "2026-10-27" });
     });
 
     it("is null without a name or an address", () => {
         expect(previewFrom({ name: "x" })).toBeNull();
-        expect(previewFrom({ url: "https://shop--x.rebase.website" })).toBeNull();
+        expect(previewFrom({ url: "https://shop--x.corabase.net" })).toBeNull();
         expect(previewFrom("x")).toBeNull();
     });
 

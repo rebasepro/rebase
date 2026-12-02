@@ -21,7 +21,7 @@ vi.mock("../utils/project", async importOriginal => {
         requireBackendDir: () => path.join(scratch, "backend"),
         findEnvFile: () => null,
         getActiveBackendPlugin: () => "@corabase/server-postgres",
-        resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.ts"
+        resolvePluginCliScript: () => "/tmp/corabase-test-plugin-cli.ts"
     };
 });
 
@@ -55,7 +55,7 @@ let stdout: string[];
 let stderr: string[];
 
 beforeEach(() => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-console-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-console-"));
     fs.mkdirSync(path.join(scratch, "backend"), { recursive: true });
     fs.mkdirSync(path.join(scratch, "backend", "schema"), { recursive: true });
     execaSpy.mockClear();
@@ -88,7 +88,7 @@ function spawned(): { args: string[]; env: Record<string, string> } {
     expect(execaSpy).toHaveBeenCalledTimes(1);
     const call = spawnCall(execaSpy.mock.calls[0]);
     const argv = call?.args ?? [];
-    const script = argv.indexOf("/tmp/rebase-test-plugin-cli.ts");
+    const script = argv.indexOf("/tmp/corabase-test-plugin-cli.ts");
     return { args: argv.slice(script + 1), env: call?.env ?? {} };
 }
 
@@ -99,7 +99,7 @@ describe("cora console", () => {
         const { args, env } = spawned();
         expect(args).toEqual([
             "console", "-e", "corabase.sql('select 1')",
-            `--history=${path.join(scratch, ".rebase", "console_history")}`
+            `--history=${path.join(scratch, ".corabase", "console_history")}`
         ]);
         expect(env.DATABASE_URL).toBe("postgresql://postgres@127.0.0.1:54329/managed");
         expect(env.CORABASE_DB_POOL_MAX).toBe("1");

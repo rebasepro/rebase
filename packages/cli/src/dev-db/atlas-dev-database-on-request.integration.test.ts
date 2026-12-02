@@ -45,7 +45,7 @@ fs.writeFileSync(out, JSON.stringify({ asked: true, url: answer.url, ...rows[0] 
 
 describe("spawnDriverCli with a database on request", () => {
     it("starts a PGlite when the driver asks, hands it over, and the driver plans against it", async () => {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-dev-on-request-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-dev-on-request-"));
         const script = path.join(dir, "driver.mjs");
         const out = path.join(dir, "probe.json");
         fs.writeFileSync(script, DRIVER);
@@ -74,7 +74,7 @@ describe("spawnDriverCli with a database on request", () => {
     }, 60_000);
 
     it("tells a driver spawned without one that nobody answers", async () => {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-dev-on-request-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-dev-on-request-"));
         const script = path.join(dir, "driver.mjs");
         const out = path.join(dir, "probe.json");
         fs.writeFileSync(script, DRIVER);

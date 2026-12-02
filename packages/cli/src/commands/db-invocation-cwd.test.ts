@@ -22,7 +22,7 @@ vi.mock("../utils/project", async importOriginal => ({
     readEnvFile: () => ({ DATABASE_URL: "postgres://u:p@127.0.0.1:5432/shop" }),
     resolveTsx: () => "/bin/true",
     getActiveBackendPlugin: () => "@corabase/server-postgres",
-    resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.js"
+    resolvePluginCliScript: () => "/tmp/corabase-test-plugin-cli.js"
 }));
 
 vi.mock("execa", () => ({ execa: vi.fn(async () => ({ exitCode: 0 })) }));
@@ -47,7 +47,7 @@ import { execa } from "execa";
 
 const execaSpy = vi.mocked(execa);
 import { spawnCall } from "../../test/helpers/spawn-call";
-const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
+const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/cora", ...line];
 
 /** The driver spawn: its working directory and environment. */
 function driverSpawn(): { cwd?: string; env?: Record<string, string> } {

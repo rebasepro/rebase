@@ -237,7 +237,7 @@ export async function loginCommand(rawArgs: string[]): Promise<void> {
 /**
  * Ask before sending a password to a control plane a repository named.
  *
- * `.rebase/cloud.json` is committed with the code, so a cloned repository can
+ * `.corabase/cloud.json` is committed with the code, so a cloned repository can
  * point its cloud commands at any host — and "Not logged in to <host>" invites
  * the login that would hand that host the user's email and password. A host
  * the user has signed in to before, or the platform's own, is theirs; any other
@@ -245,7 +245,7 @@ export async function loginCommand(rawArgs: string[]): Promise<void> {
  * is how a script says it means that host.
  */
 async function confirmLinkedControlPlane(url: string): Promise<void> {
-    const message = `This directory's .rebase/cloud.json names the control plane ${url}, which you have not signed in to before.`;
+    const message = `This directory's .corabase/cloud.json names the control plane ${url}, which you have not signed in to before.`;
     if (isJsonMode() || process.stdin.isTTY !== true) {
         fail(
             message,
@@ -397,7 +397,7 @@ async function whoamiGrant(
             console.log("");
             keyValues([
                 ["Host", url],
-                ["Credential", "the token `cora cloud init --claim` stored (~/.rebase/credentials.json)"],
+                ["Credential", "the token `cora cloud init --claim` stored (~/.corabase/credentials.json)"],
                 ["Project", link ? `${link.projectName ?? ""} (${linked.projectId})`.trim() : linked.projectId],
                 ["Can", grants.length ? grants.map(g => g.capabilities.join(", ")).join("; ") : undefined],
                 ["Claim URL", chalk.bold(linked.grant.claimUrl)],

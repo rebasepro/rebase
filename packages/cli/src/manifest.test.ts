@@ -29,7 +29,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 let scratch: string;
 
 beforeEach(() => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-manifest-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-manifest-"));
 });
 
 afterEach(() => {

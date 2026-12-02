@@ -256,7 +256,7 @@ export class Relocator {
      */
     keptBackendContent(file: string): string {
         const text = this.editedSource(file);
-        const sf = this.ctx.project.createSourceFile(`/__rebase_migrate__/kept-${path.basename(file)}`, text, { overwrite: true });
+        const sf = this.ctx.project.createSourceFile(`/__corabase_migrate__/kept-${path.basename(file)}`, text, { overwrite: true });
         try {
             const edits: { start: number; end: number; text: string }[] = [];
             this.legacyTypeEdits(sf, text, edits);
@@ -315,7 +315,7 @@ export class Relocator {
      */
     moveSpecifiersInText(text: string, fromFile: string, destFile: string, side: Side): string {
         const { Node: N, SyntaxKind } = this.ctx.tsm;
-        const sf = this.ctx.project.createSourceFile(`/__rebase_migrate__/move-${this.contents.size}-${path.basename(fromFile)}`, text, { overwrite: true });
+        const sf = this.ctx.project.createSourceFile(`/__corabase_migrate__/move-${this.contents.size}-${path.basename(fromFile)}`, text, { overwrite: true });
         try {
             const edits: { start: number; end: number; text: string }[] = [];
             const literals = [

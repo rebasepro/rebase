@@ -3,7 +3,7 @@
  *
  * Every command that needs Postgres calls {@link ensureManagedDatabase} and
  * gets a connection string back. Whether that started a process or found one
- * already running is not the caller's business, which is the point: `rebase
+ * already running is not the caller's business, which is the point: `cora
  * db push`, `cora dev` and `corabase studio` in three terminals must all reach
  * the same database without coordinating, because two processes opening one
  * PGlite data directory would corrupt it.
@@ -31,6 +31,7 @@ import {
     type DaemonState,
     dataDir,
     devDbDir,
+    isDaemonGreeting,
     pidRunning,
     readState,
     releaseStartLock,
@@ -137,9 +138,9 @@ export function isDaemonAlive(state: DaemonState): Promise<boolean> {
         socket.once("error", () => settle(false));
         socket.on("data", (chunk) => {
             answer += chunk.toString("utf8");
-            if (answer.includes("\n")) settle(answer.trim() === `rebase-dev-db ${state.token}`);
+            if (answer.includes("\n")) settle(isDaemonGreeting(answer.trim(), state.token));
         });
-        socket.once("close", () => settle(answer.trim() === `rebase-dev-db ${state.token}`));
+        socket.once("close", () => settle(isDaemonGreeting(answer.trim(), state.token)));
         socket.connect(state.identityPort, "127.0.0.1");
     });
 }
@@ -199,7 +200,7 @@ function askDaemon(state: DaemonState, command: string, timeoutMs = IDENTITY_TIM
                 const line = buffered.slice(0, newline).trim();
                 buffered = buffered.slice(newline + 1);
                 if (identified) return settle(line);
-                if (line !== `rebase-dev-db ${state.token}`) return settle(null);
+                if (!isDaemonGreeting(line, state.token)) return settle(null);
                 identified = true;
                 socket.write(`${command}\n`);
                 newline = buffered.indexOf("\n");
@@ -344,7 +345,7 @@ export async function findRunningDaemon(projectRoot: string): Promise<DaemonStat
  * SDK types.
  */
 export function resolveCliEntry(): string {
-    // `process.argv[1]` is `bin/rebase.js` for a real invocation, which is
+    // `process.argv[1]` is `bin/cora.js` for a real invocation, which is
     // exactly what should be re-run. Under a test runner it is the runner, so
     // fall back to this module's own directory.
     const argvEntry = process.argv[1];
@@ -357,7 +358,7 @@ export function resolveCliEntry(): string {
  * How to re-invoke ourselves, which differs between a published CLI and this
  * repository.
  *
- * A published `rebase` is `node bin/rebase.js`, and re-running that is trivial.
+ * A published `cora` is `node bin/cora.js`, and re-running that is trivial.
  * Inside the monorepo the entry is TypeScript, which plain `node` cannot load —
  * so the daemon has to be started through the same loader that is running now.
  * Getting this wrong fails as a spawn that exits instantly with a syntax error,
@@ -431,7 +432,7 @@ function ensureAdditionalDatabase(state: DaemonState, key: string): Promise<numb
                 const line = answer.slice(0, newline).trim();
                 answer = answer.slice(newline + 1);
                 if (!identified) {
-                    if (line !== `rebase-dev-db ${state.token}`) return fail("The process on the development database's port is not the daemon.");
+                    if (!isDaemonGreeting(line, state.token)) return fail("The process on the development database's port is not the daemon.");
                     identified = true;
                     socket.write(`ensure ${key}\n`);
                 } else if (line.startsWith("ok ")) {
@@ -668,7 +669,7 @@ export async function resetManagedDatabase(projectRoot: string): Promise<void> {
 /**
  * Keep the generated directory out of git.
  *
- * `.rebase/` holds a Postgres data directory and a log. A project that commits
+ * `.corabase/` holds a Postgres data directory and a log. A project that commits
  * it will push hundreds of megabytes and a database that only makes sense on
  * one machine, so the ignore file is written next to the data rather than
  * relying on the project's root `.gitignore` having been updated.

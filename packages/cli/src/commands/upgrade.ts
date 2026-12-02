@@ -34,6 +34,7 @@ import {
     type UnreadableFile,
     type UpgradePlan
 } from "../upgrade";
+import { renameLegacyProjectFiles, rewriteGitignoreForProjectFiles, type ProjectFileRename } from "../upgrade-project-files";
 
 /** Every flag `cora upgrade` accepts. Its help page and the docs verifier read this. */
 export const UPGRADE_FLAGS = {
@@ -82,6 +83,13 @@ ${chalk.bold("What it changes")}
   rewritten — source files, stylesheets, HTML, tsconfig/jsconfig paths — and so
   is the scope in the agent instruction files (CLAUDE.md, AGENTS.md, .cursorrules,
   .windsurfrules, .github/copilot-instructions.md, ai-instructions.md).
+  The files Corabase keeps in the project take their current names: .corabase/ is
+  moved to .corabase/, corabase.resources.json to corabase.resources.json, and
+  .corabase-dev-url, .corabase-dev-port, .corabase-dev-secrets.json and .corabaseignore
+  to their .corabase spellings, with the .gitignore lines and the string literals
+  in source that name them. Nothing is overwritten: where both names exist the
+  old one is left and listed, and .corabase/ is left alone while \`cora dev\` or
+  its database runs from it.
 
 ${chalk.bold("Agent skills")}
   Once installed, the skills this project has from \`cora skills install\`
@@ -122,6 +130,8 @@ export interface UpgradeResult {
      * why not. `null` when the project has none installed.
      */
     skills: SkillsRefresh | null;
+    /** The legacy-named project files (`.rebase/`, `rebase.resources.json`, ...) renamed, or left and why. */
+    projectFiles: ProjectFileRename[];
 }
 
 /**
@@ -162,7 +172,7 @@ export interface UpgradeIo {
     npmView: (spec: string, cwd: string) => Promise<string>;
     /** `quietStdout`: route the installer's stdout to stderr, so `--json` keeps stdout to itself. */
     install: (command: [string, string[]], cwd: string, quietStdout: boolean) => Promise<void>;
-    /** Run the project's own CLI (`bin`, its `bin/rebase.js`) with `args`. */
+    /** Run the project's own CLI (`bin`, its `bin/cora.js`) with `args`. */
     runProjectCli: (bin: string, args: string[], cwd: string, quietStdout: boolean) => Promise<void>;
 }
 
@@ -317,7 +327,14 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
     // imports follow its pins, or it would import packages it no longer installs.
     const rewrittenImports = rewriteLegacyImports(projectRoot, dryRun);
     if (!json && rewrittenImports.length > 0) {
-        console.log(chalk.gray(`  ${dryRun ? "Would rewrite" : "Rewrote"} @rebasepro imports and agent instructions to @corabase in ${rewrittenImports.length} file${rewrittenImports.length === 1 ? "" : "s"}.`));
+        console.log(chalk.gray(`  ${dryRun ? "Would rewrite" : "Rewrote"} @rebasepro imports, legacy file names and agent instructions to their Corabase names in ${rewrittenImports.length} file${rewrittenImports.length === 1 ? "" : "s"}.`));
+    }
+    // The files Corabase keeps in the project follow: `.corabase/` and the rest
+    // take their current names, and `.gitignore` keeps ignoring them.
+    const projectFiles = renameLegacyProjectFiles(projectRoot, dryRun);
+    const gitignoreRewritten = rewriteGitignoreForProjectFiles(projectRoot, dryRun);
+    if (!json) {
+        for (const line of projectFilesLines(projectFiles, gitignoreRewritten, dryRun)) console.log(chalk.gray(line));
     }
     const wrote = !dryRun && plan.writes.length > 0;
     // Pins already on the target with node_modules behind them: a run before
@@ -374,7 +391,8 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
         installed,
         dryRun,
         wouldRefuse: dryRun ? downgradeRefusal : null,
-        skills
+        skills,
+        projectFiles
     };
 
     const databaseNotice = wrote || installed ? await runningDatabaseNotice(projectRoot, plan.target) : [];
@@ -674,9 +692,32 @@ function printOutcome(
 const OWN_DEPLOY = "build and deploy it the way this project does";
 
 /**
+ * What {@link renameLegacyProjectFiles} did, one line each, for the human
+ * output: the renames, then what was left and why.
+ */
+export function projectFilesLines(renames: readonly ProjectFileRename[], gitignoreRewritten: boolean, dryRun: boolean): string[] {
+    const lines: string[] = [];
+    const moved = renames.filter(rename => rename.status === "moved" || rename.status === "merged");
+    if (moved.length > 0) {
+        lines.push(`  ${dryRun ? "Would rename" : "Renamed"} ${moved.map(rename => `${rename.from} → ${rename.to}`).join(", ")}.`);
+    }
+    for (const rename of renames) {
+        if (rename.status === "busy") {
+            lines.push(`  Left ${rename.from} as it is: \`cora dev\` or its database is running from it. Stop it and run \`cora upgrade\` again to move it to ${rename.to}.`);
+        } else if (rename.kept && rename.kept.length > 0) {
+            lines.push(`  Left ${rename.kept.map(child => `${rename.from}/${child}`).join(", ")}: ${rename.to} has its own. Delete the old one${rename.kept.length === 1 ? "" : "s"} once you no longer need ${rename.kept.length === 1 ? "it" : "them"}.`);
+        } else if (rename.status === "both") {
+            lines.push(`  Left ${rename.from}: ${rename.to} exists too, and is the one Corabase reads. Delete ${rename.from} once you no longer need it.`);
+        }
+    }
+    if (gitignoreRewritten) lines.push(`  ${dryRun ? "Would update" : "Updated"} .gitignore for the new names.`);
+    return lines;
+}
+
+/**
  * Whether the project is linked to a Corabase Cloud project: a
- * `.corabase/cloud.json`, or the `.rebase/cloud.json` `cora cloud init`
- * writes, holding a JSON object.
+ * `.corabase/cloud.json`, or the legacy `.rebase/cloud.json`, holding a JSON
+ * object.
  *
  * Only then is `cora cloud deploy` the next step. A self-hosted app — a
  * custom runtime, its own Dockerfile or deploy script — was told to deploy to a

@@ -1,7 +1,8 @@
 import fs from "fs";
-import os from "os";
 import path from "path";
 import crypto from "crypto";
+import { manifestFileIn } from "../utils/project";
+import { projectStatePath, projectStateWritePath, userConfigPath } from "../utils/project-files";
 
 /**
  * Who is reporting, and where that is remembered.
@@ -10,9 +11,9 @@ import crypto from "crypto";
  * them would make the answers wrong:
  *
  *  - `machineId` — one developer's machine. Lives beside the cloud credentials
- *    in `~/.rebase/`, so it survives across every project they scaffold.
+ *    in `~/.corabase/`, so it survives across every project they scaffold.
  *  - `projectId` — one *checkout*. Lives in the project's gitignored
- *    `.rebase/`, in a file of its own, `telemetry-project.json`, so it lasts
+ *    `.corabase/`, in a file of its own, `telemetry-project.json`, so it lasts
  *    as long as the checkout does.
  *
  * Without the split, a developer trying five templates in an afternoon reads as
@@ -23,7 +24,7 @@ import crypto from "crypto";
  *
  * `corabase.json` is checked in, and a stable identifier sitting in a public
  * repository is a correlation handle for anyone who finds it — it ties a named
- * organisation to whatever that id did. `.rebase/` is gitignored, so the id
+ * organisation to whatever that id did. `.corabase/` is gitignored, so the id
  * stays on the machine that generated it. It also makes the unit honest: what
  * is being counted is a developer working on a project, not the project.
  *
@@ -51,7 +52,7 @@ export type TelemetryConfig = {
 };
 
 export function configPath(): string {
-    return path.join(os.homedir(), ".rebase", "telemetry.json");
+    return userConfigPath("telemetry.json");
 }
 
 export function readConfig(): TelemetryConfig {
@@ -99,7 +100,7 @@ machineId });
     return machineId;
 }
 
-/** Where a checkout keeps its id, under the project's gitignored `.rebase/`. */
+/** Where a checkout keeps its id, under the project's gitignored `.corabase/`. */
 export const PROJECT_ID_FILE = "telemetry-project.json";
 
 /**
@@ -107,34 +108,34 @@ export const PROJECT_ID_FILE = "telemetry-project.json";
  *
  * The directory is created when it is missing, but **only** where a
  * `corabase.json` proves this really is a project root. An earlier version
- * required `.rebase/` to already exist, on the assumption that `cora init`
+ * required `.corabase/` to already exist, on the assumption that `cora init`
  * created it — it does not. It is written only when a scaffold is linked to
  * Corabase Cloud, so every self-hosted project reported no `projectId` at all,
  * for ever. That silently broke the funnel this id exists for, on exactly the
  * population the telemetry is meant to learn about.
  *
- * The `corabase.json` check is what keeps the fix from being "scatter `.rebase/`
+ * The `corabase.json` check is what keeps the fix from being "scatter `.corabase/`
  * wherever a command happens to run": no manifest, no project, no directory,
  * and the event simply reports no project.
  *
  * A file of its own, written by nothing else. The id used to be a key in
- * `.rebase/state.json`, which is the dev server's runtime file: rewritten
+ * `.corabase/state.json`, which is the dev server's runtime file: rewritten
  * from scratch on every start and deleted on every shutdown. So every
  * restart of `cora dev` minted a new id, and one checkout read as a new
  * project each time — the error this split exists to prevent, by another way.
  */
 export function ensureProjectId(projectRoot: string): string | undefined {
-    if (!(fs.existsSync(path.join(projectRoot, "corabase.json")) || fs.existsSync(path.join(projectRoot, "rebase.json")))) return undefined;
+    if (!manifestFileIn(projectRoot)) return undefined;
 
-    const dir = path.join(projectRoot, ".rebase");
+    const existing = projectStatePath(projectRoot, PROJECT_ID_FILE);
+    if (fs.existsSync(existing)) return readProjectId(existing);
+
+    const file = projectStateWritePath(projectRoot, PROJECT_ID_FILE);
     try {
-        fs.mkdirSync(dir, { recursive: true });
+        fs.mkdirSync(path.dirname(file), { recursive: true });
     } catch {
         return undefined;
     }
-
-    const file = path.join(dir, PROJECT_ID_FILE);
-    if (fs.existsSync(file)) return readProjectId(file);
 
     const projectId = crypto.randomUUID();
     try {

@@ -46,7 +46,7 @@ import { fakeCloudClient } from "../../../test/helpers/cloud-client";
 import { CREATE_NEW_PROJECT, resolveDeployProjectRef } from "./link";
 
 function argv(...words: string[]): string[] {
-    return ["/usr/bin/node", "/x/y/rebase.js", "cloud", "deploy", ...words];
+    return ["/usr/bin/node", "/x/y/cora.js", "cloud", "deploy", ...words];
 }
 
 const existing = [{ id: "35e08cdc", name: "Shop", subdomain: "shop", organization: "org_1" }];
@@ -63,8 +63,8 @@ afterEach(() => {
 
 beforeEach(() => {
     vi.clearAllMocks();
-    // A scaffold that has never been linked: its own root, no .rebase/.
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-deploy-unlinked-"));
+    // A scaffold that has never been linked: its own root, no .corabase/.
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-deploy-unlinked-"));
     fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "fresh", scripts: { deploy: "cora cloud deploy" } }));
     process.chdir(dir);
     output = [];

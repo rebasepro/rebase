@@ -1,7 +1,7 @@
 /**
  * Ctrl-C at an `init` prompt, and the refusals `init` raises itself.
  *
- * `bin/rebase.js` prints every failure as `✗ <message>` and then "Re-run with
+ * `bin/cora.js` prints every failure as `✗ <message>` and then "Re-run with
  * --debug for the stack trace." A cancelled prompt reached it as inquirer's
  * `ExitPromptError` — `✗ User force closed the prompt with SIGINT`, an error,
  * then the hint — when nothing had gone wrong at all: Ctrl-C exits quietly,
@@ -34,8 +34,8 @@ let errors: string[];
 let wasTTY: boolean | undefined;
 
 beforeEach(() => {
-    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-init-cancel-home-")));
-    workdir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-init-cancel-")));
+    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-init-cancel-home-")));
+    workdir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-init-cancel-")));
     cwd = process.cwd();
     process.chdir(workdir);
     vi.spyOn(os, "homedir").mockReturnValue(home);

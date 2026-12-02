@@ -12,7 +12,7 @@ import os from "os";
 import path from "path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-push-dev-note-"));
+const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-push-dev-note-"));
 const DATABASE_URL = "postgres://u:p@127.0.0.1:5432/shop";
 
 vi.mock("../utils/project", async importOriginal => ({
@@ -24,7 +24,7 @@ vi.mock("../utils/project", async importOriginal => ({
     readEnvFile: () => ({ DATABASE_URL }),
     resolveTsx: () => "/bin/true",
     getActiveBackendPlugin: () => "@corabase/server-postgres",
-    resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.js"
+    resolvePluginCliScript: () => "/tmp/corabase-test-plugin-cli.js"
 }));
 
 vi.mock("execa", () => ({ execa: vi.fn(async () => ({ exitCode: 0 })) }));
@@ -45,13 +45,13 @@ vi.mock("../dev-db/prepare", () => ({
 
 import { dbCommand, runDriverDbCommand } from "./db";
 
-const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
+const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/cora", ...line];
 
 let printed: string[];
 
 function writeDevRun(database: string): void {
-    fs.mkdirSync(path.join(ROOT, ".rebase"), { recursive: true });
-    fs.writeFileSync(path.join(ROOT, ".rebase", "dev.json"), JSON.stringify({
+    fs.mkdirSync(path.join(ROOT, ".corabase"), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, ".corabase", "dev.json"), JSON.stringify({
         pid: process.pid,
         database,
         backendUrl: "http://localhost:3082",
@@ -68,7 +68,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.restoreAllMocks();
-    fs.rmSync(path.join(ROOT, ".rebase"), { recursive: true, force: true });
+    fs.rmSync(path.join(ROOT, ".corabase"), { recursive: true, force: true });
 });
 
 afterAll(() => fs.rmSync(ROOT, { recursive: true, force: true }));

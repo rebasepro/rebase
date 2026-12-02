@@ -20,8 +20,8 @@
  *      which any member with log access holds.
  *   2. `--url <server>` — a server the developer names.
  *   3. `CORABASE_BASE_URL`, in the shell or in `.env`.
- *   4. The `cora dev` this checkout is running (`.rebase/dev.json`, else
- *      `.rebase/state.json`, while the pid it names is alive).
+ *   4. The `cora dev` this checkout is running (`.corabase/dev.json`, else
+ *      `.corabase/state.json`, while the pid it names is alive).
  *
  * Nothing else: an address the CLI only guessed is one it would hand the
  * service key to without knowing whose server answers.
@@ -36,8 +36,8 @@
  * same three flags skip the proxy and go to the app's public address directly.
  */
 import fs from "fs";
-import os from "os";
 import path from "path";
+import { freshestProjectPath, projectStatePath, userConfigPath } from "./project-files";
 import chalk from "chalk";
 
 import { findProjectRoot, readEnvFile } from "./project";
@@ -126,7 +126,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  *
  * In order: `CORABASE_BASE_URL` in the shell or in `.env`, then this
  * project's running backend ({@link runningBackend}): the port the running
- * `cora dev` recorded for its backend, else the `.rebase/state.json` the
+ * `cora dev` recorded for its backend, else the `.corabase/state.json` the
  * backend writes when it binds — each only while the pid it names is alive,
  * because a process that was killed leaves its file behind. `.env`'s `PORT`
  * was once the fallback, and every scaffold writes `PORT=3001`: with
@@ -153,9 +153,9 @@ export function resolveBackendAddress(env: Record<string, string>, projectRoot: 
     };
 }
 
-/** The slug of the cloud project `.rebase/cloud.json` links, when `url` is its address. */
+/** The slug of the cloud project `.corabase/cloud.json` links, when `url` is its address. */
 function linkedCloudProjectAt(projectRoot: string, url: string): string | undefined {
-    const link = readJsonFile(path.join(projectRoot, ".rebase", "cloud.json"));
+    const link = readJsonFile(projectStatePath(projectRoot, "cloud.json"));
     if (!isRecord(link) || link.mode === "direct" || typeof link.apiUrl !== "string") return undefined;
     const bare = (u: string) => u.trim().replace(/\/+$/, "");
     if (bare(link.apiUrl) !== bare(url)) return undefined;
@@ -185,9 +185,10 @@ function readJsonFile(file: string): unknown {
     }
 }
 
-/** What `.rebase/state.json` says about the backend that wrote it, or null. */
+/** What `.corabase/state.json` (or a legacy `.rebase/state.json`) says about the backend that wrote it, or null. */
 function readBackendState(projectRoot: string): { url: string; pid: number } | null {
-    const parsed = readJsonFile(path.join(projectRoot, ".rebase", "state.json"));
+    const stateFile = freshestProjectPath(projectRoot, "stateDir", "state.json");
+    const parsed = stateFile ? readJsonFile(stateFile) : null;
     if (!isRecord(parsed) || typeof parsed.pid !== "number" || !Number.isInteger(parsed.pid) || parsed.pid <= 0) return null;
     const url = typeof parsed.baseUrl === "string" && parsed.baseUrl.trim()
         ? parsed.baseUrl.trim()
@@ -214,14 +215,14 @@ interface SessionsFile {
 }
 
 /**
- * `~/.rebase/sessions.json`: the person sessions `cora auth login` keeps,
+ * `~/.corabase/sessions.json`: the person sessions `cora auth login` keeps,
  * keyed by server origin. Never the project directory — a token there is one
  * `git add .` from a repository — and never the cloud credentials file, which
  * holds control-plane sessions a different command family manages.
  * `CORABASE_SESSIONS_FILE` moves it, for tests.
  */
 export function sessionsPath(): string {
-    return process.env.CORABASE_SESSIONS_FILE || path.join(os.homedir(), ".rebase", "sessions.json");
+    return process.env.CORABASE_SESSIONS_FILE || userConfigPath("sessions.json");
 }
 
 function readSessions(): SessionsFile {

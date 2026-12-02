@@ -23,7 +23,7 @@ describe("the pull's connections to a local database that does not answer", () =
     let dir = "";
 
     beforeEach(() => {
-        dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-pull-unanswering-"));
+        dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-pull-unanswering-"));
     });
 
     afterEach(async () => {

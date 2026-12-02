@@ -47,7 +47,7 @@ import { schemaCommand } from "./schema";
 const originalEnv = { ...process.env };
 
 beforeEach(() => {
-    project.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-introspect-db-")));
+    project.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-introspect-db-")));
     fs.mkdirSync(path.join(project.root, "backend"));
     fs.writeFileSync(path.join(project.root, "corabase.json"), "{}");
     fs.writeFileSync(path.join(project.root, "docker-compose.yml"), [
@@ -55,7 +55,7 @@ beforeEach(() => {
         "  db:",
         "    image: pgvector/pgvector:pg18",
         "    environment:",
-        "      POSTGRES_USER: rebase_app",
+        "      POSTGRES_USER: cora_app",
         "      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-changeme}",
         "      POSTGRES_DB: rebase",
         "    ports:",
@@ -77,7 +77,7 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
+const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/cora", ...line];
 
 describe("schema introspect", () => {
     it("reads the Postgres in Docker the last `cora dev --docker` ran on", async () => {
@@ -85,7 +85,7 @@ describe("schema introspect", () => {
 
         await schemaCommand("introspect", argv("schema", "introspect", "-o", "config/introspected"));
 
-        expect(spawned.env?.DATABASE_URL).toContain("@127.0.0.1:5433/rebase");
+        expect(spawned.env?.DATABASE_URL).toContain("@127.0.0.1:5433/corabase");
         expect(spawned.env?.CORABASE_DEV_DATABASE_KIND).toBe("docker");
         expect(ensureDocker.calls).toBe(1);
     });
@@ -93,7 +93,7 @@ describe("schema introspect", () => {
     it("follows --docker typed on the line", async () => {
         await schemaCommand("introspect", argv("schema", "introspect", "--docker"));
 
-        expect(spawned.env?.DATABASE_URL).toContain("@127.0.0.1:5433/rebase");
+        expect(spawned.env?.DATABASE_URL).toContain("@127.0.0.1:5433/corabase");
     });
 
     it("reads the database --database-url names", async () => {
@@ -123,7 +123,7 @@ describe("schema introspect", () => {
  *
  * `--data-inference` and `--no-data-inference` decide whether rows are read at
  * all — the one choice a script has to make, since without a terminal the
- * prompt is skipped — and neither `cora schema --help` nor `rebase schema
+ * prompt is skipped — and neither `cora schema --help` nor `cora schema
  * introspect --help` named them. The flags come from the driver's own spec, so
  * the next one added there fails here until a help page says it.
  */

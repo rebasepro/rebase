@@ -18,9 +18,21 @@ import fs from "fs";
 import { DEFAULT_RESOURCE_KEY, resourceEnvSuffix } from "@corabase/types";
 import net from "net";
 import path from "path";
+import { PROJECT_STATE_DIR, projectStatePath } from "../utils/project-files";
 
 /** Everything under here is generated and gitignored. */
-export const DEV_DB_DIR = ".rebase";
+export const DEV_DB_DIR = PROJECT_STATE_DIR;
+/** The first line the daemon's identity socket answers with, before its token. */
+export const DAEMON_GREETING = "corabase-dev-db";
+
+/** The greeting a daemon started by an older CLI answers with; still recognised. */
+export const LEGACY_DAEMON_GREETING = "rebase-dev-db";
+
+/** Whether `line` is a daemon's greeting carrying `token`, under either name. */
+export function isDaemonGreeting(line: string, token: string): boolean {
+    return line === `${DAEMON_GREETING} ${token}` || line === `${LEGACY_DAEMON_GREETING} ${token}`;
+}
+
 /** PGlite's own data directory. Deleting it is what `--reset` means. */
 export const DATA_DIR_NAME = "pgdata";
 /** The record the daemon writes once it is accepting connections. */
@@ -87,8 +99,14 @@ export interface DaemonState {
     cliVersion?: string;
 }
 
+/**
+ * The directory the development database lives in: `.corabase/`, or the
+ * legacy `.rebase/` while that is where its data directory is. The data
+ * directory, its lock, its state file and its log stay together, so the
+ * choice is made once, on `pgdata`.
+ */
 export function devDbDir(projectRoot: string): string {
-    return path.join(projectRoot, DEV_DB_DIR);
+    return path.dirname(projectStatePath(projectRoot, DATA_DIR_NAME));
 }
 
 export function dataDir(projectRoot: string): string {
@@ -351,7 +369,7 @@ function readRecordedPorts(projectRoot: string): Record<string, number> {
 /**
  * Remember where these databases listen, merged into what is recorded.
  *
- * Best effort: a `.rebase/` that cannot be written costs the next start its
+ * Best effort: a `.corabase/` that cannot be written costs the next start its
  * preference, not the start itself.
  */
 export function recordManagedPorts(projectRoot: string, ports: Record<string, number>): void {
@@ -383,7 +401,7 @@ export function portBindable(port: number): Promise<boolean> {
  * Stable on purpose. A backend holds the URL it was started with, and a pool
  * reconnects to the same address on its own — so a database that comes back on
  * the port it had is one a running `cora dev` recovers from without a
- * restart. It used to be whatever the operating system handed out, and a `rebase
+ * restart. It used to be whatever the operating system handed out, and a `cora
  * db stop` followed by any command that starts it again left the backend
  * dialling a port nothing listened on, answering 503 until dev was restarted.
  *

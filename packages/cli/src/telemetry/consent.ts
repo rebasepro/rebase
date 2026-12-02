@@ -157,7 +157,7 @@ export function describeState(env: NodeJS.ProcessEnv = process.env): string {
             return `${chalk.gray("disabled")} — you declined${config.decidedAt ? ` on ${config.decidedAt.slice(0, 10)}` : ""}`;
         case "do_not_track":
             return `${chalk.gray("disabled")} — the ${chalk.cyan("DO_NOT_TRACK")} environment variable is set`;
-        case "rebase_telemetry_disabled":
+        case "corabase_telemetry_disabled":
             return `${chalk.gray("disabled")} — the ${chalk.cyan("CORABASE_TELEMETRY_DISABLED")} environment variable is set`;
         case "ci":
             return `${chalk.gray("disabled")} — this looks like CI (${chalk.cyan("CI")} is set), which is never counted`;

@@ -8,7 +8,7 @@
  * the body keeps its own names — `({ row })` becomes `({ values: row })` —
  * and where a use cannot be rewritten mechanically (the props passed on
  * whole, a property of the collection the descriptor does not have) the text
- * is kept, a `// TODO(rebase-migrate):` line says what to check, and the run
+ * is kept, a `// TODO(corabase-migrate):` line says what to check, and the run
  * reports it. Nothing is rewritten to something that silently means less.
  */
 import type { ArrowFunction, FunctionExpression, Identifier, Node, ParameterDeclaration } from "ts-morph";
@@ -46,7 +46,7 @@ const DESCRIPTOR_SAFE_READS = new Set(["slug"]);
 export interface CarriedFunction {
     /** The source text, ready to print: its first line at column 0. */
     text: string;
-    /** One sentence per use the codemod could not rewrite; each is also a `TODO(rebase-migrate)` line in the text. */
+    /** One sentence per use the codemod could not rewrite; each is also a `TODO(corabase-migrate)` line in the text. */
     todos: string[];
 }
 
@@ -215,8 +215,8 @@ function applyEdits(text: string, edits: Edit[], offset: number): string {
 /** Insert the TODO lines where a reader will see them: first in a block body, above an expression body. */
 function withTodos(ctx: AstContext, text: string, todos: readonly string[]): string {
     if (todos.length === 0) return text;
-    const comment = todos.map(todo => `// TODO(rebase-migrate): ${todo}`);
-    const sf = ctx.project.createSourceFile(`/__rebase_migrate__/todo-${scratchCounter++}.ts`, `const __hook = ${text};`, { overwrite: true });
+    const comment = todos.map(todo => `// TODO(corabase-migrate): ${todo}`);
+    const sf = ctx.project.createSourceFile(`/__corabase_migrate__/todo-${scratchCounter++}.ts`, `const __hook = ${text};`, { overwrite: true });
     const offset = "const __hook = ".length;
     try {
         const initializer = sf.getVariableDeclarationOrThrow("__hook").getInitializerOrThrow();
@@ -249,7 +249,7 @@ function withTodos(ctx: AstContext, text: string, todos: readonly string[]): str
 export function carryHook(ctx: AstContext, member: Member, hook: string, options: { collectionIsValue?: boolean } = {}): CarriedFunction {
     const text = memberFunctionText(ctx, member);
     const renames: PropRenames = { ...renamesFor(hook), ...(options.collectionIsValue ? { collectionIsValue: true } : {}) };
-    const sf = ctx.project.createSourceFile(`/__rebase_migrate__/hook-${scratchCounter++}.ts`, `const __hook = ${text};`, { overwrite: true });
+    const sf = ctx.project.createSourceFile(`/__corabase_migrate__/hook-${scratchCounter++}.ts`, `const __hook = ${text};`, { overwrite: true });
     const offset = "const __hook = ".length;
     const todos: string[] = [];
     try {

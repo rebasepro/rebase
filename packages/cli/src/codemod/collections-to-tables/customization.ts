@@ -611,7 +611,7 @@ function flattenDynamicProps(plan: PlanContext, builder: Builder, target: Record
     const located = locate(plan, builder.entry, segments);
     if (located.member) {
         // Written inline: rewrite the printed text (a scratch file of it, so a `const` it reads is not in scope and refuses).
-        const scratch = plan.ast.project.createSourceFile(`/__rebase_migrate__/dynamic-props-${builder.name.identifier}.ts`, `const __builder = ${printed.text};`, { overwrite: true });
+        const scratch = plan.ast.project.createSourceFile(`/__corabase_migrate__/dynamic-props-${builder.name.identifier}.ts`, `const __builder = ${printed.text};`, { overwrite: true });
         try {
             const fn = unwrap(plan.ast, scratch.getVariableDeclarationOrThrow("__builder").getInitializerOrThrow());
             const rewrite = rewriteDynamicProps(plan.ast, fn, scratch, [fn]);

@@ -82,10 +82,10 @@ describe("devWatchArgs", () => {
     const paths = { CORABASE_DEV_FUNCTIONS: "backend/functions", CORABASE_DEV_CRONS: "backend/crons" };
 
     it("hands the schema directory to dev, and watches the trigger instead", () => {
-        const args = devWatchArgs("/srv/app", paths, "entry.mjs", "/tmp/rebase-dev/x/restart");
+        const args = devWatchArgs("/srv/app", paths, "entry.mjs", "/tmp/corabase-dev/x/restart");
         const pairs = (flag: string) => args.flatMap((a, i) => (a === flag ? [args[i + 1]] : []));
         expect(pairs("--exclude")).toContain("/srv/app/backend/schema/**");
-        expect(pairs("--include")).toContain("/tmp/rebase-dev/x/restart");
+        expect(pairs("--include")).toContain("/tmp/corabase-dev/x/restart");
         // backend/resources.ts and the rest are imported, so tsx restarts on them itself.
         expect(pairs("--exclude")).not.toContain("/srv/app/backend/**");
         expect(args.at(-1)).toBe("entry.mjs");
@@ -111,7 +111,7 @@ describe("devWatchArgs", () => {
      * is that sibling now.
      */
     it("gives every included directory tsx's default ignores, as absolute globs", () => {
-        for (const trigger of ["/tmp/rebase-dev/x/restart", null]) {
+        for (const trigger of ["/tmp/corabase-dev/x/restart", null]) {
             const args = devWatchArgs("/srv/app", paths, "entry.mjs", trigger);
             const excludes = args.flatMap((a, i) => (a === "--exclude" ? [args[i + 1]] : []));
             for (const dir of devWatchIncludes("/srv/app", paths)) {
@@ -127,7 +127,7 @@ describe("devWatchArgs", () => {
     });
 
     it("does not restart on dependency churn or a dotfile in a directory outside backend/, under the real tsx", async () => {
-        const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-dev-watch-scope-")));
+        const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-dev-watch-scope-")));
         const tsxCli = createRequire(import.meta.url).resolve("tsx/cli");
         const moved = { CORABASE_DEV_FUNCTIONS: "services/functions" };
         try {
@@ -184,7 +184,7 @@ describe("devWatchArgs", () => {
         expect(devWatchArgs("/srv/app", paths, "entry.mjs", null, "/srv/app/.env"))
             .toEqual(expect.arrayContaining(["--include", "/srv/app/.env"]));
 
-        const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-dev-watch-env-")));
+        const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-dev-watch-env-")));
         const tsxCli = createRequire(import.meta.url).resolve("tsx/cli");
         try {
             fs.mkdirSync(path.join(root, "backend"));
@@ -227,7 +227,7 @@ describe("devWatchArgs", () => {
 
     it("puts the trigger where tsx is willing to watch it", () => {
         // tsx ignores every path with a dot-named segment, so a trigger under
-        // `.rebase/` would never fire and the backend would never restart.
+        // `.corabase/` would never fire and the backend would never restart.
         const trigger = devRestartTrigger("/srv/app");
         expect(trigger).not.toBeNull();
         expect(trigger!.split(path.sep).filter(Boolean).some(segment => segment.startsWith("."))).toBe(false);
@@ -239,7 +239,7 @@ describe("devWatchArgs", () => {
         // The arguments are only half of it: the claim is about what tsx does
         // with them — that `--exclude` beats its own dependency tracking — so
         // run it.
-        const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-dev-watch-")));
+        const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-dev-watch-")));
         // Resolved the way `dev-crash-marker.test.ts` does it. tsx is the
         // root's devDependency, not this package's, so a clean install has no
         // `packages/cli/node_modules/.bin/tsx`: spawning that path failed, and
@@ -305,7 +305,7 @@ describe("devWatchArgs", () => {
 describe.skipIf(process.platform === "win32")("backendWatchCommand", () => {
     let root: string;
     beforeEach(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-dev-quote-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-dev-quote-"));
     });
     afterEach(() => {
         fs.rmSync(root, { recursive: true, force: true });
@@ -396,7 +396,7 @@ describe("resolveStartPort", () => {
     let savedPortEnv: string | undefined;
 
     beforeEach(() => {
-        projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-dev-port-"));
+        projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-dev-port-"));
         savedPortEnv = process.env.PORT;
         delete process.env.PORT;
     });
@@ -604,7 +604,7 @@ describe("the dev help and the dev flag spec", () => {
 
         // eslint-disable-next-line no-control-regex
         const help = printed.join("\n").replace(/\x1b\[[0-9;]*m/g, "");
-        for (const [, key, value] of help.matchAll(/(\w+): "([^"]*)"\)? in rebase\.json/g)) {
+        for (const [, key, value] of help.matchAll(/(\w+): "([^"]*)"\)? in corabase\.json/g)) {
             const { manifest } = validateManifest({ corabase: "^1", apps: {}, [key]: value });
             expect(manifest && key in manifest, `--help names "${key}" in corabase.json, which the manifest drops`).toBe(true);
         }
@@ -614,7 +614,7 @@ describe("the dev help and the dev flag spec", () => {
     it("reads --no-db in exactly one place", () => {
         // The flag used to be read twice: once to disable the preflight, once
         // not at all for the managed database, which starts on the *other*
-        // branch. So `cora dev --no-db` wrote .rebase/pglite/, booted a
+        // branch. So `cora dev --no-db` wrote .corabase/pglite/, booted a
         // daemon and served against it — the one database a scaffolded project
         // would otherwise get, started by the flag that asks for none. Two
         // reads of the same flag are two things that have to agree; one is not.
@@ -649,7 +649,7 @@ describe("the dev help and the dev flag spec", () => {
         expect(help).toContain("Which port");
         expect(help).toContain("PORT");
         expect(help).toContain("in the shell environment");
-        expect(help).toContain(".rebase-dev-port");
+        expect(help).toContain(".corabase-dev-port");
         // The distinction the doc was missing, stated where the flag is read.
         expect(help).toMatch(/PORT.* in the project's \.env is .*not.* read here/);
     });
@@ -730,7 +730,7 @@ describe("schemaPushArgv", () => {
      * above in the same transcript.
      */
     it("names the database the preflight resolved", () => {
-        const url = "postgresql://rebase_app:pw@127.0.0.1:5435/rebase";
+        const url = "postgresql://cora_app:pw@127.0.0.1:5435/corabase";
 
         expect(schemaPushArgv(url)).toEqual(["node", "cora", "db", "push", "--database-url", url]);
     });

@@ -20,9 +20,9 @@
  *   claimed: a claim hands it over and it stops expiring; see {@link requestAppKey}.
  *   With `--no-deploy`, or a deploy that failed, the next `cora cloud deploy`
  *   that succeeds asks for it instead; see {@link mintMissingAppKey}.
- * - `.rebase/cloud.json`: the link, so every `cora cloud` command in this
+ * - `.corabase/cloud.json`: the link, so every `cora cloud` command in this
  *   directory acts on the project.
- * - `~/.rebase/credentials.json`: the project's token and claim link. Not the
+ * - `~/.corabase/credentials.json`: the project's token and claim link. Not the
  *   repository: see `EphemeralGrant` in `context.ts` for why neither may go in
  *   `.env` or the link file. `cora cloud` commands in a directory linked to
  *   the project pick the token up from there by themselves.

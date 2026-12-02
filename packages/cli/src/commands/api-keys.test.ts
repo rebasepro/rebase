@@ -9,7 +9,7 @@
  *   cora api-keys create --debug …      → a key named "--debug"
  *   cora --debug api-keys revoke <id>   → revokes the key named "revoke"
  *
- * None of these are hypothetical: `--debug` is what `bin/rebase.js` prints
+ * None of these are hypothetical: `--debug` is what `bin/cora.js` prints
  * after every failure as the thing to re-run with, so it is the likeliest token
  * to be appended to a command that has just failed — and on `create` it names a
  * credential that is then handed out.
@@ -28,8 +28,8 @@ import { CorabaseApiError } from "@corabase/client";
 
 /** The project the commands see. A test that needs another one swaps it and puts it back. */
 const project = vi.hoisted(() => ({
-    root: "/nonexistent/rebase-api-keys-test",
-    env: { SERVICE_KEY: "svc_test_key", CORABASE_BASE_URL: "http://rebase.test" } as Record<string, string>
+    root: "/nonexistent/corabase-api-keys-test",
+    env: { SERVICE_KEY: "svc_test_key", CORABASE_BASE_URL: "http://corabase.test" } as Record<string, string>
 }));
 
 vi.mock("../utils/project", async importOriginal => {
@@ -39,7 +39,7 @@ vi.mock("../utils/project", async importOriginal => {
         requireProjectRoot: () => project.root,
         // The commands find the project through the shared target module; a
         // test that chdirs into a real project (the hint tests) gets the real lookup.
-        findProjectRoot: (start?: string) => (project.root === "/nonexistent/rebase-api-keys-test" && start === undefined
+        findProjectRoot: (start?: string) => (project.root === "/nonexistent/corabase-api-keys-test" && start === undefined
             ? actual.findProjectRoot() ?? project.root
             : project.root),
         readEnvFile: () => project.env
@@ -65,7 +65,7 @@ import {
 
 /** A full `process.argv`, the way `cli.ts` hands it to a command. */
 function argv(...line: string[]): string[] {
-    return ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
+    return ["/usr/bin/node", "/usr/local/bin/cora", ...line];
 }
 
 // eslint-disable-next-line no-control-regex
@@ -252,7 +252,7 @@ describe("describeFailure", () => {
             "A key cannot hold more than the account creating it, and you do not hold logs:read.",
             { status: 403, code: "SCOPE_EXCEEDS_CREATOR", details: { scopes: ["logs:read"] } }
         );
-        expect(plain(describeFailure("Failed to create API key", error, "http://rebase.test")))
+        expect(plain(describeFailure("Failed to create API key", error, "http://corabase.test")))
             .toBe("✗ Failed to create API key — SCOPE_EXCEEDS_CREATOR (403): A key cannot hold more than the account creating it, and you do not hold logs:read.");
     });
 
@@ -262,7 +262,7 @@ describe("describeFailure", () => {
             code: "UNKNOWN_SCOPE_TARGET",
             details: { scopes: ["data:read:pots"], collections: ["posts", "authors"], buckets: ["default"], functions: [] }
         });
-        const text = plain(describeFailure("Failed to create API key", error, "http://rebase.test"));
+        const text = plain(describeFailure("Failed to create API key", error, "http://corabase.test"));
         expect(text).toContain("UNKNOWN_SCOPE_TARGET (400)");
         expect(text).toContain("Tables: posts, authors");
         expect(text).toContain("Buckets: default");
@@ -276,19 +276,19 @@ describe("describeFailure", () => {
     it("names the variable the key came from when the server refuses it", () => {
         const error = new CorabaseApiError("Invalid token", { status: 401, code: "UNAUTHORIZED" });
 
-        expect(plain(describeFailure("Failed to list API keys", error, "http://rebase.test")))
-            .toContain("The server at http://rebase.test did not accept CORABASE_SERVICE_KEY from .env");
-        expect(plain(describeFailure("Failed to list API keys", error, "http://rebase.test", "SERVICE_KEY")))
+        expect(plain(describeFailure("Failed to list API keys", error, "http://corabase.test")))
+            .toContain("The server at http://corabase.test did not accept CORABASE_SERVICE_KEY from .env");
+        expect(plain(describeFailure("Failed to list API keys", error, "http://corabase.test", "SERVICE_KEY")))
             .toContain("did not accept SERVICE_KEY from .env");
     });
 
     it("asks whether the server is running when there was no answer", () => {
-        const error = new CorabaseApiError("Could not reach the server at http://rebase.test/api/admin/api-keys: fetch failed", {
+        const error = new CorabaseApiError("Could not reach the server at http://corabase.test/api/admin/api-keys: fetch failed", {
             status: 0,
             code: "NETWORK_ERROR"
         });
-        expect(plain(describeFailure("Failed to list API keys", error, "http://rebase.test")))
-            .toContain("Is the Corabase server running at http://rebase.test?");
+        expect(plain(describeFailure("Failed to list API keys", error, "http://corabase.test")))
+            .toContain("Is the Corabase server running at http://corabase.test?");
     });
 
     it("names the port `cora dev` used, not only the PORT in .env", () => {
@@ -298,8 +298,8 @@ describe("describeFailure", () => {
         const cwd = process.cwd();
         try {
             fs.writeFileSync(path.join(project, "corabase.json"), "{}");
-            fs.mkdirSync(path.join(project, ".rebase"));
-            fs.writeFileSync(path.join(project, ".rebase", "state.json"), JSON.stringify({ port: 3732 }));
+            fs.mkdirSync(path.join(project, ".corabase"));
+            fs.writeFileSync(path.join(project, ".corabase", "state.json"), JSON.stringify({ port: 3732 }));
             process.chdir(project);
             const error = new CorabaseApiError("Could not reach the server: fetch failed", { status: 0, code: "NETWORK_ERROR" });
 
@@ -385,7 +385,7 @@ describe("the commands against a server", () => {
 
         expect(sent).toHaveLength(1);
         expect(sent[0].method).toBe("POST");
-        expect(sent[0].url).toBe("http://rebase.test/api/admin/api-keys");
+        expect(sent[0].url).toBe("http://corabase.test/api/admin/api-keys");
         expect(sent[0].authorization).toBe("Bearer svc_test_key");
         expect(sent[0].body).toEqual({
             name: "Blog CI",
@@ -406,8 +406,8 @@ describe("the commands against a server", () => {
         await apiKeysCommand("create", argv("api-keys", "create", "Ops", "--full-access"));
 
         expect(sent.map(r => `${r.method} ${r.url}`)).toEqual([
-            "GET http://rebase.test/api/auth/scopes",
-            "POST http://rebase.test/api/admin/api-keys"
+            "GET http://corabase.test/api/auth/scopes",
+            "POST http://corabase.test/api/admin/api-keys"
         ]);
         expect(sent[1].body).toEqual({
             name: "Ops",
@@ -444,7 +444,7 @@ describe("the commands against a server", () => {
 
         await apiKeysCommand("list", argv("api-keys", "list"));
 
-        expect(sent[0].url).toBe("http://rebase.test/api/admin/api-keys");
+        expect(sent[0].url).toBe("http://corabase.test/api/admin/api-keys");
         const out = plain(printed);
         expect(out).toMatch(/Blog CI[\s\S]*Kind:\s+service[\s\S]*Scopes:\s+data:read:posts, data:write:posts[\s\S]*Roles:\s+service\n/);
         expect(out).toMatch(/Ops[\s\S]*Scopes:\s+logs:read[\s\S]*Roles:\s+service, admin/);
@@ -455,7 +455,7 @@ describe("the commands against a server", () => {
 
         await apiKeysCommand("get", argv("api-keys", "get", "key 1/x"));
 
-        expect(sent[0].url).toBe("http://rebase.test/api/admin/api-keys/key%201%2Fx");
+        expect(sent[0].url).toBe("http://corabase.test/api/admin/api-keys/key%201%2Fx");
         expect(plain(printed)).toMatch(/Scopes:\s+data:read:posts/);
     });
 
@@ -464,7 +464,7 @@ describe("the commands against a server", () => {
 
         await apiKeysCommand("revoke", argv("api-keys", "revoke", "key_1", "--yes"));
 
-        expect(sent.map(r => `${r.method} ${r.url}`)).toEqual(["DELETE http://rebase.test/api/admin/api-keys/key_1"]);
+        expect(sent.map(r => `${r.method} ${r.url}`)).toEqual(["DELETE http://corabase.test/api/admin/api-keys/key_1"]);
     });
 
     it("revoke asks first, and refuses with no terminal to ask on", async () => {
@@ -481,7 +481,7 @@ describe("the commands against a server", () => {
 
         await apiKeysCommand("update", argv("api-keys", "update", "key_1", "--scopes", "data:read:posts"));
 
-        expect(sent.map(r => `${r.method} ${r.url}`)).toEqual(["PUT http://rebase.test/api/admin/api-keys/key_1"]);
+        expect(sent.map(r => `${r.method} ${r.url}`)).toEqual(["PUT http://corabase.test/api/admin/api-keys/key_1"]);
         expect(sent[0].body).toEqual({ scopes: ["data:read:posts"] });
     });
 
@@ -493,7 +493,7 @@ describe("the commands against a server", () => {
 
         await apiKeysCommand("scopes", argv("api-keys", "scopes"));
 
-        expect(sent[0].url).toBe("http://rebase.test/api/auth/scopes");
+        expect(sent[0].url).toBe("http://corabase.test/api/auth/scopes");
         expect(plain(printed)).toMatch(/✓ data:read\s+Read data/);
     });
 });
@@ -569,10 +569,10 @@ describe("resolveBackendAddress", () => {
         else process.env.CORABASE_BASE_URL = originalBaseUrl;
     });
 
-    /** `.rebase/state.json`, as the backend writes it when it binds. */
+    /** `.corabase/state.json`, as the backend writes it when it binds. */
     function writeState(state: Record<string, unknown>): void {
-        fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
-        fs.writeFileSync(path.join(root, ".rebase", "state.json"), JSON.stringify(state));
+        fs.mkdirSync(path.join(root, ".corabase"), { recursive: true });
+        fs.writeFileSync(path.join(root, ".corabase", "state.json"), JSON.stringify(state));
     }
 
     /** A pid nothing runs under: a child that has already exited. */
@@ -596,7 +596,7 @@ describe("resolveBackendAddress", () => {
     it("refuses an address whose server has stopped, and names it", () => {
         // What the tester's checkout held after `cora dev` was stopped.
         writeState({ port: 3732, baseUrl: "http://localhost:3732", pid: deadPid() });
-        fs.writeFileSync(path.join(root, ".rebase-dev-url"), "http://localhost:3732");
+        fs.writeFileSync(path.join(root, ".corabase-dev-url"), "http://localhost:3732");
 
         const address = resolveBackendAddress({ PORT: "3001" }, root);
 
@@ -604,9 +604,9 @@ describe("resolveBackendAddress", () => {
         expect(address.url === null ? address.reason : "").toContain("http://localhost:3732");
     });
 
-    it("does not take `.rebase-dev-url` alone as proof that anything is serving", () => {
+    it("does not take `.corabase-dev-url` alone as proof that anything is serving", () => {
         // A `cora dev` that was killed leaves it behind.
-        fs.writeFileSync(path.join(root, ".rebase-dev-url"), "http://localhost:3732");
+        fs.writeFileSync(path.join(root, ".corabase-dev-url"), "http://localhost:3732");
 
         expect(resolveBackendAddress({}, root).url).toBeNull();
     });
@@ -620,27 +620,27 @@ describe("resolveBackendAddress", () => {
             .toEqual({ url: "http://shell.local:9000", source: "configured" });
     });
 
-    /** `.rebase/cloud.json`, as `cora cloud init --claim` writes it. */
+    /** `.corabase/cloud.json`, as `cora cloud init --claim` writes it. */
     function writeCloudLink(apiUrl: string): void {
-        fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
-        fs.writeFileSync(path.join(root, ".rebase", "cloud.json"), JSON.stringify({
+        fs.mkdirSync(path.join(root, ".corabase"), { recursive: true });
+        fs.writeFileSync(path.join(root, ".corabase", "cloud.json"), JSON.stringify({
             url: "https://cp.example", projectId: "proj_eph", slug: "todo-x", apiUrl
         }));
     }
 
     it("says so when `.env`'s address is the cloud project `init --claim` linked, not one the developer chose", () => {
-        writeCloudLink("https://todo-x.rebase.website");
-        const address = resolveBackendAddress({ CORABASE_BASE_URL: "https://todo-x.rebase.website/" }, root);
+        writeCloudLink("https://todo-x.corabase.net");
+        const address = resolveBackendAddress({ CORABASE_BASE_URL: "https://todo-x.corabase.net/" }, root);
 
-        expect(address).toMatchObject({ url: "https://todo-x.rebase.website/", cloudProject: "todo-x" });
+        expect(address).toMatchObject({ url: "https://todo-x.corabase.net/", cloudProject: "todo-x" });
         expect(cloudTargetNote(address)).toContain("CORABASE_BASE_URL in .env is the address of cloud project todo-x");
     });
 
     it("says nothing when the address was set in the shell, or is not the linked project's", () => {
-        writeCloudLink("https://todo-x.rebase.website");
+        writeCloudLink("https://todo-x.corabase.net");
         expect(cloudTargetNote(resolveBackendAddress({ CORABASE_BASE_URL: "http://api.local:8080" }, root))).toBeUndefined();
 
-        process.env.CORABASE_BASE_URL = "https://todo-x.rebase.website";
+        process.env.CORABASE_BASE_URL = "https://todo-x.corabase.net";
         expect(cloudTargetNote(resolveBackendAddress({}, root))).toBeUndefined();
     });
 });

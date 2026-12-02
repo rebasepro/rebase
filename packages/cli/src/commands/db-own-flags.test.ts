@@ -124,7 +124,7 @@ const argv = (...words: string[]) => ["node", "cora", "db", ...words];
 let printed: string[];
 
 beforeEach(() => {
-    state.root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-db-own-flags-"));
+    state.root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-db-own-flags-"));
     Object.assign(state, { prepared: 0, ensured: 0, dumped: [], restored: 0, tools: 0, stopped: 0, reset: 0 });
     printed = [];
     const capture = (...parts: unknown[]) => { printed.push(parts.map(String).join(" ")); };
@@ -221,7 +221,7 @@ describe("cora db pull refuses a flag it does not take", () => {
      * query string sent the pasted command to the background.
      */
     it("refuses --database-url without printing its password, quoted so it pastes", async () => {
-        const target = "postgresql://rebase_app:s3cret@127.0.0.1:5508/u3?sslmode=disable&application_name=x";
+        const target = "postgresql://cora_app:s3cret@127.0.0.1:5508/u3?sslmode=disable&application_name=x";
 
         await expect(dbCommand("pull", argv("pull", "--from", PROD, "--database-url", target, "--yes")))
             .rejects.toEqual(new Exit(1));
@@ -229,7 +229,7 @@ describe("cora db pull refuses a flag it does not take", () => {
         const out = printed.join("\n");
         expect(out).toContain("does not take --database-url");
         expect(out).not.toContain("s3cret");
-        expect(out).toContain("cora db pull --from \"postgresql://rebase_app:***@127.0.0.1:5508/u3?sslmode=disable&application_name=x\"");
+        expect(out).toContain("cora db pull --from \"postgresql://cora_app:***@127.0.0.1:5508/u3?sslmode=disable&application_name=x\"");
         expect(out).toContain("with the password in place of ***");
         expectNothingRan();
     });

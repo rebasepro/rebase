@@ -108,7 +108,7 @@ describe("connectedClients", () => {
     /** An identity socket that answers `clients` as the daemon does, or as one from before the command. */
     function identity(token: string, reply: string): Promise<number> {
         return listen((socket) => {
-            socket.write(`rebase-dev-db ${token}\n`);
+            socket.write(`corabase-dev-db ${token}\n`);
             socket.once("data", () => socket.end(`${reply}\n`));
         });
     }

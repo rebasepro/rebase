@@ -32,7 +32,7 @@ let emitted: string[];
 
 beforeAll(async () => {
     // Real path: Vite refuses an input it reaches through the /var symlink.
-    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-vite-hashes-")));
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-vite-hashes-")));
     // Enough lazily imported modules that some of their hashes hold a `-`,
     // each over the 1 KB below which nothing is precompressed.
     const modules = Array.from({ length: 48 }, (_, index) => `page${index}`);
@@ -68,7 +68,7 @@ describe("the content hash in a Vite build's file names", () => {
     });
 
     it("leaves a suffix with no digit and no capital unhashed, as a word: a hand-written name is never pinned", () => {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-word-names-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-word-names-"));
         try {
             fs.mkdirSync(path.join(dir, "assets"));
             for (const name of ["vendor-firebase.js", "page20-_nmybtrr.js"]) {
@@ -83,7 +83,7 @@ describe("the content hash in a Vite build's file names", () => {
     });
 
     it("is found in the names the report quotes", () => {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-reported-hashes-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-reported-hashes-"));
         try {
             fs.mkdirSync(path.join(dir, "assets"));
             for (const name of REPORTED) fs.writeFileSync(path.join(dir, "assets", name), "export const value = 1;\n".repeat(200));

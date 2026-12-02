@@ -1,7 +1,7 @@
 /**
  * Every project in this repository has a resource graph that matches its code.
  *
- * `rebase.resources.json` is generated from `backend/resources.ts` (and the tables
+ * `corabase.resources.json` is generated from `backend/resources.ts` (and the tables
  * that name a bucket or a database) and committed,
  * because a host reads it to decide what to provision *before* it runs
  * anything. `cora build` rewrites it, so a project that builds is honest by
@@ -50,7 +50,7 @@ function projects() {
     return found;
 }
 
-const cli = path.join(ROOT, "packages", "cli", "bin", "rebase.js");
+const cli = path.join(ROOT, "packages", "cli", "bin", "cora.js");
 let failed = 0;
 const checked = projects();
 
@@ -75,7 +75,7 @@ if (checked.length === 0) {
 }
 
 if (failed > 0) {
-    console.error(`\n✗ ${failed} project(s) have a stale or missing rebase.resources.json.`);
+    console.error(`\n✗ ${failed} project(s) have a stale or missing corabase.resources.json.`);
     console.error("  Regenerate with `cora resources --write` in that project.\n");
     process.exit(1);
 }

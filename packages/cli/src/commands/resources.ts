@@ -74,7 +74,7 @@ function print(resources: ProjectedResource[]): void {
                 for (const [k, v] of Object.entries(r.options)) bits.push(chalk.gray(`${k}=${String(v)}`));
             }
             // Marked, not hidden: a declared resource is recorded in
-            // `rebase.resources.json` for a host to provision, and an implicit
+            // `corabase.resources.json` for a host to provision, and an implicit
             // one is a default the runtime supplies regardless.
             if (r.implicit) bits.push(chalk.gray("implicit"));
             console.log(`    ${r.key.padEnd(24)} ${bits.join(" · ")}`);

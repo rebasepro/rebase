@@ -1,5 +1,5 @@
 /**
- * `cora skills install --mcp` sets an existing project up the way `rebase
+ * `cora skills install --mcp` sets an existing project up the way `cora
  * init --agent` sets up a new one: the skills, and the Corabase MCP server in the
  * agent's own config.
  *
@@ -22,7 +22,7 @@ let printed: string[];
 
 beforeEach(() => {
     cwd = process.cwd();
-    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-skills-mcp-")));
+    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-skills-mcp-")));
     fs.writeFileSync(path.join(scratch, "corabase.json"), JSON.stringify({ corabase: "^1", apps: {} }));
     process.chdir(scratch);
     printed = [];
@@ -44,7 +44,7 @@ describe("cora skills install --mcp", () => {
     it("registers the MCP server beside the skills", async () => {
         await skillsCommand("install", ["node", "cora", "skills", "install", "--agent", "cursor", "--mcp"]);
 
-        expect(fs.existsSync(path.join(scratch, ".cursor", "rules", "rebase.mdc"))).toBe(true);
+        expect(fs.existsSync(path.join(scratch, ".cursor", "rules", "corabase.mdc"))).toBe(true);
         const config = JSON.parse(fs.readFileSync(path.join(scratch, ".cursor", "mcp.json"), "utf8"));
         expect(config.mcpServers.corabase).toBeDefined();
         expect(output()).toContain(".cursor/mcp.json");

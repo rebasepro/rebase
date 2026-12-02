@@ -17,7 +17,7 @@ let root: string;
 const stops: Array<() => void> = [];
 
 beforeEach(() => {
-    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-appears-")));
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-appears-")));
 });
 
 afterEach(() => {

@@ -27,6 +27,7 @@
  */
 import fs from "fs";
 import path from "path";
+import { renameProjectFileLiterals } from "./upgrade-project-files";
 import { execFileSync } from "child_process";
 import { isDeepStrictEqual } from "util";
 import { getPMCommands } from "./utils/package-manager";
@@ -182,7 +183,7 @@ export interface ProjectFiles {
 /**
  * Directories the walk never enters: installed packages, build output (`dist`,
  * `dist-bundle`, `dist-bundle-admin`, …) and anything hidden (`.git`,
- * `.rebase`, an editor's worktrees). None of them hold a manifest anybody
+ * `.corabase`, an editor's worktrees). None of them hold a manifest anybody
  * authored for this project, and `dist-bundle/package.json` in particular is a
  * generated copy that `cora build` rewrites anyway. They are skipped whether
  * or not git ignores them.
@@ -1390,6 +1391,17 @@ function walkForImports(name: string, dir: string): boolean {
 }
 
 /**
+ * The legacy project-file names in prose — `.rebase/state.json`,
+ * `.corabase-dev-url`, `corabase.resources.json` — as the scaffold's agent
+ * instruction files name them. Not a longer word ending in `.corabase`.
+ */
+function renameProjectFilesInProse(text: string): string {
+    return text
+        .replace(/(?<![\w-])\.rebase(?=\/|-dev-(?:url|port|secrets\.json))/g, ".corabase")
+        .replace(/(?<![\w.-])rebase\.resources\.json/g, "corabase.resources.json");
+}
+
+/**
  * Rewrite every `@rebasepro/…` specifier in the project's own source to
  * `@corabase/…`: the packages were renamed with Corabase (2026-11-30), and an
  * upgrade that moved the pins but left the imports would leave the project
@@ -1397,9 +1409,14 @@ function walkForImports(name: string, dir: string): boolean {
  * and `tsconfig*.json` / `jsconfig*.json`, for `paths`; so are the agent
  * instruction files ({@link AGENT_INSTRUCTION_FILES}), where only the scope
  * changes, whatever else they say and whether or not skills are installed.
- * Returns the files
- * changed (or that would change, under `dryRun`), relative to the project root
- * with forward slashes.
+ *
+ * The project files `cora upgrade` renames (`.rebase/` to `.corabase/`,
+ * `.rebase-dev-url` to `.corabase-dev-url`, ...) follow in the same files:
+ * as string literals in source, which is how a scaffold's `scripts/seed.ts`
+ * reads `.corabase-dev-url`, and in the instruction files' prose.
+ *
+ * Returns the files changed (or that would change, under `dryRun`), relative
+ * to the project root with forward slashes.
  */
 export function rewriteLegacyImports(projectRoot: string, dryRun = false): string[] {
     const changed: string[] = [];
@@ -1424,10 +1441,10 @@ export function rewriteLegacyImports(projectRoot: string, dryRun = false): strin
             } catch {
                 continue;
             }
-            if (!text.includes("@rebasepro")) continue;
+            if (!/@rebasepro|rebase/.test(text)) continue;
             const next = instructions
-                ? text.replace(LEGACY_SCOPE_IN_PROSE, "@corabase")
-                : text.replace(LEGACY_SPECIFIER, (_match, quote: string | undefined, segment: string | undefined) => `${quote ?? segment ?? ""}@corabase${quote ? "/" : ""}`);
+                ? renameProjectFilesInProse(text.replace(LEGACY_SCOPE_IN_PROSE, "@corabase"))
+                : renameProjectFileLiterals(text.replace(LEGACY_SPECIFIER, (_match, quote: string | undefined, segment: string | undefined) => `${quote ?? segment ?? ""}@corabase${quote ? "/" : ""}`));
             if (next === text) continue;
             if (!dryRun) fs.writeFileSync(full, next);
             changed.push(relativeTo(projectRoot, full));

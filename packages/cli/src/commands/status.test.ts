@@ -21,13 +21,13 @@ let root: string;
 const originalEnv = { ...process.env };
 
 beforeEach(() => {
-    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-status-db-")));
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-status-db-")));
     fs.writeFileSync(path.join(root, "docker-compose.yml"), [
         "services:",
         "  db:",
         "    image: pgvector/pgvector:pg18",
         "    environment:",
-        "      POSTGRES_USER: rebase_app",
+        "      POSTGRES_USER: cora_app",
         "      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-changeme}",
         "      POSTGRES_DB: rebase",
         "    ports:",
@@ -55,8 +55,8 @@ describe("statusDatabase", () => {
         const resolved = await statusDatabase(root, writeEnv({ DATABASE_PASSWORD: "s3cret" }));
 
         expect(resolved.managedDatabase).toBeUndefined();
-        expect(resolved.dockerDatabase?.url).toContain("@127.0.0.1:1/rebase");
-        expect(resolved.dockerDatabase?.detail).toContain("Postgres in Docker, as the last `cora dev --docker` did · 127.0.0.1:1/rebase");
+        expect(resolved.dockerDatabase?.url).toContain("@127.0.0.1:1/corabase");
+        expect(resolved.dockerDatabase?.detail).toContain("Postgres in Docker, as the last `cora dev --docker` did · 127.0.0.1:1/corabase");
         expect(resolved.dockerDatabase?.detail).toContain("not running");
         // No password in a line people paste into issues.
         expect(resolved.dockerDatabase?.detail).not.toContain("s3cret");

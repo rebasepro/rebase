@@ -92,7 +92,7 @@ describe("releaseNoticeLines", () => {
 describe("the release check file", () => {
     let dir: string;
     beforeEach(() => {
-        dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-release-check-"));
+        dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-release-check-"));
     });
     afterEach(() => {
         fs.rmSync(dir, { recursive: true, force: true });

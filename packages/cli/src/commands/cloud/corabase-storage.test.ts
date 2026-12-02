@@ -61,7 +61,7 @@ const PRICING: StoragePricing = {
 };
 
 const OVERVIEW: StorageOverview = {
-    endpoint: "https://s3.rebase.example",
+    endpoint: "https://s3.corabase.example",
     region: "eu-central",
     buckets: [{ id: "b1", name: "shop-assets", createdAt: "2026-11-01T10:00:00Z", cors: null }],
     keys: [{
@@ -117,7 +117,7 @@ function respond(method: string, url: URL, body: unknown): Response {
 }
 
 beforeEach(() => {
-    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-rstorage-home-")));
+    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-rstorage-home-")));
     cwd = process.cwd();
     process.chdir(home);
     savedEnv = {
@@ -181,7 +181,7 @@ describe("storage create <bucket>", () => {
     it("creates the bucket and points at the next step, with the endpoint", async () => {
         await storage("create", "new-bucket");
         expect(sent[0]).toMatchObject({ method: "POST", path: "/buckets", body: { name: "new-bucket" } });
-        expect(out()).toContain("https://s3.rebase.example");
+        expect(out()).toContain("https://s3.corabase.example");
         expect(out()).toContain("cora cloud storage keys create --bucket new-bucket");
         expect(out()).not.toMatch(/deprecated/i);
     });
@@ -227,7 +227,7 @@ describe("storage list", () => {
     it("shows the endpoint, buckets, a keys summary and a usage line", async () => {
         await storage();
         const text = out();
-        expect(text).toContain("https://s3.rebase.example");
+        expect(text).toContain("https://s3.corabase.example");
         expect(text).toContain("shop-assets");
         expect(text).toMatch(/Keys:.*1/);
         expect(text).toMatch(/20 GB of 50 GB cap \(40%\)/);
@@ -284,11 +284,11 @@ describe("storage keys", () => {
         expect(sent[0]).toMatchObject({ method: "POST", path: "/keys", body: { name: "ci", permission: "read", bucket: "shop-assets" } });
         const text = out();
         expect(text).toMatch(/shown ONCE/);
-        expect(text).toContain("S3_ENDPOINT=https://s3.rebase.example");
+        expect(text).toContain("S3_ENDPOINT=https://s3.corabase.example");
         expect(text).toContain("S3_BUCKET=shop-assets");
         expect(text).toContain("S3_SECRET_ACCESS_KEY=issued-secret");
         expect(text).toContain("S3_FORCE_PATH_STYLE=true");
-        expect(text).toContain("aws s3 ls s3://shop-assets/ --endpoint-url https://s3.rebase.example");
+        expect(text).toContain("aws s3 ls s3://shop-assets/ --endpoint-url https://s3.corabase.example");
     });
 
     it("reads the action past a flag's value", async () => {

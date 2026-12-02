@@ -79,6 +79,7 @@ import { BootRetry } from "../utils/boot-retry";
 import { ensureDevDatabase, probeTcp } from "../utils/dev-preflight";
 import { DEV_BACKEND_URL_ENV, getProjectPort } from "../utils/dev-server";
 import { forgetDevRun, preparedDatabaseUrl, recordDevBackendUrl, recordDevRun } from "../utils/dev-run";
+import { freshestProjectPath, PROJECT_FILES, projectWritePath, removeProjectFile } from "../utils/project-files";
 import { runDriverDbCommand, runDriverSchemaCommand } from "./db";
 import dotenv from "dotenv";
 import { recordEvent } from "../telemetry";
@@ -383,7 +384,7 @@ export function whenDirectoryAppears(target: string, root: string, onAppear: () 
  * Outside the project, so nothing appears in the developer's tree, and keyed by
  * the project so two `cora dev`s never restart each other. tsx ignores every
  * path with a dot-named segment (its built-in `**\/.*\/**`), so a trigger under
- * `.rebase/` — or under a TMPDIR inside a dot directory — would never fire; in
+ * `.corabase/` — or under a TMPDIR inside a dot directory — would never fire; in
  * that case there is no trigger and {@link devWatchArgs} leaves the
  * schema directory to tsx, as before.
  */
@@ -396,7 +397,7 @@ export function devRestartTrigger(projectRoot: string): string | null {
     }
     const key = createHash("sha256").update(projectRoot).digest("hex").slice(0, 16);
     // Named for what it means: tsx prints the name on every restart it causes.
-    const trigger = path.join(tmp, "rebase-dev", key, "schema-changed");
+    const trigger = path.join(tmp, "corabase-dev", key, "schema-changed");
     return trigger.split(path.sep).some(segment => segment.startsWith(".")) ? null : trigger;
 }
 
@@ -473,10 +474,10 @@ export function envFileHiddenFromTsx(envFile: string, backendDir: string): boole
 }
 
 /** Well-known filename the backend writes its actual port to. */
-export const DEV_PORT_FILENAME = ".rebase-dev-port";
+export const DEV_PORT_FILENAME = PROJECT_FILES.devPort.name;
 
 /**
- * What `.rebase-dev-port` holds: the port the backend bound, then the one it
+ * What `.corabase-dev-port` holds: the port the backend bound, then the one it
  * was asked for — the server's own format (`listenWithPortRetry`).
  *
  * The requested half is what tells a later server whether the saved port is
@@ -488,6 +489,25 @@ export const DEV_PORT_FILENAME = ".rebase-dev-port";
  */
 export function devPortFileContents(bound: number, requested: number): string {
     return `${bound} ${requested}`;
+}
+
+/**
+ * Where `cora dev` writes the backend's URL for scripts: `.corabase-dev-url`,
+ * and also `.corabase-dev-url` while the project's `.gitignore` still ignores
+ * that name — a project `cora upgrade` has not renamed yet, whose scripts may
+ * still read it.
+ */
+export function devUrlFiles(projectRoot: string): string[] {
+    const files = [projectWritePath(projectRoot, "devUrl")];
+    let ignored = "";
+    try {
+        ignored = fs.readFileSync(path.join(projectRoot, ".gitignore"), "utf-8");
+    } catch {
+        // No .gitignore: nothing names the old file.
+    }
+    const legacy = PROJECT_FILES.devUrl.legacyName;
+    if (ignored.split(/\r?\n/).some(line => line.trim().replace(/^\//, "") === legacy)) files.push(path.join(projectRoot, legacy));
+    return files;
 }
 
 /**
@@ -539,7 +559,7 @@ function parsePort(raw: string | undefined): number | undefined {
  * The port this project's backend starts on, and the rung that decided it:
  * 1. `--port` (highest priority)
  * 2. `PORT` **in the shell environment** — a `PORT` in `.env` is not read here
- * 3. the port a previous run saved in `.rebase-dev-port` (affinity)
+ * 3. the port a previous run saved in `.corabase-dev-port` (affinity)
  * 4. a port derived from the project path, unique per project
  */
 export function resolveStartPort(
@@ -565,8 +585,8 @@ export function resolveStartPort(
 
     // 3. Port affinity — check if we wrote a port file from a previous run
     try {
-        const portFile = path.join(projectRoot, DEV_PORT_FILENAME);
-        if (fs.existsSync(portFile)) {
+        const portFile = freshestProjectPath(projectRoot, "devPort");
+        if (portFile) {
             // The bound port, first of `<bound> <requested>` — see `devPortFileContents`.
             const saved = parsePort(fs.readFileSync(portFile, "utf-8").trim().split(/\s+/)[0]);
             if (saved !== undefined) return { port: saved, source: "affinity" };
@@ -974,7 +994,7 @@ function projectHasTables(projectRoot: string): boolean {
  * `cora init` writes `backend/src/schema.generated.ts` from the preset's own
  * tables (`templates/generated-schemas/<preset>.ts`), so a new project
  * starts with the real schema. It is stale the moment a table changes, and
- * on the managed PGlite path — the one a new project takes, because `rebase
+ * on the managed PGlite path — the one a new project takes, because `cora
  * init` leaves `DATABASE_URL` commented out — no `cora db push` runs to
  * regenerate it. So `dev` does.
  *
@@ -1058,7 +1078,7 @@ export function needsStaleSchemaPreflight(generation: SchemaGeneration): boolean
  * schema in process, and Node's module cache would hand the second
  * regeneration the tables the first one loaded. And this CLI re-run
  * directly, not `pnpm exec cora`: the package manager's pre-run dependency
- * check can start an install on every save, and its `rebase` is whichever one
+ * check can start an install on every save, and its `cora` is whichever one
  * it resolves, not necessarily the one running `dev`.
  *
  * The generator's own output is a usage guide meant for a person who ran it by
@@ -1068,7 +1088,7 @@ export function needsStaleSchemaPreflight(generation: SchemaGeneration): boolean
  *
  * `backendPort` is where the backend is, or is about to be: the README's
  * example names it. The first run is before the backend binds, so it is told
- * rather than left to read `.rebase/state.json`.
+ * rather than left to read `.corabase/state.json`.
  */
 async function regenerateSdk(projectRoot: string, backendPort: number | null): Promise<SchemaGeneration> {
     if (!projectHasTables(projectRoot)) return "skipped";
@@ -1197,7 +1217,7 @@ export function devSwitchesMcpOn(shell: NodeJS.ProcessEnv, envFileText: string |
  * The address the backend's `MCP endpoint mounted at …` line names, or
  * undefined when the line is not that one.
  *
- * With `CORABASE_PUBLIC_URL` set, the line carries the full URL; under `rebase
+ * With `CORABASE_PUBLIC_URL` set, the line carries the full URL; under `cora
  * dev` without it, the server has not bound its port yet when it mounts, so it
  * says `/mcp` alone and the banner fills in the API's address. Either way the
  * line is the proof `/mcp` mounted: the server says so only when it did.
@@ -1228,7 +1248,7 @@ export const MCP_MOUNTED_MARKER = /MCP endpoint mounted at /;
  *
  * The database is named on the command line rather than left to be re-resolved.
  * `runDriverDbCommand` runs the resolver again for whatever argv it is handed,
- * and the argv it used to be handed (`["node","rebase","db","push"]`) carried
+ * and the argv it used to be handed (`["node","cora","db","push"]`) carried
  * nothing at all — so on the `--docker` path it read a `.env` whose
  * `DATABASE_URL` is commented out, concluded "managed PGlite", and refused the
  * push for a database that was not the one the preflight had just started.
@@ -1357,7 +1377,7 @@ function killChildTree(child: ResultPromise): void {
 }
 
 /**
- * The port the last `cora dev` backend landed on, from `.rebase-dev-port`.
+ * The port the last `cora dev` backend landed on, from `.corabase-dev-port`.
  *
  * Read the way the server reads it (`listenWithPortRetry`): the first number,
  * whether the file is the server's `<bound> <requested>` or the CLI's bare
@@ -1365,7 +1385,9 @@ function killChildTree(child: ResultPromise): void {
  */
 function rememberedDevPort(projectRoot: string): number | null {
     try {
-        const raw = fs.readFileSync(path.join(projectRoot, DEV_PORT_FILENAME), "utf-8").trim().split(/\s+/)[0];
+        const portFile = freshestProjectPath(projectRoot, "devPort");
+        if (!portFile) return null;
+        const raw = fs.readFileSync(portFile, "utf-8").trim().split(/\s+/)[0];
         return parsePort(raw) ?? null;
     } catch {
         return null;
@@ -1385,7 +1407,7 @@ function rememberedDevPort(projectRoot: string): number | null {
  *   walks past it (`CORABASE_DEV_PORT_EXPLICIT`), and `pinnedPortRefusal` has
  *   already checked that nothing answers there;
  * - **free, and the port the backend tries first**: the server tries the port
- *   its last run landed on before the one it is given (`.rebase-dev-port`), so
+ *   its last run landed on before the one it is given (`.corabase-dev-port`), so
  *   a remembered port must be this one — the "kept from the last run" rung —
  *   or absent, which it is after every clean exit, and the derived port is
  *   then the one tried. A port something already answers on would make the
@@ -1589,7 +1611,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
      * `--no-db` means start nothing, and that includes the managed database.
      * It used to gate only the preflight, so the one path that actually starts
      * a database on a scaffolded project — the managed PGlite — ran anyway:
-     * `cora dev --no-db` wrote `.rebase/pglite/`, booted a daemon and served
+     * `cora dev --no-db` wrote `.corabase/pglite/`, booted a daemon and served
      * against it, which is the opposite of what a reader asking for no database
      * expects. The backend is left to fail on the DATABASE_URL it cannot find,
      * which is the failure the flag exists to produce.
@@ -1795,11 +1817,8 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
         shuttingDown = true;
         // Clean up dev port file
         try {
-            const portFile = path.join(projectRoot, DEV_PORT_FILENAME);
-            if (fs.existsSync(portFile)) fs.unlinkSync(portFile);
-
-            const urlFile = path.join(projectRoot, ".rebase-dev-url");
-            if (fs.existsSync(urlFile)) fs.unlinkSync(urlFile);
+            removeProjectFile(projectRoot, "devPort");
+            removeProjectFile(projectRoot, "devUrl");
         } catch { /* ignore */ }
         forgetDevRun(projectRoot);
 
@@ -1975,7 +1994,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
         // set: `env` starts as a copy of this process's, so leaving the key
         // alone would let an inherited value pin a port nobody asked for.
         // The server also reads its presence as "cora dev started me", and
-        // takes over `.rebase/state.json` from a `cora start` beside it.
+        // takes over `.corabase/state.json` from a `cora start` beside it.
         env.CORABASE_DEV_PORT_EXPLICIT = String(portIsPinned);
 
         // `/mcp` on, so an AI client can connect to this dev server with one
@@ -2152,7 +2171,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
 
         // Watch the schema directory and regenerate what is derived from it.
         //
-        // This used to print a box telling the reader to run `rebase schema
+        // This used to print a box telling the reader to run `cora schema
         // generate` themselves, which made the documented first edit fail in a
         // way nothing named. tsx restarts the backend on a config change, boot's
         // additive ensure adds the new column to the database — and then the
@@ -2448,13 +2467,14 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
                 printSummary();
 
                 // Save the url to a temp file for scripts to pick up
-                const urlFile = path.join(projectRoot, ".rebase-dev-url");
-                fs.writeFileSync(urlFile, `http://localhost:${resolvedBackendPort}`, "utf-8");
+                for (const urlFile of devUrlFiles(projectRoot)) {
+                    fs.writeFileSync(urlFile, `http://localhost:${resolvedBackendPort}`, "utf-8");
+                }
                 // …and for the CLI, beside the pid that proves it current.
                 recordDevBackendUrl(projectRoot, `http://localhost:${resolvedBackendPort}`);
 
-                // Save the port to .rebase-dev-port for port affinity
-                const portFile = path.join(projectRoot, DEV_PORT_FILENAME);
+                // Save the port to .corabase-dev-port for port affinity
+                const portFile = projectWritePath(projectRoot, "devPort");
                 fs.writeFileSync(portFile, devPortFileContents(resolvedBackendPort, startPort), "utf-8");
 
                 // The SDK README names the port the backend was told; one that
@@ -2562,7 +2582,7 @@ ${chalk.green.bold("Which database")}
     3. the branch this checkout is switched to ${chalk.gray("(cora db branch switch)")}
     4. ${chalk.gray("DATABASE_URL")}            in the project's .env
     5. ${chalk.blue("--docker")}                on this command line
-    6. the managed development database ${chalk.gray("(PGlite, data in .rebase/)")}
+    6. the managed development database ${chalk.gray("(PGlite, data in .corabase/)")}
 
   A scaffolded project sets none of 1–5, so it lands on (6): no Docker,
   nothing to install, and the tables are created at boot.
@@ -2590,7 +2610,7 @@ ${chalk.green.bold("Which port")}
 
     1. ${chalk.blue("--port <n>")}              on this command line
     2. ${chalk.gray("PORT")}                    in the shell environment
-    3. the port the last ${chalk.gray("cora dev")} used ${chalk.gray("(.rebase-dev-port)")}
+    3. the port the last ${chalk.gray("cora dev")} used ${chalk.gray("(.corabase-dev-port)")}
     4. a port derived from this project's path
 
   ${chalk.gray("PORT")} in the project's .env is ${chalk.bold("not")} read here: this command resolves

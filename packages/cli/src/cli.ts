@@ -33,7 +33,7 @@ function silenceDotenvBanner(): void {
  * The flags that mean the same thing wherever they appear.
  *
  * `--debug` is in here even though this file does not act on it: it is
- * implemented one level up, in `bin/rebase.js`, which prints the stack of a
+ * implemented one level up, in `bin/cora.js`, which prints the stack of a
  * failed command instead of the one-line message. That is exactly why it went
  * missing from the help for as long as it did — the flag lived in the
  * launcher, the Options block lived here, and neither knew about the other.
@@ -139,7 +139,7 @@ export function resolveSubcommand(after: readonly string[], known: readonly stri
  * word this CLI dispatches, `"none"` when nothing was typed, or `"other"`.
  *
  * The words come from what was typed, and what is typed after a command is
- * only sometimes a subcommand. `cora init acme-payroll-internal`, `rebase
+ * only sometimes a subcommand. `cora init acme-payroll-internal`, `cora
  * cloud --project acme-prod deploy` and `cora db psuh` put a project name, a
  * slug and a typo in the subcommand's position — the consent screen promises
  * "never project names", and `sanitize` cannot tell one of those from a
@@ -213,7 +213,7 @@ export async function entry(args: string[]) {
     }
 
     // For a namespaced command, `--help` becomes the subcommand *only when the
-    // user did not name one*. `cora db --help` wants the db help; `rebase
+    // user did not name one*. `cora db --help` wants the db help; `cora
     // cloud env --help` wants env's, and overwriting "env" with "--help" was
     // what made every `cora cloud <group> --help` print the same index page —
     // the group never reached the dispatcher. Seven cloud modules declare their
@@ -247,7 +247,7 @@ export async function entry(args: string[]) {
         //
         // `recordEvent` is fire-and-forget and swallows its own failures, but it
         // is awaited so a short-lived CLI does not exit before the request is
-        // made. The error is re-thrown untouched — `bin/rebase.js` owns how a
+        // made. The error is re-thrown untouched — `bin/cora.js` owns how a
         // failure is printed and what the exit code is.
         //
         // The command words go through `telemetryCommandWords`, never raw: a
@@ -258,7 +258,7 @@ export async function entry(args: string[]) {
             error_type: errorClass(error),
             usage: Boolean(error && typeof error === "object" && (error as { isUsageError?: unknown }).isUsageError)
         }, { projectRoot: process.cwd() });
-        // The one failure printed here rather than by `bin/rebase.js`: a caller
+        // The one failure printed here rather than by `bin/cora.js`: a caller
         // that asked for `--json` is promised one JSON value on stdout on every
         // exit, and a mistyped flag (`cora status --json --bogus`) left stdout
         // empty — an agent parsing it unconditionally got an empty-input error
@@ -310,7 +310,7 @@ async function dispatch(
 
         case "generate-sdk": {
             // Strict, and parsed from the whole line rather than `slice(3)`.
-            // Permissive parsing turned a typo into silence: `rebase
+            // Permissive parsing turned a typo into silence: `cora
             // generate-sdk --ouput ./sdk` wrote the SDK to the default path and
             // said nothing, so the next build imported a stale one. And the
             // fixed slice meant `cora --debug generate-sdk -o ./sdk` read

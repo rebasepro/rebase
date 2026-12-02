@@ -238,7 +238,7 @@ describe("composeDatabaseUrl", () => {
             "utf8"
         );
         expect(composeDatabaseUrl(template, { DATABASE_PASSWORD: "s3cret" })).toBe(
-            "postgresql://rebase_app:s3cret@127.0.0.1:5432/rebase?options=-c%20search_path%3Dpublic&sslmode=disable"
+            "postgresql://cora_app:s3cret@127.0.0.1:5432/corabase?options=-c%20search_path%3Dpublic&sslmode=disable"
         );
     });
 
@@ -438,7 +438,7 @@ describe("ensureDevDatabase", () => {
     const silent = (): void => { /* the outcome is what is asserted */ };
 
     beforeEach(() => {
-        projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-preflight-"));
+        projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-preflight-"));
     });
 
     afterEach(() => {
@@ -825,7 +825,7 @@ describe("the compose port, held by someone else", () => {
     const logged: string[] = [];
 
     beforeEach(async () => {
-        projectRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-preflight-holder-")));
+        projectRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-preflight-holder-")));
         server = net.createServer();
         await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
         port = (server.address() as net.AddressInfo).port;
@@ -879,7 +879,7 @@ describe("the compose port, held by someone else", () => {
         });
 
         await expect(outcome).rejects.toThrow(/u3-ops-db-1/);
-        // Said in full above it, so `bin/rebase.js` adds no "Re-run with
+        // Said in full above it, so `bin/cora.js` adds no "Re-run with
         // --debug for the stack trace." — there is no stack worth reading.
         await expect(outcome).rejects.toMatchObject({ isRefusal: true });
         expect(whoHoldsPort).toHaveBeenCalledWith(port);

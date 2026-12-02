@@ -33,7 +33,7 @@ vi.mock("../utils/project", async importOriginal => ({
     readEnvFile: () => ({ DATABASE_URL: PARENT_URL }),
     resolveTsx: () => "/bin/true",
     getActiveBackendPlugin: () => "@corabase/server-postgres",
-    resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.js"
+    resolvePluginCliScript: () => "/tmp/corabase-test-plugin-cli.js"
 }));
 
 vi.mock("../dev-db/branch-pointer", () => ({
@@ -56,7 +56,7 @@ vi.mock("../utils/dev-preflight", async importOriginal => ({
     ensureDevDatabase: vi.fn(async () => ({ action: "started" as const, port: 5435, pushed: false }))
 }));
 /** What the compose file resolves to. Null in the "no compose db service" case. */
-let composeUrl: string | null = "postgresql://u:p@127.0.0.1:5435/rebase";
+let composeUrl: string | null = "postgresql://u:p@127.0.0.1:5435/corabase";
 
 vi.mock("../dev-db/prepare", () => ({
     prepareDatabaseEnv: vi.fn(async () => ({
@@ -83,7 +83,7 @@ import { ensureDevDatabase } from "../utils/dev-preflight";
 const execaSpy = vi.mocked(execa);
 import { spawnCall } from "../../test/helpers/spawn-call";
 const ensureSpy = vi.mocked(ensureDevDatabase);
-const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
+const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/cora", ...line];
 
 const exits: number[] = [];
 
@@ -112,7 +112,7 @@ beforeEach(() => {
     vi.clearAllMocks();
     exits.length = 0;
     active = { name: "feature_x", database: "rb_feature_x" };
-    composeUrl = "postgresql://u:p@127.0.0.1:5435/rebase";
+    composeUrl = "postgresql://u:p@127.0.0.1:5435/corabase";
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(process, "exit").mockImplementation((code) => {
@@ -159,7 +159,7 @@ describe("deleting the branch you are standing on", () => {
     });
 
     it("finds the name past a leading --debug", async () => {
-        // `--debug` is what `bin/rebase.js` prints after every failure as the
+        // `--debug` is what `bin/cora.js` prints after every failure as the
         // thing to re-run with, so it is the token most likely to precede the
         // command words.
         await dbCommand("branch", argv("--debug", "db", "branch", "delete", "feature_x")).catch(() => undefined);
@@ -303,7 +303,7 @@ describe("`db … --docker`", () => {
         expect(ensureSpy).toHaveBeenCalledOnce();
         expect(ensureSpy.mock.calls[0][0]).toMatchObject({
             projectRoot: SCRATCH,
-            databaseUrl: "postgresql://u:p@127.0.0.1:5435/rebase",
+            databaseUrl: "postgresql://u:p@127.0.0.1:5435/corabase",
             disabled: false,
             // Never a push: `cora db push --docker` is one, and it runs next.
             hasTables: false

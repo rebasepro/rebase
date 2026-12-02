@@ -28,7 +28,7 @@ import { fakeCloudClient } from "../../../test/helpers/cloud-client";
 import { linkCommand } from "./link";
 
 function argv(...words: string[]): string[] {
-    return ["/usr/bin/node", "/x/y/rebase.js", "cloud", "link", ...words];
+    return ["/usr/bin/node", "/x/y/cora.js", "cloud", "link", ...words];
 }
 
 const PROJECT = { id: "p1", name: "Triptelier", subdomain: "triptelier", organization: "org-9" };

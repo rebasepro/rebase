@@ -9,7 +9,7 @@
  *    pushes an undeclared flag into `_` as a bare token, so `_[1]` is whatever
  *    came second on the line, flag or not. `cora auth reset-password
  *    bob@example.com --debug` set Bob's password to the literal `--debug` — and
- *    `--debug` is what `bin/rebase.js` prints after *every* failure as the thing
+ *    `--debug` is what `bin/cora.js` prints after *every* failure as the thing
  *    to re-run with, so the single most likely next keystroke after a failed
  *    reset was the one that reset the account to a two-word string.
  *  - **`slice(4)` assumes the command words are at fixed indices.** They are
@@ -37,7 +37,7 @@ import { suggestCommand } from "./unknown-command";
 /**
  * Flags accepted on top of whatever a command declares.
  *
- * `--debug` is read by `bin/rebase.js` off `process.argv` and never by a
+ * `--debug` is read by `bin/cora.js` off `process.argv` and never by a
  * command, but it has to be *declared* somewhere or strict parsing rejects the
  * exact flag the CLI tells people to add. `--help`/`-h` are answered by each
  * command's dispatcher before any work happens.
@@ -195,7 +195,7 @@ export function wantsHelp(rawArgs: string[]): boolean {
 /**
  * The command line was wrong — nothing ran, and there is no stack to want.
  *
- * `bin/rebase.js` ends every failure with "Re-run with --debug for the stack
+ * `bin/cora.js` ends every failure with "Re-run with --debug for the stack
  * trace.", which is right when something broke inside a command and absurd for
  * a typo: the stack points at `arg` and this file, neither of which the person
  * who mistyped `--ouput` has any interest in. Worse, `--debug` is a flag, so
@@ -203,7 +203,7 @@ export function wantsHelp(rawArgs: string[]): boolean {
  * have just established is that the command line is what went wrong.
  *
  * Marked with a property rather than left to `instanceof`, because the reader
- * is `bin/rebase.js`: it imports the bundle, so the class object it would test
+ * is `bin/cora.js`: it imports the bundle, so the class object it would test
  * against is not the one this file compiled to.
  */
 export class UsageError extends Error {
@@ -227,7 +227,7 @@ export class UsageError extends Error {
  *
  * Throws on an unknown flag, on a switch given a value other than true,
  * false, 1 or 0 (`--yes=maybe`), on a positional that looks like a flag, and
- * on more positionals than the command takes. `bin/rebase.js` turns each into
+ * on more positionals than the command takes. `bin/cora.js` turns each into
  * a one-line `✗ …` and exit 1.
  */
 export function parseCommandArgs<S extends arg.Spec>({

@@ -6,7 +6,7 @@
  * as a child process and cannot persist it, so it has no `switch` of its own
  * worth reaching. The dispatch tested `rawArgs.slice(2)[2] === "switch"`, which
  * assumes nothing precedes the command words — and `--debug` is what
- * `bin/rebase.js` prints after *every* failure as the thing to re-run with, so
+ * `bin/cora.js` prints after *every* failure as the thing to re-run with, so
  * it is the single most likely token to precede them.
  *
  * `cora --debug db branch switch feature` therefore missed this branch, went
@@ -32,7 +32,7 @@ vi.mock("../utils/project", async importOriginal => ({
     readEnvFile: () => envFile,
     resolveTsx: () => "/bin/true",
     getActiveBackendPlugin: () => "@corabase/server-postgres",
-    resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.js"
+    resolvePluginCliScript: () => "/tmp/corabase-test-plugin-cli.js"
 }));
 
 vi.mock("../dev-db/branch-pointer", () => ({
@@ -76,7 +76,7 @@ const execaSpy = vi.mocked(execa);
 const readSpy = vi.mocked(readActiveBranch);
 const clearSpy = vi.mocked(clearActiveBranch);
 
-const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
+const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/cora", ...line];
 
 const originalEnv = { ...process.env };
 

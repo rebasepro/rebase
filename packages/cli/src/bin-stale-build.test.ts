@@ -1,5 +1,5 @@
 /**
- * `bin/rebase.js` warns that `dist/` is older than `src/` only to someone
+ * `bin/cora.js` warns that `dist/` is older than `src/` only to someone
  * developing the CLI.
  *
  * The global `rebase` on a CLI developer's machine is linked to the checkout,
@@ -22,14 +22,14 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const run = promisify(execFile);
 const here = path.dirname(fileURLToPath(import.meta.url));
-const realBin = path.resolve(here, "..", "bin", "rebase.js");
+const realBin = path.resolve(here, "..", "bin", "cora.js");
 
 const WARNING = "you are running a stale build";
 
 let scratch: string;
 
 beforeEach(() => {
-    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-bin-stale-")));
+    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-bin-stale-")));
 });
 
 afterEach(() => {
@@ -40,7 +40,7 @@ force: true });
 /** A CLI package at `dir` whose build is an hour older than its source. */
 function plantStaleCli(dir: string, { withSrc = true } = {}) {
     fs.mkdirSync(path.join(dir, "bin"), { recursive: true });
-    fs.copyFileSync(realBin, path.join(dir, "bin", "rebase.js"));
+    fs.copyFileSync(realBin, path.join(dir, "bin", "cora.js"));
     fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "@corabase/cli",
 version: "0.0.0" }));
 
@@ -54,7 +54,7 @@ version: "0.0.0" }));
         fs.mkdirSync(path.join(dir, "src"), { recursive: true });
         fs.writeFileSync(path.join(dir, "src", "index.ts"), "export {};\n");
     }
-    return path.join(dir, "bin", "rebase.js");
+    return path.join(dir, "bin", "cora.js");
 }
 
 /** A monorepo checkout: a pnpm workspace with the CLI at `packages/cli`. */

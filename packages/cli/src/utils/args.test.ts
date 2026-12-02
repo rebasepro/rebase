@@ -9,7 +9,7 @@
  *   cora auth reset-password bob@example.com -p 'S3c!' → password "-p"
  *
  * Both are things the product tells you to type — `--debug` is what
- * `bin/rebase.js` prints after every failure, `-p` was advertised in this
+ * `bin/cora.js` prints after every failure, `-p` was advertised in this
  * command's own help — so neither is a hypothetical.
  */
 import type arg from "arg";
@@ -25,7 +25,7 @@ const SPEC = {
 
 /** A full `process.argv`, the way `cli.ts` hands it to a command. */
 function argv(...line: string[]): string[] {
-    return ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
+    return ["/usr/bin/node", "/usr/local/bin/cora", ...line];
 }
 
 function parse(...line: string[]) {
@@ -116,10 +116,10 @@ describe("parseCommandArgs", () => {
 /**
  * One argument holding a flag and its value, a quoting mistake:
  *
- *     cora db pull "--fro postgres://rebase_app:secretpw123@127.0.0.1:5998/prod" --yes
+ *     cora db pull "--fro postgres://cora_app:secretpw123@127.0.0.1:5998/prod" --yes
  *
  * was refused with `has no option unknown or unexpected option: --fro
- * postgres://rebase_app:secretpw123@…`: arg's own sentence inside ours, and
+ * postgres://cora_app:secretpw123@…`: arg's own sentence inside ours, and
  * the password with it.
  */
 describe("an argument holding a flag and its value", () => {
@@ -136,8 +136,8 @@ describe("an argument holding a flag and its value", () => {
     };
 
     it("is named as that, masked, with the flag it was probably meant to be", () => {
-        expect(refusal("--fro postgres://rebase_app:secretpw123@127.0.0.1:5998/prod", "--yes")).toBe(
-            "`cora db pull` has no option \"--fro postgres://rebase_app:***@127.0.0.1:5998/prod\": " +
+        expect(refusal("--fro postgres://cora_app:secretpw123@127.0.0.1:5998/prod", "--yes")).toBe(
+            "`cora db pull` has no option \"--fro postgres://cora_app:***@127.0.0.1:5998/prod\": " +
             "that is a flag and a value in one argument, quoted together. " +
             "Write them as two arguments, --from <value>, or as --from=<value>. Nothing was run. See `cora db pull --help`."
         );
@@ -248,12 +248,12 @@ describe("wantsHelp", () => {
 
 describe("UsageError", () => {
     /**
-     * `bin/rebase.js` ends every failure with "Re-run with --debug for the
+     * `bin/cora.js` ends every failure with "Re-run with --debug for the
      * stack trace." For a mistyped flag that is worse than nothing: the stack
      * names `arg` and this file, and the suggested next step is to add another
      * flag to the command line we have just established is the problem.
      *
-     * The marker is a property, not the class: `bin/rebase.js` imports the
+     * The marker is a property, not the class: `bin/cora.js` imports the
      * bundle, so the class object it would test with `instanceof` is a
      * different one from this.
      */

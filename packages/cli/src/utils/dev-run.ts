@@ -1,13 +1,13 @@
 /**
  * What a running `cora dev` says about itself, for the commands run beside it.
  *
- * `.rebase/dev.json`, written by the `cora dev` process when it starts the
+ * `.corabase/dev.json`, written by the `cora dev` process when it starts the
  * backend and removed when it stops:
  *
  *     { "pid": 4242, "database": "localhost:54329/postgres",
  *       "backendUrl": "http://localhost:3082", "startedAt": "…" }
  *
- * The backend's own `.rebase/state.json` cannot answer either question this
+ * The backend's own `.corabase/state.json` cannot answer either question this
  * one is for:
  *
  * - **Where the backend is.** `state.json` belongs to whichever backend in the
@@ -30,6 +30,7 @@
  */
 import fs from "fs";
 import path from "path";
+import { freshestProjectPath, projectStateWritePath } from "./project-files";
 
 import type { PreparedDatabase } from "../dev-db/prepare";
 
@@ -44,8 +45,9 @@ export interface DevRun {
     startedAt: string;
 }
 
+/** The record a running `cora dev` keeps: the freshest of `.corabase/dev.json` and a legacy `.rebase/dev.json`, else where one is written. */
 export function devRunPath(projectRoot: string): string {
-    return path.join(projectRoot, ".rebase", "dev.json");
+    return freshestProjectPath(projectRoot, "stateDir", "dev.json") ?? projectStateWritePath(projectRoot, "dev.json");
 }
 
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "::1", "[::1]", "0.0.0.0"]);
@@ -118,10 +120,11 @@ function readRecord(projectRoot: string): DevRun | null {
 
 function writeRecord(projectRoot: string, run: DevRun): void {
     try {
-        fs.mkdirSync(path.dirname(devRunPath(projectRoot)), { recursive: true });
-        fs.writeFileSync(devRunPath(projectRoot), `${JSON.stringify(run, null, 2)}\n`, "utf-8");
+        const file = projectStateWritePath(projectRoot, "dev.json");
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, `${JSON.stringify(run, null, 2)}\n`, "utf-8");
     } catch {
-        // Best effort: a `.rebase/` that cannot be written costs the commands
+        // Best effort: a `.corabase/` that cannot be written costs the commands
         // beside this run their answer, never the run itself.
     }
 }

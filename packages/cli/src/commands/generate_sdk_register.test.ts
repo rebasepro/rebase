@@ -86,7 +86,7 @@ describe("generate-sdk --register", () => {
     let exitSpy: MockInstance<typeof process.exit>;
 
     beforeEach(() => {
-        root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-register-")));
+        root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-register-")));
         logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
         exitSpy = vi.spyOn(process, "exit").mockImplementation((code) => {
             throw new ExitCalled(code);

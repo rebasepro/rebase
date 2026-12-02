@@ -13,7 +13,7 @@
  */
 
 /**
- * What `bin/rebase.js` calls. The binary imports `dist/index.es.js` and invokes
+ * What `bin/cora.js` calls. The binary imports `dist/index.es.js` and invokes
  * `entry()`, so this is the one export the CLI cannot run without.
  */
 export { entry } from "./cli";

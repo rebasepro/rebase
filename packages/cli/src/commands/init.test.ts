@@ -34,7 +34,7 @@ function findCliRoot(): string {
 const TEMPLATE_DIR = path.join(findCliRoot(), "templates", "template");
 
 beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-init-test-"));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-init-test-"));
 });
 
 afterEach(() => {
@@ -614,7 +614,7 @@ describe("dual PM compatibility", () => {
     });
 
     describe("scripts are PM-agnostic", () => {
-        it("root scripts use rebase CLI commands, not pnpm/npm directly", () => {
+        it("root scripts use cora CLI commands, not pnpm/npm directly", () => {
             const pkg = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "package.json"), "utf-8"));
             const pmSpecificPatterns = [
                 /^pnpm\s/,
@@ -824,16 +824,16 @@ describe(".env.example", () => {
         // Verify local default DB url
         const dbMatch = envContent.match(/^#?\s?DATABASE_URL=(.*)$/m);
         expect(dbMatch).toBeTruthy();
-        // `rebase_app`, not `rebase`: a role named the same as a schema puts
+        // `cora_app`, not `cora`: a role named the same as a schema puts
         // that schema ahead of `public` in the default `search_path` ("$user",
         // public), so unqualified SQL from any tool that does not pin the path
-        // lands in the wrong place. Corabase creates a schema called `rebase`.
-        expect(dbMatch![1]).toContain("postgresql://rebase_app:");
+        // lands in the wrong place. Corabase creates a schema called `cora`.
+        expect(dbMatch![1]).toContain("postgresql://cora_app:");
 
         // Verify DATABASE_PASSWORD matches the one in DATABASE_URL
         const dbPasswordMatch = envContent.match(/^DATABASE_PASSWORD=(.*)$/m);
         expect(dbPasswordMatch).toBeTruthy();
-        expect(dbMatch![1]).toContain(`postgresql://rebase_app:${dbPasswordMatch![1]}@`);
+        expect(dbMatch![1]).toContain(`postgresql://cora_app:${dbPasswordMatch![1]}@`);
     });
 
     it("configureEnvFile writes a stable CORABASE_SERVICE_KEY", async () => {
@@ -857,7 +857,7 @@ describe(".env.example", () => {
          * It was created 0644: `copyFileSync` copies the *source's* permissions
          * and the packaged `.env.example` is world-readable, so on a shared
          * build box or any multi-user machine every local account could read
-         * another project's service key. `.rebase/state.json` and the telemetry
+         * another project's service key. `.corabase/state.json` and the telemetry
          * config next to it are both deliberately 0600; this file holds more.
          */
         const targetDir = await simulateInit("env-permissions-app");
@@ -1053,7 +1053,7 @@ describe(".env.example", () => {
         const composePort = /- "(\d+):5432"/.exec(compose)![1];
         for (const file of [".env", ".env.example"]) {
             const content = fs.readFileSync(path.join(targetDir, file), "utf-8");
-            const ports = [...content.matchAll(/@(?:127\.0\.0\.1|localhost):(\d+)\/rebase/g)].map(m => m[1]);
+            const ports = [...content.matchAll(/@(?:127\.0\.0\.1|localhost):(\d+)\/corabase/g)].map(m => m[1]);
             expect(ports.length, file).toBeGreaterThan(0);
             expect(new Set(ports), file).toEqual(new Set([composePort]));
         }
@@ -1339,10 +1339,10 @@ describe("scaffold security defaults", () => {
     });
 
     describe(".gitignore", () => {
-        it("ignores both .rebase-dev-url and .rebase-dev-port", () => {
+        it("ignores both .corabase-dev-url and .corabase-dev-port", () => {
             const gitignore = fs.readFileSync(path.join(TEMPLATE_DIR, "gitignore"), "utf-8");
-            expect(gitignore).toContain(".rebase-dev-url");
-            expect(gitignore).toContain(".rebase-dev-port");
+            expect(gitignore).toContain(".corabase-dev-url");
+            expect(gitignore).toContain(".corabase-dev-port");
         });
     });
 });
@@ -1603,7 +1603,7 @@ runtime: "managed" });
         ["template", path.join(TEMPLATE_DIR, "backend", "tsconfig.json")],
         ["baas overlay", path.join(overlay, "backend", "tsconfig.json")]
     ])("%s: the backend's tsc checks backend/scripts/", (_name, tsconfig) => {
-        const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-backend-scripts-")));
+        const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-backend-scripts-")));
         try {
             fs.mkdirSync(path.join(root, "backend", "scripts"), { recursive: true });
             fs.mkdirSync(path.join(root, "backend", "functions"), { recursive: true });
@@ -1898,7 +1898,7 @@ describe("the template's install-script allowlists", () => {
  * `cora init .` in a freshly cloned repository.
  *
  * `git clone` of an empty GitHub repository — or `git init` — leaves a
- * directory whose only entry is `.git`, and the help's own example is `rebase
+ * directory whose only entry is `.git`, and the help's own example is `cora
  * init . --yes --git`. Any entry at all used to count as "not empty", so that
  * example refused the one directory it is most likely to be typed in, and the
  * refusal named no way forward. What a directory may already hold is now an
@@ -2004,7 +2004,7 @@ describe("the template's account of what db push is for", () => {
 /**
  * The closing agent step works for whoever reads it.
  *
- * `cora init --yes` — the agent and CI path — ended with a bare `rebase
+ * `cora init --yes` — the agent and CI path — ended with a bare `cora
  * skills install`, which prompts, and so refuses without a TTY ("Cannot
  * prompt … Name the agents"). The reader that most needed the step was handed
  * the one form that cannot run for them.

@@ -246,7 +246,7 @@ description: "Name, subdomain, repository, branch, platform rebuilds and Studio 
                 description: "Change one or more of them",
                 flags: [
                     ["--name <name>", "Display name"],
-                    ["--subdomain <sub>", "The <slug>.rebase.website host"],
+                    ["--subdomain <sub>", "The <slug>.corabase.net host"],
                     ["--repo <git url>", "Repository to build from"],
                     ["--branch <branch>", "Branch to build"],
                     ["--platform-rebuilds <on|off>", "Rebuild this app on new framework releases (default on)"],

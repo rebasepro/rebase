@@ -15,7 +15,7 @@ import { lastDevDatabaseNotice, lastDevDatabasePath, readLastDevDocker, recordLa
 let root: string;
 
 beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-last-dev-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-last-dev-"));
 });
 
 afterEach(() => {
@@ -45,7 +45,7 @@ describe("recordLastDevDatabase", () => {
 
     it("lives with the rest of the per-checkout state, which is gitignored", () => {
         recordLastDevDatabase(root, "docker");
-        expect(path.relative(root, lastDevDatabasePath(root))).toBe(path.join(".rebase", "dev-database.json"));
+        expect(path.relative(root, lastDevDatabasePath(root))).toBe(path.join(".corabase", "dev-database.json"));
     });
 
     /**
@@ -67,7 +67,7 @@ describe("recordLastDevDatabase", () => {
     });
 
     it("treats a file it cannot read as no record", () => {
-        fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
+        fs.mkdirSync(path.join(root, ".corabase"), { recursive: true });
         fs.writeFileSync(lastDevDatabasePath(root), "{not json");
         expect(readLastDevDocker(root)).toBe(false);
     });

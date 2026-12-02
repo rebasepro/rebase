@@ -27,9 +27,9 @@ import { emitHelp, GLOBAL_HELP_FLAGS } from "./context";
 import { ORG_CAPABILITIES, ORG_CAPABILITY_NAMES, TOKEN_CAPABILITIES, TOKEN_CAPABILITY_NAMES } from "./token-capabilities";
 
 export interface ActionHelp {
-    /** `cloud projects create` — no leading `rebase`. */
+    /** `cloud projects create` — no leading `cora`. */
     command: string;
-    /** The usage line, minus the `rebase ` prefix. */
+    /** The usage line, minus the `cora ` prefix. */
     usage: string;
     /** One paragraph: what the command does, and what it does not. */
     summary: string;
@@ -66,7 +66,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "cora cloud init --claim --name \"Todo app\" --json"
         ],
         notes: [
-            "The project's token is kept in ~/.rebase/credentials.json, never in the repository, and `cora cloud` "
+            "The project's token is kept in ~/.corabase/credentials.json, never in the repository, and `cora cloud` "
                 + "commands in this directory use it until the project is claimed or expires.",
             "Claiming takes a signed-in browser session and a payment method on the claiming organization.",
             "With an account already: `cora cloud projects create --link`."
@@ -83,7 +83,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         flags: [["--open", "Also open the link in a browser"]],
         examples: ["cora cloud claim", "cora cloud claim --open", "cora cloud claim --json"],
         notes: [
-            "The link exists only on the machine that ran `init --claim` (in ~/.rebase/credentials.json); the control "
+            "The link exists only on the machine that ran `init --claim` (in ~/.corabase/credentials.json); the control "
                 + "plane keeps a hash of it and cannot print it again.",
             "`cora cloud status` and `cora cloud whoami` show the same link while the project is unclaimed."
         ]
@@ -128,7 +128,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "status \"provisioning\" indefinitely, and that word does not mean work is underway.",
         flags: [
             ["--name, -n <name>", "Display name. Required (prompted only on a terminal)"],
-            ["--subdomain <slug>", "The <slug>.rebase.website host. Required, and not editable afterwards"],
+            ["--subdomain <slug>", "The <slug>.corabase.net host. Required, and not editable afterwards"],
             ["--db <managed|byodb|none>", "Which database to attach. Default: managed"],
             ["--connection-string <url>", "The PostgreSQL URL, for --db byodb"],
             ["--org <id>", "Organization to create it in (default: the selected one, else the linked project's)"],
@@ -311,7 +311,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Undo a bad deploy with `cora cloud rollback`: it restores the previous successful backend "
                 + "deployment, static apps folded into it included. A static app deployed on its own "
                 + "(`cloud deploy <app>`) cannot be rolled back yet; deploy its last good version again.",
-            "--preview prints the preview's own address, https://<project>--<name>.rebase.website. A preview of the "
+            "--preview prints the preview's own address, https://<project>--<name>.corabase.net. A preview of the "
                 + "backend runs its own, on an empty database of its own, with its static apps folded in. It uploads "
                 + "no source and registers no apps or hostnames. `cora cloud previews` lists and deletes previews.",
             "A backend preview is billed while it exists; the deploy prints what it costs per month, as the control "
@@ -438,9 +438,9 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         ],
         examples: [
             "cora cloud clusters add --name gke-eu --provider gcp --region europe-west1 --kubeconfig ./kubeconfig",
-            "cora cloud clusters add --name rebase-fsn1 --provider hetzner --region fsn1 --kubeconfig ./control-plane.kubeconfig "
-            + "--base-domain rebase.website --ingress-address 49.13.1.1 --platform-capacity "
-            + "--backup-bucket rebase-fsn1-db-backups --backup-endpoint https://fsn1.your-objectstorage.com "
+            "cora cloud clusters add --name corabase-fsn1 --provider hetzner --region fsn1 --kubeconfig ./control-plane.kubeconfig "
+            + "--base-domain corabase.net --ingress-address 49.13.1.1 --platform-capacity "
+            + "--backup-bucket corabase-fsn1-db-backups --backup-endpoint https://fsn1.your-objectstorage.com "
             + "--backup-access-key-id … --backup-secret-access-key …"
         ],
         notes: [
@@ -457,7 +457,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Offer a platform cluster's region to customers for new projects. A newly registered cluster stays closed "
             + "until this (or `clusters add --open-to-customers`); operators can deploy there either way. Platform-admin only.",
         flags: [],
-        examples: ["cora cloud clusters open rebase-fsn1"],
+        examples: ["cora cloud clusters open corabase-fsn1"],
         notes: [
             "When another cluster serves the same base domain it warns first: open only once the wildcard record for that "
             + "domain points at this cluster. The CLI cannot check DNS, so it states the requirement and does not ask.",
@@ -472,7 +472,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Stop offering a cluster's region to customers for new projects. Projects already there stay, and operators "
             + "can still deploy to it. Platform-admin only.",
         flags: [],
-        examples: ["cora cloud clusters close rebase-fsn1"],
+        examples: ["cora cloud clusters close corabase-fsn1"],
         notes: ["Closed is the state a newly registered cluster starts in (`openToCustomers` NULL)."]
     },
 
@@ -719,7 +719,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         notes: [
             "Off by default, per domain: a project serving an `api.` host beside its site keeps both.",
             "In effect while the domain is verified and another domain is primary; until then it is stored and says so.",
-            "Never applies to the primary itself, to the project's <slug>.rebase.website host, or to a domain an app is "
+            "Never applies to the primary itself, to the project's <slug>.corabase.net host, or to a domain an app is "
             + "served on (an app `path` with a hostname in corabase.json)."
         ]
     },
@@ -728,7 +728,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         command: "cloud domains remove",
         usage: "cloud domains remove <domain>",
         summary:
-            "Stop serving one custom domain. The project keeps its other domains and its <slug>.rebase.website host. "
+            "Stop serving one custom domain. The project keeps its other domains and its <slug>.corabase.net host. "
             + "The domain may be left out when the project has only one. Aliases: `rm`, `delete`.",
         flags: [],
         examples: ["cora cloud domains remove app.example.com"]
@@ -1036,7 +1036,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         examples: [
             "cora cloud notifications add https://hooks.slack.com/services/T000/B000/XXXX",
             "cora cloud notifications add https://discord.com/api/webhooks/1/abc/slack --events deploy.failed,backup.unhealthy",
-            "cora cloud notifications add https://ops.example.com/rebase --events deploy.failed,deploy.succeeded --name pager"
+            "cora cloud notifications add https://ops.example.com/corabase --events deploy.failed,deploy.succeeded --name pager"
         ],
         notes: [
             "The URL is a positional argument: `--url` names the control plane in every cloud command.",
@@ -1442,7 +1442,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         command: "cloud login",
         usage: "cloud login [--web] [--no-browser] | [--email <address>] [--password <password> | --code]",
         summary:
-            "Sign in to the control plane and write the session to ~/.rebase/credentials.json. "
+            "Sign in to the control plane and write the session to ~/.corabase/credentials.json. "
             + "With no flags, signs in through the browser: prints a link and a short code, opens the browser, "
             + "and waits while you approve the sign-in in the console, where you are signed in already or sign in "
             + "with any method it offers (password, Google, GitHub, LinkedIn). Nothing is typed into the terminal.",
@@ -1471,7 +1471,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "CI should not log in at all: `cora cloud tokens create` mints a token for CORABASE_TOKEN. Where a login is "
                 + "still wanted, CORABASE_CLOUD_EMAIL and CORABASE_CLOUD_PASSWORD are how a secret store hands the "
                 + "credentials over without them appearing on a command line.",
-            "In a directory whose .rebase/cloud.json names a control plane you have not signed in to before, login "
+            "In a directory whose .corabase/cloud.json names a control plane you have not signed in to before, login "
                 + "names it and asks first, and refuses without a terminal: a cloned repository does not choose where "
                 + "your password goes. Pass --url <that host> to sign in there on purpose."
         ]
@@ -1577,7 +1577,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         command: "cloud link",
         usage: "cloud link [<slug> | <url>] [--project <slug>]",
         summary:
-            "Bind this directory to a backend, by writing .rebase/cloud.json. With a cloud project "
+            "Bind this directory to a backend, by writing .corabase/cloud.json. With a cloud project "
             + "(picked interactively, or named as the argument or with --project) the rest of the family needs no flags. "
             + "With a positional URL it links straight at a running Corabase API — no control plane, no "
             + "login — which is what makes the multi-repo workflow available to self-hosters.",
@@ -1591,7 +1591,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         notes: [
             "A positional URL is verified before it is written: an address that does not answer is still linked, but you are told.",
             "A direct link is one backend, not a control plane. The rest of the `cloud` family refuses in a directory linked that way — unlink first, or pass `--project` — so that `login` can never send your control-plane password to the linked host.",
-            ".rebase/cloud.json is not a secret and is not your credentials — those live in ~/.rebase/credentials.json."
+            ".corabase/cloud.json is not a secret and is not your credentials — those live in ~/.corabase/credentials.json."
         ]
     },
 

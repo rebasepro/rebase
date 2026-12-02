@@ -31,7 +31,7 @@ let err: string[];
 
 beforeEach(() => {
     cwd = process.cwd();
-    tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-apps-init-")));
+    tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-apps-init-")));
     // The release probe asks npm whether this version is published; the
     // scaffold under test does not need the answer.
     vi.stubEnv("CORABASE_E2E", "1");

@@ -145,7 +145,7 @@ export function reapDevPorts(ports: Array<number | undefined>, before: Set<numbe
 process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY = "1";
 
 export const rootDir = process.env.CORABASE_ROOT_DIR || process.cwd();
-export const cliBin = path.join(rootDir, "packages", "cli", "bin", "rebase.js");
+export const cliBin = path.join(rootDir, "packages", "cli", "bin", "cora.js");
 const projectPath = path.join(rootDir, "test-cli-init-project");
 
 /**

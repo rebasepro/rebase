@@ -6,7 +6,7 @@ import { missingDependenciesHint } from "./missing-dependencies";
 
 const dirs: string[] = [];
 function project(lock?: string): string {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-missing-deps-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-missing-deps-"));
     dirs.push(dir);
     if (lock) fs.writeFileSync(path.join(dir, lock), "");
     return dir;

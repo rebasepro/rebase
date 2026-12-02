@@ -5,10 +5,10 @@ import { defineConfig } from "vitest/config";
 /**
  * Nothing this suite runs may reach the telemetry collector.
  *
- * Several tests spawn the real `bin/rebase.js` — `bin-output.test.ts` runs
+ * Several tests spawn the real `bin/cora.js` — `bin-output.test.ts` runs
  * `cora status extra` five times to prove stderr carries no ANSI escapes —
  * and a spawned CLI inherits this process's environment, consults the
- * developer's own `~/.rebase/telemetry.json`, and posts to production. On a
+ * developer's own `~/.corabase/telemetry.json`, and posts to production. On a
  * machine that has opted in, one `pnpm test` wrote five `cli.error` rows
  * recording a command nobody typed. The `CI` guard in `suppressionReason`
  * covers the build runners; it does not cover a laptop, which is where this
@@ -23,7 +23,7 @@ import { defineConfig } from "vitest/config";
 // scaffold below a repository root writes into that root's CLAUDE.md and AGENTS.md.
 // CORABASE_NO_UPDATE_CHECK: a spawned CLI would otherwise ask the npm registry
 // for dist-tags in the background, and end its stderr with "Corabase X is out"
-// whenever the developer's ~/.rebase/release-check.json says so.
+// whenever the developer's ~/.corabase/release-check.json says so.
 export const TEST_ENV = { CORABASE_TELEMETRY_DISABLED: "1", CORABASE_ROOT_RULES: "0", CORABASE_NO_UPDATE_CHECK: "1" };
 
 /**
@@ -44,7 +44,7 @@ export const TEST_ENV = { CORABASE_TELEMETRY_DISABLED: "1", CORABASE_ROOT_RULES:
  * Exact match only: a string key would also rewrite `@corabase/server/functions`
  * into `…/server/src/index.ts/functions`. A subpath entry point is left to normal
  * resolution (its `dist`). And this reaches only what vitest loads — a test that
- * spawns `bin/rebase.js` runs the built CLI, which is what the e2e is for.
+ * spawns `bin/cora.js` runs the built CLI, which is what the e2e is for.
  */
 export function workspaceSourceAliases(): { find: RegExp; replacement: string }[] {
     // Transitively: `@corabase/codegen`'s source imports `@corabase/common`,

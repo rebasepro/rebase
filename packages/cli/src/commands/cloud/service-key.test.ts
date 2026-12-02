@@ -31,11 +31,11 @@ import { envCommand } from "./env";
 
 const STATUS = { generation: 2, liveGeneration: 1, rotatedAt: "2026-10-25T10:00:00.000Z", pending: true };
 const ROTATION = { generation: 3, state: "restarting" };
-const PREVIEW_KEY = { preview: "new-quiz", url: "https://songbuzz--new-quiz.rebase.website", key: "CORABASE_SERVICE_KEY", value: "rsk_preview_own" };
-const PREVIEW_ROTATION = { preview: "new-quiz", url: "https://songbuzz--new-quiz.rebase.website", state: "restarting" };
+const PREVIEW_KEY = { preview: "new-quiz", url: "https://songbuzz--new-quiz.corabase.net", key: "CORABASE_SERVICE_KEY", value: "rsk_preview_own" };
+const PREVIEW_ROTATION = { preview: "new-quiz", url: "https://songbuzz--new-quiz.corabase.net", state: "restarting" };
 
 function argv(...words: string[]): string[] {
-    return ["/usr/bin/node", "/x/y/rebase.js", "cloud", ...words];
+    return ["/usr/bin/node", "/x/y/cora.js", "cloud", ...words];
 }
 
 const invoke = vi.fn(async (_name: string, _body: unknown, opts?: { method?: string; path?: string }) => {

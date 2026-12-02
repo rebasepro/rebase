@@ -67,7 +67,7 @@ beforeEach(() => {
     cwd = process.cwd();
     // Resolve symlinks: on macOS the temp dir is under /private/var, and
     // `findProjectRoot` walks up from the *resolved* cwd.
-    projectRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-build-runtime-")));
+    projectRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-build-runtime-")));
     vi.mocked(buildBundle).mockClear();
     vi.spyOn(console, "log").mockImplementation(() => {});
 });
@@ -243,10 +243,10 @@ describe("the build summary line", () => {
 });
 
 /**
- * `cora build` writes `rebase.resources.json`, which is committed — a host
+ * `cora build` writes `corabase.resources.json`, which is committed — a host
  * reads it to provision what the project declares, and `cora resources
  * --check` holds it to the config — and said nothing, so the first build of a
- * scaffold left `?? rebase.resources.json` in `git status` with no word on what
+ * scaffold left `?? corabase.resources.json` in `git status` with no word on what
  * to do with it.
  */
 describe("the resource graph a build writes", () => {
@@ -255,12 +255,12 @@ describe("the resource graph a build writes", () => {
     it("says to commit it when the build changed it, and only then", async () => {
         manifest("managed");
         await buildCommand(["node", "cora", "build"]);
-        expect(fs.existsSync(path.join(projectRoot, "rebase.resources.json"))).toBe(true);
-        expect(printed()).toMatch(/rebase\.resources\.json updated — commit it/);
+        expect(fs.existsSync(path.join(projectRoot, "corabase.resources.json"))).toBe(true);
+        expect(printed()).toMatch(/corabase\.resources\.json updated — commit it/);
 
         vi.mocked(console.log).mockClear();
         await buildCommand(["node", "cora", "build"]);
-        expect(printed()).not.toContain("rebase.resources.json");
+        expect(printed()).not.toContain("corabase.resources.json");
     });
 });
 

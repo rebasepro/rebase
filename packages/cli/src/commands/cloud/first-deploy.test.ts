@@ -28,7 +28,7 @@ vi.mock("./context", async (importOriginal) => {
         requireProjectRef: vi.fn(() => "shop"),
         displayProjectRef: vi.fn(() => "shop"),
         getContextOrg: vi.fn(() => "org_1"),
-        fetchTenantBaseDomain: vi.fn(async () => "rebase.website"),
+        fetchTenantBaseDomain: vi.fn(async () => "corabase.net"),
         fetchDeployTargets: vi.fn(async () => [{ clusterId: null,
 provider: "gcp",
 region: "europe-west1" }]),
@@ -44,7 +44,7 @@ import { dbCommand, waitForDatabase } from "./databases";
 
 /** `cora cloud <words…>` as `process.argv`. */
 function argv(...words: string[]): string[] {
-    return ["/usr/bin/node", "/x/y/rebase.js", "cloud", ...words];
+    return ["/usr/bin/node", "/x/y/cora.js", "cloud", ...words];
 }
 
 interface Recorded { collection: string; data: Record<string, unknown> }

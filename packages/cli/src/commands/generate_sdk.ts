@@ -9,6 +9,7 @@
 
 import fs from "fs";
 import path from "path";
+import { freshestProjectPath, projectStateWritePath } from "../utils/project-files";
 import chalk from "chalk";
 import { computeSchemaVersion, type TableDescriptor } from "@corabase/types";
 import { CodegenError, generateSDK, GeneratedFile, toTableAccessor } from "@corabase/codegen";
@@ -63,7 +64,7 @@ const REGISTER_SOURCE = `${REGISTER_MARKER}
 //
 // Registers this project's generated \`Database\` on \`@corabase/types\`, so
 // \`context.data\` in table hooks, \`corabase.dataAsAdmin\`, and the
-// \`rebase\` a function or a cron receives are typed from it. Every later
+// \`corabase\` a function or a cron receives are typed from it. Every later
 // \`cora generate-sdk\` (and \`cora dev\`) refreshes this directory; delete
 // it to go back to untyped server-side data.
 import type { Database } from "./database.types";
@@ -400,7 +401,7 @@ async function fetchRemoteTables(
  * Decide whether the ambient service key may be sent to this host.
  *
  * `CORABASE_SERVICE_KEY` grants full admin bypass. Attaching it to whatever URL
- * happened to be passed — or, worse, to whatever a committed `.rebase/cloud.json`
+ * happened to be passed — or, worse, to whatever a committed `.corabase/cloud.json`
  * points at — would hand the project's most powerful credential to a host nobody
  * vetted. An explicit `--token` is a decision the caller made; the ambient
  * variable is not, so it only travels to the project this checkout is linked to.
@@ -421,7 +422,7 @@ function mayUseAmbientKey(target: string, cwd: string): boolean {
  * The base URL to show in the printed usage example.
  *
  * `cora dev` binds a port derived from the project path, not 3001, and writes
- * the one it actually got to `.rebase/state.json`. Printing a hardcoded
+ * the one it actually got to `.corabase/state.json`. Printing a hardcoded
  * `localhost:3001` sent people to a port nothing was listening on — or, with
  * several projects on one machine, to a different project's backend. Prefer the
  * port `cora dev` says it is starting the backend on (`DEV_BACKEND_URL_ENV`:
@@ -434,7 +435,7 @@ export function resolveExampleBaseUrl(cwd: string): string {
     if (fromDev) return fromDev;
     const projectRoot = findProjectRoot(cwd) ?? cwd;
     try {
-        const state = JSON.parse(fs.readFileSync(path.join(projectRoot, ".rebase", "state.json"), "utf-8"));
+        const state = JSON.parse(fs.readFileSync(freshestProjectPath(projectRoot, "stateDir", "state.json") ?? projectStateWritePath(projectRoot, "state.json"), "utf-8"));
         if (typeof state.baseUrl === "string" && state.baseUrl) return state.baseUrl;
         if (typeof state.port === "number") return `http://localhost:${state.port}`;
     } catch {
@@ -627,7 +628,7 @@ export async function generateSdkCommand(args: GenerateSDKArgs): Promise<void> {
 //     curl -s <api-url>/api/meta/schema-version
 //
 // Pass it to the client as \`schemaVersion\` and every request carries it in
-// the \`x-rebase-schema\` header, so the server can name the drift instead of
+// the \`x-corabase-schema\` header, so the server can name the drift instead of
 // answering a renamed field with a bare 400.
 export const SCHEMA_VERSION = ${JSON.stringify(schemaVersion)};
 `
@@ -686,7 +687,7 @@ export const SCHEMA_VERSION = ${JSON.stringify(schemaVersion)};
     console.log("");
     console.log(chalk.gray("    const corabase = createCorabaseClient<Database>({"));
     console.log(chalk.gray(`        baseUrl: '${resolveExampleBaseUrl(cwd)}',`));
-    // Sent as `x-rebase-schema` on every request. Costs one line here and is
+    // Sent as `x-corabase-schema` on every request. Costs one line here and is
     // the difference between a server that can say "this client is three
     // deploys behind" and one that can only reject a field it does not know.
     console.log(chalk.gray("        schemaVersion: SCHEMA_VERSION,"));

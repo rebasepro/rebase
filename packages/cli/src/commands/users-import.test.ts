@@ -49,7 +49,7 @@ describe("cora users import", () => {
     let bodies: Array<{ users: Array<Record<string, unknown>>; dryRun?: boolean }>;
 
     beforeEach(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-users-import-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-users-import-"));
         fs.writeFileSync(path.join(root, "corabase.json"), "{}");
         fs.writeFileSync(path.join(root, ".env"), "CORABASE_SERVICE_KEY=svc\nCORABASE_BASE_URL=http://api.test\n");
         process.chdir(root);

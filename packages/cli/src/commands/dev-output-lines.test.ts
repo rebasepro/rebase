@@ -4,7 +4,7 @@
  * A pipe hands over whatever has been written so far, so one line can arrive in
  * two chunks. Split chunk by chunk, "Server running at http://localhost:3001"
  * read as two fragments that neither matched, and `cora dev` never
- * announced the backend, never wrote `.rebase-dev-port`, and never started the
+ * announced the backend, never wrote `.corabase-dev-port`, and never started the
  * admin panel.
  */
 import { PassThrough } from "stream";

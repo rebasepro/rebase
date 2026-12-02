@@ -47,7 +47,7 @@ import { deployCommand } from "./deploy";
 import { isRouteNotServed } from "./not-served";
 
 function argv(...words: string[]): string[] {
-    return ["/usr/bin/node", "/x/y/rebase.js", "cloud", ...words];
+    return ["/usr/bin/node", "/x/y/cora.js", "cloud", ...words];
 }
 
 type InvokeOptions = { method?: string; path?: string };
@@ -266,7 +266,7 @@ describe("cora cloud metrics --runtime / --history", () => {
 
 describe("cora cloud domains primary", () => {
     const DOMAINS = {
-        tenantHost: "shop.rebase.website",
+        tenantHost: "shop.corabase.net",
         domains: [
             { id: "d1", host: "app.example.com", primary: true, status: "verified" },
             { id: "d2", host: "www.example.com", primary: false, status: "verified" },
@@ -293,7 +293,7 @@ describe("cora cloud domains primary", () => {
 
 describe("cora cloud domains redirect", () => {
     const DOMAINS = {
-        tenantHost: "songbuzz.rebase.website",
+        tenantHost: "songbuzz.corabase.net",
         domains: [
             { id: "d1", host: "songbuzz.tv", primary: true, status: "verified" },
             { id: "d2", host: "www.songbuzz.tv", primary: false, status: "verified" }
@@ -439,20 +439,20 @@ describe("cora cloud clusters baseline", () => {
 /* ── clusters add --open-to-customers, clusters open|close ─────── */
 
 describe("cora cloud clusters add", () => {
-    const GKE = { id: "gke", name: "rebase-gke", region: "europe-west1", baseDomain: "rebase.website", platformCapacity: true, baselineStatus: "ready", openToCustomers: true };
+    const GKE = { id: "gke", name: "corabase-gke", region: "europe-west1", baseDomain: "corabase.net", platformCapacity: true, baselineStatus: "ready", openToCustomers: true };
     let kubeconfig = "";
     const created: Array<Record<string, unknown>> = [];
 
     beforeEach(() => {
-        kubeconfig = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-cl-")), "kubeconfig");
+        kubeconfig = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-cl-")), "kubeconfig");
         fs.writeFileSync(kubeconfig, "apiVersion: v1\n");
         created.length = 0;
     });
 
     function addLine(...extra: string[]): string[] {
         return argv(
-            "clusters", "add", "--name", "rebase-fsn1", "--provider", "hetzner", "--region", "fsn1", "--kubeconfig", kubeconfig,
-            "--base-domain", "rebase.website", "--ingress-address", "49.13.1.1", "--platform-capacity",
+            "clusters", "add", "--name", "corabase-fsn1", "--provider", "hetzner", "--region", "fsn1", "--kubeconfig", kubeconfig,
+            "--base-domain", "corabase.net", "--ingress-address", "49.13.1.1", "--platform-capacity",
             "--backup-bucket", "b", "--backup-access-key-id", "AK", "--backup-secret-access-key", "SK", ...extra
         );
     }
@@ -474,7 +474,7 @@ describe("cora cloud clusters add", () => {
         expect(closed.json()).toMatchObject({ id: "c_new", openToCustomers: false, baseDomainShared: false });
 
         const open = await stdoutOf(() => clustersCommand("add", addLine("--open-to-customers")));
-        expect(created[1]).toMatchObject({ openToCustomers: true, platformCapacity: true, baseDomain: "rebase.website" });
+        expect(created[1]).toMatchObject({ openToCustomers: true, platformCapacity: true, baseDomain: "corabase.net" });
         expect(open.json()).toMatchObject({ openToCustomers: true });
     });
 
@@ -486,21 +486,21 @@ describe("cora cloud clusters add", () => {
             await clustersCommand("add", addLine());
             const printed = err.mock.calls.map((c) => String(c[0])).join("\n");
             expect(printed).toContain("customers are offered the region only after --open-to-customers (or `cora cloud clusters open c_new`)");
-            expect(printed).toContain("Another cluster already serves rebase.website, so add explicit records for ingress.rebase.website, s3.rebase.website");
-            expect(printed).not.toContain("Point *.rebase.website");
+            expect(printed).toContain("Another cluster already serves corabase.net, so add explicit records for ingress.corabase.net, s3.corabase.net");
+            expect(printed).not.toContain("Point *.corabase.net");
         } finally {
             err.mockRestore();
         }
     });
 
     it("prints the wildcard sentence when no other cluster serves it", async () => {
-        tables.clusters = clustersTable([{ ...GKE, baseDomain: "eu.rebase.website" }]);
+        tables.clusters = clustersTable([{ ...GKE, baseDomain: "eu.corabase.net" }]);
         setJsonModeForTest(false);
         const err = vi.spyOn(console, "error").mockImplementation(() => {});
         try {
             await clustersCommand("add", addLine());
             const printed = err.mock.calls.map((c) => String(c[0])).join("\n");
-            expect(printed).toContain("Point *.rebase.website at 49.13.1.1.");
+            expect(printed).toContain("Point *.corabase.net at 49.13.1.1.");
             expect(printed).not.toContain("explicit records");
         } finally {
             err.mockRestore();
@@ -509,9 +509,9 @@ describe("cora cloud clusters add", () => {
 });
 
 describe("cora cloud clusters open|close", () => {
-    const FSN1 = { id: "c_fsn1", name: "rebase-fsn1", region: "fsn1", baseDomain: "rebase.website", platformCapacity: true, baselineStatus: "ready", openToCustomers: null };
-    const GKE = { id: "gke", name: "rebase-gke", region: "europe-west1", baseDomain: "Rebase.Website", platformCapacity: true, baselineStatus: "ready", openToCustomers: true };
-    const HEL1 = { id: "c_hel1", name: "rebase-hel1", region: "hel1", baseDomain: "hel1.rebase.website", platformCapacity: true, baselineStatus: "ready", openToCustomers: null };
+    const FSN1 = { id: "c_fsn1", name: "corabase-fsn1", region: "fsn1", baseDomain: "corabase.net", platformCapacity: true, baselineStatus: "ready", openToCustomers: null };
+    const GKE = { id: "gke", name: "corabase-gke", region: "europe-west1", baseDomain: "Corabase.Net", platformCapacity: true, baselineStatus: "ready", openToCustomers: true };
+    const HEL1 = { id: "c_hel1", name: "corabase-hel1", region: "hel1", baseDomain: "hel1.corabase.net", platformCapacity: true, baselineStatus: "ready", openToCustomers: null };
 
     it("opens by name: writes true to the row's id and says the domain is shared, on stderr, first", async () => {
         tables.clusters = { find: () => ({ data: [GKE, FSN1, HEL1] }) };
@@ -522,15 +522,15 @@ describe("cora cloud clusters open|close", () => {
         });
         let r: Awaited<ReturnType<typeof stdoutOf>>;
         try {
-            r = await stdoutOf(() => clustersCommand("open", argv("clusters", "open", "rebase-fsn1")));
+            r = await stdoutOf(() => clustersCommand("open", argv("clusters", "open", "corabase-fsn1")));
         } finally {
             write.mockRestore();
         }
         expect(updates).toEqual([{ table: "clusters", id: "c_fsn1", data: { openToCustomers: true } }]);
         expect(r.json()).toEqual({
-            id: "c_fsn1", name: "rebase-fsn1", region: "fsn1", openToCustomers: true, baseDomain: "rebase.website", baseDomainShared: true
+            id: "c_fsn1", name: "corabase-fsn1", region: "fsn1", openToCustomers: true, baseDomain: "corabase.net", baseDomainShared: true
         });
-        expect(stderr.join("")).toContain("the wildcard record for rebase.website points at this cluster");
+        expect(stderr.join("")).toContain("the wildcard record for corabase.net points at this cluster");
     });
 
     it("opens by id without a warning when nobody else serves the domain", async () => {
@@ -554,9 +554,9 @@ describe("cora cloud clusters open|close", () => {
     });
 
     it("refuses an unknown id or name, a shared name, and a missing one, writing nothing", async () => {
-        tables.clusters = { find: () => ({ data: [GKE, FSN1, { ...HEL1, name: "rebase-fsn1" }] }) };
+        tables.clusters = { find: () => ({ data: [GKE, FSN1, { ...HEL1, name: "corabase-fsn1" }] }) };
         expect(errorOf(await stdoutOf(() => clustersCommand("open", argv("clusters", "open", "nope")))).code).toBe("not_found");
-        expect(errorOf(await stdoutOf(() => clustersCommand("open", argv("clusters", "open", "rebase-fsn1")))).message).toMatch(/2 clusters are named/);
+        expect(errorOf(await stdoutOf(() => clustersCommand("open", argv("clusters", "open", "corabase-fsn1")))).message).toMatch(/2 clusters are named/);
         expect(errorOf(await stdoutOf(() => clustersCommand("close", argv("clusters", "close")))).message).toMatch(/Usage: cora cloud clusters close/);
         expect(updates).toEqual([]);
     });

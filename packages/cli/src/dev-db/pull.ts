@@ -12,7 +12,7 @@
  * 1. **It says what it is about to do, in full, before doing it** — which
  *    database it will read, which one it will overwrite, and where the data will
  *    come to rest on disk. The target path matters: people forget that
- *    `.rebase/pgdata` is a directory their backup software may be indexing.
+ *    `.corabase/pgdata` is a directory their backup software may be indexing.
  *
  * 2. **It refuses to run unattended without being told to.** The target is
  *    destroyed, so a mistyped `--from` with no confirmation would take the
@@ -423,7 +423,7 @@ export async function declaredTablesFor(
  * the grant tier boot and `cora db push` run — and, like them, the declared
  * tables, so a project's `public.jobs` (RLS off, `rls: "unmanaged"`) is
  * granted rather than withheld as if it were Corabase's queue. With the declared
- * tables unknown, the internal-table sweep takes nothing back outside `rebase`.
+ * tables unknown, the internal-table sweep takes nothing back outside `cora`.
  */
 export async function regrantRequestRoles(
     runSql: (text: string) => Promise<Record<string, unknown>[]>,

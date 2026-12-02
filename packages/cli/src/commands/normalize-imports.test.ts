@@ -21,7 +21,7 @@ let out: string[];
 let err: string[];
 
 beforeEach(() => {
-    dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-normalize-")));
+    dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-normalize-")));
     cwd = process.cwd();
     process.chdir(dir);
     process.exitCode = undefined;
@@ -89,7 +89,7 @@ describe("cora normalize-imports --check", () => {
     });
 
     it("says an import that resolves to no file is not this command's to fix", async () => {
-        // It used to say "0 import(s) are incomplete … Run `rebase
+        // It used to say "0 import(s) are incomplete … Run `cora
         // normalize-imports dist`", which can complete nothing: there is no
         // file to point the import at.
         write("dist/index.js", "import { gone } from \"./missing\";\n");

@@ -165,7 +165,7 @@ const managedDatabase: PreparedDatabase = {
 let listeners: { SIGINT: number; SIGTERM: number };
 
 beforeEach(() => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-dev-startup-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-dev-startup-"));
     fs.mkdirSync(path.join(scratch, "backend", "src"), { recursive: true });
     // An ejected entry, so the stock runtime is not looked for.
     fs.writeFileSync(path.join(scratch, "backend", "src", "index.ts"), "");
@@ -278,7 +278,7 @@ describe("cora dev's start-up", () => {
     it("records the database it runs on, for the other commands to follow", async () => {
         // `cora dev --docker` was not remembered, so `cora db url` beside it
         // started and printed a managed PGlite instead of the container.
-        const record = path.join(scratch, ".rebase", "dev-database.json");
+        const record = path.join(scratch, ".corabase", "dev-database.json");
         const startOn = async (database: PreparedDatabase, port: string): Promise<void> => {
             prepareDatabaseEnv.mockResolvedValueOnce(database);
             generation = deferred<void>();
@@ -293,8 +293,8 @@ describe("cora dev's start-up", () => {
         const logged = vi.mocked(console.log);
 
         await startOn({
-            database: { kind: "docker", source: "docker", url: "postgresql://u:p@127.0.0.1:5435/rebase" },
-            env: { DATABASE_URL: "postgresql://u:p@127.0.0.1:5435/rebase" },
+            database: { kind: "docker", source: "docker", url: "postgresql://u:p@127.0.0.1:5435/corabase" },
+            env: { DATABASE_URL: "postgresql://u:p@127.0.0.1:5435/corabase" },
             description: "Postgres in Docker"
         }, "45125");
         expect(JSON.parse(fs.readFileSync(record, "utf8"))).toMatchObject({ kind: "docker" });
@@ -320,7 +320,7 @@ describe("cora dev's start-up", () => {
             "services:",
             "  db:",
             "    environment:",
-            "      POSTGRES_USER: rebase_app",
+            "      POSTGRES_USER: cora_app",
             "      POSTGRES_PASSWORD: pw",
             "      POSTGRES_DB: rebase",
             "    ports:",
@@ -385,7 +385,7 @@ describe("cora dev's start-up", () => {
             "services:",
             "  db:",
             "    environment:",
-            "      POSTGRES_USER: rebase_app",
+            "      POSTGRES_USER: cora_app",
             "      POSTGRES_PASSWORD: pw",
             "      POSTGRES_DB: rebase",
             "    ports:",
@@ -405,7 +405,7 @@ describe("cora dev's start-up", () => {
             if (shell !== undefined) process.env.DATABASE_URL = shell;
         }
 
-        expect(preflightUrls).toEqual([expect.stringContaining("@127.0.0.1:5435/rebase")]);
+        expect(preflightUrls).toEqual([expect.stringContaining("@127.0.0.1:5435/corabase")]);
     });
 
     it("says when it regenerated a schema that was out of date, and only then", async () => {
@@ -567,7 +567,7 @@ describe("the admin panel and the backend", () => {
 /**
  * `generated/sdk/README.md` names the backend's address, and `cora dev`
  * regenerates the SDK at boot — before the backend has bound, so before it
- * writes `.rebase/state.json`, which is all `generate-sdk` read. Every start
+ * writes `.corabase/state.json`, which is all `generate-sdk` read. Every start
  * left the README saying `localhost:3001`, a port this project's dev server is
  * almost never on.
  */
@@ -725,7 +725,7 @@ describe("a boot that lost its database", () => {
         const before = triggerText(trigger);
 
         say("❌ [ERROR] Failed to start the Corabase runtime: something");
-        say("  caused by: password authentication failed for user \"rebase_app\" (28P01)");
+        say("  caused by: password authentication failed for user \"cora_app\" (28P01)");
 
         await new Promise(resolve => setTimeout(resolve, 1_500));
         expect(triggerText(trigger)).toBe(before);

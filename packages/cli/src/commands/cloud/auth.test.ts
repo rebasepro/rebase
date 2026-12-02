@@ -58,7 +58,7 @@ function page(entry: { flags: Array<[string, string]> }): string {
 }
 
 /**
- * A repository's `.rebase/cloud.json` names the control plane its cloud
+ * A repository's `.corabase/cloud.json` names the control plane its cloud
  * commands talk to — and `login` sent the user's email and password there.
  * A cloned repository could ship a link to any host, and the natural reaction
  * to "Not logged in to https://…" is to run the login it suggests. A host the
@@ -70,16 +70,16 @@ describe("login in a directory whose link names the control plane", () => {
     let stdout: string[];
 
     function argv(...words: string[]): string[] {
-        return ["/usr/bin/node", "/x/y/rebase.js", "cloud", ...words];
+        return ["/usr/bin/node", "/x/y/cora.js", "cloud", ...words];
     }
 
     /** A checkout linked to `url`, with HOME holding `contexts` as the user's own. */
     function linkedTo(url: string, contexts: Record<string, unknown> = {}): void {
-        const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-login-link-"));
-        fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
-        fs.writeFileSync(path.join(root, ".rebase", "cloud.json"), JSON.stringify({ url, projectId: "x" }));
-        fs.mkdirSync(path.join(root, "home", ".rebase"), { recursive: true });
-        fs.writeFileSync(path.join(root, "home", ".rebase", "credentials.json"), JSON.stringify({ contexts }));
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-login-link-"));
+        fs.mkdirSync(path.join(root, ".corabase"), { recursive: true });
+        fs.writeFileSync(path.join(root, ".corabase", "cloud.json"), JSON.stringify({ url, projectId: "x" }));
+        fs.mkdirSync(path.join(root, "home", ".corabase"), { recursive: true });
+        fs.writeFileSync(path.join(root, "home", ".corabase", "credentials.json"), JSON.stringify({ contexts }));
         vi.spyOn(process, "cwd").mockReturnValue(root);
         vi.spyOn(os, "homedir").mockReturnValue(path.join(root, "home"));
     }

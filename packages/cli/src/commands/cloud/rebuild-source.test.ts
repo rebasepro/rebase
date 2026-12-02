@@ -28,7 +28,7 @@ import type { CorabaseProjectManifest } from "@corabase/types";
 let scratch: string;
 
 beforeEach(() => {
-    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-rebuild-src-")));
+    scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-rebuild-src-")));
 });
 
 afterEach(() => {
@@ -70,13 +70,16 @@ describe("neverUploaded", () => {
         "backups/prod-2026.dump",
         "exports/nightly.dump",
         // The CLI's own per-machine state: the development database lives in
-        // `.rebase/`, and `.rebase-dev-secrets.json` is the dev signing keys.
+        // `.corabase/`, and `.corabase-dev-secrets.json` is the dev signing keys.
+        ".corabase/pgdata/base/1/1259",
+        ".corabase/cloud.json",
+        ".corabase-dev-secrets.json",
+        "backend/.corabase-dev-secrets.json",
+        ".corabase-dev-url",
+        ".corabase-dev-port",
+        // The same files under the names an older CLI wrote.
         ".rebase/pgdata/base/1/1259",
-        ".rebase/cloud.json",
-        ".rebase-dev-secrets.json",
-        "backend/.rebase-dev-secrets.json",
-        ".rebase-dev-url",
-        ".rebase-dev-port"
+        ".rebase-dev-secrets.json"
     ])("never uploads %s", (relative) => {
         expect(neverUploaded(relative)).toBe(true);
     });
@@ -93,6 +96,7 @@ describe("neverUploaded", () => {
         ".github/workflows/ci.yml",
         "src/features/backups/BackupList.tsx",
         "docs/dump-format.md",
+        ".corabaserc",
         ".rebaserc"
     ])("uploads %s", (relative) => {
         expect(neverUploaded(relative)).toBe(false);
@@ -113,7 +117,7 @@ describe("listSourceFiles outside a repository", () => {
             "node_modules/hono/index.js",
             "dist/app.js",
             "dist-bundle/manifest.json",
-            ".rebase/cloud.json",
+            ".corabase/cloud.json",
             ".turbo/cache",
             ".next/build",
             "coverage/lcov.info",
@@ -165,7 +169,7 @@ describe("listSourceFiles outside a repository, with ignore files", () => {
             "build/out.js",
             ".idea/workspace.xml",
             "drizzle/meta/_journal.json",
-            ".rebase-dev-url"
+            ".corabase-dev-url"
         ]) write(file);
 
         const listing = listSourceFiles(scratch);
@@ -290,12 +294,12 @@ describe("listSourceFiles in a repository", () => {
     });
 
     it("keeps a committed dev secret and dump out, whatever git tracks", () => {
-        write("app/backend/.rebase-dev-secrets.json", "{}");
+        write("app/backend/.corabase-dev-secrets.json", "{}");
         write("app/seed.dump", "PGDMP");
         git(scratch, "add", "-A");
 
         const listing = listSourceFiles(path.join(scratch, "app"));
-        expect(listing.files).not.toContain("app/backend/.rebase-dev-secrets.json");
+        expect(listing.files).not.toContain("app/backend/.corabase-dev-secrets.json");
         expect(listing.files).not.toContain("app/seed.dump");
     });
 
@@ -310,7 +314,7 @@ describe("listSourceFiles in a repository", () => {
 
     it("reads the project path through realpath", () => {
         // A path spelled through a symlink must not climb out of the archive.
-        const alias = path.join(os.tmpdir(), `rebase-rebuild-alias-${process.pid}`);
+        const alias = path.join(os.tmpdir(), `corabase-rebuild-alias-${process.pid}`);
         fs.rmSync(alias, { force: true });
         fs.symlinkSync(scratch, alias);
         try {
@@ -364,7 +368,7 @@ describe("listSourceFiles across a link out of the project's repository", () => 
 
     it("carries the repository the link reaches inside the project, and points the link at it", () => {
         const listing = listSourceFiles(path.join(scratch, "cloud"));
-        const linked = `.rebase-linked/${path.basename(scratch)}`;
+        const linked = `.corabase-linked/${path.basename(scratch)}`;
 
         expect(listing.root).toBe(path.join(scratch, "cloud"));
         expect(listing.projectPath).toBe("");
@@ -389,7 +393,7 @@ describe("listSourceFiles across a link out of the project's repository", () => 
         // The deploy that broke every rebuild: a scratch checkout of the
         // project far from the editor, whose `../../packages` is a symlink to
         // the editor's repository. Its archive was rooted at `/`.
-        const elsewhere = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-elsewhere-")));
+        const elsewhere = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-elsewhere-")));
         try {
             const checkout = path.join(elsewhere, "upgrades", "dadaki");
             fs.cpSync(path.join(scratch, "cloud"), checkout, { recursive: true });
@@ -425,7 +429,7 @@ describe("listSourceFiles across a link out of the project's repository", () => 
         try {
             const listing = listSourceFiles(path.join(scratch, "cloud"));
             expect(listing.files.some(f => f.includes("rebase/packages/cms"))).toBe(false);
-            expect(listing.files.some(f => f.includes(".rebase-linked/rebase/"))).toBe(false);
+            expect(listing.files.some(f => f.includes(".corabase-linked/rebase/"))).toBe(false);
         } finally {
             fs.rmSync(path.resolve(scratch, "..", "rebase"), { recursive: true, force: true });
         }
@@ -450,7 +454,7 @@ describe("packSource", () => {
             projectPath: "",
             fromGit: false
         };
-        const out = path.join(os.tmpdir(), `rebase-pack-test-${process.pid}.tar.gz`);
+        const out = path.join(os.tmpdir(), `corabase-pack-test-${process.pid}.tar.gz`);
         try {
             await packSource(listing, out);
             const entries = execFileSync("tar", ["-tzf", out], { encoding: "utf8" }).split("\n").filter(Boolean);
@@ -533,7 +537,7 @@ describe("uploadRebuildSource", () => {
         const headers = new Headers(init.headers);
         expect(headers.get("Authorization")).toBe("Bearer tok");
         expect(headers.get("Content-Type")).toBe("application/gzip");
-        expect(headers.get("User-Agent")).toMatch(/^rebase-cli\//);
+        expect(headers.get("User-Agent")).toMatch(/^corabase-cli\//);
     });
 
     it("refuses an answer with no source id, and a refused upload", async () => {
@@ -618,7 +622,7 @@ describe("prepareRebuildSource never fails the deploy", () => {
     });
 
     // The process id kept two CI jobs apart, not two runs in one process: those
-    // shared `rebase-rebuild-src-<pid>-<ms>.tar.gz` when started in the same
+    // shared `corabase-rebuild-src-<pid>-<ms>.tar.gz` when started in the same
     // millisecond, and the first to finish removed the other's archive.
     it("gives two runs started in the same millisecond an archive each", async () => {
         vi.spyOn(Date, "now").mockReturnValue(Date.now());

@@ -15,17 +15,18 @@
  * of `cora dev` removes it. That is also the way back: `cora dev` without
  * `--docker`.
  *
- * Beside the branch pointer in `.rebase/`, which is gitignored: which database
+ * Beside the branch pointer in `.corabase/`, which is gitignored: which database
  * this checkout last ran on is a fact about one machine, never the project.
  */
 
 import fs from "fs";
 import path from "path";
+import { projectStatePath, projectStateWritePath, removeProjectFile } from "../utils/project-files";
 
 import type { DevDatabase } from "./resolve";
 
 export function lastDevDatabasePath(projectRoot: string): string {
-    return path.join(projectRoot, ".rebase", "dev-database.json");
+    return projectStatePath(projectRoot, "dev-database.json");
 }
 
 /** Whether the last `cora dev` ran on the compose database. */
@@ -54,7 +55,7 @@ export interface LastDevRun {
  * reader was told to comment the `.env` line out to reach Docker, and once
  * they have, the other commands follow Docker as they did before.
  *
- * Best effort: a checkout whose `.rebase/` cannot be written still runs, and
+ * Best effort: a checkout whose `.corabase/` cannot be written still runs, and
  * the other commands then resolve as they did before this existed.
  */
 export function recordLastDevDatabase(
@@ -64,13 +65,13 @@ export function recordLastDevDatabase(
 ): { previous: "docker" | null } {
     const previous = readLastDevDocker(projectRoot) ? "docker" : null;
     if (run.dockerFlag && kind !== "docker") return { previous };
-    const file = lastDevDatabasePath(projectRoot);
+    const file = projectStateWritePath(projectRoot, "dev-database.json");
     try {
         if (kind === "docker") {
             fs.mkdirSync(path.dirname(file), { recursive: true });
             fs.writeFileSync(file, `${JSON.stringify({ kind: "docker", recordedAt: new Date().toISOString() }, null, 2)}\n`);
         } else {
-            fs.rmSync(file, { force: true });
+            removeProjectFile(projectRoot, "stateDir", "dev-database.json");
         }
     } catch {
         // See above: not worth failing a dev start over.

@@ -33,7 +33,7 @@ class Exited extends Error {
 }
 
 const CP = "https://cp.example";
-const APP = "https://shop.rebase.website";
+const APP = "https://shop.corabase.net";
 const PROJECT_ID = "proj_1";
 const CP_TOKEN = "rk_live_token";
 const RUNTIME_TOKEN = "rpt_header.claims.signature";
@@ -97,8 +97,8 @@ function respond(method: string, url: URL): Response {
     const p = url.pathname;
     if (url.origin === CP) {
         if (p === "/api/data/projects") return json(200, { data: [{ id: PROJECT_ID, subdomain: "shop", name: "Shop" }], meta: { hasMore: false } });
-        if (p === `/api/data/projects/${PROJECT_ID}`) return json(200, { id: PROJECT_ID, subdomain: "shop", host: "shop.rebase.website" });
-        if (p === "/api/functions/platform-config") return json(200, { tenantBaseDomain: "rebase.website", deployTargets: [] });
+        if (p === `/api/data/projects/${PROJECT_ID}`) return json(200, { id: PROJECT_ID, subdomain: "shop", host: "shop.corabase.net" });
+        if (p === "/api/functions/platform-config") return json(200, { tenantBaseDomain: "corabase.net", deployTargets: [] });
         if (p === `/api/functions/runtime-token/${PROJECT_ID}` && method === "POST") {
             return json(200, { token: RUNTIME_TOKEN, expiresAt: "2026-10-05T10:40:00.000Z", scopes: ["cron:read"] });
         }
@@ -112,7 +112,7 @@ function respond(method: string, url: URL): Response {
 }
 
 beforeEach(() => {
-    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-cron-home-")));
+    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "corabase-cron-home-")));
     cwd = process.cwd();
     process.chdir(home);
     savedEnv = { HOME: process.env.HOME, CORABASE_TOKEN: process.env.CORABASE_TOKEN, CORABASE_JSON: process.env.CORABASE_JSON };

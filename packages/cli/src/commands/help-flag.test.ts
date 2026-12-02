@@ -60,7 +60,7 @@ vi.mock("../utils/project", async importOriginal => {
         // below is "the spawn did not happen" rather than "the command failed
         // earlier for an unrelated reason".
         getActiveBackendPlugin: () => "@corabase/server-postgres",
-        resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.js"
+        resolvePluginCliScript: () => "/tmp/corabase-test-plugin-cli.js"
     };
 });
 
@@ -71,7 +71,7 @@ vi.mock("execa", () => ({ execa: vi.fn(async () => ({ exitCode: 0 })) }));
 vi.mock("../dev-db/prepare", () => ({
     // A DSN the developer named, which is what these tests mean by "a real
     // invocation". `database` is not optional in the real return type, and
-    // omitting it made this fake describe a shape that cannot occur — `rebase
+    // omitting it made this fake describe a shape that cannot occur — `cora
     // db push` reads `database.kind` to refuse Atlas on the managed database,
     // and against this fake that read threw, so the one test asserting a real
     // invocation still reaches the driver failed on a TypeError instead.
@@ -108,7 +108,7 @@ const prepareSpy = vi.mocked(prepareDatabaseEnv);
 
 /** A full `process.argv`, the way `cli.ts` hands it to a command. */
 function argv(...line: string[]): string[] {
-    return ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
+    return ["/usr/bin/node", "/usr/local/bin/cora", ...line];
 }
 
 /** Every file under a directory. */
@@ -132,7 +132,7 @@ beforeEach(() => {
     // tests ago satisfies just as well as a call from this one.
     vi.clearAllMocks();
     projectRootLookups = 0;
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-help-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-help-"));
     // `.claude/skills` is what `skills install` detects — without it the install
     // has nothing to write and the test would pass for the wrong reason.
     fs.mkdirSync(path.join(scratch, ".claude", "skills"), { recursive: true });
@@ -216,7 +216,7 @@ describe("--help never runs the command", () => {
      * `schema` had the same hole `db` had, one release later.
      *
      * `cli.ts` only rewrites the subcommand to `"--help"` when the user named
-     * none, so `cora schema --help` printed a page and `rebase schema
+     * none, so `cora schema --help` printed a page and `cora schema
      * generate --help` did not: the flag went through `requireProjectRoot` and
      * on to the driver, whose own `schemaCommand` has no `--help` case — it
      * **ran the generator**, overwriting `src/schema.generated.ts`, and

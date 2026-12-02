@@ -124,7 +124,7 @@ const OFFLINE_OPTIONS: Readonly<Record<string, string>> = {
 };
 
 const SOURCE = /\.(ts|tsx|mts|js|mjs)$/;
-const IGNORED_DIRS = new Set(["node_modules", "dist", "build", "out", ".git", "coverage", ".turbo", ".next", ".rebase", "dist-bundle", "test-results"]);
+const IGNORED_DIRS = new Set(["node_modules", "dist", "build", "out", ".git", "coverage", ".turbo", ".next", ".corabase", ".rebase", "dist-bundle", "test-results"]);
 
 /** A line longer than this is not written by a person: the file is bundled or minified output. */
 const BUNDLE_LINE_LENGTH = 2000;
@@ -910,7 +910,7 @@ function adaptHooks(ctx: AstContext, sf: SourceFile, relative: string, report: S
             for (const todo of adapted.todos) {
                 report.manualSteps.push({
                     title: `Check the ${hook} hook in ${relative}`,
-                    detail: `${hook} ${todo} The line is marked \`TODO(rebase-migrate)\`.`,
+                    detail: `${hook} ${todo} The line is marked \`TODO(corabase-migrate)\`.`,
                     file: relative
                 });
             }

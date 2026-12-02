@@ -151,7 +151,7 @@ export interface ManagedDatabaseStatus {
  *
  * `cora dev --docker` is remembered, and every command follows it with the
  * scaffold's `DATABASE_URL` still commented out — so, judged by `.env` alone,
- * this view said the default database had no connection string while `rebase
+ * this view said the default database had no connection string while `cora
  * dev --docker` served the project from it. Unlike the managed database it
  * stands in for the default only: `dev --docker` hands the backend
  * `DATABASE_URL` and nothing else, so a second declared database still needs

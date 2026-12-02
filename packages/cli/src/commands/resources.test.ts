@@ -4,7 +4,7 @@
  *
  * With `--json` it did not: the JSON branch printed the graph and returned
  * before `--check` and `--write` were looked at, so `--check --json` exited 0
- * on a missing or stale `rebase.resources.json` and `--write --json` wrote
+ * on a missing or stale `corabase.resources.json` and `--write --json` wrote
  * nothing. A gate written with `--json` — the form a CI step reaches for —
  * always passed.
  *
@@ -83,7 +83,7 @@ function declareBucket(): string {
     });
 }
 
-const graphFile = () => path.join(root, "rebase.resources.json");
+const graphFile = () => path.join(root, "corabase.resources.json");
 
 /** Run the command and return its exit code, however it exited. */
 async function run(...flags: string[]): Promise<number> {
@@ -136,13 +136,13 @@ describe("cora resources --check", () => {
         expect(await run("--check", "--json")).toBe(0);
 
         const parsed = json();
-        expect(parsed.check).toEqual({ file: "rebase.resources.json", status: "current" });
+        expect(parsed.check).toEqual({ file: "corabase.resources.json", status: "current" });
         expect(parsed.resources.some((r: { kind: string }) => r.kind === "bucket")).toBe(true);
     });
 
     it("passes, as JSON, when nothing is declared and there is no file", async () => {
         expect(await run("--check", "--json")).toBe(0);
-        expect(json().check).toEqual({ file: "rebase.resources.json", status: "nothing-declared" });
+        expect(json().check).toEqual({ file: "corabase.resources.json", status: "nothing-declared" });
     });
 });
 
@@ -153,7 +153,7 @@ describe("cora resources --write --json", () => {
         expect(await run("--write", "--json")).toBe(0);
 
         expect(fs.readFileSync(graphFile(), "utf8")).toBe(expected);
-        expect(json().written).toEqual({ file: "rebase.resources.json", changed: true });
+        expect(json().written).toEqual({ file: "corabase.resources.json", changed: true });
         expect(json().resources.some((r: { kind: string }) => r.kind === "bucket")).toBe(true);
     });
 
@@ -162,6 +162,6 @@ describe("cora resources --write --json", () => {
 
         expect(await run("--write", "--json")).toBe(0);
 
-        expect(json().written).toEqual({ file: "rebase.resources.json", changed: false });
+        expect(json().written).toEqual({ file: "corabase.resources.json", changed: false });
     });
 });

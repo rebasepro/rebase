@@ -31,6 +31,7 @@ import { execFileSync, spawn } from "child_process";
 import dotenv from "dotenv";
 import type { CorabaseProjectManifest } from "@corabase/types";
 import { cliUserAgent } from "../../utils/version";
+import { PROJECT_FILES, projectPath } from "../../utils/project-files";
 import { withTempArchive } from "../../utils/temp-archive";
 
 /**
@@ -45,6 +46,12 @@ export const MAX_SOURCE_UPLOAD_BYTES = 100 * 1024 * 1024;
 /** Env files that are templates by convention, and safe to ship. */
 const ENV_TEMPLATES = new Set([".env.example", ".env.sample", ".env.template"]);
 
+/** The per-checkout state directory under both its names. */
+const STATE_DIR_NAMES = new Set<string>([PROJECT_FILES.stateDir.name, PROJECT_FILES.stateDir.legacyName]);
+
+/** `.corabase-dev-` and `.rebase-dev-`: the files a running `cora dev` leaves beside `.env`. */
+const DEV_FILE_PREFIXES = [".corabase-dev-", ".rebase-dev-"];
+
 /**
  * Whether a file must never be uploaded, whatever the ignore rules said.
  *
@@ -53,8 +60,9 @@ const ENV_TEMPLATES = new Set([".env.example", ".env.sample", ".env.template"]);
  * three template names, and so is direnv's `.envrc`, which is the same thing
  * under another name.
  *
- * So is what the CLI keeps on this machine: `.rebase/`, which holds the
- * development database, and the `.rebase-dev-*` files beside it, one of which
+ * So is what the CLI keeps on this machine: `.corabase/` (or the legacy
+ * `.corabase/`), which holds the development database, and the
+ * `.corabase-dev-*` (`.rebase-dev-*`) files beside it, one of which
  * is the development signing secrets. And so is a `*.dump`, which is what
  * `cora db backup` writes: every row of the database, `cora.users`
  * password hashes included.
@@ -62,17 +70,17 @@ const ENV_TEMPLATES = new Set([".env.example", ".env.sample", ".env.template"]);
 export function neverUploaded(relativePath: string): boolean {
     const segments = relativePath.split("/");
     if (segments.some(segment =>
-        segment === "node_modules" || segment === ".git" || segment === ".rebase" || segment.startsWith("dist-bundle"))) {
+        segment === "node_modules" || segment === ".git" || STATE_DIR_NAMES.has(segment) || segment.startsWith("dist-bundle"))) {
         return true;
     }
     const base = segments[segments.length - 1];
-    if (base === ".envrc" || base.startsWith(".rebase-dev-") || base.endsWith(".dump")) return true;
+    if (base === ".envrc" || DEV_FILE_PREFIXES.some(prefix => base.startsWith(prefix)) || base.endsWith(".dump")) return true;
     if ((base === ".env" || base.startsWith(".env.")) && !ENV_TEMPLATES.has(base)) return true;
     return false;
 }
 
 /** Directories the walk outside a repository never enters. */
-const WALK_SKIP = new Set(["node_modules", ".git", ".rebase", ".turbo", ".next", "coverage"]);
+const WALK_SKIP = new Set(["node_modules", ".git", ...STATE_DIR_NAMES, ".turbo", ".next", "coverage"]);
 
 /** The same directories as `ls-files` excludes, plus every `dist*` build directory. */
 const WALK_EXCLUDES = [...[...WALK_SKIP].map(name => `--exclude=${name}/`), "--exclude=dist*/"];
@@ -95,7 +103,7 @@ export interface SourceListing {
      * {@link listSourceFiles}.
      */
     sources?: Record<string, string>;
-    /** Files whose archive copy differs from the disk: the manifests whose links were pointed at `.rebase-linked/`. */
+    /** Files whose archive copy differs from the disk: the manifests whose links were pointed at `.corabase-linked/`. */
     contents?: Record<string, string>;
 }
 
@@ -146,7 +154,7 @@ function nulSeparated(output: string): string[] {
  * repository, or `git init` touching it.
  */
 function withScratchRepository<T>(git: GitRunner, fn: (gitDir: string) => T): T {
-    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-ignore-"));
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-ignore-"));
     try {
         git(scratch, ["init", "-q"]);
         return fn(path.join(scratch, ".git"));
@@ -265,7 +273,7 @@ function isWithin(dir: string, candidate: string): boolean {
 const DEPENDENCY_FIELDS = ["dependencies", "devDependencies", "optionalDependencies"] as const;
 
 /** The directory, inside the project, that carries the repositories its links reach outside it. */
-export const LINKED_DIR = ".rebase-linked";
+export const LINKED_DIR = ".corabase-linked";
 
 /** A `link:`/`file:` dependency of a manifest that reaches a directory, through realpath. */
 interface LocalLink {
@@ -345,7 +353,7 @@ function externalLinkTargets(units: SourceUnit[]): string[] {
  * scratch checkout in `/private/tmp` and reached the editor through a symlink:
  * the archive carried two absolute trees, and the link, read in the archive,
  * named nothing, so every platform rebuild failed. So each such repository is
- * carried inside the project, at `.rebase-linked/<name>/` — below it, where the
+ * carried inside the project, at `.corabase-linked/<name>/` — below it, where the
  * rebuild installs every lockfile it finds, the repository's own included — and
  * every manifest that links into it is pointed there, in the archive's copy
  * only. Nothing on disk changes.
@@ -428,9 +436,6 @@ export function listSourceFiles(projectRoot: string, git: GitRunner = runGit): S
     };
 }
 
-/** The per-directory file of patterns a `--source` build context leaves out, beside `.gitignore`. */
-const CONTEXT_IGNORE_FILE = ".rebaseignore";
-
 /**
  * The files of a `--source` build context: `dir` and what is under it, relative
  * to it, POSIX, sorted.
@@ -441,7 +446,7 @@ const CONTEXT_IGNORE_FILE = ".rebaseignore";
  * repository is held to that repository's `.gitignore`, which is where a
  * monorepo keeps it.
  *
- * `.rebaseignore` in `dir` leaves out more, read with `.gitignore` syntax and
+ * `.corabaseignore` in `dir` (or the legacy `.rebaseignore`, when that is the one there) leaves out more, read with `.gitignore` syntax and
  * anchored at `dir`. It needs git to be read, like `.gitignore` outside a
  * repository; without git, a context that has one is refused.
  */
@@ -453,7 +458,7 @@ export function listContextFiles(dir: string, git: GitRunner = runGit): string[]
         ? unit.files
         : unit.files.filter(file => file.startsWith(`${prefix}/`)).map(file => file.slice(prefix.length + 1));
 
-    const contextIgnore = path.join(root, CONTEXT_IGNORE_FILE);
+    const contextIgnore = projectPath(root, "contextIgnore");
     if (fs.existsSync(contextIgnore)) {
         // Everything under `dir` the patterns match — the only patterns read,
         // since `--exclude-standard` is not passed — through a throwaway
@@ -644,7 +649,7 @@ export async function prepareRebuildSource(opts: {
 
     try {
         // A directory of this run's own: see `withTempArchive`.
-        return await withTempArchive("rebase-rebuild-src", async (tarPath) => {
+        return await withTempArchive("corabase-rebuild-src", async (tarPath) => {
             const listing = steps.list(opts.projectRoot);
             await steps.pack(listing, tarPath);
             const size = fs.statSync(tarPath).size;

@@ -28,7 +28,7 @@ import {
 } from "./mcp";
 
 const LOCAL = "http://localhost:3914/mcp";
-const REMOTE = "https://shop.rebase.website/mcp";
+const REMOTE = "https://shop.corabase.net/mcp";
 
 describe("connectStep", () => {
     it("registers with Claude Code through its own command, under the given name", () => {
@@ -106,7 +106,7 @@ describe("isLoopbackUrl", () => {
 
 describe("mcpUrlFromMetadata", () => {
     it("is the document's resource", () => {
-        expect(mcpUrlFromMetadata({ resource: REMOTE, authorization_servers: ["https://shop.rebase.website"] })).toBe(REMOTE);
+        expect(mcpUrlFromMetadata({ resource: REMOTE, authorization_servers: ["https://shop.corabase.net"] })).toBe(REMOTE);
     });
 
     it("refuses anything that is not an http(s) resource", () => {
@@ -130,7 +130,7 @@ describe("parseClientList", () => {
 
 describe("detectedClients", () => {
     it("finds a client by its home directory or its command", () => {
-        const home = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-mcp-home-"));
+        const home = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-mcp-home-"));
         try {
             fs.mkdirSync(path.join(home, ".cursor"));
             expect(detectedClients(home, bin => bin === "claude")).toEqual(["claude-code", "cursor"]);
@@ -152,7 +152,7 @@ describe("linkOpener", () => {
 
 /* ─── end to end, against a real server ─── */
 
-const CLI = path.resolve(__dirname, "../../bin/rebase.js");
+const CLI = path.resolve(__dirname, "../../bin/cora.js");
 const builtCli = fs.existsSync(CLI) && fs.existsSync(path.resolve(__dirname, "../../dist"));
 
 describe.skipIf(!builtCli)("cora mcp url / connect --print discovers the URL from the server", () => {

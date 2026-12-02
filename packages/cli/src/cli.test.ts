@@ -6,7 +6,7 @@
  * implemented since the launcher gained its catch — the failure hint even says
  * "Re-run with --debug for the stack trace" — and the Options block listed
  * `--version` and `--help` and nothing else. The flag lived in
- * `bin/rebase.js`, the help lived in `cli.ts`, and neither knew about the
+ * `bin/cora.js`, the help lived in `cli.ts`, and neither knew about the
  * other, so a reader who never hit a failure had no way to learn it existed.
  */
 import fs from "fs";
@@ -64,10 +64,10 @@ describe("the root help and the root flag spec", () => {
     });
 
     it("is not documenting a flag the launcher stopped implementing", () => {
-        // The other direction. `--debug` is read in `bin/rebase.js`, outside
+        // The other direction. `--debug` is read in `bin/cora.js`, outside
         // everything this package's tests import, so a help row for it is a
         // claim about a file no test would otherwise open.
-        const launcher = fs.readFileSync(path.join(HERE, "..", "bin", "rebase.js"), "utf8");
+        const launcher = fs.readFileSync(path.join(HERE, "..", "bin", "cora.js"), "utf8");
 
         expect(launcher).toContain('process.argv.includes("--debug")');
         expect(launcher).toContain('process.env.CORABASE_DEBUG');
@@ -183,7 +183,7 @@ describe("a usage error under --json", () => {
         }
     });
 
-    it("is left to bin/rebase.js to print when JSON was not asked for", async () => {
+    it("is left to bin/cora.js to print when JSON was not asked for", async () => {
         thrown = new UsageError("Unknown option for `cora status`: --bogus");
         await expect(entry(["node", "cora", "status", "--bogus"])).rejects.toThrow(UsageError);
     });

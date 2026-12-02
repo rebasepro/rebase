@@ -34,7 +34,7 @@ vi.mock("../utils/project", async importOriginal => {
         findEnvFile: () => path.join(scratch, ".env"),
         resolveTsx: () => "/nonexistent/.bin/tsx",
         getActiveBackendPlugin: () => "@corabase/server-postgres",
-        resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.ts"
+        resolvePluginCliScript: () => "/tmp/corabase-test-plugin-cli.ts"
     };
 });
 
@@ -54,13 +54,13 @@ import { schemaCommand } from "./schema";
 import { doctorCommand } from "./doctor";
 
 function argv(...line: string[]): string[] {
-    return ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
+    return ["/usr/bin/node", "/usr/local/bin/cora", ...line];
 }
 
 let errors: string[];
 
 beforeEach(() => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-spawn-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-spawn-"));
     fs.mkdirSync(path.join(scratch, "backend"), { recursive: true });
     // `doctor` hands its three drift phases to the driver only when tables are
     // declared in code — a headless project has none, and it says so and stops

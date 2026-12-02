@@ -25,7 +25,7 @@ vi.mock("../utils/project", async importOriginal => {
         findEnvFile: () => null,
         resolveTsx: () => tsxBin,
         getActiveBackendPlugin: () => "@corabase/server-postgres",
-        resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.ts"
+        resolvePluginCliScript: () => "/tmp/corabase-test-plugin-cli.ts"
     };
 });
 
@@ -39,7 +39,7 @@ const execaSpy = vi.mocked(execa);
 import { spawnCall } from "../../test/helpers/spawn-call";
 
 beforeEach(() => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-driver-spawn-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-driver-spawn-"));
     fs.mkdirSync(path.join(scratch, "backend"), { recursive: true });
     tsxBin = "/nonexistent/.bin/tsx";
     execaSpy.mockClear();
@@ -58,7 +58,7 @@ describe("spawnDriverCli", () => {
         expect(command).toBe(process.execPath);
         expect(args.slice(0, 2)).toEqual(["--import", resolveTsxLoader(scratch)]);
         expect(args[1]).toMatch(/^file:\/\/.*\/tsx\/dist\/loader\.mjs$/);
-        expect(args.slice(2)).toEqual(["/tmp/rebase-test-plugin-cli.ts", "schema", "generate"]);
+        expect(args.slice(2)).toEqual(["/tmp/corabase-test-plugin-cli.ts", "schema", "generate"]);
     });
 
     it("resolves tsx from the project before this package", () => {
