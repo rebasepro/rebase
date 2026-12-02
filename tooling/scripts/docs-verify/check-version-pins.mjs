@@ -110,7 +110,7 @@ const HISTORY = [
 const ANCHORS = [
     {
         id: "runtime-image",
-        re: /rebasepro\/server:(\d+\.\d+\.\d+)/g,
+        re: /(?:rebasepro|corabase)\/server:(\d+\.\d+\.\d+)/g,
         what: "runtime image tag"
     },
     {
@@ -148,7 +148,7 @@ const ANCHORS = [
     },
     {
         // A tag of this repository: the Terraform module's
-        // `//infra/terraform-hcloud-rebase?ref=v0.28.2`, and links to a tagged
+        // `//infra/terraform-hcloud-corabase?ref=v0.28.2`, and links to a tagged
         // tree, blob, release or archive. The `v` hides it from the bare rule,
         // so it sat a release behind on the Hetzner page while every gate was
         // green. Only `corabase/corabase` — another repository's tag is the

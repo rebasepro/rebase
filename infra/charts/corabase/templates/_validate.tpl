@@ -11,7 +11,7 @@ Each message names the value to change, because the reader is looking at a
 failed `helm install` and has one screen to work from.
 */}}
 
-{{- define "rebase.validate" -}}
+{{- define "corabase.validate" -}}
 
 {{/* ── Credentials ──────────────────────────────────────────────────────── */}}
 {{- if not .Values.existingSecret }}
@@ -75,14 +75,16 @@ failed `helm install` and has one screen to work from.
   repair at runtime, and an operator reading a failed `helm install` has one
   screen to work from, so the message names the value to change.
 */}}
+{{- /* The stock runtime image, under its Docker Hub name before and after the rename. */ -}}
+{{- $stockImage := has .Values.image.repository (list "rebasepro/server" "corabase/server") }}
 {{- if eq .Values.bundle.mode "url" }}
   {{- $tag := default .Chart.AppVersion .Values.image.tag }}
-  {{- if and (eq .Values.image.repository "rebasepro/server") (semverCompare "<=0.16.0" $tag) }}
-    {{- fail (printf "bundle.mode=url needs a runtime that fetches its own bundle, and rebasepro/server:%s cannot — it looks only for a bundle already on disk and exits with `No bundle found at /bundle.`. Pin image.tag to a release above 0.16.0, or use bundle.mode=image with a bundle baked into your own image." $tag) }}
+  {{- if and $stockImage (semverCompare "<=0.16.0" $tag) }}
+    {{- fail (printf "bundle.mode=url needs a runtime that fetches its own bundle, and %s:%s cannot — it looks only for a bundle already on disk and exits with `No bundle found at /bundle.`. Pin image.tag to a release above 0.16.0, or use bundle.mode=image with a bundle baked into your own image." .Values.image.repository $tag) }}
   {{- end }}
 {{- end }}
-{{- if and (eq .Values.bundle.mode "image") (eq .Values.image.repository "rebasepro/server") }}
-  {{- fail "bundle.mode=image means the bundle is baked into image.repository, but that is still the stock runtime image (rebasepro/server), which contains no project. Build one FROM rebasepro/server with `COPY dist-bundle /bundle` and set image.repository to it — or use bundle.mode=url." }}
+{{- if and (eq .Values.bundle.mode "image") $stockImage }}
+  {{- fail (printf "bundle.mode=image means the bundle is baked into image.repository, but that is still the stock runtime image (%s), which contains no project. Build one FROM %s with `COPY dist-bundle /bundle` and set image.repository to it — or use bundle.mode=url." .Values.image.repository .Values.image.repository) }}
 {{- end }}
 
 {{/* ── The MCP surface needs an origin ──────────────────────────────────── */}}

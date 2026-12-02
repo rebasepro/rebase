@@ -23,19 +23,19 @@ serving an index.html whose script tags point at the root.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "rebase.fullname" $root }}-{{ $app.name }}
+  name: {{ include "corabase.fullname" $root }}-{{ $app.name }}
   labels:
-    {{- include "rebase.labels" $root | nindent 4 }}
+    {{- include "corabase.labels" $root | nindent 4 }}
     app.kubernetes.io/component: {{ $app.name }}
 spec:
   replicas: {{ default 1 $app.replicas }}
   selector:
     matchLabels:
-      {{- include "rebase.selectorLabels" (dict "root" $root "component" $app.name) | nindent 6 }}
+      {{- include "corabase.selectorLabels" (dict "root" $root "component" $app.name) | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "rebase.selectorLabels" (dict "root" $root "component" $app.name) | nindent 8 }}
+        {{- include "corabase.selectorLabels" (dict "root" $root "component" $app.name) | nindent 8 }}
         {{- with $root.Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -44,7 +44,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
     spec:
-      serviceAccountName: {{ include "rebase.serviceAccountName" $root }}
+      serviceAccountName: {{ include "corabase.serviceAccountName" $root }}
       automountServiceAccountToken: false
       {{- with $root.Values.image.pullSecrets }}
       imagePullSecrets:
@@ -53,7 +53,7 @@ spec:
       securityContext:
         {{- toYaml $root.Values.podSecurityContext | nindent 8 }}
       containers:
-        - name: rebase-static
+        - name: corabase-static
           image: {{ printf "%s:%s" $app.image.repository (default $root.Chart.AppVersion $app.image.tag) }}
           imagePullPolicy: {{ $root.Values.image.pullPolicy }}
           securityContext:

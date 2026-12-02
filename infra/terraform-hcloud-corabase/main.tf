@@ -86,11 +86,11 @@ locals {
 
   runtime_env = merge(
     {
-      DATABASE_URL           = local.database_url
-      JWT_SECRET             = local.jwt_secret
+      DATABASE_URL             = local.database_url
+      JWT_SECRET               = local.jwt_secret
       CORABASE_SERVICE_KEY     = local.service_key
-      CORS_ORIGINS           = join(",", var.cors_origins)
-      PORT                   = "8080"
+      CORS_ORIGINS             = join(",", var.cors_origins)
+      PORT                     = "8080"
       CORABASE_MIGRATE_ON_BOOT = var.migrate_on_boot
       # Caddy is the only thing in front of the runtime, and it appends the
       # caller to X-Forwarded-For. Without this every request looks like it came

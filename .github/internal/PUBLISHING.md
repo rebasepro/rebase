@@ -101,7 +101,9 @@ before anything else starts.
 `publish-stable` waits for approval on the **`npm-stable`** GitHub environment,
 and in order:
 
-1. checks the Docker Hub and Artifact Registry credentials are set
+1. checks the Docker Hub and Artifact Registry credentials are set, and asks
+   Docker Hub whether they can also push to the `corabase` namespace (see
+   [The corabase Docker Hub namespace](#the-corabase-docker-hub-namespace))
 2. installs and builds
 3. determines the version, by the same derivation as the script
 4. runs `check-release-bump.mjs` against the previous tag
@@ -116,12 +118,16 @@ and in order:
 8. commits `chore: bump version to X.Y.Z [skip ci]`, tags `vX.Y.Z`, and pushes
 9. builds the runtime image once, for amd64 and arm64, and pushes it as
    `rebasepro/server:X.Y.Z` and `:latest` on Docker Hub and as the **fleet
-   image** `X.Y.Z-<sha>` in Artifact Registry, then verifies both are pullable
+   image** `X.Y.Z-<sha>` in Artifact Registry, then verifies both are pullable.
+   When the `corabase` namespace is writable it also points
+   `corabase/server:X.Y.Z` and `:latest` at the same image
 10. asks the control plane to register the fleet image (its cron would within
     15 minutes anyway). Registering is not rolling out: the run summary prints
     the `pnpm release:runtime` command that does that
-11. packages the Helm chart, pushes it to `oci://registry-1.docker.io/rebasepro`,
-    and verifies it can be pulled
+11. packages the Helm chart under its pre-rename name `rebase`, pushes it to
+    `oci://registry-1.docker.io/rebasepro` and verifies it can be pulled; when
+    the `corabase` namespace is writable it also pushes the chart as itself to
+    `oci://registry-1.docker.io/corabase` (`corabase/corabase`)
 12. smoke-tests what it published: installs the CLI from npm, runs `init` and
     `dev`, registers a user and reads a collection
 13. creates the GitHub Release from the notes, then publishes the MCP Registry
@@ -158,6 +164,80 @@ Install the latest canary:
 ```bash
 pnpm add @corabase/app@canary
 ```
+
+## The corabase Docker Hub namespace
+
+The runtime image and the Helm chart are renamed with the product:
+`rebasepro/server` becomes `corabase/server`, and the chart `rebasepro/rebase`
+becomes `corabase/corabase`. Docker Hub has no `corabase` organization yet, and
+creating one takes the owner's account, so the move happens in two steps.
+
+**Now, until the organization exists.** Every release pushes `rebasepro/server`
+and `rebasepro/rebase` exactly as before. Every compose file, chart default,
+Terraform default and guide still pulls those, so nothing depends on the new
+names. Before its first irreversible step the release runs
+`tooling/scripts/dockerhub-push-access.mjs corabase/server corabase/corabase`,
+which asks Docker Hub's token service for a push grant. Without one the run
+logs a warning and skips the `corabase/*` steps. Those steps are
+`continue-on-error`, so a missing or broken `corabase` namespace never fails a
+release. `publish-runtime-image.yml` does the same for `corabase/server`.
+
+**Step 1: the owner creates the organization.** Nobody else can do this.
+
+1. On hub.docker.com, signed in as an owner of `rebasepro`, create the
+   organization `corabase` (Organizations → Create Organization). The name was
+   free on 2026-12-02.
+2. In it, create two **public** repositories, `server` and `corabase`. A
+   repository that the first push creates takes the organization's default
+   visibility, and if that is private no self-hoster can pull it. The release
+   pulls both anonymously after pushing and warns if it can't.
+3. Give the release write access, one of two ways:
+   - add the Docker Hub user behind `DOCKERHUB_USERNAME` to the organization
+     with write access to both repositories (nothing to change in GitHub), or
+   - create an organization access token with Read & Write on both
+     repositories, then:
+     ```bash
+     gh secret set DOCKERHUB_CORABASE_USERNAME -R corabase/corabase   # the organization name, for an organization token
+     gh secret set DOCKERHUB_CORABASE_TOKEN    -R corabase/corabase
+     ```
+     When these are set the `corabase/*` steps use them, and otherwise they
+     use `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN`.
+4. Optional, for versions already released. This is an image push, so the
+   owner runs it, signed in with `docker login`:
+   ```bash
+   docker buildx imagetools create -t corabase/server:0.41.0 -t corabase/server:latest rebasepro/server:0.41.0
+   ```
+   It points the new name at the existing image (same digest) and builds
+   nothing.
+
+From the next release on, the run's log shows `✓ corabase/server: push granted`,
+and both namespaces get every version.
+
+**Step 2: move the pull side, after a release has landed in both.** One
+commit, once `corabase/server:<current>` and `corabase/corabase` at that
+version are pullable:
+
+- `image:` in `packages/cli/templates/template/docker-compose.yml` and
+  `infra/docker/docker-compose.selfhost.yml`
+- `image.repository` in `infra/charts/corabase/values.yaml`
+- `runtime_image` in `infra/terraform-hcloud-corabase/main.tf`
+- the guides, the skills and the site: every remaining
+  `git grep -nP '(?<!@)rebasepro/(server|rebase)'` outside CHANGELOGs, audits
+  and upgrade guides
+- the image the e2e suites build locally (`tests/e2e/tests/cli-init-e2e.ts`,
+  `tooling/scripts/verify-selfhost-docker.mts`), which has to match the
+  compose files
+
+`check:runtime-image`, the chart's stock-image refusals and the version-pin
+check already accept both names, so they need no change. Keep pushing
+`rebasepro/*` after the switch: projects scaffolded before it pull
+`rebasepro/server:${CORABASE_VERSION}`, and a pinned `helm upgrade` names
+`rebasepro/rebase`.
+
+The fleet image in Artifact Registry
+(`europe-west1-docker.pkg.dev/rebase-578f2/rebase-saas-images/rebasepro/server`)
+is a different decision: the control plane resolves releases against that
+path, so it moves with the control plane, not here.
 
 ## Pre-releases
 

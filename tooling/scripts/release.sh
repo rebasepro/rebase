@@ -293,7 +293,7 @@ ok "Publishable set verified"
 # install. Stamped here, beside the package bump, for the same reason.
 node -e "
   const fs = require('fs');
-  const f = 'infra/charts/rebase/Chart.yaml';
+  const f = 'infra/charts/corabase/Chart.yaml';
   let t = fs.readFileSync(f, 'utf8');
   const before = t;
   t = t.replace(/^version:.*\$/m, 'version: $NEW_VERSION');

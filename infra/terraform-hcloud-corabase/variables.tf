@@ -54,7 +54,7 @@ variable "runtime_version" {
 variable "name" {
   description = "Name prefix for every created resource."
   type        = string
-  default     = "rebase"
+  default     = "corabase"
 
   validation {
     condition     = can(regex("^[a-z0-9][a-z0-9-]{0,30}$", var.name))

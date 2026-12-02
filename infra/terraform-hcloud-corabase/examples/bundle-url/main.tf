@@ -31,10 +31,10 @@ provider "hcloud" {
   token = var.hcloud_token
 }
 
-module "rebase" {
+module "corabase" {
   source = "../.."
 
-  name     = "rebase-staging"
+  name     = "corabase-staging"
   domain   = "api.example.com"
   location = "fsn1"
 
@@ -55,6 +55,14 @@ module "rebase" {
   s3_secret_access_key = var.s3_secret_access_key
 }
 
+# This module used to be called `module "rebase"`. The block tells Terraform the
+# state it recorded under that address is this module's, so the rename plans no
+# destroy. Harmless on a fresh state; delete it once every state has moved.
+moved {
+  from = module.rebase
+  to   = module.corabase
+}
+
 variable "bundle_token" {
   type      = string
   sensitive = true
@@ -72,9 +80,9 @@ variable "s3_secret_access_key" {
 }
 
 output "ipv4_address" {
-  value = module.rebase.ipv4_address
+  value = module.corabase.ipv4_address
 }
 
 output "api_url" {
-  value = module.rebase.api_url
+  value = module.corabase.api_url
 }

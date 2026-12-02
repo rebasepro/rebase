@@ -14,21 +14,21 @@ The chart knows all three from the values it was given. So it writes them, and
 value, because the deployment then looks configured.
 */}}
 
-{{- define "rebase.name" -}}
+{{- define "corabase.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 
-{{- define "rebase.fullname" -}}
+{{- define "corabase.fullname" -}}
 {{- if .Values.fullnameOverride -}}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" -}}
 {{- else -}}
-{{- printf "%s-%s" .Release.Name (include "rebase.name" .) | trunc 63 | trimSuffix "-" -}}
+{{- printf "%s-%s" .Release.Name (include "corabase.name" .) | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 {{- end -}}
 
-{{- define "rebase.labels" -}}
+{{- define "corabase.labels" -}}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
-app.kubernetes.io/name: {{ include "rebase.name" . }}
+app.kubernetes.io/name: {{ include "corabase.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
@@ -37,29 +37,29 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end -}}
 
 {{/* Selector labels for one unit. `component` is what separates the units. */}}
-{{- define "rebase.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "rebase.name" .root }}
+{{- define "corabase.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "corabase.name" .root }}
 app.kubernetes.io/instance: {{ .root.Release.Name }}
 app.kubernetes.io/component: {{ .component }}
 {{- end -}}
 
-{{- define "rebase.serviceAccountName" -}}
+{{- define "corabase.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create -}}
-{{- default (include "rebase.fullname" .) .Values.serviceAccount.name -}}
+{{- default (include "corabase.fullname" .) .Values.serviceAccount.name -}}
 {{- else -}}
 {{- default "default" .Values.serviceAccount.name -}}
 {{- end -}}
 {{- end -}}
 
-{{- define "rebase.secretName" -}}
+{{- define "corabase.secretName" -}}
 {{- if .Values.existingSecret -}}
 {{- .Values.existingSecret -}}
 {{- else -}}
-{{- printf "%s-config" (include "rebase.fullname" .) -}}
+{{- printf "%s-config" (include "corabase.fullname" .) -}}
 {{- end -}}
 {{- end -}}
 
-{{- define "rebase.image" -}}
+{{- define "corabase.image" -}}
 {{- printf "%s:%s" .Values.image.repository (default .Chart.AppVersion .Values.image.tag) -}}
 {{- end -}}
 
@@ -67,7 +67,7 @@ app.kubernetes.io/component: {{ .component }}
 The image for ONE unit, which is how a unit gets released on its own.
 
 Takes {root, unit}. A unit that names neither a repository nor a tag renders
-exactly what `rebase.image` renders, so the common deployment is unchanged and
+exactly what `corabase.image` renders, so the common deployment is unchanged and
 stays a single artifact.
 
 The repository is inherited when only a tag is pinned, because pinning a tag is
@@ -78,7 +78,7 @@ the units are genuinely built separately.
 What this cannot do is make skew safe — see `_validate.tpl` and the schema stamp
 in the runtime. It only makes it deliberate.
 */}}
-{{- define "rebase.unitImage" -}}
+{{- define "corabase.unitImage" -}}
 {{- $root := .root -}}
 {{- $unit := default (dict) .unit -}}
 {{- $image := default (dict) $unit.image -}}
@@ -94,13 +94,13 @@ One answer, derived once: the Job owns DDL when it is enabled, and otherwise the
 api does exactly what an unsplit deployment already does. Two places deciding
 this independently is how you get either nobody provisioning or a race.
 */}}
-{{- define "rebase.jobOwnsSchema" -}}
+{{- define "corabase.jobOwnsSchema" -}}
 {{- if and .Values.migrationJob.enabled .Values.provision -}}true{{- else -}}false{{- end -}}
 {{- end -}}
 
 {{/* Resolved rate-limit store: `auto` becomes sql as soon as a second HTTP
      process exists, and memory otherwise — the default that costs nothing. */}}
-{{- define "rebase.rateLimitStore" -}}
+{{- define "corabase.rateLimitStore" -}}
 {{- $store := .Values.sharedState.rateLimitStore -}}
 {{- if eq $store "auto" -}}
   {{- $httpUnits := int .Values.api.replicas -}}
@@ -134,13 +134,13 @@ Making the service key optional here costs nothing the chart could check: it
 cannot read a Secret it does not own (`lookup` is empty under `helm template`),
 and a required reference only ever caught the spelling, not the value.
 */}}
-{{- define "rebase.secretEnv" -}}
+{{- define "corabase.secretEnv" -}}
 {{- $root := .root -}}
 {{- $legacy := printf "REBASE_%s" (trimPrefix "CORABASE_" .key) -}}
 - name: {{ .key }}
   valueFrom:
     secretKeyRef:
-      name: {{ include "rebase.secretName" $root }}
+      name: {{ include "corabase.secretName" $root }}
       key: {{ .key }}
 {{- if or .optional $root.Values.existingSecret }}
       optional: true
@@ -149,7 +149,7 @@ and a required reference only ever caught the spelling, not the value.
 - name: {{ $legacy }}
   valueFrom:
     secretKeyRef:
-      name: {{ include "rebase.secretName" $root }}
+      name: {{ include "corabase.secretName" $root }}
       key: {{ $legacy }}
       optional: true
 {{- end }}
@@ -167,7 +167,7 @@ Takes {root, unit}. `unit` may be empty — the migration Job has no unit-level
 overrides and passes one — and the only thing read from it is the bundle, which
 is what lets one Deployment carry a different build than its siblings.
 */}}
-{{- define "rebase.commonEnv" -}}
+{{- define "corabase.commonEnv" -}}
 {{- $unit := default (dict) .unit -}}
 {{- with .root -}}
 - name: PORT
@@ -177,14 +177,14 @@ is what lets one Deployment carry a different build than its siblings.
 - name: DATABASE_URL
   valueFrom:
     secretKeyRef:
-      name: {{ include "rebase.secretName" . }}
+      name: {{ include "corabase.secretName" . }}
       key: DATABASE_URL
 - name: JWT_SECRET
   valueFrom:
     secretKeyRef:
-      name: {{ include "rebase.secretName" . }}
+      name: {{ include "corabase.secretName" . }}
       key: JWT_SECRET
-{{ include "rebase.secretEnv" (dict "root" . "key" "CORABASE_SERVICE_KEY") }}
+{{ include "corabase.secretEnv" (dict "root" . "key" "CORABASE_SERVICE_KEY") }}
 {{- if .Values.config.corsOrigins }}
 - name: CORS_ORIGINS
   value: {{ .Values.config.corsOrigins | quote }}
@@ -201,11 +201,11 @@ is what lets one Deployment carry a different build than its siblings.
   value: "true"
 {{- end }}
 {{- if or .Values.config.adminEmail .Values.existingSecret }}
-{{ include "rebase.secretEnv" (dict "root" . "key" "CORABASE_ADMIN_EMAIL" "optional" true) }}
-{{ include "rebase.secretEnv" (dict "root" . "key" "CORABASE_ADMIN_PASSWORD" "optional" true) }}
+{{ include "corabase.secretEnv" (dict "root" . "key" "CORABASE_ADMIN_EMAIL" "optional" true) }}
+{{ include "corabase.secretEnv" (dict "root" . "key" "CORABASE_ADMIN_PASSWORD" "optional" true) }}
 {{- end }}
 - name: CORABASE_RATE_LIMIT_STORE
-  value: {{ include "rebase.rateLimitStore" . | quote }}
+  value: {{ include "corabase.rateLimitStore" . | quote }}
 {{- if .Values.mcp.enabled }}
 {{/* Written by the chart, not by the project: CORABASE_MCP_ENABLED is a topology
      variable and `_validate.tpl` refuses it in `config.env`. Without this block
@@ -238,7 +238,7 @@ is what lets one Deployment carry a different build than its siblings.
 - name: CORABASE_BUNDLE_FETCH_DIR
   value: {{ .Values.bundle.path | quote }}
 {{- if .Values.bundle.token }}
-{{ include "rebase.secretEnv" (dict "root" . "key" "CORABASE_BUNDLE_TOKEN") }}
+{{ include "corabase.secretEnv" (dict "root" . "key" "CORABASE_BUNDLE_TOKEN") }}
 {{- end }}
 {{- else }}
 - name: CORABASE_BUNDLE
@@ -258,14 +258,14 @@ Mirrors what the platform pins for a managed pod, for the same reason: these are
 statements about who decides, and a deployment where the operator and the chart
 both have an opinion is one where the failure is invisible.
 */}}
-{{- define "rebase.roleEnv" -}}
+{{- define "corabase.roleEnv" -}}
 {{- $role := .role -}}
 {{- $root := .root -}}
 {{- if $root.Values.split }}
 - name: CORABASE_ROLE
   value: {{ $role | quote }}
 {{- end }}
-{{- $provisions := and $root.Values.provision (eq (include "rebase.jobOwnsSchema" $root) "false") (or (eq $role "api") (eq $role "all")) -}}
+{{- $provisions := and $root.Values.provision (eq (include "corabase.jobOwnsSchema" $root) "false") (or (eq $role "api") (eq $role "all")) -}}
 {{- if not $root.Values.provision }}
 {{/* The database changes only through the operator's own change process:
      nothing in this release creates or alters anything in it. */}}
@@ -372,7 +372,7 @@ container restart within the pod, though, which is deliberate — the runtime
 reuses an unpacked tree it finds, so a restart costs a manifest check instead of
 a download and an `npm ci`.
 */}}
-{{- define "rebase.bundleVolumes" -}}
+{{- define "corabase.bundleVolumes" -}}
 {{- if eq .Values.bundle.mode "url" }}
 {{- if .Values.bundle.sizeLimit }}
 - name: bundle-scratch
@@ -387,7 +387,7 @@ a download and an `npm ci`.
 {{- end }}
 {{- end -}}
 
-{{- define "rebase.bundleVolumeMounts" -}}
+{{- define "corabase.bundleVolumeMounts" -}}
 {{- if eq .Values.bundle.mode "url" }}
 - name: bundle-scratch
   mountPath: {{ .Values.bundle.path | quote }}

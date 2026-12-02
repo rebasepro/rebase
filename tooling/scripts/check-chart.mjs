@@ -33,7 +33,7 @@ import { fileURLToPath } from "node:url";
 import { probeTool } from "./probe-tool.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const CHART = path.join(ROOT, "infra/charts/rebase");
+const CHART = path.join(ROOT, "infra/charts/corabase");
 
 const RED = "\x1b[0;31m";
 const GREEN = "\x1b[0;32m";
@@ -45,7 +45,7 @@ const problems = [];
 
 /** The four values every valid render needs, plus an image that is not the stock one. */
 const BASE = [
-    "--set", "config.databaseUrl=postgres://rebase:rebase@db:5432/rebase",
+    "--set", "config.databaseUrl=postgres://corabase:corabase@db:5432/corabase",
     "--set", "config.jwtSecret=0123456789012345678901234567890123456789",
     "--set", "config.serviceKey=9876543210987654321098765432109876543210",
     // The chart ships with self-registration off, so a release has to name the
@@ -68,7 +68,7 @@ function helm(args) {
 }
 
 function render(extra = []) {
-    return helm(["template", "rebase", CHART, ...BASE, ...extra]);
+    return helm(["template", "corabase", CHART, ...BASE, ...extra]);
 }
 
 // ── 0. helm must exist ───────────────────────────────────────────────────────
@@ -121,7 +121,7 @@ if (!single.ok) {
 } else {
     check("unsplit", namesOf(single.out, "Deployment").length === 1,
         `expected one Deployment, got ${namesOf(single.out, "Deployment").join(", ")}`);
-    const env = envOf(single.out, "rebase-rebase-api") ?? {};
+    const env = envOf(single.out, "corabase-corabase-api") ?? {};
     check("unsplit", !("CORABASE_ROLE" in env),
         "CORABASE_ROLE is set on the single-process deployment — the unsplit shape must be byte-identical to what compose runs");
 }
@@ -141,9 +141,9 @@ if (!split.ok) {
     const roles = Object.fromEntries(
         deployments.map(d => [d, envOf(split.out, d)?.CORABASE_ROLE])
     );
-    check("split", roles["rebase-rebase-api"] === "api", `api unit has CORABASE_ROLE=${roles["rebase-rebase-api"]}`);
-    check("split", roles["rebase-rebase-functions"] === "functions", `functions unit has CORABASE_ROLE=${roles["rebase-rebase-functions"]}`);
-    check("split", roles["rebase-rebase-worker"] === "worker", `worker unit has CORABASE_ROLE=${roles["rebase-rebase-worker"]}`);
+    check("split", roles["corabase-corabase-api"] === "api", `api unit has CORABASE_ROLE=${roles["corabase-corabase-api"]}`);
+    check("split", roles["corabase-corabase-functions"] === "functions", `functions unit has CORABASE_ROLE=${roles["corabase-corabase-functions"]}`);
+    check("split", roles["corabase-corabase-worker"] === "worker", `worker unit has CORABASE_ROLE=${roles["corabase-corabase-worker"]}`);
 
     // Exactly one owner of the schema. This is the refusal the runtime enforces
     // at boot, so a chart that renders two provisioners produces a crash loop on
@@ -156,18 +156,18 @@ if (!split.ok) {
 
     // The worker mounts no HTTP anyone routes to, so a Service for it would be
     // an object a routing mistake could successfully resolve to.
-    check("split", !namesOf(split.out, "Service").includes("rebase-rebase-worker"),
+    check("split", !namesOf(split.out, "Service").includes("corabase-corabase-worker"),
         "the worker got a Service; it serves no HTTP surface at all");
 
     // Functions are reached through the ingress, one hop, not through the api's
     // proxy — two hops means one rate-limit bucket for every caller.
-    check("split", /rebase-rebase-functions/.test(split.out.split(/^---$/m).find(d => /^kind:\s*Ingress/m.test(d)) ?? ""),
+    check("split", /corabase-corabase-functions/.test(split.out.split(/^---$/m).find(d => /^kind:\s*Ingress/m.test(d)) ?? ""),
         "the ingress does not route anything to the functions Service");
-    check("split", !("CORABASE_FUNCTIONS_UPSTREAM" in (envOf(split.out, "rebase-rebase-api") ?? {})),
+    check("split", !("CORABASE_FUNCTIONS_UPSTREAM" in (envOf(split.out, "corabase-corabase-api") ?? {})),
         "the api forwards to the functions unit as well as the ingress routing there — that is two hops");
 
     // More than one HTTP process, so the rate limit must not be per-process.
-    check("split", (envOf(split.out, "rebase-rebase-api") ?? {}).CORABASE_RATE_LIMIT_STORE === "sql",
+    check("split", (envOf(split.out, "corabase-corabase-api") ?? {}).CORABASE_RATE_LIMIT_STORE === "sql",
         "a multi-process topology did not force the shared rate-limit store");
 }
 
@@ -179,7 +179,7 @@ const noFunctions = render([
 if (!noFunctions.ok) {
     problems.push(`the api + worker topology does not render:\n${noFunctions.out}`);
 } else {
-    const api = envOf(noFunctions.out, "rebase-rebase-api") ?? {};
+    const api = envOf(noFunctions.out, "corabase-corabase-api") ?? {};
     // With no functions unit and no upstream, the api is the only process that
     // can serve /api/functions. CORABASE_ROLE=api mounts no functions at all, so
     // every call would 404 while every probe passes.
@@ -192,14 +192,14 @@ if (!noFunctions.ok) {
 }
 // And the three-unit split takes them off the api too.
 if (split.ok) {
-    const api = envOf(split.out, "rebase-rebase-api") ?? {};
+    const api = envOf(split.out, "corabase-corabase-api") ?? {};
     check("split", api.CORABASE_CRON_SCHEDULER === "false" && api.CORABASE_JOB_WORKERS === "false",
         "a worker exists but the api still runs cron and the job queue");
 }
 // Without a worker they stay on the api, which is what makes a two-unit split complete.
 const apiAndFunctions = render(["--set", "split=true", "--set", "functions.enabled=true"]);
 if (apiAndFunctions.ok) {
-    const api = envOf(apiAndFunctions.out, "rebase-rebase-api") ?? {};
+    const api = envOf(apiAndFunctions.out, "corabase-corabase-api") ?? {};
     check("api+functions", !("CORABASE_CRON_SCHEDULER" in api) && !("CORABASE_JOB_WORKERS" in api),
         "with no worker the api must keep cron and the job queue, or nothing runs them");
     check("api+functions", api.CORABASE_ROLE === "api", `api unit has CORABASE_ROLE=${api.CORABASE_ROLE}`);
@@ -239,13 +239,13 @@ const withStatic = render([
 if (!withStatic.ok) {
     problems.push(`the static-app topology does not render:\n${withStatic.out}`);
 } else {
-    check("static", namesOf(withStatic.out, "Deployment").includes("rebase-rebase-admin"),
+    check("static", namesOf(withStatic.out, "Deployment").includes("corabase-corabase-admin"),
         "the static app has no Deployment of its own");
     // The Service carries the same name and is rendered first, so narrow to the
     // Deployment or this reads a document with no container in it and reports
     // a missing image that is perfectly present.
     const doc = withStatic.out.split(/^---$/m).find(d =>
-        /^kind:\s*Deployment\s*$/m.test(d) && /name:\s*rebase-rebase-admin\s*$/m.test(d)) ?? "";
+        /^kind:\s*Deployment\s*$/m.test(d) && /name:\s*corabase-corabase-admin\s*$/m.test(d)) ?? "";
     check("static", /image:\s*example\/admin:1\.4\.0/.test(doc),
         "the static app did not take its own image and tag — independent release is the whole point of the unit");
     // A static bundle needs no database and no JWT; the runtime short-circuits
@@ -264,9 +264,9 @@ if (!pinned.ok) {
     problems.push(`the pinned-unit topology does not render:\n${pinned.out}`);
 } else {
     const api = pinned.out.split(/^---$/m).find(d =>
-        /^kind:\s*Deployment\s*$/m.test(d) && /name:\s*rebase-rebase-api\s*$/m.test(d)) ?? "";
+        /^kind:\s*Deployment\s*$/m.test(d) && /name:\s*corabase-corabase-api\s*$/m.test(d)) ?? "";
     const fns = pinned.out.split(/^---$/m).find(d =>
-        /^kind:\s*Deployment\s*$/m.test(d) && /name:\s*rebase-rebase-functions\s*$/m.test(d)) ?? "";
+        /^kind:\s*Deployment\s*$/m.test(d) && /name:\s*corabase-corabase-functions\s*$/m.test(d)) ?? "";
 
     check("pinned", /image:\s*\S+:0\.0\.1-pinned/.test(fns),
         "the functions unit did not take its pinned tag — per-unit release is the point of the values key");
@@ -289,7 +289,7 @@ if (!strict.ok) {
     problems.push(`the strict-schema topology does not render:\n${strict.out}`);
 } else {
     for (const unit of ["api", "functions", "worker"]) {
-        check("strict", (envOf(strict.out, `rebase-rebase-${unit}`) ?? {}).CORABASE_REQUIRE_SCHEMA_MATCH === "true",
+        check("strict", (envOf(strict.out, `corabase-corabase-${unit}`) ?? {}).CORABASE_REQUIRE_SCHEMA_MATCH === "true",
             `${unit} did not get CORABASE_REQUIRE_SCHEMA_MATCH — a unit that does not check is a unit that cannot refuse`);
     }
 }
@@ -310,7 +310,7 @@ const urlMode = render([
 if (!urlMode.ok) {
     problems.push(`the url-bundle topology does not render:\n${urlMode.out}`);
 } else {
-    const env = envOf(urlMode.out, "rebase-rebase-api") ?? {};
+    const env = envOf(urlMode.out, "corabase-corabase-api") ?? {};
     check("bundle url", env.CORABASE_BUNDLE_URL === "https://control-plane.example/bundles/p1",
         "CORABASE_BUNDLE_URL is not set, so the runtime has no bundle to fetch");
     check("bundle url", !("CORABASE_BUNDLE" in env),
@@ -321,7 +321,7 @@ if (!urlMode.ok) {
         "writable layer instead of the volume sized for it");
 
     const doc = urlMode.out.split(/^---$/m).find(d =>
-        /^kind:\s*Deployment\s*$/m.test(d) && /name:\s*rebase-rebase-api\s*$/m.test(d)) ?? "";
+        /^kind:\s*Deployment\s*$/m.test(d) && /name:\s*corabase-corabase-api\s*$/m.test(d)) ?? "";
     const mount = doc.match(/- name: bundle-scratch\n\s+mountPath: "?([^"\n]+)"?/)?.[1];
     check("bundle url", mount === env.CORABASE_BUNDLE_FETCH_DIR,
         `the bundle volume is mounted at ${mount ?? "(nowhere)"} but the runtime is told to ` +
@@ -338,7 +338,7 @@ if (!urlMode.ok) {
 // 2e3. mode=image must NOT carry any of that.
 const imageMode = render([]);
 if (imageMode.ok) {
-    const env = envOf(imageMode.out, "rebase-rebase-api") ?? {};
+    const env = envOf(imageMode.out, "corabase-corabase-api") ?? {};
     check("bundle image", !env.CORABASE_BUNDLE_URL && !env.CORABASE_BUNDLE_FETCH_DIR,
         "a baked-image bundle is being told to fetch one");
     check("bundle image", Boolean(env.CORABASE_BUNDLE),
@@ -381,7 +381,7 @@ if (!ownSecret.ok) {
 } else {
     check("existingSecret", !/^kind:\s*Secret\s*$/m.test(ownSecret.out),
         "the chart renders a Secret of its own beside the operator's");
-    for (const [kind, name] of [["Deployment", "rebase-rebase-api"], ["Job", "rebase-rebase-migrate"]]) {
+    for (const [kind, name] of [["Deployment", "corabase-corabase-api"], ["Job", "corabase-corabase-migrate"]]) {
         const doc = docOf(ownSecret.out, kind, name);
         if (!doc) { problems.push(`existingSecret: no ${kind} ${name} rendered`); continue; }
         const refs = secretRefsOf(doc);
@@ -399,7 +399,7 @@ if (!ownSecret.ok) {
     }
 }
 if (single.ok) {
-    const refs = secretRefsOf(docOf(single.out, "Deployment", "rebase-rebase-api"));
+    const refs = secretRefsOf(docOf(single.out, "Deployment", "corabase-corabase-api"));
     check("chart Secret", refs.CORABASE_SERVICE_KEY && !refs.CORABASE_SERVICE_KEY.optional,
         "the chart writes CORABASE_SERVICE_KEY into its own Secret; its reference should stay required");
     const legacy = Object.keys(refs).filter(k => k.startsWith("REBASE_"));
@@ -425,7 +425,7 @@ for (const [label, rendered, units] of [
 ]) {
     if (!rendered.ok) continue;
     for (const unit of units) {
-        const env = envOf(rendered.out, `rebase-rebase-${unit}`) ?? {};
+        const env = envOf(rendered.out, `corabase-corabase-${unit}`) ?? {};
         check("proxy hops", env.TRUSTED_PROXY_HOPS === "1",
             `${label}/${unit} got TRUSTED_PROXY_HOPS=${env.TRUSTED_PROXY_HOPS ?? "(unset)"} behind the ` +
             "chart's own ingress. Unset or 0 means X-Forwarded-For is ignored and every caller " +
@@ -438,7 +438,7 @@ for (const [label, rendered, units] of [
 // is stripping — which lets a caller forge its own address.
 const noIngress = render(["--set", "ingress.enabled=false"]);
 if (noIngress.ok) {
-    const env = envOf(noIngress.out, "rebase-rebase-api") ?? {};
+    const env = envOf(noIngress.out, "corabase-corabase-api") ?? {};
     check("proxy hops", env.TRUSTED_PROXY_HOPS === "0",
         `with ingress.enabled=false the api got TRUSTED_PROXY_HOPS=${env.TRUSTED_PROXY_HOPS ?? "(unset)"}; ` +
         "trusting a hop that no longer exists lets a client set its own X-Forwarded-For");
@@ -521,7 +521,7 @@ function checkDrain(label, rendered) {
 }
 
 if (single.ok) {
-    const probes = probesOf(single.out, "rebase-rebase-api");
+    const probes = probesOf(single.out, "corabase-corabase-api");
     for (const [probe, wanted] of Object.entries(CONTRACT_PROBES)) {
         check("contract", probes[probe] === wanted,
             `the ${probe} probe targets ${probes[probe] ?? "(none)"}, and pod-contract.ts says ${wanted}. ` +
@@ -542,7 +542,7 @@ if (split.ok) {
     // Every unit, not just the api: a worker that restart-loops on a database
     // blip is the same bug in a process nobody is watching.
     for (const unit of ["api", "functions", "worker"]) {
-        const probes = probesOf(split.out, `rebase-rebase-${unit}`);
+        const probes = probesOf(split.out, `corabase-corabase-${unit}`);
         for (const [probe, wanted] of Object.entries(CONTRACT_PROBES)) {
             check("contract", probes[probe] === wanted,
                 `${unit}'s ${probe} probe targets ${probes[probe] ?? "(none)"}, contract says ${wanted}`);
@@ -681,7 +681,7 @@ function documentedInstallSets() {
     const doc = fs.readFileSync(K8S_DOC, "utf8");
     const block = [...doc.matchAll(/```bash\n([\s\S]*?)```/g)]
         .map(m => m[1])
-        .find(body => body.includes("helm install rebase oci://"));
+        .find(body => /helm install (?:corabase|rebase) oci:\/\//.test(body));
     if (!block) return undefined;
     const flattened = block
         .replace(/\\\r?\n\s*/g, " ")
@@ -696,14 +696,14 @@ function documentedInstallSets() {
 
 const documented = documentedInstallSets();
 check("docs", Array.isArray(documented) && documented.length > 0,
-    `no \`helm install rebase oci://…\` block found in ${path.relative(ROOT, K8S_DOC)} — ` +
+    `no \`helm install corabase oci://…\` block found in ${path.relative(ROOT, K8S_DOC)} — ` +
     "the guide's headline command is what this renders");
 
 if (documented && documented.length > 0) {
     // Rendered on its own, NOT on top of BASE: the question is whether the
     // documented command is sufficient by itself, which is the question the
     // reader is asking.
-    const fromDocs = helm(["template", "rebase", CHART, ...documented]);
+    const fromDocs = helm(["template", "corabase", CHART, ...documented]);
     check("docs", fromDocs.ok,
         "the install command on the Kubernetes page does not render:\n" +
         `      ${fromDocs.out.trim().split("\n").slice(0, 3).join("\n      ")}\n` +
@@ -856,6 +856,8 @@ const REFUSAL_CASES = [
         "--set", "config.adminPassword=a-perfectly-long-password"
     ]],
     ["stock image with mode=image", ["--set", "image.repository=rebasepro/server"]],
+    // The same image under its post-rename Docker Hub name.
+    ["stock image (corabase/server) with mode=image", ["--set", "image.repository=corabase/server"]],
     ["units enabled without a split", ["--set", "functions.enabled=true"]],
     ["only and exclude together", [
         "--set", "split=true", "--set", "functions.enabled=true",

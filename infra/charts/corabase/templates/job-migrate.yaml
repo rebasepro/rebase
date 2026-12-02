@@ -1,4 +1,4 @@
-{{- if eq (include "rebase.jobOwnsSchema" .) "true" }}
+{{- if eq (include "corabase.jobOwnsSchema" .) "true" }}
 {{/*
 Schema provisioning as a Job, so nothing on the request path owns the
 collection schema. (The pods still keep the framework's own tables current at
@@ -28,9 +28,9 @@ someone is still reading the error.
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: {{ include "rebase.fullname" . }}-migrate
+  name: {{ include "corabase.fullname" . }}-migrate
   labels:
-    {{- include "rebase.labels" . | nindent 4 }}
+    {{- include "corabase.labels" . | nindent 4 }}
     app.kubernetes.io/component: migrate
   annotations:
     helm.sh/hook: pre-install,pre-upgrade
@@ -41,10 +41,10 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "rebase.selectorLabels" (dict "root" . "component" "migrate") | nindent 8 }}
+        {{- include "corabase.selectorLabels" (dict "root" . "component" "migrate") | nindent 8 }}
     spec:
       restartPolicy: Never
-      serviceAccountName: {{ include "rebase.serviceAccountName" . }}
+      serviceAccountName: {{ include "corabase.serviceAccountName" . }}
       automountServiceAccountToken: false
       {{- with .Values.image.pullSecrets }}
       imagePullSecrets:
@@ -53,10 +53,10 @@ spec:
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       volumes:
-        {{- include "rebase.bundleVolumes" . | nindent 8 }}
+        {{- include "corabase.bundleVolumes" . | nindent 8 }}
       containers:
         - name: migrate
-          image: {{ include "rebase.image" . }}
+          image: {{ include "corabase.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
@@ -76,7 +76,7 @@ spec:
                `check:chart` resolves this env with the runtime's own role rules
                and fails if it is refused or does not own the schema. */}}
           env:
-            {{- include "rebase.commonEnv" (dict "root" . "unit" dict) | nindent 12 }}
+            {{- include "corabase.commonEnv" (dict "root" . "unit" dict) | nindent 12 }}
             - name: CORABASE_ROLE
               value: "all"
             - name: CORABASE_MIGRATE_ON_BOOT
@@ -92,7 +92,7 @@ spec:
             - name: CORABASE_PROVISION_ONLY
               value: "true"
           volumeMounts:
-            {{- include "rebase.bundleVolumeMounts" . | nindent 12 }}
+            {{- include "corabase.bundleVolumeMounts" . | nindent 12 }}
           resources:
             {{- toYaml .Values.migrationJob.resources | nindent 12 }}
 {{- end }}

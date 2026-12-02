@@ -74,7 +74,12 @@ jobs:
     steps:
       - name: Resolve the ref
         id: ref
-        run: echo "ref=${{ inputs.ref || format('v{0}', inputs.version) }}" >> "$GITHUB_OUTPUT"
+        run: |
+          # From the commit this workflow runs from, not the released one being
+          # built: a tag older than the probe does not carry it.
+          git show "${{ github.sha }}:tooling/scripts/dockerhub-push-access.mjs" > "$RUNNER_TEMP/dockerhub-push-access.mjs"
+          node "$RUNNER_TEMP/dockerhub-push-access.mjs" corabase/server
+echo "ref=${{ inputs.ref || format('v{0}', inputs.version) }}" >> "$GITHUB_OUTPUT"
 
       - name: Checkout the released commit
         uses: actions/checkout@v4
@@ -140,6 +145,26 @@ jobs:
               ;;
           esac
 
+      # Whether the image can also go out under its new name, `corabase/server`.
+      # The `corabase` Docker Hub organization has to exist and these
+      # credentials have to write to it; until then this is skipped with a
+      # warning and `rebasepro/server` is published exactly as before. Same
+      # probe, same rule as `publish.yml`.
+      - name: Can this run push to the corabase Docker Hub namespace?
+        id: corabase-hub
+        continue-on-error: true
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_CORABASE_USERNAME || secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_CORABASE_TOKEN || secrets.DOCKERHUB_TOKEN }}
+        run: |
+          # From the commit this workflow runs from, not the released one being
+          # built: a tag older than the probe does not carry it.
+          git show "${{ github.sha }}:tooling/scripts/dockerhub-push-access.mjs" > "$RUNNER_TEMP/dockerhub-push-access.mjs"
+          node "$RUNNER_TEMP/dockerhub-push-access.mjs" corabase/server
+          if ! grep -q '^ready=true$' "$GITHUB_OUTPUT"; then
+            echo "::warning::Not pushing corabase/server; rebasepro/server is published as usual. See .github/internal/PUBLISHING.md, 'The corabase Docker Hub namespace'."
+          fi
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -191,6 +216,31 @@ jobs:
       - name: Verify the image is pullable
         run: node tooling/scripts/check-runtime-image.mjs --live --version "${{ inputs.version }}"
 
+      # The same manifest under the new name, never fatal. See publish.yml.
+      - name: Log in to Docker Hub for the corabase namespace
+        if: ${{ steps.corabase-hub.outputs.ready == 'true' }}
+        continue-on-error: true
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_CORABASE_USERNAME || secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_CORABASE_TOKEN || secrets.DOCKERHUB_TOKEN }}
+
+      - name: Mirror the runtime image to corabase/server
+        id: corabase-image
+        if: ${{ steps.corabase-hub.outputs.ready == 'true' }}
+        continue-on-error: true
+        env:
+          VERSION: ${{ inputs.version }}
+          MOVE_LATEST: ${{ inputs.move_latest }}
+        run: |
+          set -euo pipefail
+          tags=(--tag "corabase/server:${VERSION}")
+          [ "$MOVE_LATEST" = "true" ] && tags+=(--tag "corabase/server:latest")
+          docker buildx imagetools create "${tags[@]}" "rebasepro/server:${VERSION}"
+          docker logout >/dev/null 2>&1 || true
+          docker buildx imagetools inspect "corabase/server:${VERSION}" >/dev/null
+          echo "corabase/server:${VERSION} is pullable"
+
       - name: Summary
         run: |
           {
@@ -198,6 +248,11 @@ jobs:
             echo ""
             echo "- \`rebasepro/server:${{ inputs.version }}\`"
             [ "${{ inputs.move_latest }}" = "true" ] && echo "- \`rebasepro/server:latest\` moved to it"
+            if [ "${{ steps.corabase-image.outcome }}" = "success" ]; then
+              echo "- \`corabase/server:${{ inputs.version }}\`, the same image"
+            else
+              echo "- \`corabase/server\` not published (namespace not ready, or the mirror failed)"
+            fi
             echo "- \`${{ env.FLEET_IMAGE }}:${{ steps.fleet.outputs.tag }}\`"
             echo "- digest \`${{ steps.image.outputs.digest }}\`"
             echo "- built from \`${{ steps.ref.outputs.ref }}\`"

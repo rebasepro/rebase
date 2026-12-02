@@ -16,13 +16,13 @@ running should be switched on deliberately, not inherited.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: {{ include "rebase.fullname" . }}-api
+  name: {{ include "corabase.fullname" . }}-api
   labels:
-    {{- include "rebase.labels" . | nindent 4 }}
+    {{- include "corabase.labels" . | nindent 4 }}
 spec:
   podSelector:
     matchLabels:
-      {{- include "rebase.selectorLabels" (dict "root" $root "component" "api") | nindent 6 }}
+      {{- include "corabase.selectorLabels" (dict "root" $root "component" "api") | nindent 6 }}
   policyTypes: [Ingress]
   ingress:
     {{/* The ingress controller is the only thing that should reach the API from
@@ -40,13 +40,13 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: {{ include "rebase.fullname" . }}-functions
+  name: {{ include "corabase.fullname" . }}-functions
   labels:
-    {{- include "rebase.labels" . | nindent 4 }}
+    {{- include "corabase.labels" . | nindent 4 }}
 spec:
   podSelector:
     matchLabels:
-      {{- include "rebase.selectorLabels" (dict "root" $root "component" "functions") | nindent 6 }}
+      {{- include "corabase.selectorLabels" (dict "root" $root "component" "functions") | nindent 6 }}
   policyTypes: [Ingress]
   ingress:
     - from:
@@ -57,7 +57,7 @@ spec:
              the proxy path instead of an ingress rule. */}}
         - podSelector:
             matchLabels:
-              {{- include "rebase.selectorLabels" (dict "root" $root "component" "api") | nindent 14 }}
+              {{- include "corabase.selectorLabels" (dict "root" $root "component" "api") | nindent 14 }}
       ports:
         - port: {{ .Values.service.port }}
           protocol: TCP
@@ -67,13 +67,13 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: {{ include "rebase.fullname" . }}-worker
+  name: {{ include "corabase.fullname" . }}-worker
   labels:
-    {{- include "rebase.labels" . | nindent 4 }}
+    {{- include "corabase.labels" . | nindent 4 }}
 spec:
   podSelector:
     matchLabels:
-      {{- include "rebase.selectorLabels" (dict "root" $root "component" "worker") | nindent 6 }}
+      {{- include "corabase.selectorLabels" (dict "root" $root "component" "worker") | nindent 6 }}
   {{/* No ingress rules at all: the worker serves no surface anyone should call.
        An empty `ingress` with the type declared denies everything, which is
        different from omitting the type — that would allow everything. */}}

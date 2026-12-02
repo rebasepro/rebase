@@ -1,5 +1,5 @@
 apiVersion: v2
-name: rebase
+name: corabase
 description: >-
   Corabase on Kubernetes. One image, one bundle, booted as one process or as
   several cooperating ones — an API, a functions tier, a worker, and any number
@@ -25,10 +25,10 @@ keywords:
   - baas
   - postgres
   - backend
-  - rebase
+  - corabase
 home: https://corabase.dev
 sources:
-  - https://github.com/rebase-pro/rebase
+  - https://github.com/corabase/corabase
 maintainers:
   - name: Corabase
     url: https://corabase.dev

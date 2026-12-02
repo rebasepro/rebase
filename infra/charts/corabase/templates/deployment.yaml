@@ -1,4 +1,4 @@
-{{- include "rebase.validate" . -}}
+{{- include "corabase.validate" . -}}
 {{/*
 Every backend unit, from one template.
 
@@ -35,19 +35,19 @@ what the compose file runs.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "rebase.fullname" $root }}-{{ $unit.name }}
+  name: {{ include "corabase.fullname" $root }}-{{ $unit.name }}
   labels:
-    {{- include "rebase.labels" $root | nindent 4 }}
+    {{- include "corabase.labels" $root | nindent 4 }}
     app.kubernetes.io/component: {{ $unit.name }}
 spec:
   replicas: {{ $unit.replicas }}
   selector:
     matchLabels:
-      {{- include "rebase.selectorLabels" (dict "root" $root "component" $unit.name) | nindent 6 }}
+      {{- include "corabase.selectorLabels" (dict "root" $root "component" $unit.name) | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "rebase.selectorLabels" (dict "root" $root "component" $unit.name) | nindent 8 }}
+        {{- include "corabase.selectorLabels" (dict "root" $root "component" $unit.name) | nindent 8 }}
         {{- with $root.Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -62,7 +62,7 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
     spec:
-      serviceAccountName: {{ include "rebase.serviceAccountName" $root }}
+      serviceAccountName: {{ include "corabase.serviceAccountName" $root }}
       {{/* Nothing here talks to the Kubernetes API. A mounted token is a
            credential sitting in a pod that runs a customer's own code. */}}
       automountServiceAccountToken: false
@@ -85,10 +85,10 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       volumes:
-        {{- include "rebase.bundleVolumes" $root | nindent 8 }}
+        {{- include "corabase.bundleVolumes" $root | nindent 8 }}
       containers:
-        - name: rebase
-          image: {{ include "rebase.unitImage" (dict "root" $root "unit" $unit) }}
+        - name: corabase
+          image: {{ include "corabase.unitImage" (dict "root" $root "unit" $unit) }}
           imagePullPolicy: {{ $root.Values.image.pullPolicy }}
           securityContext:
             {{- toYaml $root.Values.securityContext | nindent 12 }}
@@ -99,10 +99,10 @@ spec:
               protocol: TCP
           {{- end }}
           env:
-            {{- include "rebase.commonEnv" (dict "root" $root "unit" $unit) | nindent 12 }}
-            {{- include "rebase.roleEnv" (dict "root" $root "role" $unit.role) | nindent 12 }}
+            {{- include "corabase.commonEnv" (dict "root" $root "unit" $unit) | nindent 12 }}
+            {{- include "corabase.roleEnv" (dict "root" $root "role" $unit.role) | nindent 12 }}
           volumeMounts:
-            {{- include "rebase.bundleVolumeMounts" $root | nindent 12 }}
+            {{- include "corabase.bundleVolumeMounts" $root | nindent 12 }}
           {{/* Both endpoints answer on EVERY role, including a worker that
                serves no other HTTP at all — so a probe passing proves the
                process is alive, never that it serves anything.

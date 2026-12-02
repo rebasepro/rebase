@@ -5,7 +5,7 @@ Same idea, same image, same bundle: the runtime is the image, your project is th
 bundle, and upgrading Corabase is a tag change.
 
 ```bash
-helm install rebase oci://registry-1.docker.io/rebasepro/rebase \
+helm install corabase oci://registry-1.docker.io/rebasepro/rebase \
   --set config.databaseUrl='postgres://user:pass@host:5432/db' \
   --set config.jwtSecret="$(openssl rand -hex 32)" \
   --set config.serviceKey="$(openssl rand -hex 32)" \
@@ -238,6 +238,31 @@ realtime: { bus: { type: "postgres" } }
 Set `sharedState.channelBusConfigured: true` to assert you have — the chart uses
 it only to decide whether to warn. Ordinary collection subscriptions are
 unaffected; those go through Postgres CDC.
+
+## Where the chart is published, and its two names
+
+The chart in this directory is named `corabase`. Every release pushes it to
+`oci://registry-1.docker.io/corabase/corabase` once the `corabase` Docker Hub
+organization exists and the release can push to it, and until then it is not
+pushed there at all. Every release also pushes the same templates under the
+chart's pre-rename name, `rebase`, to `oci://registry-1.docker.io/rebasepro/rebase`,
+which is the address the install above uses, and keeps doing so after the move,
+so a pinned `helm upgrade` against it never breaks.
+
+The name is part of every object the chart renders: resources are called
+`<release>-<chart name>-…` and the `app.kubernetes.io/name` selector label is the
+chart name. A release installed from `rebasepro/rebase` therefore keeps its
+names on `rebasepro/rebase`. To move it to `corabase/corabase` without
+replacing anything, keep the old name:
+
+```bash
+helm upgrade <release> oci://registry-1.docker.io/corabase/corabase \
+  --reuse-values --set nameOverride=rebase
+```
+
+Without `nameOverride`, the upgrade creates every Deployment, Service and
+Secret under the new name and deletes the old ones, and anything outside the
+release that names an old Service has to follow.
 
 ## Status
 

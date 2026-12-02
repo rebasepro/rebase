@@ -7,7 +7,7 @@
 #
 # Minimum viable install:
 #
-#   helm install rebase ./charts/rebase \
+#   helm install corabase ./infra/charts/corabase \
 #     --set config.databaseUrl='postgres://…' \
 #     --set config.jwtSecret='…' \
 #     --set config.serviceKey='…' \

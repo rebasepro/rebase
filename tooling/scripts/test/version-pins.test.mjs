@@ -156,13 +156,13 @@ test("a git tag of the Corabase repository moves with the release, in every form
     // module's own README, because the `v` in front of it hid it from the
     // bare-version rule and no anchor named it.
     const d = tree(t, { pin: "0.21.0" });
-    const rel = "infra/terraform-hcloud-rebase/README.md";
+    const rel = "infra/terraform-hcloud-corabase/README.md";
     const pinned = (v) => [
         "```hcl",
-        `  source = "git::https://github.com/corabase/corabase.git//infra/terraform-hcloud-rebase?ref=v${v}"`,
+        `  source = "git::https://github.com/corabase/corabase.git//infra/terraform-hcloud-corabase?ref=v${v}"`,
         "```",
         // Prose too: a link to a tagged tree or release names a version to use.
-        `See [the module at v${v}](https://github.com/corabase/corabase/tree/v${v}/infra/terraform-hcloud-rebase),`,
+        `See [the module at v${v}](https://github.com/corabase/corabase/tree/v${v}/infra/terraform-hcloud-corabase),`,
         `[its release](https://github.com/corabase/corabase/releases/tag/v${v}) and`,
         `https://github.com/corabase/corabase/archive/refs/tags/v${v}.tar.gz.`,
         ""

@@ -70,8 +70,8 @@ const USER_FACING_COMPOSE = [
  * can introduce. The `--live` one asks whether that tag exists yet, which only a
  * release can answer.
  */
-const CHART = "infra/charts/rebase/Chart.yaml";
-const CHART_IMAGE_DEFAULT = "infra/charts/rebase/values.yaml";
+const CHART = "infra/charts/corabase/Chart.yaml";
+const CHART_IMAGE_DEFAULT = "infra/charts/corabase/values.yaml";
 
 /**
  * Images published by someone else. `postgres:18-alpine` needs no pipeline here;
@@ -320,7 +320,7 @@ if (!fs.existsSync(chartPath) || !fs.existsSync(valuesPath)) {
     // image's version of this defect shipped in 0.13.0 and cost a release; this
     // is the same assertion one artifact over.
     const chartPublishers = automatedWorkflows().filter(w =>
-        /helm\s+push/.test(w.text) && /charts\/rebase/.test(w.text));
+        /helm\s+push/.test(w.text) && /charts\/corabase/.test(w.text));
     if (chartPublishers.length === 0) {
         problems.push(
             `${CHART} is documented as an install target, but no automatically-triggered workflow ` +

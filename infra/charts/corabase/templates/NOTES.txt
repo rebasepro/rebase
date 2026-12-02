@@ -17,8 +17,8 @@ docker-compose.selfhost.yml. Set `split=true` to separate the units.
   {{ .name }}  — static, served at {{ .path }}
 {{- end }}
 
-Rate-limit counts: {{ include "rebase.rateLimitStore" . }}
-{{- if eq (include "rebase.rateLimitStore" .) "sql" }} (shared across processes, in cora.rate_limit_hits)
+Rate-limit counts: {{ include "corabase.rateLimitStore" . }}
+{{- if eq (include "corabase.rateLimitStore" .) "sql" }} (shared across processes, in cora.rate_limit_hits)
 {{- else }} (this process's memory — correct for a single process, and only for a single process)
 {{- end }}
 
@@ -32,7 +32,7 @@ Reachable at:
 {{- end }}
 {{- else -}}
 No ingress. Port-forward to try it:
-  kubectl port-forward svc/{{ include "rebase.fullname" . }}-api {{ .Values.service.port }}:{{ .Values.service.port }}
+  kubectl port-forward svc/{{ include "corabase.fullname" . }}-api {{ .Values.service.port }}:{{ .Values.service.port }}
 {{- end }}
 
 {{ if and (gt (int .Values.api.replicas) 1) (not .Values.sharedState.channelBusConfigured) -}}
