@@ -386,7 +386,7 @@ describe("the catalog's rules", () => {
 
     it("serves every skill shipped in @corabase/agent-skills, without a warning", async () => {
         const warnings: McpSkillWarning[] = [];
-        const root = path.resolve(__dirname, "../../../tooling/rebase-agent-skills/skills");
+        const root = path.resolve(__dirname, "../../../tooling/corabase-agent-skills/skills");
         const catalog = await loadSkillCatalog(nodeSkillFiles(root), { onWarning: warning => warnings.push(warning) });
         expect(warnings).toEqual([]);
         expect(catalog.entries.length).toBeGreaterThanOrEqual(20);

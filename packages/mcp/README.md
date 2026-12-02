@@ -64,15 +64,15 @@ The server attempts to load `.env` from `$CORABASE_PROJECT_DIR/.env` or `$CORABA
 
 ## Destructive-Tool Safety Gate
 
-`rebase_project_add` accepts any `baseUrl`, and the CLI tools connect with whatever `DATABASE_URL` the project's `.env` declares. That means the same tool list that edits a scratch database on your laptop can drop production rows — with nothing in between but the assistant's judgement about which project is currently active.
+`corabase_project_add` accepts any `baseUrl`, and the CLI tools connect with whatever `DATABASE_URL` the project's `.env` declares. That means the same tool list that edits a scratch database on your laptop can drop production rows — with nothing in between but the assistant's judgement about which project is currently active.
 
 **Every tool that changes the target environment is refused unless that target is on the loopback interface.** The gate is a list of what is *not* gated, so a newly added tool is protected by default:
 
-- **Not gated — reads:** `rebase_schema_plan`, `rebase_doctor`, `rebase_db_branch_list`, `rebase_db_branch_info`, `rebase_db_branch_diff`, `list_documents`, `get_document`, `list_users`, `list_roles`, `storage_list_objects`, `storage_get_download_url`, `cron_list_jobs`, `cron_get_job`, `cron_get_job_logs`, `rebase_dev_logs`, and the Corabase Cloud reads `rebase_cloud_status`, `rebase_cloud_logs`, `rebase_cloud_env_list`, `rebase_cloud_deployments_list`.
-- **Not gated — Corabase Cloud writes:** `rebase_cloud_provision`, `rebase_cloud_deploy`, `rebase_cloud_env_set`, `rebase_cloud_rollback`. Provisioning creates a project and links this directory; the others change the linked cloud project, but they spawn `cora cloud`, which acts on the project `.rebase/cloud.json` links with the CLI's own credential and the control plane's own permission checks; they never use `baseUrl` or `DATABASE_URL`, which is all the gate can check.
-- **Not gated — local only:** `rebase_schema_introspect`, `rebase_db_branch_switch`, `rebase_schema_generate`, `rebase_db_generate`, `rebase_generate_sdk`, the dev-server tools, and the project-registry tools. These write local files or local state and have no remote target to check.
-- **Gated against `DATABASE_URL`:** every other CLI tool — `rebase_db_push`, `rebase_db_migrate`, `rebase_db_branch_create`, `rebase_db_branch_delete`.
-- **Gated against the project `baseUrl`:** every other SDK tool — `create_document`, `update_document`, `delete_document`, `create_user`, `update_user`, `delete_user`, `rebase_auth_reset_password`, `storage_delete_object`, `cron_trigger_job`, `cron_toggle_job`, `invoke_function`.
+- **Not gated — reads:** `corabase_schema_plan`, `corabase_doctor`, `corabase_db_branch_list`, `corabase_db_branch_info`, `corabase_db_branch_diff`, `list_documents`, `get_document`, `list_users`, `list_roles`, `storage_list_objects`, `storage_get_download_url`, `cron_list_jobs`, `cron_get_job`, `cron_get_job_logs`, `corabase_dev_logs`, and the Corabase Cloud reads `corabase_cloud_status`, `corabase_cloud_logs`, `corabase_cloud_env_list`, `corabase_cloud_deployments_list`.
+- **Not gated — Corabase Cloud writes:** `corabase_cloud_provision`, `corabase_cloud_deploy`, `corabase_cloud_env_set`, `corabase_cloud_rollback`. Provisioning creates a project and links this directory; the others change the linked cloud project, but they spawn `cora cloud`, which acts on the project `.rebase/cloud.json` links with the CLI's own credential and the control plane's own permission checks; they never use `baseUrl` or `DATABASE_URL`, which is all the gate can check.
+- **Not gated — local only:** `corabase_schema_introspect`, `corabase_db_branch_switch`, `corabase_schema_generate`, `corabase_db_generate`, `corabase_generate_sdk`, the dev-server tools, and the project-registry tools. These write local files or local state and have no remote target to check.
+- **Gated against `DATABASE_URL`:** every other CLI tool — `corabase_db_push`, `corabase_db_migrate`, `corabase_db_branch_create`, `corabase_db_branch_delete`.
+- **Gated against the project `baseUrl`:** every other SDK tool — `create_document`, `update_document`, `delete_document`, `create_user`, `update_user`, `delete_user`, `corabase_auth_reset_password`, `storage_delete_object`, `cron_trigger_job`, `cron_toggle_job`, `invoke_function`.
 
 The two targets are not interchangeable: CLI tools never see `baseUrl`, so a localhost backend sitting next to a production `DATABASE_URL` is checked against the database, not the backend. `create_user` and `update_user` set `roles`, so they can mint an admin; `invoke_function` calls any function with any HTTP method; `cron_toggle_job` disables a scheduled backup silently. None of those is recoverable in the sense "additive" suggests, which is why the list is now the other way round.
 
@@ -82,7 +82,7 @@ Only loopback (`localhost` and `*.localhost`, `127.0.0.0/8`, `::1`, `0.0.0.0`) c
 
 Set `CORABASE_MCP_ALLOW_REMOTE_WRITES=true` to opt out.
 
-The branch tools (`rebase_db_branch_*`) also require an admin, checked through `GET /auth/me` — which answers a signed-in user's access token only, so with a service key (including the one discovery supplies) or an `rk_live_*` API key every branch tool fails with "Admin authorization failed".
+The branch tools (`corabase_db_branch_*`) also require an admin, checked through `GET /auth/me` — which answers a signed-in user's access token only, so with a service key (including the one discovery supplies) or an `rk_live_*` API key every branch tool fails with "Admin authorization failed".
 
 ## Untrusted Data Marking
 
@@ -103,19 +103,19 @@ Spawn the Corabase CLI in the active project directory.
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_schema_generate` | — | Generate the Drizzle schema (schema.generated.ts) from the project's table definitions in backend/schema |
-| `rebase_db_push` ⚠ | — | Apply the current Drizzle schema directly to the database (development shortcut, skips migration files) |
-| `rebase_schema_introspect` | — | Read the live database and write a defineTable definition into backend/schema for each table it holds (tables without row-level security are refused) |
-| `rebase_db_generate` | — | Generate SQL migration files from schema changes (compares current Drizzle schema against the last entity) |
-| `rebase_db_migrate` ⚠ | — | Run all pending SQL migrations against the database |
-| `rebase_generate_sdk` | — | Generate a fully-typed JavaScript/TypeScript SDK from the project's table definitions |
-| `rebase_doctor` | — | Detect schema drift between the table definitions in backend/schema, the generated Drizzle schema, and the live PostgreSQL database |
-| `rebase_db_branch_create` ⚠ | `name` | Create a new database branch (Admins only) |
-| `rebase_db_branch_list` | — | List all database branches (Admins only) |
-| `rebase_db_branch_delete` ⚠ | `name` | Delete an existing database branch (Admins only) |
-| `rebase_db_branch_info` | `name` | Show information and status for a database branch (Admins only) |
-| `rebase_db_branch_diff` | `name` | Show what a database branch changed against the database it was made from (Admins only): added, dropped and altered tables, columns, constraints, indexes, triggers, RLS policies, enum types, views and functions as SQL, and per table the rows the branch inserted, updated and deleted, matched by primary key, with sample rows |
-| `rebase_db_branch_switch` | — | Point this checkout at a database branch, or back at the main database (Admins only) |
+| `corabase_schema_generate` | — | Generate the Drizzle schema (schema.generated.ts) from the project's table definitions in backend/schema |
+| `corabase_db_push` ⚠ | — | Apply the current Drizzle schema directly to the database (development shortcut, skips migration files) |
+| `corabase_schema_introspect` | — | Read the live database and write a defineTable definition into backend/schema for each table it holds (tables without row-level security are refused) |
+| `corabase_db_generate` | — | Generate SQL migration files from schema changes (compares current Drizzle schema against the last entity) |
+| `corabase_db_migrate` ⚠ | — | Run all pending SQL migrations against the database |
+| `corabase_generate_sdk` | — | Generate a fully-typed JavaScript/TypeScript SDK from the project's table definitions |
+| `corabase_doctor` | — | Detect schema drift between the table definitions in backend/schema, the generated Drizzle schema, and the live PostgreSQL database |
+| `corabase_db_branch_create` ⚠ | `name` | Create a new database branch (Admins only) |
+| `corabase_db_branch_list` | — | List all database branches (Admins only) |
+| `corabase_db_branch_delete` ⚠ | `name` | Delete an existing database branch (Admins only) |
+| `corabase_db_branch_info` | `name` | Show information and status for a database branch (Admins only) |
+| `corabase_db_branch_diff` | `name` | Show what a database branch changed against the database it was made from (Admins only): added, dropped and altered tables, columns, constraints, indexes, triggers, RLS policies, enum types, views and functions as SQL, and per table the rows the branch inserted, updated and deleted, matched by primary key, with sample rows |
+| `corabase_db_branch_switch` | — | Point this checkout at a database branch, or back at the main database (Admins only) |
 
 ### Schema planning (1)
 
@@ -123,7 +123,7 @@ Ask the backend what a change would do. No CLI, no files written.
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_schema_plan` | `patches` | Show the SQL a change to the project's tables would run, without running any of it |
+| `corabase_schema_plan` | `patches` | Show the SQL a change to the project's tables would run, without running any of it |
 
 ### Rows (5)
 
@@ -146,15 +146,15 @@ Read and write the rows of a table through `@corabase/client` (`data.table(slug)
 | `update_user` ⚠ | `uid` | Update an existing user (email, display name, roles) |
 | `delete_user` ⚠ | `uid` | Delete a user from the Corabase backend |
 | `list_roles` | — | List all roles defined in the Corabase backend |
-| `rebase_auth_reset_password` ⚠ | `email` | Reset a user's password via the admin API |
+| `corabase_auth_reset_password` ⚠ | `email` | Reset a user's password via the admin API |
 
 ### Dev server (3)
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_dev_start` | — | Start the Corabase development server (frontend + backend) |
-| `rebase_dev_logs` | — | Read recent output from the running Corabase dev server |
-| `rebase_dev_stop` | — | Stop the running Corabase development server |
+| `corabase_dev_start` | — | Start the Corabase development server (frontend + backend) |
+| `corabase_dev_logs` | — | Read recent output from the running Corabase dev server |
+| `corabase_dev_stop` | — | Stop the running Corabase development server |
 
 ### Storage (3)
 
@@ -184,13 +184,13 @@ Read and write the rows of a table through `@corabase/client` (`data.table(slug)
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_project_list` | — | List all registered Corabase projects and show which one is active |
-| `rebase_project_switch` | `name` | Switch the active Corabase project by name |
-| `rebase_project_use_cloud` | `project` | Point the data and admin tools (query_table, get_row, list_users, list_roles, cron_list_jobs, storage_list_objects…) at a Corabase Cloud project's production backend, by its id, slug or name — any project the signed-in account can reach, linked here or not |
-| `rebase_project_add` | `name` | Register a new Corabase project |
-| `rebase_project_remove` | `name` | Remove a registered project from the project registry |
-| `rebase_project_current` | — | Show details about the currently active Corabase project, including resolved URL and auth status |
-| `rebase_project_status` | — | Health-check the active project's backend by calling GET /health |
+| `corabase_project_list` | — | List all registered Corabase projects and show which one is active |
+| `corabase_project_switch` | `name` | Switch the active Corabase project by name |
+| `corabase_project_use_cloud` | `project` | Point the data and admin tools (query_table, get_row, list_users, list_roles, cron_list_jobs, storage_list_objects…) at a Corabase Cloud project's production backend, by its id, slug or name — any project the signed-in account can reach, linked here or not |
+| `corabase_project_add` | `name` | Register a new Corabase project |
+| `corabase_project_remove` | `name` | Remove a registered project from the project registry |
+| `corabase_project_current` | — | Show details about the currently active Corabase project, including resolved URL and auth status |
+| `corabase_project_status` | — | Health-check the active project's backend by calling GET /health |
 
 ### Corabase Cloud (9)
 
@@ -198,15 +198,15 @@ Spawn `cora cloud … --json` in the active project directory, against the proje
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_cloud_provision` | — | Give the active project a live backend on Corabase Cloud with no account or signup: provisions a project, sets CORABASE_BASE_URL in .env, links the directory and deploys the local backend to it (`cora cloud init --claim`), then sets CORABASE_API_TOKEN in .env: a key the deployed app accepts, for reading and writing data through its row-level security, expiring with the claim window |
-| `rebase_cloud_projects_list` | — | List every Corabase Cloud project the signed-in account can reach, across all its organizations (`cora cloud projects list --all-orgs`): id, name, slug, host and status |
-| `rebase_cloud_status` | — | Show the Corabase Cloud project this directory is linked to (`cora cloud status`) |
-| `rebase_cloud_deploy` | — | Deploy this directory to its linked Corabase Cloud project (`cora cloud deploy`) |
-| `rebase_cloud_logs` | — | Read the linked Corabase Cloud project's log once, the running app's or the latest build's (`cora cloud logs`) |
-| `rebase_cloud_env_list` | — | List the linked Corabase Cloud project's environment variables, never their values (`cora cloud env list`) |
-| `rebase_cloud_env_set` | `key`, `value` | Set one environment variable on the linked Corabase Cloud project (`cora cloud env set KEY --stdin`) |
-| `rebase_cloud_deployments_list` | — | List the linked Corabase Cloud project's recent deployments, newest first (`cora cloud deployments list`) |
-| `rebase_cloud_rollback` | — | Put a previous successful deployment of the linked Corabase Cloud project back into service (`cora cloud rollback`) |
+| `corabase_cloud_provision` | — | Give the active project a live backend on Corabase Cloud with no account or signup: provisions a project, sets CORABASE_BASE_URL in .env, links the directory and deploys the local backend to it (`cora cloud init --claim`), then sets CORABASE_API_TOKEN in .env: a key the deployed app accepts, for reading and writing data through its row-level security, expiring with the claim window |
+| `corabase_cloud_projects_list` | — | List every Corabase Cloud project the signed-in account can reach, across all its organizations (`cora cloud projects list --all-orgs`): id, name, slug, host and status |
+| `corabase_cloud_status` | — | Show the Corabase Cloud project this directory is linked to (`cora cloud status`) |
+| `corabase_cloud_deploy` | — | Deploy this directory to its linked Corabase Cloud project (`cora cloud deploy`) |
+| `corabase_cloud_logs` | — | Read the linked Corabase Cloud project's log once, the running app's or the latest build's (`cora cloud logs`) |
+| `corabase_cloud_env_list` | — | List the linked Corabase Cloud project's environment variables, never their values (`cora cloud env list`) |
+| `corabase_cloud_env_set` | `key`, `value` | Set one environment variable on the linked Corabase Cloud project (`cora cloud env set KEY --stdin`) |
+| `corabase_cloud_deployments_list` | — | List the linked Corabase Cloud project's recent deployments, newest first (`cora cloud deployments list`) |
+| `corabase_cloud_rollback` | — | Put a previous successful deployment of the linked Corabase Cloud project back into service (`cora cloud rollback`) |
 
 <!-- /generated: mcp tool tables -->
 

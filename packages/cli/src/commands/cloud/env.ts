@@ -290,7 +290,7 @@ export const ENV_SET_FLAGS = {
     "--force": Boolean,
     /* Read the value from standard input instead of the command line, where
        every process on the machine can read it (`ps`) and the shell keeps it
-       in its history. The MCP server's `rebase_cloud_env_set` sets values this
+       in its history. The MCP server's `corabase_cloud_env_set` sets values this
        way. */
     "--stdin": Boolean,
     /* Type the value at a hidden prompt on this terminal: no echo, not on the

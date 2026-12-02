@@ -2,10 +2,10 @@
  * A cloud project's bearer is the CLI's credential for the control plane the
  * project is registered on, and no other.
  *
- * The data tools reach a project registered by `rebase_project_use_cloud`
+ * The data tools reach a project registered by `corabase_project_use_cloud`
  * through the Studio proxy on its control plane, with the token
  * `cora cloud access-token` mints in the project's directory. One cached
- * token served every project: after `rebase_project_use_cloud` in a directory
+ * token served every project: after `corabase_project_use_cloud` in a directory
  * whose CLI targets one control plane, switching to a project registered on
  * another sent the first control plane's session token to the second.
  */
@@ -87,10 +87,10 @@ describe("a cloud project's bearer", () => {
 
     it("comes from the control plane that project is registered on, after another project's token was minted", async () => {
         // This directory's CLI targets HOST_B: its token is minted and kept.
-        const used = await call("rebase_project_use_cloud", { project: "beta" });
+        const used = await call("corabase_project_use_cloud", { project: "beta" });
         expect(used.isError).toBeFalsy();
 
-        const switched = await call("rebase_project_switch", { name: "cloud:alpha" });
+        const switched = await call("corabase_project_switch", { name: "cloud:alpha" });
         expect(switched.isError).toBeFalsy();
         const listed = await call("query_table", { table: "posts" });
         expect(listed.isError, listed.content[0].text).toBeFalsy();
@@ -101,12 +101,12 @@ describe("a cloud project's bearer", () => {
         expect(created.some((c) => c.baseUrl.startsWith(HOST_A) && c.token === "token-for-b")).toBe(false);
     });
 
-    it("is what rebase_schema_plan sends to a cloud project's proxy", async () => {
-        await call("rebase_project_switch", { name: "cloud:alpha" });
+    it("is what corabase_schema_plan sends to a cloud project's proxy", async () => {
+        await call("corabase_project_switch", { name: "cloud:alpha" });
         const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify({ statements: [] }), { status: 200 }));
         vi.stubGlobal("fetch", fetchMock);
 
-        const planned = await call("rebase_schema_plan", { patches: [{ op: "removeColumn", table: "posts", key: "subtitle" }] });
+        const planned = await call("corabase_schema_plan", { patches: [{ op: "removeColumn", table: "posts", key: "subtitle" }] });
 
         expect(planned.isError, planned.content[0].text).toBeFalsy();
         const [url, init] = fetchMock.mock.calls[0];

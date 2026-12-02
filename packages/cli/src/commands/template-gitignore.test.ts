@@ -94,8 +94,8 @@ describe("the scaffold's .gitignore", () => {
             ".gemini/settings.json",
             ".codex/config.toml",
             ".kiro/settings/mcp.json",
-            ".claude/skills/rebase-basics/SKILL.md",
-            ".agents/skills/rebase-basics/SKILL.md"
+            ".claude/skills/corabase-basics/SKILL.md",
+            ".agents/skills/corabase-basics/SKILL.md"
         ]) {
             expect(isIgnored(file), `${file} must stay tracked`).toBe(false);
         }

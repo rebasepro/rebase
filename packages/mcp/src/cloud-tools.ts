@@ -114,14 +114,14 @@ export function validateToolArgs(toolName: string, schema: ToolInputSchema, args
 
 /** The names of the tools this module builds calls for. */
 export const CLOUD_COMMAND_TOOLS = [
-    "rebase_cloud_status",
-    "rebase_cloud_deploy",
-    "rebase_cloud_logs",
-    "rebase_cloud_env_list",
-    "rebase_cloud_env_set",
-    "rebase_cloud_deployments_list",
-    "rebase_cloud_rollback",
-    "rebase_cloud_projects_list"
+    "corabase_cloud_status",
+    "corabase_cloud_deploy",
+    "corabase_cloud_logs",
+    "corabase_cloud_env_list",
+    "corabase_cloud_env_set",
+    "corabase_cloud_deployments_list",
+    "corabase_cloud_rollback",
+    "corabase_cloud_projects_list"
 ] as const;
 
 export type CloudCommandTool = (typeof CLOUD_COMMAND_TOOLS)[number];
@@ -130,7 +130,7 @@ export function isCloudCommandTool(name: string): name is CloudCommandTool {
     return (CLOUD_COMMAND_TOOLS as readonly string[]).includes(name);
 }
 
-/** What `rebase_cloud_logs` returns when no `tail` is given. */
+/** What `corabase_cloud_logs` returns when no `tail` is given. */
 export const CLOUD_LOGS_DEFAULT_TAIL = 200;
 
 /** The runtime-log arguments a build log has no meaning for. */
@@ -166,12 +166,12 @@ export interface CloudCall {
  * not that link.
  */
 export const CLOUD_TOOLS_FOLLOWING_SELECTION: ReadonlySet<CloudCommandTool> = new Set<CloudCommandTool>([
-    "rebase_cloud_status",
-    "rebase_cloud_logs",
-    "rebase_cloud_env_list",
-    "rebase_cloud_deployments_list",
-    "rebase_cloud_env_set",
-    "rebase_cloud_rollback"
+    "corabase_cloud_status",
+    "corabase_cloud_logs",
+    "corabase_cloud_env_list",
+    "corabase_cloud_deployments_list",
+    "corabase_cloud_env_set",
+    "corabase_cloud_rollback"
 ]);
 
 /**
@@ -209,17 +209,17 @@ function requireConfirmed(name: CloudCommandTool, args: Record<string, unknown>,
     const preview = args.preview === true || typeof args.previewName === "string";
     const where = targetLabel ? `the Corabase Cloud project "${targetLabel}"` : "the linked Corabase Cloud project";
     const again = `Ask the user, then call ${name} again with the same arguments and \`confirm: true\`.`;
-    if (name === "rebase_cloud_deploy" && !preview) {
+    if (name === "corabase_cloud_deploy" && !preview) {
         throw new ToolArgumentError(
             `This would deploy ${typeof args.app === "string" ? `the app "${args.app}"` : "this directory"} to ${where}'s production. Nothing was done. ${again}`
         );
     }
-    if (name === "rebase_cloud_env_set" && args.preview !== true) {
+    if (name === "corabase_cloud_env_set" && args.preview !== true) {
         throw new ToolArgumentError(
             `This would set ${typeof args.key === "string" ? args.key : "the variable"} in ${where}'s production, applied on the next deploy. Nothing was done. ${again}`
         );
     }
-    if (name === "rebase_cloud_rollback") {
+    if (name === "corabase_cloud_rollback") {
         throw new ToolArgumentError(
             `This would put ${typeof args.deploymentId === "string" ? `deployment ${args.deploymentId}` : "the last good deployment"} back into ${where}'s production. Nothing was done. ${again}`
         );
@@ -233,10 +233,10 @@ function buildCloudToolCall(name: CloudCommandTool, schema: ToolInputSchema, raw
     const flag = (key: string) => args[key] === true;
 
     switch (name) {
-        case "rebase_cloud_status":
+        case "corabase_cloud_status":
             return { argv: ["cloud", "status", "--json"], secrets: [], command: "cora cloud status", tailLines: CLOUD_LOGS_DEFAULT_TAIL };
 
-        case "rebase_cloud_projects_list":
+        case "corabase_cloud_projects_list":
             return {
                 argv: ["cloud", "projects", "list", "--all-orgs", "--json"],
                 secrets: [],
@@ -244,7 +244,7 @@ function buildCloudToolCall(name: CloudCommandTool, schema: ToolInputSchema, raw
                 tailLines: CLOUD_LOGS_DEFAULT_TAIL
             };
 
-        case "rebase_cloud_deploy": {
+        case "corabase_cloud_deploy": {
             const argv = ["cloud", "deploy"];
             const app = str("app");
             if (app) argv.push(app);
@@ -267,7 +267,7 @@ function buildCloudToolCall(name: CloudCommandTool, schema: ToolInputSchema, raw
             return { argv, secrets: [], command: `cora cloud deploy${app ? ` ${app}` : ""}`, tailLines: CLOUD_LOGS_DEFAULT_TAIL };
         }
 
-        case "rebase_cloud_logs": {
+        case "corabase_cloud_logs": {
             const source = str("source") ?? "runtime";
             const tailLines = num("tail") ?? CLOUD_LOGS_DEFAULT_TAIL;
             const argv = ["cloud", "logs"];
@@ -295,13 +295,13 @@ function buildCloudToolCall(name: CloudCommandTool, schema: ToolInputSchema, raw
             return { argv, secrets: [], command: `cora cloud logs${source === "runtime" ? " --runtime" : ""}`, tailLines };
         }
 
-        case "rebase_cloud_env_list": {
+        case "corabase_cloud_env_list": {
             const argv = ["cloud", "env", "list", "--json"];
             if (flag("preview")) argv.push("--preview");
             return { argv, secrets: [], command: "cora cloud env list", tailLines: CLOUD_LOGS_DEFAULT_TAIL };
         }
 
-        case "rebase_cloud_env_set": {
+        case "corabase_cloud_env_set": {
             const key = str("key") ?? "";
             const value = str("value") ?? "";
             // The value goes through stdin: on argv every process on the
@@ -313,14 +313,14 @@ function buildCloudToolCall(name: CloudCommandTool, schema: ToolInputSchema, raw
             return { argv, stdin: value, secrets: value ? [value] : [], command: `cora cloud env set ${key}`, tailLines: CLOUD_LOGS_DEFAULT_TAIL };
         }
 
-        case "rebase_cloud_deployments_list": {
+        case "corabase_cloud_deployments_list": {
             const argv = ["cloud", "deployments", "list", "--json"];
             const limit = num("limit");
             if (limit !== undefined) argv.push(`--limit=${limit}`);
             return { argv, secrets: [], command: "cora cloud deployments list", tailLines: CLOUD_LOGS_DEFAULT_TAIL };
         }
 
-        case "rebase_cloud_rollback": {
+        case "corabase_cloud_rollback": {
             const argv = ["cloud", "rollback"];
             const id = str("deploymentId");
             if (id) argv.push(id);
@@ -410,7 +410,7 @@ export function withTailedLogs(value: unknown, count: number): unknown {
 }
 
 /**
- * What `rebase_cloud_logs` hands the model: a one-line JSON header (pods,
+ * What `corabase_cloud_logs` hands the model: a one-line JSON header (pods,
  * state, `nextSinceTime`, what was cut or filtered), then the log as text —
  * a runtime log compact (`log-lines.ts`), a build log as it came. Null when
  * the CLI printed something other than an object.
@@ -430,10 +430,10 @@ export function cloudRefusalNext(tool: CloudCommandTool, refusal: { code: string
     switch (refusal.code) {
         case "no_project":
             return CLOUD_TOOLS_FOLLOWING_SELECTION.has(tool)
-                ? "This directory is not linked to a Corabase Cloud project, and no project is selected. rebase_project_use_cloud " +
-                    "selects one for this tool; rebase_cloud_provision gives the directory one without an account."
+                ? "This directory is not linked to a Corabase Cloud project, and no project is selected. corabase_project_use_cloud " +
+                    "selects one for this tool; corabase_cloud_provision gives the directory one without an account."
                 : "This directory is not linked to a Corabase Cloud project. A deploy, an env change and a rollback act only on the " +
-                    "linked project, whatever rebase_project_use_cloud selected. rebase_cloud_provision gives this directory one " +
+                    "linked project, whatever corabase_project_use_cloud selected. corabase_cloud_provision gives this directory one " +
                     "without an account; otherwise ask the user to run `cora cloud link` (or `cora cloud projects create --link`) here.";
         case "not_logged_in":
         case "session_expired":
@@ -448,26 +448,26 @@ export function cloudRefusalNext(tool: CloudCommandTool, refusal: { code: string
             return "The project's organization has no payment method on file, so nothing was deployed. Only the user can add one: " +
                 "`cora cloud billing setup`.";
         case "managed_project":
-            return "This project runs on the managed runtime: call rebase_cloud_deploy again with `bundle: true`. " +
+            return "This project runs on the managed runtime: call corabase_cloud_deploy again with `bundle: true`. " +
                 "Moving it off the managed runtime is the user's decision, and no tool here makes it.";
         case "FRAMEWORK_DOWNGRADE":
             return "The bundle was built on an older framework release than the project runs, so nothing was deployed. " +
                 "Run `cora upgrade` in the project and deploy again. Deploying the older release on purpose is the user's call.";
         case "deploy_failed":
             return "The deploy failed: `reason` and the end of `logs` below say why. Fix it and deploy again; " +
-                "rebase_cloud_rollback puts the last good deployment back if production is broken.";
+                "corabase_cloud_rollback puts the last good deployment back if production is broken.";
         case "build_time_variable":
             return "Nothing was set: the bundler reads this variable at build time, before project variables are applied. " +
                 "It belongs in the build (the shell running the deploy, or the app's .env.production), not here.";
         case "deploy_not_rollbackable":
         case "no_deployments":
-            return "Nothing was rolled back. rebase_cloud_deployments_list marks the deployments that can be returned to (`rollbackable: true`).";
+            return "Nothing was rolled back. corabase_cloud_deployments_list marks the deployments that can be returned to (`rollbackable: true`).";
         case "already_claimed":
             return "The project was claimed: ask the user to sign in with `cora cloud login` as the account that claimed it.";
         default:
             break;
     }
-    if (tool === "rebase_cloud_env_set" && refusal.code === "usage" && refusal.message.includes("--stdin")) {
+    if (tool === "corabase_cloud_env_set" && refusal.code === "usage" && refusal.message.includes("--stdin")) {
         return "This project's rebase CLI predates `env set --stdin`, so the value was not sent. Upgrade @corabase/cli in the project " +
             "(this server never puts a value on a command line).";
     }
@@ -481,15 +481,15 @@ export function cloudRefusalNext(tool: CloudCommandTool, refusal: { code: string
 /** What to do with a successful result, as trusted text placed before the fenced data. */
 export function cloudSuccessNext(tool: CloudCommandTool, call: CloudCall): string {
     switch (tool) {
-        case "rebase_cloud_status":
+        case "corabase_cloud_status":
             return "When `unclaimed` is set, the project is deleted at `unclaimed.expiresAt` unless the user opens `unclaimed.claimUrl` " +
                 "and signs in: give them that link. A non-null `blockedOn` names something only the user can do; polling will not change it.";
-        case "rebase_cloud_deploy":
+        case "corabase_cloud_deploy":
             return call.argv.includes("--no-follow")
-                ? "The deploy was triggered and not followed. rebase_cloud_status shows when it finishes; rebase_cloud_logs with " +
+                ? "The deploy was triggered and not followed. corabase_cloud_status shows when it finishes; corabase_cloud_logs with " +
                     "`source: \"build\"` shows its build log."
-                : "The deploy finished. `live` says whether the new version answered; rebase_cloud_logs shows what it prints.";
-        case "rebase_cloud_logs": {
+                : "The deploy finished. `live` says whether the new version answered; corabase_cloud_logs shows what it prints.";
+        case "corabase_cloud_logs": {
             if (!call.argv.includes("--runtime")) return "This is the latest deployment's build log: a JSON header, then its lines.";
             const shape = "A JSON header (pods, state, nextSinceTime), then one line per log line: " +
                 "`<time> <SEVERITY> [<pod>] [<component>] <message> key=value…`, the pod only when several wrote, " +
@@ -500,23 +500,23 @@ export function cloudSuccessNext(tool: CloudCommandTool, call: CloudCall): strin
                     "back as `since` to read only what came after."
                 : `${shape} Pass \`nextSinceTime\` back as \`since\` to read only what came after.`;
         }
-        case "rebase_cloud_env_list":
-            return "Values are never listed. rebase_cloud_env_set replaces one; a change applies on the next rebase_cloud_deploy.";
-        case "rebase_cloud_env_set":
-            return "It applies on the next deploy: run rebase_cloud_deploy.";
-        case "rebase_cloud_deployments_list":
-            return "`rollbackable: true` marks the deployments rebase_cloud_rollback can return to.";
-        case "rebase_cloud_rollback":
-            return "The rollback is a new deployment. rebase_cloud_status shows when it is live; rebase_cloud_logs with `source: \"build\"` shows its progress.";
-        case "rebase_cloud_projects_list":
-            return "Every project in every organization the signed-in account belongs to. rebase_project_use_cloud with a project's " +
+        case "corabase_cloud_env_list":
+            return "Values are never listed. corabase_cloud_env_set replaces one; a change applies on the next corabase_cloud_deploy.";
+        case "corabase_cloud_env_set":
+            return "It applies on the next deploy: run corabase_cloud_deploy.";
+        case "corabase_cloud_deployments_list":
+            return "`rollbackable: true` marks the deployments corabase_cloud_rollback can return to.";
+        case "corabase_cloud_rollback":
+            return "The rollback is a new deployment. corabase_cloud_status shows when it is live; corabase_cloud_logs with `source: \"build\"` shows its progress.";
+        case "corabase_cloud_projects_list":
+            return "Every project in every organization the signed-in account belongs to. corabase_project_use_cloud with a project's " +
                 "`id` or `slug` points the data and admin tools (query_table, get_row, list_users, cron_list_jobs…) at its " +
                 "production backend, through the console's Studio proxy with the same login: no service key is needed or shown.";
     }
 }
 
 /**
- * What `rebase_cloud_env_set` hands back: the shape of what was stored, from
+ * What `corabase_cloud_env_set` hands back: the shape of what was stored, from
  * its own arguments and the CLI's booleans — never a value, and nothing the
  * control plane wrote, so it needs no fence.
  */

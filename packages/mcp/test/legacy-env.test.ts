@@ -60,7 +60,7 @@ describe("the startup .env", () => {
     it("reads REBASE_BASE_URL and REBASE_SERVICE_KEY as the CORABASE_ names", async () => {
         expect(process.env.CORABASE_BASE_URL).toBe("http://localhost:4999");
         const result = await toolCallHandler(mod.server)({ method: "tools/call",
-params: { name: "rebase_project_current",
+params: { name: "corabase_project_current",
 arguments: {} } });
         const current = JSON.parse(result.content[0].text);
         expect(current.baseUrl).toBe("http://localhost:4999");
@@ -74,18 +74,18 @@ arguments: {} } });
     });
 });
 
-describe("rebase_project_add", () => {
+describe("corabase_project_add", () => {
     it("discovers a service key the project's .env spells REBASE_SERVICE_KEY", async () => {
         const dir = legacyProject();
         mkdirSync(join(dir, ".rebase"));
         writeFileSync(join(dir, ".rebase", "state.json"), JSON.stringify({ baseUrl: "http://localhost:3001" }));
         const handler = toolCallHandler(mod.server);
         const result = await handler({ method: "tools/call",
-params: { name: "rebase_project_add",
+params: { name: "corabase_project_add",
 arguments: { name: "legacy",
 projectDir: dir } } });
         await handler({ method: "tools/call",
-params: { name: "rebase_project_remove",
+params: { name: "corabase_project_remove",
 arguments: { name: "legacy" } } });
         expect(JSON.parse(result.content[0].text).project.hasToken).toBe(true);
     });

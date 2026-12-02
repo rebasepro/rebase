@@ -327,7 +327,7 @@ export function renderSkillIndex(skills: LoadedSkill[], agentKey: AgentKey): str
         "|---|---|---|",
         rows,
         "",
-        "Start with `rebase-basics` if you are not sure: it opens with the recipes for",
+        "Start with `corabase-basics` if you are not sure: it opens with the recipes for",
         "adding a table, a function and an RLS rule, and names the commands.",
         ""
     ].join("\n");
@@ -412,7 +412,7 @@ export function agentsWithInstalledSkills(projectDir: string): AgentKey[] {
         const { targetDir } = AGENTS[key];
         if (seen.has(targetDir)) return false;
         seen.add(targetDir);
-        return fs.existsSync(path.join(projectDir, targetDir, SKILLS_MANIFEST));
+        return fs.existsSync(path.join(projectDir, targetDir, SKILLS_MANIFEST)) || fs.existsSync(path.join(projectDir, targetDir, LEGACY_SKILLS_MANIFEST));
     });
 }
 
@@ -454,16 +454,46 @@ export function detectInstalledAgents(home: string = os.homedir()): InstalledAge
  * relative path → sha256 of the bytes written. A dotfile, so no agent loads it
  * as a rule.
  */
-export const SKILLS_MANIFEST = ".rebase-skills.json";
+export const SKILLS_MANIFEST = ".corabase-skills.json";
+
+/** The manifest's name before the rename to Corabase: read when the new one is absent, removed once the new one is written. */
+export const LEGACY_SKILLS_MANIFEST = ".rebase-skills.json";
 
 /**
  * Skills the bundle once shipped under these names and no longer does. An
  * install with a manifest removes them by its record; this list reaches the
  * installs made before manifests existed, which recorded nothing.
  * `rebase-collections` became `rebase-tables` when the schema moved to
- * `defineTable` (0.31).
+ * `defineTable` (0.31), and every `rebase-*` skill became `corabase-*` with the
+ * rename to Corabase, so a project does not end up with both sets.
  */
-export const RETIRED_SKILLS: readonly string[] = ["rebase-collections"];
+export const RETIRED_SKILLS: readonly string[] = [
+    "rebase-collections",
+    "rebase-admin",
+    "rebase-api",
+    "rebase-auth",
+    "rebase-backend-postgres",
+    "rebase-basics",
+    "rebase-cloud",
+    "rebase-cron-jobs",
+    "rebase-custom-functions",
+    "rebase-custom-views",
+    "rebase-customize-admin",
+    "rebase-dashboards",
+    "rebase-deployment",
+    "rebase-design-language",
+    "rebase-email",
+    "rebase-entity-history",
+    "rebase-local-env-setup",
+    "rebase-realtime",
+    "rebase-sdk",
+    "rebase-security",
+    "rebase-storage",
+    "rebase-studio",
+    "rebase-tables",
+    "rebase-ui-components",
+    "rebase-webhooks"
+];
 
 interface SkillsManifest {
     version: 1;
@@ -489,7 +519,9 @@ function insideTarget(targetBase: string, relPath: string): boolean {
 
 function readManifest(targetBase: string): SkillsManifest | null {
     try {
-        const parsed: unknown = JSON.parse(fs.readFileSync(path.join(targetBase, SKILLS_MANIFEST), "utf-8"));
+        const current = path.join(targetBase, SKILLS_MANIFEST);
+        const file = fs.existsSync(current) ? current : path.join(targetBase, LEGACY_SKILLS_MANIFEST);
+        const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf-8"));
         if (parsed && typeof parsed === "object" && "files" in parsed) {
             const files = (parsed as { files: unknown }).files;
             if (files && typeof files === "object") {
@@ -633,6 +665,7 @@ export function installForAgent(
         JSON.stringify({ version: 1, files: recorded } satisfies SkillsManifest, null, 2) + "\n",
         "utf-8"
     );
+    fs.rmSync(path.join(targetBase, LEGACY_SKILLS_MANIFEST), { force: true });
 
     return { skills: count, assets: assetCount, kept, removed };
 }

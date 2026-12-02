@@ -226,7 +226,7 @@ export function packLocalPackages(projectPath: string): Record<string, string> {
 
     // The publishable set, DERIVED — not a scan of `packages/`.
     //
-    // A scan cannot see `tooling/rebase-agent-skills`, so the CLI's dependency
+    // A scan cannot see `tooling/corabase-agent-skills`, so the CLI's dependency
     // on it was never rewritten to a local tarball. `pnpm pack` resolved the
     // `workspace:*` to whatever that manifest said and the install fetched it
     // from the PUBLIC registry — which worked only for as long as the version
@@ -244,7 +244,7 @@ export function packLocalPackages(projectPath: string): Record<string, string> {
 
     // 1. Pre-calculate the absolute path to each package's expected tarball.
     //    Keyed on the package NAME, never the directory: `@corabase/agent-skills`
-    //    lives in `tooling/rebase-agent-skills`, and deriving one from the other
+    //    lives in `tooling/corabase-agent-skills`, and deriving one from the other
     //    is the assumption that broke everything upstream of this file.
     const tarballName = (name: string) => `${name.replace("@", "").replace("/", "-")}-${tempVersion}.tgz`;
     const packageTarballPaths: Record<string, string> = {};

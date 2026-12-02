@@ -173,7 +173,7 @@ export interface ProjectConfig {
     token: string;
     /**
      * A Corabase Cloud project reached through the console's Studio proxy, set by
-     * `rebase_project_use_cloud`. Its `baseUrl` is the proxy, and its bearer is
+     * `corabase_project_use_cloud`. Its `baseUrl` is the proxy, and its bearer is
      * the CLI's own credential (`cora cloud access-token`), read when a call
      * is made and never stored: the control plane swaps in the project's
      * service key on its side, so the key never reaches this machine.
@@ -205,8 +205,8 @@ let registry: ProjectRegistryFile = { projects: {}, activeProject: null };
 let defaultIsDerived = false;
 
 /**
- * Whether this server process chose the active project (`rebase_project_switch`,
- * `rebase_project_use_cloud`), as opposed to reading it from the machine-wide
+ * Whether this server process chose the active project (`corabase_project_switch`,
+ * `corabase_project_use_cloud`), as opposed to reading it from the machine-wide
  * registry an earlier session wrote. See `project-scope.ts`.
  */
 let activeChosenThisRun = false;
@@ -354,8 +354,8 @@ export function autoDiscoverLocal(
             process.stderr.write(
                 `[corabase-mcp] project "${project.name}" is registered against ${project.baseUrl}, ` +
                 `but a dev server is running at ${state.baseUrl}. The registered URL wins — ` +
-                `call rebase_project_switch with a project whose baseUrl is the dev server, ` +
-                `or rebase_project_add one, to target it.\n`
+                `call corabase_project_switch with a project whose baseUrl is the dev server, ` +
+                `or corabase_project_add one, to target it.\n`
             );
         }
     }
@@ -516,9 +516,9 @@ for (const next of aliasLegacyEnv(process.env)) {
  * in its environment is one the person exported in their shell, and the CLI
  * ranks that above everything but a flag: above the branch this checkout is
  * switched to, and above the `.env` of the project it runs in. Handing the
- * startup file down therefore overruled both. `rebase_db_branch_switch` said
+ * startup file down therefore overruled both. `corabase_db_branch_switch` said
  * "every rebase command in this checkout now uses it" and the next
- * `rebase_db_push` went to the main database; after `rebase_project_switch`
+ * `corabase_db_push` went to the main database; after `corabase_project_switch`
  * every CLI tool ran project B against project A's `DATABASE_URL`. The child
  * reads its own project's `.env` itself, so leaving these out loses nothing.
  *
@@ -606,7 +606,7 @@ export function envDeclaredProject(
  *
  * Step 2 exists because the registry is machine-wide and `default` is one
  * entry in it. The scaffold shipped no env block, so the first project on the
- * machine to call `rebase_project_add` persisted a `default` carrying *its*
+ * machine to call `corabase_project_add` persisted a `default` carrying *its*
  * directory, URL and dev service key — and every other project on that machine
  * then resolved to it, silently. A derived `default` is therefore also never
  * written back to disk (`saveRegistry`): it is recomputed at every start, so
@@ -685,7 +685,7 @@ function initializeRegistry(): void {
         process.stderr.write(
             `[corabase-mcp] the remembered project "${registry.activeProject}" is registered under ` +
             `${active.projectDir}, but this server runs in ${ENV_PROJECT_DIR}. Targeting "default" ` +
-            `(this directory) instead; call rebase_project_switch to change that.\n`
+            `(this directory) instead; call corabase_project_switch to change that.\n`
         );
         registry.activeProject = "default";
     }
@@ -704,7 +704,7 @@ function initializeRegistry(): void {
  *   behaviour was an assistant confidently reading the wrong database with no
  *   output anywhere saying so.
  * - The env block is set but a *different* project is active, because a
- *   previous session called `rebase_project_switch` and the registry remembers
+ *   previous session called `corabase_project_switch` and the registry remembers
  *   it. Tools target `activeProject`, so the env block really is inert — the
  *   registry is not overruled here, since sticky project selection is the
  *   point of having a registry, but silence is not an option either.
@@ -730,7 +730,7 @@ function warnIfEnvIgnored(fromEnv: ReturnType<typeof envDeclaredProject>): void 
     if (registry.activeProject && registry.activeProject !== "default") {
         process.stderr.write(
             `[corabase-mcp] the environment describes the "default" project, but "${registry.activeProject}" ` +
-            `is the active one, so tools target it instead. Call rebase_project_switch with "default" ` +
+            `is the active one, so tools target it instead. Call corabase_project_switch with "default" ` +
             `to use the environment's values.\n`
         );
     }
@@ -800,7 +800,7 @@ function getActiveProject(): ProjectConfig {
     const name = registry.activeProject || "default";
     const project = callScope.getStore() ?? registry.projects[name];
     if (!project) {
-        throw new Error(`No active project configured. Use rebase_project_add to register one.`);
+        throw new Error(`No active project configured. Use corabase_project_add to register one.`);
     }
     const discovered = autoDiscoverLocal(project);
     return discovered.baseUrl ? discovered : { ...discovered, baseUrl: DEFAULT_BASE_URL };
@@ -873,7 +873,7 @@ async function cloudBearerFor(cloud: { host: string; projectId: string }): Promi
         throw new Error(
             `This project is on the control plane ${cloud.host}, and the cora CLI in ${getProjectDir()} holds a ` +
             `credential for ${host}, which is not sent there. Switch to a project whose rebase CLI targets ${cloud.host} ` +
-            "and call rebase_project_use_cloud from it."
+            "and call corabase_project_use_cloud from it."
         );
     }
     return accessToken;
@@ -946,19 +946,19 @@ function clearClientCache(): void {
  * auditable at a glance and a new tool now arrives protected.
  */
 export const READ_ONLY_TOOLS = new Set<string>([
-    // `rebase_schema_plan` posts to `/api/admin/schema/plan`, the live schema
+    // `corabase_schema_plan` posts to `/api/admin/schema/plan`, the live schema
     // editor's planner: it computes the statements and returns them, and
     // `apply` is a different route. It used to be `db push --dry-run`, which
     // was a read of the database and a *write* of three generated files into
     // the repository — the half that made "applies nothing" untrue.
-    "rebase_schema_plan",
+    "corabase_schema_plan",
     // CLI tools that only inspect the database.
-    "rebase_doctor",
-    "rebase_db_branch_list",
-    "rebase_db_branch_info",
+    "corabase_doctor",
+    "corabase_db_branch_list",
+    "corabase_db_branch_info",
     // Reads the branch and the database it was made from, and writes neither.
     // Merging is Studio's, behind a person's review, and has no tool.
-    "rebase_db_branch_diff",
+    "corabase_db_branch_diff",
     // Data
     "query_table",
     "get_row",
@@ -975,14 +975,14 @@ export const READ_ONLY_TOOLS = new Set<string>([
     "cron_get_job",
     "cron_get_job_logs",
     // Dev-server output is this machine's, not the target's
-    "rebase_dev_logs",
+    "corabase_dev_logs",
     // Corabase Cloud reads, through the CLI and its own credential. They read
     // the linked project's state from the control plane and change nothing.
-    "rebase_cloud_status",
-    "rebase_cloud_logs",
-    "rebase_cloud_env_list",
-    "rebase_cloud_deployments_list",
-    "rebase_cloud_projects_list"
+    "corabase_cloud_status",
+    "corabase_cloud_logs",
+    "corabase_cloud_env_list",
+    "corabase_cloud_deployments_list",
+    "corabase_cloud_projects_list"
 ]);
 
 /**
@@ -996,7 +996,7 @@ export const READ_ONLY_TOOLS = new Set<string>([
  * CLI resolves (`CORABASE_TOKEN`, the token `init --claim` stored, or the
  * person's login) and the control plane's own permission checks. Gating them
  * on `baseUrl` would test a value they never read — and after
- * `rebase_cloud_provision` points `CORABASE_BASE_URL` at the new project,
+ * `corabase_cloud_provision` points `CORABASE_BASE_URL` at the new project,
  * would refuse the very deploy that journey needs. The accident the gate
  * exists for — an agent that thinks it is local — cannot happen to a tool
  * whose name says "cloud".
@@ -1007,10 +1007,10 @@ export const CLOUD_CONTROL_PLANE_TOOLS = new Set<string>([
     // project already pointed at a remote app, with a message about a URL it
     // does not read. Its own refusals (an already-linked directory, the
     // control plane's limits) come from the CLI and still apply.
-    "rebase_cloud_provision",
-    "rebase_cloud_deploy",
-    "rebase_cloud_env_set",
-    "rebase_cloud_rollback"
+    "corabase_cloud_provision",
+    "corabase_cloud_deploy",
+    "corabase_cloud_env_set",
+    "corabase_cloud_rollback"
 ]);
 
 /**
@@ -1018,36 +1018,36 @@ export const CLOUD_CONTROL_PLANE_TOOLS = new Set<string>([
  * source files, a local child process. They have no remote target to classify,
  * so the gate has nothing to say about them.
  *
- * `rebase_project_switch` is here because it retargets everything else rather
+ * `corabase_project_switch` is here because it retargets everything else rather
  * than acting on a target itself; whether *switching* to a remote project
  * should require the opt-out is a separate decision (see the unit-67 audit,
  * open question 2).
  */
 export const LOCAL_ONLY_TOOLS = new Set<string>([
-    // `rebase_schema_introspect` reads the database and *writes table
+    // `corabase_schema_introspect` reads the database and *writes table
     // definition files* into the project. It was classified as a read, which is
     // half true and the wrong half: the half that matters lands on this machine,
     // overwriting hand-written table files with generated ones. Local-only
     // is what it is.
-    "rebase_schema_introspect",
-    // `rebase_db_branch_switch` writes a branch pointer under `.rebase/` and
-    // never touches `.env` or the database. Like `rebase_project_switch`, it
+    "corabase_schema_introspect",
+    // `corabase_db_branch_switch` writes a branch pointer under `.rebase/` and
+    // never touches `.env` or the database. Like `corabase_project_switch`, it
     // retargets everything else rather than acting on a target itself.
-    "rebase_db_branch_switch",
-    "rebase_schema_generate",
-    "rebase_db_generate",
-    "rebase_generate_sdk",
-    "rebase_dev_start",
-    "rebase_dev_stop",
-    "rebase_project_list",
-    "rebase_project_switch",
-    "rebase_project_add",
-    "rebase_project_remove",
-    "rebase_project_current",
-    "rebase_project_status",
-    // Retargets the data tools at a cloud project, as `rebase_project_switch`
+    "corabase_db_branch_switch",
+    "corabase_schema_generate",
+    "corabase_db_generate",
+    "corabase_generate_sdk",
+    "corabase_dev_start",
+    "corabase_dev_stop",
+    "corabase_project_list",
+    "corabase_project_switch",
+    "corabase_project_add",
+    "corabase_project_remove",
+    "corabase_project_current",
+    "corabase_project_status",
+    // Retargets the data tools at a cloud project, as `corabase_project_switch`
     // retargets them at a registered one; it acts on no target itself.
-    "rebase_project_use_cloud"
+    "corabase_project_use_cloud"
 ]);
 
 /**
@@ -1244,7 +1244,7 @@ export function resolveCliDatabaseUrls(
 /**
  * Refuse a destructive tool call whose target isn't local.
  *
- * `rebase_project_add` accepts any `baseUrl`, and `DATABASE_URL` is whatever
+ * `corabase_project_add` accepts any `baseUrl`, and `DATABASE_URL` is whatever
  * the project's `.env` says, so the same tool list that edits a scratch
  * database on a laptop can drop production rows — with nothing in between but
  * the model's judgement about which project is currently active. This is that
@@ -1308,7 +1308,7 @@ export function managedDatabaseRefusal(toolName: string, projectName: string): s
     const realPostgres =
         "To use it anyway, the project needs a real Postgres: ask the user to point DATABASE_URL in " +
         "the project's .env at one (or to run `cora dev --docker`). Do not invent a DATABASE_URL.";
-    if (toolName.startsWith("rebase_db_branch_")) {
+    if (toolName.startsWith("corabase_db_branch_")) {
         return head + "Branches do not work there: PGlite serves exactly one database, so a branch " +
             "would be the original. " + realPostgres;
     }
@@ -1318,7 +1318,7 @@ export function managedDatabaseRefusal(toolName: string, projectName: string): s
     // database cannot take them.
     return head + "You most likely do not need this tool: the dev server applies the tables in backend/schema to " +
         "that database at boot, additively. After changing a table, restart it with " +
-        "rebase_dev_stop and rebase_dev_start. For a change boot leaves alone (a renamed or dropped " +
+        "corabase_dev_stop and corabase_dev_start. For a change boot leaves alone (a renamed or dropped " +
         "column), ask the user to run `cora db push` in their terminal, which works on the managed " +
         "database; this tool does not run it there. " + realPostgres;
 }
@@ -1386,55 +1386,55 @@ interface ToolDef {
 
 const CLI_TOOLS: (ToolDef & { cmd: string[] })[] = [
     {
-        name: "rebase_schema_generate",
+        name: "corabase_schema_generate",
         description: "Generate the Drizzle schema (schema.generated.ts) from the project's table definitions in backend/schema. Run this after adding or changing a table.",
         inputSchema: { type: "object",
 properties: {} },
         cmd: ["schema", "generate"]
     },
     {
-        name: "rebase_db_push",
-        description: "Apply the current Drizzle schema directly to the database (development shortcut, skips migration files). Refuses changes that destroy data — use rebase_schema_plan first, then ask the human to run `cora db push --allow-destructive`.",
+        name: "corabase_db_push",
+        description: "Apply the current Drizzle schema directly to the database (development shortcut, skips migration files). Refuses changes that destroy data — use corabase_schema_plan first, then ask the human to run `cora db push --allow-destructive`.",
         inputSchema: { type: "object",
 properties: {} },
         cmd: ["db", "push"]
     },
     {
-        name: "rebase_schema_introspect",
+        name: "corabase_schema_introspect",
         description: "Read the live database and write a defineTable definition into backend/schema for each table it holds (tables without row-level security are refused).",
         inputSchema: { type: "object",
 properties: {} },
         cmd: ["schema", "introspect"]
     },
     {
-        name: "rebase_db_generate",
+        name: "corabase_db_generate",
         description: "Generate SQL migration files from schema changes (compares current Drizzle schema against the last entity).",
         inputSchema: { type: "object",
 properties: {} },
         cmd: ["db", "generate"]
     },
     {
-        name: "rebase_db_migrate",
+        name: "corabase_db_migrate",
         description: "Run all pending SQL migrations against the database.",
         inputSchema: { type: "object",
 properties: {} },
         cmd: ["db", "migrate"]
     },
     {
-        name: "rebase_generate_sdk",
+        name: "corabase_generate_sdk",
         description: "Generate a fully-typed JavaScript/TypeScript SDK from the project's table definitions.",
         inputSchema: { type: "object",
 properties: {} },
         cmd: ["generate-sdk"]
     },
     {
-        name: "rebase_doctor",
+        name: "corabase_doctor",
         description: "Detect schema drift between the table definitions in backend/schema, the generated Drizzle schema, and the live PostgreSQL database.",
         inputSchema: { type: "object", properties: {} },
         cmd: ["doctor"]
     },
     {
-        name: "rebase_db_branch_create",
+        name: "corabase_db_branch_create",
         description: "Create a new database branch (Admins only).",
         inputSchema: {
             type: "object",
@@ -1447,13 +1447,13 @@ properties: {} },
         cmd: ["db", "branch", "create"]
     },
     {
-        name: "rebase_db_branch_list",
+        name: "corabase_db_branch_list",
         description: "List all database branches (Admins only).",
         inputSchema: { type: "object", properties: {} },
         cmd: ["db", "branch", "list"]
     },
     {
-        name: "rebase_db_branch_delete",
+        name: "corabase_db_branch_delete",
         description: "Delete an existing database branch (Admins only).",
         inputSchema: {
             type: "object",
@@ -1465,7 +1465,7 @@ properties: {} },
         cmd: ["db", "branch", "delete"]
     },
     {
-        name: "rebase_db_branch_info",
+        name: "corabase_db_branch_info",
         description: "Show information and status for a database branch (Admins only).",
         inputSchema: {
             type: "object",
@@ -1477,7 +1477,7 @@ properties: {} },
         cmd: ["db", "branch", "info"]
     },
     {
-        name: "rebase_db_branch_diff",
+        name: "corabase_db_branch_diff",
         description:
             "Show what a database branch changed against the database it was made from (Admins only): added, dropped " +
             "and altered tables, columns, constraints, indexes, triggers, RLS policies, enum types, views and functions " +
@@ -1502,7 +1502,7 @@ properties: {} },
         // create/delete/info/list without switch meant an agent could make a
         // branch it had no way to use: the only route onto one was hand-editing
         // `DATABASE_URL`, which is not a thing to ask an assistant to do.
-        name: "rebase_db_branch_switch",
+        name: "corabase_db_branch_switch",
         description:
             "Point this checkout at a database branch, or back at the main database (Admins only). " +
             "With no name, reports which branch is active. Writes a local pointer, never `.env`.",
@@ -1685,7 +1685,7 @@ description: "User UID" }
 properties: {} }
     },
     {
-        name: "rebase_auth_reset_password",
+        name: "corabase_auth_reset_password",
         description: "Reset a user's password via the admin API. Looks up the user by email, then resets their password. Returns a temporary password if email is not configured, or sends a reset email.",
         inputSchema: {
             type: "object",
@@ -1700,13 +1700,13 @@ properties: {} }
 
 const DEV_TOOLS: ToolDef[] = [
     {
-        name: "rebase_dev_start",
-        description: "Start the Corabase development server (frontend + backend). Returns immediately — use rebase_dev_logs to check output.",
+        name: "corabase_dev_start",
+        description: "Start the Corabase development server (frontend + backend). Returns immediately — use corabase_dev_logs to check output.",
         inputSchema: { type: "object",
 properties: {} }
     },
     {
-        name: "rebase_dev_logs",
+        name: "corabase_dev_logs",
         description: "Read recent output from the running Corabase dev server. A line that is a JSON log record comes back " +
             "compact: `<time> <SEVERITY> [<component>] <message> key=value…`.",
         inputSchema: {
@@ -1718,7 +1718,7 @@ description: "Number of recent lines to return (default 50)" }
         }
     },
     {
-        name: "rebase_dev_stop",
+        name: "corabase_dev_stop",
         description: "Stop the running Corabase development server.",
         inputSchema: { type: "object",
 properties: {} }
@@ -1828,7 +1828,7 @@ const CRON_TOOLS: ToolDef[] = [
  * `backend/src/schema.generated.ts` into the repository on every call. And
  * `db push` plans with Atlas, which needs a second empty database — the managed
  * development database serves exactly one, so on the default scaffold the tool
- * that `rebase_db_push`'s own refusal points at exited 1.
+ * that `corabase_db_push`'s own refusal points at exited 1.
  *
  * `POST /api/admin/schema/plan` is the live schema editor's planner: it builds
  * the statements with `generateSchemaCommit`, not Atlas, so it answers on
@@ -1842,7 +1842,7 @@ const CRON_TOOLS: ToolDef[] = [
  */
 const SCHEMA_TOOLS: ToolDef[] = [
     {
-        name: "rebase_schema_plan",
+        name: "corabase_schema_plan",
         description:
             "Show the SQL a change to the project's tables would run, without running any of it. Posts the " +
             "change to /api/admin/schema/plan — it changes nothing, writes no files, and works on the " +
@@ -1887,12 +1887,12 @@ const FUNCTION_TOOLS: ToolDef[] = [
 
 const PROJECT_TOOLS: ToolDef[] = [
     {
-        name: "rebase_project_list",
+        name: "corabase_project_list",
         description: "List all registered Corabase projects and show which one is active.",
         inputSchema: { type: "object", properties: {} }
     },
     {
-        name: "rebase_project_switch",
+        name: "corabase_project_switch",
         description: "Switch the active Corabase project by name. All subsequent API calls will target this project.",
         inputSchema: {
             type: "object",
@@ -1903,27 +1903,27 @@ const PROJECT_TOOLS: ToolDef[] = [
         }
     },
     {
-        name: "rebase_project_use_cloud",
+        name: "corabase_project_use_cloud",
         description:
             "Point the data and admin tools (query_table, get_row, list_users, list_roles, cron_list_jobs, " +
             "storage_list_objects…) at a Corabase Cloud project's production backend, by its id, slug or name — any project " +
             "the signed-in account can reach, linked here or not. Calls go through the console's Studio proxy with the CLI's " +
             "own login (`cora cloud access-token`); the control plane checks the person's access and attaches the project's " +
             "service key on its side, so no key is needed or shown. Reads work; tools that change data stay refused against " +
-            "it unless CORABASE_MCP_ALLOW_REMOTE_WRITES is set. The cloud read tools (rebase_cloud_status, rebase_cloud_logs, " +
-            "rebase_cloud_env_list, rebase_cloud_deployments_list) follow it too; a deploy, an env change and a rollback " +
-            "stay on the project this directory is linked to. rebase_project_switch goes back to another project.",
+            "it unless CORABASE_MCP_ALLOW_REMOTE_WRITES is set. The cloud read tools (corabase_cloud_status, corabase_cloud_logs, " +
+            "corabase_cloud_env_list, corabase_cloud_deployments_list) follow it too; a deploy, an env change and a rollback " +
+            "stay on the project this directory is linked to. corabase_project_switch goes back to another project.",
         inputSchema: {
             type: "object",
             properties: {
-                project: { type: "string", minLength: 1, maxLength: 200, description: "The project's id, slug or name, from rebase_cloud_projects_list" }
+                project: { type: "string", minLength: 1, maxLength: 200, description: "The project's id, slug or name, from corabase_cloud_projects_list" }
             },
             required: ["project"],
             additionalProperties: false
         }
     },
     {
-        name: "rebase_project_add",
+        name: "corabase_project_add",
         description: "Register a new Corabase project. For local projects, provide projectDir (auto-discovers URL and service key). For remote projects, provide baseUrl and token.",
         inputSchema: {
             type: "object",
@@ -1937,7 +1937,7 @@ const PROJECT_TOOLS: ToolDef[] = [
         }
     },
     {
-        name: "rebase_project_remove",
+        name: "corabase_project_remove",
         description: "Remove a registered project from the project registry.",
         inputSchema: {
             type: "object",
@@ -1948,12 +1948,12 @@ const PROJECT_TOOLS: ToolDef[] = [
         }
     },
     {
-        name: "rebase_project_current",
+        name: "corabase_project_current",
         description: "Show details about the currently active Corabase project, including resolved URL and auth status.",
         inputSchema: { type: "object", properties: {} }
     },
     {
-        name: "rebase_project_status",
+        name: "corabase_project_status",
         description: "Health-check the active project's backend by calling GET /health.",
         inputSchema: { type: "object", properties: {} }
     }
@@ -1968,7 +1968,7 @@ const CLOUD_PROJECT_NAME_MAX = 200;
  */
 const CLOUD_TOOLS: ToolDef[] = [
     {
-        name: "rebase_cloud_provision",
+        name: "corabase_cloud_provision",
         description:
             "Give the active project a live backend on Corabase Cloud with no account or signup: provisions a project, " +
             "sets CORABASE_BASE_URL in .env, links the directory and deploys the local backend to it " +
@@ -1989,15 +1989,15 @@ const CLOUD_TOOLS: ToolDef[] = [
         }
     },
     {
-        name: "rebase_cloud_projects_list",
+        name: "corabase_cloud_projects_list",
         description:
             "List every Corabase Cloud project the signed-in account can reach, across all its organizations " +
             "(`cora cloud projects list --all-orgs`): id, name, slug, host and status. " +
-            "Then rebase_project_use_cloud targets one of them.",
+            "Then corabase_project_use_cloud targets one of them.",
         inputSchema: { type: "object", properties: {}, additionalProperties: false }
     },
     {
-        name: "rebase_cloud_status",
+        name: "corabase_cloud_status",
         description:
             "Show the Corabase Cloud project this directory is linked to (`cora cloud status`). " +
             "Its URL, status, last deploy, runtime, database and storage. While the project is unclaimed, `unclaimed` carries " +
@@ -2005,7 +2005,7 @@ const CLOUD_TOOLS: ToolDef[] = [
         inputSchema: { type: "object", properties: {}, additionalProperties: false }
     },
     {
-        name: "rebase_cloud_deploy",
+        name: "corabase_cloud_deploy",
         description:
             "Deploy this directory to its linked Corabase Cloud project (`cora cloud deploy`). " +
             "Builds, uploads and follows the deployment to a terminal state, then checks the new version answers. Production " +
@@ -2027,7 +2027,7 @@ const CLOUD_TOOLS: ToolDef[] = [
         }
     },
     {
-        name: "rebase_cloud_logs",
+        name: "corabase_cloud_logs",
         description:
             "Read the linked Corabase Cloud project's log once, the running app's or the latest build's (`cora cloud logs`). " +
             "`source: \"runtime\"` (the default) is what the app prints, `source: \"build\"` the latest deployment's build log. " +
@@ -2048,7 +2048,7 @@ const CLOUD_TOOLS: ToolDef[] = [
         }
     },
     {
-        name: "rebase_cloud_env_list",
+        name: "corabase_cloud_env_list",
         description:
             "List the linked Corabase Cloud project's environment variables, never their values (`cora cloud env list`). " +
             "Keys, whether each is secret and set, and whether a change awaits a redeploy.",
@@ -2061,7 +2061,7 @@ const CLOUD_TOOLS: ToolDef[] = [
         }
     },
     {
-        name: "rebase_cloud_env_set",
+        name: "corabase_cloud_env_set",
         description:
             "Set one environment variable on the linked Corabase Cloud project (`cora cloud env set KEY --stdin`). " +
             "The value is written through stdin, never put on a command line, and never returned; `secret: true` makes it " +
@@ -2081,10 +2081,10 @@ const CLOUD_TOOLS: ToolDef[] = [
         }
     },
     {
-        name: "rebase_cloud_deployments_list",
+        name: "corabase_cloud_deployments_list",
         description:
             "List the linked Corabase Cloud project's recent deployments, newest first (`cora cloud deployments list`). " +
-            "Status, duration, trigger, and which ones rebase_cloud_rollback can return to.",
+            "Status, duration, trigger, and which ones corabase_cloud_rollback can return to.",
         inputSchema: {
             type: "object",
             properties: {
@@ -2094,7 +2094,7 @@ const CLOUD_TOOLS: ToolDef[] = [
         }
     },
     {
-        name: "rebase_cloud_rollback",
+        name: "corabase_cloud_rollback",
         description:
             "Put a previous successful deployment of the linked Corabase Cloud project back into service (`cora cloud rollback`). " +
             "Production changes, so it needs `confirm: true`: the first call says what it would do. " +
@@ -2102,7 +2102,7 @@ const CLOUD_TOOLS: ToolDef[] = [
         inputSchema: {
             type: "object",
             properties: {
-                deploymentId: { type: "string", pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$", description: "The deployment to return to, from rebase_cloud_deployments_list" },
+                deploymentId: { type: "string", pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$", description: "The deployment to return to, from corabase_cloud_deployments_list" },
                 confirm: { type: "boolean", description: "true once the user has agreed to exactly this. Without it the tool says what it would do and does nothing" }
             },
             additionalProperties: false
@@ -2122,7 +2122,7 @@ export interface CloudProvisionResult {
     apiTokenInEnv: boolean;
 }
 
-/** The arguments `rebase_cloud_provision` passes to the CLI, validated. Throws on a value argv must not carry. */
+/** The arguments `corabase_cloud_provision` passes to the CLI, validated. Throws on a value argv must not carry. */
 export function cloudProvisionArgv(args: { name?: unknown; deploy?: unknown; confirm?: unknown }): string[] {
     const argv = ["cloud", "init", "--claim", "--json"];
     if (args.name !== undefined) {
@@ -2141,7 +2141,7 @@ export function cloudProvisionArgv(args: { name?: unknown; deploy?: unknown; con
             `This would create a public Corabase Cloud project${typeof args.name === "string" && args.name.trim() ? ` named "${args.name.trim()}"` : ""}, `
             + "write CORABASE_BASE_URL and CORABASE_API_TOKEN into this project's .env"
             + `${args.deploy === false ? "" : ", and deploy the local backend to it"}. Nothing was done. `
-            + "Ask the user, then call rebase_cloud_provision again with the same arguments and `confirm: true`."
+            + "Ask the user, then call corabase_cloud_provision again with the same arguments and `confirm: true`."
         );
     }
     return argv;
@@ -2230,7 +2230,7 @@ function cloudToolSchema(name: string): ToolDef["inputSchema"] {
  * `ToolArgumentError` before anything is spawned.
  */
 export function parseCloudToolArgs(name: string, args: unknown, selectedProject?: string): { argv: string[]; stdin?: string; secrets: string[]; tailLines: number } {
-    if (name === "rebase_cloud_provision") {
+    if (name === "corabase_cloud_provision") {
         return { argv: cloudProvisionArgv(validateToolArgs(name, cloudToolSchema(name), args)), secrets: [], tailLines: CLOUD_LOGS_DEFAULT_TAIL };
     }
     if (!isCloudCommandTool(name)) throw new ToolArgumentError(`No cloud tool named ${name}.`);
@@ -2248,7 +2248,7 @@ export function parseCloudToolArgs(name: string, args: unknown, selectedProject?
  * the exception both ways — its result is built from its own arguments, and
  * the value it set is cut out of anything it returns.
  */
-/** The cloud project `rebase_project_use_cloud` made active, or undefined. */
+/** The cloud project `corabase_project_use_cloud` made active, or undefined. */
 function selectedCloudProjectId(): string | undefined {
     const active = callScope.getStore() ?? (registry.activeProject ? registry.projects[registry.activeProject] : undefined);
     return active?.cloud?.projectId;
@@ -2260,7 +2260,7 @@ async function runCloudTool(name: string, args: unknown) {
     // project that directory is linked to. When the call resolved to another
     // one, saying "deployed" would be about the wrong project either way.
     const target = getActiveProject();
-    if (name === "rebase_cloud_deploy" && target.cloud) {
+    if (name === "corabase_cloud_deploy" && target.cloud) {
         const dirLink = readCloudLink(getProjectDir());
         if (dirLink && dirLink.projectId !== target.cloud.projectId) {
             return {
@@ -2296,10 +2296,10 @@ async function runCloudTool(name: string, args: unknown) {
     }
 
     const next = cloudSuccessNext(name, call);
-    if (name === "rebase_cloud_env_set") {
+    if (name === "corabase_cloud_env_set") {
         return { ...jsonResult({ ...envSetResult(call, value), next }), ...(code !== 0 ? { isError: true } : {}) };
     }
-    const body = (name === "rebase_cloud_logs" ? cloudLogsBody(value, call) : null)
+    const body = (name === "corabase_cloud_logs" ? cloudLogsBody(value, call) : null)
         ?? JSON.stringify(withTailedLogs(value, call.tailLines));
     return {
         ...textResult(`${next}\n\n${untrustedEnvelope(source, body)}`),
@@ -2313,15 +2313,15 @@ async function runCloudTool(name: string, args: unknown) {
  * other tool takes an optional `project` argument and is resolved per call.
  */
 export const UNSCOPED_TOOLS = new Set<string>([
-    "rebase_project_list",
-    "rebase_project_switch",
-    "rebase_project_add",
-    "rebase_project_remove",
-    "rebase_project_current",
-    "rebase_project_use_cloud",
-    "rebase_cloud_projects_list",
-    "rebase_cloud_provision",
-    "rebase_dev_logs"
+    "corabase_project_list",
+    "corabase_project_switch",
+    "corabase_project_add",
+    "corabase_project_remove",
+    "corabase_project_current",
+    "corabase_project_use_cloud",
+    "corabase_cloud_projects_list",
+    "corabase_cloud_provision",
+    "corabase_dev_logs"
 ]);
 
 /**
@@ -2334,7 +2334,7 @@ const PROJECT_ARGUMENT = {
     minLength: 1,
     maxLength: 200,
     description:
-        "The project to act on: a registered project's name (rebase_project_list), or a Corabase Cloud project's slug or id. " +
+        "The project to act on: a registered project's name (corabase_project_list), or a Corabase Cloud project's slug or id. " +
         "Optional when the session's directory is linked to the intended project. Refused when it names a different project " +
         "than the directory's link."
 };
@@ -2433,11 +2433,11 @@ function spawnCorabase(
  * turns a dead end into a handoff.
  */
 function destructiveRefusalHint(toolName: string, output: string): string | null {
-    if (toolName !== "rebase_db_push") return null;
+    if (toolName !== "corabase_db_push") return null;
     if (!/destructive changes require confirmation|--allow-destructive/.test(output)) return null;
     return (
         "\n\nThis push was refused because it destroys data, and that is not yours to approve. " +
-        "Show the planned SQL above (rebase_schema_plan prints a table change's statements " +
+        "Show the planned SQL above (corabase_schema_plan prints a table change's statements " +
         "without running anything), " +
         "say which statements drop data, and ask the person you are working with to run:\n\n" +
         "    cora db backup\n" +
@@ -2460,10 +2460,10 @@ export function lastLines(text: string, count: number): string {
 /**
  * A dev server this process did not spawn, named rather than denied.
  *
- * `devProcess` is only the child `rebase_dev_start` made, so "Dev server is not
- * running." was what `rebase_dev_logs` and `rebase_dev_stop` answered while one
+ * `devProcess` is only the child `corabase_dev_start` made, so "Dev server is not
+ * running." was what `corabase_dev_logs` and `corabase_dev_stop` answered while one
  * was running in a terminal — in the same session where
- * `rebase_project_current` was reporting that server's URL, discovered from the
+ * `corabase_project_current` was reporting that server's URL, discovered from the
  * same `.rebase/state.json` these two never read. The output belongs to the
  * terminal that started it, and so does the decision to stop it.
  *
@@ -2487,10 +2487,10 @@ export function describeForeignDevServer(
     return action === "logs"
         ? `A dev server is running at ${where}, but this session did not start it — ` +
           "its output goes to the terminal that did. Only a server started with " +
-          "`rebase_dev_start` has logs here."
+          "`corabase_dev_start` has logs here."
         : `A dev server is running at ${where}, but this session did not start it. ` +
           "Stop it in the terminal that did (Ctrl-C); this tool only stops a server " +
-          "`rebase_dev_start` spawned.";
+          "`corabase_dev_start` spawned.";
 }
 
 function appendDevLog(line: string) {
@@ -2612,7 +2612,7 @@ export function explainToolError(err: unknown, baseUrl?: string, toolName?: stri
     const where = url ? ` while calling ${url}` : "";
     return (
         `${msg}${where}. Nothing answered there — is \`cora dev\` running? ` +
-        "Start it with `rebase_dev_start`, or check `rebase_project_current`: " +
+        "Start it with `corabase_dev_start`, or check `corabase_project_current`: " +
         "the active project is sticky and lives outside your repository."
     );
 }
@@ -2684,7 +2684,7 @@ async function handleToolCall(request: CallToolRequest) {
     // ── CLI tools ───────────────────────────────────────────────────────
     const cliTool = CLI_TOOLS.find((t) => t.name === name);
     if (cliTool) {
-        if (name.startsWith("rebase_db_branch_")) {
+        if (name.startsWith("corabase_db_branch_")) {
             await ensureAdmin();
         }
 
@@ -2692,13 +2692,13 @@ async function handleToolCall(request: CallToolRequest) {
         // here, not deeper: the driver's own check runs after a database
         // connection, and by then the string has already been through spawn.
         const cmdArgs = [...cliTool.cmd];
-        if (name === "rebase_db_branch_create") {
+        if (name === "corabase_db_branch_create") {
             const argsObj = args as { name: string; from?: string };
             cmdArgs.push(assertValidBranchName(argsObj.name, "name"));
             if (argsObj.from) {
                 cmdArgs.push("--from", assertValidBranchName(argsObj.from, "source name"));
             }
-        } else if (name === "rebase_db_branch_diff") {
+        } else if (name === "corabase_db_branch_diff") {
             cmdArgs.push(assertValidBranchName(args?.name, "name"), "--json");
             // Ten, not the CLI's hundred: every sample row is context an agent
             // pays for, and the counts say how many more there are.
@@ -2707,14 +2707,14 @@ async function handleToolCall(request: CallToolRequest) {
                 throw new Error("sampleLimit must be a non-negative integer.");
             }
             cmdArgs.push("--sample-limit", String(sampleLimit));
-        } else if (name === "rebase_db_branch_delete" || name === "rebase_db_branch_info") {
+        } else if (name === "corabase_db_branch_delete" || name === "corabase_db_branch_info") {
             const argsObj = args as { name: string };
             cmdArgs.push(assertValidBranchName(argsObj.name, "name"));
             // `db branch delete` asks first, and refuses with no terminal; the
             // tool call is the decision, made against a loopback database only
             // (the write gate above), so it answers the prompt as before.
-            if (name === "rebase_db_branch_delete") cmdArgs.push("--yes");
-        } else if (name === "rebase_db_branch_switch") {
+            if (name === "corabase_db_branch_delete") cmdArgs.push("--yes");
+        } else if (name === "corabase_db_branch_switch") {
             // Both optional, and mutually exclusive in effect: with neither the
             // command reports the active branch, which is the question asked
             // most often.
@@ -2726,7 +2726,7 @@ async function handleToolCall(request: CallToolRequest) {
         const { output, code } = await runCorabaseCmd(cmdArgs);
         const hint = destructiveRefusalHint(name, output);
         let summaryPrefix = "";
-        if (name === "rebase_db_branch_diff" && code === 0) {
+        if (name === "corabase_db_branch_diff" && code === 0) {
             try {
                 const parsed: unknown = JSON.parse(output);
                 if (typeof parsed === "object" && parsed !== null) {
@@ -2759,7 +2759,7 @@ async function handleToolCall(request: CallToolRequest) {
 
     // ── Project management tools ────────────────────────────────────────
     switch (name) {
-        case "rebase_cloud_provision": {
+        case "corabase_cloud_provision": {
             let argv: string[];
             try {
                 argv = cloudProvisionArgv(validateToolArgs(name, cloudToolSchema(name), args));
@@ -2795,17 +2795,17 @@ async function handleToolCall(request: CallToolRequest) {
             };
         }
 
-        case "rebase_cloud_status":
-        case "rebase_cloud_deploy":
-        case "rebase_cloud_logs":
-        case "rebase_cloud_env_list":
-        case "rebase_cloud_env_set":
-        case "rebase_cloud_deployments_list":
-        case "rebase_cloud_rollback":
-        case "rebase_cloud_projects_list":
+        case "corabase_cloud_status":
+        case "corabase_cloud_deploy":
+        case "corabase_cloud_logs":
+        case "corabase_cloud_env_list":
+        case "corabase_cloud_env_set":
+        case "corabase_cloud_deployments_list":
+        case "corabase_cloud_rollback":
+        case "corabase_cloud_projects_list":
             return runCloudTool(name, args);
 
-        case "rebase_project_use_cloud": {
+        case "corabase_project_use_cloud": {
             let ref: string;
             try {
                 ref = String(validateToolArgs(name, PROJECT_TOOLS.find((t) => t.name === name)!.inputSchema, args).project);
@@ -2818,7 +2818,7 @@ async function handleToolCall(request: CallToolRequest) {
                 return {
                     ...textResult(
                         `No project "${ref}" among the ${all.length} this account can reach. ` +
-                        `rebase_cloud_projects_list shows them: ${all.map((p) => p.slug ?? p.id).join(", ") || "(none)"}.`
+                        `corabase_cloud_projects_list shows them: ${all.map((p) => p.slug ?? p.id).join(", ") || "(none)"}.`
                     ),
                     isError: true
                 };
@@ -2857,7 +2857,7 @@ async function handleToolCall(request: CallToolRequest) {
             });
         }
 
-        case "rebase_schema_plan": {
+        case "corabase_schema_plan": {
             const argsObj = args as { patches: unknown };
             if (!Array.isArray(argsObj.patches) || argsObj.patches.length === 0) {
                 return { ...textResult("`patches` is a non-empty list of table edits, each with an `op` and the `table` it edits."), isError: true };
@@ -2898,7 +2898,7 @@ async function handleToolCall(request: CallToolRequest) {
             );
         }
 
-        case "rebase_project_list": {
+        case "corabase_project_list": {
             const projects = Object.values(registry.projects).map((p) => ({
                 name: p.name,
                 projectDir: p.projectDir || null,
@@ -2911,7 +2911,7 @@ async function handleToolCall(request: CallToolRequest) {
             return jsonResult({ projects, activeProject: registry.activeProject });
         }
 
-        case "rebase_project_switch": {
+        case "corabase_project_switch": {
             const argsObj = args as { name: string };
             if (!registry.projects[argsObj.name]) {
                 return textResult(`Project "${argsObj.name}" not found. Available: ${Object.keys(registry.projects).join(", ")}`);
@@ -2932,7 +2932,7 @@ async function handleToolCall(request: CallToolRequest) {
             });
         }
 
-        case "rebase_project_add": {
+        case "corabase_project_add": {
             const argsObj = args as { name: string; projectDir?: string; baseUrl?: string; token?: string };
             const { name: projectName } = argsObj;
 
@@ -2946,7 +2946,7 @@ async function handleToolCall(request: CallToolRequest) {
                 };
             }
 
-            // A registered project's directory is where rebase_dev_start runs
+            // A registered project's directory is where corabase_dev_start runs
             // `<pm> run dev`, so it has to be a Corabase project — not any
             // directory on the disk whose package.json has a `dev` script.
             if (argsObj.projectDir && !findProjectRoot(argsObj.projectDir)) {
@@ -2998,7 +2998,7 @@ async function handleToolCall(request: CallToolRequest) {
             };
             // Registering one *by name* is the operator saying it out loud, so
             // it is no longer derived and `saveRegistry` must write it. Without
-            // this, `rebase_project_add` with the name "default" answered
+            // this, `corabase_project_add` with the name "default" answered
             // "registered" and persisted nothing at all.
             if (projectName === "default") defaultIsDerived = false;
             saveRegistry();
@@ -3013,7 +3013,7 @@ async function handleToolCall(request: CallToolRequest) {
             });
         }
 
-        case "rebase_project_remove": {
+        case "corabase_project_remove": {
             const argsObj = args as { name: string };
             if (argsObj.name === "default") {
                 return textResult("Cannot remove the default project.");
@@ -3030,7 +3030,7 @@ async function handleToolCall(request: CallToolRequest) {
             return textResult(`Project "${argsObj.name}" removed.`);
         }
 
-        case "rebase_project_current": {
+        case "corabase_project_current": {
             const project = getActiveProject();
             const callerLink = readCloudLink(callerDirectory());
             return jsonResult({
@@ -3050,7 +3050,7 @@ async function handleToolCall(request: CallToolRequest) {
             });
         }
 
-        case "rebase_project_status": {
+        case "corabase_project_status": {
             const project = getActiveProject();
             try {
                 // Try `/health` first (standard Corabase backend), fall back to `/api/health` if it 404s
@@ -3191,7 +3191,7 @@ roles });
             return untrustedJsonResult("the roles table", result);
         }
 
-        case "rebase_auth_reset_password": {
+        case "corabase_auth_reset_password": {
             const argsObj = args as { email: string; password?: string };
             const { email, password } = argsObj;
 
@@ -3291,7 +3291,7 @@ roles });
         }
 
         // ── Dev server management ──────────────────────────────────────────
-        case "rebase_dev_start": {
+        case "corabase_dev_start": {
             if (devProcess && !devProcess.killed) {
                 return textResult("Dev server is already running (PID " + devProcess.pid + ")");
             }
@@ -3324,7 +3324,7 @@ roles });
             return untrustedTextResult("the dev server's output", `Dev server started (PID ${devProcess?.pid})\n\n${devLogs.join("")}`);
         }
 
-        case "rebase_dev_logs": {
+        case "corabase_dev_logs": {
             const argsObj = args as { lines?: number } | undefined;
             const lineCount = argsObj?.lines ?? 50;
             // `devLogs` holds stdout *chunks*, not lines: one `data` event can
@@ -3342,7 +3342,7 @@ roles });
             return untrustedTextResult("the dev server's output", compactOutputLines(recent));
         }
 
-        case "rebase_dev_stop": {
+        case "corabase_dev_stop": {
             if (!devProcess || devProcess.killed) {
                 return textResult(describeForeignDevServer("stop") ?? "Dev server is not running.");
             }
@@ -3467,8 +3467,23 @@ async function scopedProjectFor(toolName: string, requested: string | undefined)
     }
 }
 
+/**
+ * A tool's pre-rename name (`rebase_cloud_deploy`) for its `corabase_*` one.
+ * Only the new names are listed, so the list does not double; a client, an
+ * allowlist or a skill that still calls the old name reaches the same tool.
+ */
+export function currentToolName(name: string): string {
+    if (!name.startsWith(LEGACY_TOOL_PREFIX)) return name;
+    const current = TOOL_PREFIX + name.slice(LEGACY_TOOL_PREFIX.length);
+    return ALL_TOOLS.some((tool) => tool.name === current) ? current : name;
+}
+
+const TOOL_PREFIX = "corabase_";
+const LEGACY_TOOL_PREFIX = "rebase_";
+
 /** `tools/call`: a project-scoped tool runs against the project its `project` argument names. */
-async function callTool(request: CallToolRequest) {
+async function callTool(incoming: CallToolRequest) {
+    const request: CallToolRequest = { ...incoming, params: { ...incoming.params, name: currentToolName(incoming.params.name) } };
     const name = request.params.name;
     if (!isProjectScoped(name)) return handleToolCall(request);
     const { project: requested, ...rest } = request.params.arguments ?? {};

@@ -16,7 +16,7 @@ import { FIELD_CUSTOMIZATION_KEYS, TABLE_CUSTOMIZATION_KEYS } from "@corabase/cm
 const ROOT = path.resolve(__dirname, "../../../..");
 const SOURCES = [
     "packages/cli/templates/template/ai-instructions.md",
-    "tooling/rebase-agent-skills/skills/rebase-customize-admin/SKILL.md"
+    "tooling/corabase-agent-skills/skills/corabase-customize-admin/SKILL.md"
 ];
 
 /** The options the checklist tells an assistant to set. */

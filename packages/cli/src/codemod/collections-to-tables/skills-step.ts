@@ -12,10 +12,10 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { AGENTS, SKILLS_MANIFEST, isAgentKey, type AgentKey } from "../../commands/skills";
+import { AGENTS, LEGACY_SKILLS_MANIFEST, SKILLS_MANIFEST, isAgentKey, type AgentKey } from "../../commands/skills";
 import type { ManualStep } from "./types";
 
-/** The agents whose directory in the project holds Corabase skills: a skills manifest, or a `rebase…` entry from an older install. */
+/** The agents whose directory in the project holds Corabase skills: a skills manifest (either name), or a `corabase…` or older `rebase…` entry. */
 export function agentsWithInstalledSkills(projectRoot: string): { agent: AgentKey; dir: string }[] {
     const found: { agent: AgentKey; dir: string }[] = [];
     for (const [key, agent] of Object.entries(AGENTS)) {
@@ -23,7 +23,7 @@ export function agentsWithInstalledSkills(projectRoot: string): { agent: AgentKe
         const dir = path.join(projectRoot, agent.targetDir);
         if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) continue;
         const entries = fs.readdirSync(dir);
-        if (entries.includes(SKILLS_MANIFEST) || entries.some(entry => entry.startsWith("rebase"))) {
+        if (entries.includes(SKILLS_MANIFEST) || entries.includes(LEGACY_SKILLS_MANIFEST) || entries.some(entry => entry.startsWith("rebase") || entry.startsWith("corabase"))) {
             found.push({ agent: key, dir: agent.targetDir });
         }
     }

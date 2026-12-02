@@ -4,7 +4,7 @@
  *
  * The report used to print the corrected string whole, so the database
  * password in `.env` went to the terminal, to CI logs, and — through the MCP
- * server's `rebase_doctor` tool — into an assistant's context. It now prints
+ * server's `corabase_doctor` tool — into an assistant's context. It now prints
  * the one parameter to change, as it is and as it should be.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";

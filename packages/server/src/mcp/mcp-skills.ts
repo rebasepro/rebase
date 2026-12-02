@@ -111,6 +111,16 @@ export class McpSkillChangedError extends Error {
 const BASE_URI = "skill://";
 
 /**
+ * A skill URI from before the rename to Corabase (`skill://rebase-basics/…`)
+ * as the skill is named now (`skill://corabase-basics/…`). An agent that
+ * remembered the old URI reads the same file; the listing has only new names.
+ */
+export function currentSkillUri(uri: string): string {
+    const legacy = `${BASE_URI}rebase-`;
+    return uri.startsWith(legacy) ? `${BASE_URI}corabase-${uri.slice(legacy.length)}` : uri;
+}
+
+/**
  * A skill's name: lowercase letters, digits and hyphens, 1–64 of them, not
  * starting, ending or doubling a hyphen — the Agent Skills rule.
  */
@@ -145,8 +155,9 @@ resource });
 
     return {
         entries,
-        get: uri => byUri.get(uri),
-        async read(uri) {
+        get: uri => byUri.get(uri) ?? byUri.get(currentSkillUri(uri)),
+        async read(requested) {
+            const uri = sources.has(requested) ? requested : currentSkillUri(requested);
             const source = sources.get(uri);
             if (!source) return undefined;
             const bytes = await files.read(source.path);

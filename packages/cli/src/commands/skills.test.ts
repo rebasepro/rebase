@@ -28,7 +28,7 @@ import { detectAgents, installForAgent, loadSkills, renderSkillIndex, SKILLS_MAN
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** The bundle in this repository — `packages/cli/src/commands` → root. */
-const BUNDLE_ROOT = path.resolve(HERE, "../../../../tooling/rebase-agent-skills");
+const BUNDLE_ROOT = path.resolve(HERE, "../../../../tooling/corabase-agent-skills");
 const BUNDLE_SKILLS = path.join(BUNDLE_ROOT, "skills");
 
 /** Where each agent's rule file lands, and what a relative link resolves against. */
@@ -403,7 +403,7 @@ describe("the published tarball", () => {
  *
  * `exports` said `"./skills": "./skills/"` — a trailing-slash directory export.
  * Node deprecated that form (DEP0166) and never let it reach a file: resolving
- * `@corabase/agent-skills/skills/rebase-basics/SKILL.md` threw
+ * `@corabase/agent-skills/skills/corabase-basics/SKILL.md` threw
  * `ERR_PACKAGE_PATH_NOT_EXPORTED`, so the one thing the subpath existed to do
  * was the one thing it could not do. The CLI installer never noticed, because
  * it resolves `package.json` and joins `skills` onto the directory — which is

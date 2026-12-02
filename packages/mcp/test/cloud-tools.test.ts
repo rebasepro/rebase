@@ -40,32 +40,32 @@ import { validateToolArgs, redactSecrets, tailLog, parseCliJson, CLOUD_LOGS_DEFA
 
 type Schema = { type: "object"; properties: Record<string, Record<string, unknown>>; required?: string[]; additionalProperties?: boolean };
 
-const CLOUD = ALL_TOOLS.filter((t) => t.name.startsWith("rebase_cloud_"));
+const CLOUD = ALL_TOOLS.filter((t) => t.name.startsWith("corabase_cloud_"));
 
 /**
  * Valid arguments for each cloud tool. Several per tool where some arguments
  * exclude others; together they must name every property of the schema.
  */
 const SAMPLES: Record<string, Array<Record<string, unknown>>> = {
-    rebase_cloud_provision: [{ name: "Todo app", deploy: false, confirm: true }],
-    rebase_cloud_status: [{}],
-    rebase_cloud_deploy: [
+    corabase_cloud_provision: [{ name: "Todo app", deploy: false, confirm: true }],
+    corabase_cloud_status: [{}],
+    corabase_cloud_deploy: [
         { app: "web", bundle: true, message: "first cut", wait: true, timeoutSeconds: 600, previewName: "new-quiz" },
         { preview: true, wait: false },
         { app: "web", confirm: true }
     ],
-    rebase_cloud_logs: [
+    corabase_cloud_logs: [
         { source: "runtime", since: "5m", tail: 50, grep: "/5\\d\\d/", level: "error", previous: true, preview: "new-quiz" },
         { source: "build", tail: 20 }
     ],
-    rebase_cloud_env_list: [{ preview: true }],
-    rebase_cloud_env_set: [
+    corabase_cloud_env_list: [{ preview: true }],
+    corabase_cloud_env_set: [
         { key: "STRIPE_KEY", value: "sk_live_abc123", secret: true, preview: true },
         { key: "STRIPE_KEY", value: "sk_live_abc123", confirm: true }
     ],
-    rebase_cloud_deployments_list: [{ limit: 5 }],
-    rebase_cloud_rollback: [{ deploymentId: "dep_42", confirm: true }],
-    rebase_cloud_projects_list: [{}]
+    corabase_cloud_deployments_list: [{ limit: 5 }],
+    corabase_cloud_rollback: [{ deploymentId: "dep_42", confirm: true }],
+    corabase_cloud_projects_list: [{}]
 };
 
 /**
@@ -216,46 +216,46 @@ describe("cloud tool argv", () => {
     });
 
     it("puts an env value on stdin, never on argv", () => {
-        const call = parseCloudToolArgs("rebase_cloud_env_set", { key: "STRIPE_KEY", value: "sk_live_abc123", confirm: true });
+        const call = parseCloudToolArgs("corabase_cloud_env_set", { key: "STRIPE_KEY", value: "sk_live_abc123", confirm: true });
         expect(call.argv).toEqual(["cloud", "env", "set", "STRIPE_KEY", "--stdin", "--json"]);
         expect(call.argv.join(" ")).not.toContain("sk_live_abc123");
         expect(call.stdin).toBe("sk_live_abc123");
     });
 
     it("confirms a rollback with --yes once the call carries confirm: true", () => {
-        expect(parseCloudToolArgs("rebase_cloud_rollback", { confirm: true }).argv).toEqual(["cloud", "rollback", "--yes", "--json"]);
+        expect(parseCloudToolArgs("corabase_cloud_rollback", { confirm: true }).argv).toEqual(["cloud", "rollback", "--yes", "--json"]);
     });
 
     it("answers what a production change would do, and does nothing, without confirm: true", () => {
         // The hosted connector plans, then confirms, the same three; an MCP
         // call has no terminal for the CLI's own prompt.
-        expect(() => parseCloudToolArgs("rebase_cloud_deploy", { app: "web" })).toThrow(/would deploy the app "web" to the linked Corabase Cloud project's production\. Nothing was done/);
-        expect(() => parseCloudToolArgs("rebase_cloud_env_set", { key: "K", value: "v" })).toThrow(/would set K in the linked Corabase Cloud project's production/);
-        expect(() => parseCloudToolArgs("rebase_cloud_rollback", {})).toThrow(/confirm: true/);
-        expect(() => parseCloudToolArgs("rebase_cloud_provision", { name: "Todo" })).toThrow(/would create a public Corabase Cloud project named "Todo"/);
+        expect(() => parseCloudToolArgs("corabase_cloud_deploy", { app: "web" })).toThrow(/would deploy the app "web" to the linked Corabase Cloud project's production\. Nothing was done/);
+        expect(() => parseCloudToolArgs("corabase_cloud_env_set", { key: "K", value: "v" })).toThrow(/would set K in the linked Corabase Cloud project's production/);
+        expect(() => parseCloudToolArgs("corabase_cloud_rollback", {})).toThrow(/confirm: true/);
+        expect(() => parseCloudToolArgs("corabase_cloud_provision", { name: "Todo" })).toThrow(/would create a public Corabase Cloud project named "Todo"/);
         // What leaves production alone needs no confirmation.
-        expect(parseCloudToolArgs("rebase_cloud_deploy", { preview: true }).argv).toContain("--preview");
-        expect(parseCloudToolArgs("rebase_cloud_env_set", { key: "K", value: "v", preview: true }).argv).toContain("--preview");
+        expect(parseCloudToolArgs("corabase_cloud_deploy", { preview: true }).argv).toContain("--preview");
+        expect(parseCloudToolArgs("corabase_cloud_env_set", { key: "K", value: "v", preview: true }).argv).toContain("--preview");
     });
 
     it("refuses runtime-only log arguments on a build log, and a timeout on a deploy that does not wait", () => {
-        expect(() => parseCloudToolArgs("rebase_cloud_logs", { source: "build", since: "5m" })).toThrow(/`since`/);
-        expect(() => parseCloudToolArgs("rebase_cloud_deploy", { wait: false, timeoutSeconds: 60 })).toThrow(/timeoutSeconds/);
+        expect(() => parseCloudToolArgs("corabase_cloud_logs", { source: "build", since: "5m" })).toThrow(/`since`/);
+        expect(() => parseCloudToolArgs("corabase_cloud_deploy", { wait: false, timeoutSeconds: 60 })).toThrow(/timeoutSeconds/);
     });
 
     /**
-     * After `rebase_project_use_cloud songbuzz`, `rebase_cloud_logs` still asked
+     * After `corabase_project_use_cloud songbuzz`, `corabase_cloud_logs` still asked
      * the directory's link and refused `no_project`, while
      * `cora cloud logs --runtime --project songbuzz` worked.
      */
-    it("points the read tools at the project rebase_project_use_cloud selected", () => {
+    it("points the read tools at the project corabase_project_use_cloud selected", () => {
         const id = "aca0185f-0000-4000-8000-000000000000";
-        expect(parseCloudToolArgs("rebase_cloud_logs", { since: "1h" }, id).argv)
+        expect(parseCloudToolArgs("corabase_cloud_logs", { since: "1h" }, id).argv)
             .toEqual(["cloud", "logs", "--runtime", "--json", `--tail=${CLOUD_LOGS_DEFAULT_TAIL}`, "--since=1h", "--project", id]);
-        expect(parseCloudToolArgs("rebase_cloud_logs", { source: "build" }, id).argv).toEqual(["cloud", "logs", "--json", "--project", id]);
-        expect(parseCloudToolArgs("rebase_cloud_status", {}, id).argv).toEqual(["cloud", "status", "--json", "--project", id]);
-        expect(parseCloudToolArgs("rebase_cloud_env_list", {}, id).argv).toContain("--project");
-        expect(parseCloudToolArgs("rebase_cloud_deployments_list", {}, id).argv).toContain("--project");
+        expect(parseCloudToolArgs("corabase_cloud_logs", { source: "build" }, id).argv).toEqual(["cloud", "logs", "--json", "--project", id]);
+        expect(parseCloudToolArgs("corabase_cloud_status", {}, id).argv).toEqual(["cloud", "status", "--json", "--project", id]);
+        expect(parseCloudToolArgs("corabase_cloud_env_list", {}, id).argv).toContain("--project");
+        expect(parseCloudToolArgs("corabase_cloud_deployments_list", {}, id).argv).toContain("--project");
     });
 
     /**
@@ -265,18 +265,18 @@ describe("cloud tool argv", () => {
      */
     it("sends env changes and rollbacks to the project the call resolved to; a deploy stays on its directory's link", () => {
         const id = "aca0185f-0000-4000-8000-000000000000";
-        expect(parseCloudToolArgs("rebase_cloud_env_set", { key: "A", value: "b", confirm: true }, id).argv).toContain(id);
-        expect(parseCloudToolArgs("rebase_cloud_rollback", { confirm: true }, id).argv).toContain(id);
+        expect(parseCloudToolArgs("corabase_cloud_env_set", { key: "A", value: "b", confirm: true }, id).argv).toContain(id);
+        expect(parseCloudToolArgs("corabase_cloud_rollback", { confirm: true }, id).argv).toContain(id);
         for (const [name, sample] of [
-            ["rebase_cloud_deploy", { confirm: true }],
-            ["rebase_cloud_projects_list", {}]
+            ["corabase_cloud_deploy", { confirm: true }],
+            ["corabase_cloud_projects_list", {}]
         ] as const) {
             expect(parseCloudToolArgs(name, sample, id).argv).not.toContain("--project");
         }
     });
 
     it("defaults a runtime log to the last 200 lines", () => {
-        expect(parseCloudToolArgs("rebase_cloud_logs", {}).argv).toEqual(["cloud", "logs", "--runtime", "--json", `--tail=${CLOUD_LOGS_DEFAULT_TAIL}`]);
+        expect(parseCloudToolArgs("corabase_cloud_logs", {}).argv).toEqual(["cloud", "logs", "--runtime", "--json", `--tail=${CLOUD_LOGS_DEFAULT_TAIL}`]);
     });
 
     /**
@@ -285,7 +285,7 @@ describe("cloud tool argv", () => {
      * hand-off: one argv entry, slashes and pipe untouched, beside the tail.
      */
     it("hands a /regex/ grep to the CLI whole, beside the tail", () => {
-        expect(parseCloudToolArgs("rebase_cloud_logs", { since: "6h", tail: 40, grep: "/POST|TRDQ/" }).argv)
+        expect(parseCloudToolArgs("corabase_cloud_logs", { since: "6h", tail: 40, grep: "/POST|TRDQ/" }).argv)
             .toEqual(["cloud", "logs", "--runtime", "--json", "--tail=40", "--since=6h", "--grep=/POST|TRDQ/"]);
     });
 });
@@ -317,11 +317,11 @@ describe("cloud tool helpers", () => {
 
 describe("the loopback gate and cloud tools", () => {
     it("lets the cloud reads through as reads, and the cloud writes through as control-plane calls", () => {
-        for (const name of ["rebase_cloud_status", "rebase_cloud_logs", "rebase_cloud_env_list", "rebase_cloud_deployments_list"]) {
+        for (const name of ["corabase_cloud_status", "corabase_cloud_logs", "corabase_cloud_env_list", "corabase_cloud_deployments_list"]) {
             expect(READ_ONLY_TOOLS.has(name)).toBe(true);
             expect(gatedTargetFor(name)).toBeNull();
         }
-        for (const name of ["rebase_cloud_deploy", "rebase_cloud_env_set", "rebase_cloud_rollback"]) {
+        for (const name of ["corabase_cloud_deploy", "corabase_cloud_env_set", "corabase_cloud_rollback"]) {
             expect(CLOUD_CONTROL_PLANE_TOOLS.has(name)).toBe(true);
             expect(gatedTargetFor(name)).toBeNull();
         }
@@ -332,8 +332,8 @@ describe("the loopback gate and cloud tools", () => {
         // it touches no existing app or database. Gated, it was refused exactly
         // when the active project already pointed at a remote app — with a
         // message about a URL the tool does not use.
-        expect(CLOUD_CONTROL_PLANE_TOOLS.has("rebase_cloud_provision")).toBe(true);
-        expect(gatedTargetFor("rebase_cloud_provision")).toBeNull();
+        expect(CLOUD_CONTROL_PLANE_TOOLS.has("corabase_cloud_provision")).toBe(true);
+        expect(gatedTargetFor("corabase_cloud_provision")).toBeNull();
     });
 });
 
@@ -363,7 +363,7 @@ describe("running the cloud tools", () => {
     it("status: the CLI's JSON, fenced, behind a trusted line about the claim link", async () => {
         const claimUrl = `https://app.corabase.dev/claim/rcl_${"a".repeat(48)}`;
         cliPrints(JSON.stringify({ projectId: "p1", status: "running", unclaimed: { claimUrl, expiresAt: "2026-10-26T05:00:00.000Z" } }));
-        const result = await call("rebase_cloud_status", {});
+        const result = await call("corabase_cloud_status", {});
         expect(spawnedArgv()).toEqual(expect.arrayContaining(["rebase", "cloud", "status", "--json"]));
         expect(result.isError).toBeFalsy();
         const text: string = result.content[0].text;
@@ -373,7 +373,7 @@ describe("running the cloud tools", () => {
 
     it("env set: writes the value to stdin, returns only its shape, and redacts an echo of it", async () => {
         cliPrints(JSON.stringify({ success: true, key: "STRIPE_KEY", secret: true, valueSet: true, pendingRedeploy: true, echoed: "sk_live_abc123" }));
-        const result = await call("rebase_cloud_env_set", { key: "STRIPE_KEY", value: "sk_live_abc123", secret: true, confirm: true });
+        const result = await call("corabase_cloud_env_set", { key: "STRIPE_KEY", value: "sk_live_abc123", secret: true, confirm: true });
         expect(spawnedArgv().join(" ")).not.toContain("sk_live_abc123");
         expect(mockSpawn.stdin.end).toHaveBeenCalledWith("sk_live_abc123");
         expect(result.isError).toBeFalsy();
@@ -383,7 +383,7 @@ describe("running the cloud tools", () => {
 
     it("env set: a refusal says why and never carries the value, even when the CLI's words do", async () => {
         cliPrints(JSON.stringify({ error: { code: "build_time_variable", message: "VITE_KEY=sk_live_abc123 is read at BUILD time" } }), 1);
-        const result = await call("rebase_cloud_env_set", { key: "VITE_KEY", value: "sk_live_abc123", confirm: true });
+        const result = await call("corabase_cloud_env_set", { key: "VITE_KEY", value: "sk_live_abc123", confirm: true });
         expect(result.isError).toBe(true);
         expect(result.content[0].text).not.toContain("sk_live_abc123");
         expect(result.content[0].text).toContain("build_time_variable");
@@ -392,7 +392,7 @@ describe("running the cloud tools", () => {
 
     it("env set: an older CLI without --stdin is named, not retried with the value on argv", async () => {
         cliPrints(JSON.stringify({ error: { code: "usage", message: "Unknown or unexpected option: --stdin" } }), 1);
-        const result = await call("rebase_cloud_env_set", { key: "K", value: "v", confirm: true });
+        const result = await call("corabase_cloud_env_set", { key: "K", value: "v", confirm: true });
         expect(result.isError).toBe(true);
         expect(result.content[0].text).toMatch(/predates `env set --stdin`/);
         expect(vi.mocked(spawn)).toHaveBeenCalledTimes(1);
@@ -401,18 +401,18 @@ describe("running the cloud tools", () => {
     it("deploy: a failed deploy is an error whose build log is cut to its end", async () => {
         const logs = Array.from({ length: 500 }, (_, i) => `line ${i}`).join("\n");
         cliPrints(JSON.stringify({ error: { code: "deploy_failed", message: "backend failed", reason: "TS2345", logs } }), 1);
-        const result = await call("rebase_cloud_deploy", { confirm: true });
+        const result = await call("corabase_cloud_deploy", { confirm: true });
         expect(result.isError).toBe(true);
         const text: string = result.content[0].text;
         expect(text).toContain("line 499");
         expect(text).not.toContain("line 299\\n");
         expect(text).toContain("logsLinesDropped");
-        expect(text.indexOf("rebase_cloud_rollback")).toBeLessThan(text.indexOf("UNTRUSTED_DATA"));
+        expect(text.indexOf("corabase_cloud_rollback")).toBeLessThan(text.indexOf("UNTRUSTED_DATA"));
     });
 
     it("deploy: a managed project's refusal points at bundle: true, and never at ejecting", async () => {
         cliPrints(JSON.stringify({ error: { code: "managed_project", message: "runs on the managed runtime", hint: "add `--eject`" } }), 1);
-        const result = await call("rebase_cloud_deploy", { confirm: true });
+        const result = await call("corabase_cloud_deploy", { confirm: true });
         const text: string = result.content[0].text;
         const trusted = text.slice(0, text.indexOf("UNTRUSTED_DATA"));
         expect(trusted).toContain("bundle: true");
@@ -421,15 +421,15 @@ describe("running the cloud tools", () => {
 
     it("rollback: nothing to roll back to points at the deployment list", async () => {
         cliPrints(JSON.stringify({ error: { code: "deploy_not_rollbackable", message: "No rollbackable deployment found" } }), 1);
-        const result = await call("rebase_cloud_rollback", { confirm: true });
+        const result = await call("corabase_cloud_rollback", { confirm: true });
         expect(spawnedArgv()).toEqual(expect.arrayContaining(["cloud", "rollback", "--yes", "--json"]));
         expect(result.isError).toBe(true);
-        expect(result.content[0].text).toContain("rebase_cloud_deployments_list");
+        expect(result.content[0].text).toContain("corabase_cloud_deployments_list");
     });
 
     it("logs: a build log comes back cut to `tail` lines", async () => {
         cliPrints(JSON.stringify({ deploymentId: "d1", status: "success", logs: "a\nb\nc\nd" }));
-        const result = await call("rebase_cloud_logs", { source: "build", tail: 2 });
+        const result = await call("corabase_cloud_logs", { source: "build", tail: 2 });
         expect(result.isError).toBeFalsy();
         const text: string = result.content[0].text;
         // A header without the log, then the lines as text.
@@ -459,7 +459,7 @@ describe("running the cloud tools", () => {
             truncated: false,
             nextSinceTime: "2026-11-24T14:30:34.000000000Z"
         }));
-        const result = await call("rebase_cloud_logs", {});
+        const result = await call("corabase_cloud_logs", {});
         const text: string = result.content[0].text;
         expect(text).toContain(
             '{"runtime":true,"preview":null,"pods":[{"pod":"rebase-backend-7d9f-aaaaa","state":"ok","lines":2,"restarts":0},' +
@@ -479,7 +479,7 @@ describe("running the cloud tools", () => {
             pods: [{ pod: "rebase-backend-a", state: "ok", lines: 1, scannedLines: 963, matchedLines: 1, scanCapped: false }],
             filter: { grep: "TRDQ", level: null, tail: 40, scannedLines: 963, matchedLines: 1, returnedLines: 1, scanCapped: false, note: null }
         }));
-        const result = await call("rebase_cloud_logs", { since: "6h", tail: 40, grep: "TRDQ" });
+        const result = await call("corabase_cloud_logs", { since: "6h", tail: 40, grep: "TRDQ" });
         expect(result.isError).toBeFalsy();
         const text: string = result.content[0].text;
         const trusted = text.slice(0, text.indexOf("UNTRUSTED_DATA"));
@@ -490,22 +490,22 @@ describe("running the cloud tools", () => {
 
     it("an unlinked directory gets the way to a project, before the CLI's own words", async () => {
         cliPrints(JSON.stringify({ error: { code: "no_project", message: "No project specified and this directory is not linked." } }), 1);
-        const result = await call("rebase_cloud_env_list", {});
+        const result = await call("corabase_cloud_env_list", {});
         expect(result.isError).toBe(true);
         const text: string = result.content[0].text;
-        expect(text.indexOf("rebase_cloud_provision")).toBeLessThan(text.indexOf("UNTRUSTED_DATA"));
+        expect(text.indexOf("corabase_cloud_provision")).toBeLessThan(text.indexOf("UNTRUSTED_DATA"));
     });
 
     it("output that is not JSON is an error, fenced, with secrets cut out", async () => {
         cliPrints("", 1, "Error: something broke near sk_live_abc123\n");
-        const result = await call("rebase_cloud_env_set", { key: "K", value: "sk_live_abc123", confirm: true });
+        const result = await call("corabase_cloud_env_set", { key: "K", value: "sk_live_abc123", confirm: true });
         expect(result.isError).toBe(true);
         expect(result.content[0].text).toContain("UNTRUSTED_DATA");
         expect(result.content[0].text).not.toContain("sk_live_abc123");
     });
 
     it("refuses bad arguments before spawning anything", async () => {
-        const result = await call("rebase_cloud_deploy", { app: "--eject", confirm: true });
+        const result = await call("corabase_cloud_deploy", { app: "--eject", confirm: true });
         expect(result.isError).toBe(true);
         expect(spawn).not.toHaveBeenCalled();
     });

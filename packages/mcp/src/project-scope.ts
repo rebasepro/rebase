@@ -168,7 +168,7 @@ export function decideProjectScope(input: ScopeInput): ScopeDecision {
     if (!active || !activeName) {
         return callerLink
             ? { kind: "link", link: callerLink }
-            : { kind: "refuse", message: "No active project configured. Use rebase_project_add to register one, or pass `project`." };
+            : { kind: "refuse", message: "No active project configured. Use corabase_project_add to register one, or pass `project`." };
     }
 
     const activeId = entryCloudProjectId(active, linkOf);

@@ -45,7 +45,7 @@ params: {} });
     it("serves a skill's files byte for byte, matching the published digest", async () => {
         const catalog = await loadCorabaseSkills();
         const send = rawHandler(createServer(catalog).server);
-        const uri = "skill://rebase-basics/SKILL.md";
+        const uri = "skill://corabase-basics/SKILL.md";
 
         const entry = await send({ method: "skills/get",
 params: { uri } });
@@ -55,13 +55,13 @@ params: { uri } });
 
         for (const path of ["SKILL.md", "references/cli-commands.md"]) {
             const file = await send({ method: "resources/read",
-params: { uri: `skill://rebase-basics/${path}` } });
+params: { uri: `skill://corabase-basics/${path}` } });
             if (!isRecord(file) || !Array.isArray(file.contents) || !isRecord(file.contents[0])) {
                 throw new Error(`Not a resource: ${JSON.stringify(file)}`);
             }
             const text = file.contents[0].text;
             if (typeof text !== "string") throw new Error(`Not text: ${JSON.stringify(file)}`);
-            expect(text).toBe(readFileSync(join(agentSkillsDir(), "rebase-basics", path), "utf8"));
+            expect(text).toBe(readFileSync(join(agentSkillsDir(), "corabase-basics", path), "utf8"));
             const published = JSON.stringify(resources);
             expect(published).toContain(`sha256:${createHash("sha256").update(text).digest("hex")}`);
         }

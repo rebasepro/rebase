@@ -1,7 +1,7 @@
 /**
  * Which project a tool call acts on (`project-scope.ts`), and the reproduction
  * of the incident that made it per call: a machine-wide server, switched to one
- * customer's Cloud project in an earlier session, answered `rebase_cloud_status`
+ * customer's Cloud project in an earlier session, answered `corabase_cloud_status`
  * for that project in a session working in a directory linked to another.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -40,7 +40,7 @@ const entries: Record<string, ScopeEntry> = {
 
 function input(over: Partial<ScopeInput>): ScopeInput {
     return {
-        tool: "rebase_cloud_status",
+        tool: "corabase_cloud_status",
         isWrite: false,
         entries,
         activeName: "default",
@@ -172,10 +172,10 @@ describe("the server, booted the way a machine-wide install runs", () => {
         return await import("../src/index");
     }
 
-    it("refuses rebase_cloud_status for SongBuzz in a session working in the triptelier checkout, and spawns nothing", async () => {
+    it("refuses corabase_cloud_status for SongBuzz in a session working in the triptelier checkout, and spawns nothing", async () => {
         process.chdir(tripDir);
         const mod = await boot();
-        const result = await toolCallHandler(mod.server)({ method: "tools/call", params: { name: "rebase_cloud_status", arguments: {} } });
+        const result = await toolCallHandler(mod.server)({ method: "tools/call", params: { name: "corabase_cloud_status", arguments: {} } });
         expect(result.isError).toBe(true);
         expect(result.content[0].text).toMatch(/linked to the Corabase Cloud project "triptelier"/);
         expect(spawn).not.toHaveBeenCalled();
@@ -186,7 +186,7 @@ describe("the server, booted the way a machine-wide install runs", () => {
         const mod = await boot();
         const result = await toolCallHandler(mod.server)({
             method: "tools/call",
-            params: { name: "rebase_cloud_env_set", arguments: { project: "songbuzz", key: "A", value: "b", confirm: true } }
+            params: { name: "corabase_cloud_env_set", arguments: { project: "songbuzz", key: "A", value: "b", confirm: true } }
         });
         expect(result.isError).toBe(true);
         expect(result.content[0].text).toContain("Nothing was done");
@@ -200,7 +200,7 @@ describe("the server, booted the way a machine-wide install runs", () => {
             if (event === "close") setTimeout(() => cb(0), 0);
             return mockSpawn;
         });
-        await toolCallHandler(mod.server)({ method: "tools/call", params: { name: "rebase_cloud_status", arguments: { project: "triptelier" } } });
+        await toolCallHandler(mod.server)({ method: "tools/call", params: { name: "corabase_cloud_status", arguments: { project: "triptelier" } } });
         const call = vi.mocked(spawn).mock.calls.at(-1)!;
         expect(call[1]).toEqual(expect.arrayContaining(["cloud", "status", "--json", "--project", TRIP]));
         expect(call[2]).toMatchObject({ cwd: tripDir });
@@ -209,10 +209,10 @@ describe("the server, booted the way a machine-wide install runs", () => {
     it("advertises `project` on project-scoped tools, and not on the registry tools", async () => {
         const mod = await boot();
         const byName = new Map(mod.ALL_TOOLS.map((t) => [t.name, t.inputSchema.properties]));
-        for (const name of ["delete_user", "rebase_cloud_status", "rebase_cloud_deploy", "rebase_db_push", "query_table"]) {
+        for (const name of ["delete_user", "corabase_cloud_status", "corabase_cloud_deploy", "corabase_db_push", "query_table"]) {
             expect(byName.get(name), name).toHaveProperty("project");
         }
-        for (const name of ["rebase_project_switch", "rebase_cloud_projects_list", "rebase_cloud_provision"]) {
+        for (const name of ["corabase_project_switch", "corabase_cloud_projects_list", "corabase_cloud_provision"]) {
             expect(byName.get(name), name).not.toHaveProperty("project");
         }
     });
