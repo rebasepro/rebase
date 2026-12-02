@@ -51,7 +51,7 @@ export interface GenerateFileOptions {
     /** Where to write. Absent: print to stdout instead. */
     outputPath?: string;
     /**
-     * End on the line that says what to run next. Only `rebase schema
+     * End on the line that says what to run next. Only `cora schema
      * generate` itself wants it: inside `db push` it told the push to run
      * `db generate`, and inside `db generate` to run itself.
      */
@@ -98,7 +98,7 @@ export async function writeDrizzleSchema(options: GenerateFileOptions): Promise<
     }
 }
 
-/** A column whose DEFAULT calls one of Corabase's own `rebase.*` functions. */
+/** A column whose DEFAULT calls one of Corabase's own `cora.*` functions (`rebase.*` before 0.40). */
 export interface CorabaseFunctionDefault {
     table: string;
     column: string;
@@ -106,7 +106,7 @@ export interface CorabaseFunctionDefault {
 }
 
 /**
- * The columns in `schema.sql` whose DEFAULT calls a `rebase.*` function, such
+ * The columns in `schema.sql` whose DEFAULT calls a `cora.*` function, such
  * as `DEFAULT cora.uid()`.
  *
  * Atlas cannot build them. It runs `schema.sql` in an empty scratch database,

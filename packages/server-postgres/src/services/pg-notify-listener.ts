@@ -28,8 +28,9 @@ export const DUAL_SENT_FIELD = "dual";
 
 /** Whether a payload that arrived on the pre-rename channel is a copy of one sent on the new channel too. */
 export function isDualSentCopy(payload: string): boolean {
-    // Cheap test first: only a dual-sent payload has the field at all.
-    if (!payload.includes(`"${DUAL_SENT_FIELD}":1`)) return false;
+    // Cheap test first: only a dual-sent payload has the field at all. Not
+    // `"dual":1` verbatim: a frame built as jsonb in SQL prints `"dual": 1`.
+    if (!payload.includes(`"${DUAL_SENT_FIELD}"`)) return false;
     try {
         const parsed: unknown = JSON.parse(payload);
         return typeof parsed === "object" && parsed !== null && DUAL_SENT_FIELD in parsed &&
@@ -288,7 +289,8 @@ export class PgNotifyListener {
             });
 
             await client.connect();
-            for (const name of channels) await client.query(`LISTEN ${name}`);
+            // The current name last, so it is what `pg_stat_activity` shows.
+            for (const name of [...channels.slice(1), channels[0]]) await client.query(`LISTEN ${name}`);
             this.client = client;
             // Adopted: `stop()` and `scheduleReconnect` will close it now.
             pending = undefined;

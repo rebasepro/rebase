@@ -288,7 +288,26 @@ export class PostgresChannelBus implements ChannelBus {
      * appears under load, which shrinks the mixed-version window to almost
      * nothing.
      */
-    private async send(frames: ChannelBusFrame[]): Promise<void> {
+    private send(frames: ChannelBusFrame[]): Promise<void> {
+        // One statement at a time, in the order they were asked for: the
+        // notifications are delivered in commit order, and a large frame's
+        // statement still running on one pooled connection while a later
+        // window's commits on another would hand the later frame over first.
+        // Nothing in flight: sent now, in this tick, as it always was.
+        const previous = this.inFlight;
+        const sent = previous ? previous.then(() => this.sendNow(frames)) : this.sendNow(frames);
+        const settled: Promise<unknown> = sent.catch(() => undefined);
+        this.inFlight = settled;
+        void settled.then(() => {
+            if (this.inFlight === settled) this.inFlight = undefined;
+        });
+        return sent;
+    }
+
+    /** The last statement {@link send} started, until it settles. */
+    private inFlight?: Promise<unknown>;
+
+    private async sendNow(frames: ChannelBusFrame[]): Promise<void> {
         if (!frames.length) return;
         const payload = frames.length === 1
             ? JSON.stringify({ ...frames[0], [DUAL_SENT_FIELD]: 1 })

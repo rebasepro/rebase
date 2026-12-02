@@ -40,7 +40,7 @@ export interface BackupCronConfig {
     keepMinimum?: number;
     /**
      * Schemas to exclude from the dump. Defaults to none, the same as
-     * `cora db backup` — see {@link createBackupCron} for why `rebase` in
+     * `cora db backup` — see {@link createBackupCron} for why `cora` in
      * particular must stay in.
      */
     excludeSchemas?: string[];
@@ -123,8 +123,8 @@ function parseOptionalInt(value: string | undefined): number | null | "invalid" 
  * default is not this function's to set: the option goes to `createDump`
  * untouched, so `buildPgDumpArgs` decides for the cron and `cora db backup`
  * alike. The cron used to carry its own default of `["rebase"]`, meant to
- * leave out Atlas's revision table, and it left out a lot more. `rebase` is
- * where the framework keeps
+ * leave out Atlas's revision table, and it left out a lot more. That schema
+ * (`cora` now) is where the framework keeps
  * everything that is not a collection: the auth tables (`users`, identities,
  * refresh tokens, MFA factors, recovery codes, `app_config`, `schema_meta`),
  * API keys, record history, the job queue, cron logs, channel history,

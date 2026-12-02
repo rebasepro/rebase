@@ -332,7 +332,7 @@ export const docs = defineTable("docs", {
         const compat = async () => (await query(url, `SELECT proname FROM pg_proc
             WHERE pronamespace = 'rebase'::regnamespace AND proname IN ('cora_cdc_notify', 'greet', 'similarity', 'mine') ORDER BY 1`))
             .map((row) => String(row.proname));
-        expect(await compat()).toEqual(["greet", "cora_cdc_notify", "similarity"]);
+        expect(await compat()).toEqual(["cora_cdc_notify", "greet", "similarity"]);
 
         // Trigger capture removed; a function of the user's own beside the
         // wrappers is never touched.

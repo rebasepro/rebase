@@ -444,7 +444,7 @@ export async function readExistingSchema(
     // The helper functions the plan `CREATE OR REPLACE`s, as the catalogue has
     // them, so an unchanged one is not rewritten on every boot. Looked up by
     // qualified name rather than by the schemas read above: `set_updated_at`
-    // lives in `rebase`, which is auth's schema and not in that list.
+    // lives in `cora`, which is auth's schema and not in that list.
     const functions = new Map<string, string>();
     const helperNames = HELPER_FUNCTIONS
         .map(qualified => qualified.split("."))
@@ -606,13 +606,13 @@ export async function ensureTables(
             await client.query(`CREATE SCHEMA IF NOT EXISTS "${name}";`);
         }
     }
-    // `rebase` is where the `updated_at` trigger's function lives. Every real
+    // `cora` is where the `updated_at` trigger's function lives. Every real
     // boot has the schema by the time this runs (auth ensures it first) and
     // `db push` creates it in `schema.sql`, but this path is also driven by the
     // live schema editor and by tests, where "the function's schema happens to
     // exist already" is not a thing to rely on. Only when something needs it,
     // so a project with no trigger issues no statement — and not added to the
-    // read set: what is *in* `rebase` is auth's business, not this planner's.
+    // read set: what is *in* `cora` is auth's business, not this planner's.
     if (schema.tables.some(table => table.triggers.length > 0)) {
         await client.query(`CREATE SCHEMA IF NOT EXISTS "${CORABASE_SCHEMA}";`);
     }

@@ -93,7 +93,7 @@ async function main() {
     // Pinned to `public`, as the server's connections are. Postgres spells an
     // expression it read back — a policy's USING, a CHECK, a column default —
     // with every name on the search path unqualified, and under the default
-    // `"$user", public` a role named `rebase` puts the `cora` schema on it:
+    // `"$user", public` a role named `rebase` put the framework's schema on it:
     // `cora.roles()` came back as `roles()`, which the push, pinned to
     // `public`, could not find.
     const client = new pg.Client({ connectionString: pinSearchPath(databaseUrl) });
@@ -248,7 +248,7 @@ async function main() {
         // project's `defineAuthTable` — only when asked (`--users`). Without
         // the file the server already serves `cora.users` as the auth table,
         // so Users is a table in the admin either way; the file is how a
-        // project adds columns, roles and hooks to it. Never `rebase` itself:
+        // project adds columns, roles and hooks to it. Never `cora` itself:
         // that schema is auth's.
         if (pgSchema !== DEFAULT_AUTH_TABLE.schema && !generatedFiles.some((file) => file.table === DEFAULT_AUTH_TABLE.table)) {
             const usersPath = path.join(outDir, `${DEFAULT_AUTH_TABLE.table}.ts`);

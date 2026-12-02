@@ -98,7 +98,7 @@ export async function resolveStorageForDestination(
 }
 
 /**
- * The directory `rebase` was run from, which `rebase` puts here for the driver.
+ * The directory `cora` was run from, which `cora` puts here for the driver.
  *
  * The driver runs in the project's `backend/`, so a relative path resolved
  * against its own working directory named a different place from the one the
@@ -109,7 +109,7 @@ export async function resolveStorageForDestination(
  */
 export const INVOCATION_CWD_ENV = "CORABASE_INVOCATION_CWD";
 
-/** Where a relative path the user typed is relative to: where they ran `rebase`. */
+/** Where a relative path the user typed is relative to: where they ran `cora`. */
 export function invocationDir(env: Readonly<Record<string, string | undefined>> = process.env): string {
     const dir = env[INVOCATION_CWD_ENV]?.trim();
     return dir && path.isAbsolute(dir) ? dir : process.cwd();
@@ -118,12 +118,12 @@ export function invocationDir(env: Readonly<Record<string, string | undefined>> 
 /**
  * Where `db backup` writes and `db backups list` reads, by one rule.
  *
- * - `--out` is relative to where `rebase` was run, like any path typed on a
+ * - `--out` is relative to where `cora` was run, like any path typed on a
  *   command line.
  * - `BACKUP_DESTINATION` is relative to the backend directory, because the
  *   server reads the same variable there: the Backups panel and the scheduled
  *   backup have to find what the CLI wrote.
- * - With neither, `./backups` where `rebase` was run, as the help says.
+ * - With neither, `./backups` where `cora` was run, as the help says.
  *
  * An `s3://` or `gs://` destination is returned as given.
  */

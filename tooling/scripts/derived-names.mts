@@ -127,7 +127,7 @@ function readStatement(surface: Surface, producer: Producer, statement: string):
     // nothing — they read a column that the `ADD COLUMN` beside them has
     // already recorded, and raise. Their bodies are prose, so freezing them
     // would make this contract fire on a reworded error message.
-    if (/^DO \$(?:corabase|rebase)_[a-z_]+\$/i.test(sql)) return;
+    if (/^DO \$(?:corabase|cora|rebase)_[a-z_]+\$/i.test(sql)) return;
 
     let m: RegExpMatchArray | null;
 
@@ -240,7 +240,7 @@ const DOLLAR_QUOTE = /\$\$|\$[A-Za-z_][A-Za-z0-9_]*\$/y;
  * implementation of the thing under test.
  *
  * Naive but not *blind*: it tracks dollar quoting, because `vector.sql` and
- * `search.sql` open with `DO $rebase_…$ … $rebase_…$;` blocks whose bodies
+ * `search.sql` open with `DO $cora_…$ … $cora_…$;` blocks whose bodies
  * contain semicolons. Splitting through one shreds it into half a dozen
  * fragments, each recorded as its own `unhandled` line carrying a slice of an
  * error message — so the baseline would churn on prose and say nothing about
@@ -294,13 +294,13 @@ const statementsOf = (ddl: string): string[] => {
 /**
  * The statements `views.sql` creates its views with.
  *
- * The file is one `DO $rebase_views$` block, which {@link readStatement} skips
+ * The file is one `DO $cora_views$` block (`$rebase_views$` before 0.42), which {@link readStatement} skips
  * as a whole: its guards are prose. What it creates is in the `EXECUTE`
  * bodies, each dollar-quoted with a tag of its own (see `dollarTag` in
  * `render-ddl.ts`), so those are what is read.
  */
 const viewStatementsOf = (ddl: string): string[] =>
-    [...ddl.matchAll(/EXECUTE (\$rebase_view(?:_\d+)?\$)([\s\S]*?)\1;/g)].map(match => match[2]);
+    [...ddl.matchAll(/EXECUTE (\$(?:cora|rebase)_view(?:_\d+)?\$)([\s\S]*?)\1;/g)].map(match => match[2]);
 
 // ── Rendering ────────────────────────────────────────────────────────────────
 

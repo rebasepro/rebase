@@ -453,12 +453,12 @@ export interface ViewPlan {
  * their committed copies and a reordering reads as a change.
  */
 export interface SchemaPlan {
-    /** `CREATE SCHEMA IF NOT EXISTS` targets, `rebase` first. */
+    /** `CREATE SCHEMA IF NOT EXISTS` targets, `cora` first. */
     schemas: string[];
     /**
-     * The schemas collections declared, without `rebase`.
+     * The schemas collections declared, without `cora`.
      *
-     * The SQL file creates `rebase` unconditionally — the RLS helpers live in
+     * The SQL file creates `cora` unconditionally — the RLS helpers live in
      * it, and a schema in Atlas's replayed state but absent from the desired one
      * gets a `DROP SCHEMA … CASCADE` planned against it, which would take the
      * auth tables. The Drizzle file declares only what a collection asked for,

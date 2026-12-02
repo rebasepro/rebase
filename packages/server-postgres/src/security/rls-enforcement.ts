@@ -829,7 +829,7 @@ export async function ensureAppRole(run: RawSqlRunner, schemas: string[], option
  * be what told it apart, but `rls: "unmanaged"` and `rlsRequired: false` serve
  * a declared table with RLS off by design, and withholding it then failed every
  * request to it with 42501 on every boot. So a table in `declared` is the
- * project's, never withheld — outside `rebase`, whose tables of these names
+ * project's, never withheld — outside `cora`, whose tables of these names
  * are Corabase's whatever a declaration says.
  */
 const isWithheldTable = (c: string, n: string, declared: readonly ManagedTable[] = []): string => {
@@ -1098,7 +1098,7 @@ export interface AppRoleGrantOptions {
     /**
      * The caller could not tell which tables the project declares — `cora db
      * pull` before the project's schema loads, or one that declares none yet.
-     * Outside `rebase`, a table named like a Corabase table may then be the
+     * Outside `cora`, a table named like a Corabase table may then be the
      * project's, so the internal-table sweep takes nothing back there. It is
      * not granted on that guess either (in a custom auth schema the same names
      * ARE Corabase's tokens); the next boot, which knows, settles it.
@@ -1590,7 +1590,7 @@ export async function ensureAppRoleGrants(run: RawSqlRunner, schemas: string[], 
         }
 
         // The grants above deliberately cover the whole schema — a project's own
-        // tables may live in `rebase`, and future tables must be reachable
+        // tables may live in `cora`, and future tables must be reachable
         // or a migration strands the role. Corabase's OWN tables are the exception:
         // refresh tokens, MFA secrets, API keys and the rest carry no RLS and no
         // row an end user should ever address. The grant above leaves them out;
