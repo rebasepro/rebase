@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Markdown, type MarkdownProps } from "@corabase/ui";
-import { resolveStorageReferences, STORAGE_REFERENCE_SCHEME } from "@corabase/types";
+import { containsStorageReference, resolveStorageReferences } from "@corabase/types";
 import { useStorageReferenceResolver } from "../../hooks/useStorageReferenceResolver";
 
 /**
@@ -9,7 +9,7 @@ import { useStorageReferenceResolver } from "../../hooks/useStorageReferenceReso
  * would send to nowhere.
  */
 const withoutReferences = (source: string) =>
-    source.replace(/\(rebase-storage:[^)\s]*/g, "(");
+    source.replace(/\((?:rebase|corabase)-storage:[^)\s]*/g, "(");
 
 /**
  * Markdown whose images may be stored as `rebase-storage:` references — what
@@ -23,7 +23,7 @@ export function StorageMarkdown({ source, ...props }: MarkdownProps) {
     const resolve = useStorageReferenceResolver();
     const text = typeof source === "string" ? source : "";
     // A private file's download URL saved before references is renewed too.
-    const hasReferences = text.includes(STORAGE_REFERENCE_SCHEME) || text.includes("/storage/file/");
+    const hasReferences = containsStorageReference(text) || text.includes("/storage/file/");
     const [resolved, setResolved] = useState<string | undefined>(undefined);
 
     useEffect(() => {

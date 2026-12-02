@@ -18,27 +18,41 @@ import type { StorageSource } from "./storage";
  * {@link resolveStorageReferences} — `resolveStorageReferences(text, client)`
  * from `@corabase/client` on a site.
  *
- * Still the pre-rename scheme: references live in stored text, and a site
- * built against 0.41 or earlier resolves only this one. The `corabase-storage:`
- * spelling is read too ({@link isStorageReference}), so the release that starts
- * writing it is understood by this one.
+ * The scheme written keeps its name from before the rename to Corabase: text
+ * stored today is read by admin panels, sites and orphan scans built against
+ * older packages, which know only this one, and one that missed a reference
+ * would show a broken image or let a scan count the object as an orphan.
+ * Every reader here also takes {@link CORABASE_STORAGE_REFERENCE_SCHEME}, so a
+ * later release can write that one once these readers are everywhere.
  *
  * @group Models
  */
 export const STORAGE_REFERENCE_SCHEME = "rebase-storage:";
 
-/** The scheme's `corabase-storage:` spelling: read as a reference, not yet written. */
-const NEXT_STORAGE_REFERENCE_SCHEME = "corabase-storage:";
+/**
+ * The scheme's Corabase name, read wherever {@link STORAGE_REFERENCE_SCHEME}
+ * is. Not written yet.
+ *
+ * @group Models
+ */
+export const CORABASE_STORAGE_REFERENCE_SCHEME = "corabase-storage:";
 
-/** The scheme a reference starts with, of the two read; `undefined` for anything else. */
-const schemeOf = (value: string): string | undefined =>
-    value.startsWith(STORAGE_REFERENCE_SCHEME) ? STORAGE_REFERENCE_SCHEME
-        : value.startsWith(NEXT_STORAGE_REFERENCE_SCHEME) ? NEXT_STORAGE_REFERENCE_SCHEME
-            : undefined;
+/**
+ * Whether `text` names a storage reference under either scheme: the quick
+ * test before anything parses it.
+ *
+ * @group Models
+ */
+export function containsStorageReference(text: string): boolean {
+    return text.includes(STORAGE_REFERENCE_SCHEME) || text.includes(CORABASE_STORAGE_REFERENCE_SCHEME);
+}
 
-/** Whether `text` may hold a reference at all: the cheap test before the pattern. */
-const mayHoldReference = (text: string): boolean =>
-    text.includes(STORAGE_REFERENCE_SCHEME) || text.includes(NEXT_STORAGE_REFERENCE_SCHEME);
+/** The scheme `value` starts with, if it is a storage reference. */
+function schemeOf(value: string): string | undefined {
+    if (value.startsWith(STORAGE_REFERENCE_SCHEME)) return STORAGE_REFERENCE_SCHEME;
+    if (value.startsWith(CORABASE_STORAGE_REFERENCE_SCHEME)) return CORABASE_STORAGE_REFERENCE_SCHEME;
+    return undefined;
+}
 
 /**
  * The object a storage reference names.
@@ -208,7 +222,7 @@ function downloadUrlsIn(text: string): Map<string, string> {
  * @group Models
  */
 export function storageTargetsInText(text: string): StorageReferenceTarget[] {
-    const references = mayHoldReference(text) ? text.match(STORAGE_REFERENCE_PATTERN) ?? [] : [];
+    const references = containsStorageReference(text) ? text.match(STORAGE_REFERENCE_PATTERN) ?? [] : [];
     return [...references, ...downloadUrlsIn(text).values()]
         .map((reference) => parseStorageReference(reference))
         .filter((target): target is StorageReferenceTarget => target !== null);
@@ -269,7 +283,7 @@ export async function resolveStorageReferences(
 ): Promise<string> {
     if (!text) return text;
     const downloadUrls = downloadUrlsIn(text);
-    if (!mayHoldReference(text) && downloadUrls.size === 0) return text;
+    if (!containsStorageReference(text) && downloadUrls.size === 0) return text;
     const resolve = typeof from === "function" ? from : resolverFromSources(from);
     const references = new Set([...(text.match(STORAGE_REFERENCE_PATTERN) ?? []), ...downloadUrls.values()]);
     const urls = new Map<string, string>();

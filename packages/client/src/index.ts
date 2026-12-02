@@ -81,6 +81,8 @@ export {
     parseStorageReference,
     isStorageReference,
     STORAGE_REFERENCE_SCHEME,
+    CORABASE_STORAGE_REFERENCE_SCHEME,
+    containsStorageReference,
     storageTargetOfDownloadUrl,
     storageReferencesForDownloadUrls,
     storageTargetsInText

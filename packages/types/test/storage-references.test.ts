@@ -6,7 +6,9 @@ import {
     storageReferencesForDownloadUrls,
     storageTargetOfDownloadUrl,
     storageTargetsInText,
-    STORAGE_REFERENCE_SCHEME
+    STORAGE_REFERENCE_SCHEME,
+    CORABASE_STORAGE_REFERENCE_SCHEME,
+    containsStorageReference
 } from "../src/controllers/storage-references";
 
 /**
@@ -219,5 +221,19 @@ describe("download URLs saved in text before references", () => {
         const text = `![a](${legacy("posts/old.png")}) ![b](${storageReference("b.png", "media")}) ![c](https://cdn.example.com/c.png)`;
         expect(storageTargetsInText(text)).toEqual([{ key: "b.png", storageId: "media" }, { key: "posts/old.png" }]);
         expect(storageTargetsInText("no files here")).toEqual([]);
+    });
+});
+
+describe("a storage reference under its Corabase scheme", () => {
+    it("is read wherever the written scheme is, so a later release can write it", () => {
+        expect(storageReference("posts/a.png")).toBe("rebase-storage:posts/a.png");
+        const reference = `${CORABASE_STORAGE_REFERENCE_SCHEME}posts/a%20b.png?storageId=media`;
+        expect(isStorageReference(reference)).toBe(true);
+        expect(parseStorageReference(reference)).toEqual({ key: "posts/a b.png", storageId: "media" });
+        expect(containsStorageReference(`![x](${reference})`)).toBe(true);
+        expect(storageTargetsInText(`![x](${reference}) and ![y](rebase-storage:posts/c.png)`)).toEqual([
+            { key: "posts/a b.png", storageId: "media" },
+            { key: "posts/c.png" }
+        ]);
     });
 });
