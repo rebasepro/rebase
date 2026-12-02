@@ -48,7 +48,7 @@ beforeAll(() => {
 let jtiCounter = 0;
 async function token(overrides: Record<string, unknown> = {}, key: KeyObject = privateKey): Promise<string> {
     const claims: Record<string, unknown> = {
-        iss: "rebase-cloud",
+        iss: "corabase-cloud",
         aud: PROJECT,
         sub: "cloud-user-1",
         scope: "auth:admin-signin",
@@ -316,7 +316,7 @@ describe("POST /auth/platform-revoke", () => {
         const w = world();
         const uid = await signedInOwner(w);
         const res = await w.revoke(`rpt_${await signJwt({
-            iss: "rebase-cloud", aud: PROJECT, sub: "cloud-user-1", scope: "auth:admin-revoke",
+            iss: "corabase-cloud", aud: PROJECT, sub: "cloud-user-1", scope: "auth:admin-revoke",
             email: OWNER, jti: "foreign", iat: now(), exp: now() + 60
         }, otherPrivateKey, { algorithm: "ES256" })}`);
         expect(res.status).toBe(401);

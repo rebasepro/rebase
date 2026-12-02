@@ -61,7 +61,7 @@ const now = () => Math.floor(Date.now() / 1000);
 
 async function platformToken(overrides: Record<string, unknown> = {}, key: KeyObject = platform.privateKey): Promise<string> {
     const claims = {
-        iss: "rebase-cloud",
+        iss: "corabase-cloud",
         aud: PROJECT,
         sub: "cloud-user-1",
         scope: "cron:read",
@@ -171,6 +171,12 @@ describe("a platform token on the admin gate", () => {
         expect(res.status).toBe(200);
         const body = (await res.json()) as { jobs: Array<{ id: string }> };
         expect(body.jobs.map(job => job.id)).toContain("fixture-job");
+    });
+
+    it("honours a token the platform minted before the rename, issued as rebase-cloud", async () => {
+        const app = await boot();
+        const res = await app.request("/api/admin/cron", bearer(await platformToken({ iss: "rebase-cloud" })));
+        expect(res.status).toBe(200);
     });
 
     it("reads one job's run history", async () => {
@@ -291,7 +297,7 @@ describe("a platform token that must be refused", () => {
     it("refuses one with no `exp` — the JWT library would call it immortal", async () => {
         const app = await boot();
         const jws = await signJwt(
-            { iss: "rebase-cloud", aud: PROJECT, sub: "u", scope: "cron:read", iat: now() },
+            { iss: "corabase-cloud", aud: PROJECT, sub: "u", scope: "cron:read", iat: now() },
             platform.privateKey,
             { algorithm: "ES256" }
         );

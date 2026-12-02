@@ -125,7 +125,7 @@ export function cronJobsFrom(crons: CronsRecord): LoadedCronJob[] {
  *
  * A spread copies enumerable properties only, and a definition can carry a
  * mark a surface finds it by: `createBackupCron` puts
- * `Symbol.for("rebase.backupCron")` on its job, non-enumerable so a JSON dump
+ * `Symbol.for("corabase.backupCron")` (and the older `rebase.backupCron`) on its job, non-enumerable so a JSON dump
  * of it is unchanged. Every copy on the way to the scheduler goes through
  * this, or the Backups panel finds no scheduled backup on a deployment that
  * runs one.

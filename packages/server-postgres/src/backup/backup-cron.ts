@@ -40,7 +40,7 @@ export interface BackupCronConfig {
     keepMinimum?: number;
     /**
      * Schemas to exclude from the dump. Defaults to none, the same as
-     * `cora db backup` — see {@link createBackupCron} for why `cora` in
+     * `cora db backup` — see {@link createBackupCron} for why `rebase` in
      * particular must stay in.
      */
     excludeSchemas?: string[];
@@ -123,14 +123,14 @@ function parseOptionalInt(value: string | undefined): number | null | "invalid" 
  * default is not this function's to set: the option goes to `createDump`
  * untouched, so `buildPgDumpArgs` decides for the cron and `cora db backup`
  * alike. The cron used to carry its own default of `["rebase"]`, meant to
- * leave out Atlas's revision table, and it left out a lot more. That schema
- * (`cora` now) is where the framework keeps
+ * leave out Atlas's revision table, and it left out a lot more. `rebase` is
+ * where the framework keeps
  * everything that is not a collection: the auth tables (`users`, identities,
  * refresh tokens, MFA factors, recovery codes, `app_config`, `schema_meta`),
  * API keys, record history, the job queue, cron logs, channel history,
  * branches and idempotency keys. It also holds the functions that every
  * generated RLS policy and CDC trigger calls (`cora.uid()`,
- * `cora.roles()`, `cora.cora_cdc_notify()`).
+ * `cora.roles()`, `cora.rebase_cdc_notify()`).
  *
  * None of that can be left for boot to rebuild. Boot recreates the tables
  * and functions, but never the rows in them. And a dump that has a policy
@@ -238,9 +238,8 @@ export function createBackupCron(config: BackupCronConfig): CronJobDefinition {
     // symbol, so `@corabase/server` reads it without importing this package
     // (it must not), and non-enumerable, so a spread or a JSON dump of the
     // definition is unchanged. See `readBackupSchedule` in the server package.
-    // Under both names: a server package that reads the pre-rename symbol
-    // (`rebase.backupCron`) still finds it.
     Object.defineProperty(job, Symbol.for("corabase.backupCron"), { value: true });
+    // And under its name from before the rename, which an older server reads.
     Object.defineProperty(job, Symbol.for("rebase.backupCron"), { value: true });
     return job;
 }

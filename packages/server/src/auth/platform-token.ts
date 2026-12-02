@@ -58,8 +58,15 @@ import { logger } from "../utils/logger";
 /** Marks a bearer token as a platform token. */
 export const PLATFORM_TOKEN_PREFIX = "rpt_";
 
-/** The `iss` every platform token carries. */
-export const PLATFORM_TOKEN_ISSUER = "rebase-cloud";
+/** The `iss` a platform token carries. */
+export const PLATFORM_TOKEN_ISSUER = "corabase-cloud";
+
+/**
+ * The `iss` from before the rename to Corabase, honoured the same: the
+ * platform mints with it until every runtime it signs projects in to reads
+ * {@link PLATFORM_TOKEN_ISSUER}.
+ */
+export const LEGACY_PLATFORM_TOKEN_ISSUER = "rebase-cloud";
 
 /**
  * Everything a platform token can be granted on this server's admin surfaces.
@@ -292,7 +299,7 @@ export async function verifyPlatformToken(
     }
     if (!claims) return { refusal: "Invalid or expired platform token" };
 
-    if (claims.iss !== PLATFORM_TOKEN_ISSUER) {
+    if (claims.iss !== PLATFORM_TOKEN_ISSUER && claims.iss !== LEGACY_PLATFORM_TOKEN_ISSUER) {
         return { refusal: "This platform token was not issued by the platform" };
     }
 

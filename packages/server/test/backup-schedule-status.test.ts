@@ -8,7 +8,7 @@
  * next scheduled run" forever. The failure was in `cron_logs` all along.
  *
  * The backup job is found by the mark `createBackupCron` puts on its
- * definition (`Symbol.for("rebase.backupCron")`), not by its file name or its
+ * definition (`Symbol.for("corabase.backupCron")`, or the older `rebase.backupCron`), not by its file name or its
  * display name, both of which the project chooses.
  */
 import fs from "fs";
@@ -19,7 +19,7 @@ import { CronScheduler } from "../src/cron/cron-scheduler";
 import { createBackupRoutes } from "../src/backup/backup-routes";
 import { readBackupSchedule, type BackupScheduleSource } from "../src/backup/backup-schedule";
 
-const BACKUP_CRON_MARK = Symbol.for("rebase.backupCron");
+const BACKUP_CRON_MARK = Symbol.for("corabase.backupCron");
 
 function logEntry(overrides: Partial<CronJobLogEntry>): CronJobLogEntry {
     return {

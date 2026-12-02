@@ -89,7 +89,7 @@ import { refuseUnhonouredImpersonation } from "../auth/impersonation";
 import { reportSimulatedContext } from "../auth/simulation";
 import { createAdapterAuthMiddleware, createAdapterCallerResolution } from "../auth/adapter-middleware";
 import { scopeDataDriver, SERVICE_IDENTITY } from "../auth/rls-scope";
-import { createBuiltinAuthAdapter } from "../auth/builtin-auth-adapter";
+import { createBuiltinAuthAdapter, isBuiltinAuthAdapterId } from "../auth/builtin-auth-adapter";
 import { withBackendServiceKey } from "../auth/adapter-service-key";
 import { ApiError, errorHandler } from "../api/errors";
 import { createSchemaDriftDetector } from "../api/schema-drift";
@@ -662,7 +662,7 @@ function resolveProvision(provision: boolean | ProvisionOptions | undefined): Re
  * Writes no process global either. The backend holds its own JWT keys, access
  * model, API-key store, rate-limit counts and client (`backend.services`,
  * `backend.corabase`), and code it runs — a function, a cron job, a hook — sees
- * it as `rebase`. The module-level API (`rebase` outside any request,
+ * it as `corabase`. The module-level API (`corabase` outside any request,
  * `verifyAccessToken`, `getAccessModel`, …) answers for the process default,
  * which {@link setDefaultBackend} sets and `initializeCorabaseBackend` sets for
  * its backend. The one process-wide setting it touches is the log level, and
@@ -1653,7 +1653,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     /**
      * Every route group's first middleware: this backend's services on the
      * request, and the rest of the request run in its scope — so a function,
-     * a hook or a callback it reaches sees this backend as `rebase`, however
+     * a hook or a callback it reaches sees this backend as `corabase`, however
      * many backends the process holds.
      *
      * `ownScope` is declared further down, once the in-process client exists.
@@ -1695,7 +1695,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
             storage: Boolean(storageRegistry || storageController),
             // Only where the door is mounted: the built-in adapter, with the
             // platform's key set.
-            ...(platformTokens && authAdapter?.id === "rebase-builtin"
+            ...(platformTokens && authAdapter && isBuiltinAuthAdapterId(authAdapter.id)
                 ? { platformSignIn: platformTokens.signInUrl ? { url: platformTokens.signInUrl } : {} }
                 : {})
         } satisfies AuthConfigDocument);
@@ -2043,7 +2043,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
             // adapter, as the REST routes and the socket do.
             getAuthAdapter: () => authAdapter,
             serverInfo: {
-                name: "rebase",
+                name: "corabase",
                 version: readRuntimeVersion([process.cwd()]) ?? "unknown"
             },
             // Mounted at the origin, outside `basePath`, so the server-wide
@@ -2077,7 +2077,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
         app.route("/", createMcpWellKnownRoutes(mcpConfig));
         // Through `group()`, like every other door into this backend's data:
         // its services on the request, and the request run in its scope, so a
-        // hook a tool call reaches sees this backend as `rebase`. Mounted bare,
+        // hook a tool call reaches sees this backend as `corabase`. Mounted bare,
         // it saw the process default — another backend's database — or threw.
         // The `.well-known` documents above read nothing and stay bare: at
         // the origin, a group's `/*` middleware would wrap every path there is.
@@ -2138,7 +2138,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
             // under the rule those routes apply. Unset without storage.
             getStorage: () => platformMcpStorage,
             serverInfo: {
-                name: "rebase",
+                name: "corabase",
                 version: readRuntimeVersion([process.cwd()]) ?? "unknown"
             },
             maxBodySize: config.maxBodySize,
@@ -2170,7 +2170,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
             getTables: () => tableRegistry.list(),
             getAuthAdapter: () => authAdapter,
             serverInfo: {
-                name: "rebase",
+                name: "corabase",
                 version: readRuntimeVersion([process.cwd()]) ?? "unknown"
             },
             maxBodySize: config.maxBodySize,
@@ -3636,7 +3636,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     // name that reads user-scoped everywhere else. Removed, so `corabase.data` is
     // `undefined` in JavaScript as it is absent in TypeScript.
     Object.assign(serverClient, { dataAsAdmin: serverData });
-    // `rebase.sqlAsAdmin`: one statement as the same service identity, under
+    // `corabase.sqlAsAdmin`: one statement as the same service identity, under
     // the same policies — what a function needs for SQL over admin-only
     // tables without the owner's DDL and auth-schema reach. Absent from a
     // driver with no row-level security, and then refused by name.
@@ -3644,7 +3644,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
         sqlAsAdmin: async (query: string, sqlOptions?: import("@corabase/types").CallerSqlOptions) => {
             if (!scopedDefaultDriver.sql) {
                 throw new Error(
-                    `rebase.sqlAsAdmin: the "${scopedDefaultDriver.key}" driver cannot run SQL under row-level security. ` +
+                    `corabase.sqlAsAdmin: the "${scopedDefaultDriver.key}" driver cannot run SQL under row-level security. ` +
                     "Use corabase.dataAsAdmin, or corabase.sql for owner-level SQL."
                 );
             }
@@ -3790,7 +3790,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
     // plane has exactly one name. Both now take this value, so "the singleton"
     // means one type in one place.
     const serverSingleton = serverClient as unknown as import("@corabase/types").CorabaseServerClient;
-    // What `rebase` is inside this backend's scope: every request its groups
+    // What `corabase` is inside this backend's scope: every request its groups
     // answer, every cron run and job it executes. Not the process's — that is
     // whichever backend `setDefaultBackend` installed.
     const ownScope: BackendScope = { corabase: serverSingleton };
@@ -4023,7 +4023,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
                 ? await readCronsDirectory(config.cronsDir)
                 : { crons: {}, problems: [], failed: [] };
         loadFailures.push(...cronFailures);
-        // Each run in this backend's scope, so a handler that imports `rebase`
+        // Each run in this backend's scope, so a handler that imports `corabase`
         // gets this backend's client — the one `ctx.corabase` is.
         const loadedCronJobs = [
             ...cronJobsFrom(cronRecord).map(job => ({
@@ -4041,7 +4041,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
         cronScheduler = new CronScheduler();
 
         // The cron scheduler gets this backend's client, so `ctx.corabase` inside a
-        // cron handler IS the `rebase` it would import — same object, same type,
+        // cron handler IS the `corabase` it would import — same object, same type,
         // same `dataAsAdmin` spelling for the admin-scoped plane.
         cronScheduler.setClient(serverSingleton);
 
@@ -4185,7 +4185,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
             // transaction.
             await store.ensureTable();
             // Each job runs in this backend's scope, so a handler that imports
-            // `rebase`, or publishes to a topic, reaches this backend.
+            // `corabase`, or publishes to a topic, reaches this backend.
             const tasks = Object.fromEntries(Object.entries(jobsOptions.tasks ?? {}).map(([task, handler]) => [
                 task,
                 (ctx: Parameters<typeof handler>[0]) => runInBackendScope(ownScope, () => handler(ctx))
@@ -5091,7 +5091,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
             path: attachOptions.path ?? realtimeSocketPath(mountedBasePath),
             // Every connection and frame in this backend's scope, as `group()`
             // puts every request: a hook a frame reaches sees this backend as
-            // `rebase`, not the process default.
+            // `corabase`, not the process default.
             runInScope: runInOwnScope
         });
     };
@@ -5114,7 +5114,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
         started = true;
         // Inside this backend's scope, so every timer started below — the cron
         // ticks, the job workers' polls, the sweeps — runs its callbacks with
-        // this backend as `rebase`.
+        // this backend as `corabase`.
         runInBackendScope(ownScope, startTimers);
     };
 

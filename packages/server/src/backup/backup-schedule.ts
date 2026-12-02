@@ -26,11 +26,17 @@ import { logger } from "../utils/logger";
  * not depend on `server-postgres`. The job cannot be recognised any other way —
  * its id is the cron file's name and its display name is configurable.
  */
-export const BACKUP_CRON_MARK: unique symbol = Symbol.for("rebase.backupCron");
+export const BACKUP_CRON_MARK: unique symbol = Symbol.for("corabase.backupCron");
+
+/**
+ * {@link BACKUP_CRON_MARK} before the rename to Corabase. A backup job made by
+ * an older `@corabase/server-postgres` carries only this one, so it is read too.
+ */
+export const LEGACY_BACKUP_CRON_MARK: unique symbol = Symbol.for("rebase.backupCron");
 
 /** Whether a cron definition is the scheduled backup. */
 export function isBackupCronDefinition(definition: CronJobDefinition): boolean {
-    return Reflect.get(definition, BACKUP_CRON_MARK) === true;
+    return Reflect.get(definition, BACKUP_CRON_MARK) === true || Reflect.get(definition, LEGACY_BACKUP_CRON_MARK) === true;
 }
 
 /** The part of the cron scheduler this reads. */

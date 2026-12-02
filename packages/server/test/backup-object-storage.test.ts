@@ -146,6 +146,7 @@ describe("GET /admin/backups — a local destination read from a process that do
 
     function backupScheduler(): CronScheduler {
         const definition: CronJobDefinition = { name: "Nightly", schedule: "0 3 * * *", handler: async () => undefined };
+        // Marked as an older server-postgres marks it, before the rename: still the backup.
         Object.defineProperty(definition, Symbol.for("rebase.backupCron"), { value: true });
         const scheduler = new CronScheduler();
         scheduler.registerJobs([{ id: "backup", definition }]);

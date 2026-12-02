@@ -177,7 +177,7 @@ function world() {
         platform: async () => {
             const now = Math.floor(Date.now() / 1000);
             const token = await signJwt({
-                iss: "rebase-cloud", aud: PROJECT, sub: "cloud-user-1", scope: "auth:admin-signin",
+                iss: "corabase-cloud", aud: PROJECT, sub: "cloud-user-1", scope: "auth:admin-signin",
                 email: OWNER, jti: `jti-${now}`, iat: now, exp: now + 60
             }, platformKey, { algorithm: "ES256" });
             return call("POST", "/auth/platform-signin", { token: `rpt_${token}` });

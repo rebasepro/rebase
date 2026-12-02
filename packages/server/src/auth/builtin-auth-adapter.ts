@@ -48,6 +48,17 @@ import { logger } from "../utils/logger";
 import { ApiError, isDataException, isDatabaseUnreachable } from "../api/errors";
 import { warnIfDatabaseClosed } from "../api/closed-database";
 
+/** The `id` of the built-in auth adapter. */
+export const BUILTIN_AUTH_ADAPTER_ID = "corabase-builtin";
+
+/** Its `id` before the rename to Corabase, which code comparing ids also takes. */
+export const LEGACY_BUILTIN_AUTH_ADAPTER_ID = "rebase-builtin";
+
+/** Whether an adapter `id` is the built-in adapter's, under either name. */
+export function isBuiltinAuthAdapterId(id: string): boolean {
+    return id === BUILTIN_AUTH_ADAPTER_ID || id === LEGACY_BUILTIN_AUTH_ADAPTER_ID;
+}
+
 /**
  * Configuration for the built-in Corabase auth adapter.
  *
@@ -257,7 +268,7 @@ export function createBuiltinAuthAdapter(config: BuiltinAuthAdapterConfig): Auth
         if (serviceKey && safeCompare(token, serviceKey)) {
             return {
                 uid: "service",
-                email: "service@rebase.internal",
+                email: "service@corabase.internal",
                 roles: ["admin"],
                 isAdmin: true,
                 rawToken: token
@@ -296,7 +307,7 @@ export function createBuiltinAuthAdapter(config: BuiltinAuthAdapterConfig): Auth
     }
 
     const adapter: AuthAdapter = {
-        id: "rebase-builtin",
+        id: BUILTIN_AUTH_ADAPTER_ID,
 
         serviceKey,
 

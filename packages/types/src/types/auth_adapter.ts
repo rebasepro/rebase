@@ -742,7 +742,7 @@ export interface AuthAdapter {
     /**
      * Unique identifier for this auth adapter.
      *
-     * @example "rebase-builtin", "clerk", "auth0", "external-provider", "custom"
+     * @example "corabase-builtin", "clerk", "auth0", "external-provider", "custom"
      */
     readonly id: string;
 

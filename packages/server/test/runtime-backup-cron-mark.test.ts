@@ -13,7 +13,7 @@ import { tablesFrom } from "./helpers/tables";
 
 /**
  * The Backups panel finds the scheduled backup by a mark on its definition:
- * `createBackupCron` puts `Symbol.for("rebase.backupCron")` on the job it
+ * `createBackupCron` puts `Symbol.for("corabase.backupCron")` on the job it
  * returns, non-enumerable so a JSON dump of the definition is unchanged. The
  * definition reaches the scheduler through copies — defaults filled in by
  * `cronJobsFrom`, the handler wrapped in the backend's scope — and each copy

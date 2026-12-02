@@ -154,8 +154,11 @@ interface WsUserIdentity {
  */
 const SERVICE_KEY_UID = "service";
 
-/** The `id` of the built-in auth adapter (`createBuiltinAuthAdapter` in `@corabase/server`). */
-const BUILTIN_AUTH_ADAPTER_ID = "rebase-builtin";
+/**
+ * The `id`s of the built-in auth adapter (`createBuiltinAuthAdapter` in
+ * `@corabase/server`): its name, and its name before the rename to Corabase.
+ */
+const BUILTIN_AUTH_ADAPTER_IDS: ReadonlySet<string> = new Set(["corabase-builtin", "rebase-builtin"]);
 
 interface ClientSession {
     ws: WebSocket;
@@ -777,7 +780,7 @@ export function createPostgresWebSocket(
             // words the HTTP routes use for the same token, and the SDK reads
             // it as they do. Its 503 is still a throw: the store could not
             // answer.
-            const builtIn = authAdapter.id === BUILTIN_AUTH_ADAPTER_ID;
+            const builtIn = BUILTIN_AUTH_ADAPTER_IDS.has(authAdapter.id);
             let adapterUser: Awaited<ReturnType<AuthAdapter["verifyRequest"]>>;
             try {
                 adapterUser = authAdapter.verifyToken && !builtIn
