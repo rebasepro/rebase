@@ -127,7 +127,7 @@ function readStatement(surface: Surface, producer: Producer, statement: string):
     // nothing — they read a column that the `ADD COLUMN` beside them has
     // already recorded, and raise. Their bodies are prose, so freezing them
     // would make this contract fire on a reworded error message.
-    if (/^DO \$rebase_[a-z_]+\$/i.test(sql)) return;
+    if (/^DO \$(?:corabase|rebase)_[a-z_]+\$/i.test(sql)) return;
 
     let m: RegExpMatchArray | null;
 

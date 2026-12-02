@@ -374,9 +374,14 @@ export function usesLegacySchemaRlsFunctions(sql: string): boolean {
 }
 
 /** @deprecated Renamed to `rewriteLegacySchemaRlsFunctions`. */
-export const rewriteRebaseRlsFunctions = rewriteLegacySchemaRlsFunctions;
+export function rewriteRebaseRlsFunctions(sql: string): string {
+    return rewriteLegacySchemaRlsFunctions(sql);
+}
+
 /** @deprecated Renamed to `usesLegacySchemaRlsFunctions`. */
-export const usesRebaseRlsFunctions = usesLegacySchemaRlsFunctions;
+export function usesRebaseRlsFunctions(sql: string): boolean {
+    return usesLegacySchemaRlsFunctions(sql);
+}
 
 // The pre-Corabase names of these constants. Their values follow the
 // CORABASE_* names: `cora` since 0.40.
