@@ -1,5 +1,5 @@
 ---
-sourceHash: ee5e79a5fdc2889d
+sourceHash: 1a23311806c5dc31
 title: Armazenamento e Uploads de Arquivos
 sidebar_label: Armazenamento e Uploads de Arquivos
 description: Adicione campos de upload de arquivos às suas coleções, gerencie arquivos programaticamente e direcione uploads para diferentes backends de armazenamento.
@@ -46,7 +46,7 @@ Para backends de armazenamento **diretos** (por exemplo, Firebase Storage, onde 
 import type { CorabaseStorageSource } from "@corabase/app";
 
 <Corabase
-    client={rebaseClient}
+    client={corabaseClient}
     storageSources={[
         { key: "firebase", engine: "firebase", transport: "direct", source: firebaseStorageSource }
     ]}

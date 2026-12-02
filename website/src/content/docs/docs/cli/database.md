@@ -392,7 +392,7 @@ server that branches work against.
 
 ## Related
 
-- [CLI reference](/docs/cli/) — every other `corabase` command
+- [CLI reference](/docs/cli/) — every other `cora` command
 - [Schema Generation](/docs/cli/schema/) — `db push`, `db generate`, `db migrate` and `db branch` in depth
 - [Backups and restore](/docs/deployment/backups/) — scheduling, the roles file, restoring
 - [Database Branching](/docs/backend/branching/) — how a branch is made, and what it costs

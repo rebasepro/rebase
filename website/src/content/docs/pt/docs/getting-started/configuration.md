@@ -408,7 +408,7 @@ a variável exata consultada e se ela está configurada.
 
 ### O ambiente da própria CLI
 
-Lido pelo comando `rebase`, e não pelo servidor. Nada nesta seção afeta uma implantação em produção.
+Lido pelo comando `cora`, e não pelo servidor. Nada nesta seção afeta uma implantação em produção.
 
 | Variável | Descrição | Padrão |
 |----------|-----------|--------|

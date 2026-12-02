@@ -965,7 +965,7 @@ import type { CorabaseStorageSource } from "@corabase/app";
 import { myExternalStorageSource } from "./my-external-storage";
 
 <Corabase
-    client={rebaseClient}
+    client={corabaseClient}
     storageSources={[
         {
             key: "external",

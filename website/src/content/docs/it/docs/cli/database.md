@@ -1,5 +1,5 @@
 ---
-sourceHash: 0eee72843c1c8c16
+sourceHash: d9736854429bc074
 title: Comandi database
 sidebar_label: Comandi database
 description: I comandi cora db — push, generate e migrate, backup e ripristini, estrazione di una copia, stringa di connessione, database di sviluppo gestito e branch.
@@ -391,7 +391,7 @@ server su cui è possibile utilizzare i branch.
 
 ## Risorse correlate
 
-- [Riferimento CLI](/docs/cli/) — tutti gli altri comandi `rebase`
+- [Riferimento CLI](/docs/cli/) — tutti gli altri comandi `cora`
 - [Generazione dello schema](/docs/cli/schema/) — approfondimento su `db push`, `db generate`, `db migrate` e `db branch`
 - [Backup e ripristino](/docs/deployment/backups/) — pianificazione, file dei ruoli, ripristino
 - [Database Branching](/docs/backend/branching/) — come viene creato un branch e quali risorse richiede

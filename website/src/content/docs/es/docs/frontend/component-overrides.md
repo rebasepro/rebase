@@ -1,5 +1,5 @@
 ---
-sourceHash: d8d58d0558d6e00b
+sourceHash: 107a4cccdd67e836
 title: Sobrescritura de componentes (Swizzling)
 sidebar_label: Sobrescritura de componentes
 description: Sobrescribe componentes de interfaz de usuario predeterminados con implementaciones personalizadas a nivel de aplicación o colección.
@@ -28,7 +28,7 @@ import { MyAppBar } from "./components/MyAppBar";
 function App() {
     return (
         <Corabase
-            client={rebaseClient}
+            client={corabaseClient}
             components={{
                 // Eject Mode: Replace the default AppBar entirely
                 "Shell.AppBar": { Component: MyAppBar },

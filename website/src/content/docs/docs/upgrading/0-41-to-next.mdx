@@ -1,0 +1,65 @@
+---
+slug: docs/upgrading/0-41-to-next
+title: Upgrading 0.41 to the next release
+sidebar_label: 0.41 → next
+description: The breaking changes the next release carries for an app on 0.41 — rls-check's JSON output, the metric names and the MCP tool names say corabase.
+---
+
+# Upgrading 0.41 → next
+
+Nothing here is released yet. These are the `### Breaking` entries the next
+release carries for an app on 0.41.
+
+---
+
+## 147. rls-check's JSON output names the platform Corabase
+
+**Who this hits:** a script or CI step that reads `rls-check --json` or
+`--format agent` and compares the platform or the remediation by value.
+
+**What changed:** `snapshot.platform` is `"corabase"` (it was `"rebase"`), a
+finding's `remediation.apply` is `corabase-config` (it was `rebase-config`), and
+the rule a fix needs is under `remediation.corabase`. `remediation.rebase` is
+still emitted beside it, with the same value.
+
+**The symptom you would see:** a check such as `platform === "rebase"` or
+`apply === "rebase-config"` stops matching, so a step that filtered on it reports
+nothing, or everything.
+
+**What to do:** compare against `"corabase"` and `corabase-config`, and read the
+rule from `remediation.corabase`. A script that has to read reports from both
+versions can accept either value.
+
+## 148. Metrics are named with the corabase prefix
+
+**Who this hits:** a self-hosted project that scrapes `/metrics` with
+`CORABASE_METRICS=true` and has dashboards or alerts that name the series. On
+Corabase Cloud there is nothing to do: the platform reads either prefix.
+
+**What changed:** every series the runtime exposes is `corabase_*`
+(`corabase_requests_total`, `corabase_db_pool_connections`,
+`corabase_realtime_sockets`, …); they were `rebase_*`.
+
+**The symptom you would see:** after the upgrade, panels and alerts that name
+`rebase_*` go empty, and an alert written as "fire when this is missing" fires.
+
+**What to do:** rename the series in your dashboards and alerts. Until you have,
+set `CORABASE_METRICS_LEGACY_NAMES=true` and every family is also exposed under
+its old name; remove it once nothing reads the old names.
+
+## 149. The MCP server's tools are named with the corabase prefix
+
+**Who this hits:** anyone whose coding agent runs `@corabase/mcp`, and in
+particular a permission allowlist that names its tools
+(`mcp__corabase__rebase_cloud_deploy` and the like).
+
+**What changed:** the tools are `corabase_cloud_deploy`, `corabase_db_push`,
+`corabase_doctor` and so on. Only the new names are listed; a call by the old
+`rebase_*` name still reaches the same tool.
+
+**The symptom you would see:** the agent asks for permission again for tools you
+had already allowed, because the allowlist names the old tools.
+
+**What to do:** replace `rebase_` with `corabase_` in the allowlist entries
+(`.claude/settings.json` and the like). The [tool reference](/docs/ai/mcp-tool-reference/)
+lists every name.

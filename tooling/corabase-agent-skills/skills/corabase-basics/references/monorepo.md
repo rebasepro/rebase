@@ -57,5 +57,5 @@ A BaaS install is `server` + a driver + `client`, with no React in the tree.
 | `@corabase/inference` | Infer admin-panel field types from sample data | Used by the CMS data import (`cora schema introspect` is the driver's own) |
 | `@corabase/plugin-ai` | AI-powered data autofill | Studio plugin for auto-completing fields |
 | `@corabase/plugin-insights` | Figures for KPI tiles and charts | `useInsightData` — loads a figure once per signed-in user; the tiles and charts that draw it are `KpiTile`, `TimeSeriesChart` and `BarChart` in `@corabase/ui` |
-| `@corabase/cli` | CLI tool | The `corabase` CLI binary |
+| `@corabase/cli` | CLI tool | The `cora` CLI binary |
 | `@corabase/utils` | Utility functions | Low-level shared helpers |

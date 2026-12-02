@@ -1,5 +1,5 @@
 ---
-sourceHash: edad21393be617db
+sourceHash: 4204d90b80310569
 title: Thèmes et image de marque
 sidebar_label: Thèmes et image de marque
 description: Appliquez votre image de marque à l'interface d'administration — couleur, polices, arrondis, surfaces, modes clair et sombre, logo et écran de connexion — en surchargeant simplement quelques tokens CSS, sans réécrire de composants.
@@ -160,7 +160,7 @@ const darkOnly: ModeController = {
     setMode: () => {}
 };
 
-// <Corabase client={rebaseClient} authController={authController} modeController={darkOnly}>
+// <Corabase client={corabaseClient} authController={authController} modeController={darkOnly}>
 ```
 
 ## Logo et nom

@@ -316,5 +316,5 @@ To test one table hook without a database at all, call it with
 ## Related
 
 - [Custom Server Integration](/docs/backend/custom-server/) — the backend as public pieces
-- [CLI reference](/docs/cli/) — every `corabase` command
+- [CLI reference](/docs/cli/) — every `cora` command
 - [Security Rules](/docs/collections/security-rules/) — what `withAuth` is filtered by

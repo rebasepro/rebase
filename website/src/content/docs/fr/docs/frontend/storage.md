@@ -1,5 +1,5 @@
 ---
-sourceHash: ee5e79a5fdc2889d
+sourceHash: 1a23311806c5dc31
 title: Stockage et téléversement de fichiers
 sidebar_label: Stockage et téléversement de fichiers
 description: Ajoutez des champs de téléversement de fichiers à vos collections, gérez les fichiers par programmation et routez les téléversements vers différents backends de stockage.
@@ -43,7 +43,7 @@ Pour les backends de stockage **directs** (par ex., Firebase Storage où le navi
 import type { CorabaseStorageSource } from "@corabase/app";
 
 <Corabase
-    client={rebaseClient}
+    client={corabaseClient}
     storageSources={[
         { key: "firebase", engine: "firebase", transport: "direct", source: firebaseStorageSource }
     ]}

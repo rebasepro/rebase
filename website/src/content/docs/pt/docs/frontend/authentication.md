@@ -1,5 +1,5 @@
 ---
-sourceHash: 152e57f0c3091517
+sourceHash: 323956840fbb938d
 title: Autenticação & Login
 sidebar_label: Autenticação & Login
 description: Configure o controlador de autenticação, a tela de login e a simulação de papéis no seu frontend React do Corabase.
@@ -90,7 +90,7 @@ Um papel nessa lista é um nome com o qual suas [regras de segurança](/docs/col
 Para verificar o que um papel, um usuário ou uma chave de serviço pode ler, um administrador usa **Simular acesso** (Simulate access). Ele vem desativado por padrão; ative-o onde você monta a aplicação:
 
 ```tsx
-<Corabase client={rebaseClient} authController={authController} simulateAccess>
+<Corabase client={corabaseClient} authController={authController} simulateAccess>
     <CorabaseAuth/>
     <CorabaseCMS/>
     <CorabaseShell title="Admin"/>

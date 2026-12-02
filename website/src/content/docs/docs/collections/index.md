@@ -13,7 +13,7 @@ shows it.
 
 ```tsx
 // frontend/src/App.tsx: nothing about posts, users or tags here.
-<Corabase client={rebaseClient} authController={authController}>
+<Corabase client={corabaseClient} authController={authController}>
     <CorabaseAuth/>
     <CorabaseCMS/>
     <CorabaseShell title="Acme"/>

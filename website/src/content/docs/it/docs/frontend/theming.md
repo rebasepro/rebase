@@ -1,5 +1,5 @@
 ---
-sourceHash: edad21393be617db
+sourceHash: 4204d90b80310569
 title: Theming e branding
 sidebar_label: Theming e branding
 description: Applica il tuo brand al pannello di amministrazione — colori, font, angoli, superfici, modalità chiara e scura, logo e schermata di accesso — sovrascrivendo una manciata di token CSS, senza dover riscrivere i componenti.
@@ -160,7 +160,7 @@ const darkOnly: ModeController = {
     setMode: () => {}
 };
 
-// <Corabase client={rebaseClient} authController={authController} modeController={darkOnly}>
+// <Corabase client={corabaseClient} authController={authController} modeController={darkOnly}>
 ```
 
 ## Logo e nome

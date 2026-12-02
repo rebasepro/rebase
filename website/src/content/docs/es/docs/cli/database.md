@@ -1,5 +1,5 @@
 ---
-sourceHash: 0eee72843c1c8c16
+sourceHash: d9736854429bc074
 title: Comandos de Base de Datos
 sidebar_label: Comandos de Base de Datos
 description: Los comandos cora db — push, generate y migrate, copias de seguridad y restauraciones, obtención de copias, la cadena de conexión, la base de datos de desarrollo administrada y ramas.
@@ -397,7 +397,7 @@ clonada; cada escritura que pretendía aislar terminaría en su base de datos de
 
 ## Relacionado
 
-- [CLI reference](/docs/cli/) — todos los demás comandos de `rebase`
+- [CLI reference](/docs/cli/) — todos los demás comandos de `cora`
 - [Schema Generation](/docs/cli/schema/) — `db push`, `db generate`, `db migrate` y `db branch` en detalle
 - [Backups and restore](/docs/deployment/backups/) — programación, el archivo de roles, restauración
 - [Database Branching](/docs/backend/branching/) — cómo se crea una rama y qué implica

@@ -1,5 +1,5 @@
 ---
-sourceHash: 0eee72843c1c8c16
+sourceHash: d9736854429bc074
 title: Comandos de Banco de Dados
 sidebar_label: Comandos de Banco de Dados
 description: Os comandos cora db — push, generate e migrate, backups e restaurações, puxando uma cópia, a string de conexão, o banco de dados de desenvolvimento gerenciado e branches.
@@ -391,7 +391,7 @@ servidor real no qual os branches funcionam.
 
 ## Relacionados
 
-- [CLI reference](/docs/cli/) — todos os outros comandos do `rebase`
+- [CLI reference](/docs/cli/) — todos os outros comandos do `cora`
 - [Schema Generation](/docs/cli/schema/) — `db push`, `db generate`, `db migrate` e `db branch` em detalhes
 - [Backups and restore](/docs/deployment/backups/) — agendamento, o arquivo de roles, restauração
 - [Database Branching](/docs/backend/branching/) — como um branch é criado e o que ele consome

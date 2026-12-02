@@ -1,5 +1,5 @@
 ---
-sourceHash: edad21393be617db
+sourceHash: 4204d90b80310569
 title: Theming & Branding
 sidebar_label: Theming & Branding
 description: Verleihen Sie dem Admin-Bereich Ihre Markenidentität – Farben, Schriftarten, Ecken, Oberflächen, Hell- und Dunkelmodus, Logo und Anmeldebildschirm –, indem Sie eine Handvoll CSS-Tokens überschreiben, anstatt Komponenten neu zu schreiben.
@@ -160,7 +160,7 @@ const darkOnly: ModeController = {
     setMode: () => {}
 };
 
-// <Corabase client={rebaseClient} authController={authController} modeController={darkOnly}>
+// <Corabase client={corabaseClient} authController={authController} modeController={darkOnly}>
 ```
 
 ## Logo und Name

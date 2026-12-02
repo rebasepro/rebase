@@ -1,5 +1,5 @@
 ---
-sourceHash: 0eee72843c1c8c16
+sourceHash: d9736854429bc074
 title: Commandes de base de données
 sidebar_label: Commandes de base de données
 description: Les commandes cora db — push, generate et migrate, sauvegardes et restaurations, extraction d'une copie, chaîne de connexion, base de données de développement gérée et branches.
@@ -221,7 +221,7 @@ Applique les lignes insérées, mises à jour et supprimées par une branche sur
 
 ## Voir aussi
 
-- [Référence de la CLI](/docs/cli/) — toutes les autres commandes `rebase`
+- [Référence de la CLI](/docs/cli/) — toutes les autres commandes `cora`
 - [Génération de schéma](/docs/cli/schema/) — `db push`, `db generate`, `db migrate` et `db branch` en détail
 - [Sauvegardes et restauration](/docs/deployment/backups/) — planification, fichier de rôles, restauration
 - [Création de branches de base de données](/docs/backend/branching/) — création d'une branche et coûts associés

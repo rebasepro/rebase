@@ -1,5 +1,5 @@
 ---
-sourceHash: 152e57f0c3091517
+sourceHash: 323956840fbb938d
 title: Authentifizierung & Login
 sidebar_label: Authentifizierung & Login
 description: Richten Sie den Auth-Controller, die Login-Ansicht und die Rollensimulation in Ihrem Corabase React-Frontend ein.
@@ -90,7 +90,7 @@ Eine Rolle in dieser Liste ist ein Name, auf den Ihre [Sicherheitsregeln](/docs/
 Um zu prüfen, was eine Rolle, ein Benutzer oder ein Service-Key lesen kann, verwendet ein Administrator **Simulate access**. Es ist standardmäßig deaktiviert; aktivieren Sie es dort, wo Sie die App einbinden:
 
 ```tsx
-<Corabase client={rebaseClient} authController={authController} simulateAccess>
+<Corabase client={corabaseClient} authController={authController} simulateAccess>
     <CorabaseAuth/>
     <CorabaseCMS/>
     <CorabaseShell title="Admin"/>

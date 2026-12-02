@@ -1,5 +1,5 @@
 ---
-sourceHash: a7aff3a1ac96c087
+sourceHash: 1b4240138eec4e1e
 title: Script e la console
 sidebar_label: Script e la console
 description: Apri i dati di un progetto da uno script, un test o un REPL con openCorabase, oppure dal terminale con cora console. Nessun server, nessuna modifica allo schema.
@@ -219,5 +219,5 @@ Quando uno script ha bisogno anche di queste funzionalità, compila il backend s
 ## Correlati
 
 - [Integrazione server personalizzato](/docs/backend/custom-server/) — il backend suddiviso in componenti pubblici
-- [Riferimento CLI](/docs/cli/) — tutti i comandi `rebase`
+- [Riferimento CLI](/docs/cli/) — tutti i comandi `cora`
 - [Regole di sicurezza](/docs/collections/security-rules/) — i criteri di filtro usati da `withAuth`

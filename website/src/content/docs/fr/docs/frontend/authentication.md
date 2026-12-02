@@ -1,5 +1,5 @@
 ---
-sourceHash: 152e57f0c3091517
+sourceHash: 323956840fbb938d
 title: Authentification et connexion
 sidebar_label: Authentification et connexion
 description: Configurez le contrôleur d'authentification, la vue de connexion et la simulation de rôles dans votre frontend React Corabase.
@@ -90,7 +90,7 @@ Un rôle dans cette liste est un nom auquel vos [règles de sécurité](/docs/co
 Pour vérifier ce qu'un rôle, un utilisateur ou une clé de service peut lire, un administrateur utilise **Simuler l'accès** (*Simulate access*). Il est désactivé par défaut ; activez-le là où vous montez l'application :
 
 ```tsx
-<Corabase client={rebaseClient} authController={authController} simulateAccess>
+<Corabase client={corabaseClient} authController={authController} simulateAccess>
     <CorabaseAuth/>
     <CorabaseCMS/>
     <CorabaseShell title="Admin"/>

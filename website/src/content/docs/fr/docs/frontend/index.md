@@ -1,5 +1,5 @@
 ---
-sourceHash: 95c224e729394e2a
+sourceHash: 37daaec4fb0df212
 title: Vue d'ensemble du Frontend
 sidebar_label: Frontend
 description: "Construisez et personnalisez le panneau d'administration — Corabase CMS et Corabase Studio — avec React : contrôleurs, scaffold, routage et vues."
@@ -250,7 +250,7 @@ En deçà de ce niveau, `<Corabase>` accepte également une **render prop** au l
 ce qui vous transmet le contexte ainsi que l'indicateur de chargement et vous laisse le contrôle total de l'arbre :
 
 ```tsx
-<Corabase client={rebaseClient} authController={authController}>
+<Corabase client={corabaseClient} authController={authController}>
     {({ context, loading }) => (
         <Scaffold>
             <AppBar/>

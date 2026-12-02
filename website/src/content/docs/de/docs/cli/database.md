@@ -1,5 +1,5 @@
 ---
-sourceHash: 0eee72843c1c8c16
+sourceHash: d9736854429bc074
 title: Datenbank-Befehle
 sidebar_label: Datenbank-Befehle
 description: Die rebase db-Befehle – push, generate und migrate, Backups und Wiederherstellungen, Abrufen einer Kopie, der Connection-String, die verwaltete Entwicklungsdatenbank und Branches.
@@ -392,7 +392,7 @@ Server bereit, mit dem Branches funktionieren.
 
 ## Verwandte Themen
 
-- [CLI reference](/docs/cli/) — alle weiteren `rebase`-Befehle
+- [CLI reference](/docs/cli/) — alle weiteren `cora`-Befehle
 - [Schema Generation](/docs/cli/schema/) — `db push`, `db generate`, `db migrate` und `db branch` im Detail
 - [Backups and restore](/docs/deployment/backups/) — Zeitplanung, die Rollendatei, Wiederherstellung
 - [Database Branching](/docs/backend/branching/) — wie ein Branch erstellt wird und welche Ressourcen er beansprucht

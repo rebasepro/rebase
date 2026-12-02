@@ -159,7 +159,7 @@ const darkOnly: ModeController = {
     setMode: () => {}
 };
 
-// <Corabase client={rebaseClient} authController={authController} modeController={darkOnly}>
+// <Corabase client={corabaseClient} authController={authController} modeController={darkOnly}>
 ```
 
 ## Logo and name

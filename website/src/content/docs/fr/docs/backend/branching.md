@@ -1,5 +1,5 @@
 ---
-sourceHash: 0ef412816db41356
+sourceHash: 27c4175e05bb9289
 title: Branching de base de données
 sidebar_label: Branching
 description: Créez des branches de base de données isolées pour le développement, le staging et les tests à l'aide de CREATE DATABASE ... TEMPLATE de PostgreSQL — des copies instantanées et fidèles à 100 % sans interruption de service.
@@ -221,7 +221,7 @@ cora db branch delete dev_sandbox
 
 `switch` est ce qui rend une branche utilisable. Il enregistre la branche dans
 `.rebase/branch.json` — un simple nom, jamais une chaîne de connexion, de sorte que vos identifiants
-restent uniquement dans `.env` — et chaque commande `rebase` dans ce checkout résout
+restent uniquement dans `.env` — et chaque commande `cora` dans ce checkout résout
 ensuite la base de données de la branche à la place : `dev`, `db push`, `db migrate`, `db backup`.
 Un `cora dev` déjà en cours d'exécution conserve la base de données sur laquelle il a démarré jusqu'à
 ce que vous le redémarriez, ce que `switch` signale.
@@ -260,7 +260,7 @@ de données principale, de sorte que `list` l'affiche depuis n'importe quel chec
 
 Les branches sont des bases de données PostgreSQL ordinaires nommées d'après la branche avec un préfixe `rb_`, ainsi `dev_sandbox` ci-dessus correspond à la base de données `rb_dev_sandbox` sur le même serveur.
 
-Créer une branche ne change **pas** la base de données avec laquelle votre projet communique. `cora db branch create` effectue la copie et s'arrête là ; rien n'est écrit dans `.env`, et le prochain `cora dev` utilisera toujours la base de données qu'il utilisait auparavant. Pour travailler sur une branche, basculez dessus avec `cora db branch switch <name>`, comme indiqué plus haut. Pour y accéder depuis tout ce qui n'est pas une commande `rebase`, sa chaîne de connexion est celle que vous possédez déjà en remplaçant simplement le nom de la base de données :
+Créer une branche ne change **pas** la base de données avec laquelle votre projet communique. `cora db branch create` effectue la copie et s'arrête là ; rien n'est écrit dans `.env`, et le prochain `cora dev` utilisera toujours la base de données qu'il utilisait auparavant. Pour travailler sur une branche, basculez dessus avec `cora db branch switch <name>`, comme indiqué plus haut. Pour y accéder depuis tout ce qui n'est pas une commande `cora`, sa chaîne de connexion est celle que vous possédez déjà en remplaçant simplement le nom de la base de données :
 
 ```bash
 postgresql://user:pass@localhost:5432/rb_dev_sandbox

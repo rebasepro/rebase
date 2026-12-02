@@ -171,14 +171,14 @@ import { tableCustomizations } from "./cms";
 const API_URL = import.meta.env.VITE_API_URL;
 
 // Module scope: inside a component, StrictMode builds a second client in development.
-const rebaseClient = createCorabaseClient({ baseUrl: API_URL });
+const corabaseClient = createCorabaseClient({ baseUrl: API_URL });
 
 export function App() {
-    const authController = useCorabaseAuthController({ client: rebaseClient });
+    const authController = useCorabaseAuthController({ client: corabaseClient });
     const dataEnhancementPlugin = useDataEnhancementPlugin();
 
     return (
-        <Corabase client={rebaseClient} authController={authController} plugins={[dataEnhancementPlugin]}>
+        <Corabase client={corabaseClient} authController={authController} plugins={[dataEnhancementPlugin]}>
             <CorabaseAuth/>
             <CorabaseCMS tableCustomizations={tableCustomizations} collectionEditor={true}/>
             <CorabaseStudio tools={undefined} homePage={undefined} />
@@ -213,7 +213,7 @@ import { Corabase } from "@corabase/app";
 import { MyAppBar } from "./MyAppBar";
 
 <Corabase
-    client={rebaseClient}
+    client={corabaseClient}
     components={{
         // Eject Mode: Replace the built-in AppBar entirely
         "Shell.AppBar": { Component: MyAppBar },
@@ -469,7 +469,7 @@ a view with no `group` lands in "Tools".
 Use `<CorabaseAuth>` with the `loginView` prop to replace the default login UI:
 
 ```tsx
-<Corabase client={rebaseClient} authController={authController}>
+<Corabase client={corabaseClient} authController={authController}>
     <CorabaseAuth loginView={<MyCustomLoginPage />} />
     <CorabaseCMS tableCustomizations={tableCustomizations} />
     <CorabaseStudio />

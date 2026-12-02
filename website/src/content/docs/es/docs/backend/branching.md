@@ -1,5 +1,5 @@
 ---
-sourceHash: 0ef412816db41356
+sourceHash: 27c4175e05bb9289
 title: Ramificación de bases de datos
 sidebar_label: Branching
 description: Cree ramas de bases de datos aisladas para desarrollo, staging y pruebas utilizando CREATE DATABASE ... TEMPLATE de PostgreSQL — copias instantáneas de fidelidad total sin tiempo de inactividad.
@@ -192,7 +192,7 @@ cora db branch diff dev_sandbox
 cora db branch delete dev_sandbox
 ```
 
-`switch` es lo que hace que una rama sea utilizable. Registra la rama en `.rebase/branch.json` —un nombre, nunca una cadena de conexión, para que sus credenciales permanezcan únicamente en `.env`— y cada comando `rebase` en ese checkout resolverá a partir de entonces la base de datos de la rama: `dev`, `db push`, `db migrate`, `db backup`. Un proceso `cora dev` que ya esté en ejecución mantiene la base de datos con la que se inició hasta que lo reinicie, y `switch` así lo indica.
+`switch` es lo que hace que una rama sea utilizable. Registra la rama en `.rebase/branch.json` —un nombre, nunca una cadena de conexión, para que sus credenciales permanezcan únicamente en `.env`— y cada comando `cora` en ese checkout resolverá a partir de entonces la base de datos de la rama: `dev`, `db push`, `db migrate`, `db backup`. Un proceso `cora dev` que ya esté en ejecución mantiene la base de datos con la que se inició hasta que lo reinicie, y `switch` así lo indica.
 
 `cora db branch list` marca la rama en la que se encuentra este checkout, y `prune` nunca la elimina, del mismo modo que `delete` se niega a hacerlo: el plan la lista como conservada y sugiere salir de ella con `cora db branch switch --off` primero.
 
@@ -215,7 +215,7 @@ En un checkout cambiado, `cora db branch create`, `list`, `info`, `delete` y `pr
 
 Las ramas son bases de datos comunes de PostgreSQL nombradas a partir de la rama con el prefijo `rb_`, por lo que la anterior `dev_sandbox` es la base de datos `rb_dev_sandbox` en el mismo servidor.
 
-Crear una rama **no** cambia la base de datos con la que se comunica su proyecto. `cora db branch create` hace la copia y se detiene ahí; nada escribe en `.env`, y el siguiente `cora dev` seguirá utilizando la base de datos que usaba antes. Para trabajar con una rama, cámbiese a ella con `cora db branch switch <name>`, como se indicó anteriormente. Para acceder a ella desde cualquier herramienta que no sea un comando `rebase`, su cadena de conexión es la que ya tiene sustituyendo el nombre de la base de datos:
+Crear una rama **no** cambia la base de datos con la que se comunica su proyecto. `cora db branch create` hace la copia y se detiene ahí; nada escribe en `.env`, y el siguiente `cora dev` seguirá utilizando la base de datos que usaba antes. Para trabajar con una rama, cámbiese a ella con `cora db branch switch <name>`, como se indicó anteriormente. Para acceder a ella desde cualquier herramienta que no sea un comando `cora`, su cadena de conexión es la que ya tiene sustituyendo el nombre de la base de datos:
 
 ```bash
 postgresql://user:pass@localhost:5432/rb_dev_sandbox

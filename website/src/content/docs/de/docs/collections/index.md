@@ -1,5 +1,5 @@
 ---
-sourceHash: d146a5ff8c9512d1
+sourceHash: ec5c0f1995ded660
 title: Tabellen im CMS
 sidebar_label: Tabellen im CMS
 description: "Wie das CMS jede Postgres-Tabelle ohne Frontend-Konfiguration anzeigt: Labels, das Widget für jeden Spaltentyp, Pflicht- und schreibgeschützte Felder, Relationen, Anzeige-Slots sowie Steuerelemente zum Erstellen, Bearbeiten und Löschen gemäß der Row-Level-Security der Tabelle."
@@ -9,7 +9,7 @@ Wenn Sie das CMS verwenden, beschreiben Sie ihm Ihre Tabellen nicht. Wenn sich j
 
 ```tsx
 // frontend/src/App.tsx: nothing about posts, users or tags here.
-<Corabase client={rebaseClient} authController={authController}>
+<Corabase client={corabaseClient} authController={authController}>
     <CorabaseAuth/>
     <CorabaseCMS/>
     <CorabaseShell title="Acme"/>

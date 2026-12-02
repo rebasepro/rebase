@@ -251,7 +251,7 @@ which hands you the context and the loading flag and leaves the entire tree to
 you:
 
 ```tsx
-<Corabase client={rebaseClient} authController={authController}>
+<Corabase client={corabaseClient} authController={authController}>
     {({ context, loading }) => (
         <Scaffold>
             <AppBar/>

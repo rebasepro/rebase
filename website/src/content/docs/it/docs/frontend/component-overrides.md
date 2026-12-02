@@ -1,5 +1,5 @@
 ---
-sourceHash: d8d58d0558d6e00b
+sourceHash: 107a4cccdd67e836
 title: Override dei componenti (Swizzling)
 sidebar_label: Override dei componenti
 description: Esegui l'override dei componenti UI predefiniti con implementazioni personalizzate a livello di applicazione o di collection.
@@ -28,7 +28,7 @@ import { MyAppBar } from "./components/MyAppBar";
 function App() {
     return (
         <Corabase
-            client={rebaseClient}
+            client={corabaseClient}
             components={{
                 // Eject Mode: Replace the default AppBar entirely
                 "Shell.AppBar": { Component: MyAppBar },

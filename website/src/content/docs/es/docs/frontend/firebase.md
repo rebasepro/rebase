@@ -1,5 +1,5 @@
 ---
-sourceHash: 6a9104e87bf37953
+sourceHash: 288b0bf72a4a07de
 title: Firestore junto a Postgres
 sidebar_label: Firebase
 description: "Muestra colecciones de Firestore en el CMS junto a tus tablas de Postgres: defineFirestoreCollection, useFirestoreDataSource, externalCollections y referencias cruzadas entre documentos de Firestore y filas de Postgres en ambas direcciones."
@@ -102,16 +102,16 @@ import { postsCms } from "./cms/posts";
 import { customersCms } from "./cms/customers";
 import { firestoreEvents } from "./cms/events";
 
-const rebaseClient = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });
+const corabaseClient = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 const firebaseApp = initializeApp({ projectId: "acme-ops", apiKey: "…", appId: "…" });
 
 export function App() {
-    const authController = useCorabaseAuthController({ client: rebaseClient });
+    const authController = useCorabaseAuthController({ client: corabaseClient });
     const firestoreSource = useFirestoreDataSource({ key: "firestore", firebaseApp });
 
     return (
         <Corabase
-            client={rebaseClient}            // the default data source: the Postgres backend
+            client={corabaseClient}            // the default data source: the Postgres backend
             dataSources={[firestoreSource]}  // a second, direct source: Firestore
             authController={authController}
         >

@@ -1,5 +1,5 @@
 ---
-sourceHash: 152e57f0c3091517
+sourceHash: 323956840fbb938d
 title: Autenticación e inicio de sesión
 sidebar_label: Autenticación e inicio de sesión
 description: Configura el controlador de autenticación, la vista de inicio de sesión y la simulación de roles en tu frontend React de Corabase.
@@ -90,7 +90,7 @@ Un rol en esta lista es un nombre con el que tus [reglas de seguridad](/docs/col
 Para comprobar qué puede leer un rol, un usuario o una clave de servicio, un administrador utiliza **Simular acceso** (*Simulate access*). Está desactivado por defecto; actívalo donde montas la aplicación:
 
 ```tsx
-<Corabase client={rebaseClient} authController={authController} simulateAccess>
+<Corabase client={corabaseClient} authController={authController} simulateAccess>
     <CorabaseAuth/>
     <CorabaseCMS/>
     <CorabaseShell title="Admin"/>

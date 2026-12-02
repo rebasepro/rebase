@@ -1,5 +1,5 @@
 ---
-sourceHash: ee5e79a5fdc2889d
+sourceHash: 1a23311806c5dc31
 title: Storage e caricamento file
 sidebar_label: Storage e caricamento file
 description: Aggiungi campi per il caricamento file alle tue collezioni, gestisci i file a livello programmatico e instrada i caricamenti verso diversi backend di storage.
@@ -43,7 +43,7 @@ Per i backend di storage **diretti** (ad es. Firebase Storage, dove il browser c
 import type { CorabaseStorageSource } from "@corabase/app";
 
 <Corabase
-    client={rebaseClient}
+    client={corabaseClient}
     storageSources={[
         { key: "firebase", engine: "firebase", transport: "direct", source: firebaseStorageSource }
     ]}

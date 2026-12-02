@@ -1,5 +1,5 @@
 ---
-sourceHash: d8d58d0558d6e00b
+sourceHash: 107a4cccdd67e836
 title: Substituições de Componentes (Swizzling)
 sidebar_label: Substituições de Componentes
 description: Substitua componentes de interface padrão por implementações personalizadas no nível da aplicação ou da coleção.
@@ -28,7 +28,7 @@ import { MyAppBar } from "./components/MyAppBar";
 function App() {
     return (
         <Corabase
-            client={rebaseClient}
+            client={corabaseClient}
             components={{
                 // Eject Mode: Replace the default AppBar entirely
                 "Shell.AppBar": { Component: MyAppBar },

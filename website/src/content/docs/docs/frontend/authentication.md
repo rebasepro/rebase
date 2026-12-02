@@ -102,7 +102,7 @@ To check what a role, a user or a service key can read, an administrator uses
 **Simulate access**. It is off by default; turn it on where you mount the app:
 
 ```tsx
-<Corabase client={rebaseClient} authController={authController} simulateAccess>
+<Corabase client={corabaseClient} authController={authController} simulateAccess>
     <CorabaseAuth/>
     <CorabaseCMS/>
     <CorabaseShell title="Admin"/>

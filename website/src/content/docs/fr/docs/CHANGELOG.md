@@ -11,6 +11,22 @@ La traduction est à venir. Le contenu ci-dessous est en anglais.
 
 ## [Unreleased]
 
+### Breaking
+
+- **The rls-check JSON output names the platform Corabase.** `snapshot.platform` is `"corabase"` (was `"rebase"`), `remediation.apply` is `corabase-config` (was `rebase-config`), and the rule a fix needs is in `remediation.corabase`. `remediation.rebase` is still emitted beside it, with the same value.
+- **Metrics are named with the corabase prefix.** Every series the runtime exposes is `corabase_*` (`corabase_requests_total`, `corabase_db_pool_connections`, …). A scraper whose dashboards or alerts still name `rebase_*` sets `CORABASE_METRICS_LEGACY_NAMES=true`, and every family is repeated under its old name. Corabase Cloud reads either.
+- **The MCP server's tools are named with the corabase prefix.** `corabase_cloud_deploy`, `corabase_db_push`, `corabase_doctor` and the rest: only the new names are listed, and a call by the old `rebase_*` name still reaches the same tool. A permission allowlist that names the old tools asks again until it names the new ones.
+
+### Changed
+
+- **The server singleton is called corabase.** `import { corabase } from "@corabase/server"` (or `@corabase/server/functions`), `backend.corabase`, and `{ corabase }` in function and cron contexts. `rebase` is still exported and handed over in every one of those places as the same object, marked deprecated.
+- **The console puts the new name in scope.** `cora console` and `cora console -e` bind `corabase`, keep `rebase` as the same object, and prompt with `corabase>`.
+- **The agent skills are renamed.** The bundle ships `corabase-*` skills (the plugin is `corabase`). `cora skills install` and `cora upgrade` remove the `rebase-*` skill folders an earlier install wrote (only files nobody edited), the install manifest is `.corabase-skills.json` (the old one is read once and removed), and `skill://rebase-<name>/…` still resolves.
+- **The browser SDK keeps its session under a new key.** `corabase_auth`; a session stored under `rebase_auth` is restored and moved on load, so nobody is signed out by the upgrade.
+- **Headers have Corabase names.** A server reads `x-corabase-schema` or `x-rebase-schema` and answers with both, and a client sends both; `x-corabase-probe` counts the same as `x-rebase-probe`; the CLI reads `X-Corabase-Deprecation` and `x-corabase-deployment` before the old names.
+- **Exports renamed, old names kept as deprecated aliases:** `replayEdits` (was `rebaseEdits`, the git verb), `CorabaseFirebaseApp` and its props, `rewriteLegacySchemaRlsFunctions` and `usesLegacySchemaRlsFunctions`.
+- **Generated policy SQL quotes its admin-request companion block with a new tag.** `$corabase_companion$`; the block runs and is never stored.
+
 ## [0.41.0] - 2026-12-01
 
 ### Breaking

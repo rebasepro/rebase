@@ -1,5 +1,5 @@
 ---
-sourceHash: 95c224e729394e2a
+sourceHash: 37daaec4fb0df212
 title: Frontend-Übersicht
 sidebar_label: Frontend
 description: "Erstellen und passen Sie das Panel an — Corabase CMS und Corabase Studio — mit React: Controller, Scaffold, Routing und Ansichten."
@@ -250,7 +250,7 @@ die Ihnen den Kontext und das Loading-Flag übergibt und Ihnen den gesamten Baum
 überlässt:
 
 ```tsx
-<Corabase client={rebaseClient} authController={authController}>
+<Corabase client={corabaseClient} authController={authController}>
     {({ context, loading }) => (
         <Scaffold>
             <AppBar/>

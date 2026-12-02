@@ -1,5 +1,5 @@
 ---
-sourceHash: d146a5ff8c9512d1
+sourceHash: ec5c0f1995ded660
 title: Tablas en el CMS
 sidebar_label: Tablas en el CMS
 description: "Cómo muestra el CMS cada tabla de Postgres sin configuración en el frontend: etiquetas, el widget que recibe cada tipo de columna, campos obligatorios y de solo lectura, relaciones, display slots y controles de Crear, Editar y Eliminar que respetan la seguridad a nivel de fila (RLS) de la tabla."
@@ -14,7 +14,7 @@ una colección es cómo la muestra el panel.
 
 ```tsx
 // frontend/src/App.tsx: nothing about posts, users or tags here.
-<Corabase client={rebaseClient} authController={authController}>
+<Corabase client={corabaseClient} authController={authController}>
     <CorabaseAuth/>
     <CorabaseCMS/>
     <CorabaseShell title="Acme"/>

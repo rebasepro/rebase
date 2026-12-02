@@ -1,5 +1,5 @@
 ---
-sourceHash: a7aff3a1ac96c087
+sourceHash: 1b4240138eec4e1e
 title: Skripte und die Konsole
 sidebar_label: Skripte und die Konsole
 description: Öffnen Sie die Daten eines Projekts aus einem Skript, einem Test oder einer REPL mit openCorabase oder aus dem Terminal mit cora console. Kein Server, keine Schemaänderungen.
@@ -219,5 +219,5 @@ Wenn ein Skript auch diese benötigt, erstellen Sie das Backend, ohne es bereitz
 ## Verwandte Themen
 
 - [Custom Server Integration](/docs/backend/custom-server/) – das Backend als öffentliche Komponenten
-- [CLI-Referenz](/docs/cli/) – alle `rebase`-Befehle
+- [CLI-Referenz](/docs/cli/) – alle `cora`-Befehle
 - [Sicherheitsregeln](/docs/collections/security-rules/) – wonach `withAuth` gefiltert wird

@@ -1,5 +1,5 @@
 ---
-sourceHash: ee5e79a5fdc2889d
+sourceHash: 1a23311806c5dc31
 title: Storage & Datei-Uploads
 sidebar_label: Storage & Datei-Uploads
 description: Fügen Sie Ihren Collections Datei-Upload-Felder hinzu, verwalten Sie Dateien programmatisch und leiten Sie Uploads an verschiedene Storage-Backends weiter.
@@ -43,7 +43,7 @@ Für **direkte** Storage-Backends (z. B. Firebase Storage, bei dem der Browser d
 import type { CorabaseStorageSource } from "@corabase/app";
 
 <Corabase
-    client={rebaseClient}
+    client={corabaseClient}
     storageSources={[
         { key: "firebase", engine: "firebase", transport: "direct", source: firebaseStorageSource }
     ]}

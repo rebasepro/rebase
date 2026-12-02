@@ -162,7 +162,7 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 // One client for the page, created when this module loads. Inside a component,
 // even in a `useMemo`, `<React.StrictMode>` builds a second one in development,
 // and both restore the session and open their own connections.
-const rebaseClient = createCorabaseClient({
+const corabaseClient = createCorabaseClient({
     baseUrl: API_URL,
     // Store the refresh token in an httpOnly cookie (XSS-safe) rather than
     // localStorage. The backend issues it via `auth.cookieAuth`.
@@ -171,14 +171,14 @@ const rebaseClient = createCorabaseClient({
 
 export function App() {
     const authController = useCorabaseAuthController({
-        client: rebaseClient,
+        client: corabaseClient,
         googleClientId: GOOGLE_CLIENT_ID
     });
 
     return (
         <ErrorBoundary fullPage>
             <Corabase
-                client={rebaseClient}
+                client={corabaseClient}
                 authController={authController}
             >
                 {/* The sign-in screen. On its own this changes nothing —

@@ -1,5 +1,5 @@
 ---
-sourceHash: ee5e79a5fdc2889d
+sourceHash: 1a23311806c5dc31
 title: Almacenamiento y subida de archivos
 sidebar_label: Almacenamiento y subida de archivos
 description: Añade campos de subida de archivos a tus colecciones, gestiona archivos de forma programática y enruta subidas a diferentes backends de almacenamiento.
@@ -43,7 +43,7 @@ Para backends de almacenamiento **directos** (por ejemplo, Firebase Storage, don
 import type { CorabaseStorageSource } from "@corabase/app";
 
 <Corabase
-    client={rebaseClient}
+    client={corabaseClient}
     storageSources={[
         { key: "firebase", engine: "firebase", transport: "direct", source: firebaseStorageSource }
     ]}

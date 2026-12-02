@@ -1,5 +1,5 @@
 ---
-sourceHash: a7aff3a1ac96c087
+sourceHash: 1b4240138eec4e1e
 title: Scripts e o Console
 sidebar_label: Scripts e o Console
 description: Abra os dados de um projeto a partir de um script, um teste ou um REPL com openCorabase, ou do terminal com cora console. Sem servidor, sem alterações de schema.
@@ -317,5 +317,5 @@ Para testar o hook de uma tabela isoladamente sem qualquer banco de dados, invoq
 ## Relacionados
 
 - [Integração de Servidor Customizado](/docs/backend/custom-server/) — o backend como partes públicas
-- [Referência da CLI](/docs/cli/) — todos os comandos do `rebase`
+- [Referência da CLI](/docs/cli/) — todos os comandos do `cora`
 - [Regras de Segurança](/docs/collections/security-rules/) — critérios de filtragem utilizados pelo `withAuth`

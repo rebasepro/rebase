@@ -1,5 +1,5 @@
 ---
-sourceHash: d146a5ff8c9512d1
+sourceHash: ec5c0f1995ded660
 title: Tables dans le CMS
 sidebar_label: Tables dans le CMS
 description: "Comment le CMS affiche chaque table Postgres sans aucune configuration frontend : libellés, widget associé à chaque type de colonne, champs obligatoires et en lecture seule, relations, emplacements d'affichage et contrôles Créer, Modifier et Supprimer respectant la sécurité au niveau des lignes de la table."
@@ -9,7 +9,7 @@ Si vous utilisez le CMS, vous n'avez pas besoin de lui décrire vos tables. Lors
 
 ```tsx
 // frontend/src/App.tsx: nothing about posts, users or tags here.
-<Corabase client={rebaseClient} authController={authController}>
+<Corabase client={corabaseClient} authController={authController}>
     <CorabaseAuth/>
     <CorabaseCMS/>
     <CorabaseShell title="Acme"/>

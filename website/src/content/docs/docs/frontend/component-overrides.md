@@ -27,7 +27,7 @@ import { MyAppBar } from "./components/MyAppBar";
 function App() {
     return (
         <Corabase
-            client={rebaseClient}
+            client={corabaseClient}
             components={{
                 // Eject Mode: Replace the default AppBar entirely
                 "Shell.AppBar": { Component: MyAppBar },

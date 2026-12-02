@@ -1,5 +1,5 @@
 ---
-sourceHash: 0ef412816db41356
+sourceHash: 27c4175e05bb9289
 title: Database Branching
 sidebar_label: Branching
 description: Crea branch di database isolati per sviluppo, staging e test utilizzando CREATE DATABASE ... TEMPLATE di PostgreSQL — copie istantanee e ad alta fedeltà con zero tempi di inattività.
@@ -192,7 +192,7 @@ cora db branch diff dev_sandbox
 cora db branch delete dev_sandbox
 ```
 
-`switch` è ciò che rende utilizzabile un branch. Registra il branch in `.rebase/branch.json` — un nome, mai una stringa di connessione, in modo che le tue credenziali rimangano unicamente in `.env` — e ogni comando `rebase` in quel checkout fa quindi riferimento al database del branch: `dev`, `db push`, `db migrate`, `db backup`. Un'istanza di `cora dev` già in esecuzione mantiene il database con cui è stata avviata finché non viene riavviata, e `switch` lo segnala.
+`switch` è ciò che rende utilizzabile un branch. Registra il branch in `.rebase/branch.json` — un nome, mai una stringa di connessione, in modo che le tue credenziali rimangano unicamente in `.env` — e ogni comando `cora` in quel checkout fa quindi riferimento al database del branch: `dev`, `db push`, `db migrate`, `db backup`. Un'istanza di `cora dev` già in esecuzione mantiene il database con cui è stata avviata finché non viene riavviata, e `switch` lo segnala.
 
 `cora db branch list` contrassegna il branch su cui si trova questo checkout, e `prune` non lo rimuove mai, così come `delete` si rifiuta di farlo: il piano lo elenca come mantenuto e segnala di abbandonarlo prima con `cora db branch switch --off`.
 
@@ -215,7 +215,7 @@ Su un checkout sottoposto a switch, i comandi `cora db branch create`, `list`, `
 
 I branch sono normali database PostgreSQL denominati in base al branch con un prefisso `rb_`, quindi l'esempio `dev_sandbox` sopra corrisponde al database `rb_dev_sandbox` sullo stesso server.
 
-Creare un branch **non** modifica il database con cui comunica il tuo progetto. `cora db branch create` crea la copia e si ferma lì; nulla viene scritto in `.env`, e il successivo `cora dev` userà ancora il database usato in precedenza. Per lavorare su un branch, passa ad esso con `cora db branch switch <name>`, come sopra. Per raggiungerlo da qualsiasi cosa non sia un comando `rebase`, la sua stringa di connessione è quella già in tuo possesso con il nome del database sostituito:
+Creare un branch **non** modifica il database con cui comunica il tuo progetto. `cora db branch create` crea la copia e si ferma lì; nulla viene scritto in `.env`, e il successivo `cora dev` userà ancora il database usato in precedenza. Per lavorare su un branch, passa ad esso con `cora db branch switch <name>`, come sopra. Per raggiungerlo da qualsiasi cosa non sia un comando `cora`, la sua stringa di connessione è quella già in tuo possesso con il nome del database sostituito:
 
 ```bash
 postgresql://user:pass@localhost:5432/rb_dev_sandbox

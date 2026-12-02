@@ -369,7 +369,7 @@ Ogni database, bucket e topic dichiarato da un progetto in `backend/resources.ts
 
 ### Ambiente proprio della CLI
 
-Letto dal comando `rebase`, non dal server. Nessun parametro in questa sezione ha impatto sui deployment.
+Letto dal comando `cora`, non dal server. Nessun parametro in questa sezione ha impatto sui deployment.
 
 | Variabile | Descrizione | Predefinito |
 |----------|-------------|---------|

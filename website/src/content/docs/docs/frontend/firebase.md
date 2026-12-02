@@ -100,16 +100,16 @@ import { postsCms } from "./cms/posts";
 import { customersCms } from "./cms/customers";
 import { firestoreEvents } from "./cms/events";
 
-const rebaseClient = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });
+const corabaseClient = createCorabaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 const firebaseApp = initializeApp({ projectId: "acme-ops", apiKey: "…", appId: "…" });
 
 export function App() {
-    const authController = useCorabaseAuthController({ client: rebaseClient });
+    const authController = useCorabaseAuthController({ client: corabaseClient });
     const firestoreSource = useFirestoreDataSource({ key: "firestore", firebaseApp });
 
     return (
         <Corabase
-            client={rebaseClient}            // the default data source: the Postgres backend
+            client={corabaseClient}            // the default data source: the Postgres backend
             dataSources={[firestoreSource]}  // a second, direct source: Firestore
             authController={authController}
         >

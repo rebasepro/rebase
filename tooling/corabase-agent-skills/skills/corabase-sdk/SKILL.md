@@ -903,7 +903,7 @@ import { useFirebaseStorageSource } from "@corabase/firebase";
 const firebaseStorageSource = useFirebaseStorageSource({ firebaseApp });
 
 <Corabase
-    client={rebaseClient}
+    client={corabaseClient}
     storageSources={[
         { key: "firebase", engine: "firebase", transport: "direct", source: firebaseStorageSource }
     ]}

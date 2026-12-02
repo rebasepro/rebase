@@ -1,5 +1,5 @@
 ---
-sourceHash: 152e57f0c3091517
+sourceHash: 323956840fbb938d
 title: Autenticazione e accesso
 sidebar_label: Autenticazione e accesso
 description: Configura l'auth controller, la vista di login e la simulazione dei ruoli nel tuo frontend React Corabase.
@@ -103,7 +103,7 @@ Per verificare cosa può leggere un ruolo, un utente o una chiave di servizio, u
 **Simulate access**. È disattivato per impostazione predefinita; attivalo dove monti l'app:
 
 ```tsx
-<Corabase client={rebaseClient} authController={authController} simulateAccess>
+<Corabase client={corabaseClient} authController={authController} simulateAccess>
     <CorabaseAuth/>
     <CorabaseCMS/>
     <CorabaseShell title="Admin"/>

@@ -1,5 +1,5 @@
 ---
-sourceHash: edad21393be617db
+sourceHash: 4204d90b80310569
 title: Theming y personalización de marca
 sidebar_label: Theming y personalización de marca
 description: Aplica tu marca en el panel de administración — color, fuentes, esquinas, superficies, modo claro y oscuro, logotipo y pantalla de inicio de sesión — sobrescribiendo un puñado de tokens de CSS, sin tener que reescribir componentes.
@@ -160,7 +160,7 @@ const darkOnly: ModeController = {
     setMode: () => {}
 };
 
-// <Corabase client={rebaseClient} authController={authController} modeController={darkOnly}>
+// <Corabase client={corabaseClient} authController={authController} modeController={darkOnly}>
 ```
 
 ## Logotipo y nombre

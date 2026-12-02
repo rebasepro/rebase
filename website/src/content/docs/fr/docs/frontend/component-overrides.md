@@ -1,5 +1,5 @@
 ---
-sourceHash: d8d58d0558d6e00b
+sourceHash: 107a4cccdd67e836
 title: Surcharges de composants (Swizzling)
 sidebar_label: Surcharges de composants
 description: Remplacez les composants d'interface par défaut par des implémentations personnalisées au niveau de l'application ou de la collection.
@@ -28,7 +28,7 @@ import { MyAppBar } from "./components/MyAppBar";
 function App() {
     return (
         <Corabase
-            client={rebaseClient}
+            client={corabaseClient}
             components={{
                 // Eject Mode: Replace the default AppBar entirely
                 "Shell.AppBar": { Component: MyAppBar },
