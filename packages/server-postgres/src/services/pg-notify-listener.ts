@@ -18,13 +18,40 @@ import { logger } from "@corabase/server";
 import { unref } from "@corabase/utils";
 import { serverKeyOf, trackConnectionDemand } from "../connection-budget";
 
+/**
+ * The field a payload published on both a channel and its pre-rename name
+ * carries (`"dual":1`). An instance that listens on both reads the copy on the
+ * new channel and skips the one on the old; an older instance, which listens
+ * only on the old channel, ignores the field.
+ */
+export const DUAL_SENT_FIELD = "dual";
+
+/** Whether a payload that arrived on the pre-rename channel is a copy of one sent on the new channel too. */
+export function isDualSentCopy(payload: string): boolean {
+    // Cheap test first: only a dual-sent payload has the field at all.
+    if (!payload.includes(`"${DUAL_SENT_FIELD}":1`)) return false;
+    try {
+        const parsed: unknown = JSON.parse(payload);
+        return typeof parsed === "object" && parsed !== null && DUAL_SENT_FIELD in parsed &&
+            (parsed as Record<string, unknown>)[DUAL_SENT_FIELD] === 1;
+    } catch {
+        return false;
+    }
+}
+
 export interface PgNotifyListenerOptions {
     /** Direct Postgres connection string (must bypass a transaction-mode pooler). */
     connectionString: string;
     /** NOTIFY channel to LISTEN on. Must be a plain identifier — it is interpolated. */
     channel: string;
-    /** Called for every notification payload received. */
-    onPayload: (payload: string) => void | Promise<void>;
+    /**
+     * Channels listened on as well, on the same connection: the names a
+     * channel had before a rename, which an instance of the older version
+     * still running beside this one publishes on. Plain identifiers too.
+     */
+    alsoChannels?: readonly string[];
+    /** Called for every notification payload received, with the channel it came on (folded to lower case). */
+    onPayload: (payload: string, channel: string) => void | Promise<void>;
     /** Prefix for log lines, e.g. `"[CDC]"`. */
     logLabel: string;
     /** Delay before a reconnect attempt. */
@@ -125,8 +152,10 @@ export class PgNotifyListener {
     private outageWarned = false;
 
     constructor(private readonly options: PgNotifyListenerOptions) {
-        if (!SAFE_CHANNEL.test(options.channel)) {
-            throw new Error(`Unsafe NOTIFY channel name "${options.channel}" — expected a plain SQL identifier.`);
+        for (const channel of [options.channel, ...(options.alsoChannels ?? [])]) {
+            if (!SAFE_CHANNEL.test(channel)) {
+                throw new Error(`Unsafe NOTIFY channel name "${channel}" — expected a plain SQL identifier.`);
+            }
         }
     }
 
@@ -241,24 +270,25 @@ export class PgNotifyListener {
 
             // Postgres folds the unquoted identifier `LISTEN` was given, and
             // reports the folded name on every notification.
-            const listenedChannel = channel.toLowerCase();
+            const channels = [channel, ...(this.options.alsoChannels ?? [])];
+            const listened = new Set(channels.map((name) => name.toLowerCase()));
             client.on("notification", (msg) => {
                 if (!msg.payload) return;
                 // Only this connection's channel. The managed development
                 // database (PGlite) multiplexes every connection onto one
                 // backend, so a LISTEN connection there is also handed every
                 // channel any other connection listens on — CDC read the DDL
-                // trigger's `rebase_schema_changed` payloads as row changes.
-                if (msg.channel !== listenedChannel) return;
+                // trigger's schema-change payloads as row changes.
+                if (!listened.has(msg.channel)) return;
                 // A handler rejection must never surface as an unhandled
                 // rejection inside the pg client's event emitter.
-                Promise.resolve(onPayload(msg.payload)).catch((err) =>
+                Promise.resolve(onPayload(msg.payload, msg.channel)).catch((err) =>
                     logger.error(`❌ ${logLabel} Error handling notification`, { error: err })
                 );
             });
 
             await client.connect();
-            await client.query(`LISTEN ${channel}`);
+            for (const name of channels) await client.query(`LISTEN ${name}`);
             this.client = client;
             // Adopted: `stop()` and `scheduleReconnect` will close it now.
             pending = undefined;

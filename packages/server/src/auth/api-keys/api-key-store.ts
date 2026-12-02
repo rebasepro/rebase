@@ -34,7 +34,7 @@ const TABLE = "cora.api_keys";
  * A no-op read once the index is gone.
  */
 const DROP_DUPLICATE_KEY_HASH_INDEX_SQL = `
-DO $rebase_drop_hash_index$
+DO $cora_drop_hash_index$
 BEGIN
     IF EXISTS (
         SELECT 1
@@ -54,7 +54,7 @@ BEGIN
         DROP INDEX IF EXISTS cora.idx_api_keys_hash;
     END IF;
 END
-$rebase_drop_hash_index$`.trim();
+$cora_drop_hash_index$`.trim();
 
 /** The relations `ensureTable` creates in `rebase`: the table and its two indexes. */
 const BOOT_RELATIONS = ["api_keys", "idx_api_keys_prefix", "idx_api_keys_owner"];

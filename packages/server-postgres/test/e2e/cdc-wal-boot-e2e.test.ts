@@ -86,9 +86,9 @@ async function query<T extends Record<string, unknown>>(url: string, text: strin
 }
 
 const captureTriggers = (url: string) =>
-    query<{ n: number }>(url, "SELECT count(*)::int AS n FROM pg_trigger WHERE tgname LIKE 'rebase_cdc%'").then((r) => r[0].n);
+    query<{ n: number }>(url, "SELECT count(*)::int AS n FROM pg_trigger WHERE tgname LIKE 'cora_cdc%'").then((r) => r[0].n);
 const slots = (url: string) =>
-    query<{ n: number }>(url, "SELECT count(*)::int AS n FROM pg_replication_slots WHERE slot_name LIKE 'rebase_cdc_%'").then((r) => r[0].n);
+    query<{ n: number }>(url, "SELECT count(*)::int AS n FROM pg_replication_slots WHERE slot_name LIKE 'cora_cdc_%'").then((r) => r[0].n);
 
 /** Subscribe to `orders`, write `status` with raw SQL on a separate connection, and wait for it to arrive. */
 async function rawWriteArrives(url: string, booted: Booted, status: string): Promise<boolean> {

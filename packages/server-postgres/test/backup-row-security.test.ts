@@ -27,7 +27,7 @@ describe("dumping under row-level security", () => {
             const args = buildPgDumpArgs({
                 connectionString: "postgres://h/db",
                 outFile: "/tmp/a.dump",
-                rowSecurity: { uid: "rebase-db-backup", roles: ["admin"] }
+                rowSecurity: { uid: "corabase-db-backup", roles: ["admin"] }
             });
             expect(args).toContain("--enable-row-security");
         });
@@ -35,8 +35,8 @@ describe("dumping under row-level security", () => {
 
     describe("buildRowSecurityPgOptions", () => {
         it("sets the GUCs the generated policies read", () => {
-            const options = buildRowSecurityPgOptions({ uid: "rebase-db-backup", roles: ["admin"] });
-            expect(options).toContain("-c app.uid=rebase-db-backup");
+            const options = buildRowSecurityPgOptions({ uid: "corabase-db-backup", roles: ["admin"] });
+            expect(options).toContain("-c app.uid=corabase-db-backup");
             expect(options).toContain("-c app.user_roles=admin");
         });
 

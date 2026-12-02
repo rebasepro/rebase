@@ -51,7 +51,7 @@ describe.each<CdcTriggerLevel>(["statement", "row"])("the change-capture trigger
         // Attached with no columns, as an older boot left a table: the general path.
         await db.exec(buildCdcTriggerSql("public", "articles_general", [], level));
         payloads = [];
-        await db.listen("rebase_cdc", payload => { payloads.push(payload); });
+        await db.listen("cora_cdc", payload => { payloads.push(payload); });
     }, 60_000);
 
     afterAll(async () => {

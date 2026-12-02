@@ -114,6 +114,11 @@ export interface ResolvedRetention {
 export interface RetainedAnnouncement {
     /** The NOTIFY channel the bus listens on. */
     notifyChannel: string;
+    /**
+     * The channel's pre-rename name, announced on as well (the frame marked
+     * `"dual":1`), so an instance of the previous release hears it.
+     */
+    legacyNotifyChannel?: string;
     /** The sending instance. */
     sid: string;
 }
@@ -306,10 +311,11 @@ export class ChannelHistoryStore {
                     FROM next
                     RETURNING seq, created_at
                 )
-                SELECT stored.seq, stored.created_at, pg_notify(${announce.notifyChannel}, json_build_object(
+                SELECT stored.seq, stored.created_at, pg_notify(${announce.notifyChannel}, frame.text),
+                       ${announce.legacyNotifyChannel ? sql`pg_notify(${announce.legacyNotifyChannel}, frame.text)` : sql`NULL`}
+                FROM stored, LATERAL (SELECT (json_build_object(
                     'kind', 'broadcast_ref', 'sid', ${announce.sid}::text, 'channel', ${channel}::text, 'seq', stored.seq
-                )::text)
-                FROM stored
+                )::jsonb || ${announce.legacyNotifyChannel ? sql`jsonb_build_object('dual', 1)` : sql`'{}'::jsonb`})::text AS text) frame
             `)
             : await this.db.execute(sql`
                 WITH next AS (

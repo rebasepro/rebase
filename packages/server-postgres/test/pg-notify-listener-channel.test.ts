@@ -22,11 +22,11 @@ import { PgNotifyListener } from "../src/services/pg-notify-listener";
  * A LISTEN connection hears only its own channel.
  *
  * On the managed development database (PGlite) every client connection is
- * multiplexed onto one backend, so a connection that ran `LISTEN rebase_cdc`
+ * multiplexed onto one backend, so a connection that ran `LISTEN cora_cdc`
  * is also handed every other channel some other connection listens on. The
  * first boot of every new project printed "[CDC] Dropping unparseable change
  * notification." ten times: the payloads were the DDL event trigger's
- * `{"tag":"CREATE TABLE",…}` on `rebase_schema_changed`, read as row changes.
+ * `{"tag":"CREATE TABLE",…}` on `cora_schema_changed`, read as row changes.
  * Postgres itself never does this, which is why nothing caught it.
  */
 describe("PgNotifyListener channel filtering", () => {
@@ -38,17 +38,38 @@ describe("PgNotifyListener channel filtering", () => {
         const payloads: string[] = [];
         const listener = new PgNotifyListener({
             connectionString: "postgres://localhost/db",
-            channel: "rebase_cdc",
+            channel: "cora_cdc",
             onPayload: (payload) => { payloads.push(payload); },
             logLabel: "[TEST]"
         });
         await listener.start();
 
-        handlers.notification({ channel: "rebase_schema_changed", payload: "{\"tag\":\"CREATE TABLE\"}" });
-        handlers.notification({ channel: "rebase_cdc", payload: "{\"table\":\"posts\"}" });
+        handlers.notification({ channel: "cora_schema_changed", payload: "{\"tag\":\"CREATE TABLE\"}" });
+        handlers.notification({ channel: "cora_cdc", payload: "{\"table\":\"posts\"}" });
         await Promise.resolve();
 
         expect(payloads).toEqual(["{\"table\":\"posts\"}"]);
+        await listener.stop();
+    });
+
+    it("also hears the channel's pre-rename name, and says which channel each payload came on", async () => {
+        const heard: Array<[string, string]> = [];
+        const listener = new PgNotifyListener({
+            connectionString: "postgres://localhost/db",
+            channel: "cora_jobs",
+            alsoChannels: ["rebase_jobs"],
+            onPayload: (payload, channel) => { heard.push([channel, payload]); },
+            logLabel: "[TEST]"
+        });
+        await listener.start();
+
+        handlers.notification({ channel: "cora_jobs", payload: "new" });
+        handlers.notification({ channel: "rebase_jobs", payload: "old" });
+        handlers.notification({ channel: "cora_cdc", payload: "elsewhere" });
+        await Promise.resolve();
+
+        expect(heard).toEqual([["cora_jobs", "new"], ["rebase_jobs", "old"]]);
+        expect(listener.status().channel).toBe("cora_jobs");
         await listener.stop();
     });
 
@@ -56,15 +77,15 @@ describe("PgNotifyListener channel filtering", () => {
         const payloads: string[] = [];
         const listener = new PgNotifyListener({
             connectionString: "postgres://localhost/db",
-            channel: "Rebase_Jobs",
+            channel: "Cora_Jobs",
             onPayload: (payload) => { payloads.push(payload); },
             logLabel: "[TEST]"
         });
         await listener.start();
 
-        // `LISTEN Rebase_Jobs` listens on `rebase_jobs`, and that is the name
+        // `LISTEN Cora_Jobs` listens on `cora_jobs`, and that is the name
         // the server reports.
-        handlers.notification({ channel: "rebase_jobs", payload: "x" });
+        handlers.notification({ channel: "cora_jobs", payload: "x" });
         await Promise.resolve();
 
         expect(payloads).toEqual(["x"]);

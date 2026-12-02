@@ -360,7 +360,7 @@ function refusalOf(read: () => unknown): { code?: string; message: string } {
  * (`tokensValidAfter`, `pendingEmail`, …) are served as before.
  *
  * The side tables (refresh, reset and magic-link tokens, MFA factors and
- * challenges, recovery codes, identities) are `rebase-internal` and no door
+ * challenges, recovery codes, identities) are `corabase-internal` and no door
  * serves them.
  */
 describe("every column auth owns, through every door", () => {

@@ -40,8 +40,8 @@ export function patchPgNumericToNumber(tables: Record<string, unknown>): void {
         // sharing a table object) must not stack wrappers.
         // A mark on the column itself, not a module-level set, so a second copy
         // of this module loaded in the same process sees it too.
-        if (Object.hasOwn(column, "__rebaseNumericPatched")) return;
-        Object.defineProperty(column, "__rebaseNumericPatched", { value: true });
+        if (Object.hasOwn(column, "__corabaseNumericPatched")) return;
+        Object.defineProperty(column, "__corabaseNumericPatched", { value: true });
 
         const toNumber = (value: unknown): unknown => {
             if (value === null || value === undefined) return value;

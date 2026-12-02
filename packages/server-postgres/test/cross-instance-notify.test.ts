@@ -4,7 +4,7 @@ import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals
  * What a write costs on the cross-instance channel when change capture is off.
  *
  * Without CDC, each instance announces its own writes on
- * `rebase_entity_changes` and every other instance refetches its subscribers.
+ * `cora_entity_changes` and every other instance refetches its subscribers.
  * Two costs had nothing to show for them:
  *
  * - **A read per notification on every receiving instance.** The handler
@@ -108,7 +108,7 @@ describe("a bulk save on one instance", () => {
         services.push(writer, reader);
 
         for (let i = 0; i < 1000; i++) {
-            await writer.notifyUpdate("posts", String(i), { _rebase_invalidated: true });
+            await writer.notifyUpdate("posts", String(i), { _corabase_invalidated: true });
         }
         await settle();
 
@@ -147,10 +147,10 @@ describe("a bulk save on one instance", () => {
         const { service } = createService(wire);
         services.push(service);
 
-        await service.notifyUpdate("posts", "42", { _rebase_invalidated: true });
+        await service.notifyUpdate("posts", "42", { _corabase_invalidated: true });
         await settle();
 
         expect(wire.payloads).toHaveLength(1);
-        expect(Object.keys(JSON.parse(wire.payloads[0])).sort()).toEqual(["db", "eid", "p", "sid"]);
+        expect(Object.keys(JSON.parse(wire.payloads[0])).sort()).toEqual(["db", "dual", "eid", "p", "sid"]);
     });
 });

@@ -365,7 +365,7 @@ export async function backupCommand(rawArgs: string[]): Promise<void> {
     // rows it cannot see and starts leaving them out — an exit-0 backup that
     // is quietly short. Anyone choosing that should know they chose it.
     const rowSecurity = args["--enable-row-security"]
-        ? { uid: "rebase-db-backup", roles: [args["--row-security-role"] || "admin"] }
+        ? { uid: "corabase-db-backup", roles: [args["--row-security-role"] || "admin"] }
         : undefined;
 
     if (rowSecurity) {
@@ -707,7 +707,7 @@ export async function restoreCommand(rawArgs: string[]): Promise<void> {
             if (!storage) throw new BackupToolError("Could not resolve storage for the given URL.");
             const key = backupArg.replace(/^(s3|gs):\/\/[^/]+\//, "");
             const bucket = backupArg.replace(/^(s3|gs):\/\/([^/]+)\/.*$/, "$2");
-            const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-restore-"));
+            const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-restore-"));
             localFile = path.join(tmpDir, path.basename(key));
             cleanupTemp = true;
             // Streamed to disk: buffered, a dump was held twice in memory and

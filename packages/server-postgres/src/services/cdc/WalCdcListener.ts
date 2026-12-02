@@ -281,7 +281,10 @@ export class WalCdcListener {
 
             // Unique per connection: two instances, or a reconnect racing the
             // server's cleanup of the last one, never collide.
-            const slot = `rebase_cdc_${randomBytes(8).toString("hex")}`;
+            // Named after the publication it streams (`cora_cdc_…`), so a
+            // slot streaming the pre-rename publication carries that one's
+            // prefix and keeps it from being dropped (see `adoptLegacyPublication`).
+            const slot = `${publication}_${randomBytes(8).toString("hex")}`;
             await this.withTimeout(
                 client.query(`CREATE_REPLICATION_SLOT ${slot} TEMPORARY LOGICAL pgoutput NOEXPORT_SNAPSHOT`),
                 this.options.slotTimeoutMs ?? DEFAULT_SLOT_TIMEOUT_MS,

@@ -15,7 +15,9 @@ import { WebSocket } from "ws";
 import type { ChannelBus, ChannelBusFrame, ChannelBusHandler } from "../src/services/channel-bus";
 import { MemoryChannelBus, frameByteLength, isChannelBusInstance } from "../src/services/channel-bus";
 import {
+    CHANNEL_BUS_NOTIFY_CHANNEL,
     FrameAssembler,
+    LEGACY_CHANNEL_BUS_NOTIFY_CHANNEL,
     parseChannelBusFrame,
     parseChannelBusPayload,
     parsePart,
@@ -28,6 +30,7 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { resolveChannelBusSetting, createChannelBus } from "../src/services/channel-bus";
 import type { RealtimeClientSocket } from "../src/services/realtimeService";
 import { answerStatements, queryResult, spiedDrizzle } from "./helpers/spg-a-db";
+import { isDualSentCopy } from "../src/services/pg-notify-listener";
 
 jest.mock("../src/services/dataService", () => ({
     DataService: jest.fn().mockImplementation(() => ({
@@ -886,18 +889,25 @@ describe("Postgres bus — notify coalescing", () => {
 });
 
 describe("Postgres bus — frames over the NOTIFY ceiling", () => {
-    /** A bus whose every statement is recorded with all its notify payloads. */
+    /**
+     * A bus whose every statement is recorded with its notify payloads: those
+     * on the bus channel in `statements`, the copies on its pre-rename name in
+     * `legacy`.
+     */
     function createBus(batchWindowMs?: number) {
         const statements: string[][] = [];
+        const legacy: string[][] = [];
         const dialect = new PgDialect();
         const { db, execute } = spiedDrizzle();
         answerStatements(execute, async (query) => {
             const { params } = dialect.sqlToQuery(query);
             // pg_notify(channel, payload), pairwise.
-            statements.push(params.filter((_, i) => i % 2 === 1).map(String));
+            const pairs = params.flatMap((p, i) => (i % 2 === 0 ? [[String(p), String(params[i + 1])] as const] : []));
+            statements.push(pairs.filter(([channel]) => channel === CHANNEL_BUS_NOTIFY_CHANNEL).map(([, payload]) => payload));
+            legacy.push(pairs.filter(([channel]) => channel === LEGACY_CHANNEL_BUS_NOTIFY_CHANNEL).map(([, payload]) => payload));
             return queryResult();
         });
-        return { bus: new PostgresChannelBus(db, "postgres://unused", { batchWindowMs }), statements };
+        return { bus: new PostgresChannelBus(db, "postgres://unused", { batchWindowMs }), statements, legacy };
     }
 
     /** A ~10 KB game state, with characters that take more than one byte. */
@@ -916,7 +926,7 @@ describe("Postgres bus — frames over the NOTIFY ceiling", () => {
     }
 
     it("sends a frame too large for one notification in parts, in one statement, each under the ceiling", async () => {
-        const { bus, statements } = createBus(20);
+        const { bus, statements, legacy } = createBus(20);
         const frame = bigFrame();
         await bus.publish(frame);
 
@@ -926,6 +936,10 @@ describe("Postgres bus — frames over the NOTIFY ceiling", () => {
             expect(Buffer.byteLength(payload, "utf8")).toBeLessThanOrEqual(PG_NOTIFY_MAX_PAYLOAD_BYTES);
         }
         expect(receive(new FrameAssembler(), statements[0])).toEqual([frame]);
+        // The same parts on the pre-rename channel, marked as copies: an
+        // instance of 0.41 reassembles them, one of this version skips them.
+        expect(receive(new FrameAssembler(), legacy[0])).toEqual([frame]);
+        expect(legacy[0].every(isDualSentCopy)).toBe(true);
         await bus.stop();
     });
 

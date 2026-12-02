@@ -248,7 +248,7 @@ ALTER TABLE "public"."product_locales" ADD CONSTRAINT "product_locales_product_i
 ALTER TABLE "public"."tickets" ADD CONSTRAINT "tickets_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "public"."customers" ("id") ON DELETE SET NULL;
 
 -- Row Level Security Policies
-DO $rebase_admin_role$
+DO $cora_admin_role$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cora_admin') THEN
         CREATE ROLE cora_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
@@ -259,7 +259,7 @@ EXCEPTION
         RAISE EXCEPTION 'Corabase writes its server-or-admin policies TO cora_admin, which does not exist, and % may not create it.', current_user
             USING HINT = 'Run CREATE ROLE cora_admin NOLOGIN; as an administrator, or declare database({ rls: { adminPolicies: "public" } }) (CORABASE_RLS_ADMIN_POLICIES=public) to write them TO public.';
 END
-$rebase_admin_role$;
+$cora_admin_role$;
 
 DROP POLICY IF EXISTS "authors_select_841c287_ar_61f0370c" ON "public"."authors";
 DROP POLICY IF EXISTS "authors_select_841c287" ON "public"."authors";

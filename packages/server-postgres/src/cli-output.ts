@@ -16,7 +16,7 @@
  *
  * A CLI's report *is* its return value. It goes to the terminal unconditionally
  * and unadorned. `packages/cli` has always written its output this way; this is
- * the same three functions for the plugin CLI that `rebase` delegates to.
+ * the same three functions for the plugin CLI that `cora` delegates to.
  *
  * `logger` still belongs in this package's *runtime* — a request handler has no
  * terminal and its lines want levels, timestamps and redaction. The rule is the
@@ -53,7 +53,7 @@ export const wantsStack = (): boolean => parseEnvBoolean(process.env.CORABASE_DE
  * An error as a person reads it: its message, and its stack only under
  * `--debug`.
  *
- * The rule `rebase` itself follows (`bin/rebase.js`). These commands run in a
+ * The rule `cora` itself follows (its launcher, `packages/cli/bin`). These commands run in a
  * child process the launcher's handler never sees, so a syntax error in a
  * collection file reached the terminal as `Doctor failed CollectionConfigError:`
  * followed by twenty frames of loader internals, under a sentence that already

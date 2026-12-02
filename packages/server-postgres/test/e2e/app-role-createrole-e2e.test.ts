@@ -146,7 +146,7 @@ describe.each([
 
             // What the operator is told to run, run by an administrator, on this major.
             const instructions = (error as AppRoleSetupError).instructions;
-            await admin.query(instructions.slice(instructions.indexOf("DO $rebase_role$")));
+            await admin.query(instructions.slice(instructions.indexOf("DO $cora_role$")));
             await ensureAppRole(runSql, []);
             await other.query("BEGIN");
             await other.query(`SELECT set_config('role', '${CORABASE_USER_ROLE}', true)`);

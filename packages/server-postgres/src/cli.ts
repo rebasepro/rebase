@@ -187,7 +187,7 @@ function childScriptError(what: string, reason: "script" | "tsx"): string {
 /**
  * Whether this process can run the generators itself — that is, whether it
  * runs under tsx, the interpreter the project's table files need (see
- * {@link resolveChildScript}). `rebase` always starts the driver that way when
+ * {@link resolveChildScript}). `cora` always starts the driver that way when
  * tsx is installed, which a scaffold guarantees; a driver started with plain
  * `node` keeps the child process, which brings its own tsx.
  */
@@ -380,7 +380,7 @@ async function refuseProvisionedWithoutHistory(databaseUrl: string): Promise<voi
     const [message, ...detail] = problem.split("\n");
     outError(chalk.red(`  ✗ ${message}`));
     for (const line of detail) {
-        outError(line.startsWith("  rebase ") ? `    ${chalk.bold.green(line.trim())}` : chalk.gray(line ? `    ${line}` : ""));
+        outError(line.startsWith("  cora ") || line.startsWith("  rebase ") ? `    ${chalk.bold.green(line.trim())}` : chalk.gray(line ? `    ${line}` : ""));
     }
     throw new CommandStopped("The database was provisioned without migrations.");
 }
@@ -797,7 +797,7 @@ async function dbSchemaCommand(
             const newestMigrationFile = path.join(migrationsPath, newestSql);
             const finished = await finishNewMigration(newestMigrationFile, async () => {
                 // Make CREATE SCHEMA idempotent so it doesn't conflict with
-                // --revisions-schema (Atlas pre-creates the rebase schema
+                // --revisions-schema (Atlas pre-creates the cora schema
                 // for its revision table before running migrations).
                 let migrationContent = fs.readFileSync(newestMigrationFile, "utf-8");
                 migrationContent = migrationContent.replace(
@@ -1608,9 +1608,9 @@ async function ensureAuthSchemaAndFunctions(databaseUrl: string): Promise<void> 
             // covers the schema Atlas puts its revision table in
             // (`--revisions-schema cora`). That used to need a separate,
             // deliberately migration-stream-excluded statement here, because the
-            // helper functions lived in `auth` and creating `rebase` from the
-            // preamble would have made Atlas plan a DROP for it. The generator
-            // now always declares `rebase` in the desired schema, so there is
+            // helper functions lived in `auth` and creating the framework's schema
+            // from the preamble would have made Atlas plan a DROP for it. The
+            // generator now always declares `cora` in the desired schema, so there is
             // nothing to keep out.
             await client.query(rlsBootstrapSql());
         });
@@ -1758,7 +1758,7 @@ async function ensureRlsUserRole(databaseUrl: string, schemaDir: string): Promis
     // change has already landed at this point, so failing the command implies a
     // rollback that did not happen. What is actually lost is the role
     // provisioning, and the message says so and how to finish it by hand.
-    // No `auth`: the RLS helpers live in `rebase` now, and a schema the
+    // No `auth`: the RLS helpers live in `cora` now, and a schema the
     // framework no longer creates must not be granted on — on a Supabase
     // database that would hand the end-user role USAGE on their auth schema.
     const schemas = ["public", "cora"];
@@ -2917,7 +2917,7 @@ async function runAtlas(
     // The managed database is one session every connection shares, so the
     // `search_path` Atlas gives the connection it creates its revisions table
     // on is never applied, and the table lands in `public` while Atlas reads it
-    // from `rebase`. Made here, qualified, Atlas finds it where it looks — see
+    // from `cora`. Made here, qualified, Atlas finds it where it looks — see
     // `schema/atlas-revisions.ts`.
     if (managedDatabase() && readsRevisions(domain, args)) await ensureAtlasRevisionsTable(databaseUrl);
 
@@ -3195,7 +3195,7 @@ async function schemaCommand(
     // function with a synthesised argv, and none of them can carry `--help`.
     if (subcommand && (rawArgs.includes("--help") || rawArgs.includes("-h"))) {
         out("");
-        out(chalk.bold(`  rebase schema ${subcommand}`));
+        out(chalk.bold(`  cora schema ${subcommand}`));
         out(chalk.gray("  Run `cora schema --help` for the full page — this is the driver's own entry point."));
         out("");
         return;

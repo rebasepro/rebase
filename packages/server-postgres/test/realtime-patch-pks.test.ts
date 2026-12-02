@@ -154,7 +154,7 @@ isUUID: false }]);
         rowsRead = [{ sku: "ABC-1", label: "Widget" }];
 
         await realtimeService.notifyUpdate(
-            "sku_items", "ABC-1", { _rebase_invalidated: true }, undefined, false
+            "sku_items", "ABC-1", { _corabase_invalidated: true }, undefined, false
         );
         // The refetch is debounced behind a timer, and its body awaits the read.
         await jest.advanceTimersByTimeAsync(500);

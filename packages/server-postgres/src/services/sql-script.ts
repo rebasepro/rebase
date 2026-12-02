@@ -796,7 +796,7 @@ export const SQL_CURSOR_BATCH_ROWS = 1000;
  */
 const SQL_CURSOR_IDLE_TIMEOUT_MS = 60_000;
 
-const SQL_CURSOR_NAME = "rebase_sql_export";
+const SQL_CURSOR_NAME = "cora_sql_export";
 
 /**
  * One `FETCH`, read message by message as {@link ScriptRun} reads a script:

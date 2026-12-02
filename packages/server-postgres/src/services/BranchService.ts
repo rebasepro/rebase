@@ -218,7 +218,8 @@ const BRANCHES_TABLE = "cora.branches";
  * What a branch database's comment starts with: the rest is the main database
  * whose `cora.branches` registers it. Written between `CREATE DATABASE` and
  * the registry row, so a database a crash left without its row still says
- * whose it is.
+ * whose it is. Frozen: existing branch databases carry it, and it is how they
+ * are found again.
  */
 const BRANCH_HOME_COMMENT_PREFIX = "rebase:branch-of:";
 

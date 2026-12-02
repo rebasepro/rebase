@@ -131,7 +131,7 @@ describe("the payload of a row too wide for pg_notify", () => {
             ${buildCdcTriggerSql("public", "members")}
         `);
         const payloads: string[] = [];
-        await db.listen("rebase_cdc", payload => { payloads.push(payload); });
+        await db.listen("cora_cdc", payload => { payloads.push(payload); });
 
         await db.query("INSERT INTO members VALUES ('p1', 'bob', $1)", ["x".repeat(9000)]);
         for (let i = 0; i < 50 && payloads.length === 0; i++) await new Promise(resolve => setTimeout(resolve, 10));

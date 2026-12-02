@@ -5,7 +5,7 @@ import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals
  * dialling a database it could not reach at boot.
  *
  * Without change capture (`REALTIME_CDC=off`, or a role that cannot create
- * triggers), writes cross instances on `rebase_entity_changes`, through a
+ * triggers), writes cross instances on `cora_entity_changes`, through a
  * LISTEN connection of the realtime service's own. That connection had no
  * heartbeat: once an idle-flow timeout on a load balancer or a NAT dropped it
  * without a FIN or an RST, it fired no `error` and no `end`, and every write
@@ -201,7 +201,7 @@ describe("RealtimeService's cross-instance listener", () => {
 
         expect(clients).toHaveLength(1);
         expect(clients[0].options).toMatchObject({ keepAlive: true });
-        expect(clients[0].query).toHaveBeenCalledWith("LISTEN rebase_entity_changes");
+        expect(clients[0].query).toHaveBeenCalledWith("LISTEN cora_entity_changes");
         expect(service.health()).toEqual([{ name: "cross-instance", connected: true }]);
     });
 
@@ -226,7 +226,7 @@ describe("RealtimeService's cross-instance listener", () => {
         await flush();
 
         expect(clients).toHaveLength(2);
-        expect(clients[1].query).toHaveBeenCalledWith("LISTEN rebase_entity_changes");
+        expect(clients[1].query).toHaveBeenCalledWith("LISTEN cora_entity_changes");
         expect(service.health()).toEqual([{ name: "cross-instance", connected: true }]);
 
         jest.advanceTimersByTime(350);
@@ -249,7 +249,7 @@ describe("RealtimeService's cross-instance listener", () => {
         jest.advanceTimersByTime(3_000);
         await flush();
         expect(clients).toHaveLength(3);
-        expect(clients[2].query).toHaveBeenCalledWith("LISTEN rebase_entity_changes");
+        expect(clients[2].query).toHaveBeenCalledWith("LISTEN cora_entity_changes");
         expect(service.health()).toEqual([{ name: "cross-instance", connected: true }]);
     });
 
@@ -271,12 +271,12 @@ describe("RealtimeService's cross-instance listener", () => {
 
         // Its own sid: already delivered locally when the write was made.
         const ownSid = Reflect.get(service, "instanceId") as string;
-        notify?.({ channel: "rebase_entity_changes", payload: JSON.stringify({ sid: ownSid, p: "posts", eid: "1", db: null }) });
+        notify?.({ channel: "cora_entity_changes", payload: JSON.stringify({ sid: ownSid, p: "posts", eid: "1", db: null }) });
         jest.advanceTimersByTime(350);
         await flush();
         expect(ws.send).not.toHaveBeenCalled();
 
-        notify?.({ channel: "rebase_entity_changes", payload: JSON.stringify({ sid: "inst_other", p: "posts", eid: "1", db: null }) });
+        notify?.({ channel: "cora_entity_changes", payload: JSON.stringify({ sid: "inst_other", p: "posts", eid: "1", db: null }) });
         await flush();
         jest.advanceTimersByTime(350);
         await flush();
@@ -284,6 +284,26 @@ describe("RealtimeService's cross-instance listener", () => {
         expect(framesFor("list").map(f => f.type)).toEqual(["collection_update"]);
         expect(framesFor("one")).toHaveLength(1);
         expect(Reflect.get(service, "foreignInstanceSeen")).toBe(true);
+    });
+
+    it("hears an instance of 0.41 on the pre-rename channel, and skips this version's copies there", async () => {
+        await service.startListening("postgres://localhost/db");
+        await subscribe();
+        expect(clients[0].query).toHaveBeenCalledWith("LISTEN rebase_entity_changes");
+        const notify = clients[0].handlers.notification;
+
+        // A copy of what another instance of this version also sent on cora_entity_changes.
+        notify?.({ channel: "rebase_entity_changes", payload: JSON.stringify({ sid: "inst_new", p: "posts", eid: "1", db: null, dual: 1 }) });
+        jest.advanceTimersByTime(350);
+        await flush();
+        expect(ws.send).not.toHaveBeenCalled();
+
+        // An instance of 0.41 announces only there, unmarked.
+        notify?.({ channel: "rebase_entity_changes", payload: JSON.stringify({ sid: "inst_old", p: "posts", eid: "1", db: null }) });
+        await flush();
+        jest.advanceTimersByTime(350);
+        await flush();
+        expect(framesFor("list").map(f => f.type)).toEqual(["collection_update"]);
     });
 
     it("lets go of the connection when it stops listening", async () => {

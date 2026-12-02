@@ -23,7 +23,7 @@ import { RLS_BOOTSTRAP_STATEMENTS } from "../src/schema/rls-bootstrap-sql";
  * the one it began on. Session locks live on their connection until it unlocks
  * them; transaction locks go at commit.
  */
-const KEY = "hashtext('rebase_auth_functions_init')";
+const KEY = "hashtext('cora_auth_functions_init')";
 
 function pooledDb() {
     let nextConnection = 0;

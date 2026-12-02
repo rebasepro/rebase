@@ -89,7 +89,7 @@ export async function ensureHistoryTableExists(db: HistoryDb, options: BootLockO
     let entryFormat: 1 | 2;
 
     try {
-        // Create the rebase schema (idempotent — may already exist from auth init)
+        // Create the cora schema (idempotent — may already exist from auth init)
         await db.execute(sql`CREATE SCHEMA IF NOT EXISTS cora`);
 
         await db.execute(sql`

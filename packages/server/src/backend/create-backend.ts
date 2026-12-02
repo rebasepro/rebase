@@ -5185,7 +5185,7 @@ async function buildCorabaseBackend(options: CorabaseBackendOptions, announcemen
         });
 
         // ── Cross-replica live catalog & DDL reload (PostgreSQL LISTEN/NOTIFY) ─
-        // Subscribe to `rebase_schema_changed` so DDL (in introspected mode)
+        // Subscribe to `cora_schema_changed` so DDL (in introspected mode)
         // and catalog mutations (storage policies, webhooks, roles, DB crons)
         // propagate across peer replicas without restarting.
         // Best-effort: silently skipped on embedded PGlite or pooled-only URLs.

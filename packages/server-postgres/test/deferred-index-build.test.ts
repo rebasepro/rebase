@@ -32,7 +32,7 @@ const fakeSession = (log: string[], options: { failCreate?: boolean; claimed?: S
         async query<T>(sql: string): Promise<{ rows: T[] }> {
             log.push(sql.replace(/\s+/g, " ").trim().slice(0, 60));
             if (sql.includes("pg_try_advisory_lock")) {
-                const key = /rebase_fk_index:([^']+)'/.exec(sql)![1];
+                const key = /(?:cora|rebase)_fk_index:([^']+)'/.exec(sql)![1];
                 return { rows: [{ claimed: !options.claimed?.has(key) }] as T[] };
             }
             if (sql.startsWith("CREATE INDEX")) {
@@ -69,8 +69,9 @@ describe("buildDeferredIndexes", () => {
         expect(outcome.skipped).toEqual([{ index: "public.a_ix_0000001", reason: "another instance is building it" }]);
         expect(outcome.built).toEqual(["public.b_ix_0000002"]);
         expect(log.filter(l => l.startsWith("CREATE INDEX"))).toHaveLength(1);
-        // Released after its build, so a later boot can claim it again.
-        expect(log.filter(l => l.includes("pg_advisory_unlock"))).toHaveLength(1);
+        // Released after its build, so a later boot can claim it again: the
+        // claim, and the one under its pre-rename key that an instance of 0.41 takes.
+        expect(log.filter(l => l.includes("pg_advisory_unlock"))).toHaveLength(2);
     });
 
     it("records a failure and moves on, without throwing", async () => {

@@ -216,7 +216,7 @@ export class WriteTransactionScope implements AmbientTransaction {
  * store: the copy that opened a transaction and the copy whose code asks for it
  * are not guaranteed to be the same.
  */
-const STORAGE_SLOT = Symbol.for("rebase.postgres.writeTransactionScope");
+const STORAGE_SLOT = Symbol.for("corabase.postgres.writeTransactionScope");
 const storage: AsyncLocalStorage<WriteTransactionScope | undefined> =
     ((globalThis as Record<symbol, unknown>)[STORAGE_SLOT] ??=
         new AsyncLocalStorage<WriteTransactionScope | undefined>()) as AsyncLocalStorage<WriteTransactionScope | undefined>;

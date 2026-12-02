@@ -249,15 +249,15 @@ export function trackPoolDemand(
  * schema this framework chose rather than to one Postgres inferred.
  *
  * Postgres defaults `search_path` to `"$user", public`: the *first* candidate
- * is a schema named after the connecting role. Corabase creates a schema called
- * `rebase` (auth, history, api keys), and every template, compose file and
- * deployment doc names the database role `rebase` too — so `$user` resolves to
- * a schema that exists, and every unqualified statement lands there instead of
- * in `public`. The generated Drizzle schema emits bare `pgTable("posts", …)`
+ * is a schema named after the connecting role. Corabase creates a schema of its
+ * own (`cora` now, `rebase` before 0.40: auth, history, api keys), and every
+ * template, compose file and deployment doc once named the database role
+ * after it — so `$user` resolved to a schema that exists, and every
+ * unqualified statement landed there instead of in `public`. The generated Drizzle schema emits bare `pgTable("posts", …)`
  * for any collection without an explicit `schema`, which makes the *runtime's*
  * own reads and writes unqualified; a developer's raw `corabase.sql(...)`, the
  * Studio SQL editor and any hand-written migration are unqualified too. The
- * result is collection tables created in, and served from, `rebase`.
+ * result is collection tables created in, and served from, that schema.
  *
  * Drizzle cannot express the fix on its side: `pgSchema("public")` throws by
  * design ("just use pgTable() instead"), so there is no way to emit a

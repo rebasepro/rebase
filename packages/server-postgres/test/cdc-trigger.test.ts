@@ -4,6 +4,7 @@ import {
     provisionTriggerCdc,
     refreshInstalledCdcFunction,
     CDC_CHANNEL,
+    LEGACY_CDC_CHANNEL,
     CDC_ROW_COMPAT_MS,
     CDC_STATEMENT_FUNCTION,
     CDC_STATEMENT_TRIGGERS,
@@ -18,12 +19,15 @@ import { FixtureTableRegistry } from "./helpers/tables";
 import { spiedDrizzle } from "./helpers/spg-a-db";
 
 describe("CDC trigger SQL", () => {
-    it("creates the rebase schema and both CREATE OR REPLACE trigger functions on the channel", () => {
+    it("creates the cora schema and both CREATE OR REPLACE trigger functions, announcing on the channel and its pre-rename name", () => {
         const sql = buildCdcFunctionSql();
         expect(sql).toContain("CREATE SCHEMA IF NOT EXISTS cora");
         expect(sql).toContain(`CREATE OR REPLACE FUNCTION ${CDC_TRIGGER_FUNCTION}()`);
         expect(sql).toContain(`CREATE OR REPLACE FUNCTION ${CDC_STATEMENT_FUNCTION}()`);
-        expect(sql).toContain(`pg_notify('${CDC_CHANNEL}'`);
+        // Every notification goes to both channels: an instance of 0.41 still
+        // running beside this one listens on the old one.
+        expect(sql).toContain(`unnest(ARRAY['${CDC_CHANNEL}', '${LEGACY_CDC_CHANNEL}']) AS notify_to`);
+        expect(sql).not.toMatch(/pg_notify\('/);
         // Overflow guard so a wide row can never abort the write.
         expect(sql).toContain("octet_length");
         expect(sql).toContain("'truncated', true");
@@ -40,10 +44,10 @@ describe("CDC trigger SQL", () => {
         for (const name of [CDC_TRIGGER_NAME, ...CDC_STATEMENT_TRIGGERS.map((t) => t.name)]) {
             expect(sql).toContain(`DROP TRIGGER IF EXISTS "${name}" ON "public"."posts"`);
         }
-        expect(sql).toContain(`CREATE TRIGGER "rebase_cdc_insert" AFTER INSERT ON "public"."posts" REFERENCING NEW TABLE AS rebase_cdc_new FOR EACH STATEMENT EXECUTE FUNCTION ${CDC_STATEMENT_FUNCTION}('id');`);
-        expect(sql).toContain(`CREATE TRIGGER "rebase_cdc_update" AFTER UPDATE ON "public"."posts" REFERENCING NEW TABLE AS rebase_cdc_new FOR EACH STATEMENT`);
-        expect(sql).toContain(`CREATE TRIGGER "rebase_cdc_delete" AFTER DELETE ON "public"."posts" REFERENCING OLD TABLE AS rebase_cdc_old FOR EACH STATEMENT`);
-        expect(sql).toContain(`CREATE TRIGGER "rebase_cdc_truncate" AFTER TRUNCATE ON "public"."posts" FOR EACH STATEMENT`);
+        expect(sql).toContain(`CREATE TRIGGER "cora_cdc_insert" AFTER INSERT ON "public"."posts" REFERENCING NEW TABLE AS cora_cdc_new FOR EACH STATEMENT EXECUTE FUNCTION ${CDC_STATEMENT_FUNCTION}('id');`);
+        expect(sql).toContain(`CREATE TRIGGER "cora_cdc_update" AFTER UPDATE ON "public"."posts" REFERENCING NEW TABLE AS cora_cdc_new FOR EACH STATEMENT`);
+        expect(sql).toContain(`CREATE TRIGGER "cora_cdc_delete" AFTER DELETE ON "public"."posts" REFERENCING OLD TABLE AS cora_cdc_old FOR EACH STATEMENT`);
+        expect(sql).toContain(`CREATE TRIGGER "cora_cdc_truncate" AFTER TRUNCATE ON "public"."posts" FOR EACH STATEMENT`);
         expect(sql).not.toContain("FOR EACH ROW");
     });
 
@@ -241,7 +245,7 @@ describe("provisionTriggerCdc", () => {
         });
 
         const withOne = (patch: Partial<TriggerRow>): TriggerRow[] =>
-            currentTriggers("id").map((t) => (t.name === "rebase_cdc_update" ? { ...t, ...patch } : t));
+            currentTriggers("id").map((t) => (t.name === "cora_cdc_update" ? { ...t, ...patch } : t));
 
         it.each([
             ["disabled by hand", withOne({ enabled: "D" })],
@@ -251,14 +255,14 @@ describe("provisionTriggerCdc", () => {
             ["firing BEFORE", withOne({ type: 18 })],
             ["carrying a WHEN clause", withOne({ qualified: true })],
             ["capturing no transition table", withOne({ newTable: null })],
-            ["missing", currentTriggers("id").filter((t) => t.name !== "rebase_cdc_truncate")]
+            ["missing", currentTriggers("id").filter((t) => t.name !== "cora_cdc_truncate")]
         ])("re-attaches a set with one trigger %s", async (_label, triggers) => {
             const { run, calls } = captureRunner({ "public.posts": { columns: idColumn, triggers } });
             await provisionTriggerCdc(run, [{ schema: "public", table: "posts" }]);
 
             const ddl = calls.filter((c) => /DROP TRIGGER|CREATE TRIGGER/.test(c));
             expect(ddl).toHaveLength(1);
-            expect(ddl[0]).toContain(`DROP TRIGGER IF EXISTS "rebase_cdc_update" ON "public"."posts"`);
+            expect(ddl[0]).toContain(`DROP TRIGGER IF EXISTS "cora_cdc_update" ON "public"."posts"`);
             expect(ddl[0].match(/CREATE TRIGGER/g)).toHaveLength(4);
             expect(ddl[0]).toContain(`EXECUTE FUNCTION ${CDC_STATEMENT_FUNCTION}('id');`);
             // With a lock budget: a held table costs live traffic a second, not
@@ -349,7 +353,7 @@ describe("provisionTriggerCdc", () => {
                 expect(second.installed).toHaveLength(2);
 
                 // Switched off by hand: the next boot switches it back on.
-                await db.exec(`ALTER TABLE public.posts DISABLE TRIGGER "rebase_cdc_update"`);
+                await db.exec(`ALTER TABLE public.posts DISABLE TRIGGER "cora_cdc_update"`);
                 calls.length = 0;
                 await provisionTriggerCdc(run, tables);
                 expect(calls.filter((c) => /CREATE TRIGGER/.test(c)).map((c) => /ON "public"\."(\w+)"/.exec(c)?.[1]))
@@ -377,7 +381,7 @@ describe("provisionTriggerCdc", () => {
                 expect(rewritten[0]).not.toContain(`CREATE OR REPLACE FUNCTION ${CDC_STATEMENT_FUNCTION}()`);
                 // The window the conversion opened is kept by the boots after it.
                 const { rows: fn } = await db.query<{ src: string }>(
-                    "SELECT prosrc AS src FROM pg_proc WHERE proname = 'rebase_cdc_notify_statement'"
+                    "SELECT prosrc AS src FROM pg_proc WHERE proname = 'cora_cdc_notify_statement'"
                 );
                 const until = /compat_until CONSTANT timestamptz := '([^']*)'/.exec(fn[0].src)?.[1];
                 expect(Date.parse(until ?? "")).toBeGreaterThan(Date.now());

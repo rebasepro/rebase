@@ -9,6 +9,7 @@
  * No side effects beyond `SELECT`. Introspection reads a database it does not
  * own — it must never `ANALYZE`, create a temp table, or otherwise write.
  */
+import { CDC_TRIGGER_NAMES_SQL } from "../services/cdc/cdc-names";
 import type {
     TableRow,
     TableColumn,
@@ -354,6 +355,8 @@ export const DATABASE_OBJECTS_QUERY = `
     JOIN pg_class c ON c.oid = tg.tgrelid
     JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = $1 AND NOT tg.tgisinternal
+      -- Change capture's own triggers, under either name: Corabase's, not the schema's.
+      AND tg.tgname NOT IN (${CDC_TRIGGER_NAMES_SQL})
     UNION ALL
     SELECT 'extension', e.extname, NULL, NULL
     FROM pg_extension e

@@ -63,7 +63,7 @@ const LINE_CHECKS: Record<DriverDbSubcommand, (args: string[]) => void> = {
  * Throw what the driver would say of a `cora db …` line it refuses on its
  * flags, before it would connect: an option the command does not take, and
  * the checks `db backup` and `db restore` make of their own line (a stray
- * word, a pattern that leaves out the rebase schema).
+ * word, a pattern that leaves out the cora schema).
  *
  * Reads no environment and opens nothing, so it is safe to run before a
  * database exists.

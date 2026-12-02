@@ -36,13 +36,21 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { logger } from "@corabase/server";
-import { PgNotifyListener, type PgNotifyListenerStatus } from "../pg-notify-listener";
+import { DUAL_SENT_FIELD, PgNotifyListener, isDualSentCopy, type PgNotifyListenerStatus } from "../pg-notify-listener";
 import { ChannelBus, ChannelBusFrame, ChannelBusHandler, frameByteLength } from "./ChannelBus";
 import { unref } from "@corabase/utils";
 import type { PgSqlDatabase } from "../../interfaces";
 
 /** NOTIFY channel carrying channel-bus frames. */
-export const CHANNEL_BUS_NOTIFY_CHANNEL = "rebase_channel_bus";
+export const CHANNEL_BUS_NOTIFY_CHANNEL = "cora_channel_bus";
+
+/**
+ * The channel before the rename to Corabase. Every frame is published on it
+ * too, marked {@link DUAL_SENT_FIELD}, and it is listened on, so instances of
+ * 0.41 and earlier and of this version hear each other during a rolling
+ * deploy. Removed once no such instance can remain.
+ */
+export const LEGACY_CHANNEL_BUS_NOTIFY_CHANNEL = "rebase_channel_bus";
 
 /**
  * Postgres refuses a NOTIFY payload of 8000 bytes or more. The margin below it
@@ -141,8 +149,11 @@ export class PostgresChannelBus implements ChannelBus {
         this.listener = new PgNotifyListener({
             connectionString: this.connectionString,
             channel: CHANNEL_BUS_NOTIFY_CHANNEL,
+            alsoChannels: [LEGACY_CHANNEL_BUS_NOTIFY_CHANNEL],
             logLabel: "[ChannelBus]",
-            onPayload: async (raw) => {
+            onPayload: async (raw, channel) => {
+                // A copy of what this version also sent on the new channel.
+                if (channel === LEGACY_CHANNEL_BUS_NOTIFY_CHANNEL && isDualSentCopy(raw)) return;
                 const part = parsePart(raw);
                 let payload = raw;
                 if (part) {
@@ -280,11 +291,11 @@ export class PostgresChannelBus implements ChannelBus {
     private async send(frames: ChannelBusFrame[]): Promise<void> {
         if (!frames.length) return;
         const payload = frames.length === 1
-            ? JSON.stringify(frames[0])
-            : JSON.stringify({ batch: frames });
+            ? JSON.stringify({ ...frames[0], [DUAL_SENT_FIELD]: 1 })
+            : JSON.stringify({ batch: frames, [DUAL_SENT_FIELD]: 1 });
 
         if (Buffer.byteLength(payload, "utf8") <= PG_NOTIFY_MAX_PAYLOAD_BYTES) {
-            await this.db.execute(sql`SELECT pg_notify(${CHANNEL_BUS_NOTIFY_CHANNEL}, ${payload})`);
+            await this.db.execute(sql`SELECT pg_notify(${CHANNEL_BUS_NOTIFY_CHANNEL}, ${payload}), pg_notify(${LEGACY_CHANNEL_BUS_NOTIFY_CHANNEL}, ${payload})`);
             return;
         }
 
@@ -295,7 +306,8 @@ export class PostgresChannelBus implements ChannelBus {
         this.ownPartIds.add(parts[0].id);
         // A frame whose own copy never comes back (the listener down) must not stay here.
         if (this.ownPartIds.size > 1000) this.ownPartIds.delete(this.ownPartIds.values().next().value!);
-        const notifies = parts.map(part => sql`pg_notify(${CHANNEL_BUS_NOTIFY_CHANNEL}, ${JSON.stringify({ part })})`);
+        const notifies = [CHANNEL_BUS_NOTIFY_CHANNEL, LEGACY_CHANNEL_BUS_NOTIFY_CHANNEL].flatMap(channel =>
+            parts.map(part => sql`pg_notify(${channel}, ${JSON.stringify({ part, [DUAL_SENT_FIELD]: 1 })})`));
         await this.db.execute(sql`SELECT ${sql.join(notifies, sql`, `)}`);
     }
 }

@@ -54,7 +54,7 @@ export interface RetentionOptions {
  * Decide which backups to delete under the given retention policy.
  *
  * Rules, applied in order:
- *  1. Objects whose key isn't a recognised rebase backup (no parseable
+ *  1. Objects whose key isn't a recognised Corabase backup (no parseable
  *     timestamp and no `createdAt`) are never selected — foreign files in a
  *     shared bucket are left untouched. With `database` set, neither is
  *     another database's backup.

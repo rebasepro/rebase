@@ -1,6 +1,13 @@
 import { logger } from "@corabase/server";
 import type { RawSqlRunner } from "../../security/rls-enforcement";
 import { BOOT_LOCK_ATTEMPTS, BOOT_LOCK_TIMEOUT_MS, isLockTimeout, sleep } from "../../schema/boot-ddl";
+import {
+    ALL_CDC_TRIGGER_NAMES,
+    CDC_STATEMENT_TRIGGER_NAMES,
+    CDC_TRIGGER_NAME,
+    CDC_TRIGGER_NAMES_SQL,
+    LEGACY_CDC_TRIGGER_NAMES
+} from "./cdc-names";
 
 /**
  * Trigger-based Change Data Capture (CDC).
@@ -11,7 +18,7 @@ import { BOOT_LOCK_ATTEMPTS, BOOT_LOCK_TIMEOUT_MS, isLockTimeout, sleep } from "
  * `wal_level=logical`, no replication privilege, no `REPLICA IDENTITY`), this
  * trigger-based fallback provides the same guarantee:
  *
- *   AFTER INSERT/UPDATE/DELETE/TRUNCATE statement trigger  →  pg_notify('rebase_cdc', payload)
+ *   AFTER INSERT/UPDATE/DELETE/TRUNCATE statement trigger  →  pg_notify('cora_cdc', payload)
  *
  * once per statement, naming the changed rows by key in batches of about a
  * thousand — a 1M-row UPDATE is ~1,000 notifications, where a row trigger sent
@@ -28,7 +35,21 @@ import { BOOT_LOCK_ATTEMPTS, BOOT_LOCK_TIMEOUT_MS, isLockTimeout, sleep } from "
  */
 
 /** Postgres NOTIFY channel carrying database-level change events. */
-export const CDC_CHANNEL = "rebase_cdc";
+export const CDC_CHANNEL = "cora_cdc";
+
+/**
+ * The channel before the rename to Corabase. The trigger functions announce
+ * every change on it too, so an instance of 0.41 or earlier still running
+ * beside this one — a rolling deploy, a rollback — keeps hearing changes
+ * after this version has re-attached the triggers. Nothing of this version
+ * listens on it. Removed once no such instance can remain.
+ */
+export const LEGACY_CDC_CHANNEL = "rebase_cdc";
+
+/** Both channels, as the SQL array the trigger functions notify through. */
+const NOTIFY_CHANNELS_SQL = `ARRAY['${CDC_CHANNEL}', '${LEGACY_CDC_CHANNEL}']`;
+/** `FROM` clause item naming each channel as `notify_to`. */
+const EACH_CHANNEL = `unnest(${NOTIFY_CHANNELS_SQL}) AS notify_to`;
 
 /**
  * Schema-qualified name of the row-level trigger function: one notification
@@ -36,7 +57,7 @@ export const CDC_CHANNEL = "rebase_cdc";
  * everywhere, and still what a partitioned or foreign table gets — see
  * {@link levelForRelkind}.
  */
-export const CDC_TRIGGER_FUNCTION = "cora.rebase_cdc_notify";
+export const CDC_TRIGGER_FUNCTION = "cora.cora_cdc_notify";
 
 /**
  * Schema-qualified name of the statement-level trigger function: one
@@ -47,10 +68,18 @@ export const CDC_TRIGGER_FUNCTION = "cora.rebase_cdc_notify";
  * it boots: a statement trigger calling it would then run a row trigger's body,
  * for every write, until the next boot of this version.
  */
-export const CDC_STATEMENT_FUNCTION = "cora.rebase_cdc_notify_statement";
+export const CDC_STATEMENT_FUNCTION = "cora.cora_cdc_notify_statement";
 
-/** Name of the per-table row-level trigger (unqualified — triggers are namespaced by table). */
-export const CDC_TRIGGER_NAME = "rebase_cdc_trigger";
+/**
+ * The two functions as 0.41 and earlier named them. A boot of this version
+ * re-attaches every table that still calls them to the functions above, and
+ * drops them once no trigger does; an instance of the older version that
+ * boots again puts them back, and the next boot of this one takes them away.
+ */
+export const LEGACY_CDC_TRIGGER_FUNCTION = "cora.rebase_cdc_notify";
+export const LEGACY_CDC_STATEMENT_FUNCTION = "cora.rebase_cdc_notify_statement";
+
+export { CDC_TRIGGER_NAME, LEGACY_CDC_TRIGGER_NAMES, CDC_TRIGGER_NAMES_SQL };
 
 /** How a table is instrumented: one notification per statement's ~1,000 rows, or one per row. */
 export type CdcTriggerLevel = "statement" | "row";
@@ -72,8 +101,15 @@ interface CdcTriggerSpec {
 }
 
 /** The transition tables the statement function reads. */
-const NEW_ROWS = "rebase_cdc_new";
-const OLD_ROWS = "rebase_cdc_old";
+const NEW_ROWS = "cora_cdc_new";
+const OLD_ROWS = "cora_cdc_old";
+
+/**
+ * The transition tables 0.41's triggers declare. The function they call reads
+ * its rows by these names, so the pre-rename statement function keeps them
+ * when it is given this version's body.
+ */
+const LEGACY_TRANSITION_TABLES = { newRows: "rebase_cdc_new", oldRows: "rebase_cdc_old" };
 
 /**
  * The statement-level triggers a plain table gets. One per event, because
@@ -82,10 +118,10 @@ const OLD_ROWS = "rebase_cdc_old";
  * so a truncated table used to be announced to nobody.
  */
 export const CDC_STATEMENT_TRIGGERS: readonly CdcTriggerSpec[] = [
-    { name: "rebase_cdc_insert", fn: "statement", timing: "AFTER INSERT", forEach: `REFERENCING NEW TABLE AS ${NEW_ROWS} FOR EACH STATEMENT`, type: 4, newTable: NEW_ROWS, oldTable: null },
-    { name: "rebase_cdc_update", fn: "statement", timing: "AFTER UPDATE", forEach: `REFERENCING NEW TABLE AS ${NEW_ROWS} FOR EACH STATEMENT`, type: 16, newTable: NEW_ROWS, oldTable: null },
-    { name: "rebase_cdc_delete", fn: "statement", timing: "AFTER DELETE", forEach: `REFERENCING OLD TABLE AS ${OLD_ROWS} FOR EACH STATEMENT`, type: 8, newTable: null, oldTable: OLD_ROWS },
-    { name: "rebase_cdc_truncate", fn: "statement", timing: "AFTER TRUNCATE", forEach: "FOR EACH STATEMENT", type: 32, newTable: null, oldTable: null }
+    { name: CDC_STATEMENT_TRIGGER_NAMES.insert, fn: "statement", timing: "AFTER INSERT", forEach: `REFERENCING NEW TABLE AS ${NEW_ROWS} FOR EACH STATEMENT`, type: 4, newTable: NEW_ROWS, oldTable: null },
+    { name: CDC_STATEMENT_TRIGGER_NAMES.update, fn: "statement", timing: "AFTER UPDATE", forEach: `REFERENCING NEW TABLE AS ${NEW_ROWS} FOR EACH STATEMENT`, type: 16, newTable: NEW_ROWS, oldTable: null },
+    { name: CDC_STATEMENT_TRIGGER_NAMES.delete, fn: "statement", timing: "AFTER DELETE", forEach: `REFERENCING OLD TABLE AS ${OLD_ROWS} FOR EACH STATEMENT`, type: 8, newTable: null, oldTable: OLD_ROWS },
+    { name: CDC_STATEMENT_TRIGGER_NAMES.truncate, fn: "statement", timing: "AFTER TRUNCATE", forEach: "FOR EACH STATEMENT", type: 32, newTable: null, oldTable: null }
 ];
 
 /**
@@ -97,8 +133,11 @@ const CDC_ROW_TRIGGER: CdcTriggerSpec = {
     type: 1 + 4 + 8 + 16, newTable: null, oldTable: null
 };
 
-/** Every trigger name this module owns, whichever level a table is at. */
-const ALL_TRIGGER_NAMES = [CDC_TRIGGER_NAME, ...CDC_STATEMENT_TRIGGERS.map((t) => t.name)];
+/** Every trigger name this module owns, whichever level a table is at, the pre-rename ones included. */
+const ALL_TRIGGER_NAMES = ALL_CDC_TRIGGER_NAMES;
+
+/** The row trigger's name, now and before the rename: either marks a table an older version instrumented row by row. */
+const ROW_TRIGGER_NAMES = new Set([CDC_TRIGGER_NAME, LEGACY_CDC_TRIGGER_NAMES[0]]);
 
 const triggersFor = (level: CdcTriggerLevel): readonly CdcTriggerSpec[] =>
     level === "statement" ? CDC_STATEMENT_TRIGGERS : [CDC_ROW_TRIGGER];
@@ -196,10 +235,10 @@ export function buildCdcFunctionSql(options: { compatUntil?: string } = {}): str
  * `undefined_column` on that read, which falls through to the general path
  * rather than failing the write.
  */
-function buildCdcRowFunctionSql(): string {
+function buildCdcRowFunctionSql(name: string = CDC_TRIGGER_FUNCTION): string {
     return `
-CREATE OR REPLACE FUNCTION ${CDC_TRIGGER_FUNCTION}() RETURNS trigger
-LANGUAGE plpgsql AS $rebase_cdc$
+CREATE OR REPLACE FUNCTION ${name}() RETURNS trigger
+LANGUAGE plpgsql AS $cora_cdc$
 DECLARE
     rec     jsonb;
     ident   jsonb := '{}'::jsonb;
@@ -266,10 +305,10 @@ BEGIN
         )::text;
     END IF;
 
-    PERFORM pg_notify(${quoteLiteral(CDC_CHANNEL)}, payload);
+    PERFORM pg_notify(notify_to, payload) FROM ${EACH_CHANNEL};
     RETURN NULL;
 END;
-$rebase_cdc$;
+$cora_cdc$;
 `.trim();
 }
 
@@ -302,8 +341,12 @@ const COMPAT_PATTERN = `${COMPAT_DECLARATION}'([^']*)'`;
  * columns the table still has. Neither reads any other column, so no TOASTed
  * document is fetched to name its row.
  */
-function buildCdcStatementFunctionSql(compatUntil: string): string {
-    const channel = quoteLiteral(CDC_CHANNEL);
+function buildCdcStatementFunctionSql(
+    compatUntil: string,
+    name: string = CDC_STATEMENT_FUNCTION,
+    transitionTables: { newRows: string; oldRows: string } = { newRows: NEW_ROWS, oldRows: OLD_ROWS }
+): string {
+    const { newRows, oldRows } = transitionTables;
     // The batch as the id path builds it: `head` + `cols` + `keys`, and the
     // envelope around the keys counted out of the budget.
     const idEnvelope = `,"cols":["id"],"keys":[]}`;
@@ -314,14 +357,14 @@ function buildCdcStatementFunctionSql(compatUntil: string): string {
                   GROUP BY c`;
     const unkeyed = `head || ',"row":{},"truncated":true}'`;
     const perRow = (source: string) =>
-        `PERFORM pg_notify(${channel}, CASE WHEN octet_length(p) > ${MAX_NOTIFY_BYTES} THEN ${unkeyed} ELSE p END)
-                       FROM (SELECT head || ',"row":' || json_build_object('id', t.id)::text || '}' AS p FROM ${source} t) s;`;
+        `PERFORM pg_notify(notify_to, CASE WHEN octet_length(p) > ${MAX_NOTIFY_BYTES} THEN ${unkeyed} ELSE p END)
+                       FROM ${EACH_CHANNEL}, (SELECT head || ',"row":' || json_build_object('id', t.id)::text || '}' AS p FROM ${source} t) s;`;
     const firstTwo = (source: string) =>
         `SELECT count(*), max(json_build_object('id', t.id)::text) INTO n, one FROM (SELECT id FROM ${source} LIMIT 2) t;`;
     const countTwo = (source: string) => `SELECT count(*) INTO n FROM (SELECT FROM ${source} LIMIT 2) s;`;
     return `
-CREATE OR REPLACE FUNCTION ${CDC_STATEMENT_FUNCTION}() RETURNS trigger
-LANGUAGE plpgsql AS $rebase_cdc$
+CREATE OR REPLACE FUNCTION ${name}() RETURNS trigger
+LANGUAGE plpgsql AS $cora_cdc$
 DECLARE
     -- One row per notification until then: see CDC_ROW_COMPAT_MS in trigger-cdc.ts.
     ${COMPAT_DECLARATION}${quoteLiteral(compatUntil)};
@@ -337,7 +380,7 @@ DECLARE
 BEGIN
     head := format('{"schema":%s,"table":%s,"op":%s', to_json(TG_TABLE_SCHEMA::text), to_json(TG_TABLE_NAME::text), to_json(TG_OP::text));
     IF TG_OP = 'TRUNCATE' THEN
-        PERFORM pg_notify(${channel}, head || '}');
+        PERFORM pg_notify(notify_to, head || '}') FROM ${EACH_CHANNEL};
         RETURN NULL;
     END IF;
 
@@ -345,9 +388,9 @@ BEGIN
         BEGIN
             -- None, one, or more (no further), and the one named as the row trigger names it.
             IF TG_OP = 'DELETE' THEN
-                ${firstTwo(OLD_ROWS)}
+                ${firstTwo(oldRows)}
             ELSE
-                ${firstTwo(NEW_ROWS)}
+                ${firstTwo(newRows)}
             END IF;
             IF n = 0 THEN
                 RETURN NULL;
@@ -355,22 +398,22 @@ BEGIN
             IF n = 1 THEN
                 payload := head || ',"row":' || one || '}';
                 -- A key too large to notify is sent as no key: never let CDC abort the write.
-                PERFORM pg_notify(${channel}, CASE WHEN octet_length(payload) > ${MAX_NOTIFY_BYTES} THEN ${unkeyed} ELSE payload END);
+                PERFORM pg_notify(notify_to, CASE WHEN octet_length(payload) > ${MAX_NOTIFY_BYTES} THEN ${unkeyed} ELSE payload END) FROM ${EACH_CHANNEL};
                 RETURN NULL;
             END IF;
             IF now() < compat_until THEN
                 IF TG_OP = 'DELETE' THEN
-                    ${perRow(OLD_ROWS)}
+                    ${perRow(oldRows)}
                 ELSE
-                    ${perRow(NEW_ROWS)}
+                    ${perRow(newRows)}
                 END IF;
                 RETURN NULL;
             END IF;
             budget := greatest(${MAX_NOTIFY_BYTES} - octet_length(head) - ${idEnvelope.length} - ${CHUNK_SLACK_BYTES}, ${CHUNK_SLACK_BYTES});
             IF TG_OP = 'DELETE' THEN
-                chunks := ARRAY(${chunked(OLD_ROWS, "to_json(t.id)::text")});
+                chunks := ARRAY(${chunked(oldRows, "to_json(t.id)::text")});
             ELSE
-                chunks := ARRAY(${chunked(NEW_ROWS, "to_json(t.id)::text")});
+                chunks := ARRAY(${chunked(newRows, "to_json(t.id)::text")});
             END IF;
             cols := ARRAY['id'];
         EXCEPTION WHEN undefined_column THEN
@@ -381,9 +424,9 @@ BEGIN
 
     IF cols IS NULL THEN
         IF TG_OP = 'DELETE' THEN
-            ${countTwo(OLD_ROWS)}
+            ${countTwo(oldRows)}
         ELSE
-            ${countTwo(NEW_ROWS)}
+            ${countTwo(newRows)}
         END IF;
         IF n = 0 THEN
             RETURN NULL;
@@ -404,17 +447,17 @@ BEGIN
         END IF;
         IF cardinality(cols) = 0 THEN
             -- Nothing names a row of this table: a change to all of it.
-            PERFORM pg_notify(${channel}, head || ',"row":{}}');
+            PERFORM pg_notify(notify_to, head || ',"row":{}}') FROM ${EACH_CHANNEL};
             RETURN NULL;
         END IF;
 
         IF n = 1 OR now() < compat_until THEN
             EXECUTE format(
-                'SELECT pg_notify(%L, CASE WHEN octet_length(p) > ${MAX_NOTIFY_BYTES} THEN %L ELSE p END)
-                   FROM (SELECT %L || json_build_object(%s)::text || ''}'' AS p FROM %I t) s',
-                ${channel}, ${unkeyed}, head || ',"row":',
+                'SELECT pg_notify(notify_to, CASE WHEN octet_length(p) > ${MAX_NOTIFY_BYTES} THEN %L ELSE p END)
+                   FROM unnest(%L::text[]) AS notify_to, (SELECT %L || json_build_object(%s)::text || ''}'' AS p FROM %I t) s',
+                ${unkeyed}, ${NOTIFY_CHANNELS_SQL}, head || ',"row":',
                 (SELECT string_agg(format('%L, t.%I', c, c), ', ') FROM unnest(cols) AS c),
-                CASE TG_OP WHEN 'DELETE' THEN '${OLD_ROWS}' ELSE '${NEW_ROWS}' END);
+                CASE TG_OP WHEN 'DELETE' THEN '${oldRows}' ELSE '${newRows}' END);
             RETURN NULL;
         END IF;
 
@@ -428,23 +471,23 @@ BEGIN
             budget,
             CASE WHEN cardinality(cols) = 1 THEN format('to_json(%s)::text', collist)
                  ELSE format('json_build_array(%s)::text', collist) END,
-            CASE TG_OP WHEN 'DELETE' THEN '${OLD_ROWS}' ELSE '${NEW_ROWS}' END) INTO chunks;
+            CASE TG_OP WHEN 'DELETE' THEN '${oldRows}' ELSE '${newRows}' END) INTO chunks;
     END IF;
 
     head := head || ',"cols":' || to_json(cols)::text || ',"keys":[';
     FOREACH chunk IN ARRAY chunks LOOP
         payload := head || chunk || ']}';
         IF octet_length(payload) <= ${MAX_NOTIFY_BYTES} THEN
-            PERFORM pg_notify(${channel}, payload);
+            PERFORM pg_notify(notify_to, payload) FROM ${EACH_CHANNEL};
         ELSE
             -- A key long enough to overflow its batch: each of the batch's keys on its own.
-            PERFORM pg_notify(${channel}, CASE WHEN octet_length(p) > ${MAX_NOTIFY_BYTES} THEN ${unkeyed} ELSE p END)
-               FROM (SELECT head || k.value::text || ']}' AS p FROM json_array_elements(('[' || chunk || ']')::json) AS k) s;
+            PERFORM pg_notify(notify_to, CASE WHEN octet_length(p) > ${MAX_NOTIFY_BYTES} THEN ${unkeyed} ELSE p END)
+               FROM ${EACH_CHANNEL}, (SELECT head || k.value::text || ']}' AS p FROM json_array_elements(('[' || chunk || ']')::json) AS k) s;
         END IF;
     END LOOP;
     RETURN NULL;
 END;
-$rebase_cdc$;
+$cora_cdc$;
 `.trim();
 }
 
@@ -524,6 +567,8 @@ const functionOidSql = (qualified: string): string => {
 /** The oid of each function, as a SQL expression. */
 const ROW_FUNCTION_OID = functionOidSql(CDC_TRIGGER_FUNCTION);
 const STATEMENT_FUNCTION_OID = functionOidSql(CDC_STATEMENT_FUNCTION);
+const LEGACY_ROW_FUNCTION_OID = functionOidSql(LEGACY_CDC_TRIGGER_FUNCTION);
+const LEGACY_STATEMENT_FUNCTION_OID = functionOidSql(LEGACY_CDC_STATEMENT_FUNCTION);
 /** The installed statement function's `compat_until` literal, or NULL when it is not installed. */
 const INSTALLED_COMPAT_SQL =
     `(SELECT substring(p.prosrc FROM ${quoteLiteral(COMPAT_PATTERN)}) FROM pg_proc p WHERE p.oid = ${STATEMENT_FUNCTION_OID})`;
@@ -548,7 +593,7 @@ const compatLiteral = (ms: number): string => (Number.isFinite(ms) ? new Date(ms
  * current whatever window it carries. The bodies are ASCII, so the
  * comparison holds in a database of any encoding.
  */
-const DOLLAR_QUOTE = "$rebase_cdc$";
+const DOLLAR_QUOTE = "$cora_cdc$";
 const functionBody = (sql: string): string =>
     sql.slice(sql.indexOf(DOLLAR_QUOTE) + DOLLAR_QUOTE.length, sql.lastIndexOf(DOLLAR_QUOTE));
 const COMPAT_LINE_SQL_PATTERN = `${COMPAT_DECLARATION}'[^']*'`;
@@ -561,7 +606,8 @@ const functionsCurrentSql = (): string =>
     `(SELECT regexp_replace(p.prosrc, ${quoteLiteral(COMPAT_LINE_SQL_PATTERN)}, '') = ` +
     `${quoteLiteral(withoutCompat(functionBody(buildCdcStatementFunctionSql("-infinity"))))} ` +
     `FROM pg_proc p WHERE p.oid = ${STATEMENT_FUNCTION_OID}) AS statement_code_current, ` +
-    `${INSTALLED_COMPAT_SQL} AS compat_until`;
+    `${INSTALLED_COMPAT_SQL} AS compat_until, ` +
+    `${LEGACY_ROW_FUNCTION_OID} IS NOT NULL OR ${LEGACY_STATEMENT_FUNCTION_OID} IS NOT NULL AS legacy_installed`;
 
 /** The installed functions, as {@link functionsCurrentSql} reads them. */
 interface InstalledFunctions {
@@ -569,12 +615,15 @@ interface InstalledFunctions {
     statementCodeCurrent: boolean;
     /** The statement function's `compat_until` literal, as written; `null` when it is not installed. */
     compatLiteral: string | null;
+    /** Whether either function is installed under its pre-rename name. */
+    legacyInstalled: boolean;
 }
 
 const readInstalledFunctions = (row: Record<string, unknown> | undefined): InstalledFunctions => ({
     rowCurrent: row?.row_function_current === true,
     statementCodeCurrent: row?.statement_code_current === true,
-    compatLiteral: typeof row?.compat_until === "string" ? row.compat_until : null
+    compatLiteral: typeof row?.compat_until === "string" ? row.compat_until : null,
+    legacyInstalled: row?.legacy_installed === true
 });
 
 /**
@@ -588,6 +637,34 @@ function functionSqlToRun(installed: InstalledFunctions | undefined, compatUntil
         sql.push(buildCdcStatementFunctionSql(compatUntil));
     }
     return sql.length > 0 ? `CREATE SCHEMA IF NOT EXISTS cora;\n\n${sql.join("\n\n")}` : undefined;
+}
+
+/**
+ * Give the trigger functions as 0.41 and earlier named them the current
+ * bodies, where they are still installed: a table this version does not
+ * instrument — one no collection maps any more — keeps the trigger an older
+ * version attached, calling them, and a function from a version that put
+ * whole rows on the channel must not keep doing so under its old name. The
+ * bodies are this version's, so such a table is announced on both channels.
+ * Left alone when already current; an instance of the older version that
+ * boots again writes its own body back, and the next boot of this one
+ * replaces it.
+ */
+export async function refreshLegacyCdcFunctions(run: RawSqlRunner, compatUntil: string): Promise<void> {
+    const rows = await run(
+        `SELECT (SELECT p.prosrc = ${quoteLiteral(functionBody(buildCdcRowFunctionSql()))} FROM pg_proc p WHERE p.oid = ${LEGACY_ROW_FUNCTION_OID}) AS row_current, ` +
+        `(SELECT regexp_replace(p.prosrc, ${quoteLiteral(COMPAT_LINE_SQL_PATTERN)}, '') = ` +
+        `${quoteLiteral(withoutCompat(functionBody(buildCdcStatementFunctionSql("-infinity", LEGACY_CDC_STATEMENT_FUNCTION, LEGACY_TRANSITION_TABLES))))} ` +
+        `FROM pg_proc p WHERE p.oid = ${LEGACY_STATEMENT_FUNCTION_OID}) AS statement_current, ` +
+        `${LEGACY_ROW_FUNCTION_OID} IS NOT NULL AS row_installed, ${LEGACY_STATEMENT_FUNCTION_OID} IS NOT NULL AS statement_installed`
+    );
+    const row = rows[0];
+    const sql: string[] = [];
+    if (row?.row_installed === true && row.row_current !== true) sql.push(buildCdcRowFunctionSql(LEGACY_CDC_TRIGGER_FUNCTION));
+    if (row?.statement_installed === true && row.statement_current !== true) {
+        sql.push(buildCdcStatementFunctionSql(compatUntil, LEGACY_CDC_STATEMENT_FUNCTION, LEGACY_TRANSITION_TABLES));
+    }
+    if (sql.length > 0) await run(sql.join("\n\n"));
 }
 
 /**
@@ -611,10 +688,17 @@ export async function refreshInstalledCdcFunction(run: RawSqlRunner): Promise<bo
     const row = rows[0];
     const rowInstalled = row?.installed === true;
     const statementInstalled = row?.statement_installed === true;
-    if (!rowInstalled && !statementInstalled) return false;
     const installed = readInstalledFunctions(row);
-    const sql = functionSqlToRun(installed, compatLiteral(compatMs(installed.compatLiteral)), { row: rowInstalled, statement: statementInstalled });
+    if (!rowInstalled && !statementInstalled) {
+        // Only an older version's functions, if any: brought up to date all the same.
+        if (!installed.legacyInstalled) return false;
+        await refreshLegacyCdcFunctions(run, "-infinity");
+        return true;
+    }
+    const compatUntil = compatLiteral(compatMs(installed.compatLiteral));
+    const sql = functionSqlToRun(installed, compatUntil, { row: rowInstalled, statement: statementInstalled });
     if (sql) await run(sql);
+    if (installed.legacyInstalled) await refreshLegacyCdcFunctions(run, compatUntil);
     return true;
 }
 
@@ -634,22 +718,69 @@ export async function refreshInstalledCdcFunction(run: RawSqlRunner): Promise<bo
  * after that keeps its triggers and the caller reports it.
  */
 export async function removeTriggerCdc(run: RawSqlRunner): Promise<number> {
+    const all = [ROW_FUNCTION_OID, STATEMENT_FUNCTION_OID, LEGACY_ROW_FUNCTION_OID, LEGACY_STATEMENT_FUNCTION_OID];
     const rows = await run(
         "SELECT count(*)::int AS n FROM pg_trigger t " +
-        `WHERE t.tgfoid IN (${ROW_FUNCTION_OID}, ${STATEMENT_FUNCTION_OID})`
+        `WHERE t.tgfoid IN (${all.join(", ")})`
     );
     const attached = Number(rows[0]?.n ?? 0);
-    const functions = await run(
-        `SELECT ${ROW_FUNCTION_OID} IS NOT NULL AS row_installed, ${STATEMENT_FUNCTION_OID} IS NOT NULL AS statement_installed`
-    );
-    if (attached === 0 && functions[0]?.row_installed !== true && functions[0]?.statement_installed !== true) return 0;
+    const functions = await run(`SELECT ${all.map((oid) => `${oid} IS NOT NULL`).join(" OR ")} AS installed`);
+    if (attached === 0 && functions[0]?.installed !== true) return 0;
     await attachWithLockBudget(
         run,
-        `DROP FUNCTION IF EXISTS ${CDC_TRIGGER_FUNCTION}() CASCADE;
-` +
-        `DROP FUNCTION IF EXISTS ${CDC_STATEMENT_FUNCTION}() CASCADE;`
+        [CDC_TRIGGER_FUNCTION, CDC_STATEMENT_FUNCTION, LEGACY_CDC_TRIGGER_FUNCTION, LEGACY_CDC_STATEMENT_FUNCTION]
+            .map((fn) => `DROP FUNCTION IF EXISTS ${fn}() CASCADE;`)
+            .join("\n")
     );
     return attached;
+}
+
+/**
+ * The channel a process that does not provision capture listens on:
+ * {@link CDC_CHANNEL}, or the pre-rename one when the database has only the
+ * functions an older version installed — no boot of this version has
+ * provisioned it yet, and those announce on {@link LEGACY_CDC_CHANNEL} alone.
+ * Once one has, this version's functions announce on both, so the old channel
+ * keeps hearing everything.
+ */
+export async function installedCdcChannel(run: RawSqlRunner): Promise<string> {
+    try {
+        const rows = await run(
+            `SELECT ${ROW_FUNCTION_OID} IS NOT NULL OR ${STATEMENT_FUNCTION_OID} IS NOT NULL AS current, ` +
+            `${LEGACY_ROW_FUNCTION_OID} IS NOT NULL OR ${LEGACY_STATEMENT_FUNCTION_OID} IS NOT NULL AS legacy`
+        );
+        return rows[0]?.current !== true && rows[0]?.legacy === true ? LEGACY_CDC_CHANNEL : CDC_CHANNEL;
+    } catch {
+        return CDC_CHANNEL;
+    }
+}
+
+/**
+ * Drop the trigger functions as 0.41 and earlier named them, once no trigger
+ * calls them. Never `CASCADE`: a trigger an older instance attached after the
+ * check keeps its function, and the next boot tries again. Returns whether
+ * they are gone.
+ */
+export async function dropLegacyCdcFunctions(run: RawSqlRunner): Promise<boolean> {
+    const rows = await run(
+        `SELECT ${LEGACY_ROW_FUNCTION_OID} IS NOT NULL OR ${LEGACY_STATEMENT_FUNCTION_OID} IS NOT NULL AS installed, ` +
+        "(SELECT count(*)::int FROM pg_trigger t " +
+        `  WHERE t.tgfoid IN (${LEGACY_ROW_FUNCTION_OID}, ${LEGACY_STATEMENT_FUNCTION_OID})) AS attached`
+    );
+    if (rows[0]?.installed !== true) return true;
+    if (Number(rows[0]?.attached ?? 0) > 0) return false;
+    try {
+        await run(
+            `DROP FUNCTION IF EXISTS ${LEGACY_CDC_TRIGGER_FUNCTION}();\n` +
+            `DROP FUNCTION IF EXISTS ${LEGACY_CDC_STATEMENT_FUNCTION}();`
+        );
+        return true;
+    } catch (err) {
+        logger.debug("[CDC] The pre-rename trigger functions are still in use; the next boot drops them", {
+            detail: err instanceof Error ? err.message : String(err)
+        });
+        return false;
+    }
 }
 
 /**
@@ -935,7 +1066,7 @@ export async function provisionTriggerCdc(
     const convertsFromRows = !known || [...byTable.keys()].some((key) => {
         const state = known.get(key);
         return state !== undefined && levelForRelkind(state.relkind) === "statement" &&
-            state.triggers.some((trigger) => trigger.name === CDC_TRIGGER_NAME);
+            state.triggers.some((trigger) => ROW_TRIGGER_NAMES.has(trigger.name));
     });
     const compatUntil = convertsFromRows ? Math.max(installedCompat, now + CDC_ROW_COMPAT_MS) : installedCompat;
 
@@ -971,6 +1102,16 @@ export async function provisionTriggerCdc(
                 `is the table migrated? Writes to it won't emit database-level events.`,
                 { detail: reason }
             );
+        }
+    }
+
+    // The pre-rename functions: dropped once no table calls them, and
+    // otherwise given the current bodies (a table this boot does not
+    // instrument may still call them).
+    // Asked only when the read says they are there (or the read failed).
+    if (functions === undefined || functions.legacyInstalled) {
+        if (skipped.length > 0 || !await dropLegacyCdcFunctions(run)) {
+            await refreshLegacyCdcFunctions(run, compatLiteral(compatUntil));
         }
     }
 

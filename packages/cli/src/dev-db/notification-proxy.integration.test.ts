@@ -53,14 +53,14 @@ describe("realtime against the managed database", () => {
         await listener.connect();
         const received: string[] = [];
         listener.on("notification", (message) => received.push(`${message.channel}:${message.payload}`));
-        await listener.query("LISTEN rebase_cdc");
+        await listener.query("LISTEN cora_cdc");
 
         const pool = new pg.Pool({ connectionString: database.url, max: MANAGED_POOL_MAX });
         pools.push(pool);
         await pool.query("CREATE TABLE orders (id int primary key)");
         await pool.query(
             "CREATE FUNCTION notify_change() RETURNS trigger AS $$ BEGIN " +
-            "PERFORM pg_notify('rebase_cdc', TG_TABLE_NAME || ':' || NEW.id); RETURN NEW; END $$ LANGUAGE plpgsql"
+            "PERFORM pg_notify('cora_cdc', TG_TABLE_NAME || ':' || NEW.id); RETURN NEW; END $$ LANGUAGE plpgsql"
         );
         await pool.query(
             "CREATE TRIGGER orders_changed AFTER INSERT ON orders FOR EACH ROW EXECUTE FUNCTION notify_change()"
@@ -69,7 +69,7 @@ describe("realtime against the managed database", () => {
         await pool.query("INSERT INTO orders VALUES (1)");
         await new Promise((resolve) => setTimeout(resolve, 800));
 
-        expect(received).toEqual(["rebase_cdc:orders:1"]);
+        expect(received).toEqual(["cora_cdc:orders:1"]);
     });
 
     it("delivers every event in a burst, in order", { timeout: BOOT_TIMEOUT }, async () => {

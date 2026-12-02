@@ -229,7 +229,7 @@ describe("the file Corabase applies", () => {
      */
     it("guards a changed `dimensions` rather than skipping over it", () => {
         const sql = generatePostgresVectorDdl(compileSet(collections));
-        expect(sql).toContain("DO $rebase_vector$");
+        expect(sql).toContain("DO $cora_vector$");
         expect(sql).toMatch(/atttypmod/);
         expect(sql).toContain("RAISE EXCEPTION");
         // Widening is performed when the column is empty — the case Atlas
@@ -237,7 +237,7 @@ describe("the file Corabase applies", () => {
         expect(sql).toContain(
             `ALTER TABLE "public"."listing_observations" ALTER COLUMN "description_embedding" TYPE VECTOR(384);`
         );
-        expect(sql.indexOf("DO $rebase_vector$")).toBeLessThan(sql.indexOf("ADD COLUMN IF NOT EXISTS"));
+        expect(sql.indexOf("DO $cora_vector$")).toBeLessThan(sql.indexOf("ADD COLUMN IF NOT EXISTS"));
     });
 
     it("carries the column's own constraints, since Atlas no longer can", () => {

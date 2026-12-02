@@ -17,24 +17,24 @@ import {
 import { buildCdcFunctionSql, buildCdcTriggerSql } from "../src/services/cdc/trigger-cdc";
 import { walFallbackNotice } from "../src/services/cdc/wal-cdc";
 
-const OWN = "rebase-realtime:inst_aaaaaaaa";
+const OWN = "corabase-realtime:inst_aaaaaaaa";
 const session = (applicationName: string | null, backendType: string | null = "client backend"): ListenerSession =>
     ({ applicationName, backendType });
 
 describe("who may depend on the capture triggers", () => {
     it("counts another instance's trigger LISTEN", () => {
-        expect(isTriggerCaptureConsumer(session("rebase-realtime:inst_bbbbbbbb:cdc"), OWN)).toBe(true);
+        expect(isTriggerCaptureConsumer(session("corabase-realtime:inst_bbbbbbbb:cdc"), OWN)).toBe(true);
     });
 
     it("counts an older version's connection, which does not say what it is for", () => {
-        expect(isTriggerCaptureConsumer(session("rebase-realtime:inst_bbbbbbbb"), OWN)).toBe(true);
+        expect(isTriggerCaptureConsumer(session("corabase-realtime:inst_bbbbbbbb"), OWN)).toBe(true);
     });
 
     it("does not count the legacy entity channel or a WAL stream", () => {
-        expect(isTriggerCaptureConsumer(session("rebase-realtime:inst_bbbbbbbb:entity"), OWN)).toBe(false);
-        expect(isTriggerCaptureConsumer(session("rebase-realtime:inst_bbbbbbbb:wal"), OWN)).toBe(false);
+        expect(isTriggerCaptureConsumer(session("corabase-realtime:inst_bbbbbbbb:entity"), OWN)).toBe(false);
+        expect(isTriggerCaptureConsumer(session("corabase-realtime:inst_bbbbbbbb:wal"), OWN)).toBe(false);
         // An older version's WAL stream carries the bare name; the backend type gives it away.
-        expect(isTriggerCaptureConsumer(session("rebase-realtime:inst_bbbbbbbb", "walsender"), OWN)).toBe(false);
+        expect(isTriggerCaptureConsumer(session("corabase-realtime:inst_bbbbbbbb", "walsender"), OWN)).toBe(false);
     });
 
     it("never counts this instance's own connections", () => {
@@ -49,13 +49,13 @@ describe("who may depend on the capture triggers", () => {
     });
 
     it("counts a role it does not know, since it may be listening", () => {
-        expect(isTriggerCaptureConsumer(session("rebase-realtime:inst_bbbbbbbb:presence"), OWN)).toBe(true);
+        expect(isTriggerCaptureConsumer(session("corabase-realtime:inst_bbbbbbbb:presence"), OWN)).toBe(true);
     });
 
     it("reads the sessions from pg_stat_activity and keeps only the consumers", async () => {
         const run = async () => [
-            { application_name: "rebase-realtime:inst_bbbbbbbb:cdc", backend_type: "client backend" },
-            { application_name: "rebase-realtime:inst_cccccccc:wal", backend_type: "walsender" },
+            { application_name: "corabase-realtime:inst_bbbbbbbb:cdc", backend_type: "client backend" },
+            { application_name: "corabase-realtime:inst_cccccccc:wal", backend_type: "walsender" },
             { application_name: `${OWN}:entity`, backend_type: "client backend" }
         ];
         expect(await countTriggerCaptureConsumers(run, OWN)).toBe(1);
@@ -74,7 +74,7 @@ describe("retiring the capture triggers from a WAL-streaming process", () => {
         return (results[results.length - 1]?.rows ?? []) as Record<string, unknown>[];
     };
     const captureTriggers = async (): Promise<number> => {
-        const { rows } = await db.query<{ n: number }>("SELECT count(*)::int AS n FROM pg_trigger WHERE tgname LIKE 'rebase_cdc%'");
+        const { rows } = await db.query<{ n: number }>("SELECT count(*)::int AS n FROM pg_trigger WHERE tgname LIKE 'cora_cdc%'");
         return rows[0].n;
     };
     /** Real catalogue reads and DDL; pg_stat_activity answered with `sessions`. */
@@ -102,7 +102,7 @@ describe("retiring the capture triggers from a WAL-streaming process", () => {
 
     it("keeps them while another instance listens on them", async () => {
         const before = await captureTriggers();
-        const run = runWith([{ application_name: "rebase-realtime:inst_bbbbbbbb:cdc", backend_type: "client backend" }]);
+        const run = runWith([{ application_name: "corabase-realtime:inst_bbbbbbbb:cdc", backend_type: "client backend" }]);
         expect(await retireTriggerCaptureIfUnused(run, OWN)).toEqual({ kept: true, consumers: 1 });
         expect(await captureTriggers()).toBe(before);
     });

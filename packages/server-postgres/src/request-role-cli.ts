@@ -260,7 +260,7 @@ export async function provisionCommand(rawArgs: string[]): Promise<void> {
         const connectionRole = String(who?.role ?? "");
         const settings = cliRlsSettings(await readRecordedRequestRoles(run));
         // Only the schemas that exist: a GRANT on a missing schema fails the
-        // script, and a boot grants on `rebase` itself when it creates it.
+        // script, and a boot grants on `cora` itself when it creates it.
         const present = await run(
             `SELECT nspname FROM pg_namespace WHERE nspname IN (${REQUEST_ROLE_SCHEMAS.map((s) => `'${s}'`).join(", ")})`
         );

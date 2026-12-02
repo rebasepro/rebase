@@ -3,7 +3,7 @@
  * its next boot.
  *
  * Postgres puts no privilege on `LISTEN`. The capture trigger used to send
- * `to_jsonb(NEW)` on `rebase_cdc`, so any role that could connect — a BI login
+ * `to_jsonb(NEW)` on `rebase_cdc` (the channel's name before 0.42), so any role that could connect — a BI login
  * with no grant on anything — received every changed row of every instrumented
  * table, the auth table's `password_hash` and verification tokens included.
  *
@@ -13,7 +13,8 @@
  * of its own, and an auth-shaped table the boot does not re-attach. Then it
  * boots the real bootstrapper over it — once with capture on, once with
  * `REALTIME_CDC=off`, which removes the triggers — and listens as a role with
- * no grants.
+ * no grants, on both the current channel and the pre-rename one the trigger
+ * functions also announce on.
  *
  * Requires Docker.
  */
@@ -157,8 +158,11 @@ describe("A database instrumented by an older version (E2E)", () => {
         }
     }
 
+    /** Both channels: the trigger functions announce every change on each. */
+    const CHANNELS = ["cora_cdc", "rebase_cdc"];
+
     /** Run the writes on the owner's connection; collect what a grantless login hears. */
-    async function listenAsGrantlessRole(database: string): Promise<string[]> {
+    async function listenAsGrantlessRole(database: string, channels: readonly string[] = CHANNELS): Promise<string[]> {
         const spy = new pg.Client({ connectionString: urlFor(database, "bi_reader:bi") });
         spy.on("error", () => { /* torn down with the container */ });
         await spy.connect();
@@ -167,13 +171,13 @@ describe("A database instrumented by an older version (E2E)", () => {
         try {
             const heard: string[] = [];
             spy.on("notification", (msg) => { if (msg.payload) heard.push(msg.payload); });
-            await spy.query("LISTEN rebase_cdc");
+            for (const channel of channels) await spy.query(`LISTEN ${channel}`);
             // It may read none of this.
             await expect(spy.query("SELECT * FROM cora.legacy_users")).rejects.toThrow(/permission denied/);
 
             await owner.connect();
             for (const write of WRITES) await owner.query(write);
-            for (let i = 0; i < 100 && heard.length < WRITES.length; i++) await new Promise((r) => setTimeout(r, 20));
+            for (let i = 0; i < 100 && heard.length < WRITES.length * channels.length; i++) await new Promise((r) => setTimeout(r, 20));
             return heard;
         } finally {
             await owner.end().catch(() => {});
@@ -204,7 +208,7 @@ describe("A database instrumented by an older version (E2E)", () => {
     }
 
     function assertIdentityOnly(heard: string[]): void {
-        expect(heard.length).toBe(WRITES.length);
+        expect(heard.length).toBe(WRITES.length * CHANNELS.length);
         for (const payload of heard) {
             for (const secret of SECRETS) expect(payload).not.toContain(secret);
             const { schema, table, row } = JSON.parse(payload) as { schema: string; table: string; row: Record<string, unknown> };
@@ -216,7 +220,7 @@ describe("A database instrumented by an older version (E2E)", () => {
 
     it("starts from the leak: the old function sends whole rows to a login with no grants", async () => {
         await instrumentTheOldWay(urlFor("cdc_on"));
-        const heard = await listenAsGrantlessRole("cdc_on");
+        const heard = await listenAsGrantlessRole("cdc_on", ["rebase_cdc"]);
         expect(heard.join("\n")).toContain("scrypt$N=16384$deadbeef$hash");
     });
 
@@ -226,7 +230,7 @@ describe("A database instrumented by an older version (E2E)", () => {
     }, 120_000);
 
     it("names a junction's two ids, so the child list can still be routed", async () => {
-        const heard = (await listenAsGrantlessRole("cdc_on"))
+        const heard = (await listenAsGrantlessRole("cdc_on", ["cora_cdc"]))
             .map((p) => JSON.parse(p) as { table: string; row: Record<string, unknown> })
             .filter((event) => event.table === "posts_tags");
         expect(heard.length).toBeGreaterThan(0);

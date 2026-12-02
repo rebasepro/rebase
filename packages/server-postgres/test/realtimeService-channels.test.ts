@@ -567,7 +567,7 @@ describe("RealtimeService — Channels, Presence & Lifecycle", () => {
             });
 
             // Trigger a refetch timer by notifying
-            const dummyEntity: Record<string, unknown> = { id: "1", _rebase_invalidated: true };
+            const dummyEntity: Record<string, unknown> = { id: "1", _corabase_invalidated: true };
             await service.notifyUpdate("posts", "1", dummyEntity, undefined, false);
 
             // Remove client before the timer fires
@@ -719,7 +719,7 @@ describe("RealtimeService — Channels, Presence & Lifecycle", () => {
             });
 
             // Trigger a refetch debounce
-            const dummyEntity: Record<string, unknown> = { id: "1", _rebase_invalidated: true };
+            const dummyEntity: Record<string, unknown> = { id: "1", _corabase_invalidated: true };
             await service.notifyUpdate("posts", "1", dummyEntity, undefined, false);
 
             // Without a pending timer there is nothing to cancel and the rest of

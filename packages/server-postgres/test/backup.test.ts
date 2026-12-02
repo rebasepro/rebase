@@ -6,6 +6,7 @@ import {
     buildPgRestoreListArgs,
     checkToolServerCompatibility,
     globalsFileForDump,
+    isBackupOfDatabase,
     joinStorageKey,
     parseBackupDestination,
     parseBackupTimestamp,
@@ -143,13 +144,13 @@ describe("backup pg-tools", () => {
         it("encodes a UTC timestamp recoverable from the filename", () => {
             const date = new Date("2026-07-14T03:05:09.123Z");
             const name = buildBackupFilename("my_db", date);
-            expect(name).toBe("rebase-my_db-20260714T030509Z.dump");
+            expect(name).toBe("corabase-my_db-20260714T030509Z.dump");
             const parsed = parseBackupTimestamp(name);
             expect(parsed?.toISOString()).toBe("2026-07-14T03:05:09.000Z");
         });
         it("sanitises unusual database names", () => {
             const name = buildBackupFilename("weird/name db", new Date("2026-01-01T00:00:00Z"));
-            expect(name).toBe("rebase-weird_name_db-20260101T000000Z.dump");
+            expect(name).toBe("corabase-weird_name_db-20260101T000000Z.dump");
         });
         it("returns null for unrelated file names", () => {
             expect(parseBackupTimestamp("random-file.dump")).toBeNull();
@@ -158,6 +159,12 @@ describe("backup pg-tools", () => {
         it("recovers the timestamp from a full storage key", () => {
             const parsed = parseBackupTimestamp("backups/nightly/rebase-app-20260714T030000Z.dump");
             expect(parsed?.toISOString()).toBe("2026-07-14T03:00:00.000Z");
+        });
+        it("counts a backup named before 0.42 (rebase-<db>-…) as the database's, and no other database's", () => {
+            expect(isBackupOfDatabase("backups/corabase-app-20260714T030000Z.dump", "app")).toBe(true);
+            expect(isBackupOfDatabase("backups/rebase-app-20260714T030000Z.dump", "app")).toBe(true);
+            expect(isBackupOfDatabase("backups/rebase-my-app-20260714T030000Z.dump", "app")).toBe(false);
+            expect(isBackupOfDatabase("backups/other-app-20260714T030000Z.dump", "app")).toBe(false);
         });
     });
 

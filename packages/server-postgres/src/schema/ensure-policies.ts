@@ -207,7 +207,14 @@ const orphansOf = (plan: TablePolicyPlan, present: readonly string[]): string[] 
 const dropPolicySql = (plan: TablePolicyPlan, name: string): string =>
     `DROP POLICY IF EXISTS "${name}" ON "${plan.schema}"."${plan.table}"`;
 
-/** What every policy stamp starts with. See {@link policyStampSql}. */
+/**
+ * What every policy stamp starts with. See {@link policyStampSql}.
+ *
+ * Frozen, though it predates the rename to Corabase: every database carries
+ * it on every policy, and an instance of the previous release reads a stamp it
+ * does not recognise as a policy to replace, so both versions replacing each
+ * other's stamps would churn every policy on every boot of a rolling deploy.
+ */
 export const POLICY_STAMP_PREFIX = "rebase:";
 
 const sha256Hex = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
@@ -265,12 +272,12 @@ export function policyStampSql(plan: TablePolicyPlan, only?: ReadonlySet<string>
     const target = `"${plan.schema}"."${plan.table}"`;
     const values = [...hashes].map(([name, hash]) => `(${quoteSqlLiteral(name)}, '${hash}')`).join(", ");
     const stamp = `${quoteSqlLiteral(POLICY_STAMP_PREFIX)} || ${sha256Sql(`s.rendered || ':' || ${sha256Sql(liveDefinitionSql("p"))}`)}`;
-    return "DO $rebase_policy_stamp$ DECLARE r record; BEGIN " +
+    return "DO $cora_policy_stamp$ DECLARE r record; BEGIN " +
         `FOR r IN SELECT p.polname AS name, ${stamp} AS stamp FROM pg_policy p ` +
         `JOIN (VALUES ${values}) AS s(name, rendered) ON s.name = p.polname ` +
         `WHERE p.polrelid = ${quoteSqlLiteral(target)}::regclass LOOP ` +
         `EXECUTE 'COMMENT ON POLICY ' || quote_ident(r.name) || ${quoteSqlLiteral(` ON ${target} IS `)} || quote_literal(r.stamp); ` +
-        "END LOOP; END $rebase_policy_stamp$;";
+        "END LOOP; END $cora_policy_stamp$;";
 }
 
 /** One policy as the catalogue has it. */
@@ -365,7 +372,7 @@ export async function readPolicyStamps(
 }
 
 /** The name a probed policy is made under, in a transaction nothing commits. */
-const PROBE_POLICY = "rebase_policy_probe";
+const PROBE_POLICY = "cora_policy_probe";
 
 /**
  * For each of `policies`, whether the `CREATE POLICY` the plan renders for it

@@ -21,8 +21,12 @@ import { CdcListener, type CdcChangeEvent, type CdcSource } from "./cdc/CdcListe
 import { WalCdcListener } from "./cdc/WalCdcListener";
 import { CDC_PUBLICATION } from "./cdc/wal-cdc";
 import type { CdcTableRef } from "./cdc/trigger-cdc";
-import { REALTIME_LISTENER_APPLICATION_PREFIX, realtimeListenerApplicationName } from "./cdc/capture-consumers";
-import { PgNotifyListener } from "./pg-notify-listener";
+import {
+    LEGACY_REALTIME_LISTENER_APPLICATION_PREFIX,
+    REALTIME_LISTENER_APPLICATION_PREFIX,
+    realtimeListenerApplicationName
+} from "./cdc/capture-consumers";
+import { DUAL_SENT_FIELD, PgNotifyListener, isDualSentCopy } from "./pg-notify-listener";
 import { terminateIfBacklogged } from "./socket-liveness";
 import { noteServerClose, socketStats } from "./socket-stats";
 import { deriveRowAddress, getPrimaryKeys, type PrimaryKeyInfo } from "./collection-helpers";
@@ -32,12 +36,20 @@ import { afterReadApplies, afterReadOnRows, resolveTableHooks } from "./table-ho
 import { changeMayReach, compileListPrefilter, imageIndexKey, MAX_IMAGE_VALUE_LENGTH, type ListPrefilter, type RowChangeImage } from "./realtime-prefilter";
 import { ChannelHistoryStore, type ResolvedRetention } from "./channel-history";
 import { ChannelPresenceStore } from "./channel-presence";
-import { CHANNEL_BUS_NOTIFY_CHANNEL, ChannelBus, ChannelBusFrame, MemoryChannelBus, PostgresChannelBus, frameByteLength } from "./channel-bus";
+import { CHANNEL_BUS_NOTIFY_CHANNEL, LEGACY_CHANNEL_BUS_NOTIFY_CHANNEL, ChannelBus, ChannelBusFrame, MemoryChannelBus, PostgresChannelBus, frameByteLength } from "./channel-bus";
 import type { ChannelHistoryEntry, ChannelRetentionRule, RealtimeCounts, RealtimeListenerHealth, User } from "@corabase/types";
 import { unref } from "@corabase/utils";
 
 /** Channel name used for Postgres LISTEN/NOTIFY cross-instance realtime. */
-const PG_NOTIFY_CHANNEL = "rebase_entity_changes";
+export const PG_NOTIFY_CHANNEL = "cora_entity_changes";
+
+/**
+ * The channel before the rename to Corabase. Every change is announced on it
+ * too, marked {@link DUAL_SENT_FIELD}, and it is listened on, so instances of
+ * 0.41 and earlier and of this version hear each other during a rolling
+ * deploy. Removed once no such instance can remain.
+ */
+export const LEGACY_PG_NOTIFY_CHANNEL = "rebase_entity_changes";
 
 /**
  * The id of a change that names no row — a `TRUNCATE`, a key too large to
@@ -686,7 +698,7 @@ export class RealtimeService extends EventEmitter implements RealtimeProvider {
      * runs on a timer armed by whatever announced the change; one armed by a
      * change-capture notification inherits the LISTEN connection's context,
      * which is no backend's, so a hook the read reached saw the process
-     * default as `rebase`.
+     * default as `corabase`.
      */
     private runInScope: <T>(fn: () => T) => T = (fn) => fn();
     /** See {@link refetchConcurrencyFor}. */
@@ -2092,7 +2104,7 @@ export class RealtimeService extends EventEmitter implements RealtimeProvider {
      * own auth context.
      *
      * It used to be conditional. The CDC path already did the right thing: it
-     * discards the captured tuple and emits `{_rebase_invalidated: true}`, and
+     * discards the captured tuple and emits `{_corabase_invalidated: true}`, and
      * that marker selected the refetch branch. But the marker is produced in
      * exactly two places, and the *other* side of each branch here shipped the
      * row it was handed straight to the socket. Two of the three entry paths
@@ -3002,7 +3014,8 @@ roles: ["anon"] };
                 const result = await this.db.execute(drizzleSql`
                     SELECT count(*)::int AS n FROM pg_stat_activity
                     WHERE datname = current_database()
-                      AND starts_with(application_name, ${REALTIME_LISTENER_APPLICATION_PREFIX})
+                      AND (starts_with(application_name, ${REALTIME_LISTENER_APPLICATION_PREFIX})
+                           OR starts_with(application_name, ${LEGACY_REALTIME_LISTENER_APPLICATION_PREFIX}))
                       AND NOT starts_with(application_name, ${this.listenerInstanceName})`);
                 const n = Number((result.rows?.[0] as { n?: unknown } | undefined)?.n ?? 0);
                 if (n > 0) {
@@ -3104,6 +3117,7 @@ roles: ["anon"] };
         try {
             ({ seq } = await this.channelHistory!.append(channel, event, payload, clientId, ordered ? {
                 notifyChannel: CHANNEL_BUS_NOTIFY_CHANNEL,
+                legacyNotifyChannel: LEGACY_CHANNEL_BUS_NOTIFY_CHANNEL,
                 sid: this.instanceId
             } : undefined));
         } catch (error) {
@@ -3949,7 +3963,7 @@ lastSeen: Date.now() });
     /**
      * Enable database-level change capture as the realtime source.
      *
-     * A dedicated LISTEN client consumes committed changes from the `rebase_cdc`
+     * A dedicated LISTEN client consumes committed changes from the `cora_cdc`
      * channel (fed by CDC triggers — see {@link provisionTriggerCdc}) and routes
      * them into the same {@link notifyUpdate} pipeline used by API mutations. The
      * effect: subscribers see a change no matter how it was written — psql, a
@@ -3963,12 +3977,13 @@ lastSeen: Date.now() });
      * @param connectionString Direct Postgres connection for the LISTEN client
      *                         (bypass PgBouncer — LISTEN needs a session connection).
      */
-    async enableCdc(connectionString: string): Promise<void> {
+    async enableCdc(connectionString: string, options: { channel?: string } = {}): Promise<void> {
         await this.activateCdc(() => new CdcListener(
             connectionString,
             (events) => this.handleCdcEvents(events),
             () => this.resyncSubscriptions(),
-            realtimeListenerApplicationName(this.listenerInstanceName, "cdc")
+            realtimeListenerApplicationName(this.listenerInstanceName, "cdc"),
+            options.channel
         ));
     }
 
@@ -3982,12 +3997,15 @@ lastSeen: Date.now() });
      * @param tables What provisioning captures, with the columns each table's
      *        rows are addressed by. A table it does not name is addressed by
      *        its replica identity.
+     * @param options.publication The publication to stream: {@link CDC_PUBLICATION},
+     *        unless the database has only the one an older version made
+     *        (see `installedCdcPublication`).
      */
-    async enableWalCdc(connectionString: string, tables: readonly CdcTableRef[]): Promise<void> {
+    async enableWalCdc(connectionString: string, tables: readonly CdcTableRef[], options: { publication?: string } = {}): Promise<void> {
         const identity = new Map(tables.map((t) => [`${t.schema}.${t.table}`, t.identityColumns ?? []]));
         await this.activateCdc(() => new WalCdcListener({
             connectionString,
-            publication: CDC_PUBLICATION,
+            publication: options.publication ?? CDC_PUBLICATION,
             onEvents: (events) => this.handleCdcEvents(events),
             onReconnect: () => this.resyncSubscriptions(),
             identityColumns: (schema, table) => identity.get(`${schema}.${table}`),
@@ -4194,7 +4212,7 @@ lastSeen: Date.now() });
 
         // Deletes carry a null row (subscribers drop the id); inserts/updates carry
         // an invalidation marker that forces a per-subscriber RLS-bound refetch.
-        const row = event.op === "DELETE" || event.op === "TRUNCATE" ? null : { _rebase_invalidated: true };
+        const row = event.op === "DELETE" || event.op === "TRUNCATE" ? null : { _corabase_invalidated: true };
 
         await this.notifyUpdate(path, id, row, undefined, /* broadcast */ false, /* origin */ "cdc", this.cdcChangeImage(served, event));
     }
@@ -4268,14 +4286,14 @@ lastSeen: Date.now() });
                 this.debugLog(
                     `📡 [CDC] Junction row on ${event.table} does not name '${link.sourceColumn}'/'${link.targetColumn}' — refreshing every list of ${link.parentSlug}.${link.relationKey}.`
                 );
-                await this.notifyEveryListOf(link, { _rebase_invalidated: true });
+                await this.notifyEveryListOf(link, { _corabase_invalidated: true });
                 continue;
             }
 
             const path = `${link.parentSlug}/${String(sourceId)}/${link.relationKey}`;
             // An unlink removes the target from this list; a link invalidates it
             // so each subscriber refetches under its own RLS context.
-            const row = event.op === "DELETE" ? null : { _rebase_invalidated: true };
+            const row = event.op === "DELETE" ? null : { _corabase_invalidated: true };
 
             await this.notifyUpdate(
                 path,
@@ -4402,8 +4420,13 @@ lastSeen: Date.now() });
         this.crossInstanceListener = new PgNotifyListener({
             connectionString,
             channel: PG_NOTIFY_CHANNEL,
+            alsoChannels: [LEGACY_PG_NOTIFY_CHANNEL],
             logLabel: "[RealtimeService]",
-            onPayload: (payload) => this.handleCrossInstanceNotification(payload),
+            onPayload: (payload, channel) => {
+                // A copy of what this version also sent on the new channel.
+                if (channel === LEGACY_PG_NOTIFY_CHANNEL && isDualSentCopy(payload)) return;
+                return this.handleCrossInstanceNotification(payload);
+            },
             onReconnect: () => this.resyncSubscriptions(),
             retryInitialConnect: true,
             applicationName: realtimeListenerApplicationName(this.listenerInstanceName, "entity")
@@ -4465,7 +4488,7 @@ lastSeen: Date.now() });
         const changes = [...this.pendingBroadcasts.values()];
         this.pendingBroadcasts.clear();
         for (const payload of packEntityChanges(this.instanceId, changes)) {
-            await this.db.execute(drizzleSql`SELECT pg_notify(${PG_NOTIFY_CHANNEL}, ${payload})`);
+            await this.db.execute(drizzleSql`SELECT pg_notify(${PG_NOTIFY_CHANNEL}, ${payload}), pg_notify(${LEGACY_PG_NOTIFY_CHANNEL}, ${payload})`);
         }
     }
 
@@ -4497,7 +4520,7 @@ lastSeen: Date.now() });
             // The row is not read here: every subscriber's frame is a refetch
             // under its own scope, so the marker is all a change has to say.
             for (const [path, id, db] of changes) {
-                await this.notifyUpdate(path, id, { _rebase_invalidated: true }, db ?? undefined, false);
+                await this.notifyUpdate(path, id, { _corabase_invalidated: true }, db ?? undefined, false);
             }
         } catch (err) {
             logger.error("❌ [RealtimeService] Error processing cross-instance notification", { error: err });
@@ -4514,14 +4537,15 @@ const ENTITY_NOTIFY_MAX_BYTES = 7500;
 /**
  * Pack `changes` into as few payloads as fit under
  * {@link ENTITY_NOTIFY_MAX_BYTES}. One change keeps the single-change shape.
+ * Each carries {@link DUAL_SENT_FIELD}: it is published on both channels.
  */
 export function packEntityChanges(sid: string, changes: Array<{ p: string; eid: string; db: string | null }>): string[] {
     if (changes.length === 1) {
         const [{ p, eid, db }] = changes;
-        return [JSON.stringify({ sid, p, eid, db })];
+        return [JSON.stringify({ sid, p, eid, db, [DUAL_SENT_FIELD]: 1 })];
     }
     const payloads: string[] = [];
-    const head = `{"sid":${JSON.stringify(sid)},"c":[`;
+    const head = `{"sid":${JSON.stringify(sid)},"${DUAL_SENT_FIELD}":1,"c":[`;
     let batch: string[] = [];
     let bytes = Buffer.byteLength(head) + 2;
     for (const { p, eid, db } of changes) {

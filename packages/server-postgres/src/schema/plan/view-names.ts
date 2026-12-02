@@ -13,8 +13,11 @@ import { toPostgresIdentifier } from "@corabase/utils";
 /** The roles a materialized view is served to when it names none. */
 export const DEFAULT_VIEW_ROLES: readonly string[] = ["admin"];
 
-/** Where a materialized view's rows are stored. A frozen derived name. */
+/**
+ * Where a materialized view's rows are stored. A frozen derived name: the
+ * table holds the rows, and an older instance looks for it by this name.
+ */
 export const viewRowsName = (name: string): string => toPostgresIdentifier(`${name}_rebase_rows`);
 
-/** The comment the stored rows carry, beside the gate's `rebase:view:<hash>`. */
+/** The comment the stored rows carry, beside the gate's `rebase:view:<hash>`. Frozen like {@link viewRowsName}. */
 export const VIEW_ROWS_COMMENT_PREFIX = "rebase:view-rows:";

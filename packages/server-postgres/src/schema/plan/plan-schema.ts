@@ -1509,7 +1509,7 @@ function planJunctionTable(
     // Junctions live in `public`, full stop — `resolveTableJunctions` says so,
     // so it is where the tables are created and where the derived RLS
     // policies are applied. Inheriting the endpoint's schema put the junction
-    // of any m2m onto `users` in `rebase` while its policies were still created
+    // of any m2m onto `users` in `cora` while its policies were still created
     // against `public.<junction>`: RLS enabled on one table, rows in another.
     const schema = junction.schema;
     const target = targetOf(relation.target);

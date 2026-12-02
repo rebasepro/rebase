@@ -127,7 +127,7 @@ describe("ensureAppRole on Postgres 16+", () => {
         // The instructions, run as an administrator, are the fix.
         // By name: PGlite's RESET leaves the session as gen_user.
         await pg.exec("SET SESSION AUTHORIZATION postgres");
-        await pg.exec((error as AppRoleSetupError).instructions.slice((error as AppRoleSetupError).instructions.indexOf("DO $rebase_role$")));
+        await pg.exec((error as AppRoleSetupError).instructions.slice((error as AppRoleSetupError).instructions.indexOf("DO $cora_role$")));
         await pg.exec("SET SESSION AUTHORIZATION gen_user");
         await ensureAppRole(runner(pg), ["public"]);
         expect(await signedInRead(pg)).toEqual([{ role: "cora_user" }]);
@@ -299,11 +299,11 @@ describe("appRoleSetupInstructions", () => {
         try {
             await pg.waitReady;
             await pg.exec("CREATE ROLE gen_user NOLOGIN; CREATE SCHEMA cora;");
-            await pg.exec(text.slice(text.indexOf("DO $rebase_role$")));
+            await pg.exec(text.slice(text.indexOf("DO $cora_role$")));
             const { rows } = await pg.query("SELECT pg_has_role('gen_user', 'cora_user', 'SET') AS can_set");
             expect(rows).toEqual([{ can_set: true }]);
             // And again: every statement in it is safe to repeat.
-            await pg.exec(text.slice(text.indexOf("DO $rebase_role$")));
+            await pg.exec(text.slice(text.indexOf("DO $cora_role$")));
         } finally {
             await pg.close();
         }

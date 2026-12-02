@@ -136,7 +136,7 @@ describe("the realtime socket answers its own path, and only that", () => {
         const corabase = corabaseSocketOn(server, "/app");
         const port = await listen(server);
 
-        for (const path of ["/app", "/app/", "/app?rebase_caps=heartbeat"]) {
+        for (const path of ["/app", "/app/", "/app?corabase_caps=heartbeat"]) {
             expect([path, await answer(port, path)]).toEqual([path, "open"]);
         }
         for (const path of ["/", "/application", "/app/api"]) {

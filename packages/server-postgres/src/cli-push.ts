@@ -102,7 +102,7 @@ export interface PolicyStamping {
     /**
      * The `search_path` a boot reads policies under, when the connection's own
      * differs. A stamp hashes `pg_get_expr`, which spells a function on the
-     * path unqualified: read under `"$user", public` with a `rebase` role, the
+     * path unqualified: read under `"$user", public` with a role named like a schema, the
      * boot's `cora.uid()` prints as `uid()` and no stamp would ever match.
      */
     searchPath?: string;
@@ -149,16 +149,16 @@ export async function applyPoliciesFile(
     try {
         await client.query(policiesSql);
         if (stamping.statements.length > 0) {
-            await client.query("SAVEPOINT rebase_policy_stamps");
+            await client.query("SAVEPOINT cora_policy_stamps");
             try {
                 if (stamping.searchPath) {
                     await client.query(`SET LOCAL search_path TO ${stamping.searchPath}`);
                 }
                 await client.query(stamping.statements.join("\n"));
-                await client.query("RELEASE SAVEPOINT rebase_policy_stamps");
+                await client.query("RELEASE SAVEPOINT cora_policy_stamps");
                 stamped = stamping.statements.length;
             } catch (err) {
-                await client.query("ROLLBACK TO SAVEPOINT rebase_policy_stamps");
+                await client.query("ROLLBACK TO SAVEPOINT cora_policy_stamps");
                 stampError = err instanceof Error ? err.message : String(err);
             }
         }

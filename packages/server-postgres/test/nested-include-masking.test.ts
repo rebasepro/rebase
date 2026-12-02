@@ -202,7 +202,7 @@ const DOORS: Record<string, Door> = {
         // A refetch is sent when the row changed: touch a column no mask reads.
         const column = ({ people: "name", comments: "body", posts: "title" } as Record<string, string>)[path];
         await db.query(`UPDATE ${path} SET ${column} = ${column} || '!' WHERE id = 1`);
-        await realtime.notifyUpdate(path, "1", { _rebase_invalidated: true });
+        await realtime.notifyUpdate(path, "1", { _corabase_invalidated: true });
         // The refetch is debounced.
         await wait(600);
         unsubscribe();

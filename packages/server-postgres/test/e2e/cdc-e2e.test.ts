@@ -266,7 +266,7 @@ table: l.table }))
         await spy.connect();
         const heard: string[] = [];
         spy.on("notification", (msg) => { if (msg.payload) heard.push(msg.payload); });
-        await spy.query("LISTEN rebase_cdc");
+        await spy.query("LISTEN cora_cdc");
 
         const ws = new CollectingSocket();
         realtime.addClient("client-bulk", ws);

@@ -25,6 +25,7 @@ export * from "./ChannelBus";
 export {
     PostgresChannelBus,
     CHANNEL_BUS_NOTIFY_CHANNEL,
+    LEGACY_CHANNEL_BUS_NOTIFY_CHANNEL,
     PG_NOTIFY_MAX_PAYLOAD_BYTES,
     PG_BUS_MAX_FRAME_BYTES,
     DEFAULT_BATCH_WINDOW_MS,

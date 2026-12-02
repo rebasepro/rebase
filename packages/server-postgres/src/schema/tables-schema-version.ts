@@ -11,7 +11,7 @@
  * users collection, so a project that puts its users in a custom schema moves
  * the auth stamp with them — correct there, because that stamp describes those
  * tables. This one describes the collections as a whole and belongs with the
- * runtime's own internal state, which is always `rebase`. Usually they land in
+ * runtime's own internal state, which is always `cora`. Usually they land in
  * the same table anyway; when they do not, that is the reason.
  *
  * The value is opaque here on purpose. It is a hash produced by
@@ -32,7 +32,7 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { revokeInternalTableSql } from "@corabase/common";
 
 /**
- * The schema the meta table lives in: the runtime's own, `rebase`, whatever
+ * The schema the meta table lives in: the runtime's own, `cora`, whatever
  * schema the tables are in. Shared by the boot (through the bootstrapper),
  * `cora db push` and the doctor, so all three read and write one row.
  */

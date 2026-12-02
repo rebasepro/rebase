@@ -173,14 +173,14 @@ async function query<T = Record<string, unknown>>(sql: string, params: unknown[]
 async function cdcListenerCount(): Promise<number> {
     // The realtime channels only: change capture, entity changes and the
     // channel bus, which exist to deliver to websocket clients. Every role
-    // also holds `rebase_schema_changed` (zero-code catalog reload), and rightly:
+    // also holds `cora_schema_changed` (zero-code catalog reload), and rightly:
     // a role edited in the admin has to reach the access model a function runs
     // under, and a webhook added has to fire on a function's write.
     const rows = await query<{ n: string }>(
         `SELECT count(*)::text AS n FROM pg_stat_activity
           WHERE datname = current_database()
             AND pid <> pg_backend_pid()
-            AND query ~* '^\\s*LISTEN\\s+"?(rebase_cdc|rebase_entity_changes|rebase_channel_bus)\\y'`
+            AND query ~* '^\\s*LISTEN\\s+"?(cora|rebase)_(cdc|entity_changes|channel_bus)\\y'`
     );
     return Number(rows[0]?.n ?? 0);
 }
@@ -198,7 +198,7 @@ async function cdcListenerCount(): Promise<number> {
  */
 async function cdcFunctionExists(): Promise<boolean> {
     const rows = await query<{ present: boolean }>(
-        "SELECT to_regprocedure('cora.rebase_cdc_notify()') IS NOT NULL AS present"
+        "SELECT to_regprocedure('cora.cora_cdc_notify()') IS NOT NULL AS present"
     );
     return Boolean(rows[0]?.present);
 }
@@ -209,7 +209,7 @@ async function cdcTriggers(): Promise<string[]> {
         `SELECT DISTINCT c.relname AS tgrelid FROM pg_trigger t
            JOIN pg_class c ON c.oid = t.tgrelid
           WHERE NOT t.tgisinternal
-            AND t.tgname IN ('rebase_cdc_trigger', 'rebase_cdc_insert', 'rebase_cdc_update', 'rebase_cdc_delete', 'rebase_cdc_truncate')`
+            AND t.tgname IN ('cora_cdc_trigger', 'cora_cdc_insert', 'cora_cdc_update', 'cora_cdc_delete', 'cora_cdc_truncate')`
     );
     return rows.map(r => r.tgrelid).sort();
 }

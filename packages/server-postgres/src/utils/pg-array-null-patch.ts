@@ -79,8 +79,8 @@ export function patchPgArrayNullSafety(tables: Record<string, unknown>): void {
 
         const columns = getTableColumns(tableOrRelation);
         for (const column of Object.values(columns)) {
-            if (!(column instanceof PgArray) || Object.hasOwn(column, "__rebaseArrayPatched")) continue;
-            Object.defineProperty(column, "__rebaseArrayPatched", { value: true });
+            if (!(column instanceof PgArray) || Object.hasOwn(column, "__corabaseArrayPatched")) continue;
+            Object.defineProperty(column, "__corabaseArrayPatched", { value: true });
             const item = column.baseColumn;
             const mapItems = (items: unknown[]): unknown[] => items.map(entry => {
                 if (entry === null || entry === undefined) return null;

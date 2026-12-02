@@ -73,7 +73,7 @@ function toStored(row: Record<string, unknown>): StoredPushSubscription {
  * insert and update rights are taken back explicitly.
  */
 const REQUEST_ROLE_GRANTS_SQL = `
-    DO $rebase_push_grants$
+    DO $cora_push_grants$
     DECLARE
         request_roles text[];
         request_role text;
@@ -86,11 +86,11 @@ const REQUEST_ROLE_GRANTS_SQL = `
             END IF;
         END LOOP;
     END
-    $rebase_push_grants$`;
+    $cora_push_grants$`;
 
 /** Own rows only. Guarded on `cora.uid()`, which the RLS bootstrap creates. */
 const POLICIES_SQL = `
-    DO $rebase_push_policies$
+    DO $cora_push_policies$
     BEGIN
         IF to_regprocedure('cora.uid()') IS NULL THEN
             RETURN;
@@ -102,7 +102,7 @@ const POLICIES_SQL = `
             CREATE POLICY push_subscriptions_own_delete ON ${PUSH_SUBSCRIPTIONS_TABLE} FOR DELETE USING (user_id = cora.uid());
         END IF;
     END
-    $rebase_push_policies$`;
+    $cora_push_policies$`;
 
 export function createPushStore(exec: PushExec): PushStore {
     return {

@@ -98,7 +98,7 @@ describe("statement-level change capture", () => {
         `);
         // A fresh database: no older version ever instrumented it.
         await provisionTriggerCdc(run, TABLES);
-        await db.listen("rebase_cdc", payload => { payloads.push(payload); });
+        await db.listen("cora_cdc", payload => { payloads.push(payload); });
     }, 60_000);
 
     afterAll(async () => {
@@ -212,7 +212,7 @@ describe("a rolling deploy: the previous version and this one on the same databa
         await db.exec(buildCdcFunctionSql());
         for (const { table, identityColumns } of TABLES) {
             const has = await db.query<{ n: number }>(
-                `SELECT count(*)::int AS n FROM pg_trigger WHERE tgrelid = 'public.${table}'::regclass AND tgname = 'rebase_cdc_trigger'`
+                `SELECT count(*)::int AS n FROM pg_trigger WHERE tgrelid = 'public.${table}'::regclass AND tgname = 'cora_cdc_trigger'`
             );
             if (has.rows[0].n === 0) {
                 // Its create-only path: no DROP.
@@ -230,7 +230,7 @@ describe("a rolling deploy: the previous version and this one on the same databa
             INSERT INTO public.posts SELECT g, 'draft' FROM generate_series(1, ${ROWS}) g;
             CREATE TABLE public.posts_tags (post_id int, tag_id int, PRIMARY KEY (post_id, tag_id));
         `);
-        await db.listen("rebase_cdc", payload => { payloads.push(payload); });
+        await db.listen("cora_cdc", payload => { payloads.push(payload); });
     }, 60_000);
 
     afterEach(async () => {
@@ -279,7 +279,7 @@ describe("a rolling deploy: the previous version and this one on the same databa
         const { rows } = await db.query<{ name: string }>(
             "SELECT tgname AS name FROM pg_trigger WHERE tgrelid = 'public.posts'::regclass AND NOT tgisinternal ORDER BY tgname"
         );
-        expect(rows.map(r => r.name)).toEqual(["rebase_cdc_delete", "rebase_cdc_insert", "rebase_cdc_truncate", "rebase_cdc_update"]);
+        expect(rows.map(r => r.name)).toEqual(["cora_cdc_delete", "cora_cdc_insert", "cora_cdc_truncate", "cora_cdc_update"]);
         const after = await notificationsOf("UPDATE public.posts SET status = 'again'");
         expect(heardByPrevious(after)).toEqual([...ALL].sort());
     });

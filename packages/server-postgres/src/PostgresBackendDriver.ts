@@ -138,6 +138,18 @@ export function effectiveSqlRole(requestedRole?: string): string {
 export const CONNECTION_OWNER = "<connection owner>";
 
 /**
+ * The name each framework channel had before the rename to Corabase, which a
+ * `listen()` on the current name follows too: instances of 0.41 and earlier
+ * still publish there during a rolling deploy. Both are announced on, so a
+ * listener may hear one change twice; both consumers (the schema reload and
+ * the job worker's wake-up) take a repeat as a no-op.
+ */
+const LEGACY_NOTIFY_CHANNELS: Readonly<Record<string, string>> = {
+    cora_schema_changed: "rebase_schema_changed",
+    cora_jobs: "rebase_jobs"
+};
+
+/**
  * The role a console statement ran as, given the role it asked for — said to
  * the console with its rows, so it can say when that is not the role picked.
  *
@@ -696,9 +708,11 @@ export class PostgresBackendDriver implements DataDriver {
         if (!connectionString) {
             throw new Error("no database URL to hold a LISTEN connection on (set DATABASE_DIRECT_URL)");
         }
+        const legacy = LEGACY_NOTIFY_CHANNELS[channel];
         const listener = new PgNotifyListener({
             connectionString,
             channel,
+            ...(legacy ? { alsoChannels: [legacy] } : {}),
             logLabel: `[LISTEN ${channel}]`,
             onPayload: onNotify,
             onReconnect: options?.onReconnect
@@ -2753,7 +2767,7 @@ export class PostgresBackendDriver implements DataDriver {
         return written.map((key) => ({
             path: `${table.slug}/${id}/${key}`,
             id: "*",
-            row: { _rebase_invalidated: true },
+            row: { _corabase_invalidated: true },
             databaseId: undefined
         }));
     }
@@ -2796,7 +2810,7 @@ export class PostgresBackendDriver implements DataDriver {
         // capture nothing else will: a live list of a post's tags never saw
         // the edited link columns.
         if (this.realtimeService.isCdcActive()) return;
-        const notification = { path, id: String(targetId), row: { _rebase_invalidated: true }, databaseId: undefined };
+        const notification = { path, id: String(targetId), row: { _corabase_invalidated: true }, databaseId: undefined };
         if (this._deferNotifications) {
             this._pendingNotifications.push(notification);
         } else {
@@ -3331,7 +3345,7 @@ export class PostgresBackendDriver implements DataDriver {
      * should union in the roles they already know about.
      */
     async fetchApplicationRoles(): Promise<string[]> {
-        // The users table lives in `rebase` for a default (public) setup, but
+        // The users table lives in `cora` for a default (public) setup, but
         // follows the configured schema otherwise — locate it rather than
         // assuming. The `roles` ARRAY column is what makes it the auth table.
         const located = await this.executeSql(`
@@ -3383,7 +3397,7 @@ export class PostgresBackendDriver implements DataDriver {
 
         const allTables = result
             .map((r: Record<string, unknown>) => r.table_name as string)
-            .filter((name: string) => classifyTable(name, "public") !== "rebase-internal");
+            .filter((name: string) => classifyTable(name, "public") !== "corabase-internal");
 
         // Detect junction tables: tables where every column is part of a foreign key.
         // These are typically many-to-many connection tables and shouldn't be suggested.

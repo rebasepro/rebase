@@ -5,10 +5,10 @@
  * refuse or drop them — and a transaction sets its own (`SET LOCAL`, see
  * `pooledTransactionSettings`). What that leaves is a statement outside any
  * transaction: it runs with the role's defaults, and the default
- * `search_path` is `"$user", public`. This framework's role is usually called
- * `rebase`, and so is its schema, so an unqualified table resolves to
- * `rebase.<name>` before `public.<name>` — the hazard `pinSearchPath` exists
- * for, which a pooled pool cannot pin.
+ * `search_path` is `"$user", public`. A role named like a schema — `rebase`,
+ * the role and the schema of projects created before 0.40 — resolves an
+ * unqualified table to `rebase.<name>` before `public.<name>`: the hazard
+ * `pinSearchPath` exists for, which a pooled pool cannot pin.
  *
  * So the boot gives the role a default `search_path` of `public` in this
  * database, the same value every direct connection of this framework already

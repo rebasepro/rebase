@@ -115,7 +115,11 @@ export function checkToolServerCompatibility(
 
 /**
  * Build a deterministic, sortable backup file name:
- *   `rebase-<db>-<YYYYMMDD>T<HHMMSS>Z.dump`
+ *   `corabase-<db>-<YYYYMMDD>T<HHMMSS>Z.dump`
+ *
+ * Backups made before 0.42 are named `rebase-<db>-…`; they are read, listed
+ * and pruned like these ({@link isBackupOfDatabase}). Every reader orders
+ * backups by the timestamp, never by the key, so the two prefixes mix.
  *
  * The UTC timestamp is embedded so retention pruning can recover the
  * creation time from the object key alone, without extra metadata.
@@ -123,8 +127,14 @@ export function checkToolServerCompatibility(
 export function buildBackupFilename(dbName: string, date: Date = new Date()): string {
     const iso = date.toISOString(); // 2026-07-14T09:12:03.123Z
     const stamp = iso.replace(/\.\d+Z$/, "Z").replace(/[-:]/g, "");
-    return `rebase-${backupFileDatabase(dbName)}-${stamp}.dump`;
+    return `${BACKUP_FILE_PREFIX}${backupFileDatabase(dbName)}-${stamp}.dump`;
 }
+
+/** What {@link buildBackupFilename} starts a name with. */
+const BACKUP_FILE_PREFIX = "corabase-";
+
+/** What backups made before 0.42 are named with: still recognised. */
+const LEGACY_BACKUP_FILE_PREFIX = "rebase-";
 
 /** The database's name as {@link buildBackupFilename} writes it into a file name. */
 function backupFileDatabase(dbName: string): string {
@@ -134,12 +144,15 @@ function backupFileDatabase(dbName: string): string {
 /**
  * Whether a key or path names a backup {@link buildBackupFilename} made of
  * `dbName` — exactly that database, so `app` does not claim `my-app`'s
- * backups, nor `my` those of `my-app`.
+ * backups, nor `my` those of `my-app`. A backup named before 0.42
+ * (`rebase-<db>-…`) counts.
  */
 export function isBackupOfDatabase(fileName: string, dbName: string): boolean {
     const base = fileName.split("/").pop() ?? fileName;
-    const prefix = `rebase-${backupFileDatabase(dbName)}-`;
-    return base.startsWith(prefix) && /^\d{8}T\d{6}Z\.dump$/.test(base.slice(prefix.length));
+    return [BACKUP_FILE_PREFIX, LEGACY_BACKUP_FILE_PREFIX].some((start) => {
+        const prefix = `${start}${backupFileDatabase(dbName)}-`;
+        return base.startsWith(prefix) && /^\d{8}T\d{6}Z\.dump$/.test(base.slice(prefix.length));
+    });
 }
 
 /**

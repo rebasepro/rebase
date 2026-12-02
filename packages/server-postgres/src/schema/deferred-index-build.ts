@@ -285,6 +285,10 @@ async function tableIsBeingIndexed(session: IndexBuildSession, index: DeferredIn
  * leaves a husk. With it, one instance builds and the rest step aside.
  */
 const claimKey = (index: DeferredIndexBuild): string =>
+    `hashtext(${quoteSqlLiteral(`cora_fk_index:${index.schema}.${index.indexName}`)})`;
+
+/** The claim 0.41 and earlier took: claimed too, first, so an instance of that version mid-rollout steps aside as well. */
+const legacyClaimKey = (index: DeferredIndexBuild): string =>
     `hashtext(${quoteSqlLiteral(`rebase_fk_index:${index.schema}.${index.indexName}`)})`;
 
 /**
@@ -300,7 +304,13 @@ async function buildClaimed(
     outcome: DeferredIndexOutcome
 ): Promise<void> {
     if (!session.dedicated) return buildOne(session, index, options, outcome);
-    const { rows } = await session.query<{ claimed: boolean }>(`SELECT pg_try_advisory_lock(${claimKey(index)}) AS claimed`);
+    const { rows: legacy } = await session.query<{ claimed: boolean }>(`SELECT pg_try_advisory_lock(${legacyClaimKey(index)}) AS claimed`);
+    const { rows } = legacy[0]?.claimed === true
+        ? await session.query<{ claimed: boolean }>(`SELECT pg_try_advisory_lock(${claimKey(index)}) AS claimed`)
+        : { rows: [] };
+    if (legacy[0]?.claimed === true && rows[0]?.claimed !== true) {
+        await session.query(`SELECT pg_advisory_unlock(${legacyClaimKey(index)})`);
+    }
     if (rows[0]?.claimed !== true) {
         outcome.skipped.push({ index: `${index.schema}.${index.indexName}`, reason: "another instance is building it" });
         options.log?.(`${index.schema}.${index.indexName}: another instance is building it — leaving it to that one`);
@@ -310,6 +320,7 @@ async function buildClaimed(
         await buildOne(session, index, options, outcome);
     } finally {
         await session.query(`SELECT pg_advisory_unlock(${claimKey(index)})`);
+        await session.query(`SELECT pg_advisory_unlock(${legacyClaimKey(index)})`);
     }
 }
 

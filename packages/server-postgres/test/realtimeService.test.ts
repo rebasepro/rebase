@@ -248,7 +248,7 @@ subscriptionId: "sub-1" }
             });
 
             // Simulate PG_NOTIFY listener receiving cross-instance payload
-            const dummyEntity: Record<string, unknown> = { id: "1", _rebase_invalidated: true };
+            const dummyEntity: Record<string, unknown> = { id: "1", _corabase_invalidated: true };
             await realtimeService.notifyUpdate("posts", "1", dummyEntity, undefined, false);
 
             // Phase 1: sendCollectionPatch SHOULD NOT SEND for dummy
@@ -336,11 +336,11 @@ subscriptionId: "sub-2" }
             });
 
             // Need to mock sendSingleUpdate
-            const dummyEntity: Record<string, unknown> = { id: "1", _rebase_invalidated: true };
+            const dummyEntity: Record<string, unknown> = { id: "1", _corabase_invalidated: true };
             await realtimeService.notifyUpdate("posts", "1", dummyEntity, undefined, false);
 
             // Important: we patched notifyPathUpdate to NOT send entity_update directly if invalidated
-            expect(ws.send).not.toHaveBeenCalledWith(expect.stringContaining("_rebase_invalidated"));
+            expect(ws.send).not.toHaveBeenCalledWith(expect.stringContaining("_corabase_invalidated"));
 
             // Fast forward refetch timer
             jest.advanceTimersByTime(350);
@@ -416,7 +416,7 @@ subscriptionId: "sub-rls" }
 roles: ["admin", "editor"] });
 
             // Simulate PG_NOTIFY invalidation
-            const dummyEntity: Record<string, unknown> = { id: "1", _rebase_invalidated: true };
+            const dummyEntity: Record<string, unknown> = { id: "1", _corabase_invalidated: true };
             await realtimeService.notifyUpdate("posts", "1", dummyEntity, undefined, false);
 
             jest.advanceTimersByTime(350);
@@ -442,7 +442,7 @@ subscriptionId: "sub-rls-ent" }
             }, { uid: "user456",
 roles: ["viewer"] });
 
-            const dummyEntity: Record<string, unknown> = { id: "1", _rebase_invalidated: true };
+            const dummyEntity: Record<string, unknown> = { id: "1", _corabase_invalidated: true };
             await realtimeService.notifyUpdate("posts", "1", dummyEntity, undefined, false);
 
             jest.advanceTimersByTime(350);

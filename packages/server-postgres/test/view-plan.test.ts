@@ -92,8 +92,8 @@ describe("view plans", () => {
     });
 
     it("quotes a query holding the default dollar tag", () => {
-        const odd = planCollections([songs, view("odd", "SELECT '$rebase_view$' AS artist")]);
-        expect(renderViewsDdl(odd)).toContain("EXECUTE $rebase_view_1$CREATE VIEW");
+        const odd = planCollections([songs, view("odd", "SELECT '$cora_view$' AS artist")]);
+        expect(renderViewsDdl(odd)).toContain("EXECUTE $cora_view_1$CREATE VIEW");
     });
 
     it("renders nothing without a view", () => {

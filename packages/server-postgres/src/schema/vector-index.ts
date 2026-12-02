@@ -511,7 +511,7 @@ export const vectorColumnDefinition = (spec: VectorColumnSpec): string =>
  */
 export const vectorDimensionGuard = (spec: VectorColumnSpec): string => {
     const relation = `"${spec.schema}"."${spec.table}"`;
-    return `DO $rebase_vector$
+    return `DO $cora_vector$
 DECLARE actual int;
 BEGIN
     SELECT a.atttypmod INTO actual
@@ -528,5 +528,5 @@ BEGIN
         ALTER TABLE ${relation} ALTER COLUMN "${spec.column}" TYPE ${vectorColumnType(spec)};
     END IF;
 END
-$rebase_vector$;`;
+$cora_vector$;`;
 };

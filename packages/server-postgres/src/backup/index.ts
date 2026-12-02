@@ -1,5 +1,5 @@
 /**
- * Backup / restore for self-hosted rebase.
+ * Backup / restore for self-hosted Corabase.
  *
  * - `pg-tools`      — pure argument/version/path helpers (unit-tested)
  * - `retention`     — pure retention-pruning policy (unit-tested)

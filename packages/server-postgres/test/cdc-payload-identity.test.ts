@@ -3,7 +3,7 @@
  *
  * Postgres puts no privilege on `LISTEN`. A role with no grant on anything — a
  * BI login, another service's role, a `db connect` user — can `LISTEN
- * rebase_cdc` and receive every payload the capture trigger sends. The trigger
+ * cora_cdc` and receive every payload the capture trigger sends. The trigger
  * used to send the whole changed tuple, so that role received every insert,
  * update and delete on every instrumented table: the auth table's
  * `password_hash` and `email_verification_token` included, past RLS, column
@@ -115,7 +115,7 @@ describe.each<CdcTriggerLevel>(["statement", "row"])("a change notification (%s 
         for (const { ddl, trigger } of TABLES) {
             await db.exec(`${ddl};\n${trigger(level)}`);
         }
-        await db.listen("rebase_cdc", payload => { payloads.push(payload); });
+        await db.listen("cora_cdc", payload => { payloads.push(payload); });
         for (const { writes } of TABLES) {
             for (const write of writes) await db.exec(write);
         }

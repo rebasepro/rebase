@@ -163,19 +163,19 @@ describe("what it reports rather than rewrites", () => {
 
 describe("the splitter survives what gets appended to migrations", () => {
     it("does not shred a dollar-quoted DO block", () => {
-        // `search.sql` opens with a `DO $rebase_search$ ... $rebase_search$`
+        // `search.sql` opens with a `DO $cora_search$ ... $cora_search$`
         // stamp guard whose body contains semicolons and a quoted `;`. A
         // splitter that ignores dollar quoting mistakes it for four statements
         // — the trap the derived-names renderer fell into.
         const migration =
             '-- Modify "talents" table\n' +
             'ALTER TABLE "public"."talents" DROP COLUMN "search_vector";\n\n' +
-            "DO $rebase_search$\nDECLARE recorded text;\nBEGIN\n" +
+            "DO $cora_search$\nDECLARE recorded text;\nBEGIN\n" +
             "    IF recorded <> 'rebase:search:v1:8e39' THEN\n" +
             "        RAISE EXCEPTION 'changed; drop the column';\n" +
-            "    END IF;\nEND\n$rebase_search$;\n";
+            "    END IF;\nEND\n$cora_search$;\n";
         const result = stripCarvedOutStatements(migration, SEARCH);
-        expect(result.sql).toContain("$rebase_search$");
+        expect(result.sql).toContain("$cora_search$");
         expect(result.sql).toContain("RAISE EXCEPTION 'changed; drop the column'");
         expect(result.sql).not.toContain('DROP COLUMN "search_vector"');
         expect(result.unhandled).toEqual([]);
@@ -305,7 +305,7 @@ describe("the vector carve-out goes through the same door", () => {
 
     /**
      * `vector.sql` opens with `CREATE EXTENSION` and carries a
-     * `DO $rebase_vector$` guard, and it is appended to migrations. A pass over
+     * `DO $cora_vector$` guard, and it is appended to migrations. A pass over
      * an already-appended file must leave both alone — the guard's body mentions
      * the column, and shredding the dollar-quoted block is exactly how the
      * derived-names renderer broke.
@@ -313,10 +313,10 @@ describe("the vector carve-out goes through the same door", () => {
     it("leaves the appended vector DDL alone, guard block and all", () => {
         const appended =
             "CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;\n" +
-            "DO $rebase_vector$\nDECLARE actual int;\nBEGIN\n" +
+            "DO $cora_vector$\nDECLARE actual int;\nBEGIN\n" +
             "    IF actual <> 384 THEN\n" +
             "        RAISE EXCEPTION 'declares 384; ALTER TABLE x ALTER COLUMN \"description_embedding\" TYPE VECTOR(384);';\n" +
-            "    END IF;\nEND\n$rebase_vector$;\n" +
+            "    END IF;\nEND\n$cora_vector$;\n" +
             'ALTER TABLE "public"."listing_observations" ADD COLUMN IF NOT EXISTS "description_embedding" VECTOR(384);\n';
         const result = stripCarvedOutStatements(appended, VECTOR);
         expect(result.removed).toEqual([]);

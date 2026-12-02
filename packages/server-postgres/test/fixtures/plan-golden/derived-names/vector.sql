@@ -8,7 +8,7 @@
 -- install it, add database({ extensions: ["vector"] }) in config/resources.ts.
 -- Otherwise install it once by hand; the column below needs the type either way.
 
-DO $rebase_vector$
+DO $cora_vector$
 DECLARE actual int;
 BEGIN
     SELECT a.atttypmod INTO actual
@@ -25,7 +25,7 @@ BEGIN
         ALTER TABLE "public"."products" ALTER COLUMN "embedding" TYPE VECTOR(1536);
     END IF;
 END
-$rebase_vector$;
+$cora_vector$;
 ALTER TABLE "public"."products" ADD COLUMN IF NOT EXISTS "embedding" VECTOR(1536);
 CREATE INDEX IF NOT EXISTS "products_embedding_hnsw_cosine" ON "public"."products" USING hnsw ("embedding" vector_cosine_ops);
 

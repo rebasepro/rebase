@@ -6,7 +6,7 @@
  * mean "be lenient" — it means **an undeclared flag becomes a positional**. So
  * `cora db push --alow-destructive` did not fail: the typo landed in `_`, the
  * push ran with the destructive gate still closed, and the developer read the
- * refusal as Corabase ignoring the flag they had just typed. `rebase schema
+ * refusal as Corabase ignoring the flag they had just typed. `cora schema
  * generate --ouput src/schema.ts` was worse — it wrote the default path and
  * said nothing, so the next build compiled a file nobody had regenerated.
  *
@@ -32,7 +32,7 @@ import { redactConnectionPasswords } from "./utils/connection-string";
  *
  * `cora db …` hands the driver the user's whole line: the CLI *reads*
  * `--database-url` and `--docker` to resolve the database and then relays them
- * verbatim, and `--debug` is what `bin/rebase.js` prints after every failure as
+ * verbatim, and `--debug` is what the CLI's launcher prints after every failure as
  * the thing to re-run with. Rejecting any of the three would make the driver
  * refuse commands the CLI documents.
  */

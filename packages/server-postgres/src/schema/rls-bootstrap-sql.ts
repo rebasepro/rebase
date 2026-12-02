@@ -47,6 +47,16 @@ import { sqlRows } from "@corabase/common";
  * one command per call. Splitting a joined string back apart on `$$;` would be
  * a parser for a problem that does not need one.
  */
+/**
+ * The transaction lock every writer of {@link RLS_BOOTSTRAP_STATEMENTS} takes
+ * first: the key 0.41 and earlier took, then the current one, so an instance
+ * of the older version mid-rollout still waits behind this one, and two of
+ * this version take them in the same order.
+ */
+export const RLS_RUNTIME_LOCK_SQL =
+    "SELECT pg_advisory_xact_lock(hashtext('rebase_auth_functions_init')), " +
+    "pg_advisory_xact_lock(hashtext('cora_auth_functions_init'))";
+
 /*
  * Every helper is `PARALLEL SAFE`: it reads a setting, which Postgres hands to
  * its parallel workers with the rest of the transaction's state. Left at the
@@ -274,7 +284,7 @@ const isLegacyHelper = (helper: LegacyAuthHelper): string =>
  * "not yet — try again next boot" rather than as an error.
  */
 export const DROP_LEGACY_AUTH_SCHEMA_SQL = `
-DO $rebase_drop_legacy$
+DO $cora_drop_legacy$
 DECLARE
     dropped_any boolean := false;
 BEGIN
@@ -300,7 +310,7 @@ ${LEGACY_AUTH_HELPERS.map(helper => `    IF EXISTS (
         END;
     END IF;
 END
-$rebase_drop_legacy$;
+$cora_drop_legacy$;
 `;
 
 /** One object in the `auth` schema that `DROP SCHEMA … RESTRICT` refuses on. */
@@ -624,7 +634,7 @@ export async function ensureRequestRoleFunction(run: (sql: string) => Promise<Re
  * concurrent creator's win taken as success, because a role belongs to the
  * cluster and two databases' boots can race for it.
  */
-export const ADMIN_POLICY_ROLE_SQL = `DO $rebase_admin_role$
+export const ADMIN_POLICY_ROLE_SQL = `DO $cora_admin_role$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${CORABASE_ADMIN_ROLE}') THEN
         CREATE ROLE ${CORABASE_ADMIN_ROLE} NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
@@ -635,14 +645,14 @@ EXCEPTION
         RAISE EXCEPTION 'Corabase writes its server-or-admin policies TO ${CORABASE_ADMIN_ROLE}, which does not exist, and % may not create it.', current_user
             USING HINT = 'Run CREATE ROLE ${CORABASE_ADMIN_ROLE} NOLOGIN; as an administrator, or declare database({ rls: { adminPolicies: "public" } }) (CORABASE_RLS_ADMIN_POLICIES=public) to write them TO public.';
 END
-$rebase_admin_role$`;
+$cora_admin_role$`;
 
 /**
  * Create {@link CORABASE_ADMIN_REQUEST_ROLE} unless it exists. Unlike
  * {@link ADMIN_POLICY_ROLE_SQL} it is never in `policies.sql` or a migration:
  * only a boot makes it, and a boot that cannot just plans no companions.
  */
-export const ADMIN_REQUEST_ROLE_SQL = `DO $rebase_admin_request_role$
+export const ADMIN_REQUEST_ROLE_SQL = `DO $cora_admin_request_role$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${CORABASE_ADMIN_REQUEST_ROLE}') THEN
         CREATE ROLE ${CORABASE_ADMIN_REQUEST_ROLE} NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
@@ -650,7 +660,7 @@ BEGIN
 EXCEPTION
     WHEN duplicate_object OR unique_violation THEN NULL;
 END
-$rebase_admin_request_role$`;
+$cora_admin_request_role$`;
 
 /** Create {@link CORABASE_ADMIN_ROLE} unless it exists — one read when it does. */
 export async function ensureAdminPolicyRole(run: (sql: string) => Promise<Record<string, unknown>[]>): Promise<void> {

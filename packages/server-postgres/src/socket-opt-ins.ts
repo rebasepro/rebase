@@ -4,7 +4,7 @@ import { unref } from "@corabase/utils";
 /**
  * Behaviours a client opts into when it opens the socket.
  *
- * The client names them on the socket URL, `?rebase_caps=heartbeat,channel_seq,cancel_sql`,
+ * The client names them on the socket URL, `?corabase_caps=heartbeat,channel_seq,cancel_sql`,
  * and the server answers with a `hello` frame listing the ones it will honour:
  *
  * ```json
@@ -43,7 +43,10 @@ import { unref } from "@corabase/utils";
  */
 
 /** The query parameter a client names its opt-ins in. */
-export const SOCKET_OPT_IN_PARAM = "rebase_caps";
+export const SOCKET_OPT_IN_PARAM = "corabase_caps";
+
+/** The parameter's name before the rename to Corabase, read when the current one is absent: a client of 0.41 or earlier sends it. */
+export const LEGACY_SOCKET_OPT_IN_PARAM = "rebase_caps";
 
 /** Every behaviour this server can be asked for. */
 export const SOCKET_OPT_INS = ["heartbeat", "channel_seq", "cancel_sql", "ping"] as const;
@@ -67,7 +70,8 @@ export function requestedOptIns(url: string | undefined): Set<SocketOptIn> | und
     if (!url) return undefined;
     const query = url.indexOf("?");
     if (query === -1) return undefined;
-    const raw = new URLSearchParams(url.slice(query + 1)).get(SOCKET_OPT_IN_PARAM);
+    const params = new URLSearchParams(url.slice(query + 1));
+    const raw = params.get(SOCKET_OPT_IN_PARAM) ?? params.get(LEGACY_SOCKET_OPT_IN_PARAM);
     if (raw === null) return undefined;
     return new Set(raw.split(",").map((name) => name.trim()).filter(isSocketOptIn));
 }

@@ -246,7 +246,7 @@ export async function createDump(opts: {
     const execa = await loadExeca();
 
     const fileName = opts.fileName ?? buildBackupFilename(opts.dbName);
-    const outDir = opts.outDir ?? fs.mkdtempSync(path.join(os.tmpdir(), "rebase-backup-"));
+    const outDir = opts.outDir ?? fs.mkdtempSync(path.join(os.tmpdir(), "corabase-backup-"));
     fs.mkdirSync(outDir, { recursive: true });
     const localFile = path.join(outDir, fileName);
     createOwnerOnly(localFile);
@@ -842,7 +842,7 @@ export async function uploadBackup(
         file,
         key,
         bucket: dest.bucket,
-        metadata: { "rebase-backup": "1" }
+        metadata: { "corabase-backup": "1" }
     }, { uploadLimits: false });
     return { key, storageUrl: result.storageUrl };
 }

@@ -24,7 +24,48 @@ import { BOOT_LOCK_ATTEMPTS, BOOT_LOCK_TIMEOUT_MS, isLockTimeout, sleep } from "
 import type { CdcTableRef } from "./trigger-cdc";
 
 /** The publication WAL capture streams. A plain identifier: it is interpolated into replication commands. */
-export const CDC_PUBLICATION = "rebase_cdc";
+export const CDC_PUBLICATION = "cora_cdc";
+
+/**
+ * The publication 0.41 and earlier streamed. Never renamed in place: an
+ * instance of that version still streaming it would have its stream fail the
+ * moment the name it asked for went away. Its tables are copied into
+ * {@link CDC_PUBLICATION}, and it is dropped by the first boot that finds no
+ * replication slot of that version ({@link LEGACY_CDC_SLOT_PREFIX}) open.
+ */
+export const LEGACY_CDC_PUBLICATION = "rebase_cdc";
+
+/**
+ * The temporary replication slots a `WalCdcListener` creates are named after
+ * the publication they stream, then random hex: this, for {@link CDC_PUBLICATION}.
+ */
+export const CDC_SLOT_PREFIX = `${CDC_PUBLICATION}_`;
+
+/**
+ * The prefix of a slot streaming {@link LEGACY_CDC_PUBLICATION}: an instance of
+ * 0.41 or earlier, or one of this version that found only that publication.
+ * One of these open keeps the publication.
+ */
+export const LEGACY_CDC_SLOT_PREFIX = `${LEGACY_CDC_PUBLICATION}_`;
+
+/**
+ * The publication a process that does not provision capture streams:
+ * {@link CDC_PUBLICATION}, or the pre-rename one when the database has only
+ * that — no boot of this version has provisioned it yet. A provisioning boot
+ * later creates the new one with the same tables, and keeps the old one while
+ * a slot streams it.
+ */
+export async function installedCdcPublication(run: RawSqlRunner): Promise<string> {
+    try {
+        const rows = await run(
+            `SELECT EXISTS (SELECT 1 FROM pg_publication WHERE pubname = ${quoteLiteral(CDC_PUBLICATION)}) AS current, ` +
+            `EXISTS (SELECT 1 FROM pg_publication WHERE pubname = ${quoteLiteral(LEGACY_CDC_PUBLICATION)}) AS legacy`
+        );
+        return rows[0]?.current !== true && rows[0]?.legacy === true ? LEGACY_CDC_PUBLICATION : CDC_PUBLICATION;
+    } catch {
+        return CDC_PUBLICATION;
+    }
+}
 
 const quoteIdent = (name: string): string => `"${name.replace(/"/g, "\"\"")}"`;
 const quoteLiteral = (value: string): string => `'${value.replace(/'/g, "''")}'`;
@@ -156,6 +197,8 @@ export async function provisionWalPublication(run: RawSqlRunner, tables: CdcTabl
         }
     }
 
+    await adoptLegacyPublication(run);
+
     const byTable = new Map<string, CdcTableRef>();
     for (const ref of tables) byTable.set(`${quoteIdent(ref.schema)}.${quoteIdent(ref.table)}`, ref);
     const states = await readTableStates(run, [...byTable.values()]);
@@ -185,6 +228,58 @@ export async function provisionWalPublication(run: RawSqlRunner, tables: CdcTabl
         }
     }
     return { published, skipped };
+}
+
+/**
+ * Bring the pre-rename publication's tables into {@link CDC_PUBLICATION}, and
+ * drop it when no instance of the older version streams it any more.
+ *
+ * Tables are only ever added (see the module comment), so every table an
+ * older version published is published under the new name too — a table this
+ * version does not know of included. The old publication itself goes only
+ * when no replication slot named {@link LEGACY_CDC_SLOT_PREFIX}… is open: those
+ * are temporary and live exactly as long as the older instance's stream.
+ * Whatever cannot be done here (a table that cannot be added, no right to
+ * drop) is left for the next boot; streaming the new publication does not
+ * depend on it.
+ */
+export async function adoptLegacyPublication(run: RawSqlRunner): Promise<{ copied: number; dropped: boolean }> {
+    const legacy = await run(`SELECT 1 FROM pg_publication WHERE pubname = ${quoteLiteral(LEGACY_CDC_PUBLICATION)}`);
+    if (legacy.length === 0) return { copied: 0, dropped: false };
+    const missing = await run(
+        "SELECT quote_ident(n.nspname) || '.' || quote_ident(c.relname) AS qualified " +
+        "FROM pg_publication p JOIN pg_publication_rel r ON r.prpubid = p.oid " +
+        "JOIN pg_class c ON c.oid = r.prrelid JOIN pg_namespace n ON n.oid = c.relnamespace " +
+        `WHERE p.pubname = ${quoteLiteral(LEGACY_CDC_PUBLICATION)} ` +
+        "AND NOT EXISTS (SELECT 1 FROM pg_publication q JOIN pg_publication_rel s ON s.prpubid = q.oid " +
+        `                WHERE q.pubname = ${quoteLiteral(CDC_PUBLICATION)} AND s.prrelid = r.prrelid) ` +
+        "ORDER BY 1"
+    );
+    let copied = 0;
+    for (const row of missing) {
+        try {
+            await withLockBudget(run, `ALTER PUBLICATION ${quoteIdent(CDC_PUBLICATION)} ADD TABLE ${String(row.qualified)}`);
+            copied++;
+        } catch (err) {
+            if (isDuplicateObject(err)) continue;
+            logger.debug(`[CDC] Could not carry ${String(row.qualified)} over from publication "${LEGACY_CDC_PUBLICATION}"`, {
+                detail: err instanceof Error ? err.message : String(err)
+            });
+        }
+    }
+    const streaming = await run(
+        `SELECT count(*)::int AS n FROM pg_replication_slots WHERE starts_with(slot_name, ${quoteLiteral(LEGACY_CDC_SLOT_PREFIX)})`
+    );
+    if (Number(streaming[0]?.n ?? 0) > 0) return { copied, dropped: false };
+    try {
+        await run(`DROP PUBLICATION IF EXISTS ${quoteIdent(LEGACY_CDC_PUBLICATION)}`);
+        return { copied, dropped: true };
+    } catch (err) {
+        logger.debug(`[CDC] Could not drop the pre-rename publication "${LEGACY_CDC_PUBLICATION}"; the next boot tries again`, {
+            detail: err instanceof Error ? err.message : String(err)
+        });
+        return { copied, dropped: false };
+    }
 }
 
 /** One line per table the publication could not take: its writes reach realtime only through this server. */

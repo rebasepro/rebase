@@ -105,7 +105,7 @@ describe("a DML-only role, capture off, on a moved database (E2E)", () => {
     }, 60_000);
 
     it("says nothing about removing capture triggers when there are none", async () => {
-        const [state] = await query(owner, "SELECT to_regprocedure('cora.rebase_cdc_notify()') IS NULL AND to_regprocedure('cora.rebase_cdc_notify_statement()') IS NULL AS none");
+        const [state] = await query(owner, "SELECT to_regprocedure('cora.cora_cdc_notify()') IS NULL AND to_regprocedure('cora.cora_cdc_notify_statement()') IS NULL AS none");
         expect(state.none).toBe(true);
 
         const lines = await bootCdcLines(app);
@@ -134,7 +134,7 @@ describe("a DML-only role, capture off, on a moved database (E2E)", () => {
             const lines = await bootCdcLines(app);
             expect(lines.some((line) => /could not be\s+removed/.test(line))).toBe(true);
         } finally {
-            await query(owner, "DROP FUNCTION IF EXISTS cora.rebase_cdc_notify() CASCADE; DROP FUNCTION IF EXISTS cora.rebase_cdc_notify_statement() CASCADE;");
+            await query(owner, "DROP FUNCTION IF EXISTS cora.cora_cdc_notify() CASCADE; DROP FUNCTION IF EXISTS cora.cora_cdc_notify_statement() CASCADE;");
         }
     }, 120_000);
 });

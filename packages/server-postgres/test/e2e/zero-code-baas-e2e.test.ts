@@ -1,7 +1,7 @@
 /**
  * Real-PostgreSQL E2E for zero-code BaaS:
  *  1. Single-client `executeSqlTransaction` atomicity over a real `pg.Pool`
- *  2. Multi-replica `LISTEN rebase_schema_changed` live schema reload across two
+ *  2. Multi-replica `LISTEN cora_schema_changed` live schema reload across two
  *     independent `initializeCorabaseBackend` instances sharing one Postgres DB
  *  3. Automatic per-table history recording on a dynamically created zero-code table
  *
@@ -160,7 +160,7 @@ describe("Zero-code BaaS over real PostgreSQL (E2E)", () => {
         });
         expect(createRes.status).toBe(201);
 
-        // 3. Replica B automatically receives NOTIFY rebase_schema_changed and serves `projects`
+        // 3. Replica B automatically receives NOTIFY cora_schema_changed and serves `projects`
         await waitForCondition(async () => {
             const res = await appB.request("/api/schema/tables", { headers: authHeaders });
             if (res.status !== 200) return false;

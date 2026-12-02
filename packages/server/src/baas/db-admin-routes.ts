@@ -183,7 +183,7 @@ export interface DbAdminRoutesOptions {
  *
  * Designed for zero-code BaaS mode: every mutation previews SQL with
  * `dryRun: true`, runs DDL directly against PostgreSQL, persists optional
- * `cora.table_meta`, broadcasts `NOTIFY rebase_schema_changed`, and
+ * `cora.table_meta`, broadcasts `NOTIFY cora_schema_changed`, and
  * hot-reloads the running server without restarting.
  */
 export function createDbAdminRoutes({ admin, getServedTables, reloadSchema }: DbAdminRoutesOptions): Hono<HonoEnv> {

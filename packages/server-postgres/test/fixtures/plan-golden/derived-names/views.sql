@@ -2,7 +2,7 @@
 --
 -- The views of the collections that declare `view`. Applied by Corabase, not by Atlas.
 
-DO $rebase_views$
+DO $cora_views$
 DECLARE
     kind "char";
     note text;
@@ -23,23 +23,23 @@ BEGIN
     END IF;
     IF to_regclass('"public"."product_rollups"') IS NULL THEN
         IF to_regclass('"public"."product_rollups_rebase_rows"') IS NOT NULL THEN EXECUTE 'DROP MATERIALIZED VIEW "public"."product_rollups_rebase_rows"'; END IF;
-        EXECUTE $rebase_view$CREATE MATERIALIZED VIEW "public"."product_rollups_rebase_rows" AS
+        EXECUTE $cora_view$CREATE MATERIALIZED VIEW "public"."product_rollups_rebase_rows" AS
 SELECT id, title FROM public.products
-WITH DATA$rebase_view$;
-        EXECUTE $rebase_view$CREATE UNIQUE INDEX "product_rollups_rebase_id" ON "public"."product_rollups_rebase_rows" ("id")$rebase_view$;
-        EXECUTE $rebase_view$COMMENT ON MATERIALIZED VIEW "public"."product_rollups_rebase_rows" IS 'rebase:view-rows:9ea72fc849dd2352'$rebase_view$;
-        EXECUTE $rebase_view$REVOKE ALL ON "public"."product_rollups_rebase_rows" FROM PUBLIC$rebase_view$;
-        EXECUTE $rebase_view$CREATE VIEW "public"."product_rollups" WITH (security_barrier = true) AS
+WITH DATA$cora_view$;
+        EXECUTE $cora_view$CREATE UNIQUE INDEX "product_rollups_rebase_id" ON "public"."product_rollups_rebase_rows" ("id")$cora_view$;
+        EXECUTE $cora_view$COMMENT ON MATERIALIZED VIEW "public"."product_rollups_rebase_rows" IS 'rebase:view-rows:9ea72fc849dd2352'$cora_view$;
+        EXECUTE $cora_view$REVOKE ALL ON "public"."product_rollups_rebase_rows" FROM PUBLIC$cora_view$;
+        EXECUTE $cora_view$CREATE VIEW "public"."product_rollups" WITH (security_barrier = true) AS
 SELECT rows.*, rows.xmin AS xmin FROM "public"."product_rollups_rebase_rows" rows
 WHERE NULLIF(current_setting('app.uid', true), '') IS NULL
-   OR string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && ARRAY['admin']::text[]$rebase_view$;
-        EXECUTE $rebase_view$COMMENT ON VIEW "public"."product_rollups" IS 'rebase:view:9ea72fc849dd2352'$rebase_view$;
+   OR string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && ARRAY['admin']::text[]$cora_view$;
+        EXECUTE $cora_view$COMMENT ON VIEW "public"."product_rollups" IS 'rebase:view:9ea72fc849dd2352'$cora_view$;
         IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cora_user') THEN EXECUTE 'REVOKE ALL ON "public"."product_rollups_rebase_rows" FROM cora_user'; END IF;
     END IF;
     IF to_regclass('"public"."product_titles"') IS NULL THEN
-        EXECUTE $rebase_view$CREATE VIEW "public"."product_titles" WITH (security_invoker = true) AS
-SELECT id, title FROM public.products$rebase_view$;
-        EXECUTE $rebase_view$COMMENT ON VIEW "public"."product_titles" IS 'rebase:view:26df5adcd4c13e40'$rebase_view$;
+        EXECUTE $cora_view$CREATE VIEW "public"."product_titles" WITH (security_invoker = true) AS
+SELECT id, title FROM public.products$cora_view$;
+        EXECUTE $cora_view$COMMENT ON VIEW "public"."product_titles" IS 'rebase:view:26df5adcd4c13e40'$cora_view$;
     END IF;
 END
-$rebase_views$;
+$cora_views$;

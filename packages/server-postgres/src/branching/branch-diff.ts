@@ -74,6 +74,7 @@ import {
     type SQLAdmin
 } from "@corabase/types";
 import { isCorabaseInternalTable } from "@corabase/common";
+import { CDC_TRIGGER_NAMES_SQL } from "../services/cdc/cdc-names";
 import { ApiError } from "@corabase/server";
 
 /** Rows shown per table when the caller does not say. */
@@ -352,6 +353,8 @@ SELECT n.nspname AS schema_name, c.relname AS table_name, t.tgname AS object_nam
   JOIN pg_class c ON c.oid = t.tgrelid
   JOIN pg_namespace n ON n.oid = c.relnamespace
  WHERE NOT t.tgisinternal AND ${TABLE_FILTER} AND ${schemaFilter("n.nspname")}
+   -- Change capture's own, under either name: each database has whatever its last boot attached.
+   AND t.tgname NOT IN (${CDC_TRIGGER_NAMES_SQL})
  ORDER BY n.nspname, c.relname, t.tgname`;
 
 /** Not an extension's: `CREATE EXTENSION` owns those, not a migration. */
@@ -1286,7 +1289,7 @@ function databaseFailure(error: unknown): DatabaseFailure | undefined {
 }
 
 /** The marker a merge statement's own refusal carries, to be told from any other failure. */
-const MERGE_REFUSAL = "rebase branch merge refused";
+const MERGE_REFUSAL = "cora branch merge refused";
 
 /**
  * Apply the rows the branch `branchName` changed to the database it was made

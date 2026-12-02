@@ -7,7 +7,7 @@
  * right. With capture on, the database announces its writes for it. With
  * capture off — `REALTIME_CDC=off`, or `auto` falling back on a managed
  * Postgres where the owner role cannot create triggers — the only announcement
- * is the one each process makes itself on `rebase_entity_changes`, and the
+ * is the one each process makes itself on `cora_entity_changes`, and the
  * worker never made one: it switched publishing on only together with
  * listening. A cron updating `orders.status` reached nobody, and
  * `deployment/split-processes.md` said those writes were "still heard".

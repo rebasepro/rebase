@@ -3,7 +3,20 @@ import { revokeInternalTableSql } from "@corabase/common";
 import { logger } from "../utils/logger";
 
 /** Postgres LISTEN/NOTIFY channel fired whenever DDL or catalog metadata changes. */
-export const SCHEMA_CHANGE_CHANNEL = "rebase_schema_changed";
+export const SCHEMA_CHANGE_CHANNEL = "cora_schema_changed";
+
+/**
+ * The channel before the rename to Corabase. A change is announced on both,
+ * and the driver listens on both, so instances of 0.41 and earlier and of this
+ * version reload on each other's changes during a rolling deploy, and a
+ * `NOTIFY rebase_schema_changed` someone scripted still works.
+ */
+export const LEGACY_SCHEMA_CHANGE_CHANNEL = "rebase_schema_changed";
+
+/** The DDL event trigger. */
+const SCHEMA_CHANGE_EVENT_TRIGGER = "cora_schema_change_ddl";
+/** Its name before the rename to Corabase: renamed in place when found. */
+const LEGACY_SCHEMA_CHANGE_EVENT_TRIGGER = "rebase_schema_change_ddl";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
@@ -115,7 +128,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
 
 /**
  * Best-effort installation of a PostgreSQL DDL event trigger that emits
- * `NOTIFY rebase_schema_changed` whenever DDL runs (tables, columns, indexes,
+ * `NOTIFY cora_schema_changed` whenever DDL runs (tables, columns, indexes,
  * policies). Silently skipped if the database role lacks superuser privileges
  * (e.g. managed RDS / Cloud SQL / Neon) — in those environments `/api/admin/db/*`
  * and `POST /api/admin/schema/reload` still call {@link notifySchemaChanged}
@@ -129,20 +142,27 @@ export async function ensureSchemaChangeEventTrigger(admin: SQLAdmin): Promise<b
             LANGUAGE plpgsql
             AS $$
             BEGIN
-                PERFORM pg_notify(
-                    '${SCHEMA_CHANGE_CHANNEL}',
-                    json_build_object('tag', tg_tag, 'ts', extract(epoch from now()))::text
-                );
+                PERFORM pg_notify(channel, json_build_object('tag', tg_tag, 'ts', extract(epoch from now()))::text)
+                FROM unnest(ARRAY['${SCHEMA_CHANGE_CHANNEL}', '${LEGACY_SCHEMA_CHANGE_CHANNEL}']) AS channel;
             END;
             $$
         `);
         await admin.executeSql(`
             DO $$
             BEGIN
+                -- One trigger, under the current name: the pre-rename one is
+                -- renamed, or dropped where an older instance put it back.
+                IF EXISTS (SELECT 1 FROM pg_event_trigger WHERE evtname = '${LEGACY_SCHEMA_CHANGE_EVENT_TRIGGER}') THEN
+                    IF EXISTS (SELECT 1 FROM pg_event_trigger WHERE evtname = '${SCHEMA_CHANGE_EVENT_TRIGGER}') THEN
+                        DROP EVENT TRIGGER ${LEGACY_SCHEMA_CHANGE_EVENT_TRIGGER};
+                    ELSE
+                        ALTER EVENT TRIGGER ${LEGACY_SCHEMA_CHANGE_EVENT_TRIGGER} RENAME TO ${SCHEMA_CHANGE_EVENT_TRIGGER};
+                    END IF;
+                END IF;
                 IF NOT EXISTS (
-                    SELECT 1 FROM pg_event_trigger WHERE evtname = 'rebase_schema_change_ddl'
+                    SELECT 1 FROM pg_event_trigger WHERE evtname = '${SCHEMA_CHANGE_EVENT_TRIGGER}'
                 ) THEN
-                    CREATE EVENT TRIGGER rebase_schema_change_ddl
+                    CREATE EVENT TRIGGER ${SCHEMA_CHANGE_EVENT_TRIGGER}
                     ON ddl_command_end
                     WHEN TAG IN (
                         'CREATE TABLE', 'ALTER TABLE', 'DROP TABLE',
@@ -179,8 +199,8 @@ export async function ensureSchemaChangeEventTrigger(admin: SQLAdmin): Promise<b
 export async function notifySchemaChanged(admin: SQLAdmin, reason: string): Promise<void> {
     try {
         await admin.executeSql(
-            `SELECT pg_notify($1, $2)`,
-            { params: [SCHEMA_CHANGE_CHANNEL, JSON.stringify({ reason, ts: Date.now() })] }
+            `SELECT pg_notify($1, $3), pg_notify($2, $3)`,
+            { params: [SCHEMA_CHANGE_CHANNEL, LEGACY_SCHEMA_CHANGE_CHANNEL, JSON.stringify({ reason, ts: Date.now() })] }
         );
     } catch (err) {
         logger.debug("Failed to broadcast schema change notification", {

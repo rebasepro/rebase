@@ -31,7 +31,7 @@ import { logger } from "@corabase/server";
 
 /** One pool or dedicated connection, and what it may open. */
 export interface ConnectionDemand {
-    /** What it is, as the warning names it: `main pool`, `LISTEN rebase_cdc`. */
+    /** What it is, as the warning names it: `main pool`, `LISTEN cora_cdc`. */
     label: string;
     /** Connections it may hold at once — a pool's `max` after `CORABASE_DB_POOL_MAX`. */
     max: number;

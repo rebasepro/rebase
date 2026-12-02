@@ -130,7 +130,7 @@ function parseOptionalInt(value: string | undefined): number | null | "invalid" 
  * API keys, record history, the job queue, cron logs, channel history,
  * branches and idempotency keys. It also holds the functions that every
  * generated RLS policy and CDC trigger calls (`cora.uid()`,
- * `cora.roles()`, `cora.rebase_cdc_notify()`).
+ * `cora.roles()`, `cora.cora_cdc_notify()`).
  *
  * None of that can be left for boot to rebuild. Boot recreates the tables
  * and functions, but never the rows in them. And a dump that has a policy
@@ -238,6 +238,9 @@ export function createBackupCron(config: BackupCronConfig): CronJobDefinition {
     // symbol, so `@corabase/server` reads it without importing this package
     // (it must not), and non-enumerable, so a spread or a JSON dump of the
     // definition is unchanged. See `readBackupSchedule` in the server package.
+    // Under both names: a server package that reads the pre-rename symbol
+    // (`rebase.backupCron`) still finds it.
+    Object.defineProperty(job, Symbol.for("corabase.backupCron"), { value: true });
     Object.defineProperty(job, Symbol.for("rebase.backupCron"), { value: true });
     return job;
 }

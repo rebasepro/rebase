@@ -18,13 +18,13 @@
  * How the answer is brought up to date: restart, or reload the schema in
  * place. The reload is the route every introspected backend mounts; on
  * Postgres the server also reloads on its own after DDL, when its role could
- * install the event trigger, and on `NOTIFY rebase_schema_changed`.
+ * install the event trigger, and on `NOTIFY cora_schema_changed`.
  */
 export const SCHEMA_RELOAD_HINT =
     "This reflects the database as it was read at startup (or at the last schema reload). " +
     "After changing it, restart `cora dev`, or reload without restarting: " +
     "`POST /api/admin/schema/reload` as an admin or with the service key, " +
-    "or run `NOTIFY rebase_schema_changed;` on the database (Postgres, not the embedded dev database).";
+    "or run `NOTIFY cora_schema_changed;` on the database (Postgres, not the embedded dev database).";
 
 /** How many skipped tables the message names before it counts the rest. */
 const NAMED_TABLES = 10;

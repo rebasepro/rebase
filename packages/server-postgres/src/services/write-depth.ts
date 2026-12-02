@@ -37,7 +37,7 @@ export interface WriteFrame {
  * can reach a second copy of this package (a `dataAsAdmin` call from a hook),
  * and the chain has to be one chain.
  */
-const FRAME_SLOT = Symbol.for("rebase.postgres.writeFrame");
+const FRAME_SLOT = Symbol.for("corabase.postgres.writeFrame");
 type GlobalWithFrames = typeof globalThis & { [FRAME_SLOT]?: AsyncLocalStorage<WriteFrame> };
 const frames: AsyncLocalStorage<WriteFrame> =
     ((globalThis as GlobalWithFrames)[FRAME_SLOT] ??= new AsyncLocalStorage<WriteFrame>());

@@ -3,7 +3,7 @@ import { logger } from "@corabase/server";
 import { isIntegerFamilyType, keyColumns, revokeInternalTableAccess } from "@corabase/common";
 import type { TableDescriptor } from "@corabase/types";
 import { AUTH_USERS_COLUMNS, authUsersColumnSql } from "../schema/auth-users-columns";
-import { RLS_BOOTSTRAP_STATEMENTS, rlsRuntimeIsCurrent } from "../schema/rls-bootstrap-sql";
+import { RLS_BOOTSTRAP_STATEMENTS, RLS_RUNTIME_LOCK_SQL, rlsRuntimeIsCurrent } from "../schema/rls-bootstrap-sql";
 import { internalTablesGrantedToUserRole } from "../security/rls-enforcement";
 import { BOOT_LOCK_TIMEOUT_MS } from "../schema/boot-ddl";
 import type { PgSqlDatabase } from "../interfaces";
@@ -75,7 +75,7 @@ const DUPLICATE_TOKEN_HASH_INDEXES = [
  */
 export function dropDuplicateTokenHashIndexesSql(schema: string, names: readonly string[]): string {
     return `
-DO $rebase_drop_hash_index$
+DO $cora_drop_hash_index$
 DECLARE duplicate record;
 BEGIN
     PERFORM set_config('lock_timeout', '${BOOT_LOCK_TIMEOUT_MS}ms', true);
@@ -98,7 +98,7 @@ BEGIN
         EXECUTE format('DROP INDEX IF EXISTS %I.%I', ${literal(schema)}, duplicate.name);
     END LOOP;
 END
-$rebase_drop_hash_index$`.trim();
+$cora_drop_hash_index$`.trim();
 }
 
 /**
@@ -472,7 +472,7 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
         `);
 
         // The RLS helper functions every generated policy calls. They live in
-        // `rebase`, alongside the tables above — Corabase creates exactly one
+        // `cora`, alongside the tables above — Corabase creates exactly one
         // schema in a user's database. Advisory-locked so concurrent HMR
         // reloads cannot race on `CREATE OR REPLACE`.
         //
@@ -487,7 +487,7 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
         // policy calling it is part of. See `rlsRuntimeIsCurrent`.
         if (!await rlsRuntimeIsCurrent(runRaw).catch(() => false)) {
             await db.transaction(async (tx) => {
-                await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('rebase_auth_functions_init'))`);
+                await tx.execute(sql.raw(RLS_RUNTIME_LOCK_SQL));
                 for (const statement of RLS_BOOTSTRAP_STATEMENTS) {
                     await tx.execute(sql.raw(statement));
                 }

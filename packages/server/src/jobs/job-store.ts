@@ -97,10 +97,16 @@ const ENQUEUE_SIGNATURE = `${ENQUEUE_FUNCTION}(text, jsonb, timestamptz, integer
  * The `NOTIFY` channel an insert announces itself on, with the job's `run_at`
  * in epoch milliseconds as the payload. Workers listening on it are woken
  * instead of polling; Postgres delivers it when the insert commits, and not at
- * all if it rolls back. Frozen: workers of the previous release listen on it
- * during a rolling deploy.
+ * all if it rolls back.
  */
-export const JOBS_NOTIFY_CHANNEL = "rebase_jobs";
+export const JOBS_NOTIFY_CHANNEL = "cora_jobs";
+
+/**
+ * The channel before the rename to Corabase. An insert is announced on both,
+ * and the driver listens on both, so workers of 0.41 and earlier and of this
+ * version wake for each other's jobs during a rolling deploy.
+ */
+export const LEGACY_JOBS_NOTIFY_CHANNEL = "rebase_jobs";
 
 /** `run_at` as the notification's payload: epoch milliseconds, as text. */
 const NOTIFY_PAYLOAD = (runAt: string) => `(extract(epoch FROM ${runAt}) * 1000)::bigint::text`;
@@ -312,7 +318,8 @@ export function createJobStore(
                     SECURITY DEFINER
                     SET search_path = pg_catalog, pg_temp
                     AS $fn$
-                        SELECT pg_notify('${JOBS_NOTIFY_CHANNEL}', ${NOTIFY_PAYLOAD("p_run_at")});
+                        SELECT pg_notify('${JOBS_NOTIFY_CHANNEL}', ${NOTIFY_PAYLOAD("p_run_at")}),
+                               pg_notify('${LEGACY_JOBS_NOTIFY_CHANNEL}', ${NOTIFY_PAYLOAD("p_run_at")});
                         INSERT INTO ${TABLE} (task, payload, run_at, max_attempts, idempotency_key)
                         VALUES (p_task, p_payload, p_run_at, p_max_attempts, p_idempotency_key)
                         ON CONFLICT DO NOTHING
@@ -373,7 +380,8 @@ export function createJobStore(
                          VALUES ($1, $2::jsonb, $3, $4, $5)
                          RETURNING id, run_at
                      )
-                     SELECT id, pg_notify('${JOBS_NOTIFY_CHANNEL}', ${NOTIFY_PAYLOAD("run_at")}) AS notified
+                     SELECT id, pg_notify('${JOBS_NOTIFY_CHANNEL}', ${NOTIFY_PAYLOAD("run_at")}) AS notified,
+                            pg_notify('${LEGACY_JOBS_NOTIFY_CHANNEL}', ${NOTIFY_PAYLOAD("run_at")}) AS notified_legacy
                      FROM inserted`,
                     params
                 );

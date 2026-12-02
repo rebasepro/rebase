@@ -5,11 +5,12 @@
  * the tables, so writes pay for no trigger and no NOTIFY. That is only safe
  * when nobody else is still hearing changes through them: a replica that fell
  * back to trigger capture (it found no free replication slot, say) or an older
- * version mid-rollout is LISTENing on `rebase_cdc`, and taking the triggers
+ * version mid-rollout is LISTENing on `cora_cdc` (`rebase_cdc` before 0.42), and taking the triggers
  * away leaves it deaf — writes made anywhere else never reach its subscribers.
  *
  * Every realtime LISTEN connection names itself in `application_name`
- * (`rebase-realtime:<instance id>`, then the role of the connection), which
+ * (`corabase-realtime:<instance id>`, then the role of the connection;
+ * `rebase-realtime:` from 0.41 and earlier), which
  * `pg_stat_activity` shows to any role, so the question is one query:
  *
  *  - `…:cdc` — a trigger-capture LISTEN. A consumer.
@@ -25,7 +26,20 @@ import type { RawSqlRunner } from "../../security/rls-enforcement";
 import { removeTriggerCdc } from "./trigger-cdc";
 
 /** How every realtime LISTEN connection's `application_name` starts. */
-export const REALTIME_LISTENER_APPLICATION_PREFIX = "rebase-realtime:";
+export const REALTIME_LISTENER_APPLICATION_PREFIX = "corabase-realtime:";
+
+/** The prefix 0.41 and earlier named their realtime connections with: still counted, so an older instance mid-rollout is seen. */
+export const LEGACY_REALTIME_LISTENER_APPLICATION_PREFIX = "rebase-realtime:";
+
+/** Both prefixes, newest first. */
+export const REALTIME_LISTENER_APPLICATION_PREFIXES: readonly string[] = [
+    REALTIME_LISTENER_APPLICATION_PREFIX,
+    LEGACY_REALTIME_LISTENER_APPLICATION_PREFIX
+];
+
+/** SQL: whether `column` starts with either prefix. */
+export const realtimeListenerNameSql = (column: string): string =>
+    `(${REALTIME_LISTENER_APPLICATION_PREFIXES.map((prefix) => `starts_with(${column}, '${prefix}')`).join(" OR ")})`;
 
 /** What a realtime connection is for — the suffix after its instance's name. */
 export type RealtimeListenerRole = "cdc" | "entity" | "wal";
@@ -44,16 +58,17 @@ export interface ListenerSession {
 /**
  * Whether a session may be hearing changes through the capture triggers.
  *
- * @param ownInstanceName This process's `rebase-realtime:<instance id>`; its
+ * @param ownInstanceName This process's `corabase-realtime:<instance id>`; its
  *        own connections never count.
  */
 export function isTriggerCaptureConsumer(session: ListenerSession, ownInstanceName: string): boolean {
     const name = session.applicationName;
-    if (!name || !name.startsWith(REALTIME_LISTENER_APPLICATION_PREFIX)) return false;
+    const prefix = name ? REALTIME_LISTENER_APPLICATION_PREFIXES.find((p) => name.startsWith(p)) : undefined;
+    if (!name || !prefix) return false;
     if (name === ownInstanceName || name.startsWith(`${ownInstanceName}:`)) return false;
     // A replication connection streams the WAL; it LISTENs on nothing.
     if (session.backendType === "walsender") return false;
-    const rest = name.slice(REALTIME_LISTENER_APPLICATION_PREFIX.length);
+    const rest = name.slice(prefix.length);
     const role = rest.includes(":") ? rest.slice(rest.lastIndexOf(":") + 1) : undefined;
     if (role === "entity" || role === "wal") return false;
     // `cdc`, the bare name of an older version, or a role this version does
@@ -70,7 +85,7 @@ export async function countTriggerCaptureConsumers(run: RawSqlRunner, ownInstanc
         const rows = await run(
             "SELECT application_name, backend_type FROM pg_stat_activity " +
             "WHERE datname = current_database() " +
-            `AND starts_with(application_name, '${REALTIME_LISTENER_APPLICATION_PREFIX}')`
+            `AND ${realtimeListenerNameSql("application_name")}`
         );
         return rows
             .map((row): ListenerSession => ({

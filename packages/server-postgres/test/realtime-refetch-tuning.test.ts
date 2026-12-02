@@ -58,7 +58,7 @@ const metas = () => ws.send.mock.calls
 
 /** A write, and the refetch it starts. */
 async function write(advanceMs = 350) {
-    await service.notifyUpdate("posts", "1", { _rebase_invalidated: true });
+    await service.notifyUpdate("posts", "1", { _corabase_invalidated: true });
     jest.advanceTimersByTime(advanceMs);
     await flush();
 }
@@ -94,7 +94,7 @@ describe("the refetch's longest wait", () => {
         const sentAt: number[] = [];
         let seen = ws.send.mock.calls.length;
         for (let t = 100; t <= forMs; t += 100) {
-            await service.notifyUpdate("posts", "1", { _rebase_invalidated: true });
+            await service.notifyUpdate("posts", "1", { _corabase_invalidated: true });
             jest.advanceTimersByTime(100);
             await flush();
             if (ws.send.mock.calls.length > seen) {

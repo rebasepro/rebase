@@ -77,7 +77,7 @@ const readersSince = (from: number) =>
 async function refetchedBy(image?: RowChangeImage, id = "1"): Promise<string[]> {
     const from = statements.length;
     fetchCollectionForRest.mockClear();
-    await service.notifyUpdate("notes", id, { _rebase_invalidated: true }, undefined, true, "app", image);
+    await service.notifyUpdate("notes", id, { _corabase_invalidated: true }, undefined, true, "app", image);
     jest.advanceTimersByTime(1500);
     await flush();
     return readersSince(from);
@@ -120,7 +120,7 @@ describe("a change the write path can describe", () => {
 
     it("refetches as the subscriber: the list that matched reads under its own principal, not the writer's", async () => {
         const from = statements.length;
-        await service.notifyUpdate("notes", "1", { _rebase_invalidated: true }, undefined, true, "app", { before: null, after: { owner: "bob" } });
+        await service.notifyUpdate("notes", "1", { _corabase_invalidated: true }, undefined, true, "app", { before: null, after: { owner: "bob" } });
         jest.advanceTimersByTime(1500);
         await flush();
         const scoped = statements.slice(from).map(s => JSON.stringify(s)).filter(s => s.includes("set_config"));
@@ -227,7 +227,7 @@ describe("many subscribers, one write", () => {
         jest.advanceTimersByTime(1500);
         await flush();
         fetchCollectionForRest.mockClear();
-        await service.notifyUpdate("notes", "1", { _rebase_invalidated: true }, undefined, true, "app", { before: null, after: { owner: "user7" } });
+        await service.notifyUpdate("notes", "1", { _corabase_invalidated: true }, undefined, true, "app", { before: null, after: { owner: "user7" } });
         jest.advanceTimersByTime(1500);
         await flush();
         expect(fetchCollectionForRest).toHaveBeenCalledTimes(1);

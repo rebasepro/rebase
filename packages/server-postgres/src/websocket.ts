@@ -11,7 +11,7 @@ import type { SqlScriptResult, SqlStatementResult } from "@corabase/types";
 import { deserializeFilter, redactSqlLiterals, relationOf, UnknownFilterOperatorError } from "@corabase/common";
 import { budgetSendBuffers, reapSilentSockets, terminateIfBacklogged } from "./services/socket-liveness";
 import { closerOf, noteServerClose, socketStats } from "./services/socket-stats";
-import { DEFAULT_HEARTBEAT_INTERVAL_MS, HEARTBEAT_FRAME, helloFrame, requestedOptIns, startHeartbeats, type SocketOptIn } from "./socket-opt-ins";
+import { DEFAULT_HEARTBEAT_INTERVAL_MS, HEARTBEAT_FRAME, LEGACY_SOCKET_OPT_IN_PARAM, SOCKET_OPT_IN_PARAM, helloFrame, requestedOptIns, startHeartbeats, type SocketOptIn } from "./socket-opt-ins";
 import { ANONYMOUS_USER_ID, hasAdminRole, isSQLAdmin, isSchemaAdmin, resolveClientListLimit, ListLimitError, scopeGrants, scopesForRoles, type AccessModel, type AdminScope } from "@corabase/types";
 import type { CallerCredential, User } from "@corabase/types";
 
@@ -696,7 +696,7 @@ export function createPostgresWebSocket(
     const socketPath = normalizeSocketPath(options?.path ?? "/");
     // The backend this socket belongs to, entered for each connection and each
     // frame, so a hook a frame reaches — `afterRead`, `beforeSave`, a publish —
-    // sees that backend as `rebase`, as it does over REST. The events arrive
+    // sees that backend as `corabase`, as it does over REST. The events arrive
     // in the context the HTTP connection was accepted in, which is no
     // backend's: with two backends in one process a hook on B's socket wrote
     // to the process default's database, or threw "not initialized".
@@ -1126,7 +1126,7 @@ export function createPostgresWebSocket(
         logger.info("[WebSocket Server] Socket opened", {
             clientId,
             affinity: socketQueryParam(request?.url, "affinity"),
-            caps: socketQueryParam(request?.url, "rebase_caps")
+            caps: socketQueryParam(request?.url, SOCKET_OPT_IN_PARAM) ?? socketQueryParam(request?.url, LEGACY_SOCKET_OPT_IN_PARAM)
         });
         // One line per socket that closes, naming who closed it and what it
         // carried: what "the connection keeps dropping" is read against. Then

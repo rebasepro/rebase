@@ -54,8 +54,8 @@ import type { TableMeta } from "./schema/introspect-db-logic";
 import { findServedTableProtection, warnNarrowedTables, warnServedUnprotectedTables, withholdUnprotectedTables } from "./security/served-table-protection";
 import { assertAppRoleRestricted, assertRecordedRequestRoles, detectConnectionPosture, ensureAppRole, ensureAppRoleGrants, ensureConnectionInheritsAdminRole, findExposedInternalTables, findOtherRoleMembers, findUngrantableTables, proveRoleSwitch, readRecordedRequestRoles, recordRequestRoles, revokeUserRoleSql, roleHoldsTableGrants, settleAdminSwitch, validatePolicyPgRoles, warnOnAnonymousGrants, warnOnLegacyRlsFunctions, warnOnRoleSchemaCollision, CORABASE_USER_ROLE, type ManagedTable, type RawSqlRunner } from "./security/rls-enforcement";
 import { resolveRlsSettings, rlsConfigFromEnv, rlsHandoverNotes, type PostgresRlsConfig, type RlsSettings } from "./security/rls-settings";
-import { provisionTriggerCdc, settleInstalledCapture, type CdcTableRef } from "./services/cdc/trigger-cdc";
-import { provisionWalPublication, reportUnpublishedTables, walCaptureBlocker, walFallbackNotice } from "./services/cdc/wal-cdc";
+import { CDC_CHANNEL, installedCdcChannel, provisionTriggerCdc, settleInstalledCapture, type CdcTableRef } from "./services/cdc/trigger-cdc";
+import { CDC_PUBLICATION, installedCdcPublication, provisionWalPublication, reportUnpublishedTables, walCaptureBlocker, walFallbackNotice } from "./services/cdc/wal-cdc";
 import { retireTriggerCaptureIfUnused, TRIGGER_RETIREMENT_INTERVAL_MS } from "./services/cdc/capture-consumers";
 import { collectJunctionLinks } from "./services/cdc/junction-tables";
 import { tableKeyColumns } from "./services/cdc/identity-columns";
@@ -381,7 +381,8 @@ export function pooledWithoutDirectUrlError(sourceKey: string): Error {
  * Is this the local database `cora init` scaffolds — i.e. the one case where
  * "you are connected as a superuser" is not news?
  *
- * The scaffold's `docker-compose.yml` used to set `POSTGRES_USER: rebase_app`,
+ * The scaffold's `docker-compose.yml` used to set `POSTGRES_USER: rebase_app`
+ * (the role is `cora_app` in projects created since 0.42),
  * which made that role the cluster superuser, so the superuser advisory below
  * was the only WARN a brand-new project ever saw and it was about a decision
  * the tool had made for the developer.
@@ -392,7 +393,8 @@ export function pooledWithoutDirectUrlError(sourceKey: string): Error {
  * `pg_trgm` and `unaccent` are trusted extensions, which a database owner
  * creates itself; only `vector` is not, and the init script creates that one as
  * the superuser. This check stays for every volume created before the change,
- * which keeps `rebase_app` as its superuser: its init script ran once.
+ * which keeps `rebase_app` as its superuser: its init script ran once. The
+ * check is by host, not by role name, so either name is covered.
  *
  * The condition is deliberately narrow — a *non-production* process talking to
  * a database on the loopback interface. A genuine production superuser
@@ -435,7 +437,7 @@ export function isScaffoldedLocalDatabase(connectionString: string | undefined):
  * Where the collections schema stamp lives.
  *
  * The runtime's own internal schema, always — unlike the auth stamp, which
- * follows the users collection. `rebase` and `auth` sit outside
+ * follows the users collection. `cora` and `auth` sit outside
  * `introspectionSchema` by construction, so nothing here is ever served as a
  * collection.
  */
@@ -830,7 +832,7 @@ export async function openPostgresDriver(
                 `authorization model: ${unprotected.join(", ")}\n` +
                 introspected.skipped.map((s) => s.remediationSql.split("\n").map((line) => `      ${line}`).join("\n")).join("\n") +
                 "\n      Once RLS is on, restart `cora dev`, or reload without restarting: POST /api/admin/schema/reload " +
-                "(as an admin or with the service key), or `NOTIFY rebase_schema_changed;` on the database. Where this " +
+                "(as an admin or with the service key), or `NOTIFY cora_schema_changed;` on the database. Where this " +
                 "server's role could install its DDL event trigger, it reloads on its own." +
                 "\n      To serve them without RLS anyway, pass baas: { unprotectedTables: \"serve\" } to the server " +
                 "entry: an option `cora eject` gives you, which the managed runtime does not read from backend/ or " +
@@ -1226,7 +1228,7 @@ export async function openPostgresDriver(
             .map(({ descriptor }) => declaredSchemaOf(descriptor))
             .filter((s): s is string => typeof s === "string");
         // `auth` is deliberately absent: the RLS helpers moved into
-        // `rebase`, and granting USAGE on a schema Corabase does not
+        // `cora`, and granting USAGE on a schema Corabase does not
         // own would, on a Supabase database, hand the end-user role
         // access to theirs.
         const managedSchemas = ["public", "cora", ...collectionSchemas];
@@ -1607,7 +1609,13 @@ export async function openPostgresDriver(
                 const blocker = await walCaptureBlocker(cdcRunSql);
                 if (blocker) throw new Error(blocker);
                 if (realtimeProvisions) reportUnpublishedTables(await provisionWalPublication(cdcRunSql, cdcTables));
-                if (realtimeSubscribes) await realtimeService.enableWalCdc(directUrl, cdcTables);
+                if (realtimeSubscribes) {
+                    // A process that does not provision streams what the
+                    // database has: the pre-rename publication, until a
+                    // provisioning boot of this version has made the new one.
+                    const publication = realtimeProvisions ? CDC_PUBLICATION : await installedCdcPublication(cdcRunSql);
+                    await realtimeService.enableWalCdc(directUrl, cdcTables, { publication });
+                }
                 walActive = true;
             } catch (err) {
                 const notice = walFallbackNotice(cdcMode);
@@ -1715,7 +1723,11 @@ export async function openPostgresDriver(
                 let listenError: unknown;
                 if (realtimeSubscribes) {
                     try {
-                        await realtimeService.enableCdc(directUrl);
+                        // A process that does not provision listens where the
+                        // installed functions announce: the pre-rename channel,
+                        // until a provisioning boot of this version has run.
+                        const channel = realtimeProvisions ? CDC_CHANNEL : await installedCdcChannel(cdcRunSql);
+                        await realtimeService.enableCdc(directUrl, { channel });
                     } catch (err) {
                         listenError = err;
                     }
@@ -1793,11 +1805,12 @@ export async function openPostgresDriver(
                 capture === "off"
                     ? "⚠️ [CDC] REALTIME_CDC=off, but the change-capture triggers an earlier boot attached could not be " +
                       "removed; they keep firing on every write. Remove them with " +
-                      "`DROP FUNCTION cora.rebase_cdc_notify() CASCADE; DROP FUNCTION cora.rebase_cdc_notify_statement() CASCADE`."
+                      "`DROP FUNCTION cora.cora_cdc_notify() CASCADE; DROP FUNCTION cora.cora_cdc_notify_statement() CASCADE` " +
+                      "(and the same for `cora.rebase_cdc_notify` and `cora.rebase_cdc_notify_statement`, which 0.41 and earlier attached)."
                     : "⚠️ [CDC] A change-capture trigger function from an earlier boot is installed and could not be " +
                       "brought up to date. Older versions of it send every changed row on a channel any database " +
                       "login can LISTEN to; if capture is not wanted, set REALTIME_CDC=off, or remove it with " +
-                      "`DROP FUNCTION cora.rebase_cdc_notify() CASCADE`.",
+                      "`DROP FUNCTION cora.cora_cdc_notify() CASCADE`.",
                 { detail: err instanceof Error ? err.message : String(err) }
             );
         }
@@ -1890,18 +1903,18 @@ foundIn: (tablesByName.get(checkName) ?? []).filter(s => s !== schemaName) });
                 // A table that exists under the same name in another
                 // schema is not ordinary drift: it is almost always this
                 // framework's own `search_path` hazard. Postgres resolves
-                // unqualified SQL through `"$user", public`, and this
-                // project creates a schema named `rebase` while every
-                // template names the database role `rebase` too — so an
-                // unqualified CREATE TABLE (a hand-written migration, the
-                // SQL editor, drizzle-kit) lands in `rebase`, and the
+                // unqualified SQL through `"$user", public`, and projects
+                // created before 0.40 named both their schema and their
+                // database role `rebase` — so an unqualified CREATE TABLE
+                // (a hand-written migration, the SQL editor, drizzle-kit)
+                // lands in `rebase`, and the
                 // runtime, which now pins `search_path=public`, cannot see
                 // it. Say so, because "missing table" sends people to
                 // re-run a push that will create a *second* copy.
                 const misplaced = missing.filter(m => m.foundIn.length > 0);
                 const misplacedHelp = misplaced.length === 0 ? [] : [
                     "  Those tables exist — in the wrong schema. Unqualified SQL run by a",
-                    "  role whose name matches a schema (`rebase` is both, by default)",
+                    "  role whose name matches a schema (`rebase` is both, in a project created before 0.40)",
                     "  resolves through search_path's \"$user\" and creates there. Move them:",
                     ...misplaced.map(m =>
                         `      ALTER TABLE "${m.foundIn[0]}"."${m.table.split(".").pop()}" SET SCHEMA "${m.table.includes(".") ? m.table.split(".")[0] : "public"}";`
@@ -2317,7 +2330,7 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
      */
     const provisionRlsRuntime = async (driverResult?: InitializedDriver): Promise<void> => {
         const db = requireProvisioningDb(driverResult);
-        const { RLS_BOOTSTRAP_STATEMENTS, rlsRuntimeIsCurrent, ensureRequestRoleFunction } = await import("./schema/rls-bootstrap-sql");
+        const { RLS_BOOTSTRAP_STATEMENTS, RLS_RUNTIME_LOCK_SQL, rlsRuntimeIsCurrent, ensureRequestRoleFunction } = await import("./schema/rls-bootstrap-sql");
         const run = async (text: string) => sqlRows<Record<string, unknown>>(await db.execute(sql.raw(text)));
         // `rls.policyTarget: "requestRole"` compiles every permissive policy
         // against this function, so it has to be there before they are.
@@ -2341,7 +2354,7 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
         // `statement_timeout`. This one is released by the commit or the
         // rollback, on the connection that holds it.
         await db.transaction(async (tx) => {
-            await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('rebase_auth_functions_init'))`);
+            await tx.execute(sql.raw(RLS_RUNTIME_LOCK_SQL));
             for (const statement of RLS_BOOTSTRAP_STATEMENTS) {
                 await tx.execute(sql.raw(statement));
             }
@@ -2460,7 +2473,7 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
             if (authRuntime && internals.provisionCdcForTables) {
                 // Where the users table is: the descriptor's schema. The
                 // lowered collection carried none for a public table, and this
-                // defaulted to "rebase" — a table that does not exist, so the
+                // defaulted to the framework's schema — a table that does not exist, so the
                 // trigger was never attached (a warning per boot).
                 const authSchema = authRuntime.descriptor.schema;
                 const authTable = authRuntime.descriptor.table;
@@ -2496,10 +2509,10 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
                 : undefined;
 
             // Where auth's own tables live — the schema `ensureAuthTablesExist`
-            // created them in (`resolveAuthSchema`): "rebase" beside a public
+            // created them in (`resolveAuthSchema`): "cora" beside a public
             // users table, else the users table's schema. The objects of an
             // existing project stay where they are: a schema-less (public)
-            // auth collection read "rebase" here too.
+            // auth collection read "cora" here too.
             const usersSchemaName = resolveAuthSchema(authDescriptor);
 
             // Named field by field through `asCorabasePgTable`, not asserted
@@ -2893,7 +2906,7 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
         /**
          * Read what the last provisioning boot recorded, or `null`.
          *
-         * The meta schema is `rebase` rather than the auth stamp's — see
+         * The meta schema is `cora` rather than the auth stamp's — see
          * `schema/tables-schema-version.ts` for why the two can differ.
          */
         async readTablesSchemaVersion(driverResult?: InitializedDriver): Promise<string | null> {
@@ -2962,12 +2975,12 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
 
             // The switch was configured at connect — and its grants were made
             // then, on the schemas that existed then. On a fresh database that
-            // is `public` alone: `rebase` (the RLS helpers, the history table,
+            // is `public` alone: `cora` (the RLS helpers, the history table,
             // `cora.record_history`, the job store) and a collection's own
             // schema are created by provisioning, after. The grant skipped for
             // a missing schema was never made, so every write to a
             // `history: true` collection answered "permission denied for schema
-            // rebase" until a restart found the schema at connect time. Made
+            // cora" until a restart found the schema at connect time. Made
             // now, once provisioning has created them.
             //
             // The grant tier only — the role and the membership were settled at

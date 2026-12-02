@@ -133,11 +133,11 @@ describe("serverKeyOf", () => {
 
 describe("assessConnectionBudget", () => {
     it("warns for the default pool against a 25-connection database: 21 of 22", () => {
-        const assessment = assessConnectionBudget([pool("main pool", 20), listen("rebase_cdc")], SMALL_TIER);
+        const assessment = assessConnectionBudget([pool("main pool", 20), listen("cora_cdc")], SMALL_TIER);
         expect(assessment).toMatchObject({
             demand: 21,
             usable: 22,
-            parts: ["main pool 20", "LISTEN rebase_cdc 1"],
+            parts: ["main pool 20", "LISTEN cora_cdc 1"],
             // 10 + 1 = 11, half of 22: two instances fit.
             suggestedPoolMax: 10,
             processesThatFit: 1
@@ -145,7 +145,7 @@ describe("assessConnectionBudget", () => {
     });
 
     it("says nothing for CORABASE_DB_POOL_MAX=5 against the same database", () => {
-        expect(assessConnectionBudget([pool("main pool", 5, 20), listen("rebase_cdc")], SMALL_TIER)).toBeUndefined();
+        expect(assessConnectionBudget([pool("main pool", 5, 20), listen("cora_cdc")], SMALL_TIER)).toBeUndefined();
     });
 
     it("warns at just over half, not at half", () => {
@@ -189,20 +189,20 @@ describe("demandOn", () => {
             { ...pool("main pool", 20), pooled: true },
             pool("SQL console session pool", 3),
             { ...pool("read replica pool", 10), server: "replica:5432" },
-            listen("rebase_cdc")
+            listen("cora_cdc")
         ];
-        expect(demandOn(SERVER, demands).map(d => d.label)).toEqual(["SQL console session pool", "LISTEN rebase_cdc"]);
+        expect(demandOn(SERVER, demands).map(d => d.label)).toEqual(["SQL console session pool", "LISTEN cora_cdc"]);
     });
 });
 
 describe("formatConnectionBudgetWarning", () => {
     it("names both numbers, the parts and the fix", () => {
-        const assessment = assessConnectionBudget([pool("main pool", 20), listen("rebase_cdc")], SMALL_TIER);
+        const assessment = assessConnectionBudget([pool("main pool", 20), listen("cora_cdc")], SMALL_TIER);
         if (!assessment) throw new Error("expected a warning");
         const text = formatConnectionBudgetWarning(assessment, SERVER);
         expect(text).toContain("This process can open 21 connections; PostgreSQL at db.example.com:5432 accepts 22");
         expect(text).toContain("22 usable = max_connections 25 − 3 reserved for superusers");
-        expect(text).toContain("main pool 20, LISTEN rebase_cdc 1");
+        expect(text).toContain("main pool 20, LISTEN cora_cdc 1");
         expect(text).toContain("CORABASE_DB_POOL_MAX=10");
         expect(text).toContain("53300");
         expect(text).toContain("fewer instances");
@@ -263,7 +263,7 @@ describe("watchConnectionBudget", () => {
         jest.spyOn(logger, "warn").mockImplementation((message: string) => { warnings.push(message); });
 
         trackConnectionDemand({}, pool("main pool", 20));
-        trackConnectionDemand({}, listen("rebase_cdc"));
+        trackConnectionDemand({}, listen("cora_cdc"));
         watchConnectionBudget(URL_, SMALL_TIER);
         expect(warnings).toHaveLength(1);
         expect(warnings[0]).toContain("db.example.com:5432 accepts 22");

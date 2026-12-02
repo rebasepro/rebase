@@ -320,7 +320,7 @@ export const docs = defineTable("docs", {
     it("removes compatibility wrappers that mirror nothing: a cora function gone, and an extension's", async () => {
         const url = await movedDatabase("pruned");
         await query(url, `
-            CREATE FUNCTION cora.rebase_cdc_notify() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
+            CREATE FUNCTION cora.cora_cdc_notify() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
             CREATE FUNCTION cora.greet(who text) RETURNS text LANGUAGE sql IMMUTABLE AS 'SELECT ''hi '' || who';
             CREATE EXTENSION pg_trgm SCHEMA cora;`);
         await onSession(url, syncCompatSchema);
@@ -330,13 +330,13 @@ export const docs = defineTable("docs", {
             CREATE FUNCTION rebase.similarity(text, text) RETURNS real LANGUAGE sql IMMUTABLE AS 'SELECT cora.similarity($1, $2)';
             COMMENT ON FUNCTION rebase.similarity(text, text) IS 'corabase:compat 0123456789abcdef';`);
         const compat = async () => (await query(url, `SELECT proname FROM pg_proc
-            WHERE pronamespace = 'rebase'::regnamespace AND proname IN ('rebase_cdc_notify', 'greet', 'similarity', 'mine') ORDER BY 1`))
+            WHERE pronamespace = 'rebase'::regnamespace AND proname IN ('cora_cdc_notify', 'greet', 'similarity', 'mine') ORDER BY 1`))
             .map((row) => String(row.proname));
-        expect(await compat()).toEqual(["greet", "rebase_cdc_notify", "similarity"]);
+        expect(await compat()).toEqual(["greet", "cora_cdc_notify", "similarity"]);
 
         // Trigger capture removed; a function of the user's own beside the
         // wrappers is never touched.
-        await query(url, `DROP FUNCTION cora.rebase_cdc_notify();
+        await query(url, `DROP FUNCTION cora.cora_cdc_notify();
             CREATE FUNCTION rebase.mine() RETURNS int LANGUAGE sql AS 'SELECT 1';`);
         await onSession(url, syncCompatSchema);
         expect(await compat()).toEqual(["greet", "mine"]);

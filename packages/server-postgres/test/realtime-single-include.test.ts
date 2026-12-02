@@ -71,7 +71,7 @@ const frames = (ws: Socket) => ws.send.mock.calls.map(([frame]) => JSON.parse(fr
 const includesRead = () => fetchOneForRest.mock.calls.map((args) => args[2]);
 
 async function write() {
-    await service.notifyUpdate("posts", "1", { _rebase_invalidated: true });
+    await service.notifyUpdate("posts", "1", { _corabase_invalidated: true });
     jest.advanceTimersByTime(350);
     await flush();
 }

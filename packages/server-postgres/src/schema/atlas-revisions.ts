@@ -4,7 +4,7 @@
  * `cora db migrate` passes `--revisions-schema cora`, so Atlas keeps its
  * history in `cora.atlas_schema_revisions`. Atlas finds that table by
  * qualified name, but creates it through a second connection whose startup
- * message sets `search_path=rebase`, with an unqualified `CREATE TABLE`. The
+ * message sets `search_path=cora`, with an unqualified `CREATE TABLE`. The
  * managed database is one PGlite session that every connection shares, so a
  * connection's own `search_path` is never applied: the table landed in
  * `public`, the read that followed failed on `relation

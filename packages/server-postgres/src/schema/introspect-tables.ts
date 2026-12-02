@@ -240,7 +240,7 @@ export async function describeUnmappedTables(
     const joinTables = identifyJoinTables(tablesMap);
     const candidates = metadata.tables
         .map(row => row.table_name)
-        .filter(name => !options.mapped.has(name) && !joinTables.has(name) && classifyTable(name, schema) !== "rebase-internal");
+        .filter(name => !options.mapped.has(name) && !joinTables.has(name) && classifyTable(name, schema) !== "corabase-internal");
     const out: UnmappedTable[] = [];
     for (const name of candidates) {
         const row = metadata.tables.find(candidate => candidate.table_name === name);

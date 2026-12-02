@@ -151,12 +151,12 @@ describe("isCdcActive", () => {
         const { db } = recordingDb(() => [], { Client: jest.requireActual<typeof import("pg")>("pg").Client });
         const realtime = new RealtimeService(db, new FixtureTableRegistry());
         Reflect.set(realtime, "cdcActive", true);
-        Reflect.set(realtime, "cdcListener", { connected: false, status: () => ({ channel: "rebase_cdc", connected: false, downSince: 1 }) });
+        Reflect.set(realtime, "cdcListener", { connected: false, status: () => ({ channel: "cora_cdc", connected: false, downSince: 1 }) });
 
         expect(realtime.isCdcActive()).toBe(false);
         expect(realtime.health()).toEqual([{ name: "cdc", connected: false, downSince: 1 }]);
 
-        Reflect.set(realtime, "cdcListener", { connected: true, status: () => ({ channel: "rebase_cdc", connected: true }) });
+        Reflect.set(realtime, "cdcListener", { connected: true, status: () => ({ channel: "cora_cdc", connected: true }) });
         expect(realtime.isCdcActive()).toBe(true);
     });
 });

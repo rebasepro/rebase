@@ -1,5 +1,5 @@
 import { adminRequestRoleFor, ANONYMOUS_USER_IDS, declaredDatabaseRls, CORABASE_ADMIN_ROLE } from "@corabase/types";
-import { CORABASE_USER_ROLE } from "@corabase/common";
+import { CORABASE_USER_ROLE, warnDeprecated } from "@corabase/common";
 import type { AuthContext } from "./rls-enforcement";
 
 /**
@@ -108,7 +108,8 @@ export interface PostgresRlsConfig {
      * The session settings a request carries its identity in, besides the
      * `app.*` settings Corabase's own policies read (always set).
      *
-     * - `"rebase"` (default): nothing more.
+     * - `"corabase"` (default): nothing more. `"rebase"`, its name before
+     *   0.42, still reads, with a deprecation warning.
      * - `"supabase"`: also `request.jwt.claims`, `request.jwt.claim.sub` and
      *   `request.jwt.claim.role`, so policies written with Supabase's
      *   `auth.uid()` / `auth.jwt()` see the caller.
@@ -139,7 +140,19 @@ export type ProvisionRoleMode = "auto" | "never";
 export type GrantsMode = "schema" | "managed" | "none";
 export type PolicyTargetMode = "public" | "requestRole";
 export type AdminPoliciesMode = "adminRole" | "public";
-export type IdentityMode = "rebase" | "supabase";
+export type IdentityMode = "corabase" | "supabase" | LegacyIdentityMode;
+/** @deprecated `"rebase"` is `"corabase"` since 0.42. */
+export type LegacyIdentityMode = "rebase";
+
+/** The identity mode as named now: `"rebase"` read as `"corabase"`, warned about once. */
+function currentIdentityMode(mode: "corabase" | "supabase" | "rebase", setting: string): "corabase" | "supabase" {
+    if (mode !== "rebase") return mode;
+    warnDeprecated(
+        "rls.identity:rebase",
+        `${setting}: "rebase" is deprecated, and is "corabase" since 0.42. It still reads the same; set "corabase".`
+    );
+    return "corabase";
+}
 export type SharedRoleMode = "warn" | "refuse" | "ignore";
 
 /**
@@ -258,7 +271,10 @@ export function rlsConfigFromEnv(
     const adminPolicies = read("CORABASE_RLS_ADMIN_POLICIES");
     if (adminPolicies) fromEnv.adminPolicies = oneOf(adminPolicies, ["adminRole", "public"] as const, "CORABASE_RLS_ADMIN_POLICIES");
     const identity = read("CORABASE_RLS_IDENTITY");
-    if (identity) fromEnv.identity = oneOf(identity, ["rebase", "supabase"] as const, "CORABASE_RLS_IDENTITY");
+    if (identity) {
+        const mode = oneOf(identity, ["corabase", "supabase", "rebase"] as const, "CORABASE_RLS_IDENTITY");
+        if (mode) fromEnv.identity = currentIdentityMode(mode, "CORABASE_RLS_IDENTITY");
+    }
     const defaultPolicies = read("CORABASE_RLS_DEFAULT_POLICIES");
     if (defaultPolicies) fromEnv.defaultPolicies = oneOf(defaultPolicies.toLowerCase(), ["true", "false"] as const, "CORABASE_RLS_DEFAULT_POLICIES") === "true";
     const sharedRole = read("CORABASE_RLS_SHARED_ROLE");
@@ -366,15 +382,15 @@ export function resolveRlsSettings(config: PostgresRlsConfig | undefined): RlsSe
     const defaultPolicies = config?.defaultPolicies ?? true;
     const inheritRoles = Array.from(new Set((config?.inheritRoles ?? []).map(r => checkRoleName(r, "rls.inheritRoles"))));
 
-    const identity = config?.identity ?? "rebase";
+    const identity = config?.identity ?? "corabase";
     let settingsFor: RequestIdentity["settingsFor"];
     if (typeof identity === "function") {
         settingsFor = identity;
         nonDefaults.push("identity=(function)");
     } else {
-        oneOf(identity, ["rebase", "supabase"] as const, "rls.identity");
-        settingsFor = identity === "supabase" ? supabaseSettings : () => [];
-        if (identity !== "rebase") nonDefaults.push(`identity=${identity}`);
+        const mode = currentIdentityMode(oneOf(identity, ["corabase", "supabase", "rebase"] as const, "rls.identity") ?? "corabase", "rls.identity");
+        settingsFor = mode === "supabase" ? supabaseSettings : () => [];
+        if (mode !== "corabase") nonDefaults.push(`identity=${mode}`);
     }
 
     if (provisionRole !== "auto") nonDefaults.push(`provisionRole=${provisionRole}`);

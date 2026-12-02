@@ -4,7 +4,7 @@ import { PgNotifyListener, type PgNotifyListenerStatus } from "../pg-notify-list
 
 /**
  * A single database change captured by the CDC triggers and delivered over the
- * `rebase_cdc` NOTIFY channel — one row of a notification, which may name many.
+ * `cora_cdc` NOTIFY channel — one row of a notification, which may name many.
  */
 export interface CdcChangeEvent {
     schema: string;
@@ -50,7 +50,7 @@ export interface CdcSource {
 const OPS = new Set(["INSERT", "UPDATE", "DELETE", "TRUNCATE"]);
 
 /**
- * Parse a `rebase_cdc` NOTIFY payload into the changes it names, one per row.
+ * Parse a `cora_cdc` NOTIFY payload into the changes it names, one per row.
  * Returns `null` for anything malformed so a single bad message can never
  * crash the listener.
  *
@@ -115,7 +115,7 @@ export function parseCdcPayload(payload: string): CdcChangeEvent[] | null {
  * Dedicated Postgres LISTEN client for database-level CDC.
  *
  * A {@link PgNotifyListener} — a connection outside the Drizzle pool that stays
- * open and repairs itself — plus the parsing that turns a `rebase_cdc` payload
+ * open and repairs itself — plus the parsing that turns a `cora_cdc` payload
  * into a change event. Each backend instance runs one, so every instance
  * observes every committed change regardless of which instance (or external
  * process) made the write.
@@ -128,15 +128,21 @@ export class CdcListener {
      *        drop. Every change committed in the gap was notified to nobody, so
      *        this is where subscribers are told to look again.
      */
+    /**
+     * @param channel The channel to listen on: {@link CDC_CHANNEL}, unless the
+     *        database still has only the capture an older version installed
+     *        (see `installedCdcChannel`).
+     */
     constructor(
         connectionString: string,
         onEvents: (events: CdcChangeEvent[]) => void | Promise<void>,
         onReconnect?: () => void,
-        applicationName?: string
+        applicationName?: string,
+        channel: string = CDC_CHANNEL
     ) {
         this.listener = new PgNotifyListener({
             connectionString,
-            channel: CDC_CHANNEL,
+            channel,
             logLabel: "[CDC]",
             onReconnect,
             applicationName,

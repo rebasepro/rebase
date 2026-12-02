@@ -329,12 +329,12 @@ describe("Database-level CDC from the WAL (E2E)", () => {
         });
         ws.clear();
 
-        const slotsBefore = await adminClient.query(`SELECT slot_name FROM pg_replication_slots WHERE slot_name LIKE 'rebase_cdc_%'`);
+        const slotsBefore = await adminClient.query(`SELECT slot_name FROM pg_replication_slots WHERE slot_name LIKE 'cora_cdc_%'`);
         expect(slotsBefore.rows).toHaveLength(1);
 
         // Kill the walsender and write while the stream is down: the temporary
         // slot goes with the connection, so nothing will replay this write.
-        await adminClient.query(`SELECT pg_terminate_backend(pid) FROM pg_stat_replication WHERE application_name LIKE 'rebase-realtime:%'`);
+        await adminClient.query(`SELECT pg_terminate_backend(pid) FROM pg_stat_replication WHERE application_name LIKE 'corabase-realtime:%'`);
         await adminClient.query(`UPDATE public.posts SET title = 'written in the gap' WHERE id = 1`);
 
         const resynced = await waitFor(() =>
@@ -345,7 +345,7 @@ describe("Database-level CDC from the WAL (E2E)", () => {
 
         // A new slot, and the stream carries writes again.
         const slotsAfter = await waitFor(async () => {
-            const r = await adminClient.query(`SELECT slot_name FROM pg_replication_slots WHERE slot_name LIKE 'rebase_cdc_%' AND active`);
+            const r = await adminClient.query(`SELECT slot_name FROM pg_replication_slots WHERE slot_name LIKE 'cora_cdc_%' AND active`);
             return r.rows.length === 1 && r.rows[0].slot_name !== slotsBefore.rows[0].slot_name ? r.rows : undefined;
         }, 15_000);
         expect(slotsAfter).toHaveLength(1);
@@ -367,7 +367,7 @@ describe("Database-level CDC from the WAL (E2E)", () => {
         // The status update goes out every 10 s.
         const confirmed = await waitFor(async () => {
             const r = await adminClient.query(
-                `SELECT confirmed_flush_lsn >= $1::pg_lsn AS caught_up FROM pg_replication_slots WHERE slot_name LIKE 'rebase_cdc_%' AND active`,
+                `SELECT confirmed_flush_lsn >= $1::pg_lsn AS caught_up FROM pg_replication_slots WHERE slot_name LIKE 'cora_cdc_%' AND active`,
                 [target]
             );
             return r.rows[0]?.caught_up === true ? true : undefined;
@@ -396,12 +396,12 @@ describe("Database-level CDC from the WAL (E2E)", () => {
         registry.registerPgTable(postsTable, "posts");
         const second = new RealtimeService(drizzle(pool), registry);
         await second.enableWalCdc(container.connectionString, tables);
-        const during = await adminClient.query(`SELECT count(*)::int AS n FROM pg_replication_slots WHERE slot_name LIKE 'rebase_cdc_%'`);
+        const during = await adminClient.query(`SELECT count(*)::int AS n FROM pg_replication_slots WHERE slot_name LIKE 'cora_cdc_%'`);
         expect(during.rows[0].n).toBe(2);
 
         await second.destroy();
         const after = await waitFor(async () => {
-            const r = await adminClient.query(`SELECT count(*)::int AS n FROM pg_replication_slots WHERE slot_name LIKE 'rebase_cdc_%'`);
+            const r = await adminClient.query(`SELECT count(*)::int AS n FROM pg_replication_slots WHERE slot_name LIKE 'cora_cdc_%'`);
             return r.rows[0].n === 1 ? r.rows[0].n : undefined;
         });
         expect(after).toBe(1);

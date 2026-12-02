@@ -166,7 +166,7 @@ export async function openCorabase<DB = RegisteredDatabase>(options: OpenCorabas
 
     // Asked first, and answered by the error alone. Opening the driver on a
     // database it cannot reach logs the server boot's banner and then throws
-    // the same diagnosis, so a caller that prints what it caught — `rebase
+    // the same diagnosis, so a caller that prints what it caught — `cora
     // console` does — said it twice, under an empty `❌ [ERROR]` line.
     const pool = owned?.pool ?? options.connection?.$client;
     try {

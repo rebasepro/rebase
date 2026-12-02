@@ -150,7 +150,7 @@ describe("db branch with other clients connected, and from a switched checkout",
         (await admin.query<{ datname: string }>("SELECT datname FROM pg_database ORDER BY 1")).rows.map(r => r.datname);
 
     it("create --force copies a source a client keeps reconnecting to, and opens it again after", async () => {
-        const sticky = stickyClient(container.connectionString, "rebase-realtime:sticky");
+        const sticky = stickyClient(container.connectionString, "corabase-realtime:sticky");
         await sticky.start();
         try {
             const created = await run(["db", "branch", "create", "forced", "--force"]);
@@ -174,7 +174,7 @@ describe("db branch with other clients connected, and from a switched checkout",
         expect((await run(["db", "branch", "create", "held"])).code).toBe(0);
         stdout.length = 0;
         stderr.length = 0;
-        const sticky = stickyClient(urlFor("rb_held"), "rebase-realtime:held");
+        const sticky = stickyClient(urlFor("rb_held"), "corabase-realtime:held");
         await sticky.start();
         try {
             // --force is how hard to try, not consent: with no terminal to ask
@@ -191,7 +191,7 @@ describe("db branch with other clients connected, and from a switched checkout",
 
             expect(deleted.code, deleted.said).toBe(1);
             expect(deleted.said).toContain("still had connections after they were disconnected");
-            expect(deleted.said).toContain("rebase-realtime:held");
+            expect(deleted.said).toContain("corabase-realtime:held");
             expect(deleted.said).toContain("They reconnected as fast as they were disconnected");
             expect(deleted.said).not.toContain("--force");
         } finally {

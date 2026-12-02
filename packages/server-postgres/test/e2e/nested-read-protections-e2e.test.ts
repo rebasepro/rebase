@@ -357,7 +357,7 @@ describe("read protections at include depth 1, 2 and 3, on every door (E2E)", ()
                     await admin.query(`UPDATE ${path} SET ${path === "posts" ? "title" : "body"} = ${path === "posts" ? "title" : "body"} || '!' WHERE id = 1`);
                     const driver = backend.driver;
                     if (!(driver instanceof PostgresBackendDriver)) throw new Error("not postgres");
-                    await driver.realtimeService.notifyUpdate(path, "1", { _rebase_invalidated: true });
+                    await driver.realtimeService.notifyUpdate(path, "1", { _corabase_invalidated: true });
                 }
                 const frames = await subscription.answers;
                 expect(frames).toHaveLength(2);

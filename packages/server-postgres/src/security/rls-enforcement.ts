@@ -166,7 +166,7 @@ const USER_TABLE_PRIVILEGES = "SELECT, INSERT, UPDATE, DELETE";
  * final posture check alike, without either being handed the roles.
  */
 export const revokeUserRoleSql = (schema: string, table: string): string => `
-    DO $rebase_withhold$
+    DO $cora_withhold$
     DECLARE
         request_roles text[];
         request_role text;
@@ -178,7 +178,7 @@ export const revokeUserRoleSql = (schema: string, table: string): string => `
             END IF;
         END LOOP;
     END
-    $rebase_withhold$
+    $cora_withhold$
 `.trim();
 
 /**
@@ -196,9 +196,10 @@ export const revokeUserRoleSql = (schema: string, table: string): string => `
  * sends people to re-run a push that creates a *third* copy. The bootstrapper
  * has a whole branch dedicated to recognising the symptom after the fact.
  *
- * Corabase shipped straight into this: it creates a schema named `rebase` while
- * every template named the database role `rebase` too. The scaffold uses
- * `rebase_app` now, and every pool Corabase opens pins `search_path=public`
+ * Corabase shipped straight into this: before 0.40 it created a schema named
+ * `rebase` while every template named the database role `rebase` too. The
+ * scaffold uses `cora_app` now (`rebase_app` in projects created before 0.42),
+ * and every pool Corabase opens pins `search_path=public`
  * (`pinSearchPath`), which covers the paths the framework controls. This covers
  * the ones it does not — `psql`, `pg_dump`, drizzle-kit, a colleague's script,
  * a hand-written migration — because the hazard is a property of the two NAMES,
@@ -225,7 +226,7 @@ export async function warnOnRoleSchemaCollision(run: RawSqlRunner): Promise<void
             `path (psql, pg_dump, drizzle-kit, a hand-written migration) silently lands in "${role}" instead. ` +
             `Corabase's own connections pin \`search_path=public\`, so the server is unaffected. To remove the ` +
             `hazard entirely, connect as a role whose name is not also a schema — the scaffold uses ` +
-            `"rebase_app".`
+            `"cora_app".`
         );
     } catch {
         // A diagnostic must never be the reason a boot fails.
@@ -384,7 +385,7 @@ function membershipGrantSql(connectionRole: string, role: string = CORABASE_USER
     const member = sqlLiteral(connectionRole);
     const target = sqlLiteral(role);
     return (
-        `DO $rebase_grant$\n` +
+        `DO $cora_grant$\n` +
         `BEGIN\n` +
         `    IF current_setting('server_version_num')::int >= ${SET_OPTION_SINCE} THEN\n` +
         `        EXECUTE format('GRANT %I TO %I WITH SET TRUE, INHERIT FALSE', ${target}, ${member});\n` +
@@ -392,7 +393,7 @@ function membershipGrantSql(connectionRole: string, role: string = CORABASE_USER
         `        EXECUTE format('GRANT %I TO %I', ${target}, ${member});\n` +
         `    END IF;\n` +
         `END\n` +
-        `$rebase_grant$;`
+        `$cora_grant$;`
     );
 }
 
@@ -427,13 +428,13 @@ export function appRoleSetupInstructions(
         `"${member}" bypasses RLS and cannot set that role up itself.\n` +
         `Run the following as a database administrator (a superuser, or the role that created ` +
         `"${role}"), then restart:\n\n` +
-        `DO $rebase_role$\n` +
+        `DO $cora_role$\n` +
         `BEGIN\n` +
         `    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = ${sqlLiteral(role)}) THEN\n` +
         `        CREATE ROLE ${role} NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;\n` +
         `    END IF;\n` +
         `END\n` +
-        `$rebase_role$;\n` +
+        `$cora_role$;\n` +
         `${membershipGrantSql(member, role)}\n` +
         grants
     );
@@ -756,13 +757,13 @@ export async function ensureAppRole(run: RawSqlRunner, schemas: string[], option
             // database on a cluster that already has the role must find this a
             // no-op rather than its first error.
             await run(`
-                DO $rebase_role$
+                DO $cora_role$
                 BEGIN
                     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${role}') THEN
                         CREATE ROLE ${role} NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
                     END IF;
                 END
-                $rebase_role$
+                $cora_role$
             `);
         } catch (err) {
             throw new AppRoleSetupError(`Failed to create the "${role}" role: ${failureReason(err)}`, instructions());

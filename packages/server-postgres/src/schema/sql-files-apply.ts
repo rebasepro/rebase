@@ -15,7 +15,7 @@
  * deploy queues behind it on the same key rather than racing it.
  *
  * A transaction lock, not a session one, for the reason the auth path gives
- * (`rebase_auth_functions_init`): behind a transaction-mode pooler a session
+ * (`cora_auth_functions_init`): behind a transaction-mode pooler a session
  * lock is released on whichever server connection the unlock lands on, which
  * may not hold it. The commit or rollback releases this one where it is held.
  * The boot's table DDL takes no lock of its own — each statement is idempotent
@@ -50,7 +50,14 @@ export interface OpenedSqlFilesSession extends SqlFilesSession {
 }
 
 /** The advisory-lock key every applier of `backend/sql` takes, push and boot alike. */
-export const SQL_FILES_LOCK_KEY = "hashtext('rebase_sql_files')";
+export const SQL_FILES_LOCK_KEY = "hashtext('cora_sql_files')";
+
+/**
+ * The key 0.41 and earlier took. Taken first, then {@link SQL_FILES_LOCK_KEY}:
+ * an instance of the older version mid-rollout still queues behind this one,
+ * and two of this version take them in the same order.
+ */
+export const LEGACY_SQL_FILES_LOCK_KEY = "hashtext('rebase_sql_files')";
 
 /**
  * `statement_timeout` for each file's transaction, `SET LOCAL` so it ends with
@@ -137,6 +144,7 @@ export async function applySqlFilesOn(
         await session.query("BEGIN");
         try {
             await session.query(`SET LOCAL statement_timeout = '${SQL_FILE_STATEMENT_TIMEOUT}'`);
+            await session.query(`SELECT pg_advisory_xact_lock(${LEGACY_SQL_FILES_LOCK_KEY})`);
             await session.query(`SELECT pg_advisory_xact_lock(${SQL_FILES_LOCK_KEY})`);
             // Under the lock, so two instances creating it at once do not
             // collide on the catalogue (`CREATE … IF NOT EXISTS` is not atomic).

@@ -338,7 +338,7 @@ describe("PII through an include", () => {
             for (let waited = 0; frames.length < count && waited < 10_000; waited += 25) await wait(25);
         };
         await until(1);
-        await realtime.notifyUpdate("posts", String(hello.id), { _rebase_invalidated: true });
+        await realtime.notifyUpdate("posts", String(hello.id), { _corabase_invalidated: true });
         await until(2);
         unsubscribe();
 

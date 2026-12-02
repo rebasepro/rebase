@@ -128,7 +128,7 @@ describe("one write, many identical subscribers", () => {
         for (const ws of sockets) ws.send.mockClear();
         everyReadIsNew();
 
-        await service.notifyUpdate("posts", "1", { _rebase_invalidated: true });
+        await service.notifyUpdate("posts", "1", { _corabase_invalidated: true });
         jest.advanceTimersByTime(350);
         await flush();
 
@@ -149,7 +149,7 @@ describe("one write, many identical subscribers", () => {
         fetchCollectionForRest.mockClear();
         const before = statements.length;
 
-        await service.notifyUpdate("posts", "1", { _rebase_invalidated: true });
+        await service.notifyUpdate("posts", "1", { _corabase_invalidated: true });
         jest.advanceTimersByTime(350);
         await flush();
 
@@ -164,7 +164,7 @@ describe("one write, many identical subscribers", () => {
         await flush();
         fetchCollectionForRest.mockClear();
 
-        await service.notifyUpdate("posts", "1", { _rebase_invalidated: true });
+        await service.notifyUpdate("posts", "1", { _corabase_invalidated: true });
         jest.advanceTimersByTime(350);
         await flush();
 
@@ -183,7 +183,7 @@ describe("one write, many identical subscribers", () => {
 
         // A numeric id on the subscription and the string a write reports are
         // one row.
-        await service.notifyUpdate("posts", "1", { _rebase_invalidated: true });
+        await service.notifyUpdate("posts", "1", { _corabase_invalidated: true });
         jest.advanceTimersByTime(350);
         await flush();
 
@@ -203,7 +203,7 @@ describe("a subscription id", () => {
         b.send.mockClear();
         everyReadIsNew();
 
-        await service.notifyUpdate("posts", "1", { _rebase_invalidated: true });
+        await service.notifyUpdate("posts", "1", { _corabase_invalidated: true });
         jest.advanceTimersByTime(350);
         await flush();
 
@@ -220,7 +220,7 @@ describe("a subscription id", () => {
         everyReadIsNew();
 
         await service.handleClientMessage("b", { type: "unsubscribe", subscriptionId: "sub-1" });
-        await service.notifyUpdate("posts", "1", { _rebase_invalidated: true });
+        await service.notifyUpdate("posts", "1", { _corabase_invalidated: true });
         jest.advanceTimersByTime(350);
         await flush();
 
@@ -301,7 +301,7 @@ describe("a statement that changes many rows", () => {
 
         const started = performance.now();
         for (let i = 0; i < 10_000; i++) {
-            await service.notifyUpdate("posts", String(i), { _rebase_invalidated: true }, undefined, false, "cdc");
+            await service.notifyUpdate("posts", String(i), { _corabase_invalidated: true }, undefined, false, "cdc");
         }
         const elapsed = performance.now() - started;
 
@@ -329,7 +329,7 @@ describe("a statement that changes many rows", () => {
             await flush();
             const started = performance.now();
             for (let i = 0; i < 10_000; i++) {
-                await service.notifyUpdate("posts", String(i), { _rebase_invalidated: true }, undefined, false, "cdc");
+                await service.notifyUpdate("posts", String(i), { _corabase_invalidated: true }, undefined, false, "cdc");
             }
             await new Promise((resolve) => setImmediate(resolve));
             return performance.now() - started;
@@ -360,7 +360,7 @@ describe("a steady stream of writes", () => {
         const start = Date.now();
         const deliveredAt: number[] = [];
         for (let i = 0; i < 30; i++) {
-            await service.notifyUpdate("posts", String(i), { _rebase_invalidated: true });
+            await service.notifyUpdate("posts", String(i), { _corabase_invalidated: true });
             jest.advanceTimersByTime(100);
             await flush();
             const updates = frames(ws).filter(f => f.type === "collection_update").length;
@@ -397,7 +397,7 @@ describe("one write to a list many different principals watch", () => {
             return [{ id: 1, title: "Edited" }];
         });
         try {
-            await service.notifyUpdate("posts", "1", { _rebase_invalidated: true });
+            await service.notifyUpdate("posts", "1", { _corabase_invalidated: true });
             jest.advanceTimersByTime(350);
             await flush();
             for (let round = 0; held.length > 0 && round < 100; round++) {
@@ -431,7 +431,7 @@ describe("a list refetch for sockets", () => {
         transaction.mockClear();
         count.mockClear();
 
-        await service.notifyUpdate("posts", "1", { _rebase_invalidated: true });
+        await service.notifyUpdate("posts", "1", { _corabase_invalidated: true });
         jest.advanceTimersByTime(350);
         await flush();
 
@@ -478,7 +478,7 @@ describe("a list refetch for sockets", () => {
 describe("a refetch that finds nothing new", () => {
     const updates = (ws: Socket) => frames(ws).filter(f => f.type === "collection_update" || f.type === "single_update");
     const write = async () => {
-        await service.notifyUpdate("posts", "1", { _rebase_invalidated: true });
+        await service.notifyUpdate("posts", "1", { _corabase_invalidated: true });
         jest.advanceTimersByTime(350);
         await flush();
     };
@@ -604,7 +604,7 @@ describe("ending an in-process subscription", () => {
         // Ended, it hears nothing more.
         rows.length = 0;
         everyReadIsNew();
-        await service.notifyUpdate("posts", "1", { _rebase_invalidated: true });
+        await service.notifyUpdate("posts", "1", { _corabase_invalidated: true });
         jest.advanceTimersByTime(350);
         await flush();
         expect(rows).toEqual([]);

@@ -1,7 +1,7 @@
 /**
  * E2E: what a client opts into on the socket URL, against the real server.
  *
- * `?rebase_caps=heartbeat,channel_seq` asks for two behaviours, and the server
+ * `?corabase_caps=heartbeat,channel_seq` asks for two behaviours, and the server
  * answers with a `hello` naming the ones it honours:
  *
  *  - `heartbeat`: a `{ type: "heartbeat" }` frame every interval, which is how
@@ -96,7 +96,7 @@ describe("socket opt-ins (E2E)", () => {
     }, 30_000);
 
     it("a client that asks is said hello first, and sent heartbeats", async () => {
-        const { frames } = await raw("?rebase_caps=heartbeat,channel_seq,something_new");
+        const { frames } = await raw("?corabase_caps=heartbeat,channel_seq,something_new");
         await waitFor(() => frames.filter((f) => f.type === "heartbeat").length >= 2, "two heartbeats");
         const [first] = frames;
         expect(first.type).toBe("hello");
@@ -115,8 +115,8 @@ describe("socket opt-ins (E2E)", () => {
     });
 
     it("the sender of a retained broadcast is told its number; the others get the message", async () => {
-        const sender = await raw("?rebase_caps=channel_seq");
-        const reader = await raw("?rebase_caps=channel_seq");
+        const sender = await raw("?corabase_caps=channel_seq");
+        const reader = await raw("?corabase_caps=channel_seq");
         const old = await raw();
         for (const { ws } of [sender, reader, old]) ws.send(JSON.stringify({ type: "join_channel", payload: { channel: "doc:ack" } }));
         await new Promise((r) => setTimeout(r, 200));

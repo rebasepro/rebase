@@ -6,7 +6,7 @@
 
 CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;
 
-DO $rebase_vector$
+DO $cora_vector$
 DECLARE actual int;
 BEGIN
     SELECT a.atttypmod INTO actual
@@ -23,9 +23,9 @@ BEGIN
         ALTER TABLE "public"."misc" ALTER COLUMN "vec" TYPE VECTOR(3);
     END IF;
 END
-$rebase_vector$;
+$cora_vector$;
 ALTER TABLE "public"."misc" ADD COLUMN IF NOT EXISTS "vec" VECTOR(3);
-DO $rebase_vector$
+DO $cora_vector$
 DECLARE actual int;
 BEGIN
     SELECT a.atttypmod INTO actual
@@ -42,9 +42,9 @@ BEGIN
         ALTER TABLE "public"."misc" ALTER COLUMN "vec_req" TYPE VECTOR(3);
     END IF;
 END
-$rebase_vector$;
+$cora_vector$;
 ALTER TABLE "public"."misc" ADD COLUMN IF NOT EXISTS "vec_req" VECTOR(3) NOT NULL;
-DO $rebase_vector$
+DO $cora_vector$
 DECLARE actual int;
 BEGIN
     SELECT a.atttypmod INTO actual
@@ -61,9 +61,9 @@ BEGIN
         ALTER TABLE "public"."misc" ALTER COLUMN "vec_idx" TYPE VECTOR(4);
     END IF;
 END
-$rebase_vector$;
+$cora_vector$;
 ALTER TABLE "public"."misc" ADD COLUMN IF NOT EXISTS "vec_idx" VECTOR(4);
-DO $rebase_vector$
+DO $cora_vector$
 DECLARE actual int;
 BEGIN
     SELECT a.atttypmod INTO actual
@@ -80,9 +80,9 @@ BEGIN
         ALTER TABLE "public"."misc" ALTER COLUMN "vec_wide" TYPE VECTOR(3000);
     END IF;
 END
-$rebase_vector$;
+$cora_vector$;
 ALTER TABLE "public"."misc" ADD COLUMN IF NOT EXISTS "vec_wide" VECTOR(3000);
-DO $rebase_vector$
+DO $cora_vector$
 DECLARE actual int;
 BEGIN
     SELECT a.atttypmod INTO actual
@@ -99,7 +99,7 @@ BEGIN
         ALTER TABLE "public"."misc" ALTER COLUMN "vec_uniq" TYPE VECTOR(3);
     END IF;
 END
-$rebase_vector$;
+$cora_vector$;
 ALTER TABLE "public"."misc" ADD COLUMN IF NOT EXISTS "vec_uniq" VECTOR(3) UNIQUE;
 CREATE INDEX IF NOT EXISTS "misc_vec_hnsw_cosine" ON "public"."misc" USING hnsw ("vec" vector_cosine_ops);
 CREATE INDEX IF NOT EXISTS "misc_vec_req_hnsw_cosine" ON "public"."misc" USING hnsw ("vec_req" vector_cosine_ops);

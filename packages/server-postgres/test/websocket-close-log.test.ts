@@ -102,7 +102,7 @@ async function closedLine(ws: WebSocket): Promise<Record<string, unknown>> {
 
 describe("the line a socket's close logs", () => {
     it("names a client's close frame, its code and reason, its age, its channels and its traffic", async () => {
-        const ws = await open("?affinity=ROOM1&rebase_caps=heartbeat");
+        const ws = await open("?affinity=ROOM1&corabase_caps=heartbeat");
         expect(lines("[WebSocket Server] Socket opened").at(-1)).toMatchObject({ affinity: "ROOM1", caps: "heartbeat" });
         await inRoom(ws);
         const other = await open();

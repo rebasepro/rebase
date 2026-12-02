@@ -14,7 +14,7 @@ CREATE OR REPLACE FUNCTION public.rebase_search_text(jsonb) RETURNS text
     $$ SELECT coalesce(string_agg(v, ' '), '')
        FROM jsonb_array_elements_text(jsonb_path_query_array($1, 'strict $.**?(@.type() == "string")')) AS v $$;
 
-DO $rebase_search$
+DO $cora_search$
 DECLARE recorded text;
 BEGIN
     SELECT col_description(a.attrelid, a.attnum) INTO recorded
@@ -24,8 +24,8 @@ BEGIN
         RAISE EXCEPTION 'Corabase: the search block for public.searched changed after the generated column "search_vector" was built (recorded %, expected rebase:search:v1:ab099946b0f3f150). Postgres cannot alter a generated expression in place. Drop the column and re-apply this file — it rewrites the table and rebuilds the index: ALTER TABLE "public"."searched" DROP COLUMN "search_vector";', recorded;
     END IF;
 END
-$rebase_search$;
-DO $rebase_search$
+$cora_search$;
+DO $cora_search$
 DECLARE recorded text;
 BEGIN
     SELECT col_description(a.attrelid, a.attnum) INTO recorded
@@ -35,7 +35,7 @@ BEGIN
         RAISE EXCEPTION 'Corabase: the search block for public.searched changed after the generated column "search_vector_text" was built (recorded %, expected rebase:search:v1:bbabe2e5eeeb7c78). Postgres cannot alter a generated expression in place. Drop the column and re-apply this file — it rewrites the table and rebuilds the index: ALTER TABLE "public"."searched" DROP COLUMN "search_vector_text";', recorded;
     END IF;
 END
-$rebase_search$;
+$cora_search$;
 ALTER TABLE "public"."searched" ADD COLUMN IF NOT EXISTS "search_vector" tsvector GENERATED ALWAYS AS (setweight(to_tsvector('simple', coalesce("title", '')), 'B') || setweight(to_tsvector('simple', coalesce("body", '')), 'B')) STORED;
 ALTER TABLE "public"."searched" ADD COLUMN IF NOT EXISTS "search_vector_text" text GENERATED ALWAYS AS (coalesce("title", '') || ' ' || coalesce("body", '')) STORED;
 COMMENT ON COLUMN "public"."searched"."search_vector" IS 'rebase:search:v1:ab099946b0f3f150';

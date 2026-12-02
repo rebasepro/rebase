@@ -32,7 +32,7 @@ describe("the zero-code catalog and the request role", () => {
 
         for (const table of CATALOG) {
             const created = statements.findIndex(s => s.includes(`CREATE TABLE IF NOT EXISTS "cora"."${table}"`));
-            const revoked = statements.findIndex(s => s.includes("$rebase_revoke$") && s.includes(`"cora"."${table}"`));
+            const revoked = statements.findIndex(s => s.includes("$cora_revoke$") && s.includes(`"cora"."${table}"`));
             expect({ table, created: created >= 0 }).toEqual({ table, created: true });
             expect({ table, revokedAfterCreate: revoked > created }).toEqual({ table, revokedAfterCreate: true });
         }

@@ -99,10 +99,13 @@ export const MANAGED_POOL_MAX = 1;
  * most: one per channel it follows, each its own connection outside the pool
  * (`PgNotifyListener`), open for as long as the server runs.
  *
- * - `rebase_cdc`: realtime's change feed. PGlite has no WAL to stream, so
+ * - `cora_cdc`: realtime's change feed. PGlite has no WAL to stream, so
  *   capture is trigger-based and arrives as NOTIFY.
- * - `rebase_schema_changed`: the live reload after a DDL.
- * - `rebase_jobs`: the job worker's wake-up, in a project with a queue or topic.
+ * - `cora_schema_changed`: the live reload after a DDL.
+ * - `cora_jobs`: the job worker's wake-up, in a project with a queue or topic.
+ *
+ * A listener also follows a channel's pre-rename name (`rebase_*`) on the
+ * same connection, so that costs no connection of its own.
  *
  * Idle sessions with no transaction, so they cannot take part in the
  * multiplexer deadlock {@link MANAGED_POOL_MAX} prevents; they only take

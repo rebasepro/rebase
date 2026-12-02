@@ -67,7 +67,7 @@ describe("job worker wake-up (E2E, two processes)", () => {
         // Listening once the LISTEN session is there.
         await waitFor(async () => {
             const { rows } = await apiPool.query<{ n: number }>(
-                "SELECT count(*)::int AS n FROM pg_stat_activity WHERE query ILIKE 'LISTEN%rebase_jobs%'"
+                "SELECT count(*)::int AS n FROM pg_stat_activity WHERE query ILIKE 'LISTEN%cora_jobs%'"
             );
             return rows[0].n > 0;
         }, "the worker's LISTEN connection");

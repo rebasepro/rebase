@@ -54,7 +54,7 @@ CREATE INDEX "constraint_shapes_child_parent_id_ix_d373065" ON "public"."constra
 ALTER TABLE "public"."constraint_shapes_child" ADD CONSTRAINT "constraint_shapes_child_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "public"."constraint_shapes" ("id") ON DELETE CASCADE;
 
 -- Row Level Security Policies
-DO $rebase_admin_role$
+DO $cora_admin_role$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cora_admin') THEN
         CREATE ROLE cora_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
@@ -65,7 +65,7 @@ EXCEPTION
         RAISE EXCEPTION 'Corabase writes its server-or-admin policies TO cora_admin, which does not exist, and % may not create it.', current_user
             USING HINT = 'Run CREATE ROLE cora_admin NOLOGIN; as an administrator, or declare database({ rls: { adminPolicies: "public" } }) (CORABASE_RLS_ADMIN_POLICIES=public) to write them TO public.';
 END
-$rebase_admin_role$;
+$cora_admin_role$;
 
 DO $corabase_companion$ BEGIN IF EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = 'constraint_shapes' AND p.policyname = 'constraint_shapes_default_admin_read_ar_69c60494' AND NOT (p.cmd = 'SELECT' AND p.permissive = 'PERMISSIVE' AND p.roles = ARRAY['cora_admin_request']::name[] AND COALESCE(p.qual, 'true') = 'true' AND COALESCE(p.with_check, 'true') = 'true')) THEN EXECUTE 'DROP POLICY "constraint_shapes_default_admin_read_ar_69c60494" ON "public"."constraint_shapes"'; END IF; END $corabase_companion$;
 DROP POLICY IF EXISTS "constraint_shapes_default_admin_read" ON "public"."constraint_shapes";

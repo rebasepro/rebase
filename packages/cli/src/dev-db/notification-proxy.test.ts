@@ -113,8 +113,8 @@ describe("notification frames", () => {
     });
 
     it("decodes the channel and payload", () => {
-        expect(decodeNotification(notification("rebase_cdc", "orders:42"))).toEqual({
-            channel: "rebase_cdc",
+        expect(decodeNotification(notification("cora_cdc", "orders:42"))).toEqual({
+            channel: "cora_cdc",
             payload: "orders:42"
         });
     });
@@ -186,14 +186,14 @@ describe("NotificationProxy", () => {
         expect(upstreamSockets).toHaveLength(2);
 
         // Upstream delivers the notification to A only — the defect this fixes.
-        upstreamSockets[0].write(notification("rebase_cdc", "orders:1"));
+        upstreamSockets[0].write(notification("cora_cdc", "orders:1"));
         await new Promise((resolve) => setTimeout(resolve, 200));
 
         const bBytes = Buffer.concat(b.received);
-        expect(decodeNotification(bBytes)).toEqual({ channel: "rebase_cdc", payload: "orders:1" });
+        expect(decodeNotification(bBytes)).toEqual({ channel: "cora_cdc", payload: "orders:1" });
         // A still gets its own copy exactly once — forwarded, never duplicated.
-        expect(Buffer.concat(a.received).length).toBe(notification("rebase_cdc", "orders:1").length);
-        expect(seen).toEqual([{ channel: "rebase_cdc", copies: 1 }]);
+        expect(Buffer.concat(a.received).length).toBe(notification("cora_cdc", "orders:1").length);
+        expect(seen).toEqual([{ channel: "cora_cdc", copies: 1 }]);
     });
 
     it("forwards ordinary traffic unchanged", async () => {

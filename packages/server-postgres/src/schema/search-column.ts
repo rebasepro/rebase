@@ -489,7 +489,8 @@ export const searchIndexStatements = (spec: SearchColumnSpec): string[] => {
  *
  * Versioned because the fingerprint below is only comparable against itself: a
  * future change to how it is computed has to read as "not stamped by this
- * version" rather than as drift on every existing column.
+ * version" rather than as drift on every existing column. Frozen with the
+ * helper names above, and for the same reason: every search column carries it.
  */
 export const SEARCH_STAMP_PREFIX = "rebase:search:v1:";
 
@@ -553,7 +554,7 @@ export const searchColumnStamps = (spec: SearchColumnSpec): SearchColumnStamp[] 
 export const searchStampGuards = (spec: SearchColumnSpec): string[] =>
     searchColumnStamps(spec).map(stamp => {
         const relation = quote(`"${spec.schema}"."${spec.table}"`);
-        return `DO $rebase_search$
+        return `DO $cora_search$
 DECLARE recorded text;
 BEGIN
     SELECT col_description(a.attrelid, a.attnum) INTO recorded
@@ -563,7 +564,7 @@ BEGIN
         RAISE EXCEPTION 'Corabase: the search block for ${spec.schema}.${spec.table} changed after the generated column "${stamp.column}" was built (recorded %, expected ${stamp.fingerprint}). Postgres cannot alter a generated expression in place. Drop the column and re-apply this file — it rewrites the table and rebuilds the index: ALTER TABLE ${relation.slice(1, -1)} DROP COLUMN "${stamp.column}";', recorded;
     END IF;
 END
-$rebase_search$;`;
+$cora_search$;`;
     });
 
 /**

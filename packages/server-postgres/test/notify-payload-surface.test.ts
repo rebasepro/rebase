@@ -3,7 +3,7 @@
  *
  * Postgres puts no privilege on `LISTEN`: a NOTIFY payload is published to
  * every role that can connect to the database, whatever it may `SELECT`. The
- * change-capture trigger forgot that and put whole rows on `rebase_cdc` — the
+ * change-capture trigger forgot that and put whole rows on `cora_cdc` — the
  * auth table's password hashes included — for any BI login to read. So a
  * NOTIFY is not an internal detail, it is a broadcast to the database's every
  * login, and each one is listed here with what it carries. A new one fails
@@ -26,15 +26,15 @@ const SRC = join(__dirname, "..", "src");
 /** File → the channel it notifies, and why its payload is safe to publish. */
 const NOTIFY_SITES: Record<string, string> = {
     "services/cdc/trigger-cdc.ts":
-        "rebase_cdc — { schema, table, op, row }, or a statement's batch { schema, table, op, cols, keys }: keys and nothing " +
+        "cora_cdc — { schema, table, op, row }, or a statement's batch { schema, table, op, cols, keys }: keys and nothing " +
         "else (cdc-payload-identity.test.ts, cdc-statement-trigger.test.ts)",
     "services/realtimeService.ts":
-        "rebase_entity_changes — { sid, p, eid, db }, or a batch { sid, c: [[p, eid, db], …] }: addresses, never a row " +
+        "cora_entity_changes — { sid, p, eid, db }, or a batch { sid, c: [[p, eid, db], …] }: addresses, never a row " +
         "(pinned below; cross-instance-notify.test.ts)",
     "services/channel-bus/PostgresChannelBus.ts":
-        "rebase_channel_bus — channel broadcast and presence frames, which clients put on the channel to share",
+        "cora_channel_bus — channel broadcast and presence frames, which clients put on the channel to share",
     "services/channel-history.ts":
-        "rebase_channel_bus — a retained message's address { kind: broadcast_ref, sid, channel, seq }, never its event, " +
+        "cora_channel_bus — a retained message's address { kind: broadcast_ref, sid, channel, seq }, never its event, " +
         "body or sender, whatever its size: the body stays in cora.channel_messages and receivers read it back (pinned below)"
 };
 
@@ -73,7 +73,7 @@ describe("the NOTIFY surface", () => {
         // The payload is a bound value of the NOTIFY statement.
         const payload = queries[0]?.values.find((value): value is string => typeof value === "string" && value.startsWith("{"));
         expect(payload).toBeDefined();
-        expect(Object.keys(JSON.parse(payload!)).sort()).toEqual(["db", "eid", "p", "sid"]);
+        expect(Object.keys(JSON.parse(payload!)).sort()).toEqual(["db", "dual", "eid", "p", "sid"]);
     });
 
     it("carries a retained message's address, not the message, on the channel bus", async () => {
