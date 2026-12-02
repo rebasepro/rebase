@@ -1,5 +1,5 @@
 ---
-sourceHash: fcc83b38ad48a3f1
+sourceHash: 76627faf221cf018
 title: CI, agentes y backends reclamables
 sidebar_label: CI y agentes
 description: Despliega en Corabase Cloud desde CI o un agente con un token acotado en lugar de una contraseña, y permite que un agente aprovisione un backend en vivo sin cuenta que una persona pueda reclamar más adelante.
@@ -82,7 +82,7 @@ Un agente que ha creado una aplicación puede proporcionarle un backend en vivo 
 cora cloud init --claim
 ```
 
-Esto aprovisiona un proyecto en Corabase Cloud, configura `CORABASE_BASE_URL` en `.env` con su dirección activa, vincula el directorio y despliega las tablas locales con `cora cloud deploy --bundle`. Muestra la URL en vivo, la URL del panel de administración y una **URL para reclamar** (**claim URL**). Quien abra la URL de reclamo e inicie sesión podrá mover el proyecto a una de sus organizaciones. El enlace funciona una sola vez. Si nadie reclama el proyecto en un plazo de 72 horas, este se elimina, incluida la base de datos. `cora cloud claim` vuelve a mostrar la URL de reclamo junto con el tiempo restante, y `--open` la abre. La herramienta `rebase_cloud_provision` del servidor MCP ejecuta el mismo comando y devuelve las mismas URL; sus otras herramientas de nube pueden entonces verificar, desplegar, leer registros, configurar variables y revertir el proyecto sin necesidad de iniciar sesión (consulta [MCP server](/docs/ai/mcp#corabase-cloud)).
+Esto aprovisiona un proyecto en Corabase Cloud, configura `CORABASE_BASE_URL` en `.env` con su dirección activa, vincula el directorio y despliega las tablas locales con `cora cloud deploy --bundle`. Muestra la URL en vivo, la URL del panel de administración y una **URL para reclamar** (**claim URL**). Quien abra la URL de reclamo e inicie sesión podrá mover el proyecto a una de sus organizaciones. El enlace funciona una sola vez. Si nadie reclama el proyecto en un plazo de 72 horas, este se elimina, incluida la base de datos. `cora cloud claim` vuelve a mostrar la URL de reclamo junto con el tiempo restante, y `--open` la abre. La herramienta `corabase_cloud_provision` del servidor MCP ejecuta el mismo comando y devuelve las mismas URL; sus otras herramientas de nube pueden entonces verificar, desplegar, leer registros, configurar variables y revertir el proyecto sin necesidad de iniciar sesión (consulta [MCP server](/docs/ai/mcp#corabase-cloud)).
 
 `CORABASE_BASE_URL` en `.env` es también hacia donde `cora api-keys`, `cora storage` y `cora auth reset-password` envían la clave de servicio local, por lo que después de `init --claim` se dirigen al proyecto en la nube, el cual no acepta esa clave. Mostrarán un aviso al hacerlo; define `CORABASE_BASE_URL` en la terminal para comunicarte con un backend local en su lugar.
 

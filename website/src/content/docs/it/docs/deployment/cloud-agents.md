@@ -1,5 +1,5 @@
 ---
-sourceHash: fcc83b38ad48a3f1
+sourceHash: 76627faf221cf018
 title: CI, agenti e backend riscattabili
 sidebar_label: CI e agenti
 description: Esegui il deploy su Corabase Cloud da CI o da un agente con un token limitato invece di una password, e consenti a un agente di effettuare il provisioning di un backend live senza account che una persona potrà riscattare in seguito.
@@ -118,7 +118,7 @@ con il suo indirizzo live, collega la directory ed esegue il deploy delle tabell
 una delle proprie organizzazioni. Il link funziona una sola volta. Un progetto che nessuno riscatta entro
 72 ore viene eliminato, database compreso. `cora cloud claim` stampa nuovamente il claim
 URL indicando il tempo rimanente, e `--open` lo apre. Il tool
-`rebase_cloud_provision` del server MCP esegue lo stesso comando e restituisce gli stessi URL;
+`corabase_cloud_provision` del server MCP esegue lo stesso comando e restituisce gli stessi URL;
 gli altri suoi tool cloud possono poi verificare, effettuare il deploy, leggere i log, impostare variabili ed eseguire il rollback
 del progetto senza bisogno di login (consulta [MCP server](/docs/ai/mcp#corabase-cloud)).
 

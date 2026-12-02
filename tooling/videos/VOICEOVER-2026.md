@@ -78,7 +78,7 @@ const SCRIPT = lines([
 
 ### Visual Device & Scenes
 
-- **`run`:** Terminal running `cora cloud init --claim` (or MCP `rebase_cloud_provision`). Prints the live `https://<slug>.rebase.website` URL, the admin panel URL, and the one-time **claim URL** + `72h` countdown badge.
+- **`run`:** Terminal running `cora cloud init --claim` (or MCP `corabase_cloud_provision`). Prints the live `https://<slug>.rebase.website` URL, the admin panel URL, and the one-time **claim URL** + `72h` countdown badge.
 - **`locked`:** Three security pills locking down the unclaimed sandbox: `SMTP 465 / 587 / 993 CLOSED`, `ENV & DB SECRETS REDACTED`, `EXPIRES IN 72:00:00`.
 - **`handover`:** Browser card clicking the claim URL → moves project from `unclaimed` into `Organization: Acme` (`billing: active`, expiry removed from `CORABASE_API_TOKEN`).
 - **`rotate`:** Key rotation diagram: agent's bootstrap control-plane token flashes `REVOKED`, `CORABASE_SERVICE_KEY` rotates to a fresh key, pod restarts cleanly (`1 restart · old agent key dead`).
@@ -86,7 +86,7 @@ const SCRIPT = lines([
 ### Proof & Repo Sources
 
 - Read `website/src/content/docs/docs/deployment/cloud-agents.md` (§ *A backend with no account*, lines 104–189) for every exact behavior:
-  - Command: `cora cloud init --claim` (and `cora cloud claim --open`, MCP tool `rebase_cloud_provision`).
+  - Command: `cora cloud init --claim` (and `cora cloud claim --open`, MCP tool `corabase_cloud_provision`).
   - Unclaimed restrictions: outbound ports `80` and `443` only (mail ports `465`, `587`, `993` closed until claimed); token cannot read env var values, `CORABASE_SERVICE_KEY`, or DB password, and cannot run `db connect` or previews; deleted after 72 hours if unclaimed; pre-claim usage is not billed to claimer.
   - Handover: claiming revokes the agent's bootstrap token, replaces `CORABASE_SERVICE_KEY` and restarts the app once (`cora cloud app-key rotate` also rotates `CORABASE_API_TOKEN`).
 
@@ -196,7 +196,7 @@ const SCRIPT = lines([
 
 - Read `website/src/content/docs/docs/backend/branching.md` and `CHANGELOG.md` (`0.32.0`: `cora db branch merge <name>`):
   - SQL mechanism: `CREATE DATABASE "rb_<name>" TEMPLATE "<source>";` after `DatabasePoolManager` evicts idle pools (`--force` handles external sessions via `ALTER DATABASE … ALLOW_CONNECTIONS false` + advisory lock).
-  - Commands: `cora db branch create`, `cora db branch diff`, `cora db branch merge <name>` (`--on-conflict`, `--skip-blocked`), plus MCP tools `rebase_db_branch_create` and `rebase_db_branch_diff`.
+  - Commands: `cora db branch create`, `cora db branch diff`, `cora db branch merge <name>` (`--on-conflict`, `--skip-blocked`), plus MCP tools `corabase_db_branch_create` and `corabase_db_branch_diff`.
 
 ---
 

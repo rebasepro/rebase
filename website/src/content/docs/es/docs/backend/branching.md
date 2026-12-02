@@ -1,5 +1,5 @@
 ---
-sourceHash: 608b65a643affb80
+sourceHash: 0ef412816db41356
 title: Ramificación de bases de datos
 sidebar_label: Branching
 description: Cree ramas de bases de datos aisladas para desarrollo, staging y pruebas utilizando CREATE DATABASE ... TEMPLATE de PostgreSQL — copias instantáneas de fidelidad total sin tiempo de inactividad.
@@ -232,7 +232,7 @@ Una rama es el lugar donde un agente, o una migración de la que no esté seguro
 
 Revisar una rama requiere el ámbito (scope) `database:write`, el que ejecuta SQL como propietario de la base de datos: las muestras son filas de ambas bases de datos, leídas al margen de la seguridad a nivel de fila. `database:read` lista las ramas pero no lee sus filas.
 
-El mismo diff se obtiene con `cora db branch diff <name>` en una terminal, `GET /api/admin/branches/<name>/diff` a través de HTTP, la herramienta MCP `rebase_db_branch_diff` y `admin.diffBranch(name)` en código. Las tablas propias de Corabase (sesiones, historial, el registro de ramas) se excluyen.
+El mismo diff se obtiene con `cora db branch diff <name>` en una terminal, `GET /api/admin/branches/<name>/diff` a través de HTTP, la herramienta MCP `corabase_db_branch_diff` y `admin.diffBranch(name)` en código. Las tablas propias de Corabase (sesiones, historial, el registro de ramas) se excluyen.
 
 ### Qué lado modificó una fila
 

@@ -21,20 +21,20 @@ Please complete these setup steps before proceeding, and remember your progress 
 
 2. **MCP server access:** The MCP server needs a running `cora dev`, or a
    `CORABASE_SERVICE_KEY` in the project's `.env`. Nothing else — there is no
-   login step, and only `rebase_cloud_provision` (which runs `cora cloud init
+   login step, and only `corabase_cloud_provision` (which runs `cora cloud init
    --claim`) talks to Corabase Cloud.
    - `cora dev` writes `.rebase/state.json`, and the MCP server reads the
      backend URL and service key straight out of it. That is the zero-config
      path.
    - Without a dev server, the server reads `CORABASE_SERVICE_KEY` from
      `.env` or `app/.env` under `CORABASE_PROJECT_DIR`.
-   - Call `rebase_project_current` to see which project, URL and credential the
+   - Call `corabase_project_current` to see which project, URL and credential the
      tools are actually using.
 
 3. **Project context:** Most Corabase tasks need a project directory.
    - `CORABASE_PROJECT_DIR` in the MCP client's config should be the directory
      containing `corabase.json`; without it the server uses its working directory.
-   - The CLI tools (`rebase_db_push`, `rebase_doctor`, the branch tools) connect
+   - The CLI tools (`corabase_db_push`, `corabase_doctor`, the branch tools) connect
      with `DATABASE_URL` and never see the API token. On the managed database
      there is no `DATABASE_URL` to set and none is needed — do not invent one to
      make a tool run.

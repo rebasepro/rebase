@@ -1,5 +1,5 @@
 ---
-sourceHash: 608b65a643affb80
+sourceHash: 0ef412816db41356
 title: Datenbank-Branching
 sidebar_label: Branching
 description: Erstellen Sie isolierte Datenbank-Branches für Entwicklung, Staging und Tests mithilfe von PostgreSQLs CREATE DATABASE ... TEMPLATE – sofortige, originalgetreue Kopien ohne Ausfallzeiten.
@@ -232,7 +232,7 @@ Auf einem Branch kann ein Agent oder eine Migration, bei der Sie sich nicht sich
 
 Das Überprüfen eines Branches erfordert den Scope `database:write`, der SQL als Datenbankeigentümer ausführt: Die Stichproben sind Zeilen beider Datenbanken, die außerhalb der Row-Level Security gelesen werden. `database:read` listet Branches auf, liest jedoch nicht deren Zeilen.
 
-Derselbe Diff ist über `cora db branch diff <name>` im Terminal, `GET /api/admin/branches/<name>/diff` über HTTP, das MCP-Tool `rebase_db_branch_diff` sowie `admin.diffBranch(name)` im Code abrufbar. Corabase-eigene Tabellen (Sessions, History, die Branch-Registry) werden dabei ausgelassen.
+Derselbe Diff ist über `cora db branch diff <name>` im Terminal, `GET /api/admin/branches/<name>/diff` über HTTP, das MCP-Tool `corabase_db_branch_diff` sowie `admin.diffBranch(name)` im Code abrufbar. Corabase-eigene Tabellen (Sessions, History, die Branch-Registry) werden dabei ausgelassen.
 
 ### Welche Seite eine Zeile geändert hat
 

@@ -36,9 +36,9 @@ const SCRIPT = [
 
 const MCP_JSON = `{
   "mcpServers": {
-    "rebase": {
+    "corabase": {
       "command": "pnpm",
-      "args": ["exec", "rebase-mcp"],
+      "args": ["exec", "corabase-mcp"],
       "env": { "CORABASE_PROJECT_DIR": "." }
     }
   }
@@ -47,9 +47,9 @@ const MCP_JSON = `{
 /** Nineteen of the local server's forty-four tools, by their own names. */
 const TOOLS = [
     "list_documents", "get_document", "create_document", "update_document", "delete_document",
-    "rebase_schema_plan", "rebase_schema_generate", "rebase_db_push", "rebase_db_migrate",
-    "rebase_schema_introspect", "rebase_doctor", "rebase_db_branch_create", "rebase_db_branch_diff",
-    "list_users", "create_user", "invoke_function", "cron_trigger_job", "storage_list_objects", "rebase_dev_start",
+    "corabase_schema_plan", "corabase_schema_generate", "corabase_db_push", "corabase_db_migrate",
+    "corabase_schema_introspect", "corabase_doctor", "corabase_db_branch_create", "corabase_db_branch_diff",
+    "list_users", "create_user", "invoke_function", "cron_trigger_job", "storage_list_objects", "corabase_dev_start",
 ];
 
 const REFUSAL = `{ "error": {

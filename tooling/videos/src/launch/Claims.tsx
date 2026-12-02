@@ -220,7 +220,7 @@ interface Line {
 const SESSION: Line[] = [
     // The server starting, and five of its real tools (packages/mcp): context
     // that also sets the two lines the callouts point at level with them.
-    { kind: "boot", text: "$ pnpm exec rebase-mcp", at: -40 },
+    { kind: "boot", text: "$ pnpm exec corabase-mcp", at: -40 },
     { kind: "boot", text: "tools   list_documents · get_document · create_document · delete_document · …", at: -40 },
     { kind: "gap", text: "", at: -40 },
     { kind: "key", text: "api key   acme-support · customers: read, write", at: -40 },
@@ -268,7 +268,7 @@ export const Agents: React.FC = () => {
                             <div key={k} style={{ width: 11, height: 11, borderRadius: 6, background: "rgba(255,255,255,0.14)" }} />
                         ))}
                         <span style={{ marginLeft: 14, color: INK.copy }}>MCP session</span>
-                        <span style={{ marginLeft: "auto" }}>rebase-mcp</span>
+                        <span style={{ marginLeft: "auto" }}>corabase-mcp</span>
                     </div>
                     {SESSION.map((l, i) => {
                         if (frame < l.at) return null;

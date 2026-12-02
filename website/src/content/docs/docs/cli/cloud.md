@@ -289,7 +289,7 @@ read -rs STRIPE_KEY   # paste the value; nothing is echoed
 printf %s "$STRIPE_KEY" | cora cloud env set STRIPE_KEY --stdin --secret
 ```
 
-One trailing newline is dropped. The MCP server's `rebase_cloud_env_set` sets
+One trailing newline is dropped. The MCP server's `corabase_cloud_env_set` sets
 values this way.
 
 `env set KEY --prompt` asks for the value at a hidden prompt on your terminal.

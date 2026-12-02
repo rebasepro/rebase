@@ -291,7 +291,7 @@ row-level security. `database:read` lists branches but does not read their
 rows.
 
 The same diff is `cora db branch diff <name>` in a terminal, `GET
-/api/admin/branches/<name>/diff` over HTTP, the `rebase_db_branch_diff` MCP
+/api/admin/branches/<name>/diff` over HTTP, the `corabase_db_branch_diff` MCP
 tool, and `admin.diffBranch(name)` in code. Corabase's own tables (sessions,
 history, the branch registry) are left out.
 

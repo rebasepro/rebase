@@ -117,7 +117,7 @@ its live address, links the directory, and deploys the local tables with
 one of their organizations. The link works once. A project nobody claims within
 72 hours is deleted, database included. `cora cloud claim` prints the claim
 URL again with the time left, and `--open` opens it. The MCP server's
-`rebase_cloud_provision` tool runs the same command and returns the same URLs;
+`corabase_cloud_provision` tool runs the same command and returns the same URLs;
 its other cloud tools then check, deploy, read logs, set variables and roll back
 the project without a login (see [MCP server](/docs/ai/mcp#corabase-cloud)).
 

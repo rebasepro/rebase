@@ -1,5 +1,5 @@
 ---
-sourceHash: 2fdca235da5874b3
+sourceHash: 3c37deeecfad8fc8
 title: cora cloud
 sidebar_label: cora cloud
 description: Los grupos de comandos para Corabase Cloud en la CLI — autenticación, enlace de proyectos, despliegues, notificaciones, configuración, organizaciones, bases de datos, recursos, cómputo, almacenamiento, clústeres, facturación y uso.
@@ -290,7 +290,7 @@ read -rs STRIPE_KEY   # paste the value; nothing is echoed
 printf %s "$STRIPE_KEY" | cora cloud env set STRIPE_KEY --stdin --secret
 ```
 
-Se descarta un salto de línea final. La función `rebase_cloud_env_set` del servidor MCP
+Se descarta un salto de línea final. La función `corabase_cloud_env_set` del servidor MCP
 establece los valores de esta manera.
 
 `env set KEY --prompt` solicita el valor en un prompt oculto en tu terminal.

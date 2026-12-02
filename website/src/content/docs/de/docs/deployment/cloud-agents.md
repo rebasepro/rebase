@@ -1,5 +1,5 @@
 ---
-sourceHash: fcc83b38ad48a3f1
+sourceHash: 76627faf221cf018
 title: CI, Agenten und beanspruchbare Backends
 sidebar_label: CI und Agenten
 description: Bereitstellung auf Corabase Cloud über CI oder einen Agenten mit einem bereichsbezogenen Token statt eines Passworts, und lassen Sie einen Agenten ein Live-Backend ohne Konto bereitstellen, das später von einer Person beansprucht werden kann.
@@ -128,7 +128,7 @@ Claim-URL öffnet und sich anmeldet, kann das Projekt in eine seiner Organisatio
 übertragen. Der Link funktioniert nur einmal. Ein Projekt, das innerhalb von
 72 Stunden von niemandem beansprucht wird, wird gelöscht, inklusive Datenbank.
 `cora cloud claim` gibt die Claim-URL mitsamt der verbleibenden Zeit erneut aus,
-und `--open` öffnet sie. Das Tool `rebase_cloud_provision` des MCP-Servers führt
+und `--open` öffnet sie. Das Tool `corabase_cloud_provision` des MCP-Servers führt
 denselben Befehl aus und gibt dieselben URLs zurück; die anderen Cloud-Tools des
 MCP-Servers können das Projekt anschließend ohne Login überprüfen, bereitstellen,
 Logs lesen, Variablen setzen und zurückrollen (siehe [MCP-Server](/docs/ai/mcp#corabase-cloud)).

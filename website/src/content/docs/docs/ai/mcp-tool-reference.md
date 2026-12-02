@@ -11,8 +11,8 @@ decides what ⚠ means are on the [MCP server](/docs/ai/mcp) page.
 53 tools, in ten groups. Tools marked ⚠ are refused against non-local targets
 unless you opt out.
 
-Every tool outside the project registry group, `rebase_cloud_projects_list`,
-`rebase_cloud_provision` and `rebase_dev_logs` also takes an optional `project`
+Every tool outside the project registry group, `corabase_cloud_projects_list`,
+`corabase_cloud_provision` and `corabase_dev_logs` also takes an optional `project`
 (a registered name, or a Cloud slug or id), checked against the session
 directory's Cloud link before it runs. See
 [Which project a call acts on](/docs/ai/mcp#which-project-a-call-acts-on).
@@ -23,19 +23,19 @@ Spawn the Corabase CLI in the active project directory.
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_schema_generate` | — | Generate the Drizzle schema from the tables in `backend/schema` |
-| `rebase_db_push` ⚠ | — | Apply the schema directly to the database (dev shortcut) |
-| `rebase_schema_introspect` | — | Write a `defineTable` into `backend/schema` for each table the live database holds |
-| `rebase_db_generate` | — | Generate SQL migration files from schema changes |
-| `rebase_db_migrate` ⚠ | — | Run all pending SQL migrations |
-| `rebase_generate_sdk` | — | Generate the fully-typed TypeScript SDK |
-| `rebase_doctor` | — | Detect drift between the tables in `backend/schema`, the generated schema and the live database |
-| `rebase_db_branch_create` ⚠ | `name` | Create a database branch (admins only) |
-| `rebase_db_branch_list` | — | List database branches (admins only) |
-| `rebase_db_branch_delete` ⚠ | `name` | Delete a database branch (admins only) |
-| `rebase_db_branch_info` | `name` | Branch information and status (admins only) |
-| `rebase_db_branch_diff` | `name` | What a branch changed against the database it was made from — schema, policies and rows, with conflicts; changes neither (admins only) |
-| `rebase_db_branch_switch` | — | Point this checkout at a branch, or back at the main database (admins only) |
+| `corabase_schema_generate` | — | Generate the Drizzle schema from the tables in `backend/schema` |
+| `corabase_db_push` ⚠ | — | Apply the schema directly to the database (dev shortcut) |
+| `corabase_schema_introspect` | — | Write a `defineTable` into `backend/schema` for each table the live database holds |
+| `corabase_db_generate` | — | Generate SQL migration files from schema changes |
+| `corabase_db_migrate` ⚠ | — | Run all pending SQL migrations |
+| `corabase_generate_sdk` | — | Generate the fully-typed TypeScript SDK |
+| `corabase_doctor` | — | Detect drift between the tables in `backend/schema`, the generated schema and the live database |
+| `corabase_db_branch_create` ⚠ | `name` | Create a database branch (admins only) |
+| `corabase_db_branch_list` | — | List database branches (admins only) |
+| `corabase_db_branch_delete` ⚠ | `name` | Delete a database branch (admins only) |
+| `corabase_db_branch_info` | `name` | Branch information and status (admins only) |
+| `corabase_db_branch_diff` | `name` | What a branch changed against the database it was made from — schema, policies and rows, with conflicts; changes neither (admins only) |
+| `corabase_db_branch_switch` | — | Point this checkout at a branch, or back at the main database (admins only) |
 
 ## Schema planning (1)
 
@@ -45,7 +45,7 @@ which the Atlas-backed commands cannot.
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_schema_plan` | `patches` | The SQL a list of `TablePatch` edits would run, and which statements destroy data — see [Live schema editing](/docs/backend/live-schema-editing/#the-edits-tablepatch) |
+| `corabase_schema_plan` | `patches` | The SQL a list of `TablePatch` edits would run, and which statements destroy data — see [Live schema editing](/docs/backend/live-schema-editing/#the-edits-tablepatch) |
 
 ## Rows (5)
 
@@ -68,7 +68,7 @@ The same names the remote `/mcp` uses; they were `list_documents`, `get_document
 | `update_user` ⚠ | `uid` | Update email, display name or roles |
 | `delete_user` ⚠ | `uid` | Delete a user |
 | `list_roles` | — | List defined roles |
-| `rebase_auth_reset_password` ⚠ | `email` | Reset a password via the admin API |
+| `corabase_auth_reset_password` ⚠ | `email` | Reset a password via the admin API |
 
 `create_user` and `update_user` both accept `roles`, so either can mint an
 admin. That is why they are gated rather than treated as merely "additive".
@@ -111,26 +111,26 @@ chose. Its blast radius is whatever your functions do.
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_dev_start` | — | Start the dev server; returns immediately |
-| `rebase_dev_logs` | — | Read recent output (default 50 lines, 500-line buffer) |
-| `rebase_dev_stop` | — | Stop the dev server |
+| `corabase_dev_start` | — | Start the dev server; returns immediately |
+| `corabase_dev_logs` | — | Read recent output (default 50 lines, 500-line buffer) |
+| `corabase_dev_stop` | — | Stop the dev server |
 
 ## Project registry (7)
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_project_list` | — | List registered projects and show the active one |
-| `rebase_project_switch` | `name` | Change the active project |
-| `rebase_project_add` | `name` | Register a project (optional `projectDir`, `baseUrl`, `token`) |
-| `rebase_project_remove` | `name` | Remove a project (the default project cannot be removed) |
-| `rebase_project_current` | — | Show the active project and its auth status |
-| `rebase_project_status` | — | Health-check the active backend |
-| `rebase_project_use_cloud` | `project` | Target a Corabase Cloud project of the signed-in account by id, slug or name, through the console's Studio proxy |
+| `corabase_project_list` | — | List registered projects and show the active one |
+| `corabase_project_switch` | `name` | Change the active project |
+| `corabase_project_add` | `name` | Register a project (optional `projectDir`, `baseUrl`, `token`) |
+| `corabase_project_remove` | `name` | Remove a project (the default project cannot be removed) |
+| `corabase_project_current` | — | Show the active project and its auth status |
+| `corabase_project_status` | — | Health-check the active backend |
+| `corabase_project_use_cloud` | `project` | Target a Corabase Cloud project of the signed-in account by id, slug or name, through the console's Studio proxy |
 
-`rebase_project_switch` is not gated, because it retargets everything else
+`corabase_project_switch` is not gated, because it retargets everything else
 rather than acting on a target itself. An assistant can therefore switch to a
 remote project without tripping the gate — it just cannot then run a destructive
-tool there. `rebase_project_use_cloud` is the same kind of switch: it points the
+tool there. `corabase_project_use_cloud` is the same kind of switch: it points the
 data and admin tools at a production project, where reads work and the gate
 refuses writes.
 
@@ -143,16 +143,16 @@ them is gated.
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_cloud_provision` | — | A live backend with no account (`cora cloud init --claim`): the live URL, the admin URL and a claim URL (`name`, `deploy`, `confirm`). Without `confirm: true` it only says what it would do |
-| `rebase_cloud_status` | — | The linked project's URL, status, last deploy, runtime, database, storage, and its claim URL while unclaimed |
-| `rebase_cloud_deploy` | — | Deploy and follow it to the end (`app`, `bundle`, `message`, `wait`, `timeoutSeconds`, `preview`, `previewName`, `confirm`). A production deploy without `confirm: true` only says what it would do |
-| `rebase_cloud_logs` | — | One snapshot of the runtime log, or the latest build log (`source`, `since`, `tail`, `grep`, `level`, `previous`, `preview`). Never follows |
-| `rebase_cloud_env_list` | — | Variable keys, never values (`preview`) |
-| `rebase_cloud_env_set` | `key`, `value` | Set one variable; the value goes through stdin and is never returned (`secret`, `preview`, `confirm`). In production, without `confirm: true` it only says what it would do |
-| `rebase_cloud_deployments_list` | — | Recent deployments, and which ones can be rolled back to (`limit`) |
-| `rebase_cloud_projects_list` | — | Every project the signed-in account can reach, across all its organizations |
-| `rebase_cloud_rollback` | — | Put a previous successful deployment back into service (`deploymentId`, `confirm`). Without `confirm: true` it only says what it would do |
+| `corabase_cloud_provision` | — | A live backend with no account (`cora cloud init --claim`): the live URL, the admin URL and a claim URL (`name`, `deploy`, `confirm`). Without `confirm: true` it only says what it would do |
+| `corabase_cloud_status` | — | The linked project's URL, status, last deploy, runtime, database, storage, and its claim URL while unclaimed |
+| `corabase_cloud_deploy` | — | Deploy and follow it to the end (`app`, `bundle`, `message`, `wait`, `timeoutSeconds`, `preview`, `previewName`, `confirm`). A production deploy without `confirm: true` only says what it would do |
+| `corabase_cloud_logs` | — | One snapshot of the runtime log, or the latest build log (`source`, `since`, `tail`, `grep`, `level`, `previous`, `preview`). Never follows |
+| `corabase_cloud_env_list` | — | Variable keys, never values (`preview`) |
+| `corabase_cloud_env_set` | `key`, `value` | Set one variable; the value goes through stdin and is never returned (`secret`, `preview`, `confirm`). In production, without `confirm: true` it only says what it would do |
+| `corabase_cloud_deployments_list` | — | Recent deployments, and which ones can be rolled back to (`limit`) |
+| `corabase_cloud_projects_list` | — | Every project the signed-in account can reach, across all its organizations |
+| `corabase_cloud_rollback` | — | Put a previous successful deployment back into service (`deploymentId`, `confirm`). Without `confirm: true` it only says what it would do |
 
-`rebase_cloud_provision` creates a project and links this directory. It never
+`corabase_cloud_provision` creates a project and links this directory. It never
 reads the active project's `baseUrl`, so the gate does not check it; the CLI
 refuses it in a directory that is already linked.

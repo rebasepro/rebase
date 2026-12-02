@@ -60,7 +60,7 @@ export const AgentConsole: React.FC<{
 const ConsoleBody: React.FC<{ refuseAt: number | null }> = ({ refuseAt }) => {
     const frame = useCurrentFrame();
     return (
-        <Frame title="mcp · rebase-mcp-server" surface="well" delay={0} bodyStyle={{ padding: "26px 34px 30px" }}>
+        <Frame title="mcp · corabase-mcp-server" surface="well" delay={0} bodyStyle={{ padding: "26px 34px 30px" }}>
             <div style={{ fontFamily: FONT.mono, fontSize: 20, lineHeight: 1.75 }}>
                 {LINES.map((l) => {
                     const at = l.refusal ? (refuseAt === null ? null : refuseAt + l.at) : l.at;

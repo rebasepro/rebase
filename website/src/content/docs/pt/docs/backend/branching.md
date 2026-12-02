@@ -1,5 +1,5 @@
 ---
-sourceHash: 608b65a643affb80
+sourceHash: 0ef412816db41356
 title: Branching de Banco de Dados
 sidebar_label: Branching
 description: Crie branches de banco de dados isoladas para desenvolvimento, homologação e testes usando o CREATE DATABASE ... TEMPLATE do PostgreSQL — cópias instantâneas e de total fidelidade sem tempo de inatividade.
@@ -232,7 +232,7 @@ Uma branch é onde um agente, ou uma migração sobre a qual você tem dúvidas,
 
 Revisar uma branch requer o escopo `database:write`, aquele que executa SQL como o proprietário do banco de dados: as amostras são linhas de ambos os bancos de dados, lidas fora da segurança em nível de linha (RLS). O escopo `database:read` lista branches, mas não lê suas linhas.
 
-O mesmo diff pode ser obtido com `cora db branch diff <name>` no terminal, `GET /api/admin/branches/<name>/diff` via HTTP, a ferramenta MCP `rebase_db_branch_diff` e `admin.diffBranch(name)` no código. As tabelas do próprio Corabase (sessões, histórico, registro de branches) são deixadas de fora.
+O mesmo diff pode ser obtido com `cora db branch diff <name>` no terminal, `GET /api/admin/branches/<name>/diff` via HTTP, a ferramenta MCP `corabase_db_branch_diff` e `admin.diffBranch(name)` no código. As tabelas do próprio Corabase (sessões, histórico, registro de branches) são deixadas de fora.
 
 ### Qual lado alterou uma linha
 

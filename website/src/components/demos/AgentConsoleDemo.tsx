@@ -166,8 +166,8 @@ const CAPABILITIES: Capability[] = [
                 {line(0, <span className="text-emerald-400">← 53 tools registered</span>)}
                 <div className="mt-2.5 space-y-1">
                     {line(1, <span className="text-primary">query_table</span>, <span className="text-tone-500"> — read any table under RLS</span>)}
-                    {line(1, <span className="text-primary">rebase_schema_introspect</span>, <span className="text-tone-500"> — tables, relations, enums</span>)}
-                    {line(1, <span className="text-primary">rebase_db_migrate</span>, <span className="text-tone-500"> — apply pending migrations</span>)}
+                    {line(1, <span className="text-primary">corabase_schema_introspect</span>, <span className="text-tone-500"> — tables, relations, enums</span>)}
+                    {line(1, <span className="text-primary">corabase_db_migrate</span>, <span className="text-tone-500"> — apply pending migrations</span>)}
                 </div>
             </>
         )

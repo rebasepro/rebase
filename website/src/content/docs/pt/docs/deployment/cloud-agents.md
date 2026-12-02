@@ -1,5 +1,5 @@
 ---
-sourceHash: fcc83b38ad48a3f1
+sourceHash: 76627faf221cf018
 title: CI, Agentes e Backends Reivindicáveis
 sidebar_label: CI e Agentes
 description: Faça deploy no Corabase Cloud a partir de CI ou de um agente com um token com escopo definido em vez de uma senha, e deixe um agente provisionar um backend ativo sem conta para que uma pessoa o reivindique mais tarde.
@@ -119,7 +119,7 @@ seu endereço ativo, vincula o diretório e faz o deploy das tabelas locais com
 o projeto para uma de suas organizações. O link funciona apenas uma vez. Um projeto que ninguém
 reivindicar em até 72 horas é excluído, incluindo o banco de dados. `cora cloud claim` exibe a URL
 de reivindicação novamente junto com o tempo restante, e `--open` a abre no navegador. A ferramenta
-`rebase_cloud_provision` do servidor MCP executa o mesmo comando e retorna as mesmas URLs;
+`corabase_cloud_provision` do servidor MCP executa o mesmo comando e retorna as mesmas URLs;
 suas outras ferramentas de nuvem podem então verificar, fazer deploy, ler logs, definir variáveis e reverter
 o projeto sem necessidade de login (consulte [Servidor MCP](/docs/ai/mcp#corabase-cloud)).
 

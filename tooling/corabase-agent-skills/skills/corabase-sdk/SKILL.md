@@ -12,7 +12,7 @@ The Corabase SDK consists of two packages that work together to provide end-to-e
 
 The generated types are passed as a generic parameter to the client, providing full type safety across all operations.
 
-> **IMPORTANT FOR AGENTS:** Make sure the SDK types are current before writing client code. While `cora dev` is running they are: it regenerates them on start and on every save under `backend/schema/`. Otherwise use the `rebase_generate_sdk` MCP tool or `npx @corabase/cli generate-sdk` CLI command. The generated types live at `./generated/sdk/database.types.ts` relative to the project root.
+> **IMPORTANT FOR AGENTS:** Make sure the SDK types are current before writing client code. While `cora dev` is running they are: it regenerates them on start and on every save under `backend/schema/`. Otherwise use the `corabase_generate_sdk` MCP tool or `npx @corabase/cli generate-sdk` CLI command. The generated types live at `./generated/sdk/database.types.ts` relative to the project root.
 
 ## SDK Generation
 
@@ -22,7 +22,7 @@ The generated types are passed as a generic parameter to the client, providing f
 
 **Via MCP tool (preferred):**
 
-Use the `rebase_generate_sdk` MCP tool — no parameters required. It compiles the tables `backend/schema/index.ts` exports and writes the output to `./generated/sdk/`.
+Use the `corabase_generate_sdk` MCP tool — no parameters required. It compiles the tables `backend/schema/index.ts` exports and writes the output to `./generated/sdk/`.
 
 **Via CLI:**
 

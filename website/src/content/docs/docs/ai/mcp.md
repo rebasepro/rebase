@@ -240,13 +240,13 @@ discover a service key:
 
 Two things this does **not** do, both worth knowing before you rely on it:
 
-- **It does not narrow the CLI tools.** `rebase_db_push`, `rebase_db_migrate`,
-  `rebase_doctor` and the branch tools spawn the Corabase CLI, which connects with
+- **It does not narrow the CLI tools.** `corabase_db_push`, `corabase_db_migrate`,
+  `corabase_doctor` and the branch tools spawn the Corabase CLI, which connects with
   `DATABASE_URL` and never sees your token at all. The loopback gate below is the
   only thing standing in front of those.
 - **A key reaches an admin tool only with that tool's scope.** `list_users` and
   `list_roles` need `users:read`; `create_user`, `update_user`, `delete_user` and
-  `rebase_auth_reset_password` need `users:write`; the storage and cron tools
+  `corabase_auth_reset_password` need `users:write`; the storage and cron tools
   need the matching `storage:*` or `cron:*` scope; `invoke_function` needs
   `functions:invoke`. Without
   it the call answers `403 SCOPE_MISSING`. Even with `users:write`, a key cannot
@@ -299,7 +299,7 @@ only once `cora schema generate` and a migration have applied the policies. See
 
 ## The loopback gate
 
-`rebase_project_add` accepts any `baseUrl`, and the CLI tools connect with
+`corabase_project_add` accepts any `baseUrl`, and the CLI tools connect with
 whatever `DATABASE_URL` the project declares. The same tool list that edits a
 scratch database on your laptop can therefore drop production rows, with nothing
 in between but the assistant's judgement about which project is active.
@@ -308,25 +308,25 @@ in between but the assistant's judgement about which project is active.
 on the loopback interface.** The gate is written as a list of what is *not*
 gated, so a tool added later arrives protected by default.
 
-- **Not gated — reads:** `rebase_schema_plan`, `rebase_doctor`,
-  `rebase_db_branch_list`, `rebase_db_branch_info`, `rebase_db_branch_diff`, `query_table`,
+- **Not gated — reads:** `corabase_schema_plan`, `corabase_doctor`,
+  `corabase_db_branch_list`, `corabase_db_branch_info`, `corabase_db_branch_diff`, `query_table`,
   `get_row`, `list_users`, `list_roles`, `storage_list_objects`,
   `storage_get_download_url`, `cron_list_jobs`, `cron_get_job`, `cron_get_job_logs`,
-  `rebase_dev_logs`, and the Corabase Cloud reads `rebase_cloud_status`,
-  `rebase_cloud_logs`, `rebase_cloud_env_list`, `rebase_cloud_deployments_list`.
-- **Not gated — Corabase Cloud writes:** `rebase_cloud_provision`,
-  `rebase_cloud_deploy`, `rebase_cloud_env_set`, `rebase_cloud_rollback`.
+  `corabase_dev_logs`, and the Corabase Cloud reads `corabase_cloud_status`,
+  `corabase_cloud_logs`, `corabase_cloud_env_list`, `corabase_cloud_deployments_list`.
+- **Not gated — Corabase Cloud writes:** `corabase_cloud_provision`,
+  `corabase_cloud_deploy`, `corabase_cloud_env_set`, `corabase_cloud_rollback`.
   Provisioning creates a project; the others change a production project. None
   of them goes through `baseUrl` or `DATABASE_URL`, which are all the gate can
   check. See [Corabase Cloud](#corabase-cloud) for what stands in front of them.
-- **Not gated — local only:** `rebase_schema_introspect`, `rebase_db_branch_switch`, `rebase_schema_generate`, `rebase_db_generate`,
-  `rebase_generate_sdk`, the dev-server tools and the project-registry tools.
+- **Not gated — local only:** `corabase_schema_introspect`, `corabase_db_branch_switch`, `corabase_schema_generate`, `corabase_db_generate`,
+  `corabase_generate_sdk`, the dev-server tools and the project-registry tools.
   These write local files or local state and have no remote target to check.
-- **Gated against `DATABASE_URL`:** the remaining CLI tools — `rebase_db_push`,
-  `rebase_db_migrate`, `rebase_db_branch_create`, `rebase_db_branch_delete`.
+- **Gated against `DATABASE_URL`:** the remaining CLI tools — `corabase_db_push`,
+  `corabase_db_migrate`, `corabase_db_branch_create`, `corabase_db_branch_delete`.
 - **Gated against the project `baseUrl`:** the remaining SDK tools —
   `create_row`, `update_row`, `delete_row`, `create_user`,
-  `update_user`, `delete_user`, `rebase_auth_reset_password`,
+  `update_user`, `delete_user`, `corabase_auth_reset_password`,
   `storage_delete_object`, `cron_trigger_job`, `cron_toggle_job`,
   and `invoke_function`.
 
@@ -349,11 +349,11 @@ there. The refusal says why and names what works instead. It does not suggest
 the opt-out:
 
 ```text
-Error: Refusing to run "rebase_db_push": project "default" sets no DATABASE_URL, so the
+Error: Refusing to run "corabase_db_push": project "default" sets no DATABASE_URL, so the
 CLI would use the managed development database (PGlite, started by `cora dev`). You
 most likely do not need this tool: the dev server applies the tables in backend/schema to
 that database at boot, additively. After changing a table, restart it with
-rebase_dev_stop and rebase_dev_start. …
+corabase_dev_stop and corabase_dev_start. …
 ```
 
 From a terminal,
@@ -421,16 +421,16 @@ way — or from the working directory — is never written back to
 another's.
 
 `activeProject` is sticky, so if a previous session called
-`rebase_project_switch`, tools target that project and the server says so on
+`corabase_project_switch`, tools target that project and the server says so on
 stderr — unless that project is registered under a *different* directory from
 the one this server runs in, in which case it falls back to `default` and says
 so. If an assistant seems to be reading the wrong database, call
-`rebase_project_current` first.
+`corabase_project_current` first.
 :::
 
 ### Which project a call acts on
 
-`activeProject` is machine-wide, and one server is often installed once for the whole machine. So every tool that acts on a project (all but the `rebase_project_*` registry tools, `rebase_cloud_projects_list`, `rebase_cloud_provision` and `rebase_dev_logs`) resolves its project **per call**, and takes an optional `project`: a registered project's name, or a Corabase Cloud slug or id. The call is checked against the Cloud link (`.rebase/cloud.json`) of the directory the session works in: the client's first [root](https://modelcontextprotocol.io/specification/latest/client/roots), else the server's working directory.
+`activeProject` is machine-wide, and one server is often installed once for the whole machine. So every tool that acts on a project (all but the `rebase_project_*` registry tools, `corabase_cloud_projects_list`, `corabase_cloud_provision` and `corabase_dev_logs`) resolves its project **per call**, and takes an optional `project`: a registered project's name, or a Corabase Cloud slug or id. The call is checked against the Cloud link (`.rebase/cloud.json`) of the directory the session works in: the client's first [root](https://modelcontextprotocol.io/specification/latest/client/roots), else the server's working directory.
 
 | The call | The session's directory | Result |
 |---|---|---|
@@ -440,7 +440,7 @@ so. If an assistant seems to be reading the wrong database, call
 | names no project | is linked; the active project is a local one elsewhere | runs on the linked project |
 | names no project | is not linked | runs on the active project; a *write* to a Cloud project an earlier session selected needs the project named |
 
-A refusal names both projects. `rebase_project_current` reports the session's directory and link under `session`. `rebase_cloud_env_set` and `rebase_cloud_rollback` pass the resolved project to the CLI with `--project`; `rebase_cloud_deploy` ships the directory it runs in, so it is refused when that directory's link is another project.
+A refusal names both projects. `corabase_project_current` reports the session's directory and link under `session`. `corabase_cloud_env_set` and `corabase_cloud_rollback` pass the resolved project to the CLI with `--project`; `corabase_cloud_deploy` ships the directory it runs in, so it is refused when that directory's link is another project.
 
 Tokens are stored in that registry **in plaintext**. It is a file in your home
 directory holding admin credentials for every project you have registered; treat
@@ -455,21 +455,21 @@ command a person runs, so there is no second implementation to drift from it.
 
 | Tool | Runs | Changes the project |
 |---|---|---|
-| `rebase_cloud_provision` | `cora cloud init --claim` | Creates one, with no account |
-| `rebase_cloud_status` | `cora cloud status` | No |
-| `rebase_cloud_deploy` | `cora cloud deploy` | Yes |
-| `rebase_cloud_logs` | `cora cloud logs [--runtime]` | No |
-| `rebase_cloud_env_list` | `cora cloud env list` | No |
-| `rebase_cloud_env_set` | `cora cloud env set KEY --stdin` | Yes, from the next deploy |
-| `rebase_cloud_deployments_list` | `cora cloud deployments list` | No |
-| `rebase_cloud_rollback` | `cora cloud rollback --yes` | Yes |
-| `rebase_cloud_projects_list` | `cora cloud projects list --all-orgs` | No |
+| `corabase_cloud_provision` | `cora cloud init --claim` | Creates one, with no account |
+| `corabase_cloud_status` | `cora cloud status` | No |
+| `corabase_cloud_deploy` | `cora cloud deploy` | Yes |
+| `corabase_cloud_logs` | `cora cloud logs [--runtime]` | No |
+| `corabase_cloud_env_list` | `cora cloud env list` | No |
+| `corabase_cloud_env_set` | `cora cloud env set KEY --stdin` | Yes, from the next deploy |
+| `corabase_cloud_deployments_list` | `cora cloud deployments list` | No |
+| `corabase_cloud_rollback` | `cora cloud rollback --yes` | Yes |
+| `corabase_cloud_projects_list` | `cora cloud projects list --all-orgs` | No |
 
-The usual agent journey is: `rebase_cloud_provision`, then give the user the
-claim URL; `rebase_cloud_status` to see the project (while it is unclaimed,
-`unclaimed` carries the claim URL and when it is deleted); `rebase_cloud_deploy`
-after a change; `rebase_cloud_logs` when something misbehaves; and
-`rebase_cloud_rollback` when production is broken.
+The usual agent journey is: `corabase_cloud_provision`, then give the user the
+claim URL; `corabase_cloud_status` to see the project (while it is unclaimed,
+`unclaimed` carries the claim URL and when it is deleted); `corabase_cloud_deploy`
+after a change; `corabase_cloud_logs` when something misbehaves; and
+`corabase_cloud_rollback` when production is broken.
 
 **What they act on.** The project the call resolves to, as described in
 [Which project a call acts on](#which-project-a-call-acts-on): the `project`
@@ -488,15 +488,15 @@ control plane refuses its deploys, variables and rollbacks. No credential, or a 
 user has to do (`cora cloud login`, or claiming the project).
 
 **Why the loopback gate does not apply.** The gate checks the app's `baseUrl` and
-the CLI's `DATABASE_URL`; these tools use neither. After `rebase_cloud_provision`,
+the CLI's `DATABASE_URL`; these tools use neither. After `corabase_cloud_provision`,
 `CORABASE_BASE_URL` points at the new cloud project, so gating on it would refuse
 the very deploy the journey needs. Provisioning itself only creates: it touches
 no existing app or database, and the CLI still refuses it in a directory that
 is already linked. A deploy, a variable and a rollback each
 change production. What stands in front of them is the credential above, your
-MCP client's tool approval, and `confirm: true`: `rebase_cloud_deploy` to
-production, `rebase_cloud_env_set` in production, `rebase_cloud_rollback` and
-`rebase_cloud_provision` answer what they would do and do nothing until a call
+MCP client's tool approval, and `confirm: true`: `corabase_cloud_deploy` to
+production, `corabase_cloud_env_set` in production, `corabase_cloud_rollback` and
+`corabase_cloud_provision` answer what they would do and do nothing until a call
 repeats the same arguments with `confirm: true`, which the assistant sends only
 after the user agrees. A preview deploy and a preview variable need none. To keep an assistant from changing a cloud
 project, set `CORABASE_TOKEN` in the server's environment to a token without the
@@ -504,8 +504,8 @@ project, set `CORABASE_TOKEN` in the server's environment to a token without the
 
 **Reading any of your projects.** The tools above act on the linked project.
 To read another one's data — any project in any organization the signed-in
-account belongs to, linked here or not — `rebase_cloud_projects_list` lists them
-and `rebase_project_use_cloud` (with an id, slug or name) points the data and
+account belongs to, linked here or not — `corabase_cloud_projects_list` lists them
+and `corabase_project_use_cloud` (with an id, slug or name) points the data and
 admin tools at it: `query_table`, `get_row`, `list_users`, `list_roles`,
 `cron_list_jobs`, `storage_list_objects`. Those calls go through the console's
 Studio proxy, bearing the CLI's own credential (`cora cloud access-token`, read
@@ -513,26 +513,26 @@ per call and never stored); the control plane checks the person's access and
 attaches the project's service key on its side, so no key reaches the machine.
 A project with Studio switched off is refused, and the switch says so. It is a
 remote target like any other, so tools that change data stay refused there
-unless `CORABASE_MCP_ALLOW_REMOTE_WRITES` is set; `rebase_project_switch` goes
+unless `CORABASE_MCP_ALLOW_REMOTE_WRITES` is set; `corabase_project_switch` goes
 back.
 
 Each tool is a snapshot:
 
-- `rebase_cloud_logs` never follows. Its result carries `nextSinceTime`; pass it
+- `corabase_cloud_logs` never follows. Its result carries `nextSinceTime`; pass it
   back as `since` to read what came after. It returns the last 200 lines unless
   `tail` says otherwise. `source: "build"` returns the latest build log instead.
-- `rebase_cloud_deploy` follows the deployment to the end and checks that the new
+- `corabase_cloud_deploy` follows the deployment to the end and checks that the new
   version answers. `wait: false` returns as soon as the deployment is triggered.
   It never ejects a project from the managed runtime, deploys an older framework
   release, or skips the build checks: those are the user's decisions, and a
   refusal that needs one says so.
-- `rebase_cloud_rollback` passes `--yes` once the call carries `confirm: true`
+- `corabase_cloud_rollback` passes `--yes` once the call carries `confirm: true`
   (below), since there is no terminal to ask at.
 
-`rebase_cloud_env_set` writes the value to the CLI's standard input, so it is
+`corabase_cloud_env_set` writes the value to the CLI's standard input, so it is
 never on a command line where `ps` would show it, and the value is cut out of
 anything the tool returns. Its result says what was stored (the key, whether it
-is secret, whether a redeploy is pending), never the value. `rebase_cloud_env_list`
+is secret, whether a redeploy is pending), never the value. `corabase_cloud_env_list`
 lists keys only. A CLI older than `env set --stdin` is refused with a message to
 upgrade it; the value is not sent another way.
 
@@ -594,6 +594,6 @@ security. That has its own page:
   unset. The gate is the single most valuable thing in the package.
 - For anything remote, register a **scoped `rk_` API key** rather than letting
   discovery hand over a service key.
-- Check `rebase_project_current` when output looks wrong. The active project is
+- Check `corabase_project_current` when output looks wrong. The active project is
   sticky and lives outside your repo.
 - Treat `~/.rebase/projects.json` as a secrets file.

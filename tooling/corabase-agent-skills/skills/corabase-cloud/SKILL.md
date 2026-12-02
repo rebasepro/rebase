@@ -789,8 +789,8 @@ and `connect` / `connect --remove`.
 
 **Never retry or "fix" a `platform_permission_denied`.** Report it.
 
-**The local MCP tools `rebase_cloud_deploy` (production), `rebase_cloud_env_set`
-(production), `rebase_cloud_rollback` and `rebase_cloud_provision` take
+**The local MCP tools `corabase_cloud_deploy` (production), `corabase_cloud_env_set`
+(production), `corabase_cloud_rollback` and `corabase_cloud_provision` take
 `confirm: true`.** Without it they answer what they would do and do nothing.
 Show that plan to the user and call again with `confirm: true` only after they
 agree — never set it on the first call. A preview deploy and a preview variable

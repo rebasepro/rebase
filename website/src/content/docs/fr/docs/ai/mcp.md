@@ -1,5 +1,5 @@
 ---
-sourceHash: 6674ae16d97326a8
+sourceHash: 89fa32ec57dda4fb
 title: Serveur MCP
 sidebar_label: Serveur MCP
 description: Connectez Claude Code, Cursor, Gemini CLI ou n'importe quel client MCP à un projet Corabase — les 53 outils exposés, l'identifiant avec lequel il s'authentifie et le filtre loopback qui sépare un agent de la production.
@@ -239,13 +239,13 @@ découvrir une clé de service :
 
 Deux choses que cela ne fait **pas**, toutes deux importantes à savoir avant de vous reposer dessus :
 
-- **Cela ne restreint pas les outils CLI.** `rebase_db_push`, `rebase_db_migrate`,
-  `rebase_doctor` et les outils de branches lancent la CLI Corabase, qui se connecte avec
+- **Cela ne restreint pas les outils CLI.** `corabase_db_push`, `corabase_db_migrate`,
+  `corabase_doctor` et les outils de branches lancent la CLI Corabase, qui se connecte avec
   `DATABASE_URL` et ne voit jamais votre jeton. Le filtre loopback ci-dessous est la
   seule protection devant ces commandes.
 - **Une clé n'accède à un outil d'administration qu'avec la portée correspondante.** `list_users` et
   `list_roles` nécessitent `users:read` ; `create_user`, `update_user`, `delete_user` et
-  `rebase_auth_reset_password` nécessitent `users:write` ; les outils de stockage et cron
+  `corabase_auth_reset_password` nécessitent `users:write` ; les outils de stockage et cron
   nécessitent la portée `storage:*` ou `cron:*` associée ; `invoke_function` nécessite
   `functions:invoke`. Sans
   cela, l'appel répond `403 SCOPE_MISSING`. Même avec `users:write`, une clé ne peut pas
@@ -298,7 +298,7 @@ qu'une fois que `cora schema generate` et une migration ont appliqué les politi
 
 ## Le filtre loopback
 
-`rebase_project_add` accepte n'importe quelle `baseUrl`, et les outils CLI se connectent avec
+`corabase_project_add` accepte n'importe quelle `baseUrl`, et les outils CLI se connectent avec
 la valeur `DATABASE_URL` déclarée par le projet. La même liste d'outils qui modifie une
 base de test sur votre machine portable peut donc supprimer des lignes en production, sans rien
 d'autre entre les deux que le jugement de l'assistant quant au projet actif.
@@ -307,25 +307,25 @@ d'autre entre les deux que le jugement de l'assistant quant au projet actif.
 sur l'interface loopback.** Le filtre est conçu sous la forme d'une liste de ce qui n'*est pas*
 filtré, de sorte qu'un outil ajouté ultérieurement est protégé par défaut.
 
-- **Non filtrés — lectures :** `rebase_schema_plan`, `rebase_doctor`,
-  `rebase_db_branch_list`, `rebase_db_branch_info`, `rebase_db_branch_diff`, `query_table`,
+- **Non filtrés — lectures :** `corabase_schema_plan`, `corabase_doctor`,
+  `corabase_db_branch_list`, `corabase_db_branch_info`, `corabase_db_branch_diff`, `query_table`,
   `get_row`, `list_users`, `list_roles`, `storage_list_objects`,
   `storage_get_download_url`, `cron_list_jobs`, `cron_get_job`, `cron_get_job_logs`,
-  `rebase_dev_logs`, ainsi que les lectures Corabase Cloud `rebase_cloud_status`,
-  `rebase_cloud_logs`, `rebase_cloud_env_list`, `rebase_cloud_deployments_list`.
-- **Non filtrés — écritures Corabase Cloud :** `rebase_cloud_provision`,
-  `rebase_cloud_deploy`, `rebase_cloud_env_set`, `rebase_cloud_rollback`.
+  `corabase_dev_logs`, ainsi que les lectures Corabase Cloud `corabase_cloud_status`,
+  `corabase_cloud_logs`, `corabase_cloud_env_list`, `corabase_cloud_deployments_list`.
+- **Non filtrés — écritures Corabase Cloud :** `corabase_cloud_provision`,
+  `corabase_cloud_deploy`, `corabase_cloud_env_set`, `corabase_cloud_rollback`.
   Le provisionnement crée un projet ; les autres modifient un projet de production. Aucun
   d'entre eux ne passe par `baseUrl` ou `DATABASE_URL`, qui sont les seuls éléments que le filtre peut
   vérifier. Voir [Corabase Cloud](#corabase-cloud) pour connaître les protections en place devant eux.
-- **Non filtrés — locaux uniquement :** `rebase_schema_introspect`, `rebase_db_branch_switch`, `rebase_schema_generate`, `rebase_db_generate`,
-  `rebase_generate_sdk`, les outils du serveur de développement et les outils du registre de projets.
+- **Non filtrés — locaux uniquement :** `corabase_schema_introspect`, `corabase_db_branch_switch`, `corabase_schema_generate`, `corabase_db_generate`,
+  `corabase_generate_sdk`, les outils du serveur de développement et les outils du registre de projets.
   Ceux-ci écrivent des fichiers locaux ou un état local et n'ont aucune cible distante à vérifier.
-- **Filtrés par rapport à `DATABASE_URL` :** les outils CLI restants — `rebase_db_push`,
-  `rebase_db_migrate`, `rebase_db_branch_create`, `rebase_db_branch_delete`.
+- **Filtrés par rapport à `DATABASE_URL` :** les outils CLI restants — `corabase_db_push`,
+  `corabase_db_migrate`, `corabase_db_branch_create`, `corabase_db_branch_delete`.
 - **Filtrés par rapport à l'URL `baseUrl` du projet :** les outils SDK restants —
   `create_row`, `update_row`, `delete_row`, `create_user`,
-  `update_user`, `delete_user`, `rebase_auth_reset_password`,
+  `update_user`, `delete_user`, `corabase_auth_reset_password`,
   `storage_delete_object`, `cron_trigger_job`, `cron_toggle_job`
   et `invoke_function`.
 
@@ -348,11 +348,11 @@ Le message de refus en explique la raison et indique ce qui fonctionne à la pla
 pas de contourner la protection :
 
 ```text
-Error: Refusing to run "rebase_db_push": project "default" sets no DATABASE_URL, so the
+Error: Refusing to run "corabase_db_push": project "default" sets no DATABASE_URL, so the
 CLI would use the managed development database (PGlite, started by `cora dev`). You
 most likely do not need this tool: the dev server applies the tables in backend/schema to
 that database at boot, additively. After changing a table, restart it with
-rebase_dev_stop and rebase_dev_start. …
+corabase_dev_stop and corabase_dev_start. …
 ```
 
 Depuis un terminal,
@@ -420,16 +420,16 @@ cette manière — ou depuis le répertoire de travail — n'est jamais réécri
 celle d'un autre.
 
 `activeProject` est persistant (« sticky ») : si une session précédente a appelé
-`rebase_project_switch`, les outils ciblent ce projet et le serveur le signale sur
+`corabase_project_switch`, les outils ciblent ce projet et le serveur le signale sur
 stderr — sauf si ce projet est enregistré sous un répertoire *différent* de
 celui dans lequel ce serveur s'exécute, auquel cas il bascule sur `default` et le
 signale. Si un assistant semble lire la mauvaise base de données, appelez d'abord
-`rebase_project_current`.
+`corabase_project_current`.
 :::
 
 ### Sur quel projet agit un appel
 
-`activeProject` s'applique à l'échelle de la machine, et un serveur est souvent installé une seule fois pour toute la machine. Ainsi, chaque outil qui agit sur un projet (tous sauf les outils de registre `rebase_project_*`, `rebase_cloud_projects_list`, `rebase_cloud_provision` et `rebase_dev_logs`) résout son projet **par appel**, et accepte un paramètre optionnel `project` : le nom d'un projet enregistré, ou un slug ou id Corabase Cloud. L'appel est vérifié par rapport à la liaison Cloud (`.rebase/cloud.json`) du répertoire dans lequel la session travaille : la première racine ([root](https://modelcontextprotocol.io/specification/latest/client/roots)) du client, sinon le répertoire de travail du serveur.
+`activeProject` s'applique à l'échelle de la machine, et un serveur est souvent installé une seule fois pour toute la machine. Ainsi, chaque outil qui agit sur un projet (tous sauf les outils de registre `rebase_project_*`, `corabase_cloud_projects_list`, `corabase_cloud_provision` et `corabase_dev_logs`) résout son projet **par appel**, et accepte un paramètre optionnel `project` : le nom d'un projet enregistré, ou un slug ou id Corabase Cloud. L'appel est vérifié par rapport à la liaison Cloud (`.rebase/cloud.json`) du répertoire dans lequel la session travaille : la première racine ([root](https://modelcontextprotocol.io/specification/latest/client/roots)) du client, sinon le répertoire de travail du serveur.
 
 | L'appel | Le répertoire de la session | Résultat |
 |---|---|---|
@@ -439,7 +439,7 @@ signale. Si un assistant semble lire la mauvaise base de données, appelez d'abo
 | ne spécifie aucun projet | est lié ; le projet actif est un projet local situé ailleurs | s'exécute sur le projet lié |
 | ne spécifie aucun projet | n'est pas lié | s'exécute sur le projet actif ; une *écriture* sur un projet Cloud sélectionné par une session antérieure nécessite que le projet soit nommé |
 
-Un refus mentionne les deux projets. `rebase_project_current` indique le répertoire et la liaison de la session sous `session`. `rebase_cloud_env_set` et `rebase_cloud_rollback` transmettent le projet résolu à la CLI avec `--project` ; `rebase_cloud_deploy` déploie le répertoire dans lequel il s'exécute, il est donc refusé lorsque la liaison de ce répertoire pointe vers un autre projet.
+Un refus mentionne les deux projets. `corabase_project_current` indique le répertoire et la liaison de la session sous `session`. `corabase_cloud_env_set` et `corabase_cloud_rollback` transmettent le projet résolu à la CLI avec `--project` ; `corabase_cloud_deploy` déploie le répertoire dans lequel il s'exécute, il est donc refusé lorsque la liaison de ce répertoire pointe vers un autre projet.
 
 Les jetons sont stockés dans ce registre **en clair**. Il s'agit d'un fichier situé dans votre
 répertoire personnel qui contient les identifiants administrateur de chaque projet que vous avez enregistré ;
@@ -454,21 +454,21 @@ commande qu'un utilisateur exécuterait, évitant ainsi toute dérive liée à u
 
 | Outil | Exécute | Modifie le projet |
 |---|---|---|
-| `rebase_cloud_provision` | `cora cloud init --claim` | En crée un, sans compte |
-| `rebase_cloud_status` | `cora cloud status` | Non |
-| `rebase_cloud_deploy` | `cora cloud deploy` | Oui |
-| `rebase_cloud_logs` | `cora cloud logs [--runtime]` | Non |
-| `rebase_cloud_env_list` | `cora cloud env list` | Non |
-| `rebase_cloud_env_set` | `cora cloud env set KEY --stdin` | Oui, dès le prochain déploiement |
-| `rebase_cloud_deployments_list` | `cora cloud deployments list` | Non |
-| `rebase_cloud_rollback` | `cora cloud rollback --yes` | Oui |
-| `rebase_cloud_projects_list` | `cora cloud projects list --all-orgs` | Non |
+| `corabase_cloud_provision` | `cora cloud init --claim` | En crée un, sans compte |
+| `corabase_cloud_status` | `cora cloud status` | Non |
+| `corabase_cloud_deploy` | `cora cloud deploy` | Oui |
+| `corabase_cloud_logs` | `cora cloud logs [--runtime]` | Non |
+| `corabase_cloud_env_list` | `cora cloud env list` | Non |
+| `corabase_cloud_env_set` | `cora cloud env set KEY --stdin` | Oui, dès le prochain déploiement |
+| `corabase_cloud_deployments_list` | `cora cloud deployments list` | Non |
+| `corabase_cloud_rollback` | `cora cloud rollback --yes` | Oui |
+| `corabase_cloud_projects_list` | `cora cloud projects list --all-orgs` | Non |
 
-Le parcours habituel de l'agent est : `rebase_cloud_provision`, puis donner l'URL de
-revendication à l'utilisateur ; `rebase_cloud_status` pour consulter l'état du projet (tant qu'il n'est pas revendiqué,
-`unclaimed` contient l'URL de revendication et le moment de sa suppression) ; `rebase_cloud_deploy`
-après une modification ; `rebase_cloud_logs` lorsque quelque chose se passe mal ; et
-`rebase_cloud_rollback` lorsque la production est en panne.
+Le parcours habituel de l'agent est : `corabase_cloud_provision`, puis donner l'URL de
+revendication à l'utilisateur ; `corabase_cloud_status` pour consulter l'état du projet (tant qu'il n'est pas revendiqué,
+`unclaimed` contient l'URL de revendication et le moment de sa suppression) ; `corabase_cloud_deploy`
+après une modification ; `corabase_cloud_logs` lorsque quelque chose se passe mal ; et
+`corabase_cloud_rollback` lorsque la production est en panne.
 
 **Ce sur quoi ils agissent.** Le projet auquel l'appel est résolu, comme décrit dans
 [Sur quel projet agit un appel](#sur-quel-projet-agit-un-appel) : l'argument `project`,
@@ -487,15 +487,15 @@ plan de contrôle refusera ses déploiements, variables et rollbacks. L'absence 
 renvoie une erreur indiquant ce que l'utilisateur doit faire (`cora cloud login`, ou revendiquer le projet).
 
 **Pourquoi le filtre loopback ne s'applique pas.** Le filtre vérifie l'URL `baseUrl` de l'application et
-la `DATABASE_URL` de la CLI ; ces outils n'utilisent ni l'une ni l'autre. Après `rebase_cloud_provision`,
+la `DATABASE_URL` de la CLI ; ces outils n'utilisent ni l'une ni l'autre. Après `corabase_cloud_provision`,
 `CORABASE_BASE_URL` pointe vers le nouveau projet cloud, de sorte que le filtrer refuserait
 précisément le déploiement nécessaire au processus. Le provisionnement en lui-même ne fait que créer : il ne touche
 à aucune application ou base de données existante, et la CLI le refuse de toute façon dans un répertoire
 déjà lié. Un déploiement, une variable et un rollback modifient
 chacun la production. Ce qui se dresse devant eux, ce sont les identifiants mentionnés plus haut,
-l'approbation de l'outil par votre client MCP, et `confirm: true` : `rebase_cloud_deploy` vers
-la production, `rebase_cloud_env_set` en production, `rebase_cloud_rollback` et
-`rebase_cloud_provision` indiquent ce qu'ils feraient et n'effectuent aucune action jusqu'à ce qu'un appel
+l'approbation de l'outil par votre client MCP, et `confirm: true` : `corabase_cloud_deploy` vers
+la production, `corabase_cloud_env_set` en production, `corabase_cloud_rollback` et
+`corabase_cloud_provision` indiquent ce qu'ils feraient et n'effectuent aucune action jusqu'à ce qu'un appel
 répète les mêmes arguments avec `confirm: true`, ce que l'assistant n'envoie qu'après
 accord de l'utilisateur. Un déploiement de prévisualisation et une variable de prévisualisation n'en ont pas besoin. Pour empêcher un assistant de modifier un projet cloud,
 définissez `CORABASE_TOKEN` dans l'environnement du serveur avec un jeton dépourvu des
@@ -503,34 +503,34 @@ capacités `deploy` et `env`.
 
 **Lire n'importe lequel de vos projets.** Les outils ci-dessus agissent sur le projet lié.
 Pour lire les données d'un autre projet — n'importe quel projet de n'importe quelle organisation à laquelle
-appartient le compte connecté, qu'il soit lié ici ou non — `rebase_cloud_projects_list` en dresse la liste
-et `rebase_project_use_cloud` (avec un id, slug ou nom) oriente les outils de données et
+appartient le compte connecté, qu'il soit lié ici ou non — `corabase_cloud_projects_list` en dresse la liste
+et `corabase_project_use_cloud` (avec un id, slug ou nom) oriente les outils de données et
 d'administration vers celui-ci : `query_table`, `get_row`, `list_users`, `list_roles`,
 `cron_list_jobs`, `storage_list_objects`. Ces appels transitent par le proxy Studio de la console,
 portant l'identifiant propre à la CLI (`cora cloud access-token`, lu à chaque appel et jamais stocké) ;
 le plan de contrôle vérifie l'accès de la personne et rattache la clé de service du projet de son côté, de sorte
 qu'aucune clé n'arrive sur la machine. Un projet où Studio est désactivé est refusé, et le commutateur
 l'indique. Il s'agit d'une cible distante comme une autre, de sorte que les outils qui modifient des données y restent refusés
-sauf si `CORABASE_MCP_ALLOW_REMOTE_WRITES` est défini ; `rebase_project_switch` permet de
+sauf si `CORABASE_MCP_ALLOW_REMOTE_WRITES` est défini ; `corabase_project_switch` permet de
 revenir en arrière.
 
 Chaque outil fournit une capture instantanée :
 
-- `rebase_cloud_logs` ne suit jamais les logs en continu (follow). Son résultat comporte `nextSinceTime` ; renvoyez-le
+- `corabase_cloud_logs` ne suit jamais les logs en continu (follow). Son résultat comporte `nextSinceTime` ; renvoyez-le
   comme paramètre `since` pour lire ce qui s'est passé après. Il renvoie les 200 dernières lignes sauf si
   `tail` indique autre chose. `source: "build"` renvoie plutôt le journal de build le plus récent.
-- `rebase_cloud_deploy` suit le déploiement jusqu'à la fin et vérifie que la nouvelle
+- `corabase_cloud_deploy` suit le déploiement jusqu'à la fin et vérifie que la nouvelle
   version répond. `wait: false` rend la main dès que le déploiement est déclenché.
   Il n'éjecte jamais un projet du runtime managé, ne déploie pas une version plus ancienne du framework
   et n'ignore pas les vérifications de build : ce sont des décisions qui incombent à l'utilisateur, et un
   refus en nécessitant une le signale.
-- `rebase_cloud_rollback` transmet `--yes` dès que l'appel comporte `confirm: true`
+- `corabase_cloud_rollback` transmet `--yes` dès que l'appel comporte `confirm: true`
   (ci-dessous), puisqu'il n'y a pas de terminal pour demander confirmation.
 
-`rebase_cloud_env_set` écrit la valeur sur l'entrée standard de la CLI, elle ne se retrouve
+`corabase_cloud_env_set` écrit la valeur sur l'entrée standard de la CLI, elle ne se retrouve
 donc jamais sur une ligne de commande où `ps` pourrait la révéler, et la valeur est expurgée
 de tout ce que l'outil renvoie. Son résultat indique ce qui a été enregistré (la clé, si elle est
-secrète, si un redéploiement est en attente), mais jamais la valeur. `rebase_cloud_env_list`
+secrète, si un redéploiement est en attente), mais jamais la valeur. `corabase_cloud_env_list`
 liste uniquement les clés. Une version de la CLI antérieure à `env set --stdin` est refusée avec un message invitant
 à la mettre à niveau ; la valeur n'est transmise par aucun autre moyen.
 
@@ -591,6 +591,6 @@ propres règles de sécurité au niveau des lignes. Cela dispose de sa propre pa
   non défini. Ce filtre est l'élément le plus précieux de ce package.
 - Pour tout ce qui est distant, enregistrez une **clé d'API `rk_` restreinte** plutôt que de laisser
   l'auto-découverte transmettre une clé de service.
-- Vérifiez `rebase_project_current` lorsque les résultats semblent incorrects. Le projet actif est
+- Vérifiez `corabase_project_current` lorsque les résultats semblent incorrects. Le projet actif est
   persistant et réside en dehors de votre dépôt.
 - Traitez `~/.rebase/projects.json` comme un fichier de secrets.
