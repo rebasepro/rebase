@@ -152,7 +152,7 @@ export function authControllerFor(user: User | null, extra: Record<string, unkno
     };
 }
 
-export function InRebase({ children, user = userWith("ada"), auth, components, collectionViews }: {
+export function InCorabase({ children, user = userWith("ada"), auth, components, collectionViews }: {
     children: React.ReactNode;
     user?: User | null;
     auth?: ReturnType<typeof authControllerFor>;

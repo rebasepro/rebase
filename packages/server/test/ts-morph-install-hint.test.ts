@@ -37,7 +37,7 @@ import { tablesFrom } from "./helpers/tables";
 
 /** A scaffold-shaped project: a workspace root, its `backend` member, a lockfile. */
 function project(lockfile: string, options: { workspace?: "pnpm" | "package.json" | false } = {}): { root: string; backend: string } {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-ts-morph-hint-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-ts-morph-hint-"));
     const backend = path.join(root, "backend");
     fs.mkdirSync(path.join(backend, "src"), { recursive: true });
     fs.writeFileSync(path.join(backend, "package.json"), JSON.stringify({ name: "backend" }));

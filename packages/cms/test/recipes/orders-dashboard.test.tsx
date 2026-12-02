@@ -5,7 +5,7 @@ import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { CollectionsProvider } from "@corabase/cms";
 import type { AdminCollection } from "@corabase/cms-types";
-import { db, InRebase } from "./recipe_harness";
+import { db, InCorabase } from "./recipe_harness";
 import { OrdersDashboard } from "../../recipes/orders-dashboard";
 import { NO_TABLES } from "../helpers/tables";
 
@@ -34,7 +34,7 @@ function bar(label: string): HTMLElement {
 }
 
 function renderDashboard() {
-    return render(<InRebase><CollectionsProvider externalCollections={[orders]} tables={NO_TABLES}><OrdersDashboard/></CollectionsProvider></InRebase>);
+    return render(<InCorabase><CollectionsProvider externalCollections={[orders]} tables={NO_TABLES}><OrdersDashboard/></CollectionsProvider></InCorabase>);
 }
 
 describe("recipe: orders dashboard", () => {

@@ -212,7 +212,7 @@ describe("GET /file/* transforms", () => {
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-transform-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-transform-"));
         const controller = new LocalStorageController({ type: "local", basePath: tempDir });
 
         const sharp = (await import("sharp")).default;

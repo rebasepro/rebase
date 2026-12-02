@@ -119,12 +119,12 @@ function createHarness(
     app.route("/api/data", new RestApiGenerator(tablesFromCollections(collections), driver).generateRoutes());
 
     const client = createCorabaseClient({
-        baseUrl: "http://rebase.test",
+        baseUrl: "http://corabase.test",
         realtime: false,
         token: "t",
         ...(dictionary ? { tables: dictionary } : {}),
         fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
-            app.request(String(input).replace("http://rebase.test", ""), init)
+            app.request(String(input).replace("http://corabase.test", ""), init)
     });
     return { client, saves, batches };
 }

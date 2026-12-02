@@ -93,7 +93,7 @@ export function startMcpView(options: McpViewOptions): ViewBridge {
         if (context.theme) document.documentElement.classList.toggle("dark", context.theme === "dark");
     });
 
-    void bridge.connect(options.appInfo ?? { name: "rebase", version: "0.3.0" });
+    void bridge.connect(options.appInfo ?? { name: "corabase", version: "0.3.0" });
     return bridge;
 }
 

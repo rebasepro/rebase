@@ -50,7 +50,7 @@ const ADMIN_ORIGIN = `https://${ADMIN}`;
 let scratch: string;
 
 beforeEach(() => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-static-routes-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-static-routes-"));
 });
 
 afterEach(() => {
@@ -281,7 +281,7 @@ describe("a static app's routes, served end to end", () => {
     let app: Hono<HonoEnv>;
 
     beforeAll(async () => {
-        bundleDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-static-routes-e2e-"));
+        bundleDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-static-routes-e2e-"));
         writeBundle(bundleDir, "backend", [
             {
                 name: "site", path: "/", host: SITE, spa: true,

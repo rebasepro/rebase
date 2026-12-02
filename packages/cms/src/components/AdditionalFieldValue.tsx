@@ -59,7 +59,7 @@ export function AdditionalFieldValue<M extends Record<string, unknown>>({
             },
             error => {
                 if (live) setResolved(undefined);
-                console.warn(`[rebase] Additional field "${field.key}" failed to resolve:`, error);
+                console.warn(`[corabase] Additional field "${field.key}" failed to resolve:`, error);
             }
         );
         return () => {

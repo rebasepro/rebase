@@ -18,7 +18,7 @@ describe("a function or cron file with a syntax error", () => {
     let warned: string[];
 
     beforeEach(() => {
-        dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-syntax-"));
+        dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-syntax-"));
         fs.writeFileSync(path.join(dir, "broken.js"), "this is broken", "utf8");
         warned = [];
         jest.spyOn(logger, "warn").mockImplementation((message: string) => { warned.push(message); });

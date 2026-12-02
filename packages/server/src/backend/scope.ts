@@ -1,13 +1,13 @@
 /**
  * Which backend the code running right now is running for.
  *
- * A function file imports `rebase` from `@corabase/server/functions`; a topic
+ * A function file imports `corabase` from `@corabase/server/functions`; a topic
  * handle from `config/resources.ts` publishes with `signups.publish(event)`.
  * Neither names a backend — they are module-level values, written once and
  * shared by every backend in the process. So the backend serving a request
  * enters its scope for the rest of that request (and a cron run, and a job),
  * and those handles resolve through it: inside a request backend X answers,
- * `rebase` is X's client and a publish lands in X's queue. Outside every
+ * `corabase` is X's client and a publish lands in X's queue. Outside every
  * scope they fall back to the process default, which `setDefaultBackend`
  * installs.
  *
@@ -50,7 +50,7 @@ let defaultScope: BackendScope | undefined;
 let hooksInstalled = false;
 
 /**
- * Point the module-level handles at the async context: `rebase` through the
+ * Point the module-level handles at the async context: `corabase` through the
  * singleton's resolver hook, topics and queues through a runtime that asks the
  * scope first and the default backend second. Once per process.
  *
@@ -93,7 +93,7 @@ const scopedQueues: QueueRuntime = {
 
 /**
  * Run `fn` on a backend's behalf: inside it, and in everything it awaits,
- * `rebase` is `backend.corabase` and topics and queues publish through the
+ * `corabase` is `backend.corabase` and topics and queues publish through the
  * backend's own runtimes.
  */
 export function runInBackendScope<T>(backend: BackendScope, fn: () => T): T {
@@ -108,7 +108,7 @@ export function currentBackendScope(): BackendScope | undefined {
 
 /**
  * Make `backend` what topics and queues publish to outside every scope. Called
- * by `setDefaultBackend`, alongside the singleton slot it fills for `rebase`.
+ * by `setDefaultBackend`, alongside the singleton slot it fills for `corabase`.
  */
 export function setDefaultBackendScope(backend: BackendScope | undefined): void {
     installHooks();

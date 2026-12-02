@@ -31,7 +31,7 @@ describe("SPA serving stays inside the frontend root", () => {
     let app: Hono;
 
     beforeAll(async () => {
-        tempRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "rebase-spa-traversal-"));
+        tempRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "corabase-spa-traversal-"));
         frontendPath = path.join(tempRoot, "dist");
         await fsp.mkdir(path.join(frontendPath, "assets"), { recursive: true });
 

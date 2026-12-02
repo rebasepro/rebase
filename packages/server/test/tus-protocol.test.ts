@@ -28,7 +28,7 @@ describe("TUS", () => {
     let app: Hono<HonoEnv>;
 
     beforeEach(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-tus-protocol-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-tus-protocol-"));
         app = new Hono<HonoEnv>();
         app.onError(errorHandler);
         app.route("/api/storage", createStorageRoutes({

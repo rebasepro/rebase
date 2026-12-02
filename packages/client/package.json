@@ -4,7 +4,7 @@
   "description": "Typed TypeScript SDK for Corabase, the open-source Postgres BaaS — CRUD, auth, storage and realtime",
   "keywords": [
     "corabase",
-    "rebase",
+    "corabase",
     "sdk",
     "client",
     "postgres",
@@ -23,7 +23,7 @@
     "directory": "packages/client"
   },
   "funding": {
-    "url": "https://github.com/sponsors/rebasepro"
+    "url": "https://github.com/sponsors/corabase"
   },
   "license": "MIT",
   "author": "Corabase",

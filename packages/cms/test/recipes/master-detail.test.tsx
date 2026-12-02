@@ -5,7 +5,7 @@ import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { AdminCollection } from "@corabase/cms-types";
 import { CollectionsProvider } from "@corabase/cms";
-import { db, InRebase } from "./recipe_harness";
+import { db, InCorabase } from "./recipe_harness";
 import { CustomersMasterDetail } from "../../recipes/master-detail";
 import { NO_TABLES } from "../helpers/tables";
 
@@ -44,9 +44,9 @@ function containerWidth(width: number) {
 
 function renderPage() {
     return render(
-        <InRebase>
+        <InCorabase>
             <CollectionsProvider externalCollections={[customers]} tables={NO_TABLES}><CustomersMasterDetail/></CollectionsProvider>
-        </InRebase>
+        </InCorabase>
     );
 }
 

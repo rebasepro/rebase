@@ -8,7 +8,7 @@ import { isHonoLike } from "./hono-like";
  * Typed context injected into a function authored with {@link defineFunction}.
  *
  * Surfaces the app-scoped Corabase singleton so handlers don't need to reach
- * for the global `rebase` import. Request-scoped values (the authenticated
+ * for the global `corabase` import. Request-scoped values (the authenticated
  * `user`, the RLS-scoped `driver`, the `apiKey`, the `requestId`) are typed
  * on the Hono context via {@link HonoEnv} — read them with `c.get("user")`
  * / `c.var.driver` inside a handler.
@@ -17,7 +17,7 @@ export interface CorabaseFunctionContext<DB = RegisteredDatabase> {
     /**
      * The server-side Corabase client (`dataAsAdmin`, `auth`, `storage`,
      * `email`, `sql`) of the backend serving the request — the same object
-     * the imported `rebase` is there.
+     * the imported `corabase` is there.
      *
      * `corabase.dataAsAdmin` runs as the service identity
      * `{ uid: "service", roles: ["admin"] }` — **admin-scoped, not an RLS
@@ -50,11 +50,11 @@ export interface CorabaseFunctionContext<DB = RegisteredDatabase> {
 }
 
 /**
- * The `rebase` handle, seen through the `Database` a function names.
+ * The `corabase` handle, seen through the `Database` a function names.
  *
  * One object serves every function; `DB` only describes it. It resolves, per
  * call, to the backend serving the request — the same answer the imported
- * `rebase` gives. Each collection accessor on `dataAsAdmin` is resolved by
+ * `corabase` gives. Each collection accessor on `dataAsAdmin` is resolved by
  * name at call time, so a generated `Database` adds compile-time checks and
  * changes nothing the object does — the same reason the browser client's
  * `createCorabaseClient<Database>()` is one implementation for every `Database`.

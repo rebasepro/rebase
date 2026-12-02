@@ -4,7 +4,7 @@
   "private": true,
   "description": "Review queue for Corabase: agents propose inserts, updates and deletes; people approve them in the admin panel.",
   "keywords": [
-    "rebase",
+    "corabase",
     "plugin",
     "review",
     "approval",

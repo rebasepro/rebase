@@ -60,7 +60,7 @@ async function schemaLoadError(): Promise<SchemaLoadError> {
 }
 
 beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-schema-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-schema-"));
     dir = path.join(root, "backend", "schema");
     fs.mkdirSync(dir, { recursive: true });
 });

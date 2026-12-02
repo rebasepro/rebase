@@ -154,7 +154,7 @@ export function useUiPreferences({ transport, getAuthToken, authKey, enabled, lo
         const gathered = queued ? mergeUiTablePreferences(queued.delta, delta) : delta;
         const timer = setTimeout(() => {
             pending.current.delete(slug);
-            put("user", slug, gathered).catch(error => console.warn(`[rebase] Could not save your preferences for "${slug}":`, error));
+            put("user", slug, gathered).catch(error => console.warn(`[corabase] Could not save your preferences for "${slug}":`, error));
         }, debounceMs);
         pending.current.set(slug, { delta: gathered, timer });
     }, [put, debounceMs]);

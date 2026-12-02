@@ -4,7 +4,7 @@
   "description": "Schema-driven form components for Corabase, the open-source Postgres BaaS.",
   "keywords": [
     "corabase",
-    "rebase",
+    "corabase",
     "forms",
     "typescript",
     "react",

@@ -566,7 +566,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
         // Undefined unless set, which leaves the boot exactly as it was.
         liveSchema
     });
-    // The process serves this one backend: the module-level API — `rebase`
+    // The process serves this one backend: the module-level API — `corabase`
     // in a function file outside a request, the JWT helpers, topics — answers
     // for it, as it does under `initializeCorabaseBackend`.
     setDefaultBackend(createdBackend);

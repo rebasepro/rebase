@@ -478,7 +478,7 @@ function UnresolvedCollectionView({ path }: { path: string }) {
     // should be visible at the console's default level.
     useEffect(() => {
         console.warn(
-            `[rebase] No collection is registered for "${path}", so this route has nothing to render. ` +
+            `[corabase] No collection is registered for "${path}", so this route has nothing to render. ` +
             "Check that the collection is in the collections array and that its slug matches the URL."
         );
     }, [path]);

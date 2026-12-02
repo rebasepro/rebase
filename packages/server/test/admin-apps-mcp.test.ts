@@ -41,7 +41,7 @@ function app(auth?: AuthAdapter, driver = stubDriver().driver) {
         getDriver: () => driver,
         getTables: () => tablesOf([...COLLECTIONS, SECRETS]),
         getAuthAdapter: () => auth,
-        serverInfo: { name: "rebase", version: "test" }
+        serverInfo: { name: "corabase", version: "test" }
     }));
     return router;
 }

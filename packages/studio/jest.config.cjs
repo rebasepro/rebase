@@ -18,7 +18,7 @@ module.exports = {
         "^react-router$": "<rootDir>/test/__mocks__/react-router.js",
         // Before the generic rule below, which would otherwise pull in the real
         // component library: first match wins.
-        "^@corabase/ui$": "<rootDir>/test/__mocks__/rebasepro-ui.js",
+        "^@corabase/ui$": "<rootDir>/test/__mocks__/corabase-ui.js",
         // `@corabase/common/migrate` (the legacy model and the lift) is a subpath the bare-name pattern does not reach.
         "^@corabase/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
         "^@corabase/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts"

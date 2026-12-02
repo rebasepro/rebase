@@ -217,7 +217,7 @@ describe("the built-in controllers' streamed reads", () => {
     describe("local", () => {
         let dir: string;
         beforeEach(async () => {
-            dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-stream-"));
+            dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-stream-"));
         });
         afterEach(async () => {
             await fs.promises.rm(dir, { recursive: true, force: true });

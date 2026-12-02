@@ -385,7 +385,7 @@ function callSafely(callback: () => void): void {
     try {
         callback();
     } catch (error) {
-        console.error("[rebase offline] A listener threw:", error);
+        console.error("[corabase offline] A listener threw:", error);
     }
 }
 

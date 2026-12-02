@@ -4,7 +4,7 @@
   "description": "Framework-agnostic runtime for the admin panel of Corabase, the open-source Postgres BaaS",
   "keywords": [
     "corabase",
-    "rebase",
+    "corabase",
     "cms",
     "admin",
     "admin panel",
@@ -26,7 +26,7 @@
     "directory": "packages/app"
   },
   "funding": {
-    "url": "https://github.com/sponsors/rebasepro"
+    "url": "https://github.com/sponsors/corabase"
   },
   "license": "MIT",
   "author": "Corabase",

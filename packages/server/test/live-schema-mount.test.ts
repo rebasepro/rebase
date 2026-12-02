@@ -105,7 +105,7 @@ const post = (app: Hono<HonoEnv>, body: unknown) =>
 
 describe("live schema editing, as mounted", () => {
     it("is reachable when a schemaDir is configured", async () => {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-live-schema-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-live-schema-"));
         const { app, stop } = await boot(dir);
         try {
             const res = await post(app, { patches: [{ op: "setOption", table: "posts", option: "description", value: "Posts" }] });
@@ -154,7 +154,7 @@ describe("live schema editing, as mounted", () => {
     it("stays mounted under NODE_ENV=production, unlike the source-only editor", async () => {
         const previous = process.env.NODE_ENV;
         process.env.NODE_ENV = "production";
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-live-schema-prod-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-live-schema-prod-"));
         try {
             const { app, stop } = await boot(dir);
             try {

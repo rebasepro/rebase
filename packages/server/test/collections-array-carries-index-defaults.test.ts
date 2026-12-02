@@ -34,7 +34,7 @@ afterAll(() => {
 
 /** A fresh `backend/schema`: two inheriting tables, one with its own rules. */
 function schemaDir(): string {
-    const root = mkdtempSync(path.join(tmpdir(), "rebase-default-rls-"));
+    const root = mkdtempSync(path.join(tmpdir(), "corabase-default-rls-"));
     roots.push(root);
     const dir = path.join(root, "backend", "schema");
     mkdirSync(dir, { recursive: true });

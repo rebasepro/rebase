@@ -32,8 +32,8 @@ import { createStorage } from "../../client/src/storage";
 const MiB = 1024 * 1024;
 
 /** `n` bytes that are not all the same, so a misplaced chunk shows. */
-function bytesOf(n: number): Uint8Array {
-    const bytes = new Uint8Array(n);
+function bytesOf(n: number): Uint8Array<ArrayBuffer> {
+    const bytes = new Uint8Array(new ArrayBuffer(n));
     for (let i = 0; i < n; i += 4096) bytes[i] = (i / 4096) % 251;
     return bytes;
 }
@@ -87,7 +87,7 @@ describe("a large upload from the SDK", () => {
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-resumable-sdk-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-resumable-sdk-"));
         authorized = [];
         triggered = [];
         token = await generateAccessToken("alice", []);
@@ -170,7 +170,7 @@ describe("a large upload from the SDK", () => {
 
     it("falls back to the multipart route when another instance answers a chunk, and stays there", async () => {
         // Two instances, each with its own disk, no sticky sessions.
-        const other = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-resumable-sdk-other-"));
+        const other = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-resumable-sdk-other-"));
         try {
             const { storage, seen } = sdk([server(), server(other)]);
             const first = await storage.putObject({ file: new File([bytesOf(10 * MiB)], "one.bin"), key: "one.bin" });

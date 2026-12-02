@@ -6,14 +6,14 @@
  * The page carries the app and loads this script:
  *
  * ```html
- * <script type="application/json" id="rebase-app">
+ * <script type="application/json" id="corabase-app">
  *   {"connector": "Rebase", "project": "shop", "title": "Order desk", "tables": ["orders"]}
  * </script>
- * <script type="text/plain" id="rebase-app-code">
+ * <script type="text/plain" id="corabase-app-code">
  *   export default function OrderDesk() { … }   // the same TSX show_app takes
  * </script>
  * <div id="root"></div>
- * <script type="module" src="…/rebase-artifact.js"></script>
+ * <script type="module" src="…/corabase-artifact.js"></script>
  * ```
  *
  * It calls show_app with that code through the connector, and draws the
@@ -79,20 +79,21 @@ export async function startArtifactApp(config: ArtifactAppConfig): Promise<void>
 
 /** The app the page carries, from its two script blocks; why not, if it cannot be read. */
 export function readPageApp(doc: Document = document): ArtifactAppConfig | string {
-    const configText = doc.getElementById("rebase-app")?.textContent;
-    const code = doc.getElementById("rebase-app-code")?.textContent;
-    if (!configText) return "This page has no #rebase-app block naming the app's tables.";
-    if (!code || code.trim() === "") return "This page has no #rebase-app-code block with the app's code.";
+    // A page written before the rename to Corabase names its blocks #rebase-app and #rebase-app-code.
+    const configText = (doc.getElementById("corabase-app") ?? doc.getElementById("rebase-app"))?.textContent;
+    const code = (doc.getElementById("corabase-app-code") ?? doc.getElementById("rebase-app-code"))?.textContent;
+    if (!configText) return "This page has no #corabase-app block naming the app's tables.";
+    if (!code || code.trim() === "") return "This page has no #corabase-app-code block with the app's code.";
     let parsed: unknown;
     try {
         parsed = JSON.parse(configText);
     } catch {
-        return "The #rebase-app block is not valid JSON.";
+        return "The #corabase-app block is not valid JSON.";
     }
-    if (typeof parsed !== "object" || parsed === null) return "The #rebase-app block must be an object.";
+    if (typeof parsed !== "object" || parsed === null) return "The #corabase-app block must be an object.";
     const record: Record<string, unknown> = { ...parsed };
     const tables = Array.isArray(record.tables) ? record.tables.filter((name): name is string => typeof name === "string") : [];
-    if (tables.length === 0) return "The #rebase-app block names no tables (\"tables\": [\"orders\"]).";
+    if (tables.length === 0) return "The #corabase-app block names no tables (\"tables\": [\"orders\"]).";
     const text = (value: unknown) => typeof value === "string" && value !== "" ? value : undefined;
     return {
         tables,

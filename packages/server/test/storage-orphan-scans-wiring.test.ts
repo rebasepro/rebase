@@ -56,7 +56,7 @@ describe("the storage.orphans job handler", () => {
     const started: Backend[] = [];
 
     beforeEach(async () => {
-        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-orphan-wiring-"));
+        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-orphan-wiring-"));
     });
 
     afterEach(async () => {

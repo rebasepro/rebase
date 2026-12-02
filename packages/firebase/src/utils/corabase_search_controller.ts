@@ -24,7 +24,7 @@ export interface CorabaseSearchControllerOptions {
     region: string;
 
     /**
-     * The extension instance ID. Defaults to "rebase-search".
+     * The extension instance ID. Defaults to "typesense-search".
      * Use this if you installed the extension with a custom instance ID.
      */
     extensionInstanceId?: string;
@@ -52,7 +52,7 @@ export interface CorabaseSearchControllerOptions {
 /**
  * Creates a text search controller that uses the Corabase Search Extension.
  *
- * This requires the `rebase-search` extension to be installed in the user's
+ * This requires the `typesense-search` extension to be installed in the user's
  * Firebase project. The extension automatically deploys Typesense to Cloud Run
  * and syncs Firestore data.
  *
@@ -135,7 +135,7 @@ export function buildCorabaseSearchController(
                     console.error("Failed to get search config from extension:", error);
                     throw new Error(
                         "Failed to initialize Corabase Search. " +
-                        "Make sure the rebase-search extension is installed and configured. " +
+                        "Make sure the typesense-search extension is installed and configured. " +
                         `Error: ${error instanceof Error ? error.message : String(error)}`
                     );
                 }

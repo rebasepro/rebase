@@ -1738,7 +1738,7 @@ export class CronScheduler {
                     );
                 }
             },
-            // `rebase`, and only `rebase`: it matches the singleton import and
+            // `corabase` (and its deprecated alias `rebase`), and only that: it matches the singleton import and
             // `defineFunction`'s context. The old `client` alias re-exposed
             // `client.data`, the name `CorabaseServerClient` deliberately omits so
             // that the admin-scoped plane is spelled `dataAsAdmin` everywhere.

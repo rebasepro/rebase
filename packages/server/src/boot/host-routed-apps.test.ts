@@ -29,7 +29,7 @@ const SITE = "example.com";
 let scratch: string;
 
 beforeEach(() => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-host-apps-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-host-apps-"));
 });
 
 afterEach(() => {
@@ -275,7 +275,7 @@ describe("two apps at /, one on its own hostname", () => {
     it("gives any other hostname the host-less app", async () => {
         const app = apps();
         expect((await on(app, "www.example.com", "/")).body).toBe("SITE_INDEX");
-        expect((await on(app, "project.rebase.app", "/deep")).body).toBe("SITE_INDEX");
+        expect((await on(app, "project.corabase.app", "/deep")).body).toBe("SITE_INDEX");
     });
 
     it("answers the admin's hostname however it is spelled", async () => {
@@ -668,7 +668,7 @@ describe("booting a static bundle with an app on its own hostname", () => {
     let bundleScratch: string;
 
     beforeAll(async () => {
-        bundleScratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-boot-host-"));
+        bundleScratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-boot-host-"));
         const dir = writeFiles(path.join(bundleScratch, "dist-bundle"), {
             "static/web/index.html": "SITE_INDEX",
             "static/web/assets/app.js": "SITE_ASSET",

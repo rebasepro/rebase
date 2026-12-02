@@ -217,7 +217,7 @@ describe("a production deployment whose local default was dropped", () => {
         process.env.NODE_ENV = "production";
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
         authorization = `Bearer ${await generateAccessToken("u1", [])}`;
-        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-dropped-default-"));
+        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-dropped-default-"));
         mediaDir = path.join(root, "media");
         process.env.STORAGE_PATH = path.join(root, "spool");
     });

@@ -108,7 +108,7 @@ describe("GET /functions", () => {
 });
 
 describe("POST /admin/schema-editor/*", () => {
-    const app = mount(createSchemaEditorRoutes(createTableSourceEditor("/tmp/rebase-schema-editor-test")));
+    const app = mount(createSchemaEditorRoutes(createTableSourceEditor("/tmp/corabase-schema-editor-test")));
 
     const post = (path: string, body: string) => app.request(path, {
         method: "POST",

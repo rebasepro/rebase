@@ -5,7 +5,7 @@ import React from "react";
 import type { ComponentOverrideMap } from "@corabase/cms-types";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { CorabaseAuthGate } from "@corabase/cms";
-import { authControllerFor, InRebase, userWith } from "./recipe_harness";
+import { authControllerFor, InCorabase, userWith } from "./recipe_harness";
 import { BrandedLoginView } from "../../recipes/custom-login";
 
 // An override's props are untyped (`Record<string, unknown>`) for every name, so a
@@ -16,9 +16,9 @@ describe("recipe: custom login screen", () => {
 
     it("replaces the built-in login screen and signs in with email and password", async () => {
         const emailPasswordLogin = jest.fn(async () => undefined);
-        render(<InRebase auth={authControllerFor(null, { emailPasswordLogin })} components={components}>
+        render(<InCorabase auth={authControllerFor(null, { emailPasswordLogin })} components={components}>
             <CorabaseAuthGate><div>the admin</div></CorabaseAuthGate>
-        </InRebase>);
+        </InCorabase>);
 
         expect(await screen.findByText("Acme back office")).toBeTruthy();
         await act(async () => {
@@ -34,9 +34,9 @@ describe("recipe: custom login screen", () => {
         const emailPasswordLogin = jest.fn(async () => {
             throw new Error("Wrong email or password");
         });
-        render(<InRebase auth={authControllerFor(null, { emailPasswordLogin })} components={components}>
+        render(<InCorabase auth={authControllerFor(null, { emailPasswordLogin })} components={components}>
             <CorabaseAuthGate><div>the admin</div></CorabaseAuthGate>
-        </InRebase>);
+        </InCorabase>);
 
         await act(async () => {
             fireEvent.change(await screen.findByLabelText("Email"), { target: { value: "ada@example.com" } });
@@ -48,9 +48,9 @@ describe("recipe: custom login screen", () => {
     });
 
     it("gives way to the admin once someone is signed in", async () => {
-        render(<InRebase user={userWith("ada")} components={components}>
+        render(<InCorabase user={userWith("ada")} components={components}>
             <CorabaseAuthGate><div>the admin</div></CorabaseAuthGate>
-        </InRebase>);
+        </InCorabase>);
         expect(await screen.findByText("the admin")).toBeTruthy();
         expect(screen.queryByText("Acme back office")).toBeNull();
     });

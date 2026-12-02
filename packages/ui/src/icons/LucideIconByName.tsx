@@ -69,7 +69,7 @@ export function useLucideIcons(): IconsMap | undefined {
         let cancelled = false;
         loadLucideIcons()
             .then(resolved => { if (!cancelled) setMap(resolved); })
-            .catch(error => console.error("[rebase] could not load the icon set", error));
+            .catch(error => console.error("[corabase] could not load the icon set", error));
         return () => { cancelled = true; };
     }, [map]);
     return map;

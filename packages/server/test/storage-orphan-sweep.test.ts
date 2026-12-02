@@ -102,7 +102,7 @@ describe("one sweep", () => {
 
     beforeEach(async () => {
         lines.length = 0;
-        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-sweep-"));
+        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-sweep-"));
         storage = new LocalStorageController({ type: "local", basePath: root });
         await put("voice/named.wav", 400);    // a row names it
         await put("voice/deleted.wav", 400);  // its row is gone
@@ -154,7 +154,7 @@ describe("a backend whose bucket declares a sweep", () => {
     let root: string;
 
     beforeEach(async () => {
-        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-sweep-wiring-"));
+        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-sweep-wiring-"));
     });
 
     afterEach(async () => {

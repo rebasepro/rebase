@@ -75,7 +75,7 @@ export type CorabaseBackendInstance = CorabaseBackend;
  * backend.start();
  * ```
  *
- * The default is what the module-level API answers for — `rebase` outside a
+ * The default is what the module-level API answers for — `corabase` outside a
  * request, `verifyAccessToken`, `getAccessModel`, `verifyCredential` — so code
  * written against those keeps answering for the one backend this process
  * serves.

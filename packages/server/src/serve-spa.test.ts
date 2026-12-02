@@ -71,7 +71,7 @@ async function cacheControl(app: Hono, url: string): Promise<string | null> {
 }
 
 beforeEach(() => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-serve-spa-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-serve-spa-"));
 });
 
 afterEach(() => {

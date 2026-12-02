@@ -118,15 +118,15 @@ export default defineConfig(() => ({
                  * Now nothing named `process` is declared. Node already
                  * provides the global in ESM; the assignment is a belt for a
                  * host that somehow does not, and `??=` means it never
-                 * overwrites a real one. `__rebaseRequire` is namespaced for
+                 * overwrites a real one. `__corabaseRequire` is namespaced for
                  * the same reason — `require` is a plausible name for bundled
                  * CJS to declare.
                  */
                 banner:
-                    'import { createRequire as __rebaseCreateRequire } from "module";' +
-                    ' import __rebaseProcess from "process";' +
-                    ' globalThis.process ??= __rebaseProcess;' +
-                    ' const require = __rebaseCreateRequire(import.meta.url);',
+                    'import { createRequire as __corabaseCreateRequire } from "module";' +
+                    ' import __corabaseProcess from "process";' +
+                    ' globalThis.process ??= __corabaseProcess;' +
+                    ' const require = __corabaseCreateRequire(import.meta.url);',
                 comments: { legal: true, annotation: true, jsdoc: false },
                 globals: {
                     "json-logic-js": "jsonLogic",

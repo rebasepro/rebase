@@ -13,7 +13,7 @@ import { sourceStaticApps } from "../src/boot/bundle";
 
 const dirs: string[] = [];
 function project(apps: Record<string, unknown>, files: string[] = []): string {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-source-static-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-source-static-"));
     dirs.push(root);
     fs.writeFileSync(path.join(root, "corabase.json"), JSON.stringify({ corabase: "^1", apps }));
     for (const file of files) {
@@ -43,7 +43,7 @@ describe("sourceStaticApps", () => {
     });
 
     it("serves nothing for a project with no corabase.json", () => {
-        const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-source-static-"));
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-source-static-"));
         dirs.push(root);
         expect(sourceStaticApps(root)).toEqual([]);
     });

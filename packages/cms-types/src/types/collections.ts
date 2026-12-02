@@ -312,7 +312,7 @@ export interface PostgresCollectionConfig<M extends Record<string, unknown> = Re
 
     /**
      * The PostgreSQL schema name for this table.
-     * E.g. "public", "rebase", "auth".
+     * E.g. "public", "cora", "auth".
      * If not specified, "public" is used (or the default search path).
      */
     schema?: string;

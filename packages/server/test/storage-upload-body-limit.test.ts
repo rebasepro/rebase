@@ -43,7 +43,7 @@ const originalNodeEnv = process.env.NODE_ENV;
 const originalForce = process.env.FORCE_LOCAL_STORAGE;
 
 beforeAll(async () => {
-    tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-upload-body-limit-"));
+    tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-upload-body-limit-"));
     process.env.NODE_ENV = "development";
     delete process.env.FORCE_LOCAL_STORAGE;
 });

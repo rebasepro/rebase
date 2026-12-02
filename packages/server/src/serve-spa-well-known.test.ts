@@ -34,7 +34,7 @@ const AASA = JSON.stringify({ applinks: { details: [{ appIDs: ["TEAM.com.example
 let scratch: string;
 
 beforeEach(() => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-well-known-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-well-known-"));
 });
 
 afterEach(() => {

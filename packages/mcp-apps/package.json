@@ -4,7 +4,7 @@
   "private": true,
   "description": "The MCP App view for Corabase: the admin panel's own collection views and record forms, in a client like Claude, over the server's tools.",
   "keywords": [
-    "rebase",
+    "corabase",
     "mcp",
     "mcp-apps",
     "model-context-protocol",

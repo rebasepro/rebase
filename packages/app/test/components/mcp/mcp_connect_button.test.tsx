@@ -150,16 +150,16 @@ describe("what it hands each client", () => {
     it("gives Claude Code the published URL, under the project's name", async () => {
         const api = nextApi();
         // Published under another address than the API's: a proxy, or CORABASE_PUBLIC_URL.
-        backend({ metadata: { status: 200, body: { resource: "https://shop.rebase.website/mcp" } } });
+        backend({ metadata: { status: 200, body: { resource: "https://shop.corabase.net/mcp" } } });
         renderButton(api);
         fireEvent.click(await screen.findByRole("button", { name: "mcp_connect" }));
         fireEvent.mouseDown(await screen.findByRole("tab", { name: "Claude Code" }));
-        expect(await screen.findByText("claude mcp add --transport http shop https://shop.rebase.website/mcp")).toBeTruthy();
+        expect(await screen.findByText("claude mcp add --transport http shop https://shop.corabase.net/mcp")).toBeTruthy();
     });
 
     it("offers Claude and ChatGPT for a deployed server, and not for one on this machine", async () => {
         const remote = nextApi();
-        backend({ metadata: { status: 200, body: { resource: "https://shop.rebase.website/mcp" } } });
+        backend({ metadata: { status: 200, body: { resource: "https://shop.corabase.net/mcp" } } });
         const first = renderButton(remote);
         fireEvent.click(await screen.findByRole("button", { name: "mcp_connect" }));
         expect(await screen.findByRole("tab", { name: "Claude" })).toBeTruthy();

@@ -29,6 +29,7 @@ import type { HonoEnv } from "../src/api/types";
 import { createAdapterAuthMiddleware } from "../src/auth/adapter-middleware";
 import { identityHeader } from "../src/auth/identity-headers";
 import { reportSimulatedContext, simulationOf } from "../src/auth/simulation";
+import { getUser } from "../src/functions/context";
 import { fakeDataDriver } from "./helpers/server-b-fakes";
 import { fakeAuthAdapter } from "./helpers/server-b-g1-auth-adapter";
 
@@ -37,7 +38,7 @@ jest.mock("../src/utils/logger", () => ({
 }));
 
 const admin: AuthenticatedUser = { uid: "admin-1", email: "admin@example.test", roles: ["admin"], isAdmin: true };
-const member: AuthenticatedUser = { uid: "member-1", email: "member@example.test", roles: ["editor"] };
+const member: AuthenticatedUser = { uid: "member-1", email: "member@example.test", roles: ["editor"], isAdmin: false };
 const adapter = fakeAuthAdapter({
     verifyRequest: async (req: Request) => {
         const auth = req.headers.get("authorization");
@@ -55,7 +56,7 @@ function build() {
     const app = new Hono<HonoEnv>();
     app.use("/*", reportSimulatedContext());
     app.use("/*", createAdapterAuthMiddleware({ adapter, driver }));
-    app.get("/data", (c) => c.json({ user: c.get("user")?.uid ?? null, impersonator: c.get("impersonator")?.uid ?? null }));
+    app.get("/data", (c) => c.json({ user: getUser(c)?.uid ?? null, impersonator: c.get("impersonator")?.uid ?? null }));
     return { app, scopedFor };
 }
 

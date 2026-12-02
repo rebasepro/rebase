@@ -1,7 +1,7 @@
 /**
  * The process default: the backend the module-level API answers for.
  *
- * `rebase` outside any request, `verifyAccessToken` and the other JWT helpers,
+ * `corabase` outside any request, `verifyAccessToken` and the other JWT helpers,
  * `getAccessModel`, `verifyCredential`, `extractUserFromToken`, the auth
  * limiters exported as constants, and topics and queues published from code
  * no backend is running. Each is one shallow step above the backend's own
@@ -27,7 +27,7 @@ import { setDefaultBackendScope } from "./scope";
 import type { BackendServices } from "./services";
 
 /**
- * Make `backend` the process default: what `rebase`, the JWT helpers,
+ * Make `backend` the process default: what `corabase`, the JWT helpers,
  * `getAccessModel`, `verifyCredential` and topics and queues answer for
  * outside any request a backend is serving.
  *

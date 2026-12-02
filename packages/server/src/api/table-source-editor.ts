@@ -187,7 +187,7 @@ export class TableSourceEditor {
 
     /** Compile the schema directory as `texts` would make it. */
     async compile(texts: ReadonlyMap<string, string>): Promise<EditedSchema> {
-        const scratch = await fsp.realpath(await fsp.mkdtemp(path.join(os.tmpdir(), "rebase-schema-edit-")));
+        const scratch = await fsp.realpath(await fsp.mkdtemp(path.join(os.tmpdir(), "corabase-schema-edit-")));
         try {
             for (const [file, text] of texts) {
                 const target = path.join(scratch, path.relative(this.schemaDir, file));

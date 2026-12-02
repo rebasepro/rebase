@@ -64,7 +64,7 @@ const warned = new Set<string>();
 function warnOnce(key: string, message: string): void {
     if (process.env.NODE_ENV === "production" || warned.has(key)) return;
     warned.add(key);
-    console.warn(`[rebase] ${message}`);
+    console.warn(`[corabase] ${message}`);
 }
 
 /** Forget which warnings were shown. For tests. */

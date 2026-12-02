@@ -6,7 +6,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { User } from "@corabase/types";
 import { compileTables } from "@corabase/common";
 import { CollectionsProvider } from "@corabase/cms";
-import { db, InRebase, userWith } from "./recipe_harness";
+import { db, InCorabase, userWith } from "./recipe_harness";
 import { MyPreferencesPage, userPreferences, userPreferencesCms } from "../../recipes/my-preferences";
 
 /** What the server serves for the recipe's table, and the recipe's customization over it. */
@@ -14,9 +14,9 @@ const TABLES = compileTables([userPreferences]);
 
 function Page({ user }: { user: User | null }) {
     return (
-        <InRebase user={user}>
+        <InCorabase user={user}>
             <CollectionsProvider tables={TABLES} tableCustomizations={[userPreferencesCms]}><MyPreferencesPage/></CollectionsProvider>
-        </InRebase>
+        </InCorabase>
     );
 }
 

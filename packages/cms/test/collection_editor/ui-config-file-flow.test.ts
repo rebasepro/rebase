@@ -32,7 +32,7 @@ let root: string;
 let file: string;
 
 beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-ui-config-flow-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-ui-config-flow-"));
     file = path.join(root, UI_CONFIG_FILE);
 });
 

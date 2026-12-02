@@ -30,7 +30,7 @@ export type {
 } from "./backend/create-backend";
 // A backend's own state — its JWT keys, access model, API-key store, rate
 // limiters — as one value (`backend.services`), and the process default the
-// module-level API (`rebase`, `verifyCredential`, `getAccessModel`, …)
+// module-level API (`corabase`, `verifyCredential`, `getAccessModel`, …)
 // answers for: `initializeCorabaseBackend` installs its backend there, and
 // `setDefaultBackend` installs one built by hand.
 export { setDefaultBackend } from "./backend/default-backend";
@@ -192,7 +192,7 @@ export {
     // instances of this package: the one `initializeCorabaseBackend` configures
     // and the one the request path reads, which surfaces as
     // "JWT secret not configured. Call configureJwt() first" on a backend that
-    // plainly did configure it. `rebase-backend-postgres`'s SKILL.md tells you
+    // plainly did configure it. `corabase-backend-postgres`'s SKILL.md tells you
     // to call `configureJwt` yourself before init — sound advice that could not
     // be followed, because the symbol was internal.
     configureJwt,
@@ -479,7 +479,7 @@ export * from "./services/driver-registry";
 // =============================================================================
 // Webhooks
 // =============================================================================
-// The docs and the rebase-webhooks skill teach `WebhookDispatcher`. The package
+// The docs and the corabase-webhooks skill teach `WebhookDispatcher`. The package
 // exports map is `{ ".": … }` only, so the deep import they used
 // (`@corabase/server/services/webhook-service`) resolves in-repo and fails for
 // every installed consumer. Exported from the root, where it is reachable.

@@ -33,7 +33,7 @@ afterAll(() => {
 
 /** A preset's `backend/schema` as `cora init` lays it out: the blog's, minus its tables, with the preset's over it. */
 function presetSchema(preset: string): string {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), `rebase-template-${preset}-`));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), `corabase-template-${preset}-`));
     scratch.push(root);
     const dir = path.join(root, "backend", "schema");
     fs.mkdirSync(dir, { recursive: true });

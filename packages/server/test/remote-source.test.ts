@@ -96,7 +96,7 @@ describe("previewing an edit of a remote schema", () => {
     });
 
     it("leaves no scratch directory behind, even when the edit is refused", async () => {
-        const count = () => fs.readdirSync(os.tmpdir()).filter(name => name.startsWith("rebase-remote-schema-")).length;
+        const count = () => fs.readdirSync(os.tmpdir()).filter(name => name.startsWith("corabase-remote-schema-")).length;
         const before = count();
         await expect(previewRemoteSchema({
             repository: repositoryWith(project()),

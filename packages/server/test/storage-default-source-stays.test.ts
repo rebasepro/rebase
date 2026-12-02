@@ -34,7 +34,7 @@ describe("the default storage source, when a named bucket is declared", () => {
     let root: string;
 
     beforeEach(async () => {
-        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-default-stays-"));
+        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-default-stays-"));
     });
 
     afterEach(async () => {

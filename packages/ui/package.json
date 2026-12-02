@@ -4,7 +4,7 @@
   "description": "Design system of Corabase, the open-source Postgres BaaS — React components and tokens on Radix UI, Tailwind CSS and lucide-react",
   "keywords": [
     "corabase",
-    "rebase",
+    "corabase",
     "cms",
     "admin",
     "admin panel",
@@ -27,7 +27,7 @@
     "directory": "packages/ui"
   },
   "funding": {
-    "url": "https://github.com/sponsors/rebasepro"
+    "url": "https://github.com/sponsors/corabase"
   },
   "license": "MIT",
   "author": "Corabase",

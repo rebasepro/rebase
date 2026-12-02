@@ -5,7 +5,7 @@ import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { compileTables } from "@corabase/common";
 import { CollectionsProvider } from "@corabase/cms";
-import { db, InRebase } from "./recipe_harness";
+import { db, InCorabase } from "./recipe_harness";
 import { SITE_SETTINGS_ID, SiteSettingsPage, siteSettings, siteSettingsCms } from "../../recipes/site-settings";
 
 /** What the server serves for the recipe's table, and the recipe's customization over it. */
@@ -13,9 +13,9 @@ const TABLES = compileTables([siteSettings]);
 
 function Page() {
     return (
-        <InRebase>
+        <InCorabase>
             <CollectionsProvider tables={TABLES} tableCustomizations={[siteSettingsCms]}><SiteSettingsPage/></CollectionsProvider>
-        </InRebase>
+        </InCorabase>
     );
 }
 

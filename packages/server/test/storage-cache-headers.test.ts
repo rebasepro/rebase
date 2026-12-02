@@ -134,7 +134,7 @@ describe("GET /file/* — headers on the wire", () => {
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-cache-headers-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-cache-headers-"));
         controller = new LocalStorageController({ type: "local", basePath: tempDir });
         app = new Hono<HonoEnv>();
         app.onError(errorHandler);
@@ -247,7 +247,7 @@ describe("transform cache — a replaced source is not served from the old rendi
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-transform-stale-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-transform-stale-"));
         controller = new LocalStorageController({ type: "local", basePath: tempDir });
         // Unique per run: the transform cache is module-scoped and outlives a test.
         key = `photos/${path.basename(tempDir)}.png`;

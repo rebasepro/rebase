@@ -35,7 +35,7 @@ describe("two declared buckets, end to end", () => {
         // `/metadata/*` mints a short-lived path-scoped download token.
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
 
-        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-multi-storage-"));
+        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-multi-storage-"));
         defaultDir = path.join(root, "uploads");
         mediaDir = path.join(root, "media");
 

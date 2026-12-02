@@ -10,14 +10,21 @@ import { mcpViewWithoutLazyExtras } from "../app/src/mcp_view_build";
  * EXPERIMENTAL: the script a Claude artifact loads to run a show_app app
  * (`views/artifact/entry.tsx`). One ES module with the stylesheet inside it,
  * because an artifact may load scripts from a CDN but no stylesheet. Not part
- * of `build`: `pnpm build:artifact` writes `dist/artifact/rebase-artifact.js`.
+ * of `build`: `pnpm build:artifact` writes `dist/artifact/corabase-artifact.js`,
+ * and the same file as `rebase-artifact.js`, the name a kit URL configured
+ * before the rename to Corabase points at.
  */
 const PACKAGES = path.resolve(import.meta.dirname, "..");
+
+/** The kit's file. */
+const KIT_FILE = "corabase-artifact.js";
+/** The same kit under its name from before the rename. */
+const LEGACY_KIT_FILE = "rebase-artifact.js";
 
 /** The stylesheet, put into the page by the script itself. */
 function cssIntoScript(): Plugin {
     return {
-        name: "rebase-artifact-css-into-script",
+        name: "corabase-artifact-css-into-script",
         enforce: "post",
         generateBundle(_options, bundle) {
             let css = "";
@@ -29,12 +36,13 @@ function cssIntoScript(): Plugin {
             }
             for (const file of Object.values(bundle)) {
                 if (file.type === "chunk" && file.isEntry) {
-                    const code = `{const s=document.createElement("style");s.dataset.rebase="artifact";s.textContent=${JSON.stringify(css)};document.head.append(s);}\n${file.code}`;
+                    const code = `{const s=document.createElement("style");s.dataset.corabase="artifact";s.textContent=${JSON.stringify(css)};document.head.append(s);}\n${file.code}`;
                     // Printable ASCII only: an artifact refuses a file with U+FFFD
                     // in it, and libraries carry it, and raw control characters, in
                     // string and regex literals. An escape means the same there, one
                     // UTF-16 unit at a time; tabs and line breaks stay, as code has them.
                     file.code = code.replace(/[^\t\n\r -~]/g, char => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`);
+                    this.emitFile({ type: "asset", fileName: LEGACY_KIT_FILE, source: file.code });
                 }
             }
         }
@@ -56,7 +64,7 @@ export default defineConfig({
         lib: {
             formats: ["es"],
             entry: path.resolve(import.meta.dirname, "views/artifact/entry.tsx"),
-            fileName: () => "rebase-artifact.js"
+            fileName: () => KIT_FILE
         },
         outDir: path.resolve(import.meta.dirname, "dist/artifact"),
         emptyOutDir: true,

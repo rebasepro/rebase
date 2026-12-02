@@ -72,7 +72,7 @@ export const bootEnvExtension = z.object({
      * (`infra/docker/entrypoint.mjs`), because a full push computes a diff and will
      * happily `DROP COLUMN` — and a container restart must never be able to
      * destroy a production column as a side effect of rescheduling. Reshaping
-     * and destructive changes stay a deliberate `cora db generate` + `rebase
+     * and destructive changes stay a deliberate `cora db generate` + `cora
      * db migrate`, or a reviewed `cora db push` from a checkout.
      */
     CORABASE_MIGRATE_ON_BOOT: z.enum(["none", "ensure", "push", ""]).optional(),

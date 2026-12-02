@@ -21,7 +21,7 @@ function root(): HTMLElement {
 export function startGenericView(bridge?: ViewBridge): ViewBridge {
     return startMcpView({
         ...(bridge && { bridge }),
-        appInfo: { name: "rebase", version: "0.3.0" },
+        appInfo: { name: "corabase", version: "0.3.0" },
         // An admin with nothing of its own: the embed host fills in the data,
         // the person, and the tables the server sent.
         mountApp: () => createRoot(root()).render(

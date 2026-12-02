@@ -28,7 +28,7 @@ const TYPES_SOURCE = path.join(PACKAGES, "types", "src", "index.ts");
 /** tsx, resolved where it is installed: the hook files live in a temp directory. */
 const TSX_API = pathToFileURL(require.resolve("tsx/esm/api", { paths: [path.resolve(PACKAGES, "..")] })).href;
 
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-schema-subpath-"));
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-schema-subpath-"));
 afterAll(() => fs.rmSync(scratch, { recursive: true, force: true }));
 
 function loadedModules(): { status: number | null; stderr: string; urls: string[]; exported: string[] } {

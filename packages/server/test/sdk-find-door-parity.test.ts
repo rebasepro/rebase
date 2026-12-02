@@ -108,11 +108,11 @@ function overHttp(driver: DataDriver) {
     });
     app.route("/api/data", new RestApiGenerator(tablesFromCollections([authors, posts]), driver).generateRoutes());
     return createCorabaseClient({
-        baseUrl: "http://rebase.test",
+        baseUrl: "http://corabase.test",
         realtime: false,
         token: "t",
         fetch: ((input: RequestInfo | URL, init?: RequestInit) =>
-            app.request(String(input).replace("http://rebase.test", ""), init)) as typeof fetch
+            app.request(String(input).replace("http://corabase.test", ""), init)) as typeof fetch
     }).data.table("posts");
 }
 

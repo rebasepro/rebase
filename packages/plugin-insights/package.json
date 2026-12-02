@@ -4,7 +4,7 @@
   "description": "KPI tiles and charts for the admin panel of Corabase, the open-source Postgres BaaS: useInsightData loads each figure once per signed-in user and shares it.",
   "keywords": [
     "corabase",
-    "rebase",
+    "corabase",
     "plugin",
     "insights",
     "charts",

@@ -25,7 +25,7 @@ import type { CronJobDefinition, RegisteredDatabase } from "@corabase/types";
  * export default defineCron({
  *     name: "Nightly cleanup",
  *     schedule: "0 3 * * *",
- *     async handler({ rebase, log }) {
+ *     async handler({ corabase, log }) {
  *         // `dataAsAdmin` runs as the service identity, with the `admin` role.
  *         // A cron has no per-request user to narrow that, so scope the
  *         // filters yourself — RLS will not do it for you here.

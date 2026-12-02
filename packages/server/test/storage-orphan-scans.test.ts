@@ -93,7 +93,7 @@ describe("the orphan scan, in the background", () => {
     };
 
     beforeEach(async () => {
-        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-orphan-scans-"));
+        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-orphan-scans-"));
         storage = new LocalStorageController({ type: "local", basePath: root });
         for (const key of ["avatars/kept.png", "avatars/old.png", "avatars/old2.png", "avatars/old3.png", "fresh.png"]) await put(storage, key);
         for (const key of ["avatars/kept.png", "avatars/old.png", "avatars/old2.png", "avatars/old3.png"]) await age(key, 48);
@@ -320,7 +320,7 @@ describe("the orphan scan, in the background", () => {
         expect((await until(app, again.id, s => s.status === "completed")).result?.objects).toBe(5);
 
         // And a move does not carry it over.
-        const otherRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-orphan-scans-to-"));
+        const otherRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-orphan-scans-to-"));
         try {
             const target = new LocalStorageController({ type: "local", basePath: otherRoot });
             const moved = await moveObjects({ from: storage, to: target, limit: 100 });

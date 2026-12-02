@@ -55,7 +55,7 @@ describe("a key under a folder named `default`, through the SDK", () => {
         app.route("/api/storage", createStorageRoutes({ controller }));
 
         client = createCorabaseClient({
-            baseUrl: "http://rebase.test",
+            baseUrl: "http://corabase.test",
             realtime: false,
             token: await generateAccessToken("ops-1", ["admin"]),
             fetch: ((input: RequestInfo | URL, init?: RequestInit) =>

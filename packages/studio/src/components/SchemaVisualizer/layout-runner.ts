@@ -32,7 +32,7 @@ export async function layOutOffThread(input: LayoutInput): Promise<LayoutPositio
     const { default: LayoutWorker } = await import("./dagre-layout.worker?worker&inline");
     let worker: Worker;
     try {
-        worker = new LayoutWorker({ name: "rebase-schema-layout" });
+        worker = new LayoutWorker({ name: "corabase-schema-layout" });
     } catch {
         return runDagre(input);
     }

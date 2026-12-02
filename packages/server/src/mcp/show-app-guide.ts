@@ -97,14 +97,14 @@ export default function OrderDesk() {
  * to make the same app a Claude artifact — a page that keeps, that its owner
  * shares inside their organization, and that reads the project as whoever
  * opens it, through their own Corabase connector. Only for a server that knows
- * where the kit is (`kitUrl`, the published `rebase-artifact.js`), so nothing
+ * where the kit is (`kitUrl`, the published `corabase-artifact.js`), so nothing
  * points the model at a script that is not there.
  */
 export function showAppArtifactGuide(kitUrl: string): string {
     return `
 As an artifact. When the person wants to keep the app, come back to it, or share it with their team, and you can publish a Claude artifact, publish one instead of calling show_app again. The page runs the same code, drawn with the same components, through each viewer's own Corabase connector, so every viewer sees what their own Corabase account may, and nothing else. Check the code with show_app first: the page compiles it the same way. The page is these four elements, with the same TSX:
-<script type="application/json" id="rebase-app">{"connector": "Rebase", "project": "<project id or name>", "title": "Order desk", "tables": ["orders"]}</script>
-<script type="text/plain" id="rebase-app-code">…the app's TSX, unchanged…</script>
+<script type="application/json" id="corabase-app">{"connector": "Rebase", "project": "<project id or name>", "title": "Order desk", "tables": ["orders"]}</script>
+<script type="text/plain" id="corabase-app-code">…the app's TSX, unchanged…</script>
 <div id="root"></div>
 <script type="module" src="${kitUrl}"></script>
 "connector" is the connector's name in the viewer's claude.ai ("Rebase" unless they renamed it: the connector keeps that name until its listing is renamed); "project" is for the hosted Corabase connector, which reaches many projects, and a project's own connector takes none. Declare the connector in the artifact's capabilities with the tools the page calls: {"mcp": {"servers": [{"server": "Corabase", "tools": ["show_app", "query"]}]}} on the hosted connector, ["show_app", "query_table", "get_row", "count_rows", "aggregate_rows"] on a project's own. Add the write tools ("write"; or "create_row", "update_row", "delete_row") only when the app changes data, and each viewer is asked whether the page may make changes. Every write still goes plan, then confirm. On the hosted connector, "write" first answers a plan and a token and changes nothing, and the kit calls it again with the token only once the viewer has said yes; on a project's own connector, the kit asks before it sends. The kit asks in the viewer's terms (the row by its title, each field as old → new, a Create, Save or Delete button) for a new row, a delete, and any write the app's code makes without a click; a change to one row made by the viewer's own click (a form's Save, a row action, a button the app draws) was their yes, so it goes without a second question and the page says what was saved. So write only through useRowWrites and the admin's components, from a click where the viewer means to change something: put no other script on the page that calls the connector, and never send a confirm token yourself. The page is private until its owner shares it; say so when you give the link.`;

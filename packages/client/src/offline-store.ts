@@ -341,7 +341,7 @@ export class IndexedDBOfflineStore implements OfflineStore {
             if ((error as { name?: string } | null)?.name !== "VersionError") throw error;
             if (!this.fallback) {
                 console.warn(
-                    "[rebase offline] The offline database on this device was written by a newer version of the " +
+                    "[corabase offline] The offline database on this device was written by a newer version of the " +
                     "SDK. This page keeps its offline data in memory only, and leaves that database untouched; " +
                     "reload to pick up the newer version."
                 );

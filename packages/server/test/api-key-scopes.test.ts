@@ -503,7 +503,7 @@ describe("storage upload body limit ordering", () => {
         const fs = await import("fs");
         const os = await import("os");
         const path = await import("path");
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-body-limit-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-body-limit-"));
     });
 
     afterAll(async () => {

@@ -40,7 +40,7 @@ const FORMS = {
     "glob-eager": "const m = import.meta.glob(\"../../backend/schema/*.ts\", { eager: true });\nconsole.log(m);",
     "package-imports": "import { posts } from \"#backend/schema/posts\";\nconsole.log(posts);",
     "alias": "import { posts } from \"@backend/schema/posts\";\nconsole.log(posts);",
-    "package-name": "import { posts } from \"rebase-app-backend/schema/posts\";\nconsole.log(posts);",
+    "package-name": "import { posts } from \"corabase-app-backend/schema/posts\";\nconsole.log(posts);",
     "aliased-require": "const r = require;\nconst m = r(\"../../backend/schema/posts\");\nconsole.log(m);",
     "create-require": "import { createRequire } from \"module\";\nconsole.log(createRequire(import.meta.url)(\"../../backend/schema/posts\"));",
     "dynamic-variable": "const p = \"../../backend/schema/posts\";\nimport(p).then(console.log);",
@@ -54,7 +54,7 @@ const FORMS = {
     "dynamic-literal": "import(\"../../backend/schema/posts\").then(console.log);",
     // A module outside the project (a linked workspace package) that imports the backend.
     "outside-project": "import { posts } from \"__ROOT__-outside/lib\";\nconsole.log(posts);",
-    "package-name-preserve-symlinks": "import { posts } from \"rebase-app-backend/schema/posts\";\nconsole.log(posts);",
+    "package-name-preserve-symlinks": "import { posts } from \"corabase-app-backend/schema/posts\";\nconsole.log(posts);",
     // Ways a Vite build pulls a file in without an `import` statement (SEC-FIX-2 F-5).
     "new-url": "console.log(new URL(\"../../backend/schema/posts.ts\", import.meta.url).href);",
     "new-url-large": "console.log(new URL(\"../../backend/data/large.json\", import.meta.url).href);",
@@ -115,7 +115,7 @@ function project(base, name, form) {
     const main = typeof form === "string" ? form : form.main;
     write(root, {
         "corabase.json": JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend" }, admin: { type: "static", root: "frontend" } } }),
-        "backend/package.json": JSON.stringify({ name: "rebase-app-backend", type: "module" }),
+        "backend/package.json": JSON.stringify({ name: "corabase-app-backend", type: "module" }),
         "backend/schema/posts.ts": [
             "// A table with a server hook: what must never reach a browser.",
             `(globalThis as Record<string, unknown>).hookMarker = "${MARKER}";`,
@@ -123,10 +123,10 @@ function project(base, name, form) {
         ].join("\n"),
         "shared/reexports-backend.ts": "export { posts } from \"../backend/schema/posts\";\n",
         "frontend/package.json": JSON.stringify({
-            name: "rebase-app-frontend",
+            name: "corabase-app-frontend",
             type: "module",
             private: true,
-            imports: { "#backend/*": "rebase-app-backend/*" }
+            imports: { "#backend/*": "corabase-app-backend/*" }
         }),
         "frontend/index.html": "<!doctype html><html><body><div id=\"root\"></div><script type=\"module\" src=\"/src/main.ts\"></script></body></html>",
         "frontend/src/main.ts": main.replaceAll("__ROOT__", root),
@@ -149,9 +149,9 @@ function project(base, name, form) {
         "package.json": JSON.stringify({ name: "leaky-pkg", type: "module", main: "index.js" }),
         "index.js": "export const href = new URL(\"../../../backend/data/large.json\", import.meta.url).href;\n"
     });
-    // The workspace link pnpm makes for `"rebase-app-backend": "workspace:*"`.
+    // The workspace link pnpm makes for `"corabase-app-backend": "workspace:*"`.
     fs.mkdirSync(path.join(root, "frontend/node_modules"), { recursive: true });
-    fs.symlinkSync(path.join(root, "backend"), path.join(root, "frontend/node_modules/rebase-app-backend"), "dir");
+    fs.symlinkSync(path.join(root, "backend"), path.join(root, "frontend/node_modules/corabase-app-backend"), "dir");
     return root;
 }
 

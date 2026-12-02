@@ -27,7 +27,7 @@ describe("OPTIONS /api/storage/tus behind the runtime's CORS", () => {
     let app: Hono<HonoEnv>;
 
     beforeEach(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-tus-options-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-tus-options-"));
         app = new Hono<HonoEnv>();
         app.onError(errorHandler);
         app.use("/*", runtimeCors(resolveCorsOptions({

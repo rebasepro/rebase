@@ -64,7 +64,7 @@ describe("LocalStorageController listing pages", () => {
     }
 
     beforeEach(() => {
-        basePath = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-local-pages-"));
+        basePath = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-local-pages-"));
         controller = new LocalStorageController({ type: "local", basePath });
         readdirCalls.count = 0;
     });

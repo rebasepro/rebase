@@ -30,7 +30,7 @@ describe("local storage refuses the keys of its own files", () => {
     };
 
     beforeEach(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-local-reserved-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-local-reserved-"));
         controller = new LocalStorageController({ type: "local", basePath: root });
         app = new Hono<HonoEnv>();
         app.onError(errorHandler);

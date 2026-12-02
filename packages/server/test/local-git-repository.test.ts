@@ -37,7 +37,7 @@ jest.setTimeout(60_000);
 const AUTHOR = { name: "Panel", email: "panel@corabase.dev" };
 
 function makeRepo(): string {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-git-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-git-"));
     const run = (...args: string[]) => execFileSync("git", args, { cwd: root, stdio: "pipe" });
     run("init", "-q");
     // `git init -b` needs git 2.28; `symbolic-ref` works on every version, and
@@ -64,7 +64,7 @@ describe("isGitRepository", () => {
     });
 
     it("says no for a plain directory, rather than throwing", async () => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-plain-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-plain-"));
         expect(await isGitRepository(root)).toBe(false);
     });
 });
@@ -100,7 +100,7 @@ describe("createLocalGitRepository", () => {
     });
 
     it("reports the branch of a repository with no commit yet, and makes its first commit", async () => {
-        const fresh = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-git-unborn-"));
+        const fresh = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-git-unborn-"));
         try {
             execFileSync("git", ["init", "-q"], { cwd: fresh });
             execFileSync("git", ["symbolic-ref", "HEAD", "refs/heads/main"], { cwd: fresh });

@@ -37,7 +37,7 @@ describe("local uploads, under cora dev and cora start", () => {
     let project: string;
 
     beforeEach(() => {
-        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-boot-uploads-"));
+        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-boot-uploads-"));
         project = path.join(scratch, "my-app");
         fs.mkdirSync(project);
         fs.writeFileSync(path.join(project, "corabase.json"), "{}\n");

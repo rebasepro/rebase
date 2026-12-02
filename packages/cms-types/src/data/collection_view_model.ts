@@ -68,7 +68,7 @@ function createPrimaryKeyResolver(resolveCollection: CollectionResolver): (slug:
             // Silence here surfaces much later as rows that cannot be opened,
             // linked, or saved, with nothing pointing back at the cause.
             console.warn(
-                `[rebase] Collection '${slug}' declares no primary key, so its rows have no address: ` +
+                `[corabase] Collection '${slug}' declares no primary key, so its rows have no address: ` +
                 `detail links, caching and relations will not work for it. ` +
                 `Mark the key property with \`isId\` in its collection config — the server logs which ` +
                 `column to mark at boot, if its schema knows the key.`

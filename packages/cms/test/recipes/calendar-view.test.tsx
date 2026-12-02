@@ -5,7 +5,7 @@ import React from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { AdminCollection } from "@corabase/cms-types";
 import { CollectionPanel } from "@corabase/cms";
-import { db, InRebase } from "./recipe_harness";
+import { db, InCorabase } from "./recipe_harness";
 import { calendarView } from "../../recipes/calendar-view";
 
 jest.mock("react-use-measure", () => {
@@ -55,7 +55,7 @@ describe("recipe: calendar view", () => {
     });
 
     function renderCalendar() {
-        return render(<InRebase collectionViews={[calendarView]}><CollectionPanel collection={tasks}/></InRebase>);
+        return render(<InCorabase collectionViews={[calendarView]}><CollectionPanel collection={tasks}/></InCorabase>);
     }
 
     it("puts each row on the day of its date, and skips rows without one", async () => {
@@ -74,7 +74,7 @@ describe("recipe: calendar view", () => {
         // where the admin shows this property's dates.
         const zoned: AdminCollection = { ...tasks, properties: { ...tasks.properties, dueDate: { type: "date", name: "Due date", timezone: "America/Los_Angeles" } } };
         db.rows = { tasks: [{ id: "f", title: "West coast launch", dueDate: new Date(Date.UTC(now.getFullYear(), now.getMonth(), 11, 3)) }] };
-        render(<InRebase collectionViews={[calendarView]}><CollectionPanel collection={zoned}/></InRebase>);
+        render(<InCorabase collectionViews={[calendarView]}><CollectionPanel collection={zoned}/></InCorabase>);
         await screen.findByText("West coast launch");
 
         expect(within(dayCell(10)).getByText("West coast launch")).toBeTruthy();
@@ -84,7 +84,7 @@ describe("recipe: calendar view", () => {
         // 23:30 on the 10th in New York is already the 11th in UTC.
         const timestamps: AdminCollection = { ...tasks, properties: { ...tasks.properties, dueDate: { type: "date", name: "Due date" } } };
         db.rows = { tasks: [{ id: "e", title: "Late call", dueDate: new Date(now.getFullYear(), now.getMonth(), 10, 23, 30) }] };
-        render(<InRebase collectionViews={[calendarView]}><CollectionPanel collection={timestamps}/></InRebase>);
+        render(<InCorabase collectionViews={[calendarView]}><CollectionPanel collection={timestamps}/></InCorabase>);
         await screen.findByText("Late call");
 
         expect(within(dayCell(10)).getByText("Late call")).toBeTruthy();

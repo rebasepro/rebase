@@ -99,7 +99,7 @@ describe("files that failed to load", () => {
     };
 
     beforeEach(() => {
-        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-load-failures-"));
+        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-load-failures-"));
         functionsDir = path.join(scratch, "functions");
         cronsDir = path.join(scratch, "crons");
         fs.mkdirSync(functionsDir);

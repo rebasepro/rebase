@@ -37,7 +37,7 @@ export const myTrips = defineRpc("my_trips", { access: "authenticated" });
 `;
 
 beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-rpc-schema-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-rpc-schema-"));
     dir = path.join(root, "backend", "schema");
     fs.mkdirSync(dir, { recursive: true });
 });

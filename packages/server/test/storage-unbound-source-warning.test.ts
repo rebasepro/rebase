@@ -43,7 +43,7 @@ describe("a declared bucket nothing binds", () => {
         const app = new Hono<HonoEnv>();
         app.onError(errorHandler);
         app.route("/api/storage", createStorageRoutes({
-            controller: new LocalStorageController({ type: "local", basePath: "/tmp/rebase-unbound-never-written" }),
+            controller: new LocalStorageController({ type: "local", basePath: "/tmp/corabase-unbound-never-written" }),
             sources: [source("media", "s3")],
             requireAuth: false
         }));

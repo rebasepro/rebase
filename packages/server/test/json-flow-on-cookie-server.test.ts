@@ -216,7 +216,7 @@ describe("a guest client beside the page's signed-in account", () => {
 
         const guestRefresh = refreshes(sent).find((request) => request.flow === "json");
         expect(guestRefresh?.cookie).toBeNull();
-        expect(error.mock.calls.filter(([first]) => typeof first === "string" && first.startsWith("[rebase]"))).toHaveLength(0);
+        expect(error.mock.calls.filter(([first]) => typeof first === "string" && first.startsWith("[corabase]"))).toHaveLength(0);
     });
 });
 

@@ -34,7 +34,7 @@ describe("listing keys are the keys that were written", () => {
     };
 
     beforeEach(async () => {
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-listing-keys-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-listing-keys-"));
         controller = new LocalStorageController({ type: "local", basePath: tempDir });
         await upload("products/images/a.txt");
         await upload("products/images/b.txt");
@@ -128,7 +128,7 @@ describe("GET /list refuses paging it cannot honour", () => {
     const list = (query: string) => app.request(`/api/storage/list?path=paged${query}`);
 
     beforeEach(async () => {
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-list-paging-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-list-paging-"));
         const controller = new LocalStorageController({ type: "local", basePath: tempDir });
         for (const name of ["a.txt", "b.txt", "c.txt"]) {
             await controller.putObject({ file: new File(["x"], name, { type: "text/plain" }), key: `paged/${name}` });

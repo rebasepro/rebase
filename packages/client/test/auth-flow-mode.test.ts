@@ -98,7 +98,7 @@ function client(fetchFn: typeof fetch, auth: Parameters<typeof createCorabaseCli
     return c;
 }
 
-const flowErrors = () => error.mock.calls.filter(([first]) => typeof first === "string" && first.startsWith("[rebase] This server"));
+const flowErrors = () => error.mock.calls.filter(([first]) => typeof first === "string" && first.startsWith("[corabase] This server"));
 
 describe("the default flow mode", () => {
     it("is cookie in a browser, json off one, and json in a browser that brings its own storage", () => {

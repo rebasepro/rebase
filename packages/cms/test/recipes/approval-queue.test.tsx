@@ -5,7 +5,7 @@ import React from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { AdminCollection } from "@corabase/cms-types";
 import { CollectionsProvider } from "@corabase/cms";
-import { db, InRebase } from "./recipe_harness";
+import { db, InCorabase } from "./recipe_harness";
 import { ApprovalQueue } from "../../recipes/approval-queue";
 import { NO_TABLES } from "../helpers/tables";
 
@@ -36,9 +36,9 @@ function commentsIn(viewMode: "table" | "cards"): AdminCollection {
 
 function renderQueue(viewMode: "table" | "cards" = "table") {
     return render(
-        <InRebase>
+        <InCorabase>
             <CollectionsProvider externalCollections={[commentsIn(viewMode)]} tables={NO_TABLES}><ApprovalQueue/></CollectionsProvider>
-        </InRebase>
+        </InCorabase>
     );
 }
 

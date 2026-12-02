@@ -4,7 +4,7 @@
   "description": "Corabase Studio — SQL editor, schema visualiser, RLS policy editor and API explorer for Corabase, the open-source Postgres BaaS.",
   "keywords": [
     "corabase",
-    "rebase",
+    "corabase",
     "studio",
     "sql",
     "rls",

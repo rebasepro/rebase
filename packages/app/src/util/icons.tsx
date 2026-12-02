@@ -44,7 +44,7 @@ const warnedIconKeys = new Set<string>();
 function warnUnknownIcon(iconKey: string): void {
     if (warnedIconKeys.has(iconKey)) return;
     warnedIconKeys.add(iconKey);
-    console.warn(`[rebase] There is no icon named "${iconKey}", so a placeholder is drawn instead. Icons are Lucide names in PascalCase, such as "FileText" or "User": https://lucide.dev/icons`);
+    console.warn(`[corabase] There is no icon named "${iconKey}", so a placeholder is drawn instead. Icons are Lucide names in PascalCase, such as "FileText" or "User": https://lucide.dev/icons`);
 }
 
 /**

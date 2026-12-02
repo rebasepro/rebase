@@ -5,7 +5,7 @@ import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { AdminCollection } from "@corabase/cms-types";
 import { CollectionPanel } from "@corabase/cms";
-import { db, InRebase } from "./recipe_harness";
+import { db, InCorabase } from "./recipe_harness";
 import { ArchiveSelectedAction } from "../../recipes/bulk-set-status";
 
 // jsdom measures nothing: give the table a laptop-sized viewport.
@@ -62,13 +62,13 @@ describe("recipe: bulk set status", () => {
     });
 
     it("is not in the toolbar until rows are selected", async () => {
-        render(<InRebase><CollectionPanel collection={tickets} viewMode={"table"}/></InRebase>);
+        render(<InCorabase><CollectionPanel collection={tickets} viewMode={"table"}/></InCorabase>);
         await screen.findByText("Printer on fire");
         expect(screen.queryByRole("button", { name: "Archive selected" })).toBeNull();
     });
 
     it("archives the selected rows and leaves the rest", async () => {
-        render(<InRebase><CollectionPanel collection={tickets} viewMode={"table"}/></InRebase>);
+        render(<InCorabase><CollectionPanel collection={tickets} viewMode={"table"}/></InCorabase>);
         await screen.findByText("Printer on fire");
 
         const rowCheckboxes = screen.getAllByRole("checkbox").slice(-3);
@@ -106,7 +106,7 @@ describe("recipe: bulk set status", () => {
                 status: { type: "string", name: "Status" }
             }
         };
-        render(<InRebase><CollectionPanel collection={products} viewMode={"table"}/></InRebase>);
+        render(<InCorabase><CollectionPanel collection={products} viewMode={"table"}/></InCorabase>);
         await screen.findByText("Printer on fire");
 
         await act(async () => {
@@ -127,7 +127,7 @@ describe("recipe: bulk set status", () => {
                 beforeSave: ({ values }: { values: Record<string, unknown> }) => ({ ...values, archivedBy: "ada" })
             }
         };
-        render(<InRebase><CollectionPanel collection={withCallbacks} viewMode={"table"}/></InRebase>);
+        render(<InCorabase><CollectionPanel collection={withCallbacks} viewMode={"table"}/></InCorabase>);
         await screen.findByText("Printer on fire");
 
         await act(async () => {
@@ -143,7 +143,7 @@ describe("recipe: bulk set status", () => {
         // Rows before the failure were already archived, but the toast showed
         // only the error and the selection still held every row.
         db.failSaveOf = "t2";
-        render(<InRebase><CollectionPanel collection={tickets} viewMode={"table"}/></InRebase>);
+        render(<InCorabase><CollectionPanel collection={tickets} viewMode={"table"}/></InCorabase>);
         await screen.findByText("Printer on fire");
 
         const rowCheckboxes = screen.getAllByRole("checkbox").slice(-3);

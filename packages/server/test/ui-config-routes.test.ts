@@ -162,7 +162,7 @@ describe("the file target (development)", () => {
     let root: string;
     let file: string;
     beforeEach(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-ui-config-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-ui-config-"));
         file = path.join(root, UI_CONFIG_FILE);
     });
     afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -209,7 +209,7 @@ describe("the shipped layer: ui-config.json as the server knows it", () => {
     let dir: string;
     let shippedFile: string;
     beforeEach(() => {
-        dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-ui-shipped-"));
+        dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-ui-shipped-"));
         // The copy a built bundle carries (`entry.uiConfig`).
         shippedFile = path.join(dir, "ui-config.json");
         fs.writeFileSync(shippedFile, JSON.stringify({ tables: { posts: { name: "Articles", fields: { status: { enumLabels: { draft: "WIP" } } } } } }));

@@ -47,8 +47,8 @@ describe("the authorize hook is told the source it is served from", () => {
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
         seen = [];
-        defaultDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-authz-source-default-"));
-        privateDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-authz-source-private-"));
+        defaultDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-authz-source-default-"));
+        privateDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-authz-source-private-"));
         const defaultCtrl = new LocalStorageController({ type: "local", basePath: defaultDir });
         const privateCtrl = new LocalStorageController({ type: "local", basePath: privateDir });
         for (const [ctrl, body] of [[defaultCtrl, "default bytes"], [privateCtrl, "PRIVATE BYTES"]] as const) {

@@ -68,7 +68,7 @@ describe("files a named local bucket left behind", () => {
     };
 
     it("are named at boot, with the variable that keeps serving them", () => {
-        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-left-behind-"));
+        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-left-behind-"));
         const before = path.join(scratch, "bundle", "uploads__media");
         fs.mkdirSync(before, { recursive: true });
         fs.writeFileSync(path.join(before, "cover.png"), "png");
@@ -82,7 +82,7 @@ describe("files a named local bucket left behind", () => {
     });
 
     it("say nothing when the old directory is empty, or is the same one", () => {
-        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-left-behind-"));
+        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-left-behind-"));
         fs.mkdirSync(path.join(scratch, "bundle", "uploads__media"), { recursive: true });
         expect(warningsFor(
             { STORAGE_PATH: path.join(scratch, "storage", "uploads") },

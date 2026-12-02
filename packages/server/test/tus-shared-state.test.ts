@@ -72,7 +72,7 @@ describe("a resumable upload shared by the processes that share its directory", 
 
     beforeEach(() => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-tus-shared-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-tus-shared-"));
         finalized = [];
     });
 

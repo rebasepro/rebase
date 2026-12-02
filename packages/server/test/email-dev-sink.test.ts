@@ -151,8 +151,8 @@ describe("resolveEmailOptions — when the sink is used", () => {
         // public surface rather than by reaching into either closure — the ids
         // are numbered per sink, so two independent sinks both start at 1 and
         // the timestamps are what separate them.
-        expect(first).toMatchObject({ messageId: expect.stringContaining("dev-sink@rebase.local") });
-        expect(second).toMatchObject({ messageId: expect.stringContaining("dev-sink@rebase.local") });
+        expect(first).toMatchObject({ messageId: expect.stringContaining("dev-sink@corabase.local") });
+        expect(second).toMatchObject({ messageId: expect.stringContaining("dev-sink@corabase.local") });
         expect(second!.accepted).toEqual(["b@x.com"]);
     });
 });

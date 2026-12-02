@@ -958,7 +958,7 @@ export function createLiveSchemaRoutes(config: LiveSchemaRoutesConfig): Hono<Hon
     });
 
     // Unlike `/apply`, this answers a machine — the service key, a key holding
-    // `schema:write` — on purpose (decided 2026-11-15): `rebase schema
+    // `schema:write` — on purpose (decided 2026-11-15): `cora schema
     // reconcile` runs with the service key, nothing is committed to a
     // repository (so there is no author to require), and the plan's digest is
     // the confirmation. A person-only check here would break that command;

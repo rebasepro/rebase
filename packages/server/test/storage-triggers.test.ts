@@ -146,7 +146,7 @@ describe("storage routes fire triggers", () => {
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-triggers-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-triggers-"));
         controller = new LocalStorageController({ type: "local", basePath: tempDir });
         events = [];
 

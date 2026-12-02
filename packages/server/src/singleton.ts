@@ -36,7 +36,7 @@ const INSTANCE_SLOT = Symbol.for("@corabase/server:singleton-instance");
  * state. The resolver is consulted first.
  *
  * This exists now, before there is a host that needs it, because of what it
- * protects: `rebase` is a lazy Proxy, so every property access already goes
+ * protects: `corabase` is a lazy Proxy, so every property access already goes
  * through `getInstance()`. Backing that lookup with a resolver is therefore the
  * entire porting story for the singleton — **no function anyone has already
  * written changes**. Take the resolver away and the only alternative is asking

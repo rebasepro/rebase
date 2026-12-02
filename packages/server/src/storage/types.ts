@@ -89,7 +89,7 @@ export interface GCSStorageConfig {
  */
 export interface PlatformStorageConfig {
     type: "platform";
-    /** The broker's origin, e.g. `https://control.rebase.website`. */
+    /** The broker's origin, e.g. `https://control.corabase.net`. */
     brokerUrl: string;
     /** The project the broker signs for. */
     projectId: string;

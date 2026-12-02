@@ -4,7 +4,7 @@
   "description": "Type definitions for the admin panel (CMS and Studio) of Corabase, the open-source Postgres BaaS",
   "keywords": [
     "corabase",
-    "rebase",
+    "corabase",
     "admin",
     "cms",
     "typescript",
@@ -24,7 +24,7 @@
     "directory": "packages/cms-types"
   },
   "funding": {
-    "url": "https://github.com/sponsors/rebasepro"
+    "url": "https://github.com/sponsors/corabase"
   },
   "license": "MIT",
   "author": "Corabase",

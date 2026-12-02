@@ -4,7 +4,7 @@
   "description": "Admin panel views, forms and routing for Corabase, the open-source Postgres BaaS",
   "keywords": [
     "corabase",
-    "rebase",
+    "corabase",
     "cms",
     "admin",
     "admin panel",
@@ -26,7 +26,7 @@
     "directory": "packages/cms"
   },
   "funding": {
-    "url": "https://github.com/sponsors/rebasepro"
+    "url": "https://github.com/sponsors/corabase"
   },
   "license": "MIT",
   "author": "Corabase",

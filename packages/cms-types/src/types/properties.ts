@@ -161,7 +161,7 @@ export type NoSuchKey<K extends PropertyKey, Known extends PropertyKey = never> 
  */
 export type PropertyTypeNotOnThisEngine<T> = {
     /** The `type` tag that has no home on this engine. Required, so nothing fits. */
-    readonly __rebasePropertyTypeNotOnThisEngine: T;
+    readonly __corabasePropertyTypeNotOnThisEngine: T;
 };
 
 /**

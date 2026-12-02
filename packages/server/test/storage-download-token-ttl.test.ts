@@ -27,7 +27,7 @@ describe("the download token's lifetime", () => {
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-token-ttl-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-token-ttl-"));
         controller = new LocalStorageController({ type: "local", basePath: root });
         await controller.putObject({ file: new File(["x"], "a.mp4", { type: "video/mp4" }), key: "videos/a.mp4" });
     });

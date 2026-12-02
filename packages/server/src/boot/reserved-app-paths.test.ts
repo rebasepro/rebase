@@ -17,7 +17,7 @@ import { BundleError, loadBundle, type LoadedStaticApp } from "./bundle";
 import { staticAppsShadowedByApi } from "./static-routing";
 
 let scratch: string;
-beforeEach(() => { scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-reserved-apps-")); });
+beforeEach(() => { scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-reserved-apps-")); });
 afterEach(() => { fs.rmSync(scratch, { recursive: true, force: true }); });
 
 function writeBundle(entries: Array<{ path: string; dir: string; name?: string }>): string {

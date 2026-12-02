@@ -95,7 +95,7 @@ describe("Storage routes (sub-router integration)", () => {
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-routes-test-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-routes-test-"));
         controller = new LocalStorageController({ type: "local", basePath: tempDir });
 
         // Upload a test file so we have something to serve
@@ -324,8 +324,8 @@ describe("Storage routes — multi-backend routing (registry)", () => {
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        defaultDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-default-"));
-        secondaryDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-secondary-"));
+        defaultDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-default-"));
+        secondaryDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-secondary-"));
 
         const registry = DefaultStorageRegistry.create({
             "(default)": new LocalStorageController({ type: "local", basePath: defaultDir }),
@@ -543,7 +543,7 @@ describe("Storage routes — scoped download token under AuthAdapter", () => {
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-token-adapter-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-token-adapter-"));
         controller = new LocalStorageController({ type: "local", basePath: tempDir });
 
         await controller.putObject({
@@ -624,8 +624,8 @@ describe("Storage routes — download tokens are scoped to a storage source", ()
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        defaultDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-src-default-"));
-        mediaDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-src-media-"));
+        defaultDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-src-default-"));
+        mediaDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-src-media-"));
 
         const defaultController = new LocalStorageController({ type: "local", basePath: defaultDir });
         const mediaController = new LocalStorageController({ type: "local", basePath: mediaDir });

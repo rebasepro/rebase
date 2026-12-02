@@ -217,7 +217,7 @@ export class EntityDisplayCache {
      * take down the row that shows it.
      */
     private fail(key: EntityDisplayKey, error: unknown, source?: string): void {
-        console.warn(`[rebase] Could not resolve display value for ${key}:`, error);
+        console.warn(`[corabase] Could not resolve display value for ${key}:`, error);
         this.set(key, null, source);
     }
 

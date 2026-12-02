@@ -58,7 +58,7 @@ describe("a bucket this deployment does not serve", () => {
     let app: Hono<HonoEnv>;
 
     beforeEach(async () => {
-        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-unknown-bucket-"));
+        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-unknown-bucket-"));
         storageDir = path.join(root, "storage");
         await fs.promises.mkdir(path.join(storageDir, "media"), { recursive: true });
 
@@ -159,7 +159,7 @@ describe("a write naming a bucket an object store does not serve", () => {
 
     beforeEach(async () => {
         s3Sent.length = 0;
-        tusRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-foreign-bucket-"));
+        tusRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-foreign-bucket-"));
         process.env.STORAGE_PATH = tusRoot;
         app = new Hono<HonoEnv>();
         app.onError(errorHandler);
@@ -209,7 +209,7 @@ describe("a write naming a bucket an object store does not serve", () => {
     });
 
     it("refuses it on a named source too", async () => {
-        const localDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-foreign-bucket-local-"));
+        const localDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-foreign-bucket-local-"));
         try {
             const multi = new Hono<HonoEnv>();
             multi.onError(errorHandler);
@@ -249,7 +249,7 @@ describe("a write naming a bucket an object store does not serve", () => {
 
 describe("knownBuckets", () => {
     it("local reports the directories that exist, plus default", async () => {
-        const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-known-buckets-"));
+        const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-known-buckets-"));
         try {
             await fs.promises.mkdir(path.join(dir, "media"));
             await fs.promises.writeFile(path.join(dir, "loose.txt"), "not a bucket");

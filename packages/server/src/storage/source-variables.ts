@@ -6,7 +6,7 @@ import { resourceEnvSuffix } from "@corabase/types";
  * default source.
  *
  * One spelling for the three places that tell an operator to set it: the boot
- * warning, the 501 a request to the unbound source answers, and `rebase
+ * warning, the 501 a request to the unbound source answers, and `cora
  * status`. The 501 used to say "the media suffixed environment variables".
  */
 export function storageBucketVariable(key: string, engine: string | undefined): string {

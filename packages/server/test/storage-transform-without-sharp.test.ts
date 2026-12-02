@@ -89,7 +89,7 @@ describe("an image rendition with `sharp` missing", () => {
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-no-sharp-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-no-sharp-"));
         errors.length = 0;
         jest.spyOn(logger, "error").mockImplementation((message: string) => { errors.push(message); });
         jest.spyOn(logger, "warn").mockImplementation((message: string) => { warnings.push(message); });

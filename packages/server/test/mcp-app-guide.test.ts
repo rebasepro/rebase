@@ -107,7 +107,7 @@ describe("show_app's artifact guide", () => {
     it("loads the kit from where the server says it is, in the page the kit reads", () => {
         expect(guide).toContain('<script type="module" src="https://cdn.example/kit.js"></script>');
         // The ids `readPageApp` in @corabase/mcp-apps' artifact entry reads.
-        for (const id of ['id="rebase-app"', 'id="rebase-app-code"', 'id="root"']) expect(guide).toContain(id);
+        for (const id of ['id="corabase-app"', 'id="corabase-app-code"', 'id="root"']) expect(guide).toContain(id);
     });
 
     it("names, for a project's own connector, only tools this server has", () => {

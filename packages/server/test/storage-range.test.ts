@@ -114,7 +114,7 @@ describe("GET /file/* — ranges over the wire", () => {
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-range-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-range-"));
         controller = new LocalStorageController({ type: "local", basePath: tempDir });
         await controller.putObject({
             file: new File([Buffer.from(BODY)], "clip.bin", { type: "application/octet-stream" }),
@@ -200,7 +200,7 @@ describe("GET/HEAD /file/* — the size a player needs before it seeks", () => {
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-head-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-head-"));
         const controller = new LocalStorageController({ type: "local", basePath: tempDir });
         await controller.putObject({
             file: new File([Buffer.from(BODY)], "clip.bin", { type: "application/octet-stream" }),

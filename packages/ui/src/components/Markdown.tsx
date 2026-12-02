@@ -88,7 +88,7 @@ export const Markdown = React.memo<MarkdownProps>(function Markdown({
 
         useEffect(() => {
             if (parser) return;
-            loadParser().catch(error => console.error("[rebase] could not load the markdown renderer", error));
+            loadParser().catch(error => console.error("[corabase] could not load the markdown renderer", error));
         }, [parser]);
 
         const html = useMemo(() => parser?.render(text), [parser, text]);

@@ -55,7 +55,7 @@ describe.each(stores)("the hook is told one bucket name — %s", (_kind, provide
 
     beforeEach(async () => {
         asked = [];
-        tusRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-bucket-alias-"));
+        tusRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-bucket-alias-"));
         process.env.STORAGE_PATH = tusRoot;
         app = new Hono<HonoEnv>();
         app.onError(errorHandler);

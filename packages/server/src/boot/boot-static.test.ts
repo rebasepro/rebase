@@ -70,7 +70,7 @@ body: await res.text() };
 }
 
 beforeAll(async () => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-boot-static-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-boot-static-"));
     booted = await bootFromBundle({
         bundleDir: writeTwoAppBundle(),
         listen: false,

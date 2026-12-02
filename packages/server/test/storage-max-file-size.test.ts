@@ -62,7 +62,7 @@ describe("one limit per source, on every door", () => {
     let app: Hono<HonoEnv>;
 
     beforeEach(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-max-size-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-max-size-"));
         const registry = DefaultStorageRegistry.create({
             "(default)": new LocalStorageController({ type: "local", basePath: path.join(root, "a"), maxFileSize: 10 }),
             media: new LocalStorageController({ type: "local", basePath: path.join(root, "b"), maxFileSize: 20 })
@@ -131,7 +131,7 @@ describe("the upload body limit of a booted backend", () => {
     const originalNodeEnv = process.env.NODE_ENV;
 
     beforeAll(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-max-size-boot-"));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-max-size-boot-"));
         process.env.NODE_ENV = "development";
     });
 

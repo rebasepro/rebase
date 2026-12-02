@@ -19,7 +19,7 @@ describe("local storage on a case-insensitive file system", () => {
     let dir: string;
 
     beforeEach(async () => {
-        dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-case-"));
+        dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-case-"));
     });
 
     afterEach(async () => {

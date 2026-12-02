@@ -142,7 +142,7 @@ export function useDateFnsLocale(): DateFnsLocale | undefined {
         let cancelled = false;
         loadDateFnsLocale(configuredLocale)
             .then(loaded => { if (!cancelled) setDateFnsLocale(loaded); })
-            .catch(error => console.error(`[rebase] could not load the "${configuredLocale}" date locale`, error));
+            .catch(error => console.error(`[corabase] could not load the "${configuredLocale}" date locale`, error));
         return () => { cancelled = true; };
     }, [configuredLocale]);
     return dateFnsLocale;

@@ -381,7 +381,7 @@ export function WebhooksView() {
                         label={t("studio_webhooks_destination_url")}
                         value={url}
                         onChange={(e) => setUrl(e.target.value)}
-                        placeholder="https://example.com/webhooks/rebase"
+                        placeholder="https://example.com/webhooks/corabase"
                     />
                     <div className="flex flex-col gap-1.5">
                         <Typography variant="subtitle2">{t("studio_events")}</Typography>

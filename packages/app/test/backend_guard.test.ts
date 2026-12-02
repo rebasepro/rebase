@@ -40,7 +40,7 @@ describe("fileOfModuleId", () => {
 
     it("names no file for a virtual module or a bare specifier", () => {
         expect(fileOfModuleId("\0commonjsHelpers.js")).toBeUndefined();
-        expect(fileOfModuleId("virtual:rebase")).toBeUndefined();
+        expect(fileOfModuleId("virtual:corabase")).toBeUndefined();
         expect(fileOfModuleId("react")).toBeUndefined();
     });
 });

@@ -13,7 +13,7 @@ describe("cron loader", () => {
     let dir: string;
 
     beforeEach(() => {
-        dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-cron-"));
+        dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-cron-"));
     });
     afterEach(() => {
         fs.rmSync(dir, { recursive: true, force: true });

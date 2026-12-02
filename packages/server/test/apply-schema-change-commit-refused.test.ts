@@ -25,7 +25,7 @@ const SOURCE = "config/collections/posts.ts";
 const GENERATED = "backend/src/schema.generated.ts";
 
 function makeRepo(hook: string | undefined): string {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-hook-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-hook-"));
     const run = (...args: string[]) => execFileSync("git", args, { cwd: root, stdio: "pipe" });
     run("init", "-q");
     run("symbolic-ref", "HEAD", "refs/heads/main");

@@ -53,7 +53,7 @@ export function useBuildCollectionRegistryController(props: {
             // Warn, not debug. An unresolved collection ends as a route with
             // nothing in it, and at `debug` there was no way to tell that
             // from a collection that legitimately has no rows.
-            console.warn(`[rebase] Could not resolve a collection for "${cleanedPath}"`, e);
+            console.warn(`[corabase] Could not resolve a collection for "${cleanedPath}"`, e);
             return undefined;
         }
 

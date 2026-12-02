@@ -27,7 +27,7 @@ describe("a TUS upload that cannot be stored", () => {
     let scratch: string;
 
     beforeEach(() => {
-        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-tus-"));
+        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-tus-"));
     });
     afterEach(() => {
         fs.rmSync(scratch, { recursive: true, force: true });

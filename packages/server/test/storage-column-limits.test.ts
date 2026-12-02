@@ -247,7 +247,7 @@ describe("POST /tus enforces the same limits, before the first chunk", () => {
         }));
 
     beforeEach(() => {
-        tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-tus-limits-"));
+        tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-tus-limits-"));
         app = new Hono<HonoEnv>();
         app.onError(errorHandler);
         app.route("/api/storage", createStorageRoutes({

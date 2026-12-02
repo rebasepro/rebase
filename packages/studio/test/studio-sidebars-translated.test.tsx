@@ -38,7 +38,7 @@ import { JSEditorSidebar } from "../src/components/JSEditor/JSEditorSidebar";
 
 /**
  * No hand-drawn `<svg>` in `root`. The kit is stubbed in these suites
- * (`test/__mocks__/rebasepro-ui.js`), its icons included, so any `<svg>` left
+ * (`test/__mocks__/corabase-ui.js`), its icons included, so any `<svg>` left
  * in the DOM is one the component drew itself.
  */
 function expectNoHandDrawnIcons(root: HTMLElement) {

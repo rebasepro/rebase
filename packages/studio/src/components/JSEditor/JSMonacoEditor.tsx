@@ -401,7 +401,7 @@ export const JSMonacoEditor = ({
             // Inject the Corabase Client SDK type definitions
             ts.typescriptDefaults.addExtraLib(
                 CORABASE_CLIENT_TYPES,
-                "ts:rebase-client.d.ts"
+                "ts:corabase-client.d.ts"
             );
 
             setMonacoApi(ts);
@@ -416,7 +416,7 @@ export const JSMonacoEditor = ({
     // their typings follow them, replacing the last set.
     useEffect(() => {
         if (!monacoApi || tables.length === 0) return;
-        const lib = monacoApi.typescriptDefaults.addExtraLib(tableTypings(tables), "ts:rebase-tables.d.ts");
+        const lib = monacoApi.typescriptDefaults.addExtraLib(tableTypings(tables), "ts:corabase-tables.d.ts");
         return () => lib.dispose();
     }, [monacoApi, tables]);
 
@@ -425,7 +425,7 @@ export const JSMonacoEditor = ({
             <Editor
                 height="100%"
                 defaultLanguage="typescript"
-                path="rebase-script.ts"
+                path="corabase-script.ts"
                 value={value}
                 onChange={onChange}
                 onMount={handleEditorOnMount}

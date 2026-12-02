@@ -95,7 +95,7 @@ export async function previewRemoteSchema<Result>(
         );
     }
 
-    const scratch = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "rebase-remote-schema-")));
+    const scratch = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "corabase-remote-schema-")));
     try {
         for (const repoPath of listed) {
             const contents = await repository.readFile(repoPath);

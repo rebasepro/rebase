@@ -17,7 +17,7 @@ import { lookupEn } from "./en-translation";
  * inner button also had no accessible name at all.
  *
  * `test/setupTests.ts` turns that message into a failure, and the tab-strip
- * mock in `__mocks__/rebasepro-ui.js` renders `Tab` as the `<button>` it really
+ * mock in `__mocks__/corabase-ui.js` renders `Tab` as the `<button>` it really
  * is, so the nesting is reproducible from here rather than only in a browser.
  */
 

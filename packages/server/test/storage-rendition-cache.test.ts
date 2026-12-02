@@ -135,7 +135,7 @@ describe("GET /file/* with a durable rendition cache", () => {
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-rendition-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-rendition-"));
         controller = new LocalStorageController({ type: "local", basePath: tempDir });
         // Unique per run. The in-memory cache is per router, but the *durable*
         // one is the bucket, and these tests share a process — a shared key

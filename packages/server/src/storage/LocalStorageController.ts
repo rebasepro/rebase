@@ -245,7 +245,7 @@ export class LocalStorageController implements StorageController {
      * when the root cannot be written: nothing is known.
      */
     async isCaseInsensitive(): Promise<boolean> {
-        const probe = path.join(this.basePath, `.rebase-case-probe-${randomUUID()}`);
+        const probe = path.join(this.basePath, `.corabase-case-probe-${randomUUID()}`);
         try {
             await this.ensureDir(this.basePath);
             await writeFile(probe, "");

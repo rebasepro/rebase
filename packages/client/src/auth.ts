@@ -338,12 +338,12 @@ export function createAuth(transport: Transport, options?: CreateAuthOptions) {
             ? `in about ${Math.max(1, Math.round((expiresAt - Date.now()) / 60000))} minutes`
             : "when its access token expires";
         console.error(serverUsesCookie
-            ? "[rebase] This server keeps the refresh token in an HttpOnly cookie (its `auth.cookieAuth`), " +
+            ? "[corabase] This server keeps the refresh token in an HttpOnly cookie (its `auth.cookieAuth`), " +
               "but this client is in json mode and was handed none, so the session it just started cannot be " +
               `renewed and ends ${ends}. The server is older than the release that hands a json client its ` +
               "refresh token: update it, or, in a browser, create the client with " +
               `\`auth: { authFlowMode: "cookie" }\`.`
-            : "[rebase] This server returned the refresh token in the response body, so it does not use " +
+            : "[corabase] This server returned the refresh token in the response body, so it does not use " +
               "`auth.cookieAuth`, and this client, in cookie mode, cannot renew the session it just started: " +
               `it ends ${ends}. Turn on \`auth.cookieAuth\` on the server, or create the client with ` +
               "`auth: { authFlowMode: \"json\" }`.");
@@ -1142,7 +1142,7 @@ redirectUri });
                 // the session cannot be renewed, and every caller of a refresh
                 // treats a non-auth failure as something to wait out.
                 console.error(
-                    `[rebase] POST ${authPath}/refresh was refused as malformed ` +
+                    `[corabase] POST ${authPath}/refresh was refused as malformed ` +
                     `(${res.status}${err.code ? ` ${err.code}` : ""}): ${err.message}. ` +
                     "The client and server disagree on the refresh request, so this session " +
                     "cannot be renewed and retrying will not help. Check that @corabase/client " +

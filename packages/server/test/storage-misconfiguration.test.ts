@@ -81,7 +81,7 @@ describe.each(misnamed)("a bucket that does not exist — %s", (_kind, make) => 
 
 describe("a type the source does not take", () => {
     it("is refused as a bad request, not an internal error", async () => {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-mime-"));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-mime-"));
         try {
             const controller = new LocalStorageController({ type: "local", basePath: dir, allowedMimeTypes: ["image/png"] });
             const error = await thrown(() => controller.putObject({ file: file(), key: "a.txt" }));

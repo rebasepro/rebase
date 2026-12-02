@@ -78,7 +78,7 @@ describe("LocalStorageController — the containment check does not move with th
     let controller: LocalStorageController;
 
     beforeEach(async () => {
-        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-bucket-"));
+        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-bucket-"));
         storageDir = path.join(root, "storage");
         await fs.promises.mkdir(storageDir);
         controller = new LocalStorageController({ type: "local", basePath: storageDir });
@@ -146,7 +146,7 @@ describe("storage routes refuse a traversing bucket at every entry point", () =>
 
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
-        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-bucket-routes-"));
+        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-bucket-routes-"));
         storageDir = path.join(root, "storage");
         await fs.promises.mkdir(storageDir);
         await fs.promises.mkdir(escapedDir());

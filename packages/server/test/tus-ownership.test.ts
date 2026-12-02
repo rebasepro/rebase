@@ -21,7 +21,7 @@ describe("who may continue a resumable upload", () => {
     let scratch: string;
 
     beforeEach(() => {
-        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-tus-own-"));
+        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-tus-own-"));
     });
     afterEach(() => {
         fs.rmSync(scratch, { recursive: true, force: true });
@@ -179,7 +179,7 @@ describe("the size a resumable upload may declare", () => {
     let scratch: string;
 
     beforeEach(() => {
-        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-tus-size-"));
+        scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-tus-size-"));
     });
     afterEach(() => {
         fs.rmSync(scratch, { recursive: true, force: true });

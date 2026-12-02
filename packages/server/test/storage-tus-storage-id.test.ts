@@ -60,8 +60,8 @@ describe("TUS authorizes the storage source it writes to", () => {
     beforeEach(async () => {
         configureJwt({ secret: "test-secret-key-for-jwt-testing-1234567890" });
         seen = [];
-        defaultDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-tus-default-"));
-        assetsDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-tus-assets-"));
+        defaultDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-tus-default-"));
+        assetsDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-tus-assets-"));
 
         const registry = DefaultStorageRegistry.create({
             "(default)": new LocalStorageController({ type: "local", basePath: defaultDir }),

@@ -32,7 +32,7 @@ const big = (bytes: number) => Buffer.alloc(bytes, 7);
 
 let dir: string;
 beforeEach(async () => {
-    dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-writes-"));
+    dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-writes-"));
     s3World.reset(["b"]);
     gcsWorld.reset(["g"]);
 });

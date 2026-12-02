@@ -116,8 +116,8 @@ describe("resultOf", () => {
 describe("readPageApp", () => {
     function page(config?: string, code?: string): Document {
         const doc = document.implementation.createHTMLDocument("page");
-        if (config !== undefined) doc.body.insertAdjacentHTML("beforeend", `<script type="application/json" id="rebase-app">${config}</script>`);
-        if (code !== undefined) doc.body.insertAdjacentHTML("beforeend", `<script type="text/plain" id="rebase-app-code">${code}</script>`);
+        if (config !== undefined) doc.body.insertAdjacentHTML("beforeend", `<script type="application/json" id="corabase-app">${config}</script>`);
+        if (code !== undefined) doc.body.insertAdjacentHTML("beforeend", `<script type="text/plain" id="corabase-app-code">${code}</script>`);
         return doc;
     }
 
@@ -132,11 +132,18 @@ describe("readPageApp", () => {
         });
     });
 
+    it("reads a page written before the rename, whose blocks are #rebase-app and #rebase-app-code", () => {
+        const doc = document.implementation.createHTMLDocument("page");
+        doc.body.insertAdjacentHTML("beforeend", '<script type="application/json" id="rebase-app">{"tables":["orders"]}</script>');
+        doc.body.insertAdjacentHTML("beforeend", '<script type="text/plain" id="rebase-app-code">export default () => null;</script>');
+        expect(readPageApp(doc)).toEqual({ tables: ["orders"], code: "export default () => null;" });
+    });
+
     it("says which block is missing or malformed", () => {
-        expect(readPageApp(page(undefined, "x"))).toContain("no #rebase-app block");
-        expect(readPageApp(page('{"tables":["a"]}', " "))).toContain("no #rebase-app-code block");
-        expect(readPageApp(page("{nope", "x"))).toBe("The #rebase-app block is not valid JSON.");
-        expect(readPageApp(page('{"tables":[]}', "x"))).toContain("The #rebase-app block names no tables");
+        expect(readPageApp(page(undefined, "x"))).toContain("no #corabase-app block");
+        expect(readPageApp(page('{"tables":["a"]}', " "))).toContain("no #corabase-app-code block");
+        expect(readPageApp(page("{nope", "x"))).toBe("The #corabase-app block is not valid JSON.");
+        expect(readPageApp(page('{"tables":[]}', "x"))).toContain("The #corabase-app block names no tables");
         // The key of before the rename names nothing.
         expect(readPageApp(page('{"collections":["orders"]}', "x"))).toContain("names no tables");
     });

@@ -504,7 +504,7 @@ describe.each<Kind>(["local", "s3", "gcs", "platform"])("storage controller stre
 
     it("is not held to the upload limits, which are for what users send", async () => {
         const limited = kind === "local"
-            ? new LocalStorageController({ type: "local", basePath: await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-stream-limits-")), maxFileSize: 2, allowedMimeTypes: ["image/png"] })
+            ? new LocalStorageController({ type: "local", basePath: await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-stream-limits-")), maxFileSize: 2, allowedMimeTypes: ["image/png"] })
             : h.controller;
         const result = await limited.putObjectStream!({ stream: bodyOf(Buffer.from("twelve bytes")), key: "bundles/own.tar.gz", contentType: "application/gzip" });
         expect(result.size).toBe(12);

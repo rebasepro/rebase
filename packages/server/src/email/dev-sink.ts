@@ -114,7 +114,7 @@ export function createDevEmailSink(options: { capacity?: number } = {}): DevEmai
             // Shaped like a real one and unique per process, so code that
             // stores it and later matches a reply against it exercises the same
             // path in development as in production.
-            messageId: `${id}.${Date.now()}.dev-sink@rebase.local`,
+            messageId: `${id}.${Date.now()}.dev-sink@corabase.local`,
             at: new Date().toISOString(),
             to: formatRecipient(mail.to),
             subject: mail.subject,

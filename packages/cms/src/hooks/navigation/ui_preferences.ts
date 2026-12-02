@@ -160,7 +160,7 @@ export function uiConfigPreferences(config: { tables?: { [slug: string]: object 
     for (const [slug, preferences] of Object.entries(config?.tables ?? {})) {
         if (isUiTablePreferences(preferences)) tables[slug] = preferences;
         else if (process.env.NODE_ENV !== "production") {
-            console.warn(`[rebase] uiConfig.tables["${slug}"] holds keys that are not table preferences. Skipped.`);
+            console.warn(`[corabase] uiConfig.tables["${slug}"] holds keys that are not table preferences. Skipped.`);
         }
     }
     return { tables };

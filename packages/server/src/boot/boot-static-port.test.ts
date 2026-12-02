@@ -35,7 +35,7 @@ function writeStaticBundle(): string {
 }
 
 beforeEach(() => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-boot-static-port-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-boot-static-port-"));
 });
 
 afterEach(() => {

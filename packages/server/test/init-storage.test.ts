@@ -48,7 +48,7 @@ describe("FORCE_LOCAL_STORAGE", () => {
     const originalForce = process.env.FORCE_LOCAL_STORAGE;
 
     beforeEach(async () => {
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-force-local-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-force-local-"));
     });
 
     afterEach(async () => {
@@ -111,7 +111,7 @@ describe("initializeStorage", () => {
     const originalForce = process.env.FORCE_LOCAL_STORAGE;
 
     beforeEach(async () => {
-        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-init-storage-"));
+        tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-init-storage-"));
         delete process.env.FORCE_LOCAL_STORAGE;
     });
 

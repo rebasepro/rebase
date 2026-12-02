@@ -28,7 +28,7 @@ const WWW = "www.example.com";
 let scratch: string;
 
 beforeEach(() => {
-    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-static-redirects-"));
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-static-redirects-"));
 });
 
 afterEach(() => {
@@ -301,7 +301,7 @@ describe("a booted bundle: the bare domain sent to www, and www on clean URLs", 
     let bundleScratch: string;
 
     beforeAll(async () => {
-        bundleScratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-static-redirects-boot-"));
+        bundleScratch = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-static-redirects-boot-"));
         writeBundle(bundleScratch, [
             {
                 // The minimal redirect-only app: a directory, and nothing in it a request reaches.

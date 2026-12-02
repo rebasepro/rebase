@@ -100,7 +100,7 @@ export function SavedAppFrame({ client: panelClient, appId }: { client: AdminApp
                 case "ui/initialize":
                     answer({
                         protocolVersion: params.protocolVersion,
-                        hostInfo: { name: "rebase-admin", version: "0.1.0" },
+                        hostInfo: { name: "corabase-admin", version: "0.1.0" },
                         hostCapabilities: {},
                         hostContext: { theme: theme(), displayMode: "inline", availableDisplayModes: ["inline"] }
                     });

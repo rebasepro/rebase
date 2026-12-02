@@ -70,7 +70,7 @@ describe("storage orphans", () => {
     let storage: LocalStorageController;
 
     beforeEach(async () => {
-        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-orphans-"));
+        root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-orphans-"));
         storage = new LocalStorageController({ type: "local", basePath: root });
         for (const key of ["avatars/kept.png", "avatars/old.png", "posts/inline.png", "posts/deep/legacy.png", "fresh.png", "soft.png"]) {
             await put(storage, key);
@@ -222,8 +222,8 @@ describe("storage move", () => {
     let to: LocalStorageController;
 
     beforeEach(async () => {
-        fromRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-move-from-"));
-        toRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "rebase-move-to-"));
+        fromRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-move-from-"));
+        toRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "corabase-move-to-"));
         from = new LocalStorageController({ type: "local", basePath: fromRoot });
         to = new LocalStorageController({ type: "local", basePath: toRoot });
         for (let i = 0; i < 7; i++) await put(from, `avatars/${i}.png`, `avatar ${i}`);
