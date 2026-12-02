@@ -1,5 +1,5 @@
 ---
-sourceHash: 27c4175e05bb9289
+sourceHash: 848d90fff78f92f8
 title: Database Branching
 sidebar_label: Branching
 description: Crea branch di database isolati per sviluppo, staging e test utilizzando CREATE DATABASE ... TEMPLATE di PostgreSQL — copie istantanee e ad alta fedeltà con zero tempi di inattività.
@@ -232,7 +232,7 @@ Un branch è l'ambiente in cui un agent, o una migrazione di cui non sei sicuro,
 
 La revisione di un branch richiede l'ambito (scope) `database:write`, ovvero quello che esegue SQL come owner del database: i campioni sono righe di entrambi i database, lette al di fuori della row-level security. `database:read` elenca i branch ma non ne legge le righe.
 
-Lo stesso diff è disponibile con `cora db branch diff <name>` nel terminale, tramite `GET /api/admin/branches/<name>/diff` via HTTP, con il tool MCP `corabase_db_branch_diff` e con `admin.diffBranch(name)` nel codice. Le tabelle interne di Corabase (sessioni, cronologia, registro dei branch) vengono escluse.
+Lo stesso diff è disponibile con `cora db branch diff <name>` nel terminale, tramite `GET /api/admin/branches/<name>/diff` via HTTP, con il tool MCP <span class="since-badge" data-since="0.42">Dalla 0.42</span> `corabase_db_branch_diff` e con `admin.diffBranch(name)` nel codice. Le tabelle interne di Corabase (sessioni, cronologia, registro dei branch) vengono escluse.
 
 ### Quale lato ha modificato una riga
 

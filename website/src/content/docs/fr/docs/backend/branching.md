@@ -1,5 +1,5 @@
 ---
-sourceHash: 27c4175e05bb9289
+sourceHash: 848d90fff78f92f8
 title: Branching de base de données
 sidebar_label: Branching
 description: Créez des branches de base de données isolées pour le développement, le staging et les tests à l'aide de CREATE DATABASE ... TEMPLATE de PostgreSQL — des copies instantanées et fidèles à 100 % sans interruption de service.
@@ -291,7 +291,7 @@ de la sécurité au niveau des lignes. `database:read` liste les branches mais n
 lignes.
 
 Le même diff s'obtient avec `cora db branch diff <name>` dans un terminal, `GET
-/api/admin/branches/<name>/diff` via HTTP, l'outil MCP `corabase_db_branch_diff`,
+/api/admin/branches/<name>/diff` via HTTP, l'outil MCP <span class="since-badge" data-since="0.42">Depuis 0.42</span> `corabase_db_branch_diff`,
 et `admin.diffBranch(name)` dans le code. Les tables propres à Corabase (sessions,
 historique, registre des branches) sont exclues.
 

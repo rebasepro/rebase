@@ -28,7 +28,7 @@ nothing, or everything.
 
 **What to do:** compare against `"corabase"` and `corabase-config`, and read the
 rule from `remediation.corabase`. A script that has to read reports from both
-versions can accept either value.
+versions can accept either value. [rls-check](/docs/rls-check/#agent-output) documents both formats.
 
 ## 148. Metrics are named with the corabase prefix
 
@@ -45,7 +45,8 @@ Corabase Cloud there is nothing to do: the platform reads either prefix.
 
 **What to do:** rename the series in your dashboards and alerts. Until you have,
 set `CORABASE_METRICS_LEGACY_NAMES=true` and every family is also exposed under
-its old name; remove it once nothing reads the old names.
+its old name; remove it once nothing reads the old names. [Self-hosting](/docs/deployment/self-hosting/#metrics)
+lists the series.
 
 ## 149. The MCP server's tools are named with the corabase prefix
 
