@@ -127,18 +127,3 @@ being taken.
 
 **What to do:** compare against `"corabase-builtin"`, or accept both while you
 run mixed versions.
-
-## 153. The CLI binary is bin/cora.js
-
-**Who this hits:** a script, Dockerfile or CI step that runs
-`node_modules/@corabase/cli/bin/rebase.js` (or `@corabase/mcp/bin/rebase-mcp.js`)
-by path.
-
-**What changed:** the files are `bin/cora.js` and `bin/corabase-mcp.js`. Every
-command name (`cora`, `corabase`, `rebase`, `corabase-mcp`, `rebase-mcp`) still
-runs them.
-
-**The symptom you would see:** `Cannot find module …/bin/rebase.js`.
-
-**What to do:** run the bin by name (`pnpm exec cora …`) rather than
-by file path.
