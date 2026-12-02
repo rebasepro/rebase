@@ -6,13 +6,6 @@
       "lastSeen": "2026-11-25T17:06:21.248Z",
       "pagedAt": null,
       "pr": null
-    },
-    "endpoint:rebase.pro": {
-      "title": "rebase.pro uptime check failing, but site is up: 301 -> https://corabase.dev/ (200). Likely rebrand redirect; uptime check needs updating to the new URL/accept redirects. Not paged.",
-      "firstSeen": "2026-12-02T00:49:43.860Z",
-      "lastSeen": "2026-12-02T00:49:43.860Z",
-      "pagedAt": null,
-      "pr": null
     }
   }
 }
