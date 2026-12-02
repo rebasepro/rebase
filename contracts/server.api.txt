@@ -48,6 +48,7 @@ const IF_MATCH_HEADER
 const IMAGE_MIME_TYPES
 const LEGACY_ENV_PREFIX
 const LEGACY_PROBE_HEADER
+const LEGACY_WEBHOOK_DELIVERY_TASK
 const MCP_APP_URI
 const MCP_VIEW_TOOLS
 const PROBE_HEADER
@@ -666,6 +667,7 @@ const COLUMN_BRAND
 const CORABASE_ADMIN_REQUEST_ROLE
 const CORABASE_ADMIN_ROLE
 const CORABASE_SCHEMA
+const CORABASE_STORAGE_REFERENCE_SCHEME
 const DATA_PLANE_SCOPES
 const DEFAULT_CAPABILITIES { filterOperators, filterableRelationKinds, key, label, relationAggregateSorts, supportsColumnTypes, supportsRLS, supportsRealtime, supportsReferences, supportsRelationFieldFilters, supportsRelations, supportsSQLAdmin, supportsSchemaAdmin, supportsSubcollections, supportsVectors }
 const DEFAULT_COMMIT_PATHS { schemaFile }
@@ -690,13 +692,16 @@ const FIREBASE_CAPABILITIES { filterOperators, filterableRelationKinds, key, lab
 const IMPERSONATE_HEADER
 const IMPORTED_PASSWORD_HASH_ALGORITHMS
 const INCLUDE_COUNT_KEY
+const JSON_AUTH_FLOW_HEADERS
 const JSON_FIELD_BRAND
 const JUNCTION_PIVOT_KEY
 const KEY_MANAGEMENT_SCOPES
+const LEGACY_AUTH_FLOW_HEADER
 const LEGACY_CORABASE_ADMIN_REQUEST_ROLE
 const LEGACY_CORABASE_ADMIN_ROLE
 const LEGACY_CORABASE_SCHEMA
 const LEGACY_CORABASE_USER_ROLE
+const LEGACY_IMPERSONATE_HEADER
 const LEGACY_LAYOUT_REMEDY
 const LEGACY_RLS_JWT_SQL
 const LEGACY_RLS_ROLES_SQL
@@ -704,6 +709,10 @@ const LEGACY_RLS_SCHEMA
 const LEGACY_RLS_UID_SQL
 const LEGACY_SCHEMA_VERSION_HEADER
 const LEGACY_SCHEMA_VERSION_PREFIX
+const LEGACY_SIMULATED_CONTEXT_HEADER
+const LEGACY_SIMULATE_API_KEY_ID_HEADER
+const LEGACY_SIMULATE_ROLE_HEADER
+const LEGACY_SIMULATE_USER_ID_HEADER
 const LIST_OPS
 const MAX_IMPORTED_USER_ID_LENGTH
 const MAX_INCLUDE_DEPTH
@@ -763,6 +772,7 @@ function columnTypeLabel
 function compareStaticRoutes
 function compileStaticRedirects
 function computeSchemaVersion
+function containsStorageReference
 function database
 function declareCron
 function declareFunction
@@ -790,6 +800,7 @@ function getDataSourceCapabilities
 function hasAdminRole
 function hasFieldOperation
 function holdsAdminRole
+function impersonationHeaders
 function importedPasswordHashProblem
 function importedUserIdProblem
 function inCurrentSchema
@@ -1550,10 +1561,12 @@ class RebasePaginationError { code }
 class RebaseRealtimeChannel { broadcast, enableHistory, history, join, leave, name, onBroadcast, onBroadcast, onError, onPresence, sequence, track, untrack }
 class RebaseWebSocketClient { authenticate, checkUniqueField, count, createBranch, delete, deleteBranch, disconnect, ensureConnected, executeSql, fetchApplicationRoles, fetchAvailableDatabases, fetchAvailableRoles, fetchCollection, fetchCurrentDatabase, fetchOne, fetchTableMetadata, fetchUnmappedTables, getAuthToken, hasServerOptIn, hasSocket, listBranches, listenCollection, listenOne, on, onChannelMessage, onConnectionLost, onReconnect, onStateChange, onUnauthorized, reauthenticate, runSqlScript, save, sendMessage, setAffinity, setAuthTokenGetter, socketClientId, state }
 const APPLE_JS_SDK_URL
+const CORABASE_STORAGE_REFERENCE_SCHEME
 const SCHEMA_UNAVAILABLE
 const STORAGE_REFERENCE_SCHEME
 function and { conditions, type }
 function cond { column, operator, value }
+function containsStorageReference
 function createCookieStorage
 function createCorabaseClient
 function createMemoryStorage
@@ -2075,6 +2088,7 @@ const pick
 const toKebabCase
 const toSnakeCase
 function adminRequestPolicyName
+function adoptLegacyStoredValue
 function camelCase
 function clone
 function csvField
@@ -2108,6 +2122,7 @@ function isPrototypePollutingKey
 function isValidRegExp
 function labelFromIdentifier
 function legacyForeignKeyName
+function legacyStorageKeyOf
 function mergeDeep
 function newShapeHashInput
 function pathTraversesPrototype
