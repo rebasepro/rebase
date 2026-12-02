@@ -51,7 +51,7 @@ describe("cora db url, after cora dev --docker", () => {
             "    environment:",
             "      POSTGRES_USER: cora_app",
             "      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-changeme}",
-            "      POSTGRES_DB: rebase",
+            "      POSTGRES_DB: corabase",
             "    ports:",
             '      - "5435:5432"',
             ""

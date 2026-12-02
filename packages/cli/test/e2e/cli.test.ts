@@ -66,7 +66,7 @@ force: true });
     }, 60_000);
 
     it("should scaffold project, install workspace dependencies, run database operations, and perform auth password reset", async () => {
-        const cliBin = path.join(cliRoot, "bin", "rebase.js");
+        const cliBin = path.join(cliRoot, "bin", "cora.js");
         const cleanEnv = getCleanEnv();
 
         console.log("1. Scaffolding project via cora init...");

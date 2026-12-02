@@ -105,7 +105,7 @@ const NOT_OURS = new Map([
     // The port dev hands its backend, for the `generate-sdk` child it runs
     // before that backend has bound — the SDK README's example names it.
     // Nobody sets it; the README of a hand-run `generate-sdk` reads
-    // `.rebase/state.json` instead.
+    // `.corabase/state.json` instead.
     ["CORABASE_DEV_BACKEND_URL", "set by `cora dev` for the generate-sdk child it spawns"],
     // The CLI resolves which database this project is on — a pure decision, no
     // daemon started — and tells the driver, so the driver's own text can stop

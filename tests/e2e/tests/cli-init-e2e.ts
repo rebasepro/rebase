@@ -171,7 +171,7 @@ const projectPath = path.join(rootDir, "test-cli-init-project");
  * claims: prove the *published* artifacts boot, rather than exercising the
  * working tree through a project-shaped directory.
  */
-export const projectCliBin = path.join(projectPath, "node_modules", ".bin", "rebase");
+export const projectCliBin = path.join(projectPath, "node_modules", ".bin", "cora");
 const screenshotDir = process.env.SCREENSHOT_DIR || path.join(rootDir, ".artifacts", "e2e-screenshots");
 const serviceKey = "mysupersecretkey12345678901234567890";
 
@@ -658,7 +658,7 @@ export interface PgContainer {
  * Each scenario removes its container in a `finally`, which does not run
  * when the process is ended another way: a `process.exit` before it, Ctrl-C,
  * a cancelled CI job. The container is detached, so it outlived the run —
- * two `rebase-test-postgres-*` were found after one failing run. The last
+ * two `corabase-test-postgres-*` were found after one failing run. The last
  * resort below removes whatever is left when the process goes down.
  */
 const runningContainers = new Set<string>();
@@ -683,7 +683,7 @@ function installContainerReaper(): void {
 }
 
 export async function startPgContainer(): Promise<PgContainer> {
-    const containerName = `rebase-test-postgres-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const containerName = `corabase-test-postgres-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
     console.log(`Starting PostgreSQL container: ${containerName}...`);
     installContainerReaper();
@@ -694,11 +694,11 @@ export async function startPgContainer(): Promise<PgContainer> {
         "--name",
         containerName,
         "-e",
-        "POSTGRES_DB=rebase",
+        "POSTGRES_DB=corabase",
         "-e",
-        "POSTGRES_USER=rebase",
+        "POSTGRES_USER=corabase",
         "-e",
-        "POSTGRES_PASSWORD=rebase",
+        "POSTGRES_PASSWORD=corabase",
         "-p",
         "5432",
         "-d",
@@ -728,7 +728,7 @@ export async function startPgContainer(): Promise<PgContainer> {
         throw new Error(`Failed to parse host port from docker port output: ${portOutput}`);
     }
     const port = parseInt(portMatch[1], 10);
-    const connectionString = `postgresql://rebase:rebase@localhost:${port}/rebase?options=-c%20search_path%3Dpublic&sslmode=disable`;
+    const connectionString = `postgresql://corabase:corabase@localhost:${port}/corabase?options=-c%20search_path%3Dpublic&sslmode=disable`;
 
     console.log(`Container started on port ${port}. Waiting for database readiness...`);
 
@@ -736,7 +736,7 @@ export async function startPgContainer(): Promise<PgContainer> {
     const maxAttempts = 30;
     while (attempts < maxAttempts) {
         try {
-            await execa("docker", ["exec", containerName, "pg_isready", "-U", "rebase", "-d", "rebase"]);
+            await execa("docker", ["exec", containerName, "pg_isready", "-U", "corabase", "-d", "corabase"]);
             console.log("PostgreSQL database is ready.");
             break;
         } catch (e) {
@@ -1272,7 +1272,7 @@ timeout: 10000 });
         // an empty data directory — an existing `postgres_data` volume keeps the
         // password it was created with. So a second run on the same machine
         // brings up a database whose password no longer matches its own .env and
-        // fails on `password authentication failed for user "rebase"`, three
+        // fails on `password authentication failed for user "cora_app"`, three
         // steps away from anything that explains it.
         //
         // CI never sees this: a fresh runner has no volume. It makes the step
@@ -1296,20 +1296,18 @@ timeout: 10000 });
         // The role the scaffold's own compose file creates, taken from the
         // project's `.env` rather than written out again here.
         //
-        // It was spelled `rebase` in both places until the role was renamed to
-        // `rebase_app` — the schema is called `rebase` now, and a role of the
-        // same name makes `search_path`'s `"$user"` resolve to it and sends DDL
-        // somewhere nobody asked for. The template moved; this file did not, so
-        // every run since failed on `password authentication failed for user
-        // "rebase"` at `db migrate`. `pg_isready` never noticed, because it
-        // reports that the server is accepting connections without
-        // authenticating as anyone.
+        // The role is `cora_app`, not `cora`: a role named like a schema makes
+        // `search_path`'s `"$user"` resolve to it and sends DDL somewhere nobody
+        // asked for. Restating the name here once left this file behind the
+        // template, and every run failed on `password authentication failed`
+        // at `db migrate`; `pg_isready` never noticed, because it reports that
+        // the server is accepting connections without authenticating as anyone.
         //
         // Read from `docker-compose.yml` and NOT from `.env`, which is the
         // near-miss worth spelling out: this suite runs `cora init` against
         // its *own* Postgres container, so the generated `.env` holds that
-        // container's URL — role `rebase`, correctly, because that is the role
-        // `startPgContainer` creates. It says nothing about the compose stack
+        // container's URL — the role `startPgContainer` creates, correctly. It
+        // says nothing about the compose stack
         // being brought up here, whose role is whatever `POSTGRES_USER` in the
         // file that creates it says. Same reasoning as `composeDbPassword`
         // below — read the value, do not restate it — applied to the file that
@@ -1318,14 +1316,14 @@ timeout: 10000 });
         // `CORABASE_DB_USER`, not `POSTGRES_USER`: the compose database now has a
         // separate superuser (`postgres`, no network password) and the app role
         // is the non-superuser its init script creates.
-        const composeDbUser = readComposeEnv(projectPath, "CORABASE_DB_USER") ?? "rebase_app";
+        const composeDbUser = readComposeEnv(projectPath, "CORABASE_DB_USER") ?? "cora_app";
         console.log(`Compose database role: ${composeDbUser}`);
 
         // Wait for DB to be healthy
         console.log("Waiting for Docker DB to be healthy...");
         for (let i = 0; i < 30; i++) {
             try {
-                await execa("docker", ["compose", "exec", "db", "pg_isready", "-U", composeDbUser, "-d", "rebase"], {
+                await execa("docker", ["compose", "exec", "db", "pg_isready", "-U", composeDbUser, "-d", "corabase"], {
                     cwd: projectPath,
                     env: cleanEnv
                 });
@@ -1354,7 +1352,7 @@ timeout: 10000 });
             stdio: "inherit",
             env: {
                 ...cleanEnv,
-                DATABASE_URL: `postgresql://${composeDbUser}:${composeDbPassword}@localhost:${DOCKER_DB_PORT}/rebase?options=-c%20search_path%3Dpublic&sslmode=disable`
+                DATABASE_URL: `postgresql://${composeDbUser}:${composeDbPassword}@localhost:${DOCKER_DB_PORT}/corabase?options=-c%20search_path%3Dpublic&sslmode=disable`
             }
         });
         console.log("Migrations applied inside Docker.");
@@ -1431,10 +1429,10 @@ stdio: "inherit" });
             }
             try {
                 console.log("--- Docker DB Tables in 'public' schema ---");
-                execSync(`docker compose exec db psql -U ${composeDbUser} -d rebase -c '\\dt'`, { cwd: projectPath,
+                execSync(`docker compose exec db psql -U ${composeDbUser} -d corabase -c '\\dt'`, { cwd: projectPath,
 stdio: "inherit" });
-                console.log("--- Docker DB Tables in 'rebase' schema ---");
-                execSync(`docker compose exec db psql -U ${composeDbUser} -d rebase -c '\\dt rebase.*'`, { cwd: projectPath,
+                console.log("--- Docker DB Tables in 'cora' schema ---");
+                execSync(`docker compose exec db psql -U ${composeDbUser} -d corabase -c '\\dt cora.*'`, { cwd: projectPath,
 stdio: "inherit" });
             } catch (err: any) {
                 console.warn("Failed to query DB tables:", err.message);

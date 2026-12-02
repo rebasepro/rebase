@@ -8,7 +8,7 @@
  *     node node_modules/@corabase/mcp/dist/cli.js
  *
  * `@corabase/mcp` has never had a `cli.ts`, so it has never built a
- * `dist/cli.js`; `main` is `dist/index.js` and `bin` is `bin/rebase-mcp.js`.
+ * `dist/cli.js`; `main` is `dist/index.js` and `bin` is `bin/corabase-mcp.js`.
  * Node exits `ERR_MODULE_NOT_FOUND` before the server says anything, and five
  * skills tell the agent to prefer MCP tools over writing API calls by hand — so
  * every agent that adopted the bundle got a dead server and a skill insisting it

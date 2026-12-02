@@ -25,7 +25,7 @@
 # must equal the local build's, the boot line carrying this deployment's id,
 # the pod's restart count, the error lines since the deploy, and one SQL query.
 #
-# Uses the signed-in session in ~/.rebase/credentials.json (or CORABASE_TOKEN).
+# Uses the signed-in session in ~/.corabase/credentials.json (or CORABASE_TOKEN).
 # Telemetry is disabled for every command. Never inside the repository.
 # Exit status is non-zero when any step fails; the last lines are a table.
 set -uo pipefail
@@ -190,8 +190,11 @@ record unlinked-hint "$(( $(date +%s) - start ))" "$r"
 
 # ── 3. link, and check what the link names before anything is uploaded ────
 run_step link "$CLI" cloud link --project "$SLUG" || finish
-linked_id="$(jget projectId < "$APP/.rebase/cloud.json")"
-linked_slug="$(jget slug < "$APP/.rebase/cloud.json")"
+# A CLI from before 0.42 writes the link under .rebase/.
+link_file="$APP/.corabase/cloud.json"
+[ -f "$link_file" ] || link_file="$APP/.rebase/cloud.json"
+linked_id="$(jget projectId < "$link_file")"
+linked_slug="$(jget slug < "$link_file")"
 if [ "$linked_id" != "$PROJECT_ID" ] || [ "$linked_slug" != "$SLUG" ]; then
     record link-target 0 "FAIL(linked to $linked_slug/$linked_id, expected $SLUG/$PROJECT_ID; nothing deployed)"; finish
 fi

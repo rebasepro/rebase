@@ -32,7 +32,7 @@
  * `>=99.0.0` silently and exits 0; so does a *dependency* declaring it. npm
  * prints `EBADENGINE` and also exits 0. So for as long as that sentence stood,
  * this gate was keeping a number in step that nothing enforced. Two things
- * enforce it now, and both read the same declaration: `bin/rebase.js` refuses
+ * enforce it now, and both read the same declaration: `bin/cora.js` refuses
  * to run below the CLI's own floor before it imports anything, and the
  * scaffold sets `engineStrict` (`engine-strict` for npm), which turns both
  * managers' shrug into a refusal.

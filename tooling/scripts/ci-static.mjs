@@ -341,7 +341,7 @@ nothing, the dogfood app said 18 and five translated quickstarts told
 readers 18+ — while .nvmrc, which is what everyone installs, said
 22.22.0. Neither manager enforces \`engines\` on its own (pnpm installs a
 \`>=99.0.0\` project and exits 0), so what makes the number load-bearing is
-\`bin/rebase.js\`'s own floor check and the scaffold's \`engineStrict\` —
+\`bin/cora.js\`'s own floor check and the scaffold's \`engineStrict\` —
 both of which read the declaration this gate keeps honest. The React peer
 floor decayed the same way.`
     },

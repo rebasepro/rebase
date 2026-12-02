@@ -18,8 +18,8 @@ const __dirname = path.dirname(__filename);
 
 /** `packages/cli` */
 export const cliRoot = path.resolve(__dirname, "../../");
-/** The `rebase` entry point under test. */
-export const cliBin = path.join(cliRoot, "bin", "rebase.js");
+/** The `cora` entry point under test. */
+export const cliBin = path.join(cliRoot, "bin", "cora.js");
 /** The monorepo root. */
 export const repoRoot = path.resolve(cliRoot, "../..");
 

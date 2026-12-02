@@ -1731,6 +1731,7 @@ const MCP_CLIENT_KEYS
 const MCP_METADATA_PATH
 const MCP_REMOTE_ONLY_CLIENTS
 const PAGE_WITH_OFFSET_MESSAGE
+const PROJECT_FILES { contextIgnore, devPort, devSecrets, devUrl, resourceGraph, stateDir }
 const REBASE_INTERNAL_PREFIXES
 const REBASE_INTERNAL_SCHEMAS
 const REBASE_INTERNAL_TABLES
@@ -1741,6 +1742,7 @@ const RESUMABLE_UPLOAD_THRESHOLD
 const TABLE_KEY_ORDER
 const TENANT_INDEX_REASON
 const UNSERVED_TABLE
+const USER_CONFIG_DIR { legacyName, name }
 const VIEW_KEY_ORDER
 function admitsEveryAdminRequest
 function aggregateAlias
@@ -1764,6 +1766,7 @@ function canWriteColumn
 function canWriteRelation
 function canWriteWithAccess
 function checkTableOperation
+function chooseRenamedPath
 function classifyTable
 function claudeCodeAddArgs
 function claudeCodeAddCommand
@@ -1889,6 +1892,7 @@ function printSchemaValue
 function printSqlTemplate
 function printTableModule
 function printTableSource
+function projectPathCandidates
 function queryableColumnKeys
 function reconcileCursorOrder
 function redactSqlLiterals
@@ -1902,8 +1906,10 @@ function requiresServerOrAdmin
 function resetDeprecationWarningsForTests
 function resolveDataSource
 function resolveFindWindow { driverOffset, limit, offset }
+function resolveProjectPath
 function resolveTableJunctions
 function resolveTenantWrite
+function resolveUserConfigPath
 function restCodecOf
 function restrictedKeys { declared, refused }
 function revokeInternalTableAccess
@@ -1969,6 +1975,7 @@ interface ArrayOperationBounds { kind, maxItems, minItems }
 interface AuthSecretCandidate { auth, properties }
 interface BatchLoaderOptions { isUnsupported, loadMany, loadOne, maxBatch }
 interface CheckTableOperationOptions { mapRule, onUnknown }
+interface ChosenRenamedPath { both, currentPath, found, legacyPath, path }
 interface CompileSchemaOptions { defaultRls }
 interface CompileTablesOptions { defaultRls }
 interface CompiledRulePolicy { adminRequestTarget, adminTarget, mode, name, operation, roles, using, withCheck }
@@ -1983,6 +1990,7 @@ interface FieldViewer { roles }
 interface IncludeNode { children, count, fields, limit, logical, orderBy, where }
 interface NormalizedInclude { tree, wildcard }
 interface NumberOperationBounds { kind, lessThan, max, min, moreThan, negative, positive }
+interface PathProbe { exists, join }
 interface PolicyColumn { claimCast, column }
 interface PolicyCompileOptions { resolveTable }
 interface PolicyConditionSite { clause, table }
@@ -1999,6 +2007,7 @@ interface PrintTarget { identifier, importPath, kind, table }
 interface PrintedImports { builders, specifier, tables }
 interface PrintedTable { code, identifier, imports }
 interface PrintedTableImport { identifier, importPath }
+interface RenamedFileName { legacyName, name }
 interface ResolvedDownload { config, expiresAt, noStore }
 interface ResumableUploadOptions { chunkSize, file, metadata, retryDelaysMs, send }
 interface ResumableUploadResponse { error, header, status }
@@ -2036,6 +2045,7 @@ type PageFinder
 type PaginationErrorCode
 type PrintTargetResolver
 type PrintableTable
+type ProjectFileKind
 type RelatedTables
 type RelationOfKind
 type ResolvePolicyTable

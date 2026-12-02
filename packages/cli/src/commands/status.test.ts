@@ -29,7 +29,7 @@ beforeEach(() => {
         "    environment:",
         "      POSTGRES_USER: cora_app",
         "      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-changeme}",
-        "      POSTGRES_DB: rebase",
+        "      POSTGRES_DB: corabase",
         "    ports:",
         // A port nothing listens on, so the row says the container is down.
         "      - \"1:5432\"",
@@ -68,7 +68,7 @@ describe("statusDatabase", () => {
 
         const resolved = await statusDatabase(root, writeEnv({ DATABASE_PASSWORD: "s3cret" }));
 
-        expect(resolved.branch).toEqual({ name: "feat_one", database: "rb_feat_one", parent: "rebase" });
+        expect(resolved.branch).toEqual({ name: "feat_one", database: "rb_feat_one", parent: "corabase" });
         expect(resolved.dockerDatabase?.url).toContain("/rb_feat_one?");
         expect(resolved.dockerDatabase?.detail).toContain("feat_one");
     });

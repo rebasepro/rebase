@@ -49,7 +49,7 @@ function writeComposeFile(hostPort = "5435"): void {
         "    environment:",
         "      POSTGRES_USER: cora_app",
         "      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-changeme}",
-        "      POSTGRES_DB: rebase",
+        "      POSTGRES_DB: corabase",
         "    ports:",
         `      - "${hostPort}:5432"`,
         ""

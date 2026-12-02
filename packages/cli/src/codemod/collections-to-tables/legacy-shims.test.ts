@@ -66,7 +66,7 @@ describe("the codemod's shims", () => {
         const dir = createShimDir();
         try {
             expect(path.dirname(dir.path)).toBe(path.resolve(os.tmpdir()));
-            expect(path.basename(dir.path)).toMatch(/^rebase-legacy-shims-/);
+            expect(path.basename(dir.path)).toMatch(/^corabase-legacy-shims-/);
             expect(fs.statSync(dir.path).mode & 0o777).toBe(0o700);
             const aliases = legacyLoadAliases(configDir(), dir, { "@corabase/types": TYPES_SOURCE });
             const shim = aliases["@corabase/types"];
@@ -104,7 +104,7 @@ describe("the codemod's shims", () => {
     });
 
     it("leave nothing behind when a run is over, refused or thrown", async () => {
-        const leftovers = () => fs.readdirSync(tmp).filter(name => name.startsWith("rebase-legacy-shims-"));
+        const leftovers = () => fs.readdirSync(tmp).filter(name => name.startsWith("corabase-legacy-shims-"));
         const refused = fs.mkdtempSync(path.join(tmp, "broken-project-"));
         const report = await migrateCollectionsToTables({ projectRoot: refused, dryRun: true });
         expect(report.status).toBe("blocked");

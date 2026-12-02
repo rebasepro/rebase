@@ -48,7 +48,7 @@ const TEXT_EXTENSIONS = new Set([
  * ESC is deliberately allowed, and checking rather than assuming is what
  * settled it. The first draft of this gate forbade the whole C0 range and
  * immediately failed on eight lines of working code: ANSI colour sequences in
- * `packages/cli/bin/rebase.js`, `tooling/scripts/verify-docs.mjs` and
+ * `packages/cli/bin/cora.js`, `tooling/scripts/verify-docs.mjs` and
  * `cloud/context.ts`. Those files grep fine — `grep -c ''` reads every line of
  * all three. Only NUL (and invalid encoding) puts grep into binary mode, so
  * only NUL produces the silent-skip this gate exists to prevent. Forbidding ESC

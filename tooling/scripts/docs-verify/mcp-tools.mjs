@@ -10,7 +10,7 @@
  *
  * The source is parsed rather than imported: importing `index.ts` means a
  * TypeScript loader, a built `dist/`, an MCP `Server` instance and a read of
- * the developer's own `~/.rebase/projects.json`, all so a docs check can list
+ * the developer's own `~/.corabase/projects.json`, all so a docs check can list
  * some strings. Brace-matching over the literal is enough, and it fails loudly
  * (zero tools) rather than quietly if the file is ever restructured.
  */

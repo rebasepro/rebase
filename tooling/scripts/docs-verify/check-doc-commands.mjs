@@ -98,7 +98,7 @@ const PM_BUILTINS = new Set([
  * Flags accepted anywhere by `arg`, and by the package managers themselves.
  *
  * `--debug` is here rather than in a command's spec because no command reads
- * it: `bin/rebase.js` takes it off `process.argv` to print a stack trace, and
+ * it: `bin/cora.js` takes it off `process.argv` to print a stack trace, and
  * it is what the CLI itself tells you to re-run with after any failure. It is
  * therefore valid on every line, and declared per-command only so that strict
  * parsers do not reject the flag their own error message just recommended.

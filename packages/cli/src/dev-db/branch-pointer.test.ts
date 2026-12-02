@@ -40,7 +40,7 @@ describe("branchUrl", () => {
 
     it("keeps credentials, host and port", () => {
         const url = new URL(branchUrl(base, "rb_x")!);
-        expect(url.username).toBe("rebase");
+        expect(url.username).toBe("corabase");
         expect(url.password).toBe("s3cret");
         expect(url.host).toBe("localhost:5434");
     });

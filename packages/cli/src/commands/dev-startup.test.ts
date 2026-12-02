@@ -322,7 +322,7 @@ describe("cora dev's start-up", () => {
             "    environment:",
             "      POSTGRES_USER: cora_app",
             "      POSTGRES_PASSWORD: pw",
-            "      POSTGRES_DB: rebase",
+            "      POSTGRES_DB: corabase",
             "    ports:",
             "      - \"5435:5432\"",
             ""
@@ -387,7 +387,7 @@ describe("cora dev's start-up", () => {
             "    environment:",
             "      POSTGRES_USER: cora_app",
             "      POSTGRES_PASSWORD: pw",
-            "      POSTGRES_DB: rebase",
+            "      POSTGRES_DB: corabase",
             "    ports:",
             "      - \"5435:5432\"",
             ""

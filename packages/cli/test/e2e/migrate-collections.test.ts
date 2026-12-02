@@ -106,7 +106,7 @@ function onTheLegacyLayout(): void {
 
 beforeAll(async () => {
     assertPackagesBuilt();
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-migrate-e2e-"));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "corabase-migrate-e2e-"));
     await execa("node", [cliBin, "init", "myapp", "--yes", "--template", "blog"], { cwd: tempDir, env });
     projectDir = path.join(tempDir, "myapp");
     onTheLegacyLayout();

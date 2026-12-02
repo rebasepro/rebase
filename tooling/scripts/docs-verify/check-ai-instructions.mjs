@@ -403,7 +403,7 @@ function checkScaffold(root, findings) {
         });
     }
 
-    // `~/.rebase/projects.json` is machine-wide and its `default` entry carries
+    // `~/.corabase/projects.json` is machine-wide and its `default` entry carries
     // a project's directory, backend URL and dev service key. A scaffold that
     // names no project of its own falls through to whatever the last project on
     // this machine persisted — so the first project to register anything became
