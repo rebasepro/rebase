@@ -42,7 +42,7 @@ export const NEAT_BASE_CONFIG = {
     // @firecms/neat 1.0.3-canary.20260731173236, which is why the site is on
     // that build rather than 1.0.2.
     textureMode: "baked",
-    licenseKey: "NEAT-eyJkb21haW4iOiJyZWJhc2UucHJvIiwiZW1haWwiOiJmcmFuY2VzY29AZmlyZWNtcy5jbyIsImlhdCI6MTc4MTQ4MTE5NX0.0gblm3vGqyk_e9WJ8OTO5SHQ8qF8HmgJQkt_qElKskW5YqOiHPc24ppKmpI6utufEtqbyJ58Vt_uAB2HNtprFQ",
+    licenseKey: "NEAT-eyJkb21haW4iOiJyZWJhc2UucHJvIiwiZG9tYWlucyI6WyJyZWJhc2UucHJvIiwiY29yYWJhc2UuZGV2Il0sImVtYWlsIjoiZnJhbmNlc2NvQGZpcmVjbXMuY28iLCJpYXQiOjE3OTYyMDYyMzl9.W37dEHMA18cXsh4y-aWR5qX056WJU05jORS_PwKomQrrJ5xQrTA2U8_nyxVQSLUFvs_Hw4QkUrjTod6esf-Frg",
     // The ribbon on the dark ground: a deep blue and a navy for the mass,
     // azure and cyan for the light, and two warm colours, orange in broad
     // facets and yellow in the smallest shards. It is the light ground's

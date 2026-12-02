@@ -45,7 +45,7 @@ export const CHROMIUM_ARGS = ["--use-gl=angle", "--use-angle=swiftshader"];
  * a file URL fails the licence check and renders a watermark over every card.
  */
 export const LICENSE_KEY =
-    "NEAT-eyJkb21haW4iOiJyZWJhc2UucHJvIiwiZW1haWwiOiJmcmFuY2VzY29AZmlyZWNtcy5jbyIsImlhdCI6MTc4MTQ4MTE5NX0.0gblm3vGqyk_e9WJ8OTO5SHQ8qF8HmgJQkt_qElKskW5YqOiHPc24ppKmpI6utufEtqbyJ58Vt_uAB2HNtprFQ";
+    "NEAT-eyJkb21haW4iOiJyZWJhc2UucHJvIiwiZG9tYWlucyI6WyJyZWJhc2UucHJvIiwiY29yYWJhc2UuZGV2Il0sImVtYWlsIjoiZnJhbmNlc2NvQGZpcmVjbXMuY28iLCJpYXQiOjE3OTYyMDYyMzl9.W37dEHMA18cXsh4y-aWR5qX056WJU05jORS_PwKomQrrJ5xQrTA2U8_nyxVQSLUFvs_Hw4QkUrjTod6esf-Frg";
 
 export const OG = { width: 1200, height: 630 };
 

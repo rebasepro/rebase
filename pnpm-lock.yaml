@@ -2423,8 +2423,8 @@ importers:
         specifier: workspace:^
         version: link:../packages/ui
       '@firecms/neat':
-        specifier: 1.1.0
-        version: 1.1.0
+        specifier: 1.1.2
+        version: 1.1.2
       '@fontsource-variable/instrument-sans':
         specifier: ^5.3.0
         version: 5.3.0
@@ -3763,6 +3763,9 @@ packages:
 
   '@firecms/neat@1.1.0':
     resolution: {integrity: sha512-cHeFNz5zw9YQ6dDrddm+gzZUSi50hLtk+hGFWAKXqi1MBeVglB58PidNp+OXtpnTAsuq1ou93TSjgqPGY6EQbw==}
+
+  '@firecms/neat@1.1.2':
+    resolution: {integrity: sha512-yHRP5BslmPmmfoMNoYHSIt47G2ulRubLocAcVDAaqsaWZLLWJNSWhsCdowaqgjjkKov/4Q2PV2KuT7pO9hn5og==}
 
   '@floating-ui/core@1.8.0':
     resolution: {integrity: sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ==}
@@ -13745,6 +13748,8 @@ snapshots:
   '@firecms/neat@1.0.2': {}
 
   '@firecms/neat@1.1.0': {}
+
+  '@firecms/neat@1.1.2': {}
 
   '@floating-ui/core@1.8.0':
     dependencies:
