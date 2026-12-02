@@ -251,12 +251,16 @@ const staged: string[] = [];
  * Restarted at 0.40.0 by the database side's move to `cora`, for the same
  * reason: 0.31.0 through 0.39.x build contract-2 bundles, which this runtime
  * refuses at manifest read (`format3-tables` asserts it), so no accepted bundle
- * carries one. Run here they would provision an empty `corabase.users` beside a
- * database's real `rebase.users` — the reason for the refusal. 0.40.0 is the
- * first published driver that builds an accepted bundle: it calls the contract
- * 3, which this runtime reads as 1 (Corabase's line restarted at 1 with 0.41.0).
+ * carries one. Run here they would provision an empty `cora.users` beside a
+ * database's real `rebase.users` — the reason for the refusal.
+ *
+ * Restarted again by the tables' move to `corabase`: the 0.40 and 0.41 drivers
+ * keep the tables in `cora` and never move them, so this runtime refuses them
+ * when it loads the driver (`assertDriverTableSchema` in
+ * `packages/server/src/boot/driver.ts`), before they open a connection. Add the
+ * first published driver that exports `DRIVER_TABLE_SCHEMA` when it ships.
  */
-const DRIVER_SKEW: string[] = ["0.40.0"];
+const DRIVER_SKEW: string[] = [];
 
 /**
  * The fixture the skew pass exercises — current format, real tables, real
@@ -502,8 +506,8 @@ async function runSkewPass(): Promise<void> {
     if (DRIVER_SKEW.length === 0) {
         // Announced, never silent: see DRIVER_SKEW for why the list is empty.
         console.log(
-            `\n\x1b[33m▸ version skew: no published driver builds a runtime-contract-${RUNTIME_CONTRACT_VERSION} bundle yet\x1b[0m \x1b[2m— ` +
-            `the bundles older drivers live in are refused above; add 0.40.0 to DRIVER_SKEW when it is published\x1b[0m`
+            `\n\x1b[33m▸ version skew: no published driver keeps the tables where this runtime does yet\x1b[0m \x1b[2m— ` +
+            `older drivers are refused at driver load; add the first that exports DRIVER_TABLE_SCHEMA when it is published\x1b[0m`
         );
         return;
     }
